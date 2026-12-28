@@ -32,8 +32,9 @@ enum BeldoStrikePhase {
     BELDO_STRIKE_FINISH = 5, /* start the last scene if the player is beaten, or give control back */
 };
 
-/* Advances the actor sequence, then resets its state and updates world objects. */
-void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+/* Runs Beldo's attack, then returns to its turn control; if its target is the player and they are left under 2 HP,
+ * also starts a scripted scene. */
+void update_beldo_attack_and_transition_script(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     ActorRecord *world;
     u8 *anim_table;
@@ -57,7 +58,7 @@ void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion
         if (encounter_recovery_flag == 0) {
             body->action_timer = 0;
             body->action_phase++;
-            SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_11, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, beldo_large_strike_direction_frames, actor->creature.facing);
         } else {
             if (beldo_large_recovery_ready_flag == 0) {
                 return;
@@ -65,7 +66,7 @@ void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion
             body->action_timer = 0;
             body->action_phase++;
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-            SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_11, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, beldo_large_strike_direction_frames, actor->creature.facing);
         }
         return;
     }
@@ -73,7 +74,7 @@ void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion
     case BELDO_STRIKE_STRIKE:
         body->action_timer++;
         if (body->action_timer == 0x11) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
             body->action_timer = 0;
             body->action_phase++;
         }
@@ -87,9 +88,9 @@ void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        anim_table = beldo_large_frame_set_3;
+        anim_table = beldo_final_form_direction_frames;
         if (sprite->frameTable != anim_table) {
-            SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, anim_table, actor->creature.facing);
         }
         if (encounter_recovery_flag != 0) {
             body->action_timer = 0; body->action_phase++;
@@ -107,23 +108,23 @@ void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion
         return;
 
     case BELDO_STRIKE_FINISH:
-        world = dungeon_actor_ring_anchor;
-        if (world->hp < 2) {
-            if (actor->target == world) {
+        world = dungeon_player_actor;
+        if (world->creature.hp < 2) {
+            if (actor->creature.target == world) {
                 setup_data = encounter_transition_pool_script;
                 body->action_callback.handler = update_multi_form_actor_control;
                 g_dungeon_status.active_actor = 0; g_dungeon_status.activity_counts.parts.pending_action_count++;
-                actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+                actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                 GAME_STATE->log.head.flags |= LOG_SCRIPTED_SCENE;
                 queue_pool_service_script(setup_data);
-                actor->pending_turn_updates = 0;
+                actor->creature.pending_turn_updates = 0;
                 body->action_phase = 0;
 
                 for (object_index = 0; object_index < 2; object_index++) {
-                    object = dungeon_actor_ring_anchor->tail.player.familiars[object_index];
+                    object = dungeon_player_actor->tail.player.familiars[object_index];
                     if (object != 0) {
                         func_80164BA4(object);
-                        object_header = NODE_HEADER(dungeon_actor_ring_anchor->tail.player.familiars[object_index]);
+                        object_header = NODE_HEADER(dungeon_player_actor->tail.player.familiars[object_index]);
                         *(u32 *)&object_header->update_callback |= NODE_CALLBACK_RUNS;
                     }
                 }
@@ -133,7 +134,7 @@ void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion
         body->action_callback.handler = update_multi_form_actor_control;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
     default:
         return;

@@ -7,13 +7,14 @@
 
 
 
-/* Track consecutive state samples for a slot and apply state updates. */
+/* Poll the card status and keep a filtered copy per channel: bad states count only after more than ten repeats.
+ * Return the raw status. */
 s32 card_boot_debounce_card_status_events(void) {
     s32 slot;
     s32 state;
 
     state = card_boot_dispatch_event_callbacks();
-    slot = card_boot_has_selected_channel();
+    slot = card_boot_get_selected_channel_index();
     if (state != CARD_STATUS_PENDING) {
         if (card_last_status[slot] == state) {
             card_status_repeats[slot]++;

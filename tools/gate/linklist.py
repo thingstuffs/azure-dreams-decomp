@@ -451,7 +451,9 @@ def _redefine(obj, renames):
 # load image contains or whose image holds several instances (stated_copy). It is taken only when all of these hold:
 # the callee has one home; the placement at file offset F is an instance of it and runs at X; X and F lie in the
 # caller's own load (both are as far from the caller's address and offset); and the retail words of the copy are those
-# of its home apart from address fields that correspond one to one, and of no other home. A missing container refuses.
+# of its home apart from address fields that correspond one to one. When other homes have the same words too, what
+# the copy reaches decides (decide_home): it has to be what the named home reaches, and not what any other one reaches.
+# A missing container refuses.
 # ---------------------------------------------------------------------------------------------------------------
 
 COPY_LINKS = "copy_links.json"
@@ -631,12 +633,83 @@ def same_routine(root, home, copy):
     return problems
 
 
+def _extents(tables, entry):
+    """([(first, end)] of the load images around `entry`, True when one of them is a load the production link builds)."""
+    images = tables[0]
+    delta = entry["vma"] - entry["foff"]
+    names = [n for n in caller_images(tables, entry["container"], entry["foff"]) if images[n]["vma"] - images[n]["foff"] == delta]
+    whole = bool(names)
+    names = {*names, entry["image"]} if entry.get("image") else set(names)
+    return [(images[n]["vma"], images[n]["vma"] + images[n]["size"]) for n in names if images[n]["vma"] is not None], whole
+
+
+def _stands_at(tables, entry, address):
+    """What a body placed by `entry` reaches at `address`: (container, file offset) of its own load or of its container's
+    engine, ("resident", address) for the main program, the scratchpad and other fixed memory, None when it cannot be told."""
+    images = tables[0]
+    extents, whole = _extents(tables, entry)
+    if any(lo <= address < hi for lo, hi in extents):
+        return entry["container"], address - entry["vma"] + entry["foff"]
+    engine = images.get(entry["container"] + "/engine")
+    if engine is not None and engine["vma"] is not None and _inside(engine, address):
+        return entry["container"], address - engine["vma"] + engine["foff"]
+    return ("resident", address) if whole or address < 0x80000000 else None
+
+
+def _same_target(root, tables, a, b):
+    """Do two places (from _stands_at) hold one routine or datum?  True, False, or None when nothing says it."""
+    if a is None or b is None:
+        return None
+    if a == b:
+        return True
+    ea, eb = tables[1].get(a), tables[1].get(b)
+    if ea is not None and eb is not None:
+        return ea["home"] == eb["home"]
+    known = ea or eb
+    if known is not None and "resident" not in (a[0], b[0]):
+        # One of them is in no link list.  The disc can say that it is another routine, not that it is the same.
+        offset = known["vma"] - known["foff"]
+        there = [dict(container=c, foff=f, vma=f + offset, size=known["size"], row="%s 0x%X" % (c, f)) for c, f in (a, b)]
+        return False if same_routine(root, *there) else None
+    if a[0] == b[0] == "resident" or known is not None:
+        return False
+    return None
+
+
+def compare_targets(root, tables, home, copy):
+    """How the addresses of `copy` on the disc speak for `home`: ("agrees", ""), ("differs", why) or ("open", why)."""
+    a, b = home["vma"] + home.get("body_offset", 0), copy["vma"] + copy.get("body_offset", 0)
+    still = ""
+    for _, k, ta, tb in _relocations(_entry_words(root, home), _entry_words(root, copy), a, b)[1]:
+        same = _same_target(root, tables, _stands_at(tables, home, ta), _stands_at(tables, copy, tb))
+        if same is False:
+            return "differs", "word %d reaches 0x%08X there, 0x%08X at home" % (k, tb, ta)
+        if same is None:
+            still = still or "word %d: nothing says whether 0x%08X there is 0x%08X at home" % (k, tb, ta)
+    return ("open", still) if still else ("agrees", "")
+
+
 def other_homes(root, tables, home, copy):
-    """The sources of other homes that `copy` is an instance of as well: short bodies, and routines that differ only in
-    what they call.  The words then do not say which of them the copy is."""
+    """The other homes that have the words of `copy`: short bodies, and routines that differ only in what they call."""
     size = home["size"] - home.get("body_offset", 0)
-    return sorted({e["tu"] for e in tables[2].values() if e["row"] == e["home"] and e is not home
-                   and e["size"] - e.get("body_offset", 0) == size and not same_routine(root, e, copy)})
+    return [e for e in tables[2].values() if e["row"] == e["home"] and e is not home
+            and e["size"] - e.get("body_offset", 0) == size and not same_routine(root, e, copy)]
+
+
+def decide_home(root, tables, home, copy):
+    """Problem of `home` as the home of `copy` when other homes have the same words, or None.
+
+    What each home reaches is then compared with what the copy reaches on the disc.  Exactly one home may agree, every
+    other one has to differ somewhere, and the one that agrees has to be `home`."""
+    others = other_homes(root, tables, home, copy)
+    if not others:
+        return None
+    found = {e["tu"] + " " + e["row"]: compare_targets(root, tables, e, copy) for e in [home, *others]}
+    mine = home["tu"] + " " + home["row"]
+    if found[mine][0] == "agrees" and all(v[0] == "differs" for n, v in found.items() if n != mine):
+        return None
+    return "%d homes have its words and the addresses do not single out the one named: %s" % (
+        len(found), "; ".join("%s %s" % (n, " ".join(v).strip()) for n, v in sorted(found.items())))
 
 
 def stated_copy(root, tables, row, address, source, recorded, foff):
@@ -660,9 +733,9 @@ def stated_copy(root, tables, row, address, source, recorded, foff):
     problems = same_routine(root, home, entry)
     if problems:
         raise ValueError(what + "the copy differs from its home on the disc: " + problems[0])
-    others = other_homes(root, tables, home, entry)
-    if others:
-        raise ValueError(what + "the copy has the words of other homes too: " + ", ".join(others))
+    problem = decide_home(root, tables, home, entry)
+    if problem:
+        raise ValueError(what + problem)
     return recorded
 
 

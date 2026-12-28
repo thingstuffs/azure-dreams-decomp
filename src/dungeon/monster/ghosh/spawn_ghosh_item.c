@@ -11,7 +11,7 @@
 
 
 
-/* Spawn an object at the owner's position and initialize its motion and appearance. */
+/* Spawns a medicinal herb 32 units above Ghosh with a velocity that follows Ghosh's facing. */
 void spawn_ghosh_item(void)
 {
     s32 x;
@@ -42,17 +42,17 @@ void spawn_ghosh_item(void)
         spawn_pos->y.w.i = source_pos->y.w.i;
         spawn_pos->z.w.i = source_pos->z.w.i - 0x20;
         direction_table = ghosh_effect_direction_offsets;
-        x = direction_table[FACING_DIRECTION(owner_state->facing)].x;
+        x = direction_table[FACING_DIRECTION(owner_state->creature.facing)].x;
         object_state->velocity_x = x << 18;
-        direction_y = direction_table[FACING_DIRECTION(owner_state->facing)].y;
+        direction_y = direction_table[FACING_DIRECTION(owner_state->creature.facing)].y;
         object_state->velocity_z = -0x80000;
         object_state->acceleration_z = 0x14900;
         object_state->velocity_y = direction_y << 18;
 
-        object_state->direction = FACING_DIRECTION(owner_state->facing);
+        object_state->direction = FACING_DIRECTION(owner_state->creature.facing);
         render_part = spawned_object->sprite;
         render_part->scale_x = render_part->scale_y = ONE;
-        direction_entry = &direction_table[FACING_DIRECTION(owner_state->facing)];
+        direction_entry = &direction_table[FACING_DIRECTION(owner_state->creature.facing)];
         render_part->depth_bias = direction_entry->y * 6;
         owner_state->tail.scratch.ghosh.unk_AA = 0x4D;
 

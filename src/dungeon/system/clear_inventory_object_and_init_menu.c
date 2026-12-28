@@ -5,8 +5,8 @@
 #include "dungeon/item/itemwin.h"
 
 /* Turns the item window off and sets up the menu of its owner for the selected action. Always returns 1. */
-s32 clear_inventory_object_and_init_menu(ItemWindowBody *window) {
+s32 disable_item_window_and_init_menu(ItemWindowBody *window) {
     disable_item_window(NODE_HEADER(window));
-    initialize_menu_object_state(get_work_value(window->owner), window->selected_action);
+    open_name_entry_grid(get_item_view_menu(window->owner), window->selected_action);
     return 1;
 }

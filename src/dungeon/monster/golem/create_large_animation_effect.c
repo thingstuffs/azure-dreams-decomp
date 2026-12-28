@@ -34,7 +34,7 @@ void * create_large_animation_effect(ActorRecord *unused_actor, ObjectPosition *
         dst_state = obj->position;
         *dst_state = *position;
         offsets.vx = offsets.vy = offsets.vz = 0;
-        if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite,
+        if (get_sprite_attachment_offset(source_sprite->source, source_sprite,
                           &offsets, 0) != 0) {
             dst_state->x.w.i += offsets.vx;
             dst_state->y.w.i += offsets.vy;

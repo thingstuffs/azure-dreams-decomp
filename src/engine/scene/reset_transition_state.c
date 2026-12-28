@@ -7,8 +7,8 @@
 #include "slus.h"
 #include "slus/data.h"
 
-/* Clears global state blocks and a flag, then reinitializes subsystem defaults. */
-void reset_transition_state(void)
+/* Resets transition slots, sprite caches and log flags, then loads the starting sound stream and effect bank. */
+void reset_runtime_slots_and_load_sounds(void)
 {
     SpriteFrameState **state_words;
     s32 word_index;
@@ -23,7 +23,7 @@ void reset_transition_state(void)
 
     GAME_STATE->log.head.flags = 0;
 
-    invalidate_four_sprite_resource_slots();
-    select_sound_stream(0x2A, 0);
+    invalidate_monster_status_cache();
+    load_sound_stream_and_sound_set(0x2A, 0);
     audio_load_sound_effect_bank(0);
 }

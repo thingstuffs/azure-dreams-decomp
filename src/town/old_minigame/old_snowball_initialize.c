@@ -38,15 +38,15 @@ s32 old_snowball_initialize(void) {
     SD_Call_80058F88(0x704);
     func_800351A8(0x3C, 0);
     func_800351A8(0x3D, 0);
-    node = allocate_list_node_800374FC(1, &scene_object_factory_data);
+    node = allocate_list_node_800374FC(1, &old_minigame_node_list);
     if (node != 0) {
         root = NODE_BODY(node);
         node->update_callback = old_snowball_update_controller;
     }
-    node = allocate_list_node_800374FC(0x136, &scene_object_factory_data);
+    node = allocate_list_node_800374FC(0x136, &old_minigame_node_list);
     /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null root part
      * here; the low 64 KB is mapped on the console, so the store does not fault. */
-    root->owner = node;
+    root->actor_node = node;
     if (node != 0) {
         node->update_callback = old_snowball_update_actor;
         register_node_8003BC18(node, project_sprite_chain_8003C558);
@@ -77,7 +77,7 @@ s32 old_snowball_initialize(void) {
     color_or_flags = 0x00404040;
     rect_record.panel.color = color_or_flags;
     color_or_flags = rect_record.panel.flags;
-    *(s32 *)collection_total_score_text = 0x3020; /* a blank and "0" */
+    *(s32 *)old_snowball_total_score_text = 0x3020; /* a blank and "0" */
     rect_record.panel.x = 0x30;
     rect_record.panel.y = 0xA0;
     rect_record.panel.width = 0xE0;
@@ -140,7 +140,7 @@ s32 old_snowball_initialize(void) {
 
     content_record.x = 0xF4;
     content_record.y = 0xB6;
-    content_record.text = collection_total_score_text;
+    content_record.text = old_snowball_total_score_text;
     old_minigame_create_text(old_snowball_update_total_text, &content_record);
     return 0;
 }

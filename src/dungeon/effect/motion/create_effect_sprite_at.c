@@ -12,7 +12,8 @@
 
 
 
-/* Creates a type 0x212 object, initializes its appearance, and copies the supplied components. */
+/* Creates a double-size effect sprite at the given point, handled by retire_finished_sprite_effect. Returns it, or 0
+ * if none could be allocated. */
 void *create_effect_sprite_at(ObjectPosition *origin) {
     SpriteFrameState *appearance;
     ObjectNodeHeader *object;

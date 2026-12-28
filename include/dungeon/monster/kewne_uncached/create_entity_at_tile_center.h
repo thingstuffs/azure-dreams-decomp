@@ -57,12 +57,10 @@ extern u8 kewne_explains_wait_script[16];
 extern u8 kewne_explains_commands_script[16];
 extern u8 kewne_uncached_near_pulunpa_script[16];
 /* The script caches two consecutive action IDs and the node selected by find_pulunpa_in_ring. */
-extern s16 script_motion_phase;
-extern s16 prev_script_motion_phase;
-extern ObjectNodeHeader *scripted_status_target;
+extern s16 kewne_player_action_id;
+extern s16 kewne_previous_player_action_id;
+extern ObjectNodeHeader *kewne_event_pulunpa_node;
 #include "dungeon/monster/kewne_uncached.h"
 extern ActorActionHandler kewne_uncached_callbacks[];
-
-/* Updates actor events, behavior, movement, and sprite height and facing. */
 
 #endif

@@ -46,7 +46,7 @@ typedef struct StagedParticleEffectBody {
     u8 pad_36[2];
     SpritePartTexture part;
     u8 pad_44[0xC];
-    s16 elapsed_ticks; /* frame index in the expanding sprite animation */
+    s16 elapsed_ticks; /* animation frame of the expanding sprite; the shrinking projectiles count their updates here */
     u8 pad_52[0x3A];
     s32 velocity_x;
     s32 velocity_y;
@@ -75,7 +75,7 @@ typedef struct TimedRectangleChildBody {
     StagedRectangleSpriteBody *owner;
 } TimedRectangleChildBody;
 typedef struct {
-    SignedPair16 p[8];
+    SignedPair16 steps[8];
 } StagedParticleDirectionTable;
 typedef struct StagedParticleSpell {
     SpellEffectHeader spell;
@@ -103,10 +103,10 @@ void create_lingering_ballistic_sprite(StagedParticleSpell *spell, ObjectPositio
 void shrink_effect_and_step_texture(StagedParticleEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void advance_particle_emitting_projectile(StagedParticleEffectBody *body, struct ObjectPosition *position, struct SpriteFrameState *render_state);
 void expand_and_animate_sprite_effect(StagedParticleEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void count_down_effect_by_eight(PointRecord *point);
+void fade_out_point(PointRecord *point);
 void advance_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
-void create_staged_rectangle_sprite(StagedParticleSpell *spell, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner);
+void create_blue_player_afterimage_spawner(StagedParticleSpell *spell, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void spawn_blue_player_afterimage(StagedRectangleSpriteBody *owner);
 void update_ice_finger_spell(StagedParticleSpell *work, ObjectPosition *position, struct SpriteFrameState *sprite);
 void create_brief_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, s16 x, s16 y, s16 z);
 void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, struct ObjectPosition *position, SpriteFrameState *sprite);

@@ -9,7 +9,6 @@
 #include "slus/owned_800448BC.h"
 
 #include "engine/effect.h"
-/* Functions defined in this file. */
 #include "town/map.h"
 
 #endif

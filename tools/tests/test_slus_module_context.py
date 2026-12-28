@@ -96,6 +96,42 @@ class ModuleContextTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'edit the inlined physical TU'):
             C.compilation_source(self.row, candidate, self.root / 'scratch', self.root)
 
+    def test_the_inline_records_are_read_once_for_all_owners(self):
+        import source_layout as S
+        count = 5
+        recipe = self.module['recipe']
+        owners = [dict(self.module, name='part%d' % i, source='src/part%d.c' % i,
+                       members=[{'id': 'slus/m%d' % i, 'source': 'src/m%d.c' % i, 'functions': ['m%d' % i]}])
+                  for i in range(count)]
+        for i in range(count):
+            # The even members are written out in their module's file; the odd ones are included.
+            text = 'int m%d(void) { return %d; }\n' % (i, i)
+            if i % 2:
+                (self.root / ('src/slus/m%d.c' % i)).write_text(text)
+                text = '#include "m%d.c"\n' % i
+            (self.root / ('src/slus/part%d.c' % i)).write_text('#include "code.%d.inc.c"\n' % i + text)
+        (self.root / 'src/slus/code.c').write_text('int rest(void) { return 9; }\n')
+        parent = {'id': 'slus/code', 'source': 'src/code.c', 'recipe': recipe,
+                  'functions': ['rest'] + ['f%d' % i for i in range(count)],
+                  'parts': [{'module': 'part%d' % i, 'functions': ['f%d' % i]} for i in range(count)]}
+        paths = {'remainders': {'src/code.c': 'src/code.rest.c'},
+                 'parts': {'slus/code': {'part%d' % i: 'src/code.%d.inc.c' % i for i in range(count)}}}
+        rendered = {'remainder': 'int rest(void) { return 9; }\n',
+                    'parts': {'part%d' % i: 'int f%d(void) { return %d; }\n' % (i, i) for i in range(count)}}
+        records = [{'member_id': 'slus/m%d' % i, 'tu_new': 'src/slus/part%d.c' % i} for i in range(0, count, 2)]
+        row = {'id': 'slus/code', 'kind': 'slus', 'c_path': 'src/code.c'}
+        out = self.root / 'scratch/views'
+        with patch.object(C, 'partition_context', return_value=([parent], owners, {})), \
+             patch.object(C.partitions, 'output_paths', return_value=paths), \
+             patch.object(C.partitions, 'render_parent', return_value=rendered), \
+             patch.object(S, 'inline_records', return_value=records) as read:
+            C.compilation_sources(row, self.root / 'src/slus/code.c', out, self.root)
+        self.assertEqual(read.call_count, 1)
+        for i in range(count):
+            text = (out / 'partition_context/src' / ('part%d.c' % i)).read_text()
+            self.assertEqual('m%d.c' % i in text, bool(i % 2))
+            self.assertIn('code.%d.inc.c' % i, text)
+
     def test_logical_rows_survive_one_physical_edge(self):
         ninja = 'build build/src/sample.o: cc src/sample.c\n  ccver = 2.7.2-cdk\n  ccflags = \n  asflags = \n'
         edges = slus_edges(ninja, self.root)

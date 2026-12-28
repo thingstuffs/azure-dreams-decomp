@@ -11,7 +11,7 @@
 
 /* Bobs a linked object above terrain, grows and fades its sprite, and restores the camera target on
    completion. */
-void update_oscillating_fading_effect(BoltBurst *effect, ObjectPosition *position, SpriteFrameState *visual) {
+void update_bobbing_target_bolt_burst(BoltBurst *effect, ObjectPosition *position, SpriteFrameState *visual) {
     s16 initialized;
     s16 fade_ticks;
     s16 height_limit;

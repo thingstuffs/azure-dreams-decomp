@@ -30,8 +30,8 @@ struct ObjectNodeHeader;
 #include "shared/monster_ids.h"
 #include "dungeon.h"
 
-/* Creates an entity at the given tile and height and initializes its sprite state. */
-void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, s16 height) {
+/* Creates the hovering Salaman at a tile and height with a fading effect. Returns its actor record, or NULL. */
+void *create_salaman_at_tile(u16 tile_x, u16 tile_z, s16 height) {
     u8 saved_tile_x = tile_x;
     u8 saved_tile_z = tile_z;
     ObjectNodeHeader *entity;
@@ -52,8 +52,8 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, s16 height
         ActorRecord *tail;
 
         state = NODE_BODY(entity);
-        entity->update_callback = update_actor_facing_and_lifecycle;
-        state->species = MONSTER_SALAMAN;
+        entity->update_callback = update_salaman_actor;
+        state->creature.species = MONSTER_SALAMAN;
         state_tail = entity->position;
         pos = state_tail;
         pos->z.w.i = height;
@@ -62,22 +62,22 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, s16 height
         sprite->tile_y = saved_tile_z;
         sprite->room_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
         set_record_integer_tile_center(pos, sprite->tile_x, sprite->tile_y);
-        state->ground_height =
+        state->creature.ground_height =
             sample_terrain_surface_height(pos->x.w.i, pos->y.w.i, pos->z.w.i - 0x20);
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.word = 0x2c808080;
-        state->action_data.address = salam_tile_actor_frames;
+        state->action_data.frames = salam_tile_actor_frames;
         sprite->frameTable = salam_tile_actor_frames;
         camera = &g_game_work;
-        direction = NEAREST_DIRECTION(camera->view.camera_rotation.parts.viewAngle + state->facing);
-        frames = state->action_data.address;
+        direction = NEAREST_DIRECTION(camera->view.camera_rotation.parts.viewAngle + state->creature.facing);
+        frames = state->action_data.frames;
         select_record_entry_and_value(sprite, frames[direction], 0);
         insert_node_before_primary_actor(entity);
-        memcpy(state->name, salam_actor_name, sizeof(salam_actor_name));
-        state->flags1C |= ACTOR_REFRESH_GROUND;
-        state->movement_queue_state = 0;
+        memcpy(state->creature.name, salam_actor_name, sizeof(salam_actor_name));
+        state->creature.state_flags |= ACTOR_REFRESH_GROUND;
+        state->creature.movement_queue_state = 0;
         state_tail = state;
-        if (dir_sprite_flag[NEAREST_DIRECTION(camera->view.camera_rotation.parts.viewAngle + state->facing)] != 0) {
+        if (dir_sprite_flag[NEAREST_DIRECTION(camera->view.camera_rotation.parts.viewAngle + state->creature.facing)] != 0) {
             sprite->flags |= SPRITE_FLIP_X;
         } else {
             sprite->flags &= ~SPRITE_FLIP_X;
@@ -89,7 +89,7 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, s16 height
         tail->route_room = -1;
         tail->action_callback.handler = dispatch_actor_behavior_state;
         tail->tail.scratch.common.unk_B4.halves.high = 0x10;
-        state->flags1C |= ACTOR_HOVERING;
+        state->creature.state_flags |= ACTOR_HOVERING;
         tail->height_offset.parts.high = HOVER_HEIGHT;
         tail->tail.scratch.common.unk_AC.value = tint;
         create_source_linked_fading_effect(entity, tint_arg);

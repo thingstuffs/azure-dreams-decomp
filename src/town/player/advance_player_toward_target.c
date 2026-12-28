@@ -19,7 +19,7 @@ void advance_player_toward_target(TownPlayerRecord *player, ObjectPosition *moti
     s32 *target_base;
 
     target_index = town_player_target_adjustment;
-    target_bases = player_target_y_bases;
+    target_bases = player_target_y_offsets;
     target_base = target_bases + target_index;
     motion->velocity_y.v = (player->move_target_y * 0x10000 + *target_base
         - motion->y.v) / player->timer;

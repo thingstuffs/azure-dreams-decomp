@@ -4,8 +4,9 @@
 #include "shared/town_root.h"
 #include "town/scene.h"
 
-/* Invoke town callbacks and initialize state values with mode-dependent adjustments. */
-void run_scene_callbacks_with_mode_adjustments(void) {
+/* Call scene services for Mia and the player, then set the scene position to (11, 10), moved one step according to
+ * script_var_0. */
+void set_fixed_scene_xy_by_player_angle(void) {
     TownResourceContext **root_ptr;
     TownResourceContext *root;
     TownPositionState *state;

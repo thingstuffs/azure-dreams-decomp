@@ -4,25 +4,25 @@
 
 #include "common.h"
 
-extern u8 beldo_large_frame_set_1[];
-extern u8 beldo_large_frame_set_13[];
-extern u8 beldo_large_frame_set_18[ ];
-extern u8 beldo_large_frame_set_19[];
-extern u8 beldo_large_frame_set_2[];
-extern u8 beldo_large_frame_set_3[];
-extern u8 beldo_large_frame_set_4[];
-extern u8 beldo_large_frame_set_5[];
-extern u8 beldo_large_frame_set_7[];
+extern u8 beldo_mid_form_direction_frames[];
+extern u8 beldo_large_reset_direction_frames[];
+extern u8 beldo_mid_form_spell_direction_frames[ ];
+extern u8 beldo_initial_form_hurt_direction_frames[];
+extern u8 beldo_initial_form_direction_frames[];
+extern u8 beldo_final_form_direction_frames[];
+extern u8 beldo_large_sleep_direction_frames[];
+extern u8 beldo_variant_form_direction_frames[];
+extern u8 beldo_large_wake_direction_frames[];
 
-extern u8 beldo_large_frame_set_8[ 16 ];
+extern u8 beldo_slow_bob_direction_frames[ 16 ];
 
-extern u8 beldo_large_frame_set_14[ 16 ];
-extern u8 beldo_large_frame_set[ 8 ];
-extern u8 beldo_large_frame_set_10[ 8 ];
-extern u8 beldo_large_frame_set_11[ ];
-extern u8 beldo_large_frame_set_15[ 8 ];
-extern u8 beldo_large_frame_set_16[ 8 ];
-extern u8 beldo_large_frame_set_17[ ];
-extern u8 beldo_large_frame_set_6[ ];
+extern u8 beldo_fast_bob_direction_frames[ 16 ];
+extern u8 beldo_variant_form_move_direction_frames[ 8 ];
+extern u8 beldo_initial_form_move_direction_frames[ 8 ];
+extern u8 beldo_large_strike_direction_frames[ ];
+extern u8 beldo_mid_form_move_direction_frames[ 8 ];
+extern u8 beldo_final_form_move_direction_frames[ 8 ];
+extern u8 beldo_variant_form_spell_direction_frames[ ];
+extern u8 beldo_initial_form_spell_direction_frames[ ];
 
 #endif

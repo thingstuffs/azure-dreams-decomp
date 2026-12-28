@@ -26,9 +26,9 @@
 
 
 /* Resolve the owner position and dispatch its handler for the current town state. */
-void resolve_owner_position_and_dispatch(TownObjectRecord *object, MovingCollider *owner, ObjectPosition *resolved_pos, s32 dispatch_param)
+void position_carried_object_and_dispatch(TownObjectRecord *object, MovingCollider *owner, ObjectPosition *resolved_pos, s32 dispatch_param)
 {
-    TownPlayerRecord *state = &scene_object_payload_alias;
+    TownPlayerRecord *state = &town_player_record;
     void *previous_owner = state->carried_object;
     void (*current_state)();
     s32 target_z;
@@ -49,26 +49,26 @@ void resolve_owner_position_and_dispatch(TownObjectRecord *object, MovingCollide
             target_z + owner->head.bounds->size_z;
     }
 
-    current_state = scene_object_payload_alias.action_callback;
+    current_state = town_player_record.action_callback;
     dispatched = 1;
 
     if (current_state == update_actor_interaction_actions || current_state == update_airborne_object_until_ground) {
         handlers = object->state_handlers;
         handlers[MOVABLE_INTERACTION](object, owner, resolved_pos, dispatch_param);
-    } else if (current_state == update_input_motion_and_action) {
+    } else if (current_state == update_player_with_orbit_effect_input) {
         handlers = object->state_handlers;
         handlers[MOVABLE_INPUT_MOTION](object, owner, resolved_pos, dispatch_param);
-    } else if (current_state == update_entity_and_dispatch_timed_state) {
+    } else if (current_state == slow_player_then_open_pending_item_menu) {
         handlers = object->state_handlers;
         handlers[MOVABLE_TIMED_STATE](object, owner, resolved_pos, dispatch_param);
     } else if (current_state == dispatch_fallback_request) {
         unlink_and_remove_scene_object(object, owner, resolved_pos, dispatch_param);
     } else {
         if (!(current_state == update_actor_with_interaction_state || current_state == update_actor_movement_and_interaction ||
-              current_state == update_actor_position_and_interaction || current_state == update_ground_countdown_unless_busy ||
-              current_state == update_town_object_from_input || current_state == update_threshold_object_with_interaction ||
+              current_state == update_actor_position_and_interaction || current_state == update_player_slide_until_actions_resume ||
+              current_state == steer_rising_player_and_check_throw || current_state == update_threshold_object_with_interaction ||
               current_state == update_actor_movement_with_radial_effects || current_state == dispatch_deferred_callback ||
-              current_state == no_op_scene_callback_b || service_script_controller() != 0) ||
+              current_state == no_op_scene_callback_b || is_runtime_script_or_map_change_pending() != 0) ||
             previous_owner != owner) {
             handlers = object->state_handlers;
             handlers[MOVABLE_OTHER_ACTION](object, owner, resolved_pos, dispatch_param);
@@ -76,7 +76,7 @@ void resolve_owner_position_and_dispatch(TownObjectRecord *object, MovingCollide
             dispatched = 0;
         }
     }
-    if (dispatched != 0 && check_object_type_and_data_tag(&object->item) != 0) {
+    if (dispatched != 0 && is_music_box_item(&object->item) != 0) {
         retry_sound_sequence_when_ready();
     }
 }

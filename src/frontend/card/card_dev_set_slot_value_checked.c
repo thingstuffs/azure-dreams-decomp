@@ -9,7 +9,7 @@
 
 
 
-/* Assert a valid card slot, store its value, and process its embedded state. */
+/* Assert that the menu node is not null, store its new selection and update the paired slot rows. */
 void card_dev_set_slot_value_checked(ObjectNodeHeader *node, s32 slot_value) {
     CardDevSlotMenu *panel;
 
@@ -19,5 +19,5 @@ void card_dev_set_slot_value_checked(ObjectNodeHeader *node, s32 slot_value) {
         exit_8007BEF0(1);
     }
     panel->selection = slot_value;
-    card_dev_update_slot_pair_rows(panel);
+    card_dev_refresh_slot_pair_display(panel);
 }

@@ -13,7 +13,8 @@
 
 
 
-/* Pick the next town dialogue line from the progress flags and money, marking each line seen as it is used. */
+/* Pick the home dialogue from progress flags, deepest floor and town state; each first invitation sets its once-only
+ * flag. */
 s8 *select_next_dialogue_line(void) {
     s32 initial;
     s32 value;

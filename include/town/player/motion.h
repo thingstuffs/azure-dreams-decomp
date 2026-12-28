@@ -17,21 +17,13 @@ struct Position;
 void clear_blocked_motion(ObjectPosition *motion);
 
 /* clear_player_motion_entry.c */
-void clear_player_motion_entry(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
+void reset_player_motion_and_mode_dispatch(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* copy_motion_parameters_and_reset_flag.c */
 void copy_motion_parameters_and_reset_flag(struct TownPlayerRecord *player, ObjectPosition *position);
 
-/* forward_player_motion_state.c */
-
-/* forward_player_motion_update.c */
-
-/* initialize_motion_action.c */
-
 /* initialize_object_from_motion_data.c */
-void initialize_object_from_motion_data(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
-
-/* initialize_player_motion_parameters.c */
+void start_player_step_out_and_back(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* move_entity_in_current_direction.c */
 void move_entity_in_current_direction(TownPlayerRecord *move_state, ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -39,15 +31,11 @@ void move_entity_in_current_direction(TownPlayerRecord *move_state, ObjectPositi
 /* move_player_halfway_to_target.c */
 void move_player_halfway_to_target(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-/* move_player_toward_target_with_timer.c */
-
 /* step_perpendicular_to_input.c */
 void step_perpendicular_to_input(ObjectPosition *position_data);
 
 /* move_value_toward.c */
 s32 step_y_toward_fixed_target(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
-
-/* process_player_motion_state.c */
 
 /* start_random_radial_spawns.c */
 void start_random_radial_spawns(TownObjectRecord *record_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
@@ -64,7 +52,7 @@ void forward_player_motion_update(struct TownPlayerRecord *player, ObjectPositio
 
 void move_player_toward_target_with_timer(struct TownPlayerRecord *motion, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-void process_player_motion_state(TownPlayerRecord *player, ObjectPosition *forwardedArg1, struct SpriteFrameState *sprite);
+void restore_player_drawing_and_stand(TownPlayerRecord *player, ObjectPosition *forwardedArg1, struct SpriteFrameState *sprite);
 
 void initialize_player_motion_parameters(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 

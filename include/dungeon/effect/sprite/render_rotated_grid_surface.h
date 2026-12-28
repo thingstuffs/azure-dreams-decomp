@@ -2,6 +2,8 @@
 #include "sdk/libgte.h"
 #ifndef DUNGEON_OVL_7E67B800_H
 #define DUNGEON_OVL_7E67B800_H
+struct SpriteFrameState;
+struct ObjectPosition;
 #include "common.h"
 #include "shared/gpu_packets.h"
 #include "shared/game_work.h"
@@ -16,5 +18,5 @@ static __inline__ s32 from_end(s32 length, s32 position)
 /* Build a textured quad grid for each object in the linked list. */
 
 
-s32 render_rotated_grid_surface(DirectionalGridEffectBody *body);
+s32 render_rotated_grid_surface(DirectionalGridEffectBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 #endif

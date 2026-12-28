@@ -18,7 +18,7 @@
 #include "dungeon/level/map_cell_flags.h"
 
 /* Advance the command stream and update the object's direction, animation, and effects. */
-s32 advance_boss_command_stream(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
+s32 advance_selfi_command_stream(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 audio_param;
     s16 elapsed_ticks;
     s32 command;
@@ -69,61 +69,61 @@ s32 advance_boss_command_stream(ActorRecord *actor, ObjectPosition *position, Sp
     }
 
     angle = command_byte & 7;
-    obj_flags = obj->action_flags;
+    obj_flags = obj->creature.action_flags;
     angle <<= 9;
-    obj->facing = angle;
+    obj->creature.facing = angle;
     obj_flags |= ACTOR_ACTION_PENDING;
-    obj->action_flags = obj_flags;
+    obj->creature.action_flags = obj_flags;
     opcode = command & 0xF8;
 
     switch (opcode) {
     case 8:
         call_obj = obj;
-        advance_boss_actor_movement_state(call_obj, position, entity, call_obj);
+        choose_selfi_move(call_obj, position, entity, call_obj);
         result = 0;
         return result;
     case 0xC0:
         obj->action_phase = 0;
                         /* fall through */
     case 0xC8:
-        update_boss_timed_animation(call_obj, position, entity, obj);
+        update_selfi_hop(call_obj, position, entity, obj);
         break;
     case 0x10:
         old_anim = entity->frameTable;
-        anim = ghosh_direction_frames;
+        anim = ghosh_selfi_direction_frames;
         if (old_anim != anim) {
-            SELECT_VIEW_FRAMES(entity, anim, obj->facing);
+            SELECT_VIEW_FRAMES(entity, anim, obj->creature.facing);
         }
         break;
     case 0xF8:
         old_anim = entity->frameTable;
         anim = ghosh_command_f8_frames;
         if (old_anim != anim) {
-            SELECT_VIEW_FRAMES(entity, anim, obj->facing);
+            SELECT_VIEW_FRAMES(entity, anim, obj->creature.facing);
         }
         break;
     case 0xF0:
         old_anim = entity->frameTable;
         anim = ghosh_command_f0_frames;
         if (old_anim != anim) {
-            SELECT_VIEW_FRAMES(entity, anim, obj->facing);
+            SELECT_VIEW_FRAMES(entity, anim, obj->creature.facing);
         }
         break;
     case 0xE8:
         old_anim = entity->frameTable;
         anim = ghosh_command_e8_d8_frames;
         if (old_anim != anim) {
-            SELECT_VIEW_FRAMES(entity, anim, obj->facing);
+            SELECT_VIEW_FRAMES(entity, anim, obj->creature.facing);
             create_ghosh_pulunpa_actor(entity->tile_x, entity->tile_y,
                 position->z.w.i);
-            retain_spawn_resource(MONSTER_PULUNPA, 1);
+            retain_spawn_resource(MONSTER_PULUNPA, MONSTER_SLOT_FLOOR);
         }
         break;
     case 0xD8:
         old_anim = entity->frameTable;
         anim = ghosh_command_e8_d8_frames;
         if (old_anim != anim) {
-            SELECT_VIEW_FRAMES(entity, anim, obj->facing);
+            SELECT_VIEW_FRAMES(entity, anim, obj->creature.facing);
             entity->flags |= SPRITE_ANIM_PAUSED;
         }
         break;
@@ -135,14 +135,14 @@ s32 advance_boss_command_stream(ActorRecord *actor, ObjectPosition *position, Sp
         }
         break;
     case 0xE0:
-        anim = ghosh_direction_frames + 0x50;
+        anim = ghosh_selfi_direction_frames + 0x50;
         if (entity->frameTable != anim) {
-            SELECT_VIEW_FRAMES(entity, anim, obj->facing);
-            create_sprite_above_boss();
+            SELECT_VIEW_FRAMES(entity, anim, obj->creature.facing);
+            create_burst_above_selfi();
             audio_x = entity->tile_x;
             audio_y = entity->tile_y;
             audio_param = TILE_OTHER_SIDE_COUNT_MASK;
-            if (obj->flags1C & ACTOR_PLAYER_SIDE) {
+            if (obj->creature.state_flags & ACTOR_PLAYER_SIDE) {
                 audio_param = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             update_map_cell_flags_with_item_limit(audio_x, audio_y, audio_param);

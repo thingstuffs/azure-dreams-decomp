@@ -7,7 +7,7 @@
 #include "shared/object_node.h"
 
 /* Builds tile and draw-mode packets for each node and links enabled packets into the draw list. */
-s32 build_menu_line_tile_packets(MenuLineBody *first_node)
+s32 build_menu_line_tile_packets(MenuLineBody *first_node, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
 {
     GameWork *work;
     MenuLineBody *node;

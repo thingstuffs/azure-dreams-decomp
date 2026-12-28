@@ -26,7 +26,7 @@
 
 
 /* Applies an item effect, selects its amount, and displays the result. */
-s32 use_item_to_heal_hp(ActorRecord *actor, DungeonItemEntry *payload, s16 effect_arg) {
+s32 use_item_to_heal_or_raise_max_hp(ActorRecord *actor, DungeonItemEntry *payload, s16 effect_arg) {
     s16 effect_state;
     s32 amount;
     s16 remaining;
@@ -35,15 +35,15 @@ s32 use_item_to_heal_hp(ActorRecord *actor, DungeonItemEntry *payload, s16 effec
     u16 *kind_flags;
 
     effect_state = 0;
-    if (actor == dungeon_actor_ring_anchor) {
+    if (actor == dungeon_player_actor) {
         ((PlayerRecord *)actor)->pending_item_action = payload;
-        begin_deferred_item_action(actor, &view_reference_entity, &reference_tile_object, actor);
+        begin_player_eating(actor, &view_reference_entity, &reference_tile_object, actor);
         return 0;
     }
     if ((u32)actor < KSEG1_BASE) {
-        display_item_status_message(actor, payload, effect_arg);
-        kind_flags = entity_action_selectors;
-        if (feed_actor_restore_mp(actor, (kind_flags[actor->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+        show_item_feeding_or_hit_message(actor, payload, effect_arg);
+        kind_flags = species_feed_gains;
+        if (feed_actor_restore_mp(actor, (kind_flags[actor->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(actor, payload);
             return 1;
         }
@@ -53,42 +53,42 @@ s32 use_item_to_heal_hp(ActorRecord *actor, DungeonItemEntry *payload, s16 effec
     if (amount >= 0x100) {
         amount = 0xFF;
     }
-    actor->hp_delta = amount;
-    if (actor->hp == actor->max_hp) {
+    actor->creature.hp_delta = amount;
+    if (actor->creature.hp == actor->creature.max_hp) {
         effect_state = -1;
         if (payload->subtype == ITEM_MEDICINAL_HERB_MAX_HP) {
-            counter = actor->level_max_hp;
+            counter = actor->creature.level_max_hp;
             if (counter < 0xFFU) {
-                actor->level_max_hp = counter + 1;
-                apply_entity_effects(actor);
+                actor->creature.level_max_hp = counter + 1;
+                apply_entity_effects(&actor->creature);
             }
-            actor->hp_delta = 1;
+            actor->creature.hp_delta = 1;
             effect_state = 1;
         }
     } else {
-        remaining = actor->max_hp - actor->hp;
+        remaining = actor->creature.max_hp - actor->creature.hp;
         if (remaining < amount) {
             amount = remaining;
         }
-        actor->hp_delta = amount;
+        actor->creature.hp_delta = amount;
     }
 
-    if (cap_pending_actor_value_delta(actor) != 0) {
+    if (cap_hp_delta_at_max_hp(actor) != 0) {
         s32 display_mode;
 
         display_mode = POPUP_HP_RESTORED;
         if (effect_state > 0) {
             display_mode = POPUP_FLASHING | POPUP_HP_RESTORED;
         }
-        create_actor_value_popup(display_mode, actor, actor->hp_delta, 1);
+        create_actor_value_popup(display_mode, actor, actor->creature.hp_delta, 1);
     }
-    if (actor->flags14 & ACTOR_PARTY_MEMBER) {
+    if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
         message_handle = get_unused_text_buffer();
         if (effect_state > 0) {
-            clear_byte_and_advance(expand_text_control_codes(&healing_item_period[0], format_fullwidth_decimal(actor->hp_delta, expand_text_control_codes(&healing_item_full_hp_bonus_lead_text[0],
+            clear_byte_and_advance(expand_text_control_codes(&healing_item_period[0], format_fullwidth_decimal(actor->creature.hp_delta, expand_text_control_codes(&healing_item_full_hp_bonus_lead_text[0],
                 append_entity_display_text(actor, message_handle)))));
         } else if (effect_state == 0) {
-            clear_byte_and_advance(expand_text_control_codes(&healing_item_period[0], format_fullwidth_decimal(actor->hp_delta, expand_text_control_codes(&healing_item_recovery_lead_text[0],
+            clear_byte_and_advance(expand_text_control_codes(&healing_item_period[0], format_fullwidth_decimal(actor->creature.hp_delta, expand_text_control_codes(&healing_item_recovery_lead_text[0],
                 append_entity_display_text(actor, message_handle)))));
         } else {
             clear_byte_and_advance(expand_text_control_codes(&healing_item_fallback_message[0], message_handle));

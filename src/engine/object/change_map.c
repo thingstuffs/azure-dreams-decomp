@@ -56,7 +56,7 @@ void change_map(struct InputRecord *map_request)
     state->x_offset = map_request->x_offset;
     state->y_offset = map_request->y_offset;
     state->facing_angle = town_facing_angles[map_request->facing_index & 3];
-    state->alternate = map_request->alternate;
+    state->no_player = map_request->no_player;
     descriptor = map_request->descriptor;
     if (descriptor != 0) {
         if (state->scene_selector != SCENE_PLACE) {

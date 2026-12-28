@@ -13,21 +13,23 @@
 typedef struct Ent Ent;
 typedef struct Pos Pos;
 
-/* Reset the entity state and initialize the active dungeon actor. */
+/* Starts the frog's attack: aims it, records it and makes Koh the active actor.
+ * BUG: a confused Koh turns at random for the aim and once more here for the leap, so the frog can leap one way while
+ * a monster in the other direction, that of the aim, loses hit points. */
 s16 begin_actor_attack(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     body->action_state_flags |= PLAYER_ATTACK_JOINABLE;
-    prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
-    if (actor->flags1C & ACTOR_CONFUSED) {
-        actor->facing = actor->facing + (generate_random_value() & 0xE00);
+    prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
+    if (actor->creature.state_flags & ACTOR_CONFUSED) {
+        actor->creature.facing = actor->creature.facing + (generate_random_value() & 0xE00);
     }
     body->action_id = PLAYER_STATE_FROG_ATTACK;
     body->action_phase = 0;
     body->action_callback.handler = 0;
     g_dungeon_status.active_actor = actor;
     body->action_data.halves.high = 0;
-    process_unflagged_linked_entries_alt(actor->next_actor_header);
+    advance_party_turn_fractions(actor->creature.next_actor_header);
     append_packed_action_record(actor, LOG_ACTION_ATTACK, 0, 0);
-    if (check_action_available_without_nearby_actor() != 0) {
+    if (check_fast_turn_allowed() != 0) {
         g_dungeon_status.flags |= TURN_FAST;
     }
     return 0;

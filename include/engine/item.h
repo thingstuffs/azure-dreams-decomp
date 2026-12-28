@@ -9,20 +9,20 @@ struct DungeonItemEntry;
 struct ObjectNodeHeader;
 
 struct ActorRecord;
-const char *select_item_data(struct DungeonItemEntry *item, s32 *out_mode);
+const char *get_item_label_and_text_style(struct DungeonItemEntry *item, s32 *out_mode);
 
-/* Twenty-byte category record. Category 19 uses text_04 as the species name
- * and text_08 as its description; other categories select their text by state.
- * data is a runtime item-data slot in categories that allocate item state.
+/* Twenty-byte category record. Category 19 uses name as the species name
+ * and description as its description; other categories select their text by state.
+ * unidentified_name is a runtime item-data slot in categories that allocate item state.
  * The last two halfwords are selected by calc_item_value and its callback. */
 typedef struct ItemRecord {
     u16 flags; /* enum ItemRecordFlags; the monsters of category 19 use the bits for their menu commands */
     s16 icon_index;
-    const char *text_04;
-    const char *text_08;
-    void *data;
-    u16 value0;
-    u16 value1;
+    const char *name;
+    const char *description;
+    void *unidentified_name;
+    u16 base_buy_price;
+    u16 base_sell_price;
 } ItemRecord;
 
 /* ItemRecord.flags. */
@@ -41,8 +41,8 @@ enum ItemRecordFlags {
 typedef struct ShortItemRecord {
     u16 flags;
     s16 icon_index;
-    const char *text_04;
-    const char *text_08;
+    const char *name;
+    const char *description;
 } ShortItemRecord;
 
 /* Only occupied data slots participate in the category shuffle. */
@@ -62,7 +62,7 @@ enum ItemNameFormat {
 };
 
 /* Record format (+0) selects 20- versus 12-byte entries. Name format (+0x10)
- * independently selects the modifier/status text emitted by format_item_name.
+ * independently selects the modifier/status text emitted by format_item_amount_and_marks.
  * Unknown trailing bytes remain live/unknown, rather than claimed padding. */
 typedef struct ItemCategory {
     u8 record_format;
@@ -70,9 +70,9 @@ typedef struct ItemCategory {
     u8 count;
     u8 multiplier_index;
     const char *label;
-    s32 (*callback)(s32, void *, void *, void *);
+    s32 (*adjust_price)(s32, void *, void *, void *);
     /* UNION: record_format selects the arm: zero means `full` (20-byte ItemRecord entries), nonzero means `brief`
-     * (12-byte ShortItemRecord entries). select_item_data, lookup_item_category_mapped_value and
+     * (12-byte ShortItemRecord entries). get_item_label_and_text_style, lookup_item_category_mapped_value and
      * create_randomized_item_object test it and read this same pointer either way. */
     union {
         ItemRecord *full;
@@ -94,11 +94,11 @@ extern ItemRecord *monster_species_table[4];
 
 /* calc_item_value.c */
 s32 calc_item_value(struct DungeonItemEntry *item, s32 use_value1);
-s32 get_scaled_byte_value(struct DungeonItemEntry *item);
+s32 get_coin_value(struct DungeonItemEntry *item);
 
 /* create_item_label.c */
 void *create_item_label(struct DungeonItemEntry *item);
-void get_item_name_text(struct DungeonItemEntry *item, char *const *fallbacks);
+void submit_item_description_or_fallback(struct DungeonItemEntry *item, char *const *fallbacks);
 int is_lifted_familiar_item(struct DungeonItemEntry *item);
 
 /* create_item_view_for_entry.c */
@@ -111,7 +111,7 @@ void *decode_glyph_rectangle(void *dest, u8 item_code);
 void delete_items_and_reset_state(void);
 
 /* entry_del_t_item_w_ptr.c */
-void delete_negative_status_familiar_items(void);
+void delete_negative_town_slot_familiar_items(void);
 
 /* find_item_data_slot.c */
 int find_item_data_slot(int first_value, int second_value);
@@ -123,7 +123,7 @@ void free_item_data_slot(int first_value, int second_value);
 void shuffle_byte_array(u8 *bytes, s32 length);
 
 /* get_item_category_flags.c */
-s32 get_item_category_flags(struct DungeonItemEntry *item);
+s32 get_dungeon_item_identification_flags(struct DungeonItemEntry *item);
 
 /* get_item_data_record.c */
 ItemDataSlotRecord *get_item_data_record(int category, int item);
@@ -133,19 +133,19 @@ void *get_or_create_item_data(s32 category, s32 index);
 
 /* mark_and_release_record_pair.c */
 struct NodeRemovalCounter;
-void mark_and_release_record_pair(void *body, struct NodeRemovalCounter *counter);
+void update_node_removal_counter(void *body, struct NodeRemovalCounter *counter);
 
 /* open_view_alternate.c */
-struct ObjectNodeHeader *open_view_alternate(struct ObjectNodeHeader *owner, s32 item_index, struct DungeonItemEntry *item);
+struct ObjectNodeHeader *open_familiar_assignment_item_view(struct ObjectNodeHeader *owner, s32 item_index, struct DungeonItemEntry *item);
 
 /* open_view_default.c */
-struct ObjectNodeHeader *open_view_default(struct ObjectNodeHeader *owner, s32 item_index, struct DungeonItemEntry *item);
+struct ObjectNodeHeader *open_familiar_item_view(struct ObjectNodeHeader *owner, s32 item_index, struct DungeonItemEntry *item);
 
 /* open_view_primary.c */
 struct ObjectNodeHeader *open_view_primary(struct ObjectNodeHeader *owner, s32 item_index, struct DungeonItemEntry *item);
 
 /* open_view_secondary.c */
-struct ObjectNodeHeader *open_view_secondary(struct ObjectNodeHeader *owner, s32 item_index, struct DungeonItemEntry *item);
+struct ObjectNodeHeader *open_action_menu_item_view(struct ObjectNodeHeader *owner, s32 item_index, struct DungeonItemEntry *item);
 
 /* release_counted_entries.c */
 void release_counted_entries(void **entries, s32 count);
@@ -157,23 +157,23 @@ void release_null_terminated_entries(void **entries);
 /* resolve_familiar_slot_value.c */
 struct ActorRecord *resolve_familiar_slot_value(int index);
 
-/* selection_sort_elements.c */
+/* category_sort.c */
 void selection_sort_elements(u8 *base, s32 count, s32 size, s32 (*compar)(void *, void *));
 
 /* shuffle_category_item_data.c */
 void shuffle_category_item_data(s32 category);
 
 /* shuffle_enabled_item_categories.c */
-void shuffle_enabled_item_categories(void);
+void shuffle_item_data_within_categories(void);
 
 /* Functions and data declared for other files. */
 #include "shared/dungeon_item_entries.h"
-struct ActorRecord *resolve_item_record_slot_value(DungeonItemEntry *item);
+struct ActorRecord *get_familiar_item_actor(DungeonItemEntry *item);
 
 struct SpritePartTexture;
-s32 format_item_name(struct SpritePartTexture *glyphs, DungeonItemEntry *item);
+union CommandSlot *format_item_amount_and_marks(struct SpritePartTexture *glyphs, DungeonItemEntry *item);
 
-extern char item_name_suffix_buffer[0x40];
+extern char item_description_buffer[0x40];
 
 struct ItemDataSlotRecord;
 struct ItemDataSlotRecord *alloc_item_data_slot(s32 first_value, s32 second_value);

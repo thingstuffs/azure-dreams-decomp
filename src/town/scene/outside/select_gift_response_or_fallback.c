@@ -8,9 +8,9 @@ void *select_gift_response_or_fallback(SceneObjectSet *set, s32 entry_index, s32
     void *response;
 
     if (person_id != TOWN_PERSON_ISSAC) {
-        response = select_data_pointer_based_result();
+        response = select_response_by_tt_pad80();
     } else {
-        response = select_item_gift_response(set, entry_index, 0x1E);
+        response = give_gift_once_and_select_response(set, entry_index, 0x1E);
     }
     return response;
 }

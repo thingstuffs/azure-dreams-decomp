@@ -19,8 +19,9 @@ cover distances 1..4095, lengths 3..17 or an explicit count up to 256. A stream
 may split an instruction word; concatenation must not add alignment.
 
 The nearest-tie policy reproduces all four identified code streams exactly.
-Selecting the oldest tie changes the compressed bytes. Each production build
-checks the length and SHA-256 of the regenerated streams against retail. There is no token recipe,
+Selecting the oldest tie changes the compressed bytes. For every stream
+that is registered as `recompress`, each production build checks the hash of the input and
+compares the length and the bytes of the regenerated stream with retail. There is no token recipe,
 embedded retail payload, masked relocation or fallback to an imported stream.
 
 `make decoded-images` compiles complete C TUs at their attributed lineage
@@ -52,9 +53,9 @@ or a pointer in an owned string table identifies text through its first NUL.
 A gap of zero bytes that ends at the next four-byte boundary is alignment.
 The remaining data has unproved owners, including the byte at 0x083B and the
 aligned zero word at 0xEAAC. Checked against the retail image and the compiled
-objects: five of the twelve bytes (0x00A2 2, 0x083B 1, 0xE821 3, 0xE90F 1,
-0xEB03 1) are one-to-three byte gaps that end on a four-byte boundary but
-hold non-zero bytes, which reads as alignment fill with retail residue (0x00A2 0x76 0x69,
+objects: eight of the twelve bytes lie in five gaps (0x00A2 2, 0x083B 1, 0xE821 3,
+0xE90F 1, 0xEB03 1). Each gap ends on a four-byte boundary but
+holds non-zero bytes, which reads as alignment fill with retail residue (0x00A2 0x76 0x69,
 0x083B 0x0F, 0xE821 0x46 0x55 0x53, 0xE90F 0x2C, 0xEB03 0x45). The three trimmed ranges
 match their objects: the `.rodata` sections of `cache_item_links.c` (44 bytes,
 trimmed to 41), `cache_fusion_result.c` (16 to 15) and `cache_selection_panel.c`
@@ -67,8 +68,9 @@ of `cache_actor_records.c` at 0xEAB0; no object accounts for it. No binding
 changed. With extracted inputs present, the registry and
 build checks derive the table and compare every range. Compiled references must
 reach each text symbol. The table's pointer fields must relocate to its declared
-text bank and agree with the linked addresses in the decoded image. Regenerate the table
-with `python3 tools/decoded_images.py imports --image dungeon/menu_cache`.
+text bank and agree with the linked addresses in the decoded image. To regenerate the table
+run `python3 tools/decoded_images.py imports --image dungeon/menu_cache`. It prints
+the table: compare it with the old one before you replace that.
 
 The status template tables in town and the decoded menu have four matching
 slots. The decoded selector initializers use slots 1 and 2, and the
@@ -78,8 +80,9 @@ slot 1 through the status display loader.
 The stat panel placement resolves its status text call through the dungeon
 engine's `select_status_text` at 0x800A652C. At that address the town
 engine image contains an interior address of
-`initialize_enabled_scene_object`. The two stat panel homes retain that
-ordinary overlay call as an exception. Their encoded call address alone
+`create_owned_bicycle`. Two callers in the town engine, in
+`stat_panel.c` and `build_display_entry_string.c`, retain that ordinary overlay
+call as an exception. Their encoded call address alone
 supplies no town-side identity for the callee.
 
 Census and provenance
@@ -164,5 +167,6 @@ row motion. Its unchecked recipe reproduces all 43 functions in the paged menu u
 malformed inputs, resource-relative offsets, split alignment, scope selection,
 whole-TU extents and regenerated-container identity.
 
-Tools that inspect the loaded menu code use decoded offsets and check the
-section hashes in `config/decoded` first.
+Tools that inspect the loaded menu code use decoded offsets. The build checks the
+hash of each stream in `config/decoded`; the search for unreferenced routines
+checks the hash of the joined image.

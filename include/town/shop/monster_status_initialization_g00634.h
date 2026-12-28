@@ -14,7 +14,6 @@ void initialize_positioned_display_templates(ItemMenuPart *owner, StorageDisplay
                                              ItemMenuDisplayPosition *vector, s32 x, s32 y, s32 z);
 extern void reset_monster_status_links(struct ShopFirstCallbackObject *status);
 
-/* Functions defined in this file. */
 SpritePartCommand *get_monster_status_type_data(s32 index);
 void initialize_monster_status_state(ShopFirstCallbackObject *status, struct ActorRecord *actor, s32 type_id);
 void initialize_monster_status_object(ShopFirstCallbackObject *status, struct ActorRecord *actor, s32 resourceIndex, s32 positionX, s32 positionY, s32 positionZ);

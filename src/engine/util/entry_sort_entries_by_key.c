@@ -3,7 +3,7 @@
 #include "slus/data.h"
 #include "engine/audio/ram_block.h"
 
-/* Reserves space in the entry table and returns its offset, or -1 if it exceeds the limit. */
+/* Reserves a block of sound RAM and returns its address, or -1 if it would reach the limit. */
 s32 reserve_sound_ram_region(s32 size)
 {
     u8 initial_reserve_index;

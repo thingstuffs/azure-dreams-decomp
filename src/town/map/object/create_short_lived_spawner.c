@@ -37,7 +37,7 @@ s32 create_short_lived_spawner(ObjectPosition *source_motion, s16 state_48, s16 
         __builtin_memcpy(object_data, source_motion, sizeof(*object_data));
         object_state = NODE_BODY(object);
         object_state->timer = state_48;
-        object_state->count = state_4a;
+        object_state->attempts_minus_one = state_4a;
     }
     return 0;
 }

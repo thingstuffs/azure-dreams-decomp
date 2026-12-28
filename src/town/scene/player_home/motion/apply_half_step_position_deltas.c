@@ -7,7 +7,7 @@
 #include "town/scene/motion.h"
 #include "town/scene.h"
 
-/* Calls the active callback and adds signed half-deltas, rounded toward zero, to two target fields. */
+/* Puts the player's position plus half of the given deltas into the script variables. */
 void apply_half_step_position_deltas(SignedPair16 *deltas) {
     u16 first_delta;
     u16 second_delta;

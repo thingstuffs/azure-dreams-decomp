@@ -19,9 +19,9 @@
 #include "shared/audio_commands.h"
 
 /* Fades out an entity, then removes it and updates its tile flags. */
-void fade_remove_entity_and_update_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *visual_data, ActorRecord *entity) {
+void update_mandara_defeat(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *visual_data, ActorRecord *entity) {
     s32 entity_flags;
-    s32 tracked_entity;
+    ObjectNodeHeader *owner_node;
     s32 tile_x;
     s32 tile_y;
     s32 tile_mask;
@@ -34,7 +34,7 @@ void fade_remove_entity_and_update_tile(ActorRecord *body, ObjectPosition *unuse
         body->action_phase = ACTOR_FADE_DEFEAT_BEGIN;
                         /* fallthrough */
     case ACTOR_FADE_DEFEAT_BEGIN:
-        entity_flags = entity->flags14;
+        entity_flags = entity->creature.property_flags;
         if (entity_flags & ACTOR_PARTY_MEMBER) {
             if (!(entity_flags & ACTOR_STAND_IN)) {
                 announce_familiar_defeat(entity);
@@ -45,7 +45,7 @@ void fade_remove_entity_and_update_tile(ActorRecord *body, ObjectPosition *unuse
         visual_data->clut = -CLUT_ROWS(2);
                         /* fallthrough */
     case ACTOR_FADE_DEFEAT_FADE_OUT:
-        entity->flags1C |= ACTOR_NO_STATUS_TINT;
+        entity->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         body->action_timer--;
         if (body->action_timer <= 0) {
             if (visual_data->color.c.r >= 0x10U) {
@@ -66,10 +66,9 @@ void fade_remove_entity_and_update_tile(ActorRecord *body, ObjectPosition *unuse
             }
         }
 
-        tracked_entity = (s32)g_dungeon_status.pending_display_owner;
-        if (tracked_entity == (s32)NODE_HEADER(entity)) {
-            g_dungeon_status.pending_display_owner =
-                tracked_entity & ~DISPLAY_OWNER_BUSY;
+        owner_node = g_dungeon_status.pending_display_owner;
+        if (owner_node == NODE_HEADER(entity)) {
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
         distribute_experience_and_report_gains(entity);
         detach_record_and_update_slot_state(entity);
@@ -77,7 +76,7 @@ void fade_remove_entity_and_update_tile(ActorRecord *body, ObjectPosition *unuse
         tile_x = visual_data->tile_x;
         tile_y = visual_data->tile_y;
         tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-        if (entity->flags1C & ACTOR_PLAYER_SIDE) {
+        if (entity->creature.state_flags & ACTOR_PLAYER_SIDE) {
             tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);

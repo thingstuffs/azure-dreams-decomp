@@ -20,5 +20,5 @@ void card_dev_init_view_defaults(MenuDisplayNode *node, MenuDisplayBlock *main_c
     node->block->fields.x = -0xA0;
     node->block->fields.y = -0x48;
     node->block->fields.depth = 0x200;
-    node->block->fields.mode = 4;
+    node->block->fields.order = 4;
 }

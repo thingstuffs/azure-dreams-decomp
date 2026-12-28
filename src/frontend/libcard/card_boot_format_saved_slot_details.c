@@ -71,7 +71,7 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
     }
     assetSlot = panel->pointers[7];
     format_int_space_padded(recordBase[panel->selected_slot].saved_money, 0xA, textBuffer);
-    remap_flagged_string_bytes(textBuffer);
+    convert_string_digits_to_small_glyphs(textBuffer);
     asset3 = panel->text_buffers[3];
     build_positioned_text_glyphs(asset3, textBuffer, 1);
     assetSlot->display.draw_commands = asset3;
@@ -92,7 +92,7 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
     strcat(textBuffer, card_play_time_separator_text);
     format_int_zero_padded(scaledTime - (totalMinutes * 0x3C), 2, numberBuffer);
     strcat(textBuffer, numberBuffer);
-    remap_flagged_string_bytes(textBuffer);
+    convert_string_digits_to_small_glyphs(textBuffer);
     asset4 = panel->text_buffers[4];
     build_positioned_text_glyphs(asset4, textBuffer, 1);
     assetSlot->display.draw_commands = asset4;
@@ -105,7 +105,7 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
         boundedValue = displayValue;
     }
     format_int_space_padded(boundedValue, 3, textBuffer);
-    remap_flagged_string_bytes(textBuffer);
+    convert_string_digits_to_small_glyphs(textBuffer);
     asset5 = panel->text_buffers[5];
     build_positioned_text_glyphs(asset5, textBuffer, 1);
     assetSlot->display.draw_commands = asset5;
@@ -113,7 +113,7 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
     assetSlot->display.block->fields.y = 0x120;
     assetSlot = panel->pointers[10];
     format_int_space_padded(recordBase[panel->selected_slot].saved_building_total, 2, textBuffer);
-    remap_flagged_string_bytes(textBuffer);
+    convert_string_digits_to_small_glyphs(textBuffer);
     asset6 = panel->text_buffers[6];
     build_positioned_text_glyphs(asset6, textBuffer, 1);
     value = 0;

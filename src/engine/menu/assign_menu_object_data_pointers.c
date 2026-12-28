@@ -3,7 +3,8 @@
 #include "engine/menu.h"
 #include "slus/data.h"
 
-/* Set 17 objects' data pointers using table-selected groups and 12-byte entries. */
+/* Gives each selection row its vector: menu_object_pointer_order picks the group and the entry, 21 entries to a
+ * group. */
 void assign_menu_object_data_pointers(MenuSelectionWidgets *widgets, StorageVector **group_bases)
 {
     s32 object_index;

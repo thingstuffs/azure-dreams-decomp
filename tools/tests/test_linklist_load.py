@@ -1,6 +1,7 @@
 """No-region placements require exact load evidence and cannot bypass solved rowbase."""
 import hashlib
 import json
+import unittest
 from test_linklist import Fixture, image, HOME, COPY, K
 
 
@@ -89,3 +90,7 @@ class LoadAddress(Fixture):
         self.assertIsNone(self.vma(allow_legacy=True))
         with self.assertRaisesRegex(ValueError, "no checked load evidence"):
             self.vma()
+
+
+if __name__ == '__main__':
+    unittest.main()

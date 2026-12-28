@@ -4,6 +4,6 @@
 #include "common.h"
 
 /* Halfword updated flag at 0x80026428. */
-extern s16 rectangle_effect_updated;
+extern s16 pulsing_orb_part_updated;
 
 #endif

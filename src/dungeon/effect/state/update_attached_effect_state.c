@@ -19,7 +19,7 @@
 #include "shared/record_ptrs.h"
 #include "shared/spell_ids.h"
 /* Applies secondary spell and event-record effects, updating actor status, values, and displayed messages. */
-s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecord *caster)
+s32 apply_weapon_hit_effects(s16 tile_index, ActorRecord *target, ActorRecord *caster)
 {
     s16 blocked;
     s32 total;
@@ -32,7 +32,7 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
     DungeonItemEntry *equipped_item;
     s16 value;
     code = get_weapon_spell_id(tile_index);
-    total = target->hp + target->hp_delta;
+    total = target->creature.hp + target->creature.hp_delta;
     blocked = total < 1;
     if (code != 0) {
         switch (code) {
@@ -41,8 +41,8 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
         {
             if (!blocked) {
                 value = generate_random_value();
-                range = (dungeon_actor_ring_anchor->tail.player.attack_spell_variant >> 2) + 0x10;
-                if (roll_blind_effect(target, dungeon_actor_ring_anchor->tail.player.attack_spell_variant + 0x80, range + (value & 3)) != 0) {
+                range = (dungeon_player_actor->tail.player.attack_spell_variant >> 2) + 0x10;
+                if (roll_blind_effect(target, dungeon_player_actor->tail.player.attack_spell_variant + 0x80, range + (value & 3)) != 0) {
                     saved = get_unused_text_buffer();
                     text = expand_text_control_codes(dungeon_attached_effect_magic_blind_lead_message, saved);
                     text = append_entity_display_text(target, text);
@@ -56,10 +56,10 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
         case SPELL_DEOWALL:
         case SPELL_DEOMIRROR:
         {
-            if (!(blocked || (target->flags1C & ACTOR_PARALYZED))) {
+            if (!(blocked || (target->creature.state_flags & ACTOR_PARALYZED))) {
                 value = generate_random_value();
-                range = (dungeon_actor_ring_anchor->tail.player.attack_spell_variant >> 2) + 2;
-                if (roll_paralysis_effect(target, dungeon_actor_ring_anchor->tail.player.attack_spell_variant + 0x80, range + (value & 3)) != 0) {
+                range = (dungeon_player_actor->tail.player.attack_spell_variant >> 2) + 2;
+                if (roll_paralysis_effect(target, dungeon_player_actor->tail.player.attack_spell_variant + 0x80, range + (value & 3)) != 0) {
                     saved = get_unused_text_buffer();
                     text = expand_text_control_codes(dungeon_attached_effect_magic_paralyze_lead_message, saved);
                     text = append_entity_display_text(target, text);
@@ -73,7 +73,7 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
         }
     }
 
-    equipped_item = caster->weapon;
+    equipped_item = caster->creature.weapon;
 
     if (equipped_item == 0) {
         return 0;
@@ -85,19 +85,19 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
     switch (value) {
     case ITEM_LIFE_WAND:
     {
-        delta = -(target->hp_delta >> 3);
+        delta = -(target->creature.hp_delta >> 3);
 
         amount = delta;
         if (amount == 0) {
             return 0;
         }
-        caster->hp_delta += delta;
+        caster->creature.hp_delta += delta;
         create_actor_value_popup(POPUP_HP_RESTORED, caster, amount, 1);
         return 0;
     }
     case ITEM_PARALYZE_WAND:
     {
-        if (blocked || (target->flags1C & ACTOR_PARALYZED)) {
+        if (blocked || (target->creature.state_flags & ACTOR_PARALYZED)) {
             return 0;
         }
         if (roll_paralysis_effect(target, 8, 8) == 0) {
@@ -119,7 +119,7 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
         if (!blocked) {
             return 0;
         }
-        saved = &target->carried_item.subtype;
+        saved = &target->creature.carried_item.subtype;
         if (saved[1] != 0) {
             return 0;
         }
@@ -142,7 +142,7 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
             saved[3] = 0;
         }
         else {
-            target->carried_item.subtype = ITEM_GOLD_COIN;
+            target->creature.carried_item.subtype = ITEM_GOLD_COIN;
             saved[2] = random_dungeon_range_16(0x10, 0x18);
             saved[3] = 1;
         }
@@ -153,7 +153,7 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
         if (blocked) {
             return 0;
         }
-        if (get_entity_effect_value(target, STATUS_MAGIC_BIND) != 0) {
+        if (get_entity_effect_value(&target->creature, STATUS_MAGIC_BIND) != 0) {
             return 0;
         }
         if ((generate_random_value() & 7) != 0) {

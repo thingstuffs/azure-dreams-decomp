@@ -6,7 +6,7 @@
 #include "engine/node.h"
 #include "town/menu/object.h"
 
-/* Creates an object, copies its source data fields, and initializes its state. */
+/* Creates a town effect that shows a copy of the source sprite for five ticks. */
 void create_timed_effect_object(TownObjectRecord *owner, ObjectPosition *position, SpriteFrameState *source_sprite) {
     TownObjectRecord *objectState;
     ObjectNodeHeader *createdObject;

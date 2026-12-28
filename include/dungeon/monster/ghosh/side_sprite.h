@@ -6,7 +6,7 @@
 #include "dungeon/monster/ghosh.h"
 
 /* create_sprite_beside_actor fills this body and installs
- * lower_entity_in_timed_stages, which lowers the sprite in two timed stages
+ * raise_ghosh_side_sprite_in_stages, which raises the sprite in two timed stages
  * and then removes it; the sprite's source is the copied template. */
 typedef struct GhoshSideSpriteBody {
     u8 pad_00[0x12];
@@ -17,6 +17,6 @@ typedef struct GhoshSideSpriteBody {
     SpritePartTexture sprite_data;
 } GhoshSideSpriteBody;
 
-void lower_entity_in_timed_stages(GhoshSideSpriteBody *entity, ObjectPosition *position, SpriteFrameState *unused_sprite);
+void raise_ghosh_side_sprite_in_stages(GhoshSideSpriteBody *entity, ObjectPosition *position, SpriteFrameState *unused_sprite);
 
 #endif

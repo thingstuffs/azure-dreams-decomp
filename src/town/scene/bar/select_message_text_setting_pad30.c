@@ -9,14 +9,15 @@
 
 #include "town/data.h"
 
-/* Selects text by ID, setting event 0x948 for selector 12. */
+/* Returns the bar text for the person; Vivian's call also sets F_sbs32_pad30, and hunters get
+ * get_bar_milestone_reward. */
 char *select_message_text_setting_pad30(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
 {
     switch (person_id) {
     case TOWN_PERSON_BARTEN:
         return scene_choice_text;
     case TOWN_PERSON_OKAMI:
-        return bar_choice_eighteen_message;
+        return bar_okami_message;
     case TOWN_PERSON_VIVIAN:
         if (get_script_flag_mask(F_sbs32_pad30) == 0) {
             set_script_flag_bit(F_sbs32_pad30);
@@ -25,7 +26,7 @@ char *select_message_text_setting_pad30(struct SceneObjectSet *unused_set, s32 e
     case TOWN_PERSON_HUNTER_52:
     case TOWN_PERSON_HUNTER_53:
     case TOWN_PERSON_HUNTER_54:
-        return award_next_unearned_milestone(person_id);
+        return get_bar_milestone_reward(person_id);
     default:
         return scene_string_fallback;
     }

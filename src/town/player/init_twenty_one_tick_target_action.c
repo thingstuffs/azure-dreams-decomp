@@ -9,15 +9,15 @@
 
 
 /*
- * Selects target_countdown_direction_frames, clears town_action_reset_byte, and installs tick_countdown_and_initialize_target
+ * Selects target_countdown_direction_frames, clears town_action_reset_byte, and installs resume_player_dispatch_on_timeout
  * with count 0x15.
  */
 #include "town/player/action_initializers.h"
 #include "town/player.h"
 
-void init_twenty_one_tick_target_action(TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
+void start_twenty_one_tick_player_wait(TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(target_countdown_direction_frames, player, sprite);
     town_action_reset_byte[0] = 0;
-    player->sub_callback = &tick_countdown_and_initialize_target;
+    player->sub_callback = &resume_player_dispatch_on_timeout;
     player->timer = 0x15;
 }

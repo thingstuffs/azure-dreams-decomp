@@ -31,7 +31,7 @@ SpritePartTexture *decode_glyph_fields(SpritePartTexture *glyph, s32 code)
         glyph->height = 8;
     } else if (flags & GLYPH_FROM_TABLE) {
         /* BYTES: the four texture bytes are stored as one word; separate members give four stores. */
-        *(s32 *)&glyph->u0 = glyph_code_values[code_index];
+        *(s32 *)&glyph->u0 = packed_glyph_rectangles[code_index];
     }
 
     return glyph;

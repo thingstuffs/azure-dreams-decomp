@@ -8,7 +8,7 @@
 
 #include "town/scene/object/unlink_scene_list_node_api.h"
 
-/* Advance two accumulators and invoke handlers when flag 0x8000 is set. */
+/* Move Nico each call; once Nico is off the screen, set F_act_niko and remove Nico from the scene. */
 void advance_nico_reaction(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     position->x.v += WORLD_UNITS(4);
     position->y.v += 0x15555;

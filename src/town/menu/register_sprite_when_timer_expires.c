@@ -9,7 +9,8 @@
 
 
 
-/* Decrement the countdown and reset the record data and handler when it expires. */
+/* Count down; at zero draw the sprite again and hand over to unregister_sprite_when_timer_expires for 10 ticks, so
+ * that it blinks. */
 void register_sprite_when_timer_expires(TownObjectRecord *object) {
     s16 countdown;
 

@@ -3,14 +3,14 @@
 
 #include "engine/window.h"
 
-/* Decreases the state field at offset 0x08 by 0xA0, clamping below zero and advancing the handler. */
-void scroll_window_x_down_to_zero(WindowObjectBody *window) {
+/* Turns the window about x back by 0xA0, clamping below zero and advancing the handler. */
+void finish_rotating_window_in(WindowObjectBody *window) {
     WindowModel *updated_state;
 
-    window->head.draw.render.model->rotation_x -= 0xA0;
+    window->head.draw.render.model->rotation.vx -= 0xA0;
     updated_state = window->head.draw.render.model;
-    if (updated_state->rotation_x < 0) {
-        updated_state->rotation_x = 0;
+    if (updated_state->rotation.vx < 0) {
+        updated_state->rotation.vx = 0;
         window->handler = &await_window_signal;
     }
 }

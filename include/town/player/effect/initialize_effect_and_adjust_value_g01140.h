@@ -33,8 +33,6 @@ struct IntVector3;
 
 
 
-/* &D_800CFCEF in update_actor_effect_transition */
-
 
 
 extern s32 effect_init_height_offset[];
@@ -51,8 +49,6 @@ extern s32 effect_init_height_offset[];
 #include "slus.h"
 
 #include "town/player/action_object.h"
-
-/* Shared import declarations; data casts preserve each measured view. */
 
 
 #endif

@@ -8,10 +8,10 @@
 
 
 /* Runs the global handler and clears both record flags when bit 21 is set. */
-void cancel_beldo_effect_on_button(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
+void queue_beldo_script_on_second_pad_circle(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
     if (g_game_work.pressed_buttons & PAD_SECOND(PAD_CIRCLE)) {
         queue_pool_service_script(beldo_effect_pool_script);
-        actor->pending_turn_updates = 0;
+        actor->creature.pending_turn_updates = 0;
         body->action_phase = 0;
     }
 }

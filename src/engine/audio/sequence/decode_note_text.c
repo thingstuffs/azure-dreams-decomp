@@ -4,10 +4,11 @@
 #include "engine/text.h"
 #include "slus.h"
 #include "shared/sprite_part_command.h"
+#include "slus/display_commands.h"
 
-/* Decodes fullwidth text into a glyph list (one textured part command per visible glyph, its palette by style and its
- * offsets by column and row) and marks the last entry with flag 0x80; returns the list, or null when it is empty. */
-SpritePartTexture *decode_fullwidth_text(SpritePartTexture *entries, const char *text, s32 initial_style)
+/* Decodes fullwidth text into a glyph list (one textured part per visible glyph, placed by column and row), ending in
+ * SPRITE_PART_LAST; returns it, or null if empty. */
+CommandSlot *decode_fullwidth_text(SpritePartTexture *entries, const char *text, s32 initial_style)
 {
     SpritePartTexture *entry = entries;
     u8 *cursor = text;
@@ -70,5 +71,6 @@ SpritePartTexture *decode_fullwidth_text(SpritePartTexture *entries, const char 
     } else {
         first_entry = 0;
     }
-    return first_entry;
+    /* The glyphs are textured parts, one kind of the commands that a list may hold. */
+    return (CommandSlot *)first_entry;
 }

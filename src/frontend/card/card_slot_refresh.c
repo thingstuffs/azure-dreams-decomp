@@ -6,7 +6,7 @@
 #include "shared/object_node.h"
 #include "frontend/libcard/slot_list.h"
 
-/* Restore the slot window's frame tint and clear its selection marker text. */
+/* Dims the slot window's frame and removes its selection marker. */
 void card_boot_clear_slot_selection_marker(struct ObjectNodeHeader *object) {
     CardSlotWindow *window;
 
@@ -17,7 +17,7 @@ void card_boot_clear_slot_selection_marker(struct ObjectNodeHeader *object) {
     }
 }
 
-/* Runs three update routines on the data of a non-null object. */
+/* Clears the texts and display commands of a slot window and fills it again. */
 void card_boot_refresh_slot_window(struct ObjectNodeHeader *object) {
     struct CardSlotWindow *object_data;
 

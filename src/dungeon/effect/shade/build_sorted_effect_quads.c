@@ -10,7 +10,7 @@
 #include "sdk/libgpu_packets.h"
 
 /* Build and depth-sort quad primitives from the linked entries. */
-s32 build_sorted_effect_quads(RotatingFadeQuadBody *quad_entry) {
+s32 build_sorted_effect_quads(RotatingFadeQuadBody *quad_entry, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     GpuContext **state_table = &g_game_work.draw_buffer;
     PackedShadedQuadScratch *scratch = PACKED_SHADED_QUAD_SCRATCH;
     POLY_G4 *packet;
@@ -30,17 +30,17 @@ s32 build_sorted_effect_quads(RotatingFadeQuadBody *quad_entry) {
     do {
         packet = scratch->packet_cursor;
         scratch->packet_cursor = packet + 1;
-        scratch->vertices[0].xy = quad_entry->vertices[0].xy.word;
-        scratch->vertices[1].xy = quad_entry->vertices[1].xy.word;
-        scratch->vertices[2].xy = quad_entry->vertices[2].xy.word;
+        scratch->vertices[0].packed.xy = quad_entry->vertices[0].xy.word;
+        scratch->vertices[1].packed.xy = quad_entry->vertices[1].xy.word;
+        scratch->vertices[2].packed.xy = quad_entry->vertices[2].xy.word;
         corner3_xy = quad_entry->vertices[3].xy.word;
-        scratch->vertices[0].z = quad_entry->vertices[0].z;
-        scratch->vertices[1].z = quad_entry->vertices[1].z;
-        scratch->vertices[2].z = quad_entry->vertices[2].z;
-        scratch->vertices[3].xy = corner3_xy;
-        scratch->vertices[3].z = quad_entry->vertices[3].z;
-        depth_index = RotTransPers4((SVECTOR *)&scratch->vertices[0], (SVECTOR *)&scratch->vertices[1],
-                              (SVECTOR *)&scratch->vertices[2], (SVECTOR *)&scratch->vertices[3],
+        scratch->vertices[0].packed.z = quad_entry->vertices[0].z;
+        scratch->vertices[1].packed.z = quad_entry->vertices[1].z;
+        scratch->vertices[2].packed.z = quad_entry->vertices[2].z;
+        scratch->vertices[3].packed.xy = corner3_xy;
+        scratch->vertices[3].packed.z = quad_entry->vertices[3].z;
+        depth_index = RotTransPers4(&scratch->vertices[0].vector, &scratch->vertices[1].vector,
+                              &scratch->vertices[2].vector, &scratch->vertices[3].vector,
                               (s32 *)&packet->x0, (s32 *)&packet->x1,
                               (s32 *)&packet->x2, (s32 *)&packet->x3,
                               &scratch->depth_cue, &scratch->gte_flag) - 8;

@@ -10,9 +10,10 @@
 
 static void apply_actor_delta_and_cap_value(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-/* Starts ACTOR_STATE_RECOIL with directional frames when ready; otherwise applies the pending actor delta. */
-s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames) {
-    if (body->hp_delta > 0) {
+/* Applies a pending HP gain and returns 0; otherwise starts ACTOR_STATE_RECOIL, with the given frames unless
+ * paralyzed, and returns 1. */
+s32 apply_healing_or_begin_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames) {
+    if (body->creature.hp_delta > 0) {
         apply_actor_delta_and_cap_value(body, position, sprite, body);
         return 0;
     }
@@ -21,27 +22,24 @@ s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *posi
     body->action_phase = 0;
     body->action_callback.handler = NULL;
     if (direction_frames != 0) {
-        if (!(body->flags1C & ACTOR_PARALYZED)) {
+        if (!(body->creature.state_flags & ACTOR_PARALYZED)) {
             sprite->frameTable = direction_frames;
-            select_sprite_entry(sprite, *(direction_frames + VIEW_DIRECTION(body->facing)), 0);
+            select_sprite_entry(sprite, *(direction_frames + VIEW_DIRECTION(body->creature.facing)), 0);
         }
     }
     return 1;
 }
 
-/*
- * Applies the actor value delta, then caps byte 0x28 at the limit in byte 0x29; the first three
- * arguments are unused.
- */
+/* Applies the actor's hp_delta to its HP, then caps HP at max_hp; the first three arguments are unused. */
 static void apply_actor_delta_and_cap_value(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 limit;
 
     (void)body;
     (void)position;
     (void)sprite;
-    apply_clamped_actor_value_delta(actor);
-    limit = actor->max_hp;
-    if (limit < actor->hp) {
-        actor->hp = limit;
+    apply_actor_hp_delta(actor);
+    limit = actor->creature.max_hp;
+    if (limit < actor->creature.hp) {
+        actor->creature.hp = limit;
     }
 }

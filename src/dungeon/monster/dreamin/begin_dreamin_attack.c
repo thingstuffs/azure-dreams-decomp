@@ -14,7 +14,7 @@
 
 /* Update actor action state and select its directional animation. */
 void begin_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
 
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) &&
         (try_claim_dungeon_action_slot(actor) == 0) &&
@@ -25,18 +25,18 @@ void begin_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
 
         if (body->action_state_flags & DREAMIN_HYPNOSIS_CHOSEN) {
             body->action_id = DREAMIN_STATE_HYPNOSIS;
-            actor->accuracy = 0x10;
-            actor->attack_bonus = 0x10;
+            actor->creature.accuracy = 0x10;
+            actor->creature.attack_bonus = 0x10;
         } else {
             body->action_id = ACTOR_STATE_ATTACK;
-            actor->accuracy = ACCURACY_NORMAL;
-            actor->attack_bonus = 0;
+            actor->creature.accuracy = ACCURACY_NORMAL;
+            actor->creature.attack_bonus = 0;
         }
-        SELECT_VIEW_FRAMES(sprite, dreamin_direction_frames, actor->facing);
-        actor->pending_turn_updates--;
+        SELECT_VIEW_FRAMES(sprite, dreamin_direction_frames, actor->creature.facing);
+        actor->creature.pending_turn_updates--;
 
         if (body->action_id == ACTOR_STATE_ATTACK) {
-            prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
+            prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
         }
     }
 }

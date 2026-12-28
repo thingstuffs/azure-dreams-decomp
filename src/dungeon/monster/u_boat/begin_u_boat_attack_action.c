@@ -15,7 +15,7 @@
 void begin_u_boat_attack_action(ActorRecord *body, ObjectPosition *world_pos, SpriteFrameState *sprite, ActorRecord *actor)
 {
     if (body->tail.scratch.u_boat.submerged == 0) {
-        actor->movement_queue_state &= PATH_LENGTH_MASK;
+        actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
         if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
             apply_camera_offset_and_select_target(NODE_HEADER(actor), world_pos, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
             if (try_claim_dungeon_action_slot(actor) == 0) {
@@ -23,11 +23,11 @@ void begin_u_boat_attack_action(ActorRecord *body, ObjectPosition *world_pos, Sp
                 body->action_id = ACTOR_STATE_ATTACK;
                 body->action_phase = 0;
                 body->action_timer = 0;
-                actor->pending_turn_updates--;
+                actor->creature.pending_turn_updates--;
                 body->action_state_flags |= ACTION_NO_GRAVITY;
-                prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
-                actor->accuracy = ACCURACY_NORMAL;
-                actor->attack_bonus = 0;
+                prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
+                actor->creature.accuracy = ACCURACY_NORMAL;
+                actor->creature.attack_bonus = 0;
                 return;
             }
         }

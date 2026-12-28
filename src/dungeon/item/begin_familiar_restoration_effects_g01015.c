@@ -27,11 +27,11 @@ s32 begin_familiar_restoration_effects(void)
     }
 
     for (slot = 0; slot < 2; slot++) {
-        object = dungeon_actor_ring_anchor->tail.player.familiars[slot];
+        object = dungeon_player_actor->tail.player.familiars[slot];
         if (object != 0) {
             linked_object = NODE_HEADER(object)->sprite;
             create_familiar_restoration_effect(linked_object->tile_x, linked_object->tile_y,
-                          object->ground_height);
+                          object->creature.ground_height);
         }
     }
 
@@ -39,7 +39,8 @@ s32 begin_familiar_restoration_effects(void)
 }
 
 struct DroppedObjectMotionBody;
-/* Dispatches a target action according to its type and address. */
+/* Uses the recovery circle item: starts the circle that restores familiars. A monster eats it instead, and thrown it
+ * attacks. */
 s32 use_item_to_restore_familiars(ActorRecord *target, DungeonItemEntry *action_id, s16 action_type,
     struct DroppedObjectMotionBody *action_arg) {
     SpriteFrameState *target_data;
@@ -47,14 +48,14 @@ s32 use_item_to_restore_familiars(ActorRecord *target, DungeonItemEntry *action_
     if (action_type == 0xD) {
         return resolve_item_attack(action_id, action_arg);
     }
-    if (target == dungeon_actor_ring_anchor) {
+    if (target == dungeon_player_actor) {
         ((PlayerRecord *)target)->pending_item_action = action_id;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, 0);
         return 0;
     }
     if ((u32)target < KSEG1_BASE) {
         display_actor_item_status_message(target, action_id);
-        if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & FEED_GAIN_MASK, action_id) == 0) {
+        if (feed_actor_restore_mp(target, species_feed_gains[target->creature.species] & FEED_GAIN_MASK, action_id) == 0) {
             place_actor_item(target, action_id);
             return 1;
         }
@@ -62,7 +63,7 @@ s32 use_item_to_restore_familiars(ActorRecord *target, DungeonItemEntry *action_
     } else {
         target_data = NODE_HEADER(target)->sprite;
         if (create_five_point_effect(target_data->tile_x, target_data->tile_y,
-            target->ground_height, full_recovery_circle_sprite_sources, 0x2800, 0x802020, begin_familiar_restoration_effects) == 0) {
+            target->creature.ground_height, full_recovery_circle_sprite_sources, 0x2800, 0x802020, begin_familiar_restoration_effects) == 0) {
             return 0;
         }
         display_formatted_context_message(full_recovery_circle_message);
@@ -71,11 +72,12 @@ s32 use_item_to_restore_familiars(ActorRecord *target, DungeonItemEntry *action_
     return 1;
 }
 
-/* Updates a three-stage visual effect, restoring objects and fading the rendered effect. */
+/* Grows the sprite, then restores both of the player's familiars (attack, defense, statuses, HP, MP), circles
+ * particles around it and fades out. */
 void update_familiar_restoration_effect(FamiliarRestorationBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 object_index;
     s32 step_index;
-    s16 mode = body->mode;
+    s16 mode = body->phase;
     s16 reset_marker;
     u16 grow_angle;
     u16 fade_angle;
@@ -86,41 +88,41 @@ void update_familiar_restoration_effect(FamiliarRestorationBody *body, ObjectPos
     switch (mode) {
     case 0:
         effect_scale = sprite->scale_x;
-        effect_scale += (0x800 - effect_scale) / body->count;
+        effect_scale += (0x800 - effect_scale) / body->ticks_left;
         sprite->scale_x = effect_scale;
         sprite->scale_y = effect_scale;
 
-        body->count--;
-        if (body->count > 0)
+        body->ticks_left--;
+        if (body->ticks_left > 0)
             return;
 
         object_index = 0;
         reset_marker = 0xff;
         while (object_index < 2) {
-            object_entry = dungeon_actor_ring_anchor->tail.player.familiars[object_index];
+            object_entry = dungeon_player_actor->tail.player.familiars[object_index];
             if (object_entry != NULL) {
                 object = object_entry;
-                object->current_attack = object->base_attack;
-                object->current_defense = object->base_defense;
+                object->creature.current_attack = object->creature.base_attack;
+                object->creature.current_defense = object->creature.base_defense;
                 for (step_index = 1; step_index < 0x21; step_index++) {
-                    clear_slots_of_type(object, step_index);
+                    end_actor_status_effects(object, step_index);
                 }
-                object->hp_delta = reset_marker;
-                object->flags1C &= ~(ACTOR_OUT_OF_ACTION | ACTOR_STATUS_MASK | ACTOR_MP_EMPTY);
-                cap_pending_actor_value_delta(object);
-                object->mp_fraction = reset_marker;
-                object->mp = object->max_mp;
-                apply_entity_effects(object);
+                object->creature.hp_delta = reset_marker;
+                object->creature.state_flags &= ~(ACTOR_OUT_OF_ACTION | ACTOR_STATUS_MASK | ACTOR_MP_EMPTY);
+                cap_hp_delta_at_max_hp(object);
+                object->creature.mp_fraction = reset_marker;
+                object->creature.mp = object->creature.max_mp;
+                apply_entity_effects(&object->creature);
             }
             object_index += 1;
         }
 
-        body->count = 8;
-        body->mode += 1;
+        body->ticks_left = 8;
+        body->phase += 1;
         return;
 
     case 1:
-        body->particle_height += (0xc0 - body->particle_height) / body->count;
+        body->particle_height += (0xc0 - body->particle_height) / body->ticks_left;
         for (step_index = 0; step_index < 4; step_index++) {
             grow_angle = body->orbit_angle + 0x100;
             body->orbit_angle = grow_angle;
@@ -128,21 +130,21 @@ void update_familiar_restoration_effect(FamiliarRestorationBody *body, ObjectPos
                           body->particle_height, body->angle_delta, 0x802020,
                           body->orbit_radius_shift);
         }
-        body->count--;
-        if (body->count > 0)
+        body->ticks_left--;
+        if (body->ticks_left > 0)
             return;
-        body->count = 4;
-        body->mode += 1;
+        body->ticks_left = 4;
+        body->phase += 1;
         return;
 
     case 2:
-        body->particle_height -= body->particle_height / body->count;
+        body->particle_height -= body->particle_height / body->ticks_left;
         sprite->color.c.r = (sprite->color.c.r -
-            (sprite->color.c.r / body->count));
+            (sprite->color.c.r / body->ticks_left));
         sprite->color.c.g = (sprite->color.c.g -
-            (sprite->color.c.g / body->count));
+            (sprite->color.c.g / body->ticks_left));
         sprite->color.c.b = (sprite->color.c.b -
-            (sprite->color.c.b / body->count));
+            (sprite->color.c.b / body->ticks_left));
         for (step_index = 0; step_index < 4; step_index++) {
             fade_angle = body->orbit_angle + 0x100;
             body->orbit_angle = fade_angle;
@@ -150,8 +152,8 @@ void update_familiar_restoration_effect(FamiliarRestorationBody *body, ObjectPos
                           body->particle_height, body->angle_delta, 0x802020,
                           body->orbit_radius_shift);
         }
-        body->count--;
-        if (body->count > 0)
+        body->ticks_left--;
+        if (body->ticks_left > 0)
             return;
         NODE_MARK_REMOVE(body);
 
@@ -179,7 +181,7 @@ void *create_familiar_restoration_effect(s32 tile_x, s32 tile_y, s32 z) {
         render_state->color.word = COLOR_NEUTRAL;
         render_state->depth_bias = 8;
         object_state = NODE_BODY(object);
-        object_state->count = 8;
+        object_state->ticks_left = 8;
         object_state->orbit_radius_shift = 7;
     }
     return object;

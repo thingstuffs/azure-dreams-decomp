@@ -6,10 +6,7 @@
 #include "dungeon/effect.h"
 #include "dungeon/item/effect.h"
 
-/*
- * Transforms and queues each linked mesh using its payload kind, follows the chain headers, and
- * returns zero at the end.
- */
+/* Queues the mesh of every object in a linked chain for drawing, using each sprite's depth bias. Returns 0. */
 s32 draw_linked_mesh_chain(OrbitingTeleportEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *next;
     do {

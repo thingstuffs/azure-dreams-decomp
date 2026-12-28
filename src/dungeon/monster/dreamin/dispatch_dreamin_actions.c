@@ -51,11 +51,11 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
         return;
     }
 
-    if (actor->mp == 0) {
-        advance_actor_pending_action(body, position, sprite, actor);
+    if (actor->creature.mp == 0) {
+        begin_actor_out_of_mp(body, position, sprite, actor);
     } else {
-        initial_flags = actor->flags1C;
-        actor->flags1C = initial_flags & ~ACTOR_ASLEEP;
+        initial_flags = actor->creature.state_flags;
+        actor->creature.state_flags = initial_flags & ~ACTOR_ASLEEP;
 
         if ((dungeon_status->flags & TURN_ACTORS_CHOOSE) == 0) {
             if (initial_flags & ACTOR_PUSH_PENDING) {
@@ -65,35 +65,35 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
 
             if (body->action_id != ACTOR_STATE_NO_OP) {
                 if (sprite->frameTable != dreamin_direction_frames) {
-                    SELECT_VIEW_FRAMES(sprite, dreamin_direction_frames, actor->facing);
+                    SELECT_VIEW_FRAMES(sprite, dreamin_direction_frames, actor->creature.facing);
                 }
                 body->action_id = ACTOR_STATE_NO_OP;
             }
 
             body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
 
-            if (actor->hp_delta != 0) {
-                if (begin_ready_actor_directional_action(body, position, sprite, dreamin_frame_set_1) != 0) {
+            if (actor->creature.hp_delta != 0) {
+                if (apply_healing_or_begin_recoil(body, position, sprite, dreamin_hurt_direction_frames) != 0) {
                     return;
                 }
             }
 
-            if (actor->flags1C & ACTOR_LIFTED) {
-                begin_actor_move_to_target_facing(body, position, sprite, actor);
+            if (actor->creature.state_flags & ACTOR_LIFTED) {
+                begin_carried_actor_state(body, position, sprite, actor);
                 update_carried_monster(body, position, sprite, actor);
                 return;
             }
 
             if (can_entity_gain_level(actor) != 0) {
-                process_selected_actor_record(body, position, sprite, actor);
+                apply_pending_actor_level_up(body, position, sprite, actor);
             }
         }
 
         result = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
         sprite->room_index = result;
 
-        if (actor->pending_turn_updates > 0) {
-            if (actor->flags1C & ACTOR_PARALYZED) {
+        if (actor->creature.pending_turn_updates > 0) {
+            if (actor->creature.state_flags & ACTOR_PARALYZED) {
                 update_actor_status_and_mp(actor);
                 return;
             }
@@ -103,9 +103,9 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
                 return;
             }
 
-            if ((actor->action_flags & ACTOR_ACTION_PENDING) == 0) {
+            if ((actor->creature.action_flags & ACTOR_ACTION_PENDING) == 0) {
                 if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-                    if (check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+                    if (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                         return;
                     }
                 }
@@ -113,21 +113,21 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
                 if (resolve_monster_turn_choice(body, position, sprite, 0) == 0) {
                     return;
                 }
-                actor->action_flags |= ACTOR_ACTION_AUTOMATIC;
-                if ((actor->action_flags & ACTOR_ACTION_PENDING) == 0) {
+                actor->creature.action_flags |= ACTOR_ACTION_AUTOMATIC;
+                if ((actor->creature.action_flags & ACTOR_ACTION_PENDING) == 0) {
                     choose_monster_move(body, position, sprite, actor);
                     return;
                 }
             }
 
-            action_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
+            action_kind = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (action_kind) {
             case TURN_ACTION_SPECIAL:
                 body->action_state_flags |= DREAMIN_HYPNOSIS_CHOSEN;
                                         /* fallthrough */
             case TURN_ACTION_ATTACK:
-                if ((actor->flags1C & ACTOR_PLAYER_SIDE) &&
-                    ((actor->action_flags & ACTOR_ACTION_CODE_MASK) == TURN_ACTION_ATTACK)) {
+                if ((actor->creature.state_flags & ACTOR_PLAYER_SIDE) &&
+                    ((actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) == TURN_ACTION_ATTACK)) {
                     body->action_state_flags &= ~DREAMIN_HYPNOSIS_CHOSEN;
                 }
                 if (try_dreamin_attack(body, position, sprite, actor) != 0) {
@@ -143,7 +143,7 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
                     sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
                 player = primary_actor_record;
-                actor->facing = result;
+                actor->creature.facing = result;
                 if (player->action_id == ACTOR_STATE_ATTACK) {
                     begin_actor_spell_action(body, position, sprite, dreamin_spell_direction_frames, dispatch_dreamin_actions);
                     return;
@@ -168,7 +168,7 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
             }
         }
 
-        flags = actor->flags1C;
+        flags = actor->creature.state_flags;
         if ((flags & ACTOR_PLAYER_SIDE) == 0) {
             entry_index = (s8)result;
             if (entry_index >= 0) {
@@ -178,13 +178,13 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
             if (entry_index < 0 ||
                 !(entry->flags & ROOM_HOLY_BEAM)) {
                 if ((flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED)) == 0) {
-                    if (test_neighbor_position_relation(
+                    if (are_tiles_adjacent_no_cross_room_diagonal(
                             sprite->tile_x, sprite->tile_y,
                             reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                         result = get_rounded_facing_and_rounding_flag(
                             sprite->tile_x, sprite->tile_y,
                             reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
-                        actor->facing = result;
+                        actor->creature.facing = result;
                     }
                 }
             }
@@ -198,7 +198,7 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
         }
     }
     if (sprite->frameTable != dreamin_direction_frames) {
-        SELECT_VIEW_FRAMES(sprite, dreamin_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, dreamin_direction_frames, actor->creature.facing);
     }
 }
 

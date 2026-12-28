@@ -14,7 +14,7 @@ extern u8 equip_bag_full_suffix_text[];
 #include "dungeon/system.h"
 #include "engine/graphics.h"
 #include "slus.h"
-extern u8 item_suffix_strings_crystal_bell_loupe[];
+extern u8 weapon_cannot_equip_suffix_text[];
 extern u8 weapon_attack_bonus_table[];
 extern u8 weapon_accuracy_table[];
 extern u8 wand_attack_bonus_table[];

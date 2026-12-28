@@ -33,7 +33,7 @@ enum WeadogSpellPhase {
 /* Updates an actor action through targeting, particle effects, and recovery. */
 /* Starts a targeted spell, emits three randomly colored offset effects per casting tick, then restores
  * idle and status. */
-void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 use_player_target;
     s32 particle_count;
     s32 offset_z;
@@ -48,56 +48,56 @@ void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, Spr
     u16 sprite_flags;
     u16 raw_kind;
     u8 state;
-    u8 *action_data;
+    ActorAbility *ability;
     ObjectNodeHeader *particle_origin;
 
     state = body->action_phase;
     use_player_target = 0;
     switch (state) {
     case WEADOG_SPELL_CAST:
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            raw_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            raw_kind = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (raw_kind) {
             case TURN_ACTION_COMBINED_3:
                 use_player_target = 1;
                 /* fall through */
             case TURN_ACTION_ABILITY_3:
-                action_data = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
                 use_player_target = 1;
                 /* fall through */
             case TURN_ACTION_ABILITY_2:
-                action_data = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
                 use_player_target = 1;
                 /* fall through */
             case TURN_ACTION_ABILITY_1:
-                action_data = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                action_data = 0;
+                ability = 0;
                 break;
             }
         } else {
-            action_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
+            action_kind = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (action_kind) {
             case TURN_ACTION_ABILITY_3:
-                action_data = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_ABILITY_2:
-                action_data = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_ABILITY_1:
-                action_data = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                action_data = 0;
+                ability = 0;
                 break;
             }
         }
-        if (*action_data != 0) {
+        if (ability->id != 0) {
 
             direction = body->action_state_flags;
             direction &= ~ACTION_SPELL_RELEASED;
@@ -107,38 +107,38 @@ void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, Spr
                 u8 facing;
 
                 target_owner = primary_actor_record;
-                actor->target = target_owner;
+                actor->creature.target = target_owner;
 
                 target_sprite = NODE_HEADER(target_owner)->sprite;
                 facing = target_sprite->tile_x;
-                actor->target_tile_x = facing;
+                actor->creature.target_tile_x = facing;
                 facing = target_sprite->tile_y;
-                actor->target_tile_y = facing;
-            } else if (spell_definitions[*action_data].kind == SPELL_AIM_TARGET) {
-                target_owner = actor->target;
+                actor->creature.target_tile_y = facing;
+            } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
+                target_owner = actor->creature.target;
                 if (target_owner != 0) {
                     u8 facing;
 
                     target_sprite = NODE_HEADER(target_owner)->sprite;
                     facing = target_sprite->tile_x;
-                    actor->target_tile_x = facing;
+                    actor->creature.target_tile_x = facing;
                     facing = target_sprite->tile_y;
-                    actor->target_tile_y = facing;
+                    actor->creature.target_tile_y = facing;
                 }
             } else {
 
-                actor->target = scan_actor_along_heading(
+                actor->creature.target = scan_actor_along_heading(
                     actor,
                     sprite->tile_x,
                     sprite->tile_y,
-                    actor->facing,
+                    actor->creature.facing,
                     SPELL_CAST_SCAN_TILES);
 
-                actor->target_tile_x = abs(actor->target_tile_x);
-                actor->target_tile_y = abs(actor->target_tile_y);
+                actor->creature.target_tile_x = abs(actor->creature.target_tile_x);
+                actor->creature.target_tile_y = abs(actor->creature.target_tile_y);
             }
 
-            if (create_actor_spell_effect(actor, action_data, use_player_target, &body->action_state_flags) == 0) {
+            if (create_actor_spell_effect(actor, ability, use_player_target, &body->action_state_flags) == 0) {
                 return;
             }
             body->action_phase++;
@@ -150,10 +150,10 @@ void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, Spr
         g_dungeon_status.active_actor = 0;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
-        actor->pending_turn_updates--;
+        actor->creature.pending_turn_updates--;
         body->action_callback.handler = dispatch_monster_actions_with_special;
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case WEADOG_SPELL_WAIT_CD:
@@ -239,10 +239,10 @@ void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, Spr
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
-        if (sprite->frameTable != weadog_frame_set_3) {
-            sprite->frameTable = weadog_frame_set_3;
-            direction = VIEW_DIRECTION(actor->facing);
-            select_sprite_entry(sprite, weadog_frame_set_3[direction], 0);
+        if (sprite->frameTable != weadog_idle_direction_frames) {
+            sprite->frameTable = weadog_idle_direction_frames;
+            direction = VIEW_DIRECTION(actor->creature.facing);
+            select_sprite_entry(sprite, weadog_idle_direction_frames[direction], 0);
         }
         if (g_dungeon_status.active_actor != 0) {
             return;
@@ -251,9 +251,9 @@ void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, Spr
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->action_callback.handler = dispatch_monster_actions_with_special;
         advance_status_timers(actor);
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->pending_turn_updates--;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.pending_turn_updates--;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
     }
 }

@@ -31,10 +31,10 @@ static inline void *read_script_address(const u8 *operand) {
 void copy_window_rect(RECT *dest, const MessageWindowImage *image);
 
 /* widen_script_state_pair.c */
-void widen_script_state_pair(void);
+void copy_window_position_to_script_vars(void);
 
 /* store_script_state_pair.c */
-void store_script_state_pair(s16 column, s16 row);
+void set_script_window_column_and_row(s16 column, s16 row);
 
 /* vm_op_add_values.c */
 void script_add(struct MessageWindow *window);
@@ -173,10 +173,10 @@ void script_set_text_speed(struct MessageWindow *window);
 void script_compare(struct MessageWindow *window);
 
 /* vm_op_set_entry_byte.c */
-void script_set_sound_entry_byte(struct MessageWindow *parser);
+void script_set_speaker_resource(struct MessageWindow *parser);
 
 /* vm_op_set_entry_byte_pair.c */
-void script_set_sound_entry_bytes(struct MessageWindow *parser);
+void script_set_speaker_resource_and_fallback(struct MessageWindow *parser);
 
 /* vm_op_set_flag_bit.c */
 void script_set_flag(struct MessageWindow *window);

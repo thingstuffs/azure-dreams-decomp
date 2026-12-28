@@ -17,11 +17,11 @@ void anyone_now_ang_get(s32 object_slot) {
     u16 angle;
 
     if (object_slot != 0) {
-        entry = object_index_slots[object_slot].object;
+        entry = object_index_slots[object_slot].node;
         if (entry != 0) {
             void *data = NODE_BODY(entry);
             if (object_slot == 1 && entry->update_callback != update_object_position_or_cleanup &&
-                entry->update_callback != update_object_motion_and_flags) {
+                entry->update_callback != update_person_state_and_facing_sprite) {
                 TownPlayerRecord *player = data;
                 angle = player->facing;
             } else {

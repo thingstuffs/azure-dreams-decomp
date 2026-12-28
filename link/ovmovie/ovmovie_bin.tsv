@@ -1,120 +1,26 @@
-#{"a":0,"d":{"c":"ovmovie","e":"Physical container root; no runtime address asserted.","i":"ovmovie/ovmovie_bin","n":3145728,"o":0,"p":["788f7a54afae7122504420cb4471d635a71e1ea4b97606fc7eb90e5534b05e4e","a587cfbe35f4dbb2d7c15b0db0ec7486295e3e4f5a3bf1821347800dd964f46e","LL6 B13 census replay and retained TU entries sha256:7655fdde21b9be80f8ac883bd78b8ffef96bbc29d50b8ff0e820a1d50ba66b8f"],"t":[5516,880,0,15617,2926291,195705,1719],"v":null},"p":[{"type":"compiled data"},{"type":"typing pending"},{},{"census_label":"proven_code"},{"census_label":"library_code"},{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: audit+noncode_confirmed"},{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: sliver_between_noncode","hash_size":16},{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: format:sjis"},{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: format:ascii","hash_size":16}],"s":"azure-clean.bytemap.tsv.v1","z":1}
+#{"a":0,"d":{"c":"ovmovie","e":"Physical container root; no runtime address asserted.","i":"ovmovie/ovmovie_bin","n":3145728,"o":0,"p":["788f7a54afae7122504420cb4471d635a71e1ea4b97606fc7eb90e5534b05e4e","a587cfbe35f4dbb2d7c15b0db0ec7486295e3e4f5a3bf1821347800dd964f46e","LL6 B13 census replay and retained TU entries sha256:7655fdde21b9be80f8ac883bd78b8ffef96bbc29d50b8ff0e820a1d50ba66b8f"],"t":[3628,2808,0,70256,2873625,195408,3],"v":null},"p":[{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: audit+noncode_confirmed"},{},{"census_label":"proven_code"},{"census_label":"library_code"},{"type":"typing pending"},{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: format:sjis"},{"census_label":"proven_data","extractor":"container-slice-v1","format":"census data slice: format:ascii","hash_size":16}],"s":"azure-clean.bytemap.tsv.v1","z":1}
 o	n	k	r	h	x
-"0x0"	60	d	Compiled data allocation within its reviewed image		0
-60	96	d	census:noncode:decode		1
-"0x9c"	13	d	Compiled data allocation within its reviewed image		0
-169	3	u	census:unknown		2
-172	5516	r	census:c_row		3
-5688	4	d	census:noncode:decode		1
-5692	880	r	census:reg_sdk_asm		4
-6572	60	p	census:zero_fill>=16		2
-6632	219	d	census:noncode:decode		1
-"0x1ac3"	21	d	Compiled data allocation within its reviewed image		0
-6872	2219	d	census:noncode:decode		1
-9091	261	p	census:zero_fill>=16		2
-9352	44	d	census:noncode:decode		1
-9396	28	u	census:unknown		2
-9424	116	d	census:noncode:decode		1
-9540	12	d	census:neighbour:noncode_typing_pending		1
-9552	244	d	census:noncode:decode		1
-9796	36	u	census:unknown		2
-9832	1308	d	census:noncode:decode		1
-11140	68	u	census:unknown		2
-11208	64	d	census:noncode:decode		1
-11272	64	u	census:unknown		2
-11336	6976	d	census:noncode:decode		1
-18312	48	u	census:unknown		2
-18360	16	d	census:noncode:decode		1
-18376	32	u	census:unknown		2
-18408	5024	d	census:noncode:decode		1
-23432	16	u	census:unknown		2
-23448	16	d	census:noncode:decode		1
-23464	32	u	census:unknown		2
-23496	64	d	census:noncode:decode		1
-23560	32	u	census:unknown		2
-23592	352	d	census:noncode:decode		1
-23944	256	u	census:unknown		2
-24200	2896	d	census:noncode:decode		1
-27096	12	d	census:neighbour:noncode_typing_pending		1
-27108	244	d	census:noncode:decode		1
-27352	12	d	census:neighbour:noncode_typing_pending		1
-27364	1780	d	census:noncode:decode		1
-29144	12	d	census:neighbour:noncode_typing_pending		1
-29156	244	d	census:noncode:decode		1
-29400	12	d	census:neighbour:noncode_typing_pending		1
-29412	164	d	census:noncode:decode		1
-29576	32	u	census:unknown		2
-29608	32	d	census:noncode:decode		1
-29640	8	d	census:neighbour:noncode_typing_pending		1
-29648	184	d	census:noncode:decode		1
-29832	64	u	census:unknown		2
-29896	704	d	census:noncode:decode		1
-30600	512	u	census:unknown		2
-31112	80	d	census:noncode:decode		1
-31192	12	d	census:neighbour:noncode_typing_pending		1
-31204	244	d	census:noncode:decode		1
-31448	12	d	census:neighbour:noncode_typing_pending		1
-31460	27932	d	census:noncode:decode		1
-59392	984	a	census:audit+noncode_confirmed	a58400d923ca460987c0d0e867147b217ebc74e531456be3b1e72d3b223a80dd	5
-60376	12	a	census:neighbour:proven_data	4df79478eb4644ae7be1c40d68c79909afe2cf26a483d6d0ae26b5ed57931bfd	6
-60388	244	a	census:audit+noncode_confirmed	36435ec79240330101e43bd566a678417aad791d326fc081cc7f6984fc9b730b	5
-60632	12	a	census:neighbour:proven_data	d50489954f80ecf65e7267a42979055cfc1914e42ec7510d07df015afbba4adc	6
-60644	244	a	census:audit+noncode_confirmed	4951bba72b408a80ce3114d48edcc5a61cfe49b6faa048830597d6f632f34918	5
-60888	12	a	census:neighbour:proven_data	b9bf11ce0426f3b7748ee2df7d9b1d8f1791af1539937317ada560563e45b97e	6
-60900	244	a	census:audit+noncode_confirmed	99480b5782ec889690c8bfb5db807bc16ef914eef517f8416e11bd048170df70	5
-61144	12	a	census:neighbour:proven_data	59771d8c3bc22aef54380f14d13be7338c0e1dfa86e53b4c44c289bce99d783c	6
-61156	276	a	census:audit+noncode_confirmed	86e445210b3456747f44cf71145760812769e51950d84c741b0662ca128d74f7	5
-61432	12	a	census:neighbour:proven_data	87b17127eb6cf7092011e722b3076636a45021537ce427f6a2ac477507521bd9	6
-61444	36	a	census:audit+noncode_confirmed	24f498f0fdd54863f99d2faa0f05203e213b2234b4bc80012616d438d10575af	5
-61480	20	u	census:unresolved:audit_data_unconfirmed		2
-61500	444	a	census:audit+noncode_confirmed	c35333da8d52143b6688fd3cef8cba43419d98ee0f29a295012a34774ed66ae2	5
-61944	12	a	census:neighbour:proven_data	64bbdc87c957cebfe9d49fe83552d83085b112aeb7c243fd9077d5866b3426c2	6
-61956	36	a	census:audit+noncode_confirmed	b1832138f714bd0a9db54f11257a06da29fd8cd9ecf7ba9031d6d04a9c973c12	5
-61992	20	u	census:unresolved:audit_data_unconfirmed		2
-62012	2572	a	census:audit+noncode_confirmed	af9a4a5990c48f785db9f632321d7ca747b74a01cae12d2359c8c75c6d5099c1	5
-64584	52	u	census:unresolved:audit_data_unconfirmed		2
-64636	1004	a	census:audit+noncode_confirmed	540b45e350fa62a10e0efece22708afdcc8684a2f18bfe05e0b64c6206d103f2	5
-65640	20	u	census:unresolved:audit_data_unconfirmed		2
-65660	2908	a	census:audit+noncode_confirmed	f6503497a09110a7b924264e3ae6679d77a8544bd9fa544c1e37c59fc0cd3ba0	5
-68568	12	a	census:neighbour:proven_data	5bb87c6e95e8577faa62fd3f18f71c78d7eac7eb1a09ace44456b2316afa5059	6
-68580	244	a	census:audit+noncode_confirmed	f07987d5b69016b5d9eec40c610e561bb808004faeea2657b2e49e19c7841ca2	5
-68824	12	a	census:neighbour:proven_data	1ea9d296297241b2a8e6367e130cb4bec69b599e8160a62ff6caf194f135581e	6
-68836	244	a	census:audit+noncode_confirmed	de6ba7eec4caa6ed34048ce0188eb2f55923a9a825d403b17bb72cbb42b0301b	5
-69080	12	a	census:neighbour:proven_data	281eac37874607f301dacfa090a67b1cfe5cfd45ca8d44348753f483ff16b69b	6
-69092	244	a	census:audit+noncode_confirmed	1496f94ca20040b670b3f2ea34a5a4ed329e15e86dfe8750aabcf9d37d7572f1	5
-69336	12	a	census:neighbour:proven_data	1a2e6d0965abe180913bd83dadbdafc92c0a24b0eca1d674873c2b0fdc3921d2	6
-69348	276	a	census:audit+noncode_confirmed	ed6d39b250a916b7b3dc620d70385789a508246c41aebe481e9e1d55be546a9b	5
-69624	12	a	census:neighbour:proven_data	cc5f4f31f51ce2accdb50d4311d29861cf6a07aa2a47da626925d7382cb7cb28	6
-69636	36	a	census:audit+noncode_confirmed	a3e569e94b5c1e24ba21512b015361e4480bca9bb51cf71bb9ad2cebdfca3a83	5
-69672	20	u	census:unresolved:audit_data_unconfirmed		2
-69692	444	a	census:audit+noncode_confirmed	707618d4e64b9384473e6b5d10825a0a2eb15a4fe29f63770f0d52e2889e6d55	5
-70136	12	a	census:neighbour:proven_data	28668d3449edc3713ab5dacd5735f03e139041826e7cf7122e9803a9bf53d387	6
-70148	36	a	census:audit+noncode_confirmed	a40461d765d67323e69171152d1e939a426525c3d2b97938e5358fe51efd183a	5
-70184	20	u	census:unresolved:audit_data_unconfirmed		2
-70204	2572	a	census:audit+noncode_confirmed	22dd943dfc9c8564ac84a203a715adc75cff959f86f8fa0fddf73f58d0e4df68	5
-72776	52	u	census:unresolved:audit_data_unconfirmed		2
-72828	1004	a	census:audit+noncode_confirmed	03e2d496b857e9c0b401e6b7875ad7b1926f32d2bb2c4771cb52ea6a7dcb1cf3	5
-73832	20	u	census:unresolved:audit_data_unconfirmed		2
-73852	1164	a	census:audit+noncode_confirmed	9d6e65b02cfb4e2bc82bdec0866df5cc4edc2742ce46022f06d8a4912fca91d5	5
-75016	16	u	census:unresolved:audit_data_unconfirmed		2
-75032	624	d	census:noncode:decode		1
-75656	224	u	census:unknown		2
-75880	32	d	census:noncode:decode		1
-75912	32	u	census:unknown		2
-75944	736	d	census:noncode:decode		1
-76680	195384	p	census:zero_fill>=16		2
-272064	128	d	census:noncode:decode		1
-272192	146466	d	census:noncode:entropy:unplaced		1
-418658	21	a	census:format:sjis	14b62bdd3ead618fdc49e8547ea28061863698f694e54fcd06a9f1b021382654	7
-418679	632404	d	census:noncode:entropy:unplaced		1
-1051083	25	a	census:format:sjis	b66e89aafe4c2b88c2ca5fdf4babaa4b957afc4f68fbbf048725b95c10d2497c	7
-1051108	456224	d	census:noncode:entropy:unplaced		1
-1507332	20	a	census:format:sjis	f8a75d5cac7495c034c1db6077b00098431a042c183ed99d4c47000fce943538	7
-1507352	386972	d	census:noncode:entropy:unplaced		1
-1894324	23	a	census:format:sjis	bd75cb5289878ee8836edbb0daa824890177913b8469b27237580495884372a3	7
-1894347	314518	d	census:noncode:entropy:unplaced		1
-2208865	11	a	census:format:ascii	c0720914c86af74825346be8ee8daf8a78fe81b26eb84130f07d42a6b7aaa1f4	8
-2208876	864855	d	census:noncode:entropy:unplaced		1
-3073731	23	a	census:format:sjis	90880e0f4455c53de4ba58dfff6563bb977dff4f75908daecfad8ecc3f203887	7
-3073754	71782	d	census:noncode:entropy:unplaced		1
-3145536	192	d	census:noncode:decode		1
+0	169	a	census:ledger:reg_sdk_data	6d6353988cd9b8260ffcfe9f80e9e3e6db58c6a9e1654c8c9bde638919101f99	0
+169	3	u	census:unknown		1
+172	3628	r	census:c_row		2
+3800	2808	r	census:reg_sdk_asm		3
+6608	24	p	census:zero_fill>=16		1
+6632	84	d	census:noncode:decode		4
+6716	332	a	census:ledger:reg_sdk_data	aed83a065d1d95ff682270cef91f2078faee48b8e881255c35934420cf9d095b	0
+7048	69632	a	census:ledger:reg_sdk_data	49dc16eab652c0bb30a23a7652cccfd1423777e2e08e71e028904bd8e020841b	0
+76680	195384	p	census:zero_fill>=16		1
+272064	128	d	census:noncode:decode		4
+272192	146466	d	census:noncode:entropy:unplaced		4
+418658	21	a	census:format:sjis	14b62bdd3ead618fdc49e8547ea28061863698f694e54fcd06a9f1b021382654	5
+418679	632404	d	census:noncode:entropy:unplaced		4
+1051083	25	a	census:format:sjis	b66e89aafe4c2b88c2ca5fdf4babaa4b957afc4f68fbbf048725b95c10d2497c	5
+1051108	456224	d	census:noncode:entropy:unplaced		4
+1507332	20	a	census:format:sjis	f8a75d5cac7495c034c1db6077b00098431a042c183ed99d4c47000fce943538	5
+1507352	386972	d	census:noncode:entropy:unplaced		4
+1894324	23	a	census:format:sjis	bd75cb5289878ee8836edbb0daa824890177913b8469b27237580495884372a3	5
+1894347	314518	d	census:noncode:entropy:unplaced		4
+2208865	11	a	census:format:ascii	c0720914c86af74825346be8ee8daf8a78fe81b26eb84130f07d42a6b7aaa1f4	6
+2208876	864855	d	census:noncode:entropy:unplaced		4
+3073731	23	a	census:format:sjis	90880e0f4455c53de4ba58dfff6563bb977dff4f75908daecfad8ecc3f203887	5
+3073754	71782	d	census:noncode:entropy:unplaced		4
+3145536	192	d	census:noncode:decode		4

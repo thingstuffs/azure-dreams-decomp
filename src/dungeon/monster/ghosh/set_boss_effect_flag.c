@@ -3,7 +3,7 @@
 #include "dungeon/level/floor_flags.h"
 
 
-/* Sets bit 0x40 in dungeon_floor_flags. */
-void set_boss_effect_flag(void) {
+/* Sets FLOOR_CAMERA_REFRESH in dungeon_floor_flags. */
+void request_dungeon_camera_refresh(void) {
     dungeon_floor_flags |= FLOOR_CAMERA_REFRESH;
 }

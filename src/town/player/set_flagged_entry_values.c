@@ -2,7 +2,7 @@
 #include "shared/sprite_part_command.h"
 #include "town/player.h"
 
-/* Installs the callback in every command with flag 0x20 of each command list. */
+/* Sets the callback of every callback sprite part in the command lists of a null-terminated array. */
 void set_flagged_entry_values(SpritePartCommand **recordLists, SpritePartCallback callback)
 {
     s32 entryIndex;

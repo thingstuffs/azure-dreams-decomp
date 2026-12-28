@@ -5,15 +5,15 @@
 #include "dungeon/actor/spell_effect_cache_data.h"
 
 
-/* Submits D_800DF3DC as CD task 6 and invalidates spell_effect_selector_cache. */
-void submit_control_and_reset_status(void) {
+/* Starts a CD read with spell_cache_reset_cd_parameters and invalidates spell_effect_selector_cache. */
+void read_cd_and_reset_spell_selector(void) {
     Control_CD(CdlReadN, &spell_cache_reset_cd_parameters, 0);
     spell_effect_selector_cache = -1;
 }
 
-/* Passes D_800DF3E4 to Control_CD with selector 6 and a zero final argument. */
+/* Starts the CD read that fusion_read_descriptor describes. */
 void submit_control_command_six(void) {
-    Control_CD(CdlReadN, &control_command_six_parameters, 0);
+    Control_CD(CdlReadN, &fusion_read_descriptor, 0);
 }
 
 /* Submit the indexed eight-byte entry and finalize the operation. */

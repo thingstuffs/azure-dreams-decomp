@@ -2,7 +2,7 @@
 #include "engine/graphics.h"
 #include "shared/timed_stream.h"
 #include "slus/animation_tick_data.h"
-
+#include "slus.h"
 
 /* Advances the frame sequence and updates its output when the countdown expires. */
 s32 advance_timed_tagged_stream(FrameState *stream)
@@ -41,4 +41,15 @@ s32 advance_timed_tagged_stream(FrameState *stream)
         }
     }
     return status;
+}
+
+/* Start a timed stream at node: scale its duration by the animation tick rate and, when there is an
+ * output word, write the node's value to it. */
+void initialize_scaled_entry_cursor(FrameState *stream, FrameNode *node, void **cursor) {
+    stream->node = node;
+    stream->countdown = node->duration / animation_tick_scale;
+    stream->output = cursor;
+    if (cursor != 0) {
+        *cursor = node->value;
+    }
 }

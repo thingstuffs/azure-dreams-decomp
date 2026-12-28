@@ -35,7 +35,7 @@ typedef struct FollowTargetWork {
     SVECTOR distance;
 } FollowTargetWork;
 /* Body of the spell update_deoheal_spell runs (the module entry): the spell effect header, then the
- * routine's own state. dispatch_effect_state_handler, installed on the same node, and the three ring drawers it calls
+ * routine's own state. draw_radial_target_rings, installed on the same node, and the three ring drawers it calls
  * read it too. */
 typedef struct RadialTargetSpellBody {
     SpellEffectHeader spell;
@@ -44,8 +44,8 @@ typedef struct RadialTargetSpellBody {
     s16 timer;
     s16 duration;
     s16 child_updates;
-    s16 timer2;
-    u16 angleStep;
+    s16 phase_ticks;
+    u16 ring_height_step;
     s16 ring_heights[8];
     s16 pad2A;
     ObjectNodeHeader *effects[10];
@@ -59,9 +59,9 @@ typedef struct RadialTargetSpellBody {
 #include "sdk/libgte.h"
 #include "shared/scratchpad.h"
 extern u8 shaded_line_color_scale_table[];
-void apply_random_actor_value_gain(ActorRecord *entity, s32 value_id, ActorRecord *source);
+void apply_random_wind_hp_gain(ActorRecord *entity, s32 value_id, ActorRecord *source);
 void write_fixed_palette_pixels(void);
-void advance_owner_effect_counter(OwnerCounterSpriteBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void animate_sprite_once_counting_for_owner(OwnerCounterSpriteBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 ObjectNodeHeader *create_owner_counter_sprite_effect(RadialTargetSpellBody *owner, ObjectPosition *origin);
 void advance_height_offset_and_placement(RadialHeightSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 ObjectNodeHeader *create_radial_height_offset_effect(RadialTargetSpellBody *owner, ObjectPosition *origin, s16 motion, s16 frame);
@@ -69,6 +69,6 @@ s32 queue_shaded_line_segments(RadialTargetSpellBody *unused_0, ObjectPosition *
 s32 queue_height_offset_rings(RadialTargetSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 s32 queue_phase_shifted_rings(RadialTargetSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 s32 draw_remaining_shaded_rings(RadialTargetSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-s32 dispatch_effect_state_handler(RadialTargetSpellBody *state_ptr, ObjectPosition *position, SpriteFrameState *sprite);
+s32 draw_radial_target_rings(RadialTargetSpellBody *state_ptr, ObjectPosition *position, SpriteFrameState *sprite);
 void update_deoheal_spell(RadialTargetSpellBody *state_arg, ObjectPosition *motion, SpriteFrameState *draw_info);
 #endif

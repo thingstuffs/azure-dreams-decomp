@@ -18,7 +18,7 @@ typedef struct {
 
 
 /* baken_uriba: Draw a labeled grid with triangular entries of row and column products. */
-void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
+void baken_uriba(void)
 {
     Screen screen;
     ObjectNodeHeader *allocation;
@@ -33,7 +33,7 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     allocation = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
     if (allocation != 0) {
         menu = NODE_BODY(allocation);
-        allocation->update_callback = update_race_track_selection_menu;
+        allocation->update_callback = update_race_track_bet_menu;
     }
 
     screen.label.x = 0x14;
@@ -45,13 +45,13 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     screen.label.text = race_track_payout_grid_heading_message;
     screen.label.state = 0;
     screen.label.owner = menu;
-    func_800201C8(retire_text_when_linked_removed, &screen.label);
+    func_800201C8(remove_race_track_menu_text_on_close, &screen.label);
 
     grid_index = 2;
     while (grid_index >= 0) {
         screen.label.x = (grid_index * 0x28) + 0x48;
         screen.label.text = screen.headings.labels[grid_index];
-        func_800201C8(retire_text_when_linked_removed, &screen.label);
+        func_800201C8(remove_race_track_menu_text_on_close, &screen.label);
         grid_index--;
     }
 
@@ -59,7 +59,7 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     for (grid_index = 2; grid_index >= 0; grid_index--) {
         screen.label.y = (grid_index * 0x10) + 0x24;
         screen.label.text = screen.headings.labels[grid_index + 1];
-        func_800201C8(retire_text_when_linked_removed, &screen.label);
+        func_800201C8(remove_race_track_menu_text_on_close, &screen.label);
     }
 
     screen.box.panel.x = 0x10;
@@ -71,7 +71,7 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     screen.box.panel.color = 0x00606060;
     screen.box.state = 0;
     screen.box.owner = menu;
-    func_8002025C(fade_linked_object_color, &screen.box);
+    func_8002025C(fade_keima_panel_when_menu_closes, &screen.box);
 
     screen.box.panel.y = 0x12;
     screen.box.panel.width = 1;
@@ -83,7 +83,7 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     screen.box.owner = menu;
     for (grid_index = 2; grid_index >= 0; grid_index--) {
         screen.box.panel.x = (grid_index * 0x28) + 0x38;
-        func_8002025C(retire_tile_when_linked_removed, &screen.box);
+        func_8002025C(remove_race_track_menu_tile_on_close, &screen.box);
     }
 
     screen.box.panel.x = 0x12;
@@ -96,7 +96,7 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     screen.box.owner = menu;
     for (grid_index = 2; grid_index >= 0; grid_index--) {
         screen.box.panel.y = (grid_index * 0x10) + 0x20;
-        func_8002025C(retire_tile_when_linked_removed, &screen.box);
+        func_8002025C(remove_race_track_menu_tile_on_close, &screen.box);
     }
 
     screen.box.panel.x = 0x8C;
@@ -109,11 +109,11 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     screen.box.owner = menu;
     for (grid_index = 1; grid_index >= 0; grid_index--) {
         screen.box.panel.y = (grid_index * 0x10) + 0x28;
-        func_8002025C(retire_tile_when_linked_removed, &screen.box);
+        func_8002025C(remove_race_track_menu_tile_on_close, &screen.box);
     }
 
     screen.box.panel.x -= 0x28;
-    func_8002025C(retire_tile_when_linked_removed, &screen.box);
+    func_8002025C(remove_race_track_menu_tile_on_close, &screen.box);
     value_index = 0;
     for (grid_index = 0; grid_index < 3; grid_index++) {
         for (row_index = grid_index; row_index < 3; row_index++) {
@@ -124,7 +124,7 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
             format_decimal_field_space_padded(keima_payout_factors[grid_index] *
                           race_betting_grid_row_factors[row_index],
                           strlen(screen.label.text), screen.label.text);
-            func_800201C8(retire_text_when_linked_removed, &screen.label);
+            func_800201C8(remove_race_track_menu_text_on_close, &screen.label);
         }
     }
 }

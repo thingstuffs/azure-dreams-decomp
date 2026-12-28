@@ -3,10 +3,9 @@
 #include "town/scene/event.h"
 #include "town/scene.h"
 
-/* Returns one when func_80019928 (process_checked_entry) accepts the entry; otherwise runs
- * func_800187AC and returns zero. */
-s32 process_entry_or_start_message(SceneObjectSet *set, s32 entry_index) {
-    if (process_checked_entry(set, entry_index) != 0) {
+/* Returns 1 if apply_choice_flag_if_entry_flagged accepts the row; else reserves town stream 0x11 and returns 0. */
+s32 apply_flagged_choice_or_reserve_sequence(SceneObjectSet *set, s32 entry_index) {
+    if (apply_choice_flag_if_entry_flagged(set, entry_index) != 0) {
         return 1;
     }
     invoke_callback_event_11();

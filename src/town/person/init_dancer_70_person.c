@@ -1,4 +1,3 @@
-/* Configure this callback using its own slot, table addresses and state constants. */
 #include "shared/town_person_ids.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
@@ -12,8 +11,8 @@
  */
 
 void init_dancer_70_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
-    register_object_slot_with_tables(object, TOWN_PERSON_DANCER_70, town_actor_slots_70_to_73_shared_state_handlers, town_actor_slots_70_to_73_shared_indexed_handlers, town_actor_slots_70_to_73_shared_animation_tables,
-                  town_actor_slots_70_to_73_shared_descriptor);
+    register_object_slot_with_tables(object, TOWN_PERSON_DANCER_70, mee_kay_dancer_state_handlers, mee_kay_dancer_script_action_handlers, mee_kay_dancer_animation_lists,
+                  mee_kay_dancer_descriptor);
     sprite->clut = 0x4;
     sprite->flags &= ~SPRITE_OWN_CLUT;
 }

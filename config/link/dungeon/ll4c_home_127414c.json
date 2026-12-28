@@ -4,15 +4,15 @@
   "container": "dungeon",
   "foff": "0x127414c",
   "size": 252,
-  "vma": "0x8125414c",
-  "evidence": "ledger/splits/dungeon.jsonl: func_8125414C matched home source coordinates; baseline window config/overlays/dungeon_deep_1274.overlay.yaml; no destination load claim",
+  "vma": "0x8017394C",
+  "evidence": "ledger/splits/dungeon.jsonl: func_8125414C matched home source coordinates; baseline window config/overlays/dungeon_deep_1274.overlay.yaml; run address 0x8017394C from the base of its bank",
   "entries": [
     {
       "row": "dungeon/func_8125414C",
       "tu": "src/dungeon/monster/beldo/shift_beldo_entity_tile.c",
       "home": "dungeon/func_8125414C",
       "foff": "0x127414c",
-      "vma": "0x8125414c",
+      "vma": "0x8017394C",
       "size": 252
     }
   ]

@@ -7,7 +7,7 @@
 #include "shared/monster_ids.h"
 
 /* Builds the shared read request for the image of a sprite resource. */
-CdReadCommand *build_sprite_image_read_descriptor(s16 entry_id, u8 *destination) {
+CdReadCommand *build_sprite_image_read_descriptor(s16 entry_id, struct SpriteSheetImage *destination) {
     s32 entry_offset;
 
     if (entry_id == MONSTER_BELDO_LARGE) {

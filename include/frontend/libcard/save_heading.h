@@ -8,7 +8,7 @@
 enum {
     SAVE_HEADING_LEFT,
     SAVE_HEADING_RIGHT,
-    SAVE_HEADING_VALUE,
+    SAVE_HEADING_HIGHLIGHT,
     SAVE_HEADING_TITLE,
     SAVE_HEADING_COUNT
 };
@@ -22,11 +22,11 @@ typedef struct CardHeadingDrawState {
     SpritePartTexture heading_text[5];
     MenuDisplayBlock display_block;
     DisplayPositionWords display_vector;
-    DisplayPositionWords common;
+    StorageVector node_vector;
     CardChoiceDisplayNode display;
-    CardChoiceDisplayNode *links[SAVE_HEADING_COUNT];
-    CardChoiceDisplayNode nodes[SAVE_HEADING_COUNT];
-    MenuDisplayBlock blocks[SAVE_HEADING_COUNT];
+    ItemMenuPart *links[SAVE_HEADING_COUNT];
+    ItemMenuPart nodes[SAVE_HEADING_COUNT];
+    StorageDisplayBlock blocks[SAVE_HEADING_COUNT];
 } CardHeadingDrawState;
 
 

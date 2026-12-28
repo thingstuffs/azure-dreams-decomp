@@ -18,7 +18,7 @@ void walk_actor_to_tile_and_reset_height(ActorRecord *body, ObjectPosition *moti
         if (check_actor_floor_trap(sprite, actor) <= 0) {
             return;
         }
-        body->action_callback.handler = &update_actor_facing_animation;
+        body->action_callback.handler = &update_idle_actor_turn;
         body->height_offset.value = 0;
     }
     if (g_dungeon_status.flags & TURN_FAST) {

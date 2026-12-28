@@ -31,7 +31,8 @@ enum LineSpellPhase {
     LINE_SPELL_FINISH = 5, /* wait until the line has ended, then remove */
 };
 
-/* Advances the object effect through placement, animation, and cleanup states. */
+/* Runs the player's water line spell: aims at the first actor up to 8 tiles ahead, draws the line, then tints and
+ * hits that actor. */
 void update_snow_wave_spell(PlacedEffectSpellBody *spell, ObjectPosition *position_out, SpriteFrameState *unused_sprite)
 {
     ObjectPosition *target_pos;
@@ -76,7 +77,7 @@ void update_snow_wave_spell(PlacedEffectSpellBody *spell, ObjectPosition *positi
             player_state->action_data.halves.high--;
             player_state->tail.player.attack_spell_id = spell->spell.spell_id;
             facing_player = primary_actor_record;
-            spell->angle = facing_player->facing;
+            spell->angle = facing_player->creature.facing;
             spell->spell.phase++;
             if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_PAUSED) {
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
@@ -95,10 +96,10 @@ void update_snow_wave_spell(PlacedEffectSpellBody *spell, ObjectPosition *positi
         start_player = primary_actor_record;
         position_out->x.v = view_reference_entity.x.v;
         position_out->y.v = view_reference_entity.y.v;
-        position_out->z.v = start_player->ground_height << 16;
+        position_out->z.v = start_player->creature.ground_height << 16;
         tile_map = &reference_tile_object;
-        spawned_object = scan_actor_along_heading(start_player, tile_map->tile_x, tile_map->tile_y, start_player->facing, 8);
-        spell->object = spawned_object;
+        spawned_object = scan_actor_along_heading(start_player, tile_map->tile_x, tile_map->tile_y, start_player->creature.facing, 8);
+        spell->target = spawned_object;
         if (spawned_object != 0) {
             target_pos = NODE_HEADER(spawned_object)->position;
         } else {
@@ -111,33 +112,33 @@ void update_snow_wave_spell(PlacedEffectSpellBody *spell, ObjectPosition *positi
                 ActorRecord *step_player;
 
                 step_player = primary_actor_record;
-                step_x = dir_step_x[FACING_DIRECTION(step_player->facing)];
+                step_x = dir_step_x[FACING_DIRECTION(step_player->creature.facing)];
                 target_pos->x.w.i += step_x << TILE_SHIFT;
-                step_y = dir_step_y[FACING_DIRECTION(step_player->facing)];
+                step_y = dir_step_y[FACING_DIRECTION(step_player->creature.facing)];
                 target_pos->y.w.i += step_y << TILE_SHIFT;
-                target_pos->z.w.i = step_player->ground_height;
+                target_pos->z.w.i = step_player->creature.ground_height;
                 target_pos->z.w.i = get_surface_height_at_record(target_pos);
                 if (target_pos->z.w.i >= 0x201) {
                     ActorRecord *player;
                     player = primary_actor_record;
-                    target_pos->z.w.i = player->ground_height;
+                    target_pos->z.w.i = player->creature.ground_height;
                 }
 
-                if (check_left_tile_and_center_height(target_pos->x.w.i, target_pos->y.w.i,
+                if (is_position_blocked_or_without_floor(target_pos->x.w.i, target_pos->y.w.i,
                                     target_pos->z.w.i) != 0) {
                     ActorRecord *player;
 
                     player = primary_actor_record;
-                    tile_step_3 = dir_step_x[FACING_DIRECTION(player->facing)];
+                    tile_step_3 = dir_step_x[FACING_DIRECTION(player->creature.facing)];
                     target_pos->x.w.i -= tile_step_3 << TILE_SHIFT;
-                    tile_step_4 = dir_step_y[FACING_DIRECTION(player->facing)];
+                    tile_step_4 = dir_step_y[FACING_DIRECTION(player->creature.facing)];
                     target_pos->y.w.i -= tile_step_4 << TILE_SHIFT;
-                    target_pos->z.w.i = player->ground_height;
+                    target_pos->z.w.i = player->creature.ground_height;
                     target_pos->z.w.i = get_surface_height_at_record(target_pos);
                     if (target_pos->z.w.i >= 0x201) {
                         ActorRecord *height_player;
                         height_player = primary_actor_record;
-                        target_pos->z.w.i = height_player->ground_height;
+                        target_pos->z.w.i = height_player->creature.ground_height;
                     }
                     break;
                 }
@@ -158,22 +159,22 @@ void update_snow_wave_spell(PlacedEffectSpellBody *spell, ObjectPosition *positi
         phase_or_timer = 0x18;
 
         spell->timer = phase_or_timer;
-        child_object = spell->object; spell->spell.phase++;
+        child_object = spell->target; spell->spell.phase++;
         if (child_object != 0) {
             func_80025508(spell, NODE_HEADER(child_object)->position);
         }
         break;
 
     case LINE_SPELL_HIT:
-        tinted_object = spell->object;
+        tinted_object = spell->target;
 
         if (tinted_object != 0) {
             ActorRecord *reloaded_object;
             s16 tint_timer;
 
-            tinted_object->flags1C |= ACTOR_NO_STATUS_TINT;
+            tinted_object->creature.state_flags |= ACTOR_NO_STATUS_TINT;
             tint_timer = spell->timer;
-            reloaded_object = spell->object;
+            reloaded_object = spell->target;
             tint_data = NODE_HEADER(reloaded_object)->sprite;
             if (tint_timer >= 0xC) {
                 u8 blue = tint_data->color.c.b + 8;
@@ -197,21 +198,21 @@ void update_snow_wave_spell(PlacedEffectSpellBody *spell, ObjectPosition *positi
             }
         }
 
-        if (spell->object != 0) {
+        if (spell->target != 0) {
             u32 clear_tint_mask;
             u32 neutral_color;
             ActorRecord *reset_object;
-            apply_attack_power_and_element_effects(spell->object, 10, spell->spell.variant, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
+            apply_attack_power_and_element_effects(spell->target, 10, spell->spell.variant, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
                           (spell->angle << 9) + ANGLE_HALF_TURN, spell->spell.caster, 1);
             clear_tint_mask = ~ACTOR_NO_STATUS_TINT;
             neutral_color = COLOR_NEUTRAL;
-            reset_object = spell->object;
+            reset_object = spell->target;
             tint_data = NODE_HEADER(reset_object)->sprite;
 
-            reset_object->flags1C &= clear_tint_mask;
+            reset_object->creature.state_flags &= clear_tint_mask;
             tint_data->color.word = neutral_color;
         }
-        if (spell->line_activity != 0) {
+        if (spell->child_updates != 0) {
             spell->spell.phase++;
             break;
         }
@@ -221,7 +222,7 @@ void update_snow_wave_spell(PlacedEffectSpellBody *spell, ObjectPosition *positi
         return;
 
     case LINE_SPELL_FINISH:
-        if (spell->line_activity != 0) {
+        if (spell->child_updates != 0) {
             break;
         }
 
@@ -230,5 +231,5 @@ void update_snow_wave_spell(PlacedEffectSpellBody *spell, ObjectPosition *positi
         NODE_MARK_REMOVE(spell);
         return;
     }
-    spell->line_activity = 0;
+    spell->child_updates = 0;
 }

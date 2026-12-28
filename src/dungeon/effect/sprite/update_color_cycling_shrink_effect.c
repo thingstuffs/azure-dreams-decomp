@@ -29,7 +29,7 @@ void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, Ob
     s32 global_flags;
 
     effect = effect_arg;
-    effect->owner->active_child_count++;
+    effect->owner->child_updates++;
     color_ticks = effect->color_step; effect->elapsed_ticks++;
     effect->color_step = color_ticks + 1;
     effect->orbit_angle += 0x140;
@@ -78,9 +78,9 @@ void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, Ob
         }
         random_value = rand();
         magnitude_table = entity_height_offsets;
-        scaled_magnitude = magnitude_table[effect->target->species] * 3;
+        scaled_magnitude = magnitude_table[effect->target->creature.species] * 3;
         create_channel_tinted_effect(effect, motion, random_value, 0 - (scaled_magnitude / 4));
-        create_offset_color_effect(effect, motion, magnitude_table[effect->target->species]);
+        create_offset_color_effect(effect, motion, magnitude_table[effect->target->creature.species]);
         effect->elapsed_ticks = 0;
         effect->phase++;
         return;

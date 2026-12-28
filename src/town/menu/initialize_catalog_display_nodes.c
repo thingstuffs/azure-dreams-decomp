@@ -26,15 +26,15 @@ s32 initialize_catalog_display_nodes(CatalogDisplay *display) {
     node_aux = catalog_display_part_vectors;
     node_data = catalog_display_part_positions;
     node = catalog_display_parts;
-    for (; node_count < 0x62; node_count++) {
+    for (; node_count < CATALOG_PART_COUNT; node_count++) {
         node_slot[node_count] = &node[node_count];
         node[node_count].position = &node_data[node_count];
         node_slot[node_count]->vector = &node_aux[node_count];
         node_slot[node_count]->next = prev_node;
         prev_node = node_slot[node_count];
     }
-    apply_display_block_defaults(catalog_display_node_slots, 0x62);
-    apply_display_vector_defaults(catalog_display_node_slots, 0x62);
+    apply_display_block_defaults(catalog_display_node_slots, CATALOG_PART_COUNT);
+    apply_display_vector_defaults(catalog_display_node_slots, CATALOG_PART_COUNT);
     display->parts = catalog_display_node_slots;
     display->last_node = catalog_display_node_slots[CATALOG_CURSOR_PART];
     return 1;

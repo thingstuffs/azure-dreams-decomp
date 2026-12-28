@@ -7,7 +7,7 @@
 
 /* Flag the parent window's record and switch handlers when the owner's speaker byte changes. */
 void fade_and_shrink_window_on_value_change(AttachedMessageWindowBody *window) {
-    if (window->speaker_id != window->owner->camera_target_slot) {
+    if (window->speaker_id != window->owner->speaker_id) {
         window->head.parent->finished[window->head.index] = 1;
         begin_fade_to_black();
         window->handler = shrink_window_extent_to_minimum;

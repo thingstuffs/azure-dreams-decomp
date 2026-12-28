@@ -1,16 +1,13 @@
 #ifndef TOWN_PERSON_CONFIGURE_ACTOR_SLOT_E_G01193_H
 #define TOWN_PERSON_CONFIGURE_ACTOR_SLOT_E_G01193_H
-/* Configure actor slot e. Shared declarations. */
+/* Tables that Shin, Pen, Wotta, Little Brother, Narrator and Butler register with. */
 
-/* Configure this callback using its own slot, table addresses and state constants. */
 #include "common.h"
 #include "shared/town_object.h"
 
-extern void **scene_slot_e_value_7c[];
-extern PersonDescriptor scene_slot_e_value_80[];
-extern TownStateHandler scene_slot_e_value_58[];
-extern TownIndexedHandler scene_slot_e_value_5c[];
-
-/* Functions defined in this file. */
+extern void **shin_group_animation_lists[];
+extern PersonDescriptor shin_group_descriptor[];
+extern TownStateHandler shin_group_state_handlers[];
+extern TownIndexedHandler shin_group_script_action_handlers[];
 
 #endif

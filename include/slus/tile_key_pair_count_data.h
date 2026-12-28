@@ -10,7 +10,7 @@ extern s16 tile_key_pair_count;
 typedef struct TileCoordinateRecord {
     u8 tile_x;
     u8 tile_y;
-    s16 value;
+    s16 fade_height;
 } TileCoordinateRecord;
 
 #endif

@@ -101,5 +101,32 @@ class MergedLayoutTests(unittest.TestCase):
                 L.inline_records(root)
 
 
+    def test_a_retired_row_points_at_a_file_that_other_rows_own(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target, rows, _ = self.fixture(root)
+            old = dict(id='slus/code2', container='slus', c_path='src/code2.c')
+            self.write(root, 'rows', rows + [old])
+            layout = [dict(id=r['id'], path=target) for r in rows]
+            shared = 'src/engine/one.c'
+            (root / shared).parent.mkdir(parents=True)
+            (root / shared).write_text('int one(void) { return 1; }\n')
+            single = dict(id='slus/w_1', container='slus', c_path='src/w_1.c')
+            self.write(root, 'rows', rows + [old, single])
+            self.write(root, 'layout', layout + [dict(id=r['id'], path=shared) for r in (single, old)])
+            with self.assertRaisesRegex(ValueError, 'two rows share a source path'):
+                L.mapping(root)
+            (root / 'config').mkdir()
+            (root / 'config/slus_partitions.json').write_text(json.dumps(
+                dict(version=1, parents=[dict(id='slus/code2', retired='slus/code2')])))
+            self.assertEqual(L.validate(root), 5)
+            self.assertEqual(L.row_relative('slus/code2', root), shared)
+            self.assertIn(('slus/w_1', root / shared), L.source_items(root))
+            self.assertNotIn('slus/code2.c', L.projection_plan(root, root / 'src'))
+            self.write(root, 'layout', layout + [dict(id=single['id'], path=shared)])
+            with self.assertRaisesRegex(ValueError, 'must be a file that other rows own'):
+                L.validate(root)
+
+
 if __name__ == '__main__':
     unittest.main()

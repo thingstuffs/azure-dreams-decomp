@@ -4,8 +4,8 @@
 #include "engine/menu.h"
 
 /*
- * Positions the first menu block relative to screen center (160, 128), binds the next three blocks
- * to header values, and initializes their fixed offsets plus the supplied half-extent.
+ * Positions the first menu block relative to screen center (160, 128) and links and places the next three, the
+ * background half of the given size across.
  */
 void init_menu_panel_blocks(AnimatedMenuPanelBody *panel, s32 x, s32 y, s16 extent)
 {
@@ -19,7 +19,7 @@ void init_menu_panel_blocks(AnimatedMenuPanelBody *panel, s32 x, s32 y, s16 exte
     block->fields.x = x_offset;
     block->fields.y = y_offset;
     block->fields.depth = 0x200;
-    block->fields.mode = 4;
+    block->fields.order = 4;
 
     block = &panel->elements[1].block;
     panel->elements[1].link.draw_commands = panel->style_commands;

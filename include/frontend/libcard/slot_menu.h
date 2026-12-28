@@ -8,7 +8,7 @@ typedef struct CardSlotMenuState {
     struct ObjectNodeHeader *command_panel;
     struct ObjectNodeHeader *slot_details;
     struct ObjectNodeHeader *request;
-    s32 mode;
+    s32 window_index;
     s32 selected_slot;
     s32 copy_source_slot;
     s32 repeat_ticks;

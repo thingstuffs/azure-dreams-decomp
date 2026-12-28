@@ -15,13 +15,13 @@ struct SpriteFrameState;
 /* Update actor and entity state after checking the map object. */
 void update_carried_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    if (update_actor_transform_from_parent(body, position, sprite, actor) != 0) {
+    if (update_carried_actor(body, position, sprite, actor) != 0) {
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->action_callback.handler = update_actor_animation_and_behavior;
+            body->action_callback.handler = dispatch_kewne_actions;
             return;
         }
-    } else if (sprite->frameTable == kewne_frame_set_1 &&
-               !(actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP))) {
-        SELECT_VIEW_FRAMES(sprite, kewne_direction_frames, actor->facing);
+    } else if (sprite->frameTable == kewne_sleep_direction_frames &&
+               !(actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_ASLEEP))) {
+        SELECT_VIEW_FRAMES(sprite, kewne_direction_frames, actor->creature.facing);
     }
 }

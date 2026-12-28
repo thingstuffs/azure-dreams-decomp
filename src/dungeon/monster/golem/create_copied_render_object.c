@@ -10,7 +10,7 @@
 
 #include "engine/scene.h"
 /* Create a render object, copy its source state, and apply queried position offsets. */
-ObjectNodeHeader *create_copied_render_object(ActorRecord *owner, ObjectPosition *origin, SpriteFrameState *source_sprite) {
+ObjectNodeHeader *create_golem_charge_sprite(ActorRecord *owner, ObjectPosition *origin, SpriteFrameState *source_sprite) {
     SVECTOR offsets;
     ObjectNodeHeader *object;
     ObjectNodeHeader *owner_node;
@@ -21,7 +21,7 @@ ObjectNodeHeader *create_copied_render_object(ActorRecord *owner, ObjectPosition
     owner_node = NODE_HEADER(owner);
     object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &owner_node->next);
     if (object != 0) {
-        object->update_callback = update_copied_render_object;
+        object->update_callback = update_golem_charge_sprite;
         register_node(object, project_sprite_chain);
 
         context = NODE_BODY(object);
@@ -39,7 +39,7 @@ ObjectNodeHeader *create_copied_render_object(ActorRecord *owner, ObjectPosition
         state = object->position;
         *state = *origin;
         offsets.vx = offsets.vy = offsets.vz = 0;
-        if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite,
+        if (get_sprite_attachment_offset(source_sprite->source, source_sprite,
                           &offsets, 0) != 0) {
             state->x.w.i += offsets.vx;
             state->y.w.i += offsets.vy;

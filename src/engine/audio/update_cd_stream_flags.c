@@ -8,8 +8,8 @@
  * Acts when bit 2 of the CD status is set, which also stands for a retry that is due. A stream that waits is started;
  * otherwise the stream is marked as playing unless it is paused, and gets its volume and the CD input.
  */
-void update_cd_stream_flags(void) {
-    if (get_cd_flags_with_retry_bit() & 4) {
+void start_cd_stream_and_mix_when_ready(void) {
+    if (get_cd_status_with_stream_start_bit() & 4) {
         sound_playback_state.flags04 &= ~SOUND_STREAM_STARTING;
         if (sound_playback_state.pending_start_sector != 0) {
             audio_handle_stream_control_event(AUDIO_STOP_CD);

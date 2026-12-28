@@ -7,7 +7,7 @@
 #include "engine/item/category_tables_data.h"
 
 /* Returns category-dependent item flags in SCENE_CATEGORY_DUNGEON. */
-s32 get_item_category_flags(DungeonItemEntry *item)
+s32 get_dungeon_item_identification_flags(DungeonItemEntry *item)
 {
     ItemCategory *categories;
     ItemCategory *category;

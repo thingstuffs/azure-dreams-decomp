@@ -21,14 +21,13 @@ typedef union QueuedTownItem {
 } QueuedTownItem;
 extern QueuedTownItem shop_record_queue[20];
 
-/* Functions defined in this file. */
 struct SpriteFrameState;
 void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *state, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition *position);
-void clear_shop_record_queue(void);
-void enqueue_shop_record(DungeonItemEntry *item);
-DungeonItemEntry *get_shop_record_queue(void);
-void dequeue_shop_record(void);
+void clear_town_item_respawn_queue(void);
+void enqueue_town_item_for_respawn(DungeonItemEntry *item);
+DungeonItemEntry *get_first_town_respawn_item(void);
+void dequeue_town_respawn_item(void);
 void enqueue_unlinked_item_entries(void);
 
 #endif

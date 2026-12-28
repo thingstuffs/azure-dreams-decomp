@@ -26,8 +26,9 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Processes object action states, dispatches actor actions, and updates directional tiles. */
-void update_beldo_large_action_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Runs large Beldo's sleep: lies down, gets a chance to wake on turns taken near the player, then returns to
+ * multi-form control. */
+void update_sleeping_large_beldo(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     SpriteFrameState *target;
 
     DungeonGlobalStatus *held_base;
@@ -46,7 +47,7 @@ void update_beldo_large_action_state(ActorRecord *body, ObjectPosition *position
         }
         obj_kind = body->tail.scratch.beldo_large.pose;
         if (obj_kind == 0xE || (obj_kind < 0xF ? obj_kind == 0xD : obj_kind == 0xF)) {
-            SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_4, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, beldo_large_sleep_direction_frames, actor->creature.facing);
         }
         counter_base = &g_dungeon_status;
         counter_value = (counter_base->activity_counts.parts.pending_action_count);
@@ -58,72 +59,72 @@ void update_beldo_large_action_state(ActorRecord *body, ObjectPosition *position
     case ACTOR_REST_WAIT:
         obj_kind = body->tail.scratch.beldo_large.pose;
         if (obj_kind == 0xE || (obj_kind < 0xF ? obj_kind == 0xD : obj_kind == 0xF)) {
-            if (sprite->frameTable != beldo_large_frame_set_4) {
-                SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_4, actor->facing);
+            if (sprite->frameTable != beldo_large_sleep_direction_frames) {
+                SELECT_VIEW_FRAMES(sprite, beldo_large_sleep_direction_frames, actor->creature.facing);
             }
         }
         target = sprite;
-        if (get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
+        if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) == 0) {
             obj_kind = body->tail.scratch.beldo_large.pose;
             if (obj_kind == 0xE || (obj_kind < 0xF ? obj_kind == 0xD : obj_kind == 0xF)) {
-                SELECT_VIEW_FRAMES(target, beldo_large_frame_set_7, actor->facing);
+                SELECT_VIEW_FRAMES(target, beldo_large_wake_direction_frames, actor->creature.facing);
             }
         } else {
             held_base = &g_dungeon_status;
             if (held_base->flags & TURN_ACTORS_MOVE) {
                 return;
             }
-            if (actor->hp_delta != 0) {
-                if (begin_ready_actor_directional_action(body, position, target, 0) != 0) {
+            if (actor->creature.hp_delta != 0) {
+                if (apply_healing_or_begin_recoil(body, position, target, 0) != 0) {
                     return;
                 }
             }
-            if (actor->mp == 0) {
+            if (actor->creature.mp == 0) {
                 if (held_base->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                     return;
                 }
-                advance_actor_pending_action(body, position, target, actor);
+                begin_actor_out_of_mp(body, position, target, actor);
                 return;
             }
             if (has_pending_actor_or_turn_action(actor) != 0) {
                 return;
             }
-            actor_flags = actor->flags1C;
+            actor_flags = actor->creature.state_flags;
             if (actor_flags & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(body, position, target, actor);
                 return;
             }
             if (actor_flags & ACTOR_LIFTED) {
-                begin_actor_move_to_target_facing(body, position, target, actor);
+                begin_carried_actor_state(body, position, target, actor);
                 update_multi_form_actor_movement(body, position, target, actor);
                 return;
             }
-            if (actor->pending_turn_updates == 0) {
+            if (actor->creature.pending_turn_updates == 0) {
                 return;
             }
             if (has_pending_actor_or_turn_action(actor) != 0) {
-                if (check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
-            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
                 room_base = &reference_tile_object;
                 target_room = target->room_index;
                 if (!(((target_room != room_base->room_index) || (target_room < 0))
                       && get_tile_chebyshev_distance(room_base, target) >= 2)) {
                     if ((generate_random_value() & 7) == 0) {
-                        clear_slots_of_type(actor, STATUS_SLEEP);
+                        end_actor_status_effects(actor, STATUS_SLEEP);
                     }
                 }
             }
-            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
                 return;
             }
             obj_kind = body->tail.scratch.beldo_large.pose;
             if (obj_kind == 0xE || (obj_kind < 0xF ? obj_kind == 0xD : obj_kind == 0xF)) {
-                SELECT_VIEW_FRAMES(target, beldo_large_frame_set_7, actor->facing);
+                SELECT_VIEW_FRAMES(target, beldo_large_wake_direction_frames, actor->creature.facing);
             }
         }
         if (target->flags & SPRITE_OFFSCREEN) {

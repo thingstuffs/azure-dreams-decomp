@@ -14,7 +14,8 @@
 
 
 
-/* Updates the linked position, or clears the object flag and sets cleanup bits. */
+/* Moves the object to its linked object, offset along that one's heading and 32 units above; or retires it, marking
+ * its spawn entry inactive, once its spawn flag or the window rules it out. */
 void follow_linked_position_or_retire(TownObjectRecord *object, ObjectPosition *out_position)
 {
     s32 x_offset;
@@ -28,7 +29,7 @@ void follow_linked_position_or_retire(TownObjectRecord *object, ObjectPosition *
 
     link_id = object->slot;
     link_index = link_id & 0xFF;
-    if (classify_object_against_bounds(object, out_position) != 0) {
+    if (classify_object_by_spawn_flags_and_window(object, out_position) != 0) {
         spawn_entry = object->spawn_entry;
         if (spawn_entry != 0) {
             spawn_entry->active = 0;
@@ -39,7 +40,7 @@ void follow_linked_position_or_retire(TownObjectRecord *object, ObjectPosition *
     }
 
     if (link_index != 0) {
-        linked_record = object_index_slots[link_index].object;
+        linked_record = object_index_slots[link_index].node;
         linked_entity = NODE_BODY(linked_record);
         if (linked_record != 0) {
             linked_position = linked_record->position;

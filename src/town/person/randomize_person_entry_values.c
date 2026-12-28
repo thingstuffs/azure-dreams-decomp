@@ -10,7 +10,7 @@
  *
  * Only the last two bytes are written, even in the default case,
  * which clears both fields. */
-void randomize_person_entry_values(DungeonItemEntry *item) {
+void randomize_item_amount_and_flags(DungeonItemEntry *item) {
     s16 amount;
     s32 flags;
     s32 roll;

@@ -5,11 +5,11 @@
 
 #include "town/person/object_setup.h"
 #include "town/person.h"
-/* Decrements the countdown, then calls initialize_two_value_adjustment_action and clears the heading when it expires. */
-void start_adjustment_when_timer_ends(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
+/* Decrements the countdown, then calls start_diagonal_exit and clears the heading when it expires. */
+void start_diagonal_exit_on_timeout(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
     object->timer--;
     if (object->timer <= 0) {
-        initialize_two_value_adjustment_action(object, position, sprite);
+        start_diagonal_exit(object, position, sprite);
         object->heading = 0;
     }
 }

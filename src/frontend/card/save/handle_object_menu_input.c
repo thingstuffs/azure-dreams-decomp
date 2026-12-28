@@ -13,7 +13,7 @@ extern s32 boot_pressed_buttons;
 
 
 /* Handles menu navigation, button actions, and display refreshes. */
-void handle_object_menu_input(CardSaveOperationBody *menu)
+void card_dev_handle_load_and_manage_input(CardSaveOperationBody *menu)
 {
     s32 held_buttons;
     s32 pressed_buttons;
@@ -31,7 +31,7 @@ void handle_object_menu_input(CardSaveOperationBody *menu)
         if (pressed_buttons & PAD_CROSS) {
             SD_Call_80063FF8(0x515);
             card_dev_refresh_save_screen(NODE_HEADER(menu));
-            create_card_dev_slot_screen_effect(menu->request, 0);
+            create_card_dev_chooser(menu->request, 0);
             return;
         } else if (pressed_buttons & PAD_CIRCLE) {
             SD_Call_80063FF8(0x514);
@@ -39,7 +39,7 @@ void handle_object_menu_input(CardSaveOperationBody *menu)
                 card_dev_set_save_menu_slot_mode(menu);
                 needs_refresh = 1;
             } else {
-                card_dev_dispatch_callback_by_index(menu);
+                card_dev_dispatch_save_option(menu);
             }
         } else if (held_buttons & (PAD_UP | PAD_DOWN)) {
             if (pressed_buttons & (PAD_UP | PAD_DOWN)) {
@@ -82,12 +82,12 @@ void handle_object_menu_input(CardSaveOperationBody *menu)
         }
     }
 
-    nav_result = card_devkit_poll_stable_slot_state();
+    nav_result = card_devkit_poll_and_debounce_slot_state();
     card_dev_print_status();
     if (nav_result != CARD_STATUS_PENDING) {
         if (nav_result != CARD_STATUS_READY) {
             card_dev_refresh_save_screen(NODE_HEADER(menu));
-            create_card_dev_slot_screen_effect(menu->request, 0);
+            create_card_dev_chooser(menu->request, 0);
         }
     }
     if (needs_refresh != 0) {

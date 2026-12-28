@@ -4,8 +4,8 @@
 #include "town/minigame/effect.h"
 #include "shared/object_node.h"
 
-/* Copies an entry's record, decrements its count, and flags exhaustion. */
-void copy_scene_effect_until_timer_expires(SceneEffectCopyObject *effect, ObjectPosition *position, struct SpriteFrameState *sprite)
+/* Keeps the effect at its source's position while its animation runs, and removes it when the timer expires. */
+void follow_source_position_until_timer_expires(SceneEffectCopyObject *effect, ObjectPosition *position, struct SpriteFrameState *sprite)
 {
     ObjectPosition *source_record;
 

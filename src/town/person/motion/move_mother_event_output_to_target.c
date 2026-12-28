@@ -23,7 +23,7 @@ void move_mother_event_output_to_target(TownObjectRecord *object, ObjectPosition
     signed_frames = frames;
 
     if (signed_frames <= 0) {
-        apply_object_setup_and_update(object, position, sprite);
+        reset_person_animation_and_script_handler(object, position, sprite);
         position->x.w.i = target_x;
         position->y.w.i = target_y;
         return;

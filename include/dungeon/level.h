@@ -1,5 +1,7 @@
 #ifndef DUNGEON_LEVEL_H
 #define DUNGEON_LEVEL_H
+struct ObjectPosition;
+struct SpriteFrameState;
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "dungeon/actor/lifecycle.h"
 #include "common.h"
@@ -28,28 +30,26 @@ s32 is_neighbor_tile_blocked(s16 origin_x, s16 origin_y, s32 direction);
 s16 select_floor_item_with_special_overrides(s8 *out_group, s8 *out_index, s32 unused, s32 skip_special);
 void build_dungeon_floor(void);
 struct TrackedSpriteEffect;
-s32 traverse_nodes_and_render_unflagged(struct TrackedSpriteEffect *body);
+s32 draw_sprite_shadows(struct TrackedSpriteEffect *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 
-void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFrameState *sprite, s16 world_z, s32 depth_bias);
+void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 world_z, s32 depth_bias);
 
 void run_actor_floor_trap_check(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-
-/* dungeon/level/terrain_surface_height_g00351.c */
 
 
 /* Functions and data declared for other files. */
 s32 place_floor_trap_at_tile(s16 x, s16 y, s16 z, s32 type_id, struct ObjectNodeHeader *attached_node);
 
-void apply_scaled_entity_velocity(struct ActorRecord *entity);
-void process_unflagged_linked_entries(struct ObjectNodeHeader *first_node);
-void process_unflagged_linked_entries_alt(struct ObjectNodeHeader *first_node);
+void advance_actor_turn_fraction(struct ActorRecord *entity);
+void advance_non_party_turn_fractions(struct ObjectNodeHeader *first_node);
+void advance_party_turn_fractions(struct ObjectNodeHeader *first_node);
 
 
 struct Source;
-s32 call_slot_handler_and_update_status(s32 handler_id, ActorRecord *actor, s32 slot_id, s8 update_state);
-void *get_lift_target_at_tile(ActorRecord *actor, s16 target_x, s16 target_y);
-s16 update_object_coordinates_if_valid(SpriteFrameState *sprite, ActorRecord *actor);
+s32 run_floor_trap_effect(s32 handler_id, ActorRecord *actor, s32 slot_id, s8 update_state);
+void *take_lift_target_at_tile(ActorRecord *actor, s16 target_x, s16 target_y);
+s16 move_actor_off_occupied_tile(SpriteFrameState *sprite, ActorRecord *actor);
 
 s16 get_offset_map_cell_value_and_flags(s16 x, s16 y, s16 offset_index, u16 *flags);
 
@@ -59,19 +59,19 @@ s32 render_active_sprite_parts_and_shadows(struct ActorRecord *unused_body, Obje
 #include "shared/object_node.h"
 void insert_node_before_primary_actor(ObjectNodeHeader *node);
 
-s32 find_directional_entry_and_clear_flag(s32 origin_x, s32 origin_y, u32 direction, s16 search_param);
-void process_active_slots_at_coordinates(s16 x, s16 y);
+s32 reveal_hidden_trap_in_direction(s32 origin_x, s32 origin_y, u32 direction, s16 search_param);
+void remove_floor_objects_at_tile(s16 x, s16 y);
 
-extern void clear_dungeon_cell_entries(void);
+extern void clear_dungeon_ground_items(void);
 
 extern void clear_dungeon_object_entries(void);
 
-void apply_state_index_tile_masks(void);
-s32 measure_directional_stopping_distance(u32 direction_flags, ObjectPosition *origin, SpriteFrameState *sprite, u16 max_steps);
+void apply_tile_kind_flags_across_map(void);
+s32 measure_distance_and_check_barong_catch(u32 direction_flags, ObjectPosition *origin, SpriteFrameState *sprite, u16 max_steps);
 
 void clear_dungeon_room_flags(void);
 
-/* get_lift_target_at_tile: the non-null result when no lift target node could be created. */
+/* take_lift_target_at_tile: the non-null result when no lift target node could be created. */
 #define LIFT_TARGET_NOT_CREATED ((void *)1)
 
 /* Floor generation state shared by the generator (generate.c) and the spawner (spawn.c). */

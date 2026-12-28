@@ -3,12 +3,13 @@
 #include "town/shop.h"
 #include "town/shop/monster_status_opening_g00633.h"
 
-/* Returns the indexed entry from D_800D17C8. */
+/* Returns the sprite commands of the monster status display for the index. */
 SpritePartCommand *get_monster_status_type_data(s32 index) {
     return shop_monster_type_sprite_commands[index];
 }
 
-/* Initializes the record, resolves its type data, and runs its setup routine. */
+/* Sets up a monster status for the actor, shown in slot type_id: starts its opening, gets the slot's sprite commands
+ * and queues a reload. */
 void initialize_monster_status_state(ShopFirstCallbackObject *status, struct ActorRecord *actor, s32 type_id) {
     status->slot_index = type_id;
     status->actor = actor;

@@ -10,11 +10,11 @@ typedef struct {
 } HeightProbe;
 
 /* Queries the position after lowering its third coordinate by eight fixed-point units. */
-s16 query_lowered_transform_position(void *position) {
+s16 query_ground_height(void *position) {
     const IntVector3 *coordinates = position;
     HeightProbe adjusted_position;
-    TownMapVector result_storage;
-    TownMapVector *result_ptr;
+    SVECTOR result_storage;
+    SVECTOR *result_ptr;
 
     adjusted_position.coordinates.x = coordinates->x;
     adjusted_position.coordinates.y = coordinates->y;

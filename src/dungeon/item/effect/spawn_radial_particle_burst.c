@@ -33,7 +33,7 @@ void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused)
 
         effect_state = NODE_BODY(particle);
         motion = particle->position;
-        particle->update_callback = advance_or_block_fading_record;
+        particle->update_callback = update_radial_burst_particle;
         motion->x.w.i = x;
         effect_state->x = x;
         motion->y.w.i = y;
@@ -71,7 +71,7 @@ void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused)
             effect_state = NODE_BODY(particle);
             angle = spokes_left << 8;
             motion = particle->position;
-            particle->update_callback = advance_or_block_fading_record;
+            particle->update_callback = update_radial_burst_particle;
             effect_state->radial_mode = 1;
             motion->x.w.i = x;
             effect_state->x = x;

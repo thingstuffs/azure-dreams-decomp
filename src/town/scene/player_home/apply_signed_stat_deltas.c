@@ -4,8 +4,8 @@
 #include "shared/town_root.h"
 #include "town/scene.h"
 
-/* Invoke the callback and add two signed deltas to the current stats. */
-void apply_signed_stat_deltas(SignedPair16 *deltas)
+/* Call a scene service for the player, then move the scene's position record by the signed X and Y step. */
+void get_player_xy_plus_deltas(SignedPair16 *deltas)
 {
     TownPositionState *first_stats;
     TownPositionState *second_stats;

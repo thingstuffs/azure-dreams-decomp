@@ -15,23 +15,24 @@
 #include "dungeon/player/action_handlers_data.h"
 #include "shared/direction.h"
 
-/* Advance the actor's directional animation state and delayed transition. */
-void advance_direction_gated_actor_action(PlayerRecord *controller, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Turn the player to the camera and play a pose; outside scripted scenes add a radial effect and then run any pending
+ * item action. */
+void update_player_directed_pose(PlayerRecord *controller, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     SVECTOR query_result;
     s32 direction;
 
     switch (controller->actor.action_phase) {
     case DIRECTED_POSE_TURN:
-        if (VIEW_DIRECTION(actor->facing) == VIEW_DIRECTION_FRONT) {
+        if (VIEW_DIRECTION(actor->creature.facing) == VIEW_DIRECTION_FRONT) {
             u8 *animation_table;
 
             animation_table = controller->action_frames;
             sprite->frameTable = animation_table;
-            direction = VIEW_DIRECTION(actor->facing);
+            direction = VIEW_DIRECTION(actor->creature.facing);
             set_sprite_animation_frame(sprite, animation_table[direction], controller->action_frame_index, 1);
             controller->actor.action_phase++;
         } else {
-            actor->facing += ANGLE_STEP;
+            actor->creature.facing += ANGLE_STEP;
         }
         break;
     case DIRECTED_POSE_POSE:
@@ -43,7 +44,7 @@ void advance_direction_gated_actor_action(PlayerRecord *controller, ObjectPositi
                     controller->actor.action_callback.player_handler = handle_player_input;
                 }
             }
-        } else if ((resolve_record_orientation_or_fallback(sprite->source, sprite, &query_result, 0) != 0) || (sprite->flags & SPRITE_OFFSCREEN)) {
+        } else if ((get_sprite_attachment_offset(sprite->source, sprite, &query_result, 0) != 0) || (sprite->flags & SPRITE_OFFSCREEN)) {
             create_radial_effect_controller(controller->upgrade_effect_color);
             controller->actor.action_phase++;
         }
@@ -55,7 +56,7 @@ void advance_direction_gated_actor_action(PlayerRecord *controller, ObjectPositi
                 return;
             }
             sprite->frameTable = player_facing_camera_end_direction_frames;
-            set_sprite_animation_frame(sprite, player_facing_camera_end_direction_frames[VIEW_DIRECTION(actor->facing)], 2, 1);
+            set_sprite_animation_frame(sprite, player_facing_camera_end_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 2, 1);
             controller->actor.action_callback.player_handler = handle_player_input;
         }
         break;
@@ -63,7 +64,7 @@ void advance_direction_gated_actor_action(PlayerRecord *controller, ObjectPositi
     {
         controller->actor.action_timer--;
         if (controller->actor.action_timer <= 0) {
-            begin_parameterized_actor_action(controller, position, sprite, player_facing_camera_end_direction_frames, 0);
+            begin_player_directed_pose(&controller->actor, position, sprite, player_facing_camera_end_direction_frames, 0);
         }
         break;
     }

@@ -4,7 +4,7 @@
 #include "common.h"
 
 /* Resident word saved to and restored from the runtime page at offset 0x3180. */
-extern u32 runtime_saved_state_word;
-extern u8 runtime_saved_state_byte_04_alias;
+extern u32 saved_option_color;
+extern u8 saved_option_draw_mode;
 
 #endif

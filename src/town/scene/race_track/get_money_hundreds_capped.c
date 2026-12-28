@@ -5,7 +5,7 @@
 
 
 /* Adds 100 to the stored value, divides by 100, and caps the result at ten. */
-s32 get_money_hundreds_capped(void) {
+s32 get_capped_money_hundreds_plus_one(void) {
     u32 value;
 
     value = (town_scene_root->town_state->town_money + 0x64U) / 100U;

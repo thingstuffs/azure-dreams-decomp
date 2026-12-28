@@ -7,7 +7,8 @@
 
 #include "shared/object_node.h"
 
-/* Checks prerequisites, conditionally performs an action, and returns its response. */
+/* Greets on the first library visit and sets the set's flag; later, sets the row's flag and returns the pass response
+ * only if Eye Glasses are held. */
 void *select_entry_response_and_set_flag(SceneObjectSet *set, s32 action_arg) {
     void *response;
 
@@ -16,10 +17,10 @@ void *select_entry_response_and_set_flag(SceneObjectSet *set, s32 action_arg) {
         return library_first_entry_response;
     }
     if (is_held_item(ITEM_KIND_TOWN_ITEM, ITEM_EYE_GLASSES) == 0) {
-        response = library_record_check_fail_response;
+        response = library_eyeglasses_missing_response;
     } else {
         set_indexed_entry_flag(set, action_arg);
-        response = library_record_check_pass_response;
+        response = library_eyeglasses_held_response;
     }
     return response;
 }

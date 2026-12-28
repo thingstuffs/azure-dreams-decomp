@@ -22,9 +22,9 @@
 
 
 
-/* Reports unavailable familiar requests or resets the selected action state and saves the familiar
-   selection. */
-void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, struct DungeonItemEntry *selection)
+/* Handles a recall of the chosen item's familiar: without ACTOR_PLAYER_AWARE it only shows a message, else removes it
+ * (a stand-in fades out). */
+void try_begin_familiar_removal(void *player_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, struct DungeonItemEntry *selection)
 {
     ActorRecord *st;
     PlayerRecord *player = player_data;
@@ -34,11 +34,11 @@ void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unus
     s16 result;
 
     object = familiar_record_slots[selection->flags & FAMILIAR_RECORD_MASK];
-    if (!(object->flags1C & ACTOR_PLAYER_AWARE)) {
+    if (!(object->creature.state_flags & ACTOR_PLAYER_AWARE)) {
         u8 *message;
         u8 *text;
 
-        result = find_linked_object_slot_index(object);
+        result = find_player_familiar_slot(object);
         message = get_unused_text_buffer();
         if (result >= 0) {
             text = expand_text_control_codes(dungeon_familiar_lost_resolve_lead_message, message);
@@ -53,24 +53,24 @@ void resolve_familiar_deployment_request(void *player_data, ObjectPosition *unus
         return;
     }
 
-    index = find_actor_ring_slot_by_value(object);
+    index = find_replaced_familiar_slot(object);
     if (index >= 0) {
         object = player->actor.tail.player.familiars[index];
-        if (object->flags14 & ACTOR_STAND_IN) {
-            object->flags1C |= ACTOR_UNAVAILABLE;
-            begin_actor_flagged_action(object, NODE_HEADER(object)->position,
+        if (object->creature.property_flags & ACTOR_STAND_IN) {
+            object->creature.state_flags |= ACTOR_UNAVAILABLE;
+            begin_actor_fade_out(object, NODE_HEADER(object)->position,
                                        NODE_HEADER(object)->sprite, object);
             return;
         }
     }
 
-    index = find_linked_object_slot_index(object);
+    index = find_player_familiar_slot(object);
 
     if (index >= 0) {
         st = player->actor.tail.player.familiars[index];
         st->action_id = ACTOR_STATE_REMOVAL;
     } else {
-        st = player->actor.target;
+        st = player->actor.creature.target;
         st->action_id = ACTOR_STATE_REMOVAL;
     }
     st->action_phase = 0;

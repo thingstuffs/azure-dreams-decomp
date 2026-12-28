@@ -2,7 +2,7 @@
 #define TOWN_SHOP_ITEM_H
 #include "town/shop/item_menu_cursor_transition_g00601.h"
 struct ItemMenuTransition;
-/* Prototypes of the functions defined in src/town/shop/item/. */
+/* Prototypes of the shop's item routines, with the one that makes an item's value text. */
 
 #include "common.h"
 #include "shared/gpu_packets.h"
@@ -62,7 +62,7 @@ void initialize_item_menu_panel_rectangle(struct PanelRectangleCommands *panel);
 void initialize_item_menu_record_fields(ItemMenuTransition *transition, ObjectNodeHeader *owner, s32 value_34, s32 value_28, u8 *entry_ids);
 
 /* initialize_item_menu_scene_value.c */
-s32 initialize_item_menu_scene_value(struct DungeonItemEntry *item);
+s32 set_item_menu_state_seven(struct DungeonItemEntry *item);
 
 /* invoke_item_menu_object_callback.c */
 s32 invoke_item_menu_object_callback(ObjectNodeHeader *object, struct DungeonItemEntry *callback_arg);
@@ -89,7 +89,7 @@ ItemMenuPart *link_item_menu_display_entries(ItemMenuPart **entries);
 void populate_current_item_menu_page(ItemMenuObject *menu);
 
 /* populate_item_menu_lower_entries.c */
-void populate_item_menu_lower_entries(ItemMenuObject *menu);
+void populate_item_menu_icons(ItemMenuObject *menu);
 
 /* populate_item_menu_page_entries.c */
 void populate_item_menu_page_entries(ItemMenuPart **parts, ItemMenuObject *object);
@@ -98,7 +98,7 @@ void populate_item_menu_page_entries(ItemMenuPart **parts, ItemMenuObject *objec
 void populate_shop_item_rows(struct ShopWindow *ctx);
 
 /* process_item_menu_selected_entry.c */
-void process_item_menu_selected_entry(ItemMenuObject *menu);
+void initialize_item_menu_page(ItemMenuObject *menu);
 
 /* release_item_menu_record_child.c */
 void release_item_menu_record_child(ItemMenuState *menu_state);
@@ -113,7 +113,7 @@ s32 serch_item_plown(s32 item_id, s32 item_kind);
 void set_item_menu_release_callback(ItemMenuStateNode *owner);
 
 /* set_item_menu_entry_coordinates.c */
-void set_item_menu_entry_coordinates(ItemMenuObject *object);
+void position_item_menu_cursors(ItemMenuObject *object);
 
 /* set_item_menu_record_active.c */
 void set_item_menu_record_active(ItemMenuObjectNode *menu_node);

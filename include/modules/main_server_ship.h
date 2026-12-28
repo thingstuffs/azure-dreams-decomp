@@ -39,9 +39,6 @@ extern s32 card_remaining_block_counts[];
 extern s32 card_directory_counts[];
 
 extern void _card_wait(s32 channel);
-extern s32 func_8006A024(s32 event);
-extern s32 func_8006A084(void);
-extern s32 func_8006A094(void);
 extern void exit(s32 status) __attribute__((noreturn));
 #include "sdk/libapi.h"
 

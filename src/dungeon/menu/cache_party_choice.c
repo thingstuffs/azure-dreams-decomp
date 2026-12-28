@@ -70,8 +70,7 @@ void initialize_party_choice(CachedPartyChoice *choice)
     fill_cached_choice_actors(choice->actors, &choice->actor_count);
 }
 
-/* Find the chosen actor in the selector list. */
-/* The concrete body type is used because each selector has its own field offsets. */
+/* Returns the index of the menu actor in the choice's actor list, or the actor count if it is not there. */
 s32 find_party_choice(CachedPartyChoice *choice, s32 actor_index)
 {
     ActorRecord *actor = get_menu_actor(actor_index);

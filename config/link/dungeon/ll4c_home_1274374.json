@@ -4,15 +4,15 @@
   "container": "dungeon",
   "foff": "0x1274374",
   "size": 76,
-  "vma": "0x81254374",
-  "evidence": "ledger/splits/dungeon.jsonl: func_81254374 matched home source coordinates; baseline window config/overlays/dungeon_deep_1274.overlay.yaml; no destination load claim",
+  "vma": "0x80173B74",
+  "evidence": "ledger/splits/dungeon.jsonl: func_81254374 matched home source coordinates; baseline window config/overlays/dungeon_deep_1274.overlay.yaml; run address 0x80173B74 from the base of its bank",
   "entries": [
     {
       "row": "dungeon/func_81254374",
       "tu": "src/dungeon/monster/beldo/respawn_floor_monsters.c",
       "home": "dungeon/func_81254374",
       "foff": "0x1274374",
-      "vma": "0x81254374",
+      "vma": "0x80173B74",
       "size": 76
     }
   ]

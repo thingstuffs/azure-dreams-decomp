@@ -32,7 +32,7 @@ void move_player_halfway_to_target(TownPlayerRecord *player, ObjectPosition *pos
         player->move_target_y = position->y.w.i;
         dispatch_selected_entry_if_nonzero(standing_direction_frames, player, sprite);
 
-        player->sub_callback = update_player_global_state;
+        player->sub_callback = handle_player_up_down_and_cross_input;
         player->facing = ANGLE_QUARTER_TURN;
     }
 }

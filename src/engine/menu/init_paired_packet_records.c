@@ -1,6 +1,7 @@
 #include "common.h"
 #include "engine/menu.h"
 #include "slus/display_commands.h"
+#include "slus.h"
 
 /* Fills the two outline commands (three-point lines, the second mirrored in x and y) for a rectangle and
  * returns the command after them. */
@@ -29,4 +30,10 @@ void *init_paired_packet_records(ColorCommand *line, const RECT *rect)
     records_end = line + 1;
     line->height = last_byte;
     return records_end;
+}
+
+/* Build the pair of line packets that outline the rectangle. */
+void initialize_packet_pair_from_record(ColorCommand *line, const RECT *rect)
+{
+    init_paired_packet_records(line, rect);
 }

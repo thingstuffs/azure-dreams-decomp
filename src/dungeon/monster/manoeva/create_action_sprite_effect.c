@@ -18,7 +18,7 @@ void create_action_sprite_effect(ObjectNodeHeader *parent) {
     effect = allocate_list_node(NODE_WITH_ANIMATION, &parent->next);
     if (effect != 0) {
         sprite = effect->sprite;
-        effect->update_callback = &copy_linked_position_and_check_status;
+        effect->update_callback = &update_manoeva_attack_effect;
         effect_data = NODE_BODY(effect);
         effect_data->source = parent->sprite;
         effect_data->linked_position = parent->position;

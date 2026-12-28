@@ -5,8 +5,9 @@
 #include "engine/audio/spu.h"
 #include "engine/audio/bank_table.h"
 
-/* Reads a bounded chunk from the selected entry and advances its cursor. */
-s32 read_sound_slot_chunk(void *data, u32 read_size, s16 entry_id)
+/* Writes the next chunk of a bank's body to sound RAM. Returns the slot id once complete, -2 if more remains, -1 on
+ * failure. */
+s32 write_sound_bank_chunk_to_spu(void *data, u32 read_size, s16 entry_id)
 {
     s32 new_cursor;
     s32 end;
@@ -17,7 +18,7 @@ s32 read_sound_slot_chunk(void *data, u32 read_size, s16 entry_id)
     base = audio_bank_slots;
     entry = &base[entry_id];
 
-    if (entry->marker != entry_id) {
+    if (entry->slot_id != entry_id) {
         return -1;
     }
 

@@ -29,7 +29,7 @@ void initialize_entity_display_parts(ItemMenuDisplayLinks *links, StorageDisplay
     links->display->x = 0;
     links->display->y = 0;
     links->display->depth = 0x200;
-    links->display->ramp = 0x1000;
+    links->display->scale_y = 0x1000;
     links->position->position.offset_y = 0x30;
-    links->display->mode = 4;
+    links->display->order = 4;
 }

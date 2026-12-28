@@ -1,11 +1,11 @@
-/* Named dungeon globals with builtin types; independent of record-layout imports. */
+/* Named dungeon globals. */
 #ifndef DUNGEON_GLOBALS_H
 #define DUNGEON_GLOBALS_H
 #include "shared/sprite_part_command.h"
 
 #include "common.h"
 
-extern s16 actor_event_values[ ];
+extern s16 teleport_hue_by_class[ ];
 extern u8 linked_graphic_sprite_entries;
 extern s32 particle_object_flags;
 extern u8 player_alternate_motion_frames[ ];

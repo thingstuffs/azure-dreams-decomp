@@ -9,7 +9,7 @@
 
 
 /* Builds layered sprite tiles and texture-page commands for each linked node. */
-s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *position)
+s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite)
 {
     s32 layer_offset;
     s32 tile_row;

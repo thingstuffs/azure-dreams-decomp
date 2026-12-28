@@ -6,7 +6,9 @@
 
 
 
-/* Roll the target's 0x3 resistance against the attack level: on a hit, halve its 0x26 counter and run effect 0x53 with that amount, otherwise apply the miss record and run 0x53 with -1. */
+/* A fire hit, unless it is reflected: draw a number below the target's luck (0 without luck); when it is under level *
+ * 32, or level is 255, and current attack is at least 2, halve current attack and show the loss, otherwise show a
+ * miss. */
 #include "dungeon/item/message/buffer.h"
 #include "dungeon/item.h"
 #include "dungeon/effect/screen.h"
@@ -14,5 +16,5 @@
 #include "dungeon/system/random.h"
 extern u8 attack_halved_message[38];
 extern u8 attack_halve_failed_message[26];
-void apply_random_actor_value_adjustment(ActorRecord *target, s32 level, ActorRecord *source);
+void try_halve_actor_attack(ActorRecord *target, s32 level, ActorRecord *source);
 #endif

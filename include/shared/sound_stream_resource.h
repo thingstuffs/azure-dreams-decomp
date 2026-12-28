@@ -5,7 +5,7 @@
 
 /* The packed resource header used by the resident and dungeon sound loaders. */
 typedef struct SoundStreamResourceEntry {
-    s32 field_0;
+    s32 sectors_and_destination;
 } SoundStreamResourceEntry;
 
 extern SoundStreamResourceEntry *sound_stream_resource_entries[];

@@ -24,9 +24,8 @@
 
 
 /*
- * Spawns a Picket actor on its 0x112 node: sets its default frames, applies the side flags the low
- * two bits of the spawn flags select (or a random sleep status when none are set), then moves it
- * to a valid tile.
+ * Spawns a Picket at the tile, on the side the two low bits of flags choose; with flags 0 it may start asleep.
+ * Returns it, or 0 if no node is free.
  */
 ActorRecord *spawn_picket(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
@@ -48,36 +47,36 @@ ActorRecord *spawn_picket(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
     if (obj != 0) {
         work = NODE_BODY(obj);
         obj->update_callback = update_monster_motion_and_facing;
-        work->species = MONSTER_PICKET;
+        work->creature.species = MONSTER_PICKET;
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
         part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
-        kind = flags & 3;
+        kind = flags & MONSTER_SPAWN_SIDE_MASK;
         part_b->tile_y = saved_tile_y;
         actor = work;
-        part_b->frameTable = picket_frame_set_1;
+        part_b->frameTable = picket_direction_frames;
         part_b->tile_x = saved_tile_x;
 
-        if (kind == 1) {
-            left = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            right = work->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-            work->flags14 = left;
-            work->flags1C = right;
-        } else if (kind >= 2) {
-            left = work->flags14 | ACTOR_CLASS_ENABLED;
-            right = work->flags1C | ACTOR_PLAYER_SIDE;
-            work->flags14 = left;
-            work->flags1C = right;
+        if (kind == MONSTER_SPAWN_FAMILIAR) {
+            left = work->creature.property_flags | (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            right = work->creature.state_flags | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            work->creature.property_flags = left;
+            work->creature.state_flags = right;
+        } else if (kind >= MONSTER_SPAWN_HELPER) {
+            left = work->creature.property_flags | ACTOR_BASE_PLAYER_SIDE;
+            right = work->creature.state_flags | ACTOR_PLAYER_SIDE;
+            work->creature.property_flags = left;
+            work->creature.state_flags = right;
         } else {
-            if ((flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
+            if ((flags & ~MONSTER_SPAWN_SIDE_MASK) == 0 && !(work->creature.property_flags & ACTOR_RESIST_SLEEP)) {
                 left = generate_random_value();
                 if (left & 1) {
-                    work->flags1C |= ACTOR_ASLEEP;
+                    work->creature.state_flags |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                                   NEW_MONSTER_SLEEP_TIME());
-                    part_b->frameTable = picket_frame_set_6;
+                    part_b->frameTable = picket_sleep_direction_frames;
                 }
             }
         }

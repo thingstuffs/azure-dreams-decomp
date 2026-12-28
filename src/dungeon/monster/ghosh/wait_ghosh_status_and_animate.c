@@ -30,8 +30,8 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/action_log_codes.h"
 
-/* Advance the actor's action state, directional animation, and completion callback. */
-void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
+/* Run Ghosh's sleep: get a 1 in 8 chance to wake on turns taken near the player, then return to its turn routine. */
+void update_sleeping_ghosh(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
 {
     SpriteFrameState *reference_pos;
     DungeonGlobalStatus *counter_base;
@@ -48,34 +48,34 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *position,
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        dir_table = ghosh_frame_set_12;
-        SELECT_VIEW_FRAMES(sprite, dir_table, entity->facing);
+        dir_table = ghosh_sleep_direction_frames;
+        SELECT_VIEW_FRAMES(sprite, dir_table, entity->creature.facing);
         counter_base = &g_dungeon_status;
         counter_base->activity_counts.parts.pending_action_count--;
         actor->action_phase++;
         return;
     case ACTOR_REST_WAIT:
-        if (get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(&entity->creature, STATUS_SLEEP) != 0) {
             if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
                 return;
             }
             if ((u8)actor->tail.scratch.ghosh.progress.value == 0 && !(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) {
-                if (entity->hp_delta != 0) {
-                    if (begin_ready_actor_directional_action(actor, position, sprite, ghosh_ready_action_frames) != 0) {
+                if (entity->creature.hp_delta != 0) {
+                    if (apply_healing_or_begin_recoil(actor, position, sprite, ghosh_hurt_direction_frames) != 0) {
                         return;
                     }
                 }
-            } else if (entity->hp_delta != 0) {
+            } else if (entity->creature.hp_delta != 0) {
                 reference_base = &g_dungeon_status;
                 if (reference_base->pending_display_owner ==
                     NODE_HEADER(entity)) {
-                    (*(s32 *)&reference_base->pending_display_owner) &= ~DISPLAY_OWNER_BUSY;
+                    reference_base->pending_display_owner = DISPLAY_OWNER_DONE(reference_base->pending_display_owner);
                 }
             }
             if (has_pending_actor_or_turn_action(entity) != 0) {
                 return;
             }
-            entity_flags = entity->flags1C;
+            entity_flags = entity->creature.state_flags;
             action_flag = entity_flags & ACTOR_PUSH_PENDING;
             action_actor = actor;
             if (action_flag) {
@@ -83,37 +83,37 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *position,
                 return;
             }
             if (entity_flags & ACTOR_LIFTED) {
-                begin_actor_move_to_target_facing(action_actor, position, sprite, entity);
+                begin_carried_actor_state(action_actor, position, sprite, entity);
                 finish_actor_parent_motion(actor, position, sprite, entity);
                 return;
             }
-            if (entity->pending_turn_updates == 0) {
+            if (entity->creature.pending_turn_updates == 0) {
                 return;
             }
             if (has_pending_actor_or_turn_action(entity) != 0) {
-                if (check_entity_relation(
+                if (move_actor_after_in_turn_order(
                          entity,
-                         NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+                         NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
             update_actor_status_and_mp(entity);
             on_actor_status_updated(entity);
-            if (get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(&entity->creature, STATUS_SLEEP) != 0) {
                 reference_pos = &reference_tile_object;
                 room_id = sprite->room_index;
                 if (((room_id == reference_pos->room_index && room_id >= 0) ||
                      get_tile_chebyshev_distance(reference_pos, sprite) < 2) &&
                     (generate_random_value() & 7) == 0) {
-                    clear_slots_of_type(entity, STATUS_SLEEP);
+                    end_actor_status_effects(entity, STATUS_SLEEP);
                 }
             }
-            if (get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(&entity->creature, STATUS_SLEEP) != 0) {
                 return;
             }
         }
         dir_table_2 = ghosh_wake_direction_frames;
-        SELECT_VIEW_FRAMES(sprite, dir_table_2, entity->facing);
+        SELECT_VIEW_FRAMES(sprite, dir_table_2, entity->creature.facing);
         if (sprite->flags & SPRITE_OFFSCREEN) {
             actor->action_callback.handler = update_main_actor_action_and_facing;
             return;

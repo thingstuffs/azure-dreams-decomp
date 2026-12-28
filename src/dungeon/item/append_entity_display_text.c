@@ -15,14 +15,14 @@ u8 *append_entity_display_text(ActorRecord *record, u8 *out)
 {
     const u8 *src;
 
-    if ((dungeon_actor_ring_anchor->flags1C & ACTOR_BLIND) && record->species != 0) {
+    if ((dungeon_player_actor->creature.state_flags & ACTOR_BLIND) && record->creature.species != 0) {
         src = unseen_actor_name_pointer;
-    } else if (record->flags14 & ACTOR_PARTY_MEMBER) {
-        src = record->name;
-    } else if (record->species == MONSTER_STEALTH && (record->action_data.height >> 16) != 0) {
+    } else if (record->creature.property_flags & ACTOR_PARTY_MEMBER) {
+        src = record->creature.name;
+    } else if (record->creature.species == MONSTER_STEALTH && (record->action_data.height >> 16) != 0) {
         src = unseen_actor_name_pointer;
     } else {
-        src = monster_species_table[0][record->species].text_04;
+        src = monster_species_table[0][record->creature.species].name;
     }
     while (*src != 0) {
         *out++ = *src++;

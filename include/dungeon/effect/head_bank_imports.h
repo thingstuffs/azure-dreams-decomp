@@ -4,7 +4,7 @@
  * Imports of the effect code at the start of the DUNGEON file. It was linked against another build: its calls
  * into the main executable (the names func_7003xxxx, func_7006xxxx, func_7007xxxx and func_8003xxxx) land in
  * the middle of functions or in data of the released game, and the calls named 0x7010xxxx below reach local
- * copies of initialize_source_position_object. The sector header points to the constructor, and the callback
+ * copies of initialize_emitter_colored_particle. The sector header points to the constructor, and the callback
  * it installs calls the initializer just before that constructor. Keep the encoded names.
  * foreign-program: dungeon 0x0-0x15000
  */
@@ -31,9 +31,9 @@ void func_7010B30C(struct EmitterParticleNode *, struct TimedParticleEmitter *, 
 void func_7010B864(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
 void func_7010BD54(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
 void func_7010C274(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
-void func_7010C7A8(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, s32);
+void func_7010C7A8(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
 void func_7010CD00(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
-void func_7010D230(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, s32);
+void func_7010D230(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
 void func_7010D810(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
 void func_8003A7C4(void *, void *, u32);
 void *func_8003CF18(u32);
@@ -43,7 +43,7 @@ void emit_early_scattered_particles(struct TimedParticleEmitter *self, struct Ob
 void func_8010BB90(struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
 void func_8010C0F8(struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
 void spawn_young_emitter_particles(struct TimedParticleEmitter *emitter, struct ObjectPosition *origin, struct SpriteFrameState *sprite);
-void emit_scattered_particles_until_expired(struct TimedParticleEmitter *self, struct ObjectPosition *origin, struct SpriteFrameState *sprite);
+void emit_scattered_particles_then_wait_to_expire(struct TimedParticleEmitter *self, struct ObjectPosition *origin, struct SpriteFrameState *sprite);
 
 /* Particle update callbacks: the first code of each sector, which the source does not hold. */
 void D_8010AA44(struct FadingMotionParticleBody *, struct ObjectPosition *, struct SpriteFrameState *);

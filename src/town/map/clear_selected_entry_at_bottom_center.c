@@ -12,7 +12,7 @@
  */
 #include "town/map.h"
 
-void clear_selected_entry_at_bottom_center(void)
+void request_town_below_selected_building(void)
 {
     s32 entry_index = 0x20;
     u8 *selection_state = town_map_selection_state;
@@ -25,7 +25,7 @@ void clear_selected_entry_at_bottom_center(void)
         entry = entries + entry_index;
         if (GAME_STATE->building_slots[entry_index][0] == selection_state[6]) {
             request_scene_state_with_parameters(SCENE_TOWN, ((entry->x + (entry->width >> 1)) << 6) | 0x20, ((entry->y + entry->height) << 6) | 0x20,
-                0, shared_state->flags16 ^ 1);
+                0, shared_state->entry_flags ^ 1);
             selection_state[6] = 0;
             return;
         }
@@ -33,6 +33,6 @@ void clear_selected_entry_at_bottom_center(void)
     fallback_entries = town_building_slot_rectangles;
     entry = fallback_entries + entry_index;
     request_scene_state_with_parameters(SCENE_TOWN, ((entry->x + (entry->width >> 1)) << 6) | 0x20,
-        ((entry->y + entry->height) << 6) | 0x20, 0, runtime_dispatch_state.flags16 ^ 1);
+        ((entry->y + entry->height) << 6) | 0x20, 0, runtime_dispatch_state.entry_flags ^ 1);
     town_map_variant = 0;
 }

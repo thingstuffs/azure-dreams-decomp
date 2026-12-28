@@ -4,15 +4,15 @@
   "container": "dungeon",
   "foff": "0xfaade0",
   "size": 168,
-  "vma": "0x80f8ade0",
-  "evidence": "ledger/splits/dungeon.jsonl: func_80F8ADE0 matched home source coordinates; baseline window config/overlays/dungeon_deep_0faa.overlay.yaml; no destination load claim",
+  "vma": "0x801745E0",
+  "evidence": "ledger/splits/dungeon.jsonl: func_80F8ADE0 matched home source coordinates; baseline window config/overlays/dungeon_deep_0faa.overlay.yaml; run address 0x801745E0 from the base of its bank",
   "entries": [
     {
       "row": "dungeon/func_80F8ADE0",
       "tu": "src/dungeon/monster/zu/update_zu_movement.c",
       "home": "dungeon/func_80F8ADE0",
       "foff": "0xfaade0",
-      "vma": "0x80f8ade0",
+      "vma": "0x801745E0",
       "size": 168
     }
   ]

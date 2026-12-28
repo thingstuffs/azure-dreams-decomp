@@ -20,7 +20,7 @@ void update_settings_effect_color(ColorEffect *effect)
     selected_flags &= flag_masks[effect->selector];
 
     if (selected_flags != 0) {
-        state_bits = effect->active;
+        state_bits = effect->choice_index;
         switch (state_bits) {
         case 0:
             brighten = 0;
@@ -29,7 +29,7 @@ void update_settings_effect_color(ColorEffect *effect)
             brighten = 1;
             break;
         }
-    } else if (effect->active == 0) {
+    } else if (effect->choice_index == 0) {
         brighten = 1;
     }
     if (brighten != 0) {

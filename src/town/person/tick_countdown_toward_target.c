@@ -9,13 +9,14 @@
 #include "town/person/object_setup.h"
 #include "town/person.h"
 #include "town/person/object.h"
-/* Decrement the countdown and ease the current values toward their targets. */
+/* Move X and Y halfway to the origin and Z halfway to 0 each call; apply the normal setup once the countdown
+ * expires. */
 void tick_countdown_toward_target(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     u32 target_delta;
 
     object->timer--;
     if (object->timer <= 0) {
-        apply_object_setup_and_update(object, position, sprite);
+        reset_person_animation_and_script_handler(object, position, sprite);
     }
     position->x.w.i += (object->origin_x - position->x.w.i) / 2;
     target_delta = object->origin_y - position->y.w.i;

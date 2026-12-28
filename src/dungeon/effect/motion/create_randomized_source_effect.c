@@ -31,7 +31,7 @@ void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectP
 }
 
 /* Creates a yellow sprite with a random radial angle, copied source motion, and an overridden height. */
-void *create_randomized_source_effect(TargetLiftSpellBody *parent)
+void *create_random_heading_sprite_at_target(TargetLiftSpellBody *parent)
 {
     s32 random_value;
     ObjectPosition *object_block;
@@ -200,7 +200,7 @@ void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition
 
 /* spell.phase of the spell that lifts its target and lets it drop. The _ASTRAY ones do the same without a target. */
 enum TargetLiftSpellPhase {
-    TARGET_LIFT_BEGIN = 0, /* set up */
+    TARGET_LIFT_BEGIN = 0,
     TARGET_LIFT_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
     TARGET_LIFT_LAUNCH = 2, /* create an effect a tick for 15 ticks */
     TARGET_LIFT_FLY = 3, /* fly to the target */
@@ -208,7 +208,7 @@ enum TargetLiftSpellPhase {
     TARGET_LIFT_PAUSE = 5, /* wait seven ticks */
     TARGET_LIFT_LIFT = 6, /* lift the target for 28 ticks */
     TARGET_LIFT_DROP = 7, /* drop it to the ground, then shake the view and throw parts */
-    TARGET_LIFT_IMPACT = 8, /* throw parts for twelve ticks */
+    TARGET_LIFT_IMPACT = 8, /* throw parts on the second tick, go on after twelve ticks */
     TARGET_LIFT_HIT = 9, /* wait four ticks, then let the target go and do the damage */
     TARGET_LIFT_WAIT_PARTS = 10, /* wait until no part is left, then remove */
     TARGET_LIFT_LAUNCH_ASTRAY = 11, /* create an effect a tick for 15 ticks */
@@ -242,12 +242,12 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
     case TARGET_LIFT_BEGIN:
         effect->timer = 0;
         effect->spell.phase++;
-        effect->direction = FACING_DIRECTION(actor->facing);
+        effect->direction = FACING_DIRECTION(actor->creature.facing);
         sprite->color.word = COLOR_NEUTRAL;
     /* fallthrough */
     case TARGET_LIFT_AT_CASTER:
         actor_node = NODE_HEADER(actor);
-        if (resolve_record_orientation_or_fallback(actor_node->sprite->source, actor_node->sprite,
+        if (get_sprite_attachment_offset(actor_node->sprite->source, actor_node->sprite,
             &scratch.movement_delta, 0) == 0) {
             if ((actor_node->sprite->flags & SPRITE_OFFSCREEN) == 0) {
                 break;
@@ -269,18 +269,18 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
             break;
         }
         index = 1;
-        if (actor->target != 0) {
-            destination = NODE_HEADER(actor->target)->position;
+        if (actor->creature.target != 0) {
+            destination = NODE_HEADER(actor->creature.target)->position;
             effect->target_position = destination;
-            effect->target = actor->target;
+            effect->target = actor->creature.target;
             effect->target_sprite =
-                NODE_HEADER(actor->target)->sprite;
-            effect->target_ground_height = effect->target->ground_height;
-            effect->saved_facing = effect->target->facing;
+                NODE_HEADER(actor->creature.target)->sprite;
+            effect->target_ground_height = effect->target->creature.ground_height;
+            effect->saved_facing = effect->target->creature.facing;
 
             scratch.movement_delta.vx = abs(destination->x.w.i - position->x.w.i);
             scratch.movement_delta.vy = abs(destination->y.w.i - position->y.w.i);
-            scratch.movement_delta.vz = abs(actor->target->ground_height - position->z.w.i);
+            scratch.movement_delta.vz = abs(actor->creature.target->creature.ground_height - position->z.w.i);
             effect->travel_frames = scratch.movement_delta.vx;
             for (index = 1; index < 3; index++) {
                 if ((&scratch.movement_delta.vx)[index] > effect->travel_frames) {
@@ -296,7 +296,7 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
             position->velocity_y.v =
                 (destination->y.v - position->y.v) / effect->travel_frames;
             position->velocity_z.v =
-                ((actor->target->ground_height << 16) -
+                ((actor->creature.target->creature.ground_height << 16) -
                  position->z.v) / effect->travel_frames;
             effect->spell.phase++;
         } else {
@@ -318,14 +318,14 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
             last_tile_x = tile_x;
             do {
                 signed_tile_y = (s16)tile_y;
-                if (check_layer_offset_height(tile_origin(tile_x), tile_origin(signed_tile_y),
-                                   actor->ground_height,
+                if (is_next_tile_blocked_or_without_floor(tile_origin(tile_x), tile_origin(signed_tile_y),
+                                   actor->creature.ground_height,
                                    effect->direction << DIRECTION_SHIFT) == 0) {
                     s16 floor = sample_terrain_surface_height(tile_center(tile_x
                         + dir_step_x[effect->direction]),
                         tile_center(signed_tile_y + dir_step_y[effect->direction]),
-                        actor->ground_height - HEIGHT_STEP);
-                    if ((floor <= TERRAIN_NO_FLOOR) && ((s16)(floor - actor->ground_height) >= -63)) {
+                        actor->creature.ground_height - HEIGHT_STEP);
+                    if ((floor <= TERRAIN_NO_FLOOR) && ((s16)(floor - actor->creature.ground_height) >= -63)) {
                         u16 next_tile_x;
                         s32 next_tile_y;
 
@@ -398,10 +398,10 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
         drain_audio_commands_and_service_channels();
         owner = effect->target;
 
-        effect->added_property_flag = 0;
-        if ((owner->flags14 & ACTOR_MOTION_HELD) == 0) {
-            owner->flags14 |= ACTOR_MOTION_HELD;
-            effect->added_property_flag = 1;
+        effect->added_motion_held = 0;
+        if ((owner->creature.property_flags & ACTOR_MOTION_HELD) == 0) {
+            owner->creature.property_flags |= ACTOR_MOTION_HELD;
+            effect->added_motion_held = 1;
         }
         effect->spell.phase++;
         effect->timer = 0;
@@ -417,7 +417,7 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
 
     case TARGET_LIFT_LIFT:
         effect->target_position->z.w.i -= effect->timer;
-        effect->target->facing += ANGLE_STEP;
+        effect->target->creature.facing += ANGLE_STEP;
         if (effect->timer >= 28) {
             effect->target_sprite->angle_z += ANGLE_HALF_TURN;
             effect->spell.phase++;
@@ -428,15 +428,15 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
 
     case TARGET_LIFT_DROP:
         effect->target_position->z.w.i += effect->timer * 4;
-        effect->target->facing += ANGLE_STEP;
+        effect->target->creature.facing += ANGLE_STEP;
 
         if (effect->target_position->z.w.i >=
-            effect->target_ground_height - entity_height_offsets[effect->target->species]) {
+            effect->target_ground_height - entity_height_offsets[effect->target->creature.species]) {
             effect->target_position->z.w.i =
-                effect->target_ground_height - entity_height_offsets[effect->target->species];
-            initialize_timed_motion_step(8, 16);
+                effect->target_ground_height - entity_height_offsets[effect->target->creature.species];
+            start_camera_shake(8, 16);
             for (index = 0; index < 8; index++) {
-                create_randomized_source_effect(effect);
+                create_random_heading_sprite_at_target(effect);
             }
             effect->spell.phase++;
             effect->timer = 0;
@@ -445,10 +445,10 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
         break;
 
     case TARGET_LIFT_IMPACT:
-        effect->target->facing += ANGLE_STEP;
+        effect->target->creature.facing += ANGLE_STEP;
         if (effect->timer == 2) {
             for (index = 0; index < 8; index++) {
-                create_randomized_source_effect(effect);
+                create_random_heading_sprite_at_target(effect);
             }
         }
         if (effect->timer < 12) {
@@ -463,12 +463,12 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
             break;
         }
         effect->target_position->z.v = effect->saved_z;
-        effect->target->facing = effect->saved_facing;
-        if (effect->added_property_flag != 0) {
-            effect->target->flags14 &= ~ACTOR_MOTION_HELD;
+        effect->target->creature.facing = effect->saved_facing;
+        if (effect->added_motion_held != 0) {
+            effect->target->creature.property_flags &= ~ACTOR_MOTION_HELD;
         }
         effect->target_sprite->angle_z -= ANGLE_HALF_TURN;
-        apply_attack_power_and_element_effects(actor->target, 24, effect->spell.variant, ACTOR_ELEMENT_WIND,
+        apply_attack_power_and_element_effects(actor->creature.target, 24, effect->spell.variant, ACTOR_ELEMENT_WIND,
                       (effect->direction << DIRECTION_SHIFT), actor, 1);
         effect->spell.phase++;
         effect->timer = 0;

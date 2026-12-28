@@ -59,8 +59,8 @@ two words, so it is no proof that an edit is sensible.
 
 ### The slot screen reads only 128 bytes
 
-The list of saves reads only the 128 bytes from `0x0200`, and it does so before
-any check. What it shows comes from these fields:
+The list of saves reads only the 128 bytes from `0x0200`, and it does so without
+testing the checksum. What it shows comes from these fields:
 [`CardSaveSlot`](../../include/frontend/card/save_slot.h),
 [the code that draws it](../../src/frontend/libcard/card_boot_format_saved_slot_details.c).
 
@@ -81,10 +81,16 @@ at the next save.
 
 ### A tower save can be continued once
 
+The game offers a save in the tower only at the elevator, after the ride. The
+floor number is then already that of the next floor, and that floor does not
+exist yet. Of the floor the save holds only a seed, and loading
+[builds the next floor](../../src/dungeon/level/generate.c) from it, always the
+same one.
+
 A save made in the tower sets both `0x0208` and `0x020A` to 1. When the game
 loads it, it [writes to the card](../../src/frontend/card/save_file_updates_g00378.c):
-it clears `0x0208`, computes the checksum again and stores the first and the
-fifth 128-byte unit of the file. In memory the marker is put back, so the visit
+it clears `0x0208`, computes the checksum again and stores the fifth and then the
+first 128-byte unit of the file. Only an error of the second write is reported. In memory the marker is put back, so the visit
 continues.
 
 The value at `0x020A` stays 1 on the card. If the same file is loaded a second
@@ -118,17 +124,17 @@ that was found in the source. Leave them as they are.
 | --- | ---: | --- | --- | --- |
 | `0x0000` | 512 | bytes | Card header | Built when saving |
 | `0x0200` | 4 | s32 | Slot marker | The game writes 1 here when it updates a loaded file; otherwise not significant. Outside the checksum |
-| `0x0204` | 4 | u32 | Checksum | See above |
+| `0x0204` | 4 | s32 | Checksum | See above |
 | `0x0208` | 2 | s16 | Tower save, still unused | 0 or 1 |
 | `0x020A` | 2 | s16 | Tower save | 0 or 1; cleared by the punishment described above |
 | `0x020C` | 16 | text | Player's name | |
-| `0x021C` | 4 | u32 | Play time in 1/60 second | Added to by [the main loop](../../src/slus/main.c) |
+| `0x021C` | 4 | u32 | Play time in 1/60 second | Added to by [the main loop](../../src/engine/scene/main.c) |
 | `0x0220` | 4 | | unknown | |
 | `0x0224` | 4 | s32 | Money, display copy | Rebuilt when saving |
 | `0x0228` | 4 | s32 | Building total, display copy | Rebuilt when saving |
 | `0x022C` | 4 | s32 | Visits to the tower | Goes up at [each new visit](../../src/dungeon/level/setup.c). At 0 the next visit is number 1, and visit 1 starts on the [guided first floor](../../src/dungeon/level/generate.c) |
 | `0x0230` | 4 | bits | Eight display icons | Rebuilt when saving: seven friendship flags (`Ft_..._love`) and `F_veld_kill`, as the header file states |
-| `0x0234` | 4 | u32 | Current tower floor | Used by a tower save only. Floor 1 to 99 |
+| `0x0234` | 4 | u32 | Current tower floor | Kept up to date in the tower; the slot screen shows it for a tower save only, where it is already the next floor. Floor 1 to 99; a save made on leaving floor 99 of the second tower can hold 100, and loading it keeps the 100 |
 | `0x0238` | 16 | text | Kewne's name | |
 | `0x0248` | 80 | item × 20 | Items carried | See [items](#an-item-4-bytes) |
 | `0x0298` | 4 | item | Last item picked up | Working copy |
@@ -143,7 +149,7 @@ that was found in the source. Leave them as they are.
 | `0x2094` | 4 | u16 × 2 | Direction setting of the two familiars | Start value 5 for the first |
 | `0x2098` | 4 | u16 × 2 | Behaviour setting of the two familiars | Start value 2 for the first |
 | `0x209C` | 2 | u16 | Fruit counter at the start of the floor | See `0x209E` |
-| `0x209E` | 2 | u16 | Fruit counter | [Grows by 51 to 54 a floor](../../src/dungeon/level/spawn.c); from 257 on a fruit can be forced to appear |
+| `0x209E` | 2 | u16 | Fruit counter | [Grows by 51 to 54 a floor](../../src/dungeon/level/spawn.c), but not on a floor whose items are prepared; from 257 on, one floor in four is due to get a fruit |
 | `0x20A0` | 2 | s16 | Camera distance in the tower | 0 to 3 |
 | `0x20A2` | 2 | s16 | Camera angle in the tower | 0 to 3 |
 | `0x20A4` | 2 | u16 | unknown | Set to 0 in a new game |
@@ -159,7 +165,7 @@ that was found in the source. Leave them as they are.
 | `0x2D64` | 4 | | unknown | |
 | `0x2D68` | 4 | u32 | An amount that Koh's home compares with 10,000 and 20,000 | Only the reset to 0 was found, no code that adds to it; see [Oddities](oddities.md) |
 | `0x2D6C` | 2 | u8 × 2 | Two state bytes of the familiar slots | The first is 1 in a new game |
-| `0x2D6E` | 1 | u8 | Speed of the text | Every place that sets it sets 0 |
+| `0x2D6E` | 1 | u8 | Speed of the text | Two places set it to 0; the third only puts the old value back |
 | `0x2D6F` | 1 | | padding | |
 | `0x2D70` | 1,040 | bits | Event flags | See [flags](#event-flags) |
 | `0x3180` | 4 | u32 | Window colour | Three channels of 0 to 255 |
@@ -190,14 +196,14 @@ last until the console is switched off.
 | `0x35C0` | 2 | s16 | Best score, snowball | Raised to 30 by its scene; 64 is a perfect game |
 | `0x35C2` | 2 | s16 | Best score, gym | Raised to 20 when the game starts; the score stops at 9,999. **A higher record makes the game faster**, see [Oddities](oddities.md) |
 | `0x35C4` | 68 | 4 bytes × 17 | One record for each group of speakers | Byte 0 counts questions about an item (0 to 3), byte 2 is the current voice, byte 3 the voice to go back to |
-| `0x3608` | 2 | u8 × 2 | The two newest finished buildings | [Sets event flags](../../src/town/scene/grandpa_house/set_event_flags_for_entry_codes.c) for the town |
-| `0x360A` | 2 | u8 × 2 | The two newest orders | Copied to `0x3608` together with the lots |
-| `0x360C` | 4 | u8 × 4 | unknown | Three small routines of the Ghosh program can change it |
-| `0x3610` | 2 | u16 **high byte first** | Wins against Ghosh | Up to 9,999. Ghosh's level is this number / 4, at most 25 |
+| `0x3608` | 2 | u8 × 2 | The two newest finished buildings, homes and huts not counted | [Sets event flags](../../src/town/scene/grandpa_house/set_event_flags_for_entry_codes.c) for the town |
+| `0x360A` | 2 | u8 × 2 | The two newest orders, homes and huts not counted | Copied to `0x3608` together with the lots |
+| `0x360C` | 4 | u8 × 4 | The first byte counts Selfi's meetings on tower floor 2, the second the later talks with Selfi there (read in the scripts of that floor on the disc); the other two are unknown | Of three small routines of the Ghosh program one stores a byte, one adds 1 and one compares |
+| `0x3610` | 2 | u16 **high byte first** | Wins against Ghosh | Up to 9,999. Raises Ghosh to level (this number / 4), at most 25 |
 | `0x3612` | 2 | u16 **high byte first** | Losses against Ghosh | Up to 9,999 |
 | `0x3614` | 16 | 2 bits × 64 | Monster book | See [the book](#the-monster-book) |
 | `0x3624` | 2 | u16 | Egg counter at the start of the floor | |
-| `0x3626` | 2 | u16 | Egg counter | Works like the fruit counter |
+| `0x3626` | 2 | u16 | Egg counter | Works like the fruit counter, with its own chance. When an item was forced, the egg counter keeps its lowest six bits, the fruit counter its lowest four |
 | `0x3628` | 4 | s32 | Random seed of the visit | Decides how unknown items look in this visit |
 | `0x362C` | 4 | s32 | Turn counter, copy | Its only writer has no caller that was found |
 | `0x3630` | 16 | record | Rectangle, centre and scale of the tower map | Reset in a new game |
@@ -207,7 +213,7 @@ last until the console is switched off.
 | `0x3720` | 8,192 | u8 pairs × 4,096 | Recording of the player's actions on this floor | See [Oddities](oddities.md) |
 | `0x5720` | 152 | bits, 19 × 64 | Item types marked in this visit | One bit for each item of each kind; inferred: the type is still unknown to the player |
 | `0x57B8` | 8 | | unknown | |
-| `0x57C0` | 1,216 | 19 bytes × 64 | Names that were typed before | 17 bytes of text, the species for a creature name, the kind. Readers stop at the first kind 0 |
+| `0x57C0` | 1,216 | 19 bytes × 64 | Names that were typed before | 17 bytes of text, the species for a creature name, the kind. Counting stops at the first kind 0, searching does not |
 | `0x5C80` | 4 | s32 | Next entry of that list | 0 to 63 |
 
 **The two Ghosh counters.** The encounter script in `DUNGEON.BIN` proves which is
@@ -232,8 +238,8 @@ For a **familiar** (kind 19) the low bits of byte 3 are an index:
 
 * in the carried items (`0x0248`) bits 0 to 4 are the index into the 20
   creatures at `0x02F0`;
-* in the monster hut (`0x0980`) bits 0 to 5 are the number of the hut entry
-  itself ([code](../../src/town/shop/itm_mon_koyaw_set.c)). Here `0x20` is a
+* in the monster hut (`0x0980`) bits 0 to 5 are, for a creature, the number of the hut entry
+  itself (other kinds, eggs too, keep the bits they came with) ([code](../../src/town/shop/itm_mon_koyaw_set.c)). Here `0x20` is a
   part of the number and not "in use".
 
 The meaning of byte 2 depends on the kind, and an unknown item needs more than
@@ -268,9 +274,9 @@ creatures, the hut, and the player in the floor copy.
 | `0x34` | 13 | Name |
 | `0x41` | 2 | Experience that waits, high byte first in the live record |
 | `0x43` | 1 | Entry in the monster hut; 253 to 255 mark creatures without one |
-| `0x44` | 1 | Not 0: marked as newly returned (inferred from [this test](../../src/town/script/paired_value_dispatch_g00647.c)) |
+| `0x44` | 1 | 1 while this familiar is [out of the hut](../../src/town/shop/position/update_position_displacement_dispatch_active_entity_handler_g01131.c), 0 again when [all are back](../../src/engine/scene/entry_find_target_byte_index_in_list.c) |
 | `0x45` | 7 | Rest of the live record |
-| `0x4C` | 2 | Player only: index of the weapon and the shield in the items, 255 for none |
+| `0x4C` | 2 | Index of the weapon and the shield in the items, 255 for none. Written for every creature, used for the player only |
 | `0x4E` | 2 | padding |
 | `0x50` | 4 | Talent bits ([list](../../include/shared/actor_property_flags.h)) |
 
@@ -335,7 +341,7 @@ Each of the 34 lots has two bytes at `0x33A4` + 2 × lot:
 * byte 1: the building that will stand there after the next change, 0 for none.
 
 [The change](../../src/town/map/apply_building_pending_updates.c) copies byte 1
-to byte 0 and clears byte 1. Size is no field of its own: a larger house is
+to byte 0 and clears byte 1, on every lot where byte 1 is not 0. Size is no field of its own: a larger house is
 another building number, and the size of a lot is fixed in the game.
 
 | Lot | Offset | What it holds | Numbers |
@@ -367,14 +373,14 @@ its size must be the size of the lot:
 | 12 | bowling | 4810 | 16 × 14 |
 
 [The rule](../../src/town/map/building.c) for a free lot: the flag is on; the
-building stands nowhere and is ordered nowhere; the size is equal; byte 0 is 45
+building stands nowhere and is ordered nowhere (the hut's lot 33 is not looked at); the size is equal; byte 0 is 45
 or more but not 48; byte 1 is 0. Number 48 is a lot that is not free yet.
 
 Traps:
 
 * Put a building on one lot only.
-* Do not write a building of another size. The map draws the building at the
-  place and with the size of its own record.
+* Do not write a building of another size. The place and the size of the
+  area come from the lot, the picture comes from the building.
 * A larger hut has [more places](../../src/town/shop/sarch_koyaw_free.c).
   A smaller hut number does not delete the creatures, but the places above its
   limit are not used.
@@ -392,7 +398,8 @@ Two bits for each entry at `0x3614`: entry *n* is in byte `0x3614` + *n* / 4, at
 bit 2 × (*n* % 4). The [book screen](../../src/town/menu/is_catalog_entry_available.c)
 tests the low bit. [The setter](../../src/engine/util/set_packed_2bit_flag.c)
 writes 1 or 3 and never clears a bit. The entry number is the species number;
-60 to 63 are the figures of the town games.
+60 to 63 are the figures of the town games. The screen finds the number for each
+of its places in the table `catalog_entry_flag_indices`.
 
 ## What else can go wrong
 
@@ -405,12 +412,12 @@ writes 1 or 3 and never clears a bit. The entry number is the species number;
   high byte first.
 * **Saves of the development tools.** The left-over
   [development version](../../src/frontend/card/card_dev_store_save_xor_checksum.c)
-  of the card program adds 6,018 words, four more than the file holds. Its sum
-  is not the sum described here.
+  of the card program takes 6,018 words, four more than the file holds. Its
+  checksum is not the one described here.
 
 ## Fields without a known meaning
 
 `0x0220` (4), `0x20A4` (2), `0x20A6` (238), `0x2D54` (4), `0x2D64` (4),
-`0x3398` (4), `0x35B8` (4), `0x360C` (4), `0x57B8` (8). The amount at `0x2D68`
+`0x3398` (4), `0x35B8` (4), `0x360E` (2), `0x57B8` (8). The amount at `0x2D68`
 has readers but no known source. The fields at `0x339C` and `0x339E` are known
 and unused.

@@ -29,15 +29,16 @@ enum KrakenChargePhase {
     KRAKEN_CHARGE_RETURN = 0xFF, /* glide to the tile centre, spend MP, give control back */
 };
 
-/* Updates directional movement and animation, then settles the actor on its destination tile. */
-void update_directional_movement_and_settle(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Runs Kraken's charge attack: winds up, rushes the way it faces and strikes, returns to its tile center, then spends
+ * 1 MP. */
+void update_kraken_charge_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 dir_x;
     s32 dir_y;
     s32 direction_index;
     s16 ticks_left;
     s32 state;
 
-    direction_index = FACING_DIRECTION(actor->facing);
+    direction_index = FACING_DIRECTION(actor->creature.facing);
     dir_x = dir_step_x[direction_index];
     dir_y = dir_step_y[direction_index];
     state = body->action_phase;
@@ -49,15 +50,15 @@ void update_directional_movement_and_settle(ActorRecord *body, ObjectPosition *m
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = KRAKEN_CHARGE_RETURN;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, kraken_charge_windup_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, kraken_charge_windup_direction_frames, actor->creature.facing);
         body->action_phase++;
         return;
     case KRAKEN_CHARGE_WIND_UP:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            SELECT_VIEW_FRAMES(sprite, kraken_frame_set_4, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, kraken_charge_direction_frames, actor->creature.facing);
             motion->velocity_x.v = (dir_x << 18) + (dir_x << 17);
             motion->velocity_y.v = (dir_y << 18) + (dir_y << 17);
             body->action_timer = 8;
@@ -67,7 +68,7 @@ void update_directional_movement_and_settle(ActorRecord *body, ObjectPosition *m
         return;
     case KRAKEN_CHARGE_CHARGE:
         if (ticks_left <= 0) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
             body->action_phase = KRAKEN_CHARGE_RETURN;
         }
         return;
@@ -76,14 +77,14 @@ void update_directional_movement_and_settle(ActorRecord *body, ObjectPosition *m
         motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 0xF) >> 1;
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             motion->velocity_x.v = motion->velocity_y.v = 0;
-            actor->flags1C |= ACTOR_HOVERING;
+            actor->creature.state_flags |= ACTOR_HOVERING;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             spend_actor_mp(actor, MP_POINTS(1));
             body->action_callback.handler = update_actor_animation_and_dispatch;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
-            if (actor->pending_turn_updates == 0) {
-                actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            if (actor->creature.pending_turn_updates == 0) {
+                actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             } else {
                 actor_update_node_cursor = NODE_HEADER(actor);
             }

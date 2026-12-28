@@ -9,7 +9,7 @@
 #include "dungeon/effect/shade/staged_fade_data.h"
 
 
-/* Advance the effect state, update its ramp and color, and apply its transform. */
+/* Runs one particle of a trail: it spawns the next one, waits for the release flag and is removed shortly after. */
 void emit_particle_then_wait_for_path_release(GradientLineParticleBody *effect, ObjectPosition *transform, SpriteFrameState *visual) {
     u16 rising_value;
     s16 decaying_value;
@@ -33,7 +33,7 @@ void emit_particle_then_wait_for_path_release(GradientLineParticleBody *effect, 
             rising_value = effect->height_offset;
             rising_value += 0x80;
             effect->height_offset = rising_value;
-            create_moving_fading_particle(call_transform, base_value,
+            create_radial_shaded_line_segment(call_transform, base_value,
                 effect->radius, rising_value,
                 &NODE_HEADER(effect)->next);
         }

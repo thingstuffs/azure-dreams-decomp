@@ -13,18 +13,11 @@
 
 void start_casino_slot_and_update_flags(void)
 {
-    s32 (*callback)(s32);
-    TownResourceContext *owner;
-    TownServiceTable *table;
-
-    owner = town_scene_root;
-    table = owner->services;
-    callback = table->scr_func_sn_casino_slot;
     casino_slot_active_sets = &casino_slot_scene_record;
-    callback(0);
+    town_scene_root->services->scr_func_sn_casino_slot(0);
 
     if (get_script_flag_mask(F_sbs32_pad24) != 0) {
-        if (town_pair_table_has_first(0xB) != 0) {
+        if (is_building_in_slot_first_byte(0xB) != 0) {
             set_script_flag_bit(F_sbs43_pad12);
             if (get_script_flag_mask(F_sbs43_pad13) == 0) {
                 set_script_flag_bit(F_sbs43_pad11);

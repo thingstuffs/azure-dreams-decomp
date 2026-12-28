@@ -3,16 +3,17 @@
 #include "shared/town_building_ids.h"
 #include "town/scene/get_scene_command_cost.h"
 #include "town/scene.h"
+#include "shared/dungeon_item_entries.h"
 
 
-u32 get_scene_command_cost(s32 unused_query, s32 unused_param) {
-    s8 command[2];
+u32 get_circuit_building_price(s32 unused_query, s32 unused_param) {
+    DungeonItemEntry building;
 
-    command[1] = ITEM_KIND_BUILDING;
-    command[0] = TOWN_BUILDING_CIRCUIT;
-    return town_scene_root->services->get_item_buy_money(command);
+    building.kind = ITEM_KIND_BUILDING;
+    building.subtype = TOWN_BUILDING_CIRCUIT;
+    return town_scene_root->services->get_item_buy_money(&building);
 }
 
-s32 can_afford_scene_command(s32 query_input, s32 query_param) {
-    return town_scene_root->town_state->town_money >= get_scene_command_cost(query_input, query_param);
+s32 can_afford_circuit_building(s32 query_input, s32 query_param) {
+    return town_scene_root->town_state->town_money >= get_circuit_building_price(query_input, query_param);
 }

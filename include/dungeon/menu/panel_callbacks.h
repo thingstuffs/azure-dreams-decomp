@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-union TextCommandSlot;
+union CommandSlot;
 
 typedef s32 (*hud_fade_predicate_fn)(void);
 
@@ -13,5 +13,5 @@ s32 is_no_item_held(void);
 s32 check_current_record_value_not_29(void);
 
 extern char *hud_button_labels[];
-extern union TextCommandSlot *hud_icon_record_lists[];
+extern union CommandSlot *hud_icon_record_lists[];
 #endif

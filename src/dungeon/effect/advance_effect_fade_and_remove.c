@@ -11,8 +11,8 @@ struct Dst;
 struct Elem;
 
 
-/* Advance effect motion, fade its primitive, and mark it for removal when its lifetime ends. */
-void advance_effect_fade_and_remove(VariantEffectWithRandomMotionBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+/* Moves, slows, drops and spins an effect piece, dims it if fade_color is set and removes it when its lifetime ends. */
+void update_scattered_particle(VariantEffectWithRandomMotionBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 velocity_x;
     u8 brightness;
 

@@ -56,7 +56,7 @@ def census(root: Path):
             kind = ('different_contracts' if len(signatures) > 1 else
                     'same_body_copies' if len(hashes) == 1 and None not in hashes else 'identity_review')
             # These two collisions were independently identified by creator/updater review.
-            if name in {'apply_random_actor_value_adjustment', 'update_lograve_spell'}:
+            if name in {'try_halve_actor_attack', 'update_lograve_spell'}:
                 kind = 'different_functions'
             duplicates.append(dict(name=name, classification=kind, definitions=entries))
         if len(defs) != 1 or name in floors:
@@ -90,6 +90,12 @@ def check(report, baseline):
     return [row['site_id'] for row in report['candidates'] if row['site_id'] not in known]
 
 
+def stale(report, baseline):
+    """Known site IDs without a finding: left in place they would let the disagreement come back unseen."""
+    found = {row['site_id'] for row in report['candidates']}
+    return sorted(set(baseline['candidate_sites']) - found)
+
+
 def main(argv=None):
     import argparse
     p = argparse.ArgumentParser(description=__doc__)
@@ -107,12 +113,17 @@ def main(argv=None):
     if args.write_baseline:
         args.baseline.write_text(json.dumps(dict(candidate_sites=[row['site_id'] for row in report['candidates']]),
                                             indent=2) + '\n')
-    problems = check(report, json.loads(args.baseline.read_text())) if args.check else []
+    problems, settled = [], []
+    if args.check:
+        baseline = json.loads(args.baseline.read_text())
+        problems, settled = check(report, baseline), stale(report, baseline)
     print(f'prototype candidates: {report["count"]} names, {report["candidate_sites"]} sites; '
           f'multi-definition names: {report["duplicate_names"]}')
     for problem in problems:
         print('new prototype disagreement: ' + problem, file=sys.stderr)
-    return int(bool(problems))
+    for site in settled:
+        print('known prototype disagreement without a finding, take it out of the baseline: ' + site, file=sys.stderr)
+    return int(bool(problems or settled))
 
 
 if __name__ == '__main__':

@@ -6,7 +6,7 @@
 #include "common.h"
 
 /* clear_town_item_entries.c */
-void clear_town_item_entries(void);
+void return_slotted_familiars_to_town(void);
 
 /* delete_all_town_items.c */
 void delete_all_town_items(void);
@@ -15,43 +15,43 @@ void delete_all_town_items(void);
 void init_town_paired_state(void);
 
 /* init_town_runtime.c */
-void init_town_runtime(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
+void init_town_runtime(void);
 
 /* init_town_runtime_objects.c */
-void init_town_runtime_objects(void);
+void load_initial_town_object_resources(void);
 
 /* init_town_runtime_sleep.c */
-void init_town_runtime_sleep(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
+void init_town_runtime_sleep(void);
 
 /* init_town_runtime_with_sequence.c */
-void init_town_runtime_with_sequence(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
+void init_town_runtime_with_sequence(void);
 
 /* init_town_runtime_with_sound_effect.c */
-void init_town_runtime_with_sound_effect(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
+void init_town_runtime_with_sound_effect(void);
 
 /* move_town_vram_strip.c */
-void move_town_vram_strip(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
+void move_town_vram_strip(void);
 
 /* queue_town_movie_and_load_resources.c */
-void queue_town_movie_and_load_resources(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
+void load_town_start_resources(void);
 
 /* queue_town_movie_fifth.c */
-void queue_town_movie_fifth(void);
+void queue_init_town_runtime_with_sound_effect(void);
 
 /* queue_town_movie_first.c */
-void queue_town_movie_first(void);
+void queue_setup_town_scene(void);
 
 /* queue_town_movie_fourth.c */
-void queue_town_movie_fourth(void);
+void queue_init_town_runtime_with_sequence(void);
 
 /* queue_town_movie_second.c */
-void queue_town_movie_second(void);
+void queue_init_town_runtime_sleep(void);
 
 /* queue_town_movie_sixth.c */
-void queue_town_movie_sixth(void);
+void queue_load_town_start_resources(void);
 
 /* queue_town_movie_third.c */
-void queue_town_movie_third(void);
+void queue_init_town_runtime(void);
 
 /* reset_town_items.c */
 void reset_town_items(void);
@@ -60,5 +60,5 @@ void reset_town_items(void);
 char *format_fullwidth_decimal(u32 value, char *out);
 
 /* setup_town_scene.c */
-void setup_town_scene(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
+void setup_town_scene(void);
 #endif

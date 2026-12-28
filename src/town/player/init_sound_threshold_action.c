@@ -9,7 +9,7 @@
 
 #include "town/player.h"
 
-void init_sound_threshold_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void begin_airborne_player_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     SD_Call(AUDIO_THROW);
     store_input_angle(player);
     dispatch_selected_entry_if_nonzero(action_object_direction_frames, player, sprite);

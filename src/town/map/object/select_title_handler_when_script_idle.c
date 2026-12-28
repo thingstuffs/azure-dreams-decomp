@@ -8,10 +8,10 @@
 
 
 
-/* Initialize the object value and handler when service_script_controller returns zero. */
-void select_title_handler_when_script_idle(MapSecondaryCallbackState *state) {
-    if (service_script_controller() == 0) {
-        state->current_z = 0x400;
-        state->select_title = select_title_object_handler;
+/* Initialize the object value and handler when is_runtime_script_or_map_change_pending returns zero. */
+void reset_view_depth_when_script_idle(MapSecondaryCallbackState *state) {
+    if (is_runtime_script_or_map_change_pending() == 0) {
+        state->target_z = 0x400;
+        state->update_view_target = choose_view_offset_for_player_state;
     }
 }

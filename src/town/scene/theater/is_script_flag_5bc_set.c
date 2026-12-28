@@ -4,7 +4,7 @@
 #include "town/scene/flags.h"
 
 
-/* Returns whether the query for 0x5BC yields a nonzero result. */
+/* Returns nonzero when script flag F_sbs11_pad25 is set. */
 s32 is_script_flag_5bc_set(void) {
     return get_script_flag_mask(F_sbs11_pad25) != 0;
 }

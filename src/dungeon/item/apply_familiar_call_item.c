@@ -22,7 +22,8 @@ struct DroppedObjectMotionBody;
 #include "dungeon/item.h"
 #include "dungeon/player.h"
 
-/* Applies a target action or processes occupied player slots and updates the action count. */
+/* Uses the familiar call item: brings the familiars near the player. A monster eats or drops it instead, and thrown
+ * it attacks. */
 s32 apply_familiar_call_item(ActorRecord *target, DungeonItemEntry *action, s16 action_type,
     struct DroppedObjectMotionBody *action_arg) {
     s32 slot;
@@ -34,7 +35,7 @@ s32 apply_familiar_call_item(ActorRecord *target, DungeonItemEntry *action, s16 
         return resolve_item_attack(action, action_arg);
     }
 
-    if (target == dungeon_actor_ring_anchor) {
+    if (target == dungeon_player_actor) {
         ((PlayerRecord *)target)->pending_item_action = action;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
@@ -42,20 +43,20 @@ s32 apply_familiar_call_item(ActorRecord *target, DungeonItemEntry *action, s16 
 
     if ((u32)target < KSEG1_BASE) {
         display_actor_item_status_message(target, action);
-        if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & FEED_GAIN_MASK, action) == 0) {
+        if (feed_actor_restore_mp(target, species_feed_gains[target->creature.species] & FEED_GAIN_MASK, action) == 0) {
             place_actor_item(target, action);
             return 1;
         }
     } else {
         message_start = get_unused_text_buffer();
         message_end = message_start;
-        if ((dungeon_actor_ring_anchor->tail.player.familiars[0] != 0) ||
-            (dungeon_actor_ring_anchor->tail.player.familiars[1] != 0)) {
+        if ((dungeon_player_actor->tail.player.familiars[0] != 0) ||
+            (dungeon_player_actor->tail.player.familiars[1] != 0)) {
             if (has_enough_available_nodes(4) == 0) {
                 return 0;
             }
             for (slot = 0; slot < 2; slot++) {
-                slot_entry = dungeon_actor_ring_anchor->tail.player.familiars[slot];
+                slot_entry = dungeon_player_actor->tail.player.familiars[slot];
                 if (slot_entry != 0) {
                     teleport_familiar_near_player(slot_entry, slot);
                 }

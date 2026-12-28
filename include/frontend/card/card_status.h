@@ -28,10 +28,10 @@ enum CardOperation {
 enum CardStatus {
     CARD_STATUS_PENDING = 0,
     CARD_STATUS_READY = 1, /* the card known from before; formatted */
-    CARD_STATUS_CHANGED = 2, /* another card, its directory has been read */
+    CARD_STATUS_CHANGED = 2, /* a card not known from before, its directory has been read */
     CARD_STATUS_UNFORMATTED = 3,
     CARD_STATUS_NO_CARD = 4,
-    CARD_STATUS_FAILED = 5 /* damaged card */
+    CARD_STATUS_FAILED = 5 /* damaged card or failed request */
 };
 
 #endif

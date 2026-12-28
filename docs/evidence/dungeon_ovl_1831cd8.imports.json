@@ -590,21 +590,6 @@
       },
       "basis": "Encoded canonical function address; resolved through the proven load map."
     },
-    "func_80069E88": {
-      "vma": 2147917448,
-      "foff": 251528,
-      "map": "slus_load",
-      "first_word": {
-        "$retail": {
-          "file": "SLUS_006.14",
-          "offset": 251528,
-          "length": 4,
-          "sha256": "a270bf9daba24ae0f180ab50b91bff78ddbdd63afa496bdb152b423fde7088b4"
-        },
-        "format": "hex"
-      },
-      "basis": "Encoded canonical function address; resolved through the proven load map."
-    },
     "strncat": {
       "vma": 2147917384,
       "foff": 251464,

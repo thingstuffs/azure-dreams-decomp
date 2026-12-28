@@ -6,7 +6,7 @@
 /* Release the object in the given slot and compact the slot list. */
 #include "town/scene/entry_requests.h"
 
-void select_handler_by_state_code_0x798(s32 slotIndex) {
+void remove_carried_item_and_compact_list(s32 slotIndex) {
     func_80016D08(slotIndex);
     func_80016D7C();
 }

@@ -5,7 +5,7 @@
 
 /* Shared byte buffer returned by the town event data accessors. */
 extern u8 scene_event_buffer[];
-extern u8 scene_event_data[];
+extern u8 scene_default_script[];
 
 struct InputRecord;
 extern struct InputRecord mia_scene_exit_map_change_input;

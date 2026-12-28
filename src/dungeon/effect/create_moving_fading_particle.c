@@ -16,7 +16,7 @@
 
 
 /* Create the moving particle with display color 0x40E020 and paired trail positions. */
-void *create_moving_fading_particle(ObjectPosition *origin, s16 angle, s16 radius, s16 height_offset, ObjectNodeHeader **allocation_head) {
+void *create_radial_shaded_line_segment(ObjectPosition *origin, s16 angle, s16 radius, s16 height_offset, ObjectNodeHeader **allocation_head) {
     s16 height;
     s16 limit;
     s16 slot_index;

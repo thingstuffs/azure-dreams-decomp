@@ -1,7 +1,8 @@
 #include "common.h"
 #include "frontend/card.h"
-/* Point the object's two handler slots at one of two sub-blocks, chosen by a flag word. */
-void card_dev_select_sub_block(CardBackgroundBody *background) {
+/* Show one of the card background's two graphics according to its selection flag; do nothing when there is no flag
+ * pointer. */
+void card_dev_select_background_draw_commands(CardBackgroundBody *background) {
     s32 *flag_ptr = background->selection_flag;
     if (flag_ptr != NULL) {
         s32 flag = *flag_ptr;

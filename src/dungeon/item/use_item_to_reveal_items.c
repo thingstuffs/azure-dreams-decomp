@@ -23,7 +23,7 @@ struct DroppedObjectMotionBody;
 #include "dungeon/player/state.h"
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
-/* Applies a value according to the target and mode, then updates bookkeeping. */
+/* Uses the item revealing item: sets the floor's item reveal flag. A monster eats it instead, and thrown it attacks. */
 s32 use_item_to_reveal_items(ActorRecord *target, DungeonItemEntry *item, s16 mode,
     struct DroppedObjectMotionBody *thrown)
 {
@@ -31,7 +31,7 @@ s32 use_item_to_reveal_items(ActorRecord *target, DungeonItemEntry *item, s16 mo
         return resolve_item_attack(item, thrown);
     }
 
-    if (target == dungeon_actor_ring_anchor) {
+    if (target == dungeon_player_actor) {
         ((PlayerRecord *)target)->pending_item_action = item;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
@@ -40,7 +40,7 @@ s32 use_item_to_reveal_items(ActorRecord *target, DungeonItemEntry *item, s16 mo
     if ((u32)target < KSEG1_BASE) {
         display_actor_item_status_message(target, item);
         if (feed_actor_restore_mp(target,
-                          entity_action_selectors[target->species] & FEED_GAIN_MASK,
+                          species_feed_gains[target->creature.species] & FEED_GAIN_MASK,
                           item) == 0) {
             place_actor_item(target, item);
             return 1;

@@ -9,7 +9,7 @@ ItemMenuPart *link_monster_status_main_entries(ItemMenuPart **nodes) {
     return build_reverse_indexed_chain(nodes, monster_status_chain_indices, 24);
 }
 
-/* Stores the fetched chain and initializes its terminal link. */
+/* Chains the monster status display after its owner: the main entries first, then the display entries. */
 void join_monster_status_display_chains(ItemMenuPart *owner, ItemMenuPart **parts) {
     ItemMenuPart *tail;
 
@@ -23,7 +23,7 @@ void join_monster_status_display_chains(ItemMenuPart *owner, ItemMenuPart **part
     tail->next = link_monster_status_display_entries(parts);
 }
 
-/* Processes the object's embedded data, then selects a handler by its mode flag. */
+/* Joins the monster status display chains and sets up its parts, using another setup when slot_index is nonzero. */
 void build_monster_status_display(ShopFirstCallbackObject *status) {
     join_monster_status_display_chains(&status->display, status->parts);
     if (status->slot_index != 0) {

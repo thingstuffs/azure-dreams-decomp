@@ -8,5 +8,5 @@ s32 apply_entry_with_nico_ghosh_flags(SceneObjectSet *set, s32 entry_index) {
         write_script_flag_range(F_sbs34_pad16, 2, 2);
         set_script_flag_bit(set->entry_flag);
     }
-    return apply_selected_entry_values(set, entry_index);
+    return apply_choice_flag_if_unblocked(set, entry_index);
 }

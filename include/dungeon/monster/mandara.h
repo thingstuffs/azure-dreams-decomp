@@ -7,9 +7,11 @@
 #include "shared/sprite_frame_state.h"
 
 /* Monster-owned imports; preserve their registered declaration contracts. */
+/* The rectangle of the picture that the spin draws turned about its middle. */
+extern const RECT mandara_texture_rect;
 extern u8 mandara_direction_frames[];
 
-/* Texture dimensions read by the wavy strip renderer. */
+/* Texture size record. No routine uses it. */
 typedef struct MandaraStripMaterial {
     u8 pad_00[4];
     u8 texture_width;
@@ -17,7 +19,7 @@ typedef struct MandaraStripMaterial {
     s16 texture_height;
 } __attribute__((packed)) MandaraStripMaterial;
 
-/* Lifetime and placement for the wavy strips drawn during the spell. */
+/* Lifetime and placement for the wavy strips drawn during MANDARA_STATE_SPIN. */
 typedef struct MandaraWavyStripBody {
     /* PAD: Bytes 0x00-0x95, 0x98-0xA1, 0xAA-0xAB keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x96];
@@ -37,9 +39,9 @@ typedef struct MandaraParticleBody {
     u8 unread_byte; /* both creators clear it, no routine reads it */
 } MandaraParticleBody;
 
-void advance_actor_action_animation_to_completion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor);
+void update_mandara_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor);
 
-void fade_remove_entity_and_update_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *visual_data, ActorRecord *entity);
+void update_mandara_defeat(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *visual_data, ActorRecord *entity);
 
 void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
@@ -47,26 +49,27 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *motion, S
 s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void fade_out_timed_effect(MandaraWavyStripBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
-/* Animation counters and the image buffer consumed by StoreImage. */
+/* Body of the node that blend_animation_palette_and_complete runs to blend one palette into another: ticks passed and
+ * wanted (frame, duration), the direction (mode) and the video memory row that StoreImage reads. */
 typedef struct MandaraEntryEffectBody {
     /* PAD: Bytes 0x00-0x95, 0x98-0x9D keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x96];
     s16 frame;
     u8 pad_98[0x6];
-    s16 mode;
+    s16 reverse_blend;
     RECT source_rect;
     s16 duration;
 } MandaraEntryEffectBody;
 
 void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect);
 
-void advance_action_through_recovery(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor);
+void update_mandara_spell_cast(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor);
 struct ActorRecord *spawn_mandara_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-#include "dungeon/monster/mandara/spawn_api_slot_c.h"
-#include "dungeon/monster/mandara/spawn_api_slot_d.h"
+struct ActorRecord *spawn_mandara_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_mandara_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 struct ActorRecord *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
-struct ActorRecord *spawn_mandara_slot_g(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_mandara(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 
 extern u8 dungeon_mandara_merry_dance_tail_message[];
@@ -78,23 +81,16 @@ extern u8 func_80175258[];
 extern u8 func_80175298[];
 extern u8 mandara_hurt_direction_frames[];
 void mandara_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-extern u8 mandara_slot_c_direction_frames[];
-extern u8 mandara_slot_c_sleep_direction_frames[];
-extern u8 mandara_slot_d_direction_frames[];
-extern u8 mandara_slot_d_sleep_direction_frames[];
-extern u8 mandara_slot_f_direction_frames[];
-extern u8 mandara_slot_f_sleep_direction_frames[];
 extern u8 mandara_spell_direction_frames[];
 
-s16 validate_transition_and_update_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void reset_action_and_select_facing_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+s16 try_begin_mandara_attack_or_spin(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_mandara_attack_or_spin(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 
 /* update_mandara_behavior at 0x8014CF6C. */
-void update_creature_action_and_animation(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 /* ActorRecord.action_state_flags of this monster. */
 #define MANDARA_SPIN_CHOSEN 0x8000 /* the next attack is MANDARA_STATE_SPIN */

@@ -15,6 +15,6 @@
 #include "dungeon/level.h"
 
 ActorRecord *find_object_near_tile_height(s32 tile_x, s32 tile_y, s32 target_height);
-void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
+void set_tile_flags_or_count_occupant(s16 x, s16 y, u16 flags);
 
 #endif

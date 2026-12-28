@@ -12,9 +12,9 @@ struct SceneEntry;
 typedef struct DevkitServiceTable {
     u8 pad_00[0x50];
     s32 (*lookup)(void *key); /* +0x50: the value for a four-byte key; callers pass a copy of a stored key word */
-    s32 (*request)(s32 code); /* +0x54: request 2 answers the status the selection updaters mirror into bit 30 */
+    s32 (*request)(s32 code); /* +0x54: request 2 answers yes or no; with no callback value found, update_flagged_selection_index asks it and, unless its flag holds the saved selection, asks again; a yes then goes on to the next one */
     u8 pad_58[4];
-    s32 (*query)(s32 code); /* +0x5C: query 11 returns the value looked up in the kind byte lists */
+    s32 (*query)(s32 code); /* +0x5C: the cached table has query at the same offset, and find_devkit_callback_value_index looks up the result of its query 11 in devkit_callback_lookup_bytes */
     s32 (*invoke)(s32 code);  /* +0x60; scripts repeat the call until it returns nonzero */
     void (*print)(char *format, char *name, s32 value); /* +0x64 */
     u8 pad_68[4];

@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-extern u8 naplass_frame_set[];
-extern u8 naplass_frame_set_5[];
+extern u8 naplass_sleep_direction_frames[];
+extern u8 naplass_wake_start_direction_frames[];
 
 #endif

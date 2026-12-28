@@ -8,7 +8,9 @@
 #include "shared/object_node.h"
 #include "dungeon/level/movement_limits.h"
 
-/* Updates effect motion, terrain collisions, visual properties, and lifetime. */
+/* Updates effect motion, terrain collisions, visual properties, and lifetime.
+ * BUG: the velocity already includes the braking when a hit takes the step back in x or y, so the step back is too
+ * short and the sprite ends less than one unit nearer the wall. */
 void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, ObjectPosition *position, SpriteFrameState *visual)
 {
     s32 current_z;
@@ -39,7 +41,7 @@ void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, Object
         effect->velocity_x += effect->acceleration_x;
         if (sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                           position->z.w.i) < TERRAIN_NO_FLOOR &&
-            check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
+            is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
                                position->z.w.i) != 0) {
             position->x.v -= effect->velocity_x;
             effect->velocity_x = 0;
@@ -50,7 +52,7 @@ void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, Object
         effect->velocity_y += effect->acceleration_y;
         if (sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                           position->z.w.i) < TERRAIN_NO_FLOOR &&
-            check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
+            is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
                                position->z.w.i) != 0) {
             position->y.v -= effect->velocity_y;
             effect->velocity_y = 0;

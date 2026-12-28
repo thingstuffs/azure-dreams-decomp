@@ -7,7 +7,8 @@
 #include "shared/town_root.h"
 #include "town/player/state.h"
 
-/* Advance the town scene: finish early on flag 0x1068, else arm the 0x949/0x94A record or run the step check, then hand back to the scene callback. */
+/* Return 1 on Frg_vivian_fine. While F_sbs32_pad31 is clear, set it and the default script; once it is set, return 1
+ * on a passed entry check. Otherwise reserve town stream 15 and return 0. */
 s32 advance_town_scene_finish_early(SceneObjectSet *kind, s32 entry_index)
 {
     TownServiceTable *services;
@@ -34,7 +35,7 @@ s32 advance_town_scene_finish_early(SceneObjectSet *kind, s32 entry_index)
         }
     } else {
         func_80019988();
-        if (apply_selected_entry_values(kind, entry_index) != 0) {
+        if (apply_choice_flag_if_unblocked(kind, entry_index) != 0) {
             return 1;
         }
     }

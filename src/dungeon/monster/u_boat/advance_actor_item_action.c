@@ -32,57 +32,57 @@
 /* Advances an actor's item action, spawning its visual effect and restoring idle state. */
 /* Starts a targeted spell, creates a directional sprite copy at frame 3, signals it at frame 19, then
  * updates status. */
-void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+void update_u_boat_spell_cast(ActorRecord *actor_state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s16 use_player;
-    u8 *item_id;
+    ActorAbility *ability;
     s32 offset_x;
 
     use_player = 0;
     switch (actor_state->action_phase) {
     case ACTOR_HELD_SPELL_CAST:
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
                 use_player = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_3:
-                item_id = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
                 use_player = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_2:
-                item_id = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
                 use_player = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_1:
-                item_id = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                item_id = 0;
+                ability = 0;
                 break;
             }
         } else {
-            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_ABILITY_3:
-                item_id = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_ABILITY_2:
-                item_id = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_ABILITY_1:
-                item_id = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                item_id = 0;
+                ability = 0;
                 break;
             }
         }
 
-        if (*item_id != 0) {
+        if (ability->id != 0) {
             s32 use_player_test;
             ActorRecord *linked_actor;
 
@@ -92,36 +92,36 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
                 SpriteFrameState *linked_sprite;
 
                 linked_actor = primary_actor_record;
-                actor->target = linked_actor;
+                actor->creature.target = linked_actor;
                 linked_sprite = NODE_HEADER(linked_actor)->sprite;
-                actor->target_tile_x = linked_sprite->tile_x;
+                actor->creature.target_tile_x = linked_sprite->tile_x;
                 offset_x = linked_sprite->tile_y;
-                actor->target_tile_y = offset_x;
-            } else if (spell_definitions[*item_id].kind == SPELL_AIM_TARGET) {
-                linked_actor = actor->target;
+                actor->creature.target_tile_y = offset_x;
+            } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
+                linked_actor = actor->creature.target;
                 if (linked_actor != 0) {
                     SpriteFrameState *linked_sprite;
 
                     linked_sprite = NODE_HEADER(linked_actor)->sprite;
-                    actor->target_tile_x = linked_sprite->tile_x;
+                    actor->creature.target_tile_x = linked_sprite->tile_x;
                     offset_x = linked_sprite->tile_y;
-                    actor->target_tile_y = offset_x;
+                    actor->creature.target_tile_y = offset_x;
                 }
             } else {
                 s32 offset_y;
 
                 s32 abs_x;
-                actor->target = scan_actor_along_heading(actor,
+                actor->creature.target = scan_actor_along_heading(actor,
                                        sprite->tile_x,
                                        sprite->tile_y,
-                                       actor->facing, SPELL_CAST_SCAN_TILES);
-                abs_x = abs(actor->target_tile_x);
-                offset_y = abs(actor->target_tile_y);
-                actor->target_tile_x = abs_x;
-                actor->target_tile_y = offset_y;
+                                       actor->creature.facing, SPELL_CAST_SCAN_TILES);
+                abs_x = abs(actor->creature.target_tile_x);
+                offset_y = abs(actor->creature.target_tile_y);
+                actor->creature.target_tile_x = abs_x;
+                actor->creature.target_tile_y = offset_y;
             }
 
-            if (create_actor_spell_effect(actor, item_id, use_player,
+            if (create_actor_spell_effect(actor, ability, use_player,
                               &actor_state->action_state_flags) == 0) {
                 return;
             }
@@ -135,10 +135,10 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
         g_dungeon_status.active_actor = 0;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
-        actor->pending_turn_updates--;
+        actor->creature.pending_turn_updates--;
         actor_state->action_callback.handler = update_actor_turn_and_action;
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case ACTOR_HELD_SPELL_WAIT_CD:
@@ -169,9 +169,9 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
 
                 effect_state = NODE_BODY(effect);
                 effect_state->ticks_remaining = 0x10;
-                effect->update_callback = update_facing_and_spawn_expired_effect;
+                effect->update_callback = update_facing_and_spawn_sprite_on_expiry;
                 effect_state->reference_position = motion;
-                effect_state->direction_index = actor->facing;
+                effect_state->direction_index = actor->creature.facing;
                 effect_sprite = effect->sprite;
                 *effect_sprite = *sprite;
                 effect_sprite->scale_x = effect_sprite->scale_y = ONE;
@@ -181,16 +181,16 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
 
                 anim_table = u_boat_item_action_effect_direction_frames;
                 effect_sprite->frameTable = anim_table;
-                anim_entry = &anim_table[VIEW_DIRECTION(actor->facing)];
+                anim_entry = &anim_table[VIEW_DIRECTION(actor->creature.facing)];
                 select_sprite_entry(effect_sprite, *anim_entry, 0);
                 effect_sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
 
-                direction_index = VIEW_DIRECTION(actor_state->facing);
+                direction_index = VIEW_DIRECTION(actor_state->creature.facing);
                 height_offsets = view_direction_depth_biases;
                 effect_sprite->depth_bias = -(height_offsets[direction_index] * 4);
                 effect_state->direction_index =
-                    FACING_DIRECTION(actor_state->facing);
-                effect_state->facing_angle = actor_state->facing;
+                    FACING_DIRECTION(actor_state->creature.facing);
+                effect_state->facing_angle = actor_state->creature.facing;
 
                 effect_pos = effect->position;
                 effect_pos->x.w.i = motion->x.w.i;
@@ -205,7 +205,7 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
 
             anim_table = uboat_default_frames;
             sprite->frameTable = anim_table;
-            direction_index = VIEW_DIRECTION(actor->facing);
+            direction_index = VIEW_DIRECTION(actor->creature.facing);
             select_sprite_entry(sprite, anim_table[direction_index], 3);
             if (actor_state->tail.scratch.u_boat.state == 0) {
                 create_owner_linked_directional_object(actor_state, motion, sprite);
@@ -241,9 +241,9 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
         action_status->activity_counts.parts.pending_action_count--;
         actor_state->action_callback.handler = update_actor_turn_and_action;
         advance_status_timers(actor);
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->pending_turn_updates--;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.pending_turn_updates--;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;
     }

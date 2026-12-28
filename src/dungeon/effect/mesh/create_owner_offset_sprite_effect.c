@@ -12,11 +12,7 @@
 
 #include "dungeon/effect/sprite/shared_entries.h"
 
-/*
- * Allocates type 0x212 with handler D_8002548C and gray shared_effect_sprite_entries sprite data at scale 0x1800.
- * Copies the supplied position with half the owner height offset subtracted from Z and registers
- * sprite projection.
- */
+/* Creates an enlarged additive sprite above the given point by half the height of the owner's object. */
 void create_owner_offset_sprite_effect(PlacedEffectSpellBody *owner, ObjectPosition *position)
 {
     ObjectPosition *effect_pos;
@@ -45,7 +41,7 @@ void create_owner_offset_sprite_effect(PlacedEffectSpellBody *owner, ObjectPosit
         effect_pos->x.v = position->x.v;
         effect_pos->y.v = position->y.v;
         effect_pos->z.v = position->z.v -
-            (entity_height_offsets[owner->object->species] >> 1 << 16);
+            (entity_height_offsets[owner->target->creature.species] >> 1 << 16);
         register_node(effect, project_sprite_chain);
     }
 }

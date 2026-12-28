@@ -13,7 +13,8 @@
 
 
 
-/* Create 18 linked objects at the given position and angle, marking them for cleanup on failure. */
+/* Creates 18 linked sprites at the given position, a quarter turn past the angle; removes them all if one cannot be
+ * made. */
 void *create_linked_object_chain(s16 x, s16 y, s16 z, s16 angle)
 {
     ObjectNodeHeader *objects[18];
@@ -29,7 +30,7 @@ void *create_linked_object_chain(s16 x, s16 y, s16 z, s16 angle)
     for (i = 0; i < 18; i++) {
         objects[i] = allocate_list_node(NODE_WITH_SPRITE, (i != 0) ? &objects[0]->next : &scene_object_list_anchor.next);
         if (objects[i] != NULL) {
-            objects[i]->update_callback = update_linked_object_chain;
+            objects[i]->update_callback = update_linked_chain_fire_attack;
             position = objects[i]->position;
             position->x.w.i = x;
             position->y.w.i = y;

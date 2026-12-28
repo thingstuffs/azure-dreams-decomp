@@ -8,7 +8,7 @@ typedef struct ObjectPhaseBody {
     u16 ticks;
     s16 state;
     s16 unk_04;
-    u16 offset;
+    u16 angle_offset;
     u16 phase;
 } ObjectPhaseBody;
 

@@ -13,21 +13,22 @@ struct ObjectNodeHeader;
 
 
 
-/* End the floor: clear the visible flags, run the two teardown passes and release both resident objects. */
+/* End Beldo's scripted scene: clear its pending action and the playback flags and put the familiars back into the
+ * actor ring. */
 void finish_multi_form_actor_sequence(void)
 {
     s32 i;
     ActorRecord *familiar;
     ActorRecord *object;
 
-    object = NODE_BODY(beldo_actor_nodes);
+    object = NODE_BODY(beldo_actor_node);
     g_dungeon_status.activity_counts.parts.pending_action_count--;
-    object->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    object->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     GAME_STATE->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
-    reset_timed_sequence_data();
+    restore_action_log_data_pointer();
     func_8016ECFC();
     for (i = 0; i < 2; i++) {
-        familiar = dungeon_actor_ring_anchor->tail.player.familiars[i];
+        familiar = dungeon_player_actor->tail.player.familiars[i];
         if (familiar != 0) {
             insert_node_before_primary_actor(NODE_HEADER(familiar));
         }

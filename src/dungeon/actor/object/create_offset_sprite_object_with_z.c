@@ -28,7 +28,7 @@ void *create_offset_sprite_object_with_z(s16 pos_x, s16 pos_y, s16 pos_z, ActorR
         part->x.w.i = pos_x;
         part->y.w.i = pos_y;
         part->z.w.i =
-            pos_z - (entity_height_offsets[actor->species] >> 1);
+            pos_z - (entity_height_offsets[actor->creature.species] >> 1);
         sprite = object->sprite;
         sprite->source = &offset_sprite_object_source;
         sprite->scale_x = sprite->scale_y = ONE;

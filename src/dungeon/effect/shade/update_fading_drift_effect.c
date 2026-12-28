@@ -9,7 +9,7 @@
 void update_fading_drift_effect(DimmedCopyBody *body, ObjectPosition *position, SpriteFrameState *visual) {
     u8 color;
 
-    body->owner->active_child_count += 1;
+    body->owner->child_updates += 1;
     body->elapsed_ticks += 1;
     visual->angle_z += 0x480;
     position->z.v += WORLD_UNITS(-10);

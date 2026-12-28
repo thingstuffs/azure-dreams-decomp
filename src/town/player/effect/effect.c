@@ -6,13 +6,13 @@
 
 
 /* Decrements an object's countdown and triggers a randomized update when it expires. */
-void tick_random_radial_spawns(TownObjectRecord *object, s32 target)
+void tick_random_radial_spawns(TownObjectRecord *object, struct ObjectPosition *position)
 {
     RadialSpreadPair update_data = { { 32, 32, 0 }, { 0, 0, 0 } };
 
     object->timer--;
     if (object->timer <= 0) {
         object->timer = scale_random_by_limit(0xA) + 5;
-        spawn_radial_objects(target, &update_data.first, (scale_random_by_limit(2) & 0xFFFF) + 1);
+        spawn_radial_objects(position, &update_data.spread, (scale_random_by_limit(2) & 0xFFFF) + 1);
     }
 }

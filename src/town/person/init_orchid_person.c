@@ -1,4 +1,3 @@
-/* Configure this callback using its own slot, table addresses and state constants. */
 #include "shared/town_person_ids.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"

@@ -1,7 +1,20 @@
 #include "common.h"
 #include "shared/sound_volume.h"
 #include "engine/audio.h"
+#include "slus.h"
 
+/* Stores the CD playback scale in g_volume_scale[2] and reapplies the scaled stream volume. */
+void sound_set_cd_playback_volume_scale(s16 value)
+{
+    g_volume_scale[2] = value;
+    apply_scaled_cd_stream_volume();
+}
+
+/* Stores the signed 16-bit value in g_volume_scale[0] for primary voice gain scaling. */
+void sound_set_voice_gain_scale(s16 value)
+{
+    g_volume_scale[0] = value;
+}
 
 /* Sets volume scale [0] / [1] / [2] for selector 2 / 1 / 4; [1] and [2] are re-applied at once. */
 void set_volume_scale_by_selector(s16 scale, s32 stat_index) {

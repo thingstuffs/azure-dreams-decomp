@@ -4,7 +4,7 @@
 #include "dungeon/effect/sprite.h"
 #include "slus.h"
 
-/* Marks the record when target flags are set, then processes the target. */
+/* Removes the sprite's node once its animation has finished, advancing the animation each update. */
 void advance_sprite_removing_when_flagged(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     if (sprite->flags & SPRITE_ANIM_DONE) {
         u16 *record_flags = &NODE_HEADER(body)->flags;

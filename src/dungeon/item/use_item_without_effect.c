@@ -20,8 +20,8 @@ struct DroppedObjectMotionBody;
 #include "dungeon/item/category.h"
 #include "shared/dungeon_floor.h"
 
-/* Dispatch an item action using its category flags and target selector, then decrement the counter. */
-s32 use_item_without_effect(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
+/* Use an item: attack with it, queue the player's use, or feed it to the actor, who drops it if the feeding fails. */
+s32 use_item_without_own_effect(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
     struct DroppedObjectMotionBody *action_value) {
     s32 item_index;
     s32 category_index;
@@ -33,7 +33,7 @@ s32 use_item_without_effect(ActorRecord *target, DungeonItemEntry *item, s16 act
     if (action_type == 0xD) {
         return resolve_item_attack(item, action_value);
     }
-    if (target == (dungeon_actor_ring_anchor)) {
+    if (target == (dungeon_player_actor)) {
         ((PlayerRecord *)target)->pending_item_action = item;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
@@ -44,10 +44,10 @@ s32 use_item_without_effect(ActorRecord *target, DungeonItemEntry *item, s16 act
         item_index = item->subtype;
         item_entries = item_category_groups[category_index].records.full;
         if (!((s16)item_entries[item_index].flags & ITEM_METAL)) {
-            selector = entity_action_selectors[target->species] & FEED_GAIN_MASK;
+            selector = species_feed_gains[target->creature.species] & FEED_GAIN_MASK;
         } else {
-            selector_table = entity_action_selectors;
-            selector_bits = selector_table[target->species];
+            selector_table = species_feed_gains;
+            selector_bits = selector_table[target->creature.species];
             selector = (selector_bits >> FEED_EQUIPMENT_SHIFT) & FEED_GAIN_MASK;
         }
         if (feed_actor_restore_mp(target, selector, item) == 0) {

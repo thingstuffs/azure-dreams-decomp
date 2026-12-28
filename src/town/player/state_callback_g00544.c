@@ -9,7 +9,7 @@ void dispatch_state_callback_by_mode(TownPlayerRecord *player, ObjectPosition *p
     TownPlayerStateCallback callback;
     s8 status;
 
-    if (service_script_controller() == 0) {
+    if (is_runtime_script_or_map_change_pending() == 0) {
         town_player_action_callback(player, position, sprite);
         return;
     }

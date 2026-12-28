@@ -13,7 +13,8 @@
 
 #include "shared/dungeon_floor.h"
 
-/* Toggle the 0xB/0xC status pair between attacker and target: roll the attacker's 0x3 chance plus its 0x11 bonus against 0x30, apply or clear the status on the target, and report whether the attempt did not fail. */
+/* Tries to turn the target to the other side: a random value modulo the attacker's luck plus a quarter of its level
+ * must reach 48. An opposite status is only cleared. Returns 1 when the target changed. */
 u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target) {
     s32 roll;
     s16 status;
@@ -23,23 +24,23 @@ u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target) {
 
     status = -1;
     if (has_brainwash_protection(target) != 0) {
-        if (target->flags14 & ACTOR_PARTY_MEMBER) {
-            adjust_source_value_and_finalize(target, &brainwash_protected_message);
+        if (target->creature.property_flags & ACTOR_PARTY_MEMBER) {
+            display_message_after_actor_name(target, brainwash_protected_message);
         }
         return 0;
     }
     roll = generate_random_value() & 0xFFFF;
-    base_chance = attacker->level >> 2;
-    if (attacker->luck != 0) {
-        chance = roll % attacker->luck + base_chance;
+    base_chance = attacker->creature.level >> 2;
+    if (attacker->creature.luck != 0) {
+        chance = roll % attacker->creature.luck + base_chance;
     } else {
         chance = base_chance;
     }
     if (chance >= 0x30) {
-        if (attacker->flags1C & ACTOR_PLAYER_SIDE) {
-            if (!(target->flags1C & ACTOR_PLAYER_SIDE)) {
-                if (get_entity_effect_value(target, STATUS_BRAINWASH) != 0) {
-                    clear_slots_of_type(target, STATUS_BRAINWASH);
+        if (attacker->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            if (!(target->creature.state_flags & ACTOR_PLAYER_SIDE)) {
+                if (get_entity_effect_value(&target->creature, STATUS_BRAINWASH) != 0) {
+                    end_actor_status_effects(target, STATUS_BRAINWASH);
                     status = 0;
                 } else {
                     void *session;
@@ -51,29 +52,29 @@ u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target) {
                     }
                     session = get_unused_text_buffer();
                     saved = session;
-                    session = expand_text_control_codes(&brainwash_player_side_prefix_text, session);
-                    clear_byte_and_advance(expand_text_control_codes(&brainwash_period, append_entity_display_text(target, session)));
+                    session = expand_text_control_codes(brainwash_player_side_prefix_text, session);
+                    clear_byte_and_advance(expand_text_control_codes(brainwash_period, append_entity_display_text(target, session)));
                     display_text_with_fullwidth_adjustment(saved);
                 }
             }
-        } else if (target->flags1C & ACTOR_PLAYER_SIDE) {
-            if (get_entity_effect_value(target, STATUS_PLAYER_SIDE) != 0) {
-                clear_slots_of_type(target, STATUS_PLAYER_SIDE);
+        } else if (target->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            if (get_entity_effect_value(&target->creature, STATUS_PLAYER_SIDE) != 0) {
+                end_actor_status_effects(target, STATUS_PLAYER_SIDE);
                 status = 0;
             } else {
                 status = set_or_clear_actor_status_slot(target, STATUS_BRAINWASH, 0x10);
                 if (status < 0) {
                     goto block_error;
                 }
-                adjust_source_value_and_finalize(target, &brainwash_applied_message);
+                display_message_after_actor_name(target, brainwash_applied_message);
             }
         }
     }
     shifted = status << 0x10;
     if (shifted < 0) {
 block_error:
-        if (target->flags14 & ACTOR_PARTY_MEMBER) {
-            adjust_source_value_and_finalize(target, &brainwash_blocked_message);
+        if (target->creature.property_flags & ACTOR_PARTY_MEMBER) {
+            display_message_after_actor_name(target, brainwash_blocked_message);
         }
         shifted = status << 0x10;
     }

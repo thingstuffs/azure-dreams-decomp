@@ -3,7 +3,7 @@
 #include "frontend/libcard.h"
 #include "main/data.h"
 
-/* Processes three table values with addresses spaced 0x48 bytes apart from base + 0x90. */
+/* Writes the command panel's three labels from card_command_panel_label_messages. */
 void card_boot_format_command_panel_labels(CardCommandPanelBody *panel) {
     u8 **tableEntry;
     SpritePartTexture *entry_text;

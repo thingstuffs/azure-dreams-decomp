@@ -67,8 +67,9 @@ struct Elem;
 
 
 
-/* Creates an effect at the tile center, links it to its owner, and increments the effect count. */
-void *create_go_up_trap_effect(s16 tile_x, u16 tile_y, s16 height, struct ActorRecord *owner) {
+/* Creates the Go Up trap effect at the tile center, holds its owner still and counts a pending action. Returns NULL
+ * if none is free. */
+ObjectNodeHeader *create_go_up_trap_effect(s16 tile_x, u16 tile_y, s16 height, struct ActorRecord *owner) {
     u16 saved_tile_x = tile_x;
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
@@ -93,7 +94,7 @@ void *create_go_up_trap_effect(s16 tile_x, u16 tile_y, s16 height, struct ActorR
         select_record_entry_and_value(sprite, owned_tile_center_sprite_sources, 0);
         body = NODE_BODY(effect);
         body->owner = owner;
-        owner->flags14 |= ACTOR_MOTION_HELD;
+        owner->creature.property_flags |= ACTOR_MOTION_HELD;
         play_sound_if_enabled(0x614);
         g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
@@ -101,25 +102,26 @@ void *create_go_up_trap_effect(s16 tile_x, u16 tile_y, s16 height, struct ActorR
 }
 
 
-/* Checks an entity's flags and random roll before attempting its parent-based action. */
+/* Springs the Go Up trap on the player or a monster by a luck roll; other party members are spared. Returns 0 if no
+ * effect was free. */
 s32 spring_go_up_trap(ActorRecord *entity)
 {
     SpriteFrameState *parent;
-    s32 action_result;
+    ObjectNodeHeader *action_result;
     s32 roll;
     s32 divisor;
     s32 random_value;
 
-    if (entity->species != 0) {
-        if (entity->flags14 & ACTOR_PARTY_MEMBER) {
+    if (entity->creature.species != 0) {
+        if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
             roll = 1;
             return roll;
         }
     }
     if (trap_always_works == 0) {
         random_value = (u16)generate_random_value();
-        if (entity->luck != 0) {
-            divisor = random_value % entity->luck;
+        if (entity->creature.luck != 0) {
+            divisor = random_value % entity->creature.luck;
             goto value_ready2;
         }
     }
@@ -133,15 +135,15 @@ value_ready:
         parent = NODE_HEADER(entity)->sprite;
         action_result = create_go_up_trap_effect(parent->tile_x,
                                parent->tile_y,
-                               entity->ground_height, entity);
+                               entity->creature.ground_height, entity);
         if (action_result != 0) {
-            if (entity->species == 0) {
+            if (entity->creature.species == 0) {
                 clear_player_linked_action_flags();
-                adjust_source_value_and_finalize(entity, go_up_trap_text);
+                display_message_after_actor_name(entity, go_up_trap_text);
             }
         }
     } else {
-        if (entity->species == 0) {
+        if (entity->creature.species == 0) {
             display_trap_did_not_work_message();
         }
         return 1;
@@ -150,7 +152,8 @@ value_ready:
 }
 
 
-/* Advances a timed Z transition, waits for readiness, and marks completion. */
+/* Turns the view upside down for the reversal trap and turns it back once the player has acted and reversal has worn
+ * off. */
 void advance_reversal_trap_view(s16 *transition) {
     GameView *state = &g_game_work.view;
     s16 phase = transition[1];
@@ -173,11 +176,11 @@ void advance_reversal_trap_view(s16 *transition) {
 
     case 1:
         if ((g_dungeon_status.flags & TURN_PLAYER_ACTED) &&
-            (get_entity_effect_value(dungeon_actor_ring_anchor, STATUS_REVERSAL) == 0)) {
+            (get_entity_effect_value(&dungeon_player_actor->creature, STATUS_REVERSAL) == 0)) {
             transition[2] = 0x10;
             transition[1]++;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
-            initialize_timed_motion_step(0x10, 8);
+            start_camera_shake(0x10, 8);
             play_sound_if_enabled(AUDIO_VIEW_SHAKE);
         }
         return;
@@ -203,18 +206,19 @@ void advance_reversal_trap_view(s16 *transition) {
 }
 
 
-/* Creates an effect for the active entity or displays its status message. */
+/* Springs the Reversal trap: only the player gets the status, with a view shake, or a message that it is already
+ * active. */
 s32 spring_reversal_trap(ActorRecord *entity)
 {
     ObjectNodeHeader *effect;
     s16 status;
     s32 effect_id;
 
-    if (entity == dungeon_actor_ring_anchor) {
+    if (entity == dungeon_player_actor) {
         if (has_enough_available_nodes(1) == 0) {
             return 0;
         }
-        status = get_entity_effect_value(entity, STATUS_REVERSAL);
+        status = get_entity_effect_value(&entity->creature, STATUS_REVERSAL);
         if (status == 0) {
             if (set_or_clear_actor_status_slot(entity, STATUS_REVERSAL, 0x10) >= 0) {
                 s16 *transition;
@@ -225,7 +229,7 @@ s32 spring_reversal_trap(ActorRecord *entity)
                 transition = NODE_BODY(effect);
                 transition[2] = effect_id;
                 g_dungeon_status.activity_counts.parts.pending_action_count++;
-                initialize_timed_motion_step(effect_id, 8);
+                start_camera_shake(effect_id, 8);
                 play_sound_if_enabled(AUDIO_VIEW_SHAKE);
                 return 1;
             }
@@ -236,14 +240,15 @@ s32 spring_reversal_trap(ActorRecord *entity)
     return 1;
 }
 
-/* Attempts a random status effect and plays its visual and sound effects on success. */
+/* Springs the slow trap: by a luck roll lowers the actor's speed, with a burst and sound if it is on screen. Returns
+ * 1. */
 s32 spring_slow_trap(ActorRecord *entity)
 {
     u8 notify_failure = 0;
     s32 random_value;
     s16 roll_or_failure;
     SpriteFrameState *parent;
-    u8 *luck = &entity->luck;
+    u8 *luck = &entity->creature.luck;
 
     if (!trap_always_works &&
         (random_value = generate_random_value() & 0xffff,
@@ -260,14 +265,14 @@ s32 spring_slow_trap(ActorRecord *entity)
         if (!(parent->flags & SPRITE_OFFSCREEN)) {
             spawn_randomized_particle_burst(tile_origin(parent->tile_x) | TILE_SIZE / 2,
                           tile_origin(parent->tile_y) | TILE_SIZE / 2,
-                          entity->ground_height, 0x202020, 0x40, 0);
+                          entity->creature.ground_height, 0x202020, BLEND_SUBTRACT, 0);
             play_sound_if_enabled(AUDIO_HARM);
         }
-        if (entity->flags14 & ACTOR_PARTY_MEMBER) {
-            adjust_source_value_and_finalize(entity, slow_trap_text);
+        if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
+            display_message_after_actor_name(entity, slow_trap_text);
         }
     } else {
-        roll_or_failure = entity->species == 0;
+        roll_or_failure = entity->creature.species == 0;
         notify_failure = roll_or_failure;
     }
     roll_or_failure = notify_failure;
@@ -278,7 +283,8 @@ s32 spring_slow_trap(ActorRecord *entity)
 }
 
 
-/* Resolve a ranged random check, apply its effects, and return the outcome. */
+/* Warps the actor at random unless its luck saves it. Returns -1 after a warp, 0 after a forced one and 1 if it
+ * failed. */
 s32 spring_warp_trap(ActorRecord *entity) {
     s16 roll;
     s32 random_value;
@@ -290,8 +296,8 @@ s32 spring_warp_trap(ActorRecord *entity) {
     outcome = 0;
     if (trap_always_works == 0) {
         random_value = generate_random_value() & 0xFFFF;
-        if (entity->luck != 0) {
-            roll = entity->luck;
+        if (entity->creature.luck != 0) {
+            roll = entity->creature.luck;
             remainder = random_value % roll;
             roll = remainder;
         } else {
@@ -307,15 +313,15 @@ s32 spring_warp_trap(ActorRecord *entity) {
         if (trap_always_works != 0) {
             outcome = -1;
         }
-        feedback_kind = entity->species == 0;
+        feedback_kind = entity->creature.species == 0;
     } else {
         outcome = 1;
-        feedback_kind = (entity->species == 0) * 2;
+        feedback_kind = (entity->creature.species == 0) * 2;
     }
     feedback_or_result = feedback_kind;
     if (feedback_or_result != 0) {
         if (feedback_or_result == 1) {
-            adjust_source_value_and_finalize(entity, &warp_trap_text);
+            display_message_after_actor_name(entity, warp_trap_text);
         } else {
             display_trap_did_not_work_message();
         }
@@ -331,7 +337,8 @@ s32 spring_warp_trap(ActorRecord *entity) {
     return feedback_or_result;
 }
 
-/* Run the 0x10-slot request for the object with the budget the global mode picks; on refusal give the fallback cue, otherwise raise the tile effect and sound 0x611 unless the owning entry is flagged. */
+/* Springs the chaos trap: tries to confuse the actor for 16 status updates, with a better chance while
+ * trap_always_works is set, and shows a burst with a sound on a visible success. */
 s32 spring_chaos_trap(ActorRecord *actor) {
     s32 amount = 0x40;
     SpriteFrameState *entry;
@@ -340,7 +347,7 @@ s32 spring_chaos_trap(ActorRecord *actor) {
         amount = 0x400;
     }
     if (try_apply_confusion_status(actor, amount, 0x10) == 0) {
-        if (actor->species == 0) {
+        if (actor->creature.species == 0) {
             display_trap_did_not_work_message();
             return 1;
         }
@@ -350,13 +357,14 @@ s32 spring_chaos_trap(ActorRecord *actor) {
     if (!(entry->flags & SPRITE_OFFSCREEN)) {
         spawn_randomized_particle_burst(tile_origin(entry->tile_x) | TILE_SIZE / 2,
                       tile_origin(entry->tile_y) | TILE_SIZE / 2,
-                      actor->ground_height, 0x802020, 0x20, 0);
+                      actor->creature.ground_height, 0x802020, BLEND_ADD, 0);
         play_sound_if_enabled(AUDIO_CONFUSED);
     }
     return 1;
 }
 
-/* Advance the effect, process collisions, and mark it finished when its steps run out. */
+/* Moves a bomb blast one tile: hits the actor there, sets off another bomb, else destroys the floor object, and
+ * destroys items. */
 void advance_bomb_trap_ray_damage(FivePartTargetEffectBody *effect)
 {
     ActorRecord *target;
@@ -366,7 +374,7 @@ void advance_bomb_trap_ray_damage(FivePartTargetEffectBody *effect)
     effect->y = effect->y + dir_step_y[effect->direction];
     target = find_object_near_tile_height(effect->x, effect->y, effect->z);
     if (target) {
-        apply_attack_power_and_element_effects(target, 6, dungeon_actor_ring_anchor->level, ACTOR_ELEMENT_FIRE | HIT_NOT_REFLECTED,
+        apply_attack_power_and_element_effects(target, 6, dungeon_player_actor->creature.level, ACTOR_ELEMENT_FIRE | HIT_NOT_REFLECTED,
                       effect->direction << DIRECTION_SHIFT, 0, 3);
     }
     entry_index = find_entry_at_tile_coordinates(effect->x, effect->y, effect->z);
@@ -374,12 +382,12 @@ void advance_bomb_trap_ray_damage(FivePartTargetEffectBody *effect)
         if (floor_objects[entry_index].subtype == TRAP_ID_BOMB) {
             spring_bomb_trap(0, entry_index);
         } else {
-            ((u32 *)floor_objects)[entry_index] = 0;
+            CLEAR_ITEM_ENTRY(&floor_objects[entry_index]);
         }
     }
-    entry_index = find_floor_item_at_world_position(effect->x, effect->y, effect->z);
+    entry_index = find_floor_item_at_tile_and_height(effect->x, effect->y, effect->z);
     if (entry_index >= 0) {
-        ((u32 *)dungeon_ground_items)[entry_index] = 0;
+        CLEAR_ITEM_ENTRY(&dungeon_ground_items[entry_index]);
     }
     effect->ticks_remaining--;
     if (!effect->ticks_remaining) {
@@ -513,9 +521,9 @@ ObjectNodeHeader *create_bomb_trap_flash(s16 grid_x, s16 grid_y, s16 z, s16 angl
         desc->tpage_abr = size_mode != 0 ? BLEND_ADD_QUARTER : BLEND_ADD;
         desc->depth_bias = 0x20;
         tail = NODE_BODY(obj);
-        tail->value = angle;
+        tail->angle = angle;
         tail->frames_left = 4;
-        tail->mode = size_mode;
+        tail->size_mode = size_mode;
     }
     return obj;
 }
@@ -544,7 +552,7 @@ void create_bomb_trap_explosion(u16 x, u16 y, s16 z) {
     FivePartTargetEffectRecord *effect;
     FivePartTargetEffectRecord *part;
 
-    effect = initialize_scene_object_in_buffer(0, (bomb_trap_explosion_index * 0xC8) + dungeon_resource_buffer, 0xA);
+    effect = initialize_scene_object_in_buffer(0, &dungeon_resource_buffer.trap_nodes[bomb_trap_explosion_index * BOMB_TRAP_NODES], 0xA);
     effect->callback = tick_bomb_trap_duration;
     effect->body.x = x;
     effect->body.y = y;
@@ -552,7 +560,7 @@ void create_bomb_trap_explosion(u16 x, u16 y, s16 z) {
     effect->body.ticks_remaining = 8;
     g_dungeon_status.activity_counts.parts.pending_action_count++;
     for (part_index = 3; part_index >= 0; part_index--) {
-        part = initialize_scene_object_in_buffer(0, (((bomb_trap_explosion_index * 5) + part_index) * 0x28) + (dungeon_resource_buffer + 0x28), 0xA);
+        part = initialize_scene_object_in_buffer(0, &dungeon_resource_buffer.trap_nodes[bomb_trap_explosion_index * BOMB_TRAP_NODES + part_index + 1], 0xA);
         part->callback = advance_bomb_trap_ray_damage;
         part_x = effect->body.x;
         direction = part_index * 2;
@@ -575,13 +583,14 @@ void create_bomb_trap_explosion(u16 x, u16 y, s16 z) {
     }
     target = find_object_near_tile_height(effect->body.x, effect->body.y, effect->body.z);
     if (target != 0) {
-        apply_attack_power_and_element_effects(target, 0xC, dungeon_actor_ring_anchor->level, ACTOR_ELEMENT_FIRE | HIT_NOT_REFLECTED, 0x400, 0, 3);
+        apply_attack_power_and_element_effects(target, 0xC, dungeon_player_actor->creature.level, ACTOR_ELEMENT_FIRE | HIT_NOT_REFLECTED, 0x400, 0, 3);
     }
 }
 
 
 
-/* Take the item in map slot `slot`: with no object, drop the slot's 0x80 flag and bump the pickup count; otherwise roll the object's 0x3 chance and give the fallback cue at or above 0x40, then cue 0x817 for the slot's item. */
+/* Explodes the bomb in a floor slot: for an actor after a luck roll, with no actor (chain blast) only if it is still
+ * hidden. Returns 1. */
 s32 spring_bomb_trap(ActorRecord *actor, s16 slot)
 {
     GpuRectBuffer stack_args;
@@ -626,8 +635,8 @@ s32 spring_bomb_trap(ActorRecord *actor, s16 slot)
             value = 0;
         } else {
             random = generate_random_value() & 0xFFFF;
-            if (actor->luck != 0) {
-                value = random % actor->luck;
+            if (actor->creature.luck != 0) {
+                value = random % actor->creature.luck;
             } else {
                 value = 0;
             }
@@ -659,7 +668,7 @@ s32 spring_bomb_trap(ActorRecord *actor, s16 slot)
 
 
 
-/* Updates a bouncing effect's motion, rotation, and fading until its lifetime expires. */
+/* Drops the slam trap's object on the actor, damages it on impact, then bounces, wobbles and fades the object away. */
 void update_slam_trap_object(BouncingTrapEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     u16 ticks_or_angle;
@@ -672,9 +681,9 @@ void update_slam_trap_object(BouncingTrapEffectBody *effect, ObjectPosition *mot
             play_sound_if_enabled(0x701);
         }
 
-        if (effect->floor_height < motion->z.w.i) {
-            apply_attack_power_and_element_effects(effect->source, 10,
-                          dungeon_actor_ring_anchor->level, HIT_NOT_REFLECTED,
+        if (effect->impact_z < motion->z.w.i) {
+            apply_attack_power_and_element_effects(effect->target, 10,
+                          dungeon_player_actor->creature.level, HIT_NOT_REFLECTED,
                           (effect->hit_direction << 25) >> 16, 0, 2);
 
             motion->velocity_z.v = -motion->velocity_z.v;
@@ -732,7 +741,8 @@ void update_slam_trap_object(BouncingTrapEffectBody *effect, ObjectPosition *mot
 
 
 
-/* Spawn a sprite effect for the source or invoke its fallback action. */
+/* Springs the slam trap by a luck roll, dropping its object onto the actor. Returns 0 only if no object node is
+ * free. */
 s32 spring_slam_trap(ActorRecord *actor)
 {
     s32 random;
@@ -752,8 +762,8 @@ s32 spring_slam_trap(ActorRecord *actor)
 
     if (trap_always_works == 0) {
         random = generate_random_value() & 0xFFFF;
-        if (actor->luck != 0) {
-            roll = random % actor->luck;
+        if (actor->creature.luck != 0) {
+            roll = random % actor->creature.luck;
         } else {
             roll = 0;
         }
@@ -773,7 +783,7 @@ s32 spring_slam_trap(ActorRecord *actor)
             quad = effect->position;
             quad->x.w.i = tile_center(tile_x);
             quad->y.w.i = tile_center(map->tile_y);
-            quad->z.w.i = actor->ground_height - 0x200;
+            quad->z.w.i = actor->creature.ground_height - 0x200;
 
             sprite = effect->sprite;
             sprite->scale_x = sprite->scale_y = ONE;
@@ -789,18 +799,18 @@ s32 spring_slam_trap(ActorRecord *actor)
             sprite->source = texture;
             sprite->tpage_abr = BLEND_ADD;
 
-            height_offset = entity_height_offsets[actor->species];
+            height_offset = entity_height_offsets[actor->creature.species];
             effect_state = NODE_BODY(effect);
-            height_delta = (u16)actor->ground_height - height_offset;
-            effect_state->floor_height = height_delta;
-            effect_state->source = actor;
+            height_delta = (u16)actor->creature.ground_height - height_offset;
+            effect_state->impact_z = height_delta;
+            effect_state->target = actor;
             effect_state->ticks_left = 0xC;
 
             g_dungeon_status.activity_counts.parts.pending_action_count++;
             play_sound_if_enabled(0x50D);
         }
     } else {
-        if (actor->species == 0) {
+        if (actor->creature.species == 0) {
             display_trap_did_not_work_message();
         }
         return 1;
@@ -809,7 +819,8 @@ s32 spring_slam_trap(ActorRecord *actor)
 }
 
 
-/* Roll the actor's trap check; on a hit mark it, play the burst at the owner's tile and raise event 0x520. */
+/* Springs the sleep trap: rolls to put the actor to sleep, with a message, and a burst and sound if it is on screen.
+ * Returns 1. */
 s32 spring_sleep_trap(ActorRecord *actor) {
     s32 chance;
     SpriteFrameState *sprite;
@@ -819,21 +830,21 @@ s32 spring_sleep_trap(ActorRecord *actor) {
         chance = 0x400;
     }
     if (roll_sleep_effect(actor, chance, 0x10) == 0) {
-        if (actor->species == 0) {
+        if (actor->creature.species == 0) {
             display_trap_did_not_work_message();
             return 1;
         }
         return 1;
     }
-    adjust_source_value_and_finalize(actor, &sleep_trap_text);
-    if (actor->species == 0) {
-        wrap_position_and_set_state_value(sleep_status_label);
+    display_message_after_actor_name(actor, sleep_trap_text);
+    if (actor->creature.species == 0) {
+        show_hud_status_label(sleep_status_label);
     }
     sprite = NODE_HEADER(actor)->sprite;
     if (!(sprite->flags & SPRITE_OFFSCREEN)) {
         spawn_randomized_particle_burst(tile_origin(sprite->tile_x) | TILE_SIZE / 2,
                       tile_origin(sprite->tile_y) | TILE_SIZE / 2,
-                      actor->ground_height, 0x808080, 0x20, 0);
+                      actor->creature.ground_height, 0x808080, BLEND_ADD, 0);
         play_sound_if_enabled(AUDIO_FALL_ASLEEP);
     }
     return 1;
@@ -842,7 +853,8 @@ s32 spring_sleep_trap(ActorRecord *actor) {
 
 
 
-/* Checks the record and triggers the associated visual and sound effects on success. */
+/* Springs the blinder trap: rolls to blind the actor, with a message, and a burst and sound if it is on screen.
+ * Returns 1. */
 s32 spring_blinder_trap(ActorRecord *actor) {
     s32 check_mask;
     SpriteFrameState *entity;
@@ -852,20 +864,20 @@ s32 spring_blinder_trap(ActorRecord *actor) {
         check_mask = 0x400;
     }
     if (roll_blind_effect(actor, check_mask, 0x10) == 0) {
-        if (actor->species == 0) {
+        if (actor->creature.species == 0) {
             display_trap_did_not_work_message();
             return 1;
         }
         return 1;
     }
-    adjust_source_value_and_finalize(actor, blinder_trap_text);
-    if (actor->species == 0) {
-        wrap_position_and_set_state_value(blind_status_label);
+    display_message_after_actor_name(actor, blinder_trap_text);
+    if (actor->creature.species == 0) {
+        show_hud_status_label(blind_status_label);
     }
     entity = NODE_HEADER(actor)->sprite;
     if (!(entity->flags & SPRITE_OFFSCREEN)) {
         spawn_randomized_particle_burst(tile_origin(entity->tile_x) | TILE_SIZE / 2, tile_origin(entity->tile_y) | TILE_SIZE / 2,
-            actor->ground_height, 0xFFFFFF, 0x40, 0);
+            actor->creature.ground_height, 0xFFFFFF, BLEND_SUBTRACT, 0);
         play_sound_if_enabled(AUDIO_STATUS_GIVEN);
     }
     return 1;
@@ -873,7 +885,8 @@ s32 spring_blinder_trap(ActorRecord *actor) {
 
 
 
-/* Run the 8-slot request for the object with the budget the global mode picks; on refusal give the fallback cue, otherwise apply the effect and raise the tile marker unless the owning entry is flagged. */
+/* Springs the poison trap: tries to poison the actor for 8 status updates, more surely while trap_always_works is
+ * set. If it works, shows a message and, on screen, a burst. */
 s32 spring_poison_trap(ActorRecord *actor) {
     s32 amount;
     SpriteFrameState *entry;
@@ -883,28 +896,29 @@ s32 spring_poison_trap(ActorRecord *actor) {
         amount = 0x400;
     }
     if (roll_poison_effect(actor, amount, 8) == 0) {
-        if (actor->flags14 & ACTOR_PARTY_MEMBER) {
+        if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
             display_trap_did_not_work_message();
             return 1;
         }
         return 1;
     }
-    adjust_source_value_and_finalize(actor, poison_trap_text);
-    if (actor->species == 0) {
-        wrap_position_and_set_state_value(poison_status_label[0]);
+    display_message_after_actor_name(actor, poison_trap_text);
+    if (actor->creature.species == 0) {
+        show_hud_status_label(poison_status_label[0]);
     }
     entry = NODE_HEADER(actor)->sprite;
     if (!(entry->flags & SPRITE_OFFSCREEN)) {
         spawn_randomized_particle_burst(tile_origin(entry->tile_x) | TILE_SIZE / 2,
                       tile_origin(entry->tile_y) | TILE_SIZE / 2,
-                      actor->ground_height, 0x802080, 0x20, 1);
+                      actor->creature.ground_height, 0x802080, BLEND_ADD, 1);
     }
     return 1;
 }
 
 
 
-/* Advance a falling effect through impact, flashing, and fade-out. */
+/* Drop one side of the prison trap, flash it and fade it out. The side with mode 0 also tries to paralyze the
+ * target. */
 void advance_prison_trap_side(FourOwnerSpriteEffectsBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 state;
     s32 color;
@@ -918,7 +932,7 @@ void advance_prison_trap_side(FourOwnerSpriteEffectsBody *effect, ObjectPosition
             play_sound_if_enabled(0x701);
         }
         if ((motion->z.w.i + 0x10) >= effect->threshold) {
-            initialize_timed_motion_step(8, 8);
+            start_camera_shake(8, 8);
             target_y = effect->threshold;
             motion->velocity_z.v = 0;
             motion->z.w.i = target_y;
@@ -942,7 +956,7 @@ void advance_prison_trap_side(FourOwnerSpriteEffectsBody *effect, ObjectPosition
             effect->timer = 0x10;
             sprite->color.word = COLOR_NEUTRAL;
             effect->state++;
-            if (effect->mode == 0) {
+            if (effect->side_index == 0) {
                 paralyze_by_prison_trap(effect->target, 0x10);
             }
         }
@@ -963,7 +977,7 @@ void advance_prison_trap_side(FourOwnerSpriteEffectsBody *effect, ObjectPosition
     effect->frame_count += 1;
 }
 
-/* Apply the global-mode mask to the target with a fixed value of 0x10. */
+/* Tries to paralyze the actor with a threshold of 64 (1024 when traps always work), for the prison trap. */
 void paralyze_by_prison_trap(ActorRecord *target, s32 unused_mask)
 {
     s32 mode_mask;
@@ -984,7 +998,8 @@ static inline s32 sub_tile_offset(s32 step) {
     return (step << 5) + 0x20;
 }
 
-/* Conditionally creates four sprites around the source owner. */
+/* Springs the prison trap by a luck roll: four walls appear and then try to paralyze; off screen it tries at once.
+ * Returns 0 if there is no room for the four walls. */
 s32 spring_prison_trap(ActorRecord *actor, s16 slot_index, s32 slot_bits) {
     ObjectNodeHeader *effect;
     SpriteFrameState *owner;
@@ -999,8 +1014,8 @@ s32 spring_prison_trap(ActorRecord *actor, s16 slot_index, s32 slot_bits) {
         roll = 0;
     } else {
         random = generate_random_value() & 0xFFFF;
-        if (actor->luck != 0) {
-            roll = random % actor->luck;
+        if (actor->creature.luck != 0) {
+            roll = random % actor->creature.luck;
         } else {
             roll = 0;
         }
@@ -1024,7 +1039,7 @@ s32 spring_prison_trap(ActorRecord *actor, s16 slot_index, s32 slot_bits) {
             position = effect->position;
             position->x.w.i = tile_origin(owner->tile_x) + sub_tile_offset(dir_step_x[i * 2]);
             position->y.w.i = tile_origin(owner->tile_y) + sub_tile_offset(dir_step_y[i * 2]);
-            position->z.w.i = actor->ground_height - 0x200;
+            position->z.w.i = actor->creature.ground_height - 0x200;
 
             sprite = effect->sprite;
             sprite->scale_x = ONE;
@@ -1033,14 +1048,14 @@ s32 spring_prison_trap(ActorRecord *actor, s16 slot_index, s32 slot_bits) {
             sprite->tpage_abr = BLEND_ADD;
             sprite->angle_x = ANGLE_QUARTER_TURN;
             sprite->color.word = COLOR_NEUTRAL;
-            sprite->angle_y = (i << 10) + 0x400;
+            sprite->angle_y = (i << 10) + ANGLE_QUARTER_TURN;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
             body = NODE_BODY(effect);
-            body->threshold = actor->ground_height;
+            body->threshold = actor->creature.ground_height;
             body->target = actor;
             body->timer = 0xC;
-            body->mode = i;
+            body->side_index = i;
             body->target = actor;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
             play_sound_if_enabled(0x50D);
@@ -1049,14 +1064,14 @@ s32 spring_prison_trap(ActorRecord *actor, s16 slot_index, s32 slot_bits) {
         return 1;
     }
 
-    if (actor->species == 0) {
+    if (actor->creature.species == 0) {
         display_trap_did_not_work_message();
     }
     return 1;
 }
 
-/* Applies the frog status to the owner when the effect countdown expires. */
-void tick_frog_trap_countdown(TrapOwnedTimedEffectBody *body)
+/* When the countdown ends, tries to turn the owner into a frog, ends the pending action and removes itself. */
+void apply_frog_status_after_delay(TrapOwnedTimedEffectBody *body)
 {
     s16 countdown;
 
@@ -1068,23 +1083,24 @@ void tick_frog_trap_countdown(TrapOwnedTimedEffectBody *body)
     }
 }
 
-/* Runs action 0xA when eligible, using the prior state for the flagged callback. */
+/* Tries to turn the actor into a frog, except a frog or a Manoeva in certain states; a party member's message names
+ * its old form. Returns 0. */
 s32 apply_frog_status_if_eligible(ActorRecord *entity, s8 action_arg) {
     u8 updated_state;
     u8 prior_state;
     u8 initial_state;
 
-    initial_state = entity->species;
+    initial_state = entity->creature.species;
     if (initial_state != MONSTER_FROG) {
-        if (((initial_state != MONSTER_MANOEVA) || ((entity->action_data.address == 0) && (entity->tail.scratch.common.unk_AA == 0)))
-            && (get_entity_effect_value(entity, STATUS_FROG) == 0)) {
-            prior_state = entity->species;
+        if (((initial_state != MONSTER_MANOEVA) || ((entity->action_data.nodes[0] == 0) && (entity->tail.scratch.common.unk_AA == 0)))
+            && (get_entity_effect_value(&entity->creature, STATUS_FROG) == 0)) {
+            prior_state = entity->creature.species;
             if (set_or_clear_actor_status_slot(entity, STATUS_FROG, action_arg) >= 0) {
-                if (entity->flags14 & ACTOR_PARTY_MEMBER) {
-                    updated_state = entity->species;
-                    entity->species = prior_state;
-                    adjust_source_value_and_finalize(entity, frog_status_text);
-                    entity->species = updated_state;
+                if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
+                    updated_state = entity->creature.species;
+                    entity->creature.species = prior_state;
+                    display_message_after_actor_name(entity, frog_status_text);
+                    entity->creature.species = updated_state;
                 }
             }
         }
@@ -1093,7 +1109,9 @@ s32 apply_frog_status_if_eligible(ActorRecord *entity, s8 action_arg) {
 }
 
 
-/* Step trigger: stop when all four 0x2C slots are taken, then roll the object's 0x3 chance and either spawn the 0x613 effect object over the owning tile (returning -1) or give the fallback cue. */
+/* Springs the frog trap, unless the actor is a frog already or has no free status slot. A roll modulo its luck must
+ * stay below 64. Off screen the change is tried at once, on screen an effect starts first. Returns -1 when it was
+ * started, 0 when fewer than two nodes are available, else 1. */
 s32 spring_frog_trap(ActorRecord *actor) {
     s16 index;
     s32 seed;
@@ -1103,10 +1121,10 @@ s32 spring_frog_trap(ActorRecord *actor) {
     TrapOwnedTimedEffectBody *effect_body;
 
     result = 1;
-    if (get_entity_effect_value(actor, STATUS_FROG) == 0) {
+    if (get_entity_effect_value(&actor->creature, STATUS_FROG) == 0) {
         index = 0;
         for (; index < 4; index++) {
-            if (actor->status[index].type == 0) {
+            if (actor->creature.status[index].type == 0) {
                 break;
             }
         }
@@ -1115,8 +1133,8 @@ s32 spring_frog_trap(ActorRecord *actor) {
         }
         if (trap_always_works == 0) {
             seed = generate_random_value() & 0xFFFF;
-            if (actor->luck != 0) {
-                index = seed % actor->luck;
+            if (actor->creature.luck != 0) {
+                index = seed % actor->creature.luck;
             } else {
                 index = 0;
             }
@@ -1132,14 +1150,14 @@ s32 spring_frog_trap(ActorRecord *actor) {
             result = 0;
             if (has_enough_available_nodes(2) != 0) {
                 effect = allocate_flagged_object_node(NODE_SPRITE);
-                effect->update_callback = tick_frog_trap_countdown;
+                effect->update_callback = apply_frog_status_after_delay;
                 effect_body = NODE_BODY(effect);
                 effect_body->owner = actor;
                 effect_body->ticks_remaining = 0xC;
                 spawn_vertical_particle_burst(
                     tile_origin(entry->tile_x) | TILE_SIZE / 2,
                     tile_origin(entry->tile_y) | TILE_SIZE / 2,
-                    actor->ground_height, step_trap_burst_parameters, 0);
+                    actor->creature.ground_height, step_trap_burst_parameters, 0);
                 play_sound_if_enabled(AUDIO_FROG);
                 {
                     g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -1148,7 +1166,7 @@ s32 spring_frog_trap(ActorRecord *actor) {
             }
             return result;
         }
-        if (actor->species == 0) {
+        if (actor->creature.species == 0) {
             display_trap_did_not_work_message();
         }
         return result;
@@ -1157,32 +1175,32 @@ s32 spring_frog_trap(ActorRecord *actor) {
 }
 
 
-/* Rolls an actor effect chance, queues a pending action on success, and displays the failure message
-   otherwise. */
+/* Bump trap, for the player only: a roll against luck has the player shout, which wakes monsters in the room, else it
+ * says the trap did not work (always for a frog). Returns 1. */
 s32 spring_bump_trap(ActorRecord *actor)
 {
     s32 source_value;
     s32 remainder_value;
     s16 value;
 
-    if (actor->species == 0) {
+    if (actor->creature.species == 0) {
         value = 0;
         if (trap_always_works == 0) {
             source_value = generate_random_value() & 0xFFFF;
-            if (actor->luck != 0) {
-                remainder_value = source_value % actor->luck;
+            if (actor->creature.luck != 0) {
+                remainder_value = source_value % actor->creature.luck;
                 value = remainder_value;
             }
         }
 
-        if (get_entity_effect_value(actor, STATUS_FROG) != 0) {
+        if (get_entity_effect_value(&actor->creature, STATUS_FROG) != 0) {
             value = 0xFF;
         }
 
         if (value < 0x30) {
-            dungeon_actor_ring_anchor->action_work.player.input_flags |= PLAYER_WAKE_DUE;
+            dungeon_player_actor->action_work.player.input_flags |= PLAYER_WAKE_DUE;
             g_dungeon_status.activity_counts.parts.pending_action_count += 1;
-        } else if (actor->species == 0) {
+        } else if (actor->creature.species == 0) {
             display_trap_did_not_work_message();
         }
     }
@@ -1191,11 +1209,12 @@ s32 spring_bump_trap(ActorRecord *actor)
 
 
 
-/* Applies a chance-based effect, with visual and sound feedback for unflagged entries. */
+/* Seal trap: a roll against luck tries to bind the actor's magic (never the player's), with curse burst and sound
+ * when on screen. Returns 1. */
 s32 spring_seal_trap(ActorRecord *actor, s16 unused_slot, s32 unused_slot_bits)
 {
     /* BYTES: Keep the separately addressed luck byte across the random call. */
-    const u8 *luck = &actor->luck;
+    const u8 *luck = &actor->creature.luck;
     s16 roll;
     s32 random_value;
     s32 effect_amount;
@@ -1221,14 +1240,14 @@ s32 spring_seal_trap(ActorRecord *actor, s16 unused_slot, s32 unused_slot_bits)
         if (!(tile->flags & SPRITE_OFFSCREEN)) {
             spawn_vertical_particle_burst(tile_origin(tile->tile_x) | TILE_SIZE / 2,
                           tile_origin(tile->tile_y) | TILE_SIZE / 2,
-                          actor->ground_height, chance_trap_burst_parameters, 0);
+                          actor->creature.ground_height, chance_trap_burst_parameters, 0);
             play_sound_if_enabled(AUDIO_CURSE);
             return 1;
         }
         return 1;
     }
 
-    if (actor->species == 0) {
+    if (actor->creature.species == 0) {
         display_trap_did_not_work_message();
     }
     return 1;
@@ -1236,20 +1255,20 @@ s32 spring_seal_trap(ActorRecord *actor, s16 unused_slot, s32 unused_slot_bits)
 
 
 /* Set flag 0x40000000 on every record in the circular list. */
-void mark_all_actors_with_high_flag(void) {
+void flag_all_actors_for_ground_refresh(void) {
     void *first_record;
     ActorRecord *record;
 
-    record = dungeon_actor_ring_anchor;
+    record = dungeon_player_actor;
     first_record = record;
     do {
-        record->flags1C |= ACTOR_REFRESH_GROUND;
-        record = NODE_BODY(record->next_actor_header);
+        record->creature.state_flags |= ACTOR_REFRESH_GROUND;
+        record = NODE_BODY(record->creature.next_actor_header);
     } while (record != first_record);
 }
 
 /* Add amount to active entries at the given coordinates in both arrays. */
-void add_ground_item_value_at_tile(s16 x, s16 y, s16 amount)
+void adjust_tile_item_and_object_heights(s16 x, s16 y, s16 amount)
 {
     s32 entry_index;
     s32 first_x;
@@ -1264,7 +1283,7 @@ void add_ground_item_value_at_tile(s16 x, s16 y, s16 amount)
     entry_index = 0;
     first_x = x;
     first_y = y;
-    while (entry_index < 64) {
+    while (entry_index < GROUND_ITEM_COUNT) {
         first_entry = &dungeon_ground_item_positions[entry_index];
         first_active = &dungeon_ground_items[entry_index];
         if (first_active->kind != 0 &&
@@ -1278,7 +1297,7 @@ void add_ground_item_value_at_tile(s16 x, s16 y, s16 amount)
     entry_index = 0;
     second_x = x;
     second_y = y;
-    while (entry_index < 32) {
+    while (entry_index < FLOOR_OBJECT_COUNT) {
         second_active = &floor_objects[entry_index];
         second_entry = &dungeon_floor_object_positions[entry_index];
         if (second_active->kind != 0 &&
@@ -1290,8 +1309,8 @@ void add_ground_item_value_at_tile(s16 x, s16 y, s16 amount)
     }
 }
 
-/* Sets the value of all active entries at the given coordinates in both tables. */
-void set_ground_item_value_at_tile(s16 x, s16 y, s16 ground_height) {
+/* Updates the ground height of the items and floor objects that lie on a tile. */
+void set_tile_item_and_object_heights(s16 x, s16 y, s16 ground_height) {
     DungeonItemPosition *first_entry;
     DungeonItemEntry *first_status;
     DungeonFloorObjectPosition *second_entry;
@@ -1305,7 +1324,7 @@ void set_ground_item_value_at_tile(s16 x, s16 y, s16 ground_height) {
     first_index = 0;
     first_x = x;
     first_y = y;
-    while (first_index < 64) {
+    while (first_index < GROUND_ITEM_COUNT) {
         first_entry = &dungeon_ground_item_positions[first_index];
         first_status = &dungeon_ground_items[first_index];
         if (first_status->kind != 0 && first_entry->x == first_x && first_entry->y == first_y) {
@@ -1317,7 +1336,7 @@ void set_ground_item_value_at_tile(s16 x, s16 y, s16 ground_height) {
     first_index = 0;
     second_x = x;
     second_y = y;
-    while (first_index < 32) {
+    while (first_index < FLOOR_OBJECT_COUNT) {
         second_status = &floor_objects[first_index];
         second_entry = &dungeon_floor_object_positions[first_index];
         if (second_status->kind != 0 && second_entry->x == second_x && second_entry->y == second_y) {
@@ -1342,21 +1361,21 @@ void update_uneven_ground_trap(struct dungeon_long_lived_trap_effect *effect) {
         for (row = 0; row < 5; row++) {
             for (column = 0; column < 5; column++) {
                 step = (effect->target[row][column]
-                        - tiles[((row + effect->y) << grid->shiftX) + effect->x + column].value) / effect->timer;
-                tiles[((row + effect->y) << grid->shiftX) + effect->x + column].value += step;
-                add_ground_item_value_at_tile(effect->x + column, effect->y + row, -step);
+                        - tiles[((row + effect->y) << grid->shiftX) + effect->x + column].height) / effect->timer;
+                tiles[((row + effect->y) << grid->shiftX) + effect->x + column].height += step;
+                adjust_tile_item_and_object_heights(effect->x + column, effect->y + row, -step);
             }
         }
 
-        mark_all_actors_with_high_flag();
+        flag_all_actors_for_ground_refresh();
         if (!(effect->timer & 7)) {
             play_sound_if_enabled(AUDIO_VIEW_SHAKE);
         }
         if (--effect->timer <= 0) {
             for (row = 0; row < 5; row++) {
                 for (column = 0; column < 5; column++) {
-                    tiles[((row + effect->y) << grid->shiftX) + effect->x + column].value = effect->target[row][column];
-                    set_ground_item_value_at_tile(effect->x + column, effect->y + row, -effect->target[row][column]);
+                    tiles[((row + effect->y) << grid->shiftX) + effect->x + column].height = effect->target[row][column];
+                    set_tile_item_and_object_heights(effect->x + column, effect->y + row, -effect->target[row][column]);
                 }
             }
             refresh_packed_grid_nibbles();
@@ -1369,7 +1388,7 @@ void update_uneven_ground_trap(struct dungeon_long_lived_trap_effect *effect) {
             if (--effect->delay <= 0) {
                 g_dungeon_status.activity_counts.parts.pending_action_count++;
                 effect->timer = 0x20;
-                initialize_timed_motion_step(0x20, 8);
+                start_camera_shake(0x20, 8);
                 effect->state++;
                 dungeon_floor_flags |= FLOOR_NO_LANDING_SOUND;
             }
@@ -1380,9 +1399,9 @@ void update_uneven_ground_trap(struct dungeon_long_lived_trap_effect *effect) {
         for (row = 0; row < 5; row++) {
             for (column = 0; column < 5; column++) {
                 step = (effect->initial[row][column]
-                        - tiles[((row + effect->y) << grid->shiftX) + effect->x + column].value) / effect->timer;
-                tiles[((row + effect->y) << grid->shiftX) + effect->x + column].value += step;
-                add_ground_item_value_at_tile(effect->x + column, effect->y + row, -step);
+                        - tiles[((row + effect->y) << grid->shiftX) + effect->x + column].height) / effect->timer;
+                tiles[((row + effect->y) << grid->shiftX) + effect->x + column].height += step;
+                adjust_tile_item_and_object_heights(effect->x + column, effect->y + row, -step);
             }
         }
 
@@ -1392,20 +1411,20 @@ void update_uneven_ground_trap(struct dungeon_long_lived_trap_effect *effect) {
         if (--effect->timer <= 0) {
             for (row = 0; row < 5; row++) {
                 for (column = 0; column < 5; column++) {
-                    tiles[((row + effect->y) << grid->shiftX) + effect->x + column].value = effect->initial[row][column];
-                    set_ground_item_value_at_tile(effect->x + column, effect->y + row, -effect->initial[row][column]);
+                    tiles[((row + effect->y) << grid->shiftX) + effect->x + column].height = effect->initial[row][column];
+                    set_tile_item_and_object_heights(effect->x + column, effect->y + row, -effect->initial[row][column]);
                 }
             }
             refresh_packed_grid_nibbles();
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            if (effect->flag == 0) {
+            if (effect->lowers_ground == 0) {
                 dungeon_floor_flags &= ~(FLOOR_NO_LANDING_SOUND | FLOOR_GROUND_RAISED);
             } else {
                 dungeon_floor_flags &= ~(FLOOR_NO_LANDING_SOUND | FLOOR_GROUND_LOWERED);
             }
             NODE_MARK_REMOVE(effect);
         }
-        mark_all_actors_with_high_flag();
+        flag_all_actors_for_ground_refresh();
     }
 }
 
@@ -1429,7 +1448,7 @@ void * create_uneven_ground_trap(s32 center_x, s32 center_y, s16 unused_value, A
         trap->y = center_y - 2;
         for (row = 0; row < 5; row++) {
             for (col = 0; col < 5; col++) {
-                trap->initial[row][col] = -get_surface_height_at_coordinates(tile_origin(col + trap->x),
+                trap->initial[row][col] = -get_tile_base_height_at_coordinates(tile_origin(col + trap->x),
                     tile_origin(row + trap->y));
                 offset = random_dungeon_range_16(1, 3) << 5;
                 trap->target[row][col] = offset;
@@ -1441,9 +1460,9 @@ void * create_uneven_ground_trap(s32 center_x, s32 center_y, s16 unused_value, A
         }
         trap->delay = 0x10;
         trap->timer = 0x20;
-        trap->flag = mode;
-        initialize_timed_motion_step(0x20, 8);
-        if (trap->flag == 0) {
+        trap->lowers_ground = mode;
+        start_camera_shake(0x20, 8);
+        if (trap->lowers_ground == 0) {
             dungeon_floor_flags |= FLOOR_NO_LANDING_SOUND | FLOOR_GROUND_RAISED;
         } else {
             dungeon_floor_flags |= FLOOR_NO_LANDING_SOUND | FLOOR_GROUND_LOWERED;
@@ -1460,7 +1479,7 @@ s32 spring_upheaval_trap(ActorRecord *actor) {
         return 1;
     }
     source_record = NODE_HEADER(actor)->sprite;
-    return create_uneven_ground_trap(source_record->tile_x, source_record->tile_y, actor->ground_height,
+    return create_uneven_ground_trap(source_record->tile_x, source_record->tile_y, actor->creature.ground_height,
         actor, 0) != 0;
 }
 
@@ -1475,7 +1494,7 @@ s32 spring_crack_trap(ActorRecord *entity) {
     return create_uneven_ground_trap(
         position_record->tile_x,
         position_record->tile_y,
-        entity->ground_height,
+        entity->creature.ground_height,
         entity,
         1) != 0;
 }
@@ -1485,8 +1504,8 @@ s32 spring_crack_trap(ActorRecord *entity) {
 
 
 
-/* Rolls against two linked item slots, reduces eligible amounts, reports outcomes, and emits a burst
-   on success. */
+/* Rust trap: unless rustproof, rolls against luck to lower the weapon's and the shield's value by one (some are
+ * immune), and tells a party member. Returns 1. */
 s32 spring_rust_trap(ActorRecord *actor) {
     s32 randomValueSecond;
     s32 randomValueFirst;
@@ -1507,7 +1526,7 @@ s32 spring_rust_trap(ActorRecord *actor) {
     if (is_actor_equipment_rustproof(actor) == 0) {
         s16 probability;
         s32 random_mod;
-        firstEntry = actor->weapon;
+        firstEntry = actor->creature.weapon;
         if (firstEntry != NULL) {
 
             entryFlags = 1;
@@ -1519,8 +1538,8 @@ s32 spring_rust_trap(ActorRecord *actor) {
             }
             if (trap_always_works == 0) {
                 randomValueFirst = generate_random_value() & 0xFFFF;
-                if (actor->luck != 0) {
-                    random_mod = randomValueFirst % actor->luck;
+                if (actor->creature.luck != 0) {
+                    random_mod = randomValueFirst % actor->creature.luck;
                     probability = random_mod;
                 } else {
                     probability = 0;
@@ -1537,7 +1556,7 @@ s32 spring_rust_trap(ActorRecord *actor) {
                 triggerFlags = 1;
             }
         }
-        secondEntry = actor->shield;
+        secondEntry = actor->creature.shield;
         if (secondEntry != NULL) {
 
             entryValue = secondEntry->subtype;
@@ -1547,8 +1566,8 @@ s32 spring_rust_trap(ActorRecord *actor) {
             }
             if (trap_always_works == 0) {
                 randomValueSecond = generate_random_value() & 0xFFFF;
-                if (actor->luck != 0) {
-                    random_mod = randomValueSecond % actor->luck;
+                if (actor->creature.luck != 0) {
+                    random_mod = randomValueSecond % actor->creature.luck;
                     probability = random_mod;
                 } else {
                     probability = 0;
@@ -1566,14 +1585,14 @@ s32 spring_rust_trap(ActorRecord *actor) {
             }
         }
     }
-    if (actor->flags14 & ACTOR_PARTY_MEMBER) {
+    if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
         if (triggerFlags == 0) {
             display_trap_did_not_work_message();
         } else {
             initialValue = get_unused_text_buffer();
             currentValue = initialValue;
             if (triggerFlags & 1) {
-                firstLookupValue = append_item_name_with_affixes(actor->weapon, currentValue);
+                firstLookupValue = append_item_name_with_affixes(actor->creature.weapon, currentValue);
                 {
 
                     if (!(entryFlags & 1)) {
@@ -1587,7 +1606,7 @@ s32 spring_rust_trap(ActorRecord *actor) {
                 }
             }
             if (triggerFlags & 2) {
-                secondLookupValue = append_item_name_with_affixes(actor->shield, currentValue);
+                secondLookupValue = append_item_name_with_affixes(actor->creature.shield, currentValue);
                 {
 
                     if (!(entryFlags & 2)) {
@@ -1605,7 +1624,7 @@ s32 spring_rust_trap(ActorRecord *actor) {
         objectData = NODE_HEADER(actor)->sprite;
         if (!(objectData->flags & SPRITE_OFFSCREEN)) {
             spawn_randomized_particle_burst(tile_origin(objectData->tile_x) | TILE_SIZE / 2, tile_origin(objectData->tile_y) | TILE_SIZE / 2,
-                actor->ground_height, 0xC0C040, 0x20, 0);
+                actor->creature.ground_height, 0xC0C040, BLEND_ADD, 0);
             play_sound_if_enabled(AUDIO_HARM);
         }
     }
@@ -1678,32 +1697,32 @@ void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) 
                             entity_spawn_variant_code = 1;
                             spawn_type = monster_type;
                             monster = load_monster_code_module(spawn_type, spawn_availability, 1)
-                            (0, spawn_x, y, -0x400);
+                            (MONSTER_SPAWN_WILD, spawn_x, y, -0x400);
                             if (monster != 0) {
                                 retain_spawn_resource(spawn_type, MONSTER_SLOT_FLOOR);
                                 init_monster_from_stats(monster, spawn_type);
-                                monster->town_monster_slot = generate_random_value();
-                                monster->ai_mode = FAMILIAR_USES_ALL;
+                                monster->creature.town_monster_slot = generate_random_value();
+                                monster->creature.ai_mode = FAMILIAR_USES_ALL;
 
                                 {
 
                                     area_calc = level_experience_table;
                                     entry_y = area_calc[monster_level];
                                     area_calc++;
-                                    monster->experience = entry_y;
+                                    monster->creature.experience = entry_y;
                                     entry_y = (u32)entry_y <
-                                        area_calc[monster->level];
+                                        area_calc[monster->creature.level];
                                     if (entry_y == 0) {
                                         level_thresholds = area_calc;
                                         do {
                                             raise_entity_level(monster, 0);
-                                        } while (level_thresholds[monster->level] <=
-                                                 monster->experience);
+                                        } while (level_thresholds[monster->creature.level] <=
+                                                 monster->creature.experience);
                                     }
                                 }
                                 monster->action_id = ACTOR_STATE_FALL;
                                 monster->action_callback.handler = 0;
-                                monster->flags1C &= ~(ACTOR_GROUNDED | ACTOR_HOVERING);
+                                monster->creature.state_flags &= ~(ACTOR_GROUNDED | ACTOR_HOVERING);
                                 monster->height_offset.parts.high -= 0x200;
                             }
                         }
@@ -1724,7 +1743,7 @@ void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) 
             return;
         }
         display_formatted_context_message(&monster_den_spawn_text);
-        initialize_timed_motion_step(0xC, 0x18);
+        start_camera_shake(0xC, 0x18);
         play_sound_if_enabled(AUDIO_IMPACT_2);
         next_state = den_event->state;
         tail_value = 0x10;
@@ -1734,9 +1753,9 @@ void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) 
     } else {
         den_event->delay_timer--;
         if (den_event->delay_timer < 0) {
-            select_sound_stream(0, 1);
+            load_sound_stream_and_sound_set(0, 1);
             SD_Call(AUDIO_PLAY_SEQUENCE);
-            *(s32 *)&floor_objects[den_event->entry_index] = 0;
+            CLEAR_ITEM_ENTRY(&floor_objects[den_event->entry_index]);
             {
 
                 g_dungeon_status.activity_counts.parts.pending_action_count -= 1;
@@ -1749,7 +1768,8 @@ struct State;
 
 
 
-/* Clamp an indexed entry and create its node if processing succeeds. */
+/* Springs a monster den for the player, keeping the floor to 32 monsters; returns 0 if it cannot start. Others get
+ * 1. */
 s32 spring_monster_den_trap(ActorRecord *actor, s16 entry_index)
 {
     s32 result;
@@ -1759,7 +1779,7 @@ s32 spring_monster_den_trap(ActorRecord *actor, s16 entry_index)
     ObjectNodeHeader *node;
     int entry_ready;
 
-    if (actor->species != 0) {
+    if (actor->creature.species != 0) {
         return 1;
         result = 1;
     } else {

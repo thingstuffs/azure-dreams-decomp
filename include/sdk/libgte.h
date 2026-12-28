@@ -9,19 +9,25 @@ struct MATRIX;
 struct VECTOR;
 struct SVECTOR;
 struct CVECTOR;
+struct DVECTOR;
 
 struct SVECTOR * ApplyMatrixSV(struct MATRIX *, struct SVECTOR *, struct SVECTOR *);
 struct MATRIX * CompMatrix(struct MATRIX *, struct MATRIX *, struct MATRIX *);
 void InitGeom(void);
 s32 NormalClip(s32, s32, s32);
 #include "sdk/libgte_matrix.h"
+void OuterProduct0(struct VECTOR *, struct VECTOR *, struct VECTOR *);
 void PushMatrix(void);
 void ReadRotMatrix(struct MATRIX *);
+s32 RotAverage3(struct SVECTOR *, struct SVECTOR *, struct SVECTOR *, s32 *, s32 *, s32 *, s32 *, s32 *);
 s32 RotAverage4(struct SVECTOR *, struct SVECTOR *, struct SVECTOR *, struct SVECTOR *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *);
+s32 RotAverageNclip4(struct SVECTOR *, struct SVECTOR *, struct SVECTOR *, struct SVECTOR *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *);
+s32 RotNclip4(struct SVECTOR *, struct SVECTOR *, struct SVECTOR *, struct SVECTOR *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *);
 struct MATRIX * RotMatrix(struct SVECTOR *, struct MATRIX *);
 void RotTrans(struct SVECTOR *, struct VECTOR *, s32 *);
 s32 RotTransPers(struct SVECTOR *, s32 *, s32 *, s32 *);
 s32 RotTransPers4(struct SVECTOR *, struct SVECTOR *, struct SVECTOR *, struct SVECTOR *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *);
+void RotTransPersN(struct SVECTOR *, struct DVECTOR *, u16 *, u16 *, u16 *, s32);
 struct MATRIX * ScaleMatrix(struct MATRIX *, struct VECTOR *);
 void SetRotMatrix(struct MATRIX *);
 void SetTransMatrix(struct MATRIX *);
@@ -45,9 +51,5 @@ s32 ratan2(s32, s32);
 /* Functions and data declared for other files. */
 void NormalColorCol(struct SVECTOR *, struct CVECTOR *, struct CVECTOR *);
 s32 ReadGeomScreen(void);
-
-struct IntVector3;
-/* OuterProduct0 */
-void func_800652AC(struct IntVector3 *a, struct IntVector3 *b, struct IntVector3 *result);
 
 #endif

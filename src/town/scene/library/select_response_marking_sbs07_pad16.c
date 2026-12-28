@@ -7,7 +7,8 @@
 #include "town/scene/library_scene_data.h"
 
 
-/* Select a data array based on flag 0x507, setting the flag on first use. */
+/* Set the indexed entry's flag, then return the pad16 first response, setting F_sbs07_pad16, or afterwards the shared
+ * one. */
 void *select_response_marking_sbs07_pad16(SceneObjectSet *first_input, s32 second_input) {
     void *result;
 

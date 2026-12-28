@@ -24,7 +24,7 @@
 #include "dungeon/actor/motion.h"
 
 /* Moves the actor and updates its animation, movement state, and map flags. */
-void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
+void begin_player_frog_step(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     GameWork *globals;
     s16 movement_kind;
@@ -35,8 +35,8 @@ void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *p
     s32 direction;
 
     globals = &g_game_work;
-    clear_pending_action_event();
-    move_result = classify_adjacent_tile_height(actor->facing, position, sprite, actor->ground_height, HEIGHT_STEP);
+    restore_actor_script_when_unblocked();
+    move_result = classify_adjacent_tile_height(actor->creature.facing, position, sprite, actor->creature.ground_height, HEIGHT_STEP);
     movement_kind = move_result;
     if (movement_kind > STEP_NONE) {
         s16 step_index;
@@ -45,10 +45,10 @@ void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *p
         player->actor.action_phase = 0;
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
 
-        step_index = FACING_DIRECTION(actor->facing);
+        step_index = FACING_DIRECTION(actor->creature.facing);
         sprite->tile_x = sprite->tile_x + dir_step_x[step_index];
         sprite->tile_y = sprite->tile_y + dir_step_y[step_index];
-        cycle_map_cell_flags(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
+        set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
 
         move_state = &g_dungeon_status;
         move_state->flags |= TURN_PLAYER_STEP;
@@ -62,17 +62,17 @@ void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *p
                 anim_table = actor_default_frames;
                 if (sprite->frameTable != anim_table) {
                     sprite->frameTable = anim_table;
-                    direction = (globals->view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+                    direction = (globals->view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
                     anim_entry = anim_table + (direction & DIRECTION_MASK);
                     select_record_entry_and_value(sprite, *anim_entry, 0);
                 }
-            } else if ((globals->buttons & PAD_CIRCLE) && check_action_available_without_nearby_actor()) {
+            } else if ((globals->buttons & PAD_CIRCLE) && check_fast_turn_allowed()) {
                 void **alternate_anim;
 
                 move_state->flags |= TURN_FAST;
                 alternate_anim = actor_default_frames;
                 sprite->frameTable = alternate_anim;
-                direction = (globals->view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+                direction = (globals->view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
                 select_record_entry_and_value(sprite, alternate_anim[direction & DIRECTION_MASK], 0);
             } else {
                 move_result = STEP_FROG_HOP;
@@ -83,11 +83,11 @@ void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *p
         updated_state = &g_dungeon_status;
         move_kind = move_result;
         if ((updated_state->flags & TURN_FAST) || move_kind == STEP_LEVEL) {
-            process_unflagged_linked_entries_alt(actor->next_actor_header);
-            process_unflagged_linked_entries(actor->next_actor_header);
+            advance_party_turn_fractions(actor->creature.next_actor_header);
+            advance_non_party_turn_fractions(actor->creature.next_actor_header);
             if (!(updated_state->flags & TURN_FAST)) {
                 sprite->frameTable = actor_default_frames;
-                direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+                direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
                 select_record_entry_and_value(sprite, actor_default_frames[direction & DIRECTION_MASK], 0);
                 player->actor.action_id = PLAYER_STATE_FROG_WALK;
             } else {
@@ -97,7 +97,7 @@ void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *p
         } else {
             player->actor.action_state_flags |= ACTION_NO_GRAVITY | ACTION_NO_LANDING;
             sprite->frameTable = actor_default_frames + 8;
-            direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
             select_record_entry_and_value(sprite, (actor_default_frames + 8)[direction & DIRECTION_MASK], 0);
             if (move_kind < STEP_DROP) {
                 player->actor.action_work.player.input_flags |= PLAYER_LANDING_DUE;
@@ -108,7 +108,7 @@ void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *p
             g_dungeon_status.movement_frames_left = 8;
             player->actor.action_id = PLAYER_STATE_FROG_HOP_TO_TILE;
             player->actor.action_timer = 2;
-            actor->flags1C |= ACTOR_REFRESH_GROUND;
+            actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
             append_packed_action_record(actor, LOG_ACTION_MOVE, 0, 0);
             return;
         }
@@ -118,13 +118,13 @@ void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *p
 
         idle_anim = actor_default_frames;
         sprite->frameTable = idle_anim;
-        direction = (globals->view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        direction = (globals->view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
         select_record_entry_and_value(sprite, idle_anim[direction & DIRECTION_MASK], 0);
         player->actor.action_callback.player_handler = update_actor_commands_and_facing;
         return;
     }
 
     check_tile_entry_at_adjusted_height(player, position, sprite, actor);
-    actor->flags1C |= ACTOR_REFRESH_GROUND;
+    actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
     g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
 }

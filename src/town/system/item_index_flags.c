@@ -10,22 +10,19 @@
 
 
 /*
- * Initializes tagged data in the object payload, unlinks the object from both scene lists, and
- * sets local and global removal flags.
+ * Adds the object's item to the item list at item_index, takes the object off the scene lists and marks it for
+ * removal.
  */
-static void remove_object_with_item_data(TownObjectRecord *object, s32 item_index)
+static void add_item_to_inventory_and_remove_object(TownObjectRecord *object, s32 item_index)
 {
-    install_slot_record_with_extra_data(item_index, &object->item);
+    add_item_and_store_familiar_snapshot(item_index, &object->item);
     unlink_scene_list_node(object);
     unlink_node_if_registered(object);
     NODE_MARK_REMOVE(object);
 }
 
-/*
- * Returns zero when get_item_chk finds no item; otherwise updates the indexed item data and
- * removal flags and returns one.
- */
-s32 remove_object_if_item_found(TownObjectRecord *object, struct MovingCollider *unused_collider, struct ObjectPosition *unused_motion,
+/* Returns 0 if the item list is full; else adds the object's item to it, marks the object for removal and returns 1. */
+s32 pick_up_item_if_inventory_has_room(TownObjectRecord *object, struct MovingCollider *unused_collider, struct ObjectPosition *unused_motion,
                                 struct SpriteFrameState *unused_sprite, s32 *unused_work) {
     s32 item_index;
 
@@ -33,6 +30,6 @@ s32 remove_object_if_item_found(TownObjectRecord *object, struct MovingCollider 
     if (item_index == -1) {
         return 0;
     }
-    remove_object_with_item_data(object, item_index);
+    add_item_to_inventory_and_remove_object(object, item_index);
     return 1;
 }

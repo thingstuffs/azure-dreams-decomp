@@ -11,15 +11,16 @@
 
 
 
-/* Leave the map screen: clear the three display flags and tear the screen down. */
-void leave_map_screen_and_clear_flags(void) {
+/* End Ghosh's script: clear its pending action, the player's protection from death and the playback flags, and point
+ * the action log back at its first entry. */
+void end_ghosh_scene(void) {
     ActorRecord *actor;
     GameState *state = GAME_STATE;
 
     actor = NODE_BODY(ghosh_actor_node);
-    actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     dungeon_floor_flags &= ~FLOOR_PLAYER_SURVIVES;
     state->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
-    reset_timed_sequence_data();
+    restore_action_log_data_pointer();
     func_8016E264();
 }

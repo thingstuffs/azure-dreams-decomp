@@ -3,7 +3,7 @@
 #include "town/scene.h"
 #include "town/player/state.h"
 
-/* Return whether both checks for 0x1200 and 0x1201 return zero. */
+/* Return whether neither Fp_bibian_pool_event nor Fp_mia_pool_event is set. */
 s32 are_pool_events_clear(void) {
     s32 result;
     s32 return_value;
@@ -19,12 +19,12 @@ s32 are_pool_events_clear(void) {
     return return_value;
 }
 
-/* Passes seven table-selected event IDs and three fixed event flags to func_800188E4. */
-void reset_town_event_state(void) {
+/* Clears the seven pool event flags and F_sbs13_pad21, F_sbs13_pad13 and F_sbs13_pad24. */
+void clear_pool_event_flags(void) {
     s32 entryCount;
 
     for (entryCount = 0; entryCount < 7; entryCount++) {
-        s32 entryValue = pool_event_dispatch_rules[entryCount].event;
+        s32 entryValue = pool_event_dispatch_rules[entryCount].event_flag;
 
         clear_script_flag_bit(entryValue);
     }
@@ -34,7 +34,8 @@ void reset_town_event_state(void) {
     clear_script_flag_bit(F_sbs13_pad24);
 }
 
-/* Advance through town events and dispatch the next eligible entry. */
+/* Steps the event pool cursor and clears the pool flags; if the pool events are clear, sets the next matching rule's
+ * event flag. */
 void advance_town_events_and_dispatch_entry(void)
 {
     TownEntry *event_entry;
@@ -44,14 +45,14 @@ void advance_town_events_and_dispatch_entry(void)
     event_state = &town_scene_root->event_data[TOWN_EVENT_CURSOR_ENTRY];
     event_state->progress.event_index += 1;
     event_state->progress.event_index %= 7;
-    reset_town_event_state();
+    clear_pool_event_flags();
 
     if (are_pool_events_clear() != 0) {
         for (checked_count = 0; checked_count < 7; checked_count++) {
-            if ((get_script_flag_mask(pool_event_dispatch_rules[event_state->progress.event_index].check) == 0) !=
-                (pool_event_dispatch_rules[event_state->progress.event_index].enabled != 0)) {
+            if ((get_script_flag_mask(pool_event_dispatch_rules[event_state->progress.event_index].condition_flag) == 0) !=
+                (pool_event_dispatch_rules[event_state->progress.event_index].require_set != 0)) {
                 event_entry = &pool_event_dispatch_rules[event_state->progress.event_index];
-                set_script_flag_bit(event_entry->event);
+                set_script_flag_bit(event_entry->event_flag);
                 break;
             }
 

@@ -20,7 +20,7 @@ void script_play_voice_cue(MessageWindow *window)
     u32 table_index;
 
     runtime_state = read_sound_mode_blocking_status(SOUND_KIND_STREAM);
-    owner_gate = check_state_or_global_flags(window);
+    owner_gate = is_message_skip_inactive(window);
     if (owner_gate != 0) {
         if (runtime_state != SOUND_STATUS_IDLE) {
             window->message_handler = 0;
@@ -45,7 +45,7 @@ void script_play_voice_cue(MessageWindow *window)
     command_word &= 0xFF07FFFF;
 
     sound_set_cd_cue_parameters(window->controller->cd_cue_param,
-                  dispatch_entry_resource_values[script_command_resource_indices[table_index]],
+                  media_start_sectors[script_command_resource_indices[table_index]],
                   command_word,
                   payload_word);
     SD_Call(AUDIO_PLAY_CD_CUE);

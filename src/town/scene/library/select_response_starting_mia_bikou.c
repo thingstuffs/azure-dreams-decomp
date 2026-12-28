@@ -10,11 +10,12 @@
 
 #include "town/data.h"
 
-/* Runs the town interaction handler and returns its saved result. */
+/* Returns the library response for the speaker, may count the entry down if its flags are clear, and sets
+ * Ft_s07_mia_bikou_start. */
 void *select_response_starting_mia_bikou(SceneObjectSet *set, s32 unused, s32 selection) {
     void *result;
 
-    result = apply_entry_position(&library_mia_bikou_position_entries, library_lookup_context, set, selection);
+    result = update_entry_flags_and_get_response(&library_mia_bikou_position_entries, library_required_entry_flags, set, selection);
     if ((get_script_flag_mask(scene_request_flag_id) == 0) && (resolve_entry_flag(&library_mia_bikou_position_entries, set, selection) == 0)) {
         decrement_entry_counter_if_flag();
     }

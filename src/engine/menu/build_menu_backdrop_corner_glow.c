@@ -13,9 +13,9 @@ CommandSlot *build_menu_backdrop_corner_glow(CommandSlot *slot)
 
     /* The corner preset stores centre colour, extent and edge colour in three adjacent words. */
     slot->fan.opcode = DISPLAY_SHADED_ELLIPSE;
-    slot->fan.extent = object_header_b_default_word_08[0];
-    center_color = object_header_b_default_word_04[0];
-    edge_color = object_header_b_default_word_0c[0];
+    slot->fan.extent = corner_glow_extent[0];
+    center_color = corner_glow_center_color[0];
+    edge_color = corner_glow_edge_color[0];
     slot->fan.opcode |= GPU_CODE_SEMI_TRANS;
     slot->fan.flags |= DISPLAY_QUARTER_ELLIPSE | DISPLAY_64_SEGMENTS;
     slot->fan.center_color = center_color;

@@ -13,7 +13,7 @@ s16 reserve_transition_slot(s16 slot_id, s16 slot_value)
         if (slot->type == SCREEN_FADE_FREE) {
             slot->type = slot_id;
             slot->elapsed_frames = 0;
-            slot->param = slot_value;
+            slot->duration = slot_value;
             slot->blend_mode = 0;
             return slot_index;
         }

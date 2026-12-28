@@ -184,5 +184,165 @@ class Step(unittest.TestCase):
             self.step('', lambda m: ([], []))
 
 
+STORE = """void put(Box *box, Long *entry)
+{
+    box->items.full = entry;
+}
+"""
+READ = """int get(Box *box)
+{
+    return box->items.brief->icon;
+}
+"""
+
+
+class Excepted(unittest.TestCase):
+    """config/lint/union_exceptions.tsv: a row counts only while its two routines do what it says."""
+    ROW = '\t'.join((SITE, 'the command selects the arm', 'put', 'get'))
+
+    def judge(self, *rows, reason='ptr_int', store=STORE, read=READ, head='\t'.join(S.COLUMNS)):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            for name, text in {H: HEAD + BOX % UNION, 'src/a.c': store, 'src/b.c': read, S.EXCEPTIONS: '\n'.join(['# a remark', head, *rows]) + '\n'}.items():
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text(text)
+            return S.split(root, [MESSAGE % reason, 'another message'])
+
+    def refused(self, why, *rows, **case):
+        kept, passed = self.judge(*rows, **case)
+        self.assertEqual(passed, [])
+        self.assertRegex(kept[0], why)
+
+    def test_a_row_whose_routines_do_it_passes_for_every_reason(self):
+        for reason in ('ptr_int', 'pointer_pun', 'pointer_pun,ptr_int'):
+            kept, passed = self.judge(self.ROW, reason=reason)
+            self.assertEqual(kept, ['another message'])
+            self.assertEqual(passed, [(SITE, 'the exception table (the command selects the arm)', ['put', 'get'])])
+
+    def test_no_row_stays_refused(self):
+        self.refused('new bad-label union')
+        self.refused('new bad-label union', self.ROW.replace('Box.items', 'Box.others'))
+
+    def test_a_routine_that_does_not_do_it_passes_nothing(self):
+        self.refused('put stores into no arm', self.ROW, store=STORE.replace('items', 'other'))
+        self.refused('put stores into no arm', self.ROW, store=STORE.replace('.full = entry', '.full == entry'))
+        self.refused('get reads no arm', self.ROW, read=READ.replace('box->items.brief->icon', 'box->format'))
+        self.refused('get reads no arm', self.ROW, read=READ.replace('return box->items.brief->icon', 'box->items.brief = 0; return 0'))
+
+    def test_a_routine_that_is_gone_or_stands_twice_passes_nothing(self):
+        self.refused('has not exactly one definition', self.ROW.replace('put', 'gone'))
+        self.refused('has not exactly one definition', self.ROW, read=READ + STORE)
+
+    def test_a_table_that_is_not_in_order_passes_nothing(self):
+        self.refused('its first line is not', self.ROW, head='site\treason')
+        self.refused('named twice', self.ROW, self.ROW)
+        self.refused('empty or missing column', self.ROW.replace('the command selects the arm', ' '))
+
+
+class ExceptedByName(Excepted):
+    """The same for a union type with a name of its own: its objects are the ones declared with that name."""
+    SITE = H + '::Picture.Picture#1'
+    ROW = '\t'.join((SITE, 'bit 31 of the word selects the arm', 'put', 'get'))
+    TYPE = 'typedef union Picture {\n    int word;\n    struct Long *full;\n    struct Brief *brief;\n} Picture;\nextern Picture pictures[];\n'
+    PUT = 'void put(Long *entry, int i)\n{\n    Picture one;\n    one.full = entry;\n    pictures[i] = one;\n}\n'
+    GET = 'int get(int i)\n{\n    return (pictures[i + 1].brief)->icon;\n}\n'
+
+    def judge(self, *rows, reason='ptr_int', store=PUT, read=GET, head='\t'.join(S.COLUMNS)):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            for name, text in {H: HEAD + self.TYPE, 'src/a.c': store, 'src/b.c': read, S.EXCEPTIONS: '\n'.join([head, *rows]) + '\n'}.items():
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text(text)
+            return S.split(root, [self.SITE + ': new bad-label union (%s)' % reason, 'another message'])
+
+    def test_a_row_whose_routines_do_it_passes_for_every_reason(self):
+        for reason in ('ptr_int', 'pointer_pun', 'pointer_pun,ptr_int'):
+            self.assertEqual(self.judge(self.ROW, reason=reason), (['another message'], [(self.SITE, 'the exception table (bit 31 of the word selects the arm)', ['put', 'get'])]))
+
+    def test_no_row_stays_refused(self):
+        self.refused('new bad-label union')
+        self.refused('new bad-label union', self.ROW.replace('Picture.Picture', 'Picture.other'))
+
+    def test_a_routine_that_does_not_do_it_passes_nothing(self):
+        self.refused('put stores into no arm', self.ROW, store=self.PUT.replace('one.full =', 'one.full =='))
+        self.refused('put stores into no arm', self.ROW, store=self.PUT.replace('Picture one', 'Other one'))                    # an arm's name in another record
+        self.refused('put stores into no arm', self.ROW, store='void before(void)\n{\n    Picture one;\n}\n' + self.PUT.replace('Picture one', 'Other one'))
+        self.refused('get reads no arm', self.ROW, read=self.GET.replace('pictures', 'others'))
+        self.refused('get reads no arm', self.ROW, read=self.GET.replace('.brief)->icon', '.brief = 0)'))
+
+    def test_a_routine_that_is_gone_or_stands_twice_passes_nothing(self):
+        self.refused('has not exactly one definition', self.ROW.replace('put', 'gone'))
+        self.refused('has not exactly one definition', self.ROW, read=self.GET + self.PUT)
+
+    def test_a_table_that_is_not_in_order_passes_nothing(self):
+        self.refused('its first line is not', self.ROW, head='site\treason')
+        self.refused('named twice', self.ROW, self.ROW)
+        self.refused('empty or missing column', self.ROW.replace('bit 31 of the word selects the arm', ' '))
+
+
+class FromTheDisc(unittest.TestCase):
+    """A table that the disc brings may be the writer, `data:NAME`, while nothing in src/ stores into an arm."""
+    ROW = '\t'.join((SITE, 'a box with a header has the full items', 'data:ready_boxes', 'get'))
+    TABLE = 'extern Box ready_boxes[];\nextern Box *open_box;\nextern Other other_boxes[];\nvoid put_box(Box ready_box);\n'
+    NAMES = '0x80016038\tD_80016038\tready_boxes\tseen\ttown:0x8CD038,town:0x8CE038\n'
+    GET = 'int get(Box *box)\n{\n    if (box->header != 0) {\n        return box->items.full->icon;\n    }\n    return box->items.brief->icon;\n}\n'
+
+    def judge(self, row=ROW, table=TABLE, names=NAMES, read=GET, more=''):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            for name, text in {H: HEAD + BOX % UNION, 'include/shared/table.h': table, 'config/names.tsv': names, 'src/b.c': read, 'src/c.c': more,
+                               S.EXCEPTIONS: '\t'.join(S.COLUMNS) + '\n' + row + '\n'}.items():
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text(text)
+            return S.split(root, [MESSAGE % 'pointer_pun'])
+
+    def refused(self, why, **case):
+        kept, passed = self.judge(**case)
+        self.assertEqual(passed, [])
+        self.assertRegex(kept[0], why)
+
+    def test_a_table_that_the_disc_brings(self):
+        want = ([], [(SITE, 'the exception table (a box with a header has the full items)', ['data:ready_boxes', 'get'])])
+        self.assertEqual(self.judge(), want)
+        self.assertEqual(self.judge(table='extern const struct Box ready_boxes[2][3];\n'), want)
+        self.assertEqual(self.judge(more='void other(Other *o, Box *b)\n{\n    o->n = b->format;\n    b->items.full->icon = 3;\n    b->items.full[2].more = 1;\n}\n'), want)      # no store into an arm
+
+    def test_an_unknown_name(self):
+        self.refused('no header declares lost_boxes', row=self.ROW.replace('ready_boxes', 'lost_boxes'))
+        self.refused('needs one name', row=self.ROW.replace('ready_boxes', ''))
+
+    def test_a_wrong_type(self):
+        for name in ('open_box', 'other_boxes'):
+            self.refused('%s is no object and no table of Box' % name, row=self.ROW.replace('ready_boxes', name), names=self.NAMES.replace('ready_boxes', name))
+        self.refused('no header declares ready_box', row=self.ROW.replace('ready_boxes', 'ready_box'))      # a parameter is no table
+
+    def test_no_place(self):
+        for names in ('', self.NAMES.replace('ready_boxes', 'other'), self.NAMES.replace('\ttown:0x8CD038,town:0x8CE038', ''), self.NAMES.replace('D_80016038', 'func_80016038')):
+            self.refused('gives ready_boxes no place on the disc', names=names)
+
+    def test_a_reader_of_one_arm(self):
+        self.refused('get does not read the arm brief', read=self.GET.replace('box->items.brief->icon', '0'))
+        self.refused('get reads no arm', read=self.GET.replace('items', 'other'))
+
+    def test_a_reader_of_another_record_with_the_same_member(self):
+        table = self.TABLE + 'typedef struct Crate {\n    struct Long *header;\n' + UNION + '} Crate;\nint weigh(Box *box);\n'
+        self.assertEqual(self.judge(table=table)[0], [])
+        self.refused('get reads no arm', table=table, read=self.GET.replace('Box *', 'Crate *'))                   # its own parameter goes before a header's
+        self.refused('get reads no arm', table=table, read=self.GET.replace('(Box *box)', '(int i)').replace('    if', '    Crate *box = find(i);\n    if', 1))
+
+    def test_a_store_that_exists(self):
+        self.refused(r'src/c\.c:3 stores into an arm', more='void put(Box *box, Long *entry)\n{\n    box->items.full = entry;\n}\n')
+        self.refused(r'src/c\.c:3 stores into an arm', more='void next(int i)\n{\n    boxes[i].items.full += 1;\n}\n')
+        self.refused(r'src/c\.c:3 stores into an arm', more='void copy(Box *box, Box *from)\n{\n    box->items = from->items;\n}\n')
+        self.refused(r'src/c\.c:1 stores into an arm', more='Box made[] = {{0}};\n')
+        self.refused(r'src/c\.c:1 stores into an arm', more='static Box made = { .items = { .full = 0 } };\n')
+
+    def test_a_selector_that_the_reader_never_tests(self):
+        self.refused('get does not test format', row=self.ROW.replace('a header', 'a format'))
+        self.refused('the reason names no member of Box', row=self.ROW.replace('a header', 'a key'))
+        self.refused('the reason names no member of Box', row=self.ROW.replace('a header', 'items'))      # the union does not select itself
+        self.refused('get does not test header', read=self.GET.replace('if (box->header != 0) {', 'use(box->header);\n    if (more()) {'))
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -155,12 +155,12 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
         callback_bits = callback_mode;
         callback_kind = callback_bits;
         if (callback_kind == 1) {
-            callback = &update_attached_fading_effect;
+            callback = &update_value_popup_shrinking_out;
             (object->update_callback) = callback;
             text_metrics = find_record_list_end(text);
             text_position = state->glyphs;
         } else {
-            callback = &update_anchored_fading_effect;
+            callback = &update_value_popup_fading_out;
             (object->update_callback) = callback;
             text_metrics = find_record_list_end(text);
             text_position = state->glyphs;

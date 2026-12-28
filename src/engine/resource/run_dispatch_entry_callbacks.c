@@ -1,7 +1,22 @@
 #include "shared/runtime_dispatch.h"
 #include "common.h"
 #include "engine/resource.h"
+#include "slus.h"
 
+/* Count entries in a NULL-terminated pointer array. */
+int count_null_terminated_pointers(void **entries)
+{
+    int count;
+
+    count = 0;
+    if (entries[0] != 0) {
+        do {
+            entries++;
+            count++;
+        } while (*entries != 0);
+    }
+    return count;
+}
 
 /*
  * Runs the selected resource entry callbacks until the null terminator or

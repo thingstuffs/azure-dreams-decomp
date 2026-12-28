@@ -65,37 +65,37 @@ ActorRecord *spawn_flame(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_heigh
     if (obj != 0) {
         work = NODE_BODY(obj);
         obj->update_callback = update_flame_motion_and_facing;
-        work->species = MONSTER_FLAME;
+        work->creature.species = MONSTER_FLAME;
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
         part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
         slot_base = work;
-        kind = kind_flags & 3;
+        kind = kind_flags & MONSTER_SPAWN_SIDE_MASK;
         part_b->frameTable = flame_direction_frames;
         part_b->tile_x = tile_x;
         part_b->tile_y = tile_y;
 
-        if (kind == 1) {
-            setup_value = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            work_flags = work->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-            work->flags14 = setup_value;
-            work->flags1C = work_flags;
-        } else if (kind >= 2) {
-            setup_value = work->flags14 | ACTOR_CLASS_ENABLED;
-            work_flags = work->flags1C | ACTOR_PLAYER_SIDE;
-            work->flags14 = setup_value;
-            work->flags1C = work_flags;
+        if (kind == MONSTER_SPAWN_FAMILIAR) {
+            setup_value = work->creature.property_flags | (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            work_flags = work->creature.state_flags | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            work->creature.property_flags = setup_value;
+            work->creature.state_flags = work_flags;
+        } else if (kind >= MONSTER_SPAWN_HELPER) {
+            setup_value = work->creature.property_flags | ACTOR_BASE_PLAYER_SIDE;
+            work_flags = work->creature.state_flags | ACTOR_PLAYER_SIDE;
+            work->creature.property_flags = setup_value;
+            work->creature.state_flags = work_flags;
         } else {
-            if ((kind_flags & ~3) == 0) {
-                if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
+            if ((kind_flags & ~MONSTER_SPAWN_SIDE_MASK) == 0) {
+                if (!(work->creature.property_flags & ACTOR_RESIST_SLEEP)) {
                     setup_value = generate_random_value();
                     if (setup_value & 1) {
-                        work->flags1C |= ACTOR_ASLEEP;
+                        work->creature.state_flags |= ACTOR_ASLEEP;
                         set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                                       NEW_MONSTER_SLEEP_TIME());
-                        part_b->frameTable = flame_alt_direction_frames;
+                        part_b->frameTable = flame_sleep_direction_frames;
                     }
                 }
             }
@@ -106,13 +106,13 @@ ActorRecord *spawn_flame(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_heigh
         slot_base->action_id = ACTOR_STATE_NONE;
         slot_base->route_room = -1;
         slot_base->action_callback.handler = dispatch_flame_actions;
-        work->flags1C |= ACTOR_HOVERING;
+        work->creature.state_flags |= ACTOR_HOVERING;
         slot_base->height_offset.parts.high = -24;
         slot_base->action_count = 3;
         for (child_index = 0; child_index < slot_base->action_count; child_index++) {
             ObjectNodeHeader *child_obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
 
-            slot_base->action_data.child_nodes[child_index] = child_obj;
+            slot_base->action_data.nodes[child_index] = child_obj;
             if (child_obj != 0) {
                 BlockSpriteBody *child_work = NODE_BODY(child_obj);
 
@@ -127,14 +127,14 @@ ActorRecord *spawn_flame(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_heigh
 
                     entry->color.word = 0x00C0C0C0;
                     entry->animation_resource = bundle;
-                    slot_base->action_data.child_nodes[child_index]->update_callback = advance_block_sprite_entries;
+                    slot_base->action_data.nodes[child_index]->update_callback = advance_block_sprite_entries;
                     entry->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     select_sprite_entry(entry, (s16)(child_index + 0x19), 0);
 
                     entry->tpage_abr = BLEND_ADD_QUARTER;
                     entry->clut = part_b->clut - CLUT_ROWS(2);
                     child_work->source_id = child_index + 1;
-                    set_animation_child_source(part_b, draw_sprite_effect_quads, child_work->source_id);
+                    set_animation_part_draw_callback_by_id(part_b, draw_sprite_effect_quads, child_work->source_id);
                     child_work->owner_flags = &obj->flags;
                 }
             }
@@ -170,7 +170,7 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
     s32 view_dir;
     u32 new_height;
 
-    part_base = actor->action_data.address;
+    part_base = actor->action_data.nodes[0];
     global_flags = status->flags;
     model_state = NODE_BODY(part_base);
 
@@ -180,11 +180,11 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
         if (callback == dispatch_flame_actions) {
             callback(actor, motion, sprite, actor);
         } else {
-            actor->movement_queue_state &= PATH_LENGTH_MASK;
+            actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
         }
     } else {
 
-        state_index = actor->pending_turn_updates;
+        state_index = actor->creature.pending_turn_updates;
         if (refresh_actor_facing_and_lifecycle(actor, motion, sprite, actor) == 0) {
             ActorActionHandler actor_callback;
 
@@ -194,14 +194,14 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
             }
             flame_callbacks[actor->action_id](actor, motion, sprite, actor);
 
-            if (state_index != actor->pending_turn_updates) {
+            if (state_index != actor->creature.pending_turn_updates) {
                 try_move_actor_to_valid_position(actor, motion, sprite, actor);
             }
 
             motion->x.v += motion->velocity_x.v;
             motion->y.v += motion->velocity_y.v;
 
-            if (!(actor->flags1C & ACTOR_HOVERING) &&
+            if (!(actor->creature.state_flags & ACTOR_HOVERING) &&
                 !(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 motion->velocity_z.v += actor->fall_ticks * FALL_SPEED_PER_TICK;
                 actor->fall_ticks++;
@@ -210,7 +210,7 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
             }
             actor->height_offset.value += motion->velocity_z.v;
 
-            if (subject->flags1C & ACTOR_ASLEEP) {
+            if (subject->creature.state_flags & ACTOR_ASLEEP) {
                 if (actor->action_state_flags & FLAME_SLEEP_FORM) {
                     sprite_data[0].color.word = sprite_data[1].color.word = COLOR_NEUTRAL;
                 } else if (sprite_data[0].color.c.r >= 8) {
@@ -282,11 +282,11 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
 
             entity_flags = sprite->flags;
             if (!(entity_flags & SPRITE_OFFSCREEN)) {
-                state_index = VIEW_DIRECTION(subject->facing);
+                state_index = VIEW_DIRECTION(subject->creature.facing);
 
                 if (actor->sprite_direction != (view_dir = state_index)) {
                     u8 *facing_frames = sprite->frameTable;
-                    select_indirect_table_entry(sprite,
+                    set_sprite_group_frame(sprite,
                                   facing_frames[view_dir],
                                   sprite->frame_index);
                     actor->sprite_direction = state_index;
@@ -299,20 +299,20 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
                 }
 
                 if (actor->action_id != ACTOR_STATE_DEFEAT) {
-                    apply_monster_koyaw_data(subject->flags1C, &sprite->color);
+                    apply_actor_status_tint(subject->creature.state_flags, &sprite->color);
                 }
 
-                if (!(subject->flags1C & ACTOR_PARALYZED)) {
+                if (!(subject->creature.state_flags & ACTOR_PARALYZED)) {
                     if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                         advance_sprite_animation_and_textures(sprite);
                     }
                 } else {
                     sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
-                    subject->flags1C &= ~ACTOR_HOVERING;
+                    subject->creature.state_flags &= ~ACTOR_HOVERING;
                 }
 
-                subject->flags1C &= ~ACTOR_GROUNDED;
-                subject_flags = subject->flags1C;
+                subject->creature.state_flags &= ~ACTOR_GROUNDED;
+                subject_flags = subject->creature.state_flags;
 
                 if (subject_flags & ACTOR_HOVERING) {
                     if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME) &&
@@ -324,8 +324,8 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
 
                     if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                         ground_offset = (s16)(sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                            subject->ground_height - HEIGHT_STEP) -
-                                              subject->ground_height);
+                            subject->creature.ground_height - HEIGHT_STEP) -
+                                              subject->creature.ground_height);
                         height_offset = actor->height_offset.parts.high;
                         height_raw = actor->height_offset.parts.high;
                         height_limit = ground_offset - 0x18;
@@ -333,7 +333,7 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
 
                             new_height = height_raw - HOVER_STEP;
                             actor->height_offset.parts.high = new_height;
-                            subject_flags = subject->flags1C;
+                            subject_flags = subject->creature.state_flags;
                         } else {
                             height_limit = ground_offset;
                             height_limit -= 0x20;
@@ -342,10 +342,10 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
                                 new_height = height_raw + HOVER_STEP;
                                 actor->height_offset.parts.high = new_height;
                             }
-                            subject_flags = subject->flags1C;
+                            subject_flags = subject->creature.state_flags;
                         }
                     } else {
-                        subject_flags = subject->flags1C;
+                        subject_flags = subject->creature.state_flags;
                     }
                 } else {
                     s32 reset_bob_offset;
@@ -358,16 +358,16 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
                     actor->height_offset.value -= reset_bob_offset;
                     if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                         reset_ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                            subject->ground_height - HEIGHT_STEP);
-                        reset_floor_offset = reset_ground_height - subject->ground_height;
+                            subject->creature.ground_height - HEIGHT_STEP);
+                        reset_floor_offset = reset_ground_height - subject->creature.ground_height;
                         if (reset_floor_offset < actor->height_offset.parts.high) {
                             actor->height_offset.parts.high = reset_floor_offset;
                             actor->fall_ticks = 0;
                             motion->velocity_z.v = 0;
-                            subject->flags1C |= ACTOR_GROUNDED;
+                            subject->creature.state_flags |= ACTOR_GROUNDED;
                         }
                     }
-                    subject_flags = subject->flags1C;
+                    subject_flags = subject->creature.state_flags;
 
                 }
             } else {
@@ -377,8 +377,8 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
                     sprite->flags = entity_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
                 }
 
-                subject->flags1C &= ~ACTOR_GROUNDED;
-                subject_flags = subject->flags1C;
+                subject->creature.state_flags &= ~ACTOR_GROUNDED;
+                subject_flags = subject->creature.state_flags;
 
                 if (!(subject_flags & ACTOR_HOVERING)) {
 
@@ -388,16 +388,16 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
                     actor->height_offset.value -= bob_offset;
                     if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                         ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                            subject->ground_height - HEIGHT_STEP);
-                        floor_offset = ground_height - subject->ground_height;
+                            subject->creature.ground_height - HEIGHT_STEP);
+                        floor_offset = ground_height - subject->creature.ground_height;
                         if (floor_offset < actor->height_offset.parts.high) {
                             actor->height_offset.parts.high = floor_offset;
                             actor->fall_ticks = 0;
                             motion->velocity_z.v = 0;
-                            subject->flags1C |= ACTOR_GROUNDED;
+                            subject->creature.state_flags |= ACTOR_GROUNDED;
                         }
                     }
-                    subject_flags = subject->flags1C;
+                    subject_flags = subject->creature.state_flags;
                 } else {
                     if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME) &&
                         sprite->frameTable == flame_direction_frames) {
@@ -408,8 +408,8 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
 
                     if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                         ground_offset = (s16)(sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                            subject->ground_height - HEIGHT_STEP) -
-                                              subject->ground_height);
+                            subject->creature.ground_height - HEIGHT_STEP) -
+                                              subject->creature.ground_height);
                         height_offset = actor->height_offset.parts.high;
                         height_raw2 = actor->height_offset.parts.high;
                         height_limit = ground_offset - 0x18;
@@ -426,22 +426,22 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
                             }
                         }
                     }
-                    subject_flags = subject->flags1C;
+                    subject_flags = subject->creature.state_flags;
                 }
             }
             if (subject_flags & ACTOR_REFRESH_GROUND) {
-                subject->flags1C = subject_flags & ~ACTOR_REFRESH_GROUND;
+                subject->creature.state_flags = subject_flags & ~ACTOR_REFRESH_GROUND;
                 ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
                     tile_center(sprite->tile_y),
-                                       subject->ground_height - HEIGHT_STEP);
+                                       subject->creature.ground_height - HEIGHT_STEP);
                 if (ground_height < TERRAIN_NO_FLOOR) {
                     actor->height_offset.parts.high +=
-                        subject->ground_height - ground_height;
-                    subject->ground_height = ground_height;
+                        subject->creature.ground_height - ground_height;
+                    subject->creature.ground_height = ground_height;
                 }
             }
 
-            motion->z.w.i = subject->ground_height +
+            motion->z.w.i = subject->creature.ground_height +
                                       actor->height_offset.parts.high -
                                       actor->tail.scratch.flame.bob_offset.halves.high;
             sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
@@ -451,38 +451,38 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
 }
 
 /* Selects movement, attacks, and spells from actor status, MP, and its position relative to the player. */
-void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *creature) {
+void dispatch_flame_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 distance;
     s8 room_id;
     u16 behavior_flags;
 
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
-        actor->action_id = ACTOR_STATE_NO_OP;
-        advance_flame_path_step(actor, position, sprite, creature);
+        body->action_id = ACTOR_STATE_NO_OP;
+        advance_flame_path_step(body, position, sprite, actor);
         return;
     }
 
-    if (creature->mp == 0) {
+    if (actor->creature.mp == 0) {
         u8 *animation_table;
 
-        advance_actor_pending_action(actor, position, sprite, creature);
-        if (sprite->frameTable == flame_alt_direction_frames) {
+        begin_actor_out_of_mp(body, position, sprite, actor);
+        if (sprite->frameTable == flame_sleep_direction_frames) {
             return;
         }
-        animation_table = flame_frame_set_1;
-        SELECT_VIEW_FRAMES(sprite, animation_table, creature->facing);
+        animation_table = flame_reset_direction_frames;
+        SELECT_VIEW_FRAMES(sprite, animation_table, actor->creature.facing);
         return;
     }
 
-    if (creature->flags1C & ACTOR_ASLEEP) {
-        if (sprite->frameTable == flame_alt_direction_frames) {
-            actor->action_id = ACTOR_STATE_ASLEEP;
-            actor->action_phase = ACTOR_REST_WAIT;
-            actor->action_callback.handler = 0;
-            creature->flags1C &= ~ACTOR_HOVERING;
+    if (actor->creature.state_flags & ACTOR_ASLEEP) {
+        if (sprite->frameTable == flame_sleep_direction_frames) {
+            body->action_id = ACTOR_STATE_ASLEEP;
+            body->action_phase = ACTOR_REST_WAIT;
+            body->action_callback.handler = 0;
+            actor->creature.state_flags &= ~ACTOR_HOVERING;
             return;
         }
-        if (reset_actor_action_state(actor, position, sprite, flame_frame_set_1) != 0) {
+        if (try_begin_actor_sleep(body, position, sprite, flame_reset_direction_frames) != 0) {
             return;
         }
     }
@@ -491,48 +491,48 @@ void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *position, Sprite
         void *current_animation;
         u8 *animation_table;
 
-        if (creature->flags1C & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(actor, position, sprite, creature);
+        if (actor->creature.state_flags & ACTOR_PUSH_PENDING) {
+            begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
 
-        if (actor->action_id != ACTOR_STATE_NO_OP) {
-            actor->action_id = ACTOR_STATE_NO_OP;
+        if (body->action_id != ACTOR_STATE_NO_OP) {
+            body->action_id = ACTOR_STATE_NO_OP;
         }
 
         current_animation = sprite->frameTable;
         animation_table = flame_direction_frames;
         if (current_animation != animation_table) {
-            SELECT_VIEW_FRAMES(sprite, animation_table, creature->facing);
+            SELECT_VIEW_FRAMES(sprite, animation_table, actor->creature.facing);
             sprite->frame_ticks = 1;
-            actor->tail.scratch.flame.bob_offset.halves.high = 0;
-            actor->tail.scratch.flame.bob_frame = 0;
+            body->tail.scratch.flame.bob_offset.halves.high = 0;
+            body->tail.scratch.flame.bob_frame = 0;
         }
 
-        creature->flags1C |= ACTOR_HOVERING;
-        actor->action_state_flags &= ~ACTION_NO_GRAVITY;
+        actor->creature.state_flags |= ACTOR_HOVERING;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
 
-        if (creature->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor, position, sprite, flame_hurt_direction_frames) != 0) {
+        if (actor->creature.hp_delta != 0) {
+            if (apply_healing_or_begin_recoil(body, position, sprite, flame_hurt_direction_frames) != 0) {
                 return;
             }
         }
 
-        if (creature->flags1C & ACTOR_LIFTED) {
+        if (actor->creature.state_flags & ACTOR_LIFTED) {
             s16 adjusted_offset;
 
-            begin_actor_move_to_target_facing(actor, position, sprite, creature);
-            adjusted_offset = actor->height_offset.parts.high - actor->tail.scratch.flame.bob_offset.halves.high;
-            actor->tail.scratch.flame.bob_offset.halves.high = 0;
-            actor->tail.scratch.flame.bob_frame = 0;
-            actor->height_offset.parts.high = adjusted_offset;
-            update_flame_parent_motion(actor, position, sprite, creature);
+            begin_carried_actor_state(body, position, sprite, actor);
+            adjusted_offset = body->height_offset.parts.high - body->tail.scratch.flame.bob_offset.halves.high;
+            body->tail.scratch.flame.bob_offset.halves.high = 0;
+            body->tail.scratch.flame.bob_frame = 0;
+            body->height_offset.parts.high = adjusted_offset;
+            update_flame_parent_motion(body, position, sprite, actor);
             return;
         }
 
-        if (can_entity_gain_level(creature) != 0) {
-            if (process_selected_actor_record(actor, position, sprite, creature) != 0) {
-                wait_for_flame_action_slot(actor, position, sprite, creature);
+        if (can_entity_gain_level(actor) != 0) {
+            if (apply_pending_actor_level_up(body, position, sprite, actor) != 0) {
+                wait_to_begin_flame_replacement(body, position, sprite, actor);
             }
         }
     }
@@ -540,38 +540,38 @@ void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *position, Sprite
     room_id = ((s8)find_active_rect_containing_point(sprite->tile_x, sprite->tile_y));
     sprite->room_index = room_id;
 
-    if (creature->pending_turn_updates > 0) {
-        if (creature->flags1C & ACTOR_PARALYZED) {
-            update_actor_status_and_mp(creature);
+    if (actor->creature.pending_turn_updates > 0) {
+        if (actor->creature.state_flags & ACTOR_PARALYZED) {
+            update_actor_status_and_mp(actor);
             return;
         }
         if ((sprite->tile_x != reference_tile_object.tile_x || sprite->tile_y != reference_tile_object.tile_y)) {
 
-            if (!(creature->action_flags & ACTOR_ACTION_PENDING)) {
+            if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
                 if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-                    if (check_entity_relation(creature,
-                            NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+                    if (move_actor_after_in_turn_order(actor,
+                            NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                         return;
                     }
                 }
-                if (relink_flame_path(actor, position, sprite, 0) == 0) {
+                if (resolve_flame_turn_choice(body, position, sprite, 0) == 0) {
                     return;
                 }
-                behavior_flags = creature->action_flags | ACTOR_ACTION_AUTOMATIC;
-                creature->action_flags = behavior_flags;
+                behavior_flags = actor->creature.action_flags | ACTOR_ACTION_AUTOMATIC;
+                actor->creature.action_flags = behavior_flags;
                 if (!(behavior_flags & ACTOR_ACTION_PENDING)) {
-                    choose_flame_move(actor, position, sprite, creature);
+                    choose_flame_move(body, position, sprite, actor);
                     return;
                 }
             }
 
-            switch (creature->action_flags & ACTOR_ACTION_CODE_MASK) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_ATTACK:
             case TURN_ACTION_SPECIAL:
-                if (try_flame_attack(actor, position, sprite, creature) != 0) {
+                if (try_flame_attack(body, position, sprite, actor) != 0) {
                     return;
                 }
-                begin_monster_attack_without_gravity(actor, position, sprite, creature);
+                begin_monster_attack_without_gravity(body, position, sprite, actor);
                 return;
 
             case TURN_ACTION_COMBINED_1:
@@ -584,43 +584,43 @@ void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *position, Sprite
                 facing_angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y,
                     &distance);
                 player = primary_actor_record;
-                creature->facing = facing_angle;
+                actor->creature.facing = facing_angle;
                 if (player->action_id == ACTOR_STATE_ATTACK) {
-                    begin_actor_spell_action(actor, position, sprite, flame_spell_direction_frames, dispatch_flame_actions);
+                    begin_actor_spell_action(body, position, sprite, flame_spell_direction_frames, dispatch_flame_actions);
                     return;
                 }
             }
 
             /* fallthrough */
             case TURN_ACTION_WAIT:
-                update_actor_status_and_mp(creature);
+                update_actor_status_and_mp(actor);
                 return;
 
             case TURN_ACTION_ABILITY_1:
             case TURN_ACTION_ABILITY_2:
             case TURN_ACTION_ABILITY_3:
-                begin_actor_spell_action(actor, position, sprite, flame_spell_direction_frames, dispatch_flame_actions);
+                begin_actor_spell_action(body, position, sprite, flame_spell_direction_frames, dispatch_flame_actions);
                 return;
 
             default:
                 break;
             }
         }
-        choose_flame_move(actor, position, sprite, creature);
+        choose_flame_move(body, position, sprite, actor);
         return;
     }
 
-    if (!(creature->flags1C & ACTOR_PLAYER_SIDE)) {
+    if (!(actor->creature.state_flags & ACTOR_PLAYER_SIDE)) {
         s32 room_index = room_id;
 
         if ((room_index < 0) ||
             !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
-            if (!(creature->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
+            if (!(actor->creature.state_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
-                if (test_neighbor_position_relation(
+                if (are_tiles_adjacent_no_cross_room_diagonal(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
-                    creature->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y,
+                    actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &distance);
                 }
             }
@@ -639,44 +639,44 @@ void advance_flame_path_step(ActorRecord *body, ObjectPosition *unused_position,
     s32 new_y;
     s32 tile_mask;
 
-    if ((s8)actor->movement_queue_state <= 0) {
+    if ((s8)actor->creature.movement_queue_state <= 0) {
         return;
     }
-    if (actor->movement_queue_state <= actor->action_param) {
+    if (actor->creature.movement_queue_state <= actor->creature.action_param) {
         return;
     }
 
     direction_table = sprite->frameTable;
     if (direction_table != flame_direction_frames) {
-        SELECT_VIEW_FRAMES(sprite, flame_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, flame_direction_frames, actor->creature.facing);
     }
 
     old_x = sprite->tile_x;
     old_y = sprite->tile_y;
     tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-    if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+    if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
         tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     update_map_cell_flags_with_item_limit(old_x, old_y, tile_mask);
 
     sprite->tile_x =
-        actor->path_x[actor->action_param];
+        actor->creature.path_x[actor->creature.action_param];
     sprite->tile_y =
-        actor->path_y[actor->action_param];
-    actor->action_param++;
+        actor->creature.path_y[actor->creature.action_param];
+    actor->creature.action_param++;
 
     new_x = sprite->tile_x;
     new_y = sprite->tile_y;
     tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-    if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+    if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
         tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
-    cycle_map_cell_flags(new_x, new_y, tile_mask);
+    set_tile_flags_or_count_occupant(new_x, new_y, tile_mask);
 
-    actor->facing = get_rounded_facing_and_rounding_flag(
+    actor->creature.facing = get_rounded_facing_and_rounding_flag(
         old_x, old_y, sprite->tile_x, sprite->tile_y,
         &body->action_state_flags);
-    actor->flags1C |= ACTOR_REFRESH_GROUND;
+    actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
     body->action_id = ACTOR_STATE_WALK;
     body->action_callback.handler = 0;
 
@@ -686,7 +686,7 @@ void advance_flame_path_step(ActorRecord *body, ObjectPosition *unused_position,
     }
 
     body->action_timer = 8;
-    step_count = actor->movement_queue_state;
+    step_count = actor->creature.movement_queue_state;
     if (step_count > 0) {
         body->action_timer = 8 / step_count;
     }
@@ -705,14 +705,14 @@ void choose_flame_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     s32 step_offset;
     ActorRecord *blocker;
 
-    if ((dungeon_flags & TURN_ACTORS_DONE) || (s8)actor_data->movement_queue_state >= 0) {
-        if (actor_data->ai_mode >= FAMILIAR_SUPPORTS ||
+    if ((dungeon_flags & TURN_ACTORS_DONE) || (s8)actor_data->creature.movement_queue_state >= 0) {
+        if (actor_data->creature.ai_mode >= FAMILIAR_SUPPORTS ||
             try_flame_attack(body, position, sprite, actor_data) == 0) {
             update_actor_status_and_mp(actor_data);
             return;
         }
         if (g_dungeon_status.active_actor == actor_data) {
-            actor_data->action_flags = ACTOR_ACTION_PENDING | ACTOR_ACTION_AUTOMATIC | TURN_ACTION_ATTACK;
+            actor_data->creature.action_flags = ACTOR_ACTION_PENDING | ACTOR_ACTION_AUTOMATIC | TURN_ACTION_ATTACK;
         }
         return;
     }
@@ -721,7 +721,7 @@ void choose_flame_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     }
 
     update_actor_proximity_flag(sprite, actor_data, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &body->route_room);
-    actor_flags = actor_data->flags1C;
+    actor_flags = actor_data->creature.state_flags;
     if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
         if (actor_flags & ACTOR_CONFUSED) {
             blocker = find_adjacent_actor(actor_data, sprite->tile_x, sprite->tile_y);
@@ -730,49 +730,49 @@ void choose_flame_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
                 s16 target_angle = get_rounded_facing_and_rounding_flag(sprite->tile_x,
                     sprite->tile_y, blocker_sprite->tile_x, blocker_sprite->tile_y,
                     &body->action_state_flags);
-                actor_data->facing = target_angle;
-                actor_data->movement_queue_state &= PATH_LENGTH_MASK;
+                actor_data->creature.facing = target_angle;
+                actor_data->creature.movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
-            if (!(actor_data->flags14 & ACTOR_CONFUSION_ROLLED)) {
-                actor_data->flags14 |= ACTOR_CONFUSION_ROLLED;
-                actor_data->facing +=
+            if (!(actor_data->creature.property_flags & ACTOR_CONFUSION_ROLLED)) {
+                actor_data->creature.property_flags |= ACTOR_CONFUSION_ROLLED;
+                actor_data->creature.facing +=
                     (generate_random_value() & 7) << 9;
             }
         } else {
             if (probe_directional_neighbor(actor_data, sprite->tile_x, sprite->tile_y,
-                actor_data->facing) != 0) {
-                actor_data->movement_queue_state &= PATH_LENGTH_MASK;
+                actor_data->creature.facing) != 0) {
+                actor_data->creature.movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
         }
     } else if (actor_flags & ACTOR_PLAYER_SIDE) {
-        if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
+        if (!(actor_data->creature.action_flags & ACTOR_ACTION_PENDING)) {
             if (actor_flags & ACTOR_PLAYER_AWARE) {
                 s16 target_angle;
                 u16 target_x;
                 u16 target_y;
                 target_x = reference_tile_object.tile_x +
-                    dir_step_x[(actor_data->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
+                    dir_step_x[(actor_data->creature.approach_direction + (primary_actor_record->creature.facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
                 target_y = reference_tile_object.tile_y +
-                    dir_step_y[(actor_data->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
+                    dir_step_y[(actor_data->creature.approach_direction + (primary_actor_record->creature.facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
 
                 if (sprite->tile_x == target_x &&
                     sprite->tile_y == target_y) {
-                    actor_data->movement_queue_state &= PATH_LENGTH_MASK;
+                    actor_data->creature.movement_queue_state &= PATH_LENGTH_MASK;
                     return;
                 }
 
                 target_angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                     target_x, target_y, &body->action_state_flags);
-                actor_data->facing = target_angle;
+                actor_data->creature.facing = target_angle;
                 if (check_directional_move_and_terrain(target_angle, sprite, actor_data,
                     HEIGHT_STEP) <= MOVE_BLOCKED) {
-                    actor_data->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
+                    actor_data->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
                         sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &body->action_state_flags);
                 }
-                if (test_neighbor_position_relation(
+                if (are_tiles_adjacent_no_cross_room_diagonal(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                     limit_detour = 1;
@@ -786,32 +786,32 @@ void choose_flame_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
                dungeon_rooms[sprite->room_index].flags & ROOM_HOLY_BEAM) {
         select_actor_route_target(sprite, body->route_room, actor_data,
                       &body->action_state_flags);
-    } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
+    } else if (!(actor_data->creature.action_flags & ACTOR_ACTION_PENDING)) {
         blocker = probe_directional_neighbor(actor_data, sprite->tile_x, sprite->tile_y,
-            actor_data->facing);
+            actor_data->creature.facing);
         if (blocker != 0 &&
-            (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
+            (blocker->creature.state_flags & ACTOR_PLAYER_SIDE) &&
             get_actor_height_difference(blocker, actor_data) < 0x81) {
             if (check_diagonal_side_height(
-                    (actor_data->facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
-                        actor_data->ground_height - HEIGHT_STEP) != 0) {
-                actor_data->movement_queue_state &= PATH_LENGTH_MASK;
+                    (actor_data->creature.facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
+                        actor_data->creature.ground_height - HEIGHT_STEP) != 0) {
+                actor_data->creature.movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
         }
 
-        if (actor_data->flags1C & ACTOR_PLAYER_AWARE) {
+        if (actor_data->creature.state_flags & ACTOR_PLAYER_AWARE) {
             SpriteFrameState *target_position = &reference_tile_object;
-            actor_data->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
+            actor_data->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                 target_position->tile_x, target_position->tile_y, &body->action_state_flags);
-            if (test_neighbor_position_relation(
+            if (are_tiles_adjacent_no_cross_room_diagonal(
                     sprite->tile_x, sprite->tile_y,
                     target_position->tile_x, target_position->tile_y) != 0) {
                 if (get_actor_height_difference(primary_actor_record, actor_data) < 0x81) {
                     if (check_diagonal_side_height(
-                            (actor_data->facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
-                                actor_data->ground_height - HEIGHT_STEP) != 0) {
-                        actor_data->movement_queue_state &= PATH_LENGTH_MASK;
+                            (actor_data->creature.facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
+                                actor_data->creature.ground_height - HEIGHT_STEP) != 0) {
+                        actor_data->creature.movement_queue_state &= PATH_LENGTH_MASK;
                         return;
                     }
                 }
@@ -822,77 +822,77 @@ void choose_flame_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         }
     }
 
-    for (turn_index = 0; turn_index < 8; turn_index++) {
-        facing_or_flags = actor_data->facing;
+    for (turn_index = 0; turn_index < DIRECTION_COUNT; turn_index++) {
+        facing_or_flags = actor_data->creature.facing;
         if (body->action_state_flags & ACTION_FACING_ROUNDED_UP) {
             trial_angle = facing_or_flags - actor_turn_angle_offsets[turn_index];
         } else {
-            trial_angle = actor_data->facing + actor_turn_angle_offsets[turn_index];
+            trial_angle = actor_data->creature.facing + actor_turn_angle_offsets[turn_index];
         }
 
         if (check_directional_move_and_terrain(trial_angle, sprite, actor_data, HEIGHT_STEP) > MOVE_BLOCKED) {
             short *x_step;
 
             if (turn_index >= 3 && limit_detour != 0) {
-                actor_data->movement_queue_state &= PATH_LENGTH_MASK;
+                actor_data->creature.movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
 
-            actor_data->facing = trial_angle;
-            actor_data->path_x[actor_data->movement_queue_state & PATH_LENGTH_MASK] =
+            actor_data->creature.facing = trial_angle;
+            actor_data->creature.path_x[actor_data->creature.movement_queue_state & PATH_LENGTH_MASK] =
                 sprite->tile_x;
-            actor_data->path_y[actor_data->movement_queue_state & PATH_LENGTH_MASK] =
+            actor_data->creature.path_y[actor_data->creature.movement_queue_state & PATH_LENGTH_MASK] =
                 sprite->tile_y;
-            actor_data->movement_queue_state++;
+            actor_data->creature.movement_queue_state++;
 
             update_map_cell_flags_with_item_limit(
                 sprite->tile_x, sprite->tile_y,
-                (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                (actor_data->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
 
             x_step = dir_step_x;
-            step_offset = FACING_DIRECTION(actor_data->facing);
+            step_offset = FACING_DIRECTION(actor_data->creature.facing);
             x_step += step_offset;
             sprite->tile_x += *x_step;
             sprite->tile_y += dir_step_y[step_offset];
 
-            cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
-                (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+            set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
+                (actor_data->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
             break;
         }
 
         if (turn_index == 0 &&
             (reference_tile_object.tile_x != sprite->tile_x ||
                 reference_tile_object.tile_y != sprite->tile_y)) {
-            if (check_entity_relation(actor_data,
-                    NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+            if (move_actor_after_in_turn_order(actor_data,
+                    NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
     }
 
-    if (turn_index >= 8) {
-        s32 progress = actor_data->movement_queue_state;
+    if (turn_index >= DIRECTION_COUNT) {
+        s32 progress = actor_data->creature.movement_queue_state;
         progress &= PATH_LENGTH_MASK;
-        actor_data->movement_queue_state = progress;
-        facing_or_flags = actor_data->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
-        actor_data->action_flags = facing_or_flags;
+        actor_data->creature.movement_queue_state = progress;
+        facing_or_flags = actor_data->creature.action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor_data->creature.action_flags = facing_or_flags;
         update_actor_status_and_mp(actor_data);
         return;
     }
 
-    actor_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    actor_data->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     body->route_room = sprite->room_index;
-    actor_data->pending_turn_updates--;
+    actor_data->creature.pending_turn_updates--;
     g_dungeon_status.activity_counts.parts.pending_movement_count++;
-    if (actor_data->pending_turn_updates == 0) {
-        actor_data->movement_queue_state &= PATH_LENGTH_MASK;
+    if (actor_data->creature.pending_turn_updates == 0) {
+        actor_data->creature.movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
     turn_index = sample_terrain_surface_height(tile_center(sprite->tile_x),
-        tile_center(sprite->tile_y), actor_data->ground_height - HEIGHT_STEP);
+        tile_center(sprite->tile_y), actor_data->creature.ground_height - HEIGHT_STEP);
     if (turn_index < TERRAIN_NO_FLOOR) {
-        actor_data->ground_height = turn_index;
+        actor_data->creature.ground_height = turn_index;
     }
 }
 
@@ -904,14 +904,14 @@ s16 try_flame_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     u8 actor_flags;
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
 
-    actor_flags = actor->movement_queue_state;
+    actor_flags = actor->creature.movement_queue_state;
     actor_flags &= PATH_LENGTH_MASK;
-    actor->movement_queue_state = actor_flags;
+    actor->creature.movement_queue_state = actor_flags;
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
 
-    neighbor = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->facing);
+    neighbor = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
         return 0;
     }
@@ -920,7 +920,7 @@ s16 try_flame_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     if (status_flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
-    if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (status_flags & TURN_PLAYER_STEP)) {
+    if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING) && (status_flags & TURN_PLAYER_STEP)) {
         return -1;
     }
     if ((u16)(-get_actor_height_difference(neighbor, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
@@ -935,11 +935,11 @@ s16 try_flame_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_phase = 0;
         body->action_callback.handler = 0;
-        actor->accuracy = ACCURACY_NORMAL;
-        actor->attack_bonus = 0;
-        SELECT_VIEW_FRAMES(sprite, flame_direction_frames, actor->facing);
-        actor->pending_turn_updates--;
-        prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
+        actor->creature.accuracy = ACCURACY_NORMAL;
+        actor->creature.attack_bonus = 0;
+        SELECT_VIEW_FRAMES(sprite, flame_direction_frames, actor->creature.facing);
+        actor->creature.pending_turn_updates--;
+        prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
         return 1;
     }
     return -1;
@@ -949,30 +949,30 @@ s16 try_flame_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
 /* Claims an action slot, starts the directional attack animation, and prepares its target and damage
  * state. */
 void begin_monster_attack_without_gravity(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(actor) == 0) {
             body->action_id = ACTOR_STATE_ATTACK;
             body->action_callback.handler = 0;
             body->action_phase = 0;
-            SELECT_VIEW_FRAMES(sprite, flame_frame_set, actor->facing);
-            actor->pending_turn_updates--;
-            prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
+            SELECT_VIEW_FRAMES(sprite, flame_attack_direction_frames, actor->creature.facing);
+            actor->creature.pending_turn_updates--;
+            prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
             body->action_state_flags |= ACTION_NO_GRAVITY;
-            actor->accuracy = ACCURACY_NORMAL;
-            actor->attack_bonus = 0;
+            actor->creature.accuracy = ACCURACY_NORMAL;
+            actor->creature.attack_bonus = 0;
         }
     }
 }
 
 /* Relinks actor state, updates status or movement as needed, and reports whether a new action may start. */
-s16 relink_flame_path(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *secondary_context, s32 force_move) {
+s16 resolve_flame_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *secondary_context, s32 force_move) {
     s16 state_type;
     s32 result;
     ActorRecord *entity = actor;   /* the copy is load-bearing: it changes the callee-save order */
 
-    state_type = relink_entity_and_clear_high_flag(position, secondary_context, entity, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &entity->route_room);
+    state_type = choose_creature_action_unless_blocked(position, secondary_context, entity, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &entity->route_room);
     if (state_type < 0) return 0;
     if ((s16)force_move != 0) {
         choose_flame_move(entity, position, secondary_context, entity);
@@ -990,13 +990,13 @@ s16 relink_flame_path(ActorRecord *actor, ObjectPosition *position, SpriteFrameS
         result = 0;
         return result;
     case TURN_CHOICE_ACT:
-        entity->movement_queue_state &= PATH_LENGTH_MASK;
+        entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
         if (has_pending_dungeon_activity(entity) != 0) {
             break;
         }
                                 /* fall through */
     default:
-        entity->movement_queue_state &= PATH_LENGTH_MASK;
+        entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
         if ((g_dungeon_status.flags & TURN_PLAYER_STEP) == 0) {
             result = 1;
             return result;
@@ -1004,14 +1004,13 @@ s16 relink_flame_path(ActorRecord *actor, ObjectPosition *position, SpriteFrameS
         break;
     }
     result = 0;
-    entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    entity->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     return result;
 }
 
 /*
- * Spends MP and advances status timers when movement completes, resuming the actor handler only
- * after a positive signed floor-trap check. Sets the secondary timer to -0x20 under dungeon flag
- * 0x80 during movement or after an accepted trap check. /
+ * When the actor reaches its tile, pays the step MP, advances status timers and, if the floor trap check is positive,
+ * resumes flame actions. In TURN_FAST, sets hover height during the move and on resuming.
  */
 void finish_flame_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     if (update_actor_movement_to_tile(body, motion, sprite, actor) != 0) {
@@ -1041,7 +1040,7 @@ void finish_flame_linked_motion(ActorRecord *body, ObjectPosition *position, Spr
 }
 
 /* Times an attack animation and sound, applies damage, spends MP, and restores actor movement. */
-void complete_flame_attack_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_flame_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 *direction_frames;
 
     switch (body->action_phase) {
@@ -1052,12 +1051,12 @@ void complete_flame_attack_animation(ActorRecord *body, ObjectPosition *motion, 
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
             return;
         }
-        direction_frames = flame_frame_set;
+        direction_frames = flame_attack_direction_frames;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        SELECT_VIEW_FRAMES(sprite, direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, direction_frames, actor->creature.facing);
         body->action_timer = 9;
         body->action_phase++;
         return;
@@ -1067,7 +1066,7 @@ void complete_flame_attack_animation(ActorRecord *body, ObjectPosition *motion, 
             return;
         }
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
-        resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
         body->action_phase++;
         return;
     case ACTOR_ATTACK_FINISH:
@@ -1077,8 +1076,8 @@ void complete_flame_attack_animation(ActorRecord *body, ObjectPosition *motion, 
             body->action_callback.handler = dispatch_flame_actions;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
-            if (actor->pending_turn_updates == 0) {
-                actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            if (actor->creature.pending_turn_updates == 0) {
+                actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             } else {
                 actor_update_node_cursor = NODE_HEADER(actor);
             }
@@ -1095,7 +1094,7 @@ void cast_flame_targeted_spell(ActorRecord *body, ObjectPosition *position, Spri
     s32 phase;
     s16 is_special;
     s32 move_kind;
-    u8 *move_data;
+    ActorAbility *ability;
     ActorRecord *target;
     s8 target_x;
     s8 target_y;
@@ -1104,79 +1103,79 @@ void cast_flame_targeted_spell(ActorRecord *body, ObjectPosition *position, Spri
     is_special = 0;
     switch (phase) {
     case ACTOR_SPELL_CAST:
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
                 is_special = 1;
                 /* fall through */
             case TURN_ACTION_ABILITY_3:
-                move_data = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
                 is_special = 1;
                 /* fall through */
             case TURN_ACTION_ABILITY_2:
-                move_data = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
                 is_special = 1;
                 /* fall through */
             case TURN_ACTION_ABILITY_1:
-                move_data = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                move_data = 0;
+                ability = 0;
                 break;
             }
         } else {
-            move_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
+            move_kind = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (move_kind) {
             case TURN_ACTION_ABILITY_3:
-                move_data = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_ABILITY_2:
-                move_data = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_ABILITY_1:
-                move_data = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                move_data = 0;
+                ability = 0;
                 break;
             }
         }
-        if (*move_data != 0) {
+        if (ability->id != 0) {
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             if (is_special != 0) {
                 target = primary_actor_record;
-                actor->target = target;
+                actor->creature.target = target;
                 target_sprite = NODE_HEADER(target)->sprite;
-                actor->target_tile_x = target_sprite->tile_x;
-                actor->target_tile_y = target_sprite->tile_y;
-            } else if (spell_definitions[*move_data].kind == SPELL_AIM_TARGET) {
-                target = actor->target;
+                actor->creature.target_tile_x = target_sprite->tile_x;
+                actor->creature.target_tile_y = target_sprite->tile_y;
+            } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
+                target = actor->creature.target;
                 if (target != 0) {
                     target_sprite = NODE_HEADER(target)->sprite;
-                    actor->target_tile_x = target_sprite->tile_x;
-                    actor->target_tile_y = target_sprite->tile_y;
+                    actor->creature.target_tile_x = target_sprite->tile_x;
+                    actor->creature.target_tile_y = target_sprite->tile_y;
                 }
             } else {
-                actor->target =
+                actor->creature.target =
                     scan_actor_along_heading(actor,
                     sprite->tile_x,
                     sprite->tile_y,
-                    actor->facing, SPELL_CAST_SCAN_TILES);
-                target_x = actor->target_tile_x;
-                target_y = actor->target_tile_y;
+                    actor->creature.facing, SPELL_CAST_SCAN_TILES);
+                target_x = actor->creature.target_tile_x;
+                target_y = actor->creature.target_tile_y;
                 target_x = abs(target_x);
                 target_y = abs(target_y);
-                actor->target_tile_x = target_x;
-                actor->target_tile_y = target_y;
+                actor->creature.target_tile_x = target_x;
+                actor->creature.target_tile_y = target_y;
 
             }
 
             body->action_state_flags |= FLAME_CAST_CLIP_DUE;
-            if (create_actor_spell_effect(actor, move_data, is_special,
+            if (create_actor_spell_effect(actor, ability, is_special,
                 &body->action_state_flags) == 0) {
                 return;
             }
@@ -1192,10 +1191,10 @@ void cast_flame_targeted_spell(ActorRecord *body, ObjectPosition *position, Spri
         g_dungeon_status.active_actor = 0;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
-        actor->pending_turn_updates--;
+        actor->creature.pending_turn_updates--;
         body->action_callback.handler = dispatch_flame_actions;
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case ACTOR_SPELL_WAIT_CD:
@@ -1221,7 +1220,7 @@ void cast_flame_targeted_spell(ActorRecord *body, ObjectPosition *position, Spri
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != flame_direction_frames) {
-            SELECT_VIEW_FRAMES(sprite, flame_direction_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, flame_direction_frames, actor->creature.facing);
         }
 
         if (g_dungeon_status.active_actor != 0) {
@@ -1231,11 +1230,11 @@ void cast_flame_targeted_spell(ActorRecord *body, ObjectPosition *position, Spri
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_callback.handler = dispatch_flame_actions;
         advance_status_timers(actor);
-        if (actor->pending_turn_updates > 0) {
-            actor->pending_turn_updates--;
+        if (actor->creature.pending_turn_updates > 0) {
+            actor->creature.pending_turn_updates--;
         }
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 
         return;
@@ -1247,24 +1246,24 @@ void cast_flame_targeted_spell(ActorRecord *body, ObjectPosition *position, Spri
 /* Resolves Flame's targeted spell and clears its pending action after the spell completes. */
 
 /* Applies a value change and knockback, decelerates the actor, then recenters it and restores movement. */
-void damp_flame_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_flame_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s16 timer;
     s32 direction;
-    s32 tracked_entity;
+    ObjectNodeHeader *owner_node;
 
-    direction = FACING_DIRECTION(entity->movement_facing);
+    direction = FACING_DIRECTION(entity->creature.movement_facing);
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
-        apply_clamped_actor_value_delta(entity);
+        apply_actor_hp_delta(entity);
         motion->velocity_x.v =
             dir_step_x[direction] << 18;
         motion->velocity_y.v =
             dir_step_y[direction] << 18;
         body->action_phase++;
 
-        if (entity->hp == 0) {
+        if (entity->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, flame_direction_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, flame_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -1272,7 +1271,7 @@ void damp_flame_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, S
             body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
-        if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             timer = 8;
         } else {
             timer = -1;
@@ -1295,12 +1294,12 @@ void damp_flame_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, S
         if (body->action_timer != 0) {
             return;
         }
-        if (entity->hp == 0) {
+        if (entity->creature.hp == 0) {
             body->action_phase = 0;
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(body, motion, sprite, flame_frame_set_1);
+            begin_actor_defeat_with_frames(body, motion, sprite, flame_reset_direction_frames);
             return;
         }
         body->action_timer = 8;
@@ -1332,9 +1331,9 @@ void damp_flame_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, S
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
-        tracked_entity = (s32)g_dungeon_status.pending_display_owner;
-        if (tracked_entity == (s32)NODE_HEADER(entity)) {
-            g_dungeon_status.pending_display_owner = tracked_entity & ~DISPLAY_OWNER_BUSY;
+        owner_node = g_dungeon_status.pending_display_owner;
+        if (owner_node == NODE_HEADER(entity)) {
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
         body->action_callback.handler = dispatch_flame_actions;
         return;
@@ -1346,7 +1345,7 @@ void damp_flame_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, S
 
 /* Fades the actor and its child sprites after defeat, awards experience, clears tile occupancy, and
  * unlinks it. */
-void fade_sprites_and_remove_entity(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity)
+void update_flame_defeat(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity)
 {
     BlockSpriteBody *sprite_group = 0;
     s32 group_index;
@@ -1360,8 +1359,8 @@ void fade_sprites_and_remove_entity(ActorRecord *actor, ObjectPosition *unused_p
         actor->action_phase = ACTOR_DEFEAT_ANNOUNCE;
     /* fallthrough */
     case ACTOR_DEFEAT_ANNOUNCE:
-        if (entity->flags14 & ACTOR_PARTY_MEMBER) {
-            if (!(entity->flags14 & ACTOR_STAND_IN)) {
+        if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
+            if (!(entity->creature.property_flags & ACTOR_STAND_IN)) {
                 announce_familiar_defeat(entity);
             }
         }
@@ -1371,7 +1370,7 @@ void fade_sprites_and_remove_entity(ActorRecord *actor, ObjectPosition *unused_p
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         actor->action_state_flags &= ~FLAME_CLIPS_REPEAT;
         for (group_index = 0; group_index < actor->action_count; group_index++) {
-            sprite_group = NODE_BODY(actor->action_data.child_nodes[group_index]);
+            sprite_group = NODE_BODY(actor->action_data.nodes[group_index]);
             for (sprite_index = 0; sprite_index < sprite_group->entry_count; sprite_index++) {
                 SpriteFrameState *part = &sprite_group->entries[sprite_index];
 
@@ -1384,39 +1383,39 @@ void fade_sprites_and_remove_entity(ActorRecord *actor, ObjectPosition *unused_p
 
     case ACTOR_DEFEAT_PLAY_OUT:
         for (group_index = 0; group_index < actor->action_count; group_index++) {
-            sprite_group = NODE_BODY(actor->action_data.child_nodes[group_index]);
+            sprite_group = NODE_BODY(actor->action_data.nodes[group_index]);
             for (sprite_index = 0; sprite_index < sprite_group->entry_count; sprite_index++) {
                 sprite_group->entries[sprite_index].color.word -= 0x101010;
             }
         }
         if (sprite_group->entries[0].flags & SPRITE_ANIM_DONE) {
-            SELECT_VIEW_FRAMES(sprite, flame_frame_set_1, entity->facing);
+            SELECT_VIEW_FRAMES(sprite, flame_reset_direction_frames, entity->creature.facing);
             actor->action_timer = 0x80;
             actor->action_phase++;
         }
         break;
 
     case ACTOR_DEFEAT_FADE_OUT:
-        entity->flags1C |= ACTOR_NO_STATUS_TINT;
+        entity->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = actor->action_timer;
         actor->action_timer -= 0x10;
         if (sprite->color.c.r != 0) {
             break;
         }
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
-            *(u32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
         }
         distribute_experience_and_report_gains(entity);
         detach_record_and_update_slot_state(entity);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-            (entity->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+            (entity->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         unlink_entity_node(entity);
         NODE_MARK_REMOVE(entity);
         break;
     }
 }
 
-/* Runs the shared hop and shrink update, then clears the record halfword at offset 0xB6. */
+/* Runs the shared hop and shrink update, then clears the high half of the stored bob offset of the Flame. */
 void update_flame_hop_shrink(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     update_actor_hop_and_shrink(body, motion, sprite, actor);
     body->tail.scratch.flame.bob_offset.halves.high = 0;
@@ -1436,7 +1435,7 @@ void grow_hopping_flame(ActorRecord *body, ObjectPosition *motion, SpriteFrameSt
 }
 
 /* Waits for a status effect to clear, updates actor status and activity counts, then restores movement. */
-void wait_flame_status_and_animate(ActorRecord *in_actor, ObjectPosition *position, SpriteFrameState *in_sprite, ActorRecord *in_entity) {
+void update_sleeping_flame(ActorRecord *in_actor, ObjectPosition *position, SpriteFrameState *in_sprite, ActorRecord *in_entity) {
     void *context = position;
     s32 entity_flags;
     u16 stat_value;
@@ -1448,7 +1447,7 @@ void wait_flame_status_and_animate(ActorRecord *in_actor, ObjectPosition *positi
         if (!(in_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        SELECT_VIEW_FRAMES(in_sprite, flame_alt_direction_frames, in_entity->facing);
+        SELECT_VIEW_FRAMES(in_sprite, flame_sleep_direction_frames, in_entity->creature.facing);
         in_actor->action_timer = 0;
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -1456,16 +1455,16 @@ void wait_flame_status_and_animate(ActorRecord *in_actor, ObjectPosition *positi
         return;
 
     case ACTOR_REST_WAIT:
-        if (get_entity_effect_value(in_entity, STATUS_SLEEP) == 0) {
-            SELECT_VIEW_FRAMES(in_sprite, flame_alt_direction_frames, in_entity->facing);
-            in_entity->flags1C |= ACTOR_HOVERING;
+        if (get_entity_effect_value(&in_entity->creature, STATUS_SLEEP) == 0) {
+            SELECT_VIEW_FRAMES(in_sprite, flame_sleep_direction_frames, in_entity->creature.facing);
+            in_entity->creature.state_flags |= ACTOR_HOVERING;
             if (!(in_sprite->flags & SPRITE_OFFSCREEN)) {
 
                 g_dungeon_status.activity_counts.parts.pending_action_count++;
                 in_actor->action_phase++;
                 return;
             }
-            in_entity->flags1C &= ~ACTOR_ASLEEP;
+            in_entity->creature.state_flags &= ~ACTOR_ASLEEP;
             in_actor->action_callback.handler = dispatch_flame_actions;
             return;
         }
@@ -1473,29 +1472,29 @@ void wait_flame_status_and_animate(ActorRecord *in_actor, ObjectPosition *positi
         if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
             return;
         }
-        if (in_entity->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(in_actor, context, in_sprite, 0) != 0) {
+        if (in_entity->creature.hp_delta != 0) {
+            if (apply_healing_or_begin_recoil(in_actor, context, in_sprite, 0) != 0) {
                 return;
             }
         }
-        if (in_entity->mp == 0) {
+        if (in_entity->creature.mp == 0) {
             if (g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                 return;
             }
-            advance_actor_pending_action(in_actor, context, in_sprite, in_entity);
+            begin_actor_out_of_mp(in_actor, context, in_sprite, in_entity);
             return;
         }
         if (has_pending_actor_or_turn_action(in_entity) != 0) {
             return;
         }
-        entity_flags = in_entity->flags1C;
+        entity_flags = in_entity->creature.state_flags;
         if (entity_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(in_actor, context, in_sprite, in_entity);
             return;
         }
         if (entity_flags & ACTOR_LIFTED) {
 
-            begin_actor_move_to_target_facing(in_actor, context, in_sprite, in_entity);
+            begin_carried_actor_state(in_actor, context, in_sprite, in_entity);
             stat_value = in_actor->height_offset.parts.high;
             stat_delta = in_actor->tail.scratch.flame.bob_offset.halves.high;
             in_actor->tail.scratch.flame.bob_offset.halves.high = 0;
@@ -1504,40 +1503,40 @@ void wait_flame_status_and_animate(ActorRecord *in_actor, ObjectPosition *positi
             update_flame_parent_motion(in_actor, context, in_sprite, in_entity);
             return;
         }
-        if (in_entity->pending_turn_updates == 0) {
+        if (in_entity->creature.pending_turn_updates == 0) {
             return;
         }
         if (has_pending_actor_or_turn_action(in_entity) != 0) {
             ActorRecord *owner = primary_actor_record;
 
-            if (check_entity_relation(in_entity,
-                    NODE_BODY(owner->previous_actor_header)) != 0) {
+            if (move_actor_after_in_turn_order(in_entity,
+                    NODE_BODY(owner->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
         update_actor_status_and_mp(in_entity);
         on_actor_status_updated(in_entity);
-        if (get_entity_effect_value(in_entity, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(&in_entity->creature, STATUS_SLEEP) != 0) {
             SpriteFrameState *origin = &reference_tile_object;
             s8 tile = in_sprite->room_index;
 
             if (((tile == origin->room_index) && (tile >= 0)) ||
                 (get_tile_chebyshev_distance(origin, in_sprite) < 2)) {
                 if (!(generate_random_value() & 7)) {
-                    clear_slots_of_type(in_entity, STATUS_SLEEP);
+                    end_actor_status_effects(in_entity, STATUS_SLEEP);
                 }
             }
         }
-        if (get_entity_effect_value(in_entity, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(&in_entity->creature, STATUS_SLEEP) != 0) {
             return;
         }
-        SELECT_VIEW_FRAMES(in_sprite, flame_alt_direction_frames, in_entity->facing);
+        SELECT_VIEW_FRAMES(in_sprite, flame_sleep_direction_frames, in_entity->creature.facing);
 
-        updated_flags = in_entity->flags1C;
+        updated_flags = in_entity->creature.state_flags;
         updated_flags |= ACTOR_HOVERING;
-        in_entity->flags1C = updated_flags;
+        in_entity->creature.state_flags = updated_flags;
         if (in_sprite->flags & SPRITE_OFFSCREEN) {
-            in_entity->flags1C &= ~ACTOR_ASLEEP;
+            in_entity->creature.state_flags &= ~ACTOR_ASLEEP;
             in_actor->action_callback.handler = dispatch_flame_actions;
             return;
         }
@@ -1554,7 +1553,7 @@ void wait_flame_status_and_animate(ActorRecord *in_actor, ObjectPosition *positi
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
 
-        in_entity->flags1C &= ~ACTOR_ASLEEP;
+        in_entity->creature.state_flags &= ~ACTOR_ASLEEP;
 
         in_actor->action_callback.handler = dispatch_flame_actions;
 
@@ -1579,17 +1578,17 @@ void wait_for_flame_mp(ActorRecord *entity, ObjectPosition *position, SpriteFram
 
         scene_state = &g_dungeon_status;
         scene_state->activity_counts.parts.pending_action_count--;
-        direction_anims = flame_alt_direction_frames;
-        SELECT_VIEW_FRAMES(anim, direction_anims, actor->facing);
+        direction_anims = flame_sleep_direction_frames;
+        SELECT_VIEW_FRAMES(anim, direction_anims, actor->creature.facing);
         entity->action_phase++;
         return;
     }
     case ACTOR_REST_WAIT:
-        if (actor->mp != 0) {
+        if (actor->creature.mp != 0) {
             DungeonGlobalStatus *status_page;
 
-            SELECT_VIEW_FRAMES(anim, flame_frame_set_1, actor->facing);
-            actor->flags1C |= ACTOR_HOVERING;
+            SELECT_VIEW_FRAMES(anim, flame_reset_direction_frames, actor->creature.facing);
+            actor->creature.state_flags |= ACTOR_HOVERING;
             status_page = &g_dungeon_status;
             status_page->activity_counts.parts.pending_action_count++;
             entity->action_phase++;
@@ -1601,8 +1600,8 @@ void wait_for_flame_mp(ActorRecord *entity, ObjectPosition *position, SpriteFram
             return;
         }
 
-        if (actor->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(entity, position, anim, 0) != 0) {
+        if (actor->creature.hp_delta != 0) {
+            if (apply_healing_or_begin_recoil(entity, position, anim, 0) != 0) {
                 return;
             }
         }
@@ -1611,7 +1610,7 @@ void wait_for_flame_mp(ActorRecord *entity, ObjectPosition *position, SpriteFram
             return;
         }
 
-        actor_flags = actor->flags1C;
+        actor_flags = actor->creature.state_flags;
         if (actor_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(entity, position, anim, actor);
             return;
@@ -1621,7 +1620,7 @@ void wait_for_flame_mp(ActorRecord *entity, ObjectPosition *position, SpriteFram
             u16 entity_value;
             u16 pending_delta;
 
-            begin_actor_move_to_target_facing(entity, position, anim, actor);
+            begin_carried_actor_state(entity, position, anim, actor);
             entity_value = entity->height_offset.parts.high;
             pending_delta = entity->tail.scratch.flame.bob_offset.halves.high;
             entity->tail.scratch.flame.bob_offset.halves.high = 0;
@@ -1631,24 +1630,24 @@ void wait_for_flame_mp(ActorRecord *entity, ObjectPosition *position, SpriteFram
             return;
         }
 
-        if (actor->pending_turn_updates == 0) {
+        if (actor->creature.pending_turn_updates == 0) {
             return;
         }
         if (has_pending_actor_or_turn_action(actor) != 0) {
-            if (check_entity_relation(actor,
-                    NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+            if (move_actor_after_in_turn_order(actor,
+                    NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
 
         update_actor_status_and_mp(actor);
         on_actor_status_updated(actor);
-        if (actor->mp == 0) {
+        if (actor->creature.mp == 0) {
             return;
         }
 
-        SELECT_VIEW_FRAMES(anim, flame_frame_set_1, actor->facing);
-        actor->flags1C |= ACTOR_HOVERING;
+        SELECT_VIEW_FRAMES(anim, flame_reset_direction_frames, actor->creature.facing);
+        actor->creature.state_flags |= ACTOR_HOVERING;
         scene_state_2->activity_counts.parts.pending_action_count++;
         entity->action_phase++;
         return;
@@ -1658,7 +1657,7 @@ void wait_for_flame_mp(ActorRecord *entity, ObjectPosition *position, SpriteFram
 
             scene_state = &g_dungeon_status;
             scene_state->activity_counts.parts.pending_action_count--;
-            actor->flags1C &= ~(ACTOR_ASLEEP | ACTOR_MP_EMPTY);
+            actor->creature.state_flags &= ~(ACTOR_ASLEEP | ACTOR_MP_EMPTY);
             entity->action_callback.handler = dispatch_flame_actions;
         }
 
@@ -1669,15 +1668,14 @@ void wait_for_flame_mp(ActorRecord *entity, ObjectPosition *position, SpriteFram
 }
 
 /*
- * Resumes the main actor handler after parent motion completes and the signed floor-trap check is
- * positive; during motion, restores movement frames when the alternate table is active and flags
- * 0x208 are clear.
+ * Follows the carrier while the actor is lifted, swapping the alternate frames back if it is awake and has MP. Once
+ * set down, resumes flame actions if the floor trap check is positive.
  */
 void update_flame_parent_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    if (update_actor_transform_from_parent(body, motion, sprite, actor) != 0) {
+    if (update_carried_actor(body, motion, sprite, actor) != 0) {
         if (check_actor_floor_trap(sprite, actor) > 0) body->action_callback.handler = dispatch_flame_actions;
-    } else if (sprite->frameTable == flame_alt_direction_frames && !(actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP))) {
-        SELECT_VIEW_FRAMES(sprite, flame_direction_frames, actor->facing);
+    } else if (sprite->frameTable == flame_sleep_direction_frames && !(actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_ASLEEP))) {
+        SELECT_VIEW_FRAMES(sprite, flame_direction_frames, actor->creature.facing);
     }
 }
 
@@ -1718,7 +1716,7 @@ void finish_flame_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFrame
 }
 
 /* Projects visible sprites in the linked effect chain using the shared depth adjustment. */
-s32 project_flame_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *sprite, s32 unused)
+s32 project_flame_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *sprite)
 {
     void *payload = initial_payload;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
@@ -1975,7 +1973,7 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
 
             if (sprite->tpage_abr) {
                 packet->tex1.halves.attr = sprite->tpage_abr +
-                                           (texture->tpage & 0xFF9F);
+                                           (texture->tpage & (0xFFFF & ~BLEND_MASK));
             } else {
                 packet->tex1.halves.attr = texture->tpage;
             }
@@ -2289,20 +2287,20 @@ void create_sixteen_segment_ring(ActorRecord *actor, ObjectPosition *center, Spr
 
 /* Stops movement and waits for dungeon activity to finish, then clears the callback and counts the new
  * action. */
-void wait_for_flame_action_slot(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor)
+void wait_to_begin_flame_replacement(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor)
 {
-    s32 kind = FLAME_STATE_REPLACEMENT;
+    s32 kind = MONSTER_STATE_REPLACEMENT;
 
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
-    entity_data->action_callback.handler = wait_for_flame_action_slot;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
+    entity_data->action_callback.handler = wait_to_begin_flame_replacement;
     entity_data->action_id = kind;
     entity_data->action_phase = 0;
-    actor->pending_turn_updates = 0;
+    actor->creature.pending_turn_updates = 0;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (has_pending_dungeon_activity(actor) == 0)) {
         entity_data->action_callback.handler = 0;
         entity_data->action_id = kind;
         entity_data->action_phase = 0;
-        actor_action_reset_value = 0;
+        entity_load_phase = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
 }
@@ -2341,7 +2339,7 @@ void fade_flame_transition_tint(MonsterTintTransition *entity, ObjectPosition *u
 }
 
 /* Loads transition effects, fades the view tint, replaces the actor, and restores the new actor's facing. */
-void advance_flame_transition(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_flame_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 direction;
     u16 previous_ticks;
     u8 status;
@@ -2361,32 +2359,32 @@ void advance_flame_transition(ActorRecord *body, ObjectPosition *position, Sprit
         run_cd_image_commands(flame_image_commands, flame_image_load_done, 0);
         body->tail.scratch.flame.unk_BA = 0;
         body->action_phase++;
-        actor->action_param = actor->facing;
-        actor->flags1C &= ~ACTOR_HOVERING;
+        actor->creature.action_param = actor->creature.facing;
+        actor->creature.state_flags &= ~ACTOR_HOVERING;
     /* fallthrough */
     case ACTOR_REPLACE_TURN_AND_WAIT:
-        direction = VIEW_DIRECTION(actor->facing);
+        direction = VIEW_DIRECTION(actor->creature.facing);
         if (flame_image_load_done[0] == 0 || direction != VIEW_DIRECTION_FRONT) {
             if (direction == VIEW_DIRECTION_FRONT) {
                 return;
             }
-            actor->facing += ANGLE_STEP;
+            actor->creature.facing += ANGLE_STEP;
             return;
         }
 
         run_cd_image_commands(flame_image_commands, flame_image_load_done, 1);
         sound_set_cd_cue_parameters(0, cd_cue_base, TOWER_SOUND_REPLACE_FROM, TOWER_SOUND_REPLACE_TO);
-        Control_CD(CdlSeekL, (void *)read_stream_cue_start_offset(), NULL);
-        flame_effect_load_done[0] = 0;
-        Control_CD(CD_QUEUE_CALLBACK, set_byte_one, flame_effect_load_done);
-        select_nearby_target_and_initialize_slot(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
+        Control_CD(CdlSeekL, (void *)get_stream_cue_seek_sector(), NULL);
+        flame_cue_seek_done[0] = 0;
+        Control_CD(CD_QUEUE_CALLBACK, set_byte_one, flame_cue_seek_done);
+        start_camera_tracking_if_near(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         body->action_timer = 0x10;
         body->action_phase++;
     /* fallthrough */
     case ACTOR_REPLACE_TINT_VIEW:
         previous_ticks = body->action_timer;
         if (--body->action_timer <= 0) {
-            status = flame_effect_load_done[0];
+            status = flame_cue_seek_done[0];
             body->action_timer = previous_ticks;
             if (status == 0) {
                 return;
@@ -2395,7 +2393,7 @@ void advance_flame_transition(ActorRecord *body, ObjectPosition *position, Sprit
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             return;
         }
-        target_color = actor_effect_color_targets[lookup_masked_byte_table(actor)];
+        target_color = actor_effect_color_targets[get_actor_element_index(actor)];
         scene_color->view.tint.parts.r +=
             (target_color->r - scene_color->view.tint.parts.r) / body->action_timer;
         scene_color->view.tint.parts.g +=
@@ -2425,11 +2423,11 @@ void advance_flame_transition(ActorRecord *body, ObjectPosition *position, Sprit
         effect_sprite = node->sprite;
         effect_sprite->scale_x = effect_sprite->scale_y = ONE;
         effect_sprite->color.word = COLOR_NEUTRAL;
-        effect_index = lookup_masked_byte_table(actor) - 1;
+        effect_index = get_actor_element_index(actor) - 1;
         if (effect_index < 0) {
             effect_index = rand() % 3;
         }
-        select_record_entry_and_value(effect_sprite, dungeon_resource_buffer + flame_transition_effect_offsets[effect_index], 0);
+        select_record_entry_and_value(effect_sprite, dungeon_resource_buffer.image_pack + flame_transition_effect_offsets[effect_index], 0);
         sprite->flags |= SPRITE_HIDDEN;
         body->action_timer = 0;
         body->action_phase++;
@@ -2442,7 +2440,7 @@ void advance_flame_transition(ActorRecord *body, ObjectPosition *position, Sprit
         if (effect_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             body->action_timer = 0x10;
             body->action_phase++;
-            decrement_monster_entry_count(actor->species, MONSTER_SLOT_FAMILIAR);
+            decrement_monster_entry_count(actor->creature.species, MONSTER_SLOT_FAMILIAR);
             update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
             unlink_entity_node(actor);
             node = NODE_HEADER(actor);
@@ -2454,12 +2452,12 @@ void advance_flame_transition(ActorRecord *body, ObjectPosition *position, Sprit
         if (body->action_phase != ACTOR_REPLACE_REMOVE_OLD) {
             return;
         }
-        if (create_status_linked_render_effect(position, flame_transition_sprite_source[0], flame_sprite_vertex_y_offset[0], &staged_spawn_count) == 0) {
+        if (create_status_linked_render_effect(position, flame_transition_sprite_source[0], flame_sprite_vertex_y_offset[0], &monster_replacement_complete) == 0) {
             return;
         }
         body->action_timer = 0x10;
         body->action_phase++;
-        decrement_monster_entry_count(actor->species, MONSTER_SLOT_FAMILIAR);
+        decrement_monster_entry_count(actor->creature.species, MONSTER_SLOT_FAMILIAR);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         unlink_entity_node(actor);
         node = NODE_HEADER(actor);
@@ -2467,28 +2465,28 @@ void advance_flame_transition(ActorRecord *body, ObjectPosition *position, Sprit
         *(u32 *)&node->update_callback |= NODE_CALLBACK_RUNS;
         return;
     case ACTOR_REPLACE_LOAD_NEW:
-        actor->target = advance_staged_entity_load(sprite, actor);
-        if (actor->target == NULL) {
+        actor->creature.target = load_and_replace_actor(sprite, actor);
+        if (actor->creature.target == NULL) {
             return;
         }
         body->action_timer = 0x10;
         body->action_phase++;
-        actor->target->facing = actor->facing;
-        model = actor->target;
+        actor->creature.target->creature.facing = actor->creature.facing;
+        model = actor->creature.target;
         model_sprite = NODE_HEADER(model)->sprite;
-        direction = VIEW_DIRECTION(model->facing);
+        direction = VIEW_DIRECTION(model->creature.facing);
         direction_frames = model_sprite->frameTable;
-        select_indirect_table_entry(model_sprite, direction_frames[direction], model_sprite->frame_index);
+        set_sprite_group_frame(model_sprite, direction_frames[direction], model_sprite->frame_index);
         model_sprite->flags &= ~SPRITE_FLIP_X;
     /* fallthrough */
     case ACTOR_REPLACE_FINISH:
         if (--body->action_timer > 0) {
             return;
         }
-        actor->target->facing = actor->action_param;
+        actor->creature.target->creature.facing = actor->creature.action_param;
         NODE_MARK_REMOVE(body);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        actor->pending_turn_updates = 0;
+        actor->creature.pending_turn_updates = 0;
         return;
     }
 }
@@ -2504,11 +2502,11 @@ void finish_flame_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFr
 }
 
 /*
- * Runs propagate_actor_action_flag and installs dispatch_flame_actions when it returns
+ * Runs check_grounded_and_enable_hover and installs dispatch_flame_actions when it returns
  * positive.
  */
-void finish_flame_action_flag(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    if (propagate_actor_action_flag(body, motion, sprite, actor) > 0) {
+void finish_flame_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (check_grounded_and_enable_hover(body, motion, sprite, actor) > 0) {
         body->action_callback.handler = dispatch_flame_actions;
     }
 }

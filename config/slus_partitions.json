@@ -158,8 +158,7 @@
         "func_8005C9D4",
         "func_8005C9F4",
         "func_8005CA1C",
-        "func_8005CA4C",
-        "func_8005CA70"
+        "func_8005CA4C"
       ],
       "parts": [
         {
@@ -179,6 +178,7 @@
         {
           "module": "sort_rank_81540",
           "functions": [
+            "func_8004AE3C",
             "func_8004AE98",
             "func_8004AFC8"
           ],
@@ -223,13 +223,565 @@
         {
           "module": "cd_command_state",
           "functions": [
+            "func_8003E140",
             "func_8003F52C",
-            "func_8003F534"
+            "func_8003F534",
+            "func_8003F5EC"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "audio_command_queue",
+          "functions": [
+            "func_80053DA8",
+            "func_800557BC"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "audio_dispatch_stream_request",
+          "functions": [
+            "func_80054AF0"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "start_or_stop_effect_voices",
+          "functions": [
+            "func_800555FC",
+            "func_80055604",
+            "func_80055730"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "key_off_finished_sound_voices",
+          "functions": [
+            "func_8005ACD0",
+            "func_8005B300"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "process_first_pending_sound_channel",
+          "functions": [
+            "func_80055CEC"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "reset_audio_status",
+          "functions": [
+            "func_80055990"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "jtbl_80057D20",
+          "functions": [
+            "func_8005C88C",
+            "func_8005C8EC"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "audio_initialize_resident_sequence",
+          "functions": [
+            "func_800587F8"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "audio_reset_and_release_sequence_banks",
+          "functions": [
+            "func_8005A420"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "audio_sequence_note_off",
+          "functions": [
+            "func_80057A48"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "handle_sequence_meta_event",
+          "functions": [
+            "func_80058E50",
+            "func_80058E64"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "read_sequence_data",
+          "functions": [
+            "func_80058A7C",
+            "func_80058AA8"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "sequence_hooks",
+          "functions": [
+            "func_80055E6C",
+            "func_80055E74",
+            "func_80055E7C",
+            "func_80056D3C"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "sequence_tempo",
+          "functions": [
+            "func_8005C808"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "set_channel_control_and_notify",
+          "functions": [
+            "func_8005848C"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "tick_sequences_and_service_voices",
+          "functions": [
+            "func_800584E4"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "enable_audio_timer_updates",
+          "functions": [
+            "func_8005A37C",
+            "func_8005A39C",
+            "func_8005A3A8"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "set_cd_audio_mix_mode",
+          "functions": [
+            "func_8005A3D4"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "set_volume_scale_by_selector",
+          "functions": [
+            "func_80053DCC",
+            "func_80053E14"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "gp_af3_pair",
+          "functions": [
+            "func_80044234",
+            "func_800445E0"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "reverb",
+          "functions": [
+            "func_8005B320",
+            "func_8005B3D8"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "shut_down_audio",
+          "functions": [
+            "func_800542A4",
+            "func_8005A4B8"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "command_words",
+          "functions": [
+            "func_8003F6D4"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "play_timed_animation_sequence",
+          "functions": [
+            "func_800530A4"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "update_color_fade_effect",
+          "functions": [
+            "func_80051F38"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "update_fade_in_out_effect",
+          "functions": [
+            "func_80051CA4"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "jtbl_800517CC",
+          "functions": [
+            "func_800517AC"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "update_staged_motion_effect",
+          "functions": [
+            "func_80051528"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "apply_actor_template_and_direction",
+          "functions": [
+            "func_800424E0"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "advance_timed_tagged_stream",
+          "functions": [
+            "func_8004CBFC"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "build_tinted_command_packet",
+          "functions": [
+            "func_8004D064"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "begin_sprite_resource_load",
+          "functions": [
+            "func_800499DC"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "table_counters_b1b_b1c",
+          "functions": [
+            "func_80048DCC",
+            "func_80048DE8"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "draw_linked_sprites",
+          "functions": [
+            "func_80047714"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "draw_lit_mesh",
+          "functions": [
+            "func_80046398"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "load_indexed_sprite_bundle",
+          "functions": [
+            "func_80048D00",
+            "func_80048D20",
+            "func_80048D40"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "load_variant_texture_set",
+          "functions": [
+            "func_80051500"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "select_sprite_entry",
+          "functions": [
+            "func_8003DB94",
+            "func_80048374"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "calc_item_value",
+          "functions": [
+            "func_8004A4C4",
+            "func_8004A618",
+            "func_8004A638"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "create_item_view_for_entry",
+          "functions": [
+            "func_8004B8BC"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "free_item_data_slot",
+          "functions": [
+            "func_8004A918"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "submit_item_description_or_fallback",
+          "functions": [
+            "func_80049490",
+            "func_800494FC"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "item_view_read",
+          "functions": [
+            "func_8004B634",
+            "func_8004B834"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "resolve_familiar_slot_value",
+          "functions": [
+            "func_80049280",
+            "func_8004928C"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "actor_selection_menu",
+          "functions": [
+            "func_8004F67C",
+            "func_8004F85C",
+            "func_8004FC68",
+            "func_8004FF00",
+            "func_800502E0"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "advance_index_with_directional_clamp",
+          "functions": [
+            "func_80049DE8"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "count_tagged_records",
+          "functions": [
+            "func_8004B4DC"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "display_icons",
+          "functions": [
+            "func_80049944",
+            "func_80049984"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "gauge_selection_menu",
+          "functions": [
+            "func_80050494",
+            "func_80050694",
+            "func_80050B7C"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "init_paired_packet_records",
+          "functions": [
+            "func_80049DC8"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "reset_six_object_leaf_records_second",
+          "functions": [
+            "func_80049E6C"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "node_lists",
+          "functions": [
+            "func_80040044",
+            "func_80040418",
+            "func_8004B4A8"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "optional_map_resource",
+          "functions": [
+            "func_80053C3C"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "run_dispatch_entry_callbacks",
+          "functions": [
+            "func_80040F00"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "build_entity_slot_snapshot",
+          "functions": [
+            "func_800422A8"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "create_node_with_optional_removal_counter",
+          "functions": [
+            "func_8004B3DC"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "initialize_hardware_and_game_state",
+          "functions": [
+            "func_8003D56C"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "load_resource_and_mirror_palette",
+          "functions": [
+            "func_80048568",
+            "func_80048590",
+            "func_800485B8"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "run_town_callbacks",
+          "functions": [
+            "func_80050F84",
+            "func_80050FA8"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "upload_image_tiles",
+          "functions": [
+            "func_80047AA4"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "advance_sprite_frame_sequence",
+          "functions": [
+            "func_800478B8"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "count_nonzero_word_prefix",
+          "functions": [
+            "func_80048F8C"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "build_positioned_text_glyphs",
+          "functions": [
+            "func_8004E264",
+            "func_8004E280"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "format_reversed_unsigned_decimal",
+          "functions": [
+            "func_8004E57C"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "get_glyph_vram_rectangle",
+          "functions": [
+            "func_8004D8F0"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "initialize_styled_glyph_rectangle",
+          "functions": [
+            "func_8004D9E0"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "text_display_lifetime",
+          "functions": [
+            "func_8004E994",
+            "func_8004E99C",
+            "func_8004E9C0",
+            "func_8004E9E4"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "build_reverse_indexed_chain",
+          "functions": [
+            "func_80049250"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "sprite_resource_slots",
+          "functions": [
+            "func_800479AC",
+            "func_80047A44",
+            "func_80047C60"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "sort_signed_words",
+          "functions": [
+            "func_8004AA34"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "trace_stub",
+          "functions": [
+            "func_80043FB8"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "word_operations",
+          "functions": [
+            "func_8003DB4C",
+            "func_8003DB6C",
+            "func_8003E12C"
           ],
           "source": "module"
         }
       ],
       "library": [
+        "func_8005CA70",
         "func_8005D6D8",
         "func_8005D704",
         "func_8005D798",
@@ -296,8 +848,119 @@
             "func_80048DA0"
           ],
           "source": "module"
+        },
+        {
+          "module": "jtbl_80057D20",
+          "functions": [
+            "func_8005C8B8",
+            "func_8005C918",
+            "func_8005C94C"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "sequence_tempo",
+          "functions": [
+            "func_8005C818"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "set_cd_audio_mix_mode",
+          "functions": [
+            "func_8005A3E0"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "reverb",
+          "functions": [
+            "func_8005B348"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "start_pending_selection",
+          "functions": [
+            "func_800542AC"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "copy_camera_position_from_object",
+          "functions": [
+            "func_8004D0C8",
+            "func_8004D110"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "upload_vram_row_and_cache",
+          "functions": [
+            "func_8003F7E4"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "free_item_data_slot",
+          "functions": [
+            "func_8004A8D8"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "get_item_label_and_text_style",
+          "functions": [
+            "func_8004AC18"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "gauge_selection_menu",
+          "functions": [
+            "func_80050F74"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "advance_timed_entity_motion",
+          "functions": [
+            "func_800419EC"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "load_scene_resource_and_clear_views",
+          "functions": [
+            "func_80040A88",
+            "func_80040B88"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "optional_map_resource",
+          "functions": [
+            "func_80053C6C",
+            "func_80053CA4"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "load_and_open_monster_status_display",
+          "functions": [
+            "func_800499BC"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "sprite_resource_slots",
+          "functions": [
+            "func_8004827C"
+          ],
+          "source": "module"
         }
-      ]
+      ],
+      "retired": "slus/code2"
     },
     {
       "id": "slus/code7",
@@ -317,6 +980,87 @@
           "module": "gp_shared_8152c",
           "functions": [
             "func_80047DB8"
+          ],
+          "source": "module"
+        }
+      ]
+    },
+    {
+      "id": "slus/code8",
+      "source": "src/code8.c",
+      "raw_sha256": "fd375c16a8a613a2fa1fd5eefec616604d45d40c20fbaf4baf4c553b38bbbd3c",
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "functions": [
+        "func_8004383C",
+        "func_80045310",
+        "func_800498EC",
+        "func_80049918",
+        "func_8004AA44",
+        "func_80053CD0",
+        "func_80055750",
+        "func_80055778",
+        "func_8005845C",
+        "func_8005C858"
+      ],
+      "parts": [
+        {
+          "module": "audio_command_queue",
+          "functions": [
+            "func_80055778"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "jtbl_80057D20",
+          "functions": [
+            "func_8005C858"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "set_channel_control_and_notify",
+          "functions": [
+            "func_8005845C"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "start_scaled_effect_voices",
+          "functions": [
+            "func_80055750"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "lookup_level_experience_threshold",
+          "functions": [
+            "func_8004383C"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "display_icons",
+          "functions": [
+            "func_800498EC",
+            "func_80049918"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "optional_map_resource",
+          "functions": [
+            "func_80053CD0"
+          ],
+          "source": "module"
+        },
+        {
+          "module": "sort_signed_words",
+          "functions": [
+            "func_8004AA44"
           ],
           "source": "module"
         }

@@ -25,7 +25,7 @@ void replay_actor_status_slots(ActorRecord *actor)
     slot_index = 0;
 
     for (; slot_index < 4; slot_index++) {
-        saved_slots[slot_index] = actor->status[slot_index];
+        saved_slots[slot_index] = actor->creature.status[slot_index];
         if (saved_slots[slot_index].type != 0) {
             take_status_slot_value(actor, saved_slots[slot_index].type);
         }
@@ -33,7 +33,7 @@ void replay_actor_status_slots(ActorRecord *actor)
 
     for (slot_index = 0; slot_index < 4; slot_index++) {
         if (saved_slots[slot_index].type != 0) {
-            set_or_clear_actor_status_slot(actor, saved_slots[slot_index].type, saved_slots[slot_index].value);
+            set_or_clear_actor_status_slot(actor, saved_slots[slot_index].type, saved_slots[slot_index].timer);
         }
     }
 

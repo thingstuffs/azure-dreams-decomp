@@ -2,7 +2,8 @@
 #include "frontend/libcard/interfaces.h"
 #include "frontend/libcard.h"
 
-/* Set the object's value, preserve its previous value, and reset its state. */
+/* Move the command panel's selection to selected_entry, keeping the previous one, and start a transition of 3
+ * frames. */
 void card_boot_begin_selected_value_transition(ObjectNodeHeader *panel, s32 selected_entry) {
     CardCommandPanelBody *state;
     s32 previous_value;

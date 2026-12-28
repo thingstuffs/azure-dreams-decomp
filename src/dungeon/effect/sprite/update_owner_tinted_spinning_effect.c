@@ -9,12 +9,12 @@
 
 
 /* Advance effect counters, motion, and rotation, and flag expiry when its timer exceeds the limit. */
-void update_owner_tinted_spinning_effect(OwnerTintedEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
+void update_timed_spinning_sprite(OwnerTintedEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     FacingTravelSpell *counter_state;
 
     counter_state = effect->owner;
-    counter_state->active_child_count++;
+    counter_state->child_updates++;
     effect->elapsed_ticks++;
     sprite->angle_z += 0x300;
 

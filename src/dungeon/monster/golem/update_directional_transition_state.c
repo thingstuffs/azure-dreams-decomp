@@ -16,8 +16,9 @@ enum GolemIdlePosePhase {
     GOLEM_IDLE_POSE_HOLD = 1, /* hold the pose until a button is pressed */
 };
 
-/* Updates directional animation and entity state when the transition flags allow. */
-void update_directional_transition_state(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite,
+/* After Golem's frames end, holds it in its alternate pose until a button is held without Select, then restores its
+ * behavior. */
+void update_golem_idle_pose(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite,
     ActorRecord *actor)
 {
     GameWork *scene_data = &g_game_work;
@@ -26,9 +27,9 @@ void update_directional_transition_state(ActorRecord *entity, ObjectPosition *po
     switch (state) {
     case GOLEM_IDLE_POSE_WAIT_FRAMES:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            sprite->frameTable = golem_alt_direction_frames;
+            sprite->frameTable = golem_sleep_direction_frames;
             select_sprite_entry(sprite,
-                golem_alt_direction_frames[NEAREST_DIRECTION(scene_data->view.camera_rotation.parts.viewAngle + actor->facing)], 0);
+                golem_sleep_direction_frames[NEAREST_DIRECTION(scene_data->view.camera_rotation.parts.viewAngle + actor->creature.facing)], 0);
             entity->action_phase++;
         }
         break;
@@ -45,7 +46,7 @@ void update_directional_transition_state(ActorRecord *entity, ObjectPosition *po
         if (!(scene_flags & PAD_SELECT) && (scene_flags & 0xFFFF)) {
             sprite->frameTable = golem_direction_frames;
             select_sprite_entry(sprite,
-                golem_direction_frames[NEAREST_DIRECTION(scene_data->view.camera_rotation.parts.viewAngle + actor->facing)], 0);
+                golem_direction_frames[NEAREST_DIRECTION(scene_data->view.camera_rotation.parts.viewAngle + actor->creature.facing)], 0);
             entity->action_callback.handler = update_golem_actor_behavior;
             entity->action_data.halves.high = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;

@@ -8,7 +8,7 @@
 
 /* ActorRecord.action_phase of the fade-in. */
 enum ActorFadeInPhase {
-    ACTOR_FADE_IN_BRIGHTEN = 0, /* bring the colour up in eight steps */
+    ACTOR_FADE_IN_BRIGHTEN = 0, /* set the neutral colour, then count eight ticks */
     ACTOR_FADE_IN_HOLD = 1, /* wait eight ticks more, then draw it solid */
 };
 

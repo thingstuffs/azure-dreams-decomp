@@ -28,12 +28,10 @@ DungeonItemEntry *get_selected_item_data(void);
 #include "sdk/abs.h"
 #include "dungeon/item/position.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-/* This data symbol has no shared-catalog address. */
 
 /* Unified external declarations, checked against their definitions and callers. */
 #include "engine/message.h"
 
-/* Functions defined in this file. */
 s32 get_element_advantage(u16 left_mask, u16 right_mask);
 s32 get_spell_range(s16 spell_id);
 

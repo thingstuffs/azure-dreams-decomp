@@ -5,7 +5,8 @@
 
 #include "town/menu/catalog_grid_data.h"
 
-/* Updates town object data according to the current state. */
+/* Run one frame of the change from the detail view back to the grid: turn the grid parts about Y and lay the grid out
+ * again at frame 12. */
 void animate_catalog_detail_to_grid(CatalogDisplay *display)
 {
     s32 object_index;
@@ -17,14 +18,14 @@ void animate_catalog_detail_to_grid(CatalogDisplay *display)
     case 8:
         for (object_index = 0x1C; object_index < 0x1E; object_index++) {
             object = catalog_display_node_slots[object_index];
-            initial_data = catalog_grid_layout[object_index - 0x1C].data;
+            initial_data = catalog_grid_layout[object_index - 0x1C].draw_commands;
             object->handler = initial_data;
         }
     /* fallthrough */
     case 9:
     case 10:
     case 11:
-        for (object_index = 0x1C; object_index < 0x62; object_index++) {
+        for (object_index = 0x1C; object_index < CATALOG_PART_COUNT; object_index++) {
             vector = catalog_display_node_slots[object_index]->vector;
             vector->position.rotation_y -= 0x100;
         }
@@ -36,7 +37,7 @@ void animate_catalog_detail_to_grid(CatalogDisplay *display)
     case 13:
     case 14:
     case 15:
-        for (object_index = 0x1C; object_index < 0x62; object_index++) {
+        for (object_index = 0x1C; object_index < CATALOG_PART_COUNT; object_index++) {
             vector = catalog_display_node_slots[object_index]->vector;
             vector->position.rotation_y -= 0x100;
         }

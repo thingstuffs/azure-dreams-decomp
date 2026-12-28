@@ -7,8 +7,8 @@
 #include "town/player/state.h"
 
 
-void init_timed_dispatch_action(TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
+void start_player_pick_up_animation(TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(pick_up_direction_frames, player, sprite);
-    player->action_callback = &update_entity_and_dispatch_timed_state;
+    player->action_callback = &slow_player_then_open_pending_item_menu;
     player->timer = 0xA;
 }

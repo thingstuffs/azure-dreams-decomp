@@ -7,7 +7,8 @@
 #include "town/scene/position_entries.h"
 
 
-// Dispatches a value and code with state-selected data, setting the state for codes other than 0x2D.
+// Returns the person's response from the initial or started table; anyone but the aunt switches later calls to the
+// started one.
 void *select_response_by_start_state(SceneObjectSet *set, s32 unused, s32 person_id) {
     void *selectedData;
 
@@ -19,5 +20,5 @@ void *select_response_by_start_state(SceneObjectSet *set, s32 unused, s32 person
     if (person_id != TOWN_PERSON_AUNT) {
         scene_dispatch_started = 1;
     }
-    return apply_entry_position(selectedData, scene_dispatch_context, set, person_id);
+    return update_entry_flags_and_get_response(selectedData, scene_dispatch_required_flags, set, person_id);
 }

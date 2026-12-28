@@ -4,7 +4,8 @@
 
 #include "engine/window/attached_message_window.h"
 
-/* Decreases value by 0x20, clamps it to 2, and updates the callback and data flag at the lower limit. */
+/* Lowers the window's X by 0x20; when it falls below 2 it stays at 2 and the parent is told that the window is
+ * closed. */
 void shrink_window_and_signal_linked_record(AttachedMessageWindowBody *window, ObjectPosition *position, SpriteFrameState *sprite) {
     position->x.w.i -= 0x20;
     if (position->x.w.i < 2) {

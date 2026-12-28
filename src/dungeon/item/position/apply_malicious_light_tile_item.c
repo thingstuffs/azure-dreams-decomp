@@ -30,7 +30,7 @@ s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry 
     CentralChildEffectState *placed_effect;
     DungeonFloorObjectPosition *entries;
 
-    if (actor == dungeon_actor_ring_anchor) {
+    if (actor == dungeon_player_actor) {
         ((PlayerRecord *)actor)->pending_item_action = item;
         begin_mode_selected_item_action(actor, &view_reference_entity, &reference_tile_object, actor);
         return 0;
@@ -38,12 +38,12 @@ s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry 
 
     sprite = NODE_HEADER(actor)->sprite;
     object_addr = create_central_and_child_effects(sprite->tile_x, sprite->tile_y,
-                                actor->ground_height, -1, item->subtype);
+                                actor->creature.ground_height, -1, item->subtype);
     if (object_addr != 0) {
         play_sound_if_enabled(0x60D);
         placed_effect = NODE_BODY(object_addr);
         entry_index = place_floor_trap_at_tile(sprite->tile_x, sprite->tile_y,
-                                    actor->ground_height, TRAP_ID_CHAOS, object_addr);
+                                    actor->creature.ground_height, TRAP_ID_CHAOS, object_addr);
         entries = dungeon_floor_object_positions;
         placed_effect->slot_index = entry_index;
         entries[entry_index].sprite_source = 0;
@@ -55,14 +55,14 @@ s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry 
             message_handle = expand_text_control_codes(malicious_light_after_item_name_text, message_handle);
             message_handle = append_entity_display_text(actor, message_handle);
             message_handle = expand_text_control_codes(malicious_light_period, message_handle);
-            message_handle = write_status_prefix_bytes(message_handle);
+            message_handle = append_sixteen_frame_wait(message_handle);
             clear_byte_and_advance(message_handle);
             display_text_with_fullwidth_adjustment(saved_handle);
         }
 
         display_formatted_context_message(malicious_light_follow_up_message);
         try_apply_confusion_status(actor, 0x100, 0x10);
-        cycle_map_cell_flags(sprite->tile_x, sprite->tile_y, 0x10);
+        set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, 0x10);
         clear_item_slot(item);
         counter_base = &g_dungeon_status;
         counter_base->activity_counts.parts.pending_action_count--;

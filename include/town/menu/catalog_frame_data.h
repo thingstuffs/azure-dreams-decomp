@@ -4,7 +4,7 @@
 #include "common.h"
 
 typedef struct CatalogFrameEntry {
-    void *value;
+    void *draw_commands;
     u16 x;
     u16 y;
 } CatalogFrameEntry;

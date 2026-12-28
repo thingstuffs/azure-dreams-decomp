@@ -4,19 +4,20 @@
 #include "town/player.h"
 #include "town/scene/flags.h"
 
-/* Looks up a response, applies the helper-result >= 10 override, then checks for a state fallback. */
-void *select_lookup_with_count_threshold(struct SceneObjectSet *set, s32 check_value, s32 selector) {
+/* Returns a fallback when the scene anchor's Z is below -47; else the Fur shop reply, overridden from floor 10 and by
+ * the entry's clear flag. */
+void *select_fur_shop_response_by_floor_ten(struct SceneObjectSet *set, s32 check_value, s32 selector) {
     void *response;
 
     if (check_table_result_below_minus_47() != 0) {
         return &scene_result_fallback;
     }
-    response = apply_entry_position(&fur_shop_count_threshold_response_entries, scene_override_context, set, selector);
+    response = update_entry_flags_and_get_response(&fur_shop_depth_ten_response_entries, fur_shop_override_required_flags, set, selector);
     if (get_deepest_floor() >= 10) {
         func_80019880();
-        response = &fur_shop_count_threshold_response;
+        response = &fur_shop_depth_ten_response;
     }
-    if (resolve_entry_flag(&fur_shop_count_threshold_response_entries, set, selector) != 0) {
+    if (resolve_entry_flag(&fur_shop_depth_ten_response_entries, set, selector) != 0) {
         response = select_response_by_deepest_floor(set, check_value, selector);
     }
     return response;

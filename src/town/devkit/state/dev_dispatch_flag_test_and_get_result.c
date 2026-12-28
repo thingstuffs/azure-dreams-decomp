@@ -24,6 +24,6 @@ s32 dev_dispatch_flag_test_and_get_result(void) {
     devkit_flag_test_result = test_result;
     callback_table->print(devkit_flag_test_location_format, devkit_flag_test_source_filename, 0xC9);
     dev_report_kind_mode_sno(test_data[0]);
-    func_80701298(devkit_flag_test_result, D_807009B4);
+    bind_scene_rows_by_index_and_remap_ids(devkit_flag_test_result, devkit_flag_test_setup_argument);
     return devkit_flag_test_result;
 }

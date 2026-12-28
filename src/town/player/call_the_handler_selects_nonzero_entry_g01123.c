@@ -6,7 +6,7 @@
 /* Call the handler when the record selects a nonzero entry. */
 void dispatch_selected_entry_if_nonzero(u8 **entries, TownPlayerRecord *player, SpriteFrameState *sprite) {
     if (entries[player->sprite_mode] != 0) {
-        forward_selected_entry_value(entries, player, sprite);
+        set_sprite_mode_direction_frames(entries, player, sprite);
     }
 }
 
@@ -29,7 +29,7 @@ void store_entry_and_set_frame(u8 *frames, TownPlayerRecord *player, SpriteFrame
 }
 
 /* Passes the selected nonzero table value to store_entry_and_set_frame. */
-void forward_selected_entry_value(u8 **entries, TownPlayerRecord *selector, SpriteFrameState *sprite) {
+void set_sprite_mode_direction_frames(u8 **entries, TownPlayerRecord *selector, SpriteFrameState *sprite) {
     u8 *frames = entries[selector->sprite_mode];
     if (frames != 0) {
         store_entry_and_set_frame(frames, selector, sprite);

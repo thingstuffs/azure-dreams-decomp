@@ -46,7 +46,7 @@ s16 check_adjacent_step_clear(u32 action_flags, SpriteFrameState *sprite, ActorR
     world_x = tile_origin(sprite->tile_x);
     world_y = tile_origin(sprite->tile_y);
     target_x = world_x + TILE_SIZE / 2;
-    height = actor->ground_height;
+    height = actor->creature.ground_height;
     target_y = world_y + TILE_SIZE / 2;
     if (check_diagonal_side_height(direction, target_x >> TILE_SHIFT, target_y >> TILE_SHIFT, height - height_offset) == 0) {
         return 0;
@@ -59,7 +59,7 @@ s16 check_adjacent_step_clear(u32 action_flags, SpriteFrameState *sprite, ActorR
     }
     if (sprite->room_index < 0) {
         room = find_active_rect_containing_point((sprite->tile_x + (u16)dir_step_x[direction]) & 0xFFFF, (sprite->tile_y + (u16)dir_step_y[direction]) & 0xFFFF);
-        if (room >= 0 && (dungeon_rooms[room].flags & ROOM_HOLY_BEAM) && !(actor->flags1C & ACTOR_PLAYER_SIDE)) {
+        if (room >= 0 && (dungeon_rooms[room].flags & ROOM_HOLY_BEAM) && !(actor->creature.state_flags & ACTOR_PLAYER_SIDE)) {
             return 0;
         }
     }
@@ -91,14 +91,14 @@ void step_actor_along_route(ActorRecord *body, ObjectPosition *unused_position, 
     tile_type = sprite->room_index;
     if (tile_type >= 0 && (dungeon_rooms[tile_type].flags & ROOM_HOLY_BEAM)) {
         select_actor_route_target(sprite, body->route_room, actor, &body->action_state_flags);
-    } else if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
+    } else if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
         select_actor_route_target(sprite, body->route_room, actor, &body->action_state_flags);
     }
     scan_result = 0;
     heading_offsets = actor_turn_angle_offsets;
     map_state = &reference_tile_object;
     for (; scan_result < 8; scan_result++) {
-        heading = actor->facing;
+        heading = actor->creature.facing;
         if (body->action_state_flags & ACTION_FACING_ROUNDED_UP) {
             heading_offset = heading_offsets[scan_result];
             next_heading = heading - heading_offset;
@@ -107,40 +107,40 @@ void step_actor_along_route(ActorRecord *body, ObjectPosition *unused_position, 
             next_heading = heading + heading_offset;
         }
         if (check_adjacent_step_clear(next_heading, sprite, actor, 0x20) > 0) {
-            actor->facing = next_heading;
-            actor->path_x[actor->movement_queue_state & PATH_LENGTH_MASK] = sprite->tile_x;
-            actor->path_y[actor->movement_queue_state & PATH_LENGTH_MASK] = sprite->tile_y;
-            actor->movement_queue_state++;
-            direction_index = FACING_DIRECTION(actor->facing);
+            actor->creature.facing = next_heading;
+            actor->creature.path_x[actor->creature.movement_queue_state & PATH_LENGTH_MASK] = sprite->tile_x;
+            actor->creature.path_y[actor->creature.movement_queue_state & PATH_LENGTH_MASK] = sprite->tile_y;
+            actor->creature.movement_queue_state++;
+            direction_index = FACING_DIRECTION(actor->creature.facing);
             sprite->tile_x += dir_step_x[direction_index];
             sprite->tile_y += dir_step_y[direction_index];
             break;
         }
         if (scan_result == 0 && (map_state->tile_x != sprite->tile_x || map_state->tile_y != sprite->tile_y)) {
-            if (check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+            if (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
     }
 
     if (scan_result >= 8) {
-        actor->movement_queue_state &= PATH_LENGTH_MASK;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         update_actor_status_and_mp(actor);
         return;
     }
-    actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     body->route_room = sprite->room_index;
-    actor->pending_turn_updates--;
+    actor->creature.pending_turn_updates--;
     g_dungeon_status.activity_counts.parts.pending_movement_count++;
-    if (actor->pending_turn_updates == 0) {
-        actor->movement_queue_state &= PATH_LENGTH_MASK;
+    if (actor->creature.pending_turn_updates == 0) {
+        actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
     scan_result = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-        actor->ground_height - HEIGHT_STEP);
+        actor->creature.ground_height - HEIGHT_STEP);
     if (scan_result < TERRAIN_NO_FLOOR) {
-        actor->ground_height = scan_result;
+        actor->creature.ground_height = scan_result;
     }
 }
 
@@ -156,15 +156,15 @@ s32 try_attack_target_tile(ActorRecord *body, ObjectPosition *position, SpriteFr
 
     object = body;
     actor = actor_ptr;
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
         target = sprite;
 
-        actor->flags14 |= ACTOR_CLASS_ENABLED;
-        actor->flags1C |= ACTOR_PLAYER_SIDE;
+        actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
+        actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
         target_actor = find_eligible_entry_at_coordinates(actor, target->tile_x, target->tile_y);
-        actor->flags14 &= ~ACTOR_CLASS_ENABLED;
-        actor->flags1C &= ~ACTOR_PLAYER_SIDE;
+        actor->creature.property_flags &= ~ACTOR_BASE_PLAYER_SIDE;
+        actor->creature.state_flags &= ~ACTOR_PLAYER_SIDE;
         global_flags = g_dungeon_status.flags;
         if (!(global_flags & TURN_ACTORS_CHOOSE)) {
             goto check_flag_8;
@@ -192,54 +192,55 @@ check_flag_8:
     object->action_phase = 0;
     object->action_callback.handler = 0;
     object->action_id = ACTOR_STATE_ATTACK;
-    actor->accuracy = ACCURACY_FULL;
+    actor->creature.accuracy = ACCURACY_FULL;
     action_mode = 0;
-    actor->attack_bonus = 0;
-    actor->flags14 |= ACTOR_CLASS_ENABLED;
-    actor->flags1C |= ACTOR_PLAYER_SIDE;
-    prepare_directional_attack(actor, target, actor->facing, action_mode, 0);
-    actor->flags14 &= ~ACTOR_CLASS_ENABLED;
-    actor->flags1C &= ~ACTOR_PLAYER_SIDE;
-    actor->pending_turn_updates--;
+    actor->creature.attack_bonus = 0;
+    actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
+    actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
+    prepare_directional_attack(actor, target, actor->creature.facing, action_mode, 0);
+    actor->creature.property_flags &= ~ACTOR_BASE_PLAYER_SIDE;
+    actor->creature.state_flags &= ~ACTOR_PLAYER_SIDE;
+    actor->creature.pending_turn_updates--;
     return 1;
 }
 
-/* Selects a target and updates the object's state before dispatching its action. */
-s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Picks a target as the player side would, tries to attack it if it is on the actor's own tile, else faces it, then
+ * steps along the route. */
+s32 choose_target_and_attack_or_step(ActorRecord *actor_arg, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *actor;
     SpriteFrameState *target;
     ActorRecord *found_entry;
     ActorRecord *target_entry;
 
     actor = actor_arg;
-    actor->flags14 |= ACTOR_CLASS_ENABLED;
-    actor->flags1C |= ACTOR_PLAYER_SIDE;
-    actor->target = choose_best_eligible_entry(sprite, actor, 4);
+    actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
+    actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
+    actor->creature.target = choose_nearest_target_actor(sprite, actor, 4);
 
-    actor->flags14 &= ~ACTOR_CLASS_ENABLED;
-    target_entry = actor->target;
-    actor->flags1C &= ~ACTOR_PLAYER_SIDE;
+    actor->creature.property_flags &= ~ACTOR_BASE_PLAYER_SIDE;
+    target_entry = actor->creature.target;
+    actor->creature.state_flags &= ~ACTOR_PLAYER_SIDE;
     if (target_entry != 0) {
         target = NODE_HEADER(target_entry)->sprite;
-        actor->flags14 |= ACTOR_CLASS_ENABLED;
-        actor->flags1C |= ACTOR_PLAYER_SIDE;
+        actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
+        actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
         found_entry = find_eligible_entry_at_coordinates(
             actor,
             sprite->tile_x,
             sprite->tile_y);
-        actor->flags14 &= ~ACTOR_CLASS_ENABLED;
-        actor->flags1C &= ~ACTOR_PLAYER_SIDE;
-        if (found_entry == actor->target) {
+        actor->creature.property_flags &= ~ACTOR_BASE_PLAYER_SIDE;
+        actor->creature.state_flags &= ~ACTOR_PLAYER_SIDE;
+        if (found_entry == actor->creature.target) {
             try_attack_target_tile(actor, position, sprite, actor);
             return 0;
         }
-        actor->facing = get_rounded_facing_and_rounding_flag(
+        actor->creature.facing = get_rounded_facing_and_rounding_flag(
             sprite->tile_x,
             sprite->tile_y,
             target->tile_x,
             target->tile_y,
             &actor->action_state_flags);
-        actor->action_flags |= ACTOR_ACTION_PENDING;
+        actor->creature.action_flags |= ACTOR_ACTION_PENDING;
     }
 
     step_actor_along_route(actor_arg, position, sprite, actor);

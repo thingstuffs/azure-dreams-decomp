@@ -15,7 +15,7 @@ void ease_reaction_position_to_target(TownObjectRecord *object, ObjectPosition *
 
     object->timer--;
     if (object->timer <= 0) {
-        apply_object_setup_and_update(object, position, sprite);
+        reset_person_animation_and_script_handler(object, position, sprite);
         position->x.w.i = object->origin_x;
         position->y.w.i = object->origin_y;
         position->z.w.i = 0;

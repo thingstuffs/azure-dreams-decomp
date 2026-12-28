@@ -5,6 +5,6 @@
 #include "shared/sprite_part_command.h"
 
 /* Resident selection-display record; consumers install its address. */
-extern SpritePartCommand card_selection_display_data[];
+extern SpritePartCommand menu_right_marker_commands[];
 
 #endif

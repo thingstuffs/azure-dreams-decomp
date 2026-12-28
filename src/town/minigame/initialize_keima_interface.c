@@ -34,12 +34,12 @@ typedef struct {
 
 
 /* Initializes the interface owner, widgets, and sprite objects. */
-s32 initialize_race_track_interface(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
+s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     s32 widget_index;
     KeimaExitState *widget_params;
     s32 sprite_index;
     void (*sprite_handler)();
-    SpriteFrameState *grid_sprite;
+    LitMeshSprite *mesh;
     ObjectNodeHeader *new_obj;
     SpriteFrameState *sprite_state;
     KeimaState *owner = 0;
@@ -47,7 +47,7 @@ s32 initialize_race_track_interface(s32 unused_0, s32 unused_1, s32 unused_2, s3
     KeimaExitState widget_init;
     Init40 panel_init;
     RaceTrackTimeLabels widget_data = race_track_time_row_labels[0];
-    s32 sprite_frames[8] = { 63, 64, 65, 66, 67, 67, 67, 67 };
+    s32 mesh_indices[8] = { 63, 64, 65, 66, 67, 67, 67, 67 };
     RaceTrackSpriteSources sprite_images = race_track_projected_sprite_source_pointers[0];
     ObjectNodeHeader *obj;
     SpriteFrameState *sprite;
@@ -89,15 +89,15 @@ s32 initialize_race_track_interface(s32 unused_0, s32 unused_1, s32 unused_2, s3
     panel_init.h16 = 0;
     do {
         panel_init.w8 = (0x80 << (index * 8)) & 0xFFFFFF;
-        panel_init.p4 = &owner->rec[index];
-        func_80021120(update_object_state_and_size, &panel_init);
+        panel_init.p4 = &owner->runner_positions[index];
+        func_80021120(update_race_track_marker, &panel_init);
         index--;
     } while (index >= 0);
 
     widget_init.x = 0x14;
-    widget_init.scale_y = 3;
+    widget_init.blend_mode = 3;
     widget_init.flags = 0;
-    widget_init.scale_x = 0x7C80;
+    widget_init.clut = 0x7C80;
     widget_init.color = COLOR_NEUTRAL;
     widget_init.phase = 0;
     widget_init.owner = owner;
@@ -126,8 +126,8 @@ s32 initialize_race_track_interface(s32 unused_0, s32 unused_1, s32 unused_2, s3
         text_buffer->chars[7] = 0;
         widget_init.y = index * 0xC + 0x14;
         widget_init.text = text_buffer->chars;
-        widget_init.value = &owner->times[index];
-        func_8002108C(format_inactive_entry_value, &widget_init);
+        widget_init.time = &owner->times[index];
+        func_8002108C(format_race_track_time_text, &widget_init);
     }
 
     sprite_index = 7;
@@ -138,13 +138,13 @@ s32 initialize_race_track_interface(s32 unused_0, s32 unused_1, s32 unused_2, s3
         obj = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
         if (obj != 0) {
             register_node(obj, draw_linked_lit_meshes);
-            grid_sprite = obj->sprite;
+            mesh = (LitMeshSprite *)obj->sprite;
             obj->update_callback = sprite_handler;
-            grid_sprite->color.word = COLOR_NEUTRAL;
-            grid_sprite->scale_x = (s16)sprite;
-            grid_sprite->scale_y = (s16)sprite;
-            grid_sprite->offset_x = (s16)sprite;
-            grid_sprite->source = sprite_frames[sprite_index];
+            mesh->color.word = COLOR_NEUTRAL;
+            mesh->scale[0] = (s16)sprite;
+            mesh->scale[1] = (s16)sprite;
+            mesh->scale[2] = (s16)sprite;
+            mesh->mesh_index = mesh_indices[sprite_index];
             obj->position->x.v = ((sprite_index >> 2) << 22) + 0x0FE00000;
             obj->position->y.v = ((sprite_index % 4) << 22) + 0x03E00000;
             obj->position->z.v = 0;
@@ -183,7 +183,7 @@ s32 initialize_race_track_interface(s32 unused_0, s32 unused_1, s32 unused_2, s3
             obj->position->x.v = WORLD_UNITS(0x1000);
             obj->position->y.v = (index << 22) + 0x04200000;
             child_data = NODE_BODY(obj);
-            obj->position->z.w.i = query_lowered_transform_position(obj->position);
+            obj->position->z.w.i = query_ground_height(obj->position);
             sprite->scale_x = sprite->scale_y = ONE;
             sprite_state = &reference_tile_object;
             sprite->animation_resource = sprite_state->animation_resource;
@@ -204,7 +204,7 @@ s32 initialize_race_track_interface(s32 unused_0, s32 unused_1, s32 unused_2, s3
         obj->position->x.v = WORLD_UNITS(0x1000);
         obj->position->y.v = WORLD_UNITS(0x3E0);
         child_data = NODE_BODY(obj);
-        template_page = query_lowered_transform_position(obj->position);
+        template_page = query_ground_height(obj->position);
         obj->position->z.w.i = template_page;
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->animation_resource = reference_tile_object.animation_resource;

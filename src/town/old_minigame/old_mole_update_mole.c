@@ -6,13 +6,9 @@
 #include "town/scene/animation.h"
 #include "town/data.h"
 #include "town/map/variant_data.h"
-#define AZ_FOREIGN_LOCAL_RAND_80071494
 #include "town/devkit/old_minigame_imports.h"
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
-#undef AZ_FOREIGN_LOCAL_RAND_80071494
-
-extern s32 rand_80071494(); /* rand_80071494 is rand(). It is declared without a prototype because the extra arguments some calls pass are needed to match. */
 
 /* A mole of the older mole game: moves it, then runs its ten states. */
 void old_mole_update_mole(TownObjectRecord *obj, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -38,37 +34,31 @@ void old_mole_update_mole(TownObjectRecord *obj, ObjectPosition *motion, SpriteF
     switch (obj->phase) {
     case MOLE_BEGIN:
     {
-        s32 state0_flag;
+        s32 duration;
+
         a1 = rand_80071494() & 0xF;
-        if (aux->count >= 25) {
+        if (aux->spawns_left >= 25) {
             a1 = rand_80071494() & 7;
-            a0 = a1 + 14;
-        } else {
-            if (aux->count >= 19) {
-                if (a1 < 3)
-                    goto state0_small;
-                state0_flag = a1 < 5;
-            } else if (aux->count >= 7) {
-                if (a1 < 4)
-                    goto state0_small;
-                state0_flag = a1 < 8;
-            } else {
-                if (a1 < 6) {
-state0_small:
-                    a1 = -rand_80071494() & 3;
-                    goto state0_finish;
-                }
-                state0_flag = a1 < 7;
+        } else if (aux->spawns_left >= 19) {
+            if (a1 < 3) {
+                a1 = -rand_80071494() & 3;
+            } else if (a1 < 5) {
+                a1 = (rand_80071494() % 23) + 44;
             }
-            a0 = a1 + 14;
-            if (state0_flag) {
-                a1 = (rand_80071494(a0, a1) % 23) + 44;
-state0_finish:
-                a0 = a1 + 14;
+        } else if (aux->spawns_left >= 7) {
+            if (a1 < 4) {
+                a1 = -rand_80071494() & 3;
+            } else if (a1 < 8) {
+                a1 = (rand_80071494() % 23) + 44;
             }
+        } else if (a1 < 6) {
+            a1 = -rand_80071494() & 3;
+        } else if (a1 < 7) {
+            a1 = (rand_80071494() % 23) + 44;
         }
-        obj->tail.falling.timer = a0;
-        obj->tail.falling.step_duration = a0;
+        duration = a1 + 14;
+        obj->tail.falling.timer = duration;
+        obj->tail.falling.step_duration = duration;
         motion->velocity_y.v = -0x400000 / (s16)obj->tail.falling.timer;
         if (obj->tail.falling.path < 2)
             sprite->flags |= SPRITE_FLIP_X;
@@ -160,7 +150,7 @@ state0_finish:
             obj->creation_argument.script = devkit_mole_empty_interaction_script;
             obj->tail.falling.flags |= MOLE_CAN_BE_HIT;
             func_8023FA58(obj, motion, falling_timed_object_collision_bounds);
-            aux->level++;
+            aux->moles_surfaced++;
         }
         if ((s16)obj->tail.falling.timer == 3) {
             sprite->frame_entry = falling_timed_object_frames;
@@ -259,7 +249,7 @@ state0_finish:
     advance_sprite_animation_and_textures_8003EA54(sprite);
     if ((obj->tail.falling.flags & MOLE_CAN_BE_HIT) && test_three_axis_box_overlap_80252550(falling_timed_object_collision_bounds, motion) != 0) {
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        obj->tail.falling.owner->value++;
+        obj->tail.falling.owner->score++;
         obj->tail.falling.flags &= 0xFFFF & ~MOLE_CAN_BE_HIT;
         sprite->frame_entry = falling_timed_object_frames;
         sprite->source = falling_timed_object_sprite_source[0];

@@ -3,7 +3,7 @@
 #include "town/scene/flags.h"
 
 /* Returns whether scene_update_state is neither 1 nor 5. */
-s32 is_global_flag_neither_one_nor_five(void) {
+s32 is_update_state_neither_one_nor_five(void) {
     s32 is_other;
 
     is_other = 0;

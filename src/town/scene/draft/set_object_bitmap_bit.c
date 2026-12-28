@@ -4,8 +4,8 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 
-/* Sets the indexed bit in the current object bitmap unless the index is zero. */
-void set_object_bitmap_bit(s32 bit_index) {
+/* Sets the town event flag of the given index; index 0 is ignored. */
+void set_event_flag_bit(s32 bit_index) {
     s32 word_index;
     TownResourceContext *context;
 

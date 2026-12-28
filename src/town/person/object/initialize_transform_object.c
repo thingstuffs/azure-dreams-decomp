@@ -10,7 +10,7 @@
 
 /* Initialize the object's handler and values from its configuration bytes. */
 void initialize_transform_object(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
-    NODE_HEADER(object)->update_callback = finalize_transform_object_or_callback;
+    NODE_HEADER(object)->update_callback = retire_person_or_run_state_callback;
     object->slot = object->variant;
     object->state_callback = transform_object_state_callbacks[((u8)(object->state_index))];
 }

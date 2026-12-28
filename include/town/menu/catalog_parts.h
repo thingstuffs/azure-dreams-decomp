@@ -6,7 +6,8 @@
 
 /* Slots 0 to 96 of the part table are display parts; the last one carries the selection cursor. */
 #define CATALOG_CURSOR_PART 97
+#define CATALOG_PART_COUNT 98
 
-extern ItemMenuPart *catalog_display_node_slots[98];
+extern ItemMenuPart *catalog_display_node_slots[CATALOG_PART_COUNT];
 
 #endif

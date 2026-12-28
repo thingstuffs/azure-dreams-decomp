@@ -3,10 +3,10 @@
 #include "town/devkit/state.h"
 
 /* Devkit page 2: pass the value through when idle, else set the redraw flag and rescan. */
-s32 handle_devkit_page_2_value(s32 carry_value) {
+s32 set_stage_bit_four_and_dispatch_page_two(s32 carry_value) {
     s32 result;
 
-    if (check_devkit_secondary_condition(2) == 0) {
+    if (test_page_flag_with_targets_clear(2) == 0) {
         set_devkit_flag_for_index(2);
         result = carry_value;
     } else {

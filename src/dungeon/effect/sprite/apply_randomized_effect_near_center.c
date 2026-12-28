@@ -12,7 +12,7 @@
 
 
 /* Apply a randomized effect to eligible targets within two tiles of the center. */
-void apply_randomized_effect_near_center(s16 center_x, s16 center_y, ActorRecord *source, s32 power) {
+void try_poison_nearby_actors(s16 center_x, s16 center_y, ActorRecord *source, s32 power) {
     s32 effect_code;
     s16 base_value;
     s32 effect_value;
@@ -21,7 +21,7 @@ void apply_randomized_effect_near_center(s16 center_x, s16 center_y, ActorRecord
     ActorRecord *target;
     SpriteFrameState *position;
 
-    target = dungeon_actor_ring_anchor;
+    target = dungeon_player_actor;
     base_value = ((u32)(power & 0xFF) >> 2) + 0x10;
     do {
         if (check_entity_interaction_compatibility(source, target) != 0) {
@@ -36,18 +36,18 @@ void apply_randomized_effect_near_center(s16 center_x, s16 center_y, ActorRecord
                     distance_y = 0 - distance_y;
                 }
                 if (distance_y < 3) {
-                    if (check_entity_eligibility(target) != 0) {
+                    if (check_actor_targetable(target) != 0) {
                         effect_value = base_value + (generate_random_value() & 3);
                         effect_code = 0x20;
                         if (current_spell_effect_variant == 0xFF) {
                             effect_code = 0xFF;
                         }
-                        try_apply_status_effect(target, effect_code, effect_value);
+                        try_apply_poison_effect(target, effect_code, effect_value);
                     }
                 }
             }
         }
-        target = NODE_BODY(target->next_actor_header);
-    } while (target != dungeon_actor_ring_anchor);
+        target = NODE_BODY(target->creature.next_actor_header);
+    } while (target != dungeon_player_actor);
 }
 

@@ -6,7 +6,7 @@
 #include "shared/sprite_frame_state.h"
 
 /* Directional entry-selection state inside a town object.
- * initialize_object_entries stores the list, counts it and selects output by heading. */
+ * set_direction_animations stores the list, counts it and selects output by heading. */
 
 
 #endif

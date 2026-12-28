@@ -90,7 +90,7 @@ TOWN_DOOR_ENGINE_READERS = (
      'c2981f60ca0aeafe3fc446c8dbc16f679b93ac59a33059f6fb2852d9a729d7f2'),
     ('Town door initializer, state handlers and map dispatch', 0x800A0668, 1404,
      '2d9cbf174783e20035ab0957d8253f569c3e1a8bec697d17c8760e1472d09a77'),
-    ('check_door_input_and_angle', 0x800A0F10, 140,
+    ('can_player_use_door', 0x800A0F10, 140,
      '4775a628d64f03caee2dd75031bb112bc40328f0c9b98944e71a8a6ad374cfe4'),
 )
 TOWN_SCENE_EXEC_READERS = (
@@ -145,7 +145,7 @@ TOWN_SCRIPT_EXEC_READERS = (
     ('script_set_variable_a', 0x80039FC0, 92, '1b4fc0f3157458d9a7cc06f99fa37f735d9e9132d0b21ff9b6ba36f45c600d20'),
     ('script_call_service', 0x80039DBC, 96, '372ab1435d18db88b86bcafe4607ac082e9c5f4d21667005f253f5f20ec48a2f'),
     ('set_script_text_pointer', 0x80034F88, 20, '2489ea703f8c4147724d421e1825070471c37087a3266f37c94c400493fe3887'),
-    ('start_cd_read', *START_CD_READ_WITNESS),
+    ('read_cd_data_and_wait', *START_CD_READ_WITNESS),
 )
 TOWN_CACHE_ENGINE_READERS = (
     ('initialize_town_resource_context', 0x8009D5C0, 380,
@@ -198,7 +198,7 @@ TOWN_CATALOG_EXEC_READERS = {
     'load_scene_texture_and_data': (
         0x80050ff4, 172, 'fcde2c94ba265c13c9fd847809308cf16d70f91dfb35623b44e134446cd570d7',
     ),
-    'load_scene_record': (
+    'load_scene_and_create_catalog_display': (
         0x800510a0, 60, 'c5846be4eabaf1907ec75ae0addee1caddc4eab75f0f6f942c40af7c143f4efd',
     ),
     'start_scene_load_task': (
@@ -238,7 +238,7 @@ TOWN_SETUP_DESCRIPTORS = (
     ('slus', 0x80080e28, 'main'),
     ('town', 0x800d1d54, 'town'),
     ('town', 0x800d1e7c, 'town'),
-    # queue_town_movie_and_load_resources reads the two movie setup assets.
+    # load_town_start_resources reads the two movie setup assets.
     ('slus', 0x80080ed0, 'town'),
     ('slus', 0x80080ed8, 'town'),
 )
@@ -308,7 +308,7 @@ TOWN_HOME_CACHE_EXEC_READERS = (
     TOWN_TRANSITION_READER,
     ('change_map_by_home_rank', 0x8003BA24, 60,
      '690c7a13b7e081592ddad7db28f25f9e09063a01ef9f712b2a9de58dd649d616'),
-    ('start_cd_read', *START_CD_READ_WITNESS),
+    ('read_cd_data_and_wait', *START_CD_READ_WITNESS),
 )
 TOWN_HOME_CACHE_ROOM = 3
 TOWN_HOME_CACHE_REQUEST_KEY = (1, 3, 0)
@@ -534,7 +534,7 @@ TRAINED_BALL_READERS = {
     'feed_actor_restore_mp': (
         0xc7f9c, 696, 'ba0f632eca2ec003df4d99f8d86d2c59d0644d6f7cee43141de3fb4181882f4b',
     ),
-    'find_slot_by_item_group': (
+    'find_ability_slot_by_group': (
         0xc0054, 116, '7e3d9610866e00a4866c004dd385b1bc5490c2c62be652b8dcb5cbb3fde09b83',
     ),
     'begin_actor_spell_action': (
@@ -571,7 +571,7 @@ EQUIPPED_FAMILIAR_READERS = {
     'process_dungeon_menu_selection': (
         0xab4b0, 2080, '71a462b1c45085b446d15efaeada08a11794f27bbd41a83dcf9ba15d9c053075',
     ),
-    'equip_item_and_update_status': (
+    'equip_or_remove_weapon': (
         0xb2b48, 876, 'ccc98f9f080175bf124f9aa7773b43b432639af6e3a41e93029123582d033257',
     ),
 }
@@ -939,7 +939,7 @@ def transfer_table(executable, volumes, categories, town=None, floor_module=None
                 raise ValueError('sound set descriptor has the wrong destination mode')
             result[SOUND_SET, index] = transfer(read(descriptor + 4), packed >> 23)
     if SOUND_STREAM in categories:
-        # select_sound_stream replaces only the destination before submitting a read.
+        # load_sound_stream_and_sound_set replaces only the destination before submitting a read.
         for index, address in enumerate(range(0x8006e704, 0x8006e7b4, 4)):
             descriptor = read(address)
             result[SOUND_STREAM, index] = transfer(read(descriptor + 4), read(descriptor) >> 23)
@@ -1095,7 +1095,7 @@ def town_script_scene_descriptors(read_town):
 
 
 def town_script_cache_descriptor(module, room, volumes, checked_slice):
-    """Check the resource size computed by the scene before start_cd_read rounds it."""
+    """Check the resource size computed by the scene before read_cd_data_and_wait rounds it."""
     record, buffer, module_digest, script_digest = TOWN_SCRIPT_CACHE_WITNESSES[room]
     check_reader(module, len(module), module_digest, f'Town room {room} scene module')
 
@@ -1257,7 +1257,7 @@ def read_town_module_descriptors(executable, volumes, categories, checked_slice)
     if TOWN_HOME_CACHE in categories:
         readers += TOWN_HOME_CACHE_EXEC_READERS
     elif TOWN_STAGED_CACHE in categories:
-        readers += (('start_cd_read', *START_CD_READ_WITNESS),)
+        readers += (('read_cd_data_and_wait', *START_CD_READ_WITNESS),)
     for name, address, size, expected in readers:
         check_reader(read(address, size), size, expected, name)
 

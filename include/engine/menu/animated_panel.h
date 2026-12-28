@@ -29,7 +29,7 @@ typedef struct AnimatedPanelElement {
 
 /* The panel builds the label background in a separate node body. */
 typedef struct {
-    u8 bytes[0x60];
+    u8 background_commands[0x60];
 } Template96;
 
 typedef struct AnimatedMenuPanelBody {

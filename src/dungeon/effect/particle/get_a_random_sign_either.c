@@ -18,8 +18,8 @@ s32 random_sign(void) {
     return sign;
 }
 
-void lift_particle_above_terrain_and_age(PointRecord *point, ObjectPosition *position) {
-    rectangle_effect_updated = 1;
+void fall_and_fade_rectangle_point(PointRecord *point, ObjectPosition *position) {
+    pulsing_orb_part_updated = 1;
     if (position->z.w.i < sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i + 2)) {
         position->z.v += 0x20000 + (rand() & 0xFFF);
     }
@@ -31,10 +31,10 @@ void lift_particle_above_terrain_and_age(PointRecord *point, ObjectPosition *pos
 
 /* Creates a linked particle at a jittered source offset with the supplied direction, color, and initial brightness. */
 void spawn_linked_effect_particle(ObjectNodeHeader *owner, s32 direction, s32 color, s32 brightness, s16 dx, s16 dy, s16 dz) {
-    ObjectNodeHeader *node = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, owner);
+    ObjectNodeHeader *node = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &owner->next);
     PointRecord *work;
     if (node != 0) {
-        node->update_callback = lift_particle_above_terrain_and_age;
+        node->update_callback = fall_and_fade_rectangle_point;
         /* BYTES: only the integer half of the source X is read, as an unsigned 16-bit value, as the original does. */
         (*(ParticleVector * *)&node->position)->x = owner->position->x.w.i + (rand() & 31) + (dx - 16);
         /* BYTES: only the integer half of the source Y is read, as an unsigned 16-bit value, as the original does. */

@@ -64,7 +64,7 @@ void initialize_building_scene_objects(u16 *draw_param) {
                 blit_tile_block_with_origin(0x38, 0xE, map_entry_kind_39_slot_16_overlay_tiles, draw_param);
             }
         }
-        event_table = town_building_events_by_kind;
+        event_table = town_building_quad_textures;
         event = entry_kind + event_table;
         if (event->texture_page != 0) {
             set_texture_quad_32_uv(event->texture_page, event->palette,
@@ -78,5 +78,5 @@ void initialize_building_scene_objects(u16 *draw_param) {
                       town_map_variants[row_index].slot_width, town_map_variants[row_index].slot_height,
                       &town_map_variants[row_index].position_entry);
     }
-    create_entry_builder_controller();
+    create_town_spawn_and_camera_controller();
 }

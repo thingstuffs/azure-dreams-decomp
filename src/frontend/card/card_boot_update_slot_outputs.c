@@ -28,6 +28,6 @@ void card_boot_update_slot_outputs(CardDevSlotMenu *panel, s32 *enabled, s32 *se
     } while (slot < 2);
 
     if (updated != 0) {
-        card_dev_update_slot_pair_rows(panel);
+        card_dev_refresh_slot_pair_display(panel);
     }
 }

@@ -34,7 +34,7 @@ void move_toward_offset_target(TownObjectRecord *object, ObjectPosition *positio
     if (frames_left <= 0) {
         position->x.v = target_x;
         position->y.v = target_y;
-        apply_object_setup_and_update(object, position, sprite);
+        reset_person_animation_and_script_handler(object, position, sprite);
         return;
     }
 

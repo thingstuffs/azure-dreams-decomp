@@ -9,7 +9,8 @@
 #include "town/person/mother_event_motion_g00670.h"
 #include "town/scene/motion.h"
 
-/* Count down when the object is ready and choose its next setup when the timer expires. */
+/* While no script runs and the player does not block the person, count down; then start orbiting or one other setup,
+ * picked at random. */
 void count_down_and_select_next_setup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     CollisionOverlap *state;
     s16 ticks_left;

@@ -6,11 +6,11 @@
 #include "town/player/state.h"
 #include "town/scene.h"
 
-/* Clears F_sbs34_pad15, conditionally sets the object's entry_flag and passes the object to process_checked_entry. */
-s32 process_entry_with_listed_flag(SceneObjectSet *set, s32 entry_index) {
+/* Clears F_sbs34_pad15, conditionally sets the object's entry_flag and passes the object to apply_choice_flag_if_entry_flagged. */
+s32 apply_flagged_choice_marking_current_or_pending_fountain(SceneObjectSet *set, s32 entry_index) {
     clear_script_flag_bit(F_sbs34_pad15);
-    if ((record_value_table_contains(5) != 0) || (town_pair_table_has_first(5) != 0)) {
+    if ((has_pending_building(5) != 0) || (is_building_in_slot_first_byte(5) != 0)) {
         set_script_flag_bit(set->entry_flag);
     }
-    return process_checked_entry(set, entry_index);
+    return apply_choice_flag_if_entry_flagged(set, entry_index);
 }

@@ -52,9 +52,9 @@ s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *effect, const
     scratch->translation.vx = point->x.w.i;
     scratch->translation.vy = point->y.w.i;
     scratch->translation.vz = point->z.w.i - (effect->half_height / 2);
-    scratch->input.vx = effect->extent;
-    scratch->input.vy = effect->extent;
-    scratch->input.vz = effect->extent;
+    scratch->scale.vx = effect->extent;
+    scratch->scale.vy = effect->extent;
+    scratch->scale.vz = effect->extent;
 
     scratch->work_vector.vx = effect->angle_x;
     scratch->work_vector.vy = effect->angle_y;
@@ -64,7 +64,7 @@ s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *effect, const
 
     rotation = &scratch->work_vector;
     RotMatrix(rotation, first_matrix);
-    scale = &scratch->input;
+    scale = &scratch->scale;
     ScaleMatrix(first_matrix, scale);
 
     scratch->work_vector.vx = -effect->angle_x;
@@ -75,7 +75,7 @@ s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *effect, const
     RotMatrix(rotation, second_matrix);
     ScaleMatrix(second_matrix, scale);
     PopMatrix();
-    draw_random_tinted_quad_pair(effect);
+    draw_random_tinted_triangle_outlines(effect);
 
     if (effect->extent == 0) {
         effect->finished = 1;

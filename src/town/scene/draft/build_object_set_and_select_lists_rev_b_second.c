@@ -8,13 +8,13 @@
 #include "town/data.h"
 
 /* Build object-set records and object-select lists, then report their counts and the CD-header count. */
-void build_object_set_and_select_lists_rev_b(SceneObjectSet *entries, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w)
+void build_object_set_and_select_lists_rev_b(FlagPairObjectSet *entries, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w)
 {
     TownSpawnEntry *p;
     TownSpawnEntry *next;
     TownSpawnEntry **pp;
     PackedResourceEntry *header;
-    SceneObjectSet *entry;
+    FlagPairObjectSet *entry;
     s32 index;
     s32 bank;
     s32 group;
@@ -31,9 +31,9 @@ void build_object_set_and_select_lists_rev_b(SceneObjectSet *entries, TownSpawnE
         bank = (entry->flags >> OBJECT_SET_BANK_SHIFT) & 1;
         if (town_scene_root->banks[bank][group].marked != 0 || bank != 0) {
             if (entry->cd_header != 0) {
-                choice = run_flag_test_callbacks(entry);
+                choice = find_first_zero_choice_predicate(entry);
                 entry->flags = (entry->flags & ~OBJECT_SET_CHOICE_MASK) | (choice & OBJECT_SET_CHOICE_MASK);
-                next = copy_records_with_control_bits(p, entry->choices.rows[choice].value, entry->flags, index);
+                next = copy_records_with_control_bits(p, entry->choices.rows[choice].spawn_entries, entry->flags, index);
                 if (next - 1 != p) {
                     get_or_init_masked_entry(rev_b_keyed_entry_table, entry);
                     entry->object_record = p;
@@ -47,13 +47,13 @@ void build_object_set_and_select_lists_rev_b(SceneObjectSet *entries, TownSpawnE
         index++;
     }
 
-    town_scene_root->services->assert_printf(object_count_trace_second_format, object_set_count_expression_second_label,
+    town_scene_root->services->assert_printf(object_count_trace_second_format, spawn_entry_count_expression_second_label,
         ((u8 *)p - (u8 *)ost_w) / sizeof(*p));
 
     previous_group = 0;
     pp = osel_w - 1;
     if (entries->flags != 0) {
-        SceneObjectSet *row = entries;
+        FlagPairObjectSet *row = entries;
 
         do {
             flags = row->flags;

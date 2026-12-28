@@ -12,8 +12,9 @@
 
 
 
-/* Run follow-up updates if the record value is unchanged and flag 0x80 is set. */
-void update_entity_countdown_transition(TownPlayerRecord *record_arg, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Handle interaction input; if the action did not change and square is held, stop the player and try to open the item
+ * menu. */
+void update_player_interactions_and_item_menu(TownPlayerRecord *record_arg, ObjectPosition *position, SpriteFrameState *sprite) {
     void *saved_action;
     GameWork *state_words;
 
@@ -25,7 +26,7 @@ void update_entity_countdown_transition(TownPlayerRecord *record_arg, ObjectPosi
         clear_object_velocity(position);
         sync_collision_motion_xyz(position);
         if (create_item_menu_unless_minigame(&NODE_HEADER(record_arg)->next) != 0) {
-            initialize_shared_scene_data(record_arg, position, sprite);
+            suspend_player_action(record_arg, position, sprite);
         }
     }
 }

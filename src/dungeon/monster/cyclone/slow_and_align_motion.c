@@ -13,23 +13,24 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 
-/* Slows directional motion, then aligns the entity to its tile and finishes the motion state. */
-void slow_and_align_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
+/* Runs the hit recoil: applies the HP change, starts defeat at zero HP, else slides the actor (only on screen),
+ * settles it on its tile and resumes its actions. */
+void update_cyclone_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s16 frames_left;
-    s32 velocity_or_entity;
+    ObjectNodeHeader *owner_node;
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
-        apply_clamped_actor_value_delta(entity);
+        apply_actor_hp_delta(entity);
         motion->velocity_x.v =
-            dir_step_x[FACING_DIRECTION(entity->movement_facing)] << 19;
+            dir_step_x[FACING_DIRECTION(entity->creature.movement_facing)] << 19;
         motion->velocity_y.v =
-            dir_step_y[FACING_DIRECTION(entity->movement_facing)] << 19;
+            dir_step_y[FACING_DIRECTION(entity->creature.movement_facing)] << 19;
         body->action_phase++;
 
-        if (entity->hp == 0) {
+        if (entity->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, cyclone_defeat_direction_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, cyclone_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -38,7 +39,7 @@ void slow_and_align_motion(ActorRecord *body, ObjectPosition *motion, SpriteFram
             return;
         }
         frames_left = -1;
-        if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             frames_left = 8;
         }
         body->action_timer = frames_left;
@@ -56,9 +57,9 @@ void slow_and_align_motion(ActorRecord *body, ObjectPosition *motion, SpriteFram
         if (body->action_timer != 0) {
             return;
         }
-        if (entity->hp == 0) {
+        if (entity->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, cyclone_defeat_direction_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, cyclone_defeat_direction_frames);
             return;
         } else {
             body->action_timer = 8;
@@ -81,9 +82,9 @@ void slow_and_align_motion(ActorRecord *body, ObjectPosition *motion, SpriteFram
         set_record_integer_tile_center(motion, sprite->tile_x,
             sprite->tile_y);
 
-        velocity_or_entity = (s32)g_dungeon_status.pending_display_owner;
-        if (velocity_or_entity == (s32)NODE_HEADER(entity)) {
-            g_dungeon_status.pending_display_owner = velocity_or_entity & ~DISPLAY_OWNER_BUSY;
+        owner_node = g_dungeon_status.pending_display_owner;
+        if (owner_node == NODE_HEADER(entity)) {
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
         body->action_callback.handler = dispatch_cyclone_actions;
     /* fallthrough */

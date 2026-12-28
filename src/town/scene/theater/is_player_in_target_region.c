@@ -7,7 +7,7 @@
 
 
 
-/* Invokes the object's callback with 1, then checks its position against the target region. */
+/* Returns whether the player's X is from 0x341 to 0x39F and the Y below 0x3F0. */
 s32 is_player_in_target_region(void) {
     TownPositionState *position;
     s32 x;

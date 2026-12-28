@@ -7,8 +7,9 @@
 Verified by reading `build_dungeon_floor`, `setup_dungeon_floor_encounters`
 and `load_dungeon_layout` in
 [`generate.c`](../../../src/dungeon/level/generate.c).
-Setup chooses a saved/revised seed or combines two `rand()` results with a
-game-work value. It seeds both RNG interfaces, clears floor item/object
+After a tower save, setup adds to the saved seed the first random number drawn
+from it, so one save always gives the same next floor. A recording brings its own
+seed. Otherwise setup combines two `rand()` results with the frame counter. It seeds both RNG interfaces, clears floor item/object
 records, and selects floor encounters. A nonzero encounter code chooses a
 track configuration, optional fixed layout and callback list. Otherwise it
 loads a terrain resource and repeatedly clears/regenerates the layout until
@@ -22,10 +23,42 @@ grid. Item/object marker 99 selects loaded-content flags. Fixed content and
 procedural generation therefore have different data paths; the procedural
 rules below are not claims about every tutorial/event map.
 
+## Floors that are not left to chance
+
+Verified by reading `setup_dungeon_floor_encounters` in
+[`generate.c`](../../../src/dungeon/level/generate.c). This is about the first tower
+only.
+
+| Floor | When | What it is |
+| --- | --- | --- |
+| 1 | first visit | one prepared map, the guided start |
+| 1 | later visits | one of four prepared maps, `3 + (random & 3)` |
+| 2 | first visit | an ordinary floor |
+| 2 | later visits | always the same prepared map, without wild monsters |
+| 31 | until Koh has met Beldo there | laid out by chance, but Beldo is the only monster |
+| 40 | always | one prepared map without wild monsters |
+
+After the ending, floor 2 also holds the way into the second tower, at tile (8,8),
+if Koh carries its key (`try_add_second_tower_entry`).
+
+Floor 40 has the last battle until the ending has been seen. Later the hall is
+empty and other music plays. What the battle decides about Kewne is told in
+[Familiars](familiars.md#kewnes-last-choice).
+
+**A way out that nobody can use.** The prepared maps can carry a third kind of
+marker, `FLOOR_MARKER_WAY_OUT`, which
+[leads out of the tower](../../../src/dungeon/player/position/begin_special_tile_transition.c).
+On two of the maps of floor 1 it was looked for in a PC build made from this
+source, not on a console or in an emulator. On one its tile is blocked, on the other
+a closed door keeps Koh one row short of it. With the block taken away by hand it
+still works: Yes and No appear without a question, and Yes brings Koh home with all
+items. So it looks like a leftover that was locked away and not removed (inferred).
+The other maps were not looked at.
+
 ## Room layout and terrain
 
 Verified by reading `generate_floor_layout`, `fill_region_with_random_patches`
-and `update_region_until_complete` in
+and `generate_room_until_connected` in
 [`generate.c`](../../../src/dungeon/level/generate.c).
 The procedural algorithm partitions a 64-tile coordinate space into 2, 3 or
 4 columns and independently 2, 3 or 4 rows. Each dimension's roll chooses 2
@@ -42,7 +75,7 @@ room placement; it and a layout with fewer than two rooms both give
 
 Room terrain is first filled, then patched with raised/lowered rectangles
 and surrounded by a border. The number of patch attempts is approximately
-`(width + height) / 4`; before floor 5 it uses `/16`. Random patch dimensions
+`(width + height) / 4`; with fewer than five rooms it uses `/ 16`. Random patch dimensions
 can be nonpositive, so an attempt need not alter tiles. A room feature is
 chosen, traversal is checked, and failed room layouts retry.
 
@@ -85,8 +118,9 @@ On a floor without a loaded layout, the routine places one elevator on a free
 spawn tile. It then goes on only while `(random & 0x3f) == 0`, up to four
 elevators. Measured with the seeds named above: two elevators on about 1 in 66
 floors, three on about 1 in 4,000 and four on about 1 in 930,000 (18 floors, for
-example seed 1951290190). The routine tests nothing else except that it leaves
-out floor 40 outside the second tower. A loaded layout brings its own markers;
+example seed 1951290190). The routine draws again when the tile already holds an
+item or a floor object, and it leaves out floor 40 outside the second tower. It
+tests nothing else. A loaded layout brings its own markers;
 how many each layout has was not counted here.
 
 Independent draws would give four elevators once in 262,144 floors. The draws are
@@ -99,7 +133,7 @@ tile is refused, the distance changes and the count is close to 16 again.
 ## Connecting rooms
 
 Verified by reading `connect_rooms_with_corridor`,
-`choose_next_step_toward_destination`, `carve_corridor_toward_destination`
+`carve_corridor_and_count_steps`, `carve_corridor_toward_destination`
 and the link loop in `generate_floor_layout`, all in
 [`generate.c`](../../../src/dungeon/level/generate.c).
 The generator chooses a starting slot and cardinal direction, searches outward
@@ -143,7 +177,7 @@ can request level 100 and leave the capped leveling loop running:
 [B016S](../../BUGS.md#spawning-monsters-past-level-99).
 
 [`select_dungeon_spawn_tile`](../../../src/dungeon/actor/entity_spawn_load.c)
-tries 256 random room tiles, filtering tile mask `0xf720`, then scans the
+tries up to 256 random room tiles, filtering tile mask `0xf720`, then scans the
 interior coordinates 1..62. If neither path succeeds it can retain valid
 input coordinates or fall back to (1,1). This fallback is another reason not
 to infer that every caller receives a newly proven free tile.

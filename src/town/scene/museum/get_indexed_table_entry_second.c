@@ -8,13 +8,14 @@
 #include "town/player.h"
 
 
-/* Set the active data pointer and process entries for the two checks for index 7. */
+/* Selects middle_spawn_offsets and sets F_sbs36_pad08 if building 7 is pending on a lot, and F_sbs36_pad07 if
+ * it stands on one. */
 void install_table_and_test_entries(void) {
-    scene_active_component_values = scene_first_component_values;
-    if (record_value_table_contains(7) != 0) {
+    scene_active_component_values = middle_spawn_offsets;
+    if (has_pending_building(7) != 0) {
         set_script_flag_bit(F_sbs36_pad08);
     }
-    if (town_pair_table_has_first(7) != 0) {
+    if (is_building_in_slot_first_byte(7) != 0) {
         set_script_flag_bit(F_sbs36_pad07);
     }
 }

@@ -23,7 +23,7 @@ void update_familiar_deployment_overlay(FamiliarDeploymentOverlayBody *body, Obj
     u8 dimmed_brightness;
     u8 brightness;
 
-    step_actor_animation(sprite_data, body->animation_index + 2);
+    step_actor_animation(sprite_data, body->overlay_variant + 2);
     if (reference_tile_object.flags & SPRITE_FLIP_X) {
         sprite_data->flags |= SPRITE_FLIP_X;
     } else {
@@ -40,7 +40,7 @@ void update_familiar_deployment_overlay(FamiliarDeploymentOverlayBody *body, Obj
         }
         return;
     case DEPLOY_OVERLAY_WAIT_SAVE:
-        if (body->animation_index == 0) {
+        if (body->overlay_variant == 0) {
             brightness = sprite_data->color.c.r;
             if (brightness >= 0x81U) {
                 dimmed_brightness = brightness - 8;
@@ -52,7 +52,7 @@ void update_familiar_deployment_overlay(FamiliarDeploymentOverlayBody *body, Obj
         if (body->owner_sprite->frameTable != familiar_save_frames) {
             return;
         }
-        if (body->animation_index == 0) {
+        if (body->overlay_variant == 0) {
             scale_or_ticks = 8;
             body->ticks_left = scale_or_ticks; body->mode++;
             return;

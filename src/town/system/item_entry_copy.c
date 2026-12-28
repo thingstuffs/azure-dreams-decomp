@@ -18,7 +18,7 @@
 
 
 /* Copies an item into a slot and creates a saved actor record for ITEM_KIND_FAMILIAR entries. */
-static void *copy_item_entry_to_slot(s32 slot_index, const DungeonItemEntry *source_entry) {
+static void *add_item_and_create_familiar_record(s32 slot_index, const DungeonItemEntry *source_entry) {
     s32 record_index;
     GameState *state;
     DungeonItemEntry *entry;
@@ -38,7 +38,7 @@ static void *copy_item_entry_to_slot(s32 slot_index, const DungeonItemEntry *sou
         build_entity_slot_snapshot(record_buffer, &town_actor_scratch);
         record_index = find_first_vacant_record(GAME_STATE->item_monsters, 0x14);
         GAME_STATE->item_monsters[record_index] = *record_buffer;
-        __builtin_memcpy(GAME_STATE->item_monsters[record_index].name, get_mode_table_entry(entry->subtype),
+        __builtin_memcpy(GAME_STATE->item_monsters[record_index].name, get_default_creature_name(entry->subtype),
                          CREATURE_DEFAULT_NAME_SIZE);
         entry->flags = (entry->flags & ~(FAMILIAR_RECORD_MASK | ITEM_IN_USE)) | record_index;
     }
@@ -62,7 +62,7 @@ void *set_item_w0(s8 item_id, s8 item_kind, s8 amount, s8 flags) {
         item.kind = item_kind;
         item.amount = amount;
         item.flags = flags;
-        result = copy_item_entry_to_slot(slot, &item);
+        result = add_item_and_create_familiar_record(slot, &item);
     }
     return result;
 }

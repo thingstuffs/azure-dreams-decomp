@@ -6,7 +6,7 @@
 
 
 /* Registers a recognized sequence header in the first free slot, returning its index or -1 on failure. */
-s16 allocate_sequence_bank_slot(SequenceData *header, s32 sequence_id)
+s16 claim_free_sequence_slot(SequenceData *header, s32 sequence_id)
 {
     u32 magic = header->identifier;
     SoundSequenceSlot *slot;
@@ -20,9 +20,9 @@ s16 allocate_sequence_bank_slot(SequenceData *header, s32 sequence_id)
     free_id = -1;
     slot = audio_sequence_slots;
     while (slot_index < 8) {
-        if (slot->sequence_id == free_id) {
+        if (slot->bank_slot == free_id) {
             slot->data = header;
-            slot->sequence_id = sequence_id;
+            slot->bank_slot = sequence_id;
             slot->state = SEQUENCE_SLOT_LOADED;
             return slot_index;
         }

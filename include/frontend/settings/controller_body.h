@@ -46,7 +46,7 @@ enum TitleState {
     TITLE_CHOSEN = 32,       /* the chosen entry blinks, then it is done */
     TITLE_CLOSE = 253,
     TITLE_START_DEMO = 254,  /* nobody chose for 1800 ticks */
-    TITLE_DONE = 255         /* the next scene is asked for */
+    TITLE_DONE = 255         /* nothing more is done; reached after a scene is asked for, also when the chosen entry cannot be started */
 };
 
 /* The title screen with its menu of three items. After 1,800 ticks without input it starts a demo. */

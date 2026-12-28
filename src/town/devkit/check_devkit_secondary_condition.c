@@ -3,7 +3,7 @@
 #include "town/data.h"
 
 /* Returns whether the indexed secondary check passes while both primary checks fail. */
-s32 check_devkit_secondary_condition(s32 value_index) {
+s32 test_page_flag_with_targets_clear(s32 value_index) {
     s16 *primary_values;
     s32 passes;
 

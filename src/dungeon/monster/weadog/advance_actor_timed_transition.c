@@ -10,21 +10,22 @@
 #include "dungeon/actor/state_ids.h"
 
 
-/* Advance a timed entity state transition, clearing motion and updating its handler. */
-void advance_actor_timed_transition(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity_data) {
+/* Apply the monster's pending HP change with no recoil movement; at 0 HP start its defeat, otherwise settle it on its
+ * tile and hand back to its behavior. */
+void update_weadog_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity_data) {
     s32 timer_signed;
     s32 timer_unsigned;
     s32 timer_init;
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_IN_PLACE_HIT:
-        apply_clamped_actor_value_delta(entity_data);
+        apply_actor_hp_delta(entity_data);
         motion->velocity_x.v = motion->velocity_y.v = 0;
         body->action_phase++;
 
-        if (entity_data->hp == 0) {
+        if (entity_data->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, 0);
+            begin_actor_defeat_with_frames(body, motion, sprite, 0);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -34,7 +35,7 @@ void advance_actor_timed_transition(ActorRecord *body, ObjectPosition *motion, S
         }
 
         timer_init = -1;
-        if (entity_data->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (entity_data->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             timer_init = 8;
         }
         body->action_timer = timer_init;
@@ -51,9 +52,9 @@ void advance_actor_timed_transition(ActorRecord *body, ObjectPosition *motion, S
         if (body->action_timer != 0) {
             return;
         }
-        if (entity_data->hp == 0) {
+        if (entity_data->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, 0);
+            begin_actor_defeat_with_frames(body, motion, sprite, 0);
             return;
         }
         body->action_timer = 1;
@@ -69,7 +70,7 @@ void advance_actor_timed_transition(ActorRecord *body, ObjectPosition *motion, S
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity_data)) {
-            *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
         }
         body->action_callback.handler = dispatch_monster_actions_with_special;
 

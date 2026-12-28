@@ -25,7 +25,7 @@ ObjectNodeHeader *create_deferred_resource_transition_task(s16 mode, s16 lookup_
         }
         payload->resource = resource;
         payload->state = mode;
-        payload->slot_argument = lookup_id;
+        payload->fade_frames = lookup_id;
         payload->load_or_dispatch = handler;
     }
     return task;

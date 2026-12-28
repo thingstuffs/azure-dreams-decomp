@@ -15,7 +15,7 @@ void populate_spell_display_row(ActorAbility *ability, ItemMenuPart **parts, s32
     SpellDefinition *entry = &spell_definitions[ability->id];
 
     set_display_entry_text_and_position(parts[row_index + 8], entry->normal_name, 0, 0x58, text_y);
-    set_storage_entry_text(parts[row_index + 11], build_encoded_display_sequence(ability->effective_level, text_buffer), 0, 0xA0, text_y);
+    set_menu_part_text_at(parts[row_index + 11], format_ability_level_text(ability->effective_level, text_buffer), 0, 0xA0, text_y);
     icon_id = get_low_flag_priority(entry->element_flags);
     parts[row_index + 14]->handler = test_spell_element_pattern(ability->id) != 0 ? lookup_patterned_display_icon(icon_id) : lookup_unpatterned_display_icon(icon_id);
     parts[row_index + 14]->position->x = -0x30;

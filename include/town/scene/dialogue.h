@@ -1,6 +1,8 @@
 #ifndef TOWN_SCENE_DIALOGUE_H
 #define TOWN_SCENE_DIALOGUE_H
-/* Prototypes of the functions defined in src/town/scene/dialogue/. */
+struct SpriteFrameState;
+struct ObjectPosition;
+/* Declarations for the scene dialogue and messages, with some routines of the old minigame program. */
 
 #include "common.h"
 
@@ -19,16 +21,16 @@ u8 *append_string(u8 *dst, u8 *src);
 
 /* old_slots_draw_pay_lines.c */
 struct PairedIndicators;
-s32 old_slots_draw_pay_lines(struct PairedIndicators *indicators);
+s32 old_slots_draw_pay_lines(struct PairedIndicators *indicators, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 /* copy_string.c */
 u8 *copy_string(u8 *destination, const char *source);
 
 /* start_event_message.c */
-s32 start_event_message(void);
+s32 reserve_event_sequence_and_advance(void);
 
 /* install_scene_handler_and_close_dialogue.c */
-s32 install_scene_handler_and_close_dialogue(void);
+s32 install_bar_script_and_reserve_sequence(void);
 
 /* install_scene_handler_and_close_dialogue_second.c */
 void *select_response_if_entry_flag_set(struct SceneObjectSet *set, s32 unused, s32 mode);
@@ -43,7 +45,7 @@ s32 reserve_town_seq_when_sbs32_pad08_clear(void);
 void *select_dialogue_with_flag_override(struct SceneObjectSet *set, s32 check_value, s32 selector);
 
 /* select_text_by_current_message.c */
-u8 *select_text_by_current_message(void);
+u8 *select_monster_hut_capacity_text(void);
 
 /* select_next_dialogue_line.c */
 s8 *select_next_dialogue_line(void);
@@ -52,12 +54,12 @@ s8 *select_next_dialogue_line(void);
 char *select_message_text_marking_pad08(s32 unused_0, s32 unused_1, s32 person_id);
 
 /* process_entry_or_start_message.c */
-s32 process_entry_or_start_message(struct SceneObjectSet *set, s32 entry_index);
+s32 apply_flagged_choice_or_reserve_sequence(struct SceneObjectSet *set, s32 entry_index);
 
 
 /* The shop registration uses the same record array for each initializer. */
-struct DungeonItemEntry *copy_packed_text_to_entries(struct DungeonItemEntry *entries);
-struct DungeonItemEntry *copy_packed_text_to_entries_alt(struct DungeonItemEntry *entries);
+struct DungeonItemEntry *build_three_meal_entries(struct DungeonItemEntry *entries);
+struct DungeonItemEntry *init_restaurant_meal_entries_16_to_18(struct DungeonItemEntry *entries);
 
 extern u8 monster_hut_capacity_message[];
 extern s8 home_storage_room_response[];

@@ -41,11 +41,11 @@ void old_tako_update_projectile(RisingEffectObject *obj, ObjectPosition *state_h
     SpriteColor *money;
     s32 delta;
 
-    root = obj->root;
+    root = obj->thrower;
     root->flags |= TAKO_TARGET_SHOT_ALIVE;
-    root_obj = root->score;
+    root_obj = root->parent;
 
-    if (root->progress == 9) {
+    if (root->deflect_count == 9) {
         if (obj->mode == TAKO_SHOT_FLIGHT && state_held->x.v <= 0x04DFFFFF) {
             switch (root->column) {
             case 0:
@@ -80,7 +80,7 @@ void old_tako_update_projectile(RisingEffectObject *obj, ObjectPosition *state_h
             break;
         }
         SD_Call_80058F88(0x518);
-        root->score->completed++;
+        root->parent->shots_launched++;
         obj->mode = TAKO_SHOT_FLIGHT;
         incoming->flags &= ~SPRITE_HIDDEN;
         break;
@@ -114,17 +114,17 @@ void old_tako_update_projectile(RisingEffectObject *obj, ObjectPosition *state_h
             break;
         }
 
-        kind = root_obj->counter - 3;
+        kind = root_obj->press_ticks - 3;
         if (kind < 3U) {
             SD_Call_80058F88(0x513);
             obj->velocity_x = 0x180000;
             obj->mode = TAKO_SHOT_DEFLECTED;
             obj->flags |= TAKO_SHOT_ANSWERED;
-            data1 = root->score;
-            root->progress++;
+            data1 = root->parent;
+            root->deflect_count++;
             data1->score += 2;
-            if (root->progress == 10) {
-                data1 = root->score;
+            if (root->deflect_count == 10) {
+                data1 = root->parent;
                 data1->score += 10;
             }
             break;
@@ -135,7 +135,7 @@ void old_tako_update_projectile(RisingEffectObject *obj, ObjectPosition *state_h
 
         SD_Call_80058F88(0x510);
         obj->flags |= TAKO_SHOT_ANSWERED;
-        spawn_data = root->score;
+        spawn_data = root->parent;
         count = 1;
         spawn_data->score++;
         scale = ONE;

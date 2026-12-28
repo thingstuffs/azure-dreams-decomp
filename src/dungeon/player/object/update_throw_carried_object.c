@@ -22,7 +22,8 @@
 
 
 
-/* Advances an actor's action state, updating linked-object flags and directional animation. */
+/* Runs the player's throw: jumps, throws the carried object if the path allows, lands, then ends the turn's action
+ * and gives back control, with or without the object. */
 void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *entity) {
     s32 direction;
     s16 action_result;
@@ -36,7 +37,7 @@ void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, S
         motion->velocity_z.v = WORLD_UNITS(-22);
         init_anim->frameTable = player_throw_frame_set;
 
-        init_entry = VIEW_DIRECTION(entity->facing);
+        init_entry = VIEW_DIRECTION(entity->creature.facing);
         set_sprite_animation_frame(init_anim, player_throw_frame_set[init_entry], 0, 1);
         player->actor.action_phase++;
         return;
@@ -47,21 +48,21 @@ void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, S
             return;
         }
 
-        action_result = measure_directional_stopping_distance(entity->facing, motion, animation, 8);
+        action_result = measure_distance_and_check_barong_catch(entity->creature.facing, motion, animation, 8);
         if (action_result == 0) {
             player->actor.action_phase++;
             return;
         }
-        player->carried_or_pushed_object->flags1C |= ACTOR_THROW_ACTIVE;
-        player->carried_or_pushed_object->action_param = action_result;
-        player->carried_or_pushed_object->accuracy = 0x78;
-        player->carried_or_pushed_object->attack_bonus = 2;
-        entity->flags1C &= ~ACTOR_CARRYING;
+        player->carried_or_pushed_object->creature.state_flags |= ACTOR_THROW_ACTIVE;
+        player->carried_or_pushed_object->creature.action_param = action_result;
+        player->carried_or_pushed_object->creature.accuracy = 0x78;
+        player->carried_or_pushed_object->creature.attack_bonus = 2;
+        entity->creature.state_flags &= ~ACTOR_CARRYING;
         saved_held_item_word = *(s32 *)&held_item_record;
-        *(s32 *)&held_item_record = 0;
+        CLEAR_ITEM_ENTRY(&held_item_record);
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         animation->frameTable = player_jump_frame_set;
-        set_sprite_animation_frame(animation, player_jump_frame_set[VIEW_DIRECTION(entity->facing)], 5, 1);
+        set_sprite_animation_frame(animation, player_jump_frame_set[VIEW_DIRECTION(entity->creature.facing)], 5, 1);
         player->actor.action_phase++;
         return;
 
@@ -75,13 +76,13 @@ void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, S
             }
             motion->velocity_z.v = 0;
             next_anim = animation;
-            if (entity->flags1C & ACTOR_CARRYING) {
+            if (entity->creature.state_flags & ACTOR_CARRYING) {
                 player->actor.action_phase++;
                 return;
             }
             next_anim->frameTable = player_throw_followup_frames;
 
-            next_entry = VIEW_DIRECTION(entity->facing);
+            next_entry = VIEW_DIRECTION(entity->creature.facing);
             set_sprite_animation_frame(next_anim, player_throw_followup_frames[next_entry], 0, 1);
             player->actor.action_phase++;
             return;
@@ -92,16 +93,16 @@ void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, S
             return;
         }
         g_dungeon_status.flags |= TURN_PLAYER_ATTACK | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
-        process_unflagged_linked_entries_alt(entity->next_actor_header);
-        process_unflagged_linked_entries(entity->next_actor_header);
-        if (entity->flags1C & ACTOR_CARRYING) {
+        advance_party_turn_fractions(entity->creature.next_actor_header);
+        advance_non_party_turn_fractions(entity->creature.next_actor_header);
+        if (entity->creature.state_flags & ACTOR_CARRYING) {
             player->actor.action_callback.player_handler = handle_carrying_player_input;
             animation->frameTable = player_carry_frames;
         } else {
             player->actor.action_callback.player_handler = handle_player_input;
             animation->frameTable = player_wait_frames;
         }
-        direction = VIEW_DIRECTION(entity->facing);
+        direction = VIEW_DIRECTION(entity->creature.facing);
         frames = animation->frameTable;
         set_sprite_animation_frame(animation, frames[direction], 0, 1);
         player->actor.action_phase++;

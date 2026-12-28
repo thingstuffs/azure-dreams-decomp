@@ -300,6 +300,23 @@ class LedgerTests(Fixture):
         self.assertEqual((rows[1]['function'], rows[1]['site_id']),
                          ('dungeon_twin', 'src/dungeon/twin.c::dungeon_twin@ba9876543210'))
 
+    def test_the_bridge_row_of_a_source_that_is_gone_goes_when_its_twin_has_it(self):
+        first, other = self.jsonl(R.BRIDGES)
+        there = dict(first, file='src/town/new_fn.c', function='new_fn', site_id='src/town/new_fn.c::new_fn@0123456789ab')
+        text = lambda *rows: ''.join(json.dumps(row, sort_keys=True) + '\n' for row in rows)
+        for rows in ((there, first, other), (first, there, other)):
+            self.write(R.BRIDGES, text(*rows))
+            self.refresh('bridges', write=True)
+            self.assertEqual([row['site_id'] for row in self.jsonl(R.BRIDGES)], [there['site_id'], 'src/dungeon/twin.c::dungeon_twin@ba9876543210'])
+        # a twin row that says something else stays beside it: the bridge gate names the pair
+        self.write(R.BRIDGES, text(dict(there, reason='another'), first, other))
+        self.refresh('bridges', write=True)
+        self.assertEqual(len(self.jsonl(R.BRIDGES)), 3)
+        # equal rows that were there before are not this change's business
+        self.write(R.BRIDGES, text(there, there, first))
+        self.refresh('bridges', write=True)
+        self.assertEqual(len(self.jsonl(R.BRIDGES)), 2)
+
     def test_accepted_rows_keep_the_stamp(self):
         self.refresh('accepted', write=True)
         text = self.read(R.ACCEPTED)

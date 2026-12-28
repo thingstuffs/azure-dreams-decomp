@@ -33,7 +33,7 @@ void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPositio
                 particle_state->velocity_x.v = ((func_700750E0() & 0x7FFF) - 0x4000) << 7;
                 particle_state->velocity_y.v = ((func_700750E0() & 0x7FFF) - 0x4000) << 7;
                 particle_state->velocity_z.v = ((func_700750E0() & 0x7FFF) - 0x4000) << 7;
-                particle_state->z.w.i -= emitter_height_offsets[emitter->source->species] >> 1;
+                particle_state->z.w.i -= emitter_height_offsets[emitter->source->creature.species] >> 1;
             }
         }
     }
@@ -42,6 +42,6 @@ void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPositio
 
         *flag_word |= NODE_REMOVE;
         particle_object_flags |= OBJECT_REMOVE_PENDING;
-        emitted_effect_counter[0]--;
+        active_particle_emitter_count[0]--;
     }
 }

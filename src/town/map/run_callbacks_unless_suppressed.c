@@ -6,13 +6,14 @@
 #include "town/menu.h"
 
 
-/* Runs callbacks unless the object check triggers status clearing and flag updates. */
-void run_callbacks_unless_suppressed(TownObjectRecord *body, ObjectPosition *position)
+/* Runs the map's range callbacks; if the bounds check fails, deactivates the object's spawn entry and marks it for
+ * removal instead. */
+void run_map_triggers_or_retire(TownObjectRecord *body, ObjectPosition *position)
 {
     TownRangeEntry *entry = map_active_callbacks;
     TownSpawnEntry *spawn_entry;
 
-    if (classify_object_against_bounds(body, position) != 0) {
+    if (classify_object_by_spawn_flags_and_window(body, position) != 0) {
         spawn_entry = body->spawn_entry;
         if (spawn_entry != 0) {
             spawn_entry->active = 0;

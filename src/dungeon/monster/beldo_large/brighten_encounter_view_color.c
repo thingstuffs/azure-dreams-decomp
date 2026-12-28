@@ -3,7 +3,7 @@
 #include "shared/object_flags.h"
 #include "dungeon/monster/beldo_large.h"
 
-/* Increment three dungeon state bytes by two, or set flags when the first reaches 0x80. */
+/* Brighten the view tint a step each frame until red reaches COLOR_NEUTRAL_LEVEL, then mark the effect for removal. */
 void brighten_encounter_view_color(EncounterDarkenerBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     u8 firstStateByte = g_game_work.view.tint.parts.r;

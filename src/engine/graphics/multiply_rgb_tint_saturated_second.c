@@ -11,8 +11,8 @@
 
 
 /* Builds a tinted flat or shaded triangle fan for an ellipse or quarter ellipse. */
-PacketColorWords *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tint_b, FanPacket *primitives,
-                                    PacketColorWords *color_data, EllipseFanCommand *style, s32 *out_count, s32 shaded)
+CommandSlot *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tint_b, FanPacket *primitives,
+                                    CommandSlot *record, EllipseFanCommand *style, s32 *out_count, s32 shaded)
 {
     RotatedCorner edge_pos;
     s32 center_x;
@@ -91,8 +91,8 @@ PacketColorWords *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor
         shaded_tri->center_color.c.code = style->opcode & 0x7F;
         if (shaded != 0) {
             field_ptr = &shaded_tri->start_color;
-            colors = color_data;
-            color_data = ++colors;
+            record++;
+            colors = &record->colors;
             shaded_tri->start_color.word = colors->vertex1_color;
             multiply_rgb_tint_saturated(field_ptr, tint_a);
             multiply_rgb_tint_saturated(field_ptr, tint_b);
@@ -130,10 +130,10 @@ PacketColorWords *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor
         *out_count = segment_count;
     } else {
         if (shaded != 0) {
-            colors = color_data;
-            color_data = ++colors;
+            record++;
+            colors = &record->colors;
         }
         *out_count = 0;
     }
-    return color_data;
+    return record;
 }

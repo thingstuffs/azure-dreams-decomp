@@ -4,8 +4,9 @@
 #include "town/shop.h"
 #include "town/shop/state.h"
 
-/* Checks whether the entry bypasses the limit or its combined value is below 20. */
-s32 check_entry_limit_or_combined_value(GridMenuObject *grid) {
+/* Returns whether the item may be selected: in price mode 0, carried plus selected items must be under 20; buildings
+ * and furniture are exempt. */
+s32 has_room_for_shop_item(GridMenuObject *grid) {
     s32 total;
 
     if (grid->price_mode == 0) {
@@ -14,7 +15,7 @@ s32 check_entry_limit_or_combined_value(GridMenuObject *grid) {
             return 1;
         }
         total = count_town_items_at_fixed_table();
-        total += count_equipped_entries(grid->entry_base);
+        total += count_selected_inventory_items(grid->entry_base);
         return total < 20;
     }
     return 1;

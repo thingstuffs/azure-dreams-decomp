@@ -5,7 +5,7 @@
 #include "engine/audio/bank_table.h"
 
 
-/* Upload a sound slot's body to sound RAM and record its owner when the marker matches and the whole body transfers. */
+/* Uploads a sound slot's whole body to sound RAM and records its addresses. Returns the slot id, or -1 on failure. */
 s16 transfer_sound_slot_body_to_spu(void *body, s16 entry_id)
 {
     s32 updated_value;
@@ -15,7 +15,7 @@ s16 transfer_sound_slot_body_to_spu(void *body, s16 entry_id)
 
     entries = audio_bank_slots;
     entry = &entries[entry_id];
-    marker = entry->marker;
+    marker = entry->slot_id;
     if (marker == entry_id) {
         updated_value = SpuSetTransferStartAddr(entry->transfer.spu_address);
         if (SpuWrite(body, entry->transfer.body_size) == entry->transfer.body_size) {

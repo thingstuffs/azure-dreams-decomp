@@ -8,7 +8,6 @@
  * audio_sequence_slots contains eight twelve-byte entries. Reset updates the selected entry's left
  * gain, right gain and state.
  */
- /* size 0xC (12) */
 
 
 /* Resets sound driver state and restores the selected sequence slot to idle defaults. */

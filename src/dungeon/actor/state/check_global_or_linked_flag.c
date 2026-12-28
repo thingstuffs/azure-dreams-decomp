@@ -12,15 +12,15 @@ s32 is_actor_abduct_proof(ActorRecord *actor) {
     if (dungeon_floor_flags & FLOOR_NO_SPAWNS) {
         return 1;
     }
-    if (actor->flags14 & ACTOR_PARTY_MEMBER) {
+    if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
         s32 slot_index;
         for (slot_index = 1; slot_index >= 0; slot_index--) {
-            ActorRecord *linked_actor = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
-            if ((linked_actor != 0) && (linked_actor->status_flags & TALENT_ABDUCT_PROOF)) {
+            ActorRecord *linked_actor = dungeon_player_actor->tail.player.familiars[slot_index];
+            if ((linked_actor != 0) && (linked_actor->creature.talent_flags & TALENT_ABDUCT_PROOF)) {
                 return 1;
             }
         }
-    } else if (actor->status_flags & TALENT_ABDUCT_PROOF) {
+    } else if (actor->creature.talent_flags & TALENT_ABDUCT_PROOF) {
         return 1;
     }
     return 0;

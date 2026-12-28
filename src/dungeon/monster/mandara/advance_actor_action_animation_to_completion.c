@@ -18,7 +18,7 @@
 
 
 /* Advances the actor action animation and handles completion. */
-void advance_actor_action_animation_to_completion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor) {
+void update_mandara_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor) {
     s32 state;
 
     state = body->action_phase;
@@ -28,10 +28,10 @@ void advance_actor_action_animation_to_completion(ActorRecord *body, ObjectPosit
         if (animation->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_LONG_ATTACK_FINISH;
             animation->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, 1);
             return;
         }
-        SELECT_VIEW_FRAMES(animation, mandara_attack_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(animation, mandara_attack_direction_frames, actor->creature.facing);
         body->action_phase++;
         return;
 
@@ -40,7 +40,7 @@ void advance_actor_action_animation_to_completion(ActorRecord *body, ObjectPosit
              (animation->flags & SPRITE_ANIM_STEPPED)) ||
             (animation->flags & SPRITE_OFFSCREEN)) {
             play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
-            resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, 1);
             body->action_phase = ACTOR_LONG_ATTACK_FINISH;
         }
         return;
@@ -52,8 +52,8 @@ void advance_actor_action_animation_to_completion(ActorRecord *body, ObjectPosit
             body->action_callback.handler = update_mandara_behavior;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
-            if (actor->pending_turn_updates == 0) {
-                actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            if (actor->creature.pending_turn_updates == 0) {
+                actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                 return;
             }
             actor_update_node_cursor = NODE_HEADER(actor);

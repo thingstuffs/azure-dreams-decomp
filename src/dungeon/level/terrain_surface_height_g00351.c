@@ -1,6 +1,7 @@
 /* Terrain surface height. */
 #include "dungeon/level/terrain_surface_height_g00351.h"
 #include "dungeon/level.h"
+#include "engine/graphics/lit_mesh.h"
 #include "sdk/libgte.h"
 
 /* Finds the lowest surface height at (x, y) that meets the minimum height. */
@@ -12,7 +13,7 @@ s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
     SVECTOR *normals;
     s32 cell_x;
     s32 cell_y;
-    Primitive *primitive;
+    LitMeshFace *primitive;
 
     work->query.query_x = x & (TILE_SIZE - 1);
     cell_x = x >> TILE_SHIFT;
@@ -41,37 +42,37 @@ s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
     if (cells[work->query.cell_index].face_index != 0) {
         work->query.face_offset = -cells[work->query.cell_index].height_offset;
         primitive = tables->cell_faces[cells[*&work->query.cell_index].face_index];
-        while (normals[primitive->next].vz < -2047) {
-            u8 kind;
+        while (normals[primitive->normal_uv2.halves.normal_index].vz < -2047) {
+            u8 group_counts;
 
-            if (!(primitive->flags & 1)) {
+            if (!(primitive->uv3_flags.parts.flags & 1)) {
                 u16 local_x;
                 u16 local_y;
                 u16 vertex_index;
                 u16 p3_x;
                 u16 p3_y;
 
-                vertex_index = primitive->v0;
+                vertex_index = primitive->vertex_indices[0];
                 local_x = work->query.query_x;
                 local_y = work->query.query_y;
-                work->p0.word = vertices[vertex_index].xy;
+                work->p0.word = vertices[vertex_index].xy.word;
                 work->p0.half.x -= local_x;
                 work->p0.half.y -= local_y;
-                work->p1.word = vertices[primitive->v1].xy;
+                work->p1.word = vertices[primitive->vertex_indices[1]].xy.word;
                 work->p1.half.x -= local_x;
                 work->p1.half.y -= local_y;
-                work->p2.word = vertices[primitive->v3].xy;
+                work->p2.word = vertices[primitive->vertex_indices[3]].xy.word;
                 work->p2.half.x -= local_x;
                 work->p2.half.y -= local_y;
-                work->p3.word = vertices[primitive->v2].xy;
+                work->p3.word = vertices[primitive->vertex_indices[2]].xy.word;
                 p3_x = work->p3.half.x - local_x;
                 p3_y = work->p3.half.y - local_y;
                 work->p3.half.x = p3_x;
                 work->p3.half.y = p3_y;
                 if (is_point_in_quad(work) != 0) {
-                    s32 height = (normals[primitive->next].vx * ((s16)vertices[primitive->v0].xy - (s16)work->query.query_x) +
-                                  normals[primitive->next].vy * ((vertices[primitive->v0].xy >> 16) - work->query.query_y) +
-                                  normals[primitive->next].vz * (s16)vertices[primitive->v0].z) / normals[primitive->next].vz;
+                    s32 height = (normals[primitive->normal_uv2.halves.normal_index].vx * (vertices[primitive->vertex_indices[0]].xy.parts.x - (s16)work->query.query_x) +
+                                  normals[primitive->normal_uv2.halves.normal_index].vy * (vertices[primitive->vertex_indices[0]].xy.parts.y - work->query.query_y) +
+                                  normals[primitive->normal_uv2.halves.normal_index].vz * vertices[primitive->vertex_indices[0]].z) / normals[primitive->normal_uv2.halves.normal_index].vz;
                     s16 raw_offset;
                     s32 height_limit;
                     s32 cell_height;
@@ -88,13 +89,13 @@ s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
                     }
                 }
             }
-            kind = primitive->kind;
-            if ((kind & 0x0F) == 1) {
-                if (primitive->flags < 0) {
+            group_counts = primitive->uv3_flags.parts.group_counts;
+            if ((group_counts & 0x0F) == 1) {
+                if (primitive->uv3_flags.parts.flags < 0) {
                     break;
                 }
-                if (kind & 0xF0) {
-                    primitive += (kind >> 4) + 1;
+                if (group_counts & 0xF0) {
+                    primitive += (group_counts >> 4) + 1;
                     continue;
                 }
             }

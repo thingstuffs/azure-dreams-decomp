@@ -16,7 +16,7 @@
  * each row's lookup result, text handle and item handle through those pointers. */
 typedef struct ShopWindowWidgets {
     /* 0x00 */ ItemMenuPart *window;
-    /* 0x04 */ ItemMenuPart *record_widget;
+    /* 0x04 */ ItemMenuPart *header_panel;
     /* 0x08 */ ItemMenuPart *cursor;
     /* 0x0C */ ItemMenuPart *row_highlight;
     /* 0x10 */ ItemMenuPart *rows[5][5];
@@ -45,10 +45,10 @@ typedef struct ShopWindow {
     /* 0x34 */ u8 header_record[0x60]; /* the header panel's command list (ShopPanelCommands, build_shop_panel_records) */
     /* 0x94 */ StorageDisplayBlock display; /* the window's display block (initialize_shop_parts; its ramp opens the window) */
     /* 0xA4 */ ItemMenuDisplayPosition position;
-    /* 0xB0 */ ItemMenuDisplayPosition vector; /* the parts' shared display vector (load_menu_display_resource) */
+    /* 0xB0 */ ItemMenuDisplayPosition vector; /* the parts' shared display vector (allocate_shop_window_widgets) */
     /* 0xBC */ ItemMenuDisplayLinks links; /* the node's sprite part: points at display and position */
     /* 0xC8 */ ItemMenuPart *chain; /* the part chain link_shop_nodes_in_configured_order builds */
-    /* 0xCC */ ShopWindowWidgets *widgets; /* the part table: the pool handle load_menu_display_resource stores */
+    /* 0xCC */ ShopWindowWidgets *widgets; /* the part table: the pool handle allocate_shop_window_widgets stores */
     /* 0xD0 */ void *part_buffers[6]; /* part table, two buffers in each bank and the terminator */
 } ShopWindow;
 
@@ -58,7 +58,6 @@ extern SpritePartTexture shop_row_highlight_commands[];
 extern char shop_price_suffix_text[];
 void initialize_shop_parts(ItemMenuDisplayLinks *owner, StorageDisplayBlock *display, ItemMenuDisplayPosition *position);
 
-/* Functions defined in this file. */
 void initialize_shop_window_layout(ShopWindow *ui);
 void initialize_shop_window_state(ShopWindow *r, ObjectNodeHeader *owner, s32 value_08, s32 value_0c, s32 value_10, s32 value_14, DungeonItemEntry *items, s32 value_18);
 

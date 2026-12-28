@@ -21,7 +21,7 @@ void create_tracked_fade_sprite(ActorRecord *owner, ObjectPosition *source_pos, 
     effect = allocate_list_node(NODE_WITH_SPRITE, &NODE_HEADER(owner)->next);
     if (effect != 0) {
         owner->tail.scratch.common.unk_AC.address = effect;
-        effect->update_callback = update_boss_effect_growth;
+        effect->update_callback = spin_and_fade_u_boat_effect;
         register_node(effect, draw_linked_sprites_clipped);
         effect_state = NODE_BODY(effect);
         effect_state->phase_duration = 5;

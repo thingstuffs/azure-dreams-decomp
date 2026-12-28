@@ -7,8 +7,9 @@
 #include "town/scene/record_actions.h"
 #include "town/data.h"
 
-/* Populate town records and conditionally change the first kind-11 record to kind 10. */
-TownSpawnEntry *populate_records_and_normalize_kind(void)
+/* Fill the scene record list's positions and facings for the current case, turning the first callback ID 11 into 10
+ * if a stored value check gives 0. */
+TownSpawnEntry *fill_spawn_records_and_adjust_callback(void)
 {
     s32 index;
     TownSpawnOffset **source_table = home_record_list_spawn_offsets;
@@ -20,13 +21,13 @@ TownSpawnEntry *populate_records_and_normalize_kind(void)
     index = 0;
     values = value_table[town_scene_root->services->get_player_homerank(index)];
     for (; (scene_record_list[index].flags & TOWN_SPAWN_END_MASK) != TOWN_SPAWN_LIST_END; index++) {
-        copy_town_record_pair_fields(&scene_record_list[index], &source[index]);
+        copy_spawn_xy_offsets(&scene_record_list[index], &source[index]);
         scene_record_list[index].facing_index = values[index];
     }
     for (index = 0; (scene_record_list[index].flags & TOWN_SPAWN_END_MASK) != TOWN_SPAWN_LIST_END; index++) {
-        if (scene_record_list[index].callback_id == 11) {
+        if (scene_record_list[index].callback.word == 11) {
             if (apply_stored_value_17974() == 0) {
-                scene_record_list[index].callback_id = 10;
+                scene_record_list[index].callback.word = 10;
             }
             break;
         }

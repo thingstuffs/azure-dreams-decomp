@@ -7,10 +7,10 @@
 #include "shared/monster_ids.h"
 
 
-/* Update the owner's status word for entities with type IDs from 3 through 45. */
-void update_owner_class_bits(ActorRecord *entity)
+/* For species from Dragon to Maximum, picks the palette of the actor's sprite by the actor's class. */
+void set_monster_sprite_clut_by_class(ActorRecord *entity)
 {
-    u8 type_id = entity->species;
+    u8 type_id = entity->creature.species;
 
     if (type_id >= MONSTER_DRAGON && type_id <= MONSTER_MAXIMUM) {
         SpriteFrameState *owner = NODE_HEADER(entity)->sprite;

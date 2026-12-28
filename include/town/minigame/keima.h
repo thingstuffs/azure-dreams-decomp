@@ -38,7 +38,7 @@ typedef struct KeimaSelectionMenu {
     s16 quantity;
 } KeimaSelectionMenu;
 
-void update_race_track_selection_menu(KeimaSelectionMenu *menu);
+void update_race_track_bet_menu(KeimaSelectionMenu *menu);
 
 typedef struct {
     u8 *labels[6];
@@ -79,8 +79,8 @@ typedef struct KeimaPath {
     s16 pad_0A;
 } KeimaPath;
 
-/* Body installed with D_80023260 at node+20 by the interface initializer.
- * +14/+16 are the cycle count/index passed to advance_path_waypoint. */
+/* KeimaPathActor, below, is the body of a runner node; update_path_following_actor passes its progress to
+ * advance_path_waypoint. */
 /* KeimaPathActor.state of the three runners. */
 enum KeimaRunnerState {
     KEIMA_RUNNER_BEGIN = 0,
@@ -132,12 +132,13 @@ typedef RECT RaceTrackBox;
 extern RaceTrackZone race_track_collision_zones[16];
 extern RaceTrackBox race_track_linked_boxes[];
 
-s32 initialize_race_track_interface(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
+s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
 void update_race_track_minigame(KeimaState *game);
 s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offset_x, s32 *offset_y);
 void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 
-/* Fade records watch their owning minigame controller's completion bit. */
+/* Body of a fading panel. fade_completed_race_track_color waits for bit NODE_REMOVE of the owner's flags and then fades
+ * out; advance_timed_color_fade fades in, waits and fades out by delay. */
 typedef struct KeimaFadeState {
     s16 phase;
     u16 delay;
@@ -157,13 +158,13 @@ typedef struct KeimaExitState {
     s16 phase;
     u16 pad_02;
     char *text;
-    s16 *value;
+    s16 *time;
     KeimaState *owner;
     s32 color;
     s16 x;
     s16 y;
-    s16 scale_y;
-    s16 scale_x;
+    s16 blend_mode;
+    s16 clut;
     s16 flags;
     u8 pad_1E[0x12];
 } KeimaExitState;

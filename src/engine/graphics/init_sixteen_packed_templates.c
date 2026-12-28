@@ -3,8 +3,8 @@
 #include "engine/graphics.h"
 
 
-/* Initializes 16 records with template values and sets each f9 byte to its index times 16. */
-void init_sixteen_packed_templates(void)
+/* Initializes 16 records with template values and sets each v0 byte to its index times 16. */
+void init_shaded_line_sprite_templates(void)
 {
     s32 record_index;
     SpritePartCommand *record;

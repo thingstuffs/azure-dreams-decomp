@@ -9,7 +9,7 @@
 #include "slus/data.h"
 
 /* Return the nearest unflagged record's result, or -1 if none is available. */
-s32 find_nearest_unflagged_record_result(s32 record_set, ObjectPosition *position)
+s32 find_nearest_empty_monster_spot(s32 record_set, ObjectPosition *position)
 {
     s32 best_distance = 0x7FFFFFFF;
     s32 count = town_record_capacities[record_set];
@@ -32,6 +32,6 @@ s32 find_nearest_unflagged_record_result(s32 record_set, ObjectPosition *positio
             }
         }
     }
-    return best_distance == 0x7FFFFFFF ? -1 : records[nearest].state_95;
+    return best_distance == 0x7FFFFFFF ? -1 : records[nearest].item_slot;
 }
 

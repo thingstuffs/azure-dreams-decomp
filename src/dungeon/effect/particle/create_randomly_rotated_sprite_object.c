@@ -12,6 +12,7 @@
 #include "dungeon/item.h"
 #include "dungeon/effect/particle.h"
 #include "sdk/libc.h"
+#include "sdk/libgte.h"
 #include "dungeon/data.h"
 #include "slus.h"
 #include "shared/object_flags.h"
@@ -26,8 +27,8 @@
 void (*const dungeon_18b2800_entry)(LaunchedProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = update_dearock_spell;
 
 /* Advance motion and rotation, then set completion flags when the timer exceeds its limit. */
-void advance_accelerating_spin_effect(AcceleratingSpinSpriteBody *spin, ObjectPosition *motion, SpriteFrameState *sprite) {
-    spin->spell->active_children++;
+void spin_sprite_and_accelerate_upward(AcceleratingSpinSpriteBody *spin, ObjectPosition *motion, SpriteFrameState *sprite) {
+    spin->spell->child_updates++;
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
     if (spin->timer < 8) {
@@ -53,7 +54,7 @@ void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *spell, 
 
     obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (obj != 0) {
-        obj->update_callback = advance_accelerating_spin_effect;
+        obj->update_callback = spin_sprite_and_accelerate_upward;
         state = NODE_BODY(obj);
         state->spell = spell;
         state->timer = 0;
@@ -75,15 +76,16 @@ void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *spell, 
     return 0;
 }
 
-/* Advance the accumulation step, update the target, and flag completion past the final step. */
+/* Moves a sprite vertically, doubling its speed after each of the first seven updates, and removes it past its limit.
+ * Counts it as the spell's live child. */
 void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_state, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     LaunchedProjectileSpellBody *owner;
     s32 total;
     s32 increment;
 
-    owner = step_state->target;
-    owner->active_children += 1;
+    owner = step_state->owner;
+    owner->child_updates += 1;
     step_state->update_count++;
 
     total = motion->z.v;
@@ -116,12 +118,12 @@ void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, Ob
     if (object != NULL) {
         object->update_callback = accelerate_and_expire_animated_sprite;
         state = NODE_BODY(object);
-        state->target = owner;
+        state->owner = owner;
         state->update_count = 0;
         state->update_limit = variant;
         sprite = object->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        select_record_entry_and_value(sprite, &tile_actor_sprite_entries, 0);
+        select_record_entry_and_value(sprite, &wall_of_fire_sprite_entries, 0);
         sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
         register_node(object, project_sprite_chain);
         transform = object->position;
@@ -133,9 +135,9 @@ void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, Ob
     return NULL;
 }
 
-   /* Increment both counters and set completion flags when the count reaches its limit. */
+   /* Count this effect as alive and remove it when it reaches its frame limit. */
 void expire_counted_child_effect(TimedTransformCopyEffectBody *counter_state) {
-    counter_state->linked_counter->active_children++;
+    counter_state->linked_counter->child_updates++;
     counter_state->frame++;
     if (counter_state->frame >= counter_state->frame_limit) {
         NODE_MARK_REMOVE(counter_state);
@@ -143,7 +145,7 @@ void expire_counted_child_effect(TimedTransformCopyEffectBody *counter_state) {
 }
 
 /* Draw a red ring around the effect center using eight projected polylines. */
-s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *center)
+s32 draw_expanding_red_ring(TimedTransformCopyEffectBody *effect, ObjectPosition *center, SpriteFrameState *unused_sprite)
 {
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     GpuContext *initial_context;
@@ -222,7 +224,7 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
             mid_vertex = &scratch->vertices[1];
             end_vertex = &scratch->vertices[2];
             screen_start = &scratch->screen[0].word;
-            scratch->ot_index = func_80065530(
+            scratch->ot_index = RotAverage3(
                 start_vertex, mid_vertex, end_vertex, screen_start, &scratch->screen[1].word, &scratch->screen[2].word,
                 &scratch->depth_cue, &scratch->gte_flag);
 
@@ -260,7 +262,7 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
 }
 
 /* Creates an object with copied data, an adjusted field, and initialized arguments. */
-void *create_timed_transform_copy_effect(LaunchedProjectileSpellBody *object_arg, ObjectPosition *origin, s16 initial_value, s16 field_delta) {
+void *create_timed_red_ring(LaunchedProjectileSpellBody *object_arg, ObjectPosition *origin, s16 initial_value, s16 field_delta) {
     ObjectNodeHeader *object;
     TimedTransformCopyEffectBody *body;
     ObjectPosition *data;
@@ -276,36 +278,33 @@ void *create_timed_transform_copy_effect(LaunchedProjectileSpellBody *object_arg
         data = object->position;
         *data = *origin;
         data->z.w.i += field_delta;
-        register_node(object, draw_red_triangle_fan);
+        register_node(object, draw_expanding_red_ring);
     } else {
         return NULL;
     }
     return object;
 }
    /* Advance the object counters, apply the initial frame offset, and flag completion. */
-void emit_animated_transform_copies(AnimatedSpriteBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void animate_sprite_and_emit_red_rings(AnimatedSpriteBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 frame;
     LaunchedProjectileSpellBody *object;
 
     object = body->counter_state;
-    object->active_children++;
+    object->child_updates++;
     body->update_count++;
     advance_sprite_animation_and_textures(sprite);
     frame = body->update_count;
     if (frame < 5) {
-        create_timed_transform_copy_effect(body->counter_state, position, 8, (frame * 0x10) - 0x40);
+        create_timed_red_ring(body->counter_state, position, 8, (frame * 0x10) - 0x40);
     }
     if (body->update_count > body->update_limit) {
         NODE_MARK_REMOVE(body);
     }
 }
 
-   /*
- * Increment the linked counter, reduce the source value by four, and process and flag the target
- * status.
- */
+   /* Count this sprite as alive, raise it by four units and remove it when its animation ends. */
 void step_sprite_height_and_animation(AnimatedSpriteBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
-    body->counter_state->active_children++;
+    body->counter_state->child_updates++;
     position->z.w.i -= 4;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
@@ -324,18 +323,18 @@ void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPos
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         status = NODE_BODY(effect);
-        effect->update_callback = emit_animated_transform_copies;
+        effect->update_callback = animate_sprite_and_emit_red_rings;
         status->counter_state = source;
         status->update_count = 0;
         status->update_limit = status_param;
         sprite = effect->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        select_record_entry_and_value(sprite, &tile_actor_sprite_entries, 0);
+        select_record_entry_and_value(sprite, &wall_of_fire_sprite_entries, 0);
         sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
         register_node(effect, project_sprite_chain);
         payload = effect->position;
         *payload = *origin;
-        create_timed_transform_copy_effect(source, payload, 8, -0x40);
+        create_timed_red_ring(source, payload, 8, -0x40);
     }
     for (particle_index = 0; particle_index < 8; particle_index++) {
         effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
@@ -363,15 +362,15 @@ void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPos
 
 
 /* spell.phase of the spell that creates an actor on a tile. */
-enum SummonSpellPhase {
-    SUMMON_SPELL_BEGIN = 0, /* set up, turn the caster toward the tile ahead of the player */
-    SUMMON_SPELL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then choose the tile */
-    SUMMON_SPELL_FLY = 2, /* fly to the tile */
-    SUMMON_SPELL_LAND = 3, /* wait eight ticks, then play the CD cue */
-    SUMMON_SPELL_BURST = 4, /* wait five ticks, then create the burst */
-    SUMMON_SPELL_CREATE_ACTOR = 5, /* wait 17 ticks, then create the actor */
-    SUMMON_SPELL_WAIT_PARTS = 6, /* wait until no part is left, then remove */
-    SUMMON_SPELL_FLY_IN_VAIN = 7, /* fly to a tile that cannot take an actor */
+enum WallOfFireSpellPhase {
+    WALL_OF_FIRE_SPELL_BEGIN = 0, /* set up, turn the caster toward the tile ahead of the player */
+    WALL_OF_FIRE_SPELL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then choose the tile */
+    WALL_OF_FIRE_SPELL_FLY = 2, /* fly to the tile */
+    WALL_OF_FIRE_SPELL_LAND = 3, /* wait eight ticks, then play the CD cue */
+    WALL_OF_FIRE_SPELL_BURST = 4, /* wait five ticks, then create the burst */
+    WALL_OF_FIRE_SPELL_CREATE_ACTOR = 5, /* wait 17 ticks, then create the actor */
+    WALL_OF_FIRE_SPELL_WAIT_PARTS = 6, /* wait until no part is left, then remove */
+    WALL_OF_FIRE_SPELL_FLY_IN_VAIN = 7, /* fly there without creating an actor: the tile cannot take one, or the limit is reached */
 };
 
 /* Updates the effect's launch, travel, impact, and cleanup states. */
@@ -401,26 +400,26 @@ void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosit
     state_id = effect_state->spell.phase;
     owner = effect_state->spell.caster;
     switch (state_id) {
-    case SUMMON_SPELL_BEGIN:
+    case WALL_OF_FIRE_SPELL_BEGIN:
         origin = &reference_tile_object;
         node = NODE_HEADER(owner)->sprite;
-        offset = FACING_DIRECTION(primary_actor_record->facing);
+        offset = FACING_DIRECTION(primary_actor_record->creature.facing);
 
-        owner->facing = get_rounded_facing_and_rounding_flag(
+        owner->creature.facing = get_rounded_facing_and_rounding_flag(
             node->tile_x, node->tile_y,
             origin->tile_x + dir_step_x[offset],
-            origin->tile_y + dir_step_y[offset], &scratch.result);
+            origin->tile_y + dir_step_y[offset], &scratch.facing_flags);
         effect_state->timer = 0;
         effect_state->spell.phase++;
-        effect_state->direction = FACING_DIRECTION(owner->facing);
-        effect_state->status = 0;
+        effect_state->direction = FACING_DIRECTION(owner->creature.facing);
+        effect_state->spawn_kind = 0;
         color_part->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
-    case SUMMON_SPELL_AT_CASTER:
+    case WALL_OF_FIRE_SPELL_AT_CASTER:
         owner_data = NODE_HEADER(owner);
         owner_node = owner_data->sprite;
-        if (resolve_record_orientation_or_fallback(owner_node->source, owner_node, &scratch.probe, 0) == 0) {
+        if (get_sprite_attachment_offset(owner_node->source, owner_node, &scratch.probe, 0) == 0) {
             if (!(owner_data->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
@@ -450,11 +449,11 @@ void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosit
             ActorRecord *direction_node = primary_actor_record;
 
             x_table = dir_step_x;
-            direction_bits = (u16)direction_node->facing;
+            direction_bits = (u16)direction_node->creature.facing;
             effect_state->x = position_base->tile_x +
                 x_table[FACING_DIRECTION(direction_bits)];
             y_table = dir_step_y;
-            direction_bits = (u16)direction_node->facing;
+            direction_bits = (u16)direction_node->creature.facing;
             effect_state->y = position_base->tile_y +
                 y_table[FACING_DIRECTION(direction_bits)];
         } else {
@@ -467,22 +466,22 @@ void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosit
         tile_coord = effect_state->y;
         height_node = primary_actor_record;
         target_pos->y.w.i = tile_center(tile_coord);
-        target_pos->z.w.i = height_node->ground_height - 0x20;
+        target_pos->z.w.i = height_node->creature.ground_height - 0x20;
         target_pos->z.w.i = get_surface_height_at_record(target_pos);
         effect_state->z = target_pos->z.w.i;
         get_offset_map_cell_value_and_flags(effect_state->x - 1, effect_state->y, 0, &scratch.map_flags);
-        if ((scratch.map_flags & 0x3300) != 0 ||
+        if ((scratch.map_flags & TILE_OCCUPANT_COUNT_MASK) != 0 ||
             (target_z = target_pos->z.w.i) > 0x200 ||
-            check_left_tile_and_center_height(target_pos->x.w.i, target_pos->y.w.i, target_z) != 0 ||
+            is_position_blocked_or_without_floor(target_pos->x.w.i, target_pos->y.w.i, target_z) != 0 ||
             increment_bounded_counter() == 0) {
-            effect_state->spell.phase = SUMMON_SPELL_FLY_IN_VAIN;
+            effect_state->spell.phase = WALL_OF_FIRE_SPELL_FLY_IN_VAIN;
         } else {
             /* BUG: `|` where `&` was meant, so the test is always false and the flag is never
              * consulted. Retail compiles it as written. */
             if ((owner_data->flags | NODE_EFFECT_STRUCK) == 0) {
-                effect_state->status = 2;
+                effect_state->spawn_kind = 2;
             } else {
-                effect_state->status = 1;
+                effect_state->spawn_kind = 1;
             }
             effect_state->spell.phase++;
         }
@@ -508,7 +507,7 @@ void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosit
         effect_state->timer = 0;
         break;
 
-    case SUMMON_SPELL_FLY:
+    case WALL_OF_FIRE_SPELL_FLY:
         effect_motion->x.v += effect_motion->velocity_x.v;
         effect_motion->y.v += effect_motion->velocity_y.v;
         effect_motion->z.v += effect_motion->velocity_z.v;
@@ -520,7 +519,7 @@ void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosit
         effect_state->spell.phase++;
         break;
 
-    case SUMMON_SPELL_LAND:
+    case WALL_OF_FIRE_SPELL_LAND:
         if (effect_state->timer < 8) {
             break;
         }
@@ -529,27 +528,27 @@ void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosit
         effect_state->spell.phase++;
         break;
 
-    case SUMMON_SPELL_BURST:
+    case WALL_OF_FIRE_SPELL_BURST:
         if (effect_state->timer < 5) {
             break;
         }
         create_animated_sprite_burst(effect_state, effect_motion, 16);
-        initialize_timed_motion_step(8, 36);
+        start_camera_shake(8, 36);
         effect_state->timer = 0;
         effect_state->spell.phase++;
         break;
 
-    case SUMMON_SPELL_CREATE_ACTOR:
+    case WALL_OF_FIRE_SPELL_CREATE_ACTOR:
         if (effect_state->timer < 0x11) {
             break;
         }
-        if (effect_state->status != 0) {
+        if (effect_state->spawn_kind != 0) {
             s32 strength;
             s16 clamped_strength;
             u32 effect_id;
             s32 variation;
 
-            spawned_effect = create_actor_at_tile(effect_state->status, effect_state->x, effect_state->y, effect_state->z);
+            spawned_effect = create_wall_of_fire_actor(effect_state->spawn_kind, effect_state->x, effect_state->y, effect_state->z);
             func_80042640(spawned_effect, 51);
             variation = generate_random_value();
             effect_id = effect_state->spell.variant;
@@ -561,29 +560,29 @@ void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosit
             if (strength >= 256) {
                 clamped_strength = 255;
             }
-            spawned_effect->hp = clamped_strength;
-            spawned_effect->max_hp = clamped_strength;
+            spawned_effect->creature.hp = clamped_strength;
+            spawned_effect->creature.max_hp = clamped_strength;
         }
         effect_state->timer = 0;
         effect_state->spell.phase++;
         break;
 
-    case SUMMON_SPELL_WAIT_PARTS:
-        if (effect_state->active_children != 0) {
+    case WALL_OF_FIRE_SPELL_WAIT_PARTS:
+        if (effect_state->child_updates != 0) {
             break;
         }
         g_dungeon_status.active_actor = 0;
         NODE_MARK_REMOVE(effect_state);
         break;
 
-    case SUMMON_SPELL_FLY_IN_VAIN:
+    case WALL_OF_FIRE_SPELL_FLY_IN_VAIN:
         effect_motion->x.v += effect_motion->velocity_x.v;
         effect_motion->y.v += effect_motion->velocity_y.v;
         if (effect_state->timer >= effect_state->duration) {
-            effect_state->spell.phase = SUMMON_SPELL_WAIT_PARTS;
+            effect_state->spell.phase = WALL_OF_FIRE_SPELL_WAIT_PARTS;
             effect_state->timer = 0;
         }
     }
 
-    effect_state->active_children = 0;
+    effect_state->child_updates = 0;
 }

@@ -134,7 +134,7 @@ s32 draw_linked_effect_chain(EntityEffectSequencePrefix *quad, ObjectPosition *p
 
 /* Changes paired byte fields at selected countdown stages and marks the effect for removal when the
    counter ends. */
-void update_effect_countdown_fields(EntityEffectSequenceBody *body)
+void animate_paired_sprites_by_timer(EntityEffectSequenceBody *body)
 {
     s16 timer;
 
@@ -268,7 +268,7 @@ void interpolate_quad_geometry_and_fade_colors(EntityEffectSequencePrefix *effec
 
     ticks_left = effect->timer3A - 1;
     linked_effect_update_flag[0] = 1;
-    blend_ticks = effect->mode3E;
+    blend_ticks = effect->blend_ticks;
     effect->timer3A = ticks_left;
     elapsed_ticks = effect->timer3C - ticks_left;
     if (blend_ticks >= elapsed_ticks) {
@@ -276,19 +276,19 @@ void interpolate_quad_geometry_and_fade_colors(EntityEffectSequencePrefix *effec
             + (effect->path[12] * elapsed_ticks / blend_ticks);
         effect->path[1] = effect->path[7]
             + (effect->path[13] * (effect->timer3C
-            - effect->timer3A) / effect->mode3E);
+            - effect->timer3A) / effect->blend_ticks);
         effect->path[2] = effect->path[8]
             + (effect->path[14] * (effect->timer3C
-            - effect->timer3A) / effect->mode3E);
+            - effect->timer3A) / effect->blend_ticks);
         effect->path[3] = effect->path[9]
             + (effect->path[15] * (effect->timer3C
-            - effect->timer3A) / effect->mode3E);
+            - effect->timer3A) / effect->blend_ticks);
         effect->path[4] = effect->path[10]
             + (effect->path[16] * (effect->timer3C
-            - effect->timer3A) / effect->mode3E);
+            - effect->timer3A) / effect->blend_ticks);
         effect->path[5] = effect->path[11]
             + (effect->path[17] * (effect->timer3C
-            - effect->timer3A) / effect->mode3E);
+            - effect->timer3A) / effect->blend_ticks);
     }
     for (color_index = 0; color_index < 4; color_index++) {
         effect->colors[color_index].c.r =
@@ -316,7 +316,7 @@ void fade_and_rotate_effect_sprite(EntityEffectSequenceBody *effect, s32 unused,
     effect->prefix.timer3A = ticks_left;
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
     effect->sprite_source[0].offset_x -= 1;
-    sprite->angle_z += effect->prefix.random40;
+    sprite->angle_z += effect->prefix.angle_step;
     if (effect->prefix.timer3A <= 0) {
         NODE_MARK_REMOVE(effect);
     }
@@ -375,10 +375,10 @@ void create_rotating_directional_sprite(LinkedTrailSpellBody *trail, ObjectPosit
         coords->y.w.i += trail->base[1];
         coords->z.w.i += trail->base[2];
 
-        direction = trail->point_index;
+        direction = trail->direction;
         coords->velocity_x.v =
             direction_table.entries[direction].x << 20;
-        direction = trail->point_index;
+        direction = trail->direction;
         coords->velocity_y.v =
             direction_table.entries[direction].y << 20;
 
@@ -391,7 +391,7 @@ void create_rotating_directional_sprite(LinkedTrailSpellBody *trail, ObjectPosit
 
 /* spell.phase of the spell. */
 enum LinkedTrailSpellPhase {
-    LINKED_TRAIL_BEGIN = 0, /* set up */
+    LINKED_TRAIL_BEGIN = 0,
     LINKED_TRAIL_WAIT_RELEASE = 1, /* wait until the caster lets the spell go */
     LINKED_TRAIL_CAST = 2, /* create the parts of the effect in 33 ticks */
     LINKED_TRAIL_HOLD = 3, /* wait 17 ticks; with the player off screen go on at once */
@@ -437,10 +437,10 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *entity, ObjectPosition *posi
             entity->timer = 33;
             primary_actor_record->action_data.halves.high--;
             primary_actor_record->tail.player.attack_spell_id = entity->spell.spell_id;
-            angle = primary_actor_record->facing;
+            angle = primary_actor_record->creature.facing;
             entity->spell.phase++;
             entity->age = 0;
-            entity->point_index = FACING_DIRECTION(angle);
+            entity->direction = FACING_DIRECTION(angle);
             break;
         }
         break;
@@ -471,7 +471,7 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *entity, ObjectPosition *posi
                     if (task != 0) {
                         effect->timer3A = 20;
                         effect->timer3C = 20;
-                        effect->random40 = (func_80069EF8() & 0xFF) + 200;
+                        effect->angle_step = (rand() & 0xFF) + 200;
                         task->update_callback = fade_and_rotate_effect_sprite;
                         register_node(task, project_sprite_chain);
                         sprite = task->sprite;
@@ -484,9 +484,9 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *entity, ObjectPosition *posi
                         sprite = task->sprite;
                         sprite->scale_x = sprite->scale_y = ONE;
                         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-                        sprite->angle_x = (func_80069EF8() & 0xF) << 8;
-                        sprite->angle_y = (func_80069EF8() & 0xF) << 8;
-                        sprite->angle_z = (func_80069EF8() & 0xF) << 8;
+                        sprite->angle_x = (rand() & 0xF) << 8;
+                        sprite->angle_y = (rand() & 0xF) << 8;
+                        sprite->angle_z = (rand() & 0xF) << 8;
                         task_body->sprite_source[0] = *linked_effect_rotating_particle_command;
                         sprite->source = task_body->sprite_source;
                     }
@@ -514,7 +514,7 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *entity, ObjectPosition *posi
                     sprite = task->sprite;
                     sprite->scale_x = sprite->scale_y = ONE;
                     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-                    task_body->sprite_source[0] = linked_effect_task_values[0];
+                    task_body->sprite_source[0] = linked_effect_sprite_command[0];
                     sprite->source = task_body->sprite_source;
                 }
             }
@@ -574,7 +574,7 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *entity, ObjectPosition *posi
                                 sprite = task->sprite;
                                 sprite->scale_x = sprite->scale_y = ONE;
                                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-                                task_body->sprite_source[0] = linked_effect_task_values[0];
+                                task_body->sprite_source[0] = linked_effect_sprite_command[0];
                                 sprite->source = task_body->sprite_source;
                             }
                         }
@@ -621,7 +621,7 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *entity, ObjectPosition *posi
                                 sprite = task->sprite;
                                 sprite->scale_x = sprite->scale_y = ONE;
                                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-                                task_body->sprite_source[0] = linked_effect_task_values[0];
+                                task_body->sprite_source[0] = linked_effect_sprite_command[0];
                                 sprite->source = task_body->sprite_source;
                             }
                         }
@@ -669,7 +669,7 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *entity, ObjectPosition *posi
                                 sprite = task->sprite;
                                 sprite->scale_x = sprite->scale_y = ONE;
                                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-                                task_body->sprite_source[0] = linked_effect_task_values[0];
+                                task_body->sprite_source[0] = linked_effect_sprite_command[0];
                                 sprite->source = task_body->sprite_source;
                             }
 
@@ -685,7 +685,7 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *entity, ObjectPosition *posi
                                     effect->initial_colors[2].word = 0x804020;
                                     effect->initial_colors[3].word = 0x804020;
                                     effect->initial_colors[1].word = 0x10000;
-                                    effect->mode3E = 2;
+                                    effect->blend_ticks = 2;
                                     effect->colors[0].word = effect->initial_colors[0].word;
                                     effect->colors[1].word = effect->initial_colors[1].word;
                                     effect->colors[2].word = effect->initial_colors[2].word;
@@ -707,11 +707,11 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *entity, ObjectPosition *posi
                                     effect->path[9] = entity->path[2][0];
                                     effect->path[10] = entity->path[2][1];
                                     effect->path[11] = entity->path[2][2];
-                                    effect->path[12] = points.entries[entity->point_index].x * 8;
-                                    effect->path[13] = points.entries[entity->point_index].y * 8;
+                                    effect->path[12] = points.entries[entity->direction].x * 8;
+                                    effect->path[13] = points.entries[entity->direction].y * 8;
                                     effect->path[14] = 0;
-                                    effect->path[15] = points.entries[entity->point_index].x * 8;
-                                    effect->path[16] = points.entries[entity->point_index].y * 8;
+                                    effect->path[15] = points.entries[entity->direction].x * 8;
+                                    effect->path[16] = points.entries[entity->direction].y * 8;
                                     effect->path[17] = 0;
                                     coord = task->position;
                                     coord->x.w.i = entity->base[0];
@@ -721,7 +721,7 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *entity, ObjectPosition *posi
                                     sprite->scale_x = sprite->scale_y = ONE;
                                     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b =
                                         COLOR_NEUTRAL_LEVEL;
-                                    task_body->sprite_source[0] = linked_effect_task_values[0];
+                                    task_body->sprite_source[0] = linked_effect_sprite_command[0];
                                     sprite->source = task_body->sprite_source;
                                 }
 
@@ -737,7 +737,7 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *entity, ObjectPosition *posi
                                         effect->initial_colors[2].word = 0x804020;
                                         effect->initial_colors[3].word = 0x804020;
                                         effect->initial_colors[1].word = 0x10000;
-                                        effect->mode3E = 2;
+                                        effect->blend_ticks = 2;
                                         effect->colors[0].word = effect->initial_colors[0].word;
                                         effect->colors[1].word = effect->initial_colors[1].word;
                                         effect->colors[2].word = effect->initial_colors[2].word;
@@ -759,11 +759,11 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *entity, ObjectPosition *posi
                                         effect->path[9] = entity->path[4][0];
                                         effect->path[10] = entity->path[4][1];
                                         effect->path[11] = entity->path[4][2];
-                                        effect->path[12] = points.entries[entity->point_index].x * 8;
-                                        effect->path[13] = points.entries[entity->point_index].y * 8;
+                                        effect->path[12] = points.entries[entity->direction].x * 8;
+                                        effect->path[13] = points.entries[entity->direction].y * 8;
                                         effect->path[14] = 0;
-                                        effect->path[15] = points.entries[entity->point_index].x * 8;
-                                        effect->path[16] = points.entries[entity->point_index].y * 8;
+                                        effect->path[15] = points.entries[entity->direction].x * 8;
+                                        effect->path[16] = points.entries[entity->direction].y * 8;
                                         effect->path[17] = 0;
                                         coord = task->position;
                                         coord->x.w.i = entity->base[0];
@@ -773,7 +773,7 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *entity, ObjectPosition *posi
                                         sprite->scale_x = sprite->scale_y = ONE;
                                         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b =
                                             COLOR_NEUTRAL_LEVEL;
-                                        task_body->sprite_source[0] = linked_effect_task_values[0];
+                                        task_body->sprite_source[0] = linked_effect_sprite_command[0];
                                         sprite->source = task_body->sprite_source;
                                     }
 
@@ -799,7 +799,7 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *entity, ObjectPosition *posi
             }
         }
 
-        focus = primary_actor_record->target;
+        focus = primary_actor_record->creature.target;
         if (focus != 0 && entity->timer == 1) {
             task = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             task_body = NODE_BODY(task);
@@ -807,7 +807,7 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *entity, ObjectPosition *posi
             if (task != 0) {
                 effect->timer3A = 13;
                 effect->timer3C = 13;
-                task->update_callback = update_effect_countdown_fields;
+                task->update_callback = animate_paired_sprites_by_timer;
                 register_node(task, project_sprite_chain);
                 sprite = task->sprite;
                 sprite->depth_bias = 6;
@@ -816,7 +816,7 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *entity, ObjectPosition *posi
                 coord = task->position;
                 coord->x.w.i = focus_coord->x.w.i;
                 coord->y.w.i = focus_coord->y.w.i;
-                coord->z.w.i = focus_coord->z.w.i - (entity_height_offsets[focus->species] >> 1);
+                coord->z.w.i = focus_coord->z.w.i - (entity_height_offsets[focus->creature.species] >> 1);
                 sprite = task->sprite;
                 sprite->scale_x = sprite->scale_y = ONE;
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;

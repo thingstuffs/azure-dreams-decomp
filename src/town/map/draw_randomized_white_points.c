@@ -10,7 +10,7 @@
 #include "town/map.h"
 
 /* Draws randomized white points around each object in the linked chain. */
-s32 draw_randomized_white_points(TownObjectRecord *object, ObjectPosition *coords)
+s32 draw_randomized_white_points(TownObjectRecord *object, ObjectPosition *coords, struct SpriteFrameState *unused_sprite)
 {
     s16 angle;
     s32 radius_offset;

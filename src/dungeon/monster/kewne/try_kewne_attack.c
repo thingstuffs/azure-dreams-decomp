@@ -33,23 +33,23 @@ s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     u8 status;
     u16 stored_amount;
 
-    status = actor->movement_queue_state;
+    status = actor->creature.movement_queue_state;
 
-    actor->movement_queue_state = status & PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state = status & PATH_LENGTH_MASK;
     action_mode = 0;
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
 
     target = probe_directional_neighbor(actor, visual_data->tile_x, visual_data->tile_y,
-        actor->facing);
+        actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, target) == 0) {
         return 0;
     }
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
-    if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
+    if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING) && (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
         return -1;
     }
 
@@ -80,29 +80,29 @@ s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         new_action = ACTOR_STATE_ATTACK;
         body->action_state_flags |= ACTION_NO_GRAVITY;
         body->action_id = new_action;
-        actor->accuracy = ACCURACY_NORMAL;
-        actor->attack_bonus = 0;
+        actor->creature.accuracy = ACCURACY_NORMAL;
+        actor->creature.attack_bonus = 0;
     } else if (selected_mode == 2) {
         body->action_callback.handler = 0;
-        visual_data->frameTable = kewne_frame_set_3;
+        visual_data->frameTable = kewne_ellipse_attack_start_direction_frames;
         new_action = KEWNE_STATE_ELLIPSE_ATTACK;
         body->action_state_flags |= ACTION_NO_GRAVITY;
         body->action_id = new_action;
-        actor->accuracy = ACCURACY_NORMAL;
-        actor->attack_bonus = 0;
+        actor->creature.accuracy = ACCURACY_NORMAL;
+        actor->creature.attack_bonus = 0;
     } else {
         body->action_callback.handler = 0;
         visual_data->frameTable = kewne_frame_set;
         body->action_id = KEWNE_STATE_LEAP_ATTACK;
-        actor->accuracy = ACCURACY_NORMAL;
-        actor->attack_bonus = 0;
-        actor->flags1C &= ~ACTOR_HOVERING;
+        actor->creature.accuracy = ACCURACY_NORMAL;
+        actor->creature.attack_bonus = 0;
+        actor->creature.state_flags &= ~ACTOR_HOVERING;
     }
 
     frame_table = visual_data->frameTable;
-    select_sprite_entry(visual_data, frame_table[VIEW_DIRECTION(actor->facing)], 0);
-    actor->pending_turn_updates--;
-    prepare_directional_attack(actor, visual_data, actor->facing, 1, 0);
+    select_sprite_entry(visual_data, frame_table[VIEW_DIRECTION(actor->creature.facing)], 0);
+    actor->creature.pending_turn_updates--;
+    prepare_directional_attack(actor, visual_data, actor->creature.facing, 1, 0);
     stored_amount = body->height_offset.parts.high;
     pending_amount = body->action_work.parts.high;
     body->action_work.parts.high = 0;

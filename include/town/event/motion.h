@@ -35,7 +35,7 @@ struct SpriteFrameState;
 void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingCollider *subject, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 /* update_input_motion_and_action.c */
-void update_input_motion_and_action(struct TownPlayerRecord *controller, ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_player_with_orbit_effect_input(struct TownPlayerRecord *controller, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* update_motion_and_handle_terrain_contact.c */
 void update_motion_and_handle_terrain_contact(TownObjectRecord *object, struct MovingCollider *collision, ObjectPosition *motion, s32 callback_arg);

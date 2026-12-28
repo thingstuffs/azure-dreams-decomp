@@ -9,7 +9,7 @@
 #include "shared/dungeon_item_entries.h"
 
 /* Selects item text or a fallback, adjusts its special suffix, and passes it to submit_script_with_registered_context. */
-void get_item_name_text(DungeonItemEntry *item, char *const *fallbacks) {
+void submit_item_description_or_fallback(DungeonItemEntry *item, char *const *fallbacks) {
     const char *item_text;
     ItemCategory *category;
     ItemCategory *category_table;
@@ -22,16 +22,26 @@ void get_item_name_text(DungeonItemEntry *item, char *const *fallbacks) {
         category_table = itemCategoryTable;
         category = &category_table[item->kind];
         if (category->record_format == 0) {
-            item_text = category->records.full[item->subtype].text_08;
+            item_text = category->records.full[item->subtype].description;
         } else {
-            item_text = category->records.brief[item->subtype].text_08;
+            item_text = category->records.brief[item->subtype].description;
         }
         if ((item->kind == ITEM_KIND_FAMILIAR) && (is_lifted_familiar_item(item) != 0)) {
-            strcpy(item_name_suffix_buffer, item_text);
-            /* The three adjacent pointers start here. The last two form item_name_text_table. */
-            strcpy(rindex(item_name_suffix_buffer, 0) - 0x12, item_name_suffix_texts[0]);
-            item_text = item_name_suffix_buffer;
+            strcpy(item_description_buffer, item_text);
+            /* The end of the name gives way to the suffix for a lifted familiar. */
+            strcpy(rindex(item_description_buffer, 0) - 0x12, item_name_suffix_texts[0]);
+            item_text = item_description_buffer;
         }
     }
     submit_script_with_registered_context(item_text);
+}
+
+/* Process an object using the fixed global table. */
+void submit_item_description(struct DungeonItemEntry *item) {
+    submit_item_description_or_fallback(item, item_description_fallback_texts);
+}
+
+/* Return ITEM_NAME_UNKNOWN if the name of the item is not known yet, else 0. */
+int read_item_category_flag_ten(struct DungeonItemEntry *item) {
+    return get_dungeon_item_identification_flags(item) & ITEM_NAME_UNKNOWN;
 }

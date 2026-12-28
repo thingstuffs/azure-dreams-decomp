@@ -4,7 +4,7 @@
 #include "shared/position_views.h"
 #include "town/event/motion.h"
 
-/* Clear status and values, then initialize the state's data pointer and mode. */
+/* Stop the object, turn its collider off, and start its motion toward the shared target with a timer of 7. */
 void initialize_target_motion_state(TownObjectRecord *object, struct MovingCollider *status, ObjectPosition *motion, struct SpriteFrameState *unused_sprite) {
     status->head.active = 0;
     motion->velocity_x.v = 0;

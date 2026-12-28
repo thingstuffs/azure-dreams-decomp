@@ -1,34 +1,31 @@
 #include "shared/entity.h"
-#include "dungeon/monster/spawn_slots.h"
-#include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
 #include "common.h"
-#include "dungeon/actor/status.h"
 #include "dungeon/system/random.h"
 #include "shared/monster_ids.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-#include "dungeon/actor.h"
+#include "dungeon/actor/status.h"
 #include "dungeon/actor/animation.h"
-#include "engine/node/allocation.h"
 #include "engine/node.h"
+#include "engine/node/allocation.h"
+#include "dungeon/actor.h"
 #include "dungeon/monster/battnel.h"
+#include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/monster/dragon.h"
 
-/* Creates a dungeon actor and initializes its parts and state from the spawn flags. */
 /* Creates Battnel with default frames at battnel_slot_f_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-ActorRecord *spawn_battnel_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_battnel(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
+    ActorRecord *work;
     ObjectNodeHeader *obj;
     ObjectPosition *part_a;
     SpriteFrameState *part_b;
-    ActorRecord *work;
-    void *body;
     ActorRecord *actor;
     s8 saved_tile_x;
     s8 saved_tile_y;
@@ -38,29 +35,28 @@ ActorRecord *spawn_battnel_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 s
     saved_tile_y = tile_y;
     obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (obj != 0) {
-        body = obj + 1;
-        work = body;
+        work = NODE_BODY(obj);
         obj->update_callback = update_monster_motion_and_facing;
-        work->species = MONSTER_BATTNEL;
+        work->creature.species = MONSTER_BATTNEL;
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
         part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
-        kind = spawn_flags & 3;
+        kind = spawn_flags & MONSTER_SPAWN_SIDE_MASK;
         part_b->tile_y = saved_tile_y;
-        actor = body;
+        actor = work;
         part_b->frameTable = battnel_slot_f_direction_frames;
         part_b->tile_x = saved_tile_x;
-        if (kind == 1) {
-            work->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
-            work->flags1C |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
-        } else if (kind >= 2) {
-            work->flags14 |= ACTOR_CLASS_ENABLED;
-            work->flags1C |= ACTOR_PLAYER_SIDE;
-        } else if ((spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
+        if (kind == MONSTER_SPAWN_FAMILIAR) {
+            work->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
+            work->creature.state_flags |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
+        } else if (kind >= MONSTER_SPAWN_HELPER) {
+            work->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
+            work->creature.state_flags |= ACTOR_PLAYER_SIDE;
+        } else if ((spawn_flags & ~MONSTER_SPAWN_SIDE_MASK) == 0 && !(work->creature.property_flags & ACTOR_RESIST_SLEEP)) {
             if (generate_random_value() & 1) {
-                work->flags1C |= ACTOR_ASLEEP;
+                work->creature.state_flags |= ACTOR_ASLEEP;
                 set_or_clear_actor_status_slot(work, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                 part_b->frameTable = battnel_slot_f_sleep_direction_frames;
             }

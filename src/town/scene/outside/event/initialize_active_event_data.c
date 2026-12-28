@@ -7,8 +7,9 @@
 #include "town/scene/object/active_sets.h"
 
 
-/* Initializes the active data pointer and refreshes two status flags. */
-void initialize_active_event_data(void) {
+/* Selects the town map object sets, clears three flags, picks an event building unless Ftt_pad01 is set, and notes a
+ * closed door and bar. */
+void init_town_map_sets_building_and_doors(void) {
     active_object_sets = town_map_object_sets;
     clear_script_flag_bit(Ftt_pad33);
     clear_script_flag_bit(Ftt_pad69);

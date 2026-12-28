@@ -31,10 +31,10 @@ void update_player_recoil(PlayerRecord *player, ObjectPosition *motion, SpriteFr
     u8 *frames;
 
     if (player->actor.action_phase == 0) {
-        apply_clamped_actor_value_delta(actor);
+        apply_actor_hp_delta(actor);
         player->actor.action_phase++;
-        motion->velocity_x.v = rcos(actor->movement_facing) << 9;
-        motion->velocity_y.v = rsin(actor->movement_facing) << 9;
+        motion->velocity_x.v = rcos(actor->creature.movement_facing) << 9;
+        motion->velocity_y.v = rsin(actor->creature.movement_facing) << 9;
         player->actor.action_timer = 0xC;
     }
     if (player->damage_reaction_flags & PLAYER_DAMAGE_REACTION_DUE) {
@@ -46,7 +46,7 @@ void update_player_recoil(PlayerRecord *player, ObjectPosition *motion, SpriteFr
         player->actor.action_timer--;
         if (player->actor.action_timer > 0) {
             frames = sprite->frameTable;
-            set_sprite_animation_frame(sprite, frames[VIEW_DIRECTION(actor->facing)], 0, 1);
+            set_sprite_animation_frame(sprite, frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
         }
     }
     frames_left = player->actor.action_timer;
@@ -69,16 +69,16 @@ void update_player_recoil(PlayerRecord *player, ObjectPosition *motion, SpriteFr
     if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
         anim_table = player_wait_frames;
         sprite->frameTable = anim_table;
-        set_sprite_animation_frame(sprite, anim_table[VIEW_DIRECTION(actor->facing)], 0, 1);
-        if ((s32)g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
-            *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
+        set_sprite_animation_frame(sprite, anim_table[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
+        if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
         }
-        if (actor->hp == 0) {
+        if (actor->creature.hp == 0) {
             if (dungeon_floor_flags & FLOOR_PLAYER_SURVIVES) {
-                actor->hp = 1;
+                actor->creature.hp = 1;
             } else {
-                actor->hp = 0;
-                reset_actor_motion_at_sprite_tile(&player->actor, motion, sprite, actor);
+                actor->creature.hp = 0;
+                begin_player_defeat(&player->actor, motion, sprite, actor);
                 return;
             }
         }

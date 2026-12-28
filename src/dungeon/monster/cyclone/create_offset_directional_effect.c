@@ -10,7 +10,8 @@
 #include "dungeon/monster/cyclone.h"
 #include "shared/direction.h"
 
-/* Creates a directional effect and applies the supplied position offsets. */
+/* Creates a Cyclone effect sprite with the palette for its facing, one XY velocity step ahead of the given position.
+ * Returns it, or 0 if no node. */
 ObjectNodeHeader *create_offset_directional_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *source_sprite) {
     ObjectNodeHeader *effect;
     DirectionalClutEffectBody *direction_state;
@@ -23,7 +24,7 @@ ObjectNodeHeader *create_offset_directional_effect(ActorRecord *body, ObjectPosi
     if (effect != NULL) {
         effect->update_callback = &advance_cyclone_frame_effect;
         register_node(effect, project_sprite_chain);
-        angle = body->facing;
+        angle = body->creature.facing;
         direction_state = NODE_BODY(effect);
         biased_angle = angle;
         direction_state->direction_index = (angle % ANGLE_FULL_TURN) >> DIRECTION_SHIFT;

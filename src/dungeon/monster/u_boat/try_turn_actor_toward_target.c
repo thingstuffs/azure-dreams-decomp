@@ -18,14 +18,14 @@
  * Checks a compatible neighbor within 64 height units, then starts U-Boat's attack. A submerged
  * U-Boat surfaces first.
  */
-s16 try_turn_actor_toward_target(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s16 try_u_boat_attack_or_surface(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorRecord *nearby_actor;
     s16 relative_height;
     u16 result;
     DungeonGlobalStatus *status;
 
-    result = actor->movement_queue_state & PATH_LENGTH_MASK;
-    actor->movement_queue_state = result;
+    result = actor->creature.movement_queue_state & PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state = result;
     status = &g_dungeon_status;
     result = 0;
     if (status->flags & TURN_ACTORS_CHOOSE) {
@@ -33,7 +33,7 @@ s16 try_turn_actor_toward_target(ActorRecord *body, ObjectPosition *position, Sp
     }
 
     nearby_actor = probe_directional_neighbor(actor, sprite->tile_x,
-        sprite->tile_y, actor->facing);
+        sprite->tile_y, actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, nearby_actor) == 0) {
         return result;
     }
@@ -41,7 +41,7 @@ s16 try_turn_actor_toward_target(ActorRecord *body, ObjectPosition *position, Sp
     if (status->flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
-    if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (status->flags & TURN_PLAYER_STEP)) {
+    if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING) && (status->flags & TURN_PLAYER_STEP)) {
         return -1;
     }
     relative_height = -get_actor_height_difference(nearby_actor, actor);
@@ -59,11 +59,11 @@ s16 try_turn_actor_toward_target(ActorRecord *body, ObjectPosition *position, Sp
         if (body->tail.scratch.u_boat.submerged == 0) {
             body->action_id = ACTOR_STATE_ATTACK;
             body->action_callback.handler = 0;
-            actor->accuracy = ACCURACY_NORMAL;
-            actor->attack_bonus = 0;
+            actor->creature.accuracy = ACCURACY_NORMAL;
+            actor->creature.attack_bonus = 0;
             body->action_state_flags |= ACTION_NO_GRAVITY;
-            prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
-            actor->pending_turn_updates--;
+            prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
+            actor->creature.pending_turn_updates--;
         } else {
             begin_u_boat_surface(body, position, sprite, 1, 1);
         }

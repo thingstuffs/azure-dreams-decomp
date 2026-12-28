@@ -4,7 +4,7 @@
 #include "common.h"
 
 int *read_sound_stream_cue_pointer(void);
-int read_stream_cue_start_offset(void);
+int get_stream_cue_seek_sector(void);
 void set_cd_cue_and_submit_sound_command(int first, int second, int third, int fourth);
 
 #endif

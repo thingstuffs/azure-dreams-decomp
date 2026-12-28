@@ -7,17 +7,18 @@
 #include "town/scene/motion.h"
 #include "town/scene.h"
 
-/* Applies the selected entry's position and returns its result. */
-void *apply_entry_position(ScenePositionEntry *entries, s16 *required_flags, SceneObjectSet *set, s32 selection)
+/* Returns the result of the entry for the selection, updating its dependent flags and setting the set's flag when all
+ * required flags pass. */
+void *update_entry_flags_and_get_response(ScenePositionEntry *entries, s16 *required_flags, SceneObjectSet *set, s32 selection)
 {
     s32 entry_index;
     s32 selector;
 
     entry_index = find_eight_byte_entry_or_assert(entries, selection);
     selector = entries[entry_index].selector;
-    update_dependent_entry_ids(set->flag_dependencies[selector].source_flag, set->flag_dependencies[selector].clear_flag, set->flag_dependencies[selector].target_flag);
+    update_dependent_script_flags(set->flag_dependencies[selector].source_flag, set->flag_dependencies[selector].repeat_flag, set->flag_dependencies[selector].target_flag);
 
-    if (required_flags != NULL && all_entries_pass_check(required_flags) != 0) {
+    if (required_flags != NULL && are_all_script_flags_set(required_flags) != 0) {
         set_script_flag_bit(set->entry_flag);
     }
 

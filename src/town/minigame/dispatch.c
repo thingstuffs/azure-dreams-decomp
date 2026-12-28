@@ -15,21 +15,21 @@ void load_minigame_module(void) {
 }
 
 /* start_mogura_func: initialize the mogura activity and reset its four control values. */
-s32 start_mogura_func(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
+s32 start_mogura_func(void) {
     load_minigame_module();
     return initialize_mole_minigame(0, 0, 0, 0);
 }
 
 
 /* Run start_tako_func initialization and reset the four control values. */
-s32 start_tako_func(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
+s32 start_tako_func(void) {
     load_minigame_module();
     return initialize_tako_minigame(0, 0, 0, 0);
 }
 
 
 /* Loads the minigame module and initializes the snowball game with four zero arguments. */
-s32 scr_func_sn_ball(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
+s32 scr_func_sn_ball(void) {
     load_minigame_module();
     return initialize_snowball_minigame(0, 0, 0, 0);
 }
@@ -58,33 +58,33 @@ void start_keima_func(void) {
 /* start_keima2_func: Prepare and start the second keima event. */
 void start_keima2_func(void) {
     load_race_track_resource();
-    initialize_race_track_interface(0, 0, 0, 0);
+    start_race_track_minigame(0, 0, 0, 0);
 }
 
 /* Pass the town resource to handler 6 and finalize the operation. */
-void load_town_resource(void) {
+void load_casino_module(void) {
     Control_CD(CdlReadN, &casino_module_read_descriptor, 0);
     drain_cd_command_queue();
 }
 
 /* Run the two handlers for town script call 100. */
-void scr_func_sn_casino(s32 unused_value) {
-    load_town_resource();
+void scr_func_sn_casino(void) {
+    load_casino_module();
     initialize_casino_minigame();
 }
 
 
 /* Loads the town resource and creates the slot machine display objects. */
 void scr_func_sn_casino_slot(void) {
-    load_town_resource();
-    create_minigame_display_objects();
+    load_casino_module();
+    create_slot_machine_objects();
 }
 
 typedef struct InputRecord InputRecord;
 
 
 /* change_map_of: Change the map using the selected table entry. */
-s32 change_map_of(s32 map_index, s32 unused_1, s32 unused_2, s32 unused_3) {
+s32 change_map_of(s32 map_index) {
     change_map(scripted_map_change_inputs[map_index]);
     return 0;
 }

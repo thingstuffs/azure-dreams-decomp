@@ -4,7 +4,7 @@
 #include "slus/runtime_directory.h"
 
 /* Return the current value capped at 40 in SCENE_CATEGORY_DUNGEON, or zero otherwise. */
-s32 read_capped_audio_meter(void)
+s32 get_capped_dungeon_floor(void)
 {
     if (runtime_dispatch_mode_alias[0] == SCENE_CATEGORY_DUNGEON) {
         s32 capped_value = 0x28;

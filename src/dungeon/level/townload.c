@@ -10,8 +10,8 @@
 s32 resource_value_table_contains(CdReadCommand *command) {
     s32 i = 0;
 
-    while (town_resource_ids[i] != 0) {
-        if (command == town_resource_ids[i]) {
+    while (town_resident_read_commands[i] != 0) {
+        if (command == town_resident_read_commands[i]) {
             return 1;
         }
         i++;
@@ -39,7 +39,7 @@ s32 has_listed_resource_in_slots(void) {
  * Searches the first 15 queued town resource indices for descriptor town_character_reusable_resource; returns the slot
  * or -1.
  */
-s32 find_slot_for_resource_entry(void) {
+s32 find_queued_reusable_character_resource(void) {
 
 
     s32 slot_index;
@@ -63,7 +63,7 @@ void reserve_twch_load(s32 character_id) {
     found = resource_value_table_contains(town_resource_descriptors[character_id]);
     i = 0;
     if (found != 0) {
-        i = find_slot_for_resource_entry();
+        i = find_queued_reusable_character_resource();
         if (i >= 0) {
             town_resource_queue[i] = character_id;
             return;

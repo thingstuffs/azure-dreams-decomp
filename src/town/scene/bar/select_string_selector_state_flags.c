@@ -14,7 +14,7 @@
  * Selects ID-12 dialogue from F_sbs32_pad11/F_sbs32_pad12 after processing F_sbs32_pad25; handles
  * IDs 18/19 directly and 52 through 54 as milestone awards, with a default fallback.
  */
-char *select_string_selector_state_flags(struct SceneObjectSet *unused_0, s32 unused_1, s32 person_id)
+char *select_bar_text_by_person_and_set_pad25(struct SceneObjectSet *unused_0, s32 unused_1, s32 person_id)
 {
     switch (person_id) {
     case TOWN_PERSON_BARTEN:
@@ -24,7 +24,7 @@ char *select_string_selector_state_flags(struct SceneObjectSet *unused_0, s32 un
     case TOWN_PERSON_HUNTER_52:
     case TOWN_PERSON_HUNTER_53:
     case TOWN_PERSON_HUNTER_54:
-        return award_next_unearned_milestone(person_id);
+        return get_bar_milestone_reward(person_id);
     case TOWN_PERSON_VIVIAN:
         set_script_flag_bit(F_sbs32_pad25);
         if (get_script_flag_mask(F_sbs32_pad11) != 0) {

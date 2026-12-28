@@ -8,7 +8,7 @@
 #include "engine/script/vm.h"
 #include "engine/message/controller.h"
 
-s32 check_state_or_global_flags(MessageWindow *window);
+s32 is_message_skip_inactive(MessageWindow *window);
 
 
 /* advance_message_on_confirm_flag.c */
@@ -24,7 +24,7 @@ void advance_message_on_input_flag(MessageWindow *window);
 void advance_message_on_ready_flag(MessageWindow *window);
 
 /* advance_message_when_voice_idle.c */
-void advance_message_when_voice_idle(MessageWindow *window);
+void resume_message_after_stream_start(MessageWindow *window);
 
 /* choose_message_wait_handler.c */
 void choose_message_wait_handler(MessageWindow *window);
@@ -37,13 +37,13 @@ void decrement_countdown_and_switch_b(MessageWindow *window);
 
 /* end_status_effect_message.c */
 struct ActorRecord;
-void end_status_effect_message(struct ActorRecord *actor, s16 action);
+void end_actor_status_effect(struct ActorRecord *actor, s16 action);
 
 /* entry_ms_mot_accpt_ow.c */
 s32 accept_message_motion_request(s32 entry_value, s32 first_value, s32 second_value, s32 packed_index);
 
 /* entry_sd_call.c */
-s32 play_message_confirmation_sound(s32 mode);
+s32 fade_or_stop_cd_by_message_mode(s32 mode);
 
 /* finish_message_when_idle.c */
 void finish_message_when_idle(MessageWindow *window);
@@ -61,7 +61,7 @@ void mes_skip_disable_set(s8 skip_disabled);
 void *ms_mot_accpt_ow(u8 object_index);
 
 /* play_message_advance_sound.c */
-void play_message_advance_sound(MessageWindow *window);
+void fade_cd_and_resume_message(MessageWindow *window);
 
 /* process_message_control_bytes.c */
 void process_message_control_bytes(MessageWindow *window);
@@ -76,7 +76,7 @@ void run_message_opcode_handler(MessageWindow *window);
 void run_message_table_handler(MessageWindow *window);
 
 /* run_indexed_handler_and_set_next.c */
-void run_indexed_handler_and_set_next(MessageWindow *window);
+void run_script_callback_and_resume_message(MessageWindow *window);
 
 /* scroll_message_rows.c */
 void scroll_message_rows(MessageWindow *window);
@@ -85,7 +85,7 @@ void scroll_message_rows(MessageWindow *window);
 MessageWindowHandler select_message_wait_handler(MessageWindow *window);
 
 /* sync_message_window_data.c */
-void sync_message_window_data(MessageWindow *window);
+void sync_and_run_message_window(MessageWindow *window);
 
 /* sync_message_window_state.c */
 void sync_message_window_state(MessageWindowLinks *links);
@@ -94,7 +94,7 @@ void sync_message_window_state(MessageWindowLinks *links);
 void update_message_window(MessageWindow *window);
 
 /* update_text_row_scale.c */
-void update_text_row_scale(ScriptController *controller, u8 unused_scale);
+void set_message_row_count_and_height(ScriptController *controller, u8 unused_scale);
 
 /* wait_message_countdown.c */
 void wait_message_countdown(MessageWindow *window);
@@ -109,15 +109,15 @@ void wait_message_motion_accept(MessageWindow *window);
 void wait_message_resident_bit(MessageWindow *window);
 
 /* wait_message_voice_busy.c */
-void wait_message_voice_busy(MessageWindow *window);
+void wait_message_voice_start(MessageWindow *window);
 
 /* wait_message_voice_idle.c */
-void wait_message_voice_idle(MessageWindow *window);
+void fade_message_stream_once_started(MessageWindow *window);
 
 /* Data declarations. */
 extern MessageWindow *current_message_window_state;
 
 /* Functions and data declared for other files. */
-void read_message_byte(MessageWindow *window);
+void read_message_camera_target_and_cue_param(MessageWindow *window);
 
 #endif

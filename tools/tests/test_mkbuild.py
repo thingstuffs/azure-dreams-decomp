@@ -35,12 +35,13 @@ class NinjaProjectionTests(unittest.TestCase):
     @staticmethod
     def planned_sources(root):
         """What the executable compiles, read from the plans and not from the recipe: every split row once, a module's
-        source in place of its members, a partition parent from its rendered text."""
+        source in place of its members, a partition parent from its rendered text, and nothing for a retired parent."""
         rows = [json.loads(line)['src'] for line in (root/'ledger/splits/slus.jsonl').read_text().splitlines()]
         modules = json.loads((root/'config/slus_modules.json').read_text())['modules']
-        parents = {p['source'] for p in json.loads((root/'config/slus_partitions.json').read_text())['parents']}
+        plan = json.loads((root/'config/slus_partitions.json').read_text())['parents']
+        parents, retired = {p['source'] for p in plan}, {p['source'] for p in plan if 'retired' in p}
         members = {m['source'] for module in modules for m in module['members']}
-        sources = [s for s in rows if s not in members] + [module['source'] for module in modules]
+        sources = [s for s in rows if s not in members | retired] + [module['source'] for module in modules]
         return sorted('build/partition_sources/' + Path(s).name if s in parents else s for s in sources)
 
     def test_implicit_dependencies_are_not_command_inputs(self):
@@ -163,7 +164,8 @@ class IntervalSelectionTests(unittest.TestCase):
             path = Path(td)/'regions.jsonl'
             path.write_text('{"foff_start":10,"foff_end":20}\n')
             records = lambda p: tuple(json.loads(line) for line in Path(p).read_text().splitlines())
-            cache = types.SimpleNamespace(read_records=records)
+            announced = []
+            cache = types.SimpleNamespace(read_records=records, memo_read=announced.append)
             calls = []
             def original(family, offset):
                 calls.append(offset)
@@ -175,6 +177,7 @@ class IntervalSelectionTests(unittest.TestCase):
                     self.assertEqual(gate._rowbase_proven_delta('town',19),100)
                     self.assertIsNone(gate._rowbase_proven_delta('town',20))
                 self.assertEqual(calls,[10,20])
+                self.assertGreaterEqual(announced.count(path), 3)  # every question names the file, answered from memory or not
                 with self.assertRaisesRegex(ValueError,'changed during generation'):
                     with B.immutable_selection(gate):
                         cache.read_records(path)

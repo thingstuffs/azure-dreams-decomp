@@ -3,6 +3,6 @@
 #include "town/data.h"
 
 /* Clears the word addressed by view_gray_command. */
-void reset_view_brightness(void) {
+void clear_view_gray_command(void) {
     *view_gray_command = 0;
 }

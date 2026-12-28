@@ -19,7 +19,7 @@ enum WindowCursorState {
 };
 
 /* Body of the window overlay node create_window_overlay_object makes (node + 0x20; the same node class as the
- * window object and cursor bodies). Its handler slot runs scroll_window_y, then
+ * window object and cursor bodies). Its handler slot runs rotate_overlay_y_toward_zero, then
  * select_menu_initializer_from_message_handler, which picks the menu initializer by the linked message
  * window's handler; the menu handlers after it move the cursor, confirm and hand back to the selector. The choice
  * cursor's state byte holds the selection, bit 0x80 confirms it and 0xFF ends the cursor.

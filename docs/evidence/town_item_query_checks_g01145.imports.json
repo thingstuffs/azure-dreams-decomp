@@ -17,7 +17,7 @@
       "view_bytes": 1,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_item_query_checks_g01145.imports.json",
-      "declaration": "include/town/event/entry_kind_filters_g00589.h"
+      "declaration": "include/town/event/item_query_checks_g01145.h"
     },
     "D_8006C894": {
       "symbol": "D_8006C894",
@@ -101,7 +101,7 @@
   },
   "address_only_anchors": {
     "D_8006BC7A": {
-      "declaration": "include/town/event/entry_kind_filters_g00589.h",
+      "declaration": "include/town/event/item_query_checks_g01145.h",
       "view_bytes": 1,
       "basis": "Reviewed runtime view retained from absorbed module town_entry_kind_filters_g00589",
       "review_inputs": [

@@ -22,3 +22,10 @@ SpriteBundle *begin_sprite_resource_load(s32 packed_code, s32 *callback_state)
     }
     return bundle;
 }
+
+/* Set the pointed-to flag and return one. */
+int set_flag_and_return_success(int *flag)
+{
+    *flag = 1;
+    return 1;
+}

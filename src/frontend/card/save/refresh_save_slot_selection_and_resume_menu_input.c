@@ -4,8 +4,8 @@
 #include "frontend/card/save.h"
 #include "main/data.h"
 
-/* Refreshes the save slot selection and returns the node's callback to handle_object_menu_input. */
+/* Refreshes the save slot selection and returns the node's callback to card_dev_handle_load_and_manage_input. */
 void refresh_save_slot_selection_and_resume_menu_input(CardSaveOperationBody *menu) {
     card_devkit_refresh_save_slot_selection(menu);
-    NODE_HEADER(menu)->update_callback = handle_object_menu_input;
+    NODE_HEADER(menu)->update_callback = card_dev_handle_load_and_manage_input;
 }

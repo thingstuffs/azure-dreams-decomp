@@ -11,7 +11,7 @@
 #include "shared/sprite_frame_state.h"
 #include "town/player/position.h"
 
-/* Updates the record and selects a handler based on its computed threshold. */
+/* Lets the player fall; at the ground it sets the height and slope velocity and starts the ground motion. */
 void update_actor_and_select_ground_handler(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 threshold;
 

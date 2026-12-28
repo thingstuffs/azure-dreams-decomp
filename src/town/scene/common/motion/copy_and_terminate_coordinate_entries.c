@@ -7,7 +7,7 @@
 
 
 /* Copy the header and active items, flag zero secondary values and terminate the list. */
-DungeonItemEntry *copy_and_terminate_coordinate_entries(DungeonItemEntry *buffer)
+DungeonItemEntry *copy_item_list_and_mark_unavailable(DungeonItemEntry *buffer)
 {
     ItemCategory *categories;
     DungeonItemEntry **entry_ptr;
@@ -17,7 +17,7 @@ DungeonItemEntry *copy_and_terminate_coordinate_entries(DungeonItemEntry *buffer
 
     state = town_scene_root;
     categories = state->links->item_categories;
-    *buffer = coordinate_entry_list_header;
+    *buffer = sell_list_header;
 
     state = town_scene_root;
     entry_list = state->town_state;
@@ -28,7 +28,7 @@ DungeonItemEntry *copy_and_terminate_coordinate_entries(DungeonItemEntry *buffer
             DungeonItemEntry *item = *entry_ptr;
 
             *write_ptr = *item;
-            if ((s16)categories[write_ptr->kind].records.full[write_ptr->subtype].value1 == 0) {
+            if ((s16)categories[write_ptr->kind].records.full[write_ptr->subtype].base_sell_price == 0) {
                 write_ptr->flags |= SHOP_ENTRY_UNAVAILABLE;
             }
             entry_ptr++;

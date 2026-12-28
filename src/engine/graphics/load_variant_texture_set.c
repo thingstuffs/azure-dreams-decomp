@@ -97,5 +97,11 @@ void load_variant_texture_set(void)
     drain_cd_command_queue();
     run_image_load_commands(IMAGE_LOAD_BUFFER, gpu_scratch_write_pointer);
     DrawSync(0);
-    runtime_load_packed_resource_chunks(town_map_variants[town_map_variant].tile_entry, town_map_resource_stream);
+    runtime_load_packed_resource_chunks(town_map_variants[town_map_variant].tile_entry, town_map_resource_buffer);
+}
+
+/* Calls file_load_com with & direct_load_resource_descriptor. */
+void load_direct_resource_descriptor(void)
+{
+    file_load_com(&direct_load_resource_descriptor);
 }

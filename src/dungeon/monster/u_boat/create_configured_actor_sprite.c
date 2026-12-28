@@ -44,11 +44,11 @@ ActorRecord *spawn_u_boat(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height)
     if (object != 0) {
         work = NODE_BODY(object);
         object->update_callback = update_actor_visual_motion;
-        work->species = MONSTER_U_BOAT;
+        work->creature.species = MONSTER_U_BOAT;
         register_node(object, project_sprite_chain);
 
         part_a = object->position;
-        kind = mode & 3;
+        kind = mode & MONSTER_SPAWN_SIDE_MASK;
         part_a->z.w.i = spawn_height;
         part_b = object->sprite;
         work_copy = work;
@@ -56,18 +56,18 @@ ActorRecord *spawn_u_boat(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height)
         part_b->tile_x = saved_tile_x;
         part_b->tile_y = saved_tile_y;
 
-        if (kind == 1) {
-            work->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            work->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-        } else if (kind >= 2) {
-            work->flags14 |= ACTOR_CLASS_ENABLED;
-            work->flags1C |= ACTOR_PLAYER_SIDE;
+        if (kind == MONSTER_SPAWN_FAMILIAR) {
+            work->creature.property_flags |= (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            work->creature.state_flags |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+        } else if (kind >= MONSTER_SPAWN_HELPER) {
+            work->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
+            work->creature.state_flags |= ACTOR_PLAYER_SIDE;
         } else if ((mode & -4) == 0) {
-            if ((work->flags14 & ACTOR_RESIST_SLEEP) == 0) {
+            if ((work->creature.property_flags & ACTOR_RESIST_SLEEP) == 0) {
                 if (generate_random_value() & 1) {
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                                   NEW_MONSTER_SLEEP_TIME());
-                    part_b->frameTable = uboat_action_frames;
+                    part_b->frameTable = uboat_sleep_direction_frames;
                 }
             }
         }
@@ -76,7 +76,7 @@ ActorRecord *spawn_u_boat(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height)
         work_copy->action_id = ACTOR_STATE_NONE;
         work_copy->route_room = -1;
         work_copy->action_callback.handler = update_actor_turn_and_action;
-        work->flags1C |= ACTOR_HOVERING;
+        work->creature.state_flags |= ACTOR_HOVERING;
         work_copy->height_offset.parts.high = HOVER_HEIGHT;
         try_move_actor_to_valid_position(work_copy, part_a, part_b, work);
 

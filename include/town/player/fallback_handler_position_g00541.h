@@ -22,14 +22,13 @@ typedef struct TownOverlapBox {
     s32 extent_x, extent_y, extent_z;
 } TownOverlapBox;
 
-extern TownOverlapBox computed_position;
-extern TownOverlapBox *town_overlap_origin;
+extern TownOverlapBox attachment_overlap_box;
+extern TownOverlapBox *active_attachment_box;
 
-/* Functions defined in this file. */
-void dispatch_fallback_position(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);
+void update_overlap_origin_for_player_action(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);
 void clear_town_overlap_origin(void);
-void compute_fallback_position_offset(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);
+void set_overlap_origin_from_sprite_attachment(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);
 void *lookup_entry_by_byte_index(struct SpriteFrameState *sprite, u8 *direction_frames, s32 index);
-void *get_nested_table_entry_data(SpriteFrameState *sprite, s32 row_index, s32 entry_index, s32 unused);
+void *get_sprite_frame_commands(SpriteFrameState *sprite, s32 row_index, s32 entry_index, s32 unused);
 
 #endif

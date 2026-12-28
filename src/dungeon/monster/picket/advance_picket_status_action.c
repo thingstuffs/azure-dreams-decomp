@@ -28,8 +28,9 @@
 #include "shared/actor_status_flags.h"
 
 
-/* Advances an actor's action state, updating directional animations and status transitions. */
-void advance_picket_status_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *in_sprite, ActorRecord *in_actor) {
+/* Takes Picket through sleep: plays its sleep animations and sleeping turns, in which it may wake if the player is
+ * near, then hands back to its behavior. */
+void update_sleeping_picket(ActorRecord *body, ObjectPosition *position, SpriteFrameState *in_sprite, ActorRecord *in_actor) {
     ActorRecord *actor = in_actor;
     DungeonGlobalStatus *input_state;
     s32 actor_flags;
@@ -42,7 +43,7 @@ void advance_picket_status_action(ActorRecord *body, ObjectPosition *position, S
             DungeonGlobalStatus *system_state;
 
             anim_table = picket_status_action_frames;
-            SELECT_VIEW_FRAMES(in_sprite, anim_table, actor->facing);
+            SELECT_VIEW_FRAMES(in_sprite, anim_table, actor->creature.facing);
             system_state = &g_dungeon_status;
             system_state->activity_counts.parts.pending_action_count--;
             body->action_phase++;
@@ -53,15 +54,15 @@ void advance_picket_status_action(ActorRecord *body, ObjectPosition *position, S
         if (in_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *anim_table;
 
-            anim_table = picket_frame_set_6;
-            SELECT_VIEW_FRAMES(in_sprite, anim_table, actor->facing);
+            anim_table = picket_sleep_direction_frames;
+            SELECT_VIEW_FRAMES(in_sprite, anim_table, actor->creature.facing);
         }
 
-        if (get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
+        if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) == 0) {
             u8 *anim_table;
 
             anim_table = picket_status_action_frames;
-            SELECT_VIEW_FRAMES(in_sprite, anim_table, actor->facing);
+            SELECT_VIEW_FRAMES(in_sprite, anim_table, actor->creature.facing);
 
             if (in_sprite->flags & SPRITE_OFFSCREEN) {
                 break;
@@ -77,17 +78,17 @@ void advance_picket_status_action(ActorRecord *body, ObjectPosition *position, S
             return;
         }
 
-        if (actor->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(body, position, in_sprite, 0) != 0) {
+        if (actor->creature.hp_delta != 0) {
+            if (apply_healing_or_begin_recoil(body, position, in_sprite, 0) != 0) {
                 return;
             }
         }
 
-        if (actor->mp == 0) {
+        if (actor->creature.mp == 0) {
             if (input_state->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                 return;
             }
-            advance_actor_pending_action(body, position, in_sprite, actor);
+            begin_actor_out_of_mp(body, position, in_sprite, actor);
             return;
         }
 
@@ -95,25 +96,25 @@ void advance_picket_status_action(ActorRecord *body, ObjectPosition *position, S
             return;
         }
 
-        actor_flags = actor->flags1C;
+        actor_flags = actor->creature.state_flags;
         if (actor_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(body, position, in_sprite, actor);
             return;
         }
 
         if (actor_flags & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(body, position, in_sprite, actor);
+            begin_carried_actor_state(body, position, in_sprite, actor);
             func_80174060(body, position, in_sprite, actor);
             return;
         }
 
-        if (actor->pending_turn_updates == 0) {
+        if (actor->creature.pending_turn_updates == 0) {
             return;
         }
 
         if (has_pending_actor_or_turn_action(actor) != 0) {
-            if (check_entity_relation(actor,
-                    NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+            if (move_actor_after_in_turn_order(actor,
+                    NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
@@ -121,7 +122,7 @@ void advance_picket_status_action(ActorRecord *body, ObjectPosition *position, S
         update_actor_status_and_mp(actor);
         on_actor_status_updated(actor);
 
-        if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
             SpriteFrameState *origin;
             s8 coordinate;
 
@@ -131,16 +132,16 @@ void advance_picket_status_action(ActorRecord *body, ObjectPosition *position, S
                         (coordinate >= 0)) ||
                  (get_tile_chebyshev_distance(origin, in_sprite) < 2)) &&
                 ((generate_random_value() & 7) == 0)) {
-                clear_slots_of_type(actor, STATUS_SLEEP);
+                end_actor_status_effects(actor, STATUS_SLEEP);
             }
         }
 
-        if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
             return;
         }
 
         anim_table_2 = picket_status_action_frames;
-        SELECT_VIEW_FRAMES(in_sprite, anim_table_2, actor->facing);
+        SELECT_VIEW_FRAMES(in_sprite, anim_table_2, actor->creature.facing);
 
         if (in_sprite->flags & SPRITE_OFFSCREEN) {
             break;
@@ -153,8 +154,8 @@ void advance_picket_status_action(ActorRecord *body, ObjectPosition *position, S
         if (in_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *anim_table;
 
-            anim_table = picket_frame_set_3;
-            SELECT_VIEW_FRAMES(in_sprite, anim_table, actor->facing);
+            anim_table = picket_reset_direction_frames;
+            SELECT_VIEW_FRAMES(in_sprite, anim_table, actor->creature.facing);
             body->action_phase++;
             return;
         }
@@ -170,6 +171,6 @@ void advance_picket_status_action(ActorRecord *body, ObjectPosition *position, S
         return;
     }
 
-    actor->flags1C &= ~ACTOR_ASLEEP;
+    actor->creature.state_flags &= ~ACTOR_ASLEEP;
     body->action_callback.handler = update_picket_behavior;
 }

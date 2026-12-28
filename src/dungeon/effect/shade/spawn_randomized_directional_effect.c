@@ -9,8 +9,6 @@
 #include "engine/node.h"
 
 
-   /* ((Rec_D_800E3D7C *)arg0)->unk_08.at00_pv.v in spawn_randomized_directional_effect */
-
 #include "engine/node/allocation.h"
 
 
@@ -58,8 +56,8 @@ void spawn_randomized_directional_effect(ObjectNodeHeader *parent, short angle, 
         effect_state->angle = angle;
         effect_state->remaining = 7;
         effect_state->total = 7;
-        register_node(effect, queue_projected_mesh_points_and_texture_packets);
+        register_node(effect, queue_projected_points_with_additive_blend);
         effect_state->base_color.word = effect_value;
-        effect_state->output = effect_value;
+        effect_state->color = effect_value;
     }
 }

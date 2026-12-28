@@ -17,15 +17,15 @@ void process_history_entries_by_mode(void) {
     u8 entry;
 
     state = town_scene_root->town_state;
-    if (town_pair_table_has_first(1) != 0) {
+    if (is_building_in_slot_first_byte(1) != 0) {
         mode = 0;
-    } else if (town_pair_table_has_first(2) != 0) {
+    } else if (is_building_in_slot_first_byte(2) != 0) {
         mode = 1;
     } else {
         mode = 2;
     }
     for (i = 0; i < 16; i++) {
-        for (j = 0; j < group_history_slots[i][mode].flag; j++) {
+        for (j = 0; j < group_history_slots[i][mode].entry_count; j++) {
             entry = state->goods_history[i][j];
             if (entry == 0) {
                 break;

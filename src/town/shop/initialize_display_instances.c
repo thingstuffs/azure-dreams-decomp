@@ -25,7 +25,7 @@ void initialize_display_instances(ItemMenuDisplayLinks *owner, StorageDisplayBlo
     owner->display->x = -60;
     owner->display->y = -92;
     owner->display->depth = 0x200;
-    owner->display->ramp = 0;
+    owner->display->scale_y = 0;
     owner->position->position.offset_y = 0x30;
-    owner->display->mode = 4;
+    owner->display->order = 4;
 }

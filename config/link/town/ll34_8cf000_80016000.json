@@ -144,7 +144,8 @@
         "0x80016510": "0x80016460",
         "0x80016654": "0x8001659C",
         "0x80016CCC": "0x80016B88",
-        "0x8001670C": "0x800165F8"
+        "0x8001670C": "0x800165F8",
+        "0x8095013C": "0x8001613C"
       },
       "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
     },

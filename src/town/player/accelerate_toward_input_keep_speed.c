@@ -10,7 +10,7 @@
  * Adds sine/cosine input acceleration scaled by 64 and limits the resulting vector to its previous
  * magnitude or 0x80000, whichever is larger.
  */
-void accelerate_toward_input_keep_speed(ObjectPosition *motion) {
+void accelerate_toward_input_with_speed_cap(ObjectPosition *motion) {
     s16 angle;
     s32 delta_x;
     s32 delta_y;

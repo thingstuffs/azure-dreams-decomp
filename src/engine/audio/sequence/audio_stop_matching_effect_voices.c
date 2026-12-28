@@ -5,7 +5,7 @@
 #include "slus/data.h"
 
 
-/* Clears matching active indirect-channel slots, redispatches each twice, and applies their combined flags. */
+/* Stops every active effect voice that plays the given note of the given bank and program. */
 void audio_stop_matching_effect_voices(s32 packed_key, s32 packed_channel)
 {
     s32 combined_flags;

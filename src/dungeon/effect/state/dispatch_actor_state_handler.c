@@ -6,11 +6,11 @@
 #include "dungeon/player.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Dispatch state handlers according to the signed state value and actor flags. */
-void dispatch_actor_state_handler(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Checks the player's HP change and sleep: starts the damage reaction, applies healing and starts the sleep action. */
+void check_player_damage_and_sleep(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 state_value;
 
-    state_value = actor->hp_delta;
+    state_value = actor->creature.hp_delta;
     if ((state_value < 0) || (player->damage_reaction_flags & PLAYER_DAMAGE_REACTION_DUE)) {
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         begin_player_damage_reaction(player, position, sprite, actor);
@@ -19,7 +19,7 @@ void dispatch_actor_state_handler(PlayerRecord *player, ObjectPosition *position
     if (state_value > 0) {
         apply_pending_byte_increase(player, position, sprite, actor);
     }
-    if ((player->actor.action_id != ACTOR_STATE_ASLEEP) && (actor->flags1C & ACTOR_ASLEEP)) {
+    if ((player->actor.action_id != ACTOR_STATE_ASLEEP) && (actor->creature.state_flags & ACTOR_ASLEEP)) {
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         begin_player_sleep_action(player, position, sprite, actor);
     }

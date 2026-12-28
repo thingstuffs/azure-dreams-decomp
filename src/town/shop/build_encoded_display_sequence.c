@@ -4,7 +4,7 @@
 #include "town/shop.h"
 
 /* Builds and processes a short encoded sequence in the output buffer. */
-void *build_encoded_display_sequence(s32 source, u8 *outputBuffer) {
+void *format_ability_level_text(s32 source, u8 *outputBuffer) {
     u8 *payload;
 
     payload = outputBuffer + 1;
@@ -13,6 +13,6 @@ void *build_encoded_display_sequence(s32 source, u8 *outputBuffer) {
     outputBuffer[3] = 0xA;
     outputBuffer[4] = 0x6F;
     outputBuffer[5] = 0;
-    remap_flagged_string_bytes(payload);
+    convert_string_digits_to_small_glyphs(payload);
     return outputBuffer;
 }

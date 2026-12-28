@@ -16,6 +16,6 @@ typedef struct TrackedSpriteEffect {
 
 ObjectNodeHeader *create_tracked_effect(ObjectNodeHeader *owner, s16 mode, void *const *frame_table_slot, u16 *unused_facing);
 void retire_effect_when_owner_or_value_ends(TrackedSpriteEffect *effect);
-void retire_tracked_effect_by_id(ObjectNodeHeader *owner);
+void retire_first_tracked_effect_by_owner(ObjectNodeHeader *owner);
 
 #endif

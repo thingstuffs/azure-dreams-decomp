@@ -51,7 +51,7 @@ void render_cd_wait_animation_on_new_field(void)
 
             if (scene_sprite_cached_mode != scene_sprite_mode_word[0]) {
                 scene_sprite_cached_mode = scene_sprite_mode_word[0];
-                scene_sprite_fade_ticks = 8;
+                scene_sprite_red_flash_ticks = 8;
             }
 
             layer = 63;
@@ -90,8 +90,8 @@ void render_cd_wait_animation_on_new_field(void)
                 draw_cd_wait_sprite_trail(layer);
             }
 
-            if (scene_sprite_fade_ticks != 0) {
-                scene_sprite_fade_ticks--;
+            if (scene_sprite_red_flash_ticks != 0) {
+                scene_sprite_red_flash_ticks--;
             }
             DrawSync(0);
             scene_sprite_wave_tick++;
@@ -108,8 +108,6 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
     s32 sprite_index;
     u8 sprite_key[2];
     GpuContext **render_state;
-    s32 uv_start;
-    s32 uv_size;
     s32 path_index;
     s32 shade;
     s32 colour;
@@ -124,7 +122,7 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
         sprite_key[1] = 0;
         do {
             sprite_key[0] = scene_sprite_glyph_ids[sprite_index];
-            glyph = build_positioned_text_glyphs(&scene_sprite_object_storage[sprite_index], sprite_key, 0);
+            glyph = &build_positioned_text_glyphs(&scene_sprite_object_storage[sprite_index], sprite_key, 0)->part;
             glyph->offset_x = glyph->offset_y = -4;
             if (sprite_index == 0) {
                 scene_sprite_list_base = glyph;
@@ -156,19 +154,15 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
         SetRotMatrix(&scratch->matrix_50);
         SetTransMatrix(&scratch->matrix_50);
 
-        uv_start = glyph->u0;
-        scratch->uv_u_start = uv_start;
-        uv_size = glyph->width;
-        scratch->uv_u_extent = uv_size;
-        if (uv_start + uv_size >= 0x100) {
-            scratch->uv_u_extent = uv_size - 1;
+        scratch->uv_u_start = glyph->u0;
+        scratch->uv_u_extent = glyph->width;
+        if (scratch->uv_u_start + scratch->uv_u_extent >= 0x100) {
+            scratch->uv_u_extent--;
         }
-        uv_start = glyph->v0;
-        scratch->uv_v_start = uv_start;
-        uv_size = glyph->height;
-        scratch->uv_v_extent = uv_size;
-        if (uv_start + uv_size >= 0x100) {
-            scratch->uv_v_extent = uv_size - 1;
+        scratch->uv_v_start = glyph->v0;
+        scratch->uv_v_extent = glyph->height;
+        if (scratch->uv_v_start + scratch->uv_v_extent >= 0x100) {
+            scratch->uv_v_extent--;
         }
 
         edge_x = glyph->offset_x;
@@ -216,7 +210,7 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
         shade = ((rsin((scene_sprite_wave_tick << 8) + (sprite_index << 6)) >> 6) + 0x80) >> (blend_step / 2);
         packet->r0 = shade;
         colour = 0;
-        if (scene_sprite_fade_ticks == 0) {
+        if (scene_sprite_red_flash_ticks == 0) {
             colour = shade;
         }
         packet->g0 = packet->b0 = colour;
@@ -231,7 +225,7 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
 }
 s16 scene_sprite_wave_tick = 0;
 u16 scene_sprite_cached_mode = 0;
-u16 scene_sprite_fade_ticks = 0;
+u16 scene_sprite_red_flash_ticks = 0;
 u8 scene_sprite_last_field = 0;
 s16 scene_sprite_list_initialized = 0;
 SpritePartTexture *scene_sprite_list_base = 0;

@@ -11,8 +11,6 @@
 
 
 
-   /* ((S_8001C8C8_3 *)(((S_8001C8C8_1 *)arg0)->unk_1B8))->unk_04 in card_dev_init_row_panel */
-
 /* Initialize the panel and position four rows of display elements. */
 void card_dev_init_row_panel(CardDevCommandPanel *panel) {
     s32 lower_x;
@@ -36,17 +34,17 @@ void card_dev_init_row_panel(CardDevCommandPanel *panel) {
     middle_x = 0x24;
     row_y = 0xA;
     lower_y = 0x82;
-    panel->entries[CARD_OPTION_MARKER]->block->fields.y = 0x22;
+    panel->entries[CARD_OPTION_HEADING]->block->fields.y = 0x22;
     for (; row < 4; row++) {
-        panel->entries[CARD_OPTION_LOWER + row]->block->fields.x = lower_x;
-        panel->entries[CARD_OPTION_LOWER + row]->block->fields.y = lower_y;
+        panel->entries[CARD_OPTION_LABELS + row]->block->fields.x = lower_x;
+        panel->entries[CARD_OPTION_LABELS + row]->block->fields.y = lower_y;
         panel->entries[CARD_OPTION_LEFT + row]->block->fields.x = left_x;
         panel->entries[CARD_OPTION_LEFT + row]->block->fields.y = row_y;
         panel->entries[CARD_OPTION_RIGHT + row]->block->fields.x = right_x;
         panel->entries[CARD_OPTION_RIGHT + row]->block->fields.y = row_y;
-        panel->entries[CARD_OPTION_MIDDLE + row]->block->fields.x = middle_x;
+        panel->entries[CARD_OPTION_HIGHLIGHT + row]->block->fields.x = middle_x;
         lower_y += 0x10;
-        panel->entries[CARD_OPTION_MIDDLE + row]->block->fields.y = row_y;
+        panel->entries[CARD_OPTION_HIGHLIGHT + row]->block->fields.y = row_y;
         row_y += 0x10;
     }
     card_dev_init_row_layout(panel, row_y, lower_y, row);

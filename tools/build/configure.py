@@ -1220,7 +1220,9 @@ if PARTITIONS:
     original_parent_edges = []
     for parent in PARTITIONS:
         source = parent["source"]
-        if not os.path.isfile(source):
+        if os.path.isfile(source) == partition_support.retired(parent):
+            if partition_support.retired(parent):
+                raise RuntimeError(f"retired partition parent still has a C source: {source}")
             raise RuntimeError(f"partition parent is not a current C source: {source}")
         ccver, ccflags = CC_VER.get(source, DEFAULT_CC)
         original_parent_edges.append({"src": source, "ccver": ccver,
@@ -1361,7 +1363,7 @@ out.append(f"build {BUILDDIR}/{BASE}_ordered.ld: orderld {LD}"
 if MODULES:
     out.append(f"build {MODULE_SYMS}: module_syms {US} | tools/slus_modules.py {MODULE_MANIFEST} tools/retail_spans.py\n")
 if PARTITIONS:
-    physical_sources = {parent["source"] for parent in PARTITIONS}
+    physical_sources = {parent["source"] for parent in PARTITIONS if not partition_support.retired(parent)}
     module_by_name = {module["name"]: module for module in MODULES}
     physical_sources.update(module_by_name[part["module"]]["source"]
                             for parent in PARTITIONS for part in parent["parts"])

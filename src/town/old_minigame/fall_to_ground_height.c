@@ -4,8 +4,8 @@
 
 
 
-/* Advance the accumulator and reset it when lowering the stored value. */
-void fall_to_ground_height(s32 unused, ObjectPosition *position) {
+/* Add gravity to the Z speed; if the object is below the ground, put it on the ground and stop the fall. */
+void apply_gravity_and_clamp_to_surface(s32 unused, ObjectPosition *position) {
     s32 shifted_value;
     s32 new_value;
 

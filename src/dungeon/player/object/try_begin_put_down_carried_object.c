@@ -29,13 +29,13 @@ void try_begin_put_down_carried_object(ActorRecord *state, ObjectPosition *posit
 
     can_put_down = 0;
     if (held_item_kind_alias == ITEM_KIND_FAMILIAR) {
-        s32 animate_result = check_movement_clearance_and_height(actor->facing, sprite, actor, HEIGHT_STEP);
+        s32 animate_result = check_movement_clearance_and_height(actor->creature.facing, sprite, actor, HEIGHT_STEP);
         animate_result <<= 0x10;
         can_put_down = animate_result > 0;
-    } else if (check_layer_offset_height(position->x.w.i, position->y.w.i, actor->ground_height, actor->facing) == 0) {
-        direction_index = FACING_DIRECTION(actor->facing);
+    } else if (is_next_tile_blocked_or_without_floor(position->x.w.i, position->y.w.i, actor->creature.ground_height, actor->creature.facing) == 0) {
+        direction_index = FACING_DIRECTION(actor->creature.facing);
         if (find_valid_floor_item_position(sprite->tile_x + dir_step_x[direction_index],
-            sprite->tile_y + dir_step_y[direction_index], actor->ground_height,
+            sprite->tile_y + dir_step_y[direction_index], actor->creature.ground_height,
             &probe_a, &probe_b, &probe_c) != 0) {
             can_put_down = 1;
         }
@@ -45,7 +45,7 @@ void try_begin_put_down_carried_object(ActorRecord *state, ObjectPosition *posit
         state->action_phase = 0;
         state->action_callback.handler = 0;
         sprite->frameTable = player_put_down_frames;
-        set_sprite_animation_frame(sprite, player_put_down_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
+        set_sprite_animation_frame(sprite, player_put_down_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         append_packed_action_record(actor, LOG_ACTION_PUT_DOWN, 0, 0);
     }

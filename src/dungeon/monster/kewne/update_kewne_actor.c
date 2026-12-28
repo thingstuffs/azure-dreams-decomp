@@ -40,16 +40,16 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
     u32 initial_flags = g_dungeon_status.flags;
     if (initial_flags & TURN_ACTORS_CHOOSE) {
         callback = actor->action_callback.handler;
-        if (callback == update_actor_animation_and_behavior) {
+        if (callback == dispatch_kewne_actions) {
             callback(actor, position, sprite, actor);
             return;
         }
         else {
-            actor->movement_queue_state &= PATH_LENGTH_MASK;
+            actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
             return;
         }
     }
-    old_state = actor->pending_turn_updates;
+    old_state = actor->creature.pending_turn_updates;
     if (refresh_actor_facing_and_lifecycle(actor, position, sprite, actor) != 0) {
         return;
     }
@@ -57,12 +57,12 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
         actor->action_callback.handler(actor, position, sprite, actor);
     }
     kewne_callbacks[actor->action_id](actor, position, sprite, actor);
-    if (old_state != actor->pending_turn_updates) {
+    if (old_state != actor->creature.pending_turn_updates) {
         try_move_actor_to_valid_position(actor, position, sprite, actor);
     }
     position->x.v += position->velocity_x.v;
     position->y.v += position->velocity_y.v;
-    if ((!(actor->flags1C & ACTOR_HOVERING)) && (!(actor->action_state_flags & ACTION_NO_GRAVITY))) {
+    if ((!(actor->creature.state_flags & ACTOR_HOVERING)) && (!(actor->action_state_flags & ACTION_NO_GRAVITY))) {
         position->velocity_z.v += actor->fall_ticks * FALL_SPEED_PER_TICK;
         actor->fall_ticks++;
     }
@@ -70,12 +70,12 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
         actor->fall_ticks = 0;
     }
     actor->height_offset.value += position->velocity_z.v;
-    view_direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing) + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+    view_direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor_base->creature.facing) + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
     bob_step = view_direction & DIRECTION_MASK;
     direction_index = bob_step;
     if (actor->sprite_direction != direction_index) {
         u8 *facing_frames = sprite->frameTable;
-        select_indirect_table_entry(sprite, facing_frames[direction_index],
+        set_sprite_group_frame(sprite, facing_frames[direction_index],
             sprite->frame_index);
         actor->sprite_direction = bob_step;
     }
@@ -90,18 +90,18 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
     physics_flags = anim_flags & SPRITE_OFFSCREEN;
     switch (physics_flags) {
     case 0:
-        apply_monster_koyaw_data(actor_base->flags1C, &sprite->color);
-        if (!(actor_base->flags1C & ACTOR_PARALYZED)) {
+        apply_actor_status_tint(actor_base->creature.state_flags, &sprite->color);
+        if (!(actor_base->creature.state_flags & ACTOR_PARALYZED)) {
             if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         }
         else {
             sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
-            actor_base->flags1C &= ~ACTOR_HOVERING;
+            actor_base->creature.state_flags &= ~ACTOR_HOVERING;
         }
-        actor_base->flags1C &= ~ACTOR_GROUNDED;
-        physics_flags = actor_base->flags1C & ACTOR_HOVERING;
+        actor_base->creature.state_flags &= ~ACTOR_GROUNDED;
+        physics_flags = actor_base->creature.state_flags & ACTOR_HOVERING;
         if (physics_flags) {
             if ((!(sprite->flags & SPRITE_UPDATED_THIS_FRAME))
                 && (sprite->frameTable == kewne_direction_frames)) {
@@ -136,9 +136,9 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
         if (physics_flags) {
             sprite->flags = (anim_flags & SPRITE_ANIM_PAUSED) ? (anim_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (anim_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
             clear_mask = ~ACTOR_GROUNDED;
-            actor_flags = actor_base->flags1C;
+            actor_flags = actor_base->creature.state_flags;
             actor_flags &= clear_mask;
-            actor_base->flags1C = actor_flags;
+            actor_base->creature.state_flags = actor_flags;
             actor_flags &= ACTOR_HOVERING;
             physics_flags = actor_flags;
         }
@@ -150,13 +150,13 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
             actor->height_offset.value -= bob_offset;
             if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                    actor_base->ground_height - HEIGHT_STEP);
-                ground_offset = ground_height - actor_base->ground_height;
+                    actor_base->creature.ground_height - HEIGHT_STEP);
+                ground_offset = ground_height - actor_base->creature.ground_height;
                 if (ground_offset < actor->height_offset.parts.high) {
                     actor->height_offset.parts.high = ground_offset;
                     actor->fall_ticks = 0;
                     position->velocity_z.v = 0;
-                    actor_base->flags1C |= ACTOR_GROUNDED;
+                    actor_base->creature.state_flags |= ACTOR_GROUNDED;
                 }
             }
         }
@@ -188,17 +188,17 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
             }
         }
     }
-    actor_flags = actor_base->flags1C;
+    actor_flags = actor_base->creature.state_flags;
 
     if (actor_flags & ACTOR_REFRESH_GROUND) {
-        actor_base->flags1C = actor_flags & ~ACTOR_REFRESH_GROUND;
+        actor_base->creature.state_flags = actor_flags & ~ACTOR_REFRESH_GROUND;
         ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-            actor_base->ground_height - HEIGHT_STEP);
+            actor_base->creature.ground_height - HEIGHT_STEP);
         if (ground_height < TERRAIN_NO_FLOOR) {
-            actor->height_offset.parts.high += actor_base->ground_height - ground_height;
-            actor_base->ground_height = ground_height;
+            actor->height_offset.parts.high += actor_base->creature.ground_height - ground_height;
+            actor_base->creature.ground_height = ground_height;
         }
     }
-    position->z.w.i = (actor_base->ground_height + actor->height_offset.parts.high) - actor->action_work.parts.high;
+    position->z.w.i = (actor_base->creature.ground_height + actor->height_offset.parts.high) - actor->action_work.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

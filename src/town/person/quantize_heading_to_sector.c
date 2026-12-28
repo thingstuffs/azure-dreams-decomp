@@ -3,10 +3,8 @@
 #include "town/person.h"
 
 /*
- * Quantizes the wrapped angle from the shared heading plus a quarter turn into sectors.
- *
- * g_game_work: shared state table (own view here); only the s16 field at +0xC8 is read via this
- * view.
+ * Returns the sector, out of sectorCount, that is nearest to the camera heading plus a quarter turn minus
+ * referenceAngle.
  */
 s32 quantize_heading_to_sector(s32 referenceAngle, s16 sectorCount)
 {

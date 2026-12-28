@@ -11,7 +11,7 @@
 
 /* The first face in map slot four supplies the tile effect texture coordinates. */
 /* Transform grid tiles into quads and add visible ones to the ordering table. */
-void build_visible_tile_quads(MeshEffectObjectBody *tiles)
+void build_visible_tile_quads(MeshEffectObjectBody *tiles, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
 {
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     GameWork *globals = &g_game_work;
@@ -66,14 +66,14 @@ void build_visible_tile_quads(MeshEffectObjectBody *tiles)
                          scratch->depth_offset) >> 2;
                 scratch->sort_depth = depth;
 
-                if ((u32)depth < 0x1E0) {
+                if ((u32)depth < GPU_ORDER_DEPTH_COUNT) {
                     gte_stsxy(&prim->xy3);
                     NormalColorCol(&scratch->rotation, &globals->view.tint.parts, (CVECTOR *)&prim->color);
                     prim->uv_clut.word = style->uv_clut;
                     prim->uv_page.word = style->uv_page;
                     prim->uv2 = style->normal_uv2.halves.uv2;
                     prim->uv3 = style->uv3_flags.parts.uv3;
-                    setlen(prim, 9);
+                    setlen(prim, GPU_POLY_FT4_LENGTH);
                     AddPrim(scratch->ordering_table + scratch->sort_depth, prim);
                     prim++;
                 }

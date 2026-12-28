@@ -7,7 +7,7 @@
 
 
 /* Passes the item view's window node to select_item_window_final_action. */
-void set_item_state_from_object(ObjectNodeHeader *object) {
+void select_item_view_final_action(ObjectNodeHeader *object) {
     ItemViewBody *view = NODE_BODY(object);
 
     select_item_window_final_action(view->children[ITEM_VIEW_WINDOW]);

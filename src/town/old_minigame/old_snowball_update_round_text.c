@@ -6,7 +6,8 @@
 #include "town/devkit/old_minigame_imports.h"
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
-/* Submit the linked value and retire the text node when the sequence finishes. */
+/* Snowball round score text: keep the number formatted, show it after its delay and mark it for removal when the game
+ * is finished. */
 void old_snowball_update_round_text(TextGlyphBody *text)
 {
     s16 selector;
@@ -14,7 +15,7 @@ void old_snowball_update_round_text(TextGlyphBody *text)
     TownCollectionSequence *sequence;
 
     sequence = text->owner;
-    format_decimal_field_space_padded_80058588(*text->value, strlen_80071424(text->text), text->text);
+    format_decimal_field_space_padded_80058588(*text->number, strlen_80071424(text->text), text->text);
     selector = text->state;
     switch (selector) {
     case 0:

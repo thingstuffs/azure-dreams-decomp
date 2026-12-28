@@ -21,7 +21,7 @@ ObjectNodeHeader *init_card_options_object(ObjectNodeHeader *owner) {
         }
         func_80040560(object, card_dev_render_panel_hierarchy);
     } else {
-        card_dev_refresh_options_object(NODE_HEADER(subobject));
+        card_dev_destroy_command_panel(NODE_HEADER(subobject));
         card_options_object_flags &= 0x7FFF;
         bzero_8007BFE0(subobject, 0x440);
     }

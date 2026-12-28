@@ -15,16 +15,13 @@
 #include "engine/graphics/sprite_scratch.h"
 #include "engine/graphics/sprite_packet.h"
 #include "town/map/display_offset_data.h"
-
-extern s32 func_80065610();
-extern void AddPrim();
+#include "sdk/libgpu.h"
 
 
-extern s32 town_strip_display_sources[];
+extern struct SpritePartCommand *town_strip_display_sources[];
 
 extern u16 town_display_offset_y;
 
-/* Functions defined in this file. */
 struct MenuAnimationPhaseObject;
 struct ObjectPosition;
 struct SpriteFrameState;

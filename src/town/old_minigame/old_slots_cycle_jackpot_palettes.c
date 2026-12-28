@@ -37,7 +37,7 @@ void old_slots_cycle_jackpot_palettes(MinigameImageAnimationObject *callback)
         rect.x = 0x50;
         LoadImage_8006E854(&rect, image - 0x20);
     } else {
-        image = town_hud_two_phase_strip_backup;
+        image = old_slots_two_phase_strip_backup;
         rect.x = 0x40;
         LoadImage_8006E854(&rect, image);
         rect.x = 0x50;
@@ -57,8 +57,8 @@ void old_slots_cycle_jackpot_palettes(MinigameImageAnimationObject *callback)
         break;
     case 1:
         rect.x = 0xE0;
-        LoadImage_8006E854(&rect, town_hud_image_data);
-        image = town_hud_image_data;
+        LoadImage_8006E854(&rect, old_slots_three_phase_strip_backup);
+        image = old_slots_three_phase_strip_backup;
         rect.x = 0xC0;
         rect.w = 0x20;
         LoadImage_8006E854(&rect, image + 0x20);
@@ -66,7 +66,7 @@ void old_slots_cycle_jackpot_palettes(MinigameImageAnimationObject *callback)
     case 2:
         rect.x = 0xC0;
         rect.w = 0x30;
-        LoadImage_8006E854(&rect, town_hud_image_data);
+        LoadImage_8006E854(&rect, old_slots_three_phase_strip_backup);
         break;
     default:
         break;

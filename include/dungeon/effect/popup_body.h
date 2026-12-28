@@ -19,8 +19,7 @@ enum ActorValuePopupPhase {
 /* create_actor_value_popup installs either fading callback on this body. */
 typedef struct ActorValuePopupBody {
     ObjectNodeHeader *owner;
-    /* UNION: update_anchored_fading_effect.c and update_attached_fading_effect.c store and read the velocity word whole and also read its high halfword. */
-    union { struct { s32 v; } at00; struct { u8 pad[2]; s16 v; } at02; } bounce_velocity;
+    Fixed1616 bounce_velocity;
     s16 phase;
     s16 phase_ticks;
     s16 frame_count;

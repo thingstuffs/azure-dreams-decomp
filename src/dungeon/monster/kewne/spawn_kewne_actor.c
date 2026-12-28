@@ -39,31 +39,31 @@ ActorRecord *spawn_kewne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
     if (entity != 0) {
         entity_data = NODE_BODY(entity);
         entity->update_callback = update_kewne_actor;
-        entity_data->species = MONSTER_KEWNE;
+        entity_data->creature.species = MONSTER_KEWNE;
         register_node(entity, project_sprite_chain);
 
         position = entity->position;
         position->z.w.i = spawn_height;
         placement = entity->sprite;
-        spawn_mode = spawn_flags & 3;
+        spawn_mode = spawn_flags & MONSTER_SPAWN_SIDE_MASK;
         placement->tile_y = saved_tile_y;
         actor = entity_data;
         placement->frameTable = kewne_direction_frames;
         placement->tile_x = saved_tile_x;
 
-        if (spawn_mode == 1) {
-            entity_data->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            entity_data->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-        } else if (spawn_mode >= 2) {
-            entity_data->flags14 |= ACTOR_CLASS_ENABLED;
-            entity_data->flags1C |= ACTOR_PLAYER_SIDE;
+        if (spawn_mode == MONSTER_SPAWN_FAMILIAR) {
+            entity_data->creature.property_flags |= (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            entity_data->creature.state_flags |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+        } else if (spawn_mode >= MONSTER_SPAWN_HELPER) {
+            entity_data->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
+            entity_data->creature.state_flags |= ACTOR_PLAYER_SIDE;
         } else if ((spawn_flags & -4) == 0) {
-            if (!(entity_data->flags14 & ACTOR_RESIST_SLEEP)) {
+            if (!(entity_data->creature.property_flags & ACTOR_RESIST_SLEEP)) {
 
                 if (generate_random_value() & 1) {
 
                     set_or_clear_actor_status_slot(entity_data, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
-                    placement->frameTable = kewne_frame_set_1;
+                    placement->frameTable = kewne_sleep_direction_frames;
                 }
             }
         }
@@ -71,8 +71,8 @@ ActorRecord *spawn_kewne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
         initialize_actor_sprite_and_animation(entity, position, placement, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->action_callback.handler = update_actor_animation_and_behavior;
-        entity_data->flags1C |= ACTOR_HOVERING;
+        actor->action_callback.handler = dispatch_kewne_actions;
+        entity_data->creature.state_flags |= ACTOR_HOVERING;
         actor->height_offset.parts.high = HOVER_HEIGHT;
         try_move_actor_to_valid_position(actor, position, placement, entity_data);
     }

@@ -9,7 +9,8 @@
 #include "dungeon/effect/screen/transform_shade_and_queue_model_quads.h"
 #include "dungeon/effect/sprite.h"
 
-/* Advance and damp motion, flagging completion when the timer expires or motion slows. */
+/* Moves a ring spark with damped speed and removes it when its time is up or the sum of its X and Y speeds is under 4
+ * either way. */
 void advance_damped_motion(RingSparkBody *spark, ObjectPosition *motion) {
     s32 x_velocity;
     s32 y_velocity;

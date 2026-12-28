@@ -8,7 +8,7 @@
 
 
 
-void advance_maximum_attack_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor);
+void update_maximum_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor);
 
 struct ActorRecord *spawn_maximum(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 

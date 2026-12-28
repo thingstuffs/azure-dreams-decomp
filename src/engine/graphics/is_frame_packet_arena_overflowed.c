@@ -9,7 +9,8 @@
 #include "sdk/libgte.h"
 #include "engine/graphics/sprite_scratch.h"
 
-/* Projects coordinates and processes linked entries whose 0x80 flag is clear. */
+/* Projects and draws each sprite of a linked chain that is not hidden; stops early if the frame packet arena
+ * overflows. */
 s32 project_and_draw_sprite_node_chain(void *first_data, ObjectPosition *first_coords, SpriteFrameState *sprite)
 {
     u8 *node_data = first_data;

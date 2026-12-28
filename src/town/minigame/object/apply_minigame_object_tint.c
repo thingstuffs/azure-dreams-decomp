@@ -4,13 +4,14 @@
 #include "shared/entity.h"
 #include "town/minigame/object.h"
 
-/* Apply object flags and tint, and copy the selected value triplet. */
-void apply_minigame_object_tint(IndicatorChild *indicator, ObjectPosition *position, SpriteFrameState *render_state) {
+/* Keep an indicator sprite in step with its source: hidden or shown, its color, and one of the source's two
+ * positions. */
+void update_slot_pay_line_indicator_sprite(IndicatorChild *indicator, ObjectPosition *position, SpriteFrameState *render_state) {
     PairedIndicators *source;
 
     source = indicator->source;
 
-    if (source->flags & 1) {
+    if (source->flags & INDICATORS_HIDDEN) {
         render_state->flags |= SPRITE_HIDDEN;
     } else {
         render_state->flags &= ~SPRITE_HIDDEN;
@@ -23,12 +24,12 @@ void apply_minigame_object_tint(IndicatorChild *indicator, ObjectPosition *posit
     }
 
     if (indicator->use_first != 0) {
-        position->x.w.i = source->first_x;
-        position->y.w.i = source->first_y;
-        position->z.w.i = source->first_z;
+        position->x.w.i = source->first.vx;
+        position->y.w.i = source->first.vy;
+        position->z.w.i = source->first.vz;
     } else {
-        position->x.w.i = source->second_x;
-        position->y.w.i = source->second_y;
-        position->z.w.i = source->second_z;
+        position->x.w.i = source->second.vx;
+        position->y.w.i = source->second.vy;
+        position->z.w.i = source->second.vz;
     }
 }

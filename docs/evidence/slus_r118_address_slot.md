@@ -10,7 +10,7 @@ The ordinary aggregator remains `src/w_80047E78_owned.c`. Canonical logical rows
 
 Recipe: `2.7.2-cdk`; assembler flags ``. This is the current common member recipe, preserved without a per-row exception.
 
-The module interface is `include/slus/address_slot.h`. Existing declaration prefixes and record layouts move verbatim into this guarded header; one-line prototypes use the actual definitions. Allocated/static globals remain in their canonical source. Function bodies are checked byte-for-byte as source slices before compilation. No extra extent, semantic field meaning, volatile qualifier, pin, or storage is inferred. Existing padded views and fidelity residues remain source-quality debt for the normal level ladder.
+The module interface is `include/engine/scene/address_slot.h`. Existing declaration prefixes and record layouts move verbatim into this guarded header; one-line prototypes use the actual definitions. Allocated/static globals remain in their canonical source. Function bodies are checked byte-for-byte as source slices before compilation. No extra extent, semantic field meaning, volatile qualifier, pin, or storage is inferred. Existing padded views and fidelity residues remain source-quality debt for the normal level ladder.
 
 Data ownership remains exactly the manifest symbols and carved spans: `D_80081528`. No adjacent symbol or collector remainder is silently included. A full image build, unchanged production ownership prover, and certify_slus_module.py dry-run must independently pass before this module is offered for reviewed certification. The orchestrator supplies review identity and runs real --write under the landing lock after all final inputs. Placement alone does not grant L4/L5.
 

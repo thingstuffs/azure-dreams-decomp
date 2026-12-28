@@ -53,7 +53,7 @@ void * create_randomized_motion_object(ActorRecord *owner, ObjectPosition *origi
         *state = *origin;
         state->velocity_x.v = state->x.v;
         state->velocity_y.v = state->y.v;
-        state->z.w.i = owner->ground_height;
+        state->z.w.i = owner->creature.ground_height;
         return object;
     }
     return 0;

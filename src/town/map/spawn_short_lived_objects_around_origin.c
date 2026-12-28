@@ -12,7 +12,7 @@
 
 /* Spawn short-lived objects around the origin and set expiry flags when the timer ends. */
 void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, ObjectPosition *origin) {
-    s32 remaining = self->count;
+    s32 remaining = self->attempts_minus_one;
 
     if (remaining >= 0) {
         void *callback = update_effect_motion_and_fade;

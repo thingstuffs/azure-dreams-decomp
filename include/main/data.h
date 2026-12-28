@@ -17,9 +17,6 @@ extern s16 D_80011F48;
 
 
 
-/* Address alias for card_boot_apply_slot_deletion_response. */
-/* Installed address of card_boot_restore_saved_selection_callback. */
-/* Installed address of card_boot_poll_status_and_dismiss_dialog. */
 struct CardSaveMenuBody;
 
 struct CardChooserBody;
@@ -34,18 +31,18 @@ extern s16 card_saved_flag_bit_indices[ 8 ];
 extern u8 card_saved_building_lookup_bytes[ ];
 extern u8 card_paired_choice_slot_order[ ];
 extern s32 card_paired_choice_display_words[ ];
-extern s32 card_paired_choice_cursor_templates[ ];
+extern struct FrameNode *card_paired_choice_cursor_templates[ ];
 extern s32 card_paired_choice_initial_enables[2];
 extern s32 card_paired_choice_initial_updates[2];
 extern void (*card_chooser_status_callbacks[])(struct CardChooserBody *menu);
-extern s32 card_save_description_fragments[ ];
+extern char *card_save_description_fragments[ ];
 extern void *card_boot_empty_slot_messages[ 3 ];
 extern u8 card_boot_save_heading_message[ ];
 extern SpritePartTexture card_choice_left_label_payload[];
 extern SpritePartTexture card_choice_right_label_payload[];
 extern u8 card_command_panel_object[ ];
 extern u8 card_boot_slot_window_nodes[ ];
-extern u8 card_rotated_grid_object[ ];
+extern u8 card_boot_slot_details_object[ ];
 extern ObjectNodeHeader card_boot_slot_selection_menu_node;
 extern u8 card_boot_choice_panel_node[ ];
 extern u8 card_save_heading_object[ ];
@@ -76,9 +73,9 @@ extern s32 settings_volume_heading_label_pointers[2];
 extern s32 settings_color_section_label_pointers;
 extern s32 settings_color_channel_label_pointers[3];
 extern s32 settings_footer_label_pointers[27];
-extern u16 card_value_default_output_x[ ];
-extern u16 card_value_flagged_output_x[ ];
-extern u16 card_value_output_y_by_type[ ];
+extern u16 settings_cursor_default_x[ ];
+extern u16 settings_cursor_toggled_x[ ];
+extern u16 settings_cursor_y_by_row[ ];
 extern s32 dev_card_remaining_8k_blocks[2];
 
 
@@ -95,7 +92,7 @@ extern CardDevSmeObject card_sme_object;
 
 
 
-extern u8 card_frame_pair_record_values[ ];
+extern u8 card_dialog_frame_flags[ ];
 extern s32 card_selected_slot_label_source;
 extern s32 card_dev_slot_option_text;
 extern s16 card_slot_title_separator_text[ ];
@@ -108,7 +105,6 @@ extern u8 card_dev_low_blocks_bottom_message[ ];
 extern u8 card_dev_remaining_saves_suffix_text[ ];
 extern short card_dev_save_title_template[ ];
 struct CardSaveOperationBody;
-/* Installed address of finish_save_slot_check. */
 
 
 
@@ -117,7 +113,6 @@ struct CardSaveOperationBody;
 struct CardDevAllocatedObject;
 extern void (*card_object_callbacks[])(struct CardDevAllocatedObject *object);
 extern u8 card_dev_dialog_layouts[ ];
-/* First packed word of the dialog link indices. The panel linker takes a separate entry limit. */
 /* The four row labels. */
 extern u8 *card_dev_command_panel_row_label_pointers[4];
 extern u8 card_dev_command_panel_template[];
@@ -127,17 +122,15 @@ extern u32 card_dev_slot_window_template;
 extern u32 card_background_dialog_template;
 extern u8 card_background_border_packet_tag_bytes[ ];
 extern const char *card_slot_extra_detail_prefix_strings[ ];
-extern void *card_slot_status_icon_payloads[ ]; /* ten active icon command lists, then the ten inactive ones */
+extern void *card_slot_status_icon_payloads[ ]; /* ten active icon command lists, then one list drawn for every clear bit */
 extern u8 card_dev_slot_pair_row_mapping[ ] [ 2 ];
 extern u8 card_dev_initial_slot_enabled_flags[ ];
-extern u8 card_dev_initial_slot_selected_flags[ ];
+extern u8 card_dev_initial_slot_update_flags[ ];
 /* First packed word of the slot row link indices. The panel linker takes a separate entry limit. */
 extern u32 card_dev_slot_rows_template;
 extern s32 card_dev_slot_panel_label_message;
 extern short card_dev_save_header_template[ ];
 extern void (*card_dev_chooser_status_callbacks[])(struct CardChooserBody *menu);
-/* First texture command word for the left slot label (flags, code and two signed offsets). */
-/* First texture command word for the right slot label (flags, code and two signed offsets). */
 extern s32 card_slot_state_repeat_count[ ];
 extern s32 card_last_polled_slot_state[ ];
 extern s32 card_channel_state_repeat_count[ ];
@@ -191,7 +184,7 @@ extern u32 card_dev_slot_menu_entry_1_display_payload;
 extern u8 *card_dev_title_text_table[];
 extern u32 card_dialog_template;
 extern const char card_directory_search_wildcard[];
-extern s32 card_save_description_fragment_3_alias;
+extern char *card_save_description_fragment_3_alias;
 extern const char card_slot_file_name_prefix[];
 
 #endif

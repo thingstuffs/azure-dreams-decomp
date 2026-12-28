@@ -8,7 +8,8 @@
 
 
 
-/* Advance position, damp horizontal motion, and propagate object status flags. */
+/* Moves an effect sprite that drifts upward while its sideways speed dies down, and removes it when its animation
+ * ends. */
 void advance_damped_animated_sprite(void *entry, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 velocity_y;
     s32 velocity_x;

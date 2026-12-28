@@ -17,8 +17,9 @@
 #include "dungeon/effect/screen.h"
 #include "sdk/libgte.h"
 
-/* Updates the actor's staged movement, height, and directional animation. */
-void update_staged_movement_height_and_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+/* Runs Kewne's ellipse attack: draws back, rises, dives and strikes (at once off screen), then returns to its tile
+ * center and spends 1 MP. */
+void advance_kewne_uncached_ellipse_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     u32 direction_index;
 
@@ -35,18 +36,18 @@ void update_staged_movement_height_and_animation(ActorRecord *body, ObjectPositi
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0x100;
             body->action_phase = KEWNE_ELLIPSE_ATTACK_FINISH;
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
             return;
         }
 
         sprite->frame_ticks -= 2;
-        direction_index = FACING_DIRECTION(actor->facing);
+        direction_index = FACING_DIRECTION(actor->creature.facing);
         motion->velocity_x.v -=
             dir_step_x[direction_index] << 16;
         motion->velocity_y.v -=
             dir_step_y[direction_index] << 16;
         if (sprite->flags & SPRITE_ANIM_DONE) {
-            SELECT_VIEW_FRAMES(sprite, kewne_uncached_ellipse_attack_rise_direction_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, kewne_uncached_ellipse_attack_rise_direction_frames, actor->creature.facing);
             body->action_phase++;
         }
 
@@ -71,7 +72,7 @@ void update_staged_movement_height_and_animation(ActorRecord *body, ObjectPositi
         }
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         body->action_phase++;
-        create_parent_attached_effect(NODE_HEADER(body), &actor->facing,
+        create_parent_attached_effect(NODE_HEADER(body), &actor->creature.facing,
                       &body->action_phase);
         return;
 
@@ -81,10 +82,10 @@ void update_staged_movement_height_and_animation(ActorRecord *body, ObjectPositi
         short *direction_y = dir_step_y;
 
         motion->velocity_x.v +=
-            direction_x[FACING_DIRECTION(actor->facing)] << 17;
+            direction_x[FACING_DIRECTION(actor->creature.facing)] << 17;
 
         motion->velocity_y.v +=
-            direction_y[FACING_DIRECTION(actor->facing)] << 17;
+            direction_y[FACING_DIRECTION(actor->creature.facing)] << 17;
 
         body->action_work.height -= body->action_timer << 17;
         body->action_timer++;
@@ -92,14 +93,14 @@ void update_staged_movement_height_and_animation(ActorRecord *body, ObjectPositi
             return;
         }
 
-        resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
-        SELECT_VIEW_FRAMES(sprite, kewne_uncached_ellipse_attack_strike_direction_frames, actor->facing);
+        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+        SELECT_VIEW_FRAMES(sprite, kewne_uncached_ellipse_attack_strike_direction_frames, actor->creature.facing);
 
         motion->velocity_x.v =
-            -direction_x[FACING_DIRECTION(actor->facing)] << 20;
+            -direction_x[FACING_DIRECTION(actor->creature.facing)] << 20;
 
         motion->velocity_y.v =
-            -direction_y[FACING_DIRECTION(actor->facing)] << 20;
+            -direction_y[FACING_DIRECTION(actor->creature.facing)] << 20;
         body->tail.scratch.kewne_uncached.velocity_step_x = motion->velocity_x.v / 6;
         body->tail.scratch.kewne_uncached.velocity_step_y = motion->velocity_y.v / 6;
         body->action_timer = 0;
@@ -125,7 +126,7 @@ void update_staged_movement_height_and_animation(ActorRecord *body, ObjectPositi
         body->action_callback.handler = dispatch_kewne_uncached_actions;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         break;
     default:
         return;

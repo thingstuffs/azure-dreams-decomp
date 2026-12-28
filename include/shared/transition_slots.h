@@ -14,7 +14,7 @@ enum ScreenFadeType {
 typedef struct TransitionSlot {
     /* 0x0 */ short type; /* enum ScreenFadeType; the sign is ignored */
     /* 0x2 */ short elapsed_frames; /* updates since the start of the fade */
-    /* 0x4 */ short param; /* duration of the fade in updates */
+    /* 0x4 */ short duration; /* duration of the fade in updates */
     /* 0x6 */ short blend_mode; /* zero subtracts the cover, nonzero adds it */
 } TransitionSlot;
 

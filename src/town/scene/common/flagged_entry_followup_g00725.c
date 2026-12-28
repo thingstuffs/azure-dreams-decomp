@@ -1,4 +1,4 @@
-/* Append flagged entries and follow four linked entries. */
+/* Wrappers that buy the selected entries of a list, or sell those after its header entry; furniture is left out. */
 #include "town/scene/flagged_entry_followup_g00725.h"
 #include "town/scene.h"
 #include "shared/town_dispatch_data.h"

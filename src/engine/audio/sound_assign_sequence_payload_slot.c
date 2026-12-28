@@ -11,7 +11,7 @@ void sound_assign_bank_payload(s32 selector) {
 
     payload = read_sound_payload_slot();
     slot_id = selector & 0xFFFF;
-    switch (slot_id) {                              /* irregular */
+    switch (slot_id) {
     case 17:
         audio_bank_owner_payloads[0] = payload;
         return;

@@ -7,7 +7,8 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect/depth_projection_work.h"
 
-/* Update effect brightness, size and position, then decrement its lifetime. */
+/* Grow and later fade Noise's flute effect, keeping its vertical offset and depth sorting right, and mark it for
+ * removal when its time runs out. */
 void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state, ObjectPosition *position, SpriteFrameState *sprite)
 {
     SpritePartCommand *effect_params;

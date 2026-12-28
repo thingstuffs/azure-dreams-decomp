@@ -7,7 +7,7 @@
 #include "shared/town_root.h"
 #include "town/player/state.h"
 
-/* Applies selected values to entries whose condition checks match their flags. */
+/* Sends the current case's value to trget_psn_ang_set for each listed entry whose flag allows it. */
 void apply_selected_values_for_matching_flags(void) {
     s8 **value_tables = scene_flag_matched_value_tables;
     s8 *selected_values = value_tables[town_scene_root->services->get_player_homerank(0)];

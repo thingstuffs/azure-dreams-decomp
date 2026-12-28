@@ -6,7 +6,7 @@
 #include "town/scene.h"
 
 
-/* Consume condition 0x3EB and invoke the callback when it is active. */
+/* If F_paty_kuinige is set, clear it, reserve town stream 13 and return 1; else return 0. */
 s32 consume_patty_kuinige_flag(void) {
     if (get_script_flag_mask(F_paty_kuinige) != 0) {
         clear_script_flag_bit(F_paty_kuinige);

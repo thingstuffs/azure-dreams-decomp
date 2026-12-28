@@ -31,10 +31,10 @@
 /* Updates a move action, spawning particles and resetting state when it ends. */
 /* Starts a targeted spell, emits batches of ten particles ahead during casting, then restores movement and
  * status. */
-void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
+void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     void (*particle_callback)(NaplassHomingParticleBody *, ObjectPosition *, SpriteFrameState *) = update_shrinking_homing_effect;
-    u8 *move_slot;
+    ActorAbility *ability;
     s32 phase;
     s32 is_special;
     SVECTOR origin;
@@ -57,7 +57,7 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
     void *effect_value;
     NaplassHomingParticleBody *particle_fields;
     is_special = 0;
-    index = FACING_DIRECTION(actor->facing);
+    index = FACING_DIRECTION(actor->creature.facing);
     direction_x = dir_step_x[index];
     direction_y = dir_step_y[index];
     phase = body->action_phase;
@@ -68,77 +68,77 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
         ActorRecord *move_object;
         s16 special_flag;
 
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
                 is_special = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_3:
-                move_slot = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
                 is_special = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_2:
-                move_slot = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
                 is_special = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_1:
-                move_slot = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                move_slot = 0;
+                ability = 0;
             }
         } else {
-            move_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
+            move_kind = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (move_kind) {
             case TURN_ACTION_ABILITY_3:
-                move_slot = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_ABILITY_2:
-                move_slot = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_ABILITY_1:
-                move_slot = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                move_slot = 0;
+                ability = 0;
             }
         }
-        if (*move_slot != 0) {
+        if (ability->id != 0) {
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             special_flag = is_special;
             if (special_flag != 0) {
                 move_object = primary_actor_record;
-                actor->target = move_object;
+                actor->creature.target = move_object;
                 record = NODE_HEADER(move_object)->sprite;
-                actor->target_tile_x = record->tile_x;
-                actor->target_tile_y = record->tile_y;
-            } else if (spell_definitions[*move_slot].kind == SPELL_AIM_TARGET) {
-                move_object = actor->target;
+                actor->creature.target_tile_x = record->tile_x;
+                actor->creature.target_tile_y = record->tile_y;
+            } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
+                move_object = actor->creature.target;
                 if (move_object != 0) {
                     record = NODE_HEADER(move_object)->sprite;
-                    actor->target_tile_x = record->tile_x;
-                    actor->target_tile_y = record->tile_y;
+                    actor->creature.target_tile_x = record->tile_x;
+                    actor->creature.target_tile_y = record->tile_y;
                 }
             } else {
-                actor->target = scan_actor_along_heading(
+                actor->creature.target = scan_actor_along_heading(
                     actor,
                     sprite->tile_x,
                     sprite->tile_y,
-                    actor->facing,
+                    actor->creature.facing,
                     SPELL_CAST_SCAN_TILES);
-                abs_x = abs(actor->target_tile_x);
-                abs_y = abs(actor->target_tile_y);
-                actor->target_tile_x = abs_x;
-                actor->target_tile_y = abs_y;
+                abs_x = abs(actor->creature.target_tile_x);
+                abs_y = abs(actor->creature.target_tile_y);
+                actor->creature.target_tile_x = abs_x;
+                actor->creature.target_tile_y = abs_y;
             }
             origin.vx = position->x.w.i;
             origin.vy = position->y.w.i;
             origin.vz = position->z.w.i;
-            if (create_actor_spell_effect(actor, move_slot, is_special,
+            if (create_actor_spell_effect(actor, ability, is_special,
                               &body->action_state_flags) == 0) {
                 return;
             }
@@ -154,10 +154,10 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
         g_dungeon_status.active_actor = 0;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
-        actor->pending_turn_updates--;
+        actor->creature.pending_turn_updates--;
         body->action_callback.handler = dispatch_monster_actions_with_special;
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
     }
     case ACTOR_SPELL_WAIT_CD:
@@ -174,8 +174,8 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
             body->tail.scratch.naplass.particle_ticks = 4;
         }
         if (sprite->frame_index >= 1 && sprite->frame_index <= 2 &&
-            sprite->frameTable != naplass_frame_set_1) {
-            if (resolve_record_orientation_or_fallback(
+            sprite->frameTable != naplass_direction_frames) {
+            if (get_sprite_attachment_offset(
                     sprite->source, sprite, &attachment, 1) == 0) {
                 attachment.vx = attachment.vy = attachment.vz = 0;
             }
@@ -246,8 +246,8 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
         }
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        if (sprite->frameTable != naplass_frame_set_1) {
-            SELECT_VIEW_FRAMES(sprite, naplass_frame_set_1, actor->facing);
+        if (sprite->frameTable != naplass_direction_frames) {
+            SELECT_VIEW_FRAMES(sprite, naplass_direction_frames, actor->creature.facing);
         }
         if (g_dungeon_status.active_actor != 0) {
             return;
@@ -256,11 +256,11 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_callback.handler = dispatch_monster_actions_with_special;
         advance_status_timers(actor);
-        if (actor->pending_turn_updates > 0) {
-            actor->pending_turn_updates--;
+        if (actor->creature.pending_turn_updates > 0) {
+            actor->creature.pending_turn_updates--;
         }
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 
         return;

@@ -3,7 +3,7 @@
 #include "frontend/card/server_imports.h"
 
 /* Releases and clears the three text words, then clears the detail and icon words. */
-void card_dev_clear_slot_words(CardDevSlotDetails *details)
+void card_dev_release_slot_detail_texts(CardDevSlotDetails *details)
 {
     s32 i;
 

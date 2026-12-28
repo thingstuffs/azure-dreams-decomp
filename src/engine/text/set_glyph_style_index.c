@@ -3,8 +3,8 @@
 #include "slus.h"
 #include "shared/sprite_part_command.h"
 
-/* Sets the style palette of each glyph entry of a text sprite's part list, through the entry with flag 0x80 (the
- * last). */
+/* Sets the style palette of each glyph entry of a text sprite's part list, up to and including the last
+ * (SPRITE_PART_LAST). */
 void set_style_for_tagged_glyph_entries(SpritePartTexture *entries, s32 process_arg)
 {
     SpritePartTexture *entry = entries;

@@ -12,7 +12,7 @@
 
 /* Throws the carried object along the heading of the player and upwards; from then on update_falling_motion moves it. */
 void throw_carried_object(TownObjectRecord *owner, MovingCollider *collider, ObjectPosition *motion) {
-    TownPlayerRecord *global_state = &scene_object_payload_alias;
+    TownPlayerRecord *global_state = &town_player_record;
     s32 source_z;
     s32 *x_velocity = &motion->velocity_x.v;
 

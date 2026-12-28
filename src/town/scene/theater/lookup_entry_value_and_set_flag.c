@@ -2,7 +2,7 @@
 #include "town/player/script_flags.h"
 #include "town/scene.h"
 
-/* Look up an entry, apply the context flag, and return the entry value. */
+/* Set the set's entry flag and return the result of the entry that matches the key. */
 void *lookup_entry_value_and_set_flag(ScenePositionEntry *entries, SceneObjectSet *set, s32 lookup_key)
 {
     s32 entry_index;

@@ -14,34 +14,35 @@ typedef struct Ent Ent;
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/effect/camera_follow.h"
 
-/* Updates the actor's action state and directional animation when it can act. */
+/* Starts Killer's attack when it can act: a normal attack, or Get Serious, which saves Killer's luck and raises it to
+ * 255. */
 void begin_killer_attack_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)
         && (apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH), try_claim_dungeon_action_slot(actor) == 0)) {
         body->action_callback.handler = 0;
         body->action_phase = 0;
         if (body->action_state_flags & KILLER_GET_SERIOUS_CHOSEN) {
             body->action_id = KILLER_STATE_GET_SERIOUS;
-            if (actor->flags1C & ACTOR_ANGRY) {
+            if (actor->creature.state_flags & ACTOR_ANGRY) {
                 body->action_state_flags |= KILLER_WAS_ANGRY;
             } else {
                 body->action_state_flags &= ~KILLER_WAS_ANGRY;
             }
-            body->tail.scratch.killer.saved_luck = actor->luck;
-            actor->luck = 0xFF;
-            actor->accuracy = 0x7E;
-            actor->attack_bonus = 8;
+            body->tail.scratch.killer.saved_luck = actor->creature.luck;
+            actor->creature.luck = 0xFF;
+            actor->creature.accuracy = 0x7E;
+            actor->creature.attack_bonus = 8;
         } else {
             body->action_id = ACTOR_STATE_ATTACK;
-            actor->accuracy = ACCURACY_NORMAL;
-            actor->attack_bonus = 8;
+            actor->creature.accuracy = ACCURACY_NORMAL;
+            actor->creature.attack_bonus = 8;
         }
-        SELECT_VIEW_FRAMES(sprite, killer_direction_frames, actor->facing);
-        actor->pending_turn_updates--;
-        prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
+        SELECT_VIEW_FRAMES(sprite, killer_direction_frames, actor->creature.facing);
+        actor->creature.pending_turn_updates--;
+        prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
         if (!(body->action_state_flags & KILLER_GET_SERIOUS_CHOSEN)) {
-            actor->flags1C &= ~ACTOR_CRITICAL_HIT;
+            actor->creature.state_flags &= ~ACTOR_CRITICAL_HIT;
         }
     }
 }

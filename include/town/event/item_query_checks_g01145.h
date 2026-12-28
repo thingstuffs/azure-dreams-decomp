@@ -25,7 +25,6 @@ extern u8 person_slot_5_special_item_response_text[];
 extern u8 person_slot_5_default_item_response_text[];
 extern u8 person_slot_4_response_script[];
 
-/* Functions defined in this file. */
 #include "town/event.h"
 
 #endif

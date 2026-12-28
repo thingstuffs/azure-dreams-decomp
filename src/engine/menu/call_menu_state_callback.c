@@ -13,7 +13,7 @@ s32 call_menu_state_callback(MenuSelectionBody *obj) {
     s32 callback_arg = 0;
 
     if (menu_state_callback_flags[obj->selected_entry] != 0) {
-        callback_arg = obj->result;
+        callback_arg = obj->selected_actor_slot;
         if (callback_arg == 2) {
             s32 query_result = get_menu_actor_mask();
             query_result ^= 2;

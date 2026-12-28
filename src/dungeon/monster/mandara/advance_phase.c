@@ -19,15 +19,15 @@ typedef struct {
 #include "dungeon/effect/projected_quad_scratch.h"
 
 /* Adds 80 and four times the layer index to the phase. */
-static __inline__ s32 advance_phase(s32 phase, s32 layer)
+static __inline__ s32 advance_strip_wave_phase(s32 phase, s32 layer)
 {
     phase += 80;
     return phase + (layer << 2);
 }
 
 /*
- * Projects linked objects into four layers of wavy textured strips and queues them at their
- * average depth.
+ * Projects linked objects into four layers of wavy textured strips and queues them at the average depth of their
+ * corners. The sum is not cleared between objects, so each depth holds part of the one before.
  */
 s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
@@ -125,7 +125,7 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
                 }
                 first = bounds.y + crop;
                 for (i = first; i <= last; i++) {
-                    phase = advance_phase(phase, scratch.outer);
+                    phase = advance_strip_wave_phase(phase, scratch.outer);
                     quad = work->draw_buffer->packetCursor;
                     work->draw_buffer->packetCursor = quad + 1;
                     memcpy(&quad->r0, &sprite->color, sizeof(sprite->color));

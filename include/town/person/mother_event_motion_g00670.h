@@ -16,11 +16,10 @@ extern void *mother_event_object_entries[];
 
 extern s32 mother_event_ticks; /* frames left in the mother event pause or step */
 
-/* Functions defined in this file. */
-void apply_mother_event_motion_offset(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
+void return_mother_event_to_origin(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void reset_mother_event_callback_on_expiry(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite, s32 check_arg);
 void choose_mother_event_direction(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite);
-void start_mother_event_ticks(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void start_mother_event_return(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 
 #endif

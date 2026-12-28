@@ -12,7 +12,8 @@
 #include "dungeon/player/object.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Updates timed actor movement and sprite scaling, then handles completion. */
+/* Moves Noise through its hop, stretching it in the air; when the move timer ends, charges the step's MP and checks
+ * for a floor trap. */
 void update_timed_actor_movement_and_scale(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 direction_scratch;
     switch (body->action_phase) {
@@ -23,9 +24,9 @@ void update_timed_actor_movement_and_scale(ActorRecord *body, ObjectPosition *mo
         next_count = --body->action_count;
         if ((s16)next_count > 0)
             break;
-        SELECT_VIEW_FRAMES(sprite, noise_hop_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, noise_hop_direction_frames, actor->creature.facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        actor->flags1C &= ~ACTOR_GROUNDED;
+        actor->creature.state_flags &= ~ACTOR_GROUNDED;
         body->action_count = HOP_FRAMES;
         body->action_data.height = 0;
         body->action_phase += 1;
@@ -76,18 +77,18 @@ void update_timed_actor_movement_and_scale(ActorRecord *body, ObjectPosition *mo
         if (body->action_count < 0) {
             body->height_offset.value = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            actor->flags1C |= ACTOR_GROUNDED;
+            actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase += 1;
         }
     }
                     /* fall through */
     case ACTOR_HOP_LAND:
-        if (actor->flags1C & ACTOR_GROUNDED) {
+        if (actor->creature.state_flags & ACTOR_GROUNDED) {
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->scale_x = sprite->scale_y = ONE;
-            SELECT_VIEW_FRAMES(sprite, noise_landing_direction_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, noise_landing_direction_frames, actor->creature.facing);
             body->action_phase += 1;
         }
         break;
@@ -109,15 +110,15 @@ void update_timed_actor_movement_and_scale(ActorRecord *body, ObjectPosition *mo
         advance_status_timers(actor);
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0)
             g_dungeon_status.activity_counts.parts.pending_movement_count--;
-        actor_flags = actor->flags1C;
+        actor_flags = actor->creature.state_flags;
         if (actor_flags & ACTOR_PLAYER_SIDE) {
-            if (actor->action_flags & ACTOR_ACTION_PENDING) {
-                actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            if (actor->creature.action_flags & ACTOR_ACTION_PENDING) {
+                actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
         } else {
             if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
                 if (actor_flags & ACTOR_PLAYER_AWARE) {
-                    actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
+                    actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                                                     reference_tile_object.tile_x, reference_tile_object.tile_y,
                                                     &direction_scratch);
                 }

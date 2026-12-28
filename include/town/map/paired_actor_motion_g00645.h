@@ -23,13 +23,13 @@ struct SpriteFrameState;
 
 
 /* Each of the two child nodes stores the origin's integer coordinates and
- * advances its animation on the eighth tick. */
+ * on every eighth update picks its sprite sequence anew by the sign of velocity_z. */
 typedef struct EventToriChildBody {
     /* PAD: Bytes 0x00-0x0B, 0x12-0x47 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x0C];
     u16 origin_x, origin_y, origin_z;
     u8 pad_12[0x36];
-    u16 counter;
+    u16 ticks;
 } EventToriChildBody;
 
 /* The event copies these four words together. Its child setup also reads
@@ -48,7 +48,8 @@ typedef struct EventToriInBody {
     /* 0x22 */ u16 ticks;
 } EventToriInBody;
 
-/* What event_tori_in copies into the parent body: where the pair starts and how it moves. */
+/* What event_tori_in takes: the position that places its two children and sets where they stop, and three more words
+ * that it copies into the parent body, where nothing reads them. */
 typedef struct MotionSource {
     EventToriOriginCopy position;
     WordBlock8 motion;
@@ -56,9 +57,9 @@ typedef struct MotionSource {
 
 #include "town/person.h"
 #include "engine/node.h"
-extern s32 tori_descend_sprite_entries[];
+extern s32 tori_climb_sprite_entries[];
 extern s32 tori_land_sprite_entries[];
-extern s32 paired_actor_sprite_entries[];
+extern s32 tori_standing_sprite_entries[];
 extern s32 tori_takeoff_sprite_entries[];
 struct ObjectPosition;
 #include "town/scene.h"
@@ -68,7 +69,7 @@ extern u8 *paired_actor_interaction_script_pointer;
 struct Dst;
 struct Elem;
 struct ObjectNodeHeader;
-extern s32 tori_ascend_sprite_entries[];
+extern s32 tori_downward_sprite_entries[];
 
 extern struct SpriteSourceEntry *random_wander_direction_sprite_sources[4];
 

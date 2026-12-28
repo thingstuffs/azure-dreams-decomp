@@ -10,7 +10,7 @@
 struct ObjectPosition;
 struct SpriteFrameState;
 
-/* Initialize object state, callbacks, settings, and vector values. */
+/* Sets up the color fade sprite of the credits cue: black at first, at unit scale and a fixed place. */
 void init_color_fade_effect(ObjectNodeHeader *object, struct Controller *owner)
 {
     CdCueEffectBody *state;
@@ -22,8 +22,8 @@ void init_color_fade_effect(ObjectNodeHeader *object, struct Controller *owner)
     state->owner = owner;
     state->state = 0;
     state->timer = 0;
-    state->index = 0;
-    state->completion = 0;
+    state->visual_index = 0;
+    state->trigger = 0;
 
     settings = object->sprite;
     settings->source = color_fade_visual_data;

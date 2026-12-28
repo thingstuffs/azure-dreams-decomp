@@ -4,7 +4,7 @@
 #include "shared/town_root.h"
 #include "shared/record_ptrs.h"
 
-/* Submit value one to the scene service at table offset 0x258. */
+/* Call the town service anyone_now_pos_get for the player. */
 void call_scene_service_one(void)
 {
     town_scene_root->services->anyone_now_pos_get(TOWN_PERSON_PLAYER);

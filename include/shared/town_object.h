@@ -7,19 +7,16 @@
 #include "shared/dungeon_item_entries.h"
 #include "town/map/variant_data.h"
 
-/* TownObjectRecord: the body of a pooled TOWN scene object (the 0x20-byte ObjectNodeHeader of
- * shared/object_node.h is in front of it). spawn_town_entry_object allocates these nodes with
- * allocate_list_node(0x136), installs one of town_object_callbacks[] (persons, doors, shop and map objects)
- * and seeds the shared fields below (+0x48, +0x6E, +0x70..+0x72, +0x84, +0x86, +0x93..+0x98). The other town
- * creators (create_town_effect_object 0x116, the yorozu map items 0x132, minigame and effect creators 0x136)
- * allocate the same node shape.
- * For these flags the ObjectPosition is at node+0xDC and the SpriteFrameState at node+0xF4, directly after
- * this record at body+0xBC and body+0xD4; reach them through the header pointers, not through this record.
- * +0x48..+0x9F is used by generic town object helpers across callback sets, with one width per offset.
- * +0x00..+0x47 are work words of each callback, whose widths differ between callback sets; the words at +0xA0..+0xAF are
- * the tail, with one arm for each kind of object.
- * Some have names (player_facing, scene_mode, angle, carried_object, the move target); the others keep offset
- * names or padding. */
+/* TownObjectRecord: the body of a pooled TOWN scene object (the 0x20-byte ObjectNodeHeader of shared/object_node.h is
+ * in front of it). spawn_town_entry_object allocates these nodes with allocate_list_node(0x136), installs its update
+ * routine (for a callback_id with both top bits set one of town_object_callbacks[]: persons, doors, shop and map
+ * objects) and seeds the shared fields below (+0x48, +0x6E, +0x70..+0x72, +0x84, +0x86, +0x93..+0x98). The other town
+ * creators (create_town_effect_object 0x116, the yorozu map items 0x132, minigame and effect creators 0x136) allocate
+ * the same node shape. For these flags the ObjectPosition is at node+0xDC and the SpriteFrameState at node+0xF4,
+ * directly after this record at body+0xBC and body+0xD4; reach them through the header pointers, not through this
+ * record. +0x48..+0x9F is used by generic town object helpers across callback sets, with one width per offset.
+ * +0x00..+0x3F hold its collider; the words at +0xA0..+0xAF are the tail, with one arm for each kind of object. Most
+ * have names; a few keep offset names or padding. */
 /* Descriptor table a town script object reaches through TownObjectRecord.descriptor (+0x80): pointers to its
  * data entries (callbacks read entries[1] at +0x04, entries[5] at +0x14, entries[6] at +0x18, entries[8] at +0x20). */
 typedef struct PersonDescriptor {
@@ -52,16 +49,22 @@ enum MovableHandlerIndex {
 typedef struct TownObjectRecord {
     /* 0x00 */ MovingCollider collider; /* its place in the collider ring, then the contact state of each face */
     /* 0x40 */ u8 pad_40[0x8];
-    /* UNION: the argument of the spawn entry; spawn_town_entry_object stores it whole. The player runs script of an object whose
-     * collider.head.mode is 1 or 3, unless its spawn entry holds a resource key (submit_object_resource_data). A door gets no mode;
-     * its own routines in door.c read number, which is then the address of its map change record or of a table of them, and
-     * find_door_keyed_node compares it. */
-    /* 0x48 */ union { s32 number; u8 *script; } creation_argument;
+    /* UNION: the argument of the spawn entry; spawn_town_entry_object stores it whole in value, and
+     * move_inventory_item_into_town_object and create_item_object_at store 0 there. The player runs script of an object whose
+     * collider.head.mode is 1 or 3, unless its spawn entry holds a resource key (run_town_object_script). A door gets no
+     * mode; change_door_map reads map_change if the variant of the door (+0x96) is 0, else it chooses one of map_changes.
+     * find_door_keyed_node compares the stored address with the one it is given, whatever the variant; it reads map_change for that. */
+    /* 0x48 */ union TownObjectArgument {
+        s32 value;
+        u8 *script;
+        struct InputRecord *map_change;
+        struct InputRecord **map_changes;
+    } creation_argument;
     /* 0x4C */ DungeonItemEntry item; /* the item a window, shop or carried object shows; event objects test its kind and subtype */
     /* 0x50 */ TownStateHandler state_callback; /* the routine run each tick */
     /* 0x54 */ TownStateHandler handler; /* the per-tick countdown routine of person objects, the landing routine of positioned sprite objects, the unlink routine of carried objects */
     /* 0x58 */ TownStateHandler *state_handlers; /* routines by state */
-    /* 0x5C */ TownIndexedHandler *indexed_handlers; /* dispatch_record_handler indexes this table for IDs starting at 0x16. */
+    /* 0x5C */ TownIndexedHandler *indexed_handlers; /* run_person_script_motion indexes this table for IDs starting at 0x16. */
     /* 0x60 */ s32 slot;
     /* 0x64 */ u16 direction_count;
     /* 0x66 */ s16 unk_66; /* the handler decides: particle angle, spin speed, decay count or brightness */
@@ -93,8 +96,8 @@ typedef struct TownObjectRecord {
     /* 0x97 */ s8 work_97; /* Per-kind work byte: the spin step of a map particle parent and of a spinning object, the child index of particle children and random-angle effects, the radius of the four-phase animation and the white points. */
     /* 0x98 */ TownSpawnEntry *spawn_entry; /* the entry that spawned the object, or null; door and particle children share the parent's. Retiring the object clears its active byte. */
     /* 0x9C */ struct TownObjectRecord *parent; /* particle children hold the effect that spawned them */
-    /* UNION: the update routine a node carries decides what these words hold, and only that routine and its installer
-     * use them. Each arm names its kind of object. */
+    /* UNION: the update routine the object carries decides what these words hold. Each arm is named after the object
+     * or what it does. */
     /* 0xA0 */ union {
         struct {
             /* 0xA0 */ s32 rest_height; /* the height around which the item bobs, 16.16 */

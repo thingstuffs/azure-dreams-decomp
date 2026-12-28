@@ -7,7 +7,7 @@ void update_fading_intensity_effect(MotionCopyQuadBody *obj)
 {
     s16 timer;
 
-    obj->owner->active_child_count++;
+    obj->owner->child_updates++;
     obj->timer++;
     timer = obj->timer;
 

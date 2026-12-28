@@ -9,14 +9,9 @@ struct TownPlayerRecord;
 
 
 
-/* Registered code-address alias for update_player_countdown_values. */
 
-/* Shared import declarations; data casts preserve each measured view. */
-
-
-/* Functions defined in this file. */
-void approach_player_angle_target(struct TownPlayerRecord *player, ObjectPosition *position);
-void update_player_countdown_values(struct TownPlayerRecord *player, ObjectPosition *position);
+void walk_player_to_offset_point(struct TownPlayerRecord *player, ObjectPosition *position);
+void walk_player_to_target_point(struct TownPlayerRecord *player, ObjectPosition *position);
 void player_no_op(void);
 s16 approach_scalar_target(s32 divisor, s16 current, s16 target);
 

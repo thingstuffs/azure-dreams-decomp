@@ -19,8 +19,9 @@
 #include "town/player/position.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 
-/* Advance the state counter and update the entity, handling threshold and flag transitions. */
-void update_airborne_object_with_land_timer(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite) {
+/* Steer the airborne player, change frames when the timer reaches six and start the six-tick landing on reaching the
+ * surface or when contact_counts[1] of the collider is not zero. */
+void update_player_fall_until_landing(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 threshold;
     s16 counter;
 
@@ -31,20 +32,20 @@ void update_airborne_object_with_land_timer(TownPlayerRecord *player, ObjectPosi
     }
     resolve_collision_axis_order(motion);
     store_input_angle(player);
-    accelerate_toward_input_keep_speed(motion);
+    accelerate_toward_input_with_speed_cap(motion);
     threshold = query_capped_surface_height(motion, &position_query_scratch);
     if (motion->z.w.i >= threshold) {
         play_overlay_height_sound();
         set_height_and_slope_velocity((motion), threshold, &position_query_scratch);
         spawn_person_radial_effects(motion);
-        initialize_action_object_type_six(player, motion, sprite);
+        begin_six_tick_player_landing(player, motion, sprite);
         return;
     }
-    if (town_actor_control.collider.pending_flags[1] != 0) {
+    if (town_actor_control.collider.contact_counts[1] != 0) {
         play_overlay_height_sound();
         motion->velocity_z.v = 0;
         copy_z_to_collision_motion((motion));
-        initialize_action_object_type_six(player, motion, sprite);
+        begin_six_tick_player_landing(player, motion, sprite);
         return;
     }
     add_vertical_gravity(motion);

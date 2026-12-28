@@ -39,16 +39,16 @@ void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct Ob
     motion_state->velocity_z.v -= WORLD_UNITS(6);
     position->z.v += motion_state->velocity_z.v;
     if ((++trap_state->ticks_remaining > 64) || (sprite->flags & SPRITE_OFFSCREEN)) {
-        if (actor == dungeon_actor_ring_anchor) {
+        if (actor == dungeon_player_actor) {
             if (GAME_STATE->log.head.flags & LOG_DEMO_FLOOR) {
                 request_scene_dispatch_state(SCENE_TITLE);
             } else {
                 snapshot_inventory_and_familiars(actor);
                 snapshot_inventory_familiar_records();
-                check_action_boundary_and_set_flag();
+                set_music_hold_for_floor_change();
                 GAME_STATE->dungeon_floor++;
                 floor_generation_state.floor_number++;
-                request_scene_dispatch_state(scene_mode_code);
+                request_scene_dispatch_state(current_scene);
                 mark_sprite_resources_for_purge();
             }
         } else {
@@ -57,7 +57,7 @@ void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct Ob
             /* BYTES: The parameter takes the actor's sprite here; read through actor_sprite alone, two parameters change registers. */
             sprite = actor_sprite;
             update_map_cell_flags_with_item_limit(tile_x, sprite->tile_y,
-                (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
             detach_record_and_update_slot_state(actor);
             unlink_entity_node(actor);
 

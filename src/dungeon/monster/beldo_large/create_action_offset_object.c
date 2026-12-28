@@ -16,7 +16,7 @@
 
 
 /* Creates and initializes an object offset in its owner's facing direction. */
-void create_action_offset_object(void) {
+void create_scripted_sword_equip_sprite(void) {
     s32 owner_x;
     s32 owner_y;
     s32 tile_x;
@@ -34,19 +34,19 @@ void create_action_offset_object(void) {
     owner_state = NODE_BODY(beldo_script_node);
     object = allocate_list_node(NODE_WITH_SPRITE, &beldo_script_node->next);
     if (object != NULL) {
-        object->update_callback = &initialize_action_offset_and_notify;
+        object->update_callback = &update_scripted_sword_and_equip_player;
         object_state = NODE_BODY(object);
         register_node(object, project_sprite_chain);
         render_flags = object->sprite;
         render_flags->flags = (render_flags->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS))) | SPRITE_HIDDEN;
-        object_state->source_data = owner_state;
+        object_state->owner = owner_state;
         object_pos = object->position;
         object_pos->x.w.i = owner_pos->x.w.i;
         object_pos->y.w.i = owner_pos->y.w.i;
         object_pos->z.w.i = owner_pos->z.w.i;
         direction_table = beldo_large_direction_offsets;
-        object_pos->x.w.i += direction_table[FACING_DIRECTION(owner_state->facing) * 2] * 6;
-        object_pos->y.w.i += direction_table[FACING_DIRECTION(owner_state->facing) * 2 + 1] * 6;
+        object_pos->x.w.i += direction_table[FACING_DIRECTION(owner_state->creature.facing) * 2] * 6;
+        object_pos->y.w.i += direction_table[FACING_DIRECTION(owner_state->creature.facing) * 2 + 1] * 6;
         sprite = object->sprite;
         sprite->scale_x = sprite->scale_y = ONE;
         owner_x = owner_pos->x.w.i;

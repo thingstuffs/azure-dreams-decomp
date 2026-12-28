@@ -31,8 +31,11 @@ extern s32 devkit_shop_selection;
 /* Selected shop row, the word before it. */
 extern s32 devkit_selected_shop_row;
 
-extern u16 devkit_shop_advance_guard_flag[];
-extern s16 *devkit_shop_flag_list_pointers[];
+/* While this flag is set the row does not advance. It is the target flag of the first pair of propagation_flag_pairs.
+ * Each program has its own. */
+extern u16 row_advance_guard_flag_id[];
+/* Lists of the flags that a row needs, each ending with zero. Each program has its own. */
+extern s16 *row_requirement_flag_lists[];
 extern char devkit_shop_report_value_format[];
 extern char devkit_shop_report_kind_label[];
 extern char devkit_shop_report_mode_label[];

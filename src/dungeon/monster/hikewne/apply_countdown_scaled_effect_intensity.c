@@ -71,7 +71,7 @@ void create_tracking_fade_sprite(ActorRecord *unused_body, ObjectPosition *sourc
         sprite->offset_y = -0xF;
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         register_node(effect, project_sprite_chain);
-        SELECT_VIEW_FRAMES(sprite, hikewne_tracking_fade_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, hikewne_tracking_fade_direction_frames, actor->creature.facing);
         effect_pos = effect->position;
         effect_pos->x.w.i = source_pos->x.w.i;
         effect_pos->y.w.i = source_pos->y.w.i;

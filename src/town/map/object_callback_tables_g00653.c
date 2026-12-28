@@ -13,7 +13,7 @@ void install_map_trigger_handlers(void) {
         object->update_callback = run_map_trigger_callbacks;
         if (entry->handler != 0) {
             do {
-                entry->handler = trigger_entity_action_when_allowed;
+                entry->handler = play_trigger_sound_when_player_near;
                 entry++;
             } while (entry->handler != 0);
         }

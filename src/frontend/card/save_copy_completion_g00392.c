@@ -16,7 +16,8 @@ void initialize_save_description(struct CardSaveImage *save, s32 record_index)
     card_boot_store_save_icon_clut_and_frames(save, record_index);
 }
 
-/* Process five context entries if checks pass, or schedule the fallback callback. */
+/* Copies the source slot's save to the selected slot with a new title and icon; on success refreshes the five slot
+ * windows, else shows the copy failure notice. */
 void write_save_and_refresh_slot_windows(CardSlotMenuState *menu) {
     ObjectNodeHeader *window;
     s32 entry_count;

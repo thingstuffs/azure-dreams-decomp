@@ -9,16 +9,15 @@
   "entries": [
     {
       "row": "dungeon/func_80E2C0B4",
-      "home": "dungeon/func_80B97C10",
-      "tu": "src/dungeon/monster/nyuel/update_actor_movement_and_tile_position.c",
+      "home": "dungeon/func_80E0E0B4",
+      "tu": "src/dungeon/monster/cyclone/choose_cyclone_move.c",
       "foff": "0xe4c0b4",
       "vma": "0x801538b4",
       "size": 1864,
       "bindings": {
-        "0x8009a66c": "0x8009a8c0",
-        "0x80171e00": "0x80153ffc"
+        "0x80171E00": "0x80153FFC"
       },
-      "evidence": ": dungeon/func_80E2C0B4"
+      "evidence": "placement: its instructions are those of dungeon/func_80E0E0B4 on the disc, and the addresses reached at each instruction give the bindings"
     },
     {
       "row": "dungeon/func_80E2D498",

@@ -7,9 +7,9 @@
 #include "dungeon/effect.h"
 #include "dungeon/effect/motion/advance_arc_motion_and_rotation.h"
 
-/* Creates a gray, randomly rotated sprite with copied motion, a saved starting height, and the
-   supplied tag. */
-ObjectNodeHeader *allocate_display_object_and_copy_state(TransformSpellState *owner, ObjectPosition *origin, s16 duration) {
+/* Creates one of the storm wall spell's half-size arc sprites with a random turn, moving like the spell. Returns NULL
+ * if none is free. */
+ObjectNodeHeader *create_wall_of_storm_arc_sprite(TransformSpellState *owner, ObjectPosition *origin, s16 duration) {
     s32 random_or_height;
     s32 rounded_random;
     ObjectNodeHeader *object;
@@ -26,7 +26,7 @@ ObjectNodeHeader *allocate_display_object_and_copy_state(TransformSpellState *ow
         state->duration = duration;
         display = object->sprite;
         display->color.c.r = display->color.c.g = display->color.c.b = COLOR_NEUTRAL_LEVEL;
-        display->source = transform_effect_sprite_source;
+        display->source = wall_of_storm_arc_sprite_source;
         display->clut = CLUT_ID(32, 504);
         display->flags |= SPRITE_OWN_CLUT;
         rounded_random = rand();
@@ -120,7 +120,7 @@ void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectP
 }
 
 /* Creates an initially black, zero-scale sprite with copied motion and a random starting animation frame. */
-ObjectNodeHeader *create_randomized_transform_effect(TransformSpellState *owner, ObjectPosition *transform)
+ObjectNodeHeader *create_growing_wall_sprite(TransformSpellState *owner, ObjectPosition *transform)
 {
     SpriteFrameState *sprite;
     ObjectNodeHeader *return_value;
@@ -145,7 +145,7 @@ ObjectNodeHeader *create_randomized_transform_effect(TransformSpellState *owner,
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= BLEND_ADD;
         sprite->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(sprite, &ice_wall_sprite_source, rand() % 16);
+        select_record_entry_and_value(sprite, &wall_of_storm_sprite_sources, rand() % 16);
         register_node(return_value, transform_effect_tag);
         object_transform = return_value->position;
         *object_transform = *transform;

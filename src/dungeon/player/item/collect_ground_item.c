@@ -53,7 +53,7 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
     s32 item_kind;
 
     sys = &g_game_work;
-    item_id = find_floor_item_at_world_position(sprite->tile_x, sprite->tile_y, stats_actor->ground_height);
+    item_id = find_floor_item_at_tile_and_height(sprite->tile_x, sprite->tile_y, stats_actor->creature.ground_height);
     if (item_id < 0) {
         if (player->trap_index < 0) {
             return 1;
@@ -70,22 +70,22 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
         return 1;
     }
     free_slot = find_last_zero_entry_run_start();
-    free_entry = find_and_clear_empty_item_slot();
+    free_entry = find_free_item_slot_and_end_list();
     if ((GAME_STATE->log.head.flags & LOG_PLAYBACK) == 0) {
         if ((sys->buttons & PAD_CIRCLE) != 0) {
-            append_packed_action_record(stats_actor, LOG_ACTION_PICK_UP, 0, 0);
+            append_packed_action_record(stats_actor, LOG_ACTION_LEAVE_ITEM, 0, 0);
             clear_byte_and_advance(expand_text_control_codes(dungeon_ground_item_underfoot_message_suffix, append_item_name_with_value(&dungeon_ground_items[item_id], expand_text_control_codes(dungeon_ground_item_you_are_on_second_lead_message,
                 message))));
             display_text_with_fullwidth_adjustment(message_handle);
             return 1;
         }
     } else {
-        active_effect = advance_monster_timed_sequence();
+        active_effect = read_next_action_log_entry();
         if (active_effect != 0) {
-            if ((active_effect->action & LOG_ACTION_CODE_MASK) == LOG_ACTION_PICK_UP) {
+            if ((active_effect->action & LOG_ACTION_CODE_MASK) == LOG_ACTION_LEAVE_ITEM) {
                 return 1;
             }
-            read_monster_script_entry();
+            step_back_action_log();
         }
     }
     ground_items = dungeon_ground_items;
@@ -114,7 +114,7 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
             }
             GAME_STATE->familiar_ai_mode[1] = FAMILIAR_USES_ALL;
         } else if (item_kind == ITEM_KIND_COIN) {
-            pickup_value = get_scaled_byte_value(special_item);
+            pickup_value = get_coin_value(special_item);
             player->dungeon_money += pickup_value;
             create_actor_value_popup(POPUP_GOLD | 7, stats_actor, pickup_value, 1);
         }

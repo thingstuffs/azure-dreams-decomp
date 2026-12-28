@@ -31,18 +31,18 @@ void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, Sprit
     s16 old_y;
     s32 step_count;
 
-    if (((s8)actor->movement_queue_state > 0) &&
-        (actor->movement_queue_state > actor->action_param)) {
+    if (((s8)actor->creature.movement_queue_state > 0) &&
+        (actor->creature.movement_queue_state > actor->creature.action_param)) {
         if ((body->tail.scratch.u_boat.submerged == 0) &&
             (sprite->frameTable != uboat_default_frames)) {
-            SELECT_VIEW_FRAMES(sprite, uboat_default_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, uboat_default_frames, actor->creature.facing);
             if (body->tail.scratch.u_boat.state == 0) {
                 create_owner_linked_directional_object(body, position, sprite);
             }
         }
         old_x_early = sprite->tile_x;
         old_y = sprite->tile_y;
-        effect_status = get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY);
+        effect_status = get_entity_effect_value(&actor->creature, STATUS_NO_TILE_OCCUPANCY);
         old_x = old_x_early;
         if (effect_status == 0) {
             s32 tile_x;
@@ -52,7 +52,7 @@ void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, Sprit
 
             tile_x = old_x;
             mode = TILE_OTHER_SIDE_COUNT_MASK;
-            flags = actor->flags1C;
+            flags = actor->creature.state_flags;
             tile_y = old_y;
             if (flags & ACTOR_PLAYER_SIDE) {
                 mode = TILE_PLAYER_SIDE_COUNT_MASK;
@@ -60,13 +60,13 @@ void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, Sprit
             update_map_cell_flags_with_item_limit(tile_x, tile_y, mode);
         }
         direction = get_rounded_facing_and_rounding_flag(old_x, old_y,
-            actor->path_x[actor->action_param],
-            actor->path_y[actor->action_param],
+            actor->creature.path_x[actor->creature.action_param],
+            actor->creature.path_y[actor->creature.action_param],
             &body->action_state_flags);
         move_result = check_movement_clearance_and_height(direction, sprite, actor, HEIGHT_STEP);
-        sprite->tile_x = actor->path_x[actor->action_param];
-        sprite->tile_y = actor->path_y[actor->action_param];
-        actor->action_param++;
+        sprite->tile_x = actor->creature.path_x[actor->creature.action_param];
+        sprite->tile_y = actor->creature.path_y[actor->creature.action_param];
+        actor->creature.action_param++;
         if (effect_status == 0) {
             s32 new_x;
             s32 new_y;
@@ -74,28 +74,28 @@ void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, Sprit
             tile_flags = TILE_OTHER_SIDE_COUNT_MASK;
             new_x = sprite->tile_x;
             new_y = sprite->tile_y;
-            if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+            if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
                 tile_flags = TILE_PLAYER_SIDE_COUNT_MASK;
             }
-            cycle_map_cell_flags(new_x, new_y, tile_flags);
+            set_tile_flags_or_count_occupant(new_x, new_y, tile_flags);
         }
-        actor->facing = direction;
+        actor->creature.facing = direction;
         if (move_result == MOVE_UP && (body->tail.scratch.u_boat.submerged == 0) && !(g_dungeon_status.flags & TURN_FAST) &&
             !(sprite->flags & SPRITE_OFFSCREEN)) {
             begin_monster_hop_to_tile(body, position, sprite, actor);
             body->action_callback.handler = 0;
-            actor->flags1C |= ACTOR_REFRESH_GROUND;
+            actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
         } else {
             body->action_id = ACTOR_STATE_WALK;
             body->action_callback.handler = 0;
-            actor->flags1C |= ACTOR_REFRESH_GROUND;
+            actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
         }
         if (g_dungeon_status.flags & TURN_FAST) {
             body->action_timer = 0;
             return;
         }
         body->action_timer = 8;
-        step_count = actor->movement_queue_state;
+        step_count = actor->creature.movement_queue_state;
         if (step_count > 0) {
             body->action_timer = 8 / step_count;
         }

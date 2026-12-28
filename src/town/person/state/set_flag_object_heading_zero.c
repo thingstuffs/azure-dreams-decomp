@@ -2,7 +2,7 @@
 #include "town/person/state.h"
 
 
-/* Clear the value at 0x72 and increment the counter at 0x68. */
+/* Set the person's heading to zero and move on to the next phase. */
 void set_flag_object_heading_zero(TownObjectRecord *object) {
     object->heading = 0;
     object->phase++;

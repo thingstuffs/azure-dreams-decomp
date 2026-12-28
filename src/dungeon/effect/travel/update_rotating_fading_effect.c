@@ -15,21 +15,21 @@ void (*const dungeon_ovl_18ca83c_entry)(TargetTravelStatusBody *effect, ObjectPo
 
 /* Adds a random actor value delta with an optional eighth bonus, clamps it, displays a popup, and
    applies it. */
-void apply_large_random_value_gain(ActorRecord *target, s32 amount_input, ActorRecord *owner) {
+void apply_large_random_water_hp_gain(ActorRecord *target, s32 amount_input, ActorRecord *owner) {
     s32 base_amount;
     s32 adjusted_amount;
 
-    if (try_trigger_target_record_effect(target, ACTOR_ELEMENT_WATER, owner) == 0) {
+    if (try_reflect_spell_with_mirror(target, ACTOR_ELEMENT_WATER, owner) == 0) {
         base_amount = get_random_scaled_value(amount_input & 0xFF) + 16;
         adjusted_amount = base_amount;
-        if (target->hp & 2) {
+        if (target->creature.hp & 2) {
             adjusted_amount = base_amount + ((s16)base_amount >> 3);
         }
-        target->hp_delta += adjusted_amount;
-        cap_pending_actor_value_delta(target);
+        target->creature.hp_delta += adjusted_amount;
+        cap_hp_delta_at_max_hp(target);
         base_amount = POPUP_FLASHING | 4;
-        create_actor_value_popup(base_amount, target, target->hp_delta, 1);
-        apply_clamped_actor_value_delta(target);
+        create_actor_value_popup(base_amount, target, target->creature.hp_delta, 1);
+        apply_actor_hp_delta(target);
     }
 }
 
@@ -204,15 +204,15 @@ ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *owner,
 enum TargetTravelSpellPhase {
     TARGET_TRAVEL_BEGIN = 0, /* set the ticks */
     TARGET_TRAVEL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim and create the parts */
-    TARGET_TRAVEL_FLY = 2, /* wait until they arrive */
+    TARGET_TRAVEL_FLY = 2, /* fly to the target */
     TARGET_TRAVEL_RAISE = 3, /* wait 40 ticks, then raise the value of the target */
     TARGET_TRAVEL_WAIT_PARTS = 4, /* wait until no part was updated, then remove */
-    TARGET_TRAVEL_FLY_ASTRAY = 5, /* without a target, wait for the parts */
+    TARGET_TRAVEL_FLY_ASTRAY = 5, /* without a target, fly ahead */
     TARGET_TRAVEL_WAIT_ASTRAY = 6, /* wait 40 ticks, then go to WAIT_PARTS */
 };
 
-/* Moves an effect toward an actor or terrain endpoint, creates 32 linked particles, and handles
-   completion. */
+/* Runs a healing spell: 32 particles fly from the caster to the target, then restore its HP; with no target they fly
+ * ahead. */
 void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     ObjectPosition fallback;
     SVECTOR offset;
@@ -233,13 +233,13 @@ void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *motion,
     case TARGET_TRAVEL_BEGIN:
         effect->phase_ticks = 0;
         effect->spell.phase++;
-        effect->direction = FACING_DIRECTION(source->facing);
+        effect->direction = FACING_DIRECTION(source->creature.facing);
         sprite->color.word = COLOR_NEUTRAL;
     /* fallthrough */
     case TARGET_TRAVEL_AT_CASTER:
         source_record = NODE_HEADER(source);
         source_info = source_record->sprite;
-        if (resolve_record_orientation_or_fallback(source_info->source, source_info, &offset, 0) == 0) {
+        if (get_sprite_attachment_offset(source_info->source, source_info, &offset, 0) == 0) {
             if (!(source_record->sprite->flags & SPRITE_OFFSCREEN)) {
                 effect->active_children = 0;
                 return;
@@ -260,7 +260,7 @@ void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *motion,
             effect->active_children = 0;
             return;
         }
-        target = source->target;
+        target = source->creature.target;
         index = 1;
         if (target != 0) {
             destination = NODE_HEADER(target)->position;
@@ -315,16 +315,16 @@ void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *motion,
             while (index < 8) {
                 grid_x = path_x;
                 grid_y = path_y;
-                if (check_layer_offset_height(tile_origin(grid_x), tile_origin(grid_y),
-                        source->ground_height,
+                if (is_next_tile_blocked_or_without_floor(tile_origin(grid_x), tile_origin(grid_y),
+                        source->creature.ground_height,
                         effect->direction << DIRECTION_SHIFT) != 0) {
                     break;
                 }
                 floor_height = sample_terrain_surface_height(tile_center(grid_x
                     + dir_step_x[effect->direction]), tile_center(grid_y
-                    + dir_step_y[effect->direction]), source->ground_height - HEIGHT_STEP);
+                    + dir_step_y[effect->direction]), source->creature.ground_height - HEIGHT_STEP);
                 if (floor_height > TERRAIN_NO_FLOOR ||
-                    (s16)(floor_height - source->ground_height) < -63) {
+                    (s16)(floor_height - source->creature.ground_height) < -63) {
                     break;
                 }
                 index++;
@@ -366,7 +366,7 @@ void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *motion,
         if (effect->phase_ticks < 0x28) {
             break;
         }
-        apply_large_random_value_gain(source->target, effect->spell.variant, source);
+        apply_large_random_water_hp_gain(source->creature.target, effect->spell.variant, source);
         effect->phase_ticks = 0;
         effect->spell.phase++;
         break;

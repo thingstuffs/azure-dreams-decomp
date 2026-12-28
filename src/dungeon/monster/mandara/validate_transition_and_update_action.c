@@ -21,24 +21,24 @@
  * Starts Mandara's attack against a compatible neighbor within 64 height units and selects its
  * directional sprite; returns 1, 0 if unsuitable, or -1 if busy.
  */
-s16 validate_transition_and_update_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s16 try_begin_mandara_attack_or_spin(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 transitioned;
     ActorRecord *neighbor;
 
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     transitioned = 0;
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
     neighbor = probe_directional_neighbor(actor, sprite->tile_x,
-                           sprite->tile_y, actor->facing);
+                           sprite->tile_y, actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
         return 0;
     }
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
-    if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
+    if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING) && (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
         return -1;
     }
     if ((u16)(-get_actor_height_difference(neighbor, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
@@ -58,16 +58,16 @@ s16 validate_transition_and_update_action(ActorRecord *body, ObjectPosition *pos
     body->action_callback.handler = 0;
     if (body->action_state_flags & MANDARA_SPIN_CHOSEN) {
         body->action_id = MANDARA_STATE_SPIN;
-        actor->accuracy = 0x28;
-        actor->attack_bonus = 0x10;
+        actor->creature.accuracy = 0x28;
+        actor->creature.attack_bonus = 0x10;
     } else {
         body->action_id = ACTOR_STATE_ATTACK;
-        actor->accuracy = ACCURACY_NORMAL;
-        actor->attack_bonus = 0;
+        actor->creature.accuracy = ACCURACY_NORMAL;
+        actor->creature.attack_bonus = 0;
     }
 
-    SELECT_VIEW_FRAMES(sprite, mandara_direction_frames, actor->facing);
-    actor->pending_turn_updates--;
-    prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
+    SELECT_VIEW_FRAMES(sprite, mandara_direction_frames, actor->creature.facing);
+    actor->creature.pending_turn_updates--;
+    prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
     return transitioned;
 }

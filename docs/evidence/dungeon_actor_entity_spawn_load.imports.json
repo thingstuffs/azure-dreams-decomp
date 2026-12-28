@@ -116,7 +116,7 @@
     "D_80023000": {
       "declaration": "include/dungeon/actor/entity_spawn_load.h",
       "basis": [
-        "Address-only CD image scratch buffer. queue_cd_resource passes this exact base to queue_entity_resource_descriptor_pair; advance_staged_entity_load assigns it to D_80080A90, the image destination consumed by queue_sprite_resource_slot_reads and register_and_upload_sprite_resource. No contents, extent, allocation, or initialization claim."
+        "Address-only CD image scratch buffer. queue_cd_resource passes this exact base to queue_entity_resource_descriptor_pair; load_and_replace_actor assigns it to D_80080A90, the image destination consumed by queue_sprite_resource_slot_reads and register_and_upload_sprite_resource. No contents, extent, allocation, or initialization claim."
       ],
       "review_inputs": [
         "src/engine/resource/cd_resource_queue.c",
@@ -127,7 +127,7 @@
     "D_8014A000": {
       "declaration": "include/shared/dungeon_image_buffer.h",
       "basis": [
-        "Existing reviewed address-only image scratch anchor, documented by the resident uploader argument proof in docs/evidence/dungeon_runtime_image_buffer.json. advance_staged_entity_load assigns this base to D_80080A90. No contents, extent, allocation, or initialization claim."
+        "Existing reviewed address-only image scratch anchor, documented by the resident uploader argument proof in docs/evidence/dungeon_runtime_image_buffer.json. load_and_replace_actor assigns this base to D_80080A90. No contents, extent, allocation, or initialization claim."
       ],
       "review_inputs": [
         "docs/evidence/dungeon_runtime_image_buffer.json",

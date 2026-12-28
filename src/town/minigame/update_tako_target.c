@@ -62,8 +62,8 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
     case TAKO_TARGET_READY:
         if (cell->flags & TAKO_GAME_THROW) {
             TakoProjectileBody effect;
-            TakoRoundTiming *round = &tako_target_timing_table[cell->table_y][cell->table_x];
-            TakoThrowTiming *effect_entry = &round->throws[entity->column_index];
+            TakoRoundTiming *round = &tako_target_timing_table[cell->timing_pattern][cell->round];
+            TakoThrowTiming *effect_entry = &round->throws[entity->throw_index];
 
             effect.timer = effect_entry->timer;
             effect.velocity_x = effect_entry->velocity_x;
@@ -79,7 +79,7 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
     {
         s32 timer_left = --entity->timer;
         if ((s16)timer_left <= 0) {
-            if (entity->column_index == 0) {
+            if (entity->throw_index == 0) {
                 create_timed_sound(90);
             }
             motion->velocity_z.v = WORLD_UNITS(4);

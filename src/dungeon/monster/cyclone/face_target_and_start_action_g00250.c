@@ -13,41 +13,41 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect.h"
 #include "shared/sprite_frame_state.h"/* Face the target and initialize the actor action when status checks allow it. */
-void face_target_and_start_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void face_target_and_begin_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 distance;
     void *actor_base;
     SpriteFrameState *target;
     u8 *direction_frames;
 
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP))) {
         if (try_claim_dungeon_action_slot(actor) == 0) {
             actor_base = NODE_HEADER(actor);
             apply_camera_offset_and_select_target(actor_base, position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
             if (try_claim_dungeon_action_slot(actor) == 0) {
-                target = NODE_HEADER(actor->target)->sprite;
-                actor->facing = get_rounded_facing_and_rounding_flag(
+                target = NODE_HEADER(actor->creature.target)->sprite;
+                actor->creature.facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x,
                     sprite->tile_y,
                     target->tile_x,
                     target->tile_y,
                     &distance);
-                direction_frames = cyclone_frame_set_2;
+                direction_frames = cyclone_appetite_direction_frames;
                 body->action_id = CYCLONE_STATE_CHANGE_APPETITE;
                 body->action_phase = 0;
                 body->action_callback.handler = 0;
-                SELECT_VIEW_FRAMES(sprite, direction_frames, actor->facing);
+                SELECT_VIEW_FRAMES(sprite, direction_frames, actor->creature.facing);
                 advance_status_timers(actor);
-                actor->pending_turn_updates--;
+                actor->creature.pending_turn_updates--;
                 body->action_state_flags |= ACTION_NO_GRAVITY;
-                select_nearby_target_and_initialize_slot(actor_base, position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
+                start_camera_tracking_if_near(actor_base, position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
             }
         }
     }
 }
 
 /* Searches up to four tiles ahead for a target and starts the actor's action. */
-s16 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s16 try_begin_cyclone_appetite_change_ahead(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 attempt;
     s32 tile_x;
     s32 tile_y;
@@ -58,13 +58,13 @@ s16 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, S
     s16 floor_height;
     ActorRecord *target;
 
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
 
     attempt = 0;
-    direction = FACING_DIRECTION(actor->facing);
+    direction = FACING_DIRECTION(actor->creature.facing);
     tile_x = sprite->tile_x;
     tile_y = sprite->tile_y;
     body->tail.scratch.cyclone.offset = 0;
@@ -75,20 +75,20 @@ s16 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, S
         s32 try_y = (s16)tile_y;
 
         body->tail.scratch.cyclone.offset++;
-        if (check_layer_offset_height(tile_origin(try_x), tile_origin(try_y),
-                           actor->ground_height, call_direction << DIRECTION_SHIFT) != 0) {
+        if (is_next_tile_blocked_or_without_floor(tile_origin(try_x), tile_origin(try_y),
+                           actor->creature.ground_height, call_direction << DIRECTION_SHIFT) != 0) {
             body->tail.scratch.cyclone.offset--;
             return 2;
         }
 
         floor_height = sample_terrain_surface_height(
             tile_center(try_x + dir_step_x[direction]),
-            tile_center(try_y + dir_step_y[direction]), actor->ground_height - HEIGHT_STEP);
+            tile_center(try_y + dir_step_y[direction]), actor->creature.ground_height - HEIGHT_STEP);
         if (floor_height > TERRAIN_NO_FLOOR) {
             body->tail.scratch.cyclone.offset--;
             return 3;
         }
-        if ((u16)(floor_height - actor->ground_height + 0x3F) >= 0x7F) {
+        if ((u16)(floor_height - actor->creature.ground_height + 0x3F) >= 0x7F) {
             body->tail.scratch.cyclone.offset--;
             return 3;
         }
@@ -96,7 +96,7 @@ s16 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, S
         next_x = tile_x + (u16)dir_step_x[direction];
         next_y = tile_y + (u16)dir_step_y[direction];
         target = find_eligible_entry_at_coordinates(actor, (u16)next_x, (u16)next_y);
-        actor->target = target;
+        actor->creature.target = target;
         if (target != 0) {
             break;
         }
@@ -115,7 +115,7 @@ s16 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, S
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
-    if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
+    if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING) && (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
         return -1;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
@@ -130,17 +130,16 @@ s16 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, S
     body->action_phase = 0;
     body->action_callback.handler = 0;
     body->action_id = CYCLONE_STATE_CHANGE_APPETITE;
-    SELECT_VIEW_FRAMES(sprite, cyclone_frame_set_2, actor->facing);
+    SELECT_VIEW_FRAMES(sprite, cyclone_appetite_direction_frames, actor->creature.facing);
     advance_status_timers(actor);
-    actor->pending_turn_updates--;
+    actor->creature.pending_turn_updates--;
     return 1;
 }
 
-/* Update action state and select a direction-specific sprite when the actor is ready. */
-void update_action_state_direction_specific(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    u8 *frame_table;
-
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+/* Start Cyclone's appetite gesture, which cures or inflicts anorexia by its side, once it gets the action slot, and
+ * use up a turn. */
+void begin_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
         void *actor_base = NODE_HEADER(actor);
         apply_camera_offset_and_select_target(actor_base, position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
@@ -148,44 +147,45 @@ void update_action_state_direction_specific(ActorRecord *body, ObjectPosition *p
             body->action_id = CYCLONE_STATE_CHANGE_APPETITE;
             body->action_callback.handler = 0;
             body->action_phase = 0;
-            frame_table = &dungeon_resource_buffer[D_801764A0_OFF];
-            SELECT_VIEW_FRAMES(sprite, frame_table, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, cyclone_appetite_direction_frames, actor->creature.facing);
             advance_status_timers(actor);
-            actor->pending_turn_updates--;
+            actor->creature.pending_turn_updates--;
             body->action_state_flags |= ACTION_NO_GRAVITY;
         }
     }
 }
 
-/* Clear the actor flag and, when allowed, start a directional animation and update its action state. */
-void clear_actor_action_flag_and_animate(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor) {
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+/* Start Cyclone's appetite gesture for the case where a wall stops it before any target, once it gets the action
+ * slot. */
+void begin_cyclone_appetite_change_blocked(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor) {
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(actor) == 0) {
             body->action_id = CYCLONE_STATE_APPETITE_BLOCKED;
             body->action_callback.handler = 0;
             body->action_phase = 0;
-            SELECT_VIEW_FRAMES(animation, cyclone_frame_set_2, actor->facing);
+            SELECT_VIEW_FRAMES(animation, cyclone_appetite_direction_frames, actor->creature.facing);
             advance_status_timers(actor);
-            actor->pending_turn_updates--;
+            actor->creature.pending_turn_updates--;
             body->action_state_flags |= ACTION_NO_GRAVITY;
         }
     }
 }
 
-/* Attempt an actor action and initialize its state and directional animation on success. */
-void attempt_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+/* Start Cyclone's appetite gesture for the case that misses (a floor step or no target in reach), once it gets the
+ * action slot. */
+void begin_cyclone_appetite_change_missed(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(actor) == 0) {
             body->action_id = CYCLONE_STATE_APPETITE_MISSED;
             body->action_callback.handler = 0;
             body->action_phase = 0;
-            SELECT_VIEW_FRAMES(sprite, cyclone_frame_set_2, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, cyclone_appetite_direction_frames, actor->creature.facing);
             advance_status_timers(actor);
-            actor->pending_turn_updates--;
+            actor->creature.pending_turn_updates--;
             body->action_state_flags |= ACTION_NO_GRAVITY;
         }
     }

@@ -5,9 +5,9 @@
 #include "common.h"
 
 extern u8 death_direction_frames[];
-extern u8 death_frame_set_1[];
-extern u8 death_frame_set_2[];
-extern u8 death_frame_set_7[];
-extern u8 death_frame_set_8[];
+extern u8 death_reset_direction_frames[];
+extern u8 death_sleep_direction_frames[];
+extern u8 death_hurt_direction_frames[];
+extern u8 death_spell_direction_frames[];
 
 #endif

@@ -35,7 +35,7 @@ file and local name, and preserves their accepted compiler-lever status.  Do
 not retire that class as part of overlay cleanup.
 
 `python3 tools/typing/union_verify.py` marks a row `retire_candidate` when at least one
-member has no spelled access.  All other overlay rows remain `unproven` until
+member has no spelled access. Rows that are held, reviewed or retired keep their status, and the zero-init class stays accepted.  All other overlay rows remain `unproven` until
 manual source and creator/callback review.  A `retire_candidate` row is a candidate for
 an edit, not a claim that its bytes will remain unchanged.  The review writes a TSV report to `--report` (default `build/union_verify.tsv`).  Retired definitions
 remain in the ledger with status `retired`, evidence, and any actual cast sites
@@ -50,7 +50,7 @@ landing (the batch checks do).  The baseline (`count` and `ids` in
 `tools/lint/union_baseline.json`) records the current definitions and is
 rewritten downward as definitions are retired.  Adding a union requires a proven ledger row with `UNION:` evidence
 while still keeping the total at or below the baseline.  The check also catches
-stale member lists, missing non-retired ledger rows, baseline ID/count drift,
+stale member lists, missing non-retired ledger rows, a baseline whose IDs are not distinct or do not match its count,
 and a retired union reintroduced at its old ID. A `retired` row with a live
 definition is an error. The debt census also reports and
 ratchets indexed scratch members (`->b[]`, `.w[]`, `Ints[]` and related forms) and record `bytes[]` candidates as

@@ -10,7 +10,7 @@
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
 
-/* The mesh queued by transform_and_queue_mesh_quads; the event scale meshes are two of them. */
+/* The mesh queued by queue_random_colored_mesh_lines; the event scale meshes are two of them. */
 typedef struct MeshQuadRecord {
     /* 0x00 */ SVECTOR *vertices;
     /* 0x04 */ s16 *quad_indices;
@@ -20,9 +20,8 @@ typedef struct MeshQuadRecord {
 } MeshQuadRecord;
 
 extern VECTOR mesh_transform_translation;
-extern void add_entity_position_to_menu_vector(SVECTOR *components, Fixed1616 increments[3]);
+extern void add_position_to_vertex(SVECTOR *components, Fixed1616 increments[3]);
 
-/* Functions defined in this file. */
 #include "town/event.h"
 
 #endif

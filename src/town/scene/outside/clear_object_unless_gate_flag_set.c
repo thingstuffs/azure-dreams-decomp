@@ -5,10 +5,10 @@
 #include "town/scene.h"
 #include "town/data.h"
 
-/* Call clear_referenced_object_active_flag when the current check returns zero, then return one. */
-s32 clear_object_unless_gate_flag_set(void) {
+/* Call clear_total_progress_state when the current check returns zero, then return one. */
+s32 clear_total_progress_state_unless_gated(void) {
     if (get_script_flag_mask(scene_gate_script_flag) == 0) {
-        clear_referenced_object_active_flag();
+        clear_total_progress_state();
     }
     return 1;
 }

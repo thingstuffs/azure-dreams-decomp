@@ -5,10 +5,10 @@
 #include "town/map/surface_queries.h"
 #include "town/data.h"
 
-/* Computes and clamps a vector-based adjustment, then updates the town object. */
-void set_height_and_slope_velocity(ObjectPosition *motion, s32 base_value, TownMapVector **vec_ptr)
+/* Puts the object at the given ground height and sets its vertical velocity to follow the slope, within a limit. */
+void set_height_and_slope_velocity(ObjectPosition *motion, s32 base_value, SVECTOR **vec_ptr)
 {
-    TownMapVector *vec;
+    SVECTOR *vec;
     s32 x;
     s32 y;
     s32 initial_base_value;
@@ -21,19 +21,19 @@ void set_height_and_slope_velocity(ObjectPosition *motion, s32 base_value, TownM
     initial_base_value = base_value << 16;
     motion->z.v = initial_base_value;
     vec = *vec_ptr;
-    x = vec->x;
-    if ((x == 0 && vec->y == 0) || vec->z == 0) {
+    x = vec->vx;
+    if ((x == 0 && vec->vy == 0) || vec->vz == 0) {
         motion->velocity_z.v = 0;
     } else {
-        y = vec->y;
+        y = vec->vy;
         abs_x = x;
         abs_x = abs(abs_x);
         abs_y = y;
         abs_y = abs(abs_y);
         if (abs_y < abs_x) {
-            adjustment = (((-motion->velocity_x.v) << 8) / vec->z) * x;
+            adjustment = (((-motion->velocity_x.v) << 8) / vec->vz) * x;
         } else {
-            adjustment = (((-motion->velocity_y.v) << 8) / vec->z) * y;
+            adjustment = (((-motion->velocity_y.v) << 8) / vec->vz) * y;
         }
         if (adjustment < 0) {
             adjustment = (adjustment + 0xFF) >> 8;

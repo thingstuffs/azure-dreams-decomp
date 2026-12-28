@@ -4,12 +4,12 @@
 
 
 /* Convert the stored value to a zero-based group of ten, preserving zero. */
-void get_zero_based_group_index(TownGroupIndex *group) {
-    s32 stored_value = group->value;
+void set_group_last_page_index(TownGroupIndex *group) {
+    s32 stored_value = group->entry_count;
 
     if (stored_value != 0) {
-        group->index = (stored_value - 1) / 10;
+        group->last_page = (stored_value - 1) / 10;
         return;
     }
-    group->index = 0;
+    group->last_page = 0;
 }

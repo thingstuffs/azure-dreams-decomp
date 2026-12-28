@@ -17,7 +17,7 @@ s32 count_dev_card_entries_matching_search_path(void);
 void card_dev_cache_save_header(s32 entry_index, struct CardDevSaveWork *source);
 
 /* card_dev_run_selected_operation.c */
-s32 card_dev_run_selected_operation(s32 card_index);
+s32 card_dev_format_card_and_wait(s32 card_index);
 
 /* card_dev_run_slot_operation.c */
 s32 card_dev_run_slot_operation(s32 slot_index);
@@ -35,12 +35,12 @@ s32 card_devkit_has_directory_name_prefix(s32 count, const u8 *text);
 s32 card_devkit_poll_first_software_event(void);
 
 /* card_devkit_poll_stable_slot_state.c */
-s32 card_devkit_poll_stable_slot_state(void);
+s32 card_devkit_poll_and_debounce_slot_state(void);
 
 /* process_selection.c */
-s32 process_selection(void);
+s32 card_dev_advance_selected_operation(void);
 
 /* read_and_update_indexed_record.c */
-s32 read_and_update_indexed_record(s32 index, struct CardDevSaveWork *save);
+s32 card_dev_read_save_and_rewrite_header(s32 index, struct CardDevSaveWork *save);
 
 #endif

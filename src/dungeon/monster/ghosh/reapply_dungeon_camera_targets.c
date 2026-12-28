@@ -5,7 +5,7 @@
 #include "engine/camera/interpolation.h"
 #include "dungeon/monster/ghosh/entries.h"
 
-/* Initializes the destination state from the source and submits it for processing. */
+/* Starts a camera move of 10 steps to the X and Y rotation of the dungeon camera, with Z rotation zero. */
 void reapply_dungeon_camera_targets(void)
 {
     Vec3s *destinationState = &ghosh_camera_rotation_target;

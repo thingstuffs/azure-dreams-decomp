@@ -20,6 +20,7 @@
 #include "shared/dungeon_moving_views.h"
 #include "shared/slus_callbacks.h"
 #include "sdk/libgte_matrix.h"
+#include "sdk/libgte.h"
 
 
 /* Creates up to sixteen objects in two rows with a shared payload. */
@@ -46,10 +47,8 @@ void create_two_row_object_group(SVECTOR *origin, s16 value_scale) {
 }
 
 
-extern s32 RotTransPers(void *, s32 *, s32 *, s32 *);
-
 /* Build textured quad packets from a linked list and insert them into the ordering table. */
-s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad) {
+s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     TwoRowObjectGroupBody *quad_data;
     PolyFT4 *packet;
     GameWork *render_state;
@@ -249,7 +248,7 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
 }
 
 /* Create an object at the source position and initialize its data. */
-void create_source_positioned_object(ObjectPosition *source_pos, s16 initial_value) {
+void create_scattered_sprite_spawner(ObjectPosition *source_pos, s16 initial_value) {
     ScatteredObjectSpawnerBody *object_data;
     ObjectNodeHeader *object;
 
@@ -312,7 +311,7 @@ void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosi
 
             object->position->z.w.i = owner->ground_height;
             timed = work;
-            timed->landing_height = position->z.w.i;
+            timed->spawner_z = position->z.w.i;
 
             divisor = (rand() & 3) + 4;
             height_delta = position->z.v;
@@ -334,7 +333,7 @@ void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosi
             node->source = link_value;
             target_height = position->z.w.i;
             timed->ticks_left = 4;
-            timed->landing_height = target_height;
+            timed->spawner_z = target_height;
         }
         remaining--;
     }
@@ -375,7 +374,7 @@ void update_timed_effect_animation(ScatteredTimedEffectBody *effect, ObjectPosit
         visual->color.word += 0xFFF3F3F4;
         motion->velocity_z.v = (motion->velocity_z.v - ((rand() & 0xFF)
             << 0xA));
-        if (motion->z.w.i < effect->landing_height) {
+        if (motion->z.w.i < effect->spawner_z) {
             phase = 4;
             effect->ticks_left = phase;
             effect->phase++;
@@ -419,7 +418,7 @@ void create_two_effect_groups(ObjectPosition *position, SpriteFrameState *source
                 effect->update_callback = callback;
                 visual = effect->sprite;
                 /* BYTES: The facing is stored through the node base. A pointer to the body assigned before this store changes the generated code. */
-                ((JitteredGroupEffectBody *)NODE_BODY(effect))->facing = actor->facing;
+                ((JitteredGroupEffectBody *)NODE_BODY(effect))->facing = actor->creature.facing;
                 visual_word = source_visual->animation_resource;
                 visual->scale_y = scale;
                 visual->scale_x = scale;
@@ -482,7 +481,7 @@ void advance_jittered_effect_modes(JitteredGroupEffectBody *body, ObjectPosition
 }
 
 /* Subtracts the limit when available, otherwise marks the record and global flags. */
-void expire_node_when_counter_below_limit(ViperTrailBody *trail) {
+void fade_and_expire_viper_trail(ViperTrailBody *trail) {
     s32 current = trail->color;
     s32 limit = trail->color_step;
 
@@ -497,9 +496,8 @@ typedef struct {
     SVECTOR point;
     VertexTransformRequest request;
 } Transform;
-extern s32 RotTransPers4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 /* Draw linked items as fading textured quads along interpolated, oscillating paths. */
-s32 draw_fading_linked_quads(ViperTrailBody *body)
+s32 draw_fading_linked_quads(ViperTrailBody *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite)
 {
     SVECTOR local_vertices[4];
     SVECTOR quad_vertices[4];
@@ -539,7 +537,7 @@ s32 draw_fading_linked_quads(ViperTrailBody *body)
         delta_x = body->x1 - body->x0;
         delta_y = body->y1 - body->y0;
         delta_z = body->z1 - body->z0;
-        if (body->count >= 0) {
+        if (body->segment_count >= 0) {
             accum_x = accum_y = accum_z = 0;
             do {
                 PolyFT4 *primitive;
@@ -550,9 +548,9 @@ s32 draw_fading_linked_quads(ViperTrailBody *body)
                 transform.request.source = &transform.point;
                 transform.request.destination = &transform.point;
                 transform.request.rotation.vz = current_item->facing;
-                transform.request.translation.vx = current_item->x0 + (accum_x / current_item->count);
-                transform.request.translation.vy = current_item->y0 + (accum_y / current_item->count);
-                transform.request.translation.vz = (current_item->z0 + (accum_z / current_item->count))
+                transform.request.translation.vx = current_item->x0 + (accum_x / current_item->segment_count);
+                transform.request.translation.vy = current_item->y0 + (accum_y / current_item->segment_count);
+                transform.request.translation.vz = (current_item->z0 + (accum_z / current_item->segment_count))
                     + ((rsin(z_phase) * current_item->vertical.amplitude) >> 12);
                 transform.request.count = 1;
                 transform.request.rotation_mode = 0;
@@ -591,7 +589,7 @@ s32 draw_fading_linked_quads(ViperTrailBody *body)
                 accum_x += delta_x;
                 quad_index++;
             }
-            while (quad_index <= current_item->count);
+            while (quad_index <= current_item->segment_count);
         }
         if (NODE_HEADER(body)->chain_next == NULL) {
             break;
@@ -601,15 +599,6 @@ s32 draw_fading_linked_quads(ViperTrailBody *body)
 
     return 0;
 }
-
-extern void PushMatrix(void);
-extern void SetRotMatrix(void *matrix);
-extern void SetTransMatrix(void *values);
-extern void RotTrans(void *vertex, void *coordinates, s32 *result);
-extern void RotMatrix(void *transform_fields, void *matrix);
-extern void RotMatrixX(s16 value, void *matrix, s32 diagonal_value, s32 last_column_index_index);
-extern struct MATRIX *RotMatrixY(s32 value, void *matrix);
-extern struct MATRIX *RotMatrixZ(s32 value, void *matrix);
 
 /* Transforms source_vertices using the selected rotation matrix and stores their coordinates. */
 void transform_rotated_vertices(void *transform_data) {
@@ -635,7 +624,7 @@ void transform_rotated_vertices(void *transform_data) {
     scratch.matrix.t[2] = transform->translation.vz;
     SetTransMatrix(&scratch.matrix);
     if (transform->rotation_mode == 0) {
-        RotMatrix(&transform->rotation.vx, &scratch.matrix);
+        RotMatrix(&transform->rotation, &scratch.matrix);
     } else {
         index = 2;
         if (transform->rotation_mode != 0x8000) {
@@ -650,7 +639,7 @@ void transform_rotated_vertices(void *transform_data) {
                 index--;
             } while (index >= 0);
             if (transform->rotation_mode == 1) {
-                RotMatrixX(transform->rotation.vx, &scratch.matrix, diagonal_value, last_column_index);
+                RotMatrixX(transform->rotation.vx, &scratch.matrix);
                 RotMatrixY(transform->rotation.vy, &scratch.matrix);
                 RotMatrixZ(transform->rotation.vz, &scratch.matrix);
             }

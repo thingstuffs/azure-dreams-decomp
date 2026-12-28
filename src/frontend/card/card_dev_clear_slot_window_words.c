@@ -4,7 +4,7 @@
 #include "frontend/card/server_imports.h"
 
 /* Pass the words of slot-window entries 1-3 to the resident helper and clear them, then clear entry 4's word. */
-void card_dev_clear_slot_window_words(CardDevMenu10 *window)
+void card_dev_release_slot_window_texts(CardDevMenu10 *window)
 {
     s32 i;
 

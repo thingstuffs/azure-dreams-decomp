@@ -6,10 +6,10 @@
 
 
 
-/* Set the state values to 0x20 and 0x31 and enable the associated flags. */
-void initialize_special_floor_state(void) {
+/* Sets the spawn tile to (32, 49), sets a dispatch flag and hides the floor map. */
+void set_spawn_point_and_hide_floor_map(void) {
     runtime_dispatch_state.spawn_x = 0x20;
     runtime_dispatch_state.spawn_y = 0x31;
-    runtime_dispatch_state.flags16 |= 1;
+    runtime_dispatch_state.entry_flags |= 1;
     dungeon_floor_flags |= FLOOR_MAP_VIEW_HIDDEN;
 }

@@ -11,7 +11,7 @@
 
 
 
-/* Initializes the memory card slot object and its working state. */
+/* Creates the card slot menu, or resets it if active, with its four entries and row graphics; returns its node. */
 ObjectNodeHeader *init_card_slot_object(ObjectNodeHeader *owner)
 {
     ObjectNodeHeader *base;
@@ -27,7 +27,7 @@ ObjectNodeHeader *init_card_slot_object(ObjectNodeHeader *owner)
         }
         func_80040560(base, card_dev_render_panel_hierarchy);
     } else {
-        card_dev_flag_slot_dirty(base);
+        card_dev_mark_required_node_for_removal(base);
         card_slot_object_flags &= 0x7FFF;
         bzero_8007BFE0(slot_state, 0xE4);
     }

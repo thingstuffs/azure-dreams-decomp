@@ -6,7 +6,7 @@
 
 
 /* Reset byte 5 and set byte 1 of the first entry, then return scene_event_reset_resource. */
-void *reset_event_entry_and_get_resource(void) {
+void *reset_selection_mode_and_get_response(void) {
     town_event_state->selection_mode = 0;
     town_event_state->dispatchState = 2;
     return scene_event_reset_resource;

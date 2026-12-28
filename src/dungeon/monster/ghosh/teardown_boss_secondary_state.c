@@ -14,27 +14,27 @@ struct ObjectNodeHeader;
 
 
 
-/* Dungeon teardown: clear the on-screen/status flag bits, run both shutdown hooks, and release the two objects held in the actor table. */
-void teardown_boss_secondary_state(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
+/* End the script with Selfi: clear Selfi's pending action, the player's protection from death and the playback flags,
+ * and put familiars back in the actor ring. */
+void end_selfi_scene_and_relink_familiars(void) {
     s32 i;
     ActorRecord *object;
     ActorRecord *actor;
     GameState *state = GAME_STATE;
 
     actor = NODE_BODY(ghosh_boss_node);
-    /*
-     * BUG: the Ghosh dialogue script releases this companion (clearing ghosh_boss_node) before it calls
-     * this teardown, so the node is null and the AND below reaches the halfword at 0x00000066. Harmless
-     * on PS1: the low 64 KB is mapped kernel RAM, so the store does not fault and only clears bit 15.
-     */
-    actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    /* BUG: nothing checks that ghosh_boss_node is set. With a null node the AND below reaches the halfword at
+     * 0x00000066; on PS1 the low 64 KB is mapped kernel RAM, so the store does not fault and only clears bit 15. The
+     * reason why the node is null here is not known: the script's release of the scripted actor clears
+     * ghosh_scripted_actor, not this node. */
+    actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     dungeon_floor_flags &= ~FLOOR_PLAYER_SURVIVES;
     state->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
-    reset_timed_sequence_data();
+    restore_action_log_data_pointer();
     func_80173ED0();
 
     for (i = 0; i < 2; i++) {
-        object = dungeon_actor_ring_anchor->tail.player.familiars[i];
+        object = dungeon_player_actor->tail.player.familiars[i];
         if (object != 0) {
             insert_node_before_primary_actor(NODE_HEADER(object));
         }

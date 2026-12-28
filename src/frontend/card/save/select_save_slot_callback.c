@@ -11,7 +11,7 @@
 
 
 /* Chooses the next card operation and message callbacks from the selected slot header and table result. */
-void select_save_slot_callback(CardSaveOperationBody *base)
+void card_dev_check_copy_destination(CardSaveOperationBody *base)
 {
     ObjectNodeHeader *node;
     s32 index;
@@ -24,7 +24,7 @@ void select_save_slot_callback(CardSaveOperationBody *base)
         node = 0;
         node = NODE_HEADER(base);
         if (result < 3) {
-            base->completion_callback = handle_object_menu_input;
+            base->completion_callback = card_dev_handle_load_and_manage_input;
             card_dev_show_insufficient_space_card_advice(node);
         } else {
             card_dev_enter_copying_progress(base);

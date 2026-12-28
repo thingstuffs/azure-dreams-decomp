@@ -3,6 +3,6 @@
 
 #include "shared/dungeon_item_entries.h"
 
-extern DungeonItemEntry cd_load_owner_item_id[];
+extern DungeonItemEntry cd_load_item_entry[];
 
 #endif

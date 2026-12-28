@@ -14,7 +14,7 @@
 #include "dungeon/level/movement_limits.h"
 
 /* Creates an object with a source-adjusted position and motion toward a directional target. */
-ObjectNodeHeader *create_source_adjusted_motion_object(ActorRecord *actor, ObjectPosition *start_pos, SpriteFrameState *source_sprite)
+ObjectNodeHeader *create_cyclone_travel_effect(ActorRecord *actor, ObjectPosition *start_pos, SpriteFrameState *source_sprite)
 {
     ObjectPosition target_pos;
     SVECTOR source_offset;
@@ -26,7 +26,7 @@ ObjectNodeHeader *create_source_adjusted_motion_object(ActorRecord *actor, Objec
     ObjectPosition *child_pos;
     SpriteFrameState *render;
 
-    direction_bits = actor->facing;
+    direction_bits = actor->creature.facing;
     target_pos = *start_pos;
     direction_index = FACING_DIRECTION(direction_bits);
 
@@ -58,7 +58,7 @@ ObjectNodeHeader *create_source_adjusted_motion_object(ActorRecord *actor, Objec
         motion->path = *start_pos;
 
         source_offset.vx = source_offset.vy = source_offset.vz = 0;
-        if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &source_offset, 1) != 0) {
+        if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &source_offset, 1) != 0) {
             motion->path.x.w.i += source_offset.vx;
             child_pos->x.w.i = motion->path.x.w.i;
             motion->path.y.w.i += source_offset.vy;

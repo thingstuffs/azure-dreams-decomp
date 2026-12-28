@@ -8,24 +8,34 @@
 #include "engine/util.h"
 #include "shared/actor_status_flags.h"
 
+/* Return the stride index relative to base, or -1 when it reaches the limit. */
+short get_bounded_stride_index(unsigned int value, unsigned int base, unsigned short stride, unsigned short limit)
+{
+    unsigned int index = (value - base) / stride;
+    if (index >= limit) {
+        return -1;
+    }
+    return index;
+}
+
 /* Prepare source slot state and copy it into a snapshot with resolved slot indices. */
 void build_entity_slot_snapshot(TownSlotSnapshot *snapshot, ActorRecord *actor)
 {
-    clear_slots_of_type(actor, STATUS_GO_WILD);
+    end_actor_status_effects(actor, STATUS_GO_WILD);
     take_status_slot_value(actor, STATUS_NO_TILE_OCCUPANCY);
-    clear_slots_of_type(actor, STATUS_REVERSAL);
-    clear_slots_of_type(actor, STATUS_DAMAGE_GUARD);
+    end_actor_status_effects(actor, STATUS_REVERSAL);
+    end_actor_status_effects(actor, STATUS_DAMAGE_GUARD);
 
-    if (actor->mp == 0) {
-        if (actor->species != 0) {
-            actor->flags1C |= ACTOR_MP_EMPTY;
+    if (actor->creature.mp == 0) {
+        if (actor->creature.species != 0) {
+            actor->creature.state_flags |= ACTOR_MP_EMPTY;
         }
     }
 
     copy_words_forward(snapshot, actor, 0x13);
 
     /* The equipped weapon and shield pointers are serialized as indices into the 20-entry item table. */
-    snapshot->f4C = get_bounded_stride_index((unsigned long)actor->weapon, (unsigned long)GAME_STATE->items, 4, 0x14);
-    snapshot->f4D = get_bounded_stride_index((unsigned long)actor->shield, (unsigned long)GAME_STATE->items, 4, 0x14);
-    snapshot->f50 = actor->status_flags;
+    snapshot->weapon_index = get_bounded_stride_index((unsigned long)actor->creature.weapon, (unsigned long)GAME_STATE->items, 4, 0x14);
+    snapshot->shield_index = get_bounded_stride_index((unsigned long)actor->creature.shield, (unsigned long)GAME_STATE->items, 4, 0x14);
+    snapshot->talent_flags = actor->creature.talent_flags;
 }

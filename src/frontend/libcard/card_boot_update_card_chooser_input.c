@@ -25,7 +25,8 @@
 
 
 
-/* Handles menu input and refreshes the displayed state. */
+/* Card chooser input: Circle leaves, Cross checks the selected card, left and right pick a card; also updates the
+ * card presence display. */
 void card_boot_update_card_chooser_input(CardChooserBody *menu)
 {
     s32 state_changed[2];
@@ -45,7 +46,7 @@ void card_boot_update_card_chooser_input(CardChooserBody *menu)
             SD_Call(AUDIO_CANCEL);
             card_boot_destroy_card_chooser(NODE_HEADER(menu));
             card_boot_close_events_and_resume_timer();
-            if (scene_mode_code == SCENE_TITLE) {
+            if (current_scene == SCENE_TITLE) {
                 request_scene_dispatch_state(3);
             } else {
                 create_deferred_resource_transition_task(0, 0, 0, 0);

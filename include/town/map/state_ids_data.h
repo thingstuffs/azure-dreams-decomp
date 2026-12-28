@@ -3,7 +3,8 @@
 
 #include "common.h"
 
-/* Signed town-map state identifiers at 0x800CFC70. */
-extern s8 town_map_state_ids[];
+/* Timer values of the town map, in updates, indexed by TownMapBody.type_id; type 0 takes no input until the timer has
+ * run out. */
+extern s8 town_map_input_delay_ticks[];
 
 #endif

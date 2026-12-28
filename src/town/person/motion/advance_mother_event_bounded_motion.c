@@ -10,7 +10,7 @@
 #include "town/person/object.h"
 
 /* Advance motion, clamp it to the directional bound, and update velocity. */
-void advance_mother_event_bounded_motion(TownObjectRecord *entity, ObjectPosition *motion_state, SpriteFrameState *sprite)
+void advance_bounded_roaming_motion(TownObjectRecord *entity, ObjectPosition *motion_state, SpriteFrameState *sprite)
 {
     s32 quadrant;
     s32 speed;
@@ -19,7 +19,7 @@ void advance_mother_event_bounded_motion(TownObjectRecord *entity, ObjectPositio
     quadrant = ((0x400 - entity->heading) / 0x400) & 3;
     motion_state->x.v += motion_state->velocity_x.v;
     motion_state->y.v += motion_state->velocity_y.v;
-    motion_state->z.w.i = query_lowered_transform_position(motion_state);
+    motion_state->z.w.i = query_ground_height(motion_state);
 
     if (select_object_setup_path(entity, motion_state, sprite) != 0) {
         return;
@@ -29,28 +29,28 @@ void advance_mother_event_bounded_motion(TownObjectRecord *entity, ObjectPositio
     case 0:
         if (entity->origin_x + entity->roam_range_x < motion_state->x.w.i) {
             motion_state->x.w.i = entity->origin_x + entity->roam_range_x;
-            initialize_mother_event_actor(entity, motion_state, sprite);
+            start_mother_event_idle_wait(entity, motion_state, sprite);
             return;
         }
         break;
     case 1:
         if (entity->origin_y + entity->roam_range_y < motion_state->y.w.i) {
             motion_state->y.w.i = entity->origin_y + entity->roam_range_y;
-            initialize_mother_event_actor(entity, motion_state, sprite);
+            start_mother_event_idle_wait(entity, motion_state, sprite);
             return;
         }
         break;
     case 2:
         if (motion_state->x.w.i < entity->origin_x - entity->roam_range_x) {
             motion_state->x.w.i = entity->origin_x - entity->roam_range_x;
-            initialize_mother_event_actor(entity, motion_state, sprite);
+            start_mother_event_idle_wait(entity, motion_state, sprite);
             return;
         }
         break;
     default:
         if (motion_state->y.w.i < entity->origin_y - entity->roam_range_y) {
             motion_state->y.w.i = entity->origin_y - entity->roam_range_y;
-            initialize_mother_event_actor(entity, motion_state, sprite);
+            start_mother_event_idle_wait(entity, motion_state, sprite);
             return;
         }
         break;

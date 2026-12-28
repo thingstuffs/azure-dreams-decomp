@@ -6,9 +6,9 @@
 #include "town/scene.h"
 
 
-/* Apply operation 0x5BC and the record code, then dispatch the record and context; returns the dispatch result to the choice predicate caller. */
+/* Clear F_sbs11_pad25, set the entry's flag and return the result of applying the choice. */
 s32 apply_entry_values_and_set_record_flag(SceneObjectSet *set, s32 entry_index) {
     clear_script_flag_bit(F_sbs11_pad25);
     set_script_flag_bit(set->entry_flag);
-    return apply_selected_entry_values(set, entry_index);
+    return apply_choice_flag_if_unblocked(set, entry_index);
 }

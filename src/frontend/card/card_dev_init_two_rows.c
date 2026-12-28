@@ -4,7 +4,7 @@
 #include "frontend/card/server_imports.h"
 
 
-/* Process the two embedded records at offsets 4 and 0x10. */
+/* Advance the two cursor animations of the devkit card slot menu by one tick. */
 void card_dev_advance_slot_stream_pair(CardDevSlotMenu *panel) {
     advance_timed_tagged_stream_8004DCCC(&panel->cursors[0]);
     advance_timed_tagged_stream_8004DCCC(&panel->cursors[1]);

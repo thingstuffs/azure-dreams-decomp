@@ -9,7 +9,7 @@
 extern u16 town_tile_grid[];
 
 
-/* Functions defined in this file. */
+/* Tile blocks of the buildings and a texture layout. */
 
 
 

@@ -7,7 +7,7 @@
 #include "town/map/building_display_data.h"
 
 /* Sum the weights selected by type flags for enabled records. */
-s32 sum_enabled_record_weights(void) {
+s32 sum_enabled_building_weights(void) {
     s32 total_weight = 0;
     TownBuildingRecord *type_table = town_scene_root->banks[0];
     u8 weights[8] = { 1, 2, 2, 3, 3, 3, 3, 4 };
@@ -18,7 +18,7 @@ s32 sum_enabled_record_weights(void) {
     record_index = total_weight;
     do {
         game = town_scene_root->town_state;
-        flags = type_table[game->building_slots[record_index][0]].type_flags;
+        flags = type_table[game->building_slots[record_index][0]].weight_flags;
         if (flags & 1) {
             total_weight += weights[(flags >> 3) & 7];
         }

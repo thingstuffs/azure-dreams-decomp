@@ -5,7 +5,7 @@
 
 
 /* Returns the table entry at the current index. */
-void *get_current_indexed_table_entry(struct SceneObjectSet *unused_set, s32 unused_index, s32 unused_selector) {
+void *get_current_choice_default_response(struct SceneObjectSet *unused_set, s32 unused_index, s32 unused_selector) {
     s32 index = scene_choice_index;
     return choice_default_response_pointers[index];
 }

@@ -2,7 +2,7 @@
 #include "common.h"
 #include "frontend/card.h"
 
-/* Sets four record fields to the supplied values. */
+/* Stores the card message dialog's owner, layout index, mode and result slot. */
 void set_layout_params(CardDevDialogDisplay *dialog, struct ObjectNodeHeader *owner, s32 value_08, s32 value_0c, s32 *result_slot) {
     dialog->owner = owner;
     dialog->layout_index = value_08;

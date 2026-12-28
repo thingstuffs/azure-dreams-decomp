@@ -4,14 +4,14 @@
 #include "engine/effect.h"
 
 /* Advances the ratio ramp, switches callbacks at count three, and decays the counters. */
-void advance_gauge_ramp_and_decay(MenuSelectionBody *menu, struct ObjectPosition *position, MenuDisplayNode *gauge) {
+void advance_selection_menu_opening(MenuSelectionBody *menu, struct ObjectPosition *position, MenuDisplayNode *gauge) {
     menu->fade_ticks += 1;
-    set_gauge_color_ratio(&menu->gauge, menu->fade_ticks, 3);
+    set_selection_menu_opening_ratio(&menu->gauge, menu->fade_ticks, 3);
 
     if (menu->fade_ticks >= 3) {
         menu->fade_ticks = 0;
-        menu->callback = decay_gauge_counters;
+        menu->callback = settle_selection_menu_row_rotations;
     }
 
-    decay_gauge_counters(menu, position, gauge);
+    settle_selection_menu_row_rotations(menu, position, gauge);
 }

@@ -5,11 +5,12 @@
 #include "town/person/object.h"
 #include "shared/direction.h"
 
-/* Decrement the timer and lower output until expiry restores the base value. */
-void lower_reaction_output_until_expiry(TownObjectRecord *obj, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Turn the person back a quarter turn each tick; when the timer expires, apply the normal setup and restore the
+ * original heading. */
+void spin_actor_then_restore_heading(TownObjectRecord *obj, ObjectPosition *position, SpriteFrameState *sprite) {
     obj->timer--;
     if (obj->timer <= 0) {
-        apply_object_setup_and_update(obj, position, sprite);
+        reset_person_animation_and_script_handler(obj, position, sprite);
         obj->heading = obj->origin_heading;
         return;
     }

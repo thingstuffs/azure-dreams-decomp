@@ -1,9 +1,9 @@
 #include "common.h"
 #include "slus/audio_voice_data.h"
 #include "engine/audio/spu.h"
-/* Processes the indexed table entry and copies the two request results to the output pointers. */
+/* Reads the left and right volume of an SPU voice; always returns 0. */
 s32 get_spu_voice_volume(s16 entry_index, s16 *out_first_value, s16 *out_second_value) {
-    SpuVoiceAttr_ request;
+    SpuVoiceAttr request;
 
     request.mask = 0;
     request.voice = audio_voice_masks[entry_index];

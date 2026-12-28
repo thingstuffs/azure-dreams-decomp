@@ -5,7 +5,7 @@
 
 /* audio_timer_setup_guard guards the critical section. */
 /* audio_timer_event_handle is the event handle returned by OpenEvent. */
-/* audio_update_guard is the mode flag, also used by sound_tick_guarded_periodic_update and
+/* audio_update_guard is the mode flag, also used by tick_sequences_and_service_voices and
  * sound_run_guarded_sequence_update. */
 
 

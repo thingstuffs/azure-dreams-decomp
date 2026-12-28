@@ -47,17 +47,17 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
 
     height = query_capped_surface_height(position, &position_query_scratch);
     if ((height - position->z.w.i) >= 4) {
-        if (town_actor_control.collider.pending_flags[1] == 0) {
+        if (town_actor_control.collider.contact_counts[1] == 0) {
             initialize_action_object(actor, position, sprite);
             return;
         }
-    } else if (town_actor_control.collider.pending_flags[1] == 0) {
+    } else if (town_actor_control.collider.contact_counts[1] == 0) {
         set_height_and_slope_velocity((position), height, &position_query_scratch);
     }
 
     input_flags = input_state->pressed_buttons;
     if (input_flags & PAD_TRIANGLE) {
-        initialize_actor_action_state(actor, (position), sprite);
+        begin_town_player_jump(actor, (position), sprite);
         return;
     }
 
@@ -65,10 +65,10 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
         action_result = select_adjacent_source_entry(actor, &town_actor_control.collider);
         if (action_result != 0) {
             if (action_result == 2) {
-                initialize_actor_movement_interaction_action(actor, position, sprite);
+                begin_town_player_carry(actor, position, sprite);
                 return;
             } else {
-                initialize_action_object_with_counter(actor, (position), sprite);
+                begin_town_player_pickup(actor, (position), sprite);
                 return;
             }
         } else if (test_resident_bitmap_bit(F_t_attack_enable) != 0) {
@@ -82,9 +82,9 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
     if (action_result != 0) {
         if (action_result == -1) {
             store_input_angle(actor);
-            initialize_record_and_select_active_data(actor, (position), sprite);
+            save_player_pose_and_schedule_mode_dispatch(actor, (position), sprite);
             actor->carried_object = 0;
-            submit_object_resource_data(town_actor_control.collider.head.selected);
+            run_town_object_script(town_actor_control.collider.head.selected);
             return;
         } else {
             init_movement_action(actor, position, sprite);
@@ -97,7 +97,7 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
     if (input_flags & PAD_CIRCLE) {
         if (actor->sprite_mode == 1) {
             tile_id = read_map_cell_at_world_position(position->x.w.i, position->y.w.i);
-            if (check_masked_value_in_current_range(tile_id) != 0 && position->z.v > 0) {
+            if (get_cell_height_limit_group(tile_id) != 0 && position->z.v > 0) {
                 init_input_angle_random_timer_action(actor, (position), sprite);
                 return;
             } else {
@@ -105,7 +105,7 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
                 return;
             }
         } else {
-            initialize_randomized_object_action(actor, (position), sprite);
+            start_player_run_with_random_timer(actor, (position), sprite);
             store_input_angle(actor);
             accelerate_toward_input_angle((position));
             return;
@@ -117,10 +117,10 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
         remaining_count = --actor->step_sound_timer;
         play_periodic_sound(remaining_count, 12);
         store_input_angle(actor);
-        accelerate_toward_input_keep_speed(position);
+        accelerate_toward_input_with_speed_cap(position);
         damp_velocity_toward_input_limits(position);
         return;
     } else {
-        initialize_scene_action_record(actor, position, sprite);
+        start_player_standing(actor, position, sprite);
     }
 }

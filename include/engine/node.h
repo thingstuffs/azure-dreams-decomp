@@ -1,5 +1,6 @@
 #ifndef ENGINE_NODE_H
 #define ENGINE_NODE_H
+
 struct ObjectPosition;
 struct FadeManagerBody;
 struct SpriteFrameState;
@@ -9,6 +10,7 @@ struct SpriteFrameState;
 #include "shared/object_node.h"
 #include "engine/node/allocation.h"
 #include "engine/node/registration.h"
+#include "engine/graphics/sprite_animation.h"
 
 
 /* create_linked_zukan_task.c */
@@ -35,7 +37,7 @@ void update_fade_manager(struct FadeManagerBody *fade, struct ObjectPosition *po
 /* table_set_bit_in_node_global_flags_node_exists.c */
 void flag_node_for_removal(struct ObjectNodeHeader *node);
 
-/* unlink_active_node.c */
+/* node_lists.c */
 void unlink_active_node(ObjectNodeHeader *node);
 
 /* unlink_node.c */
@@ -45,7 +47,7 @@ void unlink_node(struct ObjectNodeHeader *node);
 void unlink_node_if_registered(void *block_data);
 
 /* update_active_nodes.c */
-void update_active_nodes(void);
+void update_nodes_and_render_frame(void);
 
 /* update_fade_draw_registration.c */
 void update_fade_draw_registration(struct FadeManagerBody *fade, struct SpriteFrameState *sprite);

@@ -4,7 +4,7 @@
 #include "town/data.h"
 
 /* Apply each flag dependency, then clear its source flag. */
-void process_town_records(const TownFlagDependency *records, s32 record_count)
+void update_flag_dependencies_and_clear_sources(const TownFlagDependency *records, s32 record_count)
 {
     s32 index;
 
@@ -12,7 +12,7 @@ void process_town_records(const TownFlagDependency *records, s32 record_count)
         return;
     }
     for (index = 0; index < record_count; index++) {
-        clear_script_flag_bit(records[index].clear_flag);
+        clear_script_flag_bit(records[index].repeat_flag);
         if (get_script_flag_mask(scene_dependency_ids[1]) == 0) {
             clear_script_flag_bit(records[index].target_flag);
         } else if (get_script_flag_mask(records[index].source_flag) != 0) {

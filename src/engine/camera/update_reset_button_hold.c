@@ -11,7 +11,7 @@
 #include "slus.h"
 
 /* Detects a held button combination, waits for sound work, then restores volumes and resets game state. */
-int update_reset_button_hold(void)
+int reset_to_title_on_select_start_hold(void)
 {
     int trigger_flags;
     int held_flags;
@@ -19,45 +19,45 @@ int update_reset_button_hold(void)
     int saved_setting;
     GameWork *input_state;
     input_state = &g_game_work;
-    if (runtime_dispatch_state.flags0F & SCENE_RESET_LOCKED) {
+    if (runtime_dispatch_state.control_flags & SCENE_RESET_LOCKED) {
         return 0;
     }
     trigger_flags = input_state->pressed_buttons;
     if (trigger_flags & PAD_SELECT) {
         if (!(input_state->buttons & PAD_START)) {
-            camera_shoulder_repeat_latch = 1;
+            reset_combo_armed = 1;
         }
     }
     else if (trigger_flags & PAD_START) {
         if (input_state->buttons & PAD_SELECT) {
-            camera_shoulder_repeat_latch = 1;
+            reset_combo_armed = 1;
         }
         else {
-            camera_shoulder_repeat_latch = 0;
-            camera_shoulder_hold_ticks = 0;
+            reset_combo_armed = 0;
+            reset_combo_hold_ticks = 0;
             return 0;
         }
     }
     held_flags = input_state->buttons;
     if (!(held_flags & PAD_SELECT)) {
-        camera_shoulder_repeat_latch = 0;
-        camera_shoulder_hold_ticks = 0;
+        reset_combo_armed = 0;
+        reset_combo_hold_ticks = 0;
         return 0;
     }
-    if (camera_shoulder_repeat_latch != 0) {
+    if (reset_combo_armed != 0) {
         if (held_flags & PAD_START) {
-            camera_shoulder_hold_ticks += animation_tick_scale;
-            if (camera_shoulder_hold_ticks >= 0x169) {
-                camera_shoulder_hold_ticks = 0x168;
+            reset_combo_hold_ticks += animation_tick_scale;
+            if (reset_combo_hold_ticks >= 0x169) {
+                reset_combo_hold_ticks = 0x168;
             }
         }
         else {
-            camera_shoulder_hold_ticks = 0;
+            reset_combo_hold_ticks = 0;
         }
     }
-    if ((0x78 / animation_tick_scale) < camera_shoulder_hold_ticks) {
-        camera_shoulder_repeat_latch = 0;
-        camera_shoulder_hold_ticks = 0;
+    if ((0x78 / animation_tick_scale) < reset_combo_hold_ticks) {
+        reset_combo_armed = 0;
+        reset_combo_hold_ticks = 0;
         drain_cd_command_queue();
         while (read_sound_mode_blocking_status(SOUND_KIND_STREAM) == SOUND_STATUS_STARTING) {
             service_cd_command_queue();
@@ -89,5 +89,5 @@ int update_reset_button_hold(void)
     return 0;
 }
 
-short camera_shoulder_hold_ticks = 0;
-short camera_shoulder_repeat_latch = 0;
+short reset_combo_hold_ticks = 0;
+short reset_combo_armed = 0;

@@ -16,10 +16,10 @@
 /* Refresh the directional sprite and advance the actor state when sprite flags are set. */
 void finish_frog_status_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    s32 tracked_addr;
+    ObjectNodeHeader *owner_node;
 
     if (body->action_phase == 0) {
-        apply_clamped_actor_value_delta(actor);
+        apply_actor_hp_delta(actor);
         body->action_phase++;
     }
 
@@ -28,21 +28,21 @@ void finish_frog_status_action(ActorRecord *body, ObjectPosition *motion, Sprite
         select_record_entry_and_value(
             sprite,
             actor_default_frames[
-                VIEW_DIRECTION(actor->facing)],
+                VIEW_DIRECTION(actor->creature.facing)],
             0);
 
-        tracked_addr = (s32)g_dungeon_status.pending_display_owner;
-        if (tracked_addr == (u32)NODE_HEADER(actor)) {
-            g_dungeon_status.pending_display_owner = tracked_addr & ~DISPLAY_OWNER_BUSY;
+        owner_node = g_dungeon_status.pending_display_owner;
+        if (owner_node == NODE_HEADER(actor)) {
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
 
-        if (actor->hp == 0) {
-            actor->hp = 0;
+        if (actor->creature.hp == 0) {
+            actor->creature.hp = 0;
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            clear_slots_of_type(actor, STATUS_FROG);
-            reset_actor_motion_at_sprite_tile(body, motion, sprite, actor);
+            end_actor_status_effects(actor, STATUS_FROG);
+            begin_player_defeat(body, motion, sprite, actor);
             return;
         }
 

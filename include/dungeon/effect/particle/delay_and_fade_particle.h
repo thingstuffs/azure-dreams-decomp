@@ -15,7 +15,7 @@ typedef struct ParticleEffect {
     s16 delay;
     s16 fade_step;
     s16 state;
-    s16 lifetime;
+    s16 ticks_until_fade;
 } ParticleEffect;
 
 void delay_and_fade_particle(ParticleEffect *particle, struct ObjectPosition *motion,

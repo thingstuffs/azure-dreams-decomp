@@ -15,7 +15,7 @@
 
 
 /* Run entity callbacks, advance movement, and resolve floor contact. */
-void update_actor_floor_contact(ActorRecord *actor, ObjectPosition *motion_arg, SpriteFrameState *sprite)
+void update_wall_of_fire(ActorRecord *actor, ObjectPosition *motion_arg, SpriteFrameState *sprite)
 {
     ActorRecord *object = actor;
     register ObjectPosition *motion = motion_arg;
@@ -27,7 +27,7 @@ void update_actor_floor_contact(ActorRecord *actor, ObjectPosition *motion_arg, 
     u16 global_flags = g_dungeon_status.flags;
 
     if (global_flags & TURN_ACTORS_CHOOSE) {
-        object_base->movement_queue_state &= PATH_LENGTH_MASK;
+        object_base->creature.movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
@@ -57,38 +57,38 @@ void update_actor_floor_contact(ActorRecord *actor, ObjectPosition *motion_arg, 
 
     if (!(object->action_state_flags & ACTION_NO_LANDING)) {
         floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                              (object_base->ground_height) - HEIGHT_STEP);
+                              (object_base->creature.ground_height) - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
-            if (object->height_offset.parts.high + object_base->ground_height < floor_height) {
+            if (object->height_offset.parts.high + object_base->creature.ground_height < floor_height) {
                 /* Clears the bit in the 16-bit word action_state_flags, where it is not kept; no effect. */
                 object->action_state_flags &= ~ACTOR_GROUNDED;
             } else {
-                if (floor_height >= object_base->ground_height) {
+                if (floor_height >= object_base->creature.ground_height) {
                     object->height_offset.value = 0;
                 } else {
-                    object->height_offset.parts.high = floor_height - (object_base->ground_height);
+                    object->height_offset.parts.high = floor_height - (object_base->creature.ground_height);
                 }
                 motion->velocity_z.v = 0;
-                object_base->flags1C |= ACTOR_GROUNDED;
+                object_base->creature.state_flags |= ACTOR_GROUNDED;
                 object->fall_ticks = 0;
             }
 
-            if ((object_base->flags1C) & ACTOR_REFRESH_GROUND) {
-                object_base->flags1C &= ~ACTOR_REFRESH_GROUND;
+            if ((object_base->creature.state_flags) & ACTOR_REFRESH_GROUND) {
+                object_base->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
                 floor_height = sample_terrain_surface_height(tile_center(entity->tile_x), tile_center(entity->tile_y),
-                    (object_base->ground_height) - HEIGHT_STEP);
-                object->height_offset.parts.high += (object_base->ground_height) - floor_height;
-                object_base->ground_height = floor_height;
+                    (object_base->creature.ground_height) - HEIGHT_STEP);
+                object->height_offset.parts.high += (object_base->creature.ground_height) - floor_height;
+                object_base->creature.ground_height = floor_height;
             }
         } else {
-            object_base->flags1C &= ~ACTOR_GROUNDED;
+            object_base->creature.state_flags &= ~ACTOR_GROUNDED;
         }
     } else {
-        object_base->flags1C &= ~ACTOR_GROUNDED;
+        object_base->creature.state_flags &= ~ACTOR_GROUNDED;
     }
 
-    motion->z.w.i = (object_base->ground_height)
+    motion->z.w.i = (object_base->creature.ground_height)
         + object->height_offset.parts.high;
     entity->flags |= SPRITE_UPDATED_THIS_FRAME;
-    object_base->flags1C |= ACTOR_ASLEEP;
+    object_base->creature.state_flags |= ACTOR_ASLEEP;
 }

@@ -6,7 +6,8 @@
 #include "frontend/libcard.h"
 #include "frontend/libcard/message.h"
 
-/* Copies the initial word into the buffer and initializes state for the selected mode. */
+/* Fills the save image for a slot: records money, resident mask and building total, marks a dungeon save when mode is
+ * 2, and builds the title and icon. */
 void card_boot_prepare_save_buffer(CardSaveImage *save, s32 config, s32 mode) {
     GameState *gs = GAME_STATE;
     s16 is_mode_two;
@@ -14,7 +15,7 @@ void card_boot_prepare_save_buffer(CardSaveImage *save, s32 config, s32 mode) {
     save->prefix = card_save_header_prefix;
     is_mode_two = (mode == 2);
     gs->dungeon_save_marker = is_mode_two;
-    gs->resume_in_dungeon = is_mode_two;
+    gs->dungeon_exit_pending = is_mode_two;
     gs->saved_money = gs->town_money;
     gs->saved_flag_mask = card_boot_build_resident_bit_mask();
     gs->saved_building_total = card_boot_sum_slot_lookup_values();

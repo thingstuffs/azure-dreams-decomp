@@ -125,8 +125,9 @@ python3 tools/preflight.py --base BASE
 ```
 
 It stops at the first failure and says what to do. [PREFLIGHT.md](docs/PREFLIGHT.md)
-lists the steps. When you changed a tool, `tools/tests/run_all.sh` runs all tool
-tests.
+lists the steps. Without the maintainers' private inputs a good run ends with
+`INCOMPLETE`; that is fine for a pull request. When you changed a tool, `tools/tests/run_all.sh` runs the tool
+tests, except those of the assembler front end in `tools/maspsx/aspsx/`.
 
 Run tests for tools or behavior you changed and include the commands, exit
 statuses and compact results with the pull request. Explain any retained
@@ -143,7 +144,7 @@ proof that a rewrite is safe.
 | Locals and parameters | `snake_case` | `slot_index` |
 | Constants and macros | `UPPER_SNAKE_CASE` | `ITEM_KIND_HERB` |
 | Unknown fields | Offset-based `unk_XX` with explicit padding | `unk_1C` |
-| Unrecovered functions/data | Keep the address identifier | `func_80F90A60`, `D_800814A0` |
+| Unrecovered functions/data | Keep the address identifier | `func_800542A4`, `D_80011F48` |
 
 Use a verb for a function where it describes the operation; preserve an
 original developer spelling proven by the disc. Names need to be unique within
@@ -167,7 +168,7 @@ Decision 74 groups prototypes in **one owning header per source folder**,
 callers. A C file includes its own folder header and the owning headers for
 its callees; do not add local extern lists or a header per function/C file.
 Owning headers include shared type headers. Shared records belong under
-`include/shared/` or `include/records/`; library stand-ins belong under
+`include/shared/`; library stand-ins belong under
 `include/sdk/` and must not copy SDK header text. Data externs belong with
 their definition's folder, or in per-image data headers for retail imports.
 Keep a byte-sensitive exception documented when moving it changes output.

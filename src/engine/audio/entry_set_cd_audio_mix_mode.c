@@ -20,8 +20,8 @@ void dispatch_audio_mix_action(s32 action) {
             return;
         }
     } else {
-        reset_audio_command_state();
+        reset_cd_stream_positions_and_mix();
         return;
     }
-    reinit_audio_voices();
+    key_off_voices_and_reset_reverb();
 }

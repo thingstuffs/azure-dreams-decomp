@@ -6,10 +6,10 @@
 #include "town/person/object_setup.h"
 #include "town/person.h"
 #include "town/person/object.h"
-/* Decrement the object countdown and call apply_object_setup_and_update when it expires. */
+/* Decrement the object countdown and call reset_person_animation_and_script_handler when it expires. */
 void decrement_reaction_timer_and_update(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     object->timer--;
     if (object->timer <= 0) {
-        apply_object_setup_and_update(object, position, sprite);
+        reset_person_animation_and_script_handler(object, position, sprite);
     }
 }

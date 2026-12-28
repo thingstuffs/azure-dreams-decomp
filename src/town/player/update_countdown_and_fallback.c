@@ -6,7 +6,7 @@
 
 
 /* Updates the object and decrements its countdown if its state is unchanged. */
-void update_countdown_and_fallback(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+void handle_interactions_until_idle_timeout(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     void *previous_state;
 
     previous_state = player->action_callback;
@@ -14,7 +14,7 @@ void update_countdown_and_fallback(TownPlayerRecord *player, ObjectPosition *pos
     if (previous_state == player->action_callback) {
         player->timer--;
         if (player->timer <= 0) {
-            initialize_scene_action_record(player, position, sprite);
+            start_player_standing(player, position, sprite);
         }
     }
 }

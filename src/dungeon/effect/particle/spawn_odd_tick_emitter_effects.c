@@ -22,7 +22,7 @@ void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, ObjectPositio
             effect->body.initial_ticks = 0x1E;
             effect->header.update_callback = D_8010BF40;
             effect_state = effect->header.position;
-            effect_state->z.w.i -= emitter_height_offsets[emitter->source->species] >> 1;
+            effect_state->z.w.i -= emitter_height_offsets[emitter->source->creature.species] >> 1;
             effect_config = effect->header.sprite;
             effect->body.command = odd_tick_emitter_sprite_command;
             effect_config->source = &effect->body.command;
@@ -35,6 +35,6 @@ void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, ObjectPositio
 
         *flag_word |= NODE_REMOVE;
         particle_object_flags |= OBJECT_REMOVE_PENDING;
-        emitted_effect_counter[0]--;
+        active_particle_emitter_count[0]--;
     }
 }

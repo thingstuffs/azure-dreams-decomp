@@ -27,7 +27,7 @@ typedef struct CardSaveSlot {
  * header, with the same 128-byte stride; the full table bound is unknown. */
 typedef struct CardDevSlotDetail {
     u8 title[0x20];
-    s32 detail;
+    s32 tower_entry_count;
     u8 pad_24[0x5C];
 } CardDevSlotDetail;
 

@@ -7,7 +7,8 @@
 #include "town/scene/hooks.h"
 #include "town/data.h"
 
-/* Refresh the shared state and subtract scene_price from the context counter. */
+/* Complete a purchase: apply the marked furniture, add the other marked goods to the item list and take scene_price
+ * from the town money. */
 void process_goods_and_charge_price(void) {
     GameState *context;
 

@@ -1425,10 +1425,6 @@
 {"id": "town/func_802F155C", "container": "town", "module": "memory.c", "module_index": 1, "confidence": "strong"}
 {"id": "town/func_802F15DC", "container": "town", "module": "memory.c", "module_index": 1, "confidence": "strong"}
 {"id": "town/func_802F161C", "container": "town", "module": "memory.c", "module_index": 1, "confidence": "strong"}
-{"id": "town/func_802F1684", "container": "town", "module": "memory.c", "module_index": 1, "confidence": "strong"}
-{"id": "town/func_802F16DC", "container": "town", "module": "memory.c", "module_index": 1, "confidence": "strong"}
-{"id": "town/func_802F1730", "container": "town", "module": "memory.c", "module_index": 1, "confidence": "strong"}
-{"id": "town/func_802F1768", "container": "town", "module": "memory.c", "module_index": 1, "confidence": "strong"}
 {"id": "town/func_8032B9C0", "container": "town", "module": "ovl_2ab9c0.c", "module_index": 2, "confidence": "weak"}
 {"id": "town/func_8032BAA4", "container": "town", "module": "ovl_2ab9c0.c", "module_index": 2, "confidence": "weak"}
 {"id": "town/func_8032BAC8", "container": "town", "module": "ovl_2ab9c0.c", "module_index": 2, "confidence": "weak"}
@@ -6910,23 +6906,6 @@
 {"id": "town/D_80950CC0", "container": "town", "module": "main_seg3.c", "module_index": 95, "confidence": "weak", "evidence": "physical carrier association only (decision 32 per-image data row); data owner separately recorded", "reviewer": "orchestrator-r117"}
 {"id": "town/D_80951000", "container": "town", "module": "main_seg3.c", "module_index": 95, "confidence": "weak", "evidence": "physical carrier association only (decision 32 per-image data row); data owner separately recorded", "reviewer": "orchestrator-r117"}
 {"id": "town/D_80951004", "container": "town", "module": "main_seg3.c", "module_index": 95, "confidence": "weak", "evidence": "physical carrier association only (decision 32 per-image data row); data owner separately recorded", "reviewer": "orchestrator-r117"}
-{"id": "ovmovie/func_80040ED8", "container": "ovmovie", "module": "ovmovie_libpress.c", "module_index": 1, "confidence": "strong", "reviewer": "orchestrator-r120", "evidence": "docs/evidence/ovmovie_libpress.membership.json"}
-{"id": "ovmovie/func_80040F10", "container": "ovmovie", "module": "ovmovie_libpress.c", "module_index": 1, "confidence": "strong", "reviewer": "orchestrator-r120", "evidence": "docs/evidence/ovmovie_libpress.membership.json"}
-{"id": "ovmovie/func_80040F9C", "container": "ovmovie", "module": "ovmovie_libpress.c", "module_index": 1, "confidence": "strong", "reviewer": "orchestrator-r120", "evidence": "docs/evidence/ovmovie_libpress.membership.json"}
-{"id": "ovmovie/func_80041038", "container": "ovmovie", "module": "ovmovie_libpress.c", "module_index": 1, "confidence": "strong", "reviewer": "orchestrator-r120", "evidence": "docs/evidence/ovmovie_libpress.membership.json"}
-{"id": "ovmovie/func_80041044", "container": "ovmovie", "module": "ovmovie_libpress.c", "module_index": 1, "confidence": "strong", "reviewer": "orchestrator-r120", "evidence": "docs/evidence/ovmovie_libpress.membership.json"}
-{"id": "ovmovie/func_800410E0", "container": "ovmovie", "module": "ovmovie_libpress.c", "module_index": 1, "confidence": "strong", "reviewer": "orchestrator-r120", "evidence": "docs/evidence/ovmovie_libpress.membership.json"}
-{"id": "ovmovie/func_8004111C", "container": "ovmovie", "module": "ovmovie_libpress.c", "module_index": 1, "confidence": "strong", "reviewer": "orchestrator-r120", "evidence": "docs/evidence/ovmovie_libpress.membership.json"}
-{"id": "ovmovie/func_80041158", "container": "ovmovie", "module": "ovmovie_libpress.c", "module_index": 1, "confidence": "strong", "reviewer": "orchestrator-r120", "evidence": "docs/evidence/ovmovie_libpress.membership.json"}
-{"id": "ovmovie/func_8004117C", "container": "ovmovie", "module": "ovmovie_libpress.c", "module_index": 1, "confidence": "strong", "reviewer": "orchestrator-r120", "evidence": "docs/evidence/ovmovie_libpress.membership.json"}
-{"id": "ovmovie/func_8004129C", "container": "ovmovie", "module": "ovmovie_libpress.c", "module_index": 1, "confidence": "strong", "reviewer": "orchestrator-r120", "evidence": "docs/evidence/ovmovie_libpress.membership.json"}
-{"id": "ovmovie/func_80041330", "container": "ovmovie", "module": "ovmovie_libpress.c", "module_index": 1, "confidence": "strong", "reviewer": "orchestrator-r120", "evidence": "docs/evidence/ovmovie_libpress.membership.json"}
-{"id": "ovmovie/func_800413C0", "container": "ovmovie", "module": "ovmovie_libpress.c", "module_index": 1, "confidence": "strong", "reviewer": "orchestrator-r120", "evidence": "docs/evidence/ovmovie_libpress.membership.json"}
-{"id": "ovmovie/func_800414F0", "container": "ovmovie", "module": "ovmovie_libpress.c", "module_index": 1, "confidence": "strong", "reviewer": "orchestrator-r120", "evidence": "docs/evidence/ovmovie_libpress.membership.json"}
-{"id": "ovmovie/func_80041508", "container": "ovmovie", "module": "ovmovie_libpress.c", "module_index": 1, "confidence": "strong", "reviewer": "orchestrator-r120", "evidence": "docs/evidence/ovmovie_libpress.membership.json"}
-{"id": "ovmovie/func_800410C0", "container": "ovmovie", "module": "ovmovie_libpress.c", "module_index": 1, "confidence": "strong", "reviewer": "orchestrator-r120", "evidence": "docs/evidence/ovmovie_libpress.membership.json"}
-{"id": "ovmovie/func_800411A0", "container": "ovmovie", "module": "ovmovie_libpress.c", "module_index": 1, "confidence": "strong", "reviewer": "orchestrator-r120", "evidence": "docs/evidence/ovmovie_libpress.membership.json"}
-{"id": "ovmovie/func_80041458", "container": "ovmovie", "module": "ovmovie_libpress.c", "module_index": 1, "confidence": "strong", "reviewer": "orchestrator-r120", "evidence": "docs/evidence/ovmovie_libpress.membership.json"}
 {"container": "dungeon", "module": "dungeon_util.c", "module_index": 11, "id": "dungeon/func_800A1638", "confidence": "strong", "evidence": "docs/evidence/dungeon_engine_dungeon_util.membership.json", "review": "pending", "reviewer": "orchestrator-r120"}
 {"id": "dungeon/func_800D44B8", "container": "dungeon", "module": "actor_movement.c", "module_index": 32, "confidence": "strong"}
 {"id": "dungeon/func_800D481C", "container": "dungeon", "module": "actor_movement.c", "module_index": 32, "confidence": "strong"}

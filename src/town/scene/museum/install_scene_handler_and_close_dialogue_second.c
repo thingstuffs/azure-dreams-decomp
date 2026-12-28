@@ -15,7 +15,7 @@ void *select_response_if_entry_flag_set(SceneObjectSet *set, s32 unused, s32 mod
 {
     void *result;
 
-    result = apply_entry_position(&hal_house_entry_flag_response_entries, hal_house_entry_required_flags, set, mode);
+    result = update_entry_flags_and_get_response(&hal_house_entry_flag_response_entries, hal_house_entry_required_flags, set, mode);
     if (query_referenced_flag_for_table_entry(&hal_house_entry_flag_response_entries, set, mode) != 0) {
         if (get_script_flag_mask(set->entry_flag) != 0) {
             result = hal_house_entry_flag_set_response;

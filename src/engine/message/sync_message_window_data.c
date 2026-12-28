@@ -8,7 +8,7 @@
 
 
 /* Synchronize changed data, consume the pending value, and run the state callback. */
-void sync_message_window_data(MessageWindow *window)
+void sync_and_run_message_window(MessageWindow *window)
 {
     ScriptController *window_controller;
     u8 value_byte;

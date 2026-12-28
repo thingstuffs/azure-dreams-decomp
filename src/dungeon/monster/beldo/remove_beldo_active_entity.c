@@ -31,7 +31,7 @@ void remove_scene_actor(void) {
         sound_x = obj_data->tile_x;
         sound_y = obj_data->tile_y;
         effect_id = TILE_OTHER_SIDE_COUNT_MASK;
-        if (obj_state->flags1C & ACTOR_PLAYER_SIDE) {
+        if (obj_state->creature.state_flags & ACTOR_PLAYER_SIDE) {
             effect_id = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(sound_x, sound_y, effect_id);

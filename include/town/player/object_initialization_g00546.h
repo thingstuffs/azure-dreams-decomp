@@ -13,10 +13,8 @@ struct ObjectPosition;
 
 
 #include "town/player/action_reset_data.h"
-/* Registered code-address alias for tick_countdown_and_initialize_target. */
 
-/* Functions defined in this file. */
-void begin_target_init_countdown(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void begin_target_action_update(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void start_facing_zero_four_tick_player_wait(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void start_half_turn_four_tick_player_wait(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

@@ -9,7 +9,7 @@ void run_message_opcode_handler(MessageWindow *window) {
         controller->variables[0], controller->variables[1], controller->variables[2], controller->variables[3]);
     controller->variables[15] = result;
     if (result != 0) {
-        window->service_value = result;
+        window->last_service_result = result;
         window->message_handler = update_message_window;
     }
 }

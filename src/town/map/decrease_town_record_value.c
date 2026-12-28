@@ -6,15 +6,15 @@
 #include "town/map.h"
 #include "shared/direction.h"
 
-void decrease_town_record_value(TownMapBody *body) {
+void decrease_town_map_y_angle_then_release(TownMapBody *body) {
     WindowModel *record;
     WindowModel *first_record;
 
-    first_record = body->context;
-    first_record->rotation_y -= 0x100;
-    record = body->context;
-    if (record->rotation_y < -ANGLE_QUARTER_TURN) {
-        record->rotation_y = -ANGLE_QUARTER_TURN;
+    first_record = body->model;
+    first_record->rotation.vy -= 0x100;
+    record = body->model;
+    if (record->rotation.vy < -ANGLE_QUARTER_TURN) {
+        record->rotation.vy = -ANGLE_QUARTER_TURN;
         release_town_map_record(body);
     }
 }

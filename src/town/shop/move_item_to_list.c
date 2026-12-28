@@ -15,15 +15,15 @@ s32 move_item_to_list(ItemMenuInputObject *menu) {
     DungeonItemEntry **dest_slot;
     DungeonItemEntry *selected_item;
 
-    dest_capacity = get_mode_value_or_default(menu->destination_index);
-    if (menu->groups[menu->destination_index].value >= dest_capacity) {
+    dest_capacity = get_item_list_capacity(menu->destination_index);
+    if (menu->groups[menu->destination_index].entry_count >= dest_capacity) {
         result = 1;
         if (menu->preset == 0) {
             result = 2;
         }
     } else {
         source_index = menu->source_index;
-        if (menu->groups[source_index].value == 0) {
+        if (menu->groups[source_index].entry_count == 0) {
             result = 4;
         } else {
             selected_item = menu->lists[source_index][menu->groups[source_index].selection];
@@ -39,10 +39,10 @@ s32 move_item_to_list(ItemMenuInputObject *menu) {
                 dest_slot[1] = 0;
                 remove_index = menu->source_index;
                 remove_selected_entry_from_list(menu->lists[remove_index], menu->groups[remove_index].selection);
-                menu->groups[menu->source_index].value--;
-                get_zero_based_group_index(&menu->groups[menu->source_index]);
-                menu->groups[menu->destination_index].value++;
-                get_zero_based_group_index(&menu->groups[menu->destination_index]);
+                menu->groups[menu->source_index].entry_count--;
+                set_group_last_page_index(&menu->groups[menu->source_index]);
+                menu->groups[menu->destination_index].entry_count++;
+                set_group_last_page_index(&menu->groups[menu->destination_index]);
                 result = 0;
             }
         }

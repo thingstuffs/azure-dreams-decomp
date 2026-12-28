@@ -26,14 +26,15 @@ enum SaberAttackPhase {
     SABER_ATTACK_FINISH = 4, /* end the animation, spend MP, give control back */
 };
 
-/* Advances an actor's timed animation sequence and performs its final cleanup. */
-void advance_timed_animation_and_cleanup(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Runs Saber's attack: winds up, strikes (at once off screen) and holds the pose, then spends 1 MP and returns to its
+ * behavior. */
+void update_saber_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     switch (body->action_phase) {
     case SABER_ATTACK_BEGIN:
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = SABER_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
             return;
         }
         motion->velocity_z.v = 0;
@@ -46,7 +47,7 @@ void advance_timed_animation_and_cleanup(ActorRecord *body, ObjectPosition *moti
     case SABER_ATTACK_WIND_UP:
         if (++body->action_timer == 4 ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
-            SELECT_VIEW_FRAMES(sprite, saber_timed_action_direction_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, saber_timed_action_direction_frames, actor->creature.facing);
             body->action_timer = 0;
             body->action_phase++;
             return;
@@ -56,7 +57,7 @@ void advance_timed_animation_and_cleanup(ActorRecord *body, ObjectPosition *moti
     case SABER_ATTACK_STRIKE:
         if (++body->action_timer == 9 ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
             body->action_timer = 0;
             body->action_phase++;
         }
@@ -85,7 +86,7 @@ void advance_timed_animation_and_cleanup(ActorRecord *body, ObjectPosition *moti
             body->action_callback.handler = saber_behavior_entry;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
     /* fallthrough */
     default:

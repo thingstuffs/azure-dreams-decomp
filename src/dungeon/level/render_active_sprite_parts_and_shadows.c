@@ -28,7 +28,7 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
     MATRIX *matrix_base;
 
     SpriteQuadScratch *scr;
-    struct { u16 pitch; u16 yaw; u16 roll; } camera;
+    SVECTOR camera;
 
     VECTOR shadow_scale;
     s16 world_corner_x;
@@ -36,9 +36,6 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
     s16 sprite_corner_x;
     s16 sprite_corner_y;
     s32 height_scale;
-    s32 texture_right;
-    s32 texture_bottom;
-    s32 texture_extent;
     s32 sprite_third_visible;
     s32 sprite_pair_visible;
     s32 sprite_triple_visible;
@@ -56,9 +53,9 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
     primitive_buffer = render_state->packetCursor;
     scr->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
     scr->vertices[0].vz = scr->vertices[1].vz = scr->vertices[2].vz = scr->vertices[3].vz = 0;
-    camera.pitch = game_base->view.camera_rotation.parts.camera_rotation_x;
-    camera.yaw = game_base->view.camera_rotation.parts.camera_rotation_y;
-    camera.roll = game_base->view.camera_rotation.parts.viewAngle;
+    camera.vx = game_base->view.camera_rotation.parts.camera_rotation_x;
+    camera.vy = game_base->view.camera_rotation.parts.camera_rotation_y;
+    camera.vz = game_base->view.camera_rotation.parts.viewAngle;
     scr->packet_cursor = primitive_buffer;
     ReadRotMatrix(&saved_matrix);
     entry_index = 0;
@@ -103,12 +100,12 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                         if (!(part_header->flags & SPRITE_PART_CALLBACK)) {
                             scr->uv_u_start = part_header->u0;
                             scr->uv_u_extent = part_header->width;
-                            if ((s32)(scr->uv_u_start + scr->uv_u_extent) >= 0x100) {
+                            if (scr->uv_u_start + scr->uv_u_extent >= 0x100) {
                                 scr->uv_u_extent--;
                             }
                             scr->uv_v_start = part_header->v0;
                             scr->uv_v_extent = part_header->height;
-                            if ((s32)(scr->uv_v_start + scr->uv_v_extent) >= 0x100) {
+                            if (scr->uv_v_start + scr->uv_v_extent >= 0x100) {
                                 scr->uv_v_extent--;
                             }
                             world_corner_x = part_header->offset_x;
@@ -162,17 +159,17 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                     scr->matrix_D0.t[0] = 0;
                     scr->matrix_D0.t[1] = 0;
                     scr->matrix_D0.t[2] = 0;
-                    scr->sort_depth = RotTransPers(&scr->position, (s32 *)&scr->screen_origin, &scr->depth_cue, &scr->gte_flag);
+                    scr->sort_depth = RotTransPers(&scr->position, &scr->screen_origin.word, &scr->depth_cue, &scr->gte_flag);
                     matrix_base->t[2] = scr->sort_depth * 4;
                     scr->sort_depth -= 4;
                     if (scr->sort_depth >= GPU_ORDER_DEPTH_LIMIT) {
                         continue;
                     }
-                    scr->screen_origin.x -= 0xA0;
-                    scr->screen_origin.y -= 0x78;
+                    scr->screen_origin.point.x -= 0xA0;
+                    scr->screen_origin.point.y -= 0x78;
 
-                    scr->angles.vx = sprite->angle_x + ((s16)camera.pitch >> 1);
-                    scr->angles.vz = game_base->view.view_rotation_offset.vz + (sprite->angle_z - camera.yaw);
+                    scr->angles.vx = sprite->angle_x + (camera.vx >> 1);
+                    scr->angles.vz = game_base->view.view_rotation_offset.vz + (sprite->angle_z - camera.vy);
 
                     scr->angles.vy = sprite->angle_y;
                     RotMatrix(&scr->angles, rotation_matrix);
@@ -193,19 +190,19 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                             scr->vertices[0].vy = scr->vertices[1].vy = sprite_corner_y;
                             sprite_corner_y += scr->uv_v_extent;
                             scr->vertices[2].vy = scr->vertices[3].vy = sprite_corner_y;
-                            RotTransPers4(&scr->vertices[0], &scr->vertices[1], &scr->vertices[2], &scr->vertices[3], (s32 *)&scr->projected_vertices[0],
-                                (s32 *)&scr->projected_vertices[1], (s32 *)&scr->projected_vertices[2], (s32 *)&scr->projected_vertices[3], &scr->depth_cue, &scr->gte_flag);
+                            RotTransPers4(&scr->vertices[0], &scr->vertices[1], &scr->vertices[2], &scr->vertices[3], &scr->projected_vertices[0].word,
+                                &scr->projected_vertices[1].word, &scr->projected_vertices[2].word, &scr->projected_vertices[3].word, &scr->depth_cue, &scr->gte_flag);
                             quad = scr->packet_cursor;
                             scr->packet_cursor = quad + 1;
-                            quad->x0 = scr->projected_vertices[0].x + scr->screen_origin.x;
-                            quad->y0 = scr->projected_vertices[0].y + scr->screen_origin.y;
-                            quad->x1 = scr->projected_vertices[1].x + scr->screen_origin.x;
-                            quad->y1 = scr->projected_vertices[1].y + scr->screen_origin.y;
-                            quad->x2 = scr->projected_vertices[2].x + scr->screen_origin.x;
-                            quad->y2 = scr->projected_vertices[2].y + scr->screen_origin.y;
+                            quad->x0 = scr->projected_vertices[0].point.x + scr->screen_origin.point.x;
+                            quad->y0 = scr->projected_vertices[0].point.y + scr->screen_origin.point.y;
+                            quad->x1 = scr->projected_vertices[1].point.x + scr->screen_origin.point.x;
+                            quad->y1 = scr->projected_vertices[1].point.y + scr->screen_origin.point.y;
+                            quad->x2 = scr->projected_vertices[2].point.x + scr->screen_origin.point.x;
+                            quad->y2 = scr->projected_vertices[2].point.y + scr->screen_origin.point.y;
                             sprite_pair_visible = 0;
-                            quad->x3 = scr->projected_vertices[3].x + scr->screen_origin.x;
-                            quad->y3 = scr->projected_vertices[3].y + scr->screen_origin.y;
+                            quad->x3 = scr->projected_vertices[3].point.x + scr->screen_origin.point.x;
+                            quad->y3 = scr->projected_vertices[3].point.y + scr->screen_origin.point.y;
                             if (quad->x0 >= -0x20 && quad->x0 <= 0x160) {
                                 sprite_pair_visible = quad->y0 >= -0x20 && quad->y0 <= 0x100;
                             }
@@ -225,17 +222,13 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                             }
                             if ((sprite_triple_visible | sprite_fourth_visible) != 0) {
                                 setlen(quad, GPU_POLY_FT4_LENGTH);
-                                texture_extent = (scr->uv_u_extent) - 1;
-                                texture_right = texture_extent + (scr->uv_u_start);
-                                scr->uv_u_extent = texture_right;
-                                if (texture_right & 0x100) {
-                                    scr->uv_u_extent = texture_right - 1;
+                                scr->uv_u_extent += scr->uv_u_start - 1;
+                                if (scr->uv_u_extent & 0x100) {
+                                    scr->uv_u_extent--;
                                 }
-                                texture_extent = (scr->uv_v_extent) - 1;
-                                texture_bottom = texture_extent + (scr->uv_v_start);
-                                scr->uv_v_extent = texture_bottom;
-                                if (texture_bottom & 0x100) {
-                                    scr->uv_v_extent = texture_bottom - 1;
+                                scr->uv_v_extent += scr->uv_v_start - 1;
+                                if (scr->uv_v_extent & 0x100) {
+                                    scr->uv_v_extent--;
                                 }
                                 scr->uv_v_start <<= 8;
                                 scr->uv_v_extent <<= 8;
@@ -269,11 +262,11 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                                     SetTransMatrix(&saved_matrix);
                                     SetRotMatrix(&saved_matrix);
                                     scr->position.vz = sample_terrain_surface_height(scr->position.vx, scr->position.vy, shadow_scale.vz = scr->position.vz - 4);
-                                    scr->sort_depth = RotTransPers(&scr->position, (s32 *)&scr->screen_origin, &scr->depth_cue, &scr->gte_flag);
+                                    scr->sort_depth = RotTransPers(&scr->position, &scr->screen_origin.word, &scr->depth_cue, &scr->gte_flag);
                                     matrix_base->t[2] = scr->sort_depth * 4;
                                     scr->sort_depth -= 3;
-                                    scr->screen_origin.x -= 0xA0;
-                                    scr->screen_origin.y -= 0x78;
+                                    scr->screen_origin.point.x -= 0xA0;
+                                    scr->screen_origin.point.y -= 0x78;
                                     height_scale = ((shadow_scale.vz - scr->position.vz) << 5) + 0x1000;
                                     shadow_scale.vz = height_scale;
                                     if (height_scale < 0) {
@@ -282,8 +275,8 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                                     shadow_scale.vx = shadow_scale.vz;
                                     shadow_scale.vy = shadow_scale.vz / 2;
                                     scr->angles.vy = 0;
-                                    scr->angles.vx = 0 - camera.pitch;
-                                    scr->angles.vz = game_base->view.view_rotation_offset.vz - camera.yaw;
+                                    scr->angles.vx = -camera.vx;
+                                    scr->angles.vz = game_base->view.view_rotation_offset.vz - camera.vy;
                                     RotMatrix(&scr->angles, rotation_matrix);
                                     CompMatrix(&sprite_projection_matrix, rotation_matrix, view_matrix);
                                     ScaleMatrix(view_matrix, &shadow_scale);
@@ -294,16 +287,16 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                                     scr->vertices[0].vx += 6;
                                     scr->vertices[1].vx += 6;
                                     RotTransPers4(&scr->vertices[0], &scr->vertices[1], &scr->vertices[2],
-                                        &scr->vertices[3], (s32 *)&scr->projected_vertices[0], (s32 *)&scr->projected_vertices[1], (s32 *)&scr->projected_vertices[2], (s32 *)&scr->projected_vertices[3],
+                                        &scr->vertices[3], &scr->projected_vertices[0].word, &scr->projected_vertices[1].word, &scr->projected_vertices[2].word, &scr->projected_vertices[3].word,
                                         &scr->depth_cue, &scr->gte_flag);
-                                    quad->x0 = scr->projected_vertices[0].x + scr->screen_origin.x;
-                                    quad->y0 = scr->projected_vertices[0].y + scr->screen_origin.y;
-                                    quad->x1 = scr->projected_vertices[1].x + scr->screen_origin.x;
-                                    quad->y1 = scr->projected_vertices[1].y + scr->screen_origin.y;
-                                    quad->x2 = scr->projected_vertices[2].x + scr->screen_origin.x;
-                                    quad->y2 = scr->projected_vertices[2].y + scr->screen_origin.y;
-                                    quad->x3 = scr->projected_vertices[3].x + scr->screen_origin.x;
-                                    quad->y3 = scr->projected_vertices[3].y + scr->screen_origin.y;
+                                    quad->x0 = scr->projected_vertices[0].point.x + scr->screen_origin.point.x;
+                                    quad->y0 = scr->projected_vertices[0].point.y + scr->screen_origin.point.y;
+                                    quad->x1 = scr->projected_vertices[1].point.x + scr->screen_origin.point.x;
+                                    quad->y1 = scr->projected_vertices[1].point.y + scr->screen_origin.point.y;
+                                    quad->x2 = scr->projected_vertices[2].point.x + scr->screen_origin.point.x;
+                                    quad->y2 = scr->projected_vertices[2].point.y + scr->screen_origin.point.y;
+                                    quad->x3 = scr->projected_vertices[3].point.x + scr->screen_origin.point.x;
+                                    quad->y3 = scr->projected_vertices[3].point.y + scr->screen_origin.point.y;
                                     setlen(quad, GPU_POLY_FT4_LENGTH);
                                     /* BYTES: Writing the palette separately changes the UV transfer. */
                                     *(s32 *)&quad->u0 = scr->uv_v_start + scr->uv_u_start + 0x7FC00000;

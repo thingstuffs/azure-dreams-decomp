@@ -4,7 +4,7 @@
 #include "common.h"
 
 struct TownSpawnEntry;
-struct TownSpawnEntry *build_selected_record_buffer(s32 entry_index);
-/* Placed entry point for build_selected_record_buffer. */
+struct TownSpawnEntry *build_home_selected_callback_spawns(s32 entry_index);
+/* Placed entry point for build_home_selected_callback_spawns. */
 
 #endif

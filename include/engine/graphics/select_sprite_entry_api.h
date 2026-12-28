@@ -7,7 +7,7 @@ struct SpriteFrameState;
 
 void upload_entry_textures(struct SpriteFrameState *sprite);
 
-void select_sprite_entry(void *, s16, s16);
+void select_sprite_entry(struct SpriteFrameState *, s16, s16);
 
 void set_sprite_animation_frame(struct SpriteFrameState *sprite, s16 frame_group, s16 frame_index, s32 slot_index);
 

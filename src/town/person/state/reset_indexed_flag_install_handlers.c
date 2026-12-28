@@ -9,10 +9,11 @@
 #include "town/data.h"
 #include "town/person/object_slot_context_g00665.h"
 
-/* Reset the indexed flag, install handlers, and update the object on input flags 0x6000. */
-void reset_indexed_flag_install_handlers(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Once the animation loops or ends, switch the person to the mode 13 handlers, animations and descriptor, with
+ * inverted mirroring. */
+void install_flipped_actor_tables_on_anim_done(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        initialize_object_entries(object, sprite, person_menu_object_entries);
+        set_direction_animations(object, sprite, person_menu_object_entries);
         object_index_slots[object->slot].motion_id = 0;
         object->state_handlers = town_actor_mode_13_state_handlers;
         object->indexed_handlers = town_actor_mode_13_indexed_handlers;
@@ -20,6 +21,6 @@ void reset_indexed_flag_install_handlers(TownObjectRecord *object, ObjectPositio
         object->descriptor = &town_actor_mode_13_descriptor;
         object->bounds_index = 1;
         object->flip_inverted |= 1;
-        apply_object_setup_and_update(object, position, sprite);
+        reset_person_animation_and_script_handler(object, position, sprite);
     }
 }

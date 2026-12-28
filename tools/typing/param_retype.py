@@ -123,7 +123,7 @@ SIGN_REMAP = False  # callbacks spec "sign_remap": same-width loads may change s
 # kit_v2 (an automated lane) callbacks spec keys; all default off, every change still goes through the transaction
 TAIL_TYPE = ''  # "tail_type": "PlayerRecord *": an access past the target's size maps to ((TAIL *)p)->member ...
 TAIL_ANY = False  # ... only inside `if (p == <player global>)` unless the symbol is listed in "tail_symbols"
-PLAYER_GLOBALS = {'dungeon_actor_ring_anchor', 'primary_actor_record', 'D_800814A8', 'D_800E3D7C'}  # all the player body (record_ptrs.h)
+PLAYER_GLOBALS = {'dungeon_player_actor', 'primary_actor_record', 'D_800814A8', 'D_800E3D7C'}  # all the player body (record_ptrs.h)
 INT_PLACEHOLDER = False  # "int_placeholder": an int/u32 parameter holding the pointer is a placeholder too
 BYTE_ARITH = False  # "byte_arith": p+K / p-K / p[K] / *p on a byte or void * parameter keep a (u8 *) view
 COMPARE_UNCAST = False  # "compare_uncast": `p == (s32)q` drops the cast when q already has a pointer type

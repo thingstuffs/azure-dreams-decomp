@@ -5,7 +5,7 @@
 s32 store_choice_value_block_in_mode_eight(SceneObjectSet *set, s32 index)
 {
     if (town_event_state->selection_mode == 8) {
-        set->choices.rows[index].value = prepare_stored_value_block();
+        set->choices.rows[index].spawn_entries = fill_home_single_slot_spawn_offsets();
         return 0;
     }
     return 1;

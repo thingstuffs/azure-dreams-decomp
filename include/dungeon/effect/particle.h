@@ -1,5 +1,7 @@
 #ifndef DUNGEON_EFFECT_PARTICLE_H
 #define DUNGEON_EFFECT_PARTICLE_H
+struct ObjectPosition;
+struct SpriteFrameState;
 struct ScatterLandingSparksOnGridBody;
 struct ColoredLinearParticleBody;
 struct LayeredSpritePulseBody;
@@ -14,7 +16,7 @@ struct ScatteredTimedEffectBody;
 #include "shared/sprite_part_command.h"
 struct FadingSequenceChildBody;
 void fade_timed_quad_vertices(struct FadingSequenceChildBody *fade);
-void try_apply_attached_actor_status(struct ActorRecord *owner);
+void try_paralyze_fire_element_target(struct ActorRecord *owner);
 
 
 struct FadingMotionParticleBody;
@@ -64,7 +66,7 @@ typedef struct TwoRowObjectGroupBody {
 } TwoRowObjectGroupBody;
 void create_two_row_object_group(SVECTOR *origin, s16 value_scale);
 void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data);
-s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad);
+s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 typedef struct DirectionalParticleChainBody {
     s16 state;
     s16 timer;
@@ -82,7 +84,7 @@ typedef struct DirectionalParticleChainBody {
     s32 velocity_y;
     s32 velocity_z;
 } DirectionalParticleChainBody;
-void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPosition *position);
+void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, ObjectPosition *position);
 void update_timed_effect_animation(struct ScatteredTimedEffectBody *effect, ObjectPosition *motion, SpriteFrameState *visual);
 
 /* Callback body of the directional projectile; child callbacks mark activity
@@ -140,7 +142,7 @@ typedef struct FreeSlotDisplayEffectBody {
     /* PAD: The 106 padding bytes preserve body offsets. Source and traces show no use after the node clear. */
     u8 pad_00[0x2A];
     u16 remaining;
-    s16 fade_step;
+    s16 fade_duration;
     u8 pad_2E[0x4];
     s16 slot_index;
     u8 pad_34[0x2C];
@@ -184,7 +186,7 @@ typedef struct ParticleCleanupWork {
     s8 next_tile_y;
 } ParticleCleanupWork;
 
-extern struct RECT tiled_fade_sprite_clip_rect; /* first texture rectangle of the tiled effect; the timed effect starts its moving rectangle here */
+extern struct RECT tiled_fade_sprite_clip_rect; /* clip rectangle of the animated child in bob_substitute_sprite_over_target, which also places the child by it; update_ladown_spell copies it and overwrites all four fields */
 
 /* Shared countdown, phase, position toggle, and linked child records for staged effects. */
 typedef struct ParticleCleanupEffectBody {
@@ -194,7 +196,7 @@ typedef struct ParticleCleanupEffectBody {
     s16 bob_phase;
     s16 unk_0C;
     u8 pad_0E[0xE];
-    s16 frame_delay; /* the animated child's ticks before its next frame */
+    s16 frame_delay; /* the animated child steps its frame while this is 0; another value only counts up */
     s16 frame; /* the animated child's frame, 0-7: it steps the part's texture corner */
     SpritePartTexture part; /* the sprite's one part command (the sprite source points here) */
     ActorRecord *owner;
@@ -227,7 +229,7 @@ typedef struct EightPartTexturedRibbonBody {
 } EightPartTexturedRibbonBody;
 
 /* Body of one rippling screen patch the growing target spell leaves on its target: update_labind_spell creates it,
- * registers draw_rippled_screen_strips on it and installs ramp_progress_value_over_countdown. The brightness starts at
+ * registers draw_rippled_screen_strips on it and installs ramp_screen_ripple_brightness. The brightness starts at
  * -64 and rises by 8 a tick up to 0x50, then falls to eight times the countdown (from 40) over its last 8 ticks. */
 typedef struct GrowingTargetRipple {
     TimedSpellBody *spell;
@@ -251,7 +253,7 @@ struct JitteredGroupEffectBody;
 struct FadingProjectileSpellBody;
 struct TimedSpellBody;
 void advance_jittered_effect_modes(struct JitteredGroupEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
-s32 draw_flagged_particle_points(PointRecord *first_point, ObjectPosition *first_position);
+s32 draw_linked_points_by_brightness(PointRecord *first_point, struct ObjectPosition *first_position, struct SpriteFrameState *unused_sprite);
 void fade_linked_display_sprite(struct FreeSlotDisplayEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 struct JitteringFivePointEffect;
 void fade_packed_object_color_to_zero(struct JitteringFivePointEffect *object);
@@ -291,7 +293,8 @@ typedef struct ShortLivedRedSparkBody {
 } ShortLivedRedSparkBody;
 void tick_linear_effect_with_double_refresh(ShortLivedRedSparkBody *body, ObjectPosition *pos, SpriteFrameState *sprite);
 
-/* The two countdown values used by the layered sprite pulse callback. */
+/* The ticks left and the whole lifetime of a layered sprite pulse, which dim its color, and the color channel it shows
+ * brighter. */
 typedef struct LayeredSpritePulseBody {
     /* PAD: Bytes 0x00-0x17 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x18];
@@ -300,8 +303,8 @@ typedef struct LayeredSpritePulseBody {
     s16 bright_channel;
 } LayeredSpritePulseBody;
 
-void clear_circular_list_flags(void);
-void spawn_shrinking_particles_at_tile(struct ActorRecord *list_head, s32 x, s32 y, s16 upper_bound, s16 lower_bound);
+void clear_struck_flags_except_player(void);
+void shrink_and_defeat_actors_at_tile(struct ActorRecord *list_head, s32 x, s32 y, s16 upper_bound, s16 lower_bound);
 
 /* A ribbon emitter's countdown, target and moving endpoints. */
 typedef struct TargetedRibbonBody {
@@ -367,12 +370,12 @@ typedef struct ViperTrailBody {
     s16 height;
     u16 tpage;
     u16 clut;
-    s16 count;
+    s16 segment_count;
 } ViperTrailBody;
-void expire_node_when_counter_below_limit(ViperTrailBody *trail);
-s32 draw_fading_linked_quads(ViperTrailBody *body);
+void fade_and_expire_viper_trail(ViperTrailBody *trail);
+s32 draw_fading_linked_quads(ViperTrailBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
-void create_source_positioned_object(ObjectPosition *source_pos, s16 initial_value);
+void create_scattered_sprite_spawner(ObjectPosition *source_pos, s16 initial_value);
 
 
 /* Body of the coloured particle emitter the colored-effect creators make (each image's copy of the creator stores
@@ -396,11 +399,11 @@ typedef struct TimedParticleEmitter {
 
 void spawn_scattered_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite);
 
-void spawn_periodic_source_effect(TimedParticleEmitter *emitter, ObjectPosition *origin, s32 renderer_argument);
+void spawn_periodic_source_effect(TimedParticleEmitter *emitter, ObjectPosition *origin, SpriteFrameState *sprite);
 
 void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite);
 
-void spawn_alternating_tick_effects(TimedParticleEmitter *source, ObjectPosition *origin, s32 renderer_argument);
+void spawn_alternating_tick_effects(TimedParticleEmitter *source, ObjectPosition *origin, SpriteFrameState *sprite);
 
 struct ObjectNodeHeader;
 void create_jittered_child_effect(struct ObjectNodeHeader *parent, s32 effect_value, s16 effect_size,
@@ -418,8 +421,8 @@ extern SpritePartTexture tint_particle_display_b_source[];
 
 void create_rotating_clipped_sprite(ObjectPosition *source_pos, s16 variant);
 void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite, ObjectPosition *target_position, s32 input_color_mode);
-void advance_rising_quad_countdown(RisingPointEffectBody *body, ObjectPosition *position);
-s32 project_scaled_colored_point(RisingPointEffectBody *body, ObjectPosition *position);
+void fall_and_fade_quad_point(RisingPointEffectBody *body, ObjectPosition *position);
+s32 project_scaled_colored_point(RisingPointEffectBody *body, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteFrameState *sprite);
 

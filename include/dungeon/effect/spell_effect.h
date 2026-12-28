@@ -56,7 +56,7 @@ typedef struct TravelingSpellBody {
     u8 reserved_8c[4];
     s16 shrinking;
     s16 pulse_ticks;
-    s16 pulse_period;
+    s16 pulse_half_period;
     u16 pulse_step;
     u8 reserved_98[4];
     s16 burst_done;
@@ -68,7 +68,7 @@ typedef struct TravelingSpellBody {
 } TravelingSpellBody;
 
 /* Body of the palette and particle transition spell (its module entry is the update): positions, a countdown and the
- * caster's facing. */
+ * player's facing. */
 typedef struct PaletteTransitionSpellBody {
     SpellEffectHeader spell;
     s16 current_x, current_y, current_z;
@@ -80,7 +80,8 @@ typedef struct PaletteTransitionSpellBody {
     u16 facing;
     s16 reserved_28, ticks;
     u8 reserved_2C[0x38];
-    s32 part_a, part_b;
+    /* Only read here: no routine stores them. TintParticleSequence has its two images at the same place. */
+    struct PackedSpriteEffectBody *clearing_display, *overlay_display;
 } PaletteTransitionSpellBody;
 
 /* Body of the burst left on the target when the bolt arrives. */
@@ -165,7 +166,7 @@ typedef struct OrbChildEffect {
     u8 reserved_06[4];
     s16 interval; /* fade spark: fade-in length 10 (brightness rises over it, falls over the rest of ticks);
                    * ramp: counts updates 0, 1, then one more value starts rising; the creator sets 0 for the ramp and the rectangle */
-    s16 count; /* ramp: how many of values rise, one more every second update, at most 32; zeroed by the creator
+    s16 row_count; /* ramp: how many of row_amplitudes rise, one more every second update, at most 32; zeroed by the creator
                 * for the ramp and the rectangle; the rectangle does not read it */
     u8 reserved_0e[0x10];
     s16 frame; /* fade spark and ramp: animation cell 0..7 of a four by two sheet; each step moves the texture
@@ -177,9 +178,9 @@ typedef struct OrbChildEffect {
     struct OrbChildEffect *reserved_44;
     struct OrbChildEffect *ramp; /* rectangle: the ramp child's body, handed to the clipped draw */
     u8 reserved_4c[4];
-    u8 values[60]; /* ramp: cleared by the creator; the first count values rise by 2 per update */
-    s16 ramp_level; /* ramp: its updater adds 200 per update */
-    s16 value_8e; /* ramp: 200 from the creator; not read by these updaters */
+    u8 row_amplitudes[60]; /* ramp: cleared by the creator; the first row_count values rise by 2 per update */
+    s16 wave_phase; /* ramp: its updater adds 200 per update */
+    s16 row_phase_step; /* ramp: 200 from the creator; not read by these updaters */
 } OrbChildEffect;
 
 /* Body of the placed effect spell: it finds an actor up to eight tiles ahead of the player (or the free tile there),
@@ -190,9 +191,9 @@ typedef struct PlacedEffectSpellBody {
     u16 angle;
     u16 counter;
     u8 pad12[2];
-    ActorRecord *object;
+    ActorRecord *target;
     s16 timer;
-    s16 line_activity; /* the line effect adds one each tick; the spell clears it each tick */
+    s16 child_updates; /* updates of the line effects and linked sprites since the spell last cleared it; 0: none ran */
 } PlacedEffectSpellBody;
 
 /* Body of the spell that lifts and shades a seven-by-seven tile area: it creates the brightening effect at the
@@ -235,7 +236,7 @@ enum PulsingSpellPhase {
     PULSING_SPELL_TRAVEL = 2, /* travel */
     PULSING_SPELL_IMPACT_DELAY = 3, /* count four frames at the target, in one routine then create the effect of the impact */
     PULSING_SPELL_APPLY = 4, /* apply the status */
-    PULSING_SPELL_WAIT_BURST = 5, /* wait for the end of the burst */
+    PULSING_SPELL_WAIT_BURST = 5, /* wait until the burst of the bolt (burst_done) or the rectangle of the orb (flash_done) is over */
     PULSING_SPELL_DELAY = 6, /* wait ten frames */
     PULSING_SPELL_END = 8, /* remove */
 };

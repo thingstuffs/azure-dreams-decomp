@@ -6,7 +6,7 @@
 #include "town/minigame/gym.h"
 
 /* Set record and global flags when the linked value is zero. */
-void retire_node_when_value_clears(TextGlyphBody *sprite_object) {
+void remove_gym_text_when_gym_state_clears(TextGlyphBody *sprite_object) {
     GymState *controller = sprite_object->owner;
 
     if (controller->state == 0) {

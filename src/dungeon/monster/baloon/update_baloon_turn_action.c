@@ -41,27 +41,27 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         return;
     }
 
-    if (actor->mp == 0) {
+    if (actor->creature.mp == 0) {
         u8 *anim_table;
 
-        advance_actor_pending_action(body, position, sprite, actor);
-        if (sprite->frameTable == baloon_frame_set_1) {
+        begin_actor_out_of_mp(body, position, sprite, actor);
+        if (sprite->frameTable == baloon_sleep_direction_frames) {
             return;
         }
         anim_table = baloon_reset_direction_frames;
-        SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, anim_table, actor->creature.facing);
         return;
     }
 
-    if (actor->flags1C & ACTOR_ASLEEP) {
-        if (sprite->frameTable == baloon_frame_set_1) {
+    if (actor->creature.state_flags & ACTOR_ASLEEP) {
+        if (sprite->frameTable == baloon_sleep_direction_frames) {
             body->action_id = ACTOR_STATE_ASLEEP;
             body->action_phase = ACTOR_REST_WAIT;
             body->action_callback.handler = 0;
-            actor->flags1C &= ~ACTOR_HOVERING;
+            actor->creature.state_flags &= ~ACTOR_HOVERING;
             return;
         }
-        if (reset_actor_action_state(body, position, sprite, baloon_reset_direction_frames) != 0) {
+        if (try_begin_actor_sleep(body, position, sprite, baloon_reset_direction_frames) != 0) {
             return;
         }
     }
@@ -72,7 +72,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         void *current_anim;
         u8 *anim_table;
 
-        if (actor->flags1C & ACTOR_PUSH_PENDING) {
+        if (actor->creature.state_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
@@ -86,25 +86,25 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         current_anim = sprite->frameTable;
         anim_table = baloon_default_frames;
         if (current_anim != anim_table) {
-            SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, anim_table, actor->creature.facing);
             sprite->frame_ticks = 1;
             body->action_work.parts.high = 0;
             body->action_count = 0;
         }
 
-        actor->flags1C |= ACTOR_HOVERING;
+        actor->creature.state_flags |= ACTOR_HOVERING;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
 
-        if (actor->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(body, position, sprite, baloon_hurt_direction_frames) != 0) {
+        if (actor->creature.hp_delta != 0) {
+            if (apply_healing_or_begin_recoil(body, position, sprite, baloon_hurt_direction_frames) != 0) {
                 return;
             }
         }
 
-        if (actor->flags1C & ACTOR_LIFTED) {
+        if (actor->creature.state_flags & ACTOR_LIFTED) {
             s16 base_height;
 
-            begin_actor_move_to_target_facing(body, position, sprite, actor);
+            begin_carried_actor_state(body, position, sprite, actor);
             base_height = body->height_offset.parts.high - body->action_work.parts.high;
             body->action_work.parts.high = 0;
             body->action_count = 0;
@@ -114,27 +114,27 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         }
 
         if (can_entity_gain_level(actor) != 0) {
-            process_selected_actor_record(body, position, sprite, actor);
+            apply_pending_actor_level_up(body, position, sprite, actor);
         }
     }
 
     room_id = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
     sprite->room_index = room_id;
 
-    if (actor->pending_turn_updates > 0) {
-        if (actor->flags1C & ACTOR_PARALYZED) {
+    if (actor->creature.pending_turn_updates > 0) {
+        if (actor->creature.state_flags & ACTOR_PARALYZED) {
             update_actor_status_and_mp(actor);
             return;
         }
         if ((sprite->tile_x != reference_tile_object.tile_x || sprite->tile_y != reference_tile_object.tile_y)) {
-            if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
+            if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
                 if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
                     ObjectNodeHeader *previous_node;
                     ActorRecord *previous_actor;
 
-                    previous_node = primary_actor_record->previous_actor_header;
+                    previous_node = primary_actor_record->creature.previous_actor_header;
                     previous_actor = NODE_BODY(previous_node);
-                    if (check_entity_relation(actor,
+                    if (move_actor_after_in_turn_order(actor,
                             previous_actor) != 0) {
                         return;
                     }
@@ -142,15 +142,15 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
                 if (resolve_monster_turn_choice(body, position, sprite, 0) == 0) {
                     return;
                 }
-                action_state = actor->action_flags | ACTOR_ACTION_AUTOMATIC;
-                actor->action_flags = action_state;
+                action_state = actor->creature.action_flags | ACTOR_ACTION_AUTOMATIC;
+                actor->creature.action_flags = action_state;
                 if (!(action_state & ACTOR_ACTION_PENDING)) {
-                    choose_troll_move(body, position, sprite, actor);
+                    choose_baloon_move(body, position, sprite, actor);
                     return;
                 }
             }
 
-            action_state = actor->action_flags & ACTOR_ACTION_CODE_MASK;
+            action_state = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (action_state) {
             case TURN_ACTION_ATTACK:
                 if (try_baloon_attack(body, position, sprite, actor) != 0) {
@@ -164,15 +164,15 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
                     update_actor_status_and_mp(actor);
                     return;
                 }
-                wait_for_baloon_activity(body, position, sprite, actor);
+                begin_baloon_teleport(body, position, sprite, actor);
                 return;
 
             case TURN_ACTION_SPECIAL:
-                if (!(actor->flags1C & ACTOR_PLAYER_AWARE)) {
+                if (!(actor->creature.state_flags & ACTOR_PLAYER_AWARE)) {
                     update_actor_status_and_mp(actor);
                     return;
                 }
-                begin_baloon_fall(body, position, sprite, actor);
+                begin_baloon_carry_up(body, position, sprite, actor);
                 return;
 
             case TURN_ACTION_COMBINED_1:
@@ -187,7 +187,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
                     reference_tile_object.tile_x, reference_tile_object.tile_y,
                     &direction_flags);
                 player = primary_actor_record;
-                actor->facing = heading;
+                actor->creature.facing = heading;
                 if (player->action_id == ACTOR_STATE_ATTACK) {
                     begin_actor_spell_action(body, position, sprite, baloon_attack_frames, update_baloon_turn_action);
                     return;
@@ -210,20 +210,20 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
                 break;
             }
         }
-        choose_troll_move(body, position, sprite, actor);
+        choose_baloon_move(body, position, sprite, actor);
         return;
     }
 
-    if (!(actor->flags1C & ACTOR_PLAYER_SIDE)) {
+    if (!(actor->creature.state_flags & ACTOR_PLAYER_SIDE)) {
         s32 room_index = room_id;
 
         if ((room_index < 0) || !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
-            if (!(actor->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
+            if (!(actor->creature.state_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
-                if (test_neighbor_position_relation(
+                if (are_tiles_adjacent_no_cross_room_diagonal(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
-                    actor->facing = get_rounded_facing_and_rounding_flag(
+                    actor->creature.facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &direction_flags);

@@ -4,9 +4,9 @@
 #include "town/scene.h"
 
 /* Apply the position template for the scene choice controlled by flag 20. */
-void *dispatch_scene_request_with_flag_20_template(struct SceneObjectSet *request, s32 unused, s32 selection)
+void *get_response_from_local_rows_and_flags(struct SceneObjectSet *request, s32 unused, s32 selection)
 {
     ScenePositionTemplate rows = flag_20_choice_position_template;
 
-    return apply_entry_position(rows.rows, flag_20_choice_position_flags, request, selection);
+    return update_entry_flags_and_get_response(rows.rows, flag_20_choice_position_flags, request, selection);
 }

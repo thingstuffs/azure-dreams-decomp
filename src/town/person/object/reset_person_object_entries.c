@@ -3,21 +3,21 @@
 #include "town/person/object.h"
 #include "shared/actor_status_flags.h"
 
-/* Clears object entries and flags, restores saved fields, and updates the object. */
-void reset_person_object_entries(ActorRecord *actor)
+/* Clears the actor's statuses, refills HP and MP, resets attack and defense to their base and reapplies its effects. */
+void clear_actor_status_and_restore_stats(ActorRecord *actor)
 {
     s32 entry_index;
 
     for (entry_index = 3; entry_index >= 0; entry_index--) {
-        actor->status[entry_index].type = 0;
-        actor->status[entry_index].value = 0;
+        actor->creature.status[entry_index].type = 0;
+        actor->creature.status[entry_index].timer = 0;
     }
 
-    actor->flags1C &= ~(ACTOR_OUT_OF_ACTION | ACTOR_STATUS_MASK | ACTOR_MP_EMPTY);
-    actor->mp_fraction = 0xFF;
-    actor->hp = actor->max_hp;
-    actor->mp = actor->max_mp;
-    actor->current_attack = actor->base_attack;
-    actor->current_defense = actor->base_defense;
-    apply_entity_effects(actor);
+    actor->creature.state_flags &= ~(ACTOR_OUT_OF_ACTION | ACTOR_STATUS_MASK | ACTOR_MP_EMPTY);
+    actor->creature.mp_fraction = 0xFF;
+    actor->creature.hp = actor->creature.max_hp;
+    actor->creature.mp = actor->creature.max_mp;
+    actor->creature.current_attack = actor->creature.base_attack;
+    actor->creature.current_defense = actor->creature.base_defense;
+    apply_entity_effects(&actor->creature);
 }

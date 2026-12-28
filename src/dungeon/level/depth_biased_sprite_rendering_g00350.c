@@ -10,8 +10,8 @@
 #include "sdk/libgpu_types.h"
 #include "shared/sprite_part_command.h"
 
-/* Traverse object nodes backward and process unflagged primitives with their computed depth. */
-s32 traverse_nodes_and_render_unflagged(TrackedSpriteEffect *body) {
+/* Draw each tracked owner's sprite flattened on the terrain below it, as its shadow; owners off screen are skipped. */
+s32 draw_sprite_shadows(TrackedSpriteEffect *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     GameWork *state = &g_game_work;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     ObjectNodeHeader *previous;
@@ -29,7 +29,7 @@ s32 traverse_nodes_and_render_unflagged(TrackedSpriteEffect *body) {
             u16 world_x = coord->x.w.i;
             u16 world_y = coord->y.w.i;
             s16 depth = sample_terrain_surface_height(world_x, world_y, coord->z.w.i);
-            render_projected_sprite_with_depth_bias(coord, primitive, depth, 0);
+            draw_sprite_shadow(coord, primitive, depth, 0);
             if (is_frame_packet_arena_overflowed(state->draw_buffer->packetCursor) != 0) {
                 break;
             }
@@ -44,7 +44,7 @@ s32 traverse_nodes_and_render_unflagged(TrackedSpriteEffect *body) {
 }
 
 /* Project sprite tiles and append textured quads to the ordering table. */
-void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFrameState *sprite, s16 world_z, s32 depth_bias)
+void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 world_z, s32 depth_bias)
 {
     SpriteQuadScratch *scratch_view = SPRITE_SCRATCH;
     GpuContext **root_ptr;
@@ -62,8 +62,6 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
     s16 coord_x;
     s16 coord_y;
     s16 sprite_z;
-    u16 world_x;
-    u16 world_y;
 
     root = g_game_work.draw_buffer;
     packet = root->packetCursor;
@@ -78,14 +76,12 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
 
     part = sprite->source;
     scratch_view->sprite_flags = sprite->flags;
-    world_x = position->x.w.i;
-    scratch_view->position.vx = world_x;
-    world_y = position->y.w.i;
+    scratch_view->position.vx = position->x.w.i;
     root_ptr = &g_game_work.draw_buffer;
-    scratch_view->position.vy = world_y;
+    scratch_view->position.vy = position->y.w.i;
     scratch_view->position.vz = world_z;
 
-    projected_depth = RotTransPers(&scratch_view->position, (s32 *)&scratch_view->screen_origin,
+    projected_depth = RotTransPers(&scratch_view->position, &scratch_view->screen_origin.word,
                               &scratch_view->depth_cue, &scratch_view->gte_flag);
     matrix = &sprite_projection_matrix;
     scratch_view->sort_depth = projected_depth;
@@ -97,8 +93,9 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
     if (ot_index < GPU_ORDER_DEPTH_LIMIT) {
         PushMatrix();
 
-        sprite_z = scratch_view->position.vz; scratch_view->screen_origin.x -= 0xA0;
-        scratch_view->screen_origin.y -= 0x78;
+        sprite_z = scratch_view->position.vz;
+        scratch_view->screen_origin.point.x -= 0xA0;
+        scratch_view->screen_origin.point.y -= 0x78;
         scale = ((position->z.w.i - sprite_z) << 5) + 0x1000;
         scratch_view->input.vz = scale;
         if (scale < 0) {
@@ -107,7 +104,7 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
 
         clamped_scale = scratch_view->input.vz;
         scratch_view->input.vx = clamped_scale;
-        scratch_view->input.vy = (s32)(clamped_scale + ((u32)clamped_scale >> 31)) >> 1;
+        scratch_view->input.vy = clamped_scale / 2;
         RotMatrix(&scratch_view->angles, &scratch_view->matrix_D0);
 
         CompMatrix(matrix, &scratch_view->matrix_D0, &scratch_view->matrix_50);
@@ -168,28 +165,28 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
                 scratch_view->vertices[1].vx += 6;
                 RotTransPers4(&scratch_view->vertices[0], &scratch_view->vertices[1],
                               &scratch_view->vertices[2], &scratch_view->vertices[3],
-                              (s32 *)&scratch_view->projected_vertices[0], (s32 *)&scratch_view->projected_vertices[1],
-                              (s32 *)&scratch_view->projected_vertices[2], (s32 *)&scratch_view->projected_vertices[3],
+                              &scratch_view->projected_vertices[0].word, &scratch_view->projected_vertices[1].word,
+                              &scratch_view->projected_vertices[2].word, &scratch_view->projected_vertices[3].word,
                               &scratch_view->depth_cue, &scratch_view->gte_flag);
 
-                packet->x0 = scratch_view->projected_vertices[0].x
-                    + scratch_view->screen_origin.x;
-                packet->y0 = scratch_view->projected_vertices[0].y
-                    + scratch_view->screen_origin.y;
-                packet->x1 = scratch_view->projected_vertices[1].x
-                    + scratch_view->screen_origin.x;
-                packet->y1 = scratch_view->projected_vertices[1].y
-                    + scratch_view->screen_origin.y;
-                packet->x2 = scratch_view->projected_vertices[2].x
-                    + scratch_view->screen_origin.x;
-                packet->y2 = scratch_view->projected_vertices[2].y
-                    + scratch_view->screen_origin.y;
-                packet->x3 = scratch_view->projected_vertices[3].x
-                    + scratch_view->screen_origin.x;
-                bottom_y = scratch_view->projected_vertices[3].y;
-                screen_y = scratch_view->screen_origin.y;
+                packet->x0 = scratch_view->projected_vertices[0].point.x
+                    + scratch_view->screen_origin.point.x;
+                packet->y0 = scratch_view->projected_vertices[0].point.y
+                    + scratch_view->screen_origin.point.y;
+                packet->x1 = scratch_view->projected_vertices[1].point.x
+                    + scratch_view->screen_origin.point.x;
+                packet->y1 = scratch_view->projected_vertices[1].point.y
+                    + scratch_view->screen_origin.point.y;
+                packet->x2 = scratch_view->projected_vertices[2].point.x
+                    + scratch_view->screen_origin.point.x;
+                packet->y2 = scratch_view->projected_vertices[2].point.y
+                    + scratch_view->screen_origin.point.y;
+                packet->x3 = scratch_view->projected_vertices[3].point.x
+                    + scratch_view->screen_origin.point.x;
+                bottom_y = scratch_view->projected_vertices[3].point.y;
+                screen_y = scratch_view->screen_origin.point.y;
 
-                setlen(packet, 9);
+                setlen(packet, GPU_POLY_FT4_LENGTH);
                 packet->y3 = bottom_y + screen_y;
 
                 scratch_view->uv_u_extent += scratch_view->uv_u_start;

@@ -2181,15 +2181,15 @@
     },
     {
       "row": "town/func_800D0A3C",
-      "home": "town/func_8009C3A0",
-      "tu": "src/town/player/state/advance_player_state.c",
+      "home": "town/func_8002C374",
+      "tu": "src/town/person/motion/advance_reaction_rise.c",
       "foff": "0x00050A3C",
       "vma": "0x800CE19C",
       "size": 112,
       "bindings": {
         "0x80095388": "0x80095388",
-        "0x8009A1A4": "0x800CEA40",
-        "0x80099B00": "0x800CE19C"
+        "0x800C9C54": "0x800CEA40",
+        "0x800C9AD4": "0x800CE19C"
       },
       "evidence": "LL3a attestation sha256:a2215bdff280230ed1fe6dcd52772b25d462899a9fc28f794d07343489412237; current-TU paired HI16/LO16 relocation screen; scoped window gate"
     },
@@ -2221,15 +2221,15 @@
     },
     {
       "row": "town/func_800D0C2C",
-      "home": "town/func_8009C3A0",
-      "tu": "src/town/player/state/advance_player_state.c",
+      "home": "town/func_8002C374",
+      "tu": "src/town/person/motion/advance_reaction_rise.c",
       "foff": "0x00050C2C",
       "vma": "0x800CE38C",
       "size": 112,
       "bindings": {
         "0x80095388": "0x80095388",
-        "0x8009A1A4": "0x800CEB54",
-        "0x80099B00": "0x800CE38C"
+        "0x800C9C54": "0x800CEB54",
+        "0x800C9AD4": "0x800CE38C"
       },
       "evidence": "LL3a attestation sha256:7436ba6dd1f469a7df09537a16eababd31ba9c4cca3963576f447f3fedc2ebe8; current-TU paired HI16/LO16 relocation screen; scoped window gate"
     },

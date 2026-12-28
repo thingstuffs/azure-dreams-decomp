@@ -39,7 +39,7 @@ const UnalignedDirectionSteps dungeon_18f4800_offsets = { {
 /* Queue a shaded tile and draw mode packet, then continue the object chain. */
 
 /* Projects linked points and queues visible square particles with color scaled by each point's intensity. */
-s32 draw_actor_effect_points(ReturningParticleBody *particle, ObjectPosition *position)
+s32 draw_actor_effect_points(ReturningParticleBody *particle, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
     GameWork *state_slot = &g_game_work;
     GpuContext *state =
@@ -100,7 +100,8 @@ s32 draw_actor_effect_points(ReturningParticleBody *particle, ObjectPosition *po
 }
 
 
-/* Advance position and velocity, and flag completion near the target or when the countdown expires. */
+/* Advances position and velocity, and removes the particle within 16 X units of its origin or when its intensity runs
+ * out. */
 void accelerate_particle_toward_source(ReturningParticleBody *motion, ObjectPosition *position)
 {
     s32 updated_value;
@@ -124,9 +125,8 @@ void accelerate_particle_toward_source(ReturningParticleBody *motion, ObjectPosi
     }
 }
 
-   /* The return particle derives its starting point from the source node's position. */
-
-/* Creates an offset effect with velocity directed back toward the source position. */
+/* Creates a particle at an offset from the parent that accelerates back toward it, and lives for at most about an
+ * eighth of duration updates. */
 void create_accelerating_return_particle(ObjectNodeHeader *parent, s32 setting_14, s32 setting_08, s32 duration, s32 offset_x, s32 offset_y, s32 offset_z) {
     s16 ticks;
     ReturningParticleBody *state;
@@ -187,7 +187,7 @@ void fade_and_rotate_timed_effect(TimedEffectBody *body, ObjectPosition *unused_
 
 /* spell.phase of the spell that blinds its target. */
 enum BlindSpellPhase {
-    BLIND_SPELL_BEGIN = 0, /* set up */
+    BLIND_SPELL_BEGIN = 0,
     BLIND_SPELL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
     BLIND_SPELL_FLY = 2, /* fly to the target; at a wall or without a target go to the end */
     BLIND_SPELL_GROW = 3, /* grow for four ticks, then shrink, 81 ticks in all */
@@ -235,9 +235,9 @@ void update_loblind_spell(Actor33 *actor, ObjectPosition *motion, SpriteFrameSta
     case BLIND_SPELL_BEGIN:
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = ONE;
-        actor->image_data = actor_particle_images;
-        sprite->source = &actor->image_data;
-        direction_bits = (u16)entity->facing;
+        actor->sprite_part = actor_particle_images;
+        sprite->source = &actor->sprite_part;
+        direction_bits = (u16)entity->creature.facing;
         actor_effect_particle_update_flag[0] = 1;
         actor->direction = FACING_DIRECTION(direction_bits);
         actor->spell.phase++;
@@ -269,20 +269,20 @@ void update_loblind_spell(Actor33 *actor, ObjectPosition *motion, SpriteFrameSta
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             actor->flags7A |= 4;
         }
-        if (entity->target != 0) {
-            linked_pos = NODE_HEADER(entity->target)->position;
-            actor->target_y = linked_pos->z.w.i - 0x40;
+        if (entity->creature.target != 0) {
+            linked_pos = NODE_HEADER(entity->creature.target)->position;
+            actor->target_z = linked_pos->z.w.i - 0x40;
         } else {
-            actor->target_y = entity->ground_height - 0x50;
+            actor->target_z = entity->creature.ground_height - 0x50;
         }
 
         aux = NODE_HEADER(entity)->sprite;
-        actor->target_x = aux->tile_x + dir_step_x[actor->direction];
-        actor->target_z = aux->tile_y + dir_step_y[actor->direction];
-        distance = entity->target_tile_x;
+        actor->next_tile_x = aux->tile_x + dir_step_x[actor->direction];
+        actor->next_tile_y = aux->tile_y + dir_step_y[actor->direction];
+        distance = entity->creature.target_tile_x;
         aux_coord = aux->tile_x;
         if (distance == aux_coord) {
-            distance = entity->target_tile_y;
+            distance = entity->creature.target_tile_y;
             aux_coord = aux->tile_y;
         }
         distance -= aux_coord;
@@ -301,14 +301,14 @@ void update_loblind_spell(Actor33 *actor, ObjectPosition *motion, SpriteFrameSta
                 motion->velocity_y.v = offset->y << 16;
             }
         }
-        motion->velocity_z.v = ((actor->target_y << 16) - motion->z.v) / actor->countdown;
+        motion->velocity_z.v = ((actor->target_z << 16) - motion->z.v) / actor->countdown;
         actor->timer82 = 0;
         actor->spell.phase++;
         return;
 
     case BLIND_SPELL_FLY:
-        if (check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
-                           motion->z.w.i, entity->target) != 0) {
+        if (is_over_floor_gap_without_target(motion->x.w.i, motion->y.w.i,
+                           motion->z.w.i, entity->creature.target) != 0) {
             goto state1_cleanup;
         }
         angle = sprite->angle_z; sprite->angle_z += 0x300;
@@ -338,13 +338,13 @@ void update_loblind_spell(Actor33 *actor, ObjectPosition *motion, SpriteFrameSta
         }
         actor->countdown--;
         if (actor->countdown <= 0) {
-            if (entity->target != 0) {
+            if (entity->creature.target != 0) {
                 s32 sound_id;
                 sound_id = AUDIO_PLAY_CD_CUE;
-                linked_pos = NODE_HEADER(entity->target)->position;
+                linked_pos = NODE_HEADER(entity->creature.target)->position;
                 motion->x.w.i = linked_pos->x.w.i;
                 motion->y.w.i = linked_pos->y.w.i;
-                motion->z.w.i = actor->target_y;
+                motion->z.w.i = actor->target_z;
                 sprite->source = actor_effect_impact_sprite_commands;
                 sprite->scale_x = sprite->scale_y = ONE / 4;
                 sprite->tpage_abr = BLEND_SUBTRACT;
@@ -354,7 +354,7 @@ void update_loblind_spell(Actor33 *actor, ObjectPosition *motion, SpriteFrameSta
                 sprite->color.c.b = 0x20;
                 actor->step88 = 600;
                 actor->color_step = 2;
-                actor->accel = 400;
+                actor->angular_velocity = 400;
                 actor->timer84 = 0;
                 actor->spell.phase++;
                 sprite->depth_bias = 100;
@@ -396,8 +396,8 @@ state1_cleanup:
             sprite->scale_x -= actor->step88;
             sprite->scale_y -= actor->step88;
         }
-        sprite->angle_z += actor->accel;
-        actor->accel += 20;
+        sprite->angle_z += actor->angular_velocity;
+        actor->angular_velocity += 20;
         color_2 = sprite->color.c.r;
         if (color_2 < 120) {
             if (color_2 < 60) {
@@ -442,19 +442,19 @@ state1_cleanup:
                           shade, offset_x, offset_y, offset_z);
         }
 
-        sprite->angle_z += actor->accel;
+        sprite->angle_z += actor->angular_velocity;
         actor->timer84 += 2;
         if (actor->timer84 >= 61) {
             s32 effect_type;
             s32 room_id;
             actor->timer84 = 40;
             actor->spell.phase++;
-            if (try_trigger_target_record_effect(entity->target, ACTOR_ELEMENT_WIND, entity) == 0) {
+            if (try_reflect_spell_with_mirror(entity->creature.target, ACTOR_ELEMENT_WIND, entity) == 0) {
                 s32 effect_kind;
                 effect_kind = (generate_random_value() & 3) + 4;
                 effect_type = (actor->spell.variant >> 2) + effect_kind;
                 room_id = (current_spell_effect_variant == 0xFF) ? 0xFF : 0x10;
-                try_apply_blind_effect(entity->target, room_id, effect_type);
+                try_apply_blind_effect(entity->creature.target, room_id, effect_type);
                 return;
             }
         }
@@ -465,7 +465,7 @@ state1_cleanup:
             sprite->scale_x -= actor->step88 * 2;
             sprite->scale_y -= actor->step88 * 2;
         }
-        sprite->angle_z += actor->accel;
+        sprite->angle_z += actor->angular_velocity;
         if (sprite->color.c.r >= 7) {
             sprite->color.c.r -= 4;
             sprite->color.c.g -= 4;

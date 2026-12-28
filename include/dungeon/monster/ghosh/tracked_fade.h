@@ -6,7 +6,7 @@
 struct ActorRecord;
 struct ObjectPosition;
 
-/* create_tracked_fade_sprite installs update_boss_effect_growth for this body.
+/* create_tracked_fade_sprite installs spin_and_fade_u_boat_effect for this body.
  * The callback brightens the sprite, tracks the supplied position, then fades it. */
 typedef struct GhoshTrackedFadeBody {
     u8 pad_00[0x12];

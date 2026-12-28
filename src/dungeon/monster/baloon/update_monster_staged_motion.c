@@ -39,7 +39,7 @@ enum BaloonDefeatPhase {
 /* Update the monster's staged motion, choose a nearby destination, and clean up its actor. */
 /* Animates Baloon's spinning defeat and fall, searches nearby tiles, awards experience, and removes the
  * actor. */
-void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+void update_baloon_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 tile_flags;
     ActorDirectionStep direction;
@@ -75,18 +75,18 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
 
         for (facing_angle = 0; facing_angle < ANGLE_FULL_TURN; facing_angle += ANGLE_STEP) {
             if (VIEW_DIRECTION(facing_angle) == VIEW_DIRECTION_FRONT) {
-                actor->facing = facing_angle;
+                actor->creature.facing = facing_angle;
             }
         }
 
         animation_table = baloon_hop_frames;
         sprite->frameTable = animation_table;
-        direction_index = VIEW_DIRECTION(actor->facing);
+        direction_index = VIEW_DIRECTION(actor->creature.facing);
         select_sprite_entry(sprite, animation_table[direction_index], 0);
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        actor->flags1C &= ~ACTOR_HOVERING;
-        body->height_offset.parts.high += actor->ground_height;
-        actor->ground_height = 0;
+        actor->creature.state_flags &= ~ACTOR_HOVERING;
+        body->height_offset.parts.high += actor->creature.ground_height;
+        actor->creature.ground_height = 0;
         height_offset = (u16)body->height_offset.parts.high;
         body->action_work.height = 0;
         body->action_phase++;
@@ -165,8 +165,8 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
 
         scaled_speed = body->tail.scratch.baloon.motion.halves.high * trig_value;
         direction_entry = direction_table;
-        direction.x = direction_table[FACING_DIRECTION(actor->facing - ANGLE_QUARTER_TURN)].x;
-        direction_entry += FACING_DIRECTION(actor->facing - ANGLE_QUARTER_TURN);
+        direction.x = direction_table[FACING_DIRECTION(actor->creature.facing - ANGLE_QUARTER_TURN)].x;
+        direction_entry += FACING_DIRECTION(actor->creature.facing - ANGLE_QUARTER_TURN);
         direction.y = direction_entry->y;
 
         body->height_offset.value += scaled_speed << 4;
@@ -215,7 +215,7 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
 
             landing_x = x;
             landing_y = y;
-            if (check_left_tile_and_center_height(landing_x, landing_y, -0x200) != 0) {
+            if (is_position_blocked_or_without_floor(landing_x, landing_y, -0x200) != 0) {
                 continue;
             }
             if (sample_terrain_surface_height(landing_x, landing_y, -0x200) < TERRAIN_NO_FLOOR) {
@@ -249,8 +249,8 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
         if ((body->action_timer++) < 0xA) {
             return;
         }
-        if (actor->flags14 & ACTOR_PARTY_MEMBER) {
-            if (!(actor->flags14 & ACTOR_STAND_IN)) {
+        if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
+            if (!(actor->creature.property_flags & ACTOR_STAND_IN)) {
                 announce_familiar_defeat(actor);
             }
         }
@@ -260,13 +260,13 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
     }
 
     if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
-        *(u32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
+        g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
     }
     distribute_experience_and_report_gains(actor);
     detach_record_and_update_slot_state(actor);
     tile_x = sprite->tile_x;
     tile_y = sprite->tile_y;
-    if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+    if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
         tile_flags = TILE_PLAYER_SIDE_COUNT_MASK;
     } else {
         tile_flags = TILE_OTHER_SIDE_COUNT_MASK;

@@ -58,5 +58,5 @@
 extern u8 troll_form_13_reset_direction_frames[];
 extern u8 troll_form_14_reset_direction_frames[];
 extern u8 troll_ranged_form_reset_direction_frames[];
-void reset_troll_facing_animation(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *display, ActorRecord *entity);
+void begin_troll_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *display, ActorRecord *entity);
 #endif

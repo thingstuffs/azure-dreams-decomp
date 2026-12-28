@@ -4,6 +4,6 @@
 struct ObjectPosition;
 struct SpriteFrameState;
 
-void *create_effect_from_endpoints(struct ObjectPosition *, struct SpriteFrameState *);
+void *create_fading_trail_segment(struct ObjectPosition *, struct SpriteFrameState *);
 
 #endif

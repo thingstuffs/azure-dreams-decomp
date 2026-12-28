@@ -3,7 +3,8 @@
 #include "engine/graphics.h"
 #include "shared/sprite_part_command.h"
 
-/* Packs and uploads entries with flags 0x60 clear using data offsets stored before the array. */
+/* Packs into video memory, in the wide layout, the textures of the parts that are neither callback nor other-page
+ * parts; their data offsets stand before the list, backwards. */
 void upload_entry_textures_wide(SpritePartCommand *entries, SpriteBundle **bundle_slot)
 {
     SpritePartCommand *entry = entries;

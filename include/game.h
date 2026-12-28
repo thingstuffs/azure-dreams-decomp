@@ -11,8 +11,8 @@
  * 1..3 pick slot 0..2; create_actor_spell_effect reads the id and the effective level. */
 typedef struct ActorAbility {
     unsigned char id; /* ability id; action handlers skip a slot whose id is zero */
-    unsigned char effective_level; /* derived from stored_level by apply_entity_effects (doubled under TALENT_MAGIC_ATTACK_INCREASED, capped at 99); create_actor_spell_effect passes it on as the effect variant; use_magic_ball writes both levels */
-    unsigned char stored_level; /* base ability level: raise_entity_level increments it (cap 99, then moves it toward 99 by (99 - level) / levels_left); apply_entity_effects derives effective_level from it for every slot whose id is nonzero */
+    unsigned char effective_level; /* derived from stored_level by apply_entity_effects (doubled under TALENT_MAGIC_ATTACK_INCREASED, capped at 99); create_actor_spell_effect passes it on as the effect variant; use_magic_ball sets both to amount / 10 when the ball teaches a spell, and only slot 0's effective level to 0xFF when the ball casts it */
+    unsigned char stored_level; /* base ability level: raise_entity_level increments it for a monster's spell of its own element or of none (cap 99, then moves it toward 99 by (99 - level) / levels_left); apply_entity_effects derives effective_level from it for every slot whose id is nonzero */
 } ActorAbility;
 
 /* Twenty-four-byte species template at D_8006D168. init_monster_from_stats

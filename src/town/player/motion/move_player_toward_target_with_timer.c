@@ -12,14 +12,14 @@
 void move_player_toward_target_with_timer(TownPlayerRecord *motion, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 steps_left;
 
-    position->z.w.i = query_lowered_transform_position(position);
+    position->z.w.i = query_ground_height(position);
     steps_left = motion->timer - 1;
     motion->timer = steps_left;
     if (steps_left <= 0) {
         position->x.w.i = motion->move_target_x;
         position->y.w.i = motion->move_target_y;
         motion->facing = motion->saved_facing;
-        initialize_record_with_handler_table(motion, (position), sprite);
+        stand_player_and_schedule_mode_dispatch(motion, (position), sprite);
         return;
     }
     position->x.w.i += (motion->move_target_x - position->x.w.i) / steps_left;

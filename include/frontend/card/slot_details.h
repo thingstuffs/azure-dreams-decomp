@@ -14,8 +14,8 @@ typedef struct CardDevSlotDetails {
     s32 selected_slot;
     u8 text_buffers[7][0x108];
     u8 pad_7B8[0x318];
-    MenuDisplayBlock primary;
-    StorageVector secondary;
+    MenuDisplayBlock template_block;
+    StorageVector template_vector;
     s32 settings[3];
     MenuDisplayNode template_node;
     CardDevMenuEntry *entries[21];
@@ -37,13 +37,13 @@ extern CardDevInfoNode card_dev_info_object;
 void initialize_menu_primitive_entries(CardDevSlotDetails *panel, s32 count);
 void initialize_menu_item_positions(CardDevSlotDetails *panel);
 void initialize_menu_primitive_settings(MenuDisplayNode *node, MenuDisplayBlock *block, StorageVector *position);
-MenuDisplayNode *register_owner_handler_table(CardDevMenuEntry **entries);
+MenuDisplayNode *link_card_info_panel_entries(CardDevMenuEntry **entries);
 
 typedef struct { s32 word; s8 byte; } CardSaveCountPrompt;
 
 extern CardSaveCountPrompt card_dev_remaining_saves_lead_message;
 
-void card_dev_clear_slot_words(CardDevSlotDetails *details);
+void card_dev_release_slot_detail_texts(CardDevSlotDetails *details);
 
 extern struct CardSlotScreenEffect card_slot_screen_effect_node;
 

@@ -8,7 +8,7 @@
 /* Creates an object for the supplied panel, installs its update, and registers its draw callback. */
 void old_snowball_create_panel_tile(TownCollectionPanelUpdate callback, const MenuLineBody *payload)
 {
-    ObjectNodeHeader *object = allocate_list_node_800374FC(1, &scene_object_factory_data);
+    ObjectNodeHeader *object = allocate_list_node_800374FC(1, &old_minigame_node_list);
 
     if (object != 0) {
         MenuLineBody *body = NODE_BODY(object);

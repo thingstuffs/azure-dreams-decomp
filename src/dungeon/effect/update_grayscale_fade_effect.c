@@ -17,7 +17,7 @@ void update_grayscale_fade_effect(OrbChildEffect *effect, ObjectPosition *positi
 
     age = effect->age;
     fade_ticks = effect->interval;
-    rectangle_effect_updated = 1;
+    pulsing_orb_part_updated = 1;
     if (age < fade_ticks) {
         fade_scaled = age * 3;
     } else {

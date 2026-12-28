@@ -4,7 +4,7 @@
 #include "town/scene.h"
 #include "town/data.h"
 
-/* This overlay's placed copies of apply_entry_position (0x80016D10) and
+/* This overlay's placed copies of update_entry_flags_and_get_response (0x80016D10) and
  * resolve_entry_flag (0x80016C58).  Their names bind to the home copies, not
  * these placements, so the calls keep the addresses. */
 
@@ -15,7 +15,7 @@ void *lookup_race_track_entry(SceneObjectSet *set, s32 unused, s32 person_id)
     void *result;
 
     lookup_data = keima_entries;
-    result = apply_entry_position(lookup_data, keima_flag_conditions, set, person_id);
+    result = update_entry_flags_and_get_response(lookup_data, keima_flag_conditions, set, person_id);
     if (person_id == TOWN_PERSON_KIKKA) {
         if (resolve_entry_flag(lookup_data, set, TOWN_PERSON_KIKKA) != 0) {
             return race_track_entry_50_override_response;

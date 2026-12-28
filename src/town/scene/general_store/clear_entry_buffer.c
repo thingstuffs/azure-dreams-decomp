@@ -3,7 +3,7 @@
 #include "town/scene.h"
 #include "town/shop.h"
 
-/* Calls func_80018824 with town_event_records, 0x100. */
+/* Clears the town event item records. */
 void clear_entry_buffer(void) {
     clear_bytes(town_event_records, 0x100);
 }

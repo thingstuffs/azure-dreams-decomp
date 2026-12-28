@@ -7,8 +7,10 @@
 struct ObjectPosition;
 struct PointRecord;
 struct SpriteFrameState;
-s32 draw_linked_brightness_points(struct PointRecord *start_node, struct ObjectPosition *start_coords);
+s32 draw_linked_brightness_points(struct PointRecord *start_node, struct ObjectPosition *start_coords, struct SpriteFrameState *unused_sprite);
 struct OrbitingTeleportEffectBody;
 int draw_linked_mesh_chain(struct OrbitingTeleportEffectBody *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+/* The drawing routine of a chain of model nodes; no C definition yet. */
+s32 draw_linked_model_chain(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

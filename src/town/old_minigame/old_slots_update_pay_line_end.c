@@ -3,11 +3,12 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-/* Copies the selected source position and updates the output flag and color. */
+/* Update of one end of a pay line: puts it at the line's first or second point and hides or brightens it as the line
+ * says. */
 void old_slots_update_pay_line_end(IndicatorChild *control, ObjectPosition *position, SpriteFrameState *sprite) {
     PairedIndicators *source = control->source;
 
-    if (source->flags & 1) {
+    if (source->flags & INDICATORS_HIDDEN) {
         sprite->flags |= SPRITE_HIDDEN;
     } else {
         sprite->flags &= ~SPRITE_HIDDEN;
@@ -20,12 +21,12 @@ void old_slots_update_pay_line_end(IndicatorChild *control, ObjectPosition *posi
     }
 
     if (control->use_first != 0) {
-        position->x.w.i = source->first_x;
-        position->y.w.i = source->first_y;
-        position->z.w.i = source->first_z;
+        position->x.w.i = source->first.vx;
+        position->y.w.i = source->first.vy;
+        position->z.w.i = source->first.vz;
     } else {
-        position->x.w.i = source->second_x;
-        position->y.w.i = source->second_y;
-        position->z.w.i = source->second_z;
+        position->x.w.i = source->second.vx;
+        position->y.w.i = source->second.vy;
+        position->z.w.i = source->second.vz;
     }
 }

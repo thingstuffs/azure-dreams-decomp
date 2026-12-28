@@ -23,7 +23,7 @@ void strike_actors_and_obstacles_on_tile(ActorRecord *actor, s32 target_x, s32 t
     s32 match_x = target_x;
     s32 match_y;
     SpriteFrameState *owner_data = NODE_HEADER(head)->sprite;
-    ObjectNodeHeader *next_link = head->next_actor_header;
+    ObjectNodeHeader *next_link = head->creature.next_actor_header;
     ObjectPosition *position = NODE_HEADER(head)->position;
     s16 height_arg = target_height;
     s32 center_height;
@@ -45,35 +45,35 @@ void strike_actors_and_obstacles_on_tile(ActorRecord *actor, s32 target_x, s32 t
                 height = node_position->z.w.i;
                 if (((center_height + 0x40) >= height) && (low_height < height)) {
                     ActorRecord *current = actor;
-                    if (current->species >= MONSTER_WALL_OF_FIRE && current->species <= MONSTER_ROCK) {
+                    if (current->creature.species >= MONSTER_WALL_OF_FIRE && current->creature.species <= MONSTER_ROCK) {
                         s16 angle;
                         SignedPair16 *offset;
 
-                        current->hp = 0;
-                        current->hp_delta = -1;
-                        initialize_timed_motion_step(6, 0xC);
+                        current->creature.hp = 0;
+                        current->creature.hp_delta = -1;
+                        start_camera_shake(6, 0xC);
                         target_y = 0x601;
-                        if (current->species == MONSTER_WALL_OF_ICE) {
+                        if (current->creature.species == MONSTER_WALL_OF_ICE) {
                             target_y = 0x80B;
                         }
                         play_sound_if_enabled(target_y);
 
-                        angle = owner->facing;
+                        angle = owner->creature.facing;
                         offset = &offsets.entries[FACING_DIRECTION(angle)];
                         spawn_radial_particle_burst(
                             position->x.w.i + (offset->x * 32),
                             position->y.w.i +
                                   ((offset->y << 16) >> 11),
                             position->z.w.i - 0x20,
-                            owner->flags14,
+                            owner->creature.property_flags,
                             angle);
                     } else {
                         resolve_attack_damage_and_effects(owner, owner_data,
-                            owner->facing, 1);
+                            owner->creature.facing, 1);
                     }
                 }
             }
-            actor = NODE_BODY(actor->next_actor_header);
+            actor = NODE_BODY(actor->creature.next_actor_header);
         } while (actor != head);
     }
 

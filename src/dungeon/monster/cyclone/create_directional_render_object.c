@@ -24,7 +24,7 @@ ObjectNodeHeader *create_directional_render_object(ActorRecord *actor, ObjectPos
         register_node(object, project_sprite_chain);
         object_state = NODE_BODY(object);
         object_state->facing_angle =
-            actor->facing;
+            actor->creature.facing;
         render_data = object->sprite;
         render_data->animation_resource =
             source_sprite->animation_resource;

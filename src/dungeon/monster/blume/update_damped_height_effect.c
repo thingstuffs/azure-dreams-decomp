@@ -7,14 +7,16 @@
 #include "shared/object_flags.h"
 
 
-/* Applies damped motion and height limits, updates the object, and checks its lifetime. */
-void update_damped_height_effect(DirectionalParticlesAndResetActorBody *body, ObjectPosition *position, SpriteFrameState *sprite)
+/* Applies damped motion and height limits, updates the object, and checks its lifetime.
+ * BUG: the velocity is already cut to two thirds when a hit takes the step back in x or y, so a third of the step
+ * stays and the sprite ends less than six units nearer the wall. */
+void update_blume_brainwash_particle(DirectionalParticlesAndResetActorBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 height;
 
     position->x.v += body->velocity_x;
     body->velocity_x = (body->velocity_x * 2) / 3;
-    if (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
+    if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
                            position->z.w.i) != 0) {
         position->x.v -= body->velocity_x;
         body->velocity_x = 0;
@@ -22,7 +24,7 @@ void update_damped_height_effect(DirectionalParticlesAndResetActorBody *body, Ob
 
     position->y.v += body->velocity_y;
     body->velocity_y = (body->velocity_y * 2) / 3;
-    if (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
+    if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
                            position->z.w.i) != 0) {
         position->y.v -= body->velocity_y;
         body->velocity_y = 0;

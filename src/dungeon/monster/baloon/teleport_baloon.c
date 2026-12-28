@@ -29,7 +29,7 @@
 
 /* ActorRecord.action_phase of the teleport. */
 enum BaloonTeleportPhase {
-    BALOON_TELEPORT_WAIT_HEIGHT = 0, /* wait until the float is low enough; off screen go to APPEAR */
+    BALOON_TELEPORT_WAIT_HEIGHT = 0, /* wait until the bob is at least seven units; off screen go to APPEAR */
     BALOON_TELEPORT_BEGIN = 1, /* set the first frames */
     BALOON_TELEPORT_WIND_UP = 2, /* hold them for nine ticks */
     BALOON_TELEPORT_BURST = 3, /* hold the burst frames for four ticks */
@@ -70,7 +70,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
             return;
         }
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        actor->flags1C &= ~ACTOR_HOVERING;
+        actor->creature.state_flags &= ~ACTOR_HOVERING;
         body->action_work.height = 0;
         body->height_offset.parts.high -= 8;
         body->action_phase++;
@@ -79,7 +79,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         return;
 
     case BALOON_TELEPORT_BEGIN:
-        SELECT_VIEW_FRAMES(sprite, baloon_teleport_start_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, baloon_teleport_start_direction_frames, actor->creature.facing);
         body->action_timer = 0;
         body->action_phase++;
         return;
@@ -88,7 +88,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         if ((++body->action_timer) < 9) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, baloon_teleport_burst_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, baloon_teleport_burst_direction_frames, actor->creature.facing);
         body->action_timer = 0;
         body->action_phase++;
         return;
@@ -169,7 +169,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
 
     case BALOON_TELEPORT_APPEAR:
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-            (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+            (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         tries_left = 0x20;
         old_x = sprite->tile_x;
         old_y = sprite->tile_y;
@@ -199,13 +199,13 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         position->z.w.i = ground_z;
         body->height_offset.parts.high = height_offset;
         body->action_work.height = 0;
-        actor->ground_height = -0x200;
+        actor->creature.ground_height = -0x200;
         ground_z = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
             -0x200);
-        actor->ground_height = ground_z;
+        actor->creature.ground_height = ground_z;
 
-        cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
-            (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+        set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
+            (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         refresh_actor_proximity_state(actor);
         spend_actor_mp(actor, MP_POINTS(16));
         body->action_callback.handler = update_baloon_turn_action;
@@ -214,17 +214,17 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         position->velocity_y.v = 0;
         position->velocity_x.v = 0;
         body->height_offset.parts.high = height_offset;
-        actor->flags1C |= ACTOR_HOVERING;
+        actor->creature.state_flags |= ACTOR_HOVERING;
         body->action_state_flags |= ACTION_NO_GRAVITY;
 
         animations = baloon_default_frames;
         if (sprite->frameTable != animations) {
-            SELECT_VIEW_FRAMES(sprite, animations, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, animations, actor->creature.facing);
             sprite->frame_ticks = 1;
             body->action_work.parts.high = 0;
             body->action_count = 0;
         }
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 
     /* fallthrough */
     default:

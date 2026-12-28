@@ -3,7 +3,7 @@
 #include "engine/effect.h"
 #include "engine/resource.h"
 
-/* Prepares the manager state and installs its next callback. */
+/* Starts the fade-out; a fade that stands at neutral brightness is first set to additive blending at 0x60. */
 void begin_fade_out_intensity(void) {
     FadeManagerBody *manager = &fade_manager_state;
     SpriteFrameState *state = NODE_HEADER(manager)->sprite;

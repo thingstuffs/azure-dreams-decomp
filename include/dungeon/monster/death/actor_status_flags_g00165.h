@@ -20,9 +20,8 @@
 #include "dungeon/system/random.h"
 extern void func_801743F0(void *, void *, void *, void *);
 #include "dungeon/monster/death_frames.h"
-extern u8 death_frame_set_3[];
+extern u8 death_wake_direction_frames[];
 
-/* Functions defined in this file. */
-void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_sleeping_death(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 #endif

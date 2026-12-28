@@ -5,7 +5,7 @@
 #include "slus.h"
 
 
-/* Initialize the object's shared references and three data block references. */
+/* Give the command panel's heading, marker and three command rows their draw commands. */
 void card_boot_bind_command_panel_resources(CardCommandPanelBody *panel)
 {
 
@@ -21,7 +21,7 @@ void card_boot_bind_command_panel_resources(CardCommandPanelBody *panel)
     secondary_table = cached_selection_row_middle_template;
     shared_data = &panel->highlight_packets;
     panel->entries[CARD_COMMAND_HEADING]->draw_commands = kind_value;
-    panel->entries[CARD_COMMAND_MARKER]->draw_commands = menu_leaf_template_6;
+    panel->entries[CARD_COMMAND_MARKER]->draw_commands = menu_cursor_template;
     do {
         panel->entries[CARD_COMMAND_LEFT + slot_index]->draw_commands = primary_table;
         panel->entries[CARD_COMMAND_RIGHT + slot_index]->draw_commands = secondary_table;

@@ -7,7 +7,7 @@ static const u8 cached_fusion_shade_phase[5][3] = {
     {0, 0, 0}, {0, 0, 1}, {0, 1, 2}, {1, 2, 0}, {2, 0, 0},
 };
 
-void shade_fusion_result(CachedFusionResult *result)
+void shade_fusion_indicator(CachedFusionResult *result)
 {
     s32 index;
 
@@ -15,10 +15,10 @@ void shade_fusion_result(CachedFusionResult *result)
         const u8 intensity = cached_fusion_shade_phase[result->phase][index];
 
         if (intensity == 1) {
-            result->parts[index + 1].handler = card_selection_display_data;
+            result->parts[index + 1].handler = menu_right_marker_commands;
             result->parts[index + 1].position->color.word = COLOR_NEUTRAL;
         } else if (intensity == 2) {
-            result->parts[index + 1].handler = card_selection_display_data;
+            result->parts[index + 1].handler = menu_right_marker_commands;
             result->parts[index + 1].position->color.word = 0x00404040;
         } else {
             result->parts[index + 1].handler = 0;
@@ -26,17 +26,17 @@ void shade_fusion_result(CachedFusionResult *result)
     }
 }
 
-void update_fusion_result(CachedFusionResult *result)
+void update_fusion_indicator(CachedFusionResult *result)
 {
     result->tick++;
     if (result->tick == 2) {
         result->tick = 0;
         result->phase = result->phase < 4 ? result->phase + 1 : 0;
-        shade_fusion_result(result);
+        shade_fusion_indicator(result);
     }
 }
 
-void position_fusion_result(CachedFusionResult *result)
+void position_fusion_indicator(CachedFusionResult *result)
 {
     result->parts[0].position->x = 4;
     result->parts[0].position->y = -44;
@@ -73,7 +73,7 @@ s32 initialize_fusion_result_parts(CachedFusionResult *result, s32 count)
     return 1;
 }
 
-ObjectNodeHeader *create_fusion_result(void)
+ObjectNodeHeader *create_fusion_indicator(void)
 {
     ObjectNodeHeader *node = allocate_flagged_object_node(0);
 
@@ -81,9 +81,9 @@ ObjectNodeHeader *create_fusion_result(void)
         CachedFusionResult *result = NODE_BODY(node);
 
         initialize_fusion_result_parts(result, 4);
-        position_fusion_result(result);
+        position_fusion_indicator(result);
         node->sprite = (SpriteFrameState *)result->parts;
-        node->update_callback = update_fusion_result;
+        node->update_callback = update_fusion_indicator;
         register_node(node, draw_tinted_node_sprites_scratch);
     }
     return node;

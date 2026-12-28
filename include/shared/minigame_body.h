@@ -1,22 +1,22 @@
 #ifndef SHARED_MINIGAME_BODY_H
 #define SHARED_MINIGAME_BODY_H
-/* Minigame progress stage and elapsed time, retained as two signed halves. */
+/* Progress on the course of a minigame as two signed halves: the laps done and the next waypoint of the lap. */
 typedef struct MinigameProgressPair16 {
     short lap_count;
     short checkpoint_index;
 } MinigameProgressPair16;
 
-/* The shop display stores three panel nodes before its timing and score fields. */
+/* Controller of the old Tako minigame: the nodes of its three targets come first, then its timing and score fields. */
 struct RisingScorePanelNode;
 typedef struct TownScoreCounterBody {
-    struct RisingScorePanelNode *panels[3];
+    struct RisingScorePanelNode *targets[3];
     short state;
     short timer;
-    short index;
-    short completed;
+    short round;
+    short shots_launched;
     short score;
-    unsigned short counter;
-    short area;
+    unsigned short press_ticks;
+    short timing_pattern;
     unsigned short flags;
 } TownScoreCounterBody;
 

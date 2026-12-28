@@ -20,8 +20,9 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 
-/* Advances the motion arc and creates a linked object when the arrival effect completes. */
-void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
+/* Flies Manoeva's split copy in an arc to its tile, then tries to spawn a Manoeva there with half the parent's HP and
+ * max HP, rounded up. */
+void update_manoeva_split_and_spawn_child(KnockbackTravelObjectBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 state;
     s32 height_offset;
@@ -120,48 +121,48 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
                 motion->target_height);
             if (created != 0) {
                 func_80042640(created, 0x1E);
-                created->flags14 &= ~ACTOR_ELEMENT_MASK;
-                created_flags_14 = created->flags14;
+                created->creature.property_flags &= ~ACTOR_ELEMENT_MASK;
+                created_flags_14 = created->creature.property_flags;
                 motion_flags = motion->inherited_flags;
-                created->flags1C &= ~ACTOR_ELEMENT_MASK;
-                created_flags_1c = created->flags1C;
+                created->creature.state_flags &= ~ACTOR_ELEMENT_MASK;
+                created_flags_1c = created->creature.state_flags;
                 created_flags_14 |= motion_flags;
-                created->flags14 = created_flags_14;
+                created->creature.property_flags = created_flags_14;
                 created_flags_1c |= motion->inherited_flags;
-                created->flags1C = created_flags_1c;
+                created->creature.state_flags = created_flags_1c;
 
-                created->level_max_hp =
-                    (motion->parent_actor->level_max_hp + 1) >> 1;
-                created->max_hp =
-                    (motion->parent_actor->max_hp + 1) >> 1;
-                parent_hp = motion->parent_actor->hp;
-                created->town_monster_slot = TOWN_MONSTER_SPLIT_BODY;
-                created->hp = (parent_hp + 1) >> 1;
+                created->creature.level_max_hp =
+                    (motion->parent_actor->creature.level_max_hp + 1) >> 1;
+                created->creature.max_hp =
+                    (motion->parent_actor->creature.max_hp + 1) >> 1;
+                parent_hp = motion->parent_actor->creature.hp;
+                created->creature.town_monster_slot = TOWN_MONSTER_SPLIT_BODY;
+                created->creature.hp = (parent_hp + 1) >> 1;
 
                 source = motion->parent_actor;
                 linked_object = created;
-                if (source->flags14 & ACTOR_PARTY_MEMBER) {
-                    created->action_data.address = motion->parent_node;
+                if (source->creature.property_flags & ACTOR_PARTY_MEMBER) {
+                    created->action_data.nodes[0] = motion->parent_node;
                 } else {
-                    if (source->action_data.address != 0) {
-                        created->action_data.address = source->action_data.address;
+                    if (source->action_data.nodes[0] != 0) {
+                        created->action_data.nodes[0] = source->action_data.nodes[0];
                     }
                 }
 
-                parent = linked_object->action_data.address;
+                parent = (ActorNode *)linked_object->action_data.nodes[0];
                 if (parent != 0) {
                     parent->body.tail.scratch.manoeva.unk_AA++;
                 }
 
                 owner = NODE_HEADER(created)->sprite;
-                owner->frameTable = manoeva_frame_set_2;
+                owner->frameTable = manoeva_action_finish_direction_frames;
                 owner->flags |= SPRITE_ANIM_ENDED;
                 owner->clut = motion->source_clut;
                 {
                     u8 *facing_frames = owner->frameTable;
                     select_sprite_entry(owner,
                         facing_frames
-                            [VIEW_DIRECTION(created->facing)],
+                            [VIEW_DIRECTION(created->creature.facing)],
                         0);
                 }
                 retain_spawn_resource(MONSTER_MANOEVA, MONSTER_SLOT_FLOOR);

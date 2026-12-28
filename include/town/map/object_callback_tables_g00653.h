@@ -8,7 +8,6 @@
 
 
 
-/* Functions defined in this file. */
 #include "town/map.h"
 
 #endif

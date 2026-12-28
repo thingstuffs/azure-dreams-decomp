@@ -6,7 +6,7 @@
 #include "engine/graphics.h"
 #include "engine/node.h"
 
-/* Copy a directional sprite as a translucent four-frame copy and anchor it above the source. */
+/* Creates a translucent copy of Baloon's sprite that follows it for four updates. */
 void create_baloon_translucent_copy(void *unused, ObjectPosition *source_motion,
     SpriteFrameState *source_sprite, ActorRecord *actor)
 {
@@ -22,7 +22,7 @@ void create_baloon_translucent_copy(void *unused, ObjectPosition *source_motion,
         work = NODE_BODY(object);
         work->remaining = 4;
         work->duration = 4;
-        object->update_callback = update_effect_countdown;
+        object->update_callback = follow_source_and_animate_timed_effect;
         work->source_position = source_motion;
         sprite = object->sprite;
         *sprite = *source_sprite;
@@ -34,7 +34,7 @@ void create_baloon_translucent_copy(void *unused, ObjectPosition *source_motion,
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         register_node(object, project_sprite_chain);
         frames = baloon_translucent_effect_direction_frames;
-        SELECT_VIEW_FRAMES(sprite, frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, frames, actor->creature.facing);
         position = object->position;
         position->x.w.i = source_motion->x.w.i;
         position->y.w.i = source_motion->y.w.i;

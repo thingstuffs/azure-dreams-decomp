@@ -16,7 +16,7 @@ void *get_or_create_item_data(s32 category, s32 index)
         if (item_data != 0) {
             bzero(item_data, 0x13);
             categories = itemCategoryTable;
-            categories[category].records.full[index].data = item_data;
+            categories[category].records.full[index].unidentified_name = item_data;
         }
     }
 

@@ -13,15 +13,16 @@ struct ObjectNodeHeader;
 void spawn_directional_random_velocity_effect(struct ObjectNodeHeader *source, s32 angle);
 
 
-void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 
-void advance_actor_animation_and_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_ptr);
+void update_baloon_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_baloon_floor_ascent(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_baloon_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_ptr);
 
 void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Directional template constructor used by the Baloon rise effect. */
 void create_baloon_translucent_copy(void *unused, ObjectPosition *source_motion,
@@ -60,14 +61,14 @@ typedef struct OriginMotionEffectBody {
 void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect,
     ObjectPosition *position, SpriteFrameState *visual);
 
-void start_baloon_facing_pose(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void wait_for_baloon_activity(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void begin_baloon_teleport(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void begin_baloon_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void begin_baloon_carry_up(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *unused_sprite, ActorRecord *actor);
 
 struct SpriteDecayState;
 

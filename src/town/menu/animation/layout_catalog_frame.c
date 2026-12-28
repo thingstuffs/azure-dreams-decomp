@@ -19,7 +19,7 @@ void layout_catalog_frame(void) {
     object_slot = catalog_display_node_slots + 0;
     src_entry = catalog_frame_layout;
     do {
-        object_slot[entry_index]->handler = src_entry[entry_index].value;
+        object_slot[entry_index]->handler = src_entry[entry_index].draw_commands;
         object_slot[entry_index]->position->x = src_entry[entry_index].x;
         object_slot[entry_index]->position->y = src_entry[entry_index].y;
         object_slot[entry_index]->vector->position.offset_x = first_default;

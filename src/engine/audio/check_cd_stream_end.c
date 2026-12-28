@@ -5,8 +5,7 @@
 #include "shared/audio_commands.h"
 
 /*
- * Fires event 0x74 when the CD read position reaches its target or the pending read check fails.
- * The shared task record is passed to the pending-read check.
+ * Stops the CD stream once it reaches its end sector, or earlier when update_audio_fade returns -1.
  * cd_stream_end_sector is declared as an array on purpose; without it the access does not match.
  */
 void check_cd_stream_end(void) {

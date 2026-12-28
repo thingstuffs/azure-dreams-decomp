@@ -5,7 +5,7 @@
 
 
 
-/* Sets field_2C to 1 and clears field_00 for each active entry. */
+/* Marks every sequence track finished and sets its read position back to zero. */
 void reset_sequence_track_state(void) {
     int one;
     unsigned int entry_index = 0;

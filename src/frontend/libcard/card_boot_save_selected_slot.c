@@ -13,7 +13,8 @@
 
 
 
-/* Processes the current selection and stores the next state. */
+/* Saves the game to the selected slot: shows the failure notice, or refreshes the slot display, then returns to input
+ * or, for a dungeon save, changes scene. */
 void card_boot_save_selected_slot(CardSaveMenuBody *menu) {
     card_boot_prepare_save_buffer(CARD_SAVE_IMAGE, menu->selection, menu->mode);
     if (card_boot_write_save_via_temporary_path(menu->selection, CARD_SAVE_IMAGE) == 0) {
@@ -21,7 +22,7 @@ void card_boot_save_selected_slot(CardSaveMenuBody *menu) {
         card_boot_show_overwrite_failure_notice(NODE_HEADER(menu));
         NODE_HEADER(menu)->update_callback = card_boot_restore_saved_selection_callback;
     } else {
-        card_boot_set_slot_details_selection(menu->surface, menu->selection, 3);
+        card_boot_set_slot_details_selection(menu->slot_details, menu->selection, 3);
         card_boot_refresh_five_slot_objects(menu);
         card_boot_set_slot_selection_marker(menu->slots[menu->selection], 1);
         if (GAME_STATE->dungeon_save_marker != 0) {

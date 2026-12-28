@@ -12,7 +12,7 @@
 #include "slus/blinking_cursor_data.h"
 #include "slus/window_node_list_data.h"
 
-/* Initializes and links a runtime node, then sets its record, state, and display data. */
+/* Creates a window's blinking cursor, prepares its three textures and links it to the script controller. */
 void create_blinking_cursor_object(struct ObjectNodeHeader *node_addr, WindowModel *model, WindowOverlayBody *overlay, s16 initial_mode, s32 initial_value,
     struct ScriptController *owner) {
     WindowCursorBody *state;
@@ -30,8 +30,8 @@ void create_blinking_cursor_object(struct ObjectNodeHeader *node_addr, WindowMod
     init_unit_scale_record(model, overlay->head.draw.render.model);
     state->head.draw.render.model = model;
     model->ordering_depth = 6;
-    state->head.draw.render.model->offset_x = 0x47;
-    state->head.draw.render.model->offset_y = 2;
+    state->head.draw.render.model->offset.vx = 0x47;
+    state->head.draw.render.model->offset.vy = 2;
     state->head.draw.render.image = 0;
     state->head.draw.render.draw_callback = 0;
     prepend_embedded_object_node(owner, &state->head);

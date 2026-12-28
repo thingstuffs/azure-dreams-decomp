@@ -2,9 +2,9 @@
 #include "town/shop.h"
 
 /* Return the computed value for mode 1 or 0x14 for other modes. */
-s32 get_mode_value_or_default(s32 mode) {
+s32 get_item_list_capacity(s32 mode) {
     if (mode != 1) {
         return 0x14;
     }
-    return get_mode_selected_value();
+    return get_storage_capacity_by_home_rank();
 }

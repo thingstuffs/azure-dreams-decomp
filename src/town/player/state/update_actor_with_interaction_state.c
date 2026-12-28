@@ -14,23 +14,24 @@ struct TownPlayerRecord;
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 #include "shared/pad_state.h"
 
-/* Update the entity and dispatch its next action from the sampled value, countdown, and global state. */
+/* Timed player action: start a fall if the ground drops, let Triangle start a jump, and at the end stand or, by
+ * the mode of the selected collider, start carrying. */
 void update_actor_with_interaction_state(TownPlayerRecord *controller, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 sampled_value;
     s16 countdown;
     GameWork *state = &g_game_work;
-    struct TownVec **samples;
+    struct SVECTOR **samples;
 
     resolve_collision_axis_order(position);
     apply_velocity_friction(position);
     samples = &position_query_scratch;
     sampled_value = query_capped_surface_height(position, samples);
     if ((sampled_value - position->z.w.i) >= 4) {
-        if (town_actor_control.collider.pending_flags[1] == 0) {
+        if (town_actor_control.collider.contact_counts[1] == 0) {
             initialize_action_object(controller, position, sprite);
             return;
         }
-    } else if (town_actor_control.collider.pending_flags[1] == 0) {
+    } else if (town_actor_control.collider.contact_counts[1] == 0) {
         set_height_and_slope_velocity(position, sampled_value, samples);
     }
     countdown = controller->timer - 1;
@@ -38,14 +39,14 @@ void update_actor_with_interaction_state(TownPlayerRecord *controller, ObjectPos
     if (countdown < 0) {
         if (town_actor_control.collider.head.selected != NULL) {
             if (town_actor_control.collider.head.selected->mode == 2) {
-                initialize_scene_action_record(controller, position, sprite);
+                start_player_standing(controller, position, sprite);
                 return;
             }
         }
-        initialize_actor_movement_interaction_action(controller, position, sprite);
+        begin_town_player_carry(controller, position, sprite);
         return;
     }
     if (state->pressed_buttons & PAD_TRIANGLE) {
-        initialize_actor_action_state(controller, position, sprite);
+        begin_town_player_jump(controller, position, sprite);
     }
 }

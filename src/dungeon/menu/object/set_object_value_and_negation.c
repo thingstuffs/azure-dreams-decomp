@@ -2,7 +2,7 @@
 #include "dungeon/menu/callback_position_updates_g00373.h"
 
 /* Rotate the linked menu parts, reversing the second member of the pair. */
-void set_object_value_and_negation(MenuTableSetup *table, s32 rotation) {
+void set_menu_part_rotations(MenuTableSetup *table, s32 rotation) {
     StorageVector *vectors = table->vectors;
 
     vectors[1].position.rotation_y = vectors[3].position.rotation_z =

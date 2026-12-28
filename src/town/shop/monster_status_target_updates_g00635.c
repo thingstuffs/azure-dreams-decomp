@@ -46,7 +46,8 @@ void destroy_monster_status_object(ObjectNodeHeader *object)
     }
 }
 
-/* Updates the embedded object state and runs its associated helpers. */
+/* Points a monster status display at another actor and slot: releases the old entries, rebuilds it and queues a
+ * reload. */
 void change_monster_status_display_target(s32 objectAddress, struct ActorRecord *actor, s16 field08Value) {
     ShopFirstCallbackObject *objectState;
 

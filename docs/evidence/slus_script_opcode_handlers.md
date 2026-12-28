@@ -1,9 +1,9 @@
 # script_opcode_handlers: initialized .data owner
 
-The event-script interpreter `interpret_script_opcodes_until_action_changes`
+The event-script interpreter `interpret_script_opcodes`
 (`slus/konami_runtime_w_80038AB8`) dispatches through `script_opcode_handlers`,
 an 89-word table of handler addresses at VMA 0x8006AA90, one slot per
-`enum ScriptOpcode` value (`include/engine/script.h`). Until this change the
+`enum ScriptOpcode` value (`include/engine/script/opcodes.h`). Until this change the
 table was raw bytes inside the resident-data asset `assets/3E018.bin` and the C
 saw only an `extern`.
 
@@ -11,7 +11,7 @@ saw only an `extern`.
 
 | owner | member | symbol | asset offset | VMA | size |
 |---|---|---|---|---|---|
-| script_opcode_handlers | src/slus/konami_runtime_w_80038AB8.c | D_8006AA90 (`script_opcode_handlers`) | 0x278 | 0x8006AA90 | 356 |
+| script_opcode_handlers | src/engine/script/vm/script_interpreter.c | D_8006AA90 (`script_opcode_handlers`) | 0x278 | 0x8006AA90 | 356 |
 
 The table is defined in the interpreter's source with designated initializers
 indexed by the opcode enum (a GNU C extension GCC 2.7.2 accepts). The wrapper

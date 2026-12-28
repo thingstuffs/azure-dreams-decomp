@@ -26,7 +26,7 @@ struct Elem;
 void initialize_actor_with_visual_child(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *child;
     BoundedMovementObject *child_data;
-    SpriteFrameState *child_visual;
+    LitMeshSprite *mesh;
     ObjectPosition *child_position;
 
     NODE_HEADER(object)->update_callback = advance_actor_state_nearby_activation;
@@ -42,14 +42,14 @@ void initialize_actor_with_visual_child(TownObjectRecord *object, ObjectPosition
     if (child != 0) {
         child_data = NODE_BODY(child);
         register_node(child, draw_linked_lit_meshes);
-        child_visual = child->sprite;
+        mesh = (LitMeshSprite *)child->sprite;
         child->update_callback = advance_object_bounded_movement_phases;
-        child_visual->scale_x = ONE;
-        child_visual->scale_y = ONE;
-        child_visual->offset_x = 0x1000;
-        child_visual->angle_z = 0;
-        child_visual->color.word = COLOR_NEUTRAL;
-        child_visual->source = 0x75;
+        mesh->scale[0] = ONE;
+        mesh->scale[1] = ONE;
+        mesh->scale[2] = 0x1000;
+        mesh->rotation[2] = 0;
+        mesh->color.word = COLOR_NEUTRAL;
+        mesh->mesh_index = 0x75;
         child_position = child->position;
         child_position->x.v = WORLD_UNITS(0xFA0);
         child_position->y.v = WORLD_UNITS(0x230);

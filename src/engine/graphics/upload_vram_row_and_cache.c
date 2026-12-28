@@ -5,8 +5,19 @@
 #include "slus/data.h"
 
 #include "sdk/libgpu_types.h"
+#include "slus.h"
 
-/* Uploads a VRAM strip and records its source and width in the cache. */
+/* Clears all 128 vram_row_upload_cache words from the last entry to the first. */
+void clear_vram_row_upload_cache(void) {
+    s32 index;
+
+    for (index = 0x7F; index >= 0; index--) {
+        vram_row_upload_cache[index] = 0;
+    }
+}
+
+/* Uploads a palette row of block_count * 16 colors and keeps its source and block count in the cache; flags skip
+ * either. */
 void upload_vram_row_and_cache(void *colors, s32 clut_id, s32 block_count, s32 skip_flags)
 {
     s32 flags = skip_flags;

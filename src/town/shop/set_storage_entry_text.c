@@ -12,7 +12,7 @@
 #include "town/shop/object.h"
 #include "town/shop/state.h"
 
-void set_storage_entry_text(ItemMenuPart *part, char *text, s32 style, s16 x, s32 y) {
+void set_menu_part_text_at(ItemMenuPart *part, char *text, s32 style, s16 x, s32 y) {
     void *old_text = part->handler;
     if (old_text != 0) {
         flag_object_for_removal(old_text);

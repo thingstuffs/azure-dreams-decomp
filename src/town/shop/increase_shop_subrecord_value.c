@@ -5,13 +5,13 @@
 #include "shared/object_node.h"
 
 /* Open the window's display block by 0x200 per tick, clamp the ramp at 0x1000, and switch handlers at the limit. */
-void increase_shop_subrecord_value(ShopWindow *window) {
+void advance_shop_window_opening(ShopWindow *window) {
     ItemMenuDisplayBlock *updated_display;
 
-    window->links.display->ramp += 0x200;
+    window->links.display->scale_y += 0x200;
     updated_display = window->links.display;
-    if (updated_display->ramp >= 0x1000) {
-        updated_display->ramp = 0x1000;
+    if (updated_display->scale_y >= 0x1000) {
+        updated_display->scale_y = 0x1000;
         NODE_HEADER(window)->update_callback = &fade_shop_change_indicators;
     }
 }

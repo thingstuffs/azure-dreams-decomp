@@ -15,7 +15,7 @@ static void populate_paged_entries_with_brightness(ItemMenuPart **entries, Stora
     s32 i;
 
     for (i = 0; i < 10 && source_index < page_info->count; i++, source_index++) {
-        label = select_item_data(source_table[source_index], &parameter);
+        label = get_item_label_and_text_style(source_table[source_index], &parameter);
         entries[i]->handler = create_label_glyph_entries(label, parameter);
         if (source_table[source_index]->kind == ITEM_KIND_FAMILIAR) {
             entries[i]->position->color.c.r = 0x40;

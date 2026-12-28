@@ -3,7 +3,7 @@
 #include "town/scene.h"
 #include "town/player/state.h"
 
-/* Calls func_8001A490 with F_sbs22_pad36. */
-void invoke_handler_with_code_7_a_0(void) {
+/* Clears script flag F_sbs22_pad36. */
+void clear_sbs22_pad36_flag(void) {
     clear_script_flag_bit(F_sbs22_pad36);
 }

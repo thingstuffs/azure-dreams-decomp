@@ -28,13 +28,13 @@ void begin_player_wait_turn(ActorRecord *state, ObjectPosition *unused_position,
     flags = &g_game_work;
     state->action_phase = 0;
     state->action_callback.handler = 0;
-    if ((GAME_STATE->log.head.flags & LOG_RESTORE) || ((flags->buttons & PAD_CIRCLE) && check_action_available_without_nearby_actor() != 0)) {
+    if ((GAME_STATE->log.head.flags & LOG_RESTORE) || ((flags->buttons & PAD_CIRCLE) && check_fast_turn_allowed() != 0)) {
         g_dungeon_status.flags |= TURN_FAST;
     }
     entity_arg = entity;
     append_packed_action_record(entity_arg, LOG_ACTION_WAIT, 0, 0);
 
-    if (entity->flags1C & ACTOR_CARRYING) {
+    if (entity->creature.state_flags & ACTOR_CARRYING) {
 
         direction_table = player_carry_frames;
     } else {
@@ -43,5 +43,5 @@ void begin_player_wait_turn(ActorRecord *state, ObjectPosition *unused_position,
     }
     sprite->frameTable = direction_table;
 
-    set_sprite_animation_frame(sprite, direction_table[VIEW_DIRECTION(entity->facing)], 0, 1);
+    set_sprite_animation_frame(sprite, direction_table[VIEW_DIRECTION(entity->creature.facing)], 0, 1);
 }

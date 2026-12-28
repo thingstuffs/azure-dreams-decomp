@@ -14,16 +14,16 @@ extern s16 encounter_blink_update_flag;
 /* One step of an encounter action script (run_beldo_large_action_script). A zero command ends the script; for the
  * jump command 0xD0 the first byte is the signed number of steps to move the cursor. */
 typedef struct EncounterScriptStep {
-    s8 ticks; /* updates the step lasts */
+    s8 ticks; /* the step runs for ticks + 1 updates */
     u8 command; /* command in bits 3-7, heading in bits 0-2 */
 } EncounterScriptStep;
 
 /* The running encounter script: the script starters set it and the interpreter advances it. */
 extern EncounterScriptStep *encounter_script_cursor;
 
-/* create_multi_form_actor and create_scripted_encounter_object publish the
+/* create_multi_form_actor and create_scripted_kewne_actor publish the
  * two allocated node headers separately. Their script controls live in the bodies. */
-extern ObjectNodeHeader *beldo_actor_nodes;
+extern ObjectNodeHeader *beldo_actor_node;
 extern ObjectNodeHeader *beldo_script_node;
 
 /* Direction steps copied by the encounter script and its particle effect. */

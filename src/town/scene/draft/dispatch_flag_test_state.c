@@ -7,8 +7,8 @@
 #include "town/data.h"
 
 /* Dispatch the selected state callback with the current context value. */
-void dispatch_flag_test_state(void) {
-    s32 set_id = town_scene_root->extra_id;
+void dispatch_current_choice_text(void) {
+    s32 set_id = town_scene_root->object_set_index;
     u8 state_index = installed_object_sets[set_id].flags;
 
     installed_object_sets[set_id].choices.rows[state_index].text(&installed_object_sets[set_id], state_index, town_scene_root->slot);

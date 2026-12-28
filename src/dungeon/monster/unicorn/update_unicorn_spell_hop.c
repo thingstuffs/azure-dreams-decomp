@@ -40,7 +40,7 @@ enum UnicornSpellPhase {
  * and status. */
 void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    u8 *move_id;
+    ActorAbility *ability;
     s32 state;
     s16 use_player;
     s32 move_kind;
@@ -52,82 +52,82 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
     use_player = 0;
     switch (state) {
     case UNICORN_SPELL_CAST:
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
                 use_player = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_3:
-                move_id = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
                 use_player = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_2:
-                move_id = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
                 use_player = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_1:
-                move_id = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                move_id = 0;
+                ability = 0;
                 break;
             }
         } else {
-            move_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
+            move_kind = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (move_kind) {
             case TURN_ACTION_ABILITY_3:
-                move_id = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_ABILITY_2:
-                move_id = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_ABILITY_1:
-                move_id = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                move_id = 0;
+                ability = 0;
                 break;
             }
         }
-        if (*move_id != 0) {
+        if (ability->id != 0) {
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             if (use_player != 0) {
                 target = primary_actor_record;
-                actor->target = target;
+                actor->creature.target = target;
                 target_sprite = NODE_HEADER(target)->sprite;
-                actor->target_tile_x = target_sprite->tile_x;
-                actor->target_tile_y = target_sprite->tile_y;
-            } else if (spell_definitions[*move_id].kind == SPELL_AIM_TARGET) {
-                target = actor->target;
+                actor->creature.target_tile_x = target_sprite->tile_x;
+                actor->creature.target_tile_y = target_sprite->tile_y;
+            } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
+                target = actor->creature.target;
                 if (target != 0) {
                     target_sprite = NODE_HEADER(target)->sprite;
-                    actor->target_tile_x = target_sprite->tile_x;
-                    actor->target_tile_y = target_sprite->tile_y;
+                    actor->creature.target_tile_x = target_sprite->tile_x;
+                    actor->creature.target_tile_y = target_sprite->tile_y;
                 }
             } else {
-                actor->target =
+                actor->creature.target =
                     scan_actor_along_heading(actor,
                                   sprite->tile_x,
                                   sprite->tile_y,
-                                  actor->facing, SPELL_CAST_SCAN_TILES);
-                actor->target_tile_x = abs(actor->target_tile_x);
-                actor->target_tile_y = abs(actor->target_tile_y);
+                                  actor->creature.facing, SPELL_CAST_SCAN_TILES);
+                actor->creature.target_tile_x = abs(actor->creature.target_tile_x);
+                actor->creature.target_tile_y = abs(actor->creature.target_tile_y);
             }
 
             position.vx = motion->x.w.i;
             position.vy = motion->y.w.i;
             position.vz = motion->z.w.i;
-            if (create_actor_spell_effect(actor, move_id, use_player,
+            if (create_actor_spell_effect(actor, ability, use_player,
                               &body->action_state_flags) == 0) {
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(AUDIO_SPELL_CAST);
-            create_two_row_object_group(&position, (*move_id - 1) % 3);
+            create_two_row_object_group(&position, (ability->id - 1) % 3);
             body->action_phase++;
             return;
         }
@@ -137,10 +137,10 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         g_dungeon_status.active_actor = 0;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
-        actor->pending_turn_updates--;
+        actor->creature.pending_turn_updates--;
         body->action_callback.handler = dispatch_monster_actions_without_special_wait_on_level_up;
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case UNICORN_SPELL_WIND_UP:
@@ -151,9 +151,9 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, unicorn_frame_set_1, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, unicorn_spell_hop_direction_frames, actor->creature.facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        actor->flags1C &= ~ACTOR_GROUNDED;
+        actor->creature.state_flags &= ~ACTOR_GROUNDED;
         body->action_timer = 8;
         motion->velocity_z.v = WORLD_UNITS(-16);
         body->action_phase++;
@@ -165,7 +165,7 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (body->action_timer > 0) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, unicorn_spell_cast_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, unicorn_spell_cast_direction_frames, actor->creature.facing);
         motion->velocity_z.v = 0;
         body->action_phase++;
         return;
@@ -190,9 +190,9 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, unicorn_frame_set_1, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, unicorn_spell_hop_direction_frames, actor->creature.facing);
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
-        actor->flags1C |= ACTOR_GROUNDED;
+        actor->creature.state_flags |= ACTOR_GROUNDED;
 
         body->action_phase++;
         return;
@@ -201,7 +201,7 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, unicorn_spell_recovery_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, unicorn_spell_recovery_direction_frames, actor->creature.facing);
         body->action_phase = UNICORN_SPELL_FINISH;
         return;
 
@@ -212,7 +212,7 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != unicorn_frame_set) {
-            SELECT_VIEW_FRAMES(sprite, unicorn_frame_set, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, unicorn_frame_set, actor->creature.facing);
         }
 
         if (g_dungeon_status.active_actor != 0) {
@@ -222,11 +222,11 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_callback.handler = dispatch_monster_actions_without_special_wait_on_level_up;
         advance_status_timers(actor);
-        if (actor->pending_turn_updates > 0) {
-            actor->pending_turn_updates--;
+        if (actor->creature.pending_turn_updates > 0) {
+            actor->creature.pending_turn_updates--;
         }
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 
         return;

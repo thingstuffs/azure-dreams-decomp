@@ -32,7 +32,7 @@ void card_boot_update_copy_destination_selection(CardSlotMenuState *menu)
         buttons = g_game_work.pressed_buttons;
         if (buttons & PAD_CROSS) {
             SD_Call(AUDIO_MENU_CONFIRM);
-            card_boot_prepare_copy_destination_message(menu);
+            card_boot_check_copy_destination(menu);
         } else if (g_game_work.buttons & (PAD_UP | PAD_DOWN)) {
             if (buttons & (PAD_UP | PAD_DOWN)) {
                 menu->repeat_ticks = 0;

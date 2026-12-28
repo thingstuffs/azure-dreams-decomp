@@ -22,19 +22,20 @@ struct ObjectNodeHeader;
 
 #include "shared/dungeon_floor.h"
 
-/* Applies an item effect to the target and handles item consumption. */
+/* Uses an item against MP drain: a monster that takes it is spared the drain for 16 turns. The player's use is
+ * deferred. */
 s32 use_item_to_stop_magic_drain(ActorRecord *target, DungeonItemEntry *item, s16 message_kind)
 {
-    if (target == dungeon_actor_ring_anchor) {
+    if (target == dungeon_player_actor) {
         ((PlayerRecord *)target)->pending_item_action = item;
-        begin_deferred_item_action(target, &view_reference_entity, &reference_tile_object, target);
+        begin_player_eating(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
 
     if ((u32)target < KSEG1_BASE) {
-        display_item_status_message(target, item, message_kind);
+        show_item_feeding_or_hit_message(target, item, message_kind);
         if (feed_actor_restore_mp(
-                target, (entity_action_selectors[target->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+                target, (species_feed_gains[target->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(target, item);
             return 1;
         }
@@ -46,8 +47,8 @@ s32 use_item_to_stop_magic_drain(ActorRecord *target, DungeonItemEntry *item, s1
          * test.
          */
         if (set_or_clear_actor_status_slot(target, STATUS_NO_MP_DRAIN, 0x10) << 16) {
-            if (target->flags14 & ACTOR_PARTY_MEMBER) {
-                adjust_source_value_and_finalize(target, magic_drain_stop_message);
+            if (target->creature.property_flags & ACTOR_PARTY_MEMBER) {
+                display_message_after_actor_name(target, magic_drain_stop_message);
             }
         }
         create_colored_effect_with_event(NODE_HEADER(target), 0xE0E0E0, 0x702);

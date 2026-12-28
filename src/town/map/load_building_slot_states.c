@@ -5,7 +5,7 @@
 
 typedef unsigned long uptr;
 
-/* Copy the final two bytes of 34 records and clear the four destination flags. */
+/* Set each of the 34 lots to its two starting building IDs and clear the recent building IDs. */
 void load_building_slot_states(void)
 {
     s32 entry_index;

@@ -3,8 +3,8 @@
 #include "shared/animation_views.h"
 
 /*
- * Selects the indexed animation frame and its data, saves the frame index as a byte, and clears
- * flag 0x40 while setting flag 0x20.
+ * Sets the sprite's frame and part list from an animation table entry, clears SPRITE_UPDATED_THIS_FRAME and sets
+ * SPRITE_UPLOAD_ONCE.
  */
 void texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(SpriteFrameState *sprite, s16 animation_index, s16 frame_index, s32 unused_context) {
     SpriteFrameGroup *frame_table = (*sprite->animation_resource)->parts.list.groups;

@@ -1,4 +1,5 @@
-/* Initialize the global interface and select its byte entry. */
+/* Hospital: picks one of three response groups at random and clears two flags; select_hospital_response_by_random_index answers
+ * from that group later. */
 #ifndef TOWN_SCENE_INTERFACE_SETUP_G00740_H
 #define TOWN_SCENE_INTERFACE_SETUP_G00740_H
 
@@ -16,8 +17,7 @@ extern ScenePositionEntry hospital_random_response_entries[];
 #include "shared/town_root.h"
 extern s32 func_80018BD0(s32);
 
-/* Functions defined in this file. */
-void *apply_selected_entry_position(struct SceneObjectSet *firstValue, s32 unusedValue, s32 secondValue);
+void *select_hospital_response_by_random_index(struct SceneObjectSet *firstValue, s32 unusedValue, s32 secondValue);
 s32 reset_hospital_flags_and_pick_entry(void);
 
 #endif

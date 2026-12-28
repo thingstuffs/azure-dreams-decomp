@@ -21,7 +21,8 @@
 #include "dungeon/monster/kewne.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Advances the actor action state, updating directional animation and entity status. */
+/* Keeps Kewne down while its MP is zero, handling damage, pushes, lifts and turns, then lets it hover and clears its
+ * MP-empty flag. */
 void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *entity) {
 
     switch (actor->action_phase) {
@@ -34,9 +35,9 @@ void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *position, SpriteFrame
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        direction_anims = kewne_frame_set_1;
+        direction_anims = kewne_sleep_direction_frames;
         if (animation->frameTable != direction_anims) {
-            SELECT_VIEW_FRAMES(animation, direction_anims, entity->facing);
+            SELECT_VIEW_FRAMES(animation, direction_anims, entity->creature.facing);
         }
         actor->action_phase++;
         return;
@@ -45,10 +46,10 @@ void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *position, SpriteFrame
     {
         u32 entity_flags;
 
-        if (entity->mp != 0) {
+        if (entity->creature.mp != 0) {
 
-            SELECT_VIEW_FRAMES(animation, kewne_frame_set_2, entity->facing);
-            entity->flags1C |= ACTOR_HOVERING;
+            SELECT_VIEW_FRAMES(animation, kewne_wake_direction_frames, entity->creature.facing);
+            entity->creature.state_flags |= ACTOR_HOVERING;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
             actor->action_phase++;
             return;
@@ -58,8 +59,8 @@ void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *position, SpriteFrame
             return;
         }
 
-        if (entity->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor, position, animation, 0) != 0) {
+        if (entity->creature.hp_delta != 0) {
+            if (apply_healing_or_begin_recoil(actor, position, animation, 0) != 0) {
                 return;
             }
         }
@@ -68,7 +69,7 @@ void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *position, SpriteFrame
             return;
         }
 
-        entity_flags = entity->flags1C;
+        entity_flags = entity->creature.state_flags;
         if (entity_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, position, animation, entity);
             return;
@@ -78,7 +79,7 @@ void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *position, SpriteFrame
             u16 stat_value;
             u16 stat_delta;
 
-            begin_actor_move_to_target_facing(actor, position, animation, entity);
+            begin_carried_actor_state(actor, position, animation, entity);
             stat_value = actor->height_offset.parts.high;
             stat_delta = actor->action_work.parts.high;
             actor->action_work.parts.high = 0;
@@ -88,25 +89,25 @@ void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *position, SpriteFrame
             return;
         }
 
-        if (entity->pending_turn_updates == 0) {
+        if (entity->creature.pending_turn_updates == 0) {
             return;
         }
         if (has_pending_actor_or_turn_action(entity) != 0) {
 
-            if (check_entity_relation(entity,
-                    NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+            if (move_actor_after_in_turn_order(entity,
+                    NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
 
         update_actor_status_and_mp(entity);
         on_actor_status_updated(entity);
-        if (entity->mp == 0) {
+        if (entity->creature.mp == 0) {
             return;
         }
 
-        SELECT_VIEW_FRAMES(animation, kewne_frame_set_2, entity->facing);
-        entity->flags1C |= ACTOR_HOVERING;
+        SELECT_VIEW_FRAMES(animation, kewne_wake_direction_frames, entity->creature.facing);
+        entity->creature.state_flags |= ACTOR_HOVERING;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         actor->action_phase++;
         return;
@@ -115,8 +116,8 @@ void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *position, SpriteFrame
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            entity->flags1C &= ~ACTOR_MP_EMPTY;
-            actor->action_callback.handler = update_actor_animation_and_behavior;
+            entity->creature.state_flags &= ~ACTOR_MP_EMPTY;
+            actor->action_callback.handler = dispatch_kewne_actions;
         }
 
         return;

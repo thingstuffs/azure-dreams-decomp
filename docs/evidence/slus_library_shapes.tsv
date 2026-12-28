@@ -1,0 +1,68 @@
+address	routine	bytes_of_the_shape	bytes_equal	one_library_routine_of_this_shape	its_calls_reach
+0x80033B78	func_80033B78	36	33	LIBSND/SCSNCK.OBJ SsSetNck	func_80033AE8
+0x80033B9C	func_80033B9C	36	33	LIBSND/SCSNCK.OBJ SsSetNck	func_80033AA8
+0x80033BC0	func_80033BC0	36	33	LIBSND/SCSNCK.OBJ SsSetNck	func_80033B2C
+0x800352B4	func_800352B4	36	29	LIBSIO/SIOHANDL.OBJ siocons	func_80034F9C
+0x800352D8	func_800352D8	36	29	LIBSIO/SIOHANDL.OBJ siocons	func_80034FD0
+0x800352FC	func_800352FC	36	29	LIBSIO/SIOHANDL.OBJ siocons	func_80034FFC
+0x8003AAC4	func_8003AAC4	16	12	LIBAPI/PAD.OBJ ReadInitPadFlag	-
+0x8003AAD4	func_8003AAD4	16	12	LIBAPI/PAD.OBJ ReadInitPadFlag	-
+0x8003AEC8	func_8003AEC8	32	29	LIBAPI/SEND.OBJ SendPAD	initialize_town_camera_states
+0x8003B034	func_8003B034	16	13	LIBSN/eh.obj __default_terminate	load_town_sprite_bundle
+0x8003B1B4	func_8003B1B4	48	39	LIBAPI/PAD.OBJ StopPAD	func_8003B034 func_8003B06C plt_init_sleep_set
+0x8003B210	func_8003B210	40	34	LIBCARD/INIT.OBJ StopCARD	func_8003B034 func_8003B06C
+0x8003B264	func_8003B264	16	13	LIBSN/eh.obj __default_terminate	func_8003B034
+0x8003B7C8	func_8003B7C8	16	13	LIBSN/eh.obj __default_terminate	find_target_index_in_list
+0x8003B92C	func_8003B92C	16	13	LIBSN/eh.obj __default_terminate	reset_entry_flags
+0x8003B988	func_8003B988	48	39	LIBAPI/PAD.OBJ StopPAD	reset_entry_flags func_8003B64C func_8003B8DC
+0x8003B9B8	func_8003B9B8	48	39	LIBAPI/PAD.OBJ StopPAD	reset_entry_flags func_8003B8DC func_8003B7C8
+0x8003B9E8	func_8003B9E8	16	13	LIBSN/eh.obj __default_terminate	get_player_homerank
+0x8003BA24	func_8003BA24	16	13	LIBSN/eh.obj __default_terminate	get_player_homerank
+0x8003BA60	func_8003BA60	16	13	LIBSN/eh.obj __default_terminate	get_player_homerank
+0x8003BA9C	func_8003BA9C	16	13	LIBSN/eh.obj __default_terminate	get_player_homerank
+0x8003BAD8	func_8003BAD8	32	29	LIBAPI/SEND.OBJ SendPAD	func_8003B9E8
+0x8003C5F0	func_8003C5F0	16	13	LIBSN/eh.obj __default_terminate	func_8003C5A4
+0x8003C8E4	func_8003C8E4	16	13	LIBSN/eh.obj __default_terminate	func_8003C5A4
+0x8003D56C	initialize_memory_card_services	16	13	LIBSN/eh.obj __default_terminate	InitCARD
+0x8003F320	drain_cd_command_queue	16	13	LIBSN/eh.obj __default_terminate	get_cd_command_queue_depth
+0x80041B98	render_scene_until_slot_idle	16	13	LIBSN/eh.obj __default_terminate	render_scene_frame_with_timing
+0x80041BE4	await_scene_confirmation	16	13	LIBSN/eh.obj __default_terminate	render_scene_frame_with_timing
+0x80041C64	finish_scene_when_slot_idle	16	13	LIBSN/eh.obj __default_terminate	render_scene_frame_with_timing
+0x80043DB8	render_object_scene_until_slot_idle	16	13	LIBSN/eh.obj __default_terminate	render_object_scene_frame
+0x80043E04	await_object_scene_confirmation	16	13	LIBSN/eh.obj __default_terminate	render_object_scene_frame
+0x80043E60	finish_object_scene_when_slot_idle	16	13	LIBSN/eh.obj __default_terminate	render_object_scene_frame
+0x80044234	set_cd_cue_and_submit_sound_command	16	13	LIBSN/eh.obj __default_terminate	sound_set_cd_cue_parameters
+0x800445E0	read_stream_cue_start_offset	16	13	LIBSN/eh.obj __default_terminate	read_sound_stream_cue_pointer
+0x80047714	draw_linked_sprites_and_narrow_result	36	33	LIBSND/SCGNCK.OBJ SsGetNck	draw_linked_sprites
+0x800478B8	advance_sprite_animation_and_textures	48	42	LIBGS/MATRIX.OBJ GsSetLsMatrix	advance_actor_step_sequence upload_entry_textures
+0x80048568	load_default_object_palette	40	37	LIBSND/SSPAUSE.OBJ SsSeqPause	load_resource_and_mirror_palette
+0x80048D00	load_dungeon_sprite_bundle	32	29	LIBSND/SSINIT.OBJ SsInit	load_indexed_sprite_bundle
+0x80048D20	load_town_sprite_bundle	32	29	LIBSND/SSSTART.OBJ SsStart	load_indexed_sprite_bundle
+0x800494FC	read_item_category_flag_ten	16	13	LIBSN/eh.obj __default_terminate	get_item_category_flags
+0x80049DC8	initialize_packet_pair_from_record	32	29	LIBAPI/SEND.OBJ SendPAD	init_paired_packet_records
+0x8004A638	get_item_buy_money	32	29	LIBC2/STRTOD.OBJ atof	calc_item_value
+0x8004A8D8	item_clear_recorded_category_pair	16	13	LIBSN/eh.obj __default_terminate	find_item_data_slot
+0x8004AFC8	sort_with_comparator	32	29	LIBAPI/SEND.OBJ SendPAD	selection_sort_elements
+0x8004B834	load_bin_nametwin	32	29	LIBAPI/SEND.OBJ SendPAD	submit_global_cd_command_six
+0x8004E99C	flag_optional_object_for_removal	36	33	LIBSN/_OP_DELE.OBJ __builtin_delete	flag_object_for_removal
+0x8004E9C0	flag_optional_object_for_removal_b	36	33	LIBSN/_OP_DELE.OBJ __builtin_delete	flag_object_for_removal
+0x8004EE30	create_resource_transition_for_descriptor_check	32	29	LIBC2/STRTOD.OBJ atof	scene_create_resource_transition
+0x800502E0	resolve_selected_menu_entry	16	13	LIBSN/eh.obj __default_terminate	read_selected_menu_entry_word
+0x80050494	handle_selection_menu_object_input	32	29	LIBAPI/SEND.OBJ SendPAD	handle_selection_menu_input
+0x80050F84	run_town_movie_callbacks	36	29	LIBSIO/SIOHANDL.OBJ siocons	func_8003AEF8
+0x80050FA8	run_town_transition_callbacks	36	29	LIBSIO/SIOHANDL.OBJ siocons	func_8003AEF8
+0x80050FCC	load_scene_texture_resource	40	33	LIBCOMB/COMB.OBJ AddCOMB	file_load_com
+0x80051500	load_direct_resource_descriptor	40	33	LIBCOMB/COMB.OBJ AddCOMB	file_load_com
+0x80053F98	init_audio_subsystem	16	13	LIBSN/eh.obj __default_terminate	audio_reset_sequence_subsystem
+0x800541E8	reinit_audio_voices	16	13	LIBSN/eh.obj __default_terminate	flush_pending_sound_voice_flags
+0x800546B0	check_cd_stream_end	16	13	LIBSN/eh.obj __default_terminate	sound_get_cd_sector_position
+0x80054704	update_cd_stream_flags	16	13	LIBSN/eh.obj __default_terminate	get_cd_flags_with_retry_bit
+0x80055730	stop_matching_effect_voices	32	29	LIBAPI/SEND.OBJ SendPAD	audio_stop_matching_effect_voices
+0x8005A2FC	audio_reset_sequence_subsystem	16	13	LIBSN/eh.obj __default_terminate	SpuInit
+0x8005A37C	service_audio_timer_callback	32	29	LIBAPI/SEND.OBJ SendPAD	service_audio_timer
+0x8005A4B8	shut_down_spu_audio	48	39	LIBAPI/PAD.OBJ StopPAD	audio_reset_all_voices reset_sound_slots SpuQuit
+0x8005B300	flush_pending_sound_voice_flags	32	29	LIBAPI/SEND.OBJ SendPAD	drain_ready_sound_voice_flags
+0x8005C808	read_sequence_tempo_step	16	12	LIBAPI/PAD.OBJ ReadInitPadFlag	-
+0x8005C9A8	set_spu_master_volume_pair	44	41	LIBSND/PLAY.OBJ Snd_play	sound_set_spu_master_volume
+0x8005C9D4	reset_and_release_audio_sequence_banks	32	29	LIBAPI/SEND.OBJ SendPAD	audio_reset_and_release_sequence_banks
+0x8005CA4C	dispatch_audio_driver_halfword_flags	36	33	LIBSND/SCSNCK.OBJ SsSetNck	key_off_active_voices

@@ -9,10 +9,11 @@
 /* ActorRecord.action_phase of the pause after a pickup. */
 enum PlayerPickupPhase {
     PLAYER_PICKUP_BEGIN = 0, /* set the ticks */
-    PLAYER_PICKUP_WAIT = 1, /* wait 17 ticks or for a button */
+    PLAYER_PICKUP_WAIT = 1, /* wait 17 ticks; a button ends the wait sooner, except on the first visit */
 };
 
-/* Waits for a countdown or global state change before resetting the object's handler. */
+/* Pauses after a pickup for a short countdown, then returns control; a button press ends the pause early, except on
+ * the first visit. */
 void update_player_pickup_pause(PlayerRecord *player, ObjectPosition *unused_position,
                                 SpriteFrameState *unused_sprite, ActorRecord *unused_actor) {
     GameWork *shared_data = &g_game_work;

@@ -49,7 +49,7 @@ void spawn_salam_particles(ObjectNodeHeader *parent, s16 effect_param, s32 rende
             render->source = &salam_particle_sprite_source;
             render->color.word = render_param;
             render->depth_bias = 8;
-            effect_state->effect_param = effect_param;
+            effect_state->source_facing = effect_param;
             effect_state->lifetime = (rand() & 0xFF) | 0x80;
         }
         remaining -= 1;

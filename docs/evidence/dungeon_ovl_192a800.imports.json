@@ -284,21 +284,6 @@
       },
       "basis": "External callable entry in the proven resident/PS-X EXE map; no allocation claim."
     },
-    "func_80066460": {
-      "vma": 2147902560,
-      "foff": 236640,
-      "map": "slus_load",
-      "first_word": {
-        "$retail": {
-          "file": "SLUS_006.14",
-          "offset": 236640,
-          "length": 4,
-          "sha256": "50635db92c34376fc5001fc562c031dae61426f313e83b6f8f8575211f196ea4"
-        },
-        "format": "hex"
-      },
-      "basis": "External callable entry in the proven resident/PS-X EXE map; no allocation claim."
-    },
     "func_800672D8": {
       "vma": 2147906264,
       "foff": 240344,
@@ -324,21 +309,6 @@
           "offset": 243488,
           "length": 4,
           "sha256": "8feb006d20fb4e4fa80d2aba35b8317283d40bad9494c87450668f624d3dab59"
-        },
-        "format": "hex"
-      },
-      "basis": "External callable entry in the proven resident/PS-X EXE map; no allocation claim."
-    },
-    "func_80069EF8": {
-      "vma": 2147917560,
-      "foff": 251640,
-      "map": "slus_load",
-      "first_word": {
-        "$retail": {
-          "file": "SLUS_006.14",
-          "offset": 251640,
-          "length": 4,
-          "sha256": "7962bb34a1bbcfa9a3ebd9ef606cb94a8feeb535f9eb466fb657aae1d4adbae2"
         },
         "format": "hex"
       },

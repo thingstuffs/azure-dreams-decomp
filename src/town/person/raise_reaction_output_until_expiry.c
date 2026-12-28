@@ -3,13 +3,14 @@
 #include "town/person.h"
 #include "shared/direction.h"
 
-/* Raise output as the timer counts down, then set it to the base value plus 0x800. */
-void raise_reaction_output_until_expiry(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Turns the person by half a direction step per update; at the end starts Nico's way off the screen and faces opposite
+ * the original heading. */
+void spin_actor_then_start_nico_reaction(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     u16 output_value;
 
     object->timer--;
     if (object->timer <= 0) {
-        initialize_actor_primary_handler(object, position, sprite);
+        start_nico_leaving_screen(object, position, sprite);
         output_value = object->origin_heading + ANGLE_HALF_TURN;
     } else {
         output_value = object->heading + ANGLE_STEP / 2;

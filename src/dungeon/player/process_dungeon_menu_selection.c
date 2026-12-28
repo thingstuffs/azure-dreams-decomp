@@ -66,21 +66,21 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
     switch (player->actor.action_phase) {
     case ITEM_MENU_INIT:
         spell_effect_selector_cache = -1;
-        read_vram_blocks_to_buffer();
+        decompress_image_from_vram_blocks();
         menu_action = &dungeon_menu_action_state;
         if (menu_action->open != create_animated_selection_menu_owner) {
-            if (get_entity_effect_value(actor, STATUS_FROG) != 0) {
+            if (get_entity_effect_value(&actor->creature, STATUS_FROG) != 0) {
                 sprite->frameTable = actor_default_frames;
                 select_record_entry_and_value(sprite,
-                    actor_default_frames[VIEW_DIRECTION(actor->facing)], 0);
+                    actor_default_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
             } else {
-                if (actor->flags1C & ACTOR_CARRYING) {
+                if (actor->creature.state_flags & ACTOR_CARRYING) {
                     anim_table = player_carry_frames;
                 } else {
                     anim_table = player_wait_frames;
                 }
                 sprite->frameTable = anim_table;
-                set_sprite_animation_frame(sprite, *(anim_table + VIEW_DIRECTION(actor->facing)),
+                set_sprite_animation_frame(sprite, *(anim_table + VIEW_DIRECTION(actor->creature.facing)),
                     0, 1);
             }
         }
@@ -118,22 +118,22 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
     case MENU_REQUEST_EQUIP:
         append_packed_action_record(actor, LOG_ACTION_USE_ITEM, get_item_slot_number(selected_item_record_alias.subject.item), 0);
         if (selected_item_record_alias.subject.item->kind == ITEM_KIND_SHIELD) {
-            change_equipped_item_and_notify(actor, selected_item_record_alias.subject.item);
+            equip_or_remove_shield(actor, selected_item_record_alias.subject.item);
             selected_item_action_alias = 0;
             break;
         }
-        equip_item_and_update_status(actor, selected_item_record_alias.subject.item);
+        equip_or_remove_weapon(actor, selected_item_record_alias.subject.item);
         selected_item_action_alias = 0;
         break;
     case MENU_REQUEST_TAKE_OFF:
         if (selected_item_record_alias.subject.item->kind == ITEM_KIND_SHIELD) {
-            append_packed_action_record(actor, LOG_ACTION_USE_ITEM, get_item_slot_number(actor->shield), 0);
-            change_equipped_item_and_notify(actor, NULL);
+            append_packed_action_record(actor, LOG_ACTION_USE_ITEM, get_item_slot_number(actor->creature.shield), 0);
+            equip_or_remove_shield(actor, NULL);
             selected_item_action_alias = 0;
             break;
         }
-        append_packed_action_record(actor, LOG_ACTION_USE_ITEM, get_item_slot_number(actor->weapon), 0);
-        equip_item_and_update_status(actor, NULL);
+        append_packed_action_record(actor, LOG_ACTION_USE_ITEM, get_item_slot_number(actor->creature.weapon), 0);
+        equip_or_remove_weapon(actor, NULL);
         selected_item_action_alias = 0;
         break;
     case MENU_REQUEST_GIVE: {
@@ -181,11 +181,11 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
     case MENU_REQUEST_FREE:
         append_packed_action_record(actor, LOG_ACTION_SUMMON, 0, get_item_slot_number(selected_item_record_alias.subject.item));
         if (selected_item_record_alias.subject.item->flags & ITEM_IN_USE) {
-            resolve_familiar_deployment_request(player, position, sprite, selected_item_record_alias.subject.item);
+            try_begin_familiar_removal(player, position, sprite, selected_item_record_alias.subject.item);
             selected_item_action_alias = 0;
             break;
         }
-        direction = FACING_DIRECTION(actor->facing);
+        direction = FACING_DIRECTION(actor->creature.facing);
         if (find_valid_nearby_position(0, sprite->tile_x + dir_step_x[direction],
             sprite->tile_y + dir_step_y[direction], &tile_x, &tile_y) == 0) {
             text_buffer = get_unused_text_buffer();
@@ -206,17 +206,17 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
         display_text_with_fullwidth_adjustment(text_buffer);
         goto block_64;
     case MENU_REQUEST_FUSE:
-        begin_targeted_player_action(&player->actor, position, sprite, actor);
+        begin_player_familiar_fusion(&player->actor, position, sprite, actor);
         player->wait_object = NULL;
         return;
     case MENU_REQUEST_EAT:
-        begin_deferred_item_action(&player->actor, position, sprite, actor);
+        begin_player_eating(&player->actor, position, sprite, actor);
         player->wait_object = NULL;
         goto block_64;
     case MENU_REQUEST_COMMAND:
         selected_companion = player->actor.tail.player.familiars[selected_item_record_alias.subject.familiar_slot];
-        if (!(selected_companion->flags1C & ACTOR_LIFTED)) {
-            selected_companion->target = NULL;
+        if (!(selected_companion->creature.state_flags & ACTOR_LIFTED)) {
+            selected_companion->creature.target = NULL;
         }
         menu_action = &dungeon_menu_action_state;
         if (menu_action->open == create_linked_actor_submenu) {
@@ -224,13 +224,13 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
             break;
         }
         companion = player->actor.tail.player.familiars[selected_item_record_alias.subject.familiar_slot];
-        companion_value = companion->action_flags & ACTOR_ACTION_CODE_MASK;
+        companion_value = companion->creature.action_flags & ACTOR_ACTION_CODE_MASK;
         if (companion_value >= 5 && companion_value <= 7) {
             selected_item_action_alias = 0;
             break;
         }
         if (companion_value >= 9 && companion_value <= 10) {
-            companion_flags = species_growth_table[companion->species].flags;
+            companion_flags = species_growth_table[companion->creature.species].flags;
             if (companion_value != 9) {
                 state_allowed = companion_flags & 2;
             } else {
@@ -248,7 +248,7 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
         break;
     case MENU_REQUEST_HEAT_UP:
         player->held_item = selected_item_record_alias.subject.item;
-        if (begin_target_flagged_action(player, position, sprite, actor) != 0) {
+        if (begin_player_egg_hatch(player, position, sprite, actor) != 0) {
             return;
         }
         selected_item_action_alias = 0;
@@ -257,7 +257,7 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
     case MENU_REQUEST_COLLAR_SECOND:
     {
         action_index = selected_item_record_alias.request - MENU_REQUEST_COLLAR_FIRST;
-        actor->action_param = action_index;
+        actor->creature.action_param = action_index;
         if (request_familiar_deployment_change(player, position, sprite, selected_item_record_alias.subject.item, action_index) == 0) {
             return;
         }

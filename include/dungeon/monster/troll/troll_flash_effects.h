@@ -32,8 +32,8 @@ typedef struct ActorActionEffectBody {
 
 
 
-/* Body of the growing particle update_growing_bouncing_effect moves: it stops at walls, rests on the ground and is
- * removed when its ticks run out or its animation ends. */
+/* Body of the growing particle grow_effect_until_landing_or_expiry moves: it stops at walls, is removed when it first meets
+ * the ground, when its ticks run out or when it is off screen. */
 typedef struct GrowingBouncingEffectBody {
     u8 pad_00[0xE];
     s16 landed; /* set on the first contact with the ground, which also clears ticks_left */
@@ -102,7 +102,7 @@ void update_stepped_rgb_flash(FlashLineBody *fade_state, ObjectPosition *unused_
 void update_normalized_gray_fade(ActorActionEffectBody *countdownState, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void update_saved_rgb_fade(FlashLineBody *fade, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void update_growing_rotating_flash(GrowingRotatingFlashBody *effect, ObjectPosition *unused_position, SpriteFrameState *visual);
-void update_growing_bouncing_effect(GrowingBouncingEffectBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
+void grow_effect_until_landing_or_expiry(GrowingBouncingEffectBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "dungeon/monster/troll.h"
 void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *body, ObjectPosition *position, SpriteFrameState *part_state);
 ActorRecord *spawn_troll(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);

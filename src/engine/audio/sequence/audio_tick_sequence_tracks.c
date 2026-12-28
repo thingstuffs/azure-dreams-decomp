@@ -39,7 +39,7 @@ s32 audio_tick_sequence_tracks(void)
                                 break;
                             }
                             entity->delay_ticks = read_base_128_vlq(entity);
-                        } else if ((audio_read_compact_sequence_event(entity) & 0xFF) == 0) {
+                        } else if ((play_compact_sequence_event(entity) & 0xFF) == 0) {
                             if (entity->track_finished != 0) {
                                 break;
                             }
@@ -47,7 +47,7 @@ s32 audio_tick_sequence_tracks(void)
                         } else if (entity->track_finished != 0) {
                             break;
                         }
-                        if (entity->delay_ticks != 0 && audio_sequence_timing_word != 0) {
+                        if (entity->delay_ticks != 0 && audio_sequence_active_division != 0) {
                             scale_value_with_remainder(entity);
                         }
                     } while (entity->delay_ticks == 0);

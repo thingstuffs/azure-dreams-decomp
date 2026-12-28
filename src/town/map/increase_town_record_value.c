@@ -6,18 +6,18 @@
 #include "town/map.h"
 #include "shared/direction.h"
 
-void increase_town_record_value(TownMapBody *body) {
+void increase_town_map_y_angle_then_release(TownMapBody *body) {
     WindowModel *record;
     WindowModel *first_record;
 
-    first_record = body->context;
-    first_record->rotation_y += 0x200;
-    record = body->context;
-    if (record->rotation_y > ANGLE_HALF_TURN) {
-        record->rotation_y = ANGLE_HALF_TURN;
+    first_record = body->model;
+    first_record->rotation.vy += 0x200;
+    record = body->model;
+    if (record->rotation.vy > ANGLE_HALF_TURN) {
+        record->rotation.vy = ANGLE_HALF_TURN;
         release_town_map_record(body);
     }
 }
 
-/* The value is checked through a second pointer read from body->context, written this way to match the
+/* The value is checked through a second pointer read from body->model, written this way to match the
  * original. */

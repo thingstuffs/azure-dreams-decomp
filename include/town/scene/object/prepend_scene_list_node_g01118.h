@@ -6,7 +6,5 @@
 #include "town/scene/list_setup.h"
 
 
-/* Functions defined in this file. */
-
 
 #endif

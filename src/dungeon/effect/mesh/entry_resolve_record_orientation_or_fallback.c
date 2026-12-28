@@ -44,7 +44,7 @@ void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition
     case 1:
         source = effect->source_node->sprite;
         if ((source->flags & SPRITE_OFFSCREEN) ||
-            resolve_record_orientation_or_fallback(source->source, source, &delta, 0)) {
+            get_sprite_attachment_offset(source->source, source, &delta, 0)) {
             source_pos = effect->source_node->position;
             motion->x.w.i = source_pos->x.w.i;
             motion->y.w.i = source_pos->y.w.i;
@@ -76,10 +76,10 @@ void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition
 
         scene = primary_actor_record;
         motion->velocity_z.v =
-            (scene->ground_height - 0x50) << 16;
+            (scene->creature.ground_height - 0x50) << 16;
 
-        if (resolve_record_orientation_or_fallback(
-                actor_direction_sprites[VIEW_DIRECTION(scene->facing)],
+        if (get_sprite_attachment_offset(
+                actor_direction_sprites[VIEW_DIRECTION(scene->creature.facing)],
                 &reference_tile_object,
                 &delta,
                 0) != 0) {

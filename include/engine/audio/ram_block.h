@@ -10,7 +10,8 @@ typedef struct SoundRamBlock {
     s32 size;
 } SoundRamBlock;
 
-extern SoundRamBlock audio_ram_blocks[16];
+#define SOUND_RAM_BLOCK_COUNT 16
+extern SoundRamBlock audio_ram_blocks[SOUND_RAM_BLOCK_COUNT];
 
 /* Byte selecting the reserved-size entry. */
 extern u8 sound_ram_reserve_mode[];

@@ -6,7 +6,7 @@ void sound_step_bipolar_oscillation(AudioChannelControl *channel) {
     s32 next_value;
     s32 lower_limit;
 
-    if (channel->vibrato_rate != 0) {
+    if (channel->modulation != 0) {
         if (channel->vibrato_rising != 0) {
             if ((channel->vibrato_offset + channel->vibrato_step) < channel->vibrato_limit) {
                 channel->vibrato_offset += channel->vibrato_step;

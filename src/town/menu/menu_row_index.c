@@ -5,10 +5,11 @@
 #include "town/menu.h"
 #include "town/data.h"
 #include "town/menu/catalog_cursor_data.h"
+#include "town/menu/catalog_grid_data.h"
 
 
 /* Returns the number of an entry on the page: each column holds eight rows. */
-static __inline__ s32 menu_row_index(s16 column, s16 row)
+static __inline__ s32 menu_entry_index(s16 column, s16 row)
 {
     return (column << 3) + row;
 }
@@ -77,10 +78,10 @@ void refresh_catalog_entry_grid(CatalogDisplay *menu)
         normal_digits = catalog_normal_digits;
         entry_id = digit_base;
         entry_number = digit_base | 1;
-        for (; entry_index < 16; entry_index++, entry_id++, entry_number++) {
+        for (; entry_index < CATALOG_PAGE_ENTRIES; entry_index++, entry_id++, entry_number++) {
             if (is_catalog_entry_available(entry_id) != 0) {
                 menu->parts[sprite_slot++]->handler = catalog_number_marker;
-                if (entry_index == menu_row_index(menu->column_index, menu->row_index)) {
+                if (entry_index == menu_entry_index(menu->column_index, menu->row_index)) {
                     menu->parts[sprite_slot]->handler = selected_digits[entry_number / 10];
                     sprite_slot++;
                     menu->parts[sprite_slot++]->handler = selected_digits[entry_number % 10];
@@ -102,5 +103,5 @@ void refresh_catalog_entry_grid(CatalogDisplay *menu)
     }
 
     display_sprite = menu->parts[CATALOG_CURSOR_PART]->position;
-    display_sprite->scale_x = display_sprite->ramp = ONE;
+    display_sprite->scale_x = display_sprite->scale_y = ONE;
 }

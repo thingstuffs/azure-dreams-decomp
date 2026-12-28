@@ -33,28 +33,28 @@ void update_actor_input_actions(TownPlayerRecord *player, ObjectPosition *positi
     apply_velocity_friction(position);
     reference_value = query_capped_surface_height(position, &position_query_scratch);
     if ((reference_value - position->z.w.i) >= 4) {
-        if (town_actor_control.collider.pending_flags[1] == 0) {
+        if (town_actor_control.collider.contact_counts[1] == 0) {
             initialize_action_object(player, position, sprite);
             return;
         }
     }
-    else if (town_actor_control.collider.pending_flags[1] == 0) {
+    else if (town_actor_control.collider.contact_counts[1] == 0) {
         set_height_and_slope_velocity(position, reference_value, &position_query_scratch);
     }
 
     state_flags = state->pressed_buttons;
     if (state_flags & PAD_TRIANGLE) {
-        initialize_actor_action_state(player, position, sprite);
+        begin_town_player_jump(player, position, sprite);
         return;
     }
     if (state_flags & PAD_CROSS) {
         check_result = select_adjacent_source_entry(player, &town_actor_control.collider);
         if (check_result != 0) {
             if (check_result == 2) {
-                initialize_actor_movement_interaction_action(player, position, sprite);
+                begin_town_player_carry(player, position, sprite);
                 return;
             }
-            initialize_action_object_with_counter(player, position, sprite);
+            begin_town_player_pickup(player, position, sprite);
             return;
         }
         if (test_resident_bitmap_bit(F_t_attack_enable) != 0) {

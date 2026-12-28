@@ -22,5 +22,5 @@ void begin_wake_nearby_monsters(ActorRecord *body, ObjectPosition *unused_positi
     table = &player_wake_monsters_start_direction_frames[0];
     sprite->frameTable = table;
 
-    set_sprite_animation_frame(sprite, table[VIEW_DIRECTION(actor->facing)], 0, 1);
+    set_sprite_animation_frame(sprite, table[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
 }

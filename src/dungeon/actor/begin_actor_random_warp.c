@@ -23,8 +23,8 @@ void begin_actor_random_warp(ActorRecord *entity, ObjectPosition *unused_positio
     entity->action_callback.handler = NULL;
     entity->action_timer = 0x10;
     entity->action_state_flags |= ACTION_NO_GRAVITY;
-    flags = entity_state->flags1C | ACTOR_UNAVAILABLE;
-    entity_state->flags1C = flags;
+    flags = entity_state->creature.state_flags | ACTOR_UNAVAILABLE;
+    entity_state->creature.state_flags = flags;
     tile_x = sprite->tile_x;
     tile_y = sprite->tile_y;
     tile_mask = TILE_OTHER_SIDE_COUNT_MASK;

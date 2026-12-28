@@ -25,19 +25,19 @@ typedef struct GymMeshWork {
 struct IndicatorChild;
 
 /* Body of the mole minigame's controller node: initialize_mole_minigame allocates it and installs
- * update_spawn_controller, which spawns the moles; each mole (MoleActorBody.controller) counts its
+ * update_mole_game_controller, which spawns the moles; each mole (MoleActorBody.controller) counts its
  * hits and emergences here, and the counter and fade elements read its flags. */
 typedef struct MoleGameController {
     /* 0x00 */ s16 state; /* enum MoleGameState */
     /* 0x02 */ s16 timer;
-    /* 0x04 */ u16 phase; /* hole of the next mole (0-3) */
+    /* 0x04 */ u16 hole_index; /* hole of the last mole (0-3), moved on by one before each spawn */
     /* 0x06 */ s16 score; /* moles hit; compared with and stored as the best score */
-    /* 0x08 */ s16 rate; /* moles that emerged; shortens the spawn interval */
-    /* 0x0A */ s16 countdown; /* moles left to spawn */
+    /* 0x08 */ s16 moles_surfaced; /* moles that emerged; shortens the spawn interval */
+    /* 0x0A */ s16 spawns_left; /* moles left to spawn */
     /* 0x0C */ u16 flags; /* enum MoleGameFlag */
 } MoleGameController;
 
-/* Body of a mole node: update_spawn_controller allocates it, stores its hole and the controller and
+/* Body of a mole node: update_mole_game_controller allocates it, stores its hole and the controller and
  * installs update_actor_movement_animation_collision, which runs it through its phases. Only the members
  * the two routines use are named; the node is a scene list node (init_scene_node_mode_1). */
 typedef struct MoleActorBody {
@@ -49,10 +49,10 @@ typedef struct MoleActorBody {
     u8 pad6A[0x98 - 0x6A];
     TownSpawnEntry *spawn_entry; /* its active byte is cleared on retirement when set (the same slot as TownObjectRecord.spawn_entry) */
     u8 pad9C[0xA0 - 0x9C];
-    s16 hole; /* hole index 0-3 (the controller's phase at spawn): bit 0 selects the horizontal frames */
-    s16 ticks; /* counts down each update; a phase ends when it reaches zero */
-    u16 flags; /* bit 1: surfaced (interaction_script stored) */
-    s16 duration; /* the phase length the rise chose, reused by later phases */
+    s16 hole; /* hole index 0-3 (the controller's hole_index at spawn): bit 0 selects the horizontal frames */
+    s16 ticks; /* counts down each update; a phase ends when it reaches zero, and a hit sets it anew */
+    u16 flags; /* MOLE_CAN_BE_HIT: set when the rising mole is high enough, cleared when it is hit or its time in MOLE_UP ends */
+    s16 duration; /* the length chosen in MOLE_BEGIN, reused to time later phases */
     u8 padA8[0xAC - 0xA8];
     MoleGameController *controller;
 } MoleActorBody;
@@ -68,20 +68,6 @@ typedef struct ObjectStatePositionObject {
     /* 0x6C */ s16 countdown;
 } ObjectStatePositionObject;
 
-struct TownEffect;
-
-/* Body of a casino payout digit node: initialize_casino_minigame allocates three, stores each in
- * the display root (TownEffect.digit_nodes) and installs update_minigame_transition. */
-typedef struct MinigameTransitionObject {
-    /* 0x00 */ s16 state;
-    /* 0x02 */ u8 pad_02[2];
-    /* 0x04 */ struct TownEffect *owner; /* the display root */
-    /* 0x08 */ SceneCollider scene;
-    /* 0x20 */ u8 pad_20[0x30];
-    /* 0x50 */ const u8 *interaction_script;
-    /* 0x54 */ s16 index; /* selects the digit's mesh and screen column */
-} MinigameTransitionObject;
-
 /* Body of the object advanced through bounded horizontal and vertical phases. */
 typedef struct BoundedMovementObject {
     /* PAD: Bytes 0x00-0x67, 0x6A-0x9F keep the body layout. Nothing uses them after the node is cleared. */
@@ -94,11 +80,11 @@ typedef struct BoundedMovementObject {
 /* advance_object_bounded_movement_phases.c */
 void advance_object_bounded_movement_phases(BoundedMovementObject *object, ObjectPosition *position);
 
-/* advance_object_spawning_displays_high.c */
-void update_spawn_controller(MoleGameController *controller);
+/* update_spawn_controller.c */
+void update_mole_game_controller(MoleGameController *controller);
 
 /* apply_minigame_object_tint.c */
-void apply_minigame_object_tint(struct IndicatorChild *indicator, ObjectPosition *position, SpriteFrameState *render_state);
+void update_slot_pay_line_indicator_sprite(struct IndicatorChild *indicator, ObjectPosition *position, SpriteFrameState *render_state);
 
 /* create_gym_mesh_object.c */
 void create_gym_mesh_object(ObjectPosition *position, s32 mesh_index, void (*update)(), struct GymState *parent);
@@ -113,17 +99,17 @@ void create_menu_line_object(TownCollectionPanelUpdate update, const struct Menu
 void refresh_mogura_counter_text(TextGlyphBody *counter_text);
 
 /* fade_linked_object_color.c */
-void fade_linked_object_color(struct MenuLineBody *fade);
+void fade_keima_panel_when_menu_closes(struct MenuLineBody *fade);
 
 /* retire_node_when_value_clears.c */
-void retire_node_when_value_clears(TextGlyphBody *sprite_object);
+void remove_gym_text_when_gym_state_clears(TextGlyphBody *sprite_object);
 
 /* update_gym_score_object.c */
 void update_gym_score_object(struct GymScoreObject *obj, ObjectPosition *motion);
 
 /* update_object_movement_proximity_reactions.c */
 struct TakoProjectileBody;
-void update_object_movement_proximity_reactions(struct TakoProjectileBody *projectile, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_tako_shot(struct TakoProjectileBody *projectile, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 extern SpritePartCommand proximity_reaction_negative_y_sprite_source[];
 extern SpritePartCommand proximity_reaction_positive_y_sprite_source[];

@@ -8,7 +8,7 @@
 #include "town/system.h"
 
 /* Store and count a zero-terminated entry list, then initialize the output with a selected entry. */
-void initialize_object_entries(TownObjectRecord *object, SpriteFrameState *sprite, void **entries) {
+void set_direction_animations(TownObjectRecord *object, SpriteFrameState *sprite, void **entries) {
     void **entry_end;
     s16 entry_count;
 
@@ -22,6 +22,6 @@ void initialize_object_entries(TownObjectRecord *object, SpriteFrameState *sprit
         } while (*entry_end != 0);
     }
     object->direction_count = entry_count;
-    clear_object_status_and_dispatch_target(object, sprite, object->direction_animations[quantize_heading_to_sector(object->heading, entry_count)], 0);
+    clear_animation_hold_and_select_sprite_frame(object, sprite, object->direction_animations[quantize_heading_to_sector(object->heading, entry_count)], 0);
     sprite->frame_ticks = 0;
 }

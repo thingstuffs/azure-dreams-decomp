@@ -7,9 +7,10 @@
 
 
 
-/* Returns data selected by kind and the current global index. */
-void *select_mode_response_by_kind(s32 unused_0, s32 unused_1, s32 person_id) {
-    void *data = 0;
+/* Returns a restaurant response for Patty, Ghosh or the player, else NULL; Patty's and the player's depend on the
+ * dispatch mode. */
+u8 *select_mode_response_by_kind(s32 unused_0, s32 unused_1, s32 person_id) {
+    u8 *data = 0;
 
     if (person_id == TOWN_PERSON_PATTY) {
         data = select_fallback_when_below_threshold(restaurant_mode_response_pointers[scene_dispatch_mode_index]);

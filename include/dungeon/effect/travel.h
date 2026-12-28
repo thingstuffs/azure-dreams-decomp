@@ -12,8 +12,9 @@
 
 /* Target-tracking work passed at node +0x20 to update_deamirror_spell. The signed
  * packed tile pairs are compared together when the effect crosses a tile. */
-/* UNION: update_deomirror_spell and update_deamirror_spell store the tile x and y bytes of the
- * current tile and then compare the previous and current tiles as one packed halfword. */
+/* UNION: update_deomirror_spell and update_deamirror_spell store the tile x and y bytes of the current tile and then
+ * compare the previous and current tiles: update_deamirror_spell as one packed halfword, update_deomirror_spell as x
+ * and y apart. */
 typedef union TrackingTilePair {
     s16 packed;
     struct { s8 x; s8 y; } tile;
@@ -64,7 +65,7 @@ typedef struct BrighteningFollowerEffectBody {
     u8 pad_04[0x6];
     s16 state;
     u8 pad_0C[0x10];
-    u16 particle_count;
+    u16 burst_count;
 } BrighteningFollowerEffectBody;
 
 /* The spark burst advances its sprite on every other update. */
@@ -84,14 +85,14 @@ typedef struct RisingFadingEmitterBody {
     s16 frame_count;
     s16 initial_delay;
     u8 pad_20[0x4];
-    s16 effect_value;
+    s16 direction_index;
 } RisingFadingEmitterBody;
 
 void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, SpriteFrameState *part);
 
 void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, SpriteFrameState *part);
 
-void advance_rising_fading_emitter(RisingFadingEmitterBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void advance_falling_fading_emitter(RisingFadingEmitterBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 /* Functions and data declared for other files. */
 #include "shared/dungeon_moving_views.h"
@@ -104,7 +105,7 @@ extern u8 warp_follower_ellipse_first_pass_parameters[12];
 extern u8 warp_follower_ellipse_second_pass_parameters[12];
 extern SpritePartCommand warp_follower_sprite_source[1];
 extern u8 warp_phase_ellipse_parameters[9];
-extern s8 warp_piece_attachment_kinds[];
+extern s8 warp_piece_effect_frames[];
 extern u8 warp_piece_link_parents[];
 extern SpritePartCommand warp_scatter_sprite_source[1];
 extern u8 condition_projectile_ellipse_parameters[];
@@ -127,7 +128,7 @@ typedef struct WarpTrailMotion {
     u8 pad32[2];
     s16 effect_timer;
     u8 pad36[2];
-    s16 phase;
+    s16 segment_index;
 } WarpTrailMotion;
 
 

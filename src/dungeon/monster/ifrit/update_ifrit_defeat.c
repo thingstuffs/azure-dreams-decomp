@@ -80,8 +80,8 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             break;
         }
-        if (entity->flags14 & ACTOR_PARTY_MEMBER) {
-            if (!(entity->flags14 & ACTOR_STAND_IN)) {
+        if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
+            if (!(entity->creature.property_flags & ACTOR_STAND_IN)) {
                 announce_familiar_defeat(entity);
             }
         }
@@ -95,7 +95,7 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
         center.x = rect.x + (rect.w >> 1);
         center.y = rect.y + (rect.h >> 1);
         draw_transformed_sprite_with_clip_rect(body, &rect, &center, 1, 0);
-        entity->flags1C |= ACTOR_NO_STATUS_TINT;
+        entity->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         sprite->tpage_abr = BLEND_ADD_QUARTER;
         sprite->color.word = 0xC0C0C0;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -107,7 +107,7 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
             break;
         }
         register_node(node, render_linked_textured_strips);
-        node->update_callback = advance_effect_with_gravity;
+        node->update_callback = update_ifrit_strip_peak_and_pinch;
         strip = NODE_BODY(node);
         strip->origin.vx = position->x.w.i;
         strip->origin.vy = position->y.w.i;
@@ -119,7 +119,7 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
         strip->pinch_offset.v = 0;
         break;
     case IFRIT_DEFEAT_FADE_OUT:
-        entity->flags1C |= ACTOR_NO_STATUS_TINT;
+        entity->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         sprite->color.word -= 0x101010;
         if (sprite->color.c.r <= 0x10) {
             body->action_timer = 10;
@@ -132,12 +132,12 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
             break;
         }
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
-            *(u32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
         }
         distribute_experience_and_report_gains(entity);
         detach_record_and_update_slot_state(entity);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-                                              (entity->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK
+                                              (entity->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK
                                                                                    : TILE_OTHER_SIDE_COUNT_MASK);
         unlink_entity_node(entity);
         NODE_MARK_REMOVE(entity);

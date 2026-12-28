@@ -16,21 +16,21 @@ struct ObjectNodeHeader;
 
 
 /* Leave the map screen and release the two attached objects. */
-void leave_map_screen_and_release_objects(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
+void end_ghosh_scene_and_relink_familiars(void)
 {
     s32 i;
     ActorRecord *object;
     ActorRecord *actor;
 
     actor = NODE_BODY(ghosh_actor_node);
-    actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     dungeon_floor_flags &= ~FLOOR_PLAYER_SURVIVES;
     GAME_STATE->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
-    reset_timed_sequence_data();
+    restore_action_log_data_pointer();
     func_8016E264();
 
     for (i = 0; i < 2; i++) {
-        object = dungeon_actor_ring_anchor->tail.player.familiars[i];
+        object = dungeon_player_actor->tail.player.familiars[i];
         if (object != 0) {
             insert_node_before_primary_actor(NODE_HEADER(object));
         }

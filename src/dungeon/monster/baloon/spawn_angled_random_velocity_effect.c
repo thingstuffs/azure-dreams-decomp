@@ -50,7 +50,7 @@ void spawn_angled_random_velocity_effect(ObjectNodeHeader *parent, u32 angle, s3
         base->angle = angle;
         base->life = 0xC;
         base->initial_life = 0xC;
-        register_node(effect, queue_projected_mesh_points_and_texture_packets);
+        register_node(effect, queue_projected_points_with_additive_blend);
         base->initial.word = effect_param;
         base->display.word = effect_param;
     }

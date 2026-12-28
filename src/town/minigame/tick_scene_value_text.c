@@ -6,14 +6,15 @@
 #include "shared/object_node.h"
 
 
-/* Displays a timed message and signals completion when its owner is ready. */
+/* Snowball round score text: keeps the number formatted, shows it after its delay and marks it for removal when the
+ * game is finished. */
 void tick_scene_value_text(TextGlyphBody *message)
 {
     TownCollectionSequence *owner;
 
     owner = message->owner;
     format_decimal_field_space_padded(
-        *message->value,
+        *message->number,
         strlen(message->text),
         message->text);
 

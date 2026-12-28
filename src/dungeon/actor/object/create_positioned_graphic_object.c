@@ -10,8 +10,8 @@
 #include "dungeon/actor/positioned_graphic_effect.h"
 #include "dungeon/globals.h"
 
-/* Creates an object with the given position, graphic index, and state value. */
-void *create_positioned_graphic_object(s16 x, s16 y, s16 z, s16 graphic_index, s32 state_value) {
+/* Creates an object with the given position, graphic index, and target. */
+void *create_positioned_graphic_object(s16 x, s16 y, s16 z, s16 graphic_index, ActorRecord *target) {
     SpriteFrameState *graphics;
     ObjectNodeHeader *object;
     ObjectPosition *position;
@@ -31,7 +31,7 @@ void *create_positioned_graphic_object(s16 x, s16 y, s16 z, s16 graphic_index, s
         graphics->tpage_abr = BLEND_ADD;
         graphics->flags = graphics->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         state = NODE_BODY(object);
-        state->target = state_value;
+        state->target = target;
         state->frames_left = 0x1C;
     }
     return object;

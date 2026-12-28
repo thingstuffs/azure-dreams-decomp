@@ -8,7 +8,7 @@ extern u8 cyclone_fade_direction_frames[8];
 extern u8 cyclone_move_direction_frames[8];
 
 extern u8 cyclone_attack_frames[];
-extern u8 cyclone_frame_set_1[];
+extern u8 cyclone_wake_direction_frames[];
 
 #include "shared/entity.h"
 extern ActorActionHandler cyclone_callbacks[];

@@ -17,18 +17,18 @@ static inline s32 wrap_angle(s32 angle) {
 }
 
 /* Draws a shaded, textured cylindrical wall using 16 quads. */
-s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, MovingPosition *center, s32 unused_value, s16 rotation,
+s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, ObjectPosition *center, SpriteFrameState *unused_sprite, s16 rotation,
                   s32 height, s16 radius, u8 blend_mode, u8 brightness)
 {
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
-    s32 edge_z;
+    s16 edge_z;
     s16 segment;
     GameWork *game = &g_game_work;
 
     scratch->ordering_table = &game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
-    edge_z = center->z - height + 1;
+    edge_z = center->z.w.i - height + 1;
     scratch->vertices[0].vz = scratch->vertices[1].vz = edge_z;
-    edge_z = center->z;
+    edge_z = center->z.w.i;
     scratch->vertices[2].vz = edge_z;
     scratch->vertices[3].vz = edge_z;
 
@@ -83,19 +83,19 @@ s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, MovingPosition *center
         prim->v3 = 0xBF;
         angle = wrap_angle(angle_offset + rotation);
 
-        scratch->vertices[2].vx = center->x +
+        scratch->vertices[2].vx = center->x.w.i +
             ((rsin(angle) >> 4) * radius >> 8);
         scratch->vertices[0].vx = scratch->vertices[2].vx;
 
-        scratch->vertices[3].vx = center->x +
+        scratch->vertices[3].vx = center->x.w.i +
             ((rsin((((segment + 1) % 16) * 0x100 + rotation) % 0x1000) >> 4) * radius >> 8);
         scratch->vertices[1].vx = scratch->vertices[3].vx;
 
-        scratch->vertices[2].vy = center->y +
+        scratch->vertices[2].vy = center->y.w.i +
             ((rcos(angle) >> 4) * radius >> 8);
         scratch->vertices[0].vy = scratch->vertices[2].vy;
 
-        scratch->vertices[3].vy = center->y +
+        scratch->vertices[3].vy = center->y.w.i +
             ((rcos((((segment + 1) % 16) * 0x100 + rotation) % 0x1000) >> 4) * radius >> 8);
         scratch->vertices[1].vy = scratch->vertices[3].vy;
 

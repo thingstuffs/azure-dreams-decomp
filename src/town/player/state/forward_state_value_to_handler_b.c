@@ -3,7 +3,7 @@ struct TownPlayerRecord;
 #include "town/player.h"
 #include "town/player/state.h"
 
-/* Forward the state and value to initialize_target_and_handler_table. */
+/* Forward the state and value to stop_player_and_schedule_mode_dispatch. */
 void forward_state_value_to_handler_b(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
-    initialize_target_and_handler_table(player, position, sprite);
+    stop_player_and_schedule_mode_dispatch(player, position, sprite);
 }

@@ -17,7 +17,7 @@
  * Tests the entry halfword against the direction selector: below two for 0, equal to two for 1, or
  * zero for 2; other selectors fail.
  */
-static __inline__ u8 direction_matches(DungeonRoomEntry *room, u8 direction) {
+static __inline__ u8 entry_kind_matches_route_kind(DungeonRoomEntry *room, u8 direction) {
     u8 match = 0;
     switch (direction) {
     case 0:
@@ -51,12 +51,12 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
         s16 d;
         s8 n;
 
-        b72 = (u8)actor->target_tile_x;
-        b73 = (u8)actor->target_tile_y;
+        b72 = (u8)actor->creature.target_tile_x;
+        b73 = (u8)actor->creature.target_tile_y;
         if (!(((b72 | b73) != 0) && (sprite->room_index == (s16)kind))) {
-            actor->target_tile_y = 0;
-            actor->target_tile_x = 0;
-            actor->route_entry_kind = 0;
+            actor->creature.target_tile_y = 0;
+            actor->creature.target_tile_x = 0;
+            actor->creature.route_entry_kind = 0;
             sprite->movement_index = 0xFF;
             s1 = get_active_room_entries(sprite->room_index);
             if (s1 != 0) {
@@ -64,7 +64,7 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
                 for (i = 0; i < count; i++) {
                     if (s1[i].x != 0 && abs(sprite->tile_x - s1[i].x) < 2 && abs(sprite->tile_y - s1[i].y) < 2) {
                         sprite->movement_index = i;
-                        actor->route_entry_kind = s1[i].kind;
+                        actor->creature.route_entry_kind = s1[i].kind;
                         break;
                     }
                 }
@@ -76,7 +76,7 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
                         s0 = mod;
                         if (s1[mod].x != 0) {
                             if (sprite->movement_index != mod) {
-                                match = direction_matches(&s1[mod], actor->route_entry_kind);
+                                match = entry_kind_matches_route_kind(&s1[mod], actor->creature.route_entry_kind);
                                 if (match) {
                                     goto L_BCB8;
                                 }
@@ -102,7 +102,7 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
                         s0 = mod;
                         if (s1[mod].x != 0) {
                             if (sprite->movement_index != mod) {
-                                match = direction_matches(&s1[mod], actor->route_entry_kind);
+                                match = entry_kind_matches_route_kind(&s1[mod], actor->creature.route_entry_kind);
                                 if (match) {
                                     goto L_BCB8;
                                 }
@@ -116,7 +116,7 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
             return 0;
         }
 
-        d = ((actor->facing >> DIRECTION_SHIFT) - 4) & DIRECTION_MASK;
+        d = ((actor->creature.facing >> DIRECTION_SHIFT) - 4) & DIRECTION_MASK;
         /* BYTES: Clearing the eight flags by byte or by library call changes the compiled unit. */
         *(s32 *)&bitmap[0] = 0;
         /* BYTES: Clearing the eight flags by byte or by library call changes the compiled unit. */
@@ -124,13 +124,13 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
         bitmap[d] = 1;
         bitmap[(d + 1) & DIRECTION_MASK] = 1;
         bitmap[(d - 1) & DIRECTION_MASK] = 1;
-        angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, actor->target_tile_x, actor->target_tile_y,
+        angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, actor->creature.target_tile_x, actor->creature.target_tile_y,
             out) & ANGLE_MASK;
         d = ((angle >> DIRECTION_SHIFT) - 4) & DIRECTION_MASK;
         bitmap[d] = 1;
         bitmap[(d + 1) & DIRECTION_MASK] = 1;
         bitmap[(d - 1) & DIRECTION_MASK] = 1;
-        for (i = 0; i < 8; i++) {
+        for (i = 0; i < DIRECTION_COUNT; i++) {
             if (*out & 2) {
                 d = ((angle - actor_turn_angle_offsets[i]) >> DIRECTION_SHIFT) & DIRECTION_MASK;
                 n = d;
@@ -140,8 +140,8 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
             }
             if (bitmap[n] == 0) {
                 if (sample_terrain_surface_height(direction_x_offsets[n] + tile_origin(sprite->tile_x),
-                    direction_y_offsets[n] + tile_origin(sprite->tile_y), actor->ground_height - HEIGHT_STEP) < TERRAIN_NO_FLOOR) {
-                    actor->facing = d << DIRECTION_SHIFT;
+                    direction_y_offsets[n] + tile_origin(sprite->tile_y), actor->creature.ground_height - HEIGHT_STEP) < TERRAIN_NO_FLOOR) {
+                    actor->creature.facing = d << DIRECTION_SHIFT;
                     return 0;
                 }
             }
@@ -149,20 +149,20 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
         return 0;
 
 L_BCB8:
-        actor->target_tile_x = s1[s0].x;
-        actor->target_tile_y = s1[s0].y;
-        actor->route_entry_kind = s1[s0].kind;
-        actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, actor->target_tile_x, actor->target_tile_y, out);
+        actor->creature.target_tile_x = s1[s0].x;
+        actor->creature.target_tile_y = s1[s0].y;
+        actor->creature.route_entry_kind = s1[s0].kind;
+        actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, actor->creature.target_tile_x, actor->creature.target_tile_y, out);
         sprite->movement_index = s0;
     } else {
         s32 dir;
 
         sprite->movement_index = 0xFF;
-        dir = FACING_DIRECTION(actor->facing - actor_turn_angle_offsets[1]);
+        dir = FACING_DIRECTION(actor->creature.facing - actor_turn_angle_offsets[1]);
         if (sample_terrain_surface_height(direction_x_offsets[dir] + tile_origin(sprite->tile_x),
             direction_y_offsets[dir] + tile_origin(sprite->tile_y),
-                actor->ground_height - HEIGHT_STEP) < TERRAIN_NO_FLOOR) {
-            actor->facing = dir << DIRECTION_SHIFT;
+                actor->creature.ground_height - HEIGHT_STEP) < TERRAIN_NO_FLOOR) {
+            actor->creature.facing = dir << DIRECTION_SHIFT;
         }
     }
     return 0;

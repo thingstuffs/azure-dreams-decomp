@@ -23,6 +23,12 @@ typedef struct SVECTOR {
     short pad;
 } SVECTOR;
 
+/* Psy-Q short pair: a projected screen point (RotTransPers, RotTransPersN), or a flat direction for ratan2. */
+typedef struct DVECTOR {
+    short vx;
+    short vy;
+} DVECTOR;
+
 /* Psy-Q colour vector: red, green, blue and GPU code bytes (NormalColorCol). */
 typedef struct CVECTOR {
     unsigned char r;

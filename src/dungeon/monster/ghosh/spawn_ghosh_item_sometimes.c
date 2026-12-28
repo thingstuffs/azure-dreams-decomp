@@ -14,7 +14,7 @@
 
 
 
-/* Spawn and initialize an effect at the source position when its mode and status allow it. */
+/* When Ghosh's counter is 1 modulo 4, spawns a hidden Wind Crystal 128 units above Ghosh in half of the calls. */
 void spawn_ghosh_item_sometimes(void) {
     s32 rounded_x;
     s32 rounded_y;
@@ -53,10 +53,10 @@ void spawn_ghosh_item_sometimes(void) {
             effect_state->velocity_x = 0;
             effect_state->velocity_z = 0;
             effect_state->acceleration_z = 0;
-            effect_state->direction = FACING_DIRECTION(source_state->facing);
+            effect_state->direction = FACING_DIRECTION(source_state->creature.facing);
             sprite = effect->sprite;
             sprite->scale_x = sprite->scale_y = ONE;
-            sprite->depth_bias = ghosh_effect_direction_offsets[FACING_DIRECTION(source_state->facing)].y * 6;
+            sprite->depth_bias = ghosh_effect_direction_offsets[FACING_DIRECTION(source_state->creature.facing)].y * 6;
             source_state->tail.scratch.ghosh.unk_AA = 0x4D;
             rounded_x = source_pos->x.w.i;
             effect_state->tile_x = rounded_x / TILE_SIZE;

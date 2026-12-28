@@ -20,7 +20,8 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Advance the actor state, updating directional tables and the shared counter. */
+/* Keep large Beldo down while its MP is zero, still handling pushes, lifts and turns, then return to multi-form
+ * control. */
 void wait_multi_form_actor_mp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     SpriteFrameState *object;   /* UNRESOLVED C shape (pin): removing it changes the whole function shape; the source shape that makes it unnecessary has not been found */
 
@@ -38,9 +39,9 @@ void wait_multi_form_actor_mp(ActorRecord *body, ObjectPosition *position, Sprit
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         kind = body->tail.scratch.beldo_large.pose;
         if (kind == 0xE || (kind < 0xF ? kind == 0xD : kind == 0xF)) {
-            sprite->frameTable = beldo_large_frame_set_4;
-            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
-            select_sprite_entry(sprite, beldo_large_frame_set_4[direction_index & DIRECTION_MASK], 0);
+            sprite->frameTable = beldo_large_sleep_direction_frames;
+            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            select_sprite_entry(sprite, beldo_large_sleep_direction_frames[direction_index & DIRECTION_MASK], 0);
         }
         body->action_phase++;
         return;
@@ -48,18 +49,18 @@ void wait_multi_form_actor_mp(ActorRecord *body, ObjectPosition *position, Sprit
         kind = body->tail.scratch.beldo_large.pose;
         if (kind == 0xE || (kind < 0xF ? kind == 0xD : kind == 0xF)) {
             current_table = sprite->frameTable;
-            expected_table = beldo_large_frame_set_4;
+            expected_table = beldo_large_sleep_direction_frames;
             if (current_table != expected_table) {
                 sprite->frameTable = expected_table;
-                direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+                direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
                 select_sprite_entry(sprite, expected_table[direction_index & DIRECTION_MASK], 0);
             }
         }
         object = sprite;
-        if (actor->mp != 0) {
+        if (actor->creature.mp != 0) {
             kind = body->tail.scratch.beldo_large.pose;
             if (kind == 0xE || (kind < 0xF ? kind == 0xD : kind == 0xF)) {
-                SELECT_VIEW_FRAMES(object, beldo_large_frame_set_7, actor->facing);
+                SELECT_VIEW_FRAMES(object, beldo_large_wake_direction_frames, actor->creature.facing);
             }
             g_dungeon_status.activity_counts.parts.pending_action_count++;
             body->action_phase++;
@@ -68,40 +69,40 @@ void wait_multi_form_actor_mp(ActorRecord *body, ObjectPosition *position, Sprit
         if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
             return;
         }
-        if (actor->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(body, position, object, 0) != 0) {
+        if (actor->creature.hp_delta != 0) {
+            if (apply_healing_or_begin_recoil(body, position, object, 0) != 0) {
                 return;
             }
         }
         if (has_pending_actor_or_turn_action(actor) != 0) {
             return;
         }
-        actor_flags = actor->flags1C;
+        actor_flags = actor->creature.state_flags;
         if (actor_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(body, position, object, actor);
             return;
         }
         if (actor_flags & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(body, position, object, actor);
+            begin_carried_actor_state(body, position, object, actor);
             update_multi_form_actor_movement(body, position, object, actor);
             return;
         }
-        if (actor->pending_turn_updates == 0) {
+        if (actor->creature.pending_turn_updates == 0) {
             return;
         }
         if (has_pending_actor_or_turn_action(actor) != 0) {
-            if (check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+            if (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
         update_actor_status_and_mp(actor);
         on_actor_status_updated(actor);
-        if (actor->mp == 0) {
+        if (actor->creature.mp == 0) {
             return;
         }
         kind = body->tail.scratch.beldo_large.pose;
         if (kind == 0xE || (kind < 0xF ? kind == 0xD : kind == 0xF)) {
-            SELECT_VIEW_FRAMES(object, beldo_large_frame_set_7, actor->facing);
+            SELECT_VIEW_FRAMES(object, beldo_large_wake_direction_frames, actor->creature.facing);
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         body->action_phase++;

@@ -9,7 +9,7 @@
 #include "shared/object_node.h"
 
 /* Selects the response by the target region of the player, the first visit, and the flag of the object set. */
-u8 *select_scene_result_address(SceneObjectSet *set, s32 unused, s32 unused_entry_index) {
+u8 *select_theater_response_by_region_and_visit(SceneObjectSet *set, s32 unused, s32 unused_entry_index) {
     const TownFlagDependency *pos;
 
     if (is_player_in_target_region() != 0) {
@@ -17,7 +17,7 @@ u8 *select_scene_result_address(SceneObjectSet *set, s32 unused, s32 unused_entr
     }
 
     pos = set->flag_dependencies;
-    update_dependent_entry_ids(pos->source_flag, pos->clear_flag, pos->target_flag);
+    update_dependent_script_flags(pos->source_flag, pos->repeat_flag, pos->target_flag);
 
     if (get_script_flag_mask(F_sbs11_pad30) == 0) {
         set_script_flag_bit(F_sbs11_pad30);
@@ -25,7 +25,7 @@ u8 *select_scene_result_address(SceneObjectSet *set, s32 unused, s32 unused_entr
     }
 
     pos = set->flag_dependencies;
-    if (get_script_flag_mask(pos->clear_flag) == 0) {
+    if (get_script_flag_mask(pos->repeat_flag) == 0) {
         return theater_position_flag_clear_response;
     }
 

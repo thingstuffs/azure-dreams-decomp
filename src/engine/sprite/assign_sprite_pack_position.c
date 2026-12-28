@@ -2,43 +2,43 @@
 
 #include "engine/sprite.h"
 
-static u16 shared_scroll_frame_id;
-u16 sprite_pack_row_cursor = 0;
-u16 sprite_pack_column_cursor = 0;
-u16 sprite_pack_max_row_step = 0;
+static u16 sprite_pack_frame_id;
+u16 sprite_pack_x_cursor = 0;
+u16 sprite_pack_y_cursor = 0;
+u16 sprite_pack_max_x_step = 0;
 /* Assigns sprite packing coordinates and advances shared cursors, wrapping at 32 and 256. */
 void assign_sprite_pack_position(SpritePackTile *tile, struct SpriteBundle *unused_image)
 {
     s32 row_step;
     s32 col_step;
 
-    if (g_game_work.frame_counter != shared_scroll_frame_id) {
-        sprite_pack_max_row_step = 0;
-        sprite_pack_column_cursor = 0;
-        sprite_pack_row_cursor = 0;
-        shared_scroll_frame_id = g_game_work.frame_counter;
+    if (g_game_work.frame_counter != sprite_pack_frame_id) {
+        sprite_pack_max_x_step = 0;
+        sprite_pack_y_cursor = 0;
+        sprite_pack_x_cursor = 0;
+        sprite_pack_frame_id = g_game_work.frame_counter;
     }
 
     row_step = (tile->width_minus_one + 1) >> 1;
     col_step = tile->height_minus_one + 1;
 
-    if (sprite_pack_column_cursor + col_step >= 0x100) {
-        sprite_pack_row_cursor += sprite_pack_max_row_step;
-        sprite_pack_column_cursor = 0;
+    if (sprite_pack_y_cursor + col_step >= 0x100) {
+        sprite_pack_x_cursor += sprite_pack_max_x_step;
+        sprite_pack_y_cursor = 0;
     }
 
-    if (sprite_pack_row_cursor + row_step >= 0x20) {
-        sprite_pack_row_cursor = 0;
-        sprite_pack_column_cursor = 0;
-        sprite_pack_max_row_step = 0;
+    if (sprite_pack_x_cursor + row_step >= 0x20) {
+        sprite_pack_x_cursor = 0;
+        sprite_pack_y_cursor = 0;
+        sprite_pack_max_x_step = 0;
     }
 
-    tile->image_x = sprite_pack_row_cursor << 1;
-    tile->image_y = sprite_pack_column_cursor;
+    tile->image_x = sprite_pack_x_cursor << 1;
+    tile->image_y = sprite_pack_y_cursor;
 
-    if (sprite_pack_max_row_step < row_step) {
-        sprite_pack_max_row_step = row_step;
+    if (sprite_pack_max_x_step < row_step) {
+        sprite_pack_max_x_step = row_step;
     }
 
-    sprite_pack_column_cursor += col_step;
+    sprite_pack_y_cursor += col_step;
 }

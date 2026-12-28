@@ -33,9 +33,9 @@ s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *event, s16 mo
     s32 slot_index;
     ActorAbility *slot;
 
-    if (target == dungeon_actor_ring_anchor) {
+    if (target == dungeon_player_actor) {
         ((PlayerRecord *)target)->pending_item_action = event;
-        begin_deferred_item_action(target, &view_reference_entity, &reference_tile_object, target);
+        begin_player_eating(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
     if ((u32)target < KSEG1_BASE) {
@@ -44,44 +44,44 @@ s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *event, s16 mo
         s32 effect_code;
         s32 event_type;
 
-        display_item_status_message(target, event, mode);
-        if (feed_actor_restore_mp(target, (entity_action_selectors[target->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+        show_item_feeding_or_hit_message(target, event, mode);
+        if (feed_actor_restore_mp(target, (species_feed_gains[target->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(target, event);
             return 1;
         }
-        target->flags14 &= ~ACTOR_ELEMENT_MASK;
-        target->flags1C &= ~ACTOR_ELEMENT_MASK;
+        target->creature.property_flags &= ~ACTOR_ELEMENT_MASK;
+        target->creature.state_flags &= ~ACTOR_ELEMENT_MASK;
         event_type = event->subtype;
         if (event_type == ITEM_LIGHT_SEED) {
             message = genus_change_fire_text;
             effect_target = NODE_HEADER(target);
             color_mask = 0xF0;
             effect_code = 0x81C;
-            target->flags14 |= ACTOR_ELEMENT_FIRE;
-            target->flags1C |= ACTOR_ELEMENT_FIRE;
+            target->creature.property_flags |= ACTOR_ELEMENT_FIRE;
+            target->creature.state_flags |= ACTOR_ELEMENT_FIRE;
         } else if (event_type == ITEM_SEA_SEED) {
             message = genus_change_water_text;
             effect_target = NODE_HEADER(target);
             color_mask = 0xF00000;
             effect_code = 0x81C;
-            target->flags14 |= ACTOR_ELEMENT_WATER;
-            target->flags1C |= ACTOR_ELEMENT_WATER;
+            target->creature.property_flags |= ACTOR_ELEMENT_WATER;
+            target->creature.state_flags |= ACTOR_ELEMENT_WATER;
         } else {
             message = genus_change_text;
             effect_target = NODE_HEADER(target);
             color_mask = 0xF000;
             effect_code = 0x81C;
-            target->flags14 |= ACTOR_ELEMENT_WIND;
-            target->flags1C |= ACTOR_ELEMENT_WIND;
+            target->creature.property_flags |= ACTOR_ELEMENT_WIND;
+            target->creature.state_flags |= ACTOR_ELEMENT_WIND;
         }
         create_colored_effect_with_sound(effect_target, color_mask, effect_code);
-        update_owner_class_bits(target);
+        set_monster_sprite_clut_by_class(target);
 
-        slot = target->abilities;
+        slot = target->creature.abilities;
         for (slot_index = 0; slot_index < 3; slot_index++, slot++) {
             if (slot->id != 0) {
                 s32 item = slot->id;
-                s32 flags = target->flags14;
+                s32 flags = target->creature.property_flags;
 
                 if (((spell_definitions[item].element_flags & ACTOR_ELEMENT_MASK) & flags) == 0) {
                     if (flags & ACTOR_ELEMENT_FIRE) {
@@ -95,7 +95,7 @@ s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *event, s16 mo
             }
         }
 
-        if (target->flags14 & ACTOR_PARTY_MEMBER) {
+        if (target->creature.property_flags & ACTOR_PARTY_MEMBER) {
             u8 *message_start;
             message_end = get_unused_text_buffer();
             message_start = message_end;

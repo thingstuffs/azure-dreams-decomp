@@ -16,21 +16,21 @@ struct ObjectNodeHeader;
 
 
 /* Resets the encounter actor action, sets its transition status, and relinks up to two attached objects. */
-void prepare_multi_form_actor_transition(s32 unused0, s32 unused1, s32 unused2, s32 unused3) {
+void end_beldo_script_and_speed_up_beldo(void) {
     s32 i;
     ActorRecord *body;
     ActorRecord *item;
     i = 0;
-    body = NODE_BODY(beldo_actor_nodes);
-    body->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    body = NODE_BODY(beldo_actor_node);
+    body->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     GAME_STATE->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
-    reset_timed_sequence_data();
+    restore_action_log_data_pointer();
     body->tail.scratch.beldo_large.script_active = 0;
     body->tail.scratch.beldo_large.state = 1;
     set_or_clear_actor_status_slot(body, STATUS_SPEED, 1);
     body->tail.scratch.beldo_large.action_delay = 2;
     do {
-        item = dungeon_actor_ring_anchor->tail.player.familiars[i];
+        item = dungeon_player_actor->tail.player.familiars[i];
         if (item != 0) {
             insert_node_before_primary_actor(NODE_HEADER(item));
         }

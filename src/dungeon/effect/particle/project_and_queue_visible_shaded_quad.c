@@ -31,6 +31,7 @@
 #include "shared/entity_objects.h"
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
+#include "sdk/rand.h"
 
 void (* const dungeon_1990800_entry)(FadingSpriteSequenceBody *, ObjectPosition *, SpriteFrameState *) = update_blizzard_sword_spell;
 
@@ -166,12 +167,8 @@ s32 draw_linked_records_zero_depth_bias(FadingSequenceChildBody *quad, ObjectPos
 /* The effect point's record (the object header precedes it). */
 
 
-/*
- * Projects a colored point and links its drawing packets into the ordering table.
- *
- * Shaded point primitive (code 0x6A, 3 words).
- */
-s32 project_scaled_colored_point(RisingPointEffectBody *body, ObjectPosition *position)
+/* Draws a chain of points as single additive pixels, each in its own colour scaled by its scale over its scale_max. */
+s32 project_scaled_colored_point(RisingPointEffectBody *body, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
     GpuContext **state_ptr;
     SpriteQuadScratch *scratch;
@@ -227,8 +224,9 @@ s32 project_scaled_colored_point(RisingPointEffectBody *body, ObjectPosition *po
 
 /* Complete callable clone in selector 59. */
 
-/* Adjust height conditionally and set flags when the countdown reaches zero or below. */
-void advance_rising_quad_countdown(RisingPointEffectBody *body, ObjectPosition *position)
+/* Moves a fading point of light by its height step while it is above the ground, and removes it once its brightness
+ * is used up. */
+void fall_and_fade_quad_point(RisingPointEffectBody *body, ObjectPosition *position)
 {
     fading_quad_effect_updated = 1;
     if (position->z.w.i <
@@ -247,10 +245,8 @@ void advance_rising_quad_countdown(RisingPointEffectBody *body, ObjectPosition *
 
 /* Position block (three 4-byte slots, only the second halfword of each is used). */
 
-extern s32 rand();
-
 /* Spawn and initialize an effect at a randomly offset position relative to the source. */
-void spawn_jittered_rising_quad(
+void spawn_falling_quad_point(
     ObjectNodeHeader *parent,
     s32 direction,
     s32 property_28,
@@ -266,7 +262,7 @@ void spawn_jittered_rising_quad(
 
     effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (effect != NULL) {
-        effect->update_callback = advance_rising_quad_countdown;
+        effect->update_callback = fall_and_fade_quad_point;
         jitter = rand() & 0x1F;
         effect_pos = parent->position->x.w.i + jitter;
         effect_pos += x_offset - 0x10;
@@ -423,13 +419,9 @@ void pulse_timed_visual_brightness(FadingSequenceChildBody *effect, ObjectPositi
 struct Dst;
 struct Elem;
 
-s32 rand();
-
 /* Creates a sprite object with randomized offsets from the source position. */
 void create_fading_jittered_sprite(FadingSpriteSequenceBody *sequence, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, s16 base_x, s16 base_y, s16 base_z) {
-    s32 random_value;
     SpriteFrameState *sprite;
-    SpriteFrameState *render_sprite;
     ObjectPosition *position;
     ObjectNodeHeader *object;
     QuarterColorFadeBody *object_data;
@@ -452,23 +444,18 @@ void create_fading_jittered_sprite(FadingSpriteSequenceBody *sequence, ObjectPos
         position->x.w.i += sequence->origin_x;
         position->y.w.i += sequence->origin_y;
         position->z.w.i += sequence->origin_z;
-        random_value = rand(sprite);
-        position->x.w.i = position->x.w.i + ((random_value & 0xF) - 7);
-        random_value = rand();
-        position->y.w.i = position->y.w.i + ((random_value & 0xF) - 7);
-        random_value = rand();
+        position->x.w.i += (rand() & 0xF) - 7;
+        position->y.w.i += (rand() & 0xF) - 7;
+        position->z.w.i += (rand() & 0xF) - 7;
         position->velocity_z.v = WORLD_UNITS(2);
-        position->z.w.i = position->z.w.i + ((random_value & 0xF) - 7);
-        render_sprite = object->sprite;
-        render_sprite->scale_x = render_sprite->scale_y = ONE;
-        render_sprite->color.c.r = render_sprite->color.c.g = render_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        render_sprite->clut = CLUT_ID(224, 503);
-        render_sprite->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(render_sprite, fading_sprite_entries, 0);
+        sprite = object->sprite;
+        sprite->scale_x = sprite->scale_y = ONE;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+        sprite->clut = CLUT_ID(224, 503);
+        sprite->flags |= SPRITE_OWN_CLUT;
+        select_record_entry_and_value(sprite, fading_sprite_entries, 0);
     }
 }
-
-s32 rand();
 
 /* Creates an effect at a randomized offset from the origin and initializes its rendering data. */
 void create_origin_following_fade_sprite(FadingSpriteSequenceBody *unused_0, ObjectPosition *origin, SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z) {
@@ -524,14 +511,12 @@ void create_origin_following_fade_sprite(FadingSpriteSequenceBody *unused_0, Obj
 
 
 
-extern s32 rand(void);
-
 /* spell.phase of the spell. */
 enum FadingSequencePhase {
-    FADING_SEQUENCE_BEGIN = 0, /* set up */
+    FADING_SEQUENCE_BEGIN = 0,
     FADING_SEQUENCE_WAIT_RELEASE = 1, /* wait until the caster lets the spell go */
     FADING_SEQUENCE_CAST = 2, /* create the parts of the effect in 33 ticks */
-    FADING_SEQUENCE_RISE = 3, /* let sprites rise at the target, wait 17 ticks; with the player off screen go on at once */
+    FADING_SEQUENCE_RISE = 3, /* create sprites that fade in place at the target, wait 17 ticks; with the player off screen go on at once */
     FADING_SEQUENCE_WAIT_PARTS = 4, /* wait until no part is left, then remove */
 };
 
@@ -568,7 +553,7 @@ void update_blizzard_sword_spell(FadingSpriteSequenceBody *effect, ObjectPositio
         effect->countdown = 33;
         player_2->action_data.halves.high--;
         player_2->tail.player.attack_spell_id = effect->spell.spell_id;
-        heading = primary_actor_record->facing;
+        heading = primary_actor_record->creature.facing;
         effect->spell.phase++;
         effect->frame_count = 0;
         effect->direction = FACING_DIRECTION(heading);
@@ -594,7 +579,7 @@ void update_blizzard_sword_spell(FadingSpriteSequenceBody *effect, ObjectPositio
                 reference_tile_object.source, &reference_tile_object,
                 (SVECTOR *)&effect->attachment, 0) != 0) {
                 for (step = 0; step < 2; step++) {
-                    spawn_jittered_rising_quad(NODE_HEADER(primary_actor_record), 0,
+                    spawn_falling_quad_point(NODE_HEADER(primary_actor_record), 0,
                                   0xE04040, (rand() & 0x3F) | 0x40,
                                   effect->attachment.x,
                                   effect->attachment.y,
@@ -862,10 +847,10 @@ void update_blizzard_sword_spell(FadingSpriteSequenceBody *effect, ObjectPositio
         ActorRecord *source_obj;
         ObjectPosition *source_owner;
         if (effect->countdown == 16) {
-            source_obj = primary_actor_record->target;
+            source_obj = primary_actor_record->creature.target;
             if (source_obj != 0) {
                 source_owner = NODE_HEADER(source_obj)->position;
-                for (angle = 0; -entity_height_offsets[source_obj->species] < angle; angle -= 15) {
+                for (angle = 0; -entity_height_offsets[source_obj->creature.species] < angle; angle -= 15) {
                     create_origin_following_fade_sprite(effect, source_owner, context, 0, 0, angle);
                 }
             }

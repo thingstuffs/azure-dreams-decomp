@@ -2,8 +2,8 @@
 #include "town/scene/animation.h"
 #include "town/scene.h"
 
-/* Probably the lever. Waits until the slot machine starts its reels (SLOTS_PULL_LEVER), turns the mesh about X by 0x40 an update for ten
- * updates, then turns it back to zero by 0x18 an update. */
+/* Animates the lever: once the slot machine enters SLOTS_PULL_LEVER, swings the mesh about X for ten updates, then
+ * turns it back to zero. */
 void old_slots_update_start_lever(SlotGaugeBody *gauge, ObjectPosition *position, LitMeshSprite *mesh) {
     s32 state;
 

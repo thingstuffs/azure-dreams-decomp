@@ -56,7 +56,7 @@ s32 card_boot_calc_remaining_8k_blocks(s32 entry_count) {
     return 0xF - total_size;
 }
 
-/* Return whether any record matches text through its terminator or the first 21 bytes. */
+/* Return whether any of the first count records begins with text; at most 21 bytes are compared. */
 s32 card_boot_has_directory_name_prefix(s32 count, const char *text)
 {
     s32 record_index;
@@ -129,7 +129,7 @@ s32 card_boot_format_card_and_wait(s32 card_slot) {
     return status;
 }
 
-/* Builds a string from the selected prefix, a separator, and an indexed suffix. */
+/* Builds the path of a save slot's file from the selected card's path, the file name prefix and the slot's name. */
 void card_boot_build_slot_path(char *dest, s32 suffix_index) {
     const char *const *prefix_ptr;
 

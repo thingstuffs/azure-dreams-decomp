@@ -40,3 +40,7 @@ class ProjectionTests(unittest.TestCase):
     def test_unparsed_text_falls_back_to_whole_input(self):
         text = b'#pragma pack(push, 1)\nextern int unused(void);\n'
         self.assertEqual(D.digest(text), (D.digest(text, clang='missing-clang')[0], False))
+
+
+if __name__ == '__main__':
+    unittest.main()

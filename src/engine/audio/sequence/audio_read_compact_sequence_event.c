@@ -9,7 +9,7 @@
 
 
 /* Processes the next entity command and returns its control flag. */
-s32 audio_read_compact_sequence_event(SequenceTrack *entity)
+s32 play_compact_sequence_event(SequenceTrack *entity)
 {
     s32 command;
     s16 operand;

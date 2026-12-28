@@ -57,7 +57,7 @@ s32 create_directional_sprite_effect(const ObjectPosition *position, s16 angle) 
     return 0;
 }
 
-/* Advance the two coordinates and propagate status flags to the object and global state. */
+/* Animates the sprite effect, moves it in X and Y and flags it for removal once the animation loops or ends. */
 void move_directional_sprite_effect(void *object_data, ObjectPosition *motion, SpriteFrameState *sprite) {
     advance_sprite_animation_and_textures(sprite);
     motion->x.v += motion->velocity_x.v;
@@ -67,7 +67,7 @@ void move_directional_sprite_effect(void *object_data, ObjectPosition *motion, S
     }
 }
 
-/* Waits 60 updates, then processes the record until a reset flag is set. */
+/* Waits 60 updates, plays the sprite animation to its end, selects entry 0 again and repeats. */
 void update_directional_sprite_loop(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     switch (object->phase) {
     case 0:
@@ -91,12 +91,13 @@ void update_directional_sprite_loop(TownObjectRecord *object, ObjectPosition *un
     }
 }
 
-/* Initializes the record and its associated resources. */
+/* Sets up a looping sprite object: its update and draw callbacks, interaction script, first sprite entry and
+ * collider. */
 void init_directional_sprite_loop(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     NODE_HEADER(object)->update_callback = &update_directional_sprite_loop;
     object->state_callback = 0;
     register_node(NODE_HEADER(object), project_sprite_chain);
     object->creation_argument.script = directional_sprite_loop_interaction_script_pointer;
     select_record_entry_and_value(sprite, &town_directional_sprite_entries, 0);
-    init_scene_node_mode_1(&object->collider.head, position, town_map_motion_defaults);
+    init_scene_node_mode_1(&object->collider.head, position, town_map_actor_bounds);
 }

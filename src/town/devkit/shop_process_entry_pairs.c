@@ -9,7 +9,7 @@ void clear_three_flag_pairs(void) {
     s32 pair_index;
 
     for (pair_index = 1; pair_index < 4; pair_index++) {
-        clear_indexed_flag(devkit_shop_flag_pairs[pair_index].source);
-        clear_indexed_flag(devkit_shop_flag_pairs[pair_index].target);
+        clear_indexed_flag(propagation_flag_pairs[pair_index].source);
+        clear_indexed_flag(propagation_flag_pairs[pair_index].target);
     }
 }

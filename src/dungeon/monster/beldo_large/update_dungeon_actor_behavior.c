@@ -19,7 +19,7 @@
 /* Update a staged particle effect, ramping emission and brightness before fading out. */
 /* Brightens the player sprite while ramping particle emission, then emits projectile bursts, restores
  * gray, and ends the action. */
-void update_beldo_particle_burst(EncounterBurstBody *effect) {
+void update_player_breath_burst_against_beldo(EncounterBurstBody *effect) {
     ActorRecord *beldo;
     s16 center[4];
     RECT clip = { 832, 256, 64, 64 };
@@ -48,7 +48,7 @@ void update_beldo_particle_burst(EncounterBurstBody *effect) {
 
     switch (state) {
     case ENCOUNTER_BURST_WAIT:
-        actor = dungeon_actor_ring_anchor;
+        actor = dungeon_player_actor;
         if (actor->action_id != ACTOR_STATE_ATTACK) {
             return;
         }
@@ -56,8 +56,8 @@ void update_beldo_particle_burst(EncounterBurstBody *effect) {
         effect->ticks = 0;
         effect->phase++;
         actor->tail.player.attack_spell_id = SPELL_BREATH;
-        beldo = NODE_BODY(beldo_actor_nodes);
-        beldo->current_defense = 0;
+        beldo = NODE_BODY(beldo_actor_node);
+        beldo->creature.current_defense = 0;
         return;
     case ENCOUNTER_BURST_BRIGHTEN:
         effect->ticks++;
@@ -78,7 +78,7 @@ void update_beldo_particle_burst(EncounterBurstBody *effect) {
         flag_mask = ACTOR_NO_STATUS_TINT;
         particle = &reference_tile_object;
         particle_level = particle->color.c.r;
-        render_state->flags1C |= flag_mask;
+        render_state->creature.state_flags |= flag_mask;
         if (particle_level < 0xFC) {
             shade = particle->color.c.b + 3;
             particle->color.c.r = particle->color.c.g = particle->color.c.b = shade;
@@ -138,10 +138,10 @@ void update_beldo_particle_burst(EncounterBurstBody *effect) {
                 reference_tile_object.color.c.b = shade;
             return;
         }
-        render_flags = render_state->flags1C;
+        render_flags = render_state->creature.state_flags;
         reference_tile_object.color.c.r = reference_tile_object.color.c.g =
             reference_tile_object.color.c.b = COLOR_NEUTRAL_LEVEL;
-        render_state->flags1C = render_flags & ~ACTOR_NO_STATUS_TINT;
+        render_state->creature.state_flags = render_flags & ~ACTOR_NO_STATUS_TINT;
 
         next_state = effect->phase;
         effect->phase = next_state + 1;

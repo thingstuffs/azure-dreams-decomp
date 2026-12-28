@@ -3,7 +3,7 @@
 #include "common.h"
 #include "shared/vec3s.h"
 /* Callback data begins four bytes after the containing ViewSlot's callback.
- * Deltas are written signed and read as unsigned bits before signed scaling. */
+ * Each delta is the new target less the value at the start; progress has 12 fraction bits. */
 typedef struct CameraInterpolationBody {
     void *output;
     s16 delta[3];

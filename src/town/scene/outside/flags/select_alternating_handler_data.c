@@ -6,7 +6,7 @@
 #include "town/scene/flags.h"
 
 
-/* Select a handler and data pointer based on the query for 0xD53. */
+/* Toggle Ftt_pad34 and return the data that matches its new state, so that calls alternate. */
 void *select_alternating_handler_data(void) {
     if (get_script_flag_mask(Ftt_pad34) != 0) {
         clear_script_flag_bit(Ftt_pad34);

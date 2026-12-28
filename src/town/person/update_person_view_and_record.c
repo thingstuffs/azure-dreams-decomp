@@ -16,7 +16,7 @@
 #include "shared/pad_state.h"
 
 /* Tracks idle time, runs the person's callback, and updates the sprite for its heading and mirror flag. */
-void update_person_view_and_record(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_kewne_follower(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     GameWork *work = &g_game_work;
     Fixed1616 buf[6];
     s32 index;
@@ -30,7 +30,7 @@ void update_person_view_and_record(TownObjectRecord *object, ObjectPosition *pos
 
     load_position_history_entry(buf, 0);
     if (buf[0].w.i != view_reference_entity.x.w.i || buf[1].w.i != view_reference_entity.y.w.i ||
-        buf[2].w.i != view_reference_entity.z.w.i || service_script_controller() != 0 ||
+        buf[2].w.i != view_reference_entity.z.w.i || is_runtime_script_or_map_change_pending() != 0 ||
         (work->buttons & PAD_DIRECTIONS) != 0) {
         push_position_history();
         object->unk_90 = 0;
@@ -47,13 +47,13 @@ void update_person_view_and_record(TownObjectRecord *object, ObjectPosition *pos
 
     index = quantize_heading_to_sector(object->heading, object->direction_count);
     if (object->direction_index != index) {
-        clear_object_status_and_dispatch_target(object, sprite, object->direction_animations[index],
+        clear_animation_hold_and_select_sprite_frame(object, sprite, object->direction_animations[index],
                       sprite->frame_index);
         object->direction_index = index;
     }
 
     if ((object->flip_inverted & 1) == 0) {
-        if (check_heading_past_half_sector(object->heading,
+        if (check_heading_needs_sprite_flip(object->heading,
                                object->direction_count) == 0) {
             flag_value = sprite->flags;
                          /* sprite->flags is read separately in each branch, to match the original. */
@@ -62,7 +62,7 @@ void update_person_view_and_record(TownObjectRecord *object, ObjectPosition *pos
             flag_value = sprite->flags | SPRITE_FLIP_X;
         }
     } else {
-        if (check_heading_past_half_sector(object->heading,
+        if (check_heading_needs_sprite_flip(object->heading,
                                object->direction_count) != 0) {
             flag_value = sprite->flags;
 
@@ -74,5 +74,5 @@ void update_person_view_and_record(TownObjectRecord *object, ObjectPosition *pos
 
          /* sprite->flags is stored once after the branches, to match the original. */
     sprite->flags = flag_value;
-    advance_object_animation_when_idle(object, sprite, 0, 0);
+    advance_sprite_unless_held(object, sprite, 0, 0);
 }

@@ -358,7 +358,7 @@
       "vma": 2147896704,
       "basis": "Canonical named code import; all actual relocation operands independently reproduce retail."
     },
-    "func_80065320": {
+    "RotTransSV": {
       "vma": 2147898144,
       "basis": "Canonical named code import; all actual relocation operands independently reproduce retail."
     },
@@ -404,10 +404,6 @@
     },
     "func_80067F20": {
       "vma": 2147909408,
-      "basis": "Canonical named code import; all actual relocation operands independently reproduce retail."
-    },
-    "func_80069EF8": {
-      "vma": 2147917560,
       "basis": "Canonical named code import; all actual relocation operands independently reproduce retail."
     },
     "func_80098920": {

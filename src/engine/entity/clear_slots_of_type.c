@@ -7,15 +7,15 @@
 
 
 /* Clear slots of the requested type and notify the owner after each match. */
-void clear_slots_of_type(ActorRecord *owner, s8 match_type)
+void end_actor_status_effects(ActorRecord *owner, s8 match_type)
 {
     s32 slot_index;
 
     for (slot_index = 3; slot_index >= 0; slot_index--) {
-        if (owner->status[slot_index].type == match_type) {
-            owner->status[slot_index].type = 0;
-            owner->status[slot_index].value = 0;
-            end_status_effect_message(owner, match_type);
+        if (owner->creature.status[slot_index].type == match_type) {
+            owner->creature.status[slot_index].type = 0;
+            owner->creature.status[slot_index].timer = 0;
+            end_actor_status_effect(owner, match_type);
         }
     }
 }

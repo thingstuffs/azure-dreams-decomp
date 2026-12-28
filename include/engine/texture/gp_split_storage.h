@@ -7,10 +7,11 @@
 
 
 
-/* Advances shared scroll coordinates, resetting them when the session generation changes. */
+/* Cursors for packing images into video memory: assign_sprite_pack_position advances them and starts them again in each
+ * new frame. */
 
-extern u16 sprite_pack_row_cursor;
-extern u16 sprite_pack_column_cursor;
-extern u16 sprite_pack_max_row_step;
+extern u16 sprite_pack_x_cursor;
+extern u16 sprite_pack_y_cursor;
+extern u16 sprite_pack_max_x_step;
 
 #endif

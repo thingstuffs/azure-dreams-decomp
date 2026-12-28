@@ -3,7 +3,8 @@
 #include "engine/audio/sequence.h"
 #include "engine/audio/spu.h"
 
-/* Builds and submits a request using the indexed table value. */
+/* Zeroes both envelope words of a voice. The exponential attack mode it also passes has no effect, as the mask asks
+ * for no attack rate. */
 void sound_reset_indexed_voice_envelope(s32 request_index) {
     s32 request_value;
 
@@ -13,5 +14,5 @@ void sound_reset_indexed_voice_envelope(s32 request_index) {
     audio_voice_request.adsr2 = 0;
     audio_voice_request.a_mode = SPU_VOICE_EXPIncN;
     audio_voice_request.voice = request_value;
-    apply_spu_voice_attributes(&audio_voice_request);
+    SpuSetVoiceAttr(&audio_voice_request);
 }

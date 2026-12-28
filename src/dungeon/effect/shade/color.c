@@ -6,7 +6,7 @@
 #include "shared/dungeon_effect_source.h"
 #include "shared/dungeon_moving_views.h"
 
-/* Create a colored effect at its source position. */
+/* Creates an effect of the given color at the source, with a lifetime of 55. */
 void create_owner_color_sprite(ObjectNodeHeader *source, u32 color)
 {
     TimedEmitterNode *effect;
@@ -37,6 +37,6 @@ void create_owner_color_sprite(ObjectNodeHeader *source, u32 color)
         render->clut = CLUT_ID(224, 503);
         render->flags |= SPRITE_OWN_CLUT;
         func_8003A7C4(render, positioned_effect_source, 0);
-        emitted_effect_counter[0]++;
+        active_particle_emitter_count[0]++;
     }
 }

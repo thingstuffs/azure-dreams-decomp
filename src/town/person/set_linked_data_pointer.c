@@ -3,9 +3,7 @@
 #include "town/person.h"
 #include "town/person/actor_data_references_g00663.h"
 
-   /* ((S_800CB060_0 *)arg0)->unk_80 in set_linked_data_pointer */
-
-/* Set the object's linked data pointer to D_800D6960. */
+/* Makes person_linked_object_descriptor_entries the animations that reset_person_animation_and_script_handler gives the person. */
 void set_linked_data_pointer(TownObjectRecord *object) {
     object->descriptor->entries[1] = person_linked_object_descriptor_entries;
 }

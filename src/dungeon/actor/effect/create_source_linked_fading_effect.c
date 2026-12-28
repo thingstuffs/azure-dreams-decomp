@@ -8,8 +8,6 @@
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 
-   /* ((S_800CB4C0_6 *)arg0)->unk_08 in create_source_linked_fading_effect */
-
 #include "shared/sprite_source.h"
 #include "dungeon/actor/effect.h"
 #include "dungeon/effect.h"

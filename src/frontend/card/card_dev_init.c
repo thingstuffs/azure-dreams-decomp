@@ -2,7 +2,6 @@
 #include "common.h"
 #include "frontend/card/decimal_format.h"
 #include "frontend/card.h"
-#include "frontend/libcard.h"
 #include "main/data.h"
 #include "frontend/card/server_imports.h"
 #include "frontend/card/service/operation_state_data.h"
@@ -13,8 +12,8 @@ void card_dev_init(void) {
     printf_8007C040(card_decimal_format, card_first_flg_label, card_first_flg);
     if (card_first_flg == 0) {
         card_first_flg = 1;
-        libcard_init(1);
-        libcard_start();
+        InitCARD_804086DC(1);
+        StartCARD_80408730();
         _bu_init_8007C958();
         ChangeClearPAD_8007CB08(0);
         dev_card_channel_completion_flags[0] = 0;

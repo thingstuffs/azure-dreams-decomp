@@ -11,8 +11,8 @@
 
 
 
-/* Copy stored values, run the update, and flag completion when the count reaches zero. */
-void update_effect_countdown(AnchoredDirectionalObjectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Keeps a timed effect on its source's position, animates it and removes it when its time is up. */
+void follow_source_and_animate_timed_effect(AnchoredDirectionalObjectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectPosition *source;
 
     source = body->source_position;

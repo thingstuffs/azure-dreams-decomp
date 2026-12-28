@@ -60,7 +60,7 @@ void update_noabreath_spell(GroundTrailSpell *spell, ObjectPosition *motion, Spr
     source = sprite;
     actor = state_obj->spell.caster;
     owner = NODE_HEADER(actor);
-    coord_x = actor->facing >> 8;
+    coord_x = actor->creature.facing >> 8;
     dir_offset = coord_x & 0xE;
     actor_data = NODE_HEADER(actor)->sprite;
     step_x = dir_step_x[dir_offset >> 1];
@@ -84,8 +84,8 @@ void update_noabreath_spell(GroundTrailSpell *spell, ObjectPosition *motion, Spr
         search_mode = get_spell_range(SPELL_NOABREATH) << 0x10;
         end_x = actor_data->tile_x;
         target = scan_actor_along_heading(actor, end_x, actor_data->tile_y,
-                                                    actor->facing, search_mode >> 0x10);
-        actor->target = target;
+                                                    actor->creature.facing, search_mode >> 0x10);
+        actor->creature.target = target;
         if (target == 0) {
             distance_or_script = 0;
             while (distance_or_script < 2) {
@@ -94,17 +94,17 @@ void update_noabreath_spell(GroundTrailSpell *spell, ObjectPosition *motion, Spr
                 effect = (ObjectNodeHeader *)(coord_x & 0xFFFF);
                 if (check_enabled_neighbor_height((u32)effect, (u16)coord_y,
                     sample_terrain_surface_height((u32)effect, coord_y, TERRAIN_FROM_TOP),
-                    actor->facing, actor->target) != 0) {
+                    actor->creature.facing, actor->creature.target) != 0) {
                     break;
                 }
                 distance_or_script++;
             }
-            actor->target_tile_x = actor_data->tile_x + (step_x * distance_or_script);
-            actor->target_tile_y = actor_data->tile_y + (step_y * distance_or_script);
+            actor->creature.target_tile_x = actor_data->tile_x + (step_x * distance_or_script);
+            actor->creature.target_tile_y = actor_data->tile_y + (step_y * distance_or_script);
         } else {
             target_data = NODE_HEADER(target)->sprite;
-            actor->target_tile_x = target_data->tile_x;
-            actor->target_tile_y = target_data->tile_y;
+            actor->creature.target_tile_x = target_data->tile_x;
+            actor->creature.target_tile_y = target_data->tile_y;
             if (target_data->flags & SPRITE_OFFSCREEN) {
                 if (source->flags & SPRITE_OFFSCREEN) {
                     goto start_hit;
@@ -112,8 +112,8 @@ void update_noabreath_spell(GroundTrailSpell *spell, ObjectPosition *motion, Spr
             }
         }
 
-        end_x = actor->target_tile_x;
-        abs_y = actor->target_tile_y;
+        end_x = actor->creature.target_tile_x;
+        abs_y = actor->creature.target_tile_y;
         phase = actor_data->tile_x;
         coord_x = end_x - phase;
         coord_y = abs_y - actor_data->tile_y;
@@ -136,7 +136,7 @@ void update_noabreath_spell(GroundTrailSpell *spell, ObjectPosition *motion, Spr
     case GROUND_TRAIL_TRAIL_END:
         motion->velocity_z.v += 0x100;
         coord_y = 0;
-        if (actor->target == 0) {
+        if (actor->creature.target == 0) {
             coord_y = -1;
         }
         coord_x = 2;
@@ -148,10 +148,10 @@ next_effect:
             register_node(effect, draw_jittered_triangle_trails);
             duration = state_obj->phase_ticks;
             effect_data = NODE_BODY(effect);
-            effect_data->aux = coord_y;
+            effect_data->hit_state = coord_y;
             effect_data->timer = duration;
-            effect_data->angle = rand() & 0xFFF;
-            effect_data->angle2 = motion->velocity_z.v;
+            effect_data->angle = rand() & ANGLE_MASK;
+            effect_data->orbit_angle = motion->velocity_z.v;
             effect_data->x.v = motion->x.v;
             effect_data->y.v = motion->y.v;
             effect_data->z.v = 0;
@@ -174,15 +174,15 @@ next_effect:
         }
         state_obj->phase_ticks = 5;
         state_obj->spell.phase++;
-        if (actor->target != 0) {
+        if (actor->creature.target != 0) {
             return;
         }
 start_hit:
         state_obj->spell.phase = GROUND_TRAIL_HIT;
         return;
     case GROUND_TRAIL_HIT:
-        if (actor->target != 0) {
-            apply_attack_power_and_element_effects(actor->target, 0x10, state_obj->spell.variant, ACTOR_ELEMENT_WIND, actor->facing,
+        if (actor->creature.target != 0) {
+            apply_attack_power_and_element_effects(actor->creature.target, 0x10, state_obj->spell.variant, ACTOR_ELEMENT_WIND, actor->creature.facing,
                 actor, 2);
         }
         state_obj->phase_ticks = 0x10;
@@ -228,7 +228,7 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
         switch (obj->state) {
         case 1:
             obj->timer = 5;
-            if (obj->aux >= 0) {
+            if (obj->hit_state >= 0) {
                 break;
             }
             obj->state++;
@@ -242,7 +242,7 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
     }
 
     if (obj->state == 1 && obj->timer < 5) {
-        obj->aux = 1;
+        obj->hit_state = 1;
         obj->color.c.r += (0xFF - obj->color.c.r) >> 2;
         obj->color.c.g += (COLOR_NEUTRAL_LEVEL - obj->color.c.g) >> 2;
     } else if (obj->state < 2) {
@@ -294,7 +294,7 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
         size_jitter = (size_random & 7) + 8;
         obj->vertices[2].vx = obj->vertices[3].vy = -(vertex_size + size_jitter);
         obj->vertices[0].vy = obj->vertices[1].vx = obj->vertices[2].vy = obj->vertices[3].vx = 0;
-        obj->angle2 += 0x100;
+        obj->orbit_angle += 0x100;
 
         do {
             obj->vertices[height_or_index].vz = rand() & 15;
@@ -305,10 +305,10 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
         packet.rotation.vx = packet.rotation.vy = 0;
         packet.rotation.vz = obj->angle;
         packet.translation.vx = obj->x.w.i
-        + (rcos(obj->angle2
+        + (rcos(obj->orbit_angle
             + (obj->z.w.i << 4)) >> 8);
         packet.translation.vy = obj->y.w.i
-        + (rsin(obj->angle2
+        + (rsin(obj->orbit_angle
             + (obj->z.w.i << 4)) >> 8);
         packet_ptr = &packet;
         z_offset = (u16)obj->z.w.i;
@@ -336,7 +336,7 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
 
 
 /* Draw four jittered triangles per linked item into the ordering table. */
-s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item)
+s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item, ObjectPosition *unused_position, SpriteFrameState *unused_sprite)
 {
     struct {
         ScratchPair xy;
@@ -370,7 +370,7 @@ s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item)
             SetSemiTrans(triangle, 1);
 
             blend_mode = BLEND_RATE_ADD_QUARTER;
-            if (item_data->aux > 0) {
+            if (item_data->hit_state > 0) {
                 blend_mode = BLEND_RATE_ADD;
             }
             SetDrawMode(draw_mode, 0, 0,

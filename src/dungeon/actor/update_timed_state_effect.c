@@ -4,7 +4,7 @@
 #include "dungeon/effect/mesh.h"
 
 /* Advances the object's timed state and updates its 30 entries. */
-void update_timed_particle_arrays(ShadedVertexStripRecord *strip)
+void advance_rotating_spell_vertex_strip(ShadedVertexStripRecord *strip)
 {
     s32 entry_index;
     u16 accumulated_value;
@@ -13,37 +13,37 @@ void update_timed_particle_arrays(ShadedVertexStripRecord *strip)
     s32 signed_value;
     s32 adjusted_value;
 
-    strip->spell->line_activity++;
-    strip->index++;
-    switch (strip->type) {
+    strip->spell->child_updates++;
+    strip->phase_ticks++;
+    switch (strip->phase) {
     case 0:
-        strip->add -= 0xC0;
-        if (strip->index < 8) {
+        strip->angle_step -= 0xC0;
+        if (strip->phase_ticks < 8) {
             break;
         }
-        strip->index = 0;
-        strip->type++;
+        strip->phase_ticks = 0;
+        strip->phase++;
         break;
     case 1:
-        if (strip->index < 12) {
+        if (strip->phase_ticks < 12) {
             break;
         }
-        strip->index = 0;
-        strip->type++;
+        strip->phase_ticks = 0;
+        strip->phase++;
         break;
     case 2:
-        if (strip->index < 4) {
+        if (strip->phase_ticks < 4) {
             break;
         }
-        strip->index = 0;
-        strip->type++;
+        strip->phase_ticks = 0;
+        strip->phase++;
         break;
     case 3:
-        if (strip->index < 8) {
+        if (strip->phase_ticks < 8) {
             break;
         }
-        strip->index = 0;
-        strip->type++;
+        strip->phase_ticks = 0;
+        strip->phase++;
         break;
     case 4:
         NODE_MARK_REMOVE(strip);
@@ -54,7 +54,7 @@ void update_timed_particle_arrays(ShadedVertexStripRecord *strip)
 
     do {
         accumulated_value = strip->angle[entry_index];
-        increment = strip->add;
+        increment = strip->angle_step;
         counter = strip->radius[entry_index];
         counter++;
         strip->angle[entry_index] = accumulated_value + increment;

@@ -23,7 +23,6 @@ typedef void (*CallPair)(s32, s32);
 s32 reset_event_selection_and_advance(void);
 extern s8 home_default_script[];
 
-/* Functions defined in this file. */
 s32 choose_valid_entry_or_fallback(s32 candidate);
 void initialize_event_selection_state(s32 unused, s32 unused_second);
 s32 start_event_or_init_selection(s32 fallback_first, s32 fallback_second);

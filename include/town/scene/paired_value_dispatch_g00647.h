@@ -13,7 +13,6 @@ extern s16 scene_resident_flag_ids[66];
 
 #include "engine/object.h"
 
-/* Functions defined in this file. */
 s32 clear_paired_flags_and_install_handler(void);
 void clear_paired_resident_flags(void);
 

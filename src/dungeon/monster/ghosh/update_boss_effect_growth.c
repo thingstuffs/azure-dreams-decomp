@@ -10,7 +10,7 @@
 #include "shared/direction.h"
 
 /* Brighten and rotate the sprite, track its source position, then fade it out. */
-void update_boss_effect_growth(GhoshTrackedFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
+void spin_and_fade_u_boat_effect(GhoshTrackedFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ObjectPosition *source;
     SpriteFrameState *owner;
@@ -61,7 +61,7 @@ void update_boss_effect_growth(GhoshTrackedFadeBody *effect, ObjectPosition *pos
             effect->phase_duration = 0x14;
             effect->phase_ticks = 0x14;
         }
-        if (owner->frameTable == ghosh_frame_set_5) {
+        if (owner->frameTable == ghosh_uboat_surface_direction_frames) {
             effect->phase_duration = 0x14;
             effect->phase_ticks = 0x14;
             effect->phase++;

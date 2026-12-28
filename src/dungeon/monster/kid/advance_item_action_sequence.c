@@ -40,12 +40,12 @@ enum KidSpellPhase {
 /* Advances an item action through setup, animation, movement, and cleanup. */
 /* Starts a targeted spell and source effect, animates a backward step, then returns to its tile and
  * restores idle. */
-void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_kid_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u32 direction_index;
     ObjectNodeHeader *owner;
     BlockSpriteBody *child;
     SpriteFrameState *owner_sprite;
-    u8 *item_slot;
+    ActorAbility *ability;
     ActorRecord *entity;
     SpriteFrameState *position;
     s32 special_item;
@@ -61,9 +61,9 @@ void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, Spr
     u8 *next_animation;
 
     special_item = 0;
-    direction_index = FACING_DIRECTION(actor->facing);
+    direction_index = FACING_DIRECTION(actor->creature.facing);
 
-    owner = body->action_data.address;
+    owner = body->action_data.nodes[0];
     child = NODE_BODY(owner);
     step_x = dir_step_x[direction_index];
     step_z = dir_step_y[direction_index];
@@ -71,47 +71,47 @@ void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, Spr
     body->action_timer--;
     switch (body->action_phase) {
     case KID_SPELL_CAST:
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
                 special_item = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_3:
-                item_slot = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
                 special_item = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_2:
-                item_slot = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
                 special_item = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_1:
-                item_slot = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                item_slot = 0;
+                ability = 0;
                 break;
             }
         } else {
-            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_ABILITY_3:
-                item_slot = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_ABILITY_2:
-                item_slot = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_ABILITY_1:
-                item_slot = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                item_slot = 0;
+                ability = 0;
                 break;
             }
         }
-        if (*item_slot != 0) {
+        if (ability->id != 0) {
             s16 special_test;
 
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
@@ -119,38 +119,38 @@ void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, Spr
             special_test = special_item;
             if (special_test != 0) {
                 entity = primary_actor_record;
-                actor->target = entity;
+                actor->creature.target = entity;
                 position = NODE_HEADER(entity)->sprite;
-                actor->target_tile_x = position->tile_x;
-                actor->target_tile_y = position->tile_y;
+                actor->creature.target_tile_x = position->tile_x;
+                actor->creature.target_tile_y = position->tile_y;
             } else {
-                u8 item_id = *item_slot;
+                u8 item_id = ability->id;
 
-                if (spell_definitions[item_id].kind == SPELL_AIM_TARGET) {
-                    entity = actor->target;
+                if (spell_definitions[item_id].aim == SPELL_AIM_TARGET) {
+                    entity = actor->creature.target;
 
                     if (entity != 0) {
                         position = NODE_HEADER(entity)->sprite;
-                        actor->target_tile_x = position->tile_x;
-                        actor->target_tile_y = position->tile_y;
+                        actor->creature.target_tile_x = position->tile_x;
+                        actor->creature.target_tile_y = position->tile_y;
                     }
                 } else {
                     entity = scan_actor_along_heading(actor,
                         sprite->tile_x, sprite->tile_y,
-                        actor->facing, SPELL_CAST_SCAN_TILES);
-                    actor->target = entity;
-                    actor->target_tile_x = abs(actor->target_tile_x);
-                    actor->target_tile_y = abs(actor->target_tile_y);
+                        actor->creature.facing, SPELL_CAST_SCAN_TILES);
+                    actor->creature.target = entity;
+                    actor->creature.target_tile_x = abs(actor->creature.target_tile_x);
+                    actor->creature.target_tile_y = abs(actor->creature.target_tile_y);
                 }
             }
 
             child->flags &= ~BLOCK_SPRITES_HIDDEN;
-            SELECT_VIEW_FRAMES(owner_sprite, kid_child_display_direction_frames, actor->facing);
-            if (!create_actor_spell_effect(actor, item_slot, special_item, &body->action_state_flags)) {
+            SELECT_VIEW_FRAMES(owner_sprite, kid_child_display_direction_frames, actor->creature.facing);
+            if (!create_actor_spell_effect(actor, ability, special_item, &body->action_state_flags)) {
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            create_source_positioned_object(motion, 3);
+            create_scattered_sprite_spawner(motion, 3);
             play_sound_if_enabled(AUDIO_SPELL_CAST);
             body->action_timer = 6; body->action_phase++;
             return;
@@ -162,10 +162,10 @@ void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, Spr
         g_dungeon_status.active_actor = 0;
         player->action_data.halves.high--;
         advance_status_timers(actor);
-        actor->pending_turn_updates--;
+        actor->creature.pending_turn_updates--;
         body->action_callback.handler = update_kid_behavior;
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case KID_SPELL_WAIT_CD:
@@ -230,10 +230,10 @@ void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, Spr
             if (animation != alternate_animation && (sprite->flags & SPRITE_ANIM_DONE)) {
                 child->flags |= BLOCK_SPRITES_HIDDEN;
                 body->tail.scratch.kid.bob_frame = 0;
-                if (sprite->frameTable == kid_frame_set_1) {
+                if (sprite->frameTable == kid_spell_direction_frames) {
                     next_animation = alternate_animation;
                 }
-                SELECT_VIEW_FRAMES(sprite, next_animation, actor->facing);
+                SELECT_VIEW_FRAMES(sprite, next_animation, actor->creature.facing);
             }
         }
 
@@ -244,11 +244,11 @@ void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, Spr
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_callback.handler = update_kid_behavior;
         advance_status_timers(actor);
-        if (actor->pending_turn_updates > 0) {
-            actor->pending_turn_updates--;
+        if (actor->creature.pending_turn_updates > 0) {
+            actor->creature.pending_turn_updates--;
         }
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
     }
 }

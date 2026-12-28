@@ -7,20 +7,20 @@ struct SpriteFrameState;
 #include "shared/town_object.h"
 #include "shared/entity.h"
 
-s16 get_cached_or_coordinate_transform_value(TownObjectRecord *object, ObjectPosition *position);
+s16 get_heading_from_face_or_player(TownObjectRecord *object, ObjectPosition *position);
 void apply_object_setup_update(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
-void advance_object_position(TownObjectRecord *object, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
+void fall_person_after_apex(TownObjectRecord *object, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 struct TownObjectRecord;
-void initialize_two_value_adjustment_action(struct TownObjectRecord *actor, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void start_diagonal_exit(struct TownObjectRecord *actor, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void initialize_reaction_movement(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
-void start_adjustment_when_timer_ends(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void start_diagonal_exit_on_timeout(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void restart_reaction_when_timer_ends(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 
-void initialize_reaction_context(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
-void initialize_record_from_table_index(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
+void init_fire_ball_object(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
+void init_variant_sprite_and_collider(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void initialize_person_resources(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *state);
 

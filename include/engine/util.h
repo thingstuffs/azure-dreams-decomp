@@ -17,7 +17,7 @@ void *func_8004DC14(const char *text, s32 glyph_style);
 
 /* add_byte_pair_and_copy_byte_pair.c */
 struct SpritePartTextureRect;
-void add_byte_pair_and_copy_byte_pair(struct SpritePartTexture *destination, struct SpritePartTextureRect *source);
+void offset_sprite_uv_and_copy_size(struct SpritePartTexture *destination, struct SpritePartTextureRect *source);
 
 /* alloc_pointer_pool.c */
 void *alloc_pointer_pool(void **pool, s32 record_count);

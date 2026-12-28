@@ -99,16 +99,16 @@ void build_item_action_options(CachedPagedMenu *menu)
         }
     } else if (format == ITEM_FORMAT_FAMILIAR) {
         if (menu->source_mode == 0) {
-            ActorRecord *actor = resolve_item_record_slot_value(menu->item);
+            ActorRecord *actor = get_familiar_item_actor(menu->item);
             if (menu->owner_action == 1) {
                 menu->entry_ids[index++] = OPTION_COLLAR;
             } else {
                 menu->entry_ids[index++] = OPTION_SELECT;
             }
-            menu->entry_ids[index++] = actor->town_monster_slot >= 65 ? OPTION_FREE : OPTION_RETURN;
-            if (actor->flags14 & ACTOR_PARTY_MEMBER) {
+            menu->entry_ids[index++] = actor->creature.town_monster_slot >= 65 ? OPTION_FREE : OPTION_RETURN;
+            if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
                 menu->entry_ids[index++] = OPTION_LINE_UP;
-                if (actor->flags1C & ACTOR_PLAYER_AWARE) {
+                if (actor->creature.state_flags & ACTOR_PLAYER_AWARE) {
                     menu->entry_ids[index++] = OPTION_COMMAND;
                 }
             }

@@ -97,10 +97,10 @@ extern PersonDescriptor weedy_descriptor[];
 extern TownIndexedHandler weedy_script_action_handlers[];
 extern TownStateHandler weedy_state_handlers[];
 /* Scene slots 39, 40 and 70 to 73. */
-extern void **town_actor_slots_70_to_73_shared_animation_tables[];
-extern PersonDescriptor town_actor_slots_70_to_73_shared_descriptor[];
-extern TownStateHandler town_actor_slots_70_to_73_shared_state_handlers[];
-extern TownIndexedHandler town_actor_slots_70_to_73_shared_indexed_handlers[];
+extern void **mee_kay_dancer_animation_lists[];
+extern PersonDescriptor mee_kay_dancer_descriptor[];
+extern TownStateHandler mee_kay_dancer_state_handlers[];
+extern TownIndexedHandler mee_kay_dancer_script_action_handlers[];
 
 extern void **town_actor_response_animation_tables[];
 extern PersonDescriptor town_actor_response_descriptor;

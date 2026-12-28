@@ -479,6 +479,31 @@ class RenameAndFullTests(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             self.assertEqual(C.report(base, head, [], [], {}, 0, dict(names, new_callee={'0x1'}), line_map), 1)
 
+    def test_renamed_callees_that_sort_in_another_order_are_not_new(self):
+        # the census sorts a group's messages, so new callee names can stand in another order than the old ones
+        msg = "passing argument 1 of '%s' from incompatible pointer type"
+        joined = lambda *callees: ' | '.join(sorted(msg % c for c in callees))
+        sites = lambda first: ['src/a.c:%d:9' % (first + n) for n in (0, 4, 7)]
+        warning = '-Wincompatible-pointer-types'
+        base = [dict(finding('src/a.c', 'old_fn', warning, sites(20), 6),
+                     messages=joined('rebuild', 'refresh_kept', 'refresh_old'))]
+        head = [dict(finding('src/a.c', 'new_fn', warning, sites(11), 6),
+                     messages=joined('refresh_kept', 'reload_a', 'reload_b'))]
+        names = {'old_fn': {'0x80024050'}, 'new_fn': {'0x80024050'}, 'refresh_kept': {'0x80024300'},
+                 'refresh_old': {'0x80024100'}, 'reload_a': {'0x80024100'},
+                 'rebuild': {'0x80024200'}, 'reload_b': {'0x80024200'}}
+        line_map = lambda path, line: None
+        line_map.inplace = lambda path, line: line - 9
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(C.report(base, head, [], [], {}, 0, names, line_map), 0, out.getvalue())
+        # a callee at another address, a message more or a message of another kind is new
+        for messages in (joined('refresh_kept', 'reload_a', 'other'),
+                         joined('refresh_kept', 'reload_a', 'reload_b', 'other'),
+                         joined('refresh_kept', 'reload_a', 'reload_b').replace('argument 1', 'argument 2', 1)):
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(C.report(base, [dict(head[0], messages=messages)], [], [], {}, 0,
+                                          dict(names, other={'0x80024400'}), line_map), 1, messages)
+
     def test_callee_renamed_but_count_rises_is_new(self):
         msg = "passing argument 4 of '%s' makes integer from pointer without a cast"
         base = [dict(finding('src/a.c', 'old_fn', '-Wint-conversion', ['src/a.c:779:80'], 2),

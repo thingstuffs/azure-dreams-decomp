@@ -2,7 +2,7 @@
 #define DUNGEON_LEVEL_FLOOR_FLAGS_H
 
 /* Reveal requests in dungeon_floor_flags. The item handlers announce the
- * revealed object type; draw_nearby_map_markers consumes these requests. */
+ * revealed object type; draw_floor_map_dots consumes these requests. */
 enum DungeonFloorFlags {
     FLOOR_REVEAL_ELEVATOR = 0x100,
     FLOOR_REVEAL_ITEMS = 0x200,
@@ -19,7 +19,7 @@ enum DungeonFloorFlags {
     FLOOR_NO_LANDING_SOUND = 0x80000, /* a trap is moving the terrain: the player's landings make no sound */
     FLOOR_LEVEL_UP_PENDING = 0x100000, /* an actor's level-up waits for the end of the turn */
     FLOOR_MENU_BLOCKED = 0x200000, /* a script keeps the player from opening the menu */
-    FLOOR_NO_SPAWNS = 0x10000000, /* scripted and boss floors: no monsters appear, no actions are recorded, rooms get no trap record */
+    FLOOR_NO_SPAWNS = 0x10000000, /* scripted and boss floors: no monsters spawn by chance, no actions are recorded, rooms get no trap record */
     FLOOR_CAN_FLATTEN = 0x20000000, /* set for generated floors, clear for prepared ones: an item may flatten the terrain */
     FLOOR_MAP_VIEW_HOLD = 0x800000,
     FLOOR_MAP_BACKDROP = 0x1000000, /* the map view fills the screen: the scene behind it darkens to black; cleared, the scene is back */

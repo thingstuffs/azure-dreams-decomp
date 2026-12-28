@@ -6,7 +6,8 @@
 #include "shared/action_log_codes.h"
 #include "shared/audio_commands.h"
 
-/* Reset object state, clear flag 0x10, and invoke the state handlers. */
+/* Start the player's throw: set PLAYER_STATE_THROW, play the throw sound, clear PLAYER_ON_GROUND and record the
+ * action in the log. */
 void begin_throw_carried_object(ActorRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
     object->action_id = PLAYER_STATE_THROW;
     object->action_phase = 0;

@@ -2,26 +2,25 @@
 #define SHARED_TOWN_SERVICES_H
 #include "shared/game_state.h"
 
-/* Indirect-call table reached through the town root at +0x20. Observed extent: through the word at +0x350;
- * total allocation size unknown. callback_XXX names state only the demonstrated calling role and byte offset.
+/* The town's services: the table of routines that the town scripts call by number, also reached from the scene
+ * code through town_scene_root->services. It is data of the town at 0x800D3CC8 (town_scene_service_callbacks);
+ * offset / 4 is the number of the script call (+0x280 play_sound is call 160, SD_Call), and a member carries the
+ * developers' name of that call where it is known (+0x04C is call 19, +0x228 call 138). Members are described up
+ * to +0x350; the whole size is not known.
  * A member with a parameter list takes what every call through it passes: integers as int (the routine behind
- * the entry may take fewer or narrower ones) and pointers as passed. A member returns what the routine behind
- * its entry returns, and int where that routine is unknown, at +0x238, +0x2F8, +0x330 and +0x334 (a call
- * reads the result, or a local of type int (*)() holds the member) and at +0x230 and +0x268 (the calling scene
- * routine gives the result on). +0x248 and +0x2C8 return int although their routines return nothing: the code of
- * four calls (nudge_scene_y_in_state_two, run_scene_callbacks_with_mode_value_shift, snap_player_beside_actor;
- * start_casino_slot_and_update_flags) is that of a call with a result. An empty parameter list
- * remains where the calls through a member pass different argument counts or different kinds of value at one
- * position. +0x74 returns a record pointer. Per-use casts may retain stricter prototypes or a noreturn
- * attribute where the caller needs it. */
-/* Town-scene engine service table reached through the scene root at +0x20.
- * Scene and event callbacks borrow these slots; the table initializer remains untraced. Slot offset / 4 is
- * the entry of the town script call table at 0x800D3CC8 (+0x280 play_sound is entry 160, SD_Call), so a
- * slot named after a developer symbol is that table entry (+0x04C entry 19, +0x228 entry 138). */
+ * it may take fewer or narrower ones) and pointers as passed. An empty parameter list remains where the calls
+ * through a member pass different argument counts or different kinds of value at one position.
+ * A member returns what its routine returns; +0x330 and +0x334 return int where the routines return u8, because the
+ * callers take the whole word. Three members are int although the routine sets no result (+0x230, +0x248, +0x2C8):
+ * with an int member the present text of five callers gives the code (run_scene_service_230_by_index;
+ * nudge_scene_y_in_state_two, set_scene_x_beside_mia_when_facing_three, snap_player_beside_actor;
+ * start_casino_slot_and_update_flags), with a void member no text tried does. Any void member could as well have
+ * been int: the code does not tell. */
 struct DungeonItemEntry;
 struct InputRecord;
 struct MotionSource;
 struct ObjectNodeHeader;
+struct ObjectPosition;
 
 typedef void (*TownChangeMapCallback)(struct InputRecord *input);
 
@@ -32,10 +31,10 @@ typedef struct TownServiceTable {
     /* 0x044 */ int (*town_map_del)(int);
     /* 0x048 */ s32 (*CheckBuildBuildingLandNo)(s32, void *); /* entry 18, S_CheckBuildBuildingLandNo */
     /* 0x04C */ void (*BuildLandBuilding)(int lot, int building_id);
-    /* 0x050 */ int (*get_item_buy_money)();
+    /* 0x050 */ int (*get_item_buy_money)(struct DungeonItemEntry *);
     /* 0x054 */ int (*rand_sn)(int limit);
     /* 0x058 */ unsigned char pad_058[0x10];
-    /* 0x068 */ struct ObjectNodeHeader *(*open_shop)();
+    /* 0x068 */ struct ObjectNodeHeader *(*open_shop)(int, int, int, struct DungeonItemEntry *);
     /* 0x06C */ int (*get_item_sell_money)(struct DungeonItemEntry *);
     /* 0x070 */ int (*CheckBuildBuildingLand)(int);
     /* 0x074 */ void *(*plt_carry_on_chk_ext)(int);
@@ -45,7 +44,7 @@ typedef struct TownServiceTable {
     /* 0x084 */ void (*set_no_change_seq)(int);
     /* 0x088 */ void (*mascot_anime_chg)(int);
     /* 0x08C */ unsigned char pad_08C[0xDC];
-    /* 0x168 */ void (*assert_printf)(); /* diagnostic/count-report service; scene builders pass their resulting record counts */
+    /* 0x168 */ void (*assert_printf)(const char *, ...); /* diagnostic/count-report service; scene builders pass their resulting record counts */
     /* 0x16C */ unsigned char pad_16C[0x8];
     /* 0x174 */ void (*assert_exit)(int);
     /* 0x178 */ unsigned char pad_178[0x18];
@@ -63,8 +62,8 @@ typedef struct TownServiceTable {
     /* 0x218 */ TownChangeMapCallback change_map;
     /* 0x21C */ void (*door_open_demo_set)();
     /* 0x220 */ void *(*set_item_w0)(signed char item_id, signed char item_kind, signed char amount, signed char flags);
-    /* 0x224 */ void (*tcame_chase_fix)();
-    /* 0x228 */ void (*tcame_chase_fix_reset)();
+    /* 0x224 */ void (*tcame_chase_fix)(struct ObjectPosition *);
+    /* 0x228 */ void (*tcame_chase_fix_reset)(struct ObjectPosition *); /* the routine takes nothing; one caller hands it a position all the same */
     /* 0x22C */ unsigned char pad_22C[4];
     /* 0x230 */ int (*set_user_name_win)(int);
     /* 0x234 */ unsigned char pad_234[0x4];
@@ -77,7 +76,7 @@ typedef struct TownServiceTable {
     /* 0x258 */ void (*anyone_now_pos_get)(int person_id);
     /* 0x25C */ unsigned char pad_25C[0x8];
     /* 0x264 */ void (*mia_storker_set)(int, int, int, int);
-    /* 0x268 */ int (*door_atari_on_off)(int *, int); /* called with the address of the scene handler request word and 1; result unused */
+    /* 0x268 */ void (*door_atari_on_off)(struct InputRecord *map_change, int collision_enabled); /* called with scene_handler_request_record and 1 */
     /* 0x26C */ int (*strcmp)(unsigned char *, char *);
     /* 0x270 */ int (*event_tori_in)(struct MotionSource *);
     /* 0x274 */ unsigned char pad_274[0x4];
@@ -95,7 +94,7 @@ typedef struct TownServiceTable {
     /* 0x2C8 */ int (*scr_func_sn_casino_slot)(int); /* called with zero on slot setup */
     /* 0x2CC */ int (*koya_into_exe)(int);
     /* 0x2D0 */ void (*town_map_mod_yorozu_item)();
-    /* 0x2D4 */ int (*get_player_homerank)();
+    /* 0x2D4 */ int (*get_player_homerank)(int);
     /* 0x2D8 */ void (*came_bright_set)(unsigned int);
     /* 0x2DC */ void (*chg_map_second_house_sel)(int);
     /* 0x2E0 */ int (*equip_item)(int, int);
@@ -104,8 +103,8 @@ typedef struct TownServiceTable {
     /* 0x2EC */ void (*town_rain_in)(int, int);
     /* 0x2F0 */ unsigned char pad_2F0[4];
     /* 0x2F4 */ void (*town_se_reserve)(int, int);
-    /* 0x2F8 */ int (*town_seq_reserve)(int, int); /* event service receiving the selected pair of signed town-event arguments */
-    /* 0x2FC */ unsigned char *(*get_target_itemp)(int); /* returns the message read by select_text_by_current_message */
+    /* 0x2F8 */ void (*town_seq_reserve)(int, int); /* event service receiving the selected pair of signed town-event arguments */
+    /* 0x2FC */ struct DungeonItemEntry *(*get_target_itemp)(int); /* returns the item of the selected object, or null */
     /* 0x300 */ int (*sarch_koyaw_free)(int);
     /* 0x304 */ void (*trget_psn_ang_set)(int, int); /* receives a matched entry's value id and its selected value */
     /* 0x308 */ unsigned char pad_308[4];

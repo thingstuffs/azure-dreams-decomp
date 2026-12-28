@@ -4,7 +4,7 @@
 #include "town/map.h"
 
 /* Allocate a building object, install the texture and palette update, and clear its tick and selection kind. */
-void create_building_resource_object(void) {
+void create_building_texture_animator(void) {
     ObjectNodeHeader *object;
     BuildingSelectionHandlerBody *body;
 

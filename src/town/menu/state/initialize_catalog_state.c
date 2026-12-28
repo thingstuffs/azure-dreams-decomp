@@ -5,7 +5,8 @@
 #include "town/menu/state.h"
 #include "dungeon/menu.h"
 
-/* Initialize state defaults and run the associated setup routines. */
+/* Reset the catalog to its first page and entry, lock the last page unless entry 48 or 49 is available, and lay out
+ * the grid. */
 void initialize_catalog_state(CatalogDisplay *display) {
     display->transition_frame = 0;
     display->transition_duration = 0;
@@ -22,8 +23,8 @@ void initialize_catalog_state(CatalogDisplay *display) {
     display->selected_entry = 0;
     display->previous_entry = 0;
     display->active_detail_slot = 0;
-    display->choices[0] = 0xFF;
-    display->choices[1] = 0xFF;
+    display->loaded_detail_entries[0] = 0xFF;
+    display->loaded_detail_entries[1] = 0xFF;
 
     if ((is_catalog_entry_available(0x31) & 0xFF) ||
         (is_catalog_entry_available(0x30) & 0xFF)) {
@@ -33,7 +34,7 @@ void initialize_catalog_state(CatalogDisplay *display) {
     }
 
     initialize_catalog_view_records(&display->links, &display->block, &display->vector);
-    select_paired_value_tables(display);
+    select_active_and_alternate_catalog_values(display);
     initialize_catalog_slot_records();
     layout_catalog_frame();
     layout_catalog_entry_grid();

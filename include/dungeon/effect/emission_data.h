@@ -30,7 +30,7 @@ extern SpritePartTexture scattered_emitter_sprite_command;
 extern SpritePartTexture periodic_source_effect_sprite_command;
 
 /* The emitters update the first halfword at 0x80094422. No extent beyond that slot is known. */
-extern s16 emitted_effect_counter[];
+extern s16 active_particle_emitter_count[];
 
 /* Height above the ground by species at 0x800E0F20, as in entity_height_offsets; allocation extent is unconfirmed. */
 extern u8 emitter_height_offsets[];

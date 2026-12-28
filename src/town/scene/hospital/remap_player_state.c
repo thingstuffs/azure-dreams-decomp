@@ -4,7 +4,7 @@
 typedef s32 Callback(s32);
 
 
-/* Calls the callback with zero, then maps states 0, 1, and 2 to output values 1, 2, and 3. */
+/* Puts the player's facing plus one into script variable 14 for the facings 0 to 2, else 0. */
 void remap_player_state(void)
 {
     TownPositionState *state_check_one;

@@ -11,7 +11,7 @@
 /* Advance the action animation and spawn pairs of effects with randomized velocities. */
 /* Times Noise's attack, emits particle pairs on ticks 9-13, resolves damage at tick 11, and spends MP on
  * completion. */
-void advance_action_and_spawn_random_effects(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_noise_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     SVECTOR spawn_offset;
     SVECTOR position;
     s32 screen_xy[2];
@@ -37,7 +37,7 @@ void advance_action_and_spawn_random_effects(ActorRecord *body, ObjectPosition *
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_STAGED_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
             return;
         }
         motion->velocity_z.v = 0;
@@ -51,7 +51,7 @@ void advance_action_and_spawn_random_effects(ActorRecord *body, ObjectPosition *
         if ((++body->action_timer != 4) && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, noise_frame_set_1, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, noise_attack_direction_frames, actor->creature.facing);
 
         body->action_timer = 0;
         body->action_phase++;
@@ -63,10 +63,10 @@ void advance_action_and_spawn_random_effects(ActorRecord *body, ObjectPosition *
             body->action_phase++;
         }
         if ((body->action_timer == 0xB) || (sprite->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
         }
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            SELECT_VIEW_FRAMES(sprite, noise_attack_followup_direction_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, noise_attack_followup_direction_frames, actor->creature.facing);
         }
         spawn_tick = body->action_timer;
         if (spawn_tick >= 9 && spawn_tick <= 13) {
@@ -81,7 +81,7 @@ void advance_action_and_spawn_random_effects(ActorRecord *body, ObjectPosition *
                     effect_data->initial_count = 0x19;
                     effect->update_callback = damp_and_fade_effect_sprite;
                     effect_data->anchor = motion;
-                    effect_data->facing = actor->facing;
+                    effect_data->facing = actor->creature.facing;
                     effect_sprite = effect->sprite;
                     *effect_sprite = *sprite;
                     effect_sprite->scale_x = effect_sprite->scale_y = 0;
@@ -96,7 +96,7 @@ void advance_action_and_spawn_random_effects(ActorRecord *body, ObjectPosition *
                     effect_motion->y.w.i = motion->y.w.i;
                     effect_motion->z.w.i = motion->z.w.i;
                     owner_sprite = owner->sprite;
-                    if (resolve_record_orientation_or_fallback(owner_sprite->source, owner_sprite, &spawn_offset, 0) != 0) {
+                    if (get_sprite_attachment_offset(owner_sprite->source, owner_sprite, &spawn_offset, 0) != 0) {
                         effect_motion->x.w.i += spawn_offset.vx;
                         effect_motion->y.w.i += spawn_offset.vy;
                         effect_motion->z.w.i += spawn_offset.vz;
@@ -129,7 +129,7 @@ void advance_action_and_spawn_random_effects(ActorRecord *body, ObjectPosition *
             body->action_callback.handler = &update_noise_behavior;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
         return;
     default:

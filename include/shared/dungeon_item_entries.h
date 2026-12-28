@@ -12,6 +12,8 @@ typedef struct DungeonItemEntry {
     /* 0x02 */ signed char amount; /* signed per-item value (enhancement or charges); the item-name formatter prints it signed */
     /* 0x03 */ unsigned char flags;
 } DungeonItemEntry;
+/* Clears an entry. It is four bytes, byte aligned; the game clears it with one word store. */
+#define CLEAR_ITEM_ENTRY(entry) (*(int *)(entry) = 0)
 /* DungeonItemEntry.flags. The byte is used in four ways: by items, by the traps of a floor, by the lists of a shop, and
  * by familiars, whose low bits are the index of their record. For coins the low five bits times ten multiply the amount. */
 /* The weapon or shield worn, the familiar that is out, the item whose effect is running, and the sword a Troll carries.
@@ -33,11 +35,13 @@ typedef struct DungeonItemEntry {
 #define SHOP_ENTRY_SELECTED 0x20
 #define SHOP_ENTRY_UNAVAILABLE 0x80 /* shown in grey, cannot be selected: goods already owned, or without a price */
 
-extern DungeonItemEntry dungeon_ground_items[64];
+#define GROUND_ITEM_COUNT 64
+#define FLOOR_OBJECT_COUNT 32
+extern DungeonItemEntry dungeon_ground_items[GROUND_ITEM_COUNT];
 /* Objects the floor generator places: traps (kind 0x15, flags bit 0x80 hidden, 0x40 kept)
  * and monsters waiting to spawn (kind 0x13, amount = their level); entry i pairs with
  * position entry i of dungeon_floor_object_positions. clear_dungeon_object_entries clears 32. */
-extern DungeonItemEntry floor_objects[32];
+extern DungeonItemEntry floor_objects[FLOOR_OBJECT_COUNT];
 /* Copy of the selected floor item, or a two-byte lookup result with kind 0x14. */
 extern DungeonItemEntry temporary_item_record;
 
@@ -53,5 +57,5 @@ typedef struct DungeonItemPosition {
     unsigned char field_07;
     void *sprite_source_word; /* the item's sprite source: get_item_sprite_source, or the thrown item's own source */
 } DungeonItemPosition;
-extern DungeonItemPosition dungeon_ground_item_positions[64];
+extern DungeonItemPosition dungeon_ground_item_positions[GROUND_ITEM_COUNT];
 #endif

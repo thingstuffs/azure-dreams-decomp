@@ -17,12 +17,12 @@ own code is C. The rest is Sony's library and a few bytes of hand-written assemb
 and casts.
 
 <!-- generated:status -->
-As of landing 291, from [STATUS.md](STATUS.md):
+As of landing 293, from [STATUS.md](STATUS.md):
 
 | Measurement | Result |
 | --- | --- |
-| Registered functions and data rows | 21,644, together 8,266,984 bytes; `make check` compares all of them with the disc |
-| Code | 8,006,272 bytes, of which 7,949,844 (99.3%) are C and 56,404 are Sony library code kept as assembler |
+| Registered functions and data rows | 21,645, together 8,266,836 bytes; `make check` compares all of them with the disc |
+| Code | 8,006,108 bytes, of which 7,949,680 (99.3%) are C and 56,404 are Sony library code kept as assembler |
 | The executable alone | 225,000 bytes of code, 170,172 of them C and 54,804 library code |
 | Compressed menu program | 58,088 bytes built from C and compared after unpacking |
 | [Quality level](docs/PLAN.md#quality-levels) L3 or better | 87.8% of the registered bytes |
@@ -34,7 +34,7 @@ they are counted apart: every byte of the five game files has a class or is list
 
 | Where the bytes belong | Bytes |
 | --- | --- |
-| Disc census, 50,952,192 bytes | **7,970,084** with C, **42,697,629** in checked classes, including **94,571** in bounded reads with opaque contents, **97,624** in declared classes, **186,855** unclassed |
+| Disc census, 50,952,192 bytes | **7,967,175** with C, **42,627,941** in checked classes, including **94,571** in bounded reads with opaque contents, **170,221** in declared classes, **186,855** unclassed |
 
 [What the check proves](docs/BUILD.md#what-the-check-proves), [the quality levels](docs/PLAN.md) and the
 [disc census](docs/evidence/physical_coverage.md) explain these figures.
@@ -81,13 +81,13 @@ generation, monsters and the town, with links to each function. There are pages 
 
 | Source folder | Read |
 | --- | --- |
-| `src/slus/` | [Executable and resident services](docs/guide/slus.md) |
+| `src/slus/` | No C, only the generated [row index of the executable](src/slus/INDEX.md); its code is in `src/engine/` (see the [SLUS guide](docs/guide/slus.md)) |
 | `src/engine/` | [Shared game systems](docs/guide/engine.md) |
 | `src/frontend/` | [Card menus, settings and MAIN's card server](docs/guide/frontend.md) |
-| `src/main/` | No C, only the generated [MAIN row index](src/main/INDEX.md); MAIN's code is in `src/frontend/` (see the [MAIN guide](docs/guide/main.md)) |
+| `src/sdk/` | C of two routines of Sony's sound library that no release at hand has (see the [SLUS guide](docs/guide/slus.md)) |
+| `src/main/` | No C, only the generated [MAIN row index](src/main/INDEX.md); most of MAIN's code is in `src/frontend/`, and it shares a few menu files with the town (see the [MAIN guide](docs/guide/main.md)) |
 | `src/town/` | [Town scenes, people and shops](docs/guide/town.md) |
 | `src/dungeon/` | [Floors, actors and monsters](docs/guide/dungeon.md) |
-| `src/movie/` | [Movie decoder services](docs/guide/movie.md) |
 | `src/ovmovie/` | [OVMOVIE playback and display restoration](docs/guide/movie.md) |
 
 Look up the file of an old address name without a disc:
@@ -102,17 +102,17 @@ to the adrando randomizer guide and the Azure Dreams community.
 ## Remaining work
 
 <!-- generated:remaining-work -->
-As of landing 291, from [its account](docs/landings/accuracy_291.md):
+As of landing 293, from [its account](docs/landings/accuracy_293.md):
 
 | What is open | Count |
 | --- | ---: |
-| Pointer casts | 339 |
-| Prototypes | 208 |
-| Record types | 89 |
-| Unions | 3 |
-| Data types | 54 |
-| Casts in macros | 4 |
-| Together | **697** |
+| Pointer casts | 140 |
+| Prototypes | 66 |
+| Record types | 28 |
+| Unions | 0 |
+| Data types | 36 |
+| Casts in macros | 2 |
+| Together | **272** |
 | Unclassed disc bytes | 186,855 |
 <!-- /generated -->
 

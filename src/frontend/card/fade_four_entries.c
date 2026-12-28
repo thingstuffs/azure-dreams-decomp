@@ -4,7 +4,7 @@
 #include "frontend/card/server_imports.h"
 
 /* Release the draw handle in each of the four text entries. */
-void fade_four_entries(CardDevDialogDisplay *dialog) {
+void card_dev_release_dialog_texts(CardDevDialogDisplay *dialog) {
     s32 index;
 
     for (index = 0; index < 4; index++) {

@@ -7,7 +7,7 @@
 
 
 /* When the task it started is done, loads the variant textures, tells its parent the same and asks to be removed. */
-void propagate_task_flag_to_parent(SceneLoadBody *body)
+void reload_variant_textures_and_finish_task(SceneLoadBody *body)
 {
     ObjectNodeHeader *entity;
 

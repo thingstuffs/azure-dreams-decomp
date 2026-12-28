@@ -45,29 +45,29 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
         return;
     }
 
-    if (entity->mp == 0) {
-        advance_actor_pending_action(actor, position, sprite, entity);
-        if (sprite->frameTable != killer_frame_set_2) {
-            SELECT_VIEW_FRAMES(sprite, killer_frame_set, entity->facing);
+    if (entity->creature.mp == 0) {
+        begin_actor_out_of_mp(actor, position, sprite, entity);
+        if (sprite->frameTable != killer_sleep_direction_frames) {
+            SELECT_VIEW_FRAMES(sprite, killer_reset_direction_frames, entity->creature.facing);
         }
         return;
     }
 
-    if (entity->flags1C & ACTOR_ASLEEP) {
-        if (sprite->frameTable == killer_frame_set_2) {
+    if (entity->creature.state_flags & ACTOR_ASLEEP) {
+        if (sprite->frameTable == killer_sleep_direction_frames) {
             actor->action_id = ACTOR_STATE_ASLEEP;
             actor->action_phase = ACTOR_REST_WAIT;
             actor->action_callback.handler = 0;
-            entity->flags1C &= ~ACTOR_HOVERING;
+            entity->creature.state_flags &= ~ACTOR_HOVERING;
             return;
         }
-        if (reset_actor_action_state(actor, position, sprite, killer_frame_set)) {
+        if (try_begin_actor_sleep(actor, position, sprite, killer_reset_direction_frames)) {
             return;
         }
     }
 
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
-        if (entity->flags1C & ACTOR_PUSH_PENDING) {
+        if (entity->creature.state_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, position, sprite, entity);
             return;
         }
@@ -76,34 +76,34 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
 
             anim_table = killer_direction_frames;
             if (sprite->frameTable != anim_table) {
-                SELECT_VIEW_FRAMES(sprite, anim_table, entity->facing);
+                SELECT_VIEW_FRAMES(sprite, anim_table, entity->creature.facing);
             }
             actor->action_id = ACTOR_STATE_NO_OP;
         }
 
         actor->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
-        if (entity->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor, position, sprite, killer_hurt_direction_frames)) {
+        if (entity->creature.hp_delta != 0) {
+            if (apply_healing_or_begin_recoil(actor, position, sprite, killer_hurt_direction_frames)) {
                 return;
             }
         }
 
-        if (entity->flags1C & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(actor, position, sprite, entity);
+        if (entity->creature.state_flags & ACTOR_LIFTED) {
+            begin_carried_actor_state(actor, position, sprite, entity);
             update_killer_parent_motion(actor, position, sprite, entity);
             return;
         }
 
         if (can_entity_gain_level(entity) != 0) {
-            process_selected_actor_record(actor, position, sprite, entity);
+            apply_pending_actor_level_up(actor, position, sprite, entity);
         }
     }
 
     tile_record = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
     sprite->room_index = tile_record;
 
-    if (entity->pending_turn_updates > 0) {
-        if (entity->flags1C & ACTOR_PARALYZED) {
+    if (entity->creature.pending_turn_updates > 0) {
+        if (entity->creature.state_flags & ACTOR_PARALYZED) {
             update_actor_status_and_mp(entity);
             return;
         }
@@ -111,35 +111,35 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
             choose_monster_move(actor, position, sprite, entity);
             return;
         }
-        if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
+        if (!(entity->creature.action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
 
-                if (check_entity_relation(entity,
-                        NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(entity,
+                        NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
             if (resolve_monster_turn_choice(actor, position, sprite, 0) == 0) {
                 return;
             }
-            entity->action_flags |= ACTOR_ACTION_AUTOMATIC;
-            if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
+            entity->creature.action_flags |= ACTOR_ACTION_AUTOMATIC;
+            if (!(entity->creature.action_flags & ACTOR_ACTION_PENDING)) {
                 choose_monster_move(actor, position, sprite, entity);
                 return;
             }
         }
 
-        switch (entity->action_flags & ACTOR_ACTION_CODE_MASK) {
+        switch (entity->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
         case TURN_ACTION_SPECIAL:
             actor->action_state_flags |= KILLER_GET_SERIOUS_CHOSEN;
             /* fallthrough */
         case TURN_ACTION_ATTACK:
-            if (entity->flags1C & ACTOR_PLAYER_SIDE) {
-                if ((entity->action_flags & ACTOR_ACTION_CODE_MASK) == TURN_ACTION_ATTACK) {
+            if (entity->creature.state_flags & ACTOR_PLAYER_SIDE) {
+                if ((entity->creature.action_flags & ACTOR_ACTION_CODE_MASK) == TURN_ACTION_ATTACK) {
                     actor->action_state_flags &= ~KILLER_GET_SERIOUS_CHOSEN;
                 }
             }
-            if (validate_direction_and_initialize_action(actor, position, sprite, entity) == 0) {
+            if (try_killer_attack(actor, position, sprite, entity) == 0) {
                 begin_killer_attack_action(actor, position, sprite, entity);
                 return;
             }
@@ -156,7 +156,7 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
                     reference_tile_object.tile_x, reference_tile_object.tile_y,
                     &direction_aux);
                 global_actor = primary_actor_record;
-                entity->facing = direction;
+                entity->creature.facing = direction;
                 if (global_actor->action_id == ACTOR_STATE_ATTACK) {
                     begin_actor_spell_action(actor, position, sprite, killer_spell_direction_frames, update_killer_behavior);
                     return;
@@ -175,16 +175,16 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
             choose_monster_move(actor, position, sprite, entity);
             return;
         }
-    } else if (!(entity->flags1C & ACTOR_PLAYER_SIDE)) {
+    } else if (!(entity->creature.state_flags & ACTOR_PLAYER_SIDE)) {
         s32 record_index = tile_record;
 
         if ((record_index < 0) || !(dungeon_rooms[record_index].flags & ROOM_HOLY_BEAM)) {
-            if (!(entity->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
+            if (!(entity->creature.state_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
-                if (test_neighbor_position_relation(sprite->tile_x,
+                if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x,
                         sprite->tile_y, reference_tile_object.tile_x,
                         reference_tile_object.tile_y) != 0) {
-                    entity->facing = get_rounded_facing_and_rounding_flag(
+                    entity->creature.facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &direction_aux);
@@ -203,5 +203,5 @@ void update_killer_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
     if (sprite->frameTable == anim_table) {
         return;
     }
-    SELECT_VIEW_FRAMES(sprite, anim_table, entity->facing);
+    SELECT_VIEW_FRAMES(sprite, anim_table, entity->creature.facing);
 }

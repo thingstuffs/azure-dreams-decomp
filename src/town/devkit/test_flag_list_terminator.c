@@ -8,7 +8,7 @@
 s32 test_flag_list_terminator(s32 list_index) {
     s16 *entry;
 
-    entry = devkit_shop_flag_list_pointers[devkit_shop_flag_links[list_index].next];
+    entry = row_requirement_flag_lists[row_flag_and_list_links[list_index].flag_list_index];
     while (test_indexed_flag(*entry) != 0) {
         entry += 1;
     }

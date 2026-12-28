@@ -12,20 +12,20 @@ void update_timed_value_ramp_effect(OrbChildEffect *effect)
 {
     s32 value_index;
 
-    rectangle_effect_updated = 1; effect->ticks--;
-    effect->ramp_level += 200;
+    pulsing_orb_part_updated = 1; effect->ticks--;
+    effect->wave_phase += 200;
     effect->interval++;
     if (effect->interval >= 2) {
         effect->interval = 0;
-        effect->count++;
+        effect->row_count++;
     }
-    if (effect->count >= 33) {
-        effect->count = 32;
+    if (effect->row_count >= 33) {
+        effect->row_count = 32;
     }
 
     value_index = 0;
-    while (value_index < effect->count) {
-        effect->values[value_index] += 2;
+    while (value_index < effect->row_count) {
+        effect->row_amplitudes[value_index] += 2;
         value_index++;
     }
 

@@ -5,7 +5,7 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 
-/* OrbitBurstSpell.effect.phase. dispatch_effect_rendering draws the three phases at the target. */
+/* OrbitBurstSpell.effect.phase. draw_orbit_burst_by_phase draws the three phases at the target. */
 enum OrbitBurstPhase {
     ORBIT_BURST_BEGIN = 0,
     ORBIT_BURST_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */

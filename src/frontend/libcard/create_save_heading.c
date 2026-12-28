@@ -8,7 +8,7 @@
 
 
 
-/* Creates or resets the shared object and initializes its work state. */
+/* Creates the save heading for the owner, or clears and reuses the one still active. Returns its node. */
 ObjectNodeHeader *create_save_heading(ObjectNodeHeader *owner)
 {
     ObjectNodeHeader *object;

@@ -15,7 +15,6 @@ typedef struct TownPositionHistoryEntry {
 } TownPositionHistoryEntry;
 
 extern TownPositionHistoryEntry town_position_history[8];
-/* Functions defined in this file. */
 #include "town/person.h"
 void copy_history_entry_heading(struct TownObjectRecord *object, s32 entry_index);
 

@@ -31,10 +31,10 @@ void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_po
 
     switch (player->actor.action_phase) {
     case PLAYER_EAT_BEGIN:
-        if (VIEW_DIRECTION(actor->facing) == VIEW_DIRECTION_FRONT) {
+        if (VIEW_DIRECTION(actor->creature.facing) == VIEW_DIRECTION_FRONT) {
             animation_table = player_eating_direction_frames;
             sprite->frameTable = animation_table;
-            animation_entry = VIEW_DIRECTION(actor->facing) + animation_table;
+            animation_entry = VIEW_DIRECTION(actor->creature.facing) + animation_table;
             set_sprite_animation_frame(
                 sprite,
                 *animation_entry,
@@ -43,7 +43,7 @@ void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_po
             player->actor.action_phase++;
             break;
         }
-        actor->facing += ANGLE_STEP;
+        actor->creature.facing += ANGLE_STEP;
         break;
     case PLAYER_EAT_MESSAGE:
         if (find_flagged_record_by_id(sprite->source, 0) == 0) {
@@ -51,7 +51,7 @@ void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_po
         }
         if (player->pending_item_action == &held_item_record) {
             player->carried_or_pushed_object = 0;
-            player->actor.flags1C &= ~ACTOR_CARRYING;
+            player->actor.creature.state_flags &= ~ACTOR_CARRYING;
         }
         spawned = create_item_render_object(
             &NODE_HEADER(player)->next, player->pending_item_action, 0, 0, 0);
@@ -63,10 +63,10 @@ void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_po
             position->y.w.i =
                 tile_center(sprite->tile_y);
             position->z.w.i =
-                actor->ground_height - 0x30;
+                actor->creature.ground_height - 0x30;
             spawned_state = NODE_BODY(spawned);
             spawned_state->lifetime = 0x1E;
-            spawned_state->visibility = 2;
+            spawned_state->attachment_mode = 2;
             spawned_state->source_sprite = sprite;
             spawned_state->target_position = target_position;
             spawned_state->item = &player->shown_item;
@@ -78,7 +78,7 @@ void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_po
             text_cursor = append_item_name_with_value(
                 player->pending_item_action, text_cursor);
             text_cursor = expand_text_control_codes(dungeon_player_eating_period_message, text_cursor);
-            text_cursor = append_item_reveal_text(
+            text_cursor = identify_item_and_append_reveal_text(
                 player->pending_item_action, text_cursor);
             clear_byte_and_advance(text_cursor);
             display_text_with_fullwidth_adjustment(text_start);

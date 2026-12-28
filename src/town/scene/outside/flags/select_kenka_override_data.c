@@ -9,12 +9,13 @@
 
 
 
-/* Return the dispatch result, overriding it when the 0x1390 check succeeds. */
+/* Return the person's entry from the Selfi kenka responses, or the override response while F_selfy_dungeon_kenka_b is
+ * set. */
 u8 *select_kenka_override_data(SceneObjectSet *first_arg, s32 unused, s32 dispatch_option) {
     u8 *result;
 
 
-    result = apply_entry_position(&town_map_selfi_kenka_response_entries, scene_dispatch_context, first_arg, dispatch_option);
+    result = update_entry_flags_and_get_response(&town_map_selfi_kenka_response_entries, scene_dispatch_required_flags, first_arg, dispatch_option);
     if (get_script_flag_mask(F_selfy_dungeon_kenka_b) != 0) {
         return town_map_selfi_kenka_override_response;
     }

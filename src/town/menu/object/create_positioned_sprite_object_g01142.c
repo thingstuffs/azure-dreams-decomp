@@ -55,7 +55,7 @@ void invoke_emote_object_callback(TownObjectRecord *object, ObjectPosition *moti
     callback(object, motion, sprite);
 }
 
-/* Accumulate motion offsets and switch the object handler when the final offset is nonnegative. */
+/* Move the emote with gravity and switch to the ground contact handler when it stops rising. */
 void advance_emote_motion(TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *unused_sprite) {
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
@@ -66,7 +66,8 @@ void advance_emote_motion(TownObjectRecord *object, ObjectPosition *motion, stru
     }
 }
 
-/* Advances position and handles ground contact or continued motion. */
+/* Moves a falling emote; each landing launches it again until its count runs out, then it is hidden and its handler
+ * is called. */
 void advance_position_and_handle_ground_contact(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 x;
     s32 velocity_x;
@@ -82,8 +83,8 @@ void advance_position_and_handle_ground_contact(TownObjectRecord *object, Object
     motion->x.v = x;
     motion->y.v += velocity_y;
     motion->z.v += velocity_z;
-    if (query_lowered_transform_position(motion) < motion->z.w.i) {
-        motion->z.w.i = query_lowered_transform_position(motion);
+    if (query_ground_height(motion) < motion->z.w.i) {
+        motion->z.w.i = query_ground_height(motion);
         object->unk_90--;
         if (object->unk_90 < 0) {
             unlink_node_if_registered(object);

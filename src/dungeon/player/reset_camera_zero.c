@@ -20,17 +20,17 @@ void play_reset_pose_until_player_input(PlayerRecord *player, ObjectPosition *mo
     switch (actor_state->action_phase) {
     case IDLE_POSE_WAIT_FRAMES:
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            animation->frameTable = player_camera_reset_frames;
+            animation->frameTable = player_idle_direction_frames;
             set_sprite_animation_frame(animation,
-                player_camera_reset_frames[NEAREST_DIRECTION(camera->view.camera_rotation.parts.viewAngle + actor->facing)], 0, 1);
+                player_idle_direction_frames[NEAREST_DIRECTION(camera->view.camera_rotation.parts.viewAngle + actor->creature.facing)], 0, 1);
             actor_state->action_phase += 1;
         }
         break;
     case IDLE_POSE_HOLD:
         if ((u16)camera->buttons != 0) {
-            animation->frameTable = player_camera_reset_exit_direction_frames;
+            animation->frameTable = player_idle_end_direction_frames;
             set_sprite_animation_frame(animation,
-                player_camera_reset_exit_direction_frames[NEAREST_DIRECTION(camera->view.camera_rotation.parts.viewAngle + actor->facing)], 0, 1);
+                player_idle_end_direction_frames[NEAREST_DIRECTION(camera->view.camera_rotation.parts.viewAngle + actor->creature.facing)], 0, 1);
             actor_state->action_phase += 1;
 
             g_dungeon_status.flags &= 0xFEFF;

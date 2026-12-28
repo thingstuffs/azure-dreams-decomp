@@ -6,7 +6,7 @@
 
 
 /* The description of the ordered dish, told once; after that the common answer. */
-s32 get_cue_table_entry(void) {
+s32 get_ordered_dish_description_once(void) {
     s32 *indexp;
     s32 result;
 

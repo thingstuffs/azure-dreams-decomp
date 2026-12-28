@@ -3,7 +3,8 @@
 #include "shared/object_node.h"
 #include "town/shop/shop_state_initialization_g00599.h"
 
-/* Decrement the countdown and select the next dispatch when it expires. */
+/* After a short countdown, switch to the twin shop input if dispatch_mode is set, else show the item name and switch
+ * to grid input. */
 void advance_dispatch_when_countdown_expires(GridMenuObject *state_data) {
     void *handler;
 

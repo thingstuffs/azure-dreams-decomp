@@ -15,13 +15,11 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
-#define DUNGEON_INITIAL (g_game_work.draw_buffer)
-#define DUNGEON_FROM_PAGE (g_game_work.draw_buffer)
 #include "engine/node/registration.h"
+#include "engine/node/allocation.h"
 void emit_concentric_ellipse_quads(u16 radius_a_x, u16 radius_a_y, u16 radius_b_x, u16 radius_b_y,
                    u16 center_x, s16 center_y, s32 *color_b_ptr, s32 *color_a_ptr,
                    u32 *draw_bucket, s32 start_segment, s32 end_segment);
-extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 extern SpritePartCommand kewne_ellipse_ring_sprite_source[1];
 extern SpritePartCommand kewne_motion_particle_sprite_source[1];
 static __inline__ s16 project_ring_coordinate(s32 radius, s32 trig, u16 center);

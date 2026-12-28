@@ -32,17 +32,17 @@ s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_id, s16 other_item
     case ITEM_KIND_SWORD:
     case ITEM_KIND_WAND:
         equipment_item = NULL;
-        if (selected_item_record_alias.subject.item != actor->weapon) {
+        if (selected_item_record_alias.subject.item != actor->creature.weapon) {
             equipment_item = selected_item_record_alias.subject.item;
         }
-        equip_item_and_update_status(actor, equipment_item);
+        equip_or_remove_weapon(actor, equipment_item);
         break;
     case ITEM_KIND_SHIELD:
         accessory_item = NULL;
-        if (selected_item_record_alias.subject.item != actor->shield) {
+        if (selected_item_record_alias.subject.item != actor->creature.shield) {
             accessory_item = selected_item_record_alias.subject.item;
         }
-        change_equipped_item_and_notify(actor, accessory_item);
+        equip_or_remove_shield(actor, accessory_item);
         break;
     case ITEM_KIND_HERB:
     case ITEM_KIND_FRUIT:
@@ -62,7 +62,7 @@ s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_id, s16 other_item
         break;
     case ITEM_KIND_EGG:
         player->held_item = selected_item_record_alias.subject.item;
-        begin_target_flagged_action(player, position, saved_sprite, actor);
+        begin_player_egg_hatch(player, position, saved_sprite, actor);
         break;
     case ITEM_KIND_FAMILIAR:
     case ITEM_KIND_ELEVATOR:

@@ -15,7 +15,7 @@ void tcame_lock(void) {
     saved_camera_callbacks[1] = lock_value_1;
 }
 
-/* tcame_return: copy the saved camera values into script state slots 9 and 10. */
+/* tcame_return: gives the town camera back its saved target selection and tracking functions. */
 void tcame_return(void) {
     town_camera_chase_state.select_target = saved_camera_callbacks[0];
     town_camera_chase_state.track_target = saved_camera_callbacks[1];

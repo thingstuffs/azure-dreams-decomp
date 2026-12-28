@@ -26,11 +26,11 @@ void card_boot_handle_menu_actions_and_repeat(CardDevDialogDisplay *menu)
 
                 SD_Call_80063FF8(0x514);
                 if (menu->result_slot != 0) {
-                    action_result = refresh_card_message_object(1);
+                    action_result = close_card_message_and_return_selection(1);
                     result_out = menu->result_slot;
                     *result_out = action_result;
                 } else {
-                    refresh_card_message_object(1);
+                    close_card_message_and_return_selection(1);
                 }
             } else if (held_buttons & (PAD_RIGHT | PAD_LEFT)) {
                 if (pressed_buttons & (PAD_RIGHT | PAD_LEFT)) {

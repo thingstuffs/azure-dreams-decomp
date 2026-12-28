@@ -7,7 +7,7 @@
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
 
-/* Plays the start sound once, counts down, plays the end sound and removes the node. */
+/* Plays sound 0x603 once, counts down, then stops the sound and removes the node. */
 void old_tako_tick_timed_sound(TimedSoundObject *object) {
     s16 state;
     s16 timer;

@@ -49,8 +49,8 @@ void ease_paired_objects_to_presets(ItemMenuInputObject *pair_state)
         links->display->color.c.b = links->display->color.c.r;
     }
     if (depths[0] > depths[1]) {
-        link_typed_list_node(pair_state->menus[ITEM_MOVE_MENU_SOURCE], pair_state->menus[ITEM_MOVE_MENU_ITEMS]);
+        link_typed_list_node(pair_state->menus[ITEM_MOVE_MENU_STORAGE], pair_state->menus[ITEM_MOVE_MENU_ITEMS]);
     } else {
-        link_typed_list_node(pair_state->menus[ITEM_MOVE_MENU_ITEMS], pair_state->menus[ITEM_MOVE_MENU_SOURCE]);
+        link_typed_list_node(pair_state->menus[ITEM_MOVE_MENU_ITEMS], pair_state->menus[ITEM_MOVE_MENU_STORAGE]);
     }
 }

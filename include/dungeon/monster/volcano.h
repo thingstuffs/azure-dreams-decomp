@@ -11,9 +11,10 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
 #include "engine/entity/effect_slots.h"
+#include "engine/node/registration.h"
+#include "engine/node/allocation.h"
 struct ActorRecord;
 #include "dungeon/level/tile_flags.h"
-#include "engine/node/registration.h"
 struct SpriteFrameState;
 struct ObjectPosition;
 struct ObjectPosition;
@@ -47,17 +48,10 @@ struct SpriteFrameState;
 
 
 
-extern u8 volcano_frame_set_6[8],volcano_frame_set_2[8];
-/* Allocate an actor, initialize its action and sprite views, then apply spawn flags. */
-
-
-/* Updates monster facing, runs actor callbacks, and applies motion and floor contact. */
+extern u8 volcano_direction_frames[8],volcano_sleep_direction_frames[8];
 
 
 
-/* Update actor actions, facing, and animation according to dungeon state. */
-
-/* Updates actor movement, recording the path and refreshing the tile position and height. */
 
 
 
@@ -76,38 +70,6 @@ typedef struct E_80171E10_Ent E_80171E10_Ent;
 
 
 
-/* Check movement conditions and initialize the actor action and directional animation. */
-
-
-
-
-
-
-
-
-/* Update action state and start a directional animation if the actor passes the checks. */
-
-
-
-
-/* Checks the tile ahead and updates the entity's action when the height permits. */
-
-
-/* Updates actor flags and starts a directional animation when the actor is ready. */
-
-
-
-/* Updates an actor's hop toward its tile and handles movement completion. */
-
-
-
-
-
-
-
-
-
-/* Advances the object state from entity flags and updates the actor. */
 
 
 
@@ -122,43 +84,33 @@ typedef struct E_80171E10_Ent E_80171E10_Ent;
 
 
 
-/* Damp entity movement and align it to its tile before starting an action or resetting state. */
-
-/* Forward all four bank callback arguments to the resident handler. */
 
 
-/* Resume the bank action after the resident callback completes. */
 
 
-/* Updates the entity action state and selects its directional animation. */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 /* Advance the actor state and select its directional effect. */
 
 
-extern u8 volcano_frame_set_3[8],volcano_frame_set_2[8];
-
-
-/* Resume the bank action after the resident callback completes. */
-
-
-/* Resume the bank action after the resident callback completes. */
-
-
-/* Resume the bank action after the resident callback completes. */
-
-
-/* Resume the bank action after the resident callback completes. */
-
-
-/* Resume the bank action after the resident callback completes. */
-
-
-/* Advance the actor state and spawn an adjacent object when entity flags allow. */
-
-
-
-/* Advance the action state and update the entity when action flags permit. */
+extern u8 volcano_frame_set_3[8],volcano_sleep_direction_frames[8];
 
 
 
@@ -166,7 +118,13 @@ extern u8 volcano_frame_set_3[8],volcano_frame_set_2[8];
 
 
 
-/* Update entity state and flags according to the state query result. */
+
+
+
+
+
+
+
 
 
 /* Update object motion unless its flags trigger termination. */
@@ -185,11 +143,7 @@ static __inline__ u16 set_flags(u16 value, u16 flags) {
     return value | flags;
 }
 
-/* Spawns four effects with origin offsets, random rotation, and velocity based on the owner heading. */
 
-
-
-/* Advances the counter, increments both fields for the first eight steps, and updates the record. */
 
 
 
@@ -202,27 +156,22 @@ typedef struct GrowingGraySpriteBody {
 
 
 
-/* Creates an effect at a directional tile offset and clamps its height. */
-
-/* Build an encoded message from the record and this bank's suffix. */
-
 /* Build an encoded message from the record and this bank's suffix. */
 
 extern u8 volcano_frame_set_3[];
 extern u8 volcano_frame_set_1[];
 extern u8 volcano_hop_start_direction_frames[8];
-extern u8 volcano_frame_set_7[];
-extern u8 volcano_frame_set_2[];
-extern u8 volcano_frame_set_10[];
+extern u8 volcano_reset_direction_frames[];
+extern u8 volcano_sleep_direction_frames[];
+extern u8 volcano_attack_direction_frames[];
 extern u8 volcano_hurt_direction_frames[];
-extern u8 volcano_frame_set_8[];
-extern u8 volcano_frame_set_9[];
+extern u8 volcano_defeat_direction_frames[];
+extern u8 volcano_create_rock_direction_frames[];
 extern u8 volcano_spell_direction_frames[];
 extern ActorActionHandler volcano_callbacks[];
 extern u8 volcano_rock_spawn_suffix_text[];
 extern u8 volcano_action_suffix_text[];
 #include "engine/cd.h"
-extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 extern void func_80042640(void *, s32);
 
 
@@ -238,37 +187,37 @@ struct ObjectNodeHeader;
 
 
 
-struct ActorRecord *spawn_volcano_slot_g(s16 flags,s16 tile_x,s16 tile_y,s16 spawn_height);
+struct ActorRecord *spawn_volcano(s16 flags,s16 tile_x,s16 tile_y,s16 spawn_height);
 void update_volcano_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *monster);
 void update_volcano_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_in, ActorRecord *actor);
 void update_actor_targeting_and_movement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *tile, ActorRecord *actor);
 void advance_actor_path_step(ActorRecord *body, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor);
-void set_actor_directional_animation(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *display, ActorRecord *actor);
-s16 begin_actor_directional_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void begin_actor_attack_after_status_check(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-s32 try_begin_action_on_tile_ahead(ActorRecord *body, ObjectPosition *source_pos, SpriteFrameState *sprite, ActorRecord *actor);
-void start_actor_directional_animation(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_volcano_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *display, ActorRecord *actor);
+s16 try_volcano_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_volcano_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+s32 try_begin_volcano_rock_creation(ActorRecord *body, ObjectPosition *source_pos, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_volcano_rock_creation_failure(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void move_volcano_to_tile_and_check_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_actor_hop_to_tile(ActorRecord *body, ObjectPosition *motion, struct SpriteFrameState *actor, ActorRecord *actor_state);
 void update_linked_actor_motion_and_trap(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void resolve_actor_attack_damage(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_volcano_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_actor_spell_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void dampen_actor_movement_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *tile_state, ActorRecord *entity);
+void update_volcano_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *tile_state, ActorRecord *entity);
 void remove_defeated_volcano(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void shrink_hopping_volcano(ActorRecord *body,ObjectPosition *motion,SpriteFrameState *sprite,ActorRecord *actor);
 void advance_volcano_removal(ActorRecord *body, ObjectPosition *position, SpriteFrameState *source, ActorRecord *actor);
 void finish_volcano_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_sleeping_monster_and_resume_at_once(ActorRecord *body, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 void wait_for_monster_mp_and_resume_at_once(ActorRecord *body, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
-void update_actor_landing_and_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_volcano_parent_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_thrown_actor_and_trap(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_volcano_terrain_interpolation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_volcano_random_warp(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_volcano_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_volcano_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_monster_fall_on_nonzero(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void advance_actor_state_when_allowed(ActorRecord *body, ObjectPosition *position, SpriteFrameState *action, ActorRecord *entity);
-s16 select_actor_relation_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
+void update_volcano_summon_without_rock(ActorRecord *body, ObjectPosition *position, SpriteFrameState *action, ActorRecord *entity);
+s16 resolve_volcano_turn_choice(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
 void update_gray_sprite_burst_effect(void *state_data, ObjectPosition *motion, SpriteFrameState *object);
 void create_four_gray_sprite_effects(ActorRecord *actor, ObjectPosition *source_position, SpriteFrameState *source_sprite);
 void update_growing_gray_sprite_effect(GrowingGraySpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *record);
@@ -284,7 +233,7 @@ enum VolcanoState {
 /* ActorRecord.action_phase of the action with which Volcano calls a monster, and of its failure. */
 enum VolcanoSummonPhase {
     VOLCANO_SUMMON_BEGIN = 0, /* go to FINISH when it is off screen */
-    VOLCANO_SUMMON_CALL = 1, /* at frame 8 show the message and the smoke */
+    VOLCANO_SUMMON_CALL = 1, /* at frame 8, at the end of the frames or off screen show the message and the smoke */
     VOLCANO_SUMMON_FINISH = 2, /* wait for the end of the frames, create the monster if there is one, spend MP */
 };
 

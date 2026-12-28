@@ -43,7 +43,7 @@ void fade_effect_and_spawn_textured_objects(NyuelEffectBody *body, ObjectPositio
         break;
     }
 
-    body->spawn_count++;
+    body->age++;
     for (object_index = 0; object_index < 4; object_index++) {
         object = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (object != 0) {
@@ -51,7 +51,7 @@ void fade_effect_and_spawn_textured_objects(NyuelEffectBody *body, ObjectPositio
             effect_data->remaining_ticks = 1;
             effect_data->unk_1C = 1;
             object->update_callback = tick_effect_lifetime;
-            register_node(object, draw_linked_depth_sliced_quads);
+            register_node(object, draw_linked_effect_quads);
 
             render = object->sprite;
             render->tpage_abr = BLEND_ADD;
@@ -86,7 +86,7 @@ void fade_effect_and_spawn_textured_objects(NyuelEffectBody *body, ObjectPositio
             texture = render->source;
             texture[8] += body->grid_offset * 4;
             texture = render->source;
-            texture[9] += (body->spawn_count & 3) * 8;
+            texture[9] += (body->age & 3) * 8;
 
             do {
                 for (column = 0; column < 3; column++) {

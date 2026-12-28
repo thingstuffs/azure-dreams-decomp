@@ -14,7 +14,8 @@
 #include "shared/object_node_flags.h"
 
 
-/* Trigger the flagged floor object at the actor's tile when the actor is near the reference tile and has MP; returns zero when it does. */
+/* Springs the hidden trap on the actor's tile if the actor has MP and is in the player's room or within 6 tiles;
+ * returns 0 when it does, else 1. */
 s16 check_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *target)
 {
     SpriteFrameState *player;
@@ -32,13 +33,13 @@ s16 check_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *target)
     if (player->room_index != sprite->room_index && get_tile_chebyshev_distance(player, sprite) >= 7) {
         return 1;
     }
-    if (target->mp == 0) {
+    if (target->creature.mp == 0) {
         return 1;
     }
 
     entry_index = find_entry_at_tile_coordinates(sprite->tile_x,
                                   sprite->tile_y,
-                                  target->ground_height);
+                                  target->creature.ground_height);
     result = 1;
     if (entry_index >= 0) {
         entries = floor_objects;
@@ -48,13 +49,13 @@ s16 check_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *target)
 
         dungeon_state = &g_dungeon_status;
         if (dungeon_state->flags & TURN_ACTORS_MOVE) {
-            adjustment = target->movement_queue_state;
+            adjustment = target->creature.movement_queue_state;
             if (adjustment > 0) {
-                cost = adjustment - (u16)target->action_param;
+                cost = adjustment - (u16)target->creature.action_param;
                 entry_index = (u16)dungeon_state->activity_counts.parts.pending_movement_count;
                 entry_index -= cost;
                 dungeon_state->activity_counts.parts.pending_movement_count = entry_index;
-                target->movement_queue_state = 0;
+                target->creature.movement_queue_state = 0;
             }
         }
 

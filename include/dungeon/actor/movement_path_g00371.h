@@ -35,9 +35,8 @@ extern SpriteFrameState reference_tile_object_initial __asm__("D_80082E80");
 
 struct Dst; struct Elem;
 
-/* Functions defined in this file. */
 void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 void advance_actor_queued_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void advance_actor_traversable_heading(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void choose_and_queue_actor_step(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 #endif

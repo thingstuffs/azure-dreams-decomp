@@ -6,6 +6,6 @@
 
 
 /* Calls build_reverse_indexed_chain_80047358 with the supplied context, card_dev_slot_window_template, and 10. */
-MenuDisplayNode *card_background_bind_template(CardDevMenuEntry **entries) {
+MenuDisplayNode *card_dev_bind_slot_window_template(CardDevMenuEntry **entries) {
     return build_reverse_indexed_chain_80047358(entries, &card_dev_slot_window_template, 0xa);
 }

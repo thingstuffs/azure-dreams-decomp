@@ -14,18 +14,18 @@
 
 
 /* Update the actor record and dispatch follow-up processing when its state is nonnegative. */
-void update_actor_and_dispatch_state(TownPlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
+void steer_player_jump_to_apex(TownPlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
     update_position_upper_bound(motion);
     resolve_collision_axis_order(motion);
     store_input_angle(actor);
-    accelerate_toward_input_keep_speed(motion);
-    if (town_actor_control.collider.pending_flags[0] != 0) {
+    accelerate_toward_input_with_speed_cap(motion);
+    if (town_actor_control.collider.contact_counts[0] != 0) {
         motion->velocity_z.v = 0;
         copy_z_to_collision_motion((motion));
     } else {
         add_vertical_gravity(motion);
     }
     if (motion->velocity_z.v >= 0) {
-        initialize_threshold_interaction_action(actor, motion, sprite);
+        begin_player_fall_after_jump(actor, motion, sprite);
     }
 }

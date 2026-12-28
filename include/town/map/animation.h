@@ -53,16 +53,17 @@ typedef struct TownMapSpawnState {
     s16 base_y;
     s16 span_y;
     s16 state;
-    u16 count;
+    u16 rain_intensity;
 } TownMapSpawnState;
 
-/* Body of the spawner that creates short-lived radial objects. */
+/* Body of the spawner of short-lived particles: each tick, for timer ticks, it makes count + 1 of them with its own
+ * position and velocity, scattered at random in X and Y. */
 typedef struct ShortLivedSpawnerObject {
     /* PAD: Bytes 0x00-0x47 keep the body layout.
      * Nothing uses them after the node is cleared. Observed from creation to removal, made by a direct call. */
     u8 pad_00[0x48];
     s16 timer;
-    s16 count;
+    s16 attempts_minus_one;
 } ShortLivedSpawnerObject;
 
 struct ObjectPosition;

@@ -2,5 +2,6 @@
 #define ENGINE_AUDIO_BANK_TABLE_H
 #include "engine/audio/bank_slot.h"
 
-extern SoundBankSlot audio_bank_slots[16];
+#define SOUND_BANK_COUNT 16
+extern SoundBankSlot audio_bank_slots[SOUND_BANK_COUNT];
 #endif

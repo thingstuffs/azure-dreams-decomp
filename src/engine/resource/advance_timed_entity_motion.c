@@ -3,13 +3,14 @@
 #include "shared/vector.h"
 #include "slus/data.h"
 #include "engine/resource/camera_shake.h"
+#include "slus.h"
 
 /* The horizontal shift reads the amplitude's integer half through
  * timed_entity_motion_delta_alias at offset 6. */
 void apply_camera_shake(MATRIX *matrix)
 {
     GameWork *direction_state = &g_game_work;
-    CameraShakeState *motion_state = &timed_entity_motion_state;
+    CameraShakeState *motion_state = &camera_shake_state;
 
     if (motion_state->ticks != 0) {
         if (direction_state->frame_counter & 2) {
@@ -24,11 +25,21 @@ void apply_camera_shake(MATRIX *matrix)
             matrix->t[0] -= (s16)timed_entity_motion_delta_alias[0] >> 2;
         }
 
-        timed_entity_motion_state.ticks -= 1;
-        if (timed_entity_motion_state.ticks == 0 ||
-            (timed_entity_motion_state.amplitude.v -= timed_entity_motion_state.step,
-             timed_entity_motion_state.amplitude.v < 0)) {
-            timed_entity_motion_state.amplitude.v = 0;
+        camera_shake_state.ticks -= 1;
+        if (camera_shake_state.ticks == 0 ||
+            (camera_shake_state.amplitude.v -= camera_shake_state.step,
+             camera_shake_state.amplitude.v < 0)) {
+            camera_shake_state.amplitude.v = 0;
         }
     }
+}
+
+/*
+ * Stores the countdown and total amount, then computes the per-tick quotient in
+ * camera_shake_state.
+ */
+void start_camera_shake(unsigned short countdown, unsigned int amount) {
+    camera_shake_state.ticks = countdown;
+    camera_shake_state.amplitude.w.i = amount;
+    camera_shake_state.step = amount / countdown;
 }

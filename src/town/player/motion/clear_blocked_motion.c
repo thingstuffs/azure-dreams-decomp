@@ -10,32 +10,32 @@
 /* Clear motion along blocked directions and update the affected axes. */
 void clear_blocked_motion(ObjectPosition *motion)
 {
-    if (town_actor_control.collider.pending_flags[2] != 0 && motion->velocity_x.v < 0) {
+    if (town_actor_control.collider.contact_counts[2] != 0 && motion->velocity_x.v < 0) {
         motion->velocity_x.v = 0;
         copy_x_to_collision_motion(motion);
     }
 
-    if (town_actor_control.collider.pending_flags[3] != 0 && motion->velocity_x.v > 0) {
+    if (town_actor_control.collider.contact_counts[3] != 0 && motion->velocity_x.v > 0) {
         motion->velocity_x.v = 0;
         copy_x_to_collision_motion(motion);
     }
 
-    if (town_actor_control.collider.pending_flags[4] != 0 && motion->velocity_y.v < 0) {
+    if (town_actor_control.collider.contact_counts[4] != 0 && motion->velocity_y.v < 0) {
         motion->velocity_y.v = 0;
         sync_collision_motion_y(motion);
     }
 
-    if (town_actor_control.collider.pending_flags[5] != 0 && motion->velocity_y.v > 0) {
+    if (town_actor_control.collider.contact_counts[5] != 0 && motion->velocity_y.v > 0) {
         motion->velocity_y.v = 0;
         sync_collision_motion_y(motion);
     }
 
-    if (town_actor_control.collider.pending_flags[1] != 0 && motion->velocity_z.v > 0) {
+    if (town_actor_control.collider.contact_counts[1] != 0 && motion->velocity_z.v > 0) {
         motion->velocity_z.v = 0;
         copy_z_to_collision_motion(motion);
     }
 
-    if (town_actor_control.collider.pending_flags[0] != 0 && motion->velocity_z.v < 0) {
+    if (town_actor_control.collider.contact_counts[0] != 0 && motion->velocity_z.v < 0) {
         motion->velocity_z.v = 0;
         copy_z_to_collision_motion(motion);
     }

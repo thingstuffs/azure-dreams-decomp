@@ -11,5 +11,5 @@
 void complete_player_action(TownPlayerRecord *actor, ObjectPosition *motionState, SpriteFrameState *sprite) {
     unlink_node_if_registered(actor);
     object_index_slots[actor->slot].motion_id = 0;
-    initialize_record_with_handler_table(actor, motionState, sprite);
+    stand_player_and_schedule_mode_dispatch(actor, motionState, sprite);
 }

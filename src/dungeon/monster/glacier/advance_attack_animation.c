@@ -19,7 +19,7 @@
 
 
 /* Advances a timed actor animation sequence and resets its action on completion. */
-void advance_attack_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor_ptr)
+void update_glacier_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor_ptr)
 {
     ActorRecord *actor;
     s32 state;
@@ -32,7 +32,7 @@ void advance_attack_animation(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (animation->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_STAGED_ATTACK_FINISH;
             animation->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, 1);
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
@@ -41,7 +41,7 @@ void advance_attack_animation(ActorRecord *body, ObjectPosition *motion, SpriteF
     case ACTOR_STAGED_ATTACK_START:
         body->action_timer++;
         if ((body->action_timer == 4) || (animation->flags & SPRITE_OFFSCREEN)) {
-            SELECT_VIEW_FRAMES(animation, glacier_attack_direction_frames, actor->facing);
+            SELECT_VIEW_FRAMES(animation, glacier_attack_direction_frames, actor->creature.facing);
             play_sound_if_enabled(AUDIO_MONSTER_STRIKE_3);
             body->action_timer = 0;
             body->action_phase++;
@@ -51,7 +51,7 @@ void advance_attack_animation(ActorRecord *body, ObjectPosition *motion, SpriteF
     case ACTOR_STAGED_ATTACK_STRIKE:
         body->action_timer++;
         if ((body->action_timer == 4) || (animation->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, 1);
             body->action_timer = 0; body->action_phase++;
             return;
         }
@@ -63,7 +63,7 @@ void advance_attack_animation(ActorRecord *body, ObjectPosition *motion, SpriteF
             body->action_callback.handler = update_glacier_actor_behavior;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(call_actor);
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
         return;
     default:

@@ -8,25 +8,21 @@
 #include "shared/slus_callbacks.h"
 #include "engine/node.h"
 #include "slus.h"
+#include "sdk/rand.h"
 
 struct Dst;
 struct Elem;
 
 
 
-extern s32 rand(); /* rand is declared without a prototype because the original passes it an argument that it ignores; dropping the argument does not match. */
-
 /* Spawn and initialize an effect at a random offset from the source position. */
 void spawn_rising_trail_emitter(void)
 {
-    SpriteFrameState *sprite_header;
     SpriteFrameState *sprite;
     ObjectPosition *effect_pos;
     ObjectPosition *source_pos;
     ObjectNodeHeader *effect;
     GhoshTrailEmitterBody *effect_state;
-    s32 random_offset;
-    s32 coord;
 
     source_pos = ghosh_boss_node->position;
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
@@ -36,20 +32,14 @@ void spawn_rising_trail_emitter(void)
         effect_state->duration = 0x1E;
         effect->update_callback = &update_rising_trail_emitter;
         register_node(effect, project_sprite_chain);
-        sprite_header = effect->sprite;
-        sprite_header->depth_bias = 0;
+        sprite = effect->sprite;
+        sprite->depth_bias = 0;
         effect_pos = effect->position;
         effect_pos->x.v = source_pos->x.v;
         effect_pos->y.v = source_pos->y.v;
         effect_pos->z.v = source_pos->z.v;
-        random_offset = rand(sprite_header);
-        coord = ((u16)(effect_pos->x.w.i));
-        coord += (random_offset & 0x3F) - 0x20;
-        effect_pos->x.w.i = coord;
-        random_offset = rand();
-        coord = ((u16)(effect_pos->y.w.i));
-        coord += (random_offset & 0x3F) - 0x20;
-        effect_pos->y.w.i = coord;
+        effect_pos->x.w.i += (rand() & 0x3F) - 0x20;
+        effect_pos->y.w.i += (rand() & 0x3F) - 0x20;
         sprite = effect->sprite;
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;

@@ -20,7 +20,7 @@ void copy_words_backward_from_offset(u8 *dest_addr, u8 *src_addr, s32 byte_count
     }
 }
 
-/* Sums field_4 across the requested number of resource_cache_records entries. */
+/* Returns the total size in bytes of the first entry_count entries of the resource cache. */
 s32 sum_resource_bytes(s32 entry_count) {
     s32 sum;
     s32 entry_index;
@@ -48,7 +48,7 @@ s32 find_resource_index_by_key(s32 first_byte, s32 second_byte, s32 halfword_val
     return entry_index - 0x80000000;
 }
 
-/* Shifts cache records back one slot and moves their data backward by the requested byte offset. */
+/* Shifts count cache records up by one slot and their data up by data_offset bytes, the last record first. */
 void shift_resource_entries_and_data(s32 count, s32 data_offset) {
     u8 *entry_data;
     s32 size;
@@ -143,7 +143,7 @@ s32 install_resource_descriptor_at_front(s32 kind, s32 group, s32 id, s32 start_
     table[0].group = group;
     table[0].id = id;
     table[0].size = alloc_size;
-    start_cd_read(descriptor, town_resource_buffer);
+    read_cd_data_and_wait(descriptor, town_resource_buffer);
     return 0;
 }
 
@@ -163,9 +163,9 @@ void ensure_resource_at_front(s32 resource_flag, s32 resource_group, s32 resourc
     }
 }
 
-/* Resolves tagged object resource data through the cache, or uses the direct data pointer, then runs
-   its script. */
-void submit_object_resource_data(SceneCollider *collider) {
+/* Runs the script of a town object: from a loaded resource image when its spawn entry names one, else from the
+ * address in the object. */
+void run_town_object_script(SceneCollider *collider) {
     /* A town object begins with its collider. A minigame body may hold it further in, with its script 0x48 behind
      * it and zero in the place of spawn_entry. */
     TownObjectRecord *object = (TownObjectRecord *)collider;
@@ -187,10 +187,10 @@ void submit_object_resource_data(SceneCollider *collider) {
         town_resource_context.entry_index = high_field;
         middle_field = (item->creation_argument.value & 0x007F0000) >> 16;
         town_resource_context.resource_id = middle_field;
-        extra_flags = item->callback_id;
+        extra_flags = item->callback.word;
         if ((extra_flags & tag_mask) == tag_mask) {
             town_resource_context.extra_group = (extra_flags & 0x3F000000) >> 24;
-            town_resource_context.extra_id = (item->callback_id & 0x007F0000) >> 16;
+            town_resource_context.object_set_index = (item->callback.word & 0x007F0000) >> 16;
         }
         ensure_resource_at_front(option_bit, high_field, middle_field);
         data_offset = item->creation_argument.value;

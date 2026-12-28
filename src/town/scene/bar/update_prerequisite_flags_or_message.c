@@ -7,13 +7,15 @@
 #include "town/player/state.h"
 #include "town.h"
 
-/* Update event flags when prerequisites are met, otherwise invoke the fallback callback. */
-s32 update_prerequisite_flags_or_message(void) {
+/* Sets F_sbs32_pad16 if the casino stands and pad17 if the theater does. Returns 1 with pad18 set if pad16 and
+ * pad32, or pad17 and pad30, are set (the second pair also sets pad28 and pad29); else reserves town stream 15 and
+ * returns 0. */
+s32 update_sbs32_flags_or_reserve_sequence_0f(void) {
     set_script_flag_sbs32_pad34();
-    if (town_pair_table_has_first(6) != 0) {
+    if (is_building_in_slot_first_byte(6) != 0) {
         set_script_flag_bit(F_sbs32_pad16);
     }
-    if (town_pair_table_has_first(0xB) != 0) {
+    if (is_building_in_slot_first_byte(0xB) != 0) {
         set_script_flag_bit(F_sbs32_pad17);
     }
     if (get_script_flag_mask(F_sbs32_pad16) != 0 && get_script_flag_mask(F_sbs32_pad32) != 0) {
@@ -26,11 +28,6 @@ s32 update_prerequisite_flags_or_message(void) {
         set_script_flag_bit(F_sbs32_pad29);
         return 1;
     }
-    {
-        TownResourceContext *context = town_scene_root;
-        TownServiceTable *callback_table = context->services;
-        int (*fallback_fn)() = callback_table->town_seq_reserve;
-        fallback_fn(0xF, 0x200);
-    }
+    town_scene_root->services->town_seq_reserve(0xF, 0x200);
     return 0;
 }

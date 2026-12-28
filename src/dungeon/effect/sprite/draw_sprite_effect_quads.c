@@ -20,7 +20,7 @@ void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, Spr
     sprite = NULL;
     scratch = SPRITE_SCRATCH;
     for (index = 0; index < actor->action_count; index++) {
-        ObjectNodeHeader *sprite_entry = actor->action_data.child_nodes[index];
+        ObjectNodeHeader *sprite_entry = actor->action_data.nodes[index];
         if (sprite_entry != NULL) {
             sprite = NODE_BODY(sprite_entry);
             if (placement->clut == sprite->source_id) {
@@ -87,21 +87,21 @@ void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, Spr
                     scratch->vertices[2].vy = scratch->vertices[3].vy = placed_y;
                 }
                 RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
-                    (s32 *)&scratch->projected_vertices[0], (s32 *)&scratch->projected_vertices[1], (s32 *)&scratch->projected_vertices[2], (s32 *)&scratch->projected_vertices[3],
+                    &scratch->projected_vertices[0].word, &scratch->projected_vertices[1].word, &scratch->projected_vertices[2].word, &scratch->projected_vertices[3].word,
                     &scratch->depth_cue,
                     &scratch->gte_flag);
-                packet->x0 = scratch->projected_vertices[0].x + scratch->screen_origin.x;
-                packet->y0 = scratch->projected_vertices[0].y + scratch->screen_origin.y;
-                packet->x1 = scratch->projected_vertices[1].x + scratch->screen_origin.x;
-                packet->y1 = scratch->projected_vertices[1].y + scratch->screen_origin.y;
-                packet->x2 = scratch->projected_vertices[2].x + scratch->screen_origin.x;
-                packet->y2 = scratch->projected_vertices[2].y + scratch->screen_origin.y;
-                packet->x3 = scratch->projected_vertices[3].x + scratch->screen_origin.x;
-                packet->y3 = scratch->projected_vertices[3].y + scratch->screen_origin.y;
-                if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
-                    SPRITE_ON_SCREEN(packet->x1, packet->y1) |
-                    SPRITE_ON_SCREEN(packet->x2, packet->y2) |
-                    SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
+                packet->xy0.parts.x = scratch->projected_vertices[0].point.x + scratch->screen_origin.point.x;
+                packet->xy0.parts.y = scratch->projected_vertices[0].point.y + scratch->screen_origin.point.y;
+                packet->xy1.parts.x = scratch->projected_vertices[1].point.x + scratch->screen_origin.point.x;
+                packet->xy1.parts.y = scratch->projected_vertices[1].point.y + scratch->screen_origin.point.y;
+                packet->xy2.parts.x = scratch->projected_vertices[2].point.x + scratch->screen_origin.point.x;
+                packet->xy2.parts.y = scratch->projected_vertices[2].point.y + scratch->screen_origin.point.y;
+                packet->xy3.parts.x = scratch->projected_vertices[3].point.x + scratch->screen_origin.point.x;
+                packet->xy3.parts.y = scratch->projected_vertices[3].point.y + scratch->screen_origin.point.y;
+                if (SPRITE_ON_SCREEN(packet->xy0.parts.x, packet->xy0.parts.y) |
+                    SPRITE_ON_SCREEN(packet->xy1.parts.x, packet->xy1.parts.y) |
+                    SPRITE_ON_SCREEN(packet->xy2.parts.x, packet->xy2.parts.y) |
+                    SPRITE_ON_SCREEN(packet->xy3.parts.x, packet->xy3.parts.y)) {
                     u16 blend_mode;
 
                     setlen(packet, GPU_POLY_FT4_LENGTH);
@@ -126,11 +126,11 @@ void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, Spr
                     }
                     packet->tex2.halves.uv = scratch->uv_v_extent + scratch->uv_u_start;
                     packet->tex3.halves.uv = scratch->uv_v_extent + scratch->uv_u_extent;
-                    if (packet->x0 > packet->x3) {
+                    if (packet->xy0.parts.x > packet->xy3.parts.x) {
                         packet->tex1.bytes.u--;
                         packet->tex3.bytes.u--;
                     }
-                    if (packet->y0 > packet->y3) {
+                    if (packet->xy0.parts.y > packet->xy3.parts.y) {
                         packet->tex2.bytes.v--;
                         packet->tex3.bytes.v--;
                     }

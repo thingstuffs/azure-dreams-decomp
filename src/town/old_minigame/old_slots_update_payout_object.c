@@ -16,10 +16,11 @@
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
 
-/* Per-frame step for the falling town object: integrate its motion and bounce it when it reaches the ground. */
+/* Per-frame step for a coin of the older slot machine: it falls, bounces, lies, blinks and goes. From its settling
+ * bounces on, a touch of the player adds its value times 1000 to the total. */
 void old_slots_update_payout_object(SlotPayoutBody *obj, ObjectPosition *motion, SpriteFrameState *part) {
     s32 values[3] = { 1, 10, 100 };
-    s32 object_value;
+    SpritePartCommand *sprite_source;
 
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
@@ -31,7 +32,7 @@ void old_slots_update_payout_object(SlotPayoutBody *obj, ObjectPosition *motion,
     case SLOT_COIN_FALLS:
         advance_sprite_animation_and_textures_8003EA54(part);
         motion->velocity_z.v += WORLD_UNITS(4);
-        obj->mode_record[0x15] = 0;
+        obj->scene[0x15] = 0;
         if (motion->z.v < 0) {
             return;
         }
@@ -42,7 +43,7 @@ void old_slots_update_payout_object(SlotPayoutBody *obj, ObjectPosition *motion,
         motion->velocity_z.v = WORLD_UNITS(-16);
         obj->state++;
         return;
-    case SLOT_COIN_ROLLS:
+    case SLOT_COIN_BOUNCES_AWAY:
         advance_sprite_animation_and_textures_8003EA54(part);
         motion->velocity_z.v += WORLD_UNITS(4);
         obj->timer--;
@@ -68,11 +69,11 @@ void old_slots_update_payout_object(SlotPayoutBody *obj, ObjectPosition *motion,
         if (motion->z.v >= 0) {
             motion->z.v = 0;
             if (obj->timer < 0) {
-                object_value = falling_object_settled_sprite_sources[obj->place];
+                sprite_source = falling_object_settled_sprite_sources[obj->place];
                 part->clut = 0;
                 part->frame_index = 0;
                 part->frame_ticks = 0;
-                part->source = object_value;
+                part->source = sprite_source;
                 motion->velocity_z.v = 0;
                 obj->timer = 150;
                 obj->state++;
@@ -123,7 +124,7 @@ void old_slots_update_payout_object(SlotPayoutBody *obj, ObjectPosition *motion,
         obj->state = SLOT_COIN_GONE;
         return;
     case SLOT_COIN_GONE:
-        unlink_scene_list_node_8023FB18(obj->mode_record);
+        unlink_scene_list_node_8023FB18(obj->scene);
         {
             u16 *flags = &NODE_HEADER(obj)->flags;
             *flags |= NODE_REMOVE;

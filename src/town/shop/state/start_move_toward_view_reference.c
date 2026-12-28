@@ -5,12 +5,9 @@
 #include "shared/town_object.h"
 #include "shared/sprite_frame_state.h"
 
-/*
- * Clears status byte 0x15 and installs move_toward_view_reference with
- * count eight.
- */
+/* Deactivates the collider and hands over to move_item_to_player_and_try_pickup with a timer of 8. */
 void start_move_toward_view_reference(TownObjectRecord *object, MovingCollider *collider) {
     collider->head.active = 0;
-    object->state_callback = &move_toward_view_reference;
+    object->state_callback = &move_item_to_player_and_try_pickup;
     object->timer = 8;
 }

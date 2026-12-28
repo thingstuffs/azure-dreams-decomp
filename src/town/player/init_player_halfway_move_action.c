@@ -11,8 +11,8 @@
 
 
 /*
- * Selects player_halfway_move_direction_frames, clears the indexed object slot and entity motion fields, and installs
- * move_player_halfway_to_target with count 0x14.
+ * Starts a halfway move: selects its frames, clears the slot's motion ID and velocity, and sets
+ * move_player_halfway_to_target with a timer of 20.
  */
 void init_player_halfway_move_action(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(player_halfway_move_direction_frames, player, sprite);

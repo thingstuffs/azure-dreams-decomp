@@ -25,17 +25,17 @@ void draw_random_colored_line(Fixed1616 end_point[3], Fixed1616 start_point[3])
     line->vertices[1].color.word = (rand() * rand()) & 0xFFFFFF;
     SetLineG2(line);
     SetSemiTrans(line, 1);
-    copy_moving_position_to_menu_point(&scratch->vertices[0], start_point);
-    copy_moving_position_to_menu_point(&scratch->vertices[1], end_point);
+    copy_position_to_vertex(&scratch->vertices[0], start_point);
+    copy_position_to_vertex(&scratch->vertices[1], end_point);
     scratch->depth = RotTransPers(
-        &scratch->vertices[0], &scratch->screen.words[0], &scratch->interp, &scratch->flag);
+        &scratch->vertices[0], &scratch->screen[0].word, &scratch->interp, &scratch->flag);
     RotTransPers(
-        &scratch->vertices[1], &scratch->screen.words[1], &scratch->interp, &scratch->flag);
+        &scratch->vertices[1], &scratch->screen[1].word, &scratch->interp, &scratch->flag);
     scratch->depth -= 0x30;
-    line->vertices[0].x = scratch->screen.halves[0][0];
-    line->vertices[0].y = scratch->screen.halves[0][1];
-    line->vertices[1].x = scratch->screen.halves[1][0];
-    line->vertices[1].y = scratch->screen.halves[1][1];
+    line->vertices[0].x = scratch->screen[0].parts.x;
+    line->vertices[0].y = scratch->screen[0].parts.y;
+    line->vertices[1].x = scratch->screen[1].parts.x;
+    line->vertices[1].y = scratch->screen[1].parts.y;
     if (scratch->depth >= GPU_ORDER_DEPTH_COUNT) {
         scratch->depth = 0x1DF;
     }

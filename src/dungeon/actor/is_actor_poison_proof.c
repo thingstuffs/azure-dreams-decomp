@@ -11,18 +11,18 @@ s32 is_actor_poison_proof(ActorRecord *entity) {
     u32 state_mask;
     ActorRecord *candidate;
 
-    if (entity->flags14 & ACTOR_PARTY_MEMBER) {
+    if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
         slot_index = 1;
         state_mask = TALENT_POISON_PROOF;
         while (slot_index >= 0) {
-            candidate = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
-            if (candidate != 0 && (candidate->status_flags & state_mask)) {
+            candidate = dungeon_player_actor->tail.player.familiars[slot_index];
+            if (candidate != 0 && (candidate->creature.talent_flags & state_mask)) {
                 return 1;
             }
             slot_index--;
         }
     } else {
-        if (entity->status_flags & TALENT_POISON_PROOF) {
+        if (entity->creature.talent_flags & TALENT_POISON_PROOF) {
             return 1;
         }
     }

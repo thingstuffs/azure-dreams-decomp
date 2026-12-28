@@ -11,7 +11,7 @@ void old_snowball_create_line(TownCollectionLineUpdate callback, const SVECTOR *
     TownCollectionLine *line;
     s32 index;
 
-    object = allocate_list_node_800374FC(1, &scene_object_factory_data);
+    object = allocate_list_node_800374FC(1, &old_minigame_node_list);
     if (object != 0) {
         line = NODE_BODY(object);
         line->sequence = owner;

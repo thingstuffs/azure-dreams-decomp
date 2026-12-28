@@ -5,14 +5,15 @@
 #include "town/player.h"
 
 
-/* True when the active object shares its 0x60 field with `other` and the global hook is the default. */
-s32 check_active_transform_object(TownObjectRecord *other) {
+/* True when the selected object has the same slot as the given one and the action callback is
+ * invoke_object_state_callback. */
+s32 is_person_selected_for_player_action(TownObjectRecord *other) {
     s32 result;
 
     if (town_actor_control.collider.head.selected != 0) {
         result = 0;
         if (((TownObjectRecord *)town_actor_control.collider.head.selected)->slot == other->slot) {
-            result = scene_object_payload_alias.action_callback == invoke_object_state_callback;
+            result = town_player_record.action_callback == invoke_object_state_callback;
         }
         return result;
     }

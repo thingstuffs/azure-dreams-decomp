@@ -5,7 +5,8 @@
 #include "town/minigame.h"
 
 
-/* Advances and darkens a moving effect, updates its visual, and propagates status flags. */
+/* Moves a falling particle along Z under gravity while darkening it, and marks it for removal when its animation
+ * ends. */
 void fade_falling_particle_until_done(void *effect, ObjectPosition *motion, SpriteFrameState *visual)
 {
     s32 velocity;

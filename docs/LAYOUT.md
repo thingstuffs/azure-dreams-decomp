@@ -31,13 +31,13 @@ to create them from your own disc.
 
 | Source root | What to look for | Guide |
 | --- | --- | --- |
-| `src/slus/` | Resident executable, initialization, CD and sound services; grouped executable TUs | [SLUS](guide/slus.md) |
-| `src/engine/` | Shared object lists, resources, scripts, graphics, audio and frame services | [Engine](guide/engine.md) |
+| `src/slus/` | No C: only the generated row index of the executable, which links each row to its file in `src/engine/` | [SLUS](guide/slus.md) |
+| `src/engine/` | The executable: start-up, CD and sound services, shared object lists, resources, scripts, graphics, audio and frame services | [Engine](guide/engine.md) |
 | `src/frontend/` | Card menus, settings, frontend state and MAIN's card server | [Frontend](guide/frontend.md) |
+| `src/sdk/` | Sony library routines that are C because the disc has a state of them between two releases: two of LIBSPU | [SLUS](guide/slus.md) |
 | `src/main/` | No C: only the generated MAIN row index, which links each MAIN row to its file in `src/frontend/` (or to a shared town home) | [MAIN](guide/main.md) |
 | `src/town/` | Scene, map, building, dialogue, shop, character and minigame features | [Town](guide/town.md) |
 | `src/dungeon/` | Floor generation, actors, player actions, monster callbacks, items and effects | [Dungeon](guide/dungeon.md) |
-| `src/movie/` | MDEC decoder services in one file, `playback/libpress.c` | [Movie](guide/movie.md) |
 | `src/ovmovie/` | OVMOVIE game playback and display restoration in one merged file, plus its module headers | [Movie](guide/movie.md) |
 
 Features can have deeper folders: `src/engine/node/` owns list-node helpers,
@@ -62,8 +62,8 @@ to rows whose IDs say `town`, `dungeon` or `main`.
 
 ## Find the file of a row
 
-An ID is not a path: `src/main/` holds no C, and the files of MAIN's rows are under
-`src/frontend/`. Ask the resolver. It needs neither a disc nor a compiler:
+An ID is not a path: `src/main/` holds no C, and most files of MAIN's rows are under
+`src/frontend/`, a few under `src/town/menu/`. Ask the resolver. It needs neither a disc nor a compiler:
 
 ```sh
 python3 tools/source_layout.py path town/func_800A201C
@@ -78,7 +78,7 @@ file. The third checks the tables. Ask again after an update, because files move
 | Table | What it holds |
 | --- | --- |
 | `ledger/layout.jsonl` | The file of each row |
-| `ledger/layout_inline.jsonl` | Where each row begins and ends inside a file that holds several |
+| `ledger/layout_inline.jsonl` | Where the text of a row begins and ends in a file that was joined from several |
 | `config/link/` | [Placements](LINK_LISTS.md), which have no file of their own |
 | `src/*/INDEX.md` | Generated lists of the rows of one container |
 
@@ -98,7 +98,7 @@ source move are different operations.
 | Function/data aliases and their evidence | [config/names.tsv](../config/names.tsv), [choosing a name](EVIDENCE.md#choosing-a-name) |
 | Common integer types and basic declarations | [include/common.h](../include/common.h) |
 | Shared game records | [include/shared/](../include/shared/), including [entity.h](../include/shared/entity.h) and [game_work.h](../include/shared/game_work.h) |
-| The few generated record views that still wait for a name | [include/records/](../include/records/), [type consolidation](TYPE_CONSOLIDATION.md) |
+| Record types that still have an address for a name | Search `src/` and `include/` for `S_` and an address; [type consolidation](TYPE_CONSOLIDATION.md) |
 | Named IDs, masks and selectors | Concept headers such as [item_ids.h](../include/shared/item_ids.h), [monster_ids.h](../include/shared/monster_ids.h), [actor_status_flags.h](../include/shared/actor_status_flags.h) and [object_flags.h](../include/shared/object_flags.h) |
 | Function prototypes and owned data declarations | The defining feature's header under `include/<subsystem>/`; see the ownership rule below |
 | Library calls with no C definition here | Project declarations in [include/sdk/](../include/sdk/), without copied SDK header text |
@@ -126,8 +126,8 @@ its definition and callers; do not add a header per function or C file.
 
 A C file includes its own folder header and the owning headers of the
 functions it calls. Owning headers include shared type headers rather than
-other interface headers. Shared records belong under `include/shared/` or
-`include/records/`; they are not repositories for unrelated function externs.
+other interface headers. Shared records belong under
+`include/shared/`; they are not repositories for unrelated function externs.
 Data defined in C has one extern in its owning folder header; retail-imported
 symbols without a C definition use per-image data headers. Library declarations
 belong in `include/sdk/<lib>.h` and are project-written stand-ins.

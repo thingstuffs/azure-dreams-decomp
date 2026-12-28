@@ -384,27 +384,21 @@
     },
     {
       "row": "dungeon/func_80CF6BC4",
-      "tu": "src/dungeon/monster/troll/advance_troll_attack_animation.c",
-      "home": "dungeon/func_80CF0BC4",
+      "tu": "src/dungeon/monster/troll/advance_timed_directional_action.c",
+      "home": "dungeon/func_80CEABC4",
       "foff": "0xD16BC4",
-      "vma": "0x801683c4",
+      "vma": "0x801683C4",
       "size": 872,
-      "bindings": {
-        "0x8016FDDC": "0x80169DDC",
-        "0x8016FDEC": "0x80169DEC",
-        "0x8016FDE4": "0x80169DE4",
-        "0x80083160": "0x80083160",
-        "0x80047784": "0x80047784",
-        "0x800A56E0": "0x800A56E0",
-        "0x8009C12C": "0x8009C12C",
-        "0x800AD594": "0x800AD594",
-        "0x8016C4BC": "0x801664BC",
-        "0x80083460": "0x80083460",
-        "0x800A4ACC": "0x800A4ACC",
-        "0x8016B21C": "0x8016521C",
-        "0x8016B4FC": "0x801654FC"
-      },
-      "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_80CF0BC4 onto dungeon/func_80CEABC4; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+    },
+    {
+      "row": "dungeon/func_80CF77B8",
+      "tu": "src/dungeon/actor/forward_actor_defeat_removal.c",
+      "home": "dungeon/func_8097DD68",
+      "foff": "0xD177B8",
+      "vma": "0x80168FB8",
+      "size": 32,
+      "evidence": "placement: every monster is one program linked once for each slot; the words here equal those of the home or are moved by the distance of the slots"
     },
     {
       "row": "dungeon/func_80CF77D8",
@@ -452,89 +446,73 @@
       "evidence": "; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding"
     },
     {
+      "row": "dungeon/func_80CF81A0",
+      "tu": "src/dungeon/monster/troll/update_actor_activity_state.c",
+      "home": "dungeon/func_80CEC1A0",
+      "foff": "0xD181A0",
+      "vma": "0x801699A0",
+      "size": 680,
+      "evidence": "placement: every monster is one program linked once for each slot; the words here equal those of the home or are moved by the distance of the slots"
+    },
+    {
       "row": "dungeon/func_80CF8448",
-      "home": "dungeon/func_800CEE70",
-      "tu": "src/dungeon/actor/install_actor_action_handler.c",
+      "home": "dungeon/func_80F8A600",
+      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
       "foff": "0x00D18448",
       "vma": "0x80169C48",
       "size": 100,
-      "bindings": {
-        "0x800AB378": "0x800AC010",
-        "0x800AD9B4": "0x800AD9B4",
-        "0x800D4494": "0x801664BC",
-        "0x800D45D0": "0x80169C48"
-      },
-      "evidence": "LL3a attestation sha256:903a87fab9254388c1699627539c9e35bbb230bc69835dc15d2f54535cb26572; current-TU paired HI16/LO16 relocation screen; scoped window gate"
+      "evidence": "placement: its instructions are those of dungeon/func_80F8A600 on the disc, and the addresses reached at each instruction give the bindings"
     },
     {
       "row": "dungeon/func_80CF84AC",
-      "home": "dungeon/func_800AD508",
-      "tu": "src/dungeon/effect/state/advance_linked_actor_motion.c",
+      "home": "dungeon/func_80F8A664",
+      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
       "foff": "0x00D184AC",
       "vma": "0x80169CAC",
       "size": 56,
-      "bindings": {
-        "0x800AB378": "0x800AC480",
-        "0x800B2A60": "0x801664BC",
-        "0x800B2C68": "0x80169CAC"
-      },
-      "evidence": "LL3a attestation sha256:3cee0342608426b90631f1be22857f8b69fd414e500e44d5f5f80d7035b32439; current-TU paired HI16/LO16 relocation screen; scoped window gate"
+      "evidence": "placement: its instructions are those of dungeon/func_80F8A664 on the disc, and the addresses reached at each instruction give the bindings"
     },
     {
       "row": "dungeon/func_80CF84E4",
-      "home": "dungeon/func_800AD508",
-      "tu": "src/dungeon/effect/state/advance_linked_actor_motion.c",
+      "home": "dungeon/func_80F8A69C",
+      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
       "foff": "0x00D184E4",
       "vma": "0x80169CE4",
       "size": 56,
-      "bindings": {
-        "0x800AB378": "0x800AC5C8",
-        "0x800B2A60": "0x801664BC",
-        "0x800B2C68": "0x80169CE4"
-      },
-      "evidence": "LL3a attestation sha256:f8212444290c8e7057e0cbea4c09c0a7df55dfdc4a778bf76ee26d11e6b4ad9a; current-TU paired HI16/LO16 relocation screen; scoped window gate"
+      "evidence": "placement: its instructions are those of dungeon/func_80F8A69C on the disc, and the addresses reached at each instruction give the bindings"
     },
     {
       "row": "dungeon/func_80CF851C",
-      "home": "dungeon/func_800AD508",
-      "tu": "src/dungeon/effect/state/advance_linked_actor_motion.c",
+      "home": "dungeon/func_80F8A6D4",
+      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
       "foff": "0x00D1851C",
       "vma": "0x80169D1C",
       "size": 56,
-      "bindings": {
-        "0x800AB378": "0x800ACE34",
-        "0x800B2A60": "0x801664BC",
-        "0x800B2C68": "0x80169D1C"
-      },
-      "evidence": "LL3a attestation sha256:565d57623f6c2949b2c04255a8e41e9f143a29df99c92fc39f908c9e8a550026; current-TU paired HI16/LO16 relocation screen; scoped window gate"
+      "evidence": "placement: its instructions are those of dungeon/func_80F8A6D4 on the disc, and the addresses reached at each instruction give the bindings"
     },
     {
       "row": "dungeon/func_80CF8554",
-      "home": "dungeon/func_800CF1BC",
-      "tu": "src/dungeon/actor/set_default_action_after_floor_trap.c",
+      "home": "dungeon/func_80C18C24",
+      "tu": "src/dungeon/monster/univern/create_anchored_directional_object.c",
       "foff": "0x00D18554",
       "vma": "0x80169D54",
       "size": 56,
       "bindings": {
-        "0x800AB464": "0x800AB464",
-        "0x800D4494": "0x801664BC",
-        "0x800D491C": "0x80169D54"
+        "0x801713A8": "0x801664BC"
       },
-      "evidence": "LL3a attestation sha256:24b2d8cf0e01659295cc2d88f80df69afec9ebed9032a0047c858c32152280f8; current-TU paired HI16/LO16 relocation screen; scoped window gate"
+      "evidence": "placement: its instructions are those of dungeon/func_80C18C24 on the disc, and the addresses reached at each instruction give the bindings"
     },
     {
       "row": "dungeon/func_80CF858C",
-      "home": "dungeon/func_800AD508",
-      "tu": "src/dungeon/effect/state/advance_linked_actor_motion.c",
+      "home": "dungeon/func_80DE61E8",
+      "tu": "src/dungeon/monster/volcano/volcano_actions.c",
       "foff": "0x00D1858C",
       "vma": "0x80169D8C",
       "size": 56,
       "bindings": {
-        "0x800AB378": "0x800AC7EC",
-        "0x800B2A60": "0x801664BC",
-        "0x800B2C68": "0x80169D8C"
+        "0x80170E5C": "0x801664BC"
       },
-      "evidence": "LL3a attestation sha256:d02b31b2c8ad74dbe5052ceeaa1f7a34e7f0d0f25ef06491643798b24163a1c3; current-TU paired HI16/LO16 relocation screen; scoped window gate"
+      "evidence": "placement: its instructions are those of dungeon/func_80DE61E8 on the disc, and the addresses reached at each instruction give the bindings"
     }
   ],
   "symbols": {

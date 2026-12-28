@@ -17,7 +17,7 @@
 
 
 
-/* Advances an actor's timed animation sequence and handles its completion. */
+/* Runs Barong's attack: winds up and strikes (at once off screen), then spends 1 MP and returns to choosing actions. */
 void advance_barong_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 state;
 
@@ -30,7 +30,7 @@ void advance_barong_attack(ActorRecord *body, ObjectPosition *motion, SpriteFram
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_TIMED_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
             return;
         }
         motion->velocity_z.v = 0;
@@ -43,7 +43,7 @@ void advance_barong_attack(ActorRecord *body, ObjectPosition *motion, SpriteFram
     case ACTOR_TIMED_ATTACK_WIND_UP:
         if (++body->action_timer == 4 ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
-            SELECT_VIEW_FRAMES(sprite, barong_attack_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, barong_attack_frames, actor->creature.facing);
             sprite->flags |= SPRITE_ANIM_PAUSED;
         }
         if (body->action_timer == 7 ||
@@ -63,7 +63,7 @@ void advance_barong_attack(ActorRecord *body, ObjectPosition *motion, SpriteFram
     case ACTOR_TIMED_ATTACK_STRIKE:
         if (++body->action_timer == 7 ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
         }
 
         if (body->action_timer == 3) {
@@ -76,7 +76,7 @@ void advance_barong_attack(ActorRecord *body, ObjectPosition *motion, SpriteFram
             body->action_callback.handler = update_barong_turn_action;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
         return;
     }

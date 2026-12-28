@@ -68,7 +68,7 @@ s32 begin_view_parameter_transition(ObjectNodeHeader *unused, ObjectPosition *ta
     prev_request_id = dispatch->target;
     dispatch->target = target_position;
     dispatch->unk_28 = 0;
-    dispatch->output = payload_start;
+    dispatch->vector = payload_start;
     saved_value = request_value;
     change_flags = prev_request_id != target_position;
     if (dispatch->mode != 9) {
@@ -90,7 +90,7 @@ s32 begin_view_parameter_transition(ObjectNodeHeader *unused, ObjectPosition *ta
 void update_decelerating_sprite_effect(DeceleratingSpriteEffect *effect, ObjectPosition *transform, SpriteFrameState *sprite)
 {
     s32 y_step;
-    effect->owner->active_child_count++;
+    effect->owner->child_updates++;
     effect->elapsed_ticks++;
     advance_sprite_animation_and_textures(sprite);
     transform->x.v +=
@@ -122,7 +122,7 @@ void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition
         state->elapsed_ticks = 0;
         state->lifetime = 8;
         state->initial_speed = 8;
-        state->heading = actor->facing;
+        state->heading = actor->creature.facing;
         visual = object->sprite;
         visual->color.c.r = visual->color.c.g = 0x30;
         visual->color.c.b = 0xC0;
@@ -149,7 +149,7 @@ void queue_screen_flash_tile(ScreenFlashBody *flash, ObjectPosition *unused_posi
     TILE *prim;
     s32 step;
 
-    flash->owner->active_child_count++;
+    flash->owner->child_updates++;
     render_state = g_game_work.draw_buffer;
     prim = render_state->packetCursor;
     render_state->packetCursor = prim + 1;
@@ -161,7 +161,7 @@ void queue_screen_flash_tile(ScreenFlashBody *flash, ObjectPosition *unused_posi
     prim->b0 = 0xC0;
     prim->r0 = prim->g0 = (-0x40 - step * 0x30);
     SetTile(prim);
-    prim->code |= 2;
+    prim->code |= GPU_CODE_SEMI_TRANS;
     AddPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], prim);
     sprite->frame_ticks--;
     if (sprite->frame_ticks == 0) {
@@ -190,7 +190,7 @@ void update_completion_counting_particle(TargetCompletionEffectBody *object_slot
     TargetedDamageSpell *pre_object;
 
     pre_object = object_slot->owner;
-    pre_object->active_child_count += 1;
+    pre_object->child_updates += 1;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
         u16 object_count;
@@ -201,9 +201,9 @@ void update_completion_counting_particle(TargetCompletionEffectBody *object_slot
         post_object = object_slot->owner;
         NODE_HEADER(object_slot)->flags = slot_flags | NODE_REMOVE;
         global_flags = object_flag_block.flags;
-        object_count = post_object->completed_b;
+        object_count = post_object->burst_sprites_completed;
         object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
-        post_object->completed_b = object_count + 1;
+        post_object->burst_sprites_completed = object_count + 1;
     }
 }
 
@@ -247,7 +247,7 @@ void update_orbit_projectile_trail(OrbitTrailBody *trail, ObjectPosition *positi
     s32 angle_scale_x;
     s32 angle_scale_y;
 
-    trail->owner->active_child_count++;
+    trail->owner->child_updates++;
     angle_scale_x = rsin(trail->polar_angle);
     position->x.v += (angle_scale_x >> 4) * (rsin(trail->heading) >> 4) * 0x1C;
     angle_scale_y = rsin(trail->polar_angle);
@@ -389,7 +389,7 @@ void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *positi
     s16 state;
 
     object = motion->owner;
-    object->active_child_count++;
+    object->child_updates++;
     state = motion->phase;
     switch (state) {
     case 0:
@@ -438,7 +438,7 @@ void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *positi
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & SPRITE_ANIM_DONE) {
             object = motion->owner;
-            object->completed_a++;
+            object->projectiles_completed++;
             global_flags = &object_flag_block;
             NODE_HEADER(motion)->flags |= NODE_REMOVE;
             global_flags->flags |= OBJECT_REMOVE_PENDING;
@@ -512,12 +512,12 @@ void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, ObjectPositi
 
 /* Grows and brightens an orbiting sprite, waits for its indexed delay, then replaces it with a
    directed effect. */
-void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, ObjectPosition *transform, SpriteFrameState *visual) {
+void update_growing_radial_sprite(AttachedRandomAngleEffectBody *effect, ObjectPosition *transform, SpriteFrameState *visual) {
     s32 scale;
     u8 brightness;
     u16 radius;
 
-    effect->owner->active_child_count++;
+    effect->owner->child_updates++;
     advance_sprite_animation_and_textures(visual);
     effect->timer++;
     visual->angle_z += 0x200;
@@ -562,7 +562,7 @@ void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, ObjectPo
 
 /* Creates a randomly rotated attached sprite with copied motion and staggered phase and timing from
    its index. */
-void *create_growing_orbit_sprite(TargetedDamageSpell *owner, ObjectPosition *src_transform, s16 effect_index) {
+void *create_growing_radial_sprite(TargetedDamageSpell *owner, ObjectPosition *src_transform, s16 effect_index) {
     AttachedRandomAngleEffectBody *state;
     ObjectPosition *transform;
     ObjectNodeHeader *effect;
@@ -571,7 +571,7 @@ void *create_growing_orbit_sprite(TargetedDamageSpell *owner, ObjectPosition *sr
         SpriteFrameState *sprite;
         state = NODE_BODY(effect);
         state->owner = owner;
-        effect->update_callback = &update_growing_orbit_sprite;
+        effect->update_callback = &update_growing_radial_sprite;
         state->launch_delay = effect_index * 7;
         state->phase = 0;
         state->timer = 0;
@@ -602,7 +602,7 @@ void *create_growing_orbit_sprite(TargetedDamageSpell *owner, ObjectPosition *sr
 /* spell.phase of the spell that moves the view. */
 enum ViewShiftSpellPhase {
     VIEW_SHIFT_SPELL_BEGIN = 0, /* start the move of the view */
-    VIEW_SHIFT_SPELL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then look for the target */
+    VIEW_SHIFT_SPELL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim at its target or at a point ahead */
     VIEW_SHIFT_SPELL_LAUNCH = 2, /* move ahead for nine ticks, slower and slower; create eight sprites at tick 5 */
     VIEW_SHIFT_SPELL_RISE = 3, /* rise; after 60 ticks cover the screen and aim */
     VIEW_SHIFT_SPELL_FLY = 4, /* fly to the target for 32 ticks */
@@ -634,10 +634,10 @@ void update_leograve_spell(TargetedDamageSpell *action, ObjectPosition *motion, 
     switch (action->spell.phase) {
     case VIEW_SHIFT_SPELL_BEGIN:
         action->ticks = 0;
-        action->completed_a = 0;
-        action->completed_b = 0;
+        action->projectiles_completed = 0;
+        action->burst_sprites_completed = 0;
         action->spell.phase++;
-        action->direction = FACING_DIRECTION(actor->facing);
+        action->direction = FACING_DIRECTION(actor->creature.facing);
         visual->color.word = COLOR_NEUTRAL;
         begin_view_parameter_transition(NODE_HEADER(actor), motion, 8, 0x300);
         /* The initial movement work is shared with phase 1. */
@@ -645,7 +645,7 @@ void update_leograve_spell(TargetedDamageSpell *action, ObjectPosition *motion, 
     case VIEW_SHIFT_SPELL_AT_CASTER:
         node = NODE_HEADER(actor);
         actor_visual = node->sprite;
-        if (!resolve_record_orientation_or_fallback(actor_visual->source, actor_visual, &offset, 0)) {
+        if (!get_sprite_attachment_offset(actor_visual->source, actor_visual, &offset, 0)) {
             if (!( node->sprite->flags & SPRITE_OFFSCREEN))
                 break;
         }
@@ -663,12 +663,12 @@ void update_leograve_spell(TargetedDamageSpell *action, ObjectPosition *motion, 
         if (!(*action->spell.context & 0x80))
             break;
         steps = 0;
-        target = actor->target;
+        target = actor->creature.target;
         if (target) {
             target_motion = NODE_HEADER(target)->position;
             motion->velocity_x.v = target_motion->x.v;
             motion->velocity_y.v = target_motion->y.v;
-            motion->velocity_z.v = target_motion->z.v - (entity_height_offsets[actor->target->species] << 15);
+            motion->velocity_z.v = target_motion->z.v - (entity_height_offsets[actor->creature.target->creature.species] << 15);
         } else {
             scan_visual = node->sprite;
             tile_x = scan_visual->tile_x;
@@ -676,13 +676,13 @@ void update_leograve_spell(TargetedDamageSpell *action, ObjectPosition *motion, 
             dest_tile_x = tile_x;
             dest_tile_y = tile_y;
             do {
-                if (check_layer_offset_height(tile_origin(tile_x), tile_origin(tile_y),
-                    actor->ground_height, action->direction << DIRECTION_SHIFT))
+                if (is_next_tile_blocked_or_without_floor(tile_origin(tile_x), tile_origin(tile_y),
+                    actor->creature.ground_height, action->direction << DIRECTION_SHIFT))
                     break;
                 height = sample_terrain_surface_height(tile_center(tile_x + dir_step_x[action->direction]),
                     tile_center(tile_y + dir_step_y[action->direction]),
-                                     actor->ground_height - HEIGHT_STEP);
-                if (height > TERRAIN_NO_FLOOR || (s16)(height - actor->ground_height) < -0x3F)
+                                     actor->creature.ground_height - HEIGHT_STEP);
+                if (height > TERRAIN_NO_FLOOR || (s16)(height - actor->creature.ground_height) < -0x3F)
                     break;
                 steps++;
                 tile_x += dir_step_x[action->direction];
@@ -703,20 +703,20 @@ void update_leograve_spell(TargetedDamageSpell *action, ObjectPosition *motion, 
         action->spell.phase++;
         break;
     case VIEW_SHIFT_SPELL_LAUNCH:
-        motion->x.v += ((rcos(actor->facing) >> 4) * (8 - action->ticks)) << 8;
-        motion->y.v += ((rsin(actor->facing) >> 4) * (8 - action->ticks)) << 8;
+        motion->x.v += ((rcos(actor->creature.facing) >> 4) * (8 - action->ticks)) << 8;
+        motion->y.v += ((rsin(actor->creature.facing) >> 4) * (8 - action->ticks)) << 8;
         motion->z.v -= 0x20000;
         if (action->ticks == 5) {
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             for (steps = 0; steps < 8; steps++)
-                create_growing_orbit_sprite(action, motion, steps);
+                create_growing_radial_sprite(action, motion, steps);
         }
         if (action->ticks >= 9) {
             action->ticks = 0;
             action->spell.phase++;
             break;
         }
-        action->active_child_count = 0;
+        action->child_updates = 0;
         return;
     case VIEW_SHIFT_SPELL_RISE:
         if (action->ticks < 0xD)
@@ -724,13 +724,13 @@ void update_leograve_spell(TargetedDamageSpell *action, ObjectPosition *motion, 
         if (action->ticks < 0x3C)
             break;
         create_translucent_screen_quad(action);
-        target = actor->target;
+        target = actor->creature.target;
         if (target) {
             target_motion = NODE_HEADER(target)->position;
             motion->velocity_x.v = (target_motion->x.v - motion->x.v) / 32;
             motion->velocity_y.v = (target_motion->y.v - motion->y.v) / 32;
             motion->velocity_z.v = (target_motion->z.v -
-                (entity_height_offsets[actor->target->species] << 15) - motion->z.v) / 32;
+                (entity_height_offsets[actor->creature.target->creature.species] << 15) - motion->z.v) / 32;
         } else {
             motion->velocity_x.v = (motion->velocity_x.v - motion->x.v) / 32;
             motion->velocity_y.v = (motion->velocity_y.v - motion->y.v) / 32;
@@ -748,23 +748,23 @@ void update_leograve_spell(TargetedDamageSpell *action, ObjectPosition *motion, 
             action->spell.phase++;
             break;
         }
-        action->active_child_count = 0;
+        action->child_updates = 0;
         return;
     case VIEW_SHIFT_SPELL_HIT:
-        if (action->completed_a < 8 || action->completed_b < 8)
+        if (action->projectiles_completed < 8 || action->burst_sprites_completed < 8)
             break;
-        if (actor->target)
-            apply_attack_power_and_element_effects(actor->target, 0x18, action->spell.variant, 2,
+        if (actor->creature.target)
+            apply_attack_power_and_element_effects(actor->creature.target, 0x18, action->spell.variant, 2,
                          action->direction << DIRECTION_SHIFT, actor, 1);
         action->ticks = 0;
         action->spell.phase++;
         break;
     case VIEW_SHIFT_SPELL_WAIT_PARTS:
-        if (!action->active_child_count) {
+        if (!action->child_updates) {
             g_dungeon_status.active_actor = 0;
             NODE_MARK_REMOVE(action);
         }
         break;
     }
-    action->active_child_count = 0;
+    action->child_updates = 0;
 }

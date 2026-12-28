@@ -39,12 +39,13 @@ enum FadingSpriteSpellPhase {
     FADING_SPRITE_SPELL_WAIT_RELEASE = 0, /* wait until the caster lets the spell go, then aim */
     FADING_SPRITE_SPELL_FLY = 1, /* fly for eight ticks */
     FADING_SPRITE_SPELL_ARRIVE = 2, /* wait ten ticks, then create the jittering parts; without a target go to the end */
-    FADING_SPRITE_SPELL_HIT = 3, /* create quads, wait eight ticks, do the damage */
+    FADING_SPRITE_SPELL_HIT = 3, /* create quads in the last ticks of the wait, then do the damage */
     FADING_SPRITE_SPELL_SCATTER = 4, /* throw a particle a tick for ten ticks */
     FADING_SPRITE_SPELL_WAIT_PARTS = 5, /* wait until no part is left, then remove */
 };
 
-/* Updates a staged movement effect, spawning particles and applying its final action. */
+/* Runs a wind spell: a swarm of particles flies from the caster to the target tile, then hits the target, if any,
+ * with wind. */
 void update_noarise_spell(FadingProjectileSpellBody *action, ObjectPosition *motion_arg)
 {
     ActorRecord *object;
@@ -137,16 +138,16 @@ void update_noarise_spell(FadingProjectileSpellBody *action, ObjectPosition *mot
         if ((action->spell.context[0] & ACTION_SPELL_RELEASED) == 0) {
             return;
         }
-        if (object->target == 0) {
-            object->target_tile_x = owner->tile_x;
-            object->target_tile_y = owner->tile_y;
+        if (object->creature.target == 0) {
+            object->creature.target_tile_x = owner->tile_x;
+            object->creature.target_tile_y = owner->tile_y;
         } else {
-            sprite = NODE_HEADER(object->target)->sprite;
-            object->target_tile_x = sprite->tile_x;
-            object->target_tile_y = sprite->tile_y;
+            sprite = NODE_HEADER(object->creature.target)->sprite;
+            object->creature.target_tile_x = sprite->tile_x;
+            object->creature.target_tile_y = sprite->tile_y;
         }
         model = object_base->sprite;
-        if (resolve_record_orientation_or_fallback(model->source, model, &coord_offset, 0) == 0) {
+        if (get_sprite_attachment_offset(model->source, model, &coord_offset, 0) == 0) {
             coord_offset.vx = coord_offset.vy = coord_offset.vz = 0;
         }
         motion_arg->x.w.i = object_base->position->x.w.i
@@ -157,10 +158,10 @@ void update_noarise_spell(FadingProjectileSpellBody *action, ObjectPosition *mot
             + coord_offset.vz;
         action->wait_ticks = 8;
 
-        motion_arg->velocity_x.w.i = distance_to_tile_center(object->target_tile_x, (u16)motion_arg->x.w.i);
+        motion_arg->velocity_x.w.i = distance_to_tile_center(object->creature.target_tile_x, (u16)motion_arg->x.w.i);
         motion_arg->velocity_x.v /= action->wait_ticks;
 
-        motion_arg->velocity_y.w.i = distance_to_tile_center(object->target_tile_y, (u16)motion_arg->y.w.i);
+        motion_arg->velocity_y.w.i = distance_to_tile_center(object->creature.target_tile_y, (u16)motion_arg->y.w.i);
         motion_arg->velocity_y.v /= action->wait_ticks;
         height_limit = (s16)(object_base->position->z.w.i - 48);
         target_height = sample_terrain_surface_height(motion_arg->x.w.i, motion_arg->y.w.i, height_limit);
@@ -190,7 +191,7 @@ void update_noarise_spell(FadingProjectileSpellBody *action, ObjectPosition *mot
         if (action->wait_ticks > 0) {
             return;
         }
-        if (object->target == 0) {
+        if (object->creature.target == 0) {
             action->spell.phase = FADING_SPRITE_SPELL_WAIT_PARTS;
             return;
         }
@@ -227,7 +228,7 @@ void update_noarise_spell(FadingProjectileSpellBody *action, ObjectPosition *mot
                     motion_arg->y.w.i + (rand() & 0x3F) - 32;
                 body->points[0].z = motion_arg->z.w.i;
                 body->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD_QUARTER, 0x2C0, 0x100);
-                body->value34 = 0x00707070;
+                body->color = 0x00707070;
                 if (action->wait_ticks & 1) {
                     body->tex_u = 0xA0;
                     body->tex_v = 0;
@@ -252,10 +253,10 @@ void update_noarise_spell(FadingProjectileSpellBody *action, ObjectPosition *mot
         if (action->wait_ticks > 0) {
             return;
         }
-        if (object->target != 0) {
-            apply_attack_power_and_element_effects(object->target, 10,
+        if (object->creature.target != 0) {
+            apply_attack_power_and_element_effects(object->creature.target, 10,
                           action->spell.variant, ACTOR_ELEMENT_WIND,
-                          object->facing, object, 2);
+                          object->creature.facing, object, 2);
         }
         next_timer = 10;
         action->wait_ticks = next_timer; action->spell.phase++;
@@ -366,7 +367,7 @@ void advance_motion_and_fade_sprite(EffectRecord *effect, ObjectPosition *motion
 
 
 /* Project linked shapes and queue four textured quads for each visible shape. */
-s32 project_linked_shape_quads(FivePointProjectionBody *shape_data)
+s32 project_linked_shape_quads(FivePointProjectionBody *shape_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite)
 {
     ScratchPair points[5];
     s32 half_width;
@@ -465,7 +466,7 @@ void animate_jittering_five_point_effect(JitteringFivePointEffect *effect)
         }
         entity_base = NODE_HEADER(effect);
         register_node(entity_base, project_linked_shape_quads);
-        effect->value34 = 0x00C0C0C0;
+        effect->color = 0x00C0C0C0;
         effect->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x2C0, 0x100);
         random_value = GetClut(0xA0, 0x1F7);
         point_index = 1;
@@ -474,11 +475,11 @@ void animate_jittering_five_point_effect(JitteringFivePointEffect *effect)
         effect->tex_u = 0x80;
         effect->timer48 = 0;
         effect->tex_v = 0;
-        effect->delta44 = -0x1C;
+        effect->z_step = -0x1C;
         do {
             effect->points[point_index].x = effect->points[0].x;
             effect->points[point_index].y = effect->points[0].y;
-            effect->points[point_index].z = effect->points[0].z + effect->delta44 * point_index;
+            effect->points[point_index].z = effect->points[0].z + effect->z_step * point_index;
             point_index++;
         } while (point_index < 5);
         effect->state4A++;
@@ -500,24 +501,24 @@ void animate_jittering_five_point_effect(JitteringFivePointEffect *effect)
             }
         }
         for (point_index = 1; point_index < 5; point_index++) {
-            effect->points[point_index].z = effect->points[0].z + effect->delta44 * point_index;
+            effect->points[point_index].z = effect->points[0].z + effect->z_step * point_index;
         }
         jitter_coord = effect->timer48;
-        update_value = (u16)effect->delta44;
+        update_value = (u16)effect->z_step;
         jitter_coord++;
         effect->timer48 = jitter_coord;
         jitter_coord <<= 1;
         update_value -= jitter_coord;
-        effect->delta44 = update_value;
+        effect->z_step = update_value;
         effect->tex_u = ((effect->timer48 & 3) << 5) + 0x80;
         effect->tex_v = ((s16)effect->timer48 >> 2) << 5;
         if ((s16)effect->timer48 >= 8) {
-            effect->value34 = 0;
+            effect->color = 0;
             effect->state4A++;
             return;
         }
         update_value = -0x101010;
-        effect->value34 += update_value;
+        effect->color += update_value;
         return;
     case 2:
         NODE_MARK_REMOVE(effect);
@@ -540,12 +541,12 @@ void fade_packed_object_color_to_zero(JitteringFivePointEffect *object) {
     fade_state = object->state4A;
     switch (fade_state) {
     case 0:
-        if ((u8)object->value34 < 0x31U) {
-            object->value34 = 0;
+        if ((u8)object->color < 0x31U) {
+            object->color = 0;
             object->state4A++;
             return;
         }
-        object->value34 -= 0x303030;
+        object->color -= 0x303030;
         break;
     case 1:
         NODE_MARK_REMOVE(object);

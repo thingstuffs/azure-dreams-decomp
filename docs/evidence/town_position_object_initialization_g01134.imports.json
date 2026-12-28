@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_position_object_initialization_g01134.imports.json",
-      "declaration": "include/town/shop/position_object_initialization_g00563.h"
+      "declaration": "include/engine/menu.h"
     },
     "D_80083498": {
       "symbol": "D_80083498",
@@ -37,7 +37,7 @@
   },
   "address_only_anchors": {
     "D_8006E240": {
-      "declaration": "include/town/shop/position_object_initialization_g00563.h",
+      "declaration": "include/engine/menu.h",
       "view_bytes": 4,
       "basis": "Reviewed runtime view retained from absorbed module town_shop_position_object_initialization_g00563",
       "review_inputs": [

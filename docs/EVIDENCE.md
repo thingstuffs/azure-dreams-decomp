@@ -15,18 +15,19 @@ changing a name, type or compilation boundary.
 | Verified randomizer address facts | [Address-map evidence](evidence/adrando-findings.md), `ledger/evidence/adrando_map.json` | Table locations, layouts and code-site roles. A patch-site label need not describe an entire function. |
 | Resident dispatch tables | `ledger/evidence/vm_tables.json` | Which function handles a numbered slot; the handler's meaning needs further analysis. |
 | Prior function notes | `ledger/evidence/knowledge/` | Candidate explanations to check against the current code. |
-| Applied function/global names | `config/names.tsv`, `ledger/names.jsonl` | Current alias spellings and their stated evidence. |
-| Shared layouts | `include/shared/`, `include/records/`, [type consolidation](TYPE_CONSOLIDATION.md) | Field offsets and accesses; unknown field names remain honest limits. |
+| Applied function/global names | `config/names.tsv`, `ledger/names.jsonl` | The present names and their stated evidence stand in `config/names.tsv`. `ledger/names.jsonl` is the journal of the naming runs (names given, refused and taken back); many later renames are not in it. |
+| Shared layouts | `include/shared/`, [type consolidation](TYPE_CONSOLIDATION.md) | Field offsets and accesses; unknown field names remain honest limits. |
 | Per-unit data declarations | `ledger/sized_declarations.tsv`, [type consolidation](TYPE_CONSOLIDATION.md) | Which unit keeps its own declaration of a data object and the compile trial that requires it. |
 | Unused padding | `ledger/pad_records.tsv`, [type consolidation](TYPE_CONSOLIDATION.md#unused-padding) | Which byte ranges preserve the layout and what the source and recorded accesses show. |
 | Routines with no reference found | `ledger/unreferenced_routines.tsv` | Where each routine was searched for by name and address, with no reference found and no entry in the recorded play sessions. An address the game computes by other arithmetic would not be seen, so this records an attempt and does not prove the routine unused. Each row also says how much of its scene was played, whether its image can be loaded on the console, whether copies of its code are called, and its own risk; rows whose scene was never entered, or that cannot be loaded, are weaker evidence. The columns are [defined below](#routines-with-no-reference-found). |
+| Library code of the console's development kit | `ledger/library_signatures.jsonl`, `tools/library_signatures.py`, [the executable](evidence/slus_library_code.md), [the movie player](evidence/ovmovie_libpress.md), [the card programs](evidence/card_library_code.md) | Which library object a range of the disc is, by its size, labels and digests; and every byte of the range, by a digest of the disc. The tool alone shows that the disc has the bytes of the line; with `--signatures` and `--libraries`, and the library files at hand, that the line is the library's. What rests on the word of a line is listed in its output. |
 | Routines called under another name | `ledger/placed_call_names.tsv` | Each caller whose compiled call lands on the routine although its source spells another routine's name; both names declare the same signature. |
 
 ## Routines with no reference found
 
-`tools/unreferenced_routines.py` writes the searched columns of `ledger/unreferenced_routines.tsv`, for all rows by the same
-rules. It needs a code map, an index of recorded play sessions and the table of town scene images, none of which is in the
-repository. It holds back a row when a search finds a reference, or when the strength of its evidence would change.
+`tools/unreferenced_routines.py --write` writes the searched columns of `ledger/unreferenced_routines.tsv`, for all rows by the
+same rules, once no row is held back. It needs the files of your disc, a code map, an index of recorded play sessions and the table of town scene images, none of which is in the
+repository. It holds back a row when a search finds a reference, when no usable load address is known, when data stands at the address, when the same bytes are called at the same address elsewhere, or when it would move into or out of the group with weak evidence.
 A routine of an image that the disc keeps compressed (`config/decoded/`) has no place in the code map: the tool takes its
 address from that configuration, joins the unpacked image and searches it as the routine's own load unit.
 The totals searched (source files, bound calls, sessions) are those of the last run and are not renewed at every change of the tree.
@@ -38,8 +39,8 @@ The totals searched (source files, bound calls, sessions) are those of the last 
 | `script_tables` | Calls of the routine among the decoded script calls of `tools/fixtures/script_returns/sites.tsv`; a call not resolved to one routine counts for each candidate. |
 | `bound_calls` | Calls in the built images whose target is the routine's code, among all rows of the code map's `call_bind` table (one per call instruction, named target or not). |
 | `play_sessions` | Routines entered in the recorded play sessions that are this one, by name, by address or by moved file; 0 means never entered. |
-| `scene_visited` | How many of the source files loaded with the routine, its own not counted, had a routine entered in play. For a scene these are the files only that scene holds, otherwise those of the smallest load unit around the routine. `yes`: all of them, or any of the resident code, which is always loaded; `partly`: some; `no`: none. |
-| `retail_load` | `no` when the routine is linked above the 2 MB of the console, or no load record names a scene image that holds it; otherwise `yes`. |
+| `scene_visited` | How many of the source files loaded with the routine, its own not counted, had a routine entered in play. If its file stands alone, the other routines of the file are counted. For a scene these are the files only that scene holds, otherwise those of the smallest load unit around the routine. `yes`: all of them, or any of the resident code, which is always loaded; `partly`: some; `no`: none. A routine that several scenes hold gets `partly` at most. |
+| `retail_load` | `no` when the routine is linked above the 2 MB of the console, or when town scenes hold it and no load record names one of them; otherwise `yes`. |
 | `twins` | Other places on the disc with the same instructions as the routine's first placement (jump targets, upper halves and offsets from registers other than the stack pointer ignored), and how many of them the image around them refers to. Bodies of two instructions are not compared: they match by chance. |
 
 The script-table investigation retains its original chronology and corrections.
@@ -55,6 +56,10 @@ python3 tools/evidence.py show town/func_8032F844
 `tools/evidence.py` joins the committed facts into per-row evidence. Resolve the
 row's source with [the source resolver](LAYOUT.md#find-the-file-of-a-row). Generated status reports
 coverage; old research-note counts are measurements of their stated snapshots.
+
+A memory recording made with an emulator says nothing about the lowest addresses of the console when the emulator
+uses a free kernel in place of the original one. At a yes-or-no question in the tower that kernel lets the game
+write over address 0 ([B058](BUGS.md#b058-reads-and-one-write-through-empty-pointers)).
 
 ## Choosing a name
 

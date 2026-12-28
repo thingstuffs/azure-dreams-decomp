@@ -16,7 +16,7 @@
 
 
 /* Spawns effect entries and marks the controller finished after two delays. */
-void update_effect_controller(RotatingEffectBody *controller) {
+void update_orbiting_particle_swarm(RotatingEffectBody *controller) {
     OrbitingEffectParticleBody *entry_data;
     s32 spawn_index;
     void *resource_word;

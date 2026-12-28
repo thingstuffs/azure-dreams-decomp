@@ -4,7 +4,7 @@
 #include "dungeon/actor/object.h"
 
 /* Selects an object by flags and comparison keys and writes the resolved low-bit mask. */
-void *select_object_by_flags_and_keys(ActorRecord *first, ActorRecord *second, s16 *out_mask) {
+void *choose_fusion_form_and_element(ActorRecord *first, ActorRecord *second, s16 *out_mask) {
     s16 first_mask;
     u16 resolved_mask;
     s32 first_flags;
@@ -17,19 +17,19 @@ void *select_object_by_flags_and_keys(ActorRecord *first, ActorRecord *second, s
     ActorRecord *selected;
     void *result;
 
-    first_flags = first->status_flags;
-    second_flags = second->status_flags;
+    first_flags = first->creature.talent_flags;
+    second_flags = second->creature.talent_flags;
     if (!(first_flags & second_flags & TALENT_KEEPS_APPEARANCE)) {
         if (!(first_flags & TALENT_KEEPS_APPEARANCE) && !(second_flags & TALENT_YIELDS_APPEARANCE)) {
             if ((second_flags & TALENT_KEEPS_APPEARANCE) || (first_flags & TALENT_YIELDS_APPEARANCE)) {
                 selected = second;
             } else {
-                first_key = first->level;
-                second_key = second->level;
+                first_key = first->creature.level;
+                second_key = second->creature.level;
                 selected = second;
                 if ((first_key == second_key) &&
-                    (first_key = first->experience,
-                     second_key = second->experience,
+                    (first_key = first->creature.experience,
+                     second_key = second->creature.experience,
                      (first_key == second_key))) {
                     choose_first = g_dungeon_status.turn_counter & 1;
                 } else {
@@ -43,10 +43,10 @@ void *select_object_by_flags_and_keys(ActorRecord *first, ActorRecord *second, s
             selected = first;
         }
         result = selected;
-        first_traits = first->flags14;
+        first_traits = first->creature.property_flags;
         /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
         do {
-            second_traits = second->flags14;
+            second_traits = second->creature.property_flags;
         } while (0);
         first_mask = first_traits & ACTOR_ELEMENT_MASK;
         resolved_mask = second_traits & ACTOR_ELEMENT_MASK;

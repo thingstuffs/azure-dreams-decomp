@@ -15,9 +15,10 @@ one source for all seven placements:
 | dungeon/func_80D0B06C | 0xD2B06C | 0x8014C86C | dungeon/bank_d2b000 |
 
 The seven bodies differ only in one internal absolute `j` (to entry +0x31C);
-each resolves exactly at its own address. Every bank's copy of
-`process_linked_states_mode_zero` (dispatch.c) already binds its
-draw_sprite_parts_as_quad_grid call to the renderer at that bank's address.
+each resolves exactly at its own address. Six banks' copies of
+`draw_linked_sprites_with_zero_depth_adjustment` (dispatch.c) already bind their
+draw_sprite_parts_as_quad_grid call to the renderer at that bank's address; the seventh, func_80CFF4EC,
+is `draw_segmented_motion_line_chain`, which calls the renderer by name.
 
 ## Recipe
 

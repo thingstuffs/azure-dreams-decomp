@@ -31,7 +31,7 @@ s32 read_sound_mode_blocking_status(s32 mode) {
         if (flags & SOUND_STREAM_PAUSED) {
             return SOUND_STATUS_PAUSED;
         }
-        if (sound_mode_four_pending_state == SOUND_FADE_DOWN) {
+        if (sound_stream_fade_phase == SOUND_FADE_DOWN) {
             return SOUND_STATUS_FADING_OUT;
         }
         if (flags & SOUND_STREAM_PLAYING) {

@@ -27,7 +27,7 @@ void dispatch_audio_command(s32 code)
             state->pending_selection = low_byte | code;
         }
         if (sound_playback_state.flags00 & SOUND_SEQUENCE_PLAYING) {
-            set_sound_task_priority(AUDIO_FADE_SEQUENCE_FAST, &sound_sequence_task);
+            begin_sound_task_fade_out(AUDIO_FADE_SEQUENCE_FAST, &sound_sequence_task);
             return;
         }
         start_pending_selection();

@@ -8,14 +8,17 @@
 #include "town/scene.h"
 
 
-/* Initializes object callbacks and state, then sets unit scale. */
-void initialize_unit_scale_object(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
+/* Sets up an object at unit scale that runs start_effect_when_bookshelf_fell, with bookshelf_effect_object_bounds as
+ * its collider. */
+void init_bookshelf_fall_effect_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+    LitMeshSprite *mesh = (LitMeshSprite *)sprite;
+
     NODE_HEADER(object)->update_callback = retire_object_on_check_or_callback;
     object->state_callback = &start_effect_when_bookshelf_fell;
-    initialize_sprite_defaults(object, sprite, 0xA);
+    initialize_and_register_lit_mesh(object, mesh, 0xA);
     init_scene_node_mode_3(&object->collider.head, position, &bookshelf_effect_object_bounds);
-    sprite->offset_x = 0x1000;
-    sprite->scale_y = ONE;
-    sprite->scale_x = ONE;
-    sprite->angle_x = 0;
+    mesh->scale[2] = 0x1000;
+    mesh->scale[1] = ONE;
+    mesh->scale[0] = ONE;
+    mesh->rotation[0] = 0;
 }

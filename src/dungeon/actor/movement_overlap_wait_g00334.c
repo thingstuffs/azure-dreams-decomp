@@ -7,7 +7,8 @@
 #include "dungeon/actor.h"
 #include "dungeon/level/tile.h"
 
-/* Try to move the entity, update positional sounds, and select the next action state. */
+/* Moves an actor off a tile that is taken: starts a slide to a free tile nearby, else a random warp. Returns 1 if
+ * either started. */
 s32 try_move_actor_to_valid_position(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     s32 move_result;
     s16 old_x;
@@ -18,20 +19,20 @@ s32 try_move_actor_to_valid_position(ActorRecord *actor, ObjectPosition *positio
 
     if ((has_pending_dungeon_activity(entity) == 0) &&
         ((NODE_HEADER(actor)->flags & NODE_REMOVE) == 0) &&
-        ((entity->flags1C & ACTOR_LIFTED) == 0) &&
-        ((entity->flags14 & ACTOR_MOTION_HELD) == 0) &&
+        ((entity->creature.state_flags & ACTOR_LIFTED) == 0) &&
+        ((entity->creature.property_flags & ACTOR_MOTION_HELD) == 0) &&
         ((player_state = primary_actor_record->action_id) != PLAYER_STATE_PUSH) &&
         (player_state != ACTOR_STATE_ATTACK) &&
-        (check_entity_eligibility(entity) != 0)) {
+        (check_actor_targetable(entity) != 0)) {
         old_x = sprite->tile_x;
         old_y = sprite->tile_y;
-        move_result = update_object_coordinates_if_valid(sprite, entity);
+        move_result = move_actor_off_occupied_tile(sprite, entity);
         if (move_result != 0) {
-            entity_flags = entity->flags1C | ACTOR_REFRESH_GROUND;
-            entity->flags1C = entity_flags;
+            entity_flags = entity->creature.state_flags | ACTOR_REFRESH_GROUND;
+            entity->creature.state_flags = entity_flags;
             update_map_cell_flags_with_item_limit(old_x, old_y, (entity_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
-            post_flags = entity->flags1C;
-            cycle_map_cell_flags(sprite->tile_x,
+            post_flags = entity->creature.state_flags;
+            set_tile_flags_or_count_occupant(sprite->tile_x,
                           sprite->tile_y,
                           (post_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
 

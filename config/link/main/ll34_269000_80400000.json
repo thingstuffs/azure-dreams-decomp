@@ -152,7 +152,7 @@
       "foff": "0x26d4d8",
       "vma": "0x804044d8",
       "size": 116,
-      "evidence": "Called at MAIN +0x26d584 by the placement of card_dev_refresh_options_object at +0x26d570 with the slot window body."
+      "evidence": "Called at MAIN +0x26d584 by the placement of card_dev_destroy_command_panel at +0x26d570 with the slot window body."
     },
     {
       "row": "main/func_8001D570",

@@ -4,7 +4,6 @@
 #include "town/player/state.h"
 
 
-/* Calls get_script_flag_mask with ID 0x72D. */
 s32 get_script_flag_sbs20_pad07(void) {
     return get_script_flag_mask(F_sbs20_pad07);
 }

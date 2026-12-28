@@ -9,6 +9,8 @@ struct ItemMenuPart;
 #include "shared/object_flags.h"
 #include "engine/node.h"
 #include "slus/display_commands.h"
+#include "sdk/memory.h"
+#include "sdk/strcpy.h"
 
 /* The selection editor embeds its display head and owns a separate four-part pool. */
 typedef struct TextEditorChild {
@@ -33,10 +35,8 @@ typedef struct TextEditorChild {
 extern u8 text_editor_pair_limits[9];
 void *func_8004DC14(const char *text, s32 glyph_style);
 #include "shared/audio_commands.h"
-void *memset(void *dest, s32 value, s32 size);
 #include "engine/text.h"
-char *strcpy(char *destination, const char *source);
-extern s32 text_editor_packet_payload;
+extern s32 text_editor_variant_marker_color;
 extern u8 menu_selection_chain_indices[5];
 
 extern void *text_editor_window_record_lists[2];
@@ -56,10 +56,10 @@ void set_descriptor_fields_and_flag(ColorCommand *packet);
 struct ItemMenuPart *build_menu_selection_chain(struct ItemMenuPart **parts);
 void copy_display_defaults_to_menu_parts(void *unused, MenuPartsDrawRoot *owner, MenuDisplayBlock *patch_data,
                    StorageVector *aux_data);
-void initialize_object_destination_fields(TextEditorChild *child, struct ItemMenuPart **parts);
-void initialize_selection_child_type(TextEditorChild *child, ObjectNodeHeader *parent, s32 type_code, char *text);
+void initialize_text_editor_display_parts(TextEditorChild *child, struct ItemMenuPart **parts);
+void initialize_text_editor_child(TextEditorChild *child, ObjectNodeHeader *parent, s32 type_code, char *text);
 void initialize_selection_child_state(TextEditorChild *child, ObjectNodeHeader *parent, s32 type, char *text);
-s32 allocate_menu_part_handle(TextEditorChild *child);
+s32 allocate_text_editor_parts(TextEditorChild *child);
 void release_menu_part_handle(struct ItemMenuPart **parts);
 void remove_selection_child_object(ObjectNodeHeader *object);
 void update_text_editor_selection(TextEditorChild *menu);

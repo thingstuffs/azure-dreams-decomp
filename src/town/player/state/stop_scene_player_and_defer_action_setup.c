@@ -14,20 +14,19 @@ struct TownPlayerRecord;
 
 
 /*
- * Stops the scene player object for a minigame step: clears its velocity, reselects its scene record
- * handler, replaces its update callback with a no-op and queues initialize_scene_action_record as the
- * deferred player action.
+ * Stops the player for a minigame step: clears velocity, sets standing frames and a no-op action, queues
+ * start_player_standing.
  */
 void stop_scene_player_and_defer_action_setup(void) {
     TownPlayerRecord *object;
     ObjectNodeHeader *object_header;
     SpriteFrameState *sprite;
 
-    object = &scene_object_payload_alias;
+    object = &town_player_record;
     object_header = NODE_HEADER(object);
     sprite = object_header->sprite;
     clear_object_velocity(object_header->position);
     dispatch_selected_entry_if_nonzero(standing_direction_frames, object, sprite);
-    scene_object_payload_alias.action_callback = no_op_town_player_update;
-    town_player_action_callback = initialize_scene_action_record;
+    town_player_record.action_callback = no_op_town_player_update;
+    town_player_action_callback = start_player_standing;
 }

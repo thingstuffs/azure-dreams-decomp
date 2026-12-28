@@ -17,14 +17,15 @@ With a target, the first threshold is:
 
 ```text
 v = attacker byte[0x84]
+r = random() & 0xffff        (drawn in any case)
 if attacker luck byte[3] != 0:
-    v += 4 * ((random() & 0xffff) % luck)
+    v += 4 * (r % luck)
 if target is the player with shield subtype 2:
     v -= signed16(v) >> 2
 ```
 
 The routine leaves its miss flag set and returns early when the target has
-none of `flags1C & 0x238` and `signed16(v) < 128`. That mask includes MP empty,
+none of `state_flags & 0x238` and `signed16(v) < 128`. That mask includes MP empty,
 blindness, paralysis and sleep. Passing this check proceeds to attack power
 and critical selection. The second, target-luck dodge check runs **only** when
 that mask is nonzero: it tests whether the signed sum of target byte[0x70]
@@ -37,8 +38,8 @@ There is no universal accuracy percentage in this function.
 ## Physical damage
 
 Verified by reading
-[`get_clamped_adjusted_value`](../../../src/dungeon/player/get_clamped_adjusted_value.c),
-[`get_shield_defense_bonus`](../../../src/dungeon/actor/get_shield_defense_bonus.c),
+[`get_clamped_attack_bonus`](../../../src/dungeon/player/get_clamped_adjusted_value.c),
+[`get_clamped_defense_bonus`](../../../src/dungeon/actor/get_shield_defense_bonus.c),
 `prepare_directional_attack` and `resolve_attack_damage_and_effects`.
 For a hit, before elements and height:
 
@@ -58,7 +59,7 @@ Frog status halves `D` with a signed shift; zero defense is then changed to one.
 Element masks are 1 = fire, 2 = water, 4 = wind. The attack mask includes
 actor properties and the equipped weapon contribution; the defense mask
 includes actor properties and the equipped shield contribution, as implemented
-by `get_masked_record_flags` in the same source file.
+by `get_actor_and_equipment_elements` in the same source file.
 
 | Attacking element | Target giving +1 modifier | Target giving -2 modifier | Status that quarters attack instead |
 | --- | --- | --- | --- |
@@ -74,7 +75,7 @@ Thus the source's sign should be preserved when interpreting height.
 
 ```text
 A += (A * modifier) >> 3
-A += (A >> 3) * count_occupied_entity_slots(attacker)
+A += (A >> 3) * count_familiars_for_strength_talent(attacker)
 h = trunc((D - A) / 2)
 pending_HP_delta = h                         # normal
 pending_HP_delta = h + trunc(h / 2)          # critical
@@ -86,10 +87,10 @@ intermediate attack, defense and HP delta in 16-bit fields. Critical therefore
 scales the post-defense delta, with rounding, rather than multiplying the
 initial attack by 1.5. Damage guard makes the damage display zero and suppresses
 negative HP application in
-[`apply_clamped_actor_value_delta`](../../../src/dungeon/actor/apply_clamped_actor_value_delta.c).
+[`apply_actor_hp_delta`](../../../src/dungeon/actor/apply_clamped_actor_value_delta.c).
 
 The extra eighths are limited by
-[`count_occupied_entity_slots`](../../../src/dungeon/actor/object/count_occupied_entity_slots.c):
+[`count_familiars_for_strength_talent`](../../../src/dungeon/actor/object/count_occupied_entity_slots.c):
 it only counts for the player and tests the player's talent word for each
 occupied familiar slot. It does not successfully implement the familiar's
 advertised Strength increased bonus; see
@@ -120,7 +121,7 @@ Verified by reading `apply_attack_power_and_element_effects` in
 The caller supplies base power, bonus and an element mask. A bonus of `0xff`
 is replaced by `min(4 * player_level, 99)`. Initial power is
 `P = 2 * (base_power + bonus)`; defense is computed as above, including frog
-halving and the zero-to-one repair.
+halving and the zero-to-one repair, but always with the shield bonus.
 
 The elemental cycle is the same as the physical table, but each unfavorable
 pair contributes **-1**, not -2. The corresponding protection quarters `P`
@@ -139,7 +140,7 @@ For ordinary values a single favorable pair doubles power; a single unfavorable
 pair subtracts about a quarter. The asymmetry is preserved and its possible
 intended correction is separately labeled in
 [B008](../../BUGS.md#b008--positive-spell-affinity-skips-division-by-four).
-Before this calculation, `try_trigger_target_record_effect` can intercept
+Before this calculation, `try_reflect_spell_with_mirror` can intercept
 certain attacks according to element/status/item tests. These formulas do not
 cover every special effect's independently supplied damage or HP delta.
 
@@ -148,7 +149,7 @@ cover every special effect's independently supplied damage or HP delta.
 Verified by reading
 [`set_or_clear_actor_status_slot` and `advance_status_timers`](../../../src/dungeon/actor/ability_eligibility.c),
 [`get_entity_effect_value`](../../../src/engine/entity/get_entity_effect_value.c),
-[`apply_entity_action_flags`](../../../src/dungeon/actor/object/apply_entity_action_flags.c)
+[`apply_actor_status_effect`](../../../src/dungeon/actor/object/apply_entity_action_flags.c)
 and [`apply_entity_effects`](../../../src/engine/entity/apply_entity_effects.c).
 Actors have four signed-byte ID/value pairs beginning at +0x2c.
 
@@ -180,9 +181,44 @@ the header does not assign a public name to every numeric ID used by effects.
 | 25, 27 | Anorexia (feeding refusal), no tile occupancy |
 | 29, 32 | Damage guard, no MP drain |
 
+### What the Bind spells do
+
+LaBind, LeBind and LoBind **paralyse** (status 4). They do not cause magic bind
+(status 6), which keeps a creature from choosing its spells; that one comes, for
+example, from Noise's flute, a trap or the Seal Wand.
+
+| Spell | Works on | Counter | Turns that pass |
+| --- | --- | ---: | ---: |
+| LaBind ([source](../../../src/dungeon/effect/particle/advance_target_growth_and_fade.c)) | wind only | 2 | 1 |
+| LeBind ([source](../../../src/dungeon/effect/directional_actor.c)) | fire only | 2 | 1 |
+| LoBind ([source](../../../src/dungeon/effect/particle/update_directional_actor_effect.c)) | every element | 4 | 3 |
+
+LaBind and LeBind do nothing at all to a creature of another element, and no
+message says so. The elements and the turns were also watched, with spells cast by a
+familiar, in a PC build made from this source, not on a console or in an emulator.
+
+Verified by reading
+[`roll_paralysis_effect`](../../../src/dungeon/actor/effect/roll_paralysis_effect.c):
+
+```text
+protected against paralysis:  no effect
+luck == 0:                    works
+otherwise:                    works when (random() % target luck) < 16
+```
+
+So the chance is about 16 in the target's luck: about one in three at luck 50, one
+in five at luck 80, and certain at 16 or less. The level of the spell plays no part.
+When Koh casts from a magic ball the value is 255, and then the roll does not count:
+only the protection, the element and full status slots can stop it. The chances
+are read, not measured.
+
+A mirror status against the element of the spell, or in three of four cases a Mirror
+Shield, throws the spell back before all this. A bind that works ends the target's
+sleep; one that fails does not.
+
 Feedback can disagree with slot success: several item and spell handlers test
 the returned index as a Boolean. See
-[DB003-DB007](../../BUGS.md#dungeon-audit-db001-db007) and
+[DB003-DB006](../../BUGS.md#dungeon-audit-db001-db007) and
 [DB008-DB013](../../BUGS.md#dungeon-spell-feedback-db008-db013).
 No single fixed duration or common resistance percentage is established for
 all applications; callers supply those values.

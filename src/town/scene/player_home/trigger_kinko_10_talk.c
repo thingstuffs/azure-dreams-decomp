@@ -5,7 +5,7 @@
 #include "shared/town_root.h"
 #include "town/player/state.h"
 
-/* Triggers 0xA6 when the state callback returns zero and 0xA6 is inactive. */
+/* When get_player_homerank gives 0 and F_10kinko_talk is clear, sets that flag and returns 1; else returns 0. */
 s32 trigger_kinko_10_talk(void)
 {
     if (town_scene_root->services->get_player_homerank(0) == 0) {

@@ -848,7 +848,10 @@ class Rekey:
             rows = data.get(key)
             if not isinstance(rows, list):
                 continue
+            # present: before the renames.  A routine may have several rows and all of them move, so a name that this
+            # pass has written is a collision only when it came from another old name.
             present = {(row[0], row[1]) for row in rows if isinstance(row, list) and len(row) > 1}
+            came_from = {}
             for i, row in enumerate(rows):
                 if not isinstance(row, list) or len(row) < 2 or not isinstance(row[0], str) \
                         or row[1] not in self.tables.symbol_new:
@@ -857,11 +860,10 @@ class Rekey:
                 if renamed == 'ambiguous':
                     r.untouched('soundness', f'{key}[{i}] {row[0]} {row[1]}: several new names')
                 elif renamed:
-                    if (row[0], renamed) in present:
+                    if (row[0], renamed) in present or came_from.setdefault((row[0], renamed), row[1]) != row[1]:
                         r.collision('soundness', f'{key}[{i}] {row[0]} {row[1]} -> {renamed} exists')
                         continue
                     rows[i] = [row[0], renamed] + row[2:]
-                    present.add((row[0], renamed))
                     changed = True
                     r.migrated('soundness', f'{key}[{i}] {row[0]}: {row[1]} -> {renamed}')
         if changed:

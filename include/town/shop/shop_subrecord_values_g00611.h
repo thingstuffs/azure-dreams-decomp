@@ -7,7 +7,6 @@
 struct ObjectNodeHeader;
 struct ShopWindow;
 
-/* Functions defined in this file. */
 void set_shop_change_indicator_color(struct ShopWindow *window, s32 target_value);
 
 #endif

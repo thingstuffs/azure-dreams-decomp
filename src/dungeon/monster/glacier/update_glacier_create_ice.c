@@ -43,7 +43,7 @@ enum GlacierIcePhase {
     GLACIER_ICE_TURN_BACK = 7, /* turn half around again */
     GLACIER_ICE_WAIT_ICE = 8, /* wait for the mark that the ice sets in scratch.glacier.mode */
     GLACIER_ICE_END = 9, /* spend MP, give control back */
-    GLACIER_ICE_NO_ROOM = 0x10, /* the tile ahead is taken: wait thirty ticks, then end */
+    GLACIER_ICE_NO_ROOM = 0x10, /* the ice cannot stand on the tile ahead: wait thirty ticks, then end */
 };
 
 /* Glacier makes ice on the tile ahead, which slides on and pushes an actor along, then spins and spends MP. If the
@@ -97,7 +97,7 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
 
                 owner = NODE_HEADER(actor)->sprite;
                 particle_transform = particle->position;
-                if (resolve_record_orientation_or_fallback(owner->source, owner, &offsets, 1)) {
+                if (get_sprite_attachment_offset(owner->source, owner, &offsets, 1)) {
                     particle_transform->x.w.i = motion->x.w.i;
                     particle_transform->y.w.i = motion->y.w.i;
                     particle_transform->z.w.i = motion->z.w.i;
@@ -112,8 +112,8 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
                 particle_transform->y.w.i += y;
                 particle_work->velocity_x = x << 12;
                 particle_work->velocity_y = y << 12;
-                particle_work->velocity_x += glacier_direction_offsets[FACING_DIRECTION(entity->facing)].x << 16;
-                particle_work->velocity_y += glacier_direction_offsets[FACING_DIRECTION(entity->facing)].y << 16;
+                particle_work->velocity_x += glacier_direction_offsets[FACING_DIRECTION(entity->creature.facing)].x << 16;
+                particle_work->velocity_y += glacier_direction_offsets[FACING_DIRECTION(entity->creature.facing)].y << 16;
                 particle_work->velocity_z = -(rand() + 0x50000);
                 particle_work->acceleration_z = 0x6000;
 
@@ -153,31 +153,31 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
             directions = glacier_direction_offsets;
             actor->tail.scratch.glacier.action_marker = 0;
             x = motion->x.w.i +
-                (directions[FACING_DIRECTION(entity->facing)].x << TILE_SHIFT);
+                (directions[FACING_DIRECTION(entity->creature.facing)].x << TILE_SHIFT);
             y = motion->y.w.i +
-                (directions[FACING_DIRECTION(entity->facing)].y << TILE_SHIFT);
+                (directions[FACING_DIRECTION(entity->creature.facing)].y << TILE_SHIFT);
             target_x = x;
             target_y = y;
 
-            if (check_left_tile_and_center_height(target_x, target_y,
+            if (is_position_blocked_or_without_floor(target_x, target_y,
                                    motion->z.w.i) != 0) {
                 actor->tail.scratch.glacier.action_marker = 1;
             }
             if (actor->tail.scratch.glacier.action_marker == 0) {
                 get_offset_map_cell_value_and_flags(animation->tile_x,
                               animation->tile_y,
-                              FACING_DIRECTION(entity->facing),
+                              FACING_DIRECTION(entity->creature.facing),
                               &collision_flags);
                 if (collision_flags & (TILE_BLOCKED | TILE_HOVER_ONLY)) {
                     actor->tail.scratch.glacier.action_marker = 1;
                 }
             }
             if (actor->tail.scratch.glacier.action_marker == 0) {
-                if (find_species_actor_on_tile(entity,
+                if (find_wall_or_rock_on_tile(entity,
                         animation->tile_x +
-                            directions[FACING_DIRECTION(entity->facing)].x,
+                            directions[FACING_DIRECTION(entity->creature.facing)].x,
                         animation->tile_y +
-                            directions[FACING_DIRECTION(entity->facing)].y,
+                            directions[FACING_DIRECTION(entity->creature.facing)].y,
                         motion->z.w.i) != 0) {
                     actor->tail.scratch.glacier.action_marker = 1;
                 }
@@ -209,7 +209,7 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
             facing_frames = animation->frameTable;
             select_sprite_entry(animation,
                 facing_frames
-                    [VIEW_DIRECTION(entity->facing)],
+                    [VIEW_DIRECTION(entity->creature.facing)],
                 0);
         }
         actor->action_timer = 0;
@@ -224,13 +224,13 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
         actor->action_timer++;
         if ((actor->action_timer & 3) == 0) {
 
-            spin_angle = entity->facing;
+            spin_angle = entity->creature.facing;
             spin_angle += ANGLE_STEP;
 
             if (spin_angle >= ANGLE_FULL_TURN) {
                 spin_angle -= ANGLE_FULL_TURN;
             }
-            entity->facing = spin_angle;
+            entity->creature.facing = spin_angle;
         }
         if (actor->action_timer != 0x13) {
             return;
@@ -246,12 +246,12 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
         }
         actor->action_timer = 0;
         actor->action_phase++;
-        SELECT_VIEW_FRAMES(animation, glacier_frame_set_1, entity->facing);
+        SELECT_VIEW_FRAMES(animation, glacier_frame_set_1, entity->creature.facing);
         return;
 
     case GLACIER_ICE_PLAY:
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            SELECT_VIEW_FRAMES(animation, glacier_direction_frames, entity->facing);
+            SELECT_VIEW_FRAMES(animation, glacier_direction_frames, entity->creature.facing);
             actor->action_timer = 0;
             actor->action_phase++;
         }
@@ -270,13 +270,13 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
         actor->action_timer++;
         if ((actor->action_timer & 3) == 0) {
 
-            spin_angle = entity->facing;
+            spin_angle = entity->creature.facing;
             spin_angle += ANGLE_STEP;
 
             if (spin_angle >= ANGLE_FULL_TURN) {
                 spin_angle -= ANGLE_FULL_TURN;
             }
-            entity->facing = spin_angle;
+            entity->creature.facing = spin_angle;
         }
         if (actor->action_timer != 0x13) {
             return;
@@ -297,7 +297,7 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
         spend_actor_mp(entity, MP_POINTS(8));
         actor->action_callback.handler = update_glacier_actor_behavior;
         g_dungeon_status.active_actor = 0;
-        entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        entity->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 
     /* fallthrough */
     case GLACIER_ICE_NO_ROOM:

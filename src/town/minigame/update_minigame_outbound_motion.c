@@ -6,7 +6,7 @@
 
 /* Updates the display value and retires the label once it leaves the screen.
  * The second increment adds a quarter of the signed step. */
-void update_minigame_outbound_motion(SlotValueLabel *label)
+void update_slot_value_label(SlotValueLabel *label)
 {
     SlotMachineBody *machine;
     s16 state;

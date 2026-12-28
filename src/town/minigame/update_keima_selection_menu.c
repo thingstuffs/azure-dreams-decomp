@@ -23,7 +23,7 @@
 
 
 /* Updates the selection menu, quantity, payment, and closing state. */
-void update_race_track_selection_menu(KeimaSelectionMenu *menu)
+void update_race_track_bet_menu(KeimaSelectionMenu *menu)
 {
     TextGlyphBody text_record;
     MenuLineBody panel_record;
@@ -54,7 +54,7 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
         panel_record.panel.color = 0x606060;
         panel_record.state = 0;
         panel_record.owner = menu;
-        func_8002025C(fade_linked_object_color, &panel_record);
+        func_8002025C(fade_keima_panel_when_menu_closes, &panel_record);
 
         panel_record.panel.x = 0xCA;
         panel_record.panel.y = 0x1E;
@@ -76,7 +76,7 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
         text_record.text = race_track_ticket_label;
         text_record.state = 0;
         text_record.owner = menu;
-        func_800201C8(retire_text_when_linked_removed, &text_record);
+        func_800201C8(remove_race_track_menu_text_on_close, &text_record);
 
         option_index = 5;
         label = &text_record;
@@ -84,7 +84,7 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
         while (option_index >= 0) {
             text_record.y = option_index * 12 + 0x20;
             text_record.text = options.labels[option_index];
-            func_800201C8(retire_text_when_linked_removed, label);
+            func_800201C8(remove_race_track_menu_text_on_close, label);
             option_index--;
         }
         menu->state++;
@@ -102,7 +102,7 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
         }
         if (input->pressed_buttons & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
-            set_resident_bit(F_sbs10_pad26); /* the menu waits until this is cleared */
+            set_resident_bit(F_sbs10_pad26); /* also set when a choice is confirmed */
             set_resident_bit(F_sbs10_pad27); /* the choice was given up */
             menu->state = KEIMA_MENU_CLOSE;
             return;

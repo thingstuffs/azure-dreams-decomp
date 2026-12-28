@@ -8,25 +8,24 @@ typedef struct ParticleOrigin ParticleOrigin;
 #include "engine/node/allocation.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/travel_callbacks_api.h"
+#include "dungeon/effect/sprite/create_radial_effect_from_source.h"
 
 
 
-/* Creates an object, copies three source fields to its child, and applies sixteen setup steps. */
-void *create_fading_particle_ring(void *owner_body, ObjectPosition *origin, s32 unused, s32 object_value)
+/* Creates an object at the origin under the owner and a ring of 16 trails running out from it. Returns the object, or
+ * NULL. */
+void *create_fading_particle_ring(void *owner_body, ObjectPosition *origin, s32 unused, ActorRecord *target)
 {
-    u32 stored_value;
     ObjectNodeHeader *owner;
     s32 step;
     ObjectPosition *child;
     ObjectNodeHeader *object;
+    RadialColorEffectBody *body;
 
-    s32 *body;
-
-    stored_value = object_value;
     owner = NODE_HEADER(owner_body);
     object = allocate_list_node(NODE_SPRITE, &owner->next);
     if (object != 0) {
-        object->update_callback = advance_object_and_global_counters;
+        object->update_callback = expire_particle_ring_after_delay;
         register_node(object, draw_adjacent_row_quads);
 
         child = object->position;
@@ -35,10 +34,10 @@ void *create_fading_particle_ring(void *owner_body, ObjectPosition *origin, s32 
         child->y.w.i = origin->y.w.i;
         child->z.w.i = origin->z.w.i;
         body = NODE_BODY(object);
-        *body = stored_value;
+        body->target = target;
 
         do {
-            create_moving_fading_particle(child, step << 8, 0x40, -0x100, &NODE_HEADER(owner_body)->next);
+            create_radial_shaded_line_segment(child, step << 8, 0x40, -0x100, &NODE_HEADER(owner_body)->next);
             step += 1;
         } while (step < 0x10);
     }

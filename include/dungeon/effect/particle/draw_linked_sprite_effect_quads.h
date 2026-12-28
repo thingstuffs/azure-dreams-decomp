@@ -1,5 +1,7 @@
 #ifndef DUNGEON_OVL_19D2800_H
 #define DUNGEON_OVL_19D2800_H
+struct ObjectPosition;
+struct SpriteFrameState;
 #include "modules/dungeon_native_abi.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect/sprite.h"
@@ -22,10 +24,10 @@ typedef struct RadialGridEffectBody {
 
 void update_earth_shaker_spell(TimedTargetHitSpellBody *effect, ObjectPosition *position);
 void advance_radial_grid_age_and_expire(RadialGridEffectBody *body);
-s32 draw_fading_radial_effect_grid(RadialGridEffectBody *grid);
+s32 draw_fading_radial_effect_grid(RadialGridEffectBody *grid, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
-void update_animated_target_effect(TargetFragmentEmitterBody *effect);
-s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *node);
+void update_player_fragment_emitter(TargetFragmentEmitterBody *effect);
+s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *node, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void mark_owner_while_sprite_animates(FragmentSpawningEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 #endif

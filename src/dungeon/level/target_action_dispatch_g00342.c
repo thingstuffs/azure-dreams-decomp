@@ -16,6 +16,7 @@ s32 place_floor_trap_at_tile(s16 x, s16 y, s16 z, s32 type_id, ObjectNodeHeader 
     s16 entry_type;
     DungeonItemEntry *entries;
     DungeonItemEntry *entry;
+    FloorObjectSpriteSource source;
 
     entry_type = type_id;
     slot = find_entry_at_tile_coordinates(x, y, z);
@@ -35,12 +36,13 @@ s32 place_floor_trap_at_tile(s16 x, s16 y, s16 z, s32 type_id, ObjectNodeHeader 
     entry->amount = 0;
     dungeon_floor_object_positions[slot].x = x;
     dungeon_floor_object_positions[slot].y = y;
-    cycle_map_cell_flags(x, y, TILE_HAS_OBJECT);
+    set_tile_flags_or_count_occupant(x, y, TILE_HAS_OBJECT);
     dungeon_floor_object_positions[slot].height = z;
     dungeon_floor_object_positions[slot].flags = 0;
     dungeon_floor_object_positions[slot].attached_node = attached_node;
     /* Both callers clear this again. */
-    dungeon_floor_object_positions[slot].sprite_source = (SpritePartTexture *)floor_object_sprite_sources[entry_type];
+    source = floor_object_sprite_sources[entry_type];
+    dungeon_floor_object_positions[slot].sprite_source = source.part;
     return slot;
 }
 
@@ -52,16 +54,16 @@ s32 apply_speed_status_to_target(ActorRecord *target) {
 
 /* Handle a nonzero type 2 query result and always return success. */
 s32 clear_confusion_status(ActorRecord *actor) {
-    if (get_entity_effect_value(actor, STATUS_CONFUSION) != 0) {
-        clear_slots_of_type(actor, STATUS_CONFUSION);
-        adjust_source_value_and_finalize(actor, confusion_cleared_text);
+    if (get_entity_effect_value(&actor->creature, STATUS_CONFUSION) != 0) {
+        end_actor_status_effects(actor, STATUS_CONFUSION);
+        display_message_after_actor_name(actor, confusion_cleared_text);
         return 1;
     }
     return 1;
 }
 
 /* Calls the selected handler and updates object and slot status on success. */
-s32 call_slot_handler_and_update_status(s32 handler_id, ActorRecord *actor, s32 slot_id, s8 update_state) {
+s32 run_floor_trap_effect(s32 handler_id, ActorRecord *actor, s32 slot_id, s8 update_state) {
     s32 result;
     DungeonFloorObjectPosition *status;
     DungeonFloorObjectPosition *slot_base;
@@ -71,14 +73,16 @@ s32 call_slot_handler_and_update_status(s32 handler_id, ActorRecord *actor, s32 
     result = floor_trap_effect_handlers[(s16) handler_id](actor, slot_index, slot_id << 0x10);
     if (result != 0) {
         if (trap_always_works != 0) {
-            process_unflagged_linked_entries_alt(actor->next_actor_header);
-            process_unflagged_linked_entries(actor->next_actor_header);
+            advance_party_turn_fractions(actor->creature.next_actor_header);
+            advance_non_party_turn_fractions(actor->creature.next_actor_header);
             g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
         }
         slot_base = dungeon_floor_object_positions;
         status = &slot_base[slot_index];
         if (status->flags & FLOOR_OBJECT_ANIMATED) {
-            select_record_entry_and_value(status, floor_object_sprite_sources[floor_objects[slot_index].subtype], 0);
+            s32 trap_type = floor_objects[slot_index].subtype;
+
+            select_record_entry_and_value(status, floor_object_sprite_sources[trap_type].list, 0);
             status->flags &= (0xFFFF & ~SPRITE_ANIM_PAUSED);
         }
     }

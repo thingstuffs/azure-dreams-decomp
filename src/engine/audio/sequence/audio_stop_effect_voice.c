@@ -8,7 +8,8 @@
 
 
 
-/* Services an active SPU slot until completion and clears the busy flag. */
+/* Keys off an active effect voice (channel 16 or above) and waits until the SPU reports it off. Returns 0, or -1 for
+ * any other voice. */
 s32 audio_stop_effect_voice(s16 slot_id)
 {
     s32 *busy = &audio_update_guard;

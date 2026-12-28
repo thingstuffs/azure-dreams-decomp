@@ -8,7 +8,7 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 void begin_throw_carried_object(ActorRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
-void clear_counted_action(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
+void clear_counted_action(void);
 s32 find_free_familiar_record_slot(void);
 struct DungeonItemEntry *register_item_object_in_free_slot(struct DungeonItemEntry *item_record, const u8 *ptr1, const u8 *ptr2, s16 flag);
 void try_begin_put_down_carried_object(ActorRecord *state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -25,9 +25,9 @@ s16 check_entity_interaction_compatibility(ActorRecord *entity, ActorRecord *oth
 /* Functions and data declared for other files. */
 
 
-void mark_owned_linked_actor_actions(struct ActorRecord *owner_entity);
+void mark_linked_manoevas_to_leave(struct ActorRecord *owner_entity);
 
-void * detach_record_and_update_slot_state(ActorRecord *actor);
+struct DungeonItemEntry *detach_record_and_update_slot_state(ActorRecord *actor);
 
 
 void update_lift_object(PlayerRecord *effect_state, ObjectPosition *unused_position, SpriteFrameState *animation, PlayerRecord *owner);

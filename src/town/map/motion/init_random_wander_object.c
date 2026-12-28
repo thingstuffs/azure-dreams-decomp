@@ -11,13 +11,14 @@
 #include "town/map/paired_actor_motion_g00645.h"
 
 
-/* Initialize the object state, motion, and animation. */
+/* Set up a randomly wandering object: its update and draw callbacks, direction 2, collider, sprite and interaction
+ * script. */
 void init_random_wander_object(TownObjectRecord *body, ObjectPosition *motion, struct SpriteFrameState *anim) {
     NODE_HEADER(body)->update_callback = update_random_idle_wander;
     body->state_callback = 0;
     register_node(NODE_HEADER(body), project_sprite_chain);
     body->tail.wander.direction = 2;
-    init_scene_node_mode_1(&body->collider.head, motion, town_map_motion_defaults);
+    init_scene_node_mode_1(&body->collider.head, motion, town_map_actor_bounds);
     select_record_entry_and_value(anim, random_wander_direction_sprite_sources[body->tail.wander.direction], 0);
     body->creation_argument.script = random_wander_interaction_script_pointer;
 }

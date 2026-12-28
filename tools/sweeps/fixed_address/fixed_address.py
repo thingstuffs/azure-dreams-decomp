@@ -146,7 +146,7 @@ def folder_of(path):
             return 'town scene' if sub == 'scene' else 'town root' if not sub else 'town features'
         if parts[1] in ('frontend', 'main', 'ovmovie'):
             return 'frontend/main'
-        if parts[1] in ('engine', 'slus'):
+        if parts[1] in ('engine', 'slus', 'sdk'):
             return 'engine/slus'
     return 'other'
 
@@ -924,8 +924,16 @@ def folder_header(root, cfile, text):
     return None
 
 
+def resident_files(root):
+    """The files of the executable's rows, in whatever folder they stand."""
+    read = lambda name: list(map(json.loads, (Path(root) / name).read_text().splitlines())) if (Path(root) / name).is_file() else []
+    return ({r['path'] for r in read('ledger/layout.jsonl') if r['id'].startswith('slus/')} |
+            {r['new'] for r in read('ledger/tu_layout.jsonl') if r['old'].startswith('src/slus/')})
+
+
 def classify(root, census, out, db_path=DEFAULT_DB):
     root = Path(root)
+    resident = resident_files(root)
     facts = Facts(root, db_path)
     rows = [r for r in read_tsv(census) if r.get('census_sub') == 'constant_address' and r['state'] == 'NOT'
             and r['class'] in FIXED_ADDRESS_CLASSES]
@@ -981,7 +989,7 @@ def classify(root, census, out, db_path=DEFAULT_DB):
         if region(lit) == 'not_address' or region(lit) == 'kernel_ram':
             s.update(cls='sentinel_value', blocker='not a game RAM address (%s)' % s['literal'])
             continue
-        if f.startswith('src/slus/'):
+        if f in resident:
             s.update(cls='hold', blocker='SLUS unit: a new symbol needs config/slus_006.14.c_syms.txt')
             continue
         if it is None:

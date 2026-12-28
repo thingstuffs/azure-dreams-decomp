@@ -2,14 +2,34 @@
 #include "engine/audio.h"
 #include "engine/audio/sequence.h"
 #include "slus/data.h"
+#include "slus.h"
 
 /* Updates timer 2 for audio slot service states 1 through 3, then enables audio timer updates. */
-void service_audio_timer(void)
+void enable_audio_timer_updates(void)
 {
-    if (audio_slot_service_word[0] > 0) {
-        if (audio_slot_service_word[0] < 4) {
+    if (audio_timer_service_state[0] > 0) {
+        if (audio_timer_service_state[0] < 4) {
             open_timer_2_update_event();
         }
     }
     audio_timer_update_enabled.value = 1;
+}
+
+/* Invokes enable_audio_timer_updates with no arguments. */
+void service_audio_timer_callback(void)
+{
+    enable_audio_timer_updates();
+}
+
+/* Store the first word of the global state. */
+void set_audio_timer_state(int value) {
+    audio_timer_service_state[0] = value;
+}
+
+/* Invoke sound_run_guarded_sequence_update when the global value is nonzero. */
+void run_enabled_sound_sequence_update(void)
+{
+    if (audio_timer_update_enabled.value) {
+        sound_run_guarded_sequence_update();
+    }
 }

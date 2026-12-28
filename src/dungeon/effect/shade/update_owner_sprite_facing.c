@@ -15,7 +15,7 @@
 #include "shared/direction.h"
 
 /* Updates entity appearance, position, and facing from its owner and effect state. */
-void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPosition *position_data, SpriteFrameState *sprite)
+void update_u_boat_sprite_copy(OwnerFacingEffectBody *owner_data, ObjectPosition *position_data, SpriteFrameState *sprite)
 {
     u8 sector_check;
     ObjectNodeHeader *record;
@@ -37,20 +37,20 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPositio
     appearance = record->sprite;
     coords = record->position;
 
-    apply_monster_koyaw_data(effect->flags1C, &sprite->color);
+    apply_actor_status_tint(effect->creature.state_flags, &sprite->color);
 
     saved_actor = effect;
-    if ((effect->flags1C & ACTOR_PARALYZED) == 0) {
+    if ((effect->creature.state_flags & ACTOR_PARALYZED) == 0) {
         advance_sprite_animation_and_textures(sprite);
     }
 
-    if (appearance->frameTable == u_boat_frame_set_1) {
+    if (appearance->frameTable == uboat_attack_charge_frames) {
         advance_sprite_animation_and_textures(sprite);
         advance_sprite_animation_and_textures(sprite);
     }
 
-    facing_check = (u16)effect->facing;
-    effect_angle = effect->facing;
+    facing_check = (u16)effect->creature.facing;
+    effect_angle = effect->creature.facing;
     if (owner_data->facing != effect_angle) {
         owner_data->facing = facing_check;
         frames = sprite->frameTable;
@@ -88,10 +88,10 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPositio
 
     if ((record->flags & NODE_REMOVE) == 0) {
         appearance_type = appearance->frameTable;
-        if (appearance_type == uboat_ready_frames ||
+        if (appearance_type == uboat_hurt_direction_frames ||
             appearance_type == uboat_effect_end_frames ||
             appearance_type == u_boat_frame_set ||
-            appearance_type == uboat_action_frames ||
+            appearance_type == uboat_sleep_direction_frames ||
             appearance_type == u_boat_frame_set_2 ||
             appearance_type == uboat_timed_motion_frames ||
             appearance_type == uboat_timed_motion_frames_alt ||
@@ -101,7 +101,7 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPositio
             saved_actor->tail.scratch.u_boat.state--;
             return;
         }
-        if (get_entity_effect_value(effect, STATUS_FROG) == 0) {
+        if (get_entity_effect_value(&effect->creature, STATUS_FROG) == 0) {
             return;
         }
     }

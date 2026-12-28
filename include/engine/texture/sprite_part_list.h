@@ -9,7 +9,7 @@
  * 0x80; the loaders mark the first command of a processed chain with flag 8. The list is passed to the chain stamper
  * after its pointers are adjusted to where it was loaded. */
 /* UNION: the word of a frame group is an offset until relocate_sprite_metadata_pointers has moved it; then
- * select_indirect_table_entry reads the entry of the group that its caller asks for. */
+ * set_sprite_group_frame reads the entry of the group that its caller asks for. */
 typedef union SpriteFrameGroup {
     s32 offset;
     AnimationFrameEntry *entries;
@@ -21,7 +21,7 @@ typedef struct SpritePartList {
         s32 offset;
         SpriteFrameGroup *groups;
     } list; /* frame-group pointers, followed by the frame entries themselves */
-    s32 index;
+    s32 group_count;
     /* UNION: an offset until relocate_sprite_metadata_pointers has moved it; then the end of its entry walk and of the one of
      * offset_sprite_part_chains. */
     union {
@@ -29,6 +29,14 @@ typedef struct SpritePartList {
         AnimationFrameEntry *entry;
     } listEnd;
 } SpritePartList;
+
+/* A sprite sheet as it is read from the disc (0x11 sectors): four blocks of 32 by 128 halfwords, then sixteen palettes.
+ * upload_image_tiles sends both to the video memory. */
+typedef struct SpriteSheetImage {
+    /* 0x0000 */ u32 pixels[4 * 0x800];
+    /* 0x8000 */ u16 palettes[16][16];
+    /* 0x8200 */ u8 pad_8200[0x600];
+} SpriteSheetImage;
 
 /* Header of a loaded sprite bundle (the resources of indexed_sprite_bundle_records, the input buffer of the
  * resource queue). relocate_sprite_metadata_pointers moves the part list, its end, the words at +0x0C, +0x14
@@ -40,7 +48,7 @@ typedef struct SpriteBundle {
     /* 0x10 */ s32 unk_10;
     /* 0x14 */ s32 word_14;
     /* 0x18 */ s32 unk_18;
-    /* 0x1C */ s32 payload_offset;
+    /* 0x1C */ s32 palette_offset;
     /* 0x20 */ s32 width_blocks;
     /* 0x24 */ void *anchor; /* the address the bundle's pointers are relative to */
 } SpriteBundle;

@@ -17,7 +17,7 @@ s32 dispatch_devkit_callback_by_run_length(void) {
     flag_ids = &devkit_flag_ids[4];
     matched_count = 0;
     if (*flag_ids != 0) {
-        flag_words = devkit_flag_state->words;
+        flag_words = devkit_flag_state->flag_words;
         one = 1;
         do {
             id = flag_ids[matched_count];

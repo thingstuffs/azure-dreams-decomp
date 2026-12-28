@@ -20,7 +20,7 @@ struct TownCameraState {
     /* 0x20 */ s32 steps;
     /* 0x24 */ TownCameraCallback select_target;
     /* 0x28 */ TownCameraCallback track_target;
-    /* 0x2C */ ObjectPosition *other;
+    /* 0x2C */ ObjectPosition *midpoint_partner;
     /* 0x30 */ ObjectPosition *override_target;
     /* 0x34 */ s32 idle_calls;
 };

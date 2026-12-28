@@ -13,7 +13,6 @@
 #include "slus.h"
 extern void confirm_selected_entry(GridMenuObject *grid);
 
-/* Functions defined in this file. */
 void refresh_selected_item_name(GridMenuObject *grid);
 
 #endif

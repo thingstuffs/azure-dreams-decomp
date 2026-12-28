@@ -14,8 +14,8 @@ void initialize_shop_window_layout(ShopWindow *ui) {
 
     ui->widgets->window->handler = shop_window_sprite_commands;
     header = ui->header_record;
-    ui->widgets->record_widget->handler = header;
-    ui->widgets->record_widget->position->y = 0x2F;
+    ui->widgets->header_panel->handler = header;
+    ui->widgets->header_panel->position->y = 0x2F;
     build_shop_panel_records(header);
     position_shop_row_widgets(ui);
     initialize_scaled_entry_cursor(&ui->cursor_record, &shop_cursor_template, &ui->widgets->cursor->handler);
@@ -45,7 +45,7 @@ void initialize_shop_window_state(ShopWindow *r, ObjectNodeHeader *owner, s32 va
     r->selected_entry = value_08;
     r->entry_count = value_0c;
     r->owner = owner;
-    NODE_HEADER(r)->update_callback = increase_shop_subrecord_value;
+    NODE_HEADER(r)->update_callback = advance_shop_window_opening;
     r->page = value_10;
     r->page_limit = value_14;
     r->items = items;

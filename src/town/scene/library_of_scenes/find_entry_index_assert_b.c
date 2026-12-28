@@ -16,9 +16,7 @@ s32 find_entry_28_index_or_assert(s32 *entries, s32 entry_id) {
     }
 
     if (entries[entry_index * 7 + 2] == 0) {
-        void (*report_missing)();
-        report_missing = town_scene_root->services->assert_printf;
-        report_missing(&scene_entry_assert_format, &scene_entry_assert_filename, 0x37);
+        town_scene_root->services->assert_printf(scene_entry_assert_format, scene_entry_assert_filename, 0x37);
         town_scene_root->services->assert_exit(1);
     }
     return entry_index;

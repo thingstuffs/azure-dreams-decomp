@@ -115,16 +115,15 @@ struct ObjectNodeHeader;
 #include "dungeon/level/unlink_entity_node_api.h"
 
 
-void func_80065770();
-s32 ratan2(s32, s32);
+#include "sdk/libgte.h"
 #include "engine/graphics.h"
 #include "dungeon/item.h"
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 extern u8 arachne_direction_frames[];
-extern u8 arachne_alt_direction_frames[];
+extern u8 arachne_sleep_direction_frames[];
 extern ActorActionHandler arachne_callbacks[];
 extern u8 arachne_hurt_direction_frames[];
-extern u8 arachne_frame_set[];
+extern u8 arachne_shoot_direction_frames[];
 extern u8 arachne_reset_frames[];
 extern u8 arachne_move_direction_frames[];
 extern u8 arachne_hop_start_direction_frames[];
@@ -136,22 +135,22 @@ extern void *arachne_transition_sprite_source[];
 extern u32 arachne_image_commands[];
 extern s32 arachne_transition_effect_offsets[];
 extern u8 arachne_image_load_done[];
-extern u8 arachne_effect_load_done[];
-struct ActorRecord *spawn_arachne_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+extern u8 arachne_cue_seek_done[];
+struct ActorRecord *spawn_arachne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part);
 #include "dungeon/monster/turn_dispatch.h"
 void advance_actor_path_script_step(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void begin_arachne_directional_animation(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *display, ActorRecord *actor);
+void begin_arachne_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *display, ActorRecord *actor);
 s16 try_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-s16 relink_arachne_path(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
+s16 resolve_arachne_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
 void finish_arachne_tile_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void complete_arachne_arc_movement(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_arachne_linked_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void advance_actor_motion_and_wait(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor);
+void update_arachne_spell_cast(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor);
 void update_arachne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_arachne_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_arachne_hop_and_shrink(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_arachne_removal(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_arachne_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
@@ -164,23 +163,17 @@ void update_arachne_random_warp(ActorRecord *body, ObjectPosition *motion, Sprit
 void finish_arachne_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void dim_effect_after_delay(ArachneActionEffectBody *effect);
 s32 build_linked_curved_wireframe_grid(ArachneActionEffectBody *body, ObjectPosition *position, SpriteFrameState *unused_sprite);
-s32 project_arachne_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *sprite, s32 unused);
+s32 project_arachne_sprite_chain(MonsterTintTransition *initial_payload, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 s32 queue_line_packets_for_node_chain(ArachneLineSegmentBody *initial_state, ObjectPosition *position, SpriteFrameState *sprite);
 void count_down_lifetime_and_flag_removal(ArachneLineSegmentBody *segment);
 void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosition *origin, SpriteFrameState *sprite);
-void create_wireframe_sphere_effect(ActorRecord *source, ObjectPosition *spawn_pos, struct SpriteFrameState *unused_sprite);
-void wait_for_arachne_activity(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
-void fade_effect_to_neutral(MonsterTintTransition *entity, ObjectPosition *unused_position, SpriteFrameState *sprite);
-void advance_effect_sequence_and_restore_actor(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void create_wireframe_sphere_effect(ActorRecord *source, struct ObjectPosition *spawn_pos, struct SpriteFrameState *unused_sprite);
+void wait_to_begin_arachne_replacement(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void update_arachne_overlay_then_restore_tint(MonsterTintTransition *entity, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void update_arachne_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_arachne_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_arachne_action_flag(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-struct ActorRecord *spawn_arachne_slot_e(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
-
-/* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
-enum ArachneState {
-    ARACHNE_STATE_REPLACEMENT = 0x17, /* replaced by another monster */
-};
 
 #endif

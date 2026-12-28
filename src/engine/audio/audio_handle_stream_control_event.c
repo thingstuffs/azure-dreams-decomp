@@ -4,7 +4,7 @@
 #include "slus.h"
 #include "engine/cd_commands.h"
 
-/* Handles byte opcodes to arm, commit, or cancel a countdown. */
+/* Stops, pauses or resumes the CD stream; a pause keeps the sector so that the resume continues from it. */
 void audio_handle_stream_control_event(s32 event) {
     s32 opcode = event & 0xFF;
 
@@ -36,7 +36,7 @@ void audio_handle_stream_control_event(s32 event) {
             if (sound_playback_state.stream_start_sector >= cd_position) {
                 sound_playback_state.paused_sector = sound_playback_state.stream_start_sector;
             }
-            sound_stream_task_word[0] = SOUND_FADE_DOWN;
+            sound_stream_ramp_mode[0] = SOUND_FADE_DOWN;
             sound_playback_state.pending_start_sector = sound_playback_state.paused_sector;
             sound_playback_state.pending_end_sector = sound_playback_state.stream_end_sector;
             sound_playback_state.pending_xa_channel = sound_playback_state.stream_xa_channel;

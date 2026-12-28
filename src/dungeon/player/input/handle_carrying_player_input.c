@@ -31,6 +31,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/action_log_codes.h"
 #include "shared/direction.h"
+#include "sdk/abs.h"
 
 /* Handles commands while carrying an object, including movement, menus, familiar actions, putting it
    down, and throwing. */
@@ -38,24 +39,17 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
     GameWork *held_D_80083160 = &g_game_work;
     s16 new_facing;
     s16 value; /* the pending HP change, then the familiar slot of a recorded command */
-    s32 target_facing;
     s32 code;
     s32 flags14;
     s32 flags1C;
-    u16 facing;
     u16 input_flags;
-    s32 facing_bits;
-    u16 flags_a2_late;
     u32 slot;
     u8 data_50;
     u8 data_78;
     u8 data_80;
     u8 data_90;
     u8 data_70;
-    s32 expected_facing;
-    u16 direction;
     PlayerRecord *move_state;
-    s32 tail_data_flags;
     SpriteFrameState *call_arg;
     ActionLogEntry *record;
     DungeonItemEntry *looked_up;
@@ -68,15 +62,15 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
         }
     }
     player->actor.action_id = ACTOR_STATE_NO_OP;
-    if (!(entity->flags14 & ACTOR_MOTION_HELD)) {
-        select_position_data_and_update_owner(sprite, entity);
+    if (!(entity->creature.property_flags & ACTOR_MOTION_HELD)) {
+        select_floor_entry_under_player(sprite, entity);
         motion->velocity_x.v = motion->velocity_y.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
     }
     sprite->flags &= ~SPRITE_ANIM_PAUSED;
     player->actor.action_phase = 0;
     g_dungeon_status.flags &= ~TURN_FAST;
-    value = entity->hp_delta;
+    value = entity->creature.hp_delta;
     if ((value < 0) || (player->damage_reaction_flags & PLAYER_DAMAGE_REACTION_DUE)) {
         begin_player_damage_reaction(player, motion, sprite, entity);
         return;
@@ -84,15 +78,15 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
     if (value > 0) {
         apply_pending_byte_increase(&player->actor, motion, sprite, entity);
     }
-    flags14 = entity->flags14;
+    flags14 = entity->creature.property_flags;
     if (flags14 & ACTOR_ATTACK_DODGED) {
-        entity->flags14 = flags14 & ~ACTOR_ATTACK_DODGED;
+        entity->creature.property_flags = flags14 & ~ACTOR_ATTACK_DODGED;
     }
     if (!(player->actor.action_work.player.input_flags & PLAYER_ON_GROUND)) {
-        select_player_motion_animation(&player->actor, motion, sprite, entity);
+        begin_player_landing(&player->actor, motion, sprite, entity);
         return;
     }
-    flags1C = entity->flags1C;
+    flags1C = entity->creature.state_flags;
     if (flags1C & ACTOR_ASLEEP) {
         begin_player_sleep_action(&player->actor, motion, sprite, entity);
         return;
@@ -107,15 +101,15 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
         player->actor.action_callback.player_handler = callback;
         call_arg->frameTable = table;
         set_sprite_animation_frame(call_arg,
-            table[VIEW_DIRECTION(entity->facing)], 0, 1);
+            table[VIEW_DIRECTION(entity->creature.facing)], 0, 1);
         return;
     }
     if ((player->carried_or_pushed_object != 0) && ((can_entity_gain_level(entity) == 0)
         || (begin_selected_target_level_up(&player->actor, motion, sprite, entity) == 0))) {
         if (!(g_dungeon_status.flags & TURN_INPUT_HELD)) {
-            if (entity->flags1C & ACTOR_PARALYZED) {
+            if (entity->creature.state_flags & ACTOR_PARALYZED) {
                 if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK) && (held_D_80083160->buttons & PAD_SQUARE)) {
-                    entity->action_param = 2;
+                    entity->creature.action_param = 2;
                     dungeon_menu_action_state.argument = 2;
                     begin_player_menu_action(&player->actor, motion, sprite, &create_animated_selection_menu_owner);
                     selected_item_record_alias.subject.item = NULL;
@@ -135,57 +129,26 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
                 if (input_flags & PLAYER_ON_MENU_TILE) {
                     player->actor.action_work.player.input_flags = input_flags & ~(PLAYER_LANDING_DUE | PLAYER_ON_MENU_TILE);
                 }
-                record = advance_monster_timed_sequence();
+                record = read_next_action_log_entry();
                 if (record != NULL) {
-                    direction = record->action & 7;
-                    facing = entity->facing;
-                    expected_facing = (u8)direction;
-                    target_facing = direction << 9;
-                    facing_bits = facing & ANGLE_MASK;
-                    expected_facing <<= 9;
-                    entity->facing = facing_bits;
-                    if (facing_bits != expected_facing) {
-                        s32 normalized;
-                        s32 step;
-                        s32 signed_target;
-                        s32 diff;
-                        if (facing & ANGLE_HALF_TURN) {
-                            normalized = facing_bits | 0xF800;
+                    new_facing = (record->action & 7) << 9;
+                    entity->creature.facing &= ANGLE_MASK;
+                    if (entity->creature.facing != new_facing) {
+                        entity->creature.facing = entity->creature.facing & 0x800 ? entity->creature.facing | 0xF800 : entity->creature.facing & 0x7FF;
+                        new_facing = new_facing & 0x800 ? new_facing | 0xF800 : new_facing & 0x7FF;
+                        if (abs(entity->creature.facing - new_facing) > ANGLE_HALF_TURN) {
+                            entity->creature.facing = (new_facing & ~ANGLE_MASK) | (entity->creature.facing & ANGLE_MASK);
+                        }
+                        if (new_facing < entity->creature.facing) {
+                            entity->creature.facing -= ANGLE_STEP;
                         } else {
-                            normalized = facing & 0x7FF;
+                            entity->creature.facing += ANGLE_STEP;
                         }
-                        entity->facing = normalized;
-                        if (target_facing & ANGLE_HALF_TURN) {
-                            diff = target_facing | 0xF800;
-                        } else {
-                            diff = target_facing & 0x7FF;
-                        }
-                        target_facing = diff;
-                        facing_bits = target_facing << 16;
-                        signed_target = facing_bits >> 16;
-                        diff = entity->facing;
-                        facing_bits = (u16)entity->facing;
-                        diff -= signed_target;
-                        if (diff < 0) {
-                            diff = 0 - diff;
-                        }
-                        if (diff > ANGLE_HALF_TURN) {
-                            entity->facing = ((target_facing & ~ANGLE_MASK) | (facing_bits & ANGLE_MASK));
-                        }
-                        step = entity->facing;
-                        facing_bits = (u16)entity->facing;
-                        step = signed_target < step;
-                        if (step) {
-                            step = facing_bits - ANGLE_STEP;
-                        } else {
-                            step = facing_bits + ANGLE_STEP;
-                        }
-                        entity->facing = step;
-                        read_monster_script_entry();
+                        step_back_action_log();
                         call_arg = sprite;
                         call_arg->frameTable = player_carry_frames;
                         set_sprite_animation_frame(call_arg,
-                            player_carry_frames[VIEW_DIRECTION(entity->facing)], 0, 1);
+                            player_carry_frames[VIEW_DIRECTION(entity->creature.facing)], 0, 1);
                         return;
                     }
                     active_actor_command_code = record->action & LOG_ACTION_CODE_MASK;
@@ -197,10 +160,10 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
                     case LOG_ACTION_USE_ITEM:
                         if (dispatch_selected_item_use(player, record->payload & LOG_VALUE_MASK,
                             record[1].payload & LOG_VALUE_MASK) >= 0) {
-                            initialize_monster_script_counter();
+                            advance_action_log_cursor();
                             return;
                         }
-                        read_monster_script_entry();
+                        step_back_action_log();
                         return;
                     case LOG_ACTION_USE_ON_FAMILIAR:
                         data_50 = record->payload;
@@ -208,7 +171,7 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
                         looked_up = select_item_record_pointer(data_50 & LOG_VALUE_MASK);
                         if (dispatch_dungeon_category_action(player->actor.tail.player.familiars[value], looked_up, 0x15,
                             0) < 0) {
-                            read_monster_script_entry();
+                            step_back_action_log();
                             return;
                         }
                         return;
@@ -232,7 +195,7 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
                         return;
                     case LOG_ACTION_FAMILIAR_BEHAVIOR:
                         data_78 = record->payload;
-                        set_linked_actor_code_and_mirror((data_78 & LOG_FAMILIAR_MASK) >> LOG_FAMILIAR_SHIFT, data_78 & LOG_VALUE_MASK);
+                        set_familiar_ai_mode((data_78 & LOG_FAMILIAR_MASK) >> LOG_FAMILIAR_SHIFT, data_78 & LOG_VALUE_MASK);
                         return;
                     case LOG_ACTION_FAMILIAR_ACTION:
                         data_80 = record->payload;
@@ -245,16 +208,16 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
                     case LOG_ACTION_SUMMON:
                         looked_up = select_item_record_pointer(record->payload & LOG_VALUE_MASK);
                         if (looked_up->flags & ITEM_IN_USE) {
-                            resolve_familiar_deployment_request(&player->actor, motion, sprite, looked_up);
+                            try_begin_familiar_removal(&player->actor, motion, sprite, looked_up);
                             return;
                         }
                         begin_familiar_summoning(player, motion, sprite, looked_up);
                         return;
                     case LOG_ACTION_TARGETED_ACTION:
-                        begin_targeted_player_action(&player->actor, motion, sprite, entity);
+                        begin_player_familiar_fusion(&player->actor, motion, sprite, entity);
                         return;
                     case LOG_ACTION_CALL_HANDLER:
-                        actor_command_handlers[record->payload & LOG_SCRIPT_VALUE_MASK](target_facing, facing);
+                        actor_command_handlers[record->payload & LOG_SCRIPT_VALUE_MASK]();
                         return;
                     case LOG_ACTION_MOVE:
                         move_state = player;
@@ -278,7 +241,7 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
                 active_actor_command_code = 0;
                 if (flag_200 && (has_pending_actor_or_turn_action(entity) == 0) && !(g_dungeon_status.flags & TURN_INPUT_HELD)) {
                     player->actor.action_work.player.input_flags &= ~PLAYER_ON_MENU_TILE;
-                    if (lookup_definition_pair_value(sprite->tile_x, sprite->tile_y)
+                    if (get_floor_marker_kind_at_tile(sprite->tile_x, sprite->tile_y)
                         != 0) {
                         begin_player_menu_action(&player->actor, motion, sprite, create_cached_elevator_notice);
                         return;
@@ -286,25 +249,23 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
                     }
                 }
                 if (held_D_80083160->buttons & PAD_SQUARE) {
-                    begin_player_menu_action(&player->actor, motion, sprite, &submit_enabled_saved_display_value);
+                    begin_player_menu_action(&player->actor, motion, sprite, &create_selection_menu_with_saved_value);
                     return;
                 }
                 if ((held_D_80083160->buttons & PAD_TRIANGLE) || !(held_D_80083160->buttons & (PAD_L2 | PAD_R2))
                     || (begin_familiar_command_selection(player, motion, sprite, ((held_D_80083160->buttons >> 1) ^ 1) & 1, 0)
                     == 0)) {
-                    s32 flag40;
 
                     new_facing = resolve_player_input_facing(player->actor.action_count, &player->actor.action_work.player.input_flags,
-                        &entity->facing);
+                        &entity->creature.facing);
                     if (new_facing != 0xFFF) {
-                        entity->facing = new_facing;
+                        entity->creature.facing = new_facing;
                         if (!(held_D_80083160->buttons & PAD_TRIANGLE)) {
-                            flags_a2_late = player->actor.action_work.player.input_flags;
-                            if (!(flags_a2_late & PLAYER_TURNING)) {
-                                player->actor.action_work.player.input_flags = flags_a2_late & ~PLAYER_LANDING_DUE;
-                                if (entity->flags1C & ACTOR_CONFUSED) {
-                                    entity->facing =
-                                        (entity->facing + (generate_random_value() & 0xE00));
+                            if (!(player->actor.action_work.player.input_flags & PLAYER_TURNING)) {
+                                player->actor.action_work.player.input_flags &= ~PLAYER_LANDING_DUE;
+                                if (entity->creature.state_flags & ACTOR_CONFUSED) {
+                                    entity->creature.facing =
+                                        (entity->creature.facing + (generate_random_value() & 0xE00));
                                 }
                                 move_state = player;
                                 try_move_carrying_player(move_state, motion, sprite, entity);
@@ -312,22 +273,18 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
                             }
                         }
                     }
-                    tail_data_flags = held_D_80083160->buttons;
-                    if ((tail_data_flags & (PAD_TRIANGLE | PAD_CIRCLE)) == 0x30) {
+                    if ((held_D_80083160->buttons & (PAD_TRIANGLE | PAD_CIRCLE)) == 0x30) {
                         player->actor.action_work.player.input_flags &= ~PLAYER_LANDING_DUE;
                         begin_player_wait_turn(&player->actor, motion, sprite, entity);
                         return;
                     }
 
-                    flags_a2_late = player->actor.action_work.player.input_flags;
-                    flag40 = flags_a2_late & PLAYER_CROSS_HELD;
-                    if (flag40) {
-                        flag40 = tail_data_flags & PAD_CROSS;
-                        if (flag40 == 0) {
-                            player->actor.action_work.player.input_flags = flags_a2_late & ~PLAYER_CROSS_HELD;
+                    if (player->actor.action_work.player.input_flags & PLAYER_CROSS_HELD) {
+                        if (!(held_D_80083160->buttons & PAD_CROSS)) {
+                            player->actor.action_work.player.input_flags &= ~PLAYER_CROSS_HELD;
                         }
-                    } else if (tail_data_flags & PAD_CROSS) {
-                        if (!(tail_data_flags & PAD_CIRCLE)) {
+                    } else if (held_D_80083160->buttons & PAD_CROSS) {
+                        if (!(held_D_80083160->buttons & PAD_CIRCLE)) {
                             try_begin_put_down_carried_object(&player->actor, motion, sprite, entity);
                             return;
                         }
@@ -338,14 +295,14 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
                     call_arg = sprite;
                     call_arg->frameTable = player_carry_frames;
                     set_sprite_animation_frame(call_arg,
-                        player_carry_frames[VIEW_DIRECTION(entity->facing)], 0, 1);
+                        player_carry_frames[VIEW_DIRECTION(entity->creature.facing)], 0, 1);
                 }
             }
         } else {
             call_arg = sprite;
             call_arg->frameTable = player_carry_frames;
             set_sprite_animation_frame(call_arg,
-                player_carry_frames[VIEW_DIRECTION(entity->facing)], 0, 1);
+                player_carry_frames[VIEW_DIRECTION(entity->creature.facing)], 0, 1);
         }
     }
 }

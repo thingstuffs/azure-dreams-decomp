@@ -3,7 +3,7 @@
 #include "town/scene.h"
 #include "town/player/state.h"
 
-/* Calls func_8001A418 with F_sbs04_pad07. */
-void invoke_handler_with_code_47_d(void) {
+/* Sets script flag F_sbs04_pad07. */
+void set_sbs04_pad07_flag(void) {
     set_script_flag_bit(F_sbs04_pad07);
 }

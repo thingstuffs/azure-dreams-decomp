@@ -19,7 +19,7 @@ void update_gym_lane_selection(struct TownPlayerRecord *unused, ObjectPosition *
     s32 height_limit;
 
     button_base = &g_game_work;
-    height_limit = query_lowered_transform_position(object);
+    height_limit = query_ground_height(object);
     if (gym_lane_delay > 0) {
         gym_lane_delay--;
         view_reference_entity.velocity_x.v -= view_reference_entity.velocity_x.v >> 1;
@@ -40,14 +40,14 @@ void update_gym_lane_selection(struct TownPlayerRecord *unused, ObjectPosition *
             gym_lane--;
             record_base->velocity_x.v = WORLD_UNITS(-48);
             gym_lane_delay = 3;
-            apply_global_scene_value(landing_direction_frames);
+            set_player_direction_frames(landing_direction_frames);
         } else if ((button_base->pressed_buttons & PAD_RIGHT) && gym_lane < 2) {
             gym_lane++;
             view_reference_entity.velocity_x.v = WORLD_UNITS(48);
             gym_lane_delay = 3;
-            apply_global_scene_value(landing_direction_frames);
+            set_player_direction_frames(landing_direction_frames);
         } else if (reference_tile_object.flags & SPRITE_ANIM_DONE) {
-            apply_global_scene_value(movement_interaction_direction_frames);
+            set_player_direction_frames(movement_interaction_direction_frames);
         }
     }
 

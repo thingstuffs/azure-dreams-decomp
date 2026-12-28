@@ -31,7 +31,7 @@ enum MolePhase {
     MOLE_TUNNEL_2 = 2,
     MOLE_TUNNEL_3 = 3,
     MOLE_RISE = 4,
-    MOLE_PEEP = 5,      /* one time in eight it first comes up halfway */
+    MOLE_PEEP = 5,      /* one time in eight it first comes up only part of the way */
     MOLE_PEEP_BACK = 6, /* and goes down again */
     MOLE_UP = 7,        /* can be hit */
     MOLE_LEAVE = 8,
@@ -41,7 +41,7 @@ enum MolePhase {
 /* TakoMinigameState.state */
 enum TakoGameState {
     TAKO_GAME_BEGIN = 0,
-    TAKO_GAME_WAIT_TARGETS = 1, /* until the targets stand on the ground */
+    TAKO_GAME_WAIT_TARGETS = 1, /* until the first target is TAKO_TARGET_READY */
     TAKO_GAME_ROUNDS = 2,       /* ten rounds of three projectiles */
     TAKO_GAME_END = 3,          /* waits for the last projectile and sends the targets away */
     TAKO_GAME_FADE = 4,         /* the colour of the player eases back; until the targets are gone */
@@ -51,8 +51,8 @@ enum TakoGameState {
 /* TakoMinigameState.flags */
 enum TakoGameFlag {
     TAKO_GAME_THROW = 1,        /* the targets throw on this update */
-    TAKO_GAME_TARGET_ALIVE = 2, /* every target sets it on each update, the controller clears it */
-    TAKO_GAME_SHOT_ALIVE = 4,   /* set with it by a target whose projectile is still there */
+    TAKO_GAME_TARGET_ALIVE = 2, /* every target sets it on each update, the controller clears it on updates that run to its end */
+    TAKO_GAME_SHOT_ALIVE = 4,   /* set with it by a target whose projectile or hit sparks are still there */
     TAKO_GAME_OVER = 8          /* the counters, labels and the tile go */
 };
 
@@ -68,7 +68,7 @@ enum TakoTargetState {
 /* TakoChildBody.flags */
 enum TakoTargetFlag {
     TAKO_TARGET_SHOT_ALIVE = 1, /* its projectile or the sparks of a hit are still there */
-    TAKO_TARGET_DARKEN = 2,     /* a deflected projectile flies: the colour goes down by one on each update */
+    TAKO_TARGET_DARKEN = 2,     /* set by a deflected projectile as it flies and bursts: the colour goes down by one while its red is not zero */
     TAKO_TARGET_THROWING = 4    /* set while its projectile's wind-up timer reads 16: shows the throwing picture */
 };
 

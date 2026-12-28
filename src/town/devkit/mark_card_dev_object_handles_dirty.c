@@ -8,7 +8,7 @@
 
 
 /* Processes the object's two handles and sets the object and global high-bit flags. */
-void mark_card_dev_object_handles_dirty(ObjectNodeHeader *node) {
+void card_dev_remove_chooser_and_children(ObjectNodeHeader *node) {
     CardChooserBody *menu;
     u16 object_flags;
     s32 global_flags;
@@ -19,8 +19,8 @@ void mark_card_dev_object_handles_dirty(ObjectNodeHeader *node) {
     }
 
     menu = NODE_BODY(node);
-    card_dev_flag_object_dirty(menu->backdrop);
-    card_dev_flag_slot_dirty(menu->choices);
+    card_dev_mark_node_for_removal(menu->backdrop);
+    card_dev_mark_required_node_for_removal(menu->choices);
 
     object_flags = node->flags;
     global_flags = card_ui_dirty_flags;

@@ -3,12 +3,12 @@
 #include "town/scene/object.h"
 #include "town/data.h"
 
-/* Returns zero for an empty town_selected_valid_entry entry, two when the callback test succeeds, or one otherwise. */
-s32 get_progress_status_code(void) {
+/* Returns 0 if town_selected_valid_entry holds nothing, 2 if check_two_or_more_home_records_and_rank_two holds, else 1. */
+s32 get_selection_status_from_home_records(void) {
     if (town_selected_valid_entry[0] == 0) {
         return 0;
     }
-    if (check_object_callback_returns_two() != 0) {
+    if (check_two_or_more_home_records_and_rank_two() != 0) {
         return 2;
     }
     return 1;

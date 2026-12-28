@@ -8,7 +8,6 @@
 #include "town/person/lookup_motion.h"
 
 #include "town/person/position.h"
-/* Functions defined in this file. */
-void raise_object_while_counter_runs(TownObjectRecord *object, ObjectPosition *position);
+void hover_person_and_drift_while_timed(TownObjectRecord *object, ObjectPosition *position);
 
 #endif

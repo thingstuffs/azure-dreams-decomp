@@ -6,7 +6,8 @@
 
 #include "town/data.h"
 
-/* Processes an entry and applies updates based on its status and the global status. */
+/* Saves the theater choice, sets F_sbs11_pad26, and clears F_sbs11_pad25 if both the set's flag and the action flag
+ * are set, else sets it. */
 s32 store_pair_and_test_entry_flags(SceneObjectSet *set, s32 value) {
     s32 status;
 

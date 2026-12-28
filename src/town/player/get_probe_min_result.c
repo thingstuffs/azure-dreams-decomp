@@ -18,13 +18,13 @@ s32 get_probe_min_result(ObjectPosition *input_pos) {
     probe_pos.position.x = input_pos->x.v;
     probe_pos.position.y = input_pos->y.v;
     probe_pos.position.z = input_pos->z.v;
-    initial_result = min_summed_vector_minus_base(&probe_pos.position, town_primary_probe_samples, 6);
+    initial_result = find_smallest_surface_x_over_probes(&probe_pos.position, town_primary_probe_samples, 6);
     x_delta = town_primary_probe_offset;
     if (abs(x_delta) <= 0x140000) {
         return initial_result;
     }
     probe_pos.position.x = input_pos->x.v - (x_delta / 2);
-    result = min_summed_vector_minus_base(&probe_pos.position, town_primary_probe_samples, 6);
+    result = find_smallest_surface_x_over_probes(&probe_pos.position, town_primary_probe_samples, 6);
     if (result < initial_result) {
         return result;
     }

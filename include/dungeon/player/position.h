@@ -7,7 +7,7 @@
 #include "shared/sprite_frame_state.h"
 s16 begin_front_tile_attack(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor_arg);
 void begin_special_tile_transition(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
-void reset_actor_motion_at_sprite_tile(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_player_defeat(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 
@@ -20,6 +20,6 @@ s16 check_tile_entry_at_adjusted_height(PlayerRecord *player, ObjectPosition *mo
 
 s16 find_flagged_tile_entry(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
-extern u8 player_reset_motion_direction_frames[];
+extern u8 player_defeat_direction_frames[];
 
 #endif

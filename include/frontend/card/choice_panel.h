@@ -4,7 +4,7 @@
 #include "frontend/card/server_menu.h"
 #include "shared/timed_stream.h"
 typedef struct CardDevPairedChoiceData {
-    s32 values[2];
+    s32 tints[2];
     FrameNode *entries[2];
 } CardDevPairedChoiceData;
 

@@ -4,12 +4,11 @@
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
 #include "sdk/libgpu.h"
+#include "sdk/libgte.h"
 #include "town/minigame.h"
 
-extern void func_80065770(void *, void *, void *, void *, void *, s32);
-
 /* Build line and draw-mode packets for each entry and link them into the ordering table. */
-s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry) {
+s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     GradientLinePacket *line_packet;
     DR_MODE *mode_packet;
     ObjectNodeHeader *next;
@@ -29,7 +28,7 @@ s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry) {
         GpuContext *arena;
         s32 min_depth;
 
-        func_80065770(entry->points, screen_xy, depths, transform_work,
+        RotTransPersN(entry->points, (DVECTOR *)screen_xy, (u16 *)depths, transform_work,
                       transform_work, 2);
         arena = arena_ptr->draw_buffer;
         line_packet = arena->packetCursor;

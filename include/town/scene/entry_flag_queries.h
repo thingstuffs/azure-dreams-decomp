@@ -2,6 +2,7 @@
 #define INCLUDE_TOWN_SCENE_ENTRY_FLAG_QUERIES_H
 
 #include "common.h"
+#include "town/devkit/flag_tables.h"
 #include "town/devkit/runtime_callback_owner_data.h"
 
 struct SceneObjectSet;
@@ -27,7 +28,7 @@ extern char bar_status_flags_selector_18_message[];
 /* Tables of the two devkit images linked at address zero, which carry their own copies of the tables below. */
 extern u8 carpenter_action_flag_response[];
 extern u8 town_map_selfi_kenka_override_response[];
-extern u16 devkit_scene_flag_pairs[][2];
+extern DevkitFlagPair devkit_scene_flag_pairs[];
 struct InputRecord;
 
 extern s16 grandpa_house_required_entry_flags[];

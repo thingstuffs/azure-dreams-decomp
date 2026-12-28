@@ -5,7 +5,8 @@
 #include "shared/item_ids.h"
 
 
-/* itm_mon_koyaw_set: Store slot flags and copy the monster record for type 0x13. */
+/* itm_mon_koyaw_set: Stores the item in the given town slot; for a familiar, also copies its monster record there and
+ * points the item at it. */
 void itm_mon_koyaw_set(s32 slot, DungeonItemEntry *entry, TownSlotSnapshot *snapshot, s8 record_byte)
 {
     u8 *flags;

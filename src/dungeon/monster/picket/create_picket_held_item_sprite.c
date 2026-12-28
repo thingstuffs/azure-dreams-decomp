@@ -31,7 +31,7 @@ void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *ho
     ObjectNodeHeader *object;
     ObjectPosition *transform;
 
-    if ((actor->carried_item.kind != ITEM_KIND_NONE) &&
+    if ((actor->creature.carried_item.kind != ITEM_KIND_NONE) &&
         (object = allocate_flagged_object_node(NODE_WITH_SPRITE), object != NULL)) {
         init_object = object;
         transform = object->position;
@@ -48,13 +48,13 @@ void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *ho
         object_data = NODE_BODY(object);
         sprite->scale_x = sprite->scale_y = 0xC90;
         data_base = NODE_BODY(object);
-        if (actor->carried_item.kind == ITEM_KIND_EGG) {
+        if (actor->creature.carried_item.kind == ITEM_KIND_EGG) {
             texture = item_effect_descriptor;
             sprite->source = texture;
             record_byte = holder_sprite->tile_x;
         } else {
-            texture = lookup_item_category_mapped_value(actor->carried_item.kind,
-                          actor->carried_item.subtype);
+            texture = lookup_item_category_mapped_value(actor->creature.carried_item.kind,
+                          actor->creature.carried_item.subtype);
             sprite->source = texture;
             record_byte = holder_sprite->tile_x;
         }
@@ -62,7 +62,7 @@ void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *ho
         data_base->tail.scratch.picket_drop.tile_x = record_byte;
         record_byte = holder_sprite->tile_y;
         data_base->tail.scratch.picket_drop.tile_y = record_byte;
-        object_data->carried_item = actor->carried_item;
+        object_data->creature.carried_item = actor->creature.carried_item;
         create_tracked_effect(active_object, 0, NULL, NULL);
         object->update_callback = update_carried_item_drop_effect;
     }

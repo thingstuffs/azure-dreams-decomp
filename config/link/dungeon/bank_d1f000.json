@@ -15,6 +15,54 @@
       "vma": "0x80158cec",
       "size": 84,
       "evidence": "Resource 22 slot 4 loads twelve sectors from LBA 0x4a54 to 0x80158800. The callback is formed at DUNGEON +0xd1fa5c and passed to register_node at +0xd1ffe8. Its JAL at +0xd1f500 reaches the segmented-line renderer at +0xd1f06c."
+    },
+    {
+      "row": "dungeon/func_80D02BC4",
+      "tu": "src/dungeon/monster/troll/advance_timed_directional_action.c",
+      "home": "dungeon/func_80CEABC4",
+      "foff": "0xD22BC4",
+      "vma": "0x8015C3C4",
+      "size": 872,
+      "bindings": {
+        "0x80170838": "0x80158838",
+        "0x8017121C": "0x8015921C",
+        "0x801714FC": "0x801594FC",
+        "0x801724BC": "0x8015A4BC",
+        "0x80175DDC": "0x8015DDDC",
+        "0x80175DE4": "0x8015DDE4",
+        "0x80175DEC": "0x8015DDEC"
+      },
+      "evidence": "placement: every monster is one program linked once for each slot; the words here equal those of the home or are moved by the distance of the slots"
+    },
+    {
+      "row": "dungeon/func_80D037B8",
+      "tu": "src/dungeon/actor/forward_actor_defeat_removal.c",
+      "home": "dungeon/func_8097DD68",
+      "foff": "0xD237B8",
+      "vma": "0x8015CFB8",
+      "size": 32,
+      "evidence": "placement: every monster is one program linked once for each slot; the words here equal those of the home or are moved by the distance of the slots"
+    },
+    {
+      "row": "dungeon/func_80D041A0",
+      "tu": "src/dungeon/monster/troll/update_actor_activity_state.c",
+      "home": "dungeon/func_80CEC1A0",
+      "foff": "0xD241A0",
+      "vma": "0x8015D9A0",
+      "size": 680,
+      "bindings": {
+        "0x801724BC": "0x8015A4BC",
+        "0x80175DC4": "0x8015DDC4",
+        "0x80175DCC": "0x8015DDCC",
+        "0x80175DD4": "0x8015DDD4",
+        "0x80175E24": "0x8015DE24",
+        "0x80175E2C": "0x8015DE2C",
+        "0x80175E34": "0x8015DE34",
+        "0x80175E54": "0x8015DE54",
+        "0x80175E5C": "0x8015DE5C",
+        "0x80175E64": "0x8015DE64"
+      },
+      "evidence": "placement: every monster is one program linked once for each slot; the words here equal those of the home or are moved by the distance of the slots"
     }
   ]
 }

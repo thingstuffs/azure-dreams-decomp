@@ -62,7 +62,7 @@ continue_update:
             sprite->frameTable = player_tile_motion_frames;
             set_sprite_animation_frame(
                 sprite,
-                player_tile_motion_frames[VIEW_DIRECTION(stats_actor->facing)],
+                player_tile_motion_frames[VIEW_DIRECTION(stats_actor->creature.facing)],
                 0,
                 1);
         }

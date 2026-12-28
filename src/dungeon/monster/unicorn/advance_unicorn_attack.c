@@ -12,13 +12,14 @@
 enum UnicornAttackPhase {
     UNICORN_ATTACK_LAUNCH = 0, /* leave the ground; off screen do the damage at once and go to RETURN */
     UNICORN_ATTACK_RISE = 1, /* rise for four ticks */
-    UNICORN_ATTACK_LUNGE = 2, /* fly on for eight ticks, slower and slower */
+    UNICORN_ATTACK_LUNGE = 2, /* fly on for eight ticks, slower and slower, the last four on the spot */
     UNICORN_ATTACK_DROP = 3, /* drop for four ticks, then do the damage */
     UNICORN_ATTACK_LAND = 4, /* wait for the frames, then stand on the ground */
     UNICORN_ATTACK_RETURN = 0xFF, /* glide back to the tile centre, spend MP, give control back */
 };
 
-/* Advance the actor movement animation and settle it onto its destination tile. */
+/* Run Unicorn's leaping attack: rise, lunge and strike on the way down (at once off screen), then return to its tile
+ * center and spend 1 MP. */
 void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 direction_x;
@@ -34,7 +35,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
     s32 tile_y_2;
     s32 position_y;
 
-    direction = FACING_DIRECTION(actor->facing);
+    direction = FACING_DIRECTION(actor->creature.facing);
     direction_x = dir_step_x[direction];
     direction_y = dir_step_y[direction];
     body->action_timer--;
@@ -44,7 +45,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = UNICORN_ATTACK_RETURN;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
             return;
         }
 
@@ -52,14 +53,14 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         select_sprite_entry(
             sprite,
             *(unicorn_attack_launch_direction_frames +
-              VIEW_DIRECTION(actor->facing)),
+              VIEW_DIRECTION(actor->creature.facing)),
             0);
         shifted_x = direction_x << 19;
         motion->velocity_x.v = (direction_x << 17) - shifted_x;
         shifted_y = direction_y << 19;
         motion->velocity_y.v = (direction_y << 17) - shifted_y;
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        actor->flags1C &= ~ACTOR_GROUNDED;
+        actor->creature.state_flags &= ~ACTOR_GROUNDED;
         body->action_timer = 4;
         motion->velocity_z.v = WORLD_UNITS(-4);
         body->action_phase++;
@@ -76,7 +77,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         select_sprite_entry(
             sprite,
             *(unicorn_attack_strike_direction_frames +
-              VIEW_DIRECTION(actor->facing)),
+              VIEW_DIRECTION(actor->creature.facing)),
             0);
         body->action_timer = 8; body->action_phase++;
         return;
@@ -111,7 +112,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         if (body->action_timer > 0) {
             return;
         }
-        resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
         body->action_phase++;
         return;
 
@@ -124,12 +125,12 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         select_sprite_entry(
             sprite,
             *(unicorn_attack_landing_direction_frames +
-              VIEW_DIRECTION(actor->facing)),
+              VIEW_DIRECTION(actor->creature.facing)),
             0);
         motion->velocity_z.v = 0;
         body->height_offset.value = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
-        actor->flags1C |= ACTOR_GROUNDED;
+        actor->creature.state_flags |= ACTOR_GROUNDED;
         body->action_phase = UNICORN_ATTACK_RETURN;
         return;
 
@@ -149,8 +150,8 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         body->action_callback.handler = dispatch_monster_actions_without_special_wait_on_level_up;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
-        if (actor->pending_turn_updates == 0) {
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        if (actor->creature.pending_turn_updates == 0) {
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         } else {
             actor_update_node_cursor = NODE_HEADER(actor);
         }

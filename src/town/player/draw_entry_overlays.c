@@ -18,15 +18,13 @@
 #include "town/player/overlay_height_data.h"
 #include "town/data.h"
 
-   /* &D_800D0504 in draw_entry_overlays */
-
 
 
 #define CUR_CTX (work->draw_buffer)
 #define CUR_PAGE (g_game_work.draw_buffer)
 
 /* Draws the entry and its height-dependent textured and solid overlays. */
-s32 draw_entry_overlays(void) {
+s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     s32 page_offset;
     s32 texture_y;
     s32 uv_sum;
@@ -69,7 +67,7 @@ s32 draw_entry_overlays(void) {
     if (!(entry->flags & SPRITE_HIDDEN)) {
         coord = &view_reference_entity;
         overlay_height_in_range = 0;
-        height_index = check_masked_value_in_current_range(read_map_cell_at_world_position(coord->x.w.i,
+        height_index = get_cell_height_limit_group(read_map_cell_at_world_position(coord->x.w.i,
             coord->y.w.i) & 0xFFFF);
         if (height_index != 0) {
             overlay_height = (coord->z.w.i - terrain_height_limits[height_index]) / 2 + 6;
@@ -77,12 +75,12 @@ s32 draw_entry_overlays(void) {
                 overlay_height_in_range = 1;
                 SPRITE_SCRATCH->vertex_y_offset = 0;
                 project_sprite_commands(NULL, coord, player_overlay_sprite_frame_state,
-                    (rotation + town_overlay_rotation_offset));
+                    (rotation + town_overlay_depth_bias));
                 scratch_control = (void *)0;
                 scratch_control = SPRITE_SCRATCH;
                 scratch_control->vertex_y_offset = 0;
-                project_sprite_commands(&scene_object_payload_alias, coord, entry,
-                    (rotation + town_overlay_rotation_offset));
+                project_sprite_commands(&town_player_record, coord, entry,
+                    (rotation + town_overlay_depth_bias));
                 primitive = CUR_PAGE->packetCursor; CUR_PAGE->packetCursor += 0xC;
                 SetDrawArea(primitive, &CUR_PAGE->draw.clip);
                 AddPrim(&CUR_PAGE->orderTag[496], primitive);
@@ -235,7 +233,7 @@ s32 draw_entry_overlays(void) {
         }
         scratch_control = SPRITE_SCRATCH;
         scratch_control->vertex_y_offset = 0;
-        project_sprite_commands(&scene_object_payload_alias, coord, entry, (rotation + town_overlay_rotation_offset));
+        project_sprite_commands(&town_player_record, coord, entry, (rotation + town_overlay_depth_bias));
         return 0;
     }
     return 0;

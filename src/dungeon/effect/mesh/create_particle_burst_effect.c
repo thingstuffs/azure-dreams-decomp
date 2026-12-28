@@ -7,7 +7,7 @@
 
 
 /* Creates an object with 30 randomized entries spread across six angular directions. */
-void create_particle_burst_effect(ObjectNodeHeader *line)
+void create_radial_spell_vertex_strip(ObjectNodeHeader *line)
 {
     s32 entry_index;
     ObjectNodeHeader *object;
@@ -21,9 +21,9 @@ void create_particle_burst_effect(ObjectNodeHeader *line)
         data = NODE_BODY(object);
         motion = NODE_BODY(line);
         data->spell = motion->spell;
-        data->type = 0;
-        data->index = 0;
-        data->add = 0;
+        data->phase = 0;
+        data->phase_ticks = 0;
+        data->angle_step = 0;
         do {
             data->radius[entry_index] = 0;
             data->angle[entry_index] = ((entry_index % 6) * 0x2AA) + (rand() % 33) - 0x10;

@@ -10,13 +10,13 @@
 #include "town/player/item.h"
 
 /* Select the object's next state based on slot availability. */
-void select_next_item_state(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+void start_item_pickup_unless_bag_full(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     if (get_item_chk() == -1) {
         write_resource_command(town_item_menu_bag_full_message, 0x11);
         set_deferred_dispatch_handler(player, position, sprite);
-        town_player_action_callback = initialize_scene_action_record;
+        town_player_action_callback = start_player_standing;
         return;
     }
-    init_timed_dispatch_action(player, position, sprite);
+    start_player_pick_up_animation(player, position, sprite);
     town_interaction_pending = 0;
 }

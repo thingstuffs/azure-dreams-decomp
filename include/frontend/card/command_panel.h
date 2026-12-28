@@ -5,12 +5,12 @@
 
 /* The factory builds a marker, a resource and four groups of four rows. */
 enum {
-    CARD_OPTION_MARKER = 0,
-    CARD_OPTION_RESOURCE = 1,
+    CARD_OPTION_HEADING = 0,
+    CARD_OPTION_MARKER = 1,
     CARD_OPTION_LEFT = 2,
     CARD_OPTION_RIGHT = 6,
-    CARD_OPTION_MIDDLE = 10,
-    CARD_OPTION_LOWER = 14,
+    CARD_OPTION_HIGHLIGHT = 10,
+    CARD_OPTION_LABELS = 14,
     CARD_OPTION_ENTRIES = 18
 };
 
@@ -24,8 +24,8 @@ typedef struct CardDevCommandPanel {
     s32 target_row;
     s32 start_row;
     u8 labels[4][0x3C];
-    MenuDisplayBlock primary;
-    StorageVector secondary;
+    MenuDisplayBlock template_block;
+    StorageVector template_vector;
     s32 settings[3];
     MenuDisplayNode template_node;
     CardMenuDisplayNode *entries[CARD_OPTION_ENTRIES];

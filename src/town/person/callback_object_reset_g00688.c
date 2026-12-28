@@ -13,7 +13,7 @@ void create_object_and_brighten(TownObjectRecord *object, struct ObjectPosition 
 void reset_object_entry_and_brighten(TownObjectRecord *object, struct ObjectPosition *position, SpriteFrameState *sprite) {
     u32 intensity;
 
-    initialize_object_entries(object, sprite, brighten_object_heading_entries);
+    set_direction_animations(object, sprite, brighten_object_heading_entries);
     object_index_slots[object->slot].motion_id = 0;
 
     intensity = sprite->color.c.r;
@@ -23,5 +23,5 @@ void reset_object_entry_and_brighten(TownObjectRecord *object, struct ObjectPosi
     }
 
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
-    apply_object_setup_and_update(object, position, sprite);
+    reset_person_animation_and_script_handler(object, position, sprite);
 }

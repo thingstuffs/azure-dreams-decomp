@@ -9,8 +9,8 @@
 #include "shared/sprite_frame_state.h"
 #include "town/data.h"
 
-/* Initializes object and render state from indexed parameter tables. */
-void initialize_indexed_render_state(DoorProjectionChild *object, ObjectPosition *unused_position, SpriteFrameState *render_state)
+/* Sets up a door transition child: a translucent additive sprite placed and colored by its index. */
+void initialize_door_projection_sprite(DoorProjectionChild *object, ObjectPosition *unused_position, SpriteFrameState *render_state)
 {
     u16 initial_state;
     s32 index;

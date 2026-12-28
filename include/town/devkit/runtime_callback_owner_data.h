@@ -14,11 +14,6 @@ extern u8 devkit_redraw_assert_format[16];
 extern s32 * devkit_row_key_remap_table_ptr[];
 extern u8 devkit_runtime_scene_entry_indices[];
 
-typedef struct DevEntry {
-    u16 code;
-    u16 unk_02;
-} DevEntry;
-
 typedef struct DevSlot {
     s32 flags;
     s32 unk_04;

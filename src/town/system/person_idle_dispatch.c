@@ -11,17 +11,17 @@
 
 /* Calls the handler when the object status is zero. */
 
-/* Advances the supplied sprite animation only when the object halfword at offset 0x92 is zero. */
-void advance_object_animation_when_idle(TownObjectRecord *object, struct SpriteFrameState *sprite, s32 unused_a, s32 unused_b) {
+/* Advances the sprite animation only while the object's animation_hold is zero. */
+void advance_sprite_unless_held(TownObjectRecord *object, struct SpriteFrameState *sprite, s32 unused_a, s32 unused_b) {
     if (object->animation_hold == 0) {
         advance_sprite_animation_and_textures(sprite);
     }
 }
 
 
-/* Clear the object status byte and dispatch the target update using its mode byte.
+/* End the animation hold and select the sprite frame.
  * source is the address of a SpriteSourceEntry or, when the object has shared_animation, the number of a table. */
-void clear_object_status_and_dispatch_target(TownObjectRecord *object, struct SpriteFrameState *sprite, void *source, s16 frame_index) {
+void clear_animation_hold_and_select_sprite_frame(TownObjectRecord *object, struct SpriteFrameState *sprite, void *source, s16 frame_index) {
     object->animation_hold = 0;
     if (object->shared_animation == 0) {
         select_record_entry_and_value(sprite, source, frame_index);

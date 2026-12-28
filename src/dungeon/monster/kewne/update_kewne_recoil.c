@@ -19,11 +19,11 @@ void update_kewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
-        apply_clamped_actor_value_delta(actor);
+        apply_actor_hp_delta(actor);
         body->action_phase++;
-        if (actor->hp == 0) {
+        if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, kewne_defeat_direction_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, kewne_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -32,11 +32,11 @@ void update_kewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             return;
         }
         motion->velocity_x.v =
-            (-dir_step_x[FACING_DIRECTION(actor->movement_facing)]) << 15;
+            (-dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)]) << 15;
         motion->velocity_y.v =
-            (-dir_step_y[FACING_DIRECTION(actor->movement_facing)]) << 15;
+            (-dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)]) << 15;
         motion_frames = -1;
-        if (actor->flags1C & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY)) {
+        if (actor->creature.state_flags & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY)) {
             motion_frames = 8;
         }
         body->action_timer = motion_frames;
@@ -54,9 +54,9 @@ void update_kewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (body->action_timer != 0) {
             return;
         }
-        if (actor->hp == 0) {
+        if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, kewne_defeat_direction_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, kewne_defeat_direction_frames);
             return;
         }
         motion_frames = 8;
@@ -76,9 +76,9 @@ void update_kewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
-            *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
         }
-        body->action_callback.handler = update_actor_animation_and_behavior;
+        body->action_callback.handler = dispatch_kewne_actions;
         return;
 
     default:

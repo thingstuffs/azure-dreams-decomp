@@ -4,7 +4,7 @@
 
 
 /* Set the attached object position according to the alternate-position flag. */
-void set_attached_object_position(MenuTableSetup *setup, s32 alternate_position) {
+void position_dungeon_menu_base_block(MenuTableSetup *setup, s32 alternate_position) {
     if (alternate_position != 0) {
         setup->blocks->fields.x = -0x8C;
     } else {

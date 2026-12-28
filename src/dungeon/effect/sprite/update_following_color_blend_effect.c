@@ -133,9 +133,9 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
                     ObjectPosition *base = &view_reference_entity;
                     color.x = base->x.w.i;
                     color.y = base->y.w.i;
-                    color.z = dungeon_actor_ring_anchor->ground_height - 0x50;
-                    resolve_record_orientation_or_fallback(
-                        actor_direction_sprites[VIEW_DIRECTION(dungeon_actor_ring_anchor->facing)],
+                    color.z = dungeon_player_actor->creature.ground_height - 0x50;
+                    get_sprite_attachment_offset(
+                        actor_direction_sprites[VIEW_DIRECTION(dungeon_player_actor->creature.facing)],
                         &reference_tile_object,
                         &offset,
                         0);

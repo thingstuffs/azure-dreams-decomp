@@ -9,7 +9,7 @@ void *select_square_entry_or_fallback(SceneObjectSet *set, s32 unused, s32 selec
     void *records = town_map_square_fallback_response_entries;
     void *result;
     void *selected;
-    result = apply_entry_position(records, scene_dispatch_context, set, selection);
+    result = update_entry_flags_and_get_response(records, scene_dispatch_required_flags, set, selection);
     if (resolve_entry_flag(records, set, selection) == 0) {
         selected = result;
     } else {

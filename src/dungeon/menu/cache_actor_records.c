@@ -13,10 +13,10 @@ s32 get_menu_actor_index(ActorRecord *actor)
     if (actor == primary_actor_record->tail.player.familiars[1]) {
         return 1;
     }
-    if (menu_player()->menu_alternate[0] && actor == menu_player()->menu_alternate[0]) {
+    if (menu_player()->replaced_familiars[0] && actor == menu_player()->replaced_familiars[0]) {
         return 0;
     }
-    if (menu_player()->menu_alternate[1] && actor == menu_player()->menu_alternate[1]) {
+    if (menu_player()->replaced_familiars[1] && actor == menu_player()->replaced_familiars[1]) {
         return 1;
     }
     return 2;

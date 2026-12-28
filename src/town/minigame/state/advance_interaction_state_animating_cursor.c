@@ -10,8 +10,9 @@
 #include "shared/game_state.h"
 #include "town/minigame/image_labels.h"
 
-/* Advances the interaction state, animating the cursor and vertical position. */
-void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self, ObjectPosition *position, LitMeshSprite *cursor_data) {
+/* Loads one of two images, chosen by storage and money, then turns the mesh on each such interaction and, every other
+ * time, moves the player along Y. */
+void update_turning_mesh_and_swap_picture(FixedInteractionEffectBody *self, ObjectPosition *position, LitMeshSprite *cursor_data) {
     InteractionCursorRects entries;
     s32 x_range_check;
     s32 entry_index;
@@ -21,7 +22,7 @@ void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self
     s32 next_state;
 
     entries = interaction_cursor_vram_rects;
-    self->counter--;
+    self->ticks_left--;
     switch (self->state) {
     case 0:
         entry_index = GAME_STATE->storage_items[0].kind != 0 ||
@@ -37,14 +38,14 @@ void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self
         if (x_range_check != 0) {
             return;
         }
-        if (service_script_controller() == 0) {
+        if (is_runtime_script_or_map_change_pending() == 0) {
             return;
         }
         if (check_town_target_and_callback(self) == 0) {
             return;
         }
         SD_Call(0x50B);
-        self->counter = 0x20;
+        self->ticks_left = 0x20;
         self->state++;
         return;
 
@@ -57,7 +58,7 @@ void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self
             cursor -= 0x20;
             cursor_data->rotation[2] = cursor;
         }
-        if (self->counter > 0) {
+        if (self->ticks_left > 0) {
             return;
         }
         self->state++;
@@ -65,7 +66,7 @@ void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self
 
     case 2:
     case 5:
-        if (service_script_controller() != 0 && check_town_target_and_callback(self) != 0) {
+        if (is_runtime_script_or_map_change_pending() != 0 && check_town_target_and_callback(self) != 0) {
             return;
         }
         next_state = self->state;
@@ -76,7 +77,7 @@ void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self
 
     case 4:
         cursor_data->rotation[2] += 0x20;
-        if (self->counter > 0) {
+        if (self->ticks_left > 0) {
             return;
         }
         self->state++;

@@ -1,8 +1,8 @@
 #ifndef SHARED_TOWN_DISPATCH_OBJECT_H
 #define SHARED_TOWN_DISPATCH_OBJECT_H
 
-/* This address is passed as the optional object to apply_entry_position.
- * The callee checks the address but does not dereference it; extent is unknown. */
-extern s16 active_scene_dispatch_context[];
+/* Zero-ended list of script flags passed to update_entry_flags_and_get_response: when all of them are set, it sets the entry flag of
+ * the object set. The length is unknown. */
+extern s16 active_scene_dispatch_required_flags[];
 
 #endif

@@ -6,7 +6,8 @@
 
 #include "town/menu/catalog_scroll_data.h"
 
-/* Set town slots from an active object's flags, or clear them when inactive. */
+/* Show the scroll indicators the direction mask asks for; when they are switched off, clear them and parts 26 and
+ * 27. */
 void update_catalog_scroll_indicators(CatalogDisplay *display)
 {
     if (display->scroll_indicator_visible != 0) {

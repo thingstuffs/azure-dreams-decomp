@@ -8,12 +8,11 @@
 #include "shared/item_menu.h"
 #include "town/shop/item_menu_actions.h"
 
-extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
+#include "engine/node/allocation.h"
 #include "slus.h"
 extern s32 func_800B0718(void);
 #include "town/player/selection_object_action_g00534.h"
 
-/* Functions defined in this file. */
 #include "town/shop.h"
 
 #endif

@@ -5,12 +5,12 @@
 #include "town/scene/position_entry.h"
 
 /* Shared 16-byte context passed to town scene entry lookups. */
-extern s16 scene_event_lookup_context[8];
+extern s16 scene_event_required_flags[8];
 
 extern ScenePositionEntry nico_house_low_id_override_entries[2];
 extern u8 nico_house_low_id_entry_11_override_response[16];
 extern u8 nico_house_gated_cycle_override_response[];
-extern u8 nico_house_event_1_response[];
+extern u8 nico_house_player_response[];
 extern u8 home_entry_4_three_enabled_response[];
 extern u8 home_entry_4_default_event_response[];
 extern u8 home_mode_one_event_response[];

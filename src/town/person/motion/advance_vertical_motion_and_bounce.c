@@ -15,13 +15,13 @@ void advance_vertical_motion_and_bounce(TownObjectRecord *actor, ObjectPosition 
     s16 bounces_left;
 
     motion->z.v += motion->velocity_z.v;
-    if (query_lowered_transform_position(motion) < motion->z.w.i) {
-        motion->z.w.i = query_lowered_transform_position(motion);
+    if (query_ground_height(motion) < motion->z.w.i) {
+        motion->z.w.i = query_ground_height(motion);
         bounces_left = actor->unk_90 - 1;
         actor->unk_90 = bounces_left;
         if (bounces_left <= 0) {
             motion->velocity_z.v = 0;
-            apply_object_setup_and_update(actor, motion, sprite);
+            reset_person_animation_and_script_handler(actor, motion, sprite);
             return;
         }
         motion->velocity_z.v = WORLD_UNITS(-10);

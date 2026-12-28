@@ -4,7 +4,7 @@
 
 
 
-/* Inserts node after anchor, sets flag 0x4000, and leaves prev null when anchor is the global head. */
+/* Inserts node after anchor and sets NODE_ACTIVE; leaves pprev null when anchor is the head of the active list. */
 void insert_active_node_after(ObjectNodeHeader *anchor, ObjectNodeHeader *node)
 {
     ObjectNodeHeader *next_node;

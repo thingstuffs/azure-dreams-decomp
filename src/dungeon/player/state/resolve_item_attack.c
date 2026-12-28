@@ -8,7 +8,8 @@
 typedef struct Ent Ent;
 
 
-/* Processes a record and updates its linked state on success. */
+/* Resolves a thrown item's hit. If it connects, sets the player as the target's target, uses up the item and returns
+ * 1, else 0. */
 s32 resolve_item_attack(DungeonItemEntry *request, struct DroppedObjectMotionBody *thrown) {
     SpriteFrameState *record_id;
     ActorRecord *linked_record;
@@ -17,14 +18,14 @@ s32 resolve_item_attack(DungeonItemEntry *request, struct DroppedObjectMotionBod
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     actor = (ActorRecord *)thrown;
     record_id = NODE_HEADER(actor)->sprite;
-    copy_item_category_damage(actor, request);
-    prepare_directional_attack(actor, record_id, actor->facing, 0, 0);
-    if (resolve_attack_damage_and_effects(actor, record_id, actor->facing, 0) == 0) {
+    set_thrown_item_attack_and_luck(actor, request);
+    prepare_directional_attack(actor, record_id, actor->creature.facing, 0, 0);
+    if (resolve_attack_damage_and_effects(actor, record_id, actor->creature.facing, 0) == 0) {
         return 0;
     }
-    linked_record = actor->target;
+    linked_record = actor->creature.target;
     if (linked_record != 0) {
-        linked_record->target = dungeon_actor_ring_anchor;
+        linked_record->creature.target = dungeon_player_actor;
     }
     clear_item_slot(request);
     return 1;

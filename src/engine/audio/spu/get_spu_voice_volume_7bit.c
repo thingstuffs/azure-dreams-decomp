@@ -2,10 +2,10 @@
 #include "slus/audio_voice_data.h"
 #include "engine/audio/spu.h"
 
-/* Computes two outputs from indexed flags, scales them down by 128, and returns zero. */
+/* Reads the left and right volume of an SPU voice as 7-bit values. Returns 0. */
 s32 get_spu_voice_volume_7bit(s16 flags_index, s16 *out_first, s16 *out_second)
 {
-    SpuVoiceAttr_ request;
+    SpuVoiceAttr request;
 
     request.mask = 0;
     request.voice = audio_voice_masks[flags_index];

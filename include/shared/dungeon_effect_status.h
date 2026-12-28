@@ -5,10 +5,10 @@
 
 /* The effect initializer clears this byte through signed-char storage; the
  * staged entity loader also writes it. No larger allocation is claimed. */
-extern signed char staged_spawn_count;
+extern signed char monster_replacement_complete;
 
 /* Halfword state shared by actor action and replacement overlays (0x800DCF5E). */
-extern s16 actor_action_reset_value;
+extern s16 entity_load_phase;
 
 /* Body shared by the monster replacement sprites. Once animation ends, the timer counts down the
  * view's return to neutral tint. Flame, Clown and Arachne also count ticks during animation. */
@@ -21,7 +21,7 @@ typedef struct MonsterTintTransition {
 } MonsterTintTransition;
 
 /* Source words retained by screen and travel effects until their attack runs. */
-extern void *linked_effect_chain_attack_event[];
-extern void *warp_attack_event;
+extern void *linked_effect_chain_caster[];
+extern void *warp_spell_caster;
 
 #endif

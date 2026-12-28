@@ -14,7 +14,8 @@ void release_paired_entry_objects(StorageMenuObject *owner) {
     }
 }
 
-/* Updates two object components and sets the object and global high flags. */
+/* Closes the storage item menu: marks its row objects, its allocations and the menu itself for removal. Does nothing
+ * for a null node. */
 void release_storage_item_menu(ObjectNodeHeader *object)
 {
     StorageMenuObject *menu;

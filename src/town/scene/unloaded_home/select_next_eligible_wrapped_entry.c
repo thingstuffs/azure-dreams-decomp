@@ -6,7 +6,8 @@
 #include "town/scene/event/active_entry_data.h"
 
 
-/* Selects and returns the next eligible entry in the wrapping order list. */
+/* Moves on to the next entry of the wrapping order list whose script flag is set, or stays at the present one, and
+ * returns it. */
 s32 select_next_eligible_wrapped_entry(void)
 {
     s32 start_index;

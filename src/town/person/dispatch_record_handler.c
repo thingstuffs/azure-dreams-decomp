@@ -7,11 +7,12 @@
 #include "town/scene/collision.h"
 #include "shared/object_index_slots.h"
 
-/* Dispatches the record handler or clears its pending state. */
-void dispatch_record_handler(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite, int check_arg) {
+/* Runs a person's normal state outside scripts, ending the player's selection of it; in a script, runs the motion the
+ * slot's motion ID asks for. */
+void run_person_script_motion(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite, int check_arg) {
     s8 motion_id;
 
-    if (service_script_controller() == 0) {
+    if (is_runtime_script_or_map_change_pending() == 0) {
         dispatch_object_state(object, position, sprite);
         if (&object->collider.head == town_actor_control.collider.head.selected) {
             town_actor_control.collider.head.selected = 0;

@@ -20,8 +20,8 @@ enum PicketThrowUpPhase {
     PICKET_THROW_UP_HOLD = 1, /* wait eleven ticks (off screen go on at once), then spend MP and give control back */
 };
 
-/* Picket throws the carried item out: the item's own update puts it on the floor, and Picket carries nothing. After ten
- * ticks it stands again, spends 0x200 MP and ends its turn. */
+/* Picket throws the carried item out: the item's own update puts it on the floor, and Picket carries nothing. Then it
+ * stands again, spends 2 MP base cost and ends its turn. */
 void update_picket_throw_up(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *entity) {
     u8 *facing_frames;
     void *entity_arg;
@@ -32,8 +32,8 @@ void update_picket_throw_up(ActorRecord *body, ObjectPosition *position, SpriteF
         play_sound_if_enabled(AUDIO_PUT_DOWN);
         body->action_timer = 10;
         create_picket_held_item_sprite(position, animation, entity);
-        entity->carried_item.subtype = 0;
-        entity->carried_item.kind = 0;
+        entity->creature.carried_item.subtype = 0;
+        entity->creature.carried_item.kind = 0;
         body->action_phase++;
     /* fallthrough */
     case PICKET_THROW_UP_HOLD:
@@ -51,14 +51,14 @@ void update_picket_throw_up(ActorRecord *body, ObjectPosition *position, SpriteF
 
     entity_arg = entity;
     g_dungeon_status.activity_counts.parts.pending_action_count--;
-    animation->frameTable = picket_frame_set_1;
+    animation->frameTable = picket_direction_frames;
     spend_actor_mp(entity_arg, MP_POINTS(2));
     facing_frames = animation->frameTable;
     select_sprite_entry(animation,
-        facing_frames[VIEW_DIRECTION(entity->facing)],
+        facing_frames[VIEW_DIRECTION(entity->creature.facing)],
         0);
     body->action_callback.handler = update_picket_behavior;
     advance_status_timers(entity);
-    entity->pending_turn_updates = 0;
-    entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    entity->creature.pending_turn_updates = 0;
+    entity->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 }

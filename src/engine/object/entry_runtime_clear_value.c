@@ -3,8 +3,8 @@
 #include "engine/object.h"
 #include "slus/data.h"
 
-/* Clears each of the twenty 0x64-byte records in runtime_object_pool. */
-void clear_object_pool_records(void) {
+/* Marks all twenty window models of the runtime pool as not in use. */
+void clear_object_pool_in_use_flags(void) {
     WindowModel *record;
     s32 record_index;
 

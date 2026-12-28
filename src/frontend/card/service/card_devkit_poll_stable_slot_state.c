@@ -4,13 +4,13 @@
 #include "frontend/card.h"
 
 /* Tracks repeated states and updates the selected slot after state-specific delays. */
-s32 card_devkit_poll_stable_slot_state(void)
+s32 card_devkit_poll_and_debounce_slot_state(void)
 {
     s32 state;
     s32 slot_index;
 
     state = card_devkit_dispatch_polled_event();
-    slot_index = card_dev_has_selected_channel();
+    slot_index = card_dev_get_selected_channel_index();
     if (state != CARD_STATUS_PENDING) {
         if (card_last_polled_slot_state[slot_index] == state) {
             card_slot_state_repeat_count[slot_index]++;

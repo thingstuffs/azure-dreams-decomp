@@ -23,7 +23,7 @@ DungeonItemEntry *find_familiar_assignment_item(ActorRecord *actor)
         if (resolve_familiar_slot_value(slot) == actor) {
             s32 index;
 
-            for (index = 0; index < 20; index++) {
+            for (index = 0; index < CARRIED_ITEM_COUNT; index++) {
                 DungeonItemEntry *item = GAME_STATE->item_list[index];
 
                 if (item != 0 && item->kind == ITEM_KIND_FAMILIAR
@@ -35,7 +35,7 @@ DungeonItemEntry *find_familiar_assignment_item(ActorRecord *actor)
             break;
         }
         slot++;
-    } while (slot < 20);
+    } while (slot < FAMILIAR_RECORD_COUNT);
     return found;
 }
 
@@ -56,7 +56,7 @@ s32 collect_familiar_actors(DungeonItemEntry **items, ActorRecord **actors)
     while (*items != 0) {
         if ((*items)->kind == ITEM_KIND_FAMILIAR) {
             count++;
-            *actors = resolve_item_record_slot_value(*items);
+            *actors = get_familiar_item_actor(*items);
             actors++;
         }
         items++;

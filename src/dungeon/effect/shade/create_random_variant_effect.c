@@ -9,7 +9,8 @@
 #include "dungeon/data.h"
 #include "dungeon/effect/shade.h"
 
-/* Creates an object with randomized state and initializes its rendering and data. */
+/* Creates an additive burst sprite for a spell at the origin, with a random color step and rotation and a size set by
+ * the spell's duration. */
 ObjectNodeHeader *create_random_variant_effect(DirectedMovementSpell *owner, ObjectPosition *origin) {
     s32 scale;
     s32 variant_random;

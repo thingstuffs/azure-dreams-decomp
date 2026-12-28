@@ -7,8 +7,9 @@
 
 
 
-/* Creates and initializes an effect offset from the current object's position. */
-void create_sprite_above_boss(void) {
+/* Creates the additive, quarter-size burst emitter 56 units above the Selfi of Ghosh's scene, with a countdown of
+ * 30. */
+void create_burst_above_selfi(void) {
     ObjectPosition *source_pos;
     ObjectNodeHeader *effect;
     SpriteFrameState *sprite;

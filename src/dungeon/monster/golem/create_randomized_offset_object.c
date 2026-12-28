@@ -15,7 +15,7 @@
 
 
 /* Creates an object with randomized initial state and source-derived offsets. */
-void *create_randomized_offset_object(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *sprite)
+void *create_golem_punch_line_effect(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *sprite)
 {
     SVECTOR delta;
     s32 random_value;
@@ -27,7 +27,7 @@ void *create_randomized_offset_object(ActorRecord *actor, ObjectPosition *origin
 
     object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &NODE_HEADER(actor)->next);
     if (object != NULL) {
-        object->update_callback = &update_line_effect_toward_target;
+        object->update_callback = &update_golem_punch_line_and_damage;
         register_node(object, project_sprite_chain);
         work = NODE_BODY(object);
 
@@ -55,7 +55,7 @@ void *create_randomized_offset_object(ActorRecord *actor, ObjectPosition *origin
 
         delta.vx = delta.vy = delta.vz = 0;
         source = work->owner_sprite;
-        if (resolve_record_orientation_or_fallback(source->source, source, &delta, 3) != 0) {
+        if (get_sprite_attachment_offset(source->source, source, &delta, 3) != 0) {
             copy->x.w.i += delta.vx;
             copy->y.w.i += delta.vy;
             copy->z.w.i += delta.vz;

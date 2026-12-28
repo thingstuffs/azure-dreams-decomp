@@ -5,7 +5,7 @@
 #include "engine/effect.h"
 
 
-/* Resets the object substate and its two referenced resources. */
+/* Update of the item menu: advances the cursor's animation and fades the two side indicators. */
 void fade_menu_side_indicators(ItemMenuObject *menu) {
     advance_timed_tagged_stream(&menu->cursor);
     fade_color_to_gray(menu->parts[38], 0);

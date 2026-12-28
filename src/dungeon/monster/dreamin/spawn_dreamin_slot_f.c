@@ -20,9 +20,8 @@
 #include "dungeon/monster/dreamin.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Allocates an object and initializes its state, placement, and mode. */
-/* Creates Dreamin with default frames at D_8016D86C, applies spawn flags, and attempts valid tile
- * placement. */
+/* Creates Dreamin with its default frames, applies the side flags of the spawn flags (a wild one may be asleep) and
+ * tries to place it on a valid tile. Returns it, or 0 without a free node. */
 ActorRecord *spawn_dreamin_slot_f(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 mode;
     SpriteFrameState *placement;
@@ -43,29 +42,29 @@ ActorRecord *spawn_dreamin_slot_f(s16 init_flags, s16 tile_x, s16 tile_y, s16 sp
         body = object + 1;
         state = body;
         object->update_callback = dreamin_object_callback;
-        state->species = MONSTER_DREAMIN;
+        state->creature.species = MONSTER_DREAMIN;
         register_node(object, project_sprite_chain);
         object_data = object->position;
         object_data->z.w.i = spawn_height;
         placement = object->sprite;
-        mode = init_flags & 3;
+        mode = init_flags & MONSTER_SPAWN_SIDE_MASK;
         placement->tile_y = saved_tile_y;
         extended_state = body;
         placement->frameTable = &dreamin_slot_f_spawn_frames;
         placement->tile_x = saved_tile_x;
-        if (mode == 1) {
-            state_flags = state->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            pending_flags = state->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-            state->flags14 = state_flags;
-            state->flags1C = pending_flags;
-        } else if (mode >= 2) {
-            state->flags14 |= ACTOR_CLASS_ENABLED;
-            state->flags1C |= ACTOR_PLAYER_SIDE;
+        if (mode == MONSTER_SPAWN_FAMILIAR) {
+            state_flags = state->creature.property_flags | (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            pending_flags = state->creature.state_flags | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            state->creature.property_flags = state_flags;
+            state->creature.state_flags = pending_flags;
+        } else if (mode >= MONSTER_SPAWN_HELPER) {
+            state->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
+            state->creature.state_flags |= ACTOR_PLAYER_SIDE;
         } else {
-            if ((init_flags & ~3) == 0) {
-                if (!(state->flags14 & ACTOR_RESIST_SLEEP)) {
+            if ((init_flags & ~MONSTER_SPAWN_SIDE_MASK) == 0) {
+                if (!(state->creature.property_flags & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
-                        state->flags1C |= ACTOR_ASLEEP;
+                        state->creature.state_flags |= ACTOR_ASLEEP;
                         set_or_clear_actor_status_slot(state, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                     }
                 }

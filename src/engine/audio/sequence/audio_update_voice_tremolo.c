@@ -83,7 +83,7 @@ void audio_update_voice_tremolo(SoundVoiceRecord *voice)
             audio_voice_request.volume.right = volume;
             audio_voice_request.volmode.left = SPU_VOICE_DIRECT;
             audio_voice_request.volmode.right = SPU_VOICE_DIRECT;
-            apply_spu_voice_attributes(&audio_voice_request);
+            SpuSetVoiceAttr(&audio_voice_request);
         }
     }
 }

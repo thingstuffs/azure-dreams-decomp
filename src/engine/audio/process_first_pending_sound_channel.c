@@ -1,6 +1,11 @@
 #include "shared/sound_state.h"
 #include "common.h"
 #include "engine/audio.h"
+#include "slus.h"
+
+/* Empty; no call or pointer to it was found. */
+void func_80055CEC(void) {
+}
 
 /* Loads the first of the four sound banks marked as waiting in the top byte of flags04 and clears its mark. */
 void process_first_pending_sound_channel(void) {

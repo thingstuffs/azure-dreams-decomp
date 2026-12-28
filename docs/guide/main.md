@@ -22,8 +22,8 @@ both channels and requests information for the selected one.
 | `src/frontend/card/`, `src/frontend/settings/` | Card menus and settings, also MAIN code; read the [frontend guide](frontend.md) |
 
 To understand the operation state machine, start at
-[`card_boot_poll_state_two_transition`](../../src/frontend/libcard/state/card_boot_poll_state_two_transition.c): it
-checks operation state 2, polls the selected channel and either resets to state
+[`card_boot_start_load_after_clear`](../../src/frontend/libcard/state/card_boot_poll_state_two_transition.c): it
+checks operation state 2, starts the load of the selected channel and either resets to state
 0 with result 5 or advances to state 3. The surrounding prototypes are in
 [`include/main.h`](../../include/main.h); the cohort's callback and storage
 declarations are in
@@ -38,8 +38,9 @@ in the save payload.
 ## Data to keep beside the code
 
 [`main_server_ship.h`](../../include/modules/main_server_ship.h) declares
-`CallbackSet` / `CallbackWork` and `MainCardDirectoryEntry`, plus channel,
-directory and operation-state globals. Its header describes these as
+the channel, directory and operation-state globals. `CallbackSet`,
+`CallbackWork` and `MainCardDirectoryEntry` come from
+[`interfaces.h`](../../include/frontend/libcard/interfaces.h). The comment in `main_server_ship.h` describes these as
 runtime/storage views without an enclosing allocation claim. The save image
 itself is [`CardSaveImage`](../../include/frontend/card/save_image.h). [`main/data.h`](../../include/main/data.h) collects imported
 MAIN data declarations. The shared
@@ -51,7 +52,8 @@ an unclassified middle word; retain that distinction when following menu input.
 The resident scene loader is
 [`load_scene_resource_group`](../../src/engine/scene/load_scene_resource_group.c):
 dispatch records select a resource type, reads are queued with `Control_CD`,
-and `runtime_dispatch_state.field_4` receives the selected group's entry word.
+and `runtime_dispatch_state.update` receives the selected group's first update
+routine. The main loop calls the routine that stands there in every turn, and each phase of a scene puts its own there.
 Additional file lists go through
 [`load_dispatch_entry_files`](../../src/engine/resource/load_dispatch_entry_files.c)
 and callbacks through

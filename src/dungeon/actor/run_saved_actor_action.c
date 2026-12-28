@@ -11,19 +11,19 @@
 struct Dst;
 struct Elem;
 
-/* Resets the actor action state, sometimes clears flags 0x620, and selects the alternate animation for
-   its facing. */
-void run_saved_actor_action(ActorRecord *object, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *actor) {
+/* Starts the hit state of the player turned into a frog, facing as the actor does; one time in four also ends
+ * confusion, sleep and paralysis. */
+void begin_player_frog_hit_reaction(ActorRecord *object, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *actor) {
         /* The table is held in a local to match the original. */
     void **table;
     object->action_id = PLAYER_STATE_FROG_HIT;
     object->action_phase = 0;
     object->action_callback.handler = 0;
     if (!(generate_random_value() & 3)) {
-        actor->flags1C &= ~(ACTOR_CONFUSED | ACTOR_ASLEEP | ACTOR_PARALYZED);
+        actor->creature.state_flags &= ~(ACTOR_CONFUSED | ACTOR_ASLEEP | ACTOR_PARALYZED);
     }
     table = actor_alternate_frames;
     animation->frameTable = table;
     select_record_entry_and_value(animation,
-        table[VIEW_DIRECTION(actor->facing)], 0);
+        table[VIEW_DIRECTION(actor->creature.facing)], 0);
 }

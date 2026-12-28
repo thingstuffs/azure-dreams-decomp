@@ -76,27 +76,27 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
         target_actor = scan_actor_along_heading(actor,
             actor_data->tile_x,
             actor_data->tile_y,
-            actor->facing, height);
-        actor->target = target_actor;
+            actor->creature.facing, height);
+        actor->creature.target = target_actor;
         if (target_actor == 0) {
-            actor->target_tile_x = actor_data->tile_x;
-            actor->target_tile_y = actor_data->tile_y;
+            actor->creature.target_tile_x = actor_data->tile_x;
+            actor->creature.target_tile_y = actor_data->tile_y;
         } else {
             prim = NODE_HEADER(target_actor)->sprite;
-            actor->target_tile_x = prim->tile_x;
-            actor->target_tile_y = prim->tile_y;
+            actor->creature.target_tile_x = prim->tile_x;
+            actor->creature.target_tile_y = prim->tile_y;
         }
 
         motion->x.w.i = actor_header->position->x.w.i;
         motion->y.w.i = actor_header->position->y.w.i;
         motion->z.w.i = actor_header->position->z.w.i;
         effect_state->ticks_left = 8;
-        tile_coord = actor->target_tile_x;
+        tile_coord = actor->creature.target_tile_x;
         motion->velocity_x.w.i =
             (tile_coord << TILE_SHIFT) - ((u16)motion->x.w.i - TILE_SIZE / 2);
         motion->velocity_x.v = motion->velocity_x.v /
             effect_state->ticks_left;
-        tile_coord = actor->target_tile_y;
+        tile_coord = actor->creature.target_tile_y;
         motion->velocity_y.w.i =
             (tile_coord << TILE_SHIFT) - ((u16)motion->y.w.i - TILE_SIZE / 2);
         motion->velocity_y.v = motion->velocity_y.v /
@@ -117,7 +117,7 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
             break;
         }
         actor_or_corner = 3;
-        update = advance_target_growth_and_fade;
+        update = grow_and_fade_target_burst_sprite;
         resource_base = ribbon_sprite_entries;
         while (actor_or_corner >= 0) {
             ObjectNodeHeader *burst_obj;
@@ -171,12 +171,12 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
                 child_state = body;
                 child_state->parent_effect = effect_state;
                 child_state->timer =
-                    actor->target ? 0x20 : 0xA;
+                    actor->creature.target ? 0x20 : 0xA;
                 child_state->state = 0;
             }
             actor_or_corner--;
         }
-        if (actor->target != 0) {
+        if (actor->creature.target != 0) {
             ObjectNodeHeader *impact_obj;
             impact_obj = allocate_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (impact_obj != 0) {
@@ -185,7 +185,7 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
                 u16 effect_z;
                 s32 duration;
                 register_node(impact_obj, draw_rippled_screen_strips);
-                impact_obj->update_callback = ramp_progress_value_over_countdown;
+                impact_obj->update_callback = ramp_screen_ripple_brightness;
                 body = NODE_BODY(impact_obj);
                 ripple = body;
                 ripple->position.vx = motion->x.w.i;
@@ -208,7 +208,7 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
         if (effect_state->ticks_left > 0) {
             break;
         }
-        if (actor->target == 0) {
+        if (actor->creature.target == 0) {
             effect_state->ticks_left = 8;
             effect_state->effect.phase = PARALYSIS_SPELL_WAIT_PARTS;
             break;
@@ -221,11 +221,11 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
         if (effect_state->ticks_left > 0) {
             break;
         }
-        if (actor->target != 0 &&
-            try_trigger_target_record_effect(actor->target, ACTOR_ELEMENT_FIRE, actor) == 0 &&
-            (actor->target->flags14 & ACTOR_ELEMENT_WIND) != 0) {
+        if (actor->creature.target != 0 &&
+            try_reflect_spell_with_mirror(actor->creature.target, ACTOR_ELEMENT_FIRE, actor) == 0 &&
+            (actor->creature.target->creature.property_flags & ACTOR_ELEMENT_WIND) != 0) {
             try_apply_paralysis_effect(
-                actor->target,
+                actor->creature.target,
                 current_spell_effect_variant == 0xFF ? 0xFF : 0x10,
                 2);
         }
@@ -255,7 +255,7 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
 }
 
 /* Advance the target's growth animation, then fade its color and mark completion. */
-void advance_target_growth_and_fade(GrowingTargetBurstBody *owner, ObjectPosition *unused_position,
+void grow_and_fade_target_burst_sprite(GrowingTargetBurstBody *owner, ObjectPosition *unused_position,
                    SpriteFrameState *sprite) {
     *&owner->parent_effect->particle_flags |= SPELL_PART_ALIVE;
     owner->timer--;
@@ -293,7 +293,7 @@ void advance_target_growth_and_fade(GrowingTargetBurstBody *owner, ObjectPositio
 
 
 /* Updates progress from a countdown and sets completion flags when it expires. */
-void ramp_progress_value_over_countdown(GrowingTargetRipple *ripple) {
+void ramp_screen_ripple_brightness(GrowingTargetRipple *ripple) {
     s32 remaining;
     s32 progress;
     TimedSpellBody *linked_object;

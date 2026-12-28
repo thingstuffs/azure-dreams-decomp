@@ -1,7 +1,7 @@
 #ifndef FRONTEND_CARD_LOAD_H
 #define FRONTEND_CARD_LOAD_H
 struct CardDevSaveWork;
-/* Prototypes of the functions defined in src/frontend/card/load/. */
+/* The devkit's screen for the slot to save to: set-up, release, input and save callbacks. */
 
 #include "common.h"
 
@@ -35,13 +35,13 @@ typedef struct CardDevLoadNode {
     ObjectNodeHeader node;
     CardDevLoadSlotScreen body;
 } CardDevLoadNode;
-struct CardDevLoadNode *card_dev_create_load_screen(struct ObjectNodeHeader *request, s32 mode);
+struct CardDevLoadNode *card_dev_create_save_destination_screen(struct ObjectNodeHeader *request, s32 mode);
 
-void card_dev_release_load_screen_parts(ObjectNodeHeader *screen);
-void card_dev_build_load_slot_windows(struct CardDevLoadSlotScreen *screen);
+void card_dev_release_save_destination_parts(ObjectNodeHeader *screen);
+void card_dev_build_save_destination_windows(struct CardDevLoadSlotScreen *screen);
 
 /* card_devkit_highlight_selected_load_slot.c */
-void card_devkit_highlight_selected_load_slot(CardDevLoadSlotScreen *screen);
+void card_devkit_highlight_save_destination(CardDevLoadSlotScreen *screen);
 
 /* handle_menu_selection_input.c */
 void handle_menu_selection_input(CardDevLoadSlotScreen *screen);
@@ -50,14 +50,12 @@ void handle_menu_selection_input(CardDevLoadSlotScreen *screen);
 void init_save_header_buffer(struct CardDevSaveWork *save, int index, int mode);
 
 /* select_load_slot_callback.c */
-void select_load_slot_callback(CardDevLoadSlotScreen *screen);
+void route_save_destination_choice(CardDevLoadSlotScreen *screen);
 
 /* resume_load_menu_input.c */
-void resume_load_menu_input(CardDevLoadSlotScreen *screen);
+void card_dev_handle_save_confirm_answer(CardDevLoadSlotScreen *screen);
 
 /* finish_load_slot_check.c */
-void finish_load_slot_check(CardDevLoadSlotScreen *screen);
-
-/* MAIN card server callback at 0x80406A74. Sets mode 2 and starts the default screen. */
+void card_dev_write_selected_save(CardDevLoadSlotScreen *screen);
 
 #endif

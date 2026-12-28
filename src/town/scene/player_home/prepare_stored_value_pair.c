@@ -6,11 +6,11 @@
 #include "town/scene/motion.h"
 #include "town/data.h"
 
-/* Process the stored value and its offset by 0x14, then return the stored value. */
-TownSpawnEntry *prepare_stored_value_pair(void) {
+/* Set the offsets of the two paired home spawn entries for the current case and return the first. */
+TownSpawnEntry *fill_home_pair_slot_spawn_offsets(void) {
     TownSpawnEntry **stored_value = home_pair_slot_spawn_pointer;
 
-    copy_callback_value_to_destination(stored_value[0], home_leading_component_values);
-    copy_callback_value_to_destination(stored_value[0] + 1, scene_second_component_values);
+    copy_spawn_offsets_by_callback_index(stored_value[0], home_leading_component_values);
+    copy_spawn_offsets_by_callback_index(stored_value[0] + 1, home_trailing_component_values);
     return stored_value[0];
 }

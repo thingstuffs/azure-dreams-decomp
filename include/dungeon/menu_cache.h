@@ -23,21 +23,10 @@ static inline s32 brighten_cached_menu_highlight(s32 shade, s32 frames, s32 tick
     return shade + (8 - shade) / (frames - tick + 1);
 }
 
-/* The player body keeps familiar links in tail.player.familiars. */
-static inline ActorRecord *read_cached_familiar_link(const u8 *actor_base)
-{
-    /* The link walk adds the offset of the first familiar slot to the byte cursor. */
-    return *(void *const *)(actor_base + 0xAC);
-}
-
+/* The familiar the player keeps in the slot, or null. */
 static inline ActorRecord *get_cached_player_familiar(s32 slot)
 {
-    unsigned long scaled_slot = slot * sizeof(void *);
-    const u8 *actor_base = (const u8 *)primary_actor_record;
-    /* The indexed offset is the first operand of the address addition. */
-    const u8 *slot_address = (const u8 *)(scaled_slot + (unsigned long)actor_base);
-
-    return read_cached_familiar_link(slot_address);
+    return primary_actor_record->tail.player.familiars[slot];
 }
 
 s32 get_menu_actor_index(struct ActorRecord *actor);
@@ -61,7 +50,7 @@ ObjectNodeHeader *allocate_menu_pair(ObjectNodeHeader *owner, s32 position, s32 
 ObjectNodeHeader *allocate_menu_pair_default(ObjectNodeHeader *owner, s32 position);
 
 
-/* The list header's body is installed by the item display setup routine. */
+/* Body of the menu pair node; its item and storage panels reach it through their owner. */
 typedef struct CachedItemList {
     ObjectNodeHeader *owner;
     ObjectNodeHeader *panels[2];
@@ -73,7 +62,7 @@ typedef struct CachedItemList {
     s32 last_page;
     s32 excluded_count;
     s32 active_panel;
-    s32 script_pending;
+    s32 selecting_second_item;
     s32 mode;
 } CachedItemList;
 
@@ -84,7 +73,7 @@ typedef ObjectNodeHeader *CachedMenuRetryResult;
 typedef struct MenuPanelState {
     void (*saved_update)();
     CachedMenuRetryResult (*resume)(struct MenuPanelState *display);
-    s32 step;
+    s32 opening_step;
     s32 repeat_delay;
     s32 enabled;
     ObjectNodeHeader *owner;
@@ -105,7 +94,7 @@ typedef struct MenuPanelState {
 
 ObjectNodeHeader *create_item_display(ObjectNodeHeader *owner);
 ObjectNodeHeader *create_open_item_display(ObjectNodeHeader *owner);
-void update_item_page_bounds(MenuPanelState *display);
+void update_item_page_turn_indicators(MenuPanelState *display);
 CachedMenuRetryResult retry_item_pair_open(MenuPanelState *display);
 CachedMenuRetryResult open_item_display_selection_action(MenuPanelState *display);
 void advance_item_display_resume(MenuPanelState *display);
@@ -113,24 +102,23 @@ void confirm_item_selection(MenuPanelState *display);
 void poll_item_display_input(MenuPanelState *display);
 void cancel_item_selection(MenuPanelState *display);
 void populate_item_page_text(MenuPanelState *display);
-void populate_item_page_indicators(ItemMenuPart **parts, MenuPanelState *display);
+void mark_assigned_familiars_on_item_page(ItemMenuPart **parts, MenuPanelState *display);
 void refresh_item_cursor_pair(MenuPanelState *display);
 void initialize_item_parts(MenuPanelState *panel);
-/* The function that allocates resident resources appends the packet buffer to the same pointer pool. */
 
 void populate_item_labels(ItemMenuPart **parts, MenuPanelState *display);
 void position_item_cursors(MenuPanelState *display);
 void populate_item_icons(MenuPanelState *display);
 void refresh_item_page(MenuPanelState *display);
 void redraw_item_selection(MenuPanelState *display);
-void initialize_item_request(MenuPanelState *display, ObjectNodeHeader *owner);
+void initialize_item_list_panel(MenuPanelState *display, ObjectNodeHeader *owner);
 void configure_item_display(MenuPanelState *display, ObjectNodeHeader *owner);
 s32 prepare_item_parts(MenuPanelState *display, s32 count);
 ItemMenuPart *link_item_display_entries(ItemMenuPart **entries);
 
 void refresh_item_cursor_graphics(MenuPanelState *panel);
 void resume_item_display(ObjectNodeHeader *node);
-void update_menu_panel_colors(MenuPanelState *panel);
+void update_item_panel_and_poll_input(MenuPanelState *panel);
 void advance_menu_panel_scale(MenuPanelState *panel);
 
 extern const u8 menu_entry_link_table[];

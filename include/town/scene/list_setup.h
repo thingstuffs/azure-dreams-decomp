@@ -5,8 +5,8 @@
 #include "town/scene/collision.h"
 #include "town/map/variant_data.h"
 
-/* Each loader installs a list of spawn entries at owner +0x10 and replaces the index in callback_id by the routine
- * address, up to the entry with flags 0x80. The program that loads these scenes owns the record. */
+/* Each loader installs a list of spawn entries at owner +0x10 and replaces the index in callback.word by the word
+ * that its own table has for it, up to the entry with flags 0x80. The program that loads these scenes owns the record. */
 typedef struct TownSceneListOwner {
     u8 pad_00[0x10];
     TownSpawnEntry *rows;

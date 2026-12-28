@@ -15,6 +15,4 @@ extern const char card_available_slots_suffix_text[];
 
 extern u8 *card_empty_slot_guidance_lines[];
 
-/* Functions defined in this file. */
-
 #endif

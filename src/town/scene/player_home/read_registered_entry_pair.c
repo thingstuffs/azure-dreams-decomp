@@ -8,8 +8,8 @@
 #include "town/scene/active_object_records_g00710.h"
 
 /* Keep the selected index of the closed shop and return its result. */
-s32 read_registered_entry_pair(void) {
-    GridMenuObject *shop = NODE_BODY(scene_registered_entry_handle);
-    registered_entry_cached_value = shop->selected_index;
+s32 cache_registered_shop_selection_and_return_result(void) {
+    GridMenuObject *shop = NODE_BODY(sell_shop_grid_handle);
+    sell_shop_selected_index = shop->selected_index;
     return shop->result;
 }

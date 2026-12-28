@@ -19,8 +19,8 @@ s32 pick_enabled_entry_choice(SceneObjectSet *set, s32 entry_index) {
         selected_value = select_next_eligible_wrapped_entry();
     }
 
-    entry_value = copy_indexed_entry_value(selected_value);
+    entry_value = set_choice_callback_id_by_index(selected_value);
     scene_choice_index = selected_value;
-    set->choices.rows[entry_index].value = entry_value;
+    set->choices.rows[entry_index].spawn_entries = entry_value;
     return 0;
 }

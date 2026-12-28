@@ -24,18 +24,18 @@ s32 old_mole_initialize(void)
     load_default_object_palette_8003F8A8(7);
     func_800351A8(0x3E, 0);
 
-    object = allocate_list_node_800374FC(0x136, &scene_object_factory_data);
+    object = allocate_list_node_800374FC(0x136, &old_minigame_node_list);
     i = 2;
     if (object != 0) {
         anchor = NODE_BODY(object);
         object->update_callback = old_mole_update_controller;
-        anchor->count = 0x1E;
-        anchor->phase = rand_80071494() & 3;
+        anchor->spawns_left = 0x1E;
+        anchor->path_index = rand_80071494() & 3;
         anchor->flags |= MOLE_GAME_NONE_MISSED;
     }
 
     do {
-        object = allocate_list_node_800374FC(1, &scene_object_factory_data);
+        object = allocate_list_node_800374FC(1, &old_minigame_node_list);
         if (object != 0) {
             label = NODE_BODY(object);
             object->update_callback = old_mole_retire_label_on_completion;
@@ -53,7 +53,7 @@ s32 old_mole_initialize(void)
 
     i = 2;
     while (i >= 0) {
-        object = allocate_list_node_800374FC(1, &scene_object_factory_data);
+        object = allocate_list_node_800374FC(1, &old_minigame_node_list);
         if (object != 0) {
             label = NODE_BODY(object);
             object->update_callback = old_mole_update_counter_text;
@@ -67,13 +67,13 @@ s32 old_mole_initialize(void)
 
             switch (i) {
             case 0:
-                label->value = &anchor->value;
+                label->number = &anchor->score;
                 break;
             case 2:
-                label->value = &anchor->count;
+                label->number = &anchor->spawns_left;
                 break;
             case 1:
-                label->value = &anchor->level;
+                label->number = &anchor->moles_surfaced;
                 break;
             }
             label->owner = anchor;
@@ -83,7 +83,7 @@ s32 old_mole_initialize(void)
 
     i = 2;
     while (i >= 0) {
-        object = allocate_list_node_800374FC(1, &scene_object_factory_data);
+        object = allocate_list_node_800374FC(1, &old_minigame_node_list);
         if (object != 0) {
             panel = NODE_BODY(object);
             object->update_callback = old_mole_fade_tile_on_completion;

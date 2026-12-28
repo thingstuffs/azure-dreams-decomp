@@ -40,7 +40,5 @@ extern u8 status_end_action_20_text[];
 #include "dungeon/actor/motion.h"
 #include "dungeon/level/unlink_entity_node_api.h"
 
-/* Dispatch entity actions, update flags, and create a replacement entity when requested. */
-
 
 #endif

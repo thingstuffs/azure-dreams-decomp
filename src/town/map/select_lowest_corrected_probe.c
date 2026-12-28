@@ -4,13 +4,13 @@
 #include "sdk/libc.h"
 
 #include "town/scene/corrected_probe_samples_data.h"
-typedef struct { IntVector3 work; s32 unused[3]; TownMapVector *item; } WorkArea;
+typedef struct { IntVector3 work; s32 unused[3]; SVECTOR *item; } WorkArea;
 
 #include "town/map.h"
 
 /* Selects the item with the smallest corrected probe value across the offsets. */
-s16 select_lowest_corrected_probe(IntVector3 *origin, TownProbeSample *items, s32 count, TownMapVector **best_item,
-                  s32 best_value, TownMapVector *initial_item)
+s16 find_smallest_corrected_probe_z(IntVector3 *origin, TownProbeSample *items, s32 count, SVECTOR **best_item,
+                  s32 best_value, SVECTOR *initial_item)
 {
     WorkArea probe;
     s32 item_index;
@@ -32,9 +32,9 @@ s16 select_lowest_corrected_probe(IntVector3 *origin, TownProbeSample *items, s3
             probe.work.z = origin->z - (radius * 2);
             find_min_qualifying_plane_height_at(&probe.work, &probe.item);
             if (sign_of_q12_dot_product(items, item_index, probe.item) < 0) {
-                correction = (probe.item->x * (-items[item_index].x / 0x10000) +
-                              probe.item->y * (-items[item_index].y / 0x10000)) /
-                             probe.item->z;
+                correction = (probe.item->vx * (-items[item_index].x / 0x10000) +
+                              probe.item->vy * (-items[item_index].y / 0x10000)) /
+                             probe.item->vz;
             } else {
                 correction = 0;
             }

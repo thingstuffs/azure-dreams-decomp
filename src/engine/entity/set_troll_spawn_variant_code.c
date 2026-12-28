@@ -12,8 +12,8 @@
  * to global codes 0xF and 0xA. */
 void set_troll_spawn_variant_code(ActorRecord *entity)
 {
-    if (entity->species == MONSTER_TROLL) {
-        u8 mode = entity->carried_item.subtype;
+    if (entity->creature.species == MONSTER_TROLL) {
+        u8 mode = entity->creature.carried_item.subtype;
         if (mode == ITEM_TROLL_SWORD) {
             entity_spawn_variant_code = 0xF;
         } else if (mode == ITEM_BOW_GUN) {

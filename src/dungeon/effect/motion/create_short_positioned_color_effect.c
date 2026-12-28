@@ -8,7 +8,7 @@
 
 #include "dungeon/effect/motion.h"
 
-/* Create a colored effect at its source position. */
+/* Creates an emitter at the source that spawns particles of the given color, with a lifetime of 50. */
 void create_short_positioned_color_effect(ObjectNodeHeader *source, u32 color)
 {
     TimedEmitterNode *effect;
@@ -19,7 +19,7 @@ void create_short_positioned_color_effect(ObjectNodeHeader *source, u32 color)
     effect = func_8003CF18(18);
     if (effect != 0) {
         render = effect->header.sprite;
-        effect->header.update_callback = emit_scattered_particles_until_expired;
+        effect->header.update_callback = emit_scattered_particles_then_wait_to_expire;
         effect->body.anchor = source;
         effect->body.lifetime = 0x32;
         render->tpage_abr = BLEND_ADD;
@@ -39,6 +39,6 @@ void create_short_positioned_color_effect(ObjectNodeHeader *source, u32 color)
         render->clut = CLUT_ID(224, 503);
         render->flags |= SPRITE_OWN_CLUT;
         func_8003A7C4(render, positioned_effect_source, 0);
-        emitted_effect_counter[0]++;
+        active_particle_emitter_count[0]++;
     }
 }

@@ -20,8 +20,9 @@ struct ActorRecord;
 #include "dungeon/actor/state_ids.h"
 #include "shared/action_log_codes.h"
 
-/* Updates actor state, directional animation, and action handling. */
-void update_boss_actor_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
+/* Updates the Selfi boss: handles movement, pushes and hits, and on its turn takes the next scripted command or
+ * chooses an action. */
+void dispatch_selfi_actions(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     u8 stack_pad[8];
 
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
@@ -30,55 +31,55 @@ void update_boss_actor_action(ActorRecord *actor, ObjectPosition *position, Spri
         return;
     }
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
-        if (entity->flags1C & ACTOR_PUSH_PENDING) {
+        if (entity->creature.state_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, position, sprite, entity);
             return;
         }
         if (actor->action_id != ACTOR_STATE_NO_OP) {
-            if (sprite->frameTable != ghosh_direction_frames) {
-                SELECT_VIEW_FRAMES(sprite, ghosh_direction_frames, entity->facing);
+            if (sprite->frameTable != ghosh_selfi_direction_frames) {
+                SELECT_VIEW_FRAMES(sprite, ghosh_selfi_direction_frames, entity->creature.facing);
             }
             actor->action_id = ACTOR_STATE_NO_OP;
         }
         actor->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
-        if (!((entity->hp_delta == 0) || (begin_ready_actor_directional_action(actor, position, sprite, ghosh_boss_hurt_direction_frames) == 0))) {
+        if (!((entity->creature.hp_delta == 0) || (apply_healing_or_begin_recoil(actor, position, sprite, ghosh_boss_hurt_direction_frames) == 0))) {
             return;
         }
-        if (entity->flags1C & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(actor, position, sprite, entity);
+        if (entity->creature.state_flags & ACTOR_LIFTED) {
+            begin_carried_actor_state(actor, position, sprite, entity);
             func_8017092C(actor, position, sprite, entity);
-            SELECT_VIEW_FRAMES(sprite, ghosh_direction_frames, entity->facing);
+            SELECT_VIEW_FRAMES(sprite, ghosh_selfi_direction_frames, entity->creature.facing);
             actor->height_offset.value = 0;
             return;
         }
     }
     sprite->room_index = find_active_rect_containing_point(sprite->tile_x,
         sprite->tile_y);
-    if (entity->pending_turn_updates > 0) {
-        if (entity->flags1C & ACTOR_PARALYZED) {
+    if (entity->creature.pending_turn_updates > 0) {
+        if (entity->creature.state_flags & ACTOR_PARALYZED) {
             update_actor_status_and_mp(entity);
             return;
         }
-        if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
-            if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) || (check_entity_relation(entity, NODE_BODY(primary_actor_record->previous_actor_header)) == 0)) {
+        if (!(entity->creature.action_flags & ACTOR_ACTION_PENDING)) {
+            if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) || (move_actor_after_in_turn_order(entity, NODE_BODY(primary_actor_record->creature.previous_actor_header)) == 0)) {
                 if (system_update_flags & LOG_SCRIPTED_SCENE) {
-                    advance_boss_command_stream(actor, position, sprite);
-                    entity->movement_queue_state &= PATH_LENGTH_MASK;
+                    advance_selfi_command_stream(actor, position, sprite);
+                    entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
                     update_actor_status_and_mp(entity);
-                    entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+                    entity->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                     return;
                 }
-                if (update_boss_action_result(actor, position, sprite, 0) == 0) {
+                if (resolve_selfi_turn_choice(actor, position, sprite, 0) == 0) {
                     return;
                 }
-                entity->action_flags |= ACTOR_ACTION_AUTOMATIC;
+                entity->creature.action_flags |= ACTOR_ACTION_AUTOMATIC;
             } else {
                 return;
             }
         }
-        entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        entity->movement_queue_state &= PATH_LENGTH_MASK;
+        entity->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
         update_actor_status_and_mp(entity);
-        advance_boss_actor_movement_state(actor, position, sprite, entity);
+        choose_selfi_move(actor, position, sprite, entity);
     }
 }

@@ -8,7 +8,8 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/screen/menu.h"
 
-/* Allocate and initialize an effect object from the supplied part data. */
+/* Draws the ellipse texture and creates its sprite at the origin, linked to the caster. Returns the effect's body, or
+ * NULL. */
 ScreenTransitionEffectBody *create_screen_ellipse_effect(ObjectPosition *origin, ActorRecord *caster) {
     GpuRectBuffer init_data;
     ObjectNodeHeader *object;

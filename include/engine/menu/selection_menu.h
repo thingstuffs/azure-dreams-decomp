@@ -31,7 +31,7 @@ typedef struct MenuSelectionBody {
     s32 animation_tick;
     s32 previous_selection;
     s32 selected_entry;
-    s32 result;
+    s32 selected_actor_slot;
     void (*pending_callback)();
     struct ObjectNodeHeader *attachment;
     struct OutlinedGradientCommands *secondary_draw_commands;

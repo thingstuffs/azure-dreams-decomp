@@ -9,19 +9,17 @@ struct CdQueueEntry;
 
 struct ObjectNodeHeader;
 
-/* cd_poll_and_get_sector.c */
+/* cd_command_queue.c */
 int cd_poll_and_get_sector(void);
 
-/* drain_cd_command_queue.c */
 void drain_cd_command_queue(void);
 
-/* drain_cd_command_queue_second.c */
-void finish_cd_load_and_initialize_target(struct ObjectNodeHeader *owner);
+/* item_view_read.c */
+void finish_cd_load_and_create_item_view(struct ObjectNodeHeader *owner);
 
-/* enqueue_cd_command_record.c */
+/* cd_command_queue.c */
 struct CdQueueEntry *enqueue_cd_command_record(s16 entry_type, void *entry_value, void *payload);
 
-/* get_cd_command_queue_depth.c */
 s32 get_cd_command_queue_depth(void);
 
 /* load_cd_resource.c */

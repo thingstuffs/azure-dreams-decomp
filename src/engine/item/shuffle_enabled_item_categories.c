@@ -9,7 +9,7 @@
 
 /* Shuffles the item pointers of every category whose flags hold the bit of the present dungeon mode, with the random
  * numbers of the dungeon seed, and assigns the data blocks again. */
-void shuffle_enabled_item_categories(void)
+void shuffle_item_data_within_categories(void)
 {
     s32 category_id;
 

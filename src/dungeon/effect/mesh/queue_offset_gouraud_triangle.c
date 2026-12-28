@@ -4,8 +4,7 @@
 #include "dungeon/effect/mesh.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_packets.h"
-
-extern s32 func_80065530(void *, void *, void *, void *, void *, void *, void *, void *);
+#include "sdk/libgte.h"
 
 /*
  * Allocates a shaded textured triangle packet with CLUT 0x7DCF, translates scratch vertices by
@@ -64,7 +63,7 @@ s32 queue_offset_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vert
     scratch->vertices[1].vz = (scratch->positions[1].vz + vertex_offset->z.v) >> 16;
     scratch->vertices[2].vz = (scratch->positions[2].vz + vertex_offset->z.v) >> 16;
 
-    scratch->ot_index = func_80065530(
+    scratch->ot_index = RotAverage3(
         &scratch->vertices[0], &scratch->vertices[1],
         &scratch->vertices[2], &scratch->screen[0].word,
         screen_xy1, screen_xy2, depth_cue, transform_flags);

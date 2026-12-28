@@ -14,13 +14,13 @@
 
 /*
  * Selects stopped_target_action_direction_frames, clears both bytes of object slot one and the
- * velocity, and installs tick_countdown_and_initialize_target with count 0x15.
+ * velocity, and installs resume_player_dispatch_on_timeout with count 0x15.
  */
-void init_stopped_target_action(TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
+void release_slot_one_and_wait_twenty_one_ticks(TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(stopped_target_action_direction_frames, player, sprite);
     object_index_slots[1].motion_id = 0;
     object_index_slots[1].active = 0;
-    player->sub_callback = tick_countdown_and_initialize_target;
+    player->sub_callback = resume_player_dispatch_on_timeout;
     player->timer = 0x15;
     clear_object_velocity(position);
 }

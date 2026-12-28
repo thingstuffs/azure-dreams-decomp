@@ -27,10 +27,10 @@
 /* Runs the actor's selected item action and handles its wait and completion phases. */
 /* Starts a targeted Nyuel spell and linked effect, waits for loading and casting animation, then restores
  * idle and status. */
-void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+void update_nyuel_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 is_special;
-    u8 *item_slot;
+    ActorAbility *ability;
     ActorRecord *target;
     DungeonGlobalStatus *scratch_pointer;
     SpriteFrameState *target_sprite;
@@ -39,53 +39,53 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
 
     switch (body->action_phase) {
     case ACTOR_SPELL_CAST:
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             u32 kind_index;
 
-            kind_index = actor->action_flags & ACTOR_ACTION_CODE_MASK;
+            kind_index = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (kind_index) {
             case TURN_ACTION_COMBINED_3:
                 is_special = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_3:
-                item_slot = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
                 is_special = 1;
                 /* fall through */
             case TURN_ACTION_ABILITY_2:
-                item_slot = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
                 is_special = 1;
                 /* fall through */
             case TURN_ACTION_ABILITY_1:
-                item_slot = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                item_slot = 0;
+                ability = 0;
                 break;
             }
         } else {
             s32 item_kind;
 
-            item_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
+            item_kind = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (item_kind) {
             case TURN_ACTION_ABILITY_3:
-                item_slot = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_ABILITY_2:
-                item_slot = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_ABILITY_1:
-                item_slot = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                item_slot = 0;
+                ability = 0;
                 break;
             }
         }
-        if (*item_slot != 0) {
+        if (ability->id != 0) {
             s16 use_special;
 
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
@@ -93,38 +93,38 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
             use_special = is_special;
             if (use_special != 0) {
                 target = primary_actor_record;
-                actor->target = target;
+                actor->creature.target = target;
                 target_sprite = NODE_HEADER(target)->sprite;
-                actor->target_tile_x = target_sprite->tile_x;
-                actor->target_tile_y = target_sprite->tile_y;
+                actor->creature.target_tile_x = target_sprite->tile_x;
+                actor->creature.target_tile_y = target_sprite->tile_y;
             } else {
                 u8 item_id;
 
-                item_id = *item_slot;
-                if (spell_definitions[item_id].kind == SPELL_AIM_TARGET) {
-                    target = actor->target;
+                item_id = ability->id;
+                if (spell_definitions[item_id].aim == SPELL_AIM_TARGET) {
+                    target = actor->creature.target;
                     if (target != 0) {
                         target_sprite = NODE_HEADER(target)->sprite;
-                        actor->target_tile_x = target_sprite->tile_x;
-                        actor->target_tile_y = target_sprite->tile_y;
+                        actor->creature.target_tile_x = target_sprite->tile_x;
+                        actor->creature.target_tile_y = target_sprite->tile_y;
 
                     }
                 } else {
                     s32 dx;
                     s32 dy;
 
-                    actor->target = scan_actor_along_heading(
+                    actor->creature.target = scan_actor_along_heading(
                         actor, sprite->tile_x, sprite->tile_y,
-                        actor->facing, SPELL_CAST_SCAN_TILES);
-                    dx = abs(actor->target_tile_x);
-                    dy = abs(actor->target_tile_y);
-                    actor->target_tile_x = dx;
-                    actor->target_tile_y = dy;
+                        actor->creature.facing, SPELL_CAST_SCAN_TILES);
+                    dx = abs(actor->creature.target_tile_x);
+                    dy = abs(actor->creature.target_tile_y);
+                    actor->creature.target_tile_x = dx;
+                    actor->creature.target_tile_y = dy;
                 }
             }
 
 
-            if (create_actor_spell_effect(actor, item_slot, is_special,
+            if (create_actor_spell_effect(actor, ability, is_special,
                 &body->action_state_flags) == 0) {
                 return;
             }
@@ -138,10 +138,10 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
         g_dungeon_status.active_actor = 0;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
-        actor->pending_turn_updates--;
+        actor->creature.pending_turn_updates--;
         body->action_callback.handler = update_nyuel_behavior;
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case ACTOR_SPELL_WAIT_CD:
@@ -172,11 +172,11 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if (sprite->frameTable != nyuel_frame_set_2) {
+        if (sprite->frameTable != nyuel_idle_direction_frames) {
             u8 *direction_frames;
 
-            direction_frames = nyuel_frame_set_2;
-            SELECT_VIEW_FRAMES(sprite, direction_frames, actor->facing);
+            direction_frames = nyuel_idle_direction_frames;
+            SELECT_VIEW_FRAMES(sprite, direction_frames, actor->creature.facing);
         }
         scratch_pointer = &g_dungeon_status;
         if (scratch_pointer->active_actor != 0) {
@@ -185,9 +185,9 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
         scratch_pointer->activity_counts.parts.pending_action_count--;
         body->action_callback.handler = update_nyuel_behavior;
         advance_status_timers(actor);
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->pending_turn_updates--;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.pending_turn_updates--;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 
         return;

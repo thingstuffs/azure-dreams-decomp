@@ -7,7 +7,7 @@
 
 struct ScriptController;
 extern struct ScriptController runtime_script_state;
-extern u8 message_window_state_data[];
+extern u8 message_window_default_script[];
 extern const char message_window_primary_sync_format[0x10];
 extern const char message_window_tail_sync_format[0x10];
 extern const char message_window_detail_sync_format[0x10];

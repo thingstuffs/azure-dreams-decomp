@@ -4,7 +4,16 @@
 #include "slus/audio_sequence_state_data.h"
 #include "engine/audio/data.h"
 
+/* Add delta to the pointed-to counter and return its new value. */
+int add_to_sequence_counter(int *counter, int delta)
+{
+    *counter += delta;
+    return *counter;
+}
 
+/* An empty hook. Its one caller, w_8005947C, passes it the masked status byte. */
+void noop_sequence_status_hook(u8 status) {
+}
 
 /* Handles sequence metadata events, updating tempo and marking track endings. */
 void handle_sequence_meta_event(SequenceTrack *track, s32 event_type)

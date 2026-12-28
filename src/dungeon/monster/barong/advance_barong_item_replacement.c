@@ -43,9 +43,9 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         s16 timer;
         u32 actor_flags;
 
-        facing_angle = get_direction_toward_target_position(direction_data);
+        facing_angle = get_direction_to_player(direction_data);
         facing_angle = (facing_angle << 16) >> 7;
-        actor->facing = facing_angle;
+        actor->creature.facing = facing_angle;
 
         timer = ++body->action_timer;
         if (timer >= 0x78) {
@@ -54,14 +54,14 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
             return;
         }
 
-        actor_flags = actor->flags14;
+        actor_flags = actor->creature.property_flags;
         if (!(actor_flags & ACTOR_EVENT_PENDING)) {
             return;
         }
-        actor->flags14 = actor_flags & ~ACTOR_EVENT_PENDING;
+        actor->creature.property_flags = actor_flags & ~ACTOR_EVENT_PENDING;
         body->action_timer = 0;
         body->action_phase++;
-        SELECT_VIEW_FRAMES(sprite, barong_item_replacement_start_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, barong_item_replacement_start_frames, actor->creature.facing);
         play_sound_if_enabled(0x51E);
         return;
     }
@@ -72,7 +72,7 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         }
         body->action_timer = 0;
         body->action_phase++;
-        SELECT_VIEW_FRAMES(sprite, barong_frame_set_3, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, barong_hold_direction_frames, actor->creature.facing);
         sprite->flags |= SPRITE_ANIM_PAUSED;
         return;
 
@@ -138,7 +138,7 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         body->action_timer = 0;
         body->action_phase++;
         sprite->scale_x = sprite->scale_y = ONE;
-        SELECT_VIEW_FRAMES(sprite, barong_item_replacement_restored_scale_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, barong_item_replacement_restored_scale_frames, actor->creature.facing);
         play_sound_if_enabled(0x509);
         create_randomized_item_object(body, direction_data, sprite, actor);
         return;
@@ -161,11 +161,11 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
     {
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        SELECT_VIEW_FRAMES(sprite, barong_frame_set_1, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, barong_frame_set_1, actor->creature.facing);
         spend_actor_mp(actor, MP_POINTS(16));
         body->action_callback.handler = update_barong_turn_action;
         g_dungeon_status.active_actor = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }
     }
 

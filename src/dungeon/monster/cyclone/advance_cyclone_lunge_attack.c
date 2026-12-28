@@ -24,10 +24,10 @@ void advance_cyclone_lunge_attack(ActorRecord *body, ObjectPosition *motion, Spr
     case ACTOR_STAGED_ATTACK_WIND_UP:
         body->tail.scratch.cyclone.timer = 6;
         motion->velocity_x.v =
-            -(((rcos(actor->facing) >> 4) << 13) /
+            -(((rcos(actor->creature.facing) >> 4) << 13) /
               body->tail.scratch.cyclone.timer);
         motion->velocity_y.v =
-            -(((rsin(actor->facing) >> 4) << 13) /
+            -(((rsin(actor->creature.facing) >> 4) << 13) /
               body->tail.scratch.cyclone.timer);
         body->action_phase++;
 
@@ -39,7 +39,7 @@ void advance_cyclone_lunge_attack(ActorRecord *body, ObjectPosition *motion, Spr
                 motion->velocity_y.v =
                     motion->velocity_z.v = 0;
             animation->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, 1);
             return;
         }
 
@@ -53,13 +53,13 @@ void advance_cyclone_lunge_attack(ActorRecord *body, ObjectPosition *motion, Spr
         if (animation->flags & SPRITE_ANIM_DONE) {
             u8 *direction_anims = cyclone_attack_frames;
 
-            SELECT_VIEW_FRAMES(animation, direction_anims, actor->facing);
+            SELECT_VIEW_FRAMES(animation, direction_anims, actor->creature.facing);
             body->tail.scratch.cyclone.timer = 6;
             motion->velocity_x.v =
-                ((rcos(actor->facing) >> 4) << 14) /
+                ((rcos(actor->creature.facing) >> 4) << 14) /
                 body->tail.scratch.cyclone.timer;
             motion->velocity_y.v =
-                ((rsin(actor->facing) >> 4) << 14) /
+                ((rsin(actor->creature.facing) >> 4) << 14) /
                 body->tail.scratch.cyclone.timer;
             body->tail.scratch.cyclone.timer--;
             create_directional_effect(body, motion, animation);
@@ -80,7 +80,7 @@ void advance_cyclone_lunge_attack(ActorRecord *body, ObjectPosition *motion, Spr
 
         body->action_timer++;
         if ((body->action_timer == 5) || (animation->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, 1);
             play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         }
 
@@ -94,7 +94,7 @@ void advance_cyclone_lunge_attack(ActorRecord *body, ObjectPosition *motion, Spr
                     motion->velocity_z.v = 0;
             body->action_callback.handler = dispatch_cyclone_actions;
             g_dungeon_status.active_actor = 0;
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             advance_status_timers(actor);
         }
     }

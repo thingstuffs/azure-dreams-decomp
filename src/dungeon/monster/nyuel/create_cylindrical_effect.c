@@ -41,7 +41,7 @@ void create_cylindrical_effect(ActorRecord *actor, ObjectPosition *origin, Sprit
         lifetime = 50;
         init_entity = entity;
         sub->lifetime = lifetime;
-        sub->timer = actor->action_timer;
+        sub->source_action_timer = actor->action_timer;
         entity->update_callback = callback;
         register_node(init_entity, project_sprite_chain);
 

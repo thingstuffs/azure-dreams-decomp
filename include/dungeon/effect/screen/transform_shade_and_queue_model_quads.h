@@ -24,7 +24,7 @@ typedef struct MotionRecord {
     s16 direction;      /* 0x36 */
 } MotionRecord;
 
-/* Body of a ring spark (spawn_ring_sparks): the copy rectangle the drawer queues, and the updates left before
+/* Body of a ring spark (spawn_screen_copy_ring): the copy rectangle the drawer queues, and the updates left before
  * its damped motion removes it. */
 typedef struct RingSparkBody {
     /* PAD: Bytes 0x08-0x2F keep the body layout. Nothing uses them after the node is cleared. */

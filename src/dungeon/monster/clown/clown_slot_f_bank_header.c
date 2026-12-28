@@ -1,9 +1,9 @@
-#include "dungeon/monster/clown/create_flagged_actor_object.h"
+#include "dungeon/monster/clown.h"
 
 const struct {
     struct ActorRecord *(*spawn)(s16, s16, s16, s16);
     u32 padding;
 } clown_slot_f_bank_header = {
-    spawn_clown_slot_f,
+    spawn_clown,
     0,
 };

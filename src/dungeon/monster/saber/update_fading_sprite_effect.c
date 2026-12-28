@@ -5,16 +5,17 @@
 #include "dungeon/monster/saber.h"
 
 
-/* Updates effect motion and color fading, flagging completion near its target or at zero brightness. */
+/* Updates the sprite's motion and color fade, and removes it when it is less than 16 X units from its target or the
+ * fade is over. */
 void update_fading_sprite_effect(FadingApproachEffectBody *effect, ObjectPosition *position) {
     s16 next_scale;
 
-    position->x.v += effect->pos[0];
-    position->y.v += effect->pos[1];
-    position->z.v += effect->pos[2];
-    effect->pos[0] += effect->vel[0];
-    effect->pos[1] += effect->vel[1];
-    effect->pos[2] += effect->vel[2];
+    position->x.v += effect->velocity[0];
+    position->y.v += effect->velocity[1];
+    position->z.v += effect->velocity[2];
+    effect->velocity[0] += effect->acceleration[0];
+    effect->velocity[1] += effect->acceleration[1];
+    effect->velocity[2] += effect->acceleration[2];
 
     if (__builtin_abs(effect->x - position->x.w.i) < 0x10) {
         NODE_MARK_REMOVE(effect);

@@ -8,7 +8,7 @@
 #include "dungeon/item.h"
 
 /* Changes equipped items unless blocked, displays the result, and updates actor sprites and palettes. */
-void equip_item_and_update_status(ActorRecord *actor, DungeonItemEntry *item) {
+void equip_or_remove_weapon(ActorRecord *actor, DungeonItemEntry *item) {
     s32 value;
     void *result_value;
     s32 item_index;
@@ -30,7 +30,7 @@ void equip_item_and_update_status(ActorRecord *actor, DungeonItemEntry *item) {
             play_sound_if_enabled(AUDIO_REFUSED);
             result_value = get_unused_text_buffer();
             text_end = append_item_name_with_value(selected_item, expand_text_control_codes(weapon_cannot_equip_mid_text, append_entity_display_text(actor, write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, result_value))));
-            clear_byte_and_advance(expand_text_control_codes(item_suffix_strings_crystal_bell_loupe, text_end));
+            clear_byte_and_advance(expand_text_control_codes(weapon_cannot_equip_suffix_text, text_end));
             display_text_with_fullwidth_adjustment(result_value);
             return;
         }
@@ -40,7 +40,7 @@ void equip_item_and_update_status(ActorRecord *actor, DungeonItemEntry *item) {
         }
     }
 
-    current_item = actor->weapon;
+    current_item = actor->creature.weapon;
     if (current_item != NULL) {
         value = current_item->flags;
         if (value & ITEM_CURSED) {
@@ -69,7 +69,7 @@ void equip_item_and_update_status(ActorRecord *actor, DungeonItemEntry *item) {
         actor_direction_sprites = equipped_actor_sprite_sources;
         tail_index = 0x70A;
         if (selected_item->flags & ITEM_CURSED) {
-            actor->flags1C |= ACTOR_CURSED;
+            actor->creature.state_flags |= ACTOR_CURSED;
             play_sound_if_enabled(tail_index);
             result_value = get_unused_text_buffer();
             clear_byte_and_advance(expand_text_control_codes(weapon_cursed_equip_suffix_text, append_item_name_with_value(selected_item, result_value)));
@@ -80,35 +80,35 @@ void equip_item_and_update_status(ActorRecord *actor, DungeonItemEntry *item) {
         if (state != 0) {
             result_value = get_unused_text_buffer();
             text_end = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, result_value);
-            text_end = append_item_name_with_value(actor->weapon, text_end);
+            text_end = append_item_name_with_value(actor->creature.weapon, text_end);
             text_end = expand_text_control_codes(weapon_unequipped_suffix_text, text_end);
             clear_byte_and_advance(text_end);
             display_text_with_fullwidth_adjustment(result_value);
         }
         head_c = weapon_accuracy_table;
-        actor->accuracy = head_c[0];
+        actor->creature.accuracy = head_c[0];
         head_b = weapon_attack_bonus_table;
         head_b_value = head_b[0];
         item_index = 0;
-        actor->attack_bonus = head_b_value;
+        actor->creature.attack_bonus = head_b_value;
     }
-    actor->weapon = selected_item;
+    actor->creature.weapon = selected_item;
     play_sound_if_enabled(0x508);
     tail_index = item_index;
     /* BUG: process_dungeon_menu_selection unequips with a null item, so selected_item is null here and retail
      * reads its kind through address 1 (kind is at +1). Harmless on the console: the low 64 KB is mapped kernel
      * RAM, so the load does not fault and the byte selects the wand or weapon table for index 0. */
     if (selected_item->kind == ITEM_KIND_WAND) {
-        actor->accuracy = wand_accuracy_table[tail_index];
-        actor->attack_bonus = wand_attack_bonus_table[tail_index];
+        actor->creature.accuracy = wand_accuracy_table[tail_index];
+        actor->creature.attack_bonus = wand_attack_bonus_table[tail_index];
         if (tail_index == 0) {
             clear_alternate_texture_regions(1);
             return;
         }
         load_wand_palette(tail_index);
     } else {
-        actor->accuracy = weapon_accuracy_table[tail_index];
-        actor->attack_bonus = weapon_attack_bonus_table[tail_index];
+        actor->creature.accuracy = weapon_accuracy_table[tail_index];
+        actor->creature.attack_bonus = weapon_attack_bonus_table[tail_index];
         if (tail_index == 0) {
             clear_alternate_texture_regions(1);
             return;
@@ -120,15 +120,16 @@ void equip_item_and_update_status(ActorRecord *actor, DungeonItemEntry *item) {
     }
 }
 
-/* Changes the actor's equipped item and displays status messages. */
-void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *requested_item)
+/* Equips a shield, or takes off the worn one if given nothing or that same shield, unless it is cursed; shows
+ * messages and sets the defense bonus. */
+void equip_or_remove_shield(ActorRecord *actor, DungeonItemEntry *requested_item)
 {
     DungeonItemEntry *item;
     DungeonItemEntry *equipped_item;
     s32 item_flags;
-    s32 item_id;
+    s16 item_id;
     s32 had_equipped;
-    s32 text_end;
+    u8 *text_end;
     void *state;
     s16 equipped;
 
@@ -142,7 +143,7 @@ void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *reque
         }
     }
 
-    equipped_item = actor->shield;
+    equipped_item = actor->creature.shield;
     if (equipped_item != 0) {
         item_flags = equipped_item->flags;
         if (item_flags & ITEM_CURSED) {
@@ -174,7 +175,7 @@ void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *reque
         display_text_with_fullwidth_adjustment(state);
 
         if (item->flags & ITEM_CURSED) {
-            actor->flags1C |= ACTOR_CURSED;
+            actor->creature.state_flags |= ACTOR_CURSED;
             play_sound_if_enabled(AUDIO_CURSE);
             state = get_unused_text_buffer();
             text_end = append_item_name_with_value(item, state);
@@ -189,7 +190,7 @@ void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *reque
         if (had_equipped != 0) {
             state = get_unused_text_buffer();
             text_end = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, state);
-            text_end = append_item_name_with_value(actor->shield, text_end);
+            text_end = append_item_name_with_value(actor->creature.shield, text_end);
             text_end = expand_text_control_codes(shield_unequipped_suffix_text, text_end);
             clear_byte_and_advance(text_end);
             display_text_with_fullwidth_adjustment(state);
@@ -197,12 +198,11 @@ void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *reque
 
     }
 
-    actor->shield = item;
+    actor->creature.shield = item;
     play_sound_if_enabled(0x508);
-    text_end = item_id;
-    actor->defense_bonus = shield_defense_bonus_table[text_end];
-    if (text_end != 0) {
-        load_equipment_change_palette(text_end);
+    actor->creature.defense_bonus = shield_defense_bonus_table[item_id];
+    if (item_id != 0) {
+        load_equipment_change_palette(item_id);
         return;
     }
     clear_alternate_texture_regions(0);

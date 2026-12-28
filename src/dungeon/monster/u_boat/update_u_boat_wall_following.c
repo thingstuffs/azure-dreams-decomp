@@ -16,13 +16,12 @@
 void update_u_boat_wall_following(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     UBoatDarkSpotBody *spot;
-    s32 direction = FACING_DIRECTION(actor->facing);
-    unsigned long history_load;
-    ObjectNodeHeader *history_node;
-    signed short history_x;
-    ObjectNodeHeader *node;
+    s32 direction = FACING_DIRECTION(actor->creature.facing);
     u16 saved_facing;
+    s16 history_x;
+    ObjectNodeHeader *spot_node;
     s32 i;
+
     if (body->tail.scratch.u_boat.phase == U_BOAT_WALL_SEARCH) {
         switch (body->tail.scratch.u_boat.step) {
         case 0:
@@ -33,13 +32,13 @@ void update_u_boat_wall_following(ActorRecord *body, ObjectPosition *position, S
                     break;
                 }
                 if (body->tail.scratch.u_boat.mode >= 7) {
-                    if (!(actor->facing & 0x3FF)) {
+                    if (!(actor->creature.facing & 0x3FF)) {
                         body->tail.scratch.u_boat.step = 1;
                         body->tail.scratch.u_boat.substep = 0;
                         body->action_timer = 0;
                         break;
                     }
-                } else if (!(actor->facing & 0x3FF) && check_forward_collision_and_height(position, actor) != 0) {
+                } else if (!(actor->creature.facing & 0x3FF) && check_forward_collision_and_height(position, actor) != 0) {
                     body->action_timer = 30;
                     body->tail.scratch.u_boat.step = body->tail.scratch.u_boat.substep = 0;
                     body->tail.scratch.u_boat.phase++;
@@ -59,9 +58,9 @@ void update_u_boat_wall_following(ActorRecord *body, ObjectPosition *position, S
                 }
                 break;
             case 2:
-                actor->facing += ANGLE_STEP;
-                if (actor->facing >= ANGLE_FULL_TURN) {
-                    actor->facing = 0;
+                actor->creature.facing += ANGLE_STEP;
+                if (actor->creature.facing >= ANGLE_FULL_TURN) {
+                    actor->creature.facing = 0;
                 }
                 body->tail.scratch.u_boat.substep = 1;
                 body->action_timer = 1;
@@ -113,14 +112,11 @@ void update_u_boat_wall_following(ActorRecord *body, ObjectPosition *position, S
                     body->tail.scratch.u_boat.step = 0;
                     goto finish;
                 }
-                /* BYTES: one local holds the node address, then the second coordinate; two locals change the code. */
-                history_load = (unsigned long)body->tail.scratch.u_boat.effect;
-                if (history_load != 0) {
-                    history_node = (ObjectNodeHeader *)history_load;
-                    spot = NODE_BODY(history_node);
+                if (body->tail.scratch.u_boat.effect != NULL) {
+                    spot_node = body->tail.scratch.u_boat.effect;
+                    spot = NODE_BODY(spot_node);
                     history_x = spot->history[1].x;
-                    if (history_x != 0 || (history_load = spot->history[1].y) != 0) {
-                        spot = NODE_BODY(history_node);
+                    if (history_x != 0 || spot->history[1].y != 0) {
                         for (i = 2; i < 6; i++) {
                             if (history_x == spot->history[i].x && spot->history[1].y == spot->history[i].y) {
                                 body->tail.scratch.u_boat.phase = U_BOAT_WALL_FINISH;
@@ -145,9 +141,9 @@ state1_call:
             case 1:
                 switch (body->tail.scratch.u_boat.substep) {
                 case 0:
-                    actor->facing += ANGLE_STEP;
-                    if (actor->facing >= ANGLE_FULL_TURN) {
-                        actor->facing = 0;
+                    actor->creature.facing += ANGLE_STEP;
+                    if (actor->creature.facing >= ANGLE_FULL_TURN) {
+                        actor->creature.facing = 0;
                     }
                     body->action_timer = 0;
                     body->tail.scratch.u_boat.substep++;
@@ -156,11 +152,11 @@ state1_call:
                     if (body->action_timer-- > 0) {
                         break;
                     }
-                    if (actor->facing & 0x3FF) {
+                    if (actor->creature.facing & 0x3FF) {
                         body->tail.scratch.u_boat.substep = 0;
-                        actor->facing += ANGLE_STEP;
-                        if (actor->facing >= ANGLE_FULL_TURN) {
-                            actor->facing = 0;
+                        actor->creature.facing += ANGLE_STEP;
+                        if (actor->creature.facing >= ANGLE_FULL_TURN) {
+                            actor->creature.facing = 0;
                         }
                         body->action_timer = 0;
                         body->tail.scratch.u_boat.substep++;
@@ -185,9 +181,9 @@ state1_case2:
                     if (body->action_timer-- > 0) {
                         break;
                     }
-                    node = body->tail.scratch.u_boat.effect;
-                    if (node != NULL) {
-                        spot = NODE_BODY(node);
+                    if (body->tail.scratch.u_boat.effect != NULL) {
+                        spot_node = body->tail.scratch.u_boat.effect;
+                        spot = NODE_BODY(spot_node);
                         for (i = 5; i >= 2; i--) {
                             spot->history[i].x = spot->history[i - 1].x;
                             spot->history[i].y = spot->history[i - 1].y;
@@ -195,19 +191,20 @@ state1_case2:
                         spot->history[1].x = position->x.w.i;
                         spot->history[1].y = position->y.w.i;
                     }
-                    saved_facing = actor->facing; actor->facing -= ANGLE_QUARTER_TURN;
-                    if (actor->facing < 0) {
-                        actor->facing = saved_facing + 3 * ANGLE_QUARTER_TURN;
+                    saved_facing = actor->creature.facing;
+                    actor->creature.facing -= ANGLE_QUARTER_TURN;
+                    if (actor->creature.facing < 0) {
+                        actor->creature.facing = saved_facing + 3 * ANGLE_QUARTER_TURN;
                     }
                     if (check_forward_collision_and_height(position, actor) != 0) {
                         body->tail.scratch.u_boat.substep = 0;
                         body->tail.scratch.u_boat.step = 0;
-                        actor->facing = saved_facing;
+                        actor->creature.facing = saved_facing;
                         break;
                     }
                     body->tail.scratch.u_boat.step = 3;
                     body->tail.scratch.u_boat.substep = 0;
-                    actor->facing = saved_facing;
+                    actor->creature.facing = saved_facing;
                     break;
                 }
                 }
@@ -216,9 +213,9 @@ state1_case2:
                 switch (body->tail.scratch.u_boat.substep) {
                 case 0:
 state1_minus_angle:
-                    actor->facing -= ANGLE_STEP;
-                    if (actor->facing < 0) {
-                        actor->facing += ANGLE_FULL_TURN;
+                    actor->creature.facing -= ANGLE_STEP;
+                    if (actor->creature.facing < 0) {
+                        actor->creature.facing += ANGLE_FULL_TURN;
                     }
                     body->action_timer = 0;
                     body->tail.scratch.u_boat.substep++;
@@ -227,7 +224,7 @@ state1_minus_angle:
                     if (body->action_timer-- > 0) {
                         break;
                     }
-                    if (actor->facing & 0x3FF) {
+                    if (actor->creature.facing & 0x3FF) {
                         body->tail.scratch.u_boat.substep = 0;
                         goto state1_minus_angle;
                     }
@@ -240,7 +237,7 @@ state1_minus_angle:
         }
     }
     if (body->tail.scratch.u_boat.phase == U_BOAT_WALL_STOP) {
-        actor->facing &= 0xFC00;
+        actor->creature.facing &= 0xFC00;
         body->action_phase++;
         sprite->flags |= SPRITE_HIDDEN;
         body->height_offset.parts.high = 0;
@@ -280,7 +277,7 @@ finish:
             if (body->action_timer-- > 0) {
                 break;
             }
-            actor->facing &= 0xFC00;
+            actor->creature.facing &= 0xFC00;
             body->action_phase++;
             sprite->flags |= SPRITE_HIDDEN;
             body->height_offset.parts.high = 0;
@@ -292,6 +289,6 @@ finish:
             play_sound_if_enabled(0x80F);
         }
     }
-    actor->ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
+    actor->creature.ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                           position->z.w.i - 0x20);
 }

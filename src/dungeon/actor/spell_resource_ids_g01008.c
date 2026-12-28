@@ -27,7 +27,7 @@ s16 resolve_spell_effect_resource_id(s16 index) {
     s32 compare;
 
     index = spell_resource_ids[index];
-    if (dungeon_actor_ring_anchor->weapon->kind != 0) {
+    if (dungeon_player_actor->creature.weapon->kind != 0) {
         compare = index;
         if (compare == SPELL_MODULE_FLAY_FINGER) {
             return SPELL_MODULE_FLAME_SWORD;
@@ -53,7 +53,7 @@ s16 get_weapon_spell_id(s32 spell_id)
     weapon_spell_id = spell_id;
     module_id = *(spell_resource_ids + (s16)spell_id);
 
-    if (dungeon_actor_ring_anchor->weapon->kind != 0) {
+    if (dungeon_player_actor->creature.weapon->kind != 0) {
         if (module_id == SPELL_MODULE_FLAY_FINGER) {
             return SPELL_BRID;
         }
@@ -78,9 +78,9 @@ s16 get_weapon_spell_id(s32 spell_id)
     return weapon_spell_id;
 }
 
-/* Creates an effect for an actor, sets its position and scale, and builds its message. */
-void *create_actor_spell_effect(ActorRecord *actor, void *record_data, s16 mode, void *action_flags) {
-    u8 *effect_record = record_data;
+/* Creates an actor's spell effect; for a monster also spends the MP and shows the cast message. Returns the effect,
+ * or 0 if it fails. */
+void *create_actor_spell_effect(ActorRecord *actor, ActorAbility *ability, s16 mode, u16 *action_flags) {
     void *message;
     const unsigned char *name_text;
     SpellEffectUpdate update;
@@ -106,10 +106,10 @@ void *create_actor_spell_effect(ActorRecord *actor, void *record_data, s16 mode,
         u8 entry_variant;
 
         effect_mode = mode;
-        effect_id = effect_record[0];
-        entry_variant = effect_record[1];
+        effect_id = ability->id;
+        entry_variant = ability->effective_level;
         current_spell_effect_variant = entry_variant;
-        update = load_spell_effect_code(effect_id, effect_mode, actor->species);
+        update = load_spell_effect_code(effect_id, effect_mode, actor->creature.species);
         if (update == NULL) {
             effect_flags = effect->flags | NODE_REMOVE;
             global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
@@ -123,7 +123,7 @@ void *create_actor_spell_effect(ActorRecord *actor, void *record_data, s16 mode,
         effect_state->context = action_flags;
         effect_state->spell_id = effect_id;
         active_spell_parameters[0] = effect_id;
-        variant = effect_record[1];
+        variant = ability->effective_level;
         effect_state->variant = variant;
         active_spell_parameters[1] = variant;
         if (mode == 0) {
@@ -134,16 +134,16 @@ void *create_actor_spell_effect(ActorRecord *actor, void *record_data, s16 mode,
             effect_position->z.w.i = actor_position->z.w.i;
             text_context = rand();
             if (!(system_update_flags & LOG_PLAYBACK)) {
-                linked_object = actor->target;
+                linked_object = actor->creature.target;
                 if (linked_object != NULL) {
                     get_tile_chebyshev_distance(NODE_HEADER(actor)->sprite,
                         NODE_HEADER(linked_object)->sprite);
-                    select_nearby_target_and_initialize_slot(effect, effect_position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
+                    start_camera_tracking_if_near(effect, effect_position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
                 } else {
-                    select_nearby_target_and_initialize_slot(effect, effect_position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
+                    start_camera_tracking_if_near(effect, effect_position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
                 }
             } else {
-                select_nearby_target_and_initialize_slot(effect, effect_position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
+                start_camera_tracking_if_near(effect, effect_position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
             }
             /* BYTES: the original tests this value but the branch left no code; the assignment inside is a stand-in that nothing reads. */
             if (text_context) {
@@ -152,14 +152,14 @@ void *create_actor_spell_effect(ActorRecord *actor, void *record_data, s16 mode,
         } else {
             map_state = &reference_tile_object;
             if (!(actor_state->flags & SPRITE_OFFSCREEN) && !(map_state->flags & SPRITE_OFFSCREEN)) {
-                process_nearby_object_midpoint(map_state, actor_state, dungeon_actor_ring_anchor->ground_height,
-                    actor->ground_height, 8, 0x300);
+                process_nearby_object_midpoint(map_state, actor_state, dungeon_player_actor->creature.ground_height,
+                    actor->creature.ground_height, 8, 0x300);
             } else {
-                direction_index = FACING_DIRECTION(dungeon_actor_ring_anchor->facing);
-                setup_object_within_planar_range(NODE_HEADER(actor),
+                direction_index = FACING_DIRECTION(dungeon_player_actor->creature.facing);
+                start_camera_tracking_of_point_if_near(NODE_HEADER(actor),
                     tile_origin(map_state->tile_x) + ((s16)direction_x_offsets[direction_index] >> 1) + TILE_SIZE / 2,
                     tile_origin(map_state->tile_y) + ((s16)direction_y_offsets[direction_index] >> 1) + TILE_SIZE / 2,
-                    dungeon_actor_ring_anchor->ground_height, 8, 0x300);
+                    dungeon_player_actor->creature.ground_height, 8, 0x300);
             }
         }
         if (mode != 0) {
@@ -167,7 +167,7 @@ void *create_actor_spell_effect(ActorRecord *actor, void *record_data, s16 mode,
         } else {
             spend_actor_mp(actor, spell_mp_costs[effect_id] << 8);
         }
-        if ((effect != NULL) && ((s8) actor->species > 0)) {
+        if ((effect != NULL) && ((s8) actor->creature.species > 0)) {
             new_text_context = get_unused_text_buffer();
             message = append_entity_display_text(actor, new_text_context);
             message = expand_text_control_codes(spell_cast_verb_text, message);
@@ -233,7 +233,7 @@ SpellEffectUpdate load_spell_effect_code(s16 selection_id, s16 alternate_table, 
             state_value = cd_cue_base;
         }
         sound_set_cd_cue_parameters(0, state_value, selection_table[(s16)doubled_index], selection_table[(s16)doubled_index + 1]);
-        Control_CD(CdlSeekL, (void *)read_stream_cue_start_offset(), 0);
+        Control_CD(CdlSeekL, (void *)get_stream_cue_seek_sector(), 0);
 
         change_result = changed;
         if (change_result != 0) {

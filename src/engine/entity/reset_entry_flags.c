@@ -3,9 +3,10 @@
 #include "shared/game_state.h"
 #include "engine/entity.h"
 #include "shared/dungeon_floor.h"
+#include "shared/actor_property_flags.h"
 
-/* Reset global state and clear flags in the primary and secondary entry arrays. */
-void reset_entry_flags(void) {
+/* Returns the game to story mode and clears carried slots, item unidentified and in use flags and a monster flag. */
+void reset_story_mode_and_item_flags(void) {
     GameState *state = GAME_STATE;
     s32 i;
 
@@ -13,14 +14,14 @@ void reset_entry_flags(void) {
     state->dungeon_mode_state = DUNGEON_MODE_STORY;
     state->carry.familiar_items[0] = 0xFF;
     state->carry.familiar_items[1] = 0xFF;
-    state->carry.player.f4C = 0xFF;
-    state->carry.player.f4D = 0xFF;
-    for (i = 0; i < 20; i++) {
+    state->carry.player.weapon_index = 0xFF;
+    state->carry.player.shield_index = 0xFF;
+    for (i = 0; i < CARRIED_ITEM_COUNT; i++) {
         state->items[i].flags &= ~(ITEM_UNIDENTIFIED | ITEM_IN_USE);
-        state->item_monsters[i].flags14 &= ~0x4000;
+        state->item_monsters[i].property_flags &= ~ACTOR_PARTY_MEMBER;
     }
     state = GAME_STATE;
-    for (i = 0; i < 64; i++) {
-        state->town_monsters[i].flags14 &= ~0x4000;
+    for (i = 0; i < TOWN_MONSTER_COUNT; i++) {
+        state->town_monsters[i].property_flags &= ~ACTOR_PARTY_MEMBER;
     }
 }

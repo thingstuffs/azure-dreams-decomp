@@ -27,7 +27,7 @@ enum BattnelAttackPhase {
     BATTNEL_ATTACK_BEGIN = 0, /* take the height above the target; off screen do the damage at once and go to RETURN */
     BATTNEL_ATTACK_RISE = 1, /* rise toward that height for two ticks */
     BATTNEL_ATTACK_APPROACH = 2, /* fly over the next tile for four ticks */
-    BATTNEL_ATTACK_DROP = 3, /* drop on the target and do the damage */
+    BATTNEL_ATTACK_STRIKE = 3, /* hang over the target for ten ticks, do the damage when two are left */
     BATTNEL_ATTACK_RETURN = 0xFF, /* back off, then stand on the own tile, spend MP, give control back */
 };
 
@@ -40,7 +40,7 @@ void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
     s32 state;
     s32 height_delta;
 
-    direction_index = FACING_DIRECTION(actor->facing);
+    direction_index = FACING_DIRECTION(actor->creature.facing);
     x_step = dir_step_x[direction_index];
     ticks_left = (u16)body->action_timer - 1;
     y_step = dir_step_y[direction_index];
@@ -52,21 +52,21 @@ void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = BATTNEL_ATTACK_RETURN;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
             return;
         }
 
-        SELECT_VIEW_FRAMES(sprite, battnel_attack_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, battnel_attack_direction_frames, actor->creature.facing);
 
-        if (actor->target != 0) {
-            ActorRecord *linked = actor->target;
+        if (actor->creature.target != 0) {
+            ActorRecord *linked = actor->creature.target;
             ObjectPosition *height_entry = NODE_HEADER(linked)->position;
             body->action_data.halves.high = height_entry->z.w.i - 0x34;
         } else {
             body->action_data.halves.high =
                 sample_terrain_surface_height(tile_origin(sprite->tile_x + x_step),
                     tile_origin(sprite->tile_y + y_step),
-                    actor->ground_height - 0xA0) - 0x34;
+                    actor->creature.ground_height - 0xA0) - 0x34;
         }
         body->action_timer = 2;
         body->action_phase++;
@@ -80,7 +80,7 @@ void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         }
 
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        actor->flags1C &= ~ACTOR_GROUNDED;
+        actor->creature.state_flags &= ~ACTOR_GROUNDED;
         body->height_offset.parts.high = -0x18;
         body->action_timer = 4;
         motion->velocity_x.v =
@@ -100,14 +100,14 @@ void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         body->action_phase++;
         return;
 
-    case BATTNEL_ATTACK_DROP:
+    case BATTNEL_ATTACK_STRIKE:
         height_delta = ((ticks_left << 16) >> 4) + 0x2000;
         body->height_offset.value -= height_delta;
         if (body->action_timer == 6) {
             play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         }
         if (body->action_timer == 2) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
         }
         if (body->action_timer > 0) {
             return;
@@ -125,16 +125,16 @@ void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
-        actor->flags1C |= ACTOR_GROUNDED;
+        actor->creature.state_flags |= ACTOR_GROUNDED;
         body->height_offset.value = 0;
-        SELECT_VIEW_FRAMES(sprite, battnel_attack_recover_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, battnel_attack_recover_direction_frames, actor->creature.facing);
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, MP_POINTS(1));
         body->action_callback.handler = update_battnel_turn_action;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
-        if (actor->pending_turn_updates == 0) {
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        if (actor->creature.pending_turn_updates == 0) {
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         } else {
             actor_update_node_cursor = NODE_HEADER(actor);
         }

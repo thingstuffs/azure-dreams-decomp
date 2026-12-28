@@ -59,25 +59,25 @@
       "cast between incompatible function types from 'void (*)(void *, void *, void *, void *)' to 's32 (*)(void *, void *, void *, void *)' {aka 'int (*)(void *, void *, void *, void *)'}"
     ],
     [
-      "src/slus/konami_runtime_w_80038AB8.c",
+      "src/engine/script/vm/script_interpreter.c",
       "<global>",
       "-Wcast-function-type",
       "cast between incompatible function types from 's32 (*)(struct Func8003A904State *)' {aka 'int (*)(struct Func8003A904State *)'} to 'void (*)()'"
     ],
     [
-      "src/slus/konami_runtime_w_80038AB8.c",
+      "src/engine/script/vm/script_interpreter.c",
       "<global>",
       "-Wcast-function-type",
       "cast between incompatible function types from 's32 (*)(struct ScriptReader *)' {aka 'int (*)(struct ScriptReader *)'} to 'void (*)()'"
     ],
     [
-      "src/slus/konami_runtime_w_80038AB8.c",
+      "src/engine/script/vm/script_interpreter.c",
       "<global>",
       "-Wcast-function-type",
       "cast between incompatible function types from 'u32 (*)(struct ScriptReader *)' {aka 'unsigned int (*)(struct ScriptReader *)'} to 'void (*)()'"
     ],
     [
-      "src/slus/konami_runtime_w_80038AB8.c",
+      "src/engine/script/vm/script_interpreter.c",
       "<global>",
       "-Wcast-function-type",
       "cast between incompatible function types from 'u8 * (*)(struct Func8003AA84State *)' {aka 'unsigned char * (*)(struct Func8003AA84State *)'} to 'void (*)()'"
@@ -90,13 +90,13 @@
     ],
     [
       "src/town/scene/theater/enter_scene.c",
-      "enter_scene",
+      "set_sbs11_flags_and_change_map",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(s32)' {aka 'void (*)(int)'}"
     ],
     [
       "src/town/scene/theater/enter_scene.c",
-      "enter_scene",
+      "set_sbs11_flags_and_change_map",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(void *)'"
     ],
@@ -162,7 +162,7 @@
     ],
     [
       "src/town/scene/pool/call_scene_service_220_d_2.c",
-      "call_scene_service_220_d_2",
+      "give_water_medal",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(s32,  s32,  s32,  s32)' {aka 'void (*)(int,  int,  int,  int)'}"
     ],
@@ -207,28 +207,28 @@
       1
     ],
     [
-      "src/slus/konami_runtime_w_80038AB8.c",
+      "src/engine/script/vm/script_interpreter.c",
       "<global>",
       "-Wcast-function-type",
       "cast between incompatible function types from 's32 (*)(struct Func8003A904State *)' {aka 'int (*)(struct Func8003A904State *)'} to 'void (*)()'",
       1
     ],
     [
-      "src/slus/konami_runtime_w_80038AB8.c",
+      "src/engine/script/vm/script_interpreter.c",
       "<global>",
       "-Wcast-function-type",
       "cast between incompatible function types from 's32 (*)(struct ScriptReader *)' {aka 'int (*)(struct ScriptReader *)'} to 'void (*)()'",
       1
     ],
     [
-      "src/slus/konami_runtime_w_80038AB8.c",
+      "src/engine/script/vm/script_interpreter.c",
       "<global>",
       "-Wcast-function-type",
       "cast between incompatible function types from 'u32 (*)(struct ScriptReader *)' {aka 'unsigned int (*)(struct ScriptReader *)'} to 'void (*)()'",
       1
     ],
     [
-      "src/slus/konami_runtime_w_80038AB8.c",
+      "src/engine/script/vm/script_interpreter.c",
       "<global>",
       "-Wcast-function-type",
       "cast between incompatible function types from 'u8 * (*)(struct Func8003AA84State *)' {aka 'unsigned char * (*)(struct Func8003AA84State *)'} to 'void (*)()'",
@@ -243,14 +243,14 @@
     ],
     [
       "src/town/scene/theater/enter_scene.c",
-      "enter_scene",
+      "set_sbs11_flags_and_change_map",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(s32)' {aka 'void (*)(int)'}",
       1
     ],
     [
       "src/town/scene/theater/enter_scene.c",
-      "enter_scene",
+      "set_sbs11_flags_and_change_map",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(void *)'",
       1
@@ -327,7 +327,7 @@
     ],
     [
       "src/town/scene/pool/call_scene_service_220_d_2.c",
-      "call_scene_service_220_d_2",
+      "give_water_medal",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(s32,  s32,  s32,  s32)' {aka 'void (*)(int,  int,  int,  int)'}",
       1

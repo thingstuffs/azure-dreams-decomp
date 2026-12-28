@@ -95,41 +95,41 @@ struct ObjectNodeHeader;
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 extern u8 clown_direction_frames[];
-extern u8 clown_alt_direction_frames[];
+extern u8 clown_sleep_direction_frames[];
 extern ActorActionHandler clown_callbacks[];
 extern u8 clown_hurt_direction_frames[];
 extern u8 clown_spell_direction_frames[];
 extern u8 clown_reset_direction_frames[];
 extern u8 clown_attack_direction_frames[];
-extern u8 clown_frame_set[];
+extern u8 clown_attack_wind_up_direction_frames[];
 extern u8 clown_defeat_direction_frames[];
-extern u8 clown_frame_set_1[];
-extern s16 clown_fade_count;
+extern u8 clown_wake_direction_frames[];
+extern s16 clown_vertex_y_offset;
 #include "dungeon/effect/sprite/shared_entries.h"
 #include "engine/node.h"
 extern void *clown_transition_sprite_source;
 extern u32 clown_image_commands[];
 extern s32 clown_cd_effect_resource_offsets[];
 extern u8 clown_image_load_done;
-extern u8 clown_effect_load_done;
-struct ActorRecord *spawn_clown_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+extern u8 clown_cue_seek_done;
+struct ActorRecord *spawn_clown(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_clown_actor(ActorRecord *entity, struct ObjectPosition *motion, SpriteFrameState *sprite);
-void dispatch_clown_actions(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *creature);
+void dispatch_clown_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_clown_path_step(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 void choose_clown_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
 s16 try_clown_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_clown_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor);
-s16 relink_clown_path(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
+s16 resolve_clown_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
 void finish_clown_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *source, ActorRecord *actor);
 void finish_clown_linked_motion(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
 
 void update_overlay_object_action(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
-void damp_actor_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
+void update_clown_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 void remove_defeated_clown(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void shrink_hopping_clown(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_clown_removal(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_clown_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void advance_clown_status_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_state);
+void update_sleeping_clown(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_state);
 void advance_clown_mp_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *entity);
 void update_clown_parent_motion(ActorRecord *body, ObjectPosition *action, SpriteFrameState *entity, ActorRecord *map_object);
 void finish_clown_thrown_travel(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
@@ -138,25 +138,19 @@ void update_clown_random_warp(ActorRecord *body, ObjectPosition *motion, SpriteF
 void finish_clown_action_flag(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_clown_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_clown_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-s32 project_clown_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *sprite, s32 unused);
+s32 project_clown_sprite_chain(MonsterTintTransition *initial_payload, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void update_expanding_spiral_effect(AngledSourceEffectBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
-void create_angled_source_effect(
+void create_clown_spiral_effect(
     ActorRecord *source, struct ObjectPosition *origin, SpriteFrameState *unused_sprite, ActorRecord *subject, s16 angle, u16 depth_offset);
-void wait_for_clown_action_slot(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
-void fade_entity_colors_to_neutral(MonsterTintTransition *entity, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void wait_to_begin_clown_replacement(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void update_clown_overlay_then_restore_tint(MonsterTintTransition *entity, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 
-void finish_actor_action_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *anim, ActorRecord *actor);
+void update_clown_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *anim, ActorRecord *actor);
 
 /* Functions and data declared for other files. */
 struct ActorRecord *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
-void clown_object_callback_3(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
-
-/* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
-enum ClownState {
-    CLOWN_STATE_REPLACEMENT = 0x17, /* replaced by another monster */
-};
 
 #endif

@@ -4,8 +4,8 @@
 #include "town/devkit/work_trace_data.h"
 
 /* Run the indexed operation and return the base plus its table value. */
-s32 run_indexed_operation_plus_base(s32 table_index, s32 call_input, s32 call_param) {
+s32 propagate_shop_flag_pair_and_get_based_offset(s32 table_index) {
     propagate_indexed_flag_pair(table_index);
-    return devkit_kseg1_overlay_work_record.unk_00 + devkit_indexed_operation_offsets[table_index];
+    return devkit_kseg1_overlay_work_record.image_base + devkit_indexed_operation_offsets[table_index];
 }
 

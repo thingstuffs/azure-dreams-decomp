@@ -3,7 +3,7 @@
 #include "dungeon/item/position.h"
 
 
-/* Return whether the coordinates are outside the dungeon bounds. */
+/* Returns 1 if the tile coordinates lie outside the map, else 0. */
 s32 is_map_coordinate_out_of_bounds(s16 x, s16 y)
 {
     MapGrid *bounds = &g_game_work.map;

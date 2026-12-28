@@ -181,7 +181,8 @@ def coverage(root):
         # Verified residue takes precedence over diagnostic C reproductions.
         partitions={'retail_residue':excluded,'c_rows':code_rows,'proven_instances':inst}
         occupied=merge(excluded+code_rows+inst)
-        for key,ivs in [('data_excluded',cats.get('data_excluded',[])+data_rows+alignment),('sdk_asm',cats.get('sdk_asm',[])),('unported',cats.get('unported',[])),('estimated_code',cats.get('estimated_code',[]))]:
+        # sdk_data: the tables and strings of a library object, data like any other in this count.
+        for key,ivs in [('data_excluded',cats.get('data_excluded',[])+cats.get('sdk_data',[])+data_rows+alignment),('sdk_asm',cats.get('sdk_asm',[])),('unported',cats.get('unported',[])),('estimated_code',cats.get('estimated_code',[]))]:
             partitions[key]=subtract(ivs,occupied); occupied=merge(occupied+partitions[key])
         streams = cats.get('compressed_code_stream', [])
         if size(streams) != sum(end - start for start, end in streams) or intersection(streams, occupied):

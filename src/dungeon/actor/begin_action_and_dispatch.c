@@ -9,8 +9,9 @@
 #include "shared/pad_state.h"
 #include "shared/action_log_codes.h"
 
-/* Sets the object action to 0x33, conditionally sets a global flag, and dispatches the target. */
-void begin_action_33_and_dispatch(ActorRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *target) {
+/* Passes the player's turn and logs a wait. The turn is fast during a restore, or with Circle held and no monster
+ * near. */
+void begin_player_wait(ActorRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *target) {
     s32 action = 0x33;
     void *saved_target;
 
@@ -19,7 +20,7 @@ void begin_action_33_and_dispatch(ActorRecord *object, ObjectPosition *unused_po
     object->action_callback.handler = 0;
     saved_target = target;
 
-    if ((GAME_STATE->log.head.flags & LOG_RESTORE) || ((g_game_work.buttons & PAD_CIRCLE) && check_action_available_without_nearby_actor())) {
+    if ((GAME_STATE->log.head.flags & LOG_RESTORE) || ((g_game_work.buttons & PAD_CIRCLE) && check_fast_turn_allowed())) {
         g_dungeon_status.flags |= TURN_FAST;
     }
     append_packed_action_record(saved_target, LOG_ACTION_WAIT, 0, 0);

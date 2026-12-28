@@ -7,7 +7,8 @@
 #include "town/map/short_lived_particle.h"
 #include "shared/object_node.h"
 
-/* Updates the effect's motion and fade state, then refreshes its display. */
+/* Particle update: it rises by random steps while moving, then turns semi-transparent, slows, fades out and is
+ * flagged for removal. */
 void update_effect_motion_and_fade(ShortLivedParticleBody *effect, ObjectPosition *motion_data, SpriteFrameState *display_data) {
     s16 ticks_left;
     s16 phase_value;

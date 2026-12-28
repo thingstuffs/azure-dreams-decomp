@@ -5,6 +5,6 @@
 #include "common.h"
 
 
-extern SpritePartTexture encounter_object_position_template;
+extern SpritePartTexture encounter_sprite_texture_template;
 
 #endif

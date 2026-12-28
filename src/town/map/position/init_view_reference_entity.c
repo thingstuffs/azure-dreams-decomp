@@ -23,7 +23,7 @@
 #include "town/player/initialize_scene_for_mode.h"
 
 /* Initializes the town object and sets its position from the current position entry. */
-void init_view_reference_entity(void) {
+void spawn_minigame_player(void) {
     TownRectangle *position_entry;
     ProjectileObject *object;
 
@@ -40,6 +40,6 @@ void init_view_reference_entity(void) {
     position_entry = map_runtime_state.position;
     view_reference_entity.x.w.i = map_runtime_state.x_offset + position_entry->origin_x;
     view_reference_entity.y.w.i = map_runtime_state.y_offset + position_entry->origin_y;
-    view_reference_entity.z.w.i = query_lowered_transform_position(&view_reference_entity);
+    view_reference_entity.z.w.i = query_ground_height(&view_reference_entity);
     sync_collision_motion_xyz(&view_reference_entity);
 }

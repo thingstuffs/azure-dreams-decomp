@@ -7,9 +7,9 @@
 #include "town/menu/catalog_parts.h"
 
 /* Save and clear the values referenced by slots sixteen through twenty-seven. */
-void backup_and_clear_linked_values(struct CatalogDisplay *unused_display) {
+void save_and_hide_catalog_detail_handlers(struct CatalogDisplay *unused_display) {
     s32 i = 16;
-    void **backup = menu_value_backup;
+    void **backup = catalog_handler_backup;
     ItemMenuPart **slots = catalog_display_node_slots;
     ItemMenuPart **slot = slots + 16;
 

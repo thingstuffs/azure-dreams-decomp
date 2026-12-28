@@ -6,8 +6,8 @@
 #include "engine/item.h"
 #include "town/shop.h"
 
-/* Process type-0x13 entries whose indexed status is negative. */
-void delete_negative_status_familiar_items(void)
+/* Delete from the item list every familiar item whose stored familiar has a negative town_monster_slot. */
+void delete_negative_town_slot_familiar_items(void)
 {
     if (GAME_STATE->item_list[0] != 0) {
         u32 target_type = ITEM_KIND_FAMILIAR;

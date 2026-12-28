@@ -3,11 +3,13 @@
 [Guide index](README.md) · [SLUS](slus.md)
 
 The engine folders group reusable systems by behavior. A useful game-facing
-entry is [`update_active_nodes`](../../src/engine/node/update_active_nodes.c):
-it runs object callbacks, removes marked objects, integrates motion, updates
-the view/map drawing and dispatches registered draw callbacks. Its caller's
-frame work is visible in
-[`render_scene_frame_with_timing`](../../src/engine/scene/render_scene_frame_with_timing.c).
+entry is [`update_nodes_and_render_frame`](../../src/engine/node/update_active_nodes.c):
+it runs object callbacks, removes marked objects and dispatches registered draw
+callbacks. Only in mode 0 does it also integrate motion and update the view and
+the map drawing. Its caller is
+[`render_object_scene_frame`](../../src/engine/scene/render_object_scene_frame.c);
+[`render_scene_frame_with_timing`](../../src/engine/scene/render_scene_frame_with_timing.c)
+calls `update_active_nodes_and_render_frame` instead.
 
 ## Folder map
 
@@ -16,7 +18,7 @@ frame work is visible in
 | `node/`, `object/`, `entity/` | [`allocate_list_node`](../../src/engine/node/allocate_list_node.c) links an object; [`init_monster_from_stats`](../../src/engine/entity/init_monster_from_stats.c) fills actor stats |
 | `scene/`, `resource/`, `cd/`, `runtime/` | [`load_scene_resource_group`](../../src/engine/scene/load_scene_resource_group.c), [`load_dispatch_entry_files`](../../src/engine/resource/load_dispatch_entry_files.c), [`drain_cd_command_queue`](../../src/engine/cd/cd_command_queue.c) and [`set_resident_bit`](../../src/engine/runtime/set_resident_bit.c) |
 | `script/`, `script/vm/` | [`start_script`](../../src/engine/script/start_script.c), [`call_script`](../../src/engine/script/call_script.c), and [`script_call_service`](../../src/engine/script/vm/vm_op_call_function_table.c) (opcode 0x2E) expose script execution and dispatch |
-| `graphics/`, `camera/`, `texture/`, `sprite/`, `effect/` | The drawing path in [`update_active_nodes`](../../src/engine/node/update_active_nodes.c) calls view, map and primitive routines; [`run_image_load_commands`](../../src/engine/graphics/run_image_load_commands.c) handles image decoding/uploads |
+| `graphics/`, `camera/`, `texture/`, `sprite/`, `effect/` | The drawing path in [`update_nodes_and_render_frame`](../../src/engine/node/update_active_nodes.c) calls view, map and primitive routines; [`run_image_load_commands`](../../src/engine/graphics/run_image_load_commands.c) handles image decoding/uploads |
 | `menu/`, `window/`, `message/`, `text/`, `input/` | [`create_animated_selection_menu`](../../src/engine/menu/create_animated_selection_menu.c) creates an interactive menu; [`draw_glyph_row`](../../src/engine/graphics/draw_glyph_row.c) is a small text-rendering starting point; [`update_controller_buttons_and_triggers`](../../src/engine/scene/update_controller_buttons_and_triggers.c) computes button history |
 | `audio/`, `audio/sequence/`, `audio/slots/`, `audio/spu/` | [`init_audio_subsystem`](../../src/engine/audio/init_audio_subsystem.c) connects sequence, slot, volume and SPU initialization |
 | `item/`, `town/`, `movie/`, `util/` | Feature helpers and wrappers; for example [`town_movie_exe`](../../src/engine/movie/town_movie_exe.c) requests playback and restores dispatch files |

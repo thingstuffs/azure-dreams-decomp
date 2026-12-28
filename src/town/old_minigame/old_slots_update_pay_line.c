@@ -23,14 +23,14 @@ void old_slots_update_pay_line(PairedIndicators *hud, struct ObjectPosition *unu
 
     switch (hud->state) {
     case 0:
-        hud->second_x = 0x410;
-        hud->first_x = 0x340;
-        hud->second_y = 0x348;
-        hud->first_y = 0x348;
-        hud->second_z = -0x60;
-        hud->first_z = -0x60;
+        hud->second.vx = 0x410;
+        hud->first.vx = 0x340;
+        hud->second.vy = 0x348;
+        hud->first.vy = 0x348;
+        hud->second.vz = -0x60;
+        hud->first.vz = -0x60;
 
-        init_kind = hud->kind;
+        init_kind = hud->pay_line;
         switch (init_kind) {
         case 0:
             value = -0x60;
@@ -88,7 +88,7 @@ void old_slots_update_pay_line(PairedIndicators *hud, struct ObjectPosition *unu
     hud->blink_ticks++;
     if ((hud->blink_ticks >> 2) & 1) {
         if ((hud->owner->win_flags &
-             hud_indicator_win_flags[hud->kind]) != 0) {
+             hud_indicator_win_flags[hud->pay_line]) != 0) {
             hud->blink_color = 0x00FFFFFF;
         } else {
             hud->blink_color = 0;
@@ -100,22 +100,22 @@ void old_slots_update_pay_line(PairedIndicators *hud, struct ObjectPosition *unu
     if (hud->owner->bet >= hud->threshold) {
         s32 tx, x, ty, y;
         tx = hud->first_target_z;
-        x = hud->first_z;
+        x = hud->first.vz;
         ty = hud->second_target_z;
-        y = hud->second_z;
-        hud->first_z = x + ((tx - x) >> 1);
-        hud->second_z = y + ((ty - y) >> 1);
-        hud->flags &= ~1;
+        y = hud->second.vz;
+        hud->first.vz = x + ((tx - x) >> 1);
+        hud->second.vz = y + ((ty - y) >> 1);
+        hud->flags &= ~INDICATORS_HIDDEN;
     } else {
         s32 x, y;
-        x = hud->first_z;
-        y = hud->second_z;
+        x = hud->first.vz;
+        y = hud->second.vz;
         x += (-0x60 - x) >> 1;
         y += (-0x60 - y) >> 1;
-        hud->first_z = x;
-        hud->second_z = y;
-        if (abs(hud->second_z + 0x60) < 2) {
-            hud->flags |= 1;
+        hud->first.vz = x;
+        hud->second.vz = y;
+        if (abs(hud->second.vz + 0x60) < 2) {
+            hud->flags |= INDICATORS_HIDDEN;
         }
     }
 }

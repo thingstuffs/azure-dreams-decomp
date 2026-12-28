@@ -8,6 +8,6 @@ struct SpriteFrameState;
 
 
 
-void initialize_record_with_handler_table(struct TownPlayerRecord *record_arg, struct ObjectPosition *setup_value, struct SpriteFrameState *sprite);
+void stand_player_and_schedule_mode_dispatch(struct TownPlayerRecord *record_arg, struct ObjectPosition *setup_value, struct SpriteFrameState *sprite);
 
 #endif

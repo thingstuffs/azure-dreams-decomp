@@ -25,7 +25,7 @@ char *select_message_text_marking_pad08(s32 unused_0, s32 unused_1, s32 person_i
     case TOWN_PERSON_HUNTER_52:
     case TOWN_PERSON_HUNTER_53:
     case TOWN_PERSON_HUNTER_54:
-        return award_next_unearned_milestone(person_id);
+        return get_bar_milestone_reward(person_id);
     case TOWN_PERSON_VIVIAN:
         return event_string_fallback;
     default:

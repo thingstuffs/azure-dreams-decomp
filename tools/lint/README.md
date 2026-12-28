@@ -113,9 +113,7 @@ is given with `--write-baseline`: the baseline then records each failed compiler
 job (unit, mode, phase, first error) under `known_failures`, and `--check` fails
 only on a job it does not record that way (a new failing job, or a recorded one
 failing with another first error). Use it when a registered unit does not compile
-on the host and its source is not this change's to fix (the overlay module copy
-`src/town/system/actor_display_resource.c` declares a routine `static` that
-`include/town.h` declares extern: four failed jobs). Review its diff before
+on the host and its source is not this change's to fix. Review its diff before
 committing; do not raise counts just to silence a regression. The bundled
 baseline was measured with the compiler/flags recorded in that file.
 
@@ -526,7 +524,8 @@ visibility and container binding, so `s16`/`short`, `s32`/`int`, and
 `struct X *`/`X *` aliases compare equally. Unprototyped `()` declarations
 do not assert an arity. `include/modules/`, `include/sdk/`, and names already
 recorded in `ledger/prototype_floors.jsonl` are excluded. The separate
-`proto_baseline.json` records known site IDs; `--check` rejects a new one.
+`proto_baseline.json` records known site IDs; `--check` rejects a new one, and
+a known one that is no longer found.
 `--prototypes --write-baseline` updates the known set after a reviewed change. The report
 also inventories names with multiple definitions. Equal canonical signatures
 and equal masked bodies are marked `same_body_copies`; different signatures
@@ -772,6 +771,16 @@ and preprocessor include filenames.
 (a number or a name of `enum TownPersonId`) with the number in the name of the routine, in the name of its file and in the comment above it, and exits 1 on a
 difference. Digits in a name are decimal: a file init_actor_slot_30.c that registers slot 0x30 (48) is refused.
 The preflight runs it as `slot-names`; `test_slot_names.py` has passing and failing cases.
+
+## One source for a routine of a monster
+
+`python3 tools/lint/slot_copies.py` finds a routine of a monster that has more than one source. DUNGEON.BIN has the program of
+each of the 45 ordinary monsters seven times, once for each slot of a floor, and the seven copies are the same code linked at
+other addresses. One source stands for all of them; the other slots are entries of the link lists that name it as their home.
+Two sources for routines that end at the same offset of the same monster are refused (exit 1), unless
+`slot_copies_known.tsv` names them. That list may only shrink: a source in it that is no second source any more is refused too.
+`--list` prints the present places as rows of the list.
+The preflight runs it as `slot-copies`; `test_slot_copies.py` has passing and failing cases.
 
 ## Bare numbers of items, people and buildings
 

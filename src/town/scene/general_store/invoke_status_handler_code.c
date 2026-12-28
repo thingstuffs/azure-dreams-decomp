@@ -3,7 +3,7 @@
 #include "town/scene.h"
 #include "town/player/state.h"
 
-/* Calls func_8001A510 with F_sbs22_pad04. */
-s32 invoke_status_handler_with_code_780(void) {
+/* Returns nonzero when script flag F_sbs22_pad04 is set. */
+s32 get_sbs22_pad04_flag(void) {
     return get_script_flag_mask(F_sbs22_pad04);
 }

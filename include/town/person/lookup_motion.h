@@ -4,6 +4,6 @@
 struct TownObjectRecord;
 struct ObjectPosition;
 
-void set_object_z_from_lookup(struct TownObjectRecord *object, struct ObjectPosition *position);
+void set_object_z_with_sine_offset(struct TownObjectRecord *object, struct ObjectPosition *position);
 
 #endif

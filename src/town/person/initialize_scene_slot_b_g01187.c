@@ -7,37 +7,37 @@
 /* Registers the object as TOWN_PERSON_UNCLE using the four local setup tables. */
 void init_uncle_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
 {
-    register_object_slot_with_tables(object, TOWN_PERSON_UNCLE, scene_slot_b_value_58, scene_slot_b_value_5c, scene_slot_b_value_7c, scene_slot_b_value_80);
+    register_object_slot_with_tables(object, TOWN_PERSON_UNCLE, uncle_group_state_handlers, uncle_group_script_action_handlers, uncle_group_animation_lists, uncle_group_descriptor);
 }
 
 /* Registers the object as TOWN_PERSON_MASTER using the four local setup tables. */
 void init_master_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
 {
-    register_object_slot_with_tables(object, TOWN_PERSON_MASTER, scene_slot_b_value_58, scene_slot_b_value_5c, scene_slot_b_value_7c, scene_slot_b_value_80);
+    register_object_slot_with_tables(object, TOWN_PERSON_MASTER, uncle_group_state_handlers, uncle_group_script_action_handlers, uncle_group_animation_lists, uncle_group_descriptor);
 }
 
 /* Registers the object as TOWN_PERSON_ISSAC using the four local setup tables. */
 void init_issac_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
 {
-    register_object_slot_with_tables(object, TOWN_PERSON_ISSAC, scene_slot_b_value_58, scene_slot_b_value_5c, scene_slot_b_value_7c, scene_slot_b_value_80);
+    register_object_slot_with_tables(object, TOWN_PERSON_ISSAC, uncle_group_state_handlers, uncle_group_script_action_handlers, uncle_group_animation_lists, uncle_group_descriptor);
 }
 
 /* Registers the object as TOWN_PERSON_BIG_BROTHER using the four local setup tables. */
 void init_big_brother_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
 {
-    register_object_slot_with_tables(object, TOWN_PERSON_BIG_BROTHER, scene_slot_b_value_58, scene_slot_b_value_5c, scene_slot_b_value_7c, scene_slot_b_value_80);
+    register_object_slot_with_tables(object, TOWN_PERSON_BIG_BROTHER, uncle_group_state_handlers, uncle_group_script_action_handlers, uncle_group_animation_lists, uncle_group_descriptor);
 }
 
 /* Registers the object as TOWN_PERSON_POP using the four local setup tables. */
 void init_pop_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
 {
-    register_object_slot_with_tables(object, TOWN_PERSON_POP, scene_slot_b_value_58, scene_slot_b_value_5c, scene_slot_b_value_7c, scene_slot_b_value_80);
+    register_object_slot_with_tables(object, TOWN_PERSON_POP, uncle_group_state_handlers, uncle_group_script_action_handlers, uncle_group_animation_lists, uncle_group_descriptor);
 }
 
 /* Registers the object as TOWN_PERSON_TONKA using the four local setup tables. */
 void init_tonka_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
 {
-    register_object_slot_with_tables(object, TOWN_PERSON_TONKA, scene_slot_b_value_58, scene_slot_b_value_5c, scene_slot_b_value_7c, scene_slot_b_value_80);
+    register_object_slot_with_tables(object, TOWN_PERSON_TONKA, uncle_group_state_handlers, uncle_group_script_action_handlers, uncle_group_animation_lists, uncle_group_descriptor);
 }
 
 /*
@@ -45,8 +45,8 @@ void init_tonka_person(TownObjectRecord *object, ObjectPosition *unused_position
  * clears SPRITE_OWN_CLUT.
  */
 void init_hush_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
-    register_object_slot_with_tables(object, TOWN_PERSON_HUSH, scene_slot_b_value_58, scene_slot_b_value_5c, scene_slot_b_value_7c,
-                  scene_slot_b_value_80);
+    register_object_slot_with_tables(object, TOWN_PERSON_HUSH, uncle_group_state_handlers, uncle_group_script_action_handlers, uncle_group_animation_lists,
+                  uncle_group_descriptor);
     sprite->clut = CLUT_ROWS(9);
     sprite->flags &= ~SPRITE_OWN_CLUT;
 }
@@ -54,5 +54,5 @@ void init_hush_person(TownObjectRecord *object, ObjectPosition *unused_position,
 /* Registers the object as TOWN_PERSON_MAN using the four local setup tables. */
 void init_man_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
 {
-    register_object_slot_with_tables(object, TOWN_PERSON_MAN, scene_slot_b_value_58, scene_slot_b_value_5c, scene_slot_b_value_7c, scene_slot_b_value_80);
+    register_object_slot_with_tables(object, TOWN_PERSON_MAN, uncle_group_state_handlers, uncle_group_script_action_handlers, uncle_group_animation_lists, uncle_group_descriptor);
 }

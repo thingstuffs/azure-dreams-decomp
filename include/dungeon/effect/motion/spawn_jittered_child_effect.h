@@ -12,7 +12,7 @@
 
 
 /* Creates an effect at randomized offsets from the source object's position. */
-struct ObjectNodeHeader *allocate_list_node(s32, void *);
+#include "engine/node/allocation.h"
 
 
 #endif

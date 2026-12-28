@@ -7,7 +7,7 @@
 #include "shared/direction.h"
 #include "town/scene/collision.h"
 
-/* Increases the step by four, adds it to a capped value, and creates paired effects when it reaches 0x400. */
+/* Tips the sprite about X, faster each call; on reaching a quarter turn it creates the paired effects. */
 void advance_effect_ramp_and_spawn_pair(TownObjectRecord *object, ObjectPosition *position, IntVector3 *origin, SpriteFrameState *sprite) {
     object->unk_90 += 4;
     sprite->angle_x += object->unk_90;

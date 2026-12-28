@@ -3,4 +3,4 @@
 #include "town/scene/motion.h"
 
 /* Stores 1 in vivian_outing_rescan_requested. */
-void enable_position_offset(void) { vivian_outing_rescan_requested = 1; }
+void request_vivian_outing_rescan(void) { vivian_outing_rescan_requested = 1; }

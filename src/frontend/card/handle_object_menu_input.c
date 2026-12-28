@@ -8,7 +8,7 @@
 #include "frontend/card/save_operation.h"
 
 /* Arm the task's next callback: ready slot -> attach the sub-object, otherwise detach it. */
-void select_card_slot_message(CardSaveOperationBody *task)
+void card_dev_start_slot_load_or_report_empty(CardSaveOperationBody *task)
 {
     ObjectNodeHeader *owner;
     void (*callback)(CardSaveOperationBody *menu);
@@ -16,11 +16,11 @@ void select_card_slot_message(CardSaveOperationBody *task)
     owner = NODE_HEADER(task);
     if (card_slot_header_cache[task->entry_index].marker != 0) {
         task->countdown = 1;
-        card_dev_show_loading_progress(owner, &task->state);
-        callback = card_dev_save_wait_countdown;
-        task->state = 1;
+        card_dev_show_loading_progress(owner, &task->progress_dialog_active);
+        callback = card_dev_wait_before_slot_load;
+        task->progress_dialog_active = 1;
     } else {
-        task->completion_callback = handle_object_menu_input;
+        task->completion_callback = card_dev_handle_load_and_manage_input;
         card_dev_show_no_saved_game_notice(owner);
         callback = card_dev_poll_save_result_and_resume_menu_input;
     }

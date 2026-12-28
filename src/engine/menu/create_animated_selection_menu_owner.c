@@ -15,8 +15,8 @@ ObjectNodeHeader *create_animated_selection_menu_owner(ObjectNodeHeader *actor, 
     if (node != 0) {
         node->update_callback = handle_animated_selection_menu_cancel;
         body = NODE_BODY(node);
-        body->result = create_animated_selection_menu(initial_id);
-        if (body->result == 0) {
+        body->menu_node = create_animated_selection_menu(initial_id);
+        if (body->menu_node == 0) {
             node->flags |= NODE_REMOVE;
             D_800814A0_abs |= OBJECT_REMOVE_PENDING;
             node = 0;

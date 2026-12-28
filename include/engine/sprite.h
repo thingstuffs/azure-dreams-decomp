@@ -10,7 +10,7 @@ struct MenuSelectionBody;
 struct SpriteBundle;
 
 /* advance_actor_step_sequence.c */
-void advance_actor_step_sequence(struct SpriteFrameState *sprite);
+void advance_sprite_frame_sequence(struct SpriteFrameState *sprite);
 
 /* Packed tile shared by the sprite packer and texture uploader. */
 typedef struct SpritePackTile {
@@ -25,13 +25,13 @@ typedef struct SpritePackTile {
 } SpritePackTile;
 
 /* advance_scroll_and_upload_images.c */
-void process_sprite_scroll_and_texture_uploads(SpritePackTile *records, struct SpriteBundle **image_ref, s32 operation_flags);
+void assign_and_upload_sprite_tiles(SpritePackTile *records, struct SpriteBundle **image_ref, s32 operation_flags);
 
 /* allocate_entry_slots.c */
 union StorageVector **allocate_entry_slots(void **entries, u32 size, s32 skip_limit);
 
 /* get_item_name_with_fallback_pair.c */
-void get_item_name_with_fallback_pair(struct DungeonItemEntry *item);
+void submit_item_description_by_building_slots(struct DungeonItemEntry *item);
 
 /* count_nonzero_word_prefix.c */
 void *append_allocated_node_body(void **buffers, s32 lookup_key);

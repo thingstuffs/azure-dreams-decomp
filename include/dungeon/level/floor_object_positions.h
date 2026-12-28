@@ -2,10 +2,12 @@
 #define DUNGEON_LEVEL_FLOOR_OBJECT_POSITIONS_H
 
 #include "common.h"
+#include "shared/dungeon_item_entries.h"
 
 struct ObjectNodeHeader;
 
-/* DungeonFloorObjectPosition.flags, beside SPRITE_ANIM_PAUSED: the picture stands still until the trap is seen or steps in */
+/* DungeonFloorObjectPosition.flags, beside SPRITE_ANIM_PAUSED: the picture is animated, but paused until the trap goes
+ * off */
 #define FLOOR_OBJECT_ANIMATED 0x40
 #define FLOOR_OBJECT_LIES_FLAT 0x100 /* drawn in the plane of the floor, not turned to the camera */
 
@@ -23,6 +25,6 @@ typedef struct DungeonFloorObjectPosition {
     u8 pad_16[2];
 } DungeonFloorObjectPosition;
 
-extern DungeonFloorObjectPosition dungeon_floor_object_positions[32];
+extern DungeonFloorObjectPosition dungeon_floor_object_positions[FLOOR_OBJECT_COUNT];
 
 #endif

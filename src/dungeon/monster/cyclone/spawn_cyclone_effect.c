@@ -12,10 +12,10 @@
 #include "dungeon/monster/cyclone/bobbing_motion.h"
 
 /*
- * Creates a 0x312 bobbing effect sprite at the source position, moved by the source's orientation
- * offset, with a velocity of one 32nd of the distance to the owner's target.
+ * Creates a bobbing effect sprite at the source, moved by its attachment offset, with a velocity of one 32nd of the
+ * distance to a point half a species height above the target.
  */
-ObjectNodeHeader *create_source_to_owner_sprite(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite)
+ObjectNodeHeader *create_cyclone_sprite_traveling_to_target(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite)
 {
     SVECTOR offset;
     ObjectPosition *reference;
@@ -25,7 +25,7 @@ ObjectNodeHeader *create_source_to_owner_sprite(ActorRecord *owner, ObjectPositi
     CycloneBobbingMotionBody *part;
     s32 delta;
 
-    reference = NODE_HEADER(owner->target)->position;
+    reference = NODE_HEADER(owner->creature.target)->position;
     obj = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_EVICTABLE);
     if (obj != 0) {
         obj->update_callback = advance_cyclone_bobbing_effect;
@@ -44,7 +44,7 @@ ObjectNodeHeader *create_source_to_owner_sprite(ActorRecord *owner, ObjectPositi
         part->path = *position;
 
         offset.vx = offset.vy = offset.vz = 0;
-        if (resolve_record_orientation_or_fallback(sprite->source, sprite, &offset, 1) != 0) {
+        if (get_sprite_attachment_offset(sprite->source, sprite, &offset, 1) != 0) {
             part->path.x.w.i += offset.vx;
             coords->x.w.i = part->path.x.w.i;
             part->path.y.w.i += offset.vy;
@@ -56,7 +56,7 @@ ObjectNodeHeader *create_source_to_owner_sprite(ActorRecord *owner, ObjectPositi
         part->path.velocity_x.v = (reference->x.v - part->path.x.v) / 32;
         part->path.velocity_y.v = (reference->y.v - part->path.y.v) / 32;
         delta = (reference->z.v -
-                 (entity_height_offsets[owner->target->species] << 15) -
+                 (entity_height_offsets[owner->creature.target->creature.species] << 15) -
                  part->path.z.v) / 32;
         part->path.velocity_z.v = delta;
         return obj;

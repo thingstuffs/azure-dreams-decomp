@@ -32,7 +32,8 @@ enum ManoevaFadeInPhase {
     MANOEVA_FADE_IN_FINISH = 3, /* give control back, or start the defeat without HP */
 };
 
-/* Advances an actor's fade-in sequence and applies its completion updates. */
+/* Fades Manoeva in over 16 steps, restores normal drawing and returns it to its behavior, then starts a pending
+ * defeat or familiar recall. */
 void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data) {
     void *actor_base;
     s32 actor_flags;
@@ -48,12 +49,12 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *p
     case MANOEVA_FADE_IN_BEGIN:
         actor_base = NODE_HEADER(actor_state);
         actor_state->action_timer = 0x10;
-        register_node(actor_base, process_linked_states_mode_zero);
+        register_node(actor_base, draw_linked_sprites_with_zero_depth_adjustment);
         sprite->color.word = 0x08000000;
         sprite->tpage_abr = BLEND_ADD;
         sprite->clut -= CLUT_ROWS(2);
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        actor_data->flags1C |= ACTOR_REFRESH_GROUND;
+        actor_data->creature.state_flags |= ACTOR_REFRESH_GROUND;
         actor_state->action_phase++;
                         /* fall through */
 
@@ -84,43 +85,43 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *p
         sprite->tpage_abr = 0;
         sprite->clut += CLUT_ROWS(2);
         sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-        create_terrain_scaled_actor_effect(actor_base, &actor_data->facing,
+        create_terrain_scaled_actor_effect(actor_base, &actor_data->creature.facing,
                       &actor_state->action_id, &actor_state->action_state_flags);
         actor_state->action_phase++;
         break;
 
     case MANOEVA_FADE_IN_FINISH:
         actor_state->action_callback.handler = update_manoeva_behavior;
-        actor_flags = actor_data->flags1C;
-        actor_data->flags1C = actor_flags & ~ACTOR_NO_STATUS_TINT;
-        if (!(actor_data->flags1C & ACTOR_LEAVE_PENDING)) {
+        actor_flags = actor_data->creature.state_flags;
+        actor_data->creature.state_flags = actor_flags & ~ACTOR_NO_STATUS_TINT;
+        if (!(actor_data->creature.state_flags & ACTOR_LEAVE_PENDING)) {
             tile_x = sprite->tile_x;
             tile_y = sprite->tile_y;
             tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
             if (actor_flags & ACTOR_PLAYER_SIDE) {
                 tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             }
-            cycle_map_cell_flags(tile_x, tile_y, tile_mask);
+            set_tile_flags_or_count_occupant(tile_x, tile_y, tile_mask);
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        if (actor_data->hp == 0) {
+        if (actor_data->creature.hp == 0) {
             g_dungeon_status.pending_display_owner = NODE_HEADER(actor_data);
-            begin_actor_display_action(actor_state, position, sprite, manoeva_frame_set);
+            begin_actor_defeat_with_frames(actor_state, position, sprite, manoeva_frame_set);
             break;
         }
-        if ((actor_data->flags14 & ACTOR_PARTY_MEMBER) &&
-            (actor_data->flags1C & ACTOR_UNAVAILABLE)) {
-            entry_index = find_linked_object_slot_index(actor_data);
+        if ((actor_data->creature.property_flags & ACTOR_PARTY_MEMBER) &&
+            (actor_data->creature.state_flags & ACTOR_UNAVAILABLE)) {
+            entry_index = find_player_familiar_slot(actor_data);
             if (entry_index < 0) {
                 break;
             }
-            resolve_familiar_deployment_request(dungeon_actor_ring_anchor, &view_reference_entity,
+            try_begin_familiar_removal(dungeon_player_actor, &view_reference_entity,
                     &reference_tile_object,
-                    ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_items[entry_index]);
-            actor_data->flags1C &= ~ACTOR_UNAVAILABLE;
+                    ((PlayerRecord *)dungeon_player_actor)->familiar_items[entry_index]);
+            actor_data->creature.state_flags &= ~ACTOR_UNAVAILABLE;
             break;
         }
-        if (get_entity_effect_value(actor_data, STATUS_FROG) != 0) {
+        if (get_entity_effect_value(&actor_data->creature, STATUS_FROG) != 0) {
             set_or_clear_actor_status_slot(actor_data, STATUS_FROG, take_status_slot_value(actor_data, STATUS_FROG));
         }
         break;

@@ -1,5 +1,7 @@
 #ifndef DUNGEON_OVL_1864800_H
 #define DUNGEON_OVL_1864800_H
+struct ObjectPosition;
+struct SpriteFrameState;
 #include "engine/scene.h"
 #include "dungeon/effect/sprite/fading_entries.h"
 #include "shared/vector.h"
@@ -45,6 +47,6 @@ typedef struct StagedColorFlashBody {
 
 void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *motion, SpriteFrameState *source_render);
 void update_staged_color_flash_effect(StagedColorFlashBody *effect);
-s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *first_node);
+s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *first_node, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void fade_effect_sprite_to_black(FadingProjectileEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 #endif

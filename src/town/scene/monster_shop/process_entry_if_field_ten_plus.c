@@ -2,13 +2,13 @@
 #include "town/scene.h"
 #include "town/player.h"
 
-/* Returns whether process_checked_entry accepts the entry; 0 until floor 10 has been reached. */
+/* Returns whether apply_choice_flag_if_entry_flagged accepts the entry; 0 until floor 10 has been reached. */
 s32 process_entry_if_floor_10_reached(SceneObjectSet *check_value, s32 check_data) {
     s32 check_passed;
 
     check_passed = 0;
     if (get_deepest_floor() >= 0xA) {
-        check_passed = process_checked_entry(check_value, check_data) != 0;
+        check_passed = apply_choice_flag_if_entry_flagged(check_value, check_data) != 0;
     }
     return check_passed;
 }

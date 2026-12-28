@@ -6,7 +6,8 @@
 #include "engine/audio/data.h"
 
 
-/* Prevents re-entry while processing active state updates and running cleanup. */
+/* Timer step of the sound: advances the sequence tracks, more times at division 480, and updates the voices. Guarded
+ * against reentry. */
 void sound_run_guarded_sequence_update(void) {
     if (audio_update_guard == 0) {
         audio_update_guard = 1;
@@ -25,7 +26,7 @@ void sound_run_guarded_sequence_update(void) {
             tick_enabled_sequence_tracks();
         }
         sound_update_voice_modulation_slots();
-        drain_ready_sound_voice_flags();
+        key_off_finished_sound_voices();
         audio_update_guard = 0;
     }
 }

@@ -5,8 +5,8 @@
 #include "frontend/card/server_imports.h"
 
 
-/* Configures two object entries and initializes them with shared data. */
-void card_dev_layout_two_rows(CardDevSlotMenu *panel) {
+/* Places the panel's two choice entries side by side and sets up a choice cursor on each. */
+void card_dev_layout_choice_pair_cursors(CardDevSlotMenu *panel) {
     CardMenuDisplayNode *entry;
     FrameNode *shared_data;
 

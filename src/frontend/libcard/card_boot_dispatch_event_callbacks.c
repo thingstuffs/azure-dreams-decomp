@@ -19,11 +19,11 @@ s32 card_boot_dispatch_event_callbacks(void)
     s32 mode;
     s32 result;
 
-    callback_sets.first = card_software_handlers;
-    callback_sets.second = card_hardware_handlers;
+    callback_sets.software = card_software_handlers;
+    callback_sets.hardware = card_hardware_handlers;
     result = 0;
     mode = card_event_backend_mode[0];
-    first_callbacks = callback_sets.first.value;
+    first_callbacks = callback_sets.software.handlers;
     if (mode == CARD_EVENTS_SOFTWARE) {
         result = card_boot_poll_software_events();
         if (result != 0) {
@@ -32,7 +32,7 @@ s32 card_boot_dispatch_event_callbacks(void)
     } else if (mode == CARD_EVENTS_HARDWARE) {
         result = card_boot_take_hardware_status();
         if (result != 0) {
-            result = callback_sets.second.value[result]();
+            result = callback_sets.hardware.handlers[result]();
         }
     }
     return result;

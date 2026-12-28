@@ -8,28 +8,28 @@
 #include "dungeon/item.h"
 #include "shared/object_node.h"
 #include "dungeon/level/movement_limits.h"
-
-ActorRecord *find_eligible_actor_at_tile_and_height(void *, u16, u16, s16);
+#include "modules/dungeon_engine_tile_map_fragment_b5d50.h"
+#include "shared/direction.h"
 
 /* Check eight neighboring positions in cyclic order and return the first result that passes the direction check. */
 ActorRecord *find_adjacent_actor(ActorRecord *entity, u16 x, u16 y) {
     u16 *x_offsets;
     u16 *y_offsets;
     SpriteFrameState *entity_data;
-    void *result;
+    ActorRecord *result;
     s32 attempt;
     s32 direction;
 
     x_offsets = dir_step_x;
     y_offsets = dir_step_y;
     entity_data = NODE_HEADER(entity)->sprite;
-    direction = g_dungeon_status.turn_counter & 7;
-    for (attempt = 0; attempt < 8; attempt++, direction = (direction + 1) & 7) {
-        result = find_eligible_actor_at_tile_and_height(entity, (x + x_offsets[direction]) & 0xFFFF,
-            (y + y_offsets[direction]) & 0xFFFF, entity->ground_height);
+    direction = g_dungeon_status.turn_counter & DIRECTION_MASK;
+    for (attempt = 0; attempt < DIRECTION_COUNT; attempt++, direction = (direction + 1) & DIRECTION_MASK) {
+        result = find_eligible_actor_at_tile_and_height(entity, (u16)(x + x_offsets[direction]),
+            (u16)(y + y_offsets[direction]), entity->creature.ground_height);
         if (result != 0) {
             if ((check_diagonal_side_height(direction, entity_data->tile_x, entity_data->tile_y,
-                entity->ground_height - HEIGHT_STEP) == 0)) {
+                entity->creature.ground_height - HEIGHT_STEP) == 0)) {
                 continue;
             }
             return result;

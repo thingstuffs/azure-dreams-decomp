@@ -9,6 +9,6 @@
 extern ItemMenuSceneState item_menu_scene_state;
 
 extern s32 (*item_menu_entry_callbacks[])(DungeonItemEntry *);
-extern DungeonItemEntry monster_shop_goods_list_header;
+extern DungeonItemEntry furniture_shop_list_header;
 
 #endif

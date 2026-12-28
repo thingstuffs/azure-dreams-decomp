@@ -3,6 +3,7 @@
 
 #include "common.h"
 
-void advance_object_and_global_counters(u16 *object);
+struct RadialColorEffectBody;
+void expire_particle_ring_after_delay(struct RadialColorEffectBody *effect);
 
 #endif

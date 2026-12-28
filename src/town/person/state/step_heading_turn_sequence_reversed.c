@@ -2,7 +2,7 @@
 #include "town/person/state.h"
 #include "shared/direction.h"
 
-/* Step headings 0x400, 0x800, 0xC00 and zero, counting completed cycles. */
+/* Turn the person's heading on by quarter turns in timed steps; each time it comes back to zero, advance the phase. */
 void step_heading_turn_sequence_reversed(TownObjectRecord *sequence)
 {
     switch ((s16)sequence->sequence_step) {

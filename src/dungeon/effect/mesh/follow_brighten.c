@@ -19,24 +19,24 @@ void (*const dungeon_ovl_18d0850_entry)(RadialTargetSpellBody *state_arg, Object
 
 /* Adds a random actor value delta with an optional quarter bonus, clamps it, displays a popup, and
    applies it. */
-void apply_random_actor_value_gain(ActorRecord *entity, s32 value_id, ActorRecord *source) {
-    if (try_trigger_target_record_effect(entity, ACTOR_ELEMENT_WIND, source) == 0) {
+void apply_random_wind_hp_gain(ActorRecord *entity, s32 value_id, ActorRecord *source) {
+    if (try_reflect_spell_with_mirror(entity, ACTOR_ELEMENT_WIND, source) == 0) {
         s32 base_gain;
         s16 bonus;
         s32 gain;
 
         base_gain = get_random_scaled_value(value_id & 0xFF) + 8;
-        bonus = entity->hp & 4;
+        bonus = entity->creature.hp & 4;
         gain = base_gain;
         if (bonus) {
             bonus = (s16)base_gain >> 2;
             gain = base_gain + bonus;
         }
-        entity->hp_delta += gain;
-        cap_pending_actor_value_delta(entity);
+        entity->creature.hp_delta += gain;
+        cap_hp_delta_at_max_hp(entity);
         base_gain = POPUP_FLASHING | 4;
-        create_actor_value_popup(base_gain, entity, entity->hp_delta, 1);
-        apply_clamped_actor_value_delta(entity);
+        create_actor_value_popup(base_gain, entity, entity->creature.hp_delta, 1);
+        apply_actor_hp_delta(entity);
     }
 }
 
@@ -50,23 +50,23 @@ void write_fixed_palette_pixels(void) {
     rect.y = 0x100;
     rect.w = 1;
     rect.h = 1;
-    LoadImage(&rect, &pixel);
+    LoadImage(&rect, (u32 *)&pixel);
 
     pixel = 0xFC00;
     rect.x = 0x340;
     rect.y = 0x180;
     rect.w = 1;
     rect.h = 1;
-    LoadImage(&rect, &pixel);
+    LoadImage(&rect, (u32 *)&pixel);
 
     DrawSync(0);
 }
 
 /*
- * Increments the parent counter, advances sprite animation, and flags the owner for removal when
- * animation flags 0x6000 are set.
+ * Animates the sprite, counts the update in the owner's child_updates and marks itself for removal when the animation
+ * is done.
  */
-void advance_owner_effect_counter(OwnerCounterSpriteBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void animate_sprite_once_counting_for_owner(OwnerCounterSpriteBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     effect->owner->child_updates++;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
@@ -83,7 +83,7 @@ ObjectNodeHeader *create_owner_counter_sprite_effect(RadialTargetSpellBody *owne
     ObjectNodeHeader *result;
 
     if (obj != 0) {
-        obj->update_callback = advance_owner_effect_counter;
+        obj->update_callback = animate_sprite_once_counting_for_owner;
         sub = obj->sprite;
         effect = NODE_BODY(obj);
         effect->owner = owner;
@@ -242,7 +242,7 @@ s32 queue_height_offset_rings(RadialTargetSpellBody *body, ObjectPosition *posit
         circle[i] = rsin((i % 16) << 8) >> 4;
         circle[i + 17] = rcos((i % 16) << 8) >> 4;
     }
-    ring_count = body->timer2 >> 2 > 8 ? 8 : body->timer2 >> 2;
+    ring_count = body->phase_ticks >> 2 > 8 ? 8 : body->phase_ticks >> 2;
     for (i = 0; i < ring_count; i++) {
         s16 radius = (rsin(((body->timer - i) % 16) << 9) >> 9) + 0x20;
 
@@ -287,7 +287,7 @@ s32 draw_remaining_shaded_rings(RadialTargetSpellBody *effect, ObjectPosition *p
         circle[i] = rsin((i % 16) << 8) >> 4;
         circle[i + 17] = rcos((i % 16) << 8) >> 4;
     }
-    for (i = (effect->timer2 >> 2) + 1; i < 8; i++) {
+    for (i = (effect->phase_ticks >> 2) + 1; i < 8; i++) {
         s16 radius = (rsin(((effect->timer - i) % 16) << 9) >> 9) + 0x20;
 
         rcos(i << 9);
@@ -299,10 +299,10 @@ s32 draw_remaining_shaded_rings(RadialTargetSpellBody *effect, ObjectPosition *p
 
 /* spell.phase of the spell. */
 enum RadialTargetSpellPhase {
-    RADIAL_TARGET_BEGIN = 0, /* set up */
+    RADIAL_TARGET_BEGIN = 0,
     RADIAL_TARGET_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
     RADIAL_TARGET_FLY = 2, /* fly to the target */
-    RADIAL_TARGET_ARRIVE = 3, /* wait eight ticks, then create the ten rings */
+    RADIAL_TARGET_ARRIVE = 3, /* wait eight ticks, then create the rings and ten sprites */
     RADIAL_TARGET_BRIGHTEN = 4, /* brighten them for 32 ticks */
     RADIAL_TARGET_HOLD = 5, /* hold them for 32 ticks */
     RADIAL_TARGET_DIM = 6, /* darken them for 32 ticks, then raise a value of the target */
@@ -315,7 +315,7 @@ enum RadialTargetSpellPhase {
  * Dispatches effect states 4 and 5 to their ring builders and state 6, the fade-out phase, to the
  * remaining-ring drawer; other states do nothing, and the result is always zero.
  */
-s32 dispatch_effect_state_handler(RadialTargetSpellBody *state_ptr, ObjectPosition *position, SpriteFrameState *sprite)
+s32 draw_radial_target_rings(RadialTargetSpellBody *state_ptr, ObjectPosition *position, SpriteFrameState *sprite)
 {
     switch (state_ptr->spell.phase) {
     case RADIAL_TARGET_BEGIN:
@@ -338,7 +338,8 @@ s32 dispatch_effect_state_handler(RadialTargetSpellBody *state_ptr, ObjectPositi
     return 0;
 }
 
-/* Moves toward an actor or terrain target, brightens and fades linked radial effects, then removes them. */
+/* Runs a healing spell: it flies from the caster to the target, forms rings there and restores HP; with no target it
+ * just flies ahead. */
 void update_deoheal_spell(RadialTargetSpellBody *state_arg, ObjectPosition *motion, SpriteFrameState *draw_info)
 {
     FollowTargetWork work;
@@ -360,18 +361,18 @@ void update_deoheal_spell(RadialTargetSpellBody *state_arg, ObjectPosition *moti
 
     entity = state_arg->spell.caster;
     for (index = 7; index >= 0; index--) {
-        state_arg->ring_heights[index] += state_arg->angleStep;
+        state_arg->ring_heights[index] += state_arg->ring_height_step;
         state_arg->ring_heights[index] %= 128;
     }
 
     state_arg->timer++;
-    state_arg->timer2++;
+    state_arg->phase_ticks++;
 
     switch (state_arg->spell.phase) {
     case RADIAL_TARGET_BEGIN:
         state_arg->timer = 0;
-        state_arg->timer2 = 0;
-        state_arg->angleStep = 4;
+        state_arg->phase_ticks = 0;
+        state_arg->ring_height_step = 4;
         state_arg->spell.phase++;
         for (index = 7; index >= 0; index--) {
             state_arg->ring_heights[index] = 0;
@@ -380,13 +381,13 @@ void update_deoheal_spell(RadialTargetSpellBody *state_arg, ObjectPosition *moti
             state_arg->effects[index] = 0;
         }
         write_fixed_palette_pixels();
-        state_arg->direction = FACING_DIRECTION(entity->facing);
+        state_arg->direction = FACING_DIRECTION(entity->creature.facing);
         draw_info->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
     case RADIAL_TARGET_AT_CASTER:
         header = NODE_HEADER(entity);
-        if (resolve_record_orientation_or_fallback(header->sprite->source, header->sprite, &work.distance, 0) == 0
+        if (get_sprite_attachment_offset(header->sprite->source, header->sprite, &work.distance, 0) == 0
             && !(header->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
@@ -404,7 +405,7 @@ void update_deoheal_spell(RadialTargetSpellBody *state_arg, ObjectPosition *moti
         }
 
         if (!(state_arg->flags & 1)) {
-            register_node(NODE_HEADER(state_arg), dispatch_effect_state_handler);
+            register_node(NODE_HEADER(state_arg), draw_radial_target_rings);
             state_arg->flags |= 1;
         }
         if (!(*state_arg->spell.context & ACTION_SPELL_RELEASED)) {
@@ -412,12 +413,12 @@ void update_deoheal_spell(RadialTargetSpellBody *state_arg, ObjectPosition *moti
         }
 
         index = 0;
-        if (entity->target != 0) {
-            destination = NODE_HEADER(entity->target)->position;
+        if (entity->creature.target != 0) {
+            destination = NODE_HEADER(entity->creature.target)->position;
 
             work.distance.vx = abs(destination->x.w.i - motion->x.w.i);
             work.distance.vy = abs(destination->y.w.i - motion->y.w.i);
-            if (entity->target->flags1C & ACTOR_HOVERING) {
+            if (entity->creature.target->creature.state_flags & ACTOR_HOVERING) {
                 raised_z = motion->z.w.i - 16;
                 work.distance.vz = abs(destination->z.w.i - raised_z);
             } else {
@@ -438,7 +439,7 @@ void update_deoheal_spell(RadialTargetSpellBody *state_arg, ObjectPosition *moti
                 (destination->x.w.i - motion->x.w.i) / state_arg->duration;
             motion->velocity_y.w.i =
                 (destination->y.w.i - motion->y.w.i) / state_arg->duration;
-            if (entity->target->flags1C & ACTOR_HOVERING) {
+            if (entity->creature.target->creature.state_flags & ACTOR_HOVERING) {
                 s32 coord;
                 coord = motion->z.w.i;
                 coord -= 16;
@@ -459,15 +460,15 @@ void update_deoheal_spell(RadialTargetSpellBody *state_arg, ObjectPosition *moti
         saved_y = tile_y;
 
         while (index < 8) {
-            if (check_layer_offset_height(tile_origin(tile_x), tile_origin(tile_y), entity->ground_height,
+            if (is_next_tile_blocked_or_without_floor(tile_origin(tile_x), tile_origin(tile_y), entity->creature.ground_height,
                     state_arg->direction << DIRECTION_SHIFT) != 0) {
                 break;
             }
             terrain_height = sample_terrain_surface_height(tile_center(tile_x + dir_step_x[state_arg->direction]),
                 tile_center(tile_y + dir_step_y[state_arg->direction]),
-                entity->ground_height - 32);
+                entity->creature.ground_height - 32);
             if (terrain_height > TERRAIN_NO_FLOOR ||
-                (s16)(terrain_height - entity->ground_height) < -63) {
+                (s16)(terrain_height - entity->creature.ground_height) < -63) {
                 break;
             }
             tile_x += dir_step_x[state_arg->direction];
@@ -502,7 +503,7 @@ void update_deoheal_spell(RadialTargetSpellBody *state_arg, ObjectPosition *moti
         motion->velocity_z.v = (destination->z.v - motion->z.v) / state_arg->duration;
         state_arg->spell.phase = RADIAL_TARGET_FLY_ASTRAY;
         state_arg->timer = 0;
-        state_arg->timer2 = 0;
+        state_arg->phase_ticks = 0;
         break;
 
     case RADIAL_TARGET_FLY:
@@ -515,7 +516,7 @@ void update_deoheal_spell(RadialTargetSpellBody *state_arg, ObjectPosition *moti
         }
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         state_arg->timer = 0;
-        state_arg->timer2 = 0;
+        state_arg->phase_ticks = 0;
         state_arg->spell.phase++;
         break;
 
@@ -524,12 +525,12 @@ void update_deoheal_spell(RadialTargetSpellBody *state_arg, ObjectPosition *moti
             break;
         }
         state_arg->timer = 0;
-        state_arg->timer2 = 0;
+        state_arg->phase_ticks = 0;
         state_arg->spell.phase++;
-        destination = NODE_HEADER(entity->target)->position;
+        destination = NODE_HEADER(entity->creature.target)->position;
         motion->x.w.i = destination->x.w.i;
         motion->y.w.i = destination->y.w.i;
-        if (entity->target->flags1C & ACTOR_HOVERING) {
+        if (entity->creature.target->creature.state_flags & ACTOR_HOVERING) {
             motion->z.w.i = destination->z.w.i + 16;
         } else {
             motion->z.w.i = destination->z.w.i;
@@ -553,18 +554,18 @@ void update_deoheal_spell(RadialTargetSpellBody *state_arg, ObjectPosition *moti
         for (index = 9; index >= 0; index--) {
             state_arg->effects[index]->sprite->color.word += 0x40404;
         }
-        if (state_arg->timer2 < 32) {
+        if (state_arg->phase_ticks < 32) {
             break;
         }
-        state_arg->timer2 = 0;
+        state_arg->phase_ticks = 0;
         state_arg->spell.phase++;
         break;
 
     case RADIAL_TARGET_HOLD:
-        if (state_arg->timer2 < 32) {
+        if (state_arg->phase_ticks < 32) {
             break;
         }
-        state_arg->timer2 = 0;
+        state_arg->phase_ticks = 0;
         state_arg->spell.phase++;
         break;
 
@@ -575,12 +576,12 @@ void update_deoheal_spell(RadialTargetSpellBody *state_arg, ObjectPosition *moti
         for (index = 9; index >= 0; index--) {
             state_arg->effects[index]->sprite->color.word -= 0x40404;
         }
-        if (state_arg->timer2 < 32) {
+        if (state_arg->phase_ticks < 32) {
             break;
         }
-        apply_random_actor_value_gain(entity->target, state_arg->spell.variant, entity);
+        apply_random_wind_hp_gain(entity->creature.target, state_arg->spell.variant, entity);
         index = 9;
-        state_arg->timer2 = 0;
+        state_arg->phase_ticks = 0;
         state_arg->spell.phase++;
         do {
             cleanup_effect = state_arg->effects[index];
@@ -612,7 +613,7 @@ void update_deoheal_spell(RadialTargetSpellBody *state_arg, ObjectPosition *moti
             break;
         }
         state_arg->timer = 0;
-        state_arg->timer2 = 0;
+        state_arg->phase_ticks = 0;
         state_arg->spell.phase++;
         break;
 
@@ -624,7 +625,7 @@ void update_deoheal_spell(RadialTargetSpellBody *state_arg, ObjectPosition *moti
 reset_state:
         state_arg->spell.phase = next_state;
         state_arg->timer = 0;
-        state_arg->timer2 = 0;
+        state_arg->phase_ticks = 0;
 
     }
     state_arg->child_updates = 0;

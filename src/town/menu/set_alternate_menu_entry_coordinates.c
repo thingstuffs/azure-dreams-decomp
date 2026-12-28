@@ -3,7 +3,7 @@
 #include "town/shop/resource_entry_initialization_g01156.h"
 
 /* Position the selected entry and the adjacent indicator in the storage menu. */
-void set_alternate_menu_entry_coordinates(StorageMenuObject *object) {
+void position_storage_menu_cursor_pair(StorageMenuObject *object) {
     s32 digit;
     s32 row;
     ItemMenuPart **parts;

@@ -7,39 +7,39 @@ void noop_scene_script_call(void);
 void noop_scene_script_call_b(void);
 
 /* The native and service dispatchers pass four script words. */
-void *save_context_and_dispatch_entry_type(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-s32 f_LandBuildingNo(s32 entry_index, s32 unused_1, s32 unused_2, s32 unused_3);
-s32 sb01_over_push(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
+void *save_context_and_dispatch_entry_type(void);
+s32 f_LandBuildingNo(s32 entry_index);
+s32 sb01_over_push(void);
 
-/* Scene commands used for their effects. The scripts pass four words. */
-void append_global_town_item(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void set_cherrl_love_flag(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void enter_dispatch_mode_one_with_pad_flags(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void enter_mode_4_when_state_2(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void run_scene_callbacks_with_x_offset(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void run_scene_operation_514(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void set_current_entry_value(s32 value, s32 unused_1, s32 unused_2, s32 unused_3);
-void set_library_exit_target(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void set_script_flag_sbs14_pad13(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void change_map_after_flag_test(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void enter_scene(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void init_object_set_runtime_pointers(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void set_selected_row_from_object_lookup(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void set_sbs32_pad12_flag(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void set_script_flag_sbs07_pad24(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void set_script_flag_sbs32_pad11(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void set_speech_balloon_preset_b(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void tick_cycling_threshold_counter(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void toggle_player_mizugi_flag(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
+/* Scene commands used for their effects. The scripts pass four words; a command lists those that it reads. */
+void append_global_town_item(void);
+void set_cherrl_love_flag(void);
+void set_mode_one_pad14_and_entry_state_three(void);
+void enter_mode_4_when_state_2(void);
+void set_scene_xy_beside_nico_by_player_angle(void);
+void set_sbs07_pad29_and_counter_two(void);
+void set_current_entry_value(s32 value);
+void set_library_exit_target(void);
+void set_script_flag_sbs14_pad13(void);
+void change_map_to_pool(void);
+void set_sbs11_flags_and_change_map(void);
+void init_object_set_runtime_pointers(void);
+void set_selected_row_from_object_lookup(void);
+void set_sbs32_pad12_flag(void);
+void set_script_flag_sbs07_pad24(void);
+void set_script_flag_sbs32_pad11(void);
+void set_speech_balloon_preset_b(void);
+void tick_cycling_threshold_counter(void);
+void toggle_mizugi_flags_and_change_map(void);
 
 /* Return words consumed by script variable v15. */
 s32 is_scene_event_flag_set(void);
-s32 invoke_status_handler_with_code_780(void);
+s32 get_sbs22_pad04_flag(void);
 s32 has_fur_love_flag(void);
 s32 store_scene_price_total(void);
 s32 compute_scene_cost_total(void);
-struct ObjectNodeHeader *register_command_records(void);
-struct ObjectNodeHeader *prepare_and_register_entry_buffer(void);
+struct ObjectNodeHeader *open_meal_menu_shop(void);
+struct ObjectNodeHeader *prepare_carried_items_and_open_shop(void);
 void *bind_scene_pointer(void);
 void *mcard_func_set(void);
 s32 scr_func_koya_tamago_pal_ld(void);

@@ -8,7 +8,7 @@
 
 
 /* Decrement the countdown and reset it to ten while changing the handler when it expires. */
-void unregister_sprite_when_timer_expires(TownObjectRecord *object, s32 value) {
+void unregister_sprite_when_timer_expires(TownObjectRecord *object) {
     object->unk_90--;
     if (object->unk_90 <= 0) {
         unlink_node_if_registered(object);

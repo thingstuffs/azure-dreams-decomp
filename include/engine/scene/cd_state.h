@@ -3,9 +3,8 @@
 #include "common.h"
 
 /* CdSync/CdControl may write eight bytes; location recovery saves word zero. */
-/* UNION: query_validated_cd_sector_with_retry saves, clears and restores the first word of cd_command_result
- * and reads byte 0 of the same buffer as the position's minute; the CdControl result handlers read byte 0
- * through CDBUF. */
+/* UNION: query_validated_cd_sector_with_retry saves, clears and restores the first word of cd_command_result and reads
+ * byte 0 of the same buffer as the position's minute; the queue handlers read byte 0 as the drive status. */
 typedef union {
     u32 first_word;
     u8 bytes[8];
@@ -13,12 +12,15 @@ typedef union {
 
 extern SlusCdResult cd_command_result;
 extern u8 cd_verify_read_tail;
-extern u16 cd_command_poll_ticks;
-extern u16 cd_retry_counters_pending;
+extern u16 cd_read_tail_failures;
+extern u16 cd_stream_status_latch;
 extern s32 cd_read_sync_result;
-extern u32 cd_event_payload;
+extern u32 cd_last_requested_location;
 extern u32 *cd_read_tail_word_address;
 extern u8 cd_command_read_index;
 extern u8 cd_command_mode_byte;
+/* cd_command_phase[0], of the first entry of the queue. */
+#define CD_PHASE_IDLE 0xFF /* its command is to be sent */
+#define CD_PHASE_SENT 1    /* its command is sent: wait for the drive */
 extern u8 cd_command_phase[2];
 #endif

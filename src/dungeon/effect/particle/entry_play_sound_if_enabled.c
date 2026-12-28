@@ -19,7 +19,7 @@
 
 /* spell.phase of the spell. */
 enum ParticleChainSpellPhase {
-    PARTICLE_CHAIN_BEGIN = 0, /* set up */
+    PARTICLE_CHAIN_BEGIN = 0,
     PARTICLE_CHAIN_AT_CASTER = 1, /* stay at the caster until it lets the spell go */
     PARTICLE_CHAIN_LAUNCH = 2, /* send off a particle in every second tick */
     PARTICLE_CHAIN_FOLLOW = 3, /* follow the first one, remove when none is left */
@@ -44,7 +44,7 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
     s16 new_counter;
 
     parent = effect->spell.caster;
-    point_table = &attached_particle_points;
+    point_table = &attached_particle_direction_steps;
     points = *point_table;
     point_base = points.entries;
     state = effect->spell.phase;
@@ -56,7 +56,7 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = ONE;
         select_record_entry_and_value(sprite, directional_sprite_entries, 0);
-        angle = parent->facing;
+        angle = parent->creature.facing;
         particle_effect_active = 1;
         effect->direction = FACING_DIRECTION(angle);
         effect->spell.phase++;
@@ -126,7 +126,7 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
                 y_step = &point_base[index];
                 work->velocity_y = y_step->y << 16;
                 work->caster = parent;
-                work->target = parent->target;
+                work->target = parent->creature.target;
                 work->chain_index =
                     (effect->phase_timer - 1) / 2;
                 work->spell_variant = effect->spell.variant;
@@ -136,22 +136,22 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
                 effect->front_tile_x = map->tile_x + dir_step_x[effect->direction];
                 effect->front_tile_y = map->tile_y + dir_step_y[effect->direction];
 
-                if (parent->target != NULL) {
+                if (parent->creature.target != NULL) {
                     s32 tile_distance;
                     ObjectPosition *motion;
                     s32 z_step;
                     s32 other_z;
 
                     work->has_target = 1;
-                    if (parent->target_tile_x != map->tile_x) {
-                        tile_distance = __builtin_abs(parent->target_tile_x - map->tile_x);
+                    if (parent->creature.target_tile_x != map->tile_x) {
+                        tile_distance = __builtin_abs(parent->creature.target_tile_x - map->tile_x);
                         work->timer = tile_distance * 2;
                     } else {
-                        tile_distance = __builtin_abs(parent->target_tile_y - map->tile_y);
+                        tile_distance = __builtin_abs(parent->creature.target_tile_y - map->tile_y);
                         work->timer = tile_distance * 2;
                     }
 
-                    motion = NODE_HEADER(parent->target)->position;
+                    motion = NODE_HEADER(parent->creature.target)->position;
                     if (effect->phase_timer == 1) {
                         s32 duration;
 
@@ -174,7 +174,7 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
                     work->has_target = 0;
                 }
                 if (effect->phase_timer == 9) {
-                    if (parent->target != NULL) {
+                    if (parent->creature.target != NULL) {
                         u16 end_time;
 
                         end_time = work->timer;

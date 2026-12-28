@@ -3,7 +3,7 @@
 #include "shared/town_root.h"
 
 /* Returns the indexed flag's bit mask, with indices 0 and 1 returning themselves. */
-s32 test_object_bitmap_bit(s32 flagIndex)
+s32 test_event_flag_bit(s32 flagIndex)
 {
     s32 wordIndex;
     s32 result;

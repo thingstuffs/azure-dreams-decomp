@@ -14,7 +14,7 @@ void update_shrinking_homing_effect(NaplassHomingParticleBody *effect, ObjectPos
     position->y.v += ((effect->target_y - position->y.w.i) / 4) << 0x10;
     position->z.v += ((effect->target_z - position->z.w.i) / 4) << 0x10;
     advance_sprite_animation_and_textures(sprite);
-    switch (effect->phase) {                              /* irregular */
+    switch (effect->phase) {
     case 0:
         sprite->scale_x = sprite->scale_y = (sprite->scale_y - 0x80);
         effect->frames_left--;

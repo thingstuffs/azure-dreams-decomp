@@ -26,12 +26,12 @@ void animate_catalog_previous_detail(CatalogDisplay *display)
     switch (display->transition_frame) {
     case 1:
         display->parts[28]->handler = 0;
-        initialize_linked_value_records();
+        bind_catalog_detail_parts_turned_away();
         refresh_catalog_secondary_detail(display);
         store_cached_value_at_pointer();
         refresh_catalog_primary_detail(display);
         swap_catalog_paired_entries(display);
-        backup_and_clear_linked_values(display);
+        save_and_hide_catalog_detail_handlers(display);
 
         clear_index = 14;
         clear_base = catalog_display_node_slots;
@@ -45,7 +45,7 @@ void animate_catalog_previous_detail(CatalogDisplay *display)
     case 8:
         for (object_index = 14; object_index < 16; object_index++) {
             target_object = catalog_display_node_slots[object_index];
-            target_object->handler = catalog_grid_layout[object_index - 14].data;
+            target_object->handler = catalog_grid_layout[object_index - 14].draw_commands;
         }
     /* fallthrough */
     case 9:
@@ -57,7 +57,7 @@ void animate_catalog_previous_detail(CatalogDisplay *display)
         }
         return;
     case 12:
-        restore_linked_values_from_backup(display);
+        restore_catalog_detail_handlers(display);
     /* fallthrough */
     case 13:
     case 14:

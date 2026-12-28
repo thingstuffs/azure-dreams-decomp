@@ -30,8 +30,8 @@ struct ObjectNodeHeader;
 #include "dungeon/effect/fading_motion_helpers.h"
 #include "dungeon/player/object.h"
 void fade_sprite_and_replay_once(RisingReplaySpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
-void spawn_rising_sprite_at_source(LinkedTargetEffectBody *owner, ObjectPosition *origin);
-void animate_and_spawn_rising_sprite(RadiusDirectionalEffectsBody *body, ObjectPosition *position,struct SpriteFrameState *sprite);
+void spawn_expanding_sprite_above_source(LinkedTargetEffectBody *owner, ObjectPosition *origin);
+void animate_and_spawn_expanding_sprite(RadiusDirectionalEffectsBody *body, ObjectPosition *position,struct SpriteFrameState *sprite);
 void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosition *origin, s16 radius_arg, u8 *blocked_dirs);
 s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState *unused_sprite);
 void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *motion, SpriteFrameState *sprite);

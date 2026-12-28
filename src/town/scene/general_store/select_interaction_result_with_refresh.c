@@ -3,14 +3,15 @@
 #include "town/scene.h"
 #include "town/scene/flags.h"
 
-/* Looks up a response, calls func_80019880, and uses the state fallback when the table check passes. */
+/* Returns the fur shop response for the speaker (a fallback if the scene anchor is high), chosen by deepest floor
+ * once the entry's flag is set. */
 void *select_interaction_result_with_refresh(struct SceneObjectSet *set, s32 check_value, s32 selector) {
     void *result;
 
     if (check_table_result_below_minus_47() != 0) {
         return &scene_result_fallback;
     }
-    result = apply_entry_position(&fur_shop_entry_flag_interaction_response_entries, scene_override_context, set, selector);
+    result = update_entry_flags_and_get_response(&fur_shop_entry_flag_interaction_response_entries, fur_shop_override_required_flags, set, selector);
     func_80019880();
     if (resolve_entry_flag(&fur_shop_entry_flag_interaction_response_entries, set, selector) != 0) {
         result = select_response_by_deepest_floor(set, check_value, selector);

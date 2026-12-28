@@ -6,5 +6,5 @@ s32 apply_entry_values_flag_at_floor_15(SceneObjectSet *set, s32 entry_index) {
     if (get_deepest_floor() >= 15) {
         set_current_entry_script_flag();
     }
-    return apply_selected_entry_values(set, entry_index);
+    return apply_choice_flag_if_unblocked(set, entry_index);
 }

@@ -7,17 +7,6 @@ typedef struct MovingParameter {
     u32 outer_color;
 } MovingParameter;
 
-/* Unsigned integer-half view of an object position, sharing storage supplied by allocate_list_node.
- * Effect constructors copy these components from the owner position. */
-typedef struct MovingPosition {
-    u8 pad_00[0x2];
-    u16 x; /* integer X component of the position, in world units */
-    u8 pad_04[0x2];
-    u16 y; /* integer Y component on the ground plane, in world units */
-    u8 pad_08[0x2];
-    u16 z; /* integer height component, in world units */
-} MovingPosition;
-
 typedef struct MovingHeight {
     u16 target_height;
 } MovingHeight;

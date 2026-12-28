@@ -3,7 +3,7 @@
 #include "town/scene.h"
 
 /* Initialize fifteen four-byte records with sequential IDs and append a zero terminator. */
-DungeonItemEntry *init_sequential_command_records(DungeonItemEntry *records) {
+DungeonItemEntry *init_fifteen_meal_items(DungeonItemEntry *records) {
     s32 record_count = 0;
     s32 record_id = 1;
     s32 initial_value = 0x19;

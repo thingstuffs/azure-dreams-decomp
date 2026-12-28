@@ -33,11 +33,27 @@
     },
     {
       "row": "dungeon/func_809B18EC",
-      "tu": "src/dungeon/monster/kewne/update_actor_animation_and_dispatch_current.c",
-      "home": "dungeon/func_809B18EC",
+      "tu": "src/dungeon/monster/kewne/update_actor_animation_and_behavior.c",
+      "home": "dungeon/func_8099F8EC",
       "foff": "0x9D18EC",
-      "vma": "0x8015f0ec",
-      "size": 1456
+      "vma": "0x8015F0EC",
+      "size": 1456,
+      "bindings": {
+        "0x80170808": "0x8015E808",
+        "0x80171C34": "0x8015F854",
+        "0x80171F9C": "0x8015FF9C",
+        "0x80172234": "0x80160234",
+        "0x80172358": "0x80160358",
+        "0x8017266C": "0x8016066C",
+        "0x80174574": "0x80162574",
+        "0x80175E40": "0x80163E40",
+        "0x80175E48": "0x80163E48",
+        "0x80175E98": "0x80163E98",
+        "0x80175EA0": "0x80163EA0",
+        "0x80175EB0": "0x80163EB0",
+        "0x80175EB8": "0x80163EB8"
+      },
+      "evidence": "placement: every monster is one program linked once for each slot; the words here equal those of the home or are moved by the distance of the slots"
     },
     {
       "row": "dungeon/func_809B1E9C",

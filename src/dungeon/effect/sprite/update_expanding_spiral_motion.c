@@ -10,7 +10,7 @@ struct Dst;
 struct Elem;
 
 
-/* Advance expanding spiral motion and update the moving object. */
+/* Moves a sprite out in a spiral that turns faster and faster, and drops a spark once every eight updates. */
 void update_expanding_spiral_motion(ExpandingSpiralBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s16 next_angle;
@@ -18,7 +18,7 @@ void update_expanding_spiral_motion(ExpandingSpiralBody *motion, ObjectPosition 
     s16 next_tick;
     GameWork *angle_table;
 
-    motion->owner->active++;
+    motion->owner->child_updates++;
     angle_table = &g_game_work;
     cycle_tick = motion->cycle_tick;
     next_tick = cycle_tick + 1;

@@ -24,7 +24,7 @@ struct ActorRecord;
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates movement toward a tile and completes the timed action. */
-void move_boss_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_selfi_hop_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     u16 facing_aux;
     s32 frames_left;
     s32 next_frame;
@@ -37,7 +37,7 @@ void move_boss_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFr
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        entity->flags1C &= ~ACTOR_GROUNDED;
+        entity->creature.state_flags &= ~ACTOR_GROUNDED;
         body->action_count = HOP_FRAMES;
         body->action_data.height = 0;
         body->action_phase++;
@@ -66,12 +66,12 @@ void move_boss_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFr
         if (next_frame < 0) {
             body->height_offset.value = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            entity->flags1C |= ACTOR_GROUNDED;
+            entity->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;
         }
                         /* fall through */
     case ACTOR_HOP_LAND:
-        if (entity->flags1C & ACTOR_GROUNDED) {
+        if (entity->creature.state_flags & ACTOR_GROUNDED) {
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
@@ -79,8 +79,8 @@ void move_boss_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFr
         }
         break;
     case ACTOR_HOP_RECOVER:
-        if (sprite->frameTable != ghosh_direction_frames) {
-            SELECT_VIEW_FRAMES(sprite, ghosh_direction_frames, entity->facing);
+        if (sprite->frameTable != ghosh_selfi_direction_frames) {
+            SELECT_VIEW_FRAMES(sprite, ghosh_selfi_direction_frames, entity->creature.facing);
         }
         break;
     }
@@ -92,22 +92,22 @@ void move_boss_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFr
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
             g_dungeon_status.activity_counts.parts.pending_movement_count--;
         }
-        entity_flags = entity->flags1C;
+        entity_flags = entity->creature.state_flags;
         if (entity_flags & ACTOR_PLAYER_SIDE) {
-            status_flags = entity->action_flags;
+            status_flags = entity->creature.action_flags;
             if (status_flags & ACTOR_ACTION_PENDING) {
-                entity->action_flags = status_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
+                entity->creature.action_flags = status_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
         } else {
             if (!(entity_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
                 if (entity_flags & ACTOR_PLAYER_AWARE) {
-                    entity->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y,
+                    entity->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &facing_aux);
                 }
             }
         }
         if (check_actor_floor_trap(sprite, entity) > 0) {
-            body->action_callback.handler = update_boss_actor_action;
+            body->action_callback.handler = dispatch_selfi_actions;
             on_actor_status_updated(entity);
         }
     }

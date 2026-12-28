@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-/* One screen rectangle in the eight-entry texture tables of the display effects. */
+/* One rectangle of video memory in the eight-entry texture tables of the display effects. */
 typedef struct {
     u16 x;
     u16 y;
@@ -21,17 +21,18 @@ typedef struct {
 
 typedef Rect16 Rect __attribute__((aligned(1)));
 
-/* A particle's 12-byte sprite command template, copied unaligned; the copy's two size bytes are rewritten. */
-typedef struct PackedResource { u8 reserved_00[8], width, height, reserved_0A[2]; } __attribute__((packed)) PackedResource;
+/* A particle's 12-byte sprite command template, copied unaligned; the bytes named width and height are its texture
+ * corner (u0, v0), which some copies overwrite. */
+typedef struct PackedResource { u8 command_header[8], u0, v0, texture_extents[2]; } __attribute__((packed)) PackedResource;
 
 typedef struct PaletteControl {
-    u8 reserved_00[0x10];
-    u8 low_r, low_g, low_b, reserved_13;
-    u8 high_r, high_g, high_b;
+    u8 ellipse_shape[0x10];
+    u8 center_r, center_g, center_b, reserved_13;
+    u8 outer_r, outer_g, outer_b;
 } PaletteControl;
 
 extern PackedResource linked_particle_resource_template;
 extern PackedResource linked_particle_alt_resource_template;
-extern PaletteControl ellipse_palette_channel_limits;
+extern PaletteControl transition_ellipse_parameters;
 
 #endif

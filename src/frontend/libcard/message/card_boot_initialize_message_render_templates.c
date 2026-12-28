@@ -4,7 +4,7 @@
 #include "shared/menu_display.h"
 #include "frontend/libcard/message.h"
 
-/* Copy and link entity templates, clear its state, and set primary field defaults. */
+/* Sets up the dialog's frame node with the default block and vector, nothing to draw yet, at x -160, y -72. */
 void card_boot_initialize_message_render_templates(MenuDisplayNode *entity, MenuDisplayBlock *primary_data, StorageVector *secondary_data) {
     MenuDisplayBlock *primary_template = &display_block_defaults;
     DisplayPositionWords *secondary_template = &display_vector_defaults;
@@ -27,5 +27,5 @@ void card_boot_initialize_message_render_templates(MenuDisplayNode *entity, Menu
     entity->block->fields.x = -0xA0;
     entity->block->fields.y = -0x48;
     entity->block->fields.depth = 0x200;
-    entity->block->fields.mode = 4;
+    entity->block->fields.order = 4;
 }

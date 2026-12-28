@@ -4,10 +4,11 @@
 #include "common.h"
 
 struct CdReadCommand;
-/* The read commands of four resources, which serve as their keys, paired with their load destinations; 0x20 bytes on PS1. */
+/* One entry of the runtime resource directory: the read command of a resource, which serves as its key, and its load
+ * destination. The directory holds four; in the dungeon only the first is used. */
 typedef struct RuntimeResourceEntry {
     struct CdReadCommand *key;
-    u32 *data; /* two images of 0x2000 bytes each */
+    u32 *images; /* two images of 0x2000 bytes each */
 } RuntimeResourceEntry;
 
 typedef struct {

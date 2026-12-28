@@ -12,6 +12,7 @@
 #include "shared/entity.h"
 #include "town/person/position.h"
 #include "shared/town_object.h"
+#include "engine/node/allocation.h"
 
 
 
@@ -25,11 +26,8 @@ struct ObjectNodeHeader;
 
 
 
-ObjectNodeHeader *allocate_list_node(s32, struct ObjectNodeHeader * *);
 extern s32 emote_initial_xy_velocity[2];
 extern s32 emote_launch_z_velocities[];
-
-/* Shared import declarations; data casts preserve each measured view. */
 
 
 #endif

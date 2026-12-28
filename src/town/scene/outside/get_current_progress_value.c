@@ -2,7 +2,7 @@
 #include "town/scene.h"
 #include "town/scene/progress_data.h"
 
-/* Returns the current value of scene_progress_step. */
+/* Returns the current value of fountain_payment. */
 s32 get_current_progress_value(void) {
-    return scene_progress_step;
+    return fountain_payment;
 }

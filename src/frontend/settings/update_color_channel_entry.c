@@ -3,7 +3,8 @@
 #include "shared/object_flags.h"
 #include "frontend/settings.h"
 
-/* Load an indexed value divided by four and propagate the source flag. */
+/* Update of a settings colour bar: its width is a quarter of its colour channel, and it is removed along with its
+ * owner. */
 void update_color_channel_entry(MainTitleValueEntry *entry_data) {
     SettingsScreenBody *owner = entry_data->owner;
     s32 value_index = entry_data->index;

@@ -10,7 +10,7 @@
 /*
  * Reads two adjacent VRAM blocks and decodes the dungeon menu they hold to its load address.
  */
-void read_vram_blocks_to_buffer(void)
+void decompress_image_from_vram_blocks(void)
 {
     RECT rect;
     void *decode_dst = LOADED_IMAGE_BASE;

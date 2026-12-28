@@ -30,7 +30,7 @@ typedef struct SmallSceneData {
 
 /* What a small scene fills while it runs. */
 typedef struct SmallSceneVariables {
-    /* 0x000 */ SceneObjectSet *active_object_sets;
+    /* 0x000 */ FlagPairObjectSet *active_object_sets;
     /* 0x004 */ s32 unk_004; /* never accessed; a leftover value in one of the images */
     /* 0x008 */ TownSpawnEntry records[16]; /* build_object_set_and_select_lists_rev_b fills them */
     /* 0x148 */ TownSelectionBuffer selection;

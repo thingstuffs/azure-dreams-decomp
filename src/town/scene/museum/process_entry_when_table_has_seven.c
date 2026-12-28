@@ -5,10 +5,11 @@
 #include "town/scene.h"
 
 
-/* If flag 7 is set, call func_80016CD8 first; then get_deepest_floor_value(target, value). */
-s32 process_entry_when_table_has_seven(SceneObjectSet *set, s32 entry_index) {
-    if (town_pair_table_has_first(7) != 0) {
+/* If a lot has a finished library, calls func_80016CD8 first; then returns apply_choice_flag_if_entry_flagged's result for the
+ * choice. */
+s32 apply_flagged_choice_after_library_step(SceneObjectSet *set, s32 entry_index) {
+    if (is_building_in_slot_first_byte(7) != 0) {
         func_80016CD8();
     }
-    return process_checked_entry(set, entry_index);
+    return apply_choice_flag_if_entry_flagged(set, entry_index);
 }

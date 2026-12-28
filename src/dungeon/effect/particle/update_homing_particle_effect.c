@@ -29,10 +29,9 @@
 #include "shared/direction.h"
 #include "engine/node/registration.h"
 #include "shared/spell_ids.h"
+#include "sdk/rand.h"
 
 
-
-s32 rand();
 
 /* Both groups initialize the spell link and the tail. Only the burst sets the target coordinates. */
 typedef struct HomingParticleInit {
@@ -49,7 +48,7 @@ typedef struct HomingParticleInit {
 
 void (*const dungeon_1852800_entry)(DistortionStrikeSpellBody *, ObjectPosition *, SpriteFrameState *) = update_noasled_spell;
 
-/* SpellEffectHeader.phase of update_target_distortion_strike_spell. */
+/* SpellEffectHeader.phase of update_noasled_spell. */
 enum DistortionStrikePhase {
     DISTORTION_STRIKE_WAIT_RELEASE = 0, /* wait until the caster lets the spell go, then aim at the first actor ahead */
     DISTORTION_STRIKE_FLY = 1, /* to the target tile */
@@ -68,28 +67,14 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
     s32 ground_height;
     s32 color;
     s32 height_delta;
-    s32 spawn_value;
     s32 height_step;
-    s32 jitter_base;
     s32 scale_random;
-    s32 random_x;
-    s32 random_y;
-    s32 random_height;
     s32 jitter_count;
     s32 count;
-    s32 rounded_x;
-    s32 rounded_y;
-    s32 rounded_height;
-    s32 origin_x;
-    s32 origin_y;
     u16 scale_y;
     u16 spawn_state;
     u16 scale_x;
     ActorRecord *target;
-    ObjectPosition *jitter_position_x;
-    ObjectPosition *jitter_position_y;
-    ObjectPosition *burst_position;
-    ObjectPosition *burst_position_y;
     ObjectPosition *target_position;
     SpriteFrameState *source_sprite;
     SpriteFrameState *sprite;
@@ -106,7 +91,7 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
 
     source = strike->timed.effect.caster;
     source_sprite = NODE_HEADER(source)->sprite;
-    count = FACING_DIRECTION(source->facing);
+    count = FACING_DIRECTION(source->creature.facing);
     step_x = dir_step_x[count];
     step_y = dir_step_y[count];
     spawn_state = strike->timed.effect.phase;
@@ -134,14 +119,8 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
                 particle_data = NODE_BODY(object);
                 object->position->y.v = position->y.v;
                 for (jitter_count = 1; jitter_count >= 0; jitter_count--) {
-                    spawn_value = rand();
-                    jitter_position_x = object->position;
-                    jitter_base = ((u16)(jitter_position_x->x.w.i)) - 0x10;
-                    jitter_position_x->x.w.i = jitter_base + (spawn_value % 32);
-                    spawn_value = rand(spawn_value, jitter_position_x, jitter_base);
-                    jitter_position_y = object->position;
-                    jitter_base = ((u16)(jitter_position_y->y.w.i)) - 0x10;
-                    jitter_position_y->y.w.i = jitter_base + (spawn_value % 32);
+                    object->position->x.w.i += rand() % 32 - 0x10;
+                    object->position->y.w.i += rand() % 32 - 0x10;
                 }
                 particle_position = object->position;
                 object->position->z.w.i =
@@ -175,17 +154,17 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
     switch (strike->timed.effect.phase) {
     case DISTORTION_STRIKE_WAIT_RELEASE:
         if (*strike->timed.effect.context & ACTION_SPELL_RELEASED) {
-            found_target = scan_actor_along_heading(source, source_sprite->tile_x, source_sprite->tile_y, source->facing,
+            found_target = scan_actor_along_heading(source, source_sprite->tile_x, source_sprite->tile_y, source->creature.facing,
                 get_spell_range(SPELL_NOASLED));
-            source->target = found_target;
+            source->creature.target = found_target;
             if (found_target == NULL) {
-                source->target_tile_x = source_sprite->tile_x;
-                source->target_tile_y = source_sprite->tile_y;
+                source->creature.target_tile_x = source_sprite->tile_x;
+                source->creature.target_tile_y = source_sprite->tile_y;
             } else {
                 sprite = NODE_HEADER(found_target)->sprite;
                 if (!(sprite->flags & SPRITE_OFFSCREEN) || !(effect_sprite->flags & SPRITE_OFFSCREEN)) {
-                    source->target_tile_x = sprite->tile_x;
-                    source->target_tile_y = sprite->tile_y;
+                    source->creature.target_tile_x = sprite->tile_x;
+                    source->creature.target_tile_y = sprite->tile_y;
                 } else {
                     strike->timed.effect.phase = DISTORTION_STRIKE_RECOVER;
                     return;
@@ -194,8 +173,8 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
             position->x.v = source_object->position->x.v;
             position->y.v = source_object->position->y.v;
             position->z.v = source_object->position->z.v;
-            count = abs(source->target_tile_x - source_sprite->tile_x);
-            jitter_count = abs(source->target_tile_y - source_sprite->tile_y);
+            count = abs(source->creature.target_tile_x - source_sprite->tile_x);
+            jitter_count = abs(source->creature.target_tile_y - source_sprite->tile_y);
             if (count < jitter_count) {
                 count = jitter_count;
             }
@@ -221,12 +200,12 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
     case DISTORTION_STRIKE_ARRIVE:
         if (strike->timed.ticks_left <= 0) {
             sprite_flags = ACTOR_MOTION_HELD;
-            target = source->target;
+            target = source->creature.target;
             if (target == NULL) {
                 strike->timed.effect.phase = DISTORTION_STRIKE_WAIT_PARTS;
                 return;
             }
-            target->flags14 |= sprite_flags;
+            target->creature.property_flags |= sprite_flags;
             strike->timed.ticks_left = 0x14;
             strike->timed.effect.phase += 1;
             return;
@@ -245,28 +224,9 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
                 sprite = object->sprite;
                 callback = &update_homing_brightening_effect;
                 object->update_callback = callback;
-                rounded_x = rand();
-                random_x = rounded_x;
-                burst_position = object->position;
-                origin_x = (u16)position->x.w.i;
-                particle_data->target_x = origin_x;
-                if (random_x < 0) {
-                    rounded_x = random_x + 0x7F;
-                }
-                burst_position->x.w.i = ((origin_x + (random_x - ((rounded_x >> 7) << 7)))
-                    - 0x40);
-                rounded_y = rand(origin_x, burst_position);
-                random_y = rounded_y;
-                burst_position_y = object->position;
-                origin_y = (u16)position->y.w.i;
-                particle_data->target_y = origin_y;
-                burst_position_y->y.w.i = ((origin_y + (random_y % 128))
-                    - 0x40);
-                rounded_height = rand(origin_y, burst_position_y);
-                random_height = rounded_height;
-                burst_position = object->position;
-                particle_data->target_z = ground_height;
-                burst_position->z.w.i = (ground_height + (random_height % 64)) - 0x80;
+                object->position->x.w.i = (particle_data->target_x = position->x.w.i) + rand() % 128 - 0x40;
+                object->position->y.w.i = (particle_data->target_y = position->y.w.i) + rand() % 128 - 0x40;
+                object->position->z.w.i = (particle_data->target_z = ground_height) + rand() % 64 - 0x80;
                 color = 0x101010;
                 sprite_flags = sprite->flags;
                 sprite->scale_x = sprite->scale_y = ONE;
@@ -284,7 +244,7 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
             }
         }
         /* Reuse the object header view to preserve the target register through the height update. */
-        object = NODE_HEADER(source->target);
+        object = NODE_HEADER(source->creature.target);
         target_position = object->position;
         height_delta = target_position->z.w.i - 0x18;
         height_delta = ground_height - height_delta;
@@ -303,17 +263,17 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
         if (strike->timed.ticks_left > 0) {
             return;
         }
-        if (source->target == NULL) {
+        if (source->creature.target == NULL) {
             strike->timed.effect.phase = DISTORTION_STRIKE_WAIT_PARTS;
             return;
         }
-        apply_attack_power_and_element_effects(source->target, 8, strike->timed.effect.variant, ACTOR_ELEMENT_WIND, source->facing, source, 2);
+        apply_attack_power_and_element_effects(source->creature.target, 8, strike->timed.effect.variant, ACTOR_ELEMENT_WIND, source->creature.facing, source, 2);
         strike->timed.ticks_left = 6;
         strike->timed.effect.phase = DISTORTION_STRIKE_RECOVER;
         return;
 
     case DISTORTION_STRIKE_RECOVER:
-        sprite = NODE_HEADER(source->target)->sprite;
+        sprite = NODE_HEADER(source->creature.target)->sprite;
         scale_x = sprite->scale_x;
         scale_y = sprite->scale_y;
         sprite->scale_x = scale_x + ((ONE - scale_x) >> 2);
@@ -321,7 +281,7 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
         if (strike->timed.ticks_left <= 0) {
             sprite->scale_x = sprite->scale_y = ONE;
             strike->timed.effect.phase = DISTORTION_STRIKE_WAIT_PARTS;
-            source->target->flags14 &= ~ACTOR_MOTION_HELD;
+            source->creature.target->creature.property_flags &= ~ACTOR_MOTION_HELD;
             return;
         }
         return;
@@ -337,17 +297,17 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
 }
 
 /* Set flag 0x20 and apply a randomized effect to an eligible attached object. */
-void try_apply_attached_actor_status(ActorRecord *owner) {
+void try_paralyze_fire_element_target(ActorRecord *owner) {
     u32 flags;
     ActorRecord *object;
 
-    object = owner->target;
+    object = owner->creature.target;
     if (object != NULL) {
-        flags = object->flags14;
+        flags = object->creature.property_flags;
         if (flags & ACTOR_RESIST_PARALYSIS) return;
         if (flags & ACTOR_ELEMENT_FIRE) {
-            object->flags1C |= ACTOR_PARALYZED;
-            set_or_clear_actor_status_slot(owner->target, STATUS_PARALYSIS, (rand() & 0x3F) | 0x20);
+            object->creature.state_flags |= ACTOR_PARALYZED;
+            set_or_clear_actor_status_slot(owner->creature.target, STATUS_PARALYSIS, (rand() & 0x3F) | 0x20);
         }
     }
 }

@@ -8,8 +8,9 @@
 #include "frontend/card/server_aliases.h"
 #include "frontend/card/server_imports.h"
 
-/* Updates the object's state and callback and performs a one-time transition. */
-void card_boot_update_object_state_and_callback(CardChooserBody *chooser)
+/* Waits for the card status: Cross switches card and returns to menu input, a status goes to its handler, a running
+ * load shows the wait notice once. */
+void card_boot_poll_card_status_and_dispatch(CardChooserBody *chooser)
 {
     s32 state_index;
     void (*next_callback)(CardChooserBody *);
@@ -21,7 +22,7 @@ void card_boot_update_object_state_and_callback(CardChooserBody *chooser)
         return;
     }
 
-    state_index = card_devkit_poll_stable_slot_state();
+    state_index = card_devkit_poll_and_debounce_slot_state();
     card_diagnostic_printf_8003FA78(dev_card_index_and_status_format, chooser->selected_channel, dev_card_slot_status_names[state_index]);
     card_dev_print_status();
     if (state_index != 0) {

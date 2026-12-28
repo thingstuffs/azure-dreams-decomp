@@ -1,12 +1,11 @@
 #ifndef SHARED_GAME_STATE_H
 #define SHARED_GAME_STATE_H
 
-/* The resident game state block at 0x80010000, below the executable. One record covers +0x0 .. +0x5C84. The
- * save file is its first 0x6000 bytes (0xC0 card units of 128 bytes), so the card image runs 0x37C bytes past
- * the cleared block (+0x5C84 .. +0x5FFF are written and checksummed but never accessed). The block is reset
- * by one bzero of 0x5C84 bytes; options, message speed and the first familiar direction and AI mode survive
- * the reset. Addresses inside the block are written as integer constants on purpose; a linked symbol does not
- * match. */
+/* The resident game state block at 0x80010000, below the executable. One record covers +0x0 .. +0x5C84. The save file
+ * is its first 0x6000 bytes (0xC0 card units of 128 bytes), so the card image runs 0x37C bytes past the cleared block
+ * (+0x5C84 .. +0x5FFF are written and checksummed but never accessed). The block is reset by one bzero of 0x5C84 bytes;
+ * the toggle flags, option color, draw mode, message speed and the first familiar direction and AI mode survive the
+ * reset. Addresses inside the block are written as integer constants on purpose; a linked symbol does not match. */
 
 #include "common.h"
 #include "shared/actor_status.h"
@@ -37,9 +36,9 @@ typedef struct TownSlotSnapshot {
     unsigned char  level;
     unsigned char  ai_mode;
     unsigned char  species;
-    unsigned int   flags14;
+    unsigned int   property_flags;
     int            experience;
-    unsigned int   flags1C;
+    unsigned int   state_flags;
     short          attack_power;
     short          defense_power;
     unsigned char  mp_fraction;
@@ -55,18 +54,19 @@ typedef struct TownSlotSnapshot {
     unsigned char  town_monster_slot;
     unsigned char  taken_from_hut;
     unsigned char  pad45[7];
-    unsigned char  f4C;
-    unsigned char  f4D;
+    unsigned char  weapon_index;
+    unsigned char  shield_index;
     unsigned char  pad4E[2];
-    int f50;
+    int talent_flags;
 } TownSlotSnapshot;
 
-/* The 12-byte header copied by the floor exit and cleared field by field at each floor change. */
+/* The 12-byte header of the action log: going to the next floor saves a copy in saved_log_header and clears all of it
+ * but the seed. */
 typedef struct ActionLogHeader {
     s32 seed;      /* floor random seed, restored, advanced and rewritten when a floor is built */
-    u16 flags;     /* general session flag word (system_update_flags); bits 0-1 record/resume, bit 2 go-up path */
-    u16 length;    /* entries recorded; append_packed_action_record writes at data + length * 2 */
-    u16 repeat;    /* countdown the monster script readers decrement; one place reads it as a whole word and compares it with 3 */
+    u16 flags;     /* general session flag word (system_update_flags); enum ActionLogFlags (shared/action_log_codes.h) */
+    u16 write_index;    /* index of the current or next entry, a repeated action stays in one; append_packed_action_record writes at data + write_index * 2 */
+    u16 repeat;    /* repeats inside the current script entry: read_next_action_log_entry counts them up to the payload, step_back_action_log takes them back */
     u16 cursor;
 } ActionLogHeader;                    /* 0x0C */
 
@@ -99,20 +99,25 @@ typedef struct MapViewSettings {
     s32 scale;         /* 0x4000 */
 } MapViewSettings;                    /* 0x10 */
 
+#define TEXT_RECORD_COUNT 64
 typedef struct TextRecord {
     char text[0x11];
     u8 subtype;        /* +0x11; for type 19 this overwrites the last of the 18 text bytes copied in */
     u8 type;           /* +0x12 */
 } TextRecord;                         /* 0x13 */
 
+#define CARRIED_ITEM_COUNT 20
+#define FAMILIAR_RECORD_COUNT CARRIED_ITEM_COUNT /* room for a record of every thing carried */
+#define TOWN_MONSTER_COUNT 64
+
 /* Written at each floor exit (snapshot_inventory_and_familiars), read back by floor setup. */
 typedef struct FloorCarry {
     TownSlotSnapshot player;                      /* 0x000 build_entity_slot_snapshot(0x80012194, player) */
-    DungeonItemEntry items[20];                   /* 0x054 */
-    u8 item_list[20];                             /* 0x0A4 items[] index of each list entry, 0xFF none */
-    u8 familiar_slots[20];                        /* 0x0B8 familiar_record_storage index, 0xFF none */
-    FamiliarRecord familiar_records[20];        /* 0x0CC copy of familiar_record_storage (0xAF0) */
-    u16 player_F8;                                /* 0xBBC copy of player +0xF8 */
+    DungeonItemEntry items[CARRIED_ITEM_COUNT];   /* 0x054 */
+    u8 item_list[CARRIED_ITEM_COUNT];            /* 0x0A4 items[] index of each list entry, 0xFF none */
+    u8 familiar_slots[CARRIED_ITEM_COUNT];       /* 0x0B8 familiar_record_storage index, 0xFF none */
+    FamiliarRecord familiar_records[FAMILIAR_RECORD_COUNT]; /* 0x0CC copy of familiar_record_storage (0xAF0) */
+    u16 luck_phase;                                /* 0xBBC copy of player +0xF8 */
     u8 familiar_items[2];                         /* 0xBBE items[] index held by each familiar slot */
     u8 unk_BC0[4];
     s32 dungeon_money;                            /* 0xBC4 gold picked up in the tower (player +0xFC); added to town_money on return */
@@ -123,7 +128,7 @@ typedef struct GameState {
     u8 unk_0200[4];
     s32 checksum;                 /* 0x0204 XOR of 0x177E words from +0x208 */
     s16 dungeon_save_marker;      /* 0x0208 1 when the save mode is 2 (card title "D" or "T"); a load clears it in the card file */
-    s16 resume_in_dungeon;        /* 0x020A same (mode == 2) value; picks scene mode 5 or 6 on load */
+    s16 dungeon_exit_pending;        /* 0x020A same (mode == 2) value; when a loaded save enters the town with it set, dispatch_town_transition clears it and calls delete_items_and_reset_state */
     char player_name[16];         /* 0x020C default "Koh" */
     u32 ticks;                    /* 0x021C main() adds animation_tick_scale once per frame; the card screen shows it as play time (1/60 second) */
     u8 unk_0220[4];
@@ -133,13 +138,13 @@ typedef struct GameState {
     s32 saved_flag_mask;          /* 0x0230 eight event flags: seven Ft_*_love and F_veld_kill */
     u32 dungeon_floor;            /* 0x0234 */
     char kewne_name[16];          /* 0x0238 default "Kewne" */
-    DungeonItemEntry items[20];   /* 0x0248 */
+    DungeonItemEntry items[CARRIED_ITEM_COUNT];   /* 0x0248 */
     DungeonItemEntry pickup_item; /* 0x0298 */
-    DungeonItemEntry *item_list[21]; /* 0x029C town_item_list, up to 20 entries plus a terminator slot */
-    TownSlotSnapshot item_monsters[20]; /* 0x02F0 */
-    DungeonItemEntry town_monster_entries[64]; /* 0x0980 */
-    TownSlotSnapshot town_monsters[64]; /* 0x0A80 monster hut records */
-    DungeonItemEntry storage_items[64];      /* 0x1F80 stored item entries: find_stored_item scans them, collect_enabled_entry_pointers lists them */
+    DungeonItemEntry *item_list[CARRIED_ITEM_COUNT + 1]; /* 0x029C town_item_list, up to 20 entries plus a terminator slot */
+    TownSlotSnapshot item_monsters[FAMILIAR_RECORD_COUNT]; /* 0x02F0 */
+    DungeonItemEntry town_monster_entries[TOWN_MONSTER_COUNT]; /* 0x0980 */
+    TownSlotSnapshot town_monsters[TOWN_MONSTER_COUNT]; /* 0x0A80 monster hut records */
+    DungeonItemEntry storage_items[64];      /* 0x1F80 stored item entries: find_stored_item scans them, collect_storage_item_pointers lists them */
     ActionLogHeader saved_log_header;   /* 0x2080 */
     s32 ending_requested;         /* 0x208C set on floor 40 while resident bit 0xA2 (F_end_ending) is clear */
     s32 dungeon_mode_state;       /* 0x2090 */
@@ -152,11 +157,11 @@ typedef struct GameState {
     u16 unk_20A4;
     u8 unk_20A6[0xEE];
     FloorCarry carry;             /* 0x2194 */
-    u32 town_money;               /* 0x2D5C capped at one billion; every price test compares it unsigned */
+    u32 town_money;               /* 0x2D5C the money brought back from the tower is added with a cap of one billion; every price test compares it unsigned */
     u32 deepest_floor;            /* 0x2D60 */
     u8 unk_2D64[4];
     u32 unk_2D68;                 /* an amount the town compares with 10000 and 20000 */
-    u8 carry_player_FA[2];        /* 0x2D6C copy of player +0xFA..+0xFB */
+    u8 familiar_slot_state[2];        /* 0x2D6C copy of player +0xFA..+0xFB */
     u8 message_speed;             /* 0x2D6E */
     u8 pad_2D6F;
     u32 event_flags[0x104];       /* 0x2D70 resident flag bitmap; script ids reach 5327 (word 166), the rest is an upper bound */
@@ -175,7 +180,7 @@ typedef struct GameState {
     s16 tako_best_score;          /* 0x35BE */
     s16 snowball_best_score;      /* 0x35C0 */
     s16 gym_high_score;           /* 0x35C2 */
-    SpeakerSoundEntry speaker_sounds[17]; /* 0x35C4 query count and per-speaker sound selection */
+    SpeakerSoundEntry speaker_resource_states[17]; /* 0x35C4 query count and per-speaker sound selection */
     u8 recent_building_ids[2][2];    /* 0x3608: [0] the two finished last, [1] the two ordered last; homes and huts are not entered */
     u8 unk_360C[4];               /* 0x360C */
     u8 ghosh_counter_high;        /* 0x3610 */
@@ -193,7 +198,7 @@ typedef struct GameState {
     ActionLog log;                /* 0x3710, its entries from 0x3720 */
     u8 item_mark_bits[0x13][8];   /* 0x5720 one bit per item of each item category group (item flag 0x400) */
     u8 unk_57B8[8];
-    TextRecord text_records[64];  /* 0x57C0 */
+    TextRecord text_records[TEXT_RECORD_COUNT];  /* 0x57C0 */
     s32 text_record_next;         /* 0x5C80 wraps at 64 */
 } GameState;                                      /* 0x5C84 */
 

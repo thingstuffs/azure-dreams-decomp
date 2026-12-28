@@ -15,7 +15,7 @@ CommandSlot *card_boot_build_four_layout_command_groups(CommandSlot *buffer, Car
     CommandSlot *slot;
 
     slot = buffer;
-    memcpy(ids, card_frame_pair_record_values, sizeof(ids));
+    memcpy(ids, card_dialog_frame_flags, sizeof(ids));
     i = layout->layout_index * 4;
     width = card_dev_dialog_layouts[i] * 12;
     height = card_dev_dialog_layouts[i + 1] * 17;
@@ -33,7 +33,7 @@ CommandSlot *card_boot_build_four_layout_command_groups(CommandSlot *buffer, Car
         outer_height = height + 10;
         outer_height &= 0xFFFF;
         slot->color.height = outer_height >> 1;
-        slot->color.code = 0x48;
+        slot->color.code = GPU_LINE_F3;
         slot->color.color = 0x101010;
         slot->color.flags = ids[i];
         slot++;

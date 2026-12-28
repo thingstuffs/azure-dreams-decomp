@@ -21,7 +21,7 @@ void draw_shaded_quad_ring(SpriteFrameState *sprite, ObjectPosition *position)
 
     angle_sum = 0;
     scratch = LINKED_SPRITE_SCRATCH;
-    ring_segment_count = ring_segment_counts[find_target_index_in_list()];
+    ring_segment_count = ring_segment_counts[get_monster_hut_size_index()];
     draw_buffer = g_game_work.draw_buffer;
     scratch->ordering_table = &draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     update_projected_effect_points(scratch, 0, position, sprite);

@@ -11,13 +11,14 @@
 #include "dungeon/actor/awareness.h"
 
 
-/* Updates the default or linked state and dispatches action (3, 6). */
+/* Finds the actor's room again and updates whether it notices the player; for the player, or without an actor, finds
+ * the player's room and updates the notice of all actors. */
 void refresh_actor_proximity_state(ActorRecord *actor) {
-    if ((actor == 0) || (actor->species == 0)) {
+    if ((actor == 0) || (actor->creature.species == 0)) {
         SpriteFrameState *state = &reference_tile_object;
 
         state->room_index = find_active_rect_containing_point(state->tile_x, state->tile_y);
-        update_all_actor_proximity_flags(3, 6);
+        update_actors_player_awareness(3, 6);
         return;
     } else {
         SpriteFrameState *state = NODE_HEADER(actor)->sprite;

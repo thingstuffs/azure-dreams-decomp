@@ -14,7 +14,8 @@
 #include "shared/actor_status_flags.h"
 #include "shared/audio_commands.h"
 
-/* Use or equip the item in the given slot: build the result message for the outcome, or fall through to the failure path. */
+/* Ask to call out or recall the familiar of a collar: return 1, mostly with the reason shown, if refused, else start
+ * the change and return 0. */
 s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *position, SpriteFrameState *display, DungeonItemEntry *item, s32 slot) {
     PlayerRecord *player = actor_arg;
     s16 out_a;
@@ -26,18 +27,18 @@ s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *
     void *call_result;
     void *hdr;
 
-    player->actor.action_param = slot;
+    player->actor.creature.action_param = slot;
     if (reject_forbidden_familiar_recall(0) == 0) {
         if (player->familiar_slot_state[(s16)slot] == 2) {
             display_formatted_context_message(dungeon_familiar_collar_holder_blocks_takeout_message);
             return 1;
         }
-        if (player->familiar_items[player->actor.action_param] == item) {
-            if (!(player->actor.tail.player.familiars[player->actor.action_param]->flags1C & ACTOR_PLAYER_AWARE)) {
+        if (player->familiar_items[player->actor.creature.action_param] == item) {
+            if (!(player->actor.tail.player.familiars[player->actor.creature.action_param]->creature.state_flags & ACTOR_PLAYER_AWARE)) {
                 /* Format the selected outcome, then terminate the message. */
                 msg = get_unused_text_buffer();
                 text = expand_text_control_codes(dungeon_familiar_lost_request_first_lead_message, msg);
-                if (player->actor.action_param != 0) {
+                if (player->actor.creature.action_param != 0) {
                     hdr = dungeon_familiar_blue_collar_label_message;
                 } else {
                     hdr = dungeon_familiar_red_collar_label_message;
@@ -50,7 +51,7 @@ s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *
                 clear_player_linked_action_flags();
                 selected_item_record_alias.subject.item = NULL;
                 begin_familiar_deployment_change(&player->actor, position, display, 0, 0);
-                player->actor.target = NULL;
+                player->actor.creature.target = NULL;
             }
         } else {
             kind = check_familiar_deployment_placement(player, position, display, &out_a, &out_b, item);

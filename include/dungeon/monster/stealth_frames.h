@@ -4,6 +4,6 @@
 
 #include "common.h"
 
-extern u8 stealth_frame_set[ ];
+extern u8 stealth_direction_frames[ ];
 
 #endif

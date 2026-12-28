@@ -4,7 +4,7 @@
 #include "town/devkit/state.h"
 
 /* Read the selected row value and process entry 3 before returning it. */
-s32 read_flag_row_report(void) {
+s32 get_shop_row_entry_three_value_and_report(void) {
     s32 row_index;
     s32 row_value;
 

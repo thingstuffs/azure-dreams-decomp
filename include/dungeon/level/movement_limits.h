@@ -1,9 +1,9 @@
 #ifndef DUNGEON_LEVEL_MOVEMENT_LIMITS_H
 #define DUNGEON_LEVEL_MOVEMENT_LIMITS_H
 
-/* Results of check_movement_clearance_and_height. Heights grow downwards.
- * check_directional_move_and_terrain returns only three of the values: MOVE_BLOCKED, 1 for a tile that can be entered at any
- * height, and -1 for a tile that is occupied, off the map or without a floor. */
+/* Results of check_movement_clearance_and_height. Heights grow downwards. check_directional_move_and_terrain returns
+ * only three of the values: MOVE_BLOCKED, 1 for a free tile with a floor at or below height - height_offset, and -1 for
+ * a tile that is occupied, off the map or without a floor. */
 enum MovementCheck {
     MOVE_OCCUPIED = -1, /* another actor stands on the tile */
     MOVE_BLOCKED = 0, /* wall, closed diagonal corner, blocked or Holy Beam tile, Holy Beam room, or no floor */
@@ -16,12 +16,12 @@ enum MovementCheck {
 enum StepCheck {
     STEP_BLOCKED = -2, /* closed diagonal corner, blocked tile or no floor: the player pushes against it */
     STEP_OCCUPIED = -1, /* another actor stands on the tile, the player pushes too; a familiar that can still act in this turn does not count */
-    STEP_NONE = 0, /* off the map, or a tile only for hovering actors */
+    STEP_NONE = 0, /* no face on the tile, or a tile only for hovering actors */
     STEP_LEVEL = 1, /* free, same height */
     STEP_DOWN = 2, /* free, the floor there is lower */
     STEP_UP = 3, /* free, the floor there is higher */
     STEP_DROP = 4, /* free, more than two height steps lower: no fast walking over the edge */
-    STEP_FROG_HOP = 5 /* set by the frog's step itself: it hops onto every tile but down a drop */
+    STEP_FROG_HOP = 5 /* set by the frog's step itself: it hops onto any free tile but a drop, unless the log is being restored or it runs (circle button, when allowed) */
 };
 
 #define TILE_SHIFT 6 /* a tile number shifted left by it is the world position of the tile's low edge; shifted right, a world position is a tile number */

@@ -13,7 +13,7 @@ void sound_free_sequence_slot(s32 slot_id)
     audio_reset_sequence_tracks_and_channels();
     slot_index = slot_id;
 
-    audio_sequence_slots[slot_index].sequence_id = -1;
+    audio_sequence_slots[slot_index].bank_slot = -1;
     audio_sequence_slots[slot_index].state = SEQUENCE_SLOT_FREE;
     audio_sequence_slots[slot_index].right_gain = 0x7F;
     audio_sequence_slots[slot_index].left_gain = 0x7F;

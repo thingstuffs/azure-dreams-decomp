@@ -66,7 +66,7 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
         set_message_mode(2);
         call_message_mode_handler();
         if (player->familiar_command_from_menu == 0) {
-            if (GAME_STATE->carry_player_FA[1] == 0) {
+            if (GAME_STATE->familiar_slot_state[1] == 0) {
                 submit_script_with_registered_context(dungeon_familiar_command_directional_button_message);
             } else {
                 submit_script_with_registered_context(dungeon_familiar_command_collar_buttons_label_message);
@@ -77,19 +77,19 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
         player->actor.action_phase++;
     /* fallthrough */
     case FAMILIAR_COMMAND_INPUT:
-        selection_code = resolve_player_input_facing(player->actor.action_count, &player->actor.action_work.player.input_flags, &player->selected_familiar->facing);
+        selection_code = resolve_player_input_facing(player->actor.action_count, &player->actor.action_work.player.input_flags, &player->selected_familiar->creature.facing);
         if (selection_code != 0xFFF) {
-            player->selected_familiar->facing = selection_code;
+            player->selected_familiar->creature.facing = selection_code;
             append_packed_action_record(actor, LOG_ACTION_FAMILIAR_FACING, player->selected_familiar == player->actor.tail.player.familiars[1],
                 (selection_code >> DIRECTION_SHIFT) & DIRECTION_MASK);
         }
         if (player->familiar_command_from_menu == 0) {
             selection_data = player->selected_familiar;
             if (selection_data != NULL && (dungeon_state->pressed_buttons & PAD_SQUARE)) {
-                if ((reject_forbidden_familiar_recall(0) == 0) && !(actor->flags1C & ACTOR_CARRYING)) {
+                if ((reject_forbidden_familiar_recall(0) == 0) && !(actor->creature.state_flags & ACTOR_CARRYING)) {
                     s32 tail_flags;
 
-                    actor->action_param = player->selected_familiar != player->actor.tail.player.familiars[0];
+                    actor->creature.action_param = player->selected_familiar != player->actor.tail.player.familiars[0];
                     selected_item_record_alias.subject.item = 0;
                     if (check_familiar_deployment_placement(player, position, sprite, &action_id, &action_arg,
                             selected_item_record_alias.subject.item) != 0) {
@@ -108,10 +108,10 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
             } else {
                 if (selection_data != NULL) {
                     if (dungeon_state->pressed_buttons & PAD_TRIANGLE) {
-                        select_nearby_target_and_initialize_slot(NODE_HEADER(selection_data), NODE_HEADER(selection_data)->position, CAMERA_FOLLOW_FRAMES,
+                        start_camera_tracking_if_near(NODE_HEADER(selection_data), NODE_HEADER(selection_data)->position, CAMERA_FOLLOW_FRAMES,
                             *camera_depth_target);
                         slot_index = player->selected_familiar != player->actor.tail.player.familiars[0];
-                        actor->action_param = slot_index;
+                        actor->creature.action_param = slot_index;
                         dungeon_menu_action_state.argument = slot_index;
                         begin_player_menu_action(&player->actor, position, sprite, create_linked_actor_submenu);
                         selected_item_record_alias.subject.item = 0;
@@ -122,7 +122,7 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
                     }
                     if (dungeon_state->pressed_buttons & PAD_CIRCLE) {
                         slot_index = player->selected_familiar != player->actor.tail.player.familiars[0];
-                        actor->action_param = slot_index;
+                        actor->creature.action_param = slot_index;
                         dungeon_menu_action_state.argument = slot_index;
                         begin_player_menu_action(&player->actor, position, sprite, open_party_submenu);
                         selected_item_record_alias.subject.item = 0;
@@ -132,10 +132,10 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
                         return;
                     }
                     if (dungeon_state->pressed_buttons & PAD_CROSS) {
-                        select_nearby_target_and_initialize_slot(NODE_HEADER(selection_data), NODE_HEADER(selection_data)->position, CAMERA_FOLLOW_FRAMES,
+                        start_camera_tracking_if_near(NODE_HEADER(selection_data), NODE_HEADER(selection_data)->position, CAMERA_FOLLOW_FRAMES,
                             *camera_depth_target);
                         slot_index = player->selected_familiar != player->actor.tail.player.familiars[0];
-                        actor->action_param = slot_index;
+                        actor->creature.action_param = slot_index;
                         dungeon_menu_action_state.argument = slot_index;
                         begin_player_menu_action(&player->actor, position, sprite, create_animated_selection_menu_owner);
                         selected_item_record_alias.subject.item = 0;
@@ -156,7 +156,7 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
                         }
                         candidate = *candidate_slot;
                         if ((candidate != NULL) && (player->selected_familiar != candidate)) {
-                            candidate_flags = candidate->flags1C;
+                            candidate_flags = candidate->creature.state_flags;
                             if (candidate_flags & ACTOR_PLAYER_AWARE) {
                                 if (!(candidate_flags & ACTOR_LIFTED)) {
                                     player->selected_familiar = candidate;
@@ -174,21 +174,21 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
             }
         } else {
             preview = player->selected_familiar;
-            update_selection_tile_markers(preview, preview->action_flags);
+            update_selection_tile_markers(preview, preview->creature.action_flags);
             if (dungeon_state->pressed_buttons & (PAD_CIRCLE | PAD_CROSS)) {
                 PlayerActionHandler callback;
 
                 if (dungeon_state->pressed_buttons & PAD_CIRCLE) {
                     play_sound_if_enabled(AUDIO_CANCEL);
                     selection = player->selected_familiar;
-                    selection->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+                    selection->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                 } else {
                     play_sound_if_enabled(AUDIO_MENU_CONFIRM);
                 }
                 player->selected_familiar = NULL;
                 enqueue_script_message_command();
                 dungeon_floor_flags &= ~FLOOR_MAP_VIEW_HIDDEN;
-                if (actor->flags1C & ACTOR_CARRYING) {
+                if (actor->creature.state_flags & ACTOR_CARRYING) {
                     callback = handle_carrying_player_input;
                 } else {
                     callback = handle_player_input;
@@ -203,7 +203,7 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
         player->wait_object = NULL;
         enqueue_script_message_command();
         dungeon_floor_flags &= ~FLOOR_MAP_VIEW_HIDDEN;
-        if (actor->flags1C & ACTOR_CARRYING) {
+        if (actor->creature.state_flags & ACTOR_CARRYING) {
             callback_2 = handle_carrying_player_input;
         } else {
             callback_2 = handle_player_input;

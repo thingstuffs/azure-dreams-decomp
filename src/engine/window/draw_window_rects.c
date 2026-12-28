@@ -34,7 +34,7 @@ void draw_window_rects(DRAW_DESC *desc) {
 
     owner = desc->render.model;
     textured = &desc->textured;
-    solid = &desc->solid;
+    solid = &desc->gradient;
     displays = &g_game_work.draw_buffer;
 
     vertices[0].vx = vertices[2].vx = textured->origin.x;

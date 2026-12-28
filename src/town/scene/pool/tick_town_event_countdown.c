@@ -6,7 +6,7 @@
 #include "town/scene.h"
 #include "town/player/state.h"
 
-/* Decrement the countdown and invoke handler 0x5FF when it reaches zero. */
+/* Count the event entry's event_countdown down and set F_sbs13_pad06 when its low byte reaches zero. */
 void tick_town_event_countdown(void) {
     TownProgressEntry *countdown_record;
 

@@ -4,8 +4,8 @@
 #include "slus.h"
 
 /*
- * Clears the words referenced by the three-, four-, and ten-entry pointer tables, calling
- * noop_release_notification for the first three entries.
+ * Clears the draw commands of slot details entries 4 to 20, passing those of entries 4 to 6 to
+ * noop_release_notification first.
  */
 void card_boot_clear_slot_words(CardBootSlotDetails *panel) {
     s32 slot_index;

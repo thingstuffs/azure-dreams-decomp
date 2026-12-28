@@ -35,7 +35,7 @@ void rebuild_label_glyphs(ItemMenuPart **parts, char *text) {
     parts[3]->handler = func_8004DC14(text, 0);
 }
 
-/* Moves menu selection with left or right buttons and held-button repeat, then updates the cursor object. */
+/* Moves the text cursor back with L1 and forward with R1, repeating while held and wrapping at the ends. */
 void update_menu_selection_from_input(TextEditorChild *menu) {
     s32 direction = 0;
     s32 buttons;
@@ -75,10 +75,7 @@ void update_menu_selection_from_input(TextEditorChild *menu) {
     }
 }
 
-/*
- * Moves the selection backward through the item count and applies the resulting index to the
- * linked entry offset.
- */
+/* Moves the text editor's selection back by one, wrapping around, and places the cursor there. */
 void move_text_editor_selection_back(ObjectNodeHeader *node) {
     s32 updated_value;
     TextEditorChild *state;
@@ -89,10 +86,7 @@ void move_text_editor_selection_back(ObjectNodeHeader *node) {
     position_text_editor_cursor(state->parts, updated_value);
 }
 
-/*
- * Clears the text buffer using the indexed pair limit, rebinds the entry address, and resets both
- * selection and linked entry offset to zero.
- */
+/* Clears the edited text, rebuilds its glyphs, and moves the selection and the cursor back to the first character. */
 void clear_object_buffer_and_state(ObjectNodeHeader *objectAddress)
 {
     TextEditorChild *objectState;
@@ -106,8 +100,8 @@ void clear_object_buffer_and_state(ObjectNodeHeader *objectAddress)
 }
 
 /*
- * Writes a character pair at the current selection, rebinds the entry address, and advances the
- * selection and linked entry offset.
+ * Writes a character pair into the text at the cursor, rebuilds the label and moves the cursor one place on, wrapping
+ * at the limit.
  */
 void write_text_and_advance_selection(ObjectNodeHeader *node, char *text) {
     s32 updatedValue;
@@ -121,10 +115,7 @@ void write_text_and_advance_selection(ObjectNodeHeader *node, char *text) {
     position_text_editor_cursor(state->parts, updatedValue);
 }
 
-/*
- * Clears the text buffer using the indexed pair limit, copies the supplied string, and rebinds the
- * current entry address.
- */
+/* Replaces the edited text with the given string and rebuilds the label that shows it. */
 void copy_string_to_object_buffer(ObjectNodeHeader *object, char *source) {
     TextEditorChild *textData = NODE_BODY(object);
 
@@ -152,12 +143,13 @@ void step_menu_open_animation(TextEditorChild *step) {
     update_menu_selection_from_input(step);
 }
 
-/* Initializes a selection sprite descriptor, choosing its width from the variant and setting its end bit. */
+/* Builds the one flat quad of the text editor's variant marker, wider unless the variant is 1, and ends the command
+ * list there. */
 ColorCommand *initialize_variant_packet(ColorCommand *packet, s32 variant) {
     s32 payload;
 
     packet->code = GPU_POLY_F4;
-    payload = text_editor_packet_payload;
+    payload = text_editor_variant_marker_color;
     packet->x = -0x21;
     packet->y = 5;
     packet->color = payload;
@@ -193,7 +185,8 @@ struct ItemMenuPart *build_menu_selection_chain(struct ItemMenuPart **parts) {
     return build_reverse_indexed_chain(parts, menu_selection_chain_indices, 4);
 }
 
-/* Copies default display records into a selection widget and sets its position, depth, and flags. */
+/* Sets up a selection widget's display block and vector from the defaults, placed for the text editor and with no
+ * height yet, and clears its draw commands. */
 void copy_display_defaults_to_menu_parts(void *unused, MenuPartsDrawRoot *owner, MenuDisplayBlock *patch_data,
                    StorageVector *aux_data) {
     MenuDisplayBlock *patch_defaults = &display_block_defaults;
@@ -218,14 +211,14 @@ void copy_display_defaults_to_menu_parts(void *unused, MenuPartsDrawRoot *owner,
     owner->block->fields.y = -112;
     owner->block->fields.depth = 0x200;
     owner->block->fields.scale_y = 0;
-    owner->block->fields.mode = 4;
+    owner->block->fields.order = 4;
 }
 
 /*
  * Binds the indexed window record list and the two embedded markers to parts 0-2, resets the cursor
  * offset, and gives part 3 the text's glyphs at 0x68, 0x88.
  */
-void initialize_object_destination_fields(TextEditorChild *child, ItemMenuPart **parts)
+void initialize_text_editor_display_parts(TextEditorChild *child, ItemMenuPart **parts)
 {
     parts[0]->handler = text_editor_window_record_lists[child->list_index];
     parts[1]->handler = &child->selection_marker;
@@ -237,7 +230,7 @@ void initialize_object_destination_fields(TextEditorChild *child, ItemMenuPart *
 }
 
 /* Stores the selected type and values, initializes both descriptors, and starts the opening animation. */
-void initialize_selection_child_type(TextEditorChild *child, ObjectNodeHeader *parent, s32 type_code, char *text) {
+void initialize_text_editor_child(TextEditorChild *child, ObjectNodeHeader *parent, s32 type_code, char *text) {
     s32 isType13;
 
     child->item_category = type_code;
@@ -255,13 +248,13 @@ void initialize_selection_child_type(TextEditorChild *child, ObjectNodeHeader *p
  * destination fields.
  */
 void initialize_selection_child_state(TextEditorChild *child, ObjectNodeHeader *parent, s32 type, char *text) {
-    initialize_selection_child_type(child, parent, type, text);
+    initialize_text_editor_child(child, parent, type, text);
     copy_display_defaults_to_menu_parts(child, &child->display, &child->block, &child->vector);
-    initialize_object_destination_fields(child, child->parts);
+    initialize_text_editor_display_parts(child, child->parts);
 }
 
 /* Allocates four widget entries and links each to the object's copied default display vector. */
-s32 allocate_menu_part_handle(TextEditorChild *child)
+s32 allocate_text_editor_parts(TextEditorChild *child)
 {
     DisplayPositionWords *initial_pos;
     s32 success = 0;
@@ -285,7 +278,7 @@ ObjectNodeHeader *create_selection_child_object(ObjectNodeHeader *parent_object,
     object = allocate_flagged_object_node(0);
     state = NODE_BODY(object);
     if (object != 0) {
-        if (allocate_menu_part_handle(state) != 0) {
+        if (allocate_text_editor_parts(state) != 0) {
             object->sprite = &state->display;
             state->display.next = build_menu_selection_chain(state->parts);
             initialize_selection_child_state(state, parent_object, type_code, text);
@@ -328,8 +321,8 @@ void remove_selection_child_object(ObjectNodeHeader *object)
     }
 }
 
-/* Returns one only for a nonnull object whose word at offset 0x28 is zero. */
-u32 has_available_object(ObjectNodeHeader *object) {
+/* Returns 1 if the node exists and its text editor's selection is 0, else 0. */
+u32 is_text_editor_cursor_at_start(ObjectNodeHeader *object) {
     if (object != 0) {
         TextEditorChild *child = NODE_BODY(object);
 

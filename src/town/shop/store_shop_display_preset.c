@@ -5,7 +5,7 @@
 #include "town/shop/display_preset_data.h"
 
 /* Store the table index and its two byte values in the object. */
-void store_shop_display_preset(ItemMenuInputObject *menu, s32 index) {
+void set_item_move_source_and_destination(ItemMenuInputObject *menu, s32 index) {
     menu->preset = index;
     menu->source_index = shop_display_presets[index][0];
     menu->destination_index = shop_display_presets[index][1];

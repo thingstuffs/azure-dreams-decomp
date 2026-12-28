@@ -8,11 +8,11 @@
 
 
 /* Create an object, copy its two records, and initialize rendering state. */
-void old_wheel_create_bouncing_pickup(BouncingScoreBody *source_data, ObjectPosition *source_motion)
+void old_wheel_create_bouncing_pickup(BettingCoin *source_data, ObjectPosition *source_motion)
 {
     ObjectNodeHeader *object;
     ObjectNodeHeader *allocated;
-    BouncingScoreBody *payload;
+    BettingCoin *payload;
     SpriteFrameState *part;
     const u8 *interaction_script;
 
@@ -33,6 +33,6 @@ void old_wheel_create_bouncing_pickup(BouncingScoreBody *source_data, ObjectPosi
         part->color.word = COLOR_NEUTRAL;
         part->flags |= SPRITE_HIDDEN;
         payload->interaction_script = interaction_script;
-        func_8023FA58(payload->work, object->position, score_sprite_bounds);
+        func_8023FA58(&payload->scene, object->position, old_wheel_pickup_bounds);
     }
 }

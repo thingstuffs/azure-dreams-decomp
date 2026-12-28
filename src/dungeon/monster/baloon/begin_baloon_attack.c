@@ -21,20 +21,20 @@ typedef struct Ent Ent;
  * and prepares damage.
  */
 void begin_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
-    entity->movement_queue_state &= PATH_LENGTH_MASK;
+    entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(entity) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(entity), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(entity) == 0) {
             body->action_callback.handler = 0;
             body->action_id = ACTOR_STATE_ATTACK;
             body->action_phase = 0;
-            entity->pending_turn_updates--;
+            entity->creature.pending_turn_updates--;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            entity->flags1C &= ~ACTOR_HOVERING;
-            SELECT_VIEW_FRAMES(sprite, baloon_attack_frames, entity->facing);
-            prepare_directional_attack(entity, sprite, entity->facing, 1, 0);
-            entity->accuracy = ACCURACY_NORMAL;
-            entity->attack_bonus = 0;
+            entity->creature.state_flags &= ~ACTOR_HOVERING;
+            SELECT_VIEW_FRAMES(sprite, baloon_attack_frames, entity->creature.facing);
+            prepare_directional_attack(entity, sprite, entity->creature.facing, 1, 0);
+            entity->creature.accuracy = ACCURACY_NORMAL;
+            entity->creature.attack_bonus = 0;
         }
     }
 }

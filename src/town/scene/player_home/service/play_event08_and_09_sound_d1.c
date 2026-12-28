@@ -2,6 +2,6 @@
 #include "shared/town_root.h"
 #include "town/scene/service.h"
 
-void play_event08_and_09_sound_d1(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
+void start_slow_event08_and_09_sequence_fade(void) {
     town_scene_root->services->play_sound(0xD1);
 }

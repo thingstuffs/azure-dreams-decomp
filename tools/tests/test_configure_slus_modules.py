@@ -11,6 +11,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 CONFIGURE = REPO / "tools/build/configure.py"
 TOOLS = REPO / "tools/build"
+VIEW, PINNED = REPO / "build_slus/build.ninja", REPO / "ledger/splits/slus.build.ninja"
 MEMBER_STEMS = ("konami_runtime_w_8003C634", "konami_runtime_w_8003C758",
                 "konami_runtime_w_8003C920")
 
@@ -123,9 +124,10 @@ class ConfigureSlusModulesTest(unittest.TestCase):
             self.assertIn(message, result.stderr)
             target.with_suffix(target.suffix + ".hidden").rename(target)
 
-    @unittest.skipUnless((REPO / "build_slus/build.ninja").is_file(), "pinned SLUS build unavailable")
+    @unittest.skipUnless(VIEW.is_file() and VIEW.read_bytes() == PINNED.read_bytes(), "a build_slus/ of this tree is not here")
     def test_current_manifest_matches_pinned_ninja_byte_for_byte(self):
-        pinned = REPO / "build_slus"
+        # build_slus/ is generated and lies there from the last configure, which may have been one of another tree
+        pinned = VIEW.parent
         other = Path(tempfile.mkdtemp(prefix="configure_slus_identity_"))
         self.addCleanup(shutil.rmtree, other)
         for name in ("src", "raw", "asm", "assets", "config", "include"):
@@ -133,7 +135,7 @@ class ConfigureSlusModulesTest(unittest.TestCase):
         (other / "tools").symlink_to(TOOLS, target_is_directory=True)
         subprocess.run(("python3", "tools/configure.py"), cwd=other,
                        capture_output=True, text=True, check=True)
-        self.assertEqual((other / "build.ninja").read_bytes(), (pinned / "build.ninja").read_bytes())
+        self.assertEqual((other / "build.ninja").read_bytes(), PINNED.read_bytes())
 
 
 if __name__ == "__main__":

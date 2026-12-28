@@ -40,7 +40,7 @@
 | Which compiled piece stands where | [Link lists and byte maps](LINK_LISTS.md), [link graph](../tools/link/README.md) |
 | Files that hold several rows | [Modules, partitions and placements](MODULES.md) |
 | Why the monster banks repeat the same routines | [Common text of the monster banks](MONSTER_BANKS.md) |
-| Every byte of the disc | [Disc census](evidence/physical_coverage.md), [ownership check](CLOSURE.md), [census tools](../tools/census/README.md) |
+| Every byte of the five game files | [Disc census](evidence/physical_coverage.md), [ownership check](CLOSURE.md), [census tools](../tools/census/README.md) |
 | The compressed menu program | [Decoded images](DECODED_IMAGES.md) |
 | Sony's assembler | [Psy-Q](TOOLCHAIN_PSYQ.md) |
 | Prototypes and headers | [Prototype register](../tools/proto/README.md), [header tools](../tools/headers/README.md), [cast routes](../tools/typing/cast_routes/README.md) |

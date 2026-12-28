@@ -24,7 +24,8 @@ struct DungeonItemEntry;
 #include "shared/actor_property_flags.h"
 
 
-/* Applies data to an entity and handles the resulting update or fallback. */
+/* Uses the item that fixes a monster's appearance: a monster carrying nothing keeps it and gains that talent, else it
+ * is dropped. */
 s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *item, s16 mode) {
     s16 stored;
     void *call_entity;
@@ -33,40 +34,40 @@ s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *item, s
     void *text_cursor;
 
     stored = 0;
-    if (entity == dungeon_actor_ring_anchor) {
+    if (entity == dungeon_player_actor) {
         ((PlayerRecord *)entity)->pending_item_action = item;
-        begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
+        begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
 
     if ((u32)entity < KSEG1_BASE) {
-        display_item_status_message(entity, item, mode);
+        show_item_feeding_or_hit_message(entity, item, mode);
         /*
          * BUG: Frog species 0x2E passes this restriction even when the saved species is Hikewne. Ovum can then
          * make that Hikewne survive fusion despite its normal absorption rule.
          * Found and documented by the Azure Dreams community
          * (adrando.com/guide/bugs.html).
          */
-        if (entity->species >= MONSTER_KEWNE) {
-            if (!(entity->status_flags & TALENT_KEEPS_APPEARANCE)) {
-                if (entity->carried_item.kind == 0) {
+        if (entity->creature.species >= MONSTER_KEWNE) {
+            if (!(entity->creature.talent_flags & TALENT_KEEPS_APPEARANCE)) {
+                if (entity->creature.carried_item.kind == 0) {
                     if (feed_actor_restore_mp(entity,
-                            (entity_action_selectors[entity->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
+                            (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
                             0) == 0) {
                         place_actor_item(entity, item);
                         return 1;
                     }
                     /* BYTES: Copy the complete carried item as a word before setting its fields. */
-                    *(s32 *)&entity->carried_item = *(s32 *)item;
-                    entity->carried_item.subtype = item->subtype;
-                    entity->carried_item.kind = item->kind;
-                    entity->carried_item.amount = item->amount;
-                    entity->carried_item.flags = item->flags;
-                    entity->status_flags |= TALENT_KEEPS_APPEARANCE;
+                    *(s32 *)&entity->creature.carried_item = *(s32 *)item;
+                    entity->creature.carried_item.subtype = item->subtype;
+                    entity->creature.carried_item.kind = item->kind;
+                    entity->creature.carried_item.amount = item->amount;
+                    entity->creature.carried_item.flags = item->flags;
+                    entity->creature.talent_flags |= TALENT_KEEPS_APPEARANCE;
                     create_colored_effect_with_event(NODE_HEADER(entity), 0x20A0A0, 0x702);
                     stored = 1;
-                    if (entity->flags14 & ACTOR_PARTY_MEMBER) {
-                        adjust_source_value_and_finalize(entity, fusion_appearance_fix_message);
+                    if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
+                        display_message_after_actor_name(entity, fusion_appearance_fix_message);
                     }
                 }
             }
@@ -75,9 +76,9 @@ s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *item, s
 
     new_context = stored;
     if (new_context == 0 &&
-        ((entity->species < MONSTER_KEWNE) ||
-         (entity->status_flags & TALENT_KEEPS_APPEARANCE) ||
-         (entity->carried_item.kind != 0))) {
+        ((entity->creature.species < MONSTER_KEWNE) ||
+         (entity->creature.talent_flags & TALENT_KEEPS_APPEARANCE) ||
+         (entity->creature.carried_item.kind != 0))) {
         text_cursor = get_unused_text_buffer();
         call_entity = entity;
         context_arg = text_cursor;

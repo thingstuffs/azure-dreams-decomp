@@ -56,7 +56,7 @@ void update_burning_blade_spell(TimedModelTintSpellBody *effect, ObjectPosition 
         upload_rect.words[0] = RECT_WORD(0x360, 0x100);
         draw_textured_ellipse(directional_actor_effect_ellipse_parameters, &upload_rect, 1, 0);
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = directional_effect_sprite_data;
-        create_timed_model_effect(NODE_HEADER(effect->spell.caster), effect->spell.context, 0, 0);
+        create_arcing_sprite_with_trail(NODE_HEADER(effect->spell.caster), effect->spell.context, 0, 0);
         effect->spell.phase++;
     /* fallthrough */
     case SPIRAL_DARKENING_WAIT_RELEASE:
@@ -72,7 +72,7 @@ void update_burning_blade_spell(TimedModelTintSpellBody *effect, ObjectPosition 
         actor_state->tail.player.attack_spell_variant = effect->spell.variant;
         actor_state = *actor_slot;
         spiral_effect_stop_flag = 0;
-        actor_param = actor_state->facing; effect->spell.phase++;
+        actor_param = actor_state->creature.facing; effect->spell.phase++;
         effect->facing = actor_param;
         break;
     case SPIRAL_DARKENING_DELAY:
@@ -86,14 +86,14 @@ void update_burning_blade_spell(TimedModelTintSpellBody *effect, ObjectPosition 
         model_owner = primary_actor_record;
         effect->countdown = 0x20;
         create_spiral_spawner(NODE_HEADER(effect), effect->facing, effect->spell.variant,
-            model_owner->target);
+            model_owner->creature.target);
         effect->spell.phase++;
         break;
     case SPIRAL_DARKENING_DARKEN_TARGET:
-        model = primary_actor_record->target;
+        model = primary_actor_record->creature.target;
         if (model != 0) {
             model_colors = NODE_HEADER(model)->sprite;
-            model->flags1C |= ACTOR_NO_STATUS_TINT;
+            model->creature.state_flags |= ACTOR_NO_STATUS_TINT;
             model_colors->color.c.r -= 4;
             model_colors->color.c.g -= 4;
             model_colors->color.c.b -= 4;
@@ -113,7 +113,7 @@ void update_burning_blade_spell(TimedModelTintSpellBody *effect, ObjectPosition 
                 break;
             }
         }
-        model = dungeon_actor_ring_anchor->target;
+        model = dungeon_player_actor->creature.target;
         if (model != 0) {
             model_colors = NODE_HEADER(model)->sprite;
             model_colors->color.word = COLOR_NEUTRAL;
@@ -121,18 +121,18 @@ void update_burning_blade_spell(TimedModelTintSpellBody *effect, ObjectPosition 
         spiral_effect_stop_flag = 1; effect->spell.phase++;
         break;
     case SPIRAL_DARKENING_WAIT_PARTS:
-        if ((s16)spiral_effect_active_count[0] != 0) {
+        if ((s16)spiral_part_updates[0] != 0) {
             break;
         }
         g_dungeon_status.active_actor = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         NODE_MARK_REMOVE(effect);
     }
-    spiral_effect_active_count[0] = 0;
+    spiral_part_updates[0] = 0;
 }
 
 
-/* Updates a spiraling effect's growth, motion, and fade-out. */
+/* Circles a rising, growing sprite around its center; on the stop signal it flies outward, falls and fades out. */
 void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 velocity_x;
@@ -141,7 +141,7 @@ void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPositi
     u16 scale;
     u8 brightness;
 
-    spiral_effect_active_count[0]++;
+    spiral_part_updates[0]++;
 
     if (spiral_effect_stop_flag != 0 && effect->state < 2) {
         effect->velocity_x =
@@ -261,7 +261,7 @@ void spawn_spiral_effect(ObjectNodeHeader *anchor, s16 angle, s16 unused, ActorR
         coordinate_y = tile_center(origin->tile_y + dir_step_y[direction]);
         position->y.w.i = coordinate_y;
         state->center_y = coordinate_y;
-        state->center_z = position->z.w.i = primary_actor_record->ground_height;
+        state->center_z = position->z.w.i = primary_actor_record->creature.ground_height;
     } else {
         target_position = NODE_HEADER(target)->position;
         state->center_x = position->x.w.i = target_position->x.w.i;
@@ -276,16 +276,17 @@ void spawn_spiral_effect(ObjectNodeHeader *anchor, s16 angle, s16 unused, ActorR
     state->mirrored = mirrored;
 }
 
-/* Processes both modes and sets completion flags on countdown expiry or an override. */
+/* Each update starts two mirrored spirals at the player's target, or on the tile ahead. Removes itself when its time
+ * runs out or the stop flag is set. */
 void update_spiral_spawner(SpiralingEffectObjectBody *effect_state)
 {
     ObjectNodeHeader *object_addr;
-    u16 *counter_base = spiral_effect_active_count;
+    u16 *counter_base = spiral_part_updates;
     object_addr = NODE_HEADER(effect_state);
     spawn_spiral_effect(object_addr, effect_state->facing, effect_state->spell_variant,
-        primary_actor_record->target, (counter_base[0]++, 0));
+        primary_actor_record->creature.target, (counter_base[0]++, 0));
     spawn_spiral_effect(object_addr, effect_state->facing, effect_state->spell_variant,
-        primary_actor_record->target, 1);
+        primary_actor_record->creature.target, 1);
     effect_state->frames_left--;
     if ((effect_state->frames_left < 0) || (spiral_effect_stop_flag != 0)) {
         NODE_MARK_REMOVE(effect_state);
@@ -294,7 +295,7 @@ void update_spiral_spawner(SpiralingEffectObjectBody *effect_state)
 
 
 
-/* Allocate an object and initialize its handler and state fields. */
+/* Creates a spawner of spiral sprites for the target, with the facing and spell variant, set to run for 64 updates. */
 void create_spiral_spawner(ObjectNodeHeader *alloc_arg, s16 value_26, s16 value_30, ActorRecord *target) {
     ObjectNodeHeader *object;
     SpiralingEffectObjectBody *state;

@@ -17,7 +17,7 @@ extern void set_linked_object_and_global_flags(void);
 
 
 /* Update motion, spawn particles, and flash then restore the palette. */
-void update_motion_spawn_particles(EffectPhaseTimer16 *effect, ObjectPosition *motion, SpriteFrameState *sprite_data)
+void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *motion, SpriteFrameState *sprite_data)
 {
     u16 colors[16];
     s32 index;
@@ -78,7 +78,7 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *effect, ObjectPosition *m
         s32 channel_max;
         s32 color_bias;
 
-        StoreImage(pool_palette_rect, colors);
+        StoreImage(&pool_palette_rect, (u32 *)colors);
         DrawSync(0);
 
         index = 15;
@@ -105,7 +105,7 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *effect, ObjectPosition *m
             }
         }
 
-        LoadImage(pool_palette_rect_2, colors);
+        LoadImage(&pool_palette_rect_2, (u32 *)colors);
         DrawSync(0);
         if (effect->timer <= 0) {
             effect->timer = 0x1E;
@@ -121,7 +121,7 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *effect, ObjectPosition *m
             blue = (rand() % 3) * 8 + 0xF;
             colors[index] = (blue << 10) + ((green << 5) - 0x8000) + red;
         }
-        LoadImage(pool_palette_rect_2, colors);
+        LoadImage(&pool_palette_rect_2, (u32 *)colors);
         DrawSync(0);
         if (effect->timer <= 0) {
             effect->timer = 0x20;
@@ -150,7 +150,7 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *effect, ObjectPosition *m
             colors[index] = (blue << 10) + ((green << 5) + color_bias) + red;
             index--;
         } while (index >= 0);
-        LoadImage(pool_palette_rect_2, colors);
+        LoadImage(&pool_palette_rect_2, (u32 *)colors);
         DrawSync(0);
         if (effect->timer <= 0) {
             effect->state++;
@@ -159,7 +159,7 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *effect, ObjectPosition *m
     }
 
     case 5:
-        LoadImage(pool_palette_rect_2, pool_palette_backup);
+        LoadImage(&pool_palette_rect_2, (u32 *)pool_palette_backup);
         DrawSync(0);
         NODE_MARK_REMOVE(effect);
     }

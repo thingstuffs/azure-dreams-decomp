@@ -53,7 +53,7 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
         if (early_callback == dispatch_monster_actions_with_special) {
             early_callback(body, motion, sprite, body);
         } else {
-            body->movement_queue_state &= PATH_LENGTH_MASK;
+            body->creature.movement_queue_state &= PATH_LENGTH_MASK;
         }
         return;
     }
@@ -61,7 +61,7 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
     call_state = body;
     call_motion = motion;
     call_part = sprite;
-    old_mode = body->pending_turn_updates;
+    old_mode = body->creature.pending_turn_updates;
     call_context = body;
     if (refresh_actor_facing_and_lifecycle(call_state, call_motion, call_part, call_context) != 0) {
         return;
@@ -73,7 +73,7 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
     }
     stealth_callbacks[body->action_id](body, motion, sprite, body);
 
-    if (old_mode != body->pending_turn_updates) {
+    if (old_mode != body->creature.pending_turn_updates) {
         try_move_actor_to_valid_position(body, motion, sprite, body);
     }
 
@@ -99,12 +99,12 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
 
     part_flags = sprite->flags;
     if (!(part_flags & SPRITE_OFFSCREEN)) {
-        view_direction = (g_game_work.view.camera_rotation.parts.viewAngle + state_alias->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        view_direction = (g_game_work.view.camera_rotation.parts.viewAngle + state_alias->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
         direction = view_direction & DIRECTION_MASK;
         if (body->sprite_direction != direction) {
             direction_frames = sprite->frameTable;
             if (direction_frames != 0) {
-                select_indirect_table_entry(sprite, direction_frames[direction], sprite->frame_index);
+                set_sprite_group_frame(sprite, direction_frames[direction], sprite->frame_index);
             }
             body->sprite_direction = direction;
         }
@@ -116,14 +116,14 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
             sprite->flags &= ~SPRITE_FLIP_X;
         }
 
-        if (!(state_alias->flags1C & ACTOR_PARALYZED)) {
+        if (!(state_alias->creature.state_flags & ACTOR_PARALYZED)) {
             if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
             sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
         }
-        apply_monster_koyaw_data(state_alias->flags1C, &sprite->color);
+        apply_actor_status_tint(state_alias->creature.state_flags, &sprite->color);
     } else {
         if (part_flags & SPRITE_ANIM_PAUSED) {
             sprite->flags = part_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
@@ -145,41 +145,41 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
     body->height_offset.value += motion->velocity_z.v;
     if (!(body->action_state_flags & ACTION_NO_LANDING)) {
         sample_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                                      state_alias->ground_height - HEIGHT_STEP);
+                                      state_alias->creature.ground_height - HEIGHT_STEP);
         if (sample_height < TERRAIN_NO_FLOOR) {
-            base_height = state_alias->ground_height;
+            base_height = state_alias->creature.ground_height;
             if ((body->height_offset.parts.high + base_height) < sample_height) {
-                state_alias->flags1C &= ~ACTOR_GROUNDED;
+                state_alias->creature.state_flags &= ~ACTOR_GROUNDED;
             } else {
                 if (sample_height >= base_height) {
                     body->height_offset.value = 0;
                     motion->velocity_z.v = 0;
-                    state_alias->flags1C |= ACTOR_GROUNDED;
+                    state_alias->creature.state_flags |= ACTOR_GROUNDED;
                     body->fall_ticks = 0;
                 } else {
                     motion->velocity_z.v = 0;
-                    state_alias->flags1C |= ACTOR_GROUNDED;
+                    state_alias->creature.state_flags |= ACTOR_GROUNDED;
                     body->fall_ticks = 0;
-                    body->height_offset.parts.high = sample_height - state_alias->ground_height;
+                    body->height_offset.parts.high = sample_height - state_alias->creature.ground_height;
                 }
             }
-            state_flags = state_alias->flags1C;
+            state_flags = state_alias->creature.state_flags;
             if (state_flags & ACTOR_REFRESH_GROUND) {
-                state_alias->flags1C = state_flags & ~ACTOR_REFRESH_GROUND;
+                state_alias->creature.state_flags = state_flags & ~ACTOR_REFRESH_GROUND;
                 sample_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
                     tile_center(sprite->tile_y),
-                                             state_alias->ground_height - HEIGHT_STEP);
-                body->height_offset.parts.high += state_alias->ground_height - sample_height;
-                state_alias->ground_height = sample_height;
+                                             state_alias->creature.ground_height - HEIGHT_STEP);
+                body->height_offset.parts.high += state_alias->creature.ground_height - sample_height;
+                state_alias->creature.ground_height = sample_height;
             }
-            motion->z.w.i = state_alias->ground_height + body->height_offset.parts.high;
+            motion->z.w.i = state_alias->creature.ground_height + body->height_offset.parts.high;
             sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
             return;
         }
     }
-    state_alias->flags1C &= ~ACTOR_GROUNDED;
+    state_alias->creature.state_flags &= ~ACTOR_GROUNDED;
 
-    motion->z.w.i = state_alias->ground_height + body->height_offset.parts.high;
+    motion->z.w.i = state_alias->creature.ground_height + body->height_offset.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 
 }

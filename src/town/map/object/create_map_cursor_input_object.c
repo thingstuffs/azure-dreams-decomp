@@ -3,7 +3,7 @@
 #include "town/map.h"
 #include "town/map/object.h"
 
-/* Allocate an object and set its data pointer. */
+/* Creates the object that moves the map cursor by controller input. */
 void create_map_cursor_input_object(void) {
     ObjectNodeHeader *object;
 

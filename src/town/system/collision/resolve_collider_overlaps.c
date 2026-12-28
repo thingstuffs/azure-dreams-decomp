@@ -5,10 +5,9 @@
 #include "town/scene/motion.h"
 
 /*
- * Walks the collider ring, rejects disabled or separated boxes, and dispatches overlapping boxes
- * to an axis response using the signed face separations. Prefers the Z response when vertical
- * motion covers its separation; otherwise chooses the least penetration, then clears the per-face
- * response flags.
+ * Walks the collider ring, rejects disabled or separated boxes, and dispatches overlapping boxes to an axis response
+ * using the signed face separations. Prefers the Z response when downward motion covers its penetration and the boxes
+ * also overlap on X and Y; otherwise chooses the least penetration, then clears the per-face response flags.
  */
 void resolve_collider_overlaps(MovingCollider *collider, ObjectPosition *position) {
     CollisionScratch *scratch;
@@ -18,7 +17,7 @@ void resolve_collider_overlaps(MovingCollider *collider, ObjectPosition *positio
     scratch = (CollisionScratch *)0x1F800000;
     scratch->self_bounds = bounds;
     for (scratch->face_index = 0; scratch->face_index < 6; scratch->face_index++) {
-        collider->pending_flags[scratch->face_index] = 0;
+        collider->contact_counts[scratch->face_index] = 0;
     }
 
     for (scratch->other = collider->head.next; scratch->other != &collider->head; scratch->other = scratch->other->next) {
@@ -59,28 +58,28 @@ void resolve_collider_overlaps(MovingCollider *collider, ObjectPosition *positio
             continue;
         }
         if (abs(scratch->x_near) < abs(scratch->x_far)) {
-            scratch->face_x = collider->response_flags[3];
-            scratch->axis_x = 2;
+            scratch->suppress_x_response = collider->response_flags[3];
+            scratch->x_face_index = 2;
         } else {
             scratch->x_near = scratch->x_far;
-            scratch->face_x = collider->response_flags[2];
-            scratch->axis_x = 3;
+            scratch->suppress_x_response = collider->response_flags[2];
+            scratch->x_face_index = 3;
         }
         if (abs(scratch->y_near) < abs(scratch->y_far)) {
-            scratch->face_y = collider->response_flags[5];
-            scratch->axis_y = 4;
+            scratch->suppress_y_response = collider->response_flags[5];
+            scratch->y_face_index = 4;
         } else {
             scratch->y_near = scratch->y_far;
-            scratch->face_y = collider->response_flags[4];
-            scratch->axis_y = 5;
+            scratch->suppress_y_response = collider->response_flags[4];
+            scratch->y_face_index = 5;
         }
         if (abs(scratch->z_near) < abs(scratch->z_far)) {
-            scratch->face_z = collider->response_flags[1];
-            scratch->axis_z = 0;
+            scratch->suppress_z_response = collider->response_flags[1];
+            scratch->z_face_index = 0;
         } else {
             scratch->z_near = scratch->z_far;
-            scratch->face_z = collider->response_flags[0];
-            scratch->axis_z = 1;
+            scratch->suppress_z_response = collider->response_flags[0];
+            scratch->z_face_index = 1;
         }
         if (scratch->x_near == 0) {
             if (scratch->y_near == 0) {

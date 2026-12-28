@@ -5,7 +5,8 @@
 #include "frontend/card.h"
 #include "frontend/libcard.h"
 
-/* Updates object pointers and processes five entries when its status check succeeds. */
+/* On a zero answer deletes the selected save and refreshes the five slot windows, or shows the delete failure notice;
+ * else returns to slot selection. */
 void card_boot_apply_slot_deletion_response(CardSlotMenuState *menu) {
     s32 entry_index;
 

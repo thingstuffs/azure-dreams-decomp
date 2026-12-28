@@ -11,7 +11,7 @@
 #include "engine/effect.h"
 
 /* Times child effects, cancels them on a skip flag, and requests the next scene after all children finish. */
-void update_scene_effect_controller(Controller *controller)
+void run_cd_effects_and_enter_town(Controller *controller)
 {
     s32 notify_id;
     s32 zero;
@@ -21,9 +21,9 @@ void update_scene_effect_controller(Controller *controller)
     controller->timer++;
 
     if (controller->state < 4 && (work->pressed_buttons & PAD_CROSS)) {
-        if (controller->child0 != 0) {
-            controller->child0->flags |= NODE_REMOVE;
-            controller->child0 = 0;
+        if (controller->staged_motion_node != 0) {
+            controller->staged_motion_node->flags |= NODE_REMOVE;
+            controller->staged_motion_node = 0;
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
@@ -33,9 +33,9 @@ void update_scene_effect_controller(Controller *controller)
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
-        if (controller->child2 != 0) {
-            controller->child2->flags |= NODE_REMOVE;
-            controller->child2 = 0;
+        if (controller->fade_in_out_node != 0) {
+            controller->fade_in_out_node->flags |= NODE_REMOVE;
+            controller->fade_in_out_node = 0;
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
@@ -45,8 +45,8 @@ void update_scene_effect_controller(Controller *controller)
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
-        if (controller->group != 0) {
-            mark_group_for_removal(controller->group);
+        if (controller->cue_sequence_node != 0) {
+            mark_group_for_removal(controller->cue_sequence_node);
         }
         SD_Call(AUDIO_FADE_CD_FAST);
         controller->timer = 0;
@@ -58,18 +58,18 @@ void update_scene_effect_controller(Controller *controller)
         if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_PLAYING) {
             return;
         }
-        mark_staged_motion_effect_complete(controller->child0);
-        mark_sine_motion_effect_complete(controller->child1);
-        mark_timed_animation_sequence_complete(controller->group);
+        trigger_staged_motion_effect(controller->staged_motion_node);
+        trigger_sine_motion_effect(controller->child1);
+        trigger_timed_animation_sequence(controller->cue_sequence_node);
         controller->timer = 0;
         controller->state++;
         return;
     case 1:
-        if (controller->child2 != 0) {
+        if (controller->fade_in_out_node != 0) {
             if (controller->script->tick != controller->timer) {
                 return;
             }
-            mark_fade_in_out_effect_complete(controller->child2);
+            trigger_fade_in_out_effect(controller->fade_in_out_node);
             controller->script++;
             if (controller->script->tick != 0) {
                 return;
@@ -83,15 +83,15 @@ void update_scene_effect_controller(Controller *controller)
         if (controller->timer != 0x1C09) {
             return;
         }
-        mark_staged_motion_effect_complete(controller->child0);
-        mark_sine_motion_effect_complete(controller->child1);
+        trigger_staged_motion_effect(controller->staged_motion_node);
+        trigger_sine_motion_effect(controller->child1);
         controller->state++;
         return;
     case 3:
         if (controller->timer != 0x1CCF) {
             return;
         }
-        mark_color_fade_effect_complete(controller->child3);
+        trigger_color_fade_effect(controller->child3);
         controller->timer = 0;
         controller->state++;
         return;
@@ -102,8 +102,8 @@ void update_scene_effect_controller(Controller *controller)
         notify_id = SCENE_TOWN_ENTRY;
         zero = 0;
         third_zero = zero;
-        runtime_dispatch_state.flags16 |= TOWN_ENTRY_FROM_DUNGEON;
-        request_scene_state_with_parameters(notify_id, zero, third_zero, zero, runtime_dispatch_state.flags16 ^ 1);
+        runtime_dispatch_state.entry_flags |= TOWN_ENTRY_FROM_DUNGEON;
+        request_scene_state_with_parameters(notify_id, zero, third_zero, zero, runtime_dispatch_state.entry_flags ^ 1);
         {
             u16 *flags = &NODE_HEADER(controller)->flags;
             *flags |= NODE_REMOVE;
@@ -111,9 +111,9 @@ void update_scene_effect_controller(Controller *controller)
         object_removal_flags |= OBJECT_REMOVE_PENDING;
         return;
     default:
-        if (controller->child0 != 0) {
-            controller->child0->flags |= NODE_REMOVE;
-            controller->child0 = 0;
+        if (controller->staged_motion_node != 0) {
+            controller->staged_motion_node->flags |= NODE_REMOVE;
+            controller->staged_motion_node = 0;
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
@@ -123,9 +123,9 @@ void update_scene_effect_controller(Controller *controller)
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
-        if (controller->child2 != 0) {
-            controller->child2->flags |= NODE_REMOVE;
-            controller->child2 = 0;
+        if (controller->fade_in_out_node != 0) {
+            controller->fade_in_out_node->flags |= NODE_REMOVE;
+            controller->fade_in_out_node = 0;
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
@@ -135,8 +135,8 @@ void update_scene_effect_controller(Controller *controller)
             object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
-        if (controller->group != 0) {
-            mark_group_for_removal(controller->group);
+        if (controller->cue_sequence_node != 0) {
+            mark_group_for_removal(controller->cue_sequence_node);
         }
         if (controller->attached != controller->finished) {
             return;
@@ -146,8 +146,8 @@ void update_scene_effect_controller(Controller *controller)
         zero = 0;
         third_zero = zero;
     }
-    runtime_dispatch_state.flags16 |= TOWN_ENTRY_FROM_DUNGEON;
-    request_scene_state_with_parameters(notify_id, zero, third_zero, zero, runtime_dispatch_state.flags16 ^ 1);
+    runtime_dispatch_state.entry_flags |= TOWN_ENTRY_FROM_DUNGEON;
+    request_scene_state_with_parameters(notify_id, zero, third_zero, zero, runtime_dispatch_state.entry_flags ^ 1);
     {
         u16 *flags = &NODE_HEADER(controller)->flags;
         *flags |= NODE_REMOVE;

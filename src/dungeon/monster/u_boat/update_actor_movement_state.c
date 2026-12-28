@@ -12,8 +12,9 @@
 #include "dungeon/monster/u_boat.h"
 #include "dungeon/actor/spell_resource_ids_g01008.h"
 
-/* Updates actor behavior and state fields according to mode and input. */
-void update_actor_movement_state(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_arg)
+/* Moves U-Boat to its tile; on arrival spends MP (1/16 MP when submerged) and resumes its behavior. Only a surfaced
+ * U-Boat checks floor traps. */
+void finish_u_boat_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_arg)
 {
     void *action_data = sprite;
     void *actor = actor_arg;

@@ -8,12 +8,14 @@
 #include "engine/item.h"
 #include "sdk/libc.h"
 #include "shared/item_ids.h"
+#include "shared/sprite_part_command.h"
+#include "slus/display_commands.h"
 
 /*
  * Builds text glyphs for an item's numeric value and flag marker, returning 0 for unsupported
  * categories.
  */
-static void *format_item_value_and_flag_marker(struct SpritePartTexture *output, DungeonItemEntry *item) {
+static CommandSlot *format_item_value_and_flag_marker(SpritePartTexture *output, DungeonItemEntry *item) {
     u8 text[0x20];
     u8 category;
     s32 category_kind;
@@ -29,7 +31,7 @@ static void *format_item_value_and_flag_marker(struct SpritePartTexture *output,
             text[0xA] = (value > 0) ? GLYPH_SMALL_PLUS : GLYPH_SMALL_MINUS;
             format_int_space_padded((item->amount >= 0) ? item->amount : -item->amount,
                           2, &text[0xB]);
-            remap_flagged_string_bytes(&text[0xB]);
+            convert_string_digits_to_small_glyphs(&text[0xB]);
         }
         if (item->flags & ITEM_CURSED) {
             text[0xD] = '\n';
@@ -40,7 +42,7 @@ static void *format_item_value_and_flag_marker(struct SpritePartTexture *output,
             return 0;
         }
         format_int_space_padded(item->amount, 2, &text[0xB]);
-        remap_flagged_string_bytes(&text[0xB]);
+        convert_string_digits_to_small_glyphs(&text[0xB]);
     }
     return build_positioned_text_glyphs(output, text, 0);
 }

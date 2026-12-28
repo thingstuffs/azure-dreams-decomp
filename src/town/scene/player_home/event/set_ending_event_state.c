@@ -4,7 +4,7 @@
 #include "town/scene/event.h"
 #include "town/player/state.h"
 
-/* Set three state bytes to 2 and dispatch event 0xA2. */
+/* Set the event phase, selection mode and dispatch state to 2 and set F_end_ending. */
 void set_ending_event_state(void) {
     town_event_state->event_phase = 2;
     town_event_state->selection_mode = 2;

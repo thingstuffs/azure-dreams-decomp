@@ -1,6 +1,6 @@
 #ifndef TOWN_SCENE_ACTIVE_OBJECT_RECORDS_G00710_H
 #define TOWN_SCENE_ACTIVE_OBJECT_RECORDS_G00710_H
-/* Build and submit active object records. */
+/* Item lists for the shop menu, opened through open_shop, and the read of what was selected. */
 
 #include "common.h"
 #include "shared/record_ptrs.h"
@@ -14,14 +14,13 @@
 
 #include "modules/town_ovl_3ef1c8.h"
 extern DungeonItemEntry fur_shop_event_list_seed_record;
-extern s32 fur_shop_cached_event_handle_value;
-extern struct ObjectNodeHeader *scene_registered_event_handle;
+extern s32 fur_shop_cached_selected_index;
+extern struct ObjectNodeHeader *fur_shop_menu_node;
 
-/* Functions defined in this file. */
-s32 check_selected_entry_8(DungeonItemEntry *item);
-DungeonItemEntry *build_town_event_records(DungeonItemEntry *unused);
-struct ObjectNodeHeader *register_check_event_records(void);
-struct ObjectNodeHeader *register_coordinate_event_records(void);
-s32 cache_event_handle_value_and_get_id(void);
+s32 is_locked_flags_8_or_9_item(DungeonItemEntry *item);
+DungeonItemEntry *build_furniture_and_gift_shop_list(DungeonItemEntry *unused);
+struct ObjectNodeHeader *open_furniture_and_gift_shop(void);
+struct ObjectNodeHeader *open_shop_with_inventory_items(void);
+s32 cache_shop_selection_and_return_result(void);
 
 #endif

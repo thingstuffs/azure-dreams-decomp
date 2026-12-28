@@ -1,5 +1,7 @@
 #ifndef DUNGEON_OVL_1858800_H
 #define DUNGEON_OVL_1858800_H
+struct ObjectPosition;
+struct SpriteFrameState;
 #include "engine/scene.h"
 #include "engine/node.h"
 #include "dungeon/level.h"
@@ -17,6 +19,6 @@
 #include "dungeon/effect/sprite/shared_entries.h"
 #include "dungeon/effect/sprite/timed_projectile_entries.h"
 void update_brid_spell(TimedSpriteSpellBody *, ObjectPosition *, SpriteFrameState *);
-s32 draw_animated_projectile_quads(TimedSpriteSpellBody *, ObjectPosition *);
-void update_timed_sprite_effect(ProjectileParticle *, ObjectPosition *, SpriteFrameState *);
+s32 draw_animated_projectile_quads(TimedSpriteSpellBody *, struct ObjectPosition *, struct SpriteFrameState *unused_sprite);
+void move_and_fade_projectile_particle(ProjectileParticle *, ObjectPosition *, SpriteFrameState *);
 #endif

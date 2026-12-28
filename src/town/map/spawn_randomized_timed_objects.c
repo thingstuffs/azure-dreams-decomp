@@ -18,7 +18,7 @@
 struct ObjectNodeHeader;
 
 /* Spawn objects at randomized coordinates and mark completion when the countdown expires. */
-void spawn_randomized_timed_objects(TownMapSpawnState *spawner)
+void spawn_rain_streaks(TownMapSpawnState *spawner)
 {
     s16 fixed_coord = 0;
     s32 coord_term;
@@ -32,7 +32,7 @@ void spawn_randomized_timed_objects(TownMapSpawnState *spawner)
     TownMapFallingObject *coords;
     ObjectNodeHeader *object;
 
-    count_bits = spawner->count;
+    count_bits = spawner->rain_intensity;
     count_bits <<= 0x10;
     spawn_count = count_bits >> 0x11;
     town = &g_game_work;
@@ -71,8 +71,8 @@ void spawn_randomized_timed_objects(TownMapSpawnState *spawner)
         spawner->state++;
         return;
     case 1:
-        spawner->count--;
-        if ((s16)spawner->count <= 0) {
+        spawner->rain_intensity--;
+        if ((s16)spawner->rain_intensity <= 0) {
             NODE_MARK_REMOVE(spawner);
         }
 

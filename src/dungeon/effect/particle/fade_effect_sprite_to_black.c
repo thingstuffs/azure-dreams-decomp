@@ -104,7 +104,7 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *mot
     owner = effect->spell.caster;
     owner_sprite = NODE_HEADER(owner)->sprite;
 
-    motion_extent = owner->facing >> 8;
+    motion_extent = owner->creature.facing >> 8;
     direction_offset = motion_extent & 0xE;
     direction_x = dir_step_x[direction_offset >> 1];
     owner_object = NODE_HEADER(owner);
@@ -115,7 +115,7 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *mot
         if (*effect->spell.context & ACTION_SPELL_RELEASED) {
             SpriteFrameState *visual;
 
-            if (resolve_record_orientation_or_fallback(owner_object->sprite->source, owner_object->sprite, &frame.launch, 0) == 0) {
+            if (get_sprite_attachment_offset(owner_object->sprite->source, owner_object->sprite, &frame.launch, 0) == 0) {
                 frame.launch.vx = frame.launch.vy = 0;
                 frame.launch.vz = owner_sprite->flags & SPRITE_OFFSCREEN ? -0x30 : 0;
             }
@@ -139,9 +139,9 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *mot
             visual->tpage_abr = BLEND_ADD;
             visual->source = launch_source;
             visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            owner->target = scan_actor_along_heading(owner, owner_sprite->tile_x, owner_sprite->tile_y, owner->facing,
+            owner->creature.target = scan_actor_along_heading(owner, owner_sprite->tile_x, owner_sprite->tile_y, owner->creature.facing,
                 (sprite_work = get_spell_range(SPELL_NEASLED)));
-            if (owner->target == 0) {
+            if (owner->creature.target == 0) {
                 distance_sum = 0;
                 step_y = 0;
                 sprite_or_step_x = 0;
@@ -152,34 +152,34 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *mot
                     probe_x = (u16)distance_x;
                     if (check_enabled_neighbor_height(probe_x, probe_y, sample_terrain_surface_height(probe_x,
                         probe_y, TERRAIN_FROM_TOP),
-                        owner->facing, (s32)owner->target) != 0) {
+                        owner->creature.facing, owner->creature.target) != 0) {
                         break;
                     }
                     step_y += direction_y;
                     distance_sum += 1;
                     sprite_or_step_x += direction_x;
                 }
-                owner->target_tile_x = owner_sprite->tile_x + (direction_x * distance_sum);
-                owner->target_tile_y = owner_sprite->tile_y + (direction_y * distance_sum);
+                owner->creature.target_tile_x = owner_sprite->tile_x + (direction_x * distance_sum);
+                owner->creature.target_tile_y = owner_sprite->tile_y + (direction_y * distance_sum);
             } else {
-                object = NODE_HEADER(owner->target);
+                object = NODE_HEADER(owner->creature.target);
                 sprite_work = (long)object->sprite;
                 if ((((SpriteFrameState *)sprite_work)->flags & SPRITE_OFFSCREEN) && (((SpriteFrameState *)sprite_or_step_x)->flags & SPRITE_OFFSCREEN)) {
-                    apply_attack_power_and_element_effects(owner->target, 8, effect->spell.variant, ACTOR_ELEMENT_WATER,
-                        owner->facing, owner, 2);
+                    apply_attack_power_and_element_effects(owner->creature.target, 8, effect->spell.variant, ACTOR_ELEMENT_WATER,
+                        owner->creature.facing, owner, 2);
                     effect->spell.phase = RANGED_SPELL_WAIT_PARTS;
                     return;
                 }
-                owner->target_tile_x = ((SpriteFrameState *)sprite_work)->tile_x;
-                owner->target_tile_y = ((SpriteFrameState *)sprite_work)->tile_y;
+                owner->creature.target_tile_x = ((SpriteFrameState *)sprite_work)->tile_x;
+                owner->creature.target_tile_y = ((SpriteFrameState *)sprite_work)->tile_y;
             }
-            target_tile = owner->target_tile_x;
+            target_tile = owner->creature.target_tile_x;
 
             frame.target_x = tile_center(target_tile);
-            target_tile = owner->target_tile_y;
+            target_tile = owner->creature.target_tile_y;
 
             frame.target_y = tile_center(target_tile);
-            if (owner->target == 0) {
+            if (owner->creature.target == 0) {
                 frame.target_z.w.i = sample_terrain_surface_height(frame.target_x, frame.target_y,
                     owner_object->position->z.w.i - 0x30);
                 if (frame.target_z.w.i >= 0x200) {
@@ -252,7 +252,7 @@ spawn_trail:
             }
             angle_offset = frame.spec.pitch;
             frame.spec.yaw = spread_angle;
-            heading = owner->facing;
+            heading = owner->creature.facing;
             if (angle_offset <= 0) {
                 spread_angle = heading - motion_extent;
             } else {
@@ -320,13 +320,13 @@ spawn_trail:
             if (coord < 0) {
                 coord += TILE_SIZE - 1;
             }
-            if (((coord >> TILE_SHIFT) == owner->target_tile_x
-                    && motion->y.w.i / TILE_SIZE == owner->target_tile_y
+            if (((coord >> TILE_SHIFT) == owner->creature.target_tile_x
+                    && motion->y.w.i / TILE_SIZE == owner->creature.target_tile_y
                     && steps_left < 0)
                 || effect->steps_left < -0x20) {
                 SpriteFrameState *visual;
 
-                if (owner->target == 0) {
+                if (owner->creature.target == 0) {
                     effect->spell.phase = RANGED_SPELL_FADE_OUT;
                     return;
                 }
@@ -338,10 +338,10 @@ spawn_trail:
                 visual->frame_ticks = 0;
                 visual->color.word = 0xC0C0C0;
                 visual->tpage_abr = BLEND_ADD;
-                target_tile = owner->target_tile_x;
+                target_tile = owner->creature.target_tile_x;
 
                 motion->x.w.i = tile_center(target_tile);
-                target_tile_y = owner->target_tile_y;
+                target_tile_y = owner->creature.target_tile_y;
                 motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
                 motion->y.w.i = tile_center(target_tile_y);
                 effect->spell.phase += 1;
@@ -356,14 +356,14 @@ spawn_trail:
 
         advance_sprite_animation_and_textures(visual);
         if (visual->flags & SPRITE_ANIM_DONE) {
-            if (owner->target != 0) {
-                apply_attack_power_and_element_effects(owner->target, 0xA, effect->spell.variant, ACTOR_ELEMENT_WATER,
-                    owner->facing, owner, 2);
+            if (owner->creature.target != 0) {
+                apply_attack_power_and_element_effects(owner->creature.target, 0xA, effect->spell.variant, ACTOR_ELEMENT_WATER,
+                    owner->creature.facing, owner, 2);
                 for (distance_x = 0x50; distance_x >= 0; distance_x--) {
                     object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
                     if (object != 0) {
                         burst_sprite = object->sprite;
-                        object->update_callback = update_falling_damped_sprite_effect;
+                        object->update_callback = update_rising_damped_sprite_effect;
                         object->position->x.v =
                             motion->x.v
                                 + ((((sprite_work = rand()) & 0x3FF) - 0x1FF) << 0xD);
@@ -465,8 +465,9 @@ void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect, Object
 
 
 
-/* Advance motion with damping and downward acceleration, then count down or fade the effect. */
-void update_falling_damped_sprite_effect(SpriteFadeCountdownBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
+/* Move a burst sprite upward ever faster as its sideways speed dies, show it after a short delay, then fade it out
+ * and remove it. */
+void update_rising_damped_sprite_effect(SpriteFadeCountdownBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 fade_step;
     body->owner->child_flags |= SPELL_PART_ALIVE;
     motion->x.v += motion->velocity_x.v;

@@ -12,11 +12,11 @@
 void step_actor_plus_y_for_timer(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 ticks_left;
 
-    position->z.w.i = query_lowered_transform_position(position);
+    position->z.w.i = query_ground_height(position);
     ticks_left = player->timer - 1;
     player->timer = ticks_left;
     if (ticks_left < 0) {
-        initialize_record_with_handler_table(player, (position), sprite);
+        stand_player_and_schedule_mode_dispatch(player, (position), sprite);
         return;
     }
     position->y.v += WORLD_UNITS(2);

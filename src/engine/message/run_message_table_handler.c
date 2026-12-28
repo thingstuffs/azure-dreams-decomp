@@ -8,9 +8,9 @@ typedef s32 (*Func8003875CHandler)(u32);
 void run_message_table_handler(MessageWindow *window) {
     s32 result;
 
-    result = script_group_callback_tables[window->service_index][window->service_entry](window->service_value);
+    result = script_group_callback_tables[window->service_index][window->service_entry](window->last_service_result);
     if (result != 0) {
-        window->service_value = result;
+        window->last_service_result = result;
         window->message_handler = update_message_window;
     }
 }

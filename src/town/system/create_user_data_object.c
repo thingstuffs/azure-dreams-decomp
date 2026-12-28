@@ -12,8 +12,8 @@ void D_80023E64(void *body, struct ObjectPosition *position, struct SpriteFrameS
 
 #include "town/data.h"
 
-/* Creates an object with user data and initializes its position and rendering state. */
-void create_user_data_object(s32 user_data) {
+/* Creates a semi-transparent sprite object at screen position (240, 172) that keeps user_data. */
+void create_fixed_translucent_sprite(s32 user_data) {
     ObjectNodeHeader *object;
     SpriteFrameState *render_state;
     TownUserDataBody *instance_data;

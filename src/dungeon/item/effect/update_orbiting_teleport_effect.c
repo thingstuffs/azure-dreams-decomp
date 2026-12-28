@@ -12,9 +12,8 @@
 #include "sdk/libgte.h"
 #include "dungeon/level/movement_limits.h"
 
-s32 rcos(s32);
-
-/* Updates an object's staged scale and position animation. */
+/* Carries the held owner in orbit around the player until told to leave, then sets it down on its tile or lifts it
+ * away, and releases it. */
 void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPosition *position, SpriteFrameState *sprite) {
     OrbitingTeleportEffectBody *tail_view;
     s16 exit_mode;
@@ -114,7 +113,7 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
             owner_sprite = anim->owner_sprite;
             height_delta = anim->phase_ticks;
             position->y.w.i += ((owner_sprite->tile_y << TILE_SHIFT) + TILE_SIZE / 2 - position->y.w.i) / height_delta;
-            position->z.w.i += (anim->owner->ground_height - position->z.w.i) / anim->phase_ticks;
+            position->z.w.i += (anim->owner->creature.ground_height - position->z.w.i) / anim->phase_ticks;
         }
         anim->phase_ticks--;
         if (anim->phase_ticks > 0) {
@@ -144,7 +143,7 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
             break;
         }
         owner = anim->owner;
-        owner->flags14 &= ~ACTOR_MOTION_HELD;
+        owner->creature.property_flags &= ~ACTOR_MOTION_HELD;
         NODE_MARK_REMOVE(anim);
         return;
     }
@@ -158,12 +157,12 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
             break;
         }
         owner = anim->owner;
-        owner->flags14 &= ~ACTOR_MOTION_HELD;
+        owner->creature.property_flags &= ~ACTOR_MOTION_HELD;
         NODE_MARK_REMOVE(anim);
         return;
     }
     }
-    if (anim->owner->flags14 & ACTOR_MOTION_HELD) {
+    if (anim->owner->creature.property_flags & ACTOR_MOTION_HELD) {
         anim->owner_position->x.w.i = position->x.w.i;
         anim->owner_position->y.w.i = position->y.w.i;
         anim->owner_position->z.w.i = position->z.w.i;

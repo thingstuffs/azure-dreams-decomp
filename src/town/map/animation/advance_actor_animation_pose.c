@@ -18,7 +18,7 @@ enum PosePropPhase {
     POSE_PROP_POSES = 0x20, /* the chosen animation is added; the first one, and the return to the first picture */
     POSE_PROP_POSE_1 = 0x21,
     POSE_PROP_POSE_2 = 0x22,
-    POSE_PROP_POSE_3 = 0x23, /* goes on with SWAY */
+    POSE_PROP_POSE_3 = 0x23, /* goes on with BOB */
     POSE_PROP_POSE_4 = 0x24, /* goes back through another animation */
     POSE_PROP_POSE_5 = 0x25, /* as the one before */
     POSE_PROP_POSE_6 = 0x26,
@@ -37,7 +37,7 @@ void advance_actor_animation_pose(TownObjectRecord *actor, ObjectPosition *pose,
     advance_sprite_animation_and_textures(animation);
     switch (actor->phase) {
     case POSE_PROP_WAIT_TOUCH:
-        if ((service_script_controller() != 0) && (check_town_target_and_callback(actor) != 0)) {
+        if ((is_runtime_script_or_map_change_pending() != 0) && (check_town_target_and_callback(actor) != 0)) {
             animation_index = rand() & 7;
             actor->phase = animation_index;
             actor->tail.pose_prop.animation_index = animation_index;
@@ -90,7 +90,7 @@ void advance_actor_animation_pose(TownObjectRecord *actor, ObjectPosition *pose,
         }
         break;
     case POSE_PROP_WAIT_LEAVE:
-        if ((service_script_controller() == 0) || (check_town_target_and_callback(actor) == 0)) {
+        if ((is_runtime_script_or_map_change_pending() == 0) || (check_town_target_and_callback(actor) == 0)) {
             actor->phase = POSE_PROP_WAIT_TOUCH;
         }
         break;

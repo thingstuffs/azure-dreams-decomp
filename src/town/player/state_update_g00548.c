@@ -6,8 +6,9 @@
 #include "shared/pad_state.h"
 #include "town/player_callbacks_api.h"
 
-/* Update the entity state and handler from global flags and the signed counter. */
-void update_player_global_state(TownPlayerRecord *entity, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Waiting player's input: Cross starts a timed action; Up or Down moves the player a step, at most one step each way
+ * from the start. */
+void handle_player_up_down_and_cross_input(TownPlayerRecord *entity, ObjectPosition *position, SpriteFrameState *sprite) {
     GameWork *state = &g_game_work;
     s32 adjustment;
 
@@ -31,16 +32,16 @@ void update_player_global_state(TownPlayerRecord *entity, ObjectPosition *positi
 }
 
 /* Decrement the countdown, switch the state's table on expiry, and update the state. */
-void advance_player_state_table(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+void return_player_to_standing_on_timeout(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     player->timer--;
     if (player->timer <= 0) {
         dispatch_selected_entry_if_nonzero(standing_direction_frames, player, sprite);
         player->sub_callback = forward_player_state_update;
     }
-    update_player_global_state(player, position, sprite);
+    handle_player_up_down_and_cross_input(player, position, sprite);
 }
 
-/* Forward the object and values to update_player_global_state. */
+/* Forward the object and values to handle_player_up_down_and_cross_input. */
 void forward_player_state_update(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
-    update_player_global_state(player, position, sprite);
+    handle_player_up_down_and_cross_input(player, position, sprite);
 }

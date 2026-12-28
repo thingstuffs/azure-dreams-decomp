@@ -15,7 +15,7 @@ void animate_scale_and_restore(TownObjectRecord *object, ObjectPosition *positio
     frames_left = --object->timer;
     if (frames_left <= 0) {
         sprite->scale_x = sprite->scale_y = ONE;
-        apply_object_setup_and_update(object, position, sprite);
+        reset_person_animation_and_script_handler(object, position, sprite);
         return;
     }
     shrink_value = rsin(frames_left * 0x199);

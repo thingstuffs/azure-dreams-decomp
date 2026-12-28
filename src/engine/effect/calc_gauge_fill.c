@@ -13,7 +13,7 @@ s32 calc_gauge_fill(ActorRecord *actor)
     lower = lookup_level_experience_threshold(actor, -1);
     upper = lookup_level_experience_threshold(actor, 0);
     range = upper - lower;
-    lower = actor->experience - lower;
+    lower = actor->creature.experience - lower;
     range = (lower * 20) / range;
     if (range >= 21) {
         range = 20;

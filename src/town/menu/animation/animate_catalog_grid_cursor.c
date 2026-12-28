@@ -33,7 +33,7 @@ void animate_catalog_grid_cursor(CatalogDisplay *display)
         break;
     case CATALOG_CURSOR_HIDE:
         hidden_sprite = display->parts[CATALOG_CURSOR_PART]->position;
-        hidden_sprite->scale_x = hidden_sprite->ramp = 0;
+        hidden_sprite->scale_x = hidden_sprite->scale_y = 0;
         return;
     case CATALOG_CURSOR_POSITION:
         display->parts[CATALOG_CURSOR_PART]->position->x = catalog_cursor_column_x[display->column_index];
@@ -45,6 +45,6 @@ void animate_catalog_grid_cursor(CatalogDisplay *display)
     display->parts[CATALOG_CURSOR_PART]->vector->position.offset_x = display->parts[CATALOG_CURSOR_PART]->position->x;
     display->parts[CATALOG_CURSOR_PART]->vector->position.offset_y = display->parts[CATALOG_CURSOR_PART]->position->y;
     source_sprite = display->parts[CATALOG_CURSOR_PART]->position;
-    source_sprite->scale_x = source_sprite->ramp = ONE / 2;
+    source_sprite->scale_x = source_sprite->scale_y = ONE / 2;
 
 }

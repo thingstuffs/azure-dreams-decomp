@@ -13,8 +13,9 @@
 
 #include "town/menu.h"
 
-/* Draw two translucent quads with random vertex colors scaled by the effect intensity. */
-void draw_random_tinted_quad_pair(struct DoorTransitionEffect *effect)
+/* Draw two translucent triangle outlines through the effect's six child positions, in random colors scaled by its
+ * intensity. */
+void draw_random_tinted_triangle_outlines(struct DoorTransitionEffect *effect)
 {
     GpuContext **render_ctx_addr = &g_game_work.draw_buffer;
     s32 vertex_index = 0;
@@ -58,22 +59,22 @@ void draw_random_tinted_quad_pair(struct DoorTransitionEffect *effect)
         SetLineG4(quad);
         SetSemiTrans(quad, 1);
 
-        copy_moving_position_to_menu_point(&scratch->vertices[0], &effect->children[vertex_index]->position->x);
-        copy_moving_position_to_menu_point(&scratch->vertices[1], &effect->children[vertex_index + 1]->position->x);
-        copy_moving_position_to_menu_point(&scratch->vertices[2], &effect->children[vertex_index + 2]->position->x);
-        copy_menu_point(&scratch->vertices[3], &scratch->vertices[0]);
+        copy_position_to_vertex(&scratch->vertices[0], &effect->children[vertex_index]->position->x);
+        copy_position_to_vertex(&scratch->vertices[1], &effect->children[vertex_index + 1]->position->x);
+        copy_position_to_vertex(&scratch->vertices[2], &effect->children[vertex_index + 2]->position->x);
+        copy_vertex_xyz(&scratch->vertices[3], &scratch->vertices[0]);
         scratch->depth = RotTransPers4(
-            &scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3], &scratch->screen.words[0], &scratch->screen.words[1],
-            &scratch->screen.words[2], &scratch->screen.words[3], &scratch->interp, &scratch->flag) - 0x30;
+            &scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3], &scratch->screen[0].word, &scratch->screen[1].word,
+            &scratch->screen[2].word, &scratch->screen[3].word, &scratch->interp, &scratch->flag) - 0x30;
 
-        quad->vertices[0].x = scratch->screen.halves[0][0];
-        quad->vertices[0].y = scratch->screen.halves[0][1];
-        quad->vertices[1].x = scratch->screen.halves[1][0];
-        quad->vertices[1].y = scratch->screen.halves[1][1];
-        quad->vertices[2].x = scratch->screen.halves[2][0];
-        quad->vertices[2].y = scratch->screen.halves[2][1];
-        quad->vertices[3].x = scratch->screen.halves[3][0];
-        quad->vertices[3].y = scratch->screen.halves[3][1];
+        quad->vertices[0].x = scratch->screen[0].parts.x;
+        quad->vertices[0].y = scratch->screen[0].parts.y;
+        quad->vertices[1].x = scratch->screen[1].parts.x;
+        quad->vertices[1].y = scratch->screen[1].parts.y;
+        quad->vertices[2].x = scratch->screen[2].parts.x;
+        quad->vertices[2].y = scratch->screen[2].parts.y;
+        quad->vertices[3].x = scratch->screen[3].parts.x;
+        quad->vertices[3].y = scratch->screen[3].parts.y;
         if (scratch->depth >= GPU_ORDER_DEPTH_COUNT)
             scratch->depth = 0x1DF;
         if (scratch->depth < 0)

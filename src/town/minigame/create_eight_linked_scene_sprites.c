@@ -11,7 +11,7 @@
 #include "engine/node/registration.h"
 
 /* Create and initialize eight child objects using the owner's image table selection. */
-void create_eight_linked_scene_sprites(TownCollectionSequence *owner) {
+void create_snowball_targets(TownCollectionSequence *owner) {
     s32 slot_index;
     SpriteFrameState *object_data;
     ObjectNodeHeader *object;

@@ -6,7 +6,7 @@
 
 
 /* If both flags are set, wait for readiness and return the selected callback's result; otherwise return zero. */
-void *dispatch_after_controller_release(ResourceTransitionBody *body) {
+void *dispatch_when_images_and_sound_ready(ResourceTransitionBody *body) {
     void *result = 0;
 
     if (body->image_ready != 0) {

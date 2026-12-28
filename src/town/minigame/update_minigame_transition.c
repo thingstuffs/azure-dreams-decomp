@@ -10,13 +10,13 @@
 #include "town/minigame.h"
 #include "town/scene/animation.h"
 
-void update_minigame_transition(MinigameTransitionObject *digit, ObjectPosition *position, LitMeshSprite *display) {
+void update_wheel_bet_field(BettingPanel *digit, ObjectPosition *position, LitMeshSprite *display) {
     s16 transition_pending;
     s32 transition;
     u16 flags;
-    TownEffect *owner;
+    BettingGame *owner;
 
-    owner = digit->owner;
+    owner = digit->game;
     transition = 0;
     if (owner->state == WHEEL_RESET) {
         digit->state = WHEEL_FIELD_COME;
@@ -25,7 +25,7 @@ void update_minigame_transition(MinigameTransitionObject *digit, ObjectPosition 
         if (test_three_axis_box_overlap(casino_digit_bounds, position) != 0) {
             transition = 1;
         } else {
-            display->mesh_index = transition_mode_sources[digit->index];
+            display->mesh_index = casino_idle_field_mesh_ids[digit->index];
         }
     }
 
@@ -43,16 +43,16 @@ void update_minigame_transition(MinigameTransitionObject *digit, ObjectPosition 
     case WHEEL_FIELD_OPEN:
         transition_pending = transition;
         if (transition_pending) {
-            if (digit->owner->phase == WHEEL_NO_FIELD) {
+            if (digit->game->selection == WHEEL_NO_FIELD) {
                 owner->flags |= WHEEL_CHOICE_MADE;
                 display->mesh_index = casino_digit_source_ids[digit->index];
-                owner->phase = digit->index;
+                owner->selection = digit->index;
             }
         }
-        if (owner->phase == WHEEL_NO_FIELD) {
+        if (owner->selection == WHEEL_NO_FIELD) {
             return;
         }
-        if (digit->owner->phase == digit->index) {
+        if (digit->game->selection == digit->index) {
             digit->state = WHEEL_FIELD_CHOSEN;
             return;
         }

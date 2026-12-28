@@ -6,7 +6,7 @@
 
 
 
-/* Updates entries with offset-adjusted values when their offsets differ. */
+/* Sets the volumes of each voice whose tremolo offset has changed, adding the offset to left and right. */
 void sound_apply_changed_voice_volume_offsets(void) {
     s32 entry_index;
     SoundVoiceRecord *entry;

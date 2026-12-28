@@ -11,10 +11,9 @@
 #include "dungeon/monster/naplass.h"
 #include "dungeon/monster/dragon.h"
 
-/* Allocates an object, initializes its parts and actor state, and returns its work area. */
-/* Creates Naplass with default frames at naplass_frame_set_1, applies spawn flags, and attempts valid tile
+/* Creates Naplass with default frames at naplass_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-ActorRecord *spawn_naplass_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_naplass(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -34,32 +33,32 @@ ActorRecord *spawn_naplass_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 sp
     if (obj != 0) {
         work = NODE_BODY(obj);
         obj->update_callback = update_monster_motion_and_facing;
-        work->species = MONSTER_NAPLASS;
+        work->creature.species = MONSTER_NAPLASS;
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
         part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
-        kind = kind_flags & 3;
+        kind = kind_flags & MONSTER_SPAWN_SIDE_MASK;
         part_b->tile_y = saved_tile_y;
         actor = work;
-        part_b->frameTable = naplass_frame_set_1;
+        part_b->frameTable = naplass_direction_frames;
         part_b->tile_x = saved_tile_x;
 
-        if (kind == 1) {
-            primary_flags = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            secondary_flags = work->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-            work->flags14 = primary_flags;
-            work->flags1C = secondary_flags;
-        } else if (kind >= 2) {
-            work->flags14 |= ACTOR_CLASS_ENABLED;
-            work->flags1C |= ACTOR_PLAYER_SIDE;
+        if (kind == MONSTER_SPAWN_FAMILIAR) {
+            primary_flags = work->creature.property_flags | (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            secondary_flags = work->creature.state_flags | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            work->creature.property_flags = primary_flags;
+            work->creature.state_flags = secondary_flags;
+        } else if (kind >= MONSTER_SPAWN_HELPER) {
+            work->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
+            work->creature.state_flags |= ACTOR_PLAYER_SIDE;
         } else {
-            if ((kind_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
-                work->flags1C |= ACTOR_ASLEEP;
+            if ((kind_flags & ~MONSTER_SPAWN_SIDE_MASK) == 0 && !(work->creature.property_flags & ACTOR_RESIST_SLEEP)) {
+                work->creature.state_flags |= ACTOR_ASLEEP;
                 set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                               NEW_MONSTER_SLEEP_TIME());
-                part_b->frameTable = naplass_frame_set;
+                part_b->frameTable = naplass_sleep_direction_frames;
             }
         }
         initialize_actor_sprite_and_animation(obj, part_a, part_b, kind_flags);

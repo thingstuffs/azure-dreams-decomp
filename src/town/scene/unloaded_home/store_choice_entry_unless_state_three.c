@@ -7,7 +7,7 @@
 /* Update the indexed entry unless the current state is 3; return whether updated. */
 s32 store_choice_entry_unless_state_three(SceneObjectSet *set, s32 entry_index) {
     if (scene_update_state != 3) {
-        set->choices.rows[entry_index].value = copy_indexed_entry_to_state(scene_choice_index);
+        set->choices.rows[entry_index].spawn_entries = set_spawn_callback_and_offsets_by_index(scene_choice_index);
         return 1;
     }
     return 0;

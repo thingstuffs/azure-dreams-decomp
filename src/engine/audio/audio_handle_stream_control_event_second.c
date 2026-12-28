@@ -3,10 +3,10 @@
 #include "engine/audio.h"
 #include "shared/audio_commands.h"
 
-/* Updates the CD cue task and commits the countdown when its ramp completes. */
+/* Services the CD stream: stops the CD when a pausing stream has faded out, else watches for the stream's end. */
 void update_cd_stream_ramp_and_completion(void) {
     if (sound_playback_state.flags04 & SOUND_STREAM_STARTING) {
-        update_cd_stream_flags();
+        start_cd_stream_and_mix_when_ready();
     }
 
     if (sound_playback_state.flags00 & SOUND_STREAM_PLAYING) {

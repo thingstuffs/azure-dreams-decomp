@@ -7,14 +7,15 @@
 
 #include "shared/object_node.h"
 
-/* Selects a result for the object, using its status to choose an override. */
+/* Returns the entry's response; once its flag is set, one of two status responses replaces it, according to the set's
+ * flag. */
 void *select_status_override_result(SceneObjectSet *set, s32 unused, s32 mode)
 {
     void *base;
     void *result;
 
     base = status_override_response_entries;
-    result = apply_entry_position(base, status_override_context, set, mode);
+    result = update_entry_flags_and_get_response(base, status_override_required_flags, set, mode);
     if (resolve_entry_flag(base, set, mode) != 0) {
         if (get_script_flag_mask(set->entry_flag) != 0) {
             result = status_flag_set_response;

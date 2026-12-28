@@ -1,6 +1,8 @@
 #ifndef DUNGEON_EFFECT_SCREEN_ACTOR_LINKED_PARTICLE_H
 #define DUNGEON_EFFECT_SCREEN_ACTOR_LINKED_PARTICLE_H
+struct ObjectPosition;
 
+struct SpriteFrameState;
 #include "common.h"
 #include "shared/entity.h"
 
@@ -16,7 +18,7 @@ typedef struct ActorLinkedParticleEffectBody {
     u8 particle_values[0x40];
 } ActorLinkedParticleEffectBody;
 
-s32 draw_particle_effect_primitives(ActorLinkedParticleEffectBody *body, ObjectPosition *position);
+s32 draw_particle_effect_primitives(ActorLinkedParticleEffectBody *body, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 void update_actor_linked_particle_effect(ActorLinkedParticleEffectBody *body);
 
 #endif

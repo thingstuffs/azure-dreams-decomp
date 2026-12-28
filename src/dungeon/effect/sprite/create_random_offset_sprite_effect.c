@@ -11,7 +11,7 @@
 #include "shared/sprite_source.h"
 #include "dungeon/effect/sprite/rising_entries.h"
 
-/* Creates and initializes an effect with a randomized offset from the source position. */
+/* Creates a growing spark 32 to 47 units above the source position. */
 void create_random_offset_sprite_effect(SpiralEffectController *owner, ObjectPosition *source_pos)
 {
     s32 random_offset;

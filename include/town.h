@@ -9,8 +9,6 @@ struct SceneObjectSet;
 #include "common.h"
 
 
-/* func_806D6800.c */
-
 /* Callback entry points. */
 struct TownObjectRecord;
 void fade_effect_and_mark_cleanup(struct TownObjectRecord *object, s32 unused, struct SpriteFrameState *sprite);
@@ -19,12 +17,12 @@ void fade_effect_and_mark_cleanup(struct TownObjectRecord *object, s32 unused, s
 void *set_item_w0(s8 item_id, s8 item_kind, s8 amount, s8 flags);
 
 #include "shared/town_object.h"
-void init_flagged_entity_action(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void start_player_short_standing(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void begin_town_attack_wind_up(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
-void init_timed_dispatch_action(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void start_player_pick_up_animation(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 #include "town/player/action_object.h"
 
-void init_sound_threshold_action(struct TownPlayerRecord *player, struct ObjectPosition *unused, struct SpriteFrameState *sprite);
+void begin_airborne_player_action(struct TownPlayerRecord *player, struct ObjectPosition *unused, struct SpriteFrameState *sprite);
 
 
 void init_height_interpolation_action(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
@@ -36,8 +34,8 @@ s32 forward_context_request_to_handler_e(struct SceneObjectSet *set, s32 entry_i
 s32 forward_context_request_to_handler_f(struct SceneObjectSet *set, s32 entry_index);
 s32 forward_context_request_to_handler_g(struct SceneObjectSet *set, s32 entry_index);
 void set_scene_entry_flag_k(void);
-void initialize_entity_handlers_and_position(s32 entity_id, s32 x, s32 y);
-void update_timed_state_transition(TownObjectRecord *object);
+void start_timed_player_walk_to_xy(s32 entity_id, s32 x, s32 y);
+void turn_kewne_follower_back_by_quarters(TownObjectRecord *object);
 
 #include "shared/item_menu.h"
 struct StoragePage;
@@ -49,11 +47,10 @@ void populate_paged_entries_with_brightness(ItemMenuPart **entries, struct Stora
 struct DungeonItemEntry;
 void remove_selected_entry_from_list(struct DungeonItemEntry **list, s32 index);
 struct StorageMenuObject;
-void update_entry_resources_and_brightness(struct StorageMenuObject *menu);
+void update_storage_menu_highlights(struct StorageMenuObject *menu);
 
-void start_adjustment_at_value_bounds(struct MovingCollider *collider, ObjectPosition *position);
+void clamp_position_x_to_bounds(struct MovingCollider *collider, ObjectPosition *position);
 #include "town/scene/grid_queries.h"
-s32 load_actor_display_resource(ItemMenuObject *object, s32 entry_count);
 void retire_object_or_animate_sprite(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 struct ItemMenuPart;
 void remove_item_menu_entry_objects(struct ItemMenuPart **entries, s32 entryCount);
@@ -64,7 +61,7 @@ struct TownObjectRecord;
 struct TownFlaggedSceneEntryTable;
 struct TownFlaggedSceneEntryTable *init_weapon_shop_goods(struct TownFlaggedSceneEntryTable *table);
 
-s32 town_pair_table_has_first(s32 target_value);
+s32 is_building_in_slot_first_byte(s32 target_value);
 
 void update_actor_movement_with_radial_effects(struct TownPlayerRecord *object_id, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
@@ -83,13 +80,13 @@ void create_shrinking_white_fade_effect(struct ObjectPosition *position);
 
 struct DungeonItemEntry;
 
-/* init_flagged_entity_action at 0x800AAA58. */
+/* start_player_short_standing at 0x800AAA58. */
 void initialize_record_with_pointer_and_code(struct TownPlayerRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
 /* retire_object_or_animate_sprite at 0x800A7B14. */
 void finalize_checked_object_or_fallback(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
-/* town_pair_table_has_first at 0x8001E7E4. */
+/* is_building_in_slot_first_byte at 0x8001E7E4. */
 s32 record_value_table_contains_first_byte(s32);
 
 #endif

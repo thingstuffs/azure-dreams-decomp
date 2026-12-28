@@ -5,13 +5,14 @@
 #include "dungeon/monster/barong.h"
 
 
-/* Decrement the countdown, adjust both state values, and flag completion or cancellation. */
+/* Grow the particle while its countdown is 5 or more and then shrink it; mark it for removal at zero or when off
+ * screen. */
 void tick_effect_scale_ramp(BarongScaleRampBody *countdown, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     u16 next_value;
 
-    countdown->count--;
-    if (countdown->count >= 5) {
+    countdown->ticks_left--;
+    if (countdown->ticks_left >= 5) {
         next_value = sprite->scale_y + 0x200;
     } else {
         next_value = sprite->scale_y - 0x200;
@@ -19,7 +20,7 @@ void tick_effect_scale_ramp(BarongScaleRampBody *countdown, ObjectPosition *unus
 
     sprite->scale_x = sprite->scale_y = next_value;
 
-    if (countdown->count <= 0) {
+    if (countdown->ticks_left <= 0) {
         NODE_MARK_REMOVE(countdown);
     }
 

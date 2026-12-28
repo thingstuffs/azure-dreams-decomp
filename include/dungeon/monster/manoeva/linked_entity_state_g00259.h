@@ -20,8 +20,7 @@ struct ObjectNodeHeader;
 #include "shared/sprite_frame_state.h"
 extern u8 manoeva_transform_direction_frames[16];
 
-/* Functions defined in this file. */
 #include "dungeon/monster/manoeva.h"
-void reset_linked_entity_state(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_manoeva_reappearance(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 #endif

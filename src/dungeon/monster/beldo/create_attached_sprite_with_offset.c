@@ -28,13 +28,13 @@ void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition 
         object->update_callback = beldo_object_callback;
         object_data->offset_id = offset_id;
         object_data->owner = NODE_HEADER(owner_data);
-        object_data->sprite_direction = owner_data->facing;
-        object_data->facing = owner_data->facing;
+        object_data->sprite_direction = owner_data->creature.facing;
+        object_data->facing = owner_data->creature.facing;
         sprite = object->sprite;
         *sprite = *sprite_template;
         register_node(object, project_sprite_chain);
-        sprite->frameTable = beldo_frame_set_3;
-        select_sprite_entry(sprite, *(beldo_frame_set_3 + VIEW_DIRECTION(owner_data->facing)), 0);
+        sprite->frameTable = beldo_glow_direction_frames;
+        select_sprite_entry(sprite, *(beldo_glow_direction_frames + VIEW_DIRECTION(owner_data->creature.facing)), 0);
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         sprite->tpage_abr = BLEND_ADD;
         sprite->flags |= SPRITE_HIDDEN;
@@ -43,7 +43,7 @@ void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition 
         position->y.w.i = base_position->y.w.i;
         position->z.w.i = base_position->z.w.i;
         owner_model = NODE_HEADER(owner_data)->sprite;
-        if (resolve_record_orientation_or_fallback(owner_model->source, owner_model, (SVECTOR *)&object_data->previous_offset_x, offset_id) != 0) {
+        if (get_sprite_attachment_offset(owner_model->source, owner_model, (SVECTOR *)&object_data->previous_offset_x, offset_id) != 0) {
             position->x.w.i = position->x.w.i + object_data->previous_offset_x;
             position->y.w.i = position->y.w.i + object_data->previous_offset_y;
             position->z.w.i = position->z.w.i + object_data->previous_offset_z;

@@ -19,7 +19,7 @@ void update_radial_effect(RadialEffectState *effect) {
     SVECTOR position_offset;
 
     position_table = &reference_tile_object;
-    if (resolve_record_orientation_or_fallback(position_table->source, position_table, &position_offset, 0) != 0) {
+    if (get_sprite_attachment_offset(position_table->source, position_table, &position_offset, 0) != 0) {
         effect->center.x = view_reference_entity.x.w.i + position_offset.vx;
         effect->center.y = view_reference_entity.y.w.i + position_offset.vy;
         effect->center.z = view_reference_entity.z.w.i + position_offset.vz + 0x20;

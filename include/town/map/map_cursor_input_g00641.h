@@ -11,7 +11,6 @@ extern u8 town_map_selection_state[12];
 extern u8 town_map_cursor_secondary_index;
 extern u8 town_map_cursor_building_index;
 
-/* Functions defined in this file. */
 #include "town/map.h"
 
 #endif

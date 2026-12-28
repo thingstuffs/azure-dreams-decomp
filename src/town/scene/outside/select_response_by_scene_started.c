@@ -21,7 +21,7 @@ void *select_response_by_scene_started(struct SceneObjectSet *set, s32 entry_ind
         scene_dispatch_started = 1;
     }
     if (person_id != TOWN_PERSON_POP) {
-        response = apply_entry_position(active_table, active_scene_dispatch_context, set, person_id);
+        response = update_entry_flags_and_get_response(active_table, active_scene_dispatch_required_flags, set, person_id);
     } else {
         response = select_data_for_pad82_flag(set, entry_index, 0x3E);
     }

@@ -27,7 +27,7 @@ void fukidasi_set(s32 person_id, s32 part_index, s32 body_index, s32 body_value)
     entry_or_body = NULL;
     entry_data = entry_or_body;
     if (person_id != 0) {
-        entry = object_index_slots[person_id].object;
+        entry = object_index_slots[person_id].node;
         if (entry != NULL) {
             entry_or_body = entry;
             entry_data = entry->position;

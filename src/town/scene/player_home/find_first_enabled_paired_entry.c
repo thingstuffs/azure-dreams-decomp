@@ -3,7 +3,8 @@
 #include "town/scene.h"
 #include "town/player/state.h"
 
-/* Process the first entry whose paired checks pass and fail, returning its index or zero. */
+/* Takes the first of entries 1 to 7 whose flag is set and not yet selected: sets its selected flag and returns its
+ * index, or 0 if none. */
 s32 find_first_enabled_paired_entry(void) {
     s32 entry_index;
     TownIndexedValueRecord *entry;

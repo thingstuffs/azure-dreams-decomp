@@ -38,7 +38,7 @@ scores replace the current choice, so scan order resolves equal scores.
 
 The scan starts at `turn_counter & 3`, wraps slot 3 to zero, and considers
 three slots. A line attack checks occupancy using different masks for each
-side. Magic bind blocks the eligibility roll. Other gates include distance
+side; a blind or confused actor leaves this check out. Under magic bind the eligibility roll never succeeds. Other gates include distance
 from the player, actor class/party flags and remembered eligibility bits;
 there is no single flat spell probability valid for every state and caller.
 
@@ -56,12 +56,12 @@ independent per-frame probabilities. All rows also have earlier shared gates.
 | Species folder | Additional special-selection conditions visible here |
 | --- | --- |
 | [Baloon](../../../src/dungeon/monster/baloon/) | `roll(16)`, forward target is the player, own HP threshold passes; requests action family 6 |
-| [Troll](../../../src/dungeon/monster/troll/) | Held item is kind 15, player awareness, player within distance 10, line alignment and clear terrain path; requests attack family 1 |
+| [Troll](../../../src/dungeon/monster/troll/) | Held item has type 15 (Bow Gun; its kind is not tested), player awareness, player within distance 10, line alignment and clear terrain path; requests attack family 1 |
 | [Golem](../../../src/dungeon/monster/golem/) | `roll(4)`, player awareness, distance 2..8, aligned, height difference at most 32, compatible target along heading, clear path, byte +0xae zero |
 | [Tyrant](../../../src/dungeon/monster/tyrant/) | `roll(32)`, player awareness, +0x98 bit `0x8000` clear |
 | [Weadog](../../../src/dungeon/monster/weadog/) | `roll(32)`, player awareness, room present, at least one active familiar has low MP |
 | [Garuda](../../../src/dungeon/monster/garuda/) | `roll(16)`, eligible adjacent active familiar within height 32, linked/global exclusion test clear; stores that target at +0xa8 |
-| [Killer](../../../src/dungeon/monster/killer/) | `roll(64)` toggles +0x98 bit `0x8000`; this branch itself does not immediately return a special action |
+| [Killer](../../../src/dungeon/monster/killer/) | `roll(64)` sets +0x98 bit `0x8000` when it succeeds and clears it when it fails; this branch itself does not immediately return a special action |
 | [Dreamin](../../../src/dungeon/monster/dreamin/) | `roll(2)`, compatible forward target not already asleep; sets +0x98 bit `0x8000` for later action processing |
 | [Stealth](../../../src/dungeon/monster/stealth/) | `roll(4)`, player awareness, halfword +0xa6 zero, floor flag 4 clear |
 | [Zu](../../../src/dungeon/monster/zu/) | `roll(2)`, compatible forward target without paralysis |
@@ -93,7 +93,7 @@ Verified by reading the following effect bodies:
   from integer MP (except subtype 17). Its rarity comparison rereads the input,
   so candidate rarity is not enforced:
   [B001](../../BUGS.md#barong-item-rarity).
-- [Picket's pickup helper](../../../src/dungeon/monster/picket/pick_up_adjacent_item.c)
+- [Picket's pickup helper](../../../src/dungeon/monster/picket/take_item_from_tile_ahead_or_neighbor.c)
   first copies/removes a forward ground item, otherwise probes the forward
   actor. For the player it checks inventory/item eligibility; for another
   actor it can transfer the held word at +0x48, excluding the tested flag.
@@ -103,7 +103,7 @@ Verified by reading the following effect bodies:
   copies an adjacent kind-18 egg into the actor's held-item group, removes
   the ground record, animates the lunge and return, then charges `0x100`
   raw MP (one MP) and advances statuses.
-- [Kraken's constructor](../../../src/dungeon/monster/kraken/spawn_kraken.c)
+- [Kraken's constructor](../../../src/dungeon/monster/kraken/update_actor_action_controller.c)
   explicitly assigns the Kraken species ID and distinguishes familiar/side
   spawn modes. The ordinary unforced spawn can install sleep with duration
   `(random & 63) | 32` when its resistance check permits it. This is a spawn

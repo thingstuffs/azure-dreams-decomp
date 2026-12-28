@@ -13,20 +13,21 @@
 
 
 
-/* Initializes object state and sets its starting position. */
-void initialize_object_state_and_position(TownPlayerRecord *player, IntVector3 *start_position, struct SpriteFrameState *sprite) {
+/* Sets up the player for input-driven motion: resets the orbit and mesh motion values and saves the starting
+ * position. */
+void begin_spinning_line_mesh_control(TownPlayerRecord *player, IntVector3 *start_position, struct SpriteFrameState *sprite) {
     s32 *position;
 
     dispatch_selected_entry_if_nonzero(position_interaction_direction_frames, player, sprite);
-    player->action_callback = update_input_motion_and_action;
+    player->action_callback = update_player_with_orbit_effect_input;
     town_orbit_radius = 0;
     town_motion_x_step = 8;
     town_motion_y_step = 8;
     town_motion_x_phase = 0;
     town_motion_y_phase = 0;
     town_mesh_scale = 0;
-    town_event_motion_pair.w.i = 0;
-    town_event_motion_pair.w.frac = 0;
+    town_motion_orbit_angle.w.i = 0;
+    town_motion_orbit_angle.w.frac = 0;
     town_motion_start_position.x = start_position->x;
     position = &town_motion_start_position.x;
     position[1] = start_position->y;

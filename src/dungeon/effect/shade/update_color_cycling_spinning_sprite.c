@@ -19,7 +19,7 @@ void update_color_cycling_spinning_sprite(ScaledRotationEffectBody *effect, Obje
     s16 frame;
     ObjectFlagBlock *global_flags;
 
-    effect->owner->active_child_count++;
+    effect->owner->child_updates++;
     frame = effect->elapsed_ticks;
     frame++;
     color_step = frame;

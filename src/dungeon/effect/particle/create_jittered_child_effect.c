@@ -16,7 +16,7 @@ static inline s16 jitter_by_three(s16 origin, s16 offset, s16 sample) {
     return coordinate + sample;
 }
 
-/* Create an effect at a randomized offset from its parent and initialize its state. */
+/* Creates an additive particle near the parent, jittered on each axis, with the given color and lifetime. */
 void create_jittered_child_effect(ObjectNodeHeader *parent, s32 effect_value, s16 effect_size, s16 offset_x, s16 offset_y,
                    s16 offset_z) {
     ObjectNodeHeader *effect;
@@ -25,7 +25,7 @@ void create_jittered_child_effect(ObjectNodeHeader *parent, s32 effect_value, s1
     ObjectPosition *transform;
     s16 jitter;
 
-    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, parent);
+    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (effect != 0) {
         effect->update_callback = advance_damped_effect_and_expire;
         jitter = rand() & 7;
@@ -45,6 +45,6 @@ void create_jittered_child_effect(ObjectNodeHeader *parent, s32 effect_value, s1
         effect_data->total = effect_size;
         register_node(effect, child_particle_draw_address);
         effect_data->base_color.word = effect_value;
-        effect_data->output = effect_value;
+        effect_data->color = effect_value;
     }
 }

@@ -68,7 +68,7 @@ void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 direction
         }
 
         record->exit_mode = effect_mode;
-        owner->flags14 |= ACTOR_MOTION_HELD;
+        owner->creature.property_flags |= ACTOR_MOTION_HELD;
     }
     return object;
 }

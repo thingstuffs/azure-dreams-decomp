@@ -7,7 +7,8 @@
 #include "dungeon/actor/status.h"
 #include "dungeon/actor.h"
 
-/* Roll a chance against the record's stride and, on a win, run the action action. */
+/* Try to put the actor to sleep: unless protected, roll half the chance against its luck (a chance of 255 always
+ * passes). Return 1 on success. */
 s32 roll_sleep_effect(ActorRecord *actor, s16 chance, s8 action)
 {
     s32 value;
@@ -19,8 +20,8 @@ s32 roll_sleep_effect(ActorRecord *actor, s16 chance, s8 action)
     }
 
     value = generate_random_value() & 0xFFFF;
-    if (actor->luck != 0) {
-        divisor = actor->luck;
+    if (actor->creature.luck != 0) {
+        divisor = actor->creature.luck;
         remainder = value % divisor;
     } else {
         remainder = 0;

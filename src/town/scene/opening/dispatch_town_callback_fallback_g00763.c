@@ -14,13 +14,13 @@ void run_entry_callback_or_set_buffers(s32 value0, s32 value1)
     entries += index;
     next_step = entries->next_step;
     if (next_step == 0) {
-        set_shared_buffer_pointers(value0, value1);
+        install_fallback_sets_and_default_script(value0, value1);
         return;
     }
     next_step();
 }
 
-void set_shared_buffer_pointers(s32 unused0, s32 unused1) {
+void install_fallback_sets_and_default_script(s32 unused0, s32 unused1) {
     scene_fallback_active_sets = scene_fallback_object_set_data;
     town_scene_root->position->default_script = scene_fallback_default_script;
 }

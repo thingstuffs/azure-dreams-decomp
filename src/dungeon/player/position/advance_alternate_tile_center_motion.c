@@ -33,7 +33,7 @@ void advance_alternate_tile_center_motion(PlayerRecord *actor, ObjectPosition *m
         u8 *anim_table = player_alternate_motion_frames;
         if (old_anim_table != anim_table) {
             sprite->frameTable = anim_table;
-            set_sprite_animation_frame(sprite, anim_table[VIEW_DIRECTION(stats_actor->facing)], 0,
+            set_sprite_animation_frame(sprite, anim_table[VIEW_DIRECTION(stats_actor->creature.facing)], 0,
                 1);
         }
     }

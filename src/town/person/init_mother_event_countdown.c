@@ -1,4 +1,3 @@
-/* Configure this callback using its own slot, table addresses and state constants. */
 #include "common.h"
 #include "shared/town_object.h"
 
@@ -14,11 +13,11 @@
 
 
 /*
- * Initializes entries from primary_reaction_entries, clears D_800826B8, and installs restore_heading_when_timer_ends with count ten
- * and angle 0x400.
+ * Starts primary_reaction_entries, then sets the heading to a quarter turn and a timer of 10 and hands over to
+ * restore_heading_when_timer_ends.
  */
 void init_mother_event_countdown(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    initialize_object_entries((object), sprite, primary_reaction_entries);
+    set_direction_animations((object), sprite, primary_reaction_entries);
     D_800826B8 = 0;
     object->handler = restore_heading_when_timer_ends;
     object->timer = 0xA;

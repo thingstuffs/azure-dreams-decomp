@@ -5,7 +5,7 @@
 
 
 
-/* Invoke the town callback with event 0x11 and value 0x200. */
-s32 invoke_callback_event_11(void) {
-    return town_scene_root->services->town_seq_reserve(0x11, 0x200);
+/* Reserve town stream 17. */
+void invoke_callback_event_11(void) {
+    town_scene_root->services->town_seq_reserve(0x11, 0x200);
 }

@@ -27,15 +27,15 @@ void dispatch_town_transition(void)
     u16 runtime_flags;
     GameState *page;
 
-    reset_callback_list(&town_movie_callback_list);
-    reset_callback_list(&town_transition_callback_list);
+    reset_callback_list(&town_callbacks_before_sound);
+    reset_callback_list(&town_callbacks_after_sound);
     initialize_circular_list_head();
     init_town_motion_list();
-    clear_shop_record_queue();
+    clear_town_item_respawn_queue();
     map_runtime_state.loaded_descriptor = 0;
     obj_disp23_cancel_sw_set(0);
 
-    runtime_flags = runtime_dispatch_state.flags16;
+    runtime_flags = runtime_dispatch_state.entry_flags;
     if (runtime_flags & TOWN_ENTRY_DEFEATED) {
         set_dungeon_exit_flags(0);
         reset_town_items();
@@ -45,7 +45,7 @@ void dispatch_town_transition(void)
         file_load_com(&town_scene_resource);
     } else if (runtime_flags & TOWN_ENTRY_FROM_DUNGEON) {
         set_dungeon_exit_flags(1);
-        refresh_items_and_add_counter();
+        refresh_items_and_bank_dungeon_money();
         if ((test_resident_bitmap_bit(F_veld_kill) == 0) ||
             (test_resident_bitmap_bit(F_end_ending) != 0)) {
             change_map_by_home_rank_secondary();
@@ -66,9 +66,9 @@ void dispatch_town_transition(void)
         page = GAME_STATE;
         if (runtime_flags & TOWN_ENTRY_SAVE_LOADED) {
             page->log.head.flags &= ~LOG_RESTORE;
-            if (page->resume_in_dungeon != 0) {
+            if (page->dungeon_exit_pending != 0) {
                 set_dungeon_exit_flags(1);
-                page->resume_in_dungeon = 0;
+                page->dungeon_exit_pending = 0;
                 delete_items_and_reset_state();
                 chg_map_second_house_sel();
             } else {
@@ -78,8 +78,8 @@ void dispatch_town_transition(void)
             reserve_tw_mon_load(1);
             file_load_com(&town_scene_resource);
         } else {
-            reset_state_defaults();
-            page->carry_player_FA[0] = 1;
+            reset_money_and_view_defaults();
+            page->familiar_slot_state[0] = 1;
             load_building_slot_states();
             page->town_money = 0;
             change_map(town_transition_map_descriptor);
@@ -88,7 +88,7 @@ void dispatch_town_transition(void)
         }
     }
 
-    runtime_dispatch_state.flags16 &= 0x3FF9;
+    runtime_dispatch_state.entry_flags &= 0x3FF9;
     refresh_all_snapshots();
     load_resource_data();
     load_and_apply_town_building_tiles();

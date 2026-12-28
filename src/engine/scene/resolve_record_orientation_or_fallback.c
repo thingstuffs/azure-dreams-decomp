@@ -7,8 +7,9 @@
 
 /* sprite: only its flags are read here (SPRITE_ANIM_DONE); the rest goes on to transform_sprite_attachment_point. */
 
-/* Compute orientation from a matching record, or reset it when the sprite's animation is done. */
-SpritePartCommand *resolve_record_orientation_or_fallback(SpritePartCommand *records, SpriteFrameState *sprite, SVECTOR *out_vec, s16 record_id) {
+/* Gets the offset of a sprite's attachment point, or 64 above once the animation is done. Returns 0 while there is
+ * neither. */
+SpritePartCommand *get_sprite_attachment_offset(SpritePartCommand *records, SpriteFrameState *sprite, SVECTOR *out_vec, s16 record_id) {
     SVECTOR orientation;
     SpritePartCommand *record;
 

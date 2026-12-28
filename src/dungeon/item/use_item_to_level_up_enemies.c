@@ -27,7 +27,8 @@ struct DroppedObjectMotionBody;
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
 
-/* Applies an action to the target or eligible list nodes and updates action state. */
+/* Uses the enemy level up item: enemies and confused or brainwashed allies gain a level, but none if the item's user
+ * is level 99. */
 s32 use_item_to_level_up_enemies(ActorRecord *target, DungeonItemEntry *action_id, s16 action_type,
     struct DroppedObjectMotionBody *action_param)
 {
@@ -38,7 +39,7 @@ s32 use_item_to_level_up_enemies(ActorRecord *target, DungeonItemEntry *action_i
         return resolve_item_attack(action_id, action_param);
     }
 
-    if (target == dungeon_actor_ring_anchor) {
+    if (target == dungeon_player_actor) {
         ((PlayerRecord *)target)->pending_item_action = action_id;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
@@ -46,16 +47,16 @@ s32 use_item_to_level_up_enemies(ActorRecord *target, DungeonItemEntry *action_i
 
     if ((u32)target < KSEG1_BASE) {
         display_actor_item_status_message(target, action_id);
-        if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & FEED_GAIN_MASK, action_id) == 0) {
+        if (feed_actor_restore_mp(target, species_feed_gains[target->creature.species] & FEED_GAIN_MASK, action_id) == 0) {
             place_actor_item(target, action_id);
             return 1;
         }
     } else {
         create_view_color_flash(0x2020C0, 1);
-        display_formatted_context_message(party_level_up_message);
+        display_formatted_context_message(enemy_level_up_message);
 
         head = primary_actor_record;
-        node = NODE_BODY(head->next_actor_header);
+        node = NODE_BODY(head->creature.next_actor_header);
         if (node != head) {
             do {
                 /*
@@ -64,20 +65,20 @@ s32 use_item_to_level_up_enemies(ActorRecord *target, DungeonItemEntry *action_i
                  * still consumes the item. raise_entity_level tests the individual actor's level; this
                  * guard should do the same.
                  */
-                if (((node->flags1C & (ACTOR_CONFUSED | ACTOR_PLAYER_SIDE)) != ACTOR_PLAYER_SIDE ||
-                     get_entity_effect_value(node, STATUS_BRAINWASH) != 0) &&
-                    target->level < 99) {
-                    node->experience = entity_level_thresholds[node->level];
+                if (((node->creature.state_flags & (ACTOR_CONFUSED | ACTOR_PLAYER_SIDE)) != ACTOR_PLAYER_SIDE ||
+                     get_entity_effect_value(&node->creature, STATUS_BRAINWASH) != 0) &&
+                    target->creature.level < 99) {
+                    node->creature.experience = entity_level_thresholds[node->creature.level];
                     raise_entity_level(node, 0);
                     if ((NODE_HEADER(node)->sprite->flags & SPRITE_OFFSCREEN) == 0) {
                         s32 effect_id = POPUP_FLASHING | 3;
-                        if (node->flags14 & ACTOR_CLASS_ENABLED) {
+                        if (node->creature.property_flags & ACTOR_BASE_PLAYER_SIDE) {
                             effect_id = POPUP_FLASHING | 2;
                         }
                         create_actor_value_popup(effect_id, node, POPUP_LABEL_LEVEL_UP, 1);
                     }
                 }
-                node = NODE_BODY(node->next_actor_header);
+                node = NODE_BODY(node->creature.next_actor_header);
             } while (node != head);
         }
     }

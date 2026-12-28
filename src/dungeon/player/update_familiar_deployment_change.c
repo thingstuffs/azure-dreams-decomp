@@ -73,17 +73,17 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
             return;
         }
         sprite->frameTable = familiar_save_restore_frames;
-        set_sprite_animation_frame(sprite, familiar_save_restore_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
+        set_sprite_animation_frame(sprite, familiar_save_restore_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
         create_familiar_deployment_effect_with_owner_state(&player->actor, position, sprite);
         create_familiar_deployment_overlay(&player->actor, position, sprite);
         entity_flags = sprite->flags;
         familiar_removed_during_change = 0;
         sprite->flags = entity_flags | SPRITE_UPLOAD_ALWAYS;
         player->actor.action_timer = 0x10;
-        selected_slot = actor->action_param;
+        selected_slot = actor->creature.action_param;
         selected_object = player->actor.tail.player.familiars[selected_slot];
-        familiar_deployment_slots = selected_slot;
-        actor->target = selected_object;
+        familiar_deployment_slot = selected_slot;
+        actor->creature.target = selected_object;
         player->actor.action_phase++;
         return;
     case FAMILIAR_CHANGE_RECALL:
@@ -91,7 +91,7 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
         if ((start_ticks << 0x10) > 0) {
             return;
         }
-        if (actor->target != NULL) {
+        if (actor->creature.target != NULL) {
             store_recalled_familiar(player, position, sprite, actor);
             player->actor.action_phase++;
             return;
@@ -99,26 +99,26 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
         next_state = player->actor.action_phase + 2;
         break;
     case FAMILIAR_CHANGE_MESSAGE:
-        if (!(actor->target->flags1C & ACTOR_SHRINK_DONE)) {
+        if (!(actor->creature.target->creature.state_flags & ACTOR_SHRINK_DONE)) {
             return;
         }
         message_text = get_unused_text_buffer();
         remove_message = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_text);
-        if (familiar_deployment_slots != 0) {
+        if (familiar_deployment_slot != 0) {
             remove_text = dungeon_familiar_blue_collar_label_message;
         } else {
             remove_text = dungeon_familiar_red_collar_label_message;
         }
-        clear_byte_and_advance(expand_text_control_codes(dungeon_familiar_returned_to_bag_tail_message, append_entity_display_text(actor->target,
+        clear_byte_and_advance(expand_text_control_codes(dungeon_familiar_returned_to_bag_tail_message, append_entity_display_text(actor->creature.target,
             expand_text_control_codes(remove_text, remove_message))));
         display_text_with_fullwidth_adjustment(message_text);
-        old_object = actor->target;
+        old_object = actor->creature.target;
         familiar_removed_during_change = 1;
-        mark_owned_linked_actor_actions(old_object);
-        player->actor.tail.player.familiars[familiar_deployment_slots] = 0;
-        decrement_monster_entry_count(actor->target->species, MONSTER_SLOT_FAMILIAR);
-        unlink_entity_node(actor->target);
-        removed_object = actor->target;
+        mark_linked_manoevas_to_leave(old_object);
+        player->actor.tail.player.familiars[familiar_deployment_slot] = 0;
+        decrement_monster_entry_count(actor->creature.target->creature.species, MONSTER_SLOT_FAMILIAR);
+        unlink_entity_node(actor->creature.target);
+        removed_object = actor->creature.target;
         NODE_MARK_REMOVE(removed_object);
         if (selected_item_record_alias.subject.item == NULL) {
             player->actor.action_timer = 0;
@@ -155,11 +155,11 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
         create_id = find_or_retain_sprite_resource_slot((*selected_item)->subtype, MONSTER_SLOT_FAMILIAR);
         if (create_id != 0) {
             map_familiar_spawn_variant_code(*selected_item);
-            new_object = load_monster_code_module((*selected_item)->subtype, create_id, 1)(1,
-                actor->target_tile_x, actor->target_tile_y,
-                actor->ground_height - 0x20);
+            new_object = load_monster_code_module((*selected_item)->subtype, create_id, 1)(MONSTER_SPAWN_FAMILIAR,
+                actor->creature.target_tile_x, actor->creature.target_tile_y,
+                actor->creature.ground_height - 0x20);
             if (new_object != NULL) {
-                familiar_slot = &player->actor.tail.player.familiars[familiar_deployment_slots];
+                familiar_slot = &player->actor.tail.player.familiars[familiar_deployment_slot];
                 *familiar_slot = new_object;
                 familiar_record_slots[(*selected_item)->flags & FAMILIAR_RECORD_MASK] = new_object;
                 object_scale = NODE_HEADER(new_object)->sprite;
@@ -168,11 +168,11 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
                 object_position->x.w.i = position->x.w.i;
                 object_position->y.w.i = position->y.w.i;
                 object_position->z.w.i = position->z.w.i - 0x10;
-                func_80042640(new_object, new_object->species);
-                apply_actor_template_and_class(new_object, new_object->species, *selected_item);
-                object_flags = new_object->flags1C;
-                object_slot = familiar_deployment_slots;
-                new_object->flags1C = object_flags | ACTOR_ARRIVE_PENDING;
+                func_80042640(new_object, new_object->creature.species);
+                apply_actor_template_and_class(new_object, new_object->creature.species, *selected_item);
+                object_flags = new_object->creature.state_flags;
+                object_slot = familiar_deployment_slot;
+                new_object->creature.state_flags = object_flags | ACTOR_ARRIVE_PENDING;
                 player->familiar_items[object_slot] = selected_item_record_alias.subject.item;
                 selected_item_record_alias.subject.item->flags |= ITEM_IN_USE;
                 message_text = get_unused_text_buffer();
@@ -180,7 +180,7 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
                 if (familiar_removed_during_change == 0) {
                     create_message = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, create_message);
                 }
-                if (familiar_deployment_slots != 0) {
+                if (familiar_deployment_slot != 0) {
                     create_text = dungeon_familiar_blue_collar_label_message;
                 } else {
                     create_text = dungeon_familiar_red_collar_label_message;
@@ -188,8 +188,8 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
                 clear_byte_and_advance(expand_text_control_codes(dungeon_familiar_taken_out_tail_message, append_entity_display_text(new_object, expand_text_control_codes(create_text,
                     create_message))));
                 display_text_with_fullwidth_adjustment(message_text);
-                cleanup_slot = familiar_deployment_slots;
-                familiar_turn_counters_alias[cleanup_slot] = 0;
+                cleanup_slot = familiar_deployment_slot;
+                familiar_hp_regen_accumulators[cleanup_slot] = 0;
                 retain_spawn_resource(selected_item_record_alias.subject.item->subtype, MONSTER_SLOT_FAMILIAR);
                 replay_actor_status_slots(new_object);
                 play_sound_if_enabled(AUDIO_FAMILIAR_MAGIC);
@@ -206,7 +206,7 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
             return;
         }
         sprite->frameTable = familiar_save_frames;
-        set_sprite_animation_frame(sprite, familiar_save_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
+        set_sprite_animation_frame(sprite, familiar_save_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
         player->actor.action_phase++;
         return;
     case FAMILIAR_CHANGE_FINISH:
@@ -214,8 +214,8 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
             return;
         }
         player->actor.action_callback.player_handler = handle_player_input;
-        process_unflagged_linked_entries_alt(actor->next_actor_header);
-        process_unflagged_linked_entries(actor->next_actor_header);
+        advance_party_turn_fractions(actor->creature.next_actor_header);
+        advance_non_party_turn_fractions(actor->creature.next_actor_header);
         g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
         sprite->flags &= ~SPRITE_UPLOAD_ALWAYS;
     /* fallthrough */

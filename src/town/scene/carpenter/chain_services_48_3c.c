@@ -6,7 +6,7 @@
 #include "shared/town_root.h"
 
 // Calls two callbacks with shared arguments, passing the first callback's result to the second, and returns the second's.
-s32 chain_services_48_3c(void) {
+s32 set_town_map_for_selected_building(void) {
     s32 callbackResult;
 
     callbackResult = town_scene_root->services->CheckBuildBuildingLandNo(carpenter_selected_building_id,

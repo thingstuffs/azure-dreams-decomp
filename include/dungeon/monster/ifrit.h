@@ -1,5 +1,7 @@
 #ifndef DUNGEON_MONSTER_IFRIT_H
 #define DUNGEON_MONSTER_IFRIT_H
+struct ObjectPosition;
+struct SpriteFrameState;
 struct ActorImpactEffectBody;
 
 #include "common.h"
@@ -27,7 +29,7 @@ typedef struct IfritStripEffectBody {
     s16 remaining_ticks;
 } IfritStripEffectBody;
 
-void advance_effect_with_gravity(IfritStripEffectBody *body);
+void update_ifrit_strip_peak_and_pinch(IfritStripEffectBody *body);
 
 /* Monster-owned imports; preserve their registered declaration contracts. */
 /* The texture rectangles of the defeat picture and of the flame strips. */
@@ -36,39 +38,30 @@ extern u8 ifrit_direction_frames[];
 
 
 
-void advance_ifrit_attack_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_ifrit_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Callback entry points. */
-s32 render_linked_textured_strips(IfritStripEffectBody *item_data);
+s32 render_linked_textured_strips(IfritStripEffectBody *item_data, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void tick_object_motion_and_expire(struct ActorImpactEffectBody *object_data, ObjectPosition *motion, SpriteFrameState *sprite);
 
 void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFrameState *in_sprite, ActorRecord *in_actor);
 
-void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 extern u8 ifrit_attack_direction_frames[];
 extern u8 ifrit_defeat_direction_frames[];
-extern u8 ifrit_item_use_direction_frames[];
+extern u8 ifrit_spell_finish_direction_frames[];
 #include "dungeon/monster/turn_dispatch.h"
-void ifrit_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void ifrit_object_callback_3(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void ifrit_object_callback_4(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-extern u8 ifrit_slot_a_direction_frames[];
-extern u8 ifrit_slot_a_sleep_direction_frames[];
-extern u8 ifrit_slot_d_direction_frames[];
-extern u8 ifrit_slot_d_sleep_direction_frames[];
-extern u8 ifrit_slot_f_direction_frames[];
-extern u8 ifrit_slot_f_sleep_direction_frames[];
 
 /* The spawner stands once in each load slot. */
 struct ActorRecord *spawn_ifrit_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 struct ActorRecord *spawn_ifrit_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 struct ActorRecord *spawn_ifrit_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 struct ActorRecord *spawn_ifrit_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-struct ActorRecord *spawn_ifrit_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_ifrit(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 /* ActorRecord.action_state_flags of this monster. */
-#define IFRIT_IMPACT_SPARKS 0x8000 /* sparks are made every frame, for six frames from the release */
+#define IFRIT_IMPACT_SPARKS 0x8000 /* sparks are made on each update, from the release until the action timer runs out */
 
 #endif

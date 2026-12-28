@@ -7,16 +7,16 @@
 
 
 /* Projects two vertical points per linked node and queues a textured quad using the node's tile index. */
-s32 project_linked_vertical_point_quads(DirectionalEffectWork *sprite_data, ObjectPosition *position)
+s32 project_linked_vertical_point_quads(DirectionalEffectWork *sprite_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite)
 {
     SVECTOR world_pos;
-    ScreenPoint16 screen_points[2];
+    DVECTOR screen_points[2];
     s32 projection_outputs[2]; /* depth cue and flag of RotTransPers; the first word then holds the half width */
     DirectionalEffectWork *effect;
     GameWork *work;
-    ScreenPoint16 *screen_base;
+    DVECTOR *screen_base;
     s32 *scratch_base;
-    ScreenPoint16 *screen_cursor;
+    DVECTOR *screen_cursor;
     s32 point_index;
     u32 ordering_index;
     s32 width;

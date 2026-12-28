@@ -130,7 +130,7 @@
       "foff": "0x83b310",
       "vma": "0x80000b10",
       "size": 84,
-      "evidence": "No caller found in any image searched: no call, jump or address pair names this entry, at its link address or its low or uncached alias, in TOWN, MAIN, DUNGEON, OVMOVIE or SLUS; words equal to its low alias occur only in data (one in a run of consecutive record numbers at TOWN +0x8221C0, seven in DUNGEON data). The 21 words equal reset_cursor_and_redraw_list after relocation; its four callees bind to this image's entries at +0x83AF54, +0x83B2B8, +0x83B238 and +0x83B5EC and its two cursor words to this image's at 0xF08 and 0xF0C.",
+      "evidence": "No caller found in any image searched: no call, jump or address pair names this entry, at its link address or its low or uncached alias, in TOWN, MAIN, DUNGEON, OVMOVIE or SLUS; words equal to its low alias occur only in data (one in a run of consecutive record numbers at TOWN +0x8221C0, seven in DUNGEON data). The 21 words equal reset_devkit_cursor_and_prepare_list after relocation; its four callees bind to this image's entries at +0x83AF54, +0x83B2B8, +0x83B238 and +0x83B5EC and its two cursor words to this image's at 0xF08 and 0xF0C.",
       "bindings": {
         "0x80700630": "0x00000F08",
         "0x80700634": "0x00000F0C",
@@ -223,7 +223,7 @@
       "foff": "0x83b5ec",
       "vma": "0x80000dec",
       "size": 236,
-      "evidence": "The placement of reset_cursor_and_redraw_list at TOWN +0x83B310 calls this entry at +0x83B344."
+      "evidence": "The placement of reset_devkit_cursor_and_prepare_list at TOWN +0x83B310 calls this entry at +0x83B344."
     },
     {
       "row": "town/func_808BB6D8",

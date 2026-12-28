@@ -8,7 +8,7 @@
 void replace_active_table_callbacks(TownObjectRecord *entry_data, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     TownRangeEntry *p;
 
-    NODE_HEADER(entry_data)->update_callback = run_callbacks_unless_suppressed;
+    NODE_HEADER(entry_data)->update_callback = run_map_triggers_or_retire;
     p = map_active_callbacks;
     if (p->callback != 0) {
         do {

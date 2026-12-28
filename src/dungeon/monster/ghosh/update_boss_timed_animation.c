@@ -14,7 +14,7 @@
 
 
 /* Updates a timed animation offset and restores the actor's directional animation. */
-void update_boss_timed_animation(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *animation, ActorRecord *actor)
+void update_selfi_hop(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *animation, ActorRecord *actor)
 {
     s32 timer;
     u8 *anim_table;
@@ -23,10 +23,10 @@ void update_boss_timed_animation(ActorRecord *body, ObjectPosition *transform, S
     case ACTOR_HOP_TAKE_OFF:
         anim_table = ghosh_frame_bank + 0x4A7C;
         if (animation->frameTable != anim_table) {
-            SELECT_VIEW_FRAMES(animation, anim_table, actor->facing);
+            SELECT_VIEW_FRAMES(animation, anim_table, actor->creature.facing);
         }
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        actor->flags1C &= ~ACTOR_GROUNDED;
+        actor->creature.state_flags &= ~ACTOR_GROUNDED;
         body->action_count = HOP_FRAMES;
         body->action_data.height = 0;
         body->action_phase++;
@@ -43,12 +43,12 @@ void update_boss_timed_animation(ActorRecord *body, ObjectPosition *transform, S
         if (body->action_count < 0) {
             body->height_offset.value = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            actor->flags1C |= ACTOR_GROUNDED;
+            actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;
         }
     /* fallthrough */
     case ACTOR_HOP_LAND:
-        if (!(actor->flags1C & ACTOR_GROUNDED)) {
+        if (!(actor->creature.state_flags & ACTOR_GROUNDED)) {
             return;
         }
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
@@ -58,7 +58,7 @@ void update_boss_timed_animation(ActorRecord *body, ObjectPosition *transform, S
         return;
     case ACTOR_HOP_RECOVER:
         if (animation->frameTable != ghosh_frame_set_8 - 0x50) {
-            SELECT_VIEW_FRAMES(animation, ghosh_frame_set_8 - 0x50, actor->facing);
+            SELECT_VIEW_FRAMES(animation, ghosh_frame_set_8 - 0x50, actor->creature.facing);
         }
     }
 }

@@ -7,9 +7,10 @@
 #include "town/person.h"
 
 
-/* Initialize the object callback and clear its state values. */
+/* Load Mother's default animations, clear the event reset byte and heading and run forward_mother_event_update from
+ * then on. */
 void initialize_mother_event_object(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    initialize_object_entries((object), sprite, mother_event_default_entries);
+    set_direction_animations((object), sprite, mother_event_default_entries);
     mother_event_reset_byte = 0;
     object->handler = &forward_mother_event_update;
     object->heading = 0;

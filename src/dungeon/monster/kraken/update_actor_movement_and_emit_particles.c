@@ -22,10 +22,9 @@
 
 
 
-/* Updates actor movement, emits particles, and settles the actor onto its tile. */
-/* Applies Kraken's pending HP change, emits seven particles while recoiling, then returns it to its tile
- * and idle frames. */
-void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
+/* Applies Kraken's pending HP change, emits seven particles in every update of the recoil's slide, then returns it to
+ * its tile and idle frames. */
+void update_kraken_recoil(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     ObjectNodeHeader *particle;
     SpriteFrameState *particle_sprite;
     void (*particle_update)(KrakenParticleBody *, ObjectPosition *, SpriteFrameState *);
@@ -66,7 +65,7 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
                 particle_work->lifetime = 10;
                 sprite_flags = sprite->animation_resource;
                 component_work = particle_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-                particle_sprite->scale_x = particle_sprite->scale_y = 0x1800;
+                particle_sprite->scale_x = particle_sprite->scale_y = ONE * 3 / 2;
                 particle_sprite->animation_resource = sprite_flags;
                 particle_sprite->flags = component_work;
                 clut = sprite->clut;
@@ -79,13 +78,13 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
         }
     }
 
-    particle_or_dir_index = FACING_DIRECTION(entity->movement_facing);
+    particle_or_dir_index = FACING_DIRECTION(entity->creature.movement_facing);
     switch (actor->action_phase) {
     case ACTOR_RECOIL_HIT:
-        apply_clamped_actor_value_delta(entity);
-        if (entity->hp == 0) {
+        apply_actor_hp_delta(entity);
+        if (entity->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(actor, motion, sprite, kraken_frame_set);
+            begin_actor_defeat_with_frames(actor, motion, sprite, kraken_hurt_direction_frames);
             break;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -98,7 +97,7 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
         motion->velocity_y.v = dir_step_y[particle_or_dir_index] << 18;
         actor->action_phase++;
         state_timer = -1;
-        if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             state_timer = 8;
         }
         actor->action_timer = state_timer;
@@ -121,12 +120,12 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
         if (actor->action_timer != 0) {
             break;
         }
-        if (entity->hp == 0) {
+        if (entity->creature.hp == 0) {
             actor->action_phase = 0;
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(actor, motion, sprite, kraken_frame_set);
+            begin_actor_defeat_with_frames(actor, motion, sprite, kraken_hurt_direction_frames);
             break;
         }
         actor->action_timer = 8;
@@ -164,9 +163,9 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
         if (actor->action_timer <= 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            SELECT_VIEW_FRAMES(sprite, kraken_frame_set_1, entity->facing);
+            SELECT_VIEW_FRAMES(sprite, kraken_direction_frames, entity->creature.facing);
             if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
-                *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
+                g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
             }
             actor->action_callback.handler = update_actor_animation_and_dispatch;
         }

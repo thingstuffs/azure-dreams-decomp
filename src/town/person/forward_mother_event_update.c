@@ -3,7 +3,7 @@
 #include "town/person.h"
 #include "town/person/object.h"
 
-/* Forward the object and parameters to apply_object_setup_and_update. */
+/* Forward the object and parameters to reset_person_animation_and_script_handler. */
 void forward_mother_event_update(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    apply_object_setup_and_update(object, position, sprite);
+    reset_person_animation_and_script_handler(object, position, sprite);
 }

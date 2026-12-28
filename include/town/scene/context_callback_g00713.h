@@ -4,7 +4,7 @@
 
 #include "modules/town_ovl_3fe0d0_p00.h"
 
-/* Functions defined in this file. */
+/* The default script that install_entry_tables_and_next_step gives the scene. */
 
 extern s32 birth_default_script[3];
 #endif

@@ -14,8 +14,9 @@
 #include "dungeon/level/movement_limits.h"
 
 
-/* Creates a linked object and initializes its position and rendering state. */
-void create_linked_object_position(void)
+/* Creates an item effect sprite a little above Beldo and offset in Y, stores it in beldo_linked_item_effect_object
+ * and starts its vertical motion. */
+void create_beldo_item_effect(void)
 {
     u16 source_z;
     ObjectPosition *source_pos;
@@ -26,17 +27,17 @@ void create_linked_object_position(void)
     ObjectPosition *object_pos;
     SpriteFrameState *render_state;
 
-    source_pos = beldo_actor_nodes->position;
-    source_data = NODE_BODY(beldo_actor_nodes);
-    object = allocate_list_node(NODE_WITH_SPRITE, &beldo_actor_nodes->next);
+    source_pos = beldo_actor_node->position;
+    source_data = NODE_BODY(beldo_actor_node);
+    object = allocate_list_node(NODE_WITH_SPRITE, &beldo_actor_node->next);
     if (object != NULL) {
-        object->update_callback = update_vertical_motion_and_effect;
+        object->update_callback = update_hikewne_egg_and_place_on_landing;
         object_data = NODE_BODY(object);
         register_node(object, project_sprite_chain);
         render_flags = object->sprite;
         render_flags->flags =
             (render_flags->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS)));
-        object_data->source_data = source_data;
+        object_data->owner = source_data;
         object_pos = object->position;
         object_pos->x.w.i = source_pos->x.w.i;
         object_pos->y.w.i = source_pos->y.w.i;

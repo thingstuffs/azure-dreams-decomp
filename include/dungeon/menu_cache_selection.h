@@ -34,12 +34,12 @@ extern char *cached_selection_row_indicator_texts[2];
 
 #include "slus.h"
 struct CachedFamiliarBehaviorPanel;
-void complete_cached_message_transition(struct CachedFamiliarBehaviorPanel *panel);
+void remove_familiar_behavior_panel(struct CachedFamiliarBehaviorPanel *panel);
 void queue_menu_message(ObjectNodeHeader *node);
 struct CachedPartyMenu;
 void poll_party_menu_cancel(struct CachedPartyMenu *menu);
 void schedule_party_menu_close(ObjectNodeHeader *node);
-void start_menu_message_mode(ObjectNodeHeader *node);
+void schedule_party_behavior_panel(ObjectNodeHeader *node);
 void schedule_menu_preview(ObjectNodeHeader *node);
 void animate_selection_rows(CachedSelectionPanel *panel);
 void process_selection_input(CachedSelectionPanel *panel);

@@ -4,10 +4,9 @@
 
 #include "common.h"
 
-extern u8 weadog_frame_set_1[];
-extern u8 weadog_frame_set_2[];
-extern u8 weadog_frame_set_3[ ];
-extern u8 weadog_frame_set_6[];
-extern u8 weadog_frame_set_7[ ];
+extern u8 weadog_sleep_direction_frames[];
+extern u8 weadog_attack_direction_frames[];
+extern u8 weadog_idle_direction_frames[ ];
+extern u8 weadog_hop_direction_frames[ ];
 
 #endif

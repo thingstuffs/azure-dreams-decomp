@@ -10,7 +10,7 @@
 #include "dungeon/actor.h"
 
 /* Process an entity and clear its high flag when relinking it into the active list. */
-s16 relink_entity_and_clear_high_flag(ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity,
+s16 choose_creature_action_unless_blocked(ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity,
                   s16 near_range, s16 far_range, s8 *state_out_addr) {
 
     u16 entity_flags;
@@ -19,13 +19,13 @@ s16 relink_entity_and_clear_high_flag(ObjectPosition *context, SpriteFrameState 
     if (result && (result != TURN_CHOICE_MOVE) && (result != TURN_CHOICE_COMBINED) &&
         ((g_dungeon_status.activity_counts.parts.pending_movement_count != 0) ||
          ((g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_ACTORS_DUE | TURN_PLAYER_STEP)) != 0)) &&
-        (check_entity_relation(entity,
-                            NODE_BODY(primary_actor_record->previous_actor_header)) != 0)) {
+        (move_actor_after_in_turn_order(entity,
+                            NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0)) {
         s16 failure = TURN_CHOICE_BLOCKED;
 
-        entity_flags = entity->action_flags;
+        entity_flags = entity->creature.action_flags;
         entity_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        entity->action_flags = entity_flags;
+        entity->creature.action_flags = entity_flags;
         return failure;
     }
     return result;

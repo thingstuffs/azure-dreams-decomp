@@ -5,7 +5,7 @@
 
 #include "engine/object/test_resident_bitmap_bit_api.h"
 
-/* Reset the object counter and select its next state when check 0x99 succeeds. */
+/* Once F_bookshelf_fall is set, zero the tipping speed and switch to advance_effect_ramp_and_spawn_pair. */
 void start_effect_when_bookshelf_fell(TownObjectRecord *object) {
     if (test_resident_bitmap_bit(F_bookshelf_fall) != 0) {
         object->unk_90 = 0;

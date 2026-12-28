@@ -13,7 +13,7 @@
 /* Starts the scouting once the action slot is free: ends the hovering and counts one turn down. */
 void begin_u_boat_scouting(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *entity) {
 
-    entity->movement_queue_state &= PATH_LENGTH_MASK;
+    entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) &&
         try_claim_dungeon_action_slot(entity) == 0 &&
         try_claim_dungeon_action_slot(entity) == 0) {
@@ -24,10 +24,10 @@ void begin_u_boat_scouting(ActorRecord *actor, ObjectPosition *unused_position, 
         actor->tail.scratch.u_boat.phase = U_BOAT_WALL_SEARCH;
         actor->tail.scratch.u_boat.step = 0;
         actor->tail.scratch.u_boat.substep = 0;
-        entity->flags1C &= ~ACTOR_HOVERING;
+        entity->creature.state_flags &= ~ACTOR_HOVERING;
         dungeon_floor_flags |= FLOOR_CAMERA_REFRESH;
         actor->action_state_flags |= ACTION_NO_GRAVITY;
         advance_status_timers(entity);
-        entity->pending_turn_updates -= 1;
+        entity->creature.pending_turn_updates -= 1;
     }
 }

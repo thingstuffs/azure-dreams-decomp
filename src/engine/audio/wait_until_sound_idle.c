@@ -6,8 +6,8 @@
 #include "sdk/libetc.h"
 #include "slus.h"
 
-/* Waits for sound mode 1 to become idle, issuing command 0xC1 if needed and servicing sound each field. */
-void wait_until_sound_idle(void)
+/* Waits until the sequence is silent, asking it to fade out first and servicing sound while it waits. */
+void fade_sequence_and_wait_until_idle(void)
 {
     s32 first_poll_done = 0;
     s32 poll_state;
@@ -30,9 +30,9 @@ void wait_until_sound_idle(void)
         service_sound_on_vsync_elapsed_change(2);
 
         frame_value = (u32)VSync(1) >> 8 & 0x1FF;
-        if ((u32)frame_value != sound_idle_vsync_elapsed) {
-            sound_idle_vsync_elapsed = frame_value;
+        if ((u32)frame_value != sound_idle_last_vsync_sample) {
+            sound_idle_last_vsync_sample = frame_value;
         }
     }
 }
-u16 sound_idle_vsync_elapsed = 0;
+u16 sound_idle_last_vsync_sample = 0;

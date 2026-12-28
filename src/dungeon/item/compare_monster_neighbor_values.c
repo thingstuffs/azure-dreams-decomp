@@ -5,7 +5,7 @@
 #include "shared/direction.h"
 
 /* Tests whether distinct neighboring positions share a lookup value or pass the relation check. */
-s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y) {
+s16 are_tiles_adjacent_no_cross_room_diagonal(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y) {
     u16 src_x_bits = src_x;
     u16 src_y_bits = src_y;
     u16 dst_x_bits = dst_x;

@@ -24,7 +24,8 @@
 struct SpriteFrameState;
 
 
-/* Moves toward the actor's tile and restores entity state when the countdown expires. */
+/* Moves Killer one step with a hop onto the tile; at the end of the step spends its MP, advances status timers and
+ * checks for a floor trap. */
 void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
     s32 direction_scratch[2];
@@ -37,10 +38,10 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
             break;
         }
         sprite->frameTable = killer_hop_direction_frames;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
         select_sprite_entry(sprite, killer_hop_direction_frames[direction_index & DIRECTION_MASK], 0);
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        entity->flags1C &= ~ACTOR_GROUNDED;
+        entity->creature.state_flags &= ~ACTOR_GROUNDED;
         body->action_data.halves.low = HOP_FRAMES;
         body->action_work.height = 0;
         body->action_phase++;
@@ -68,19 +69,19 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
         if (body->action_data.halves.low < 0) {
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             body->height_offset.value = 0;
-            entity->flags1C |= ACTOR_GROUNDED;
+            entity->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;
         }
                         /* fallthrough */
     case ACTOR_HOP_LAND:
-        if ((entity->flags1C & ACTOR_GROUNDED) == 0) {
+        if ((entity->creature.state_flags & ACTOR_GROUNDED) == 0) {
             break;
         }
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         sprite->frameTable = killer_landing_direction_frames;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
         select_sprite_entry(sprite, killer_landing_direction_frames[direction_index & DIRECTION_MASK], 0);
         body->action_phase++;
         break;
@@ -102,14 +103,14 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
         g_dungeon_status.activity_counts.parts.pending_movement_count -= 1;
     }
 
-    entity_flags = entity->flags1C;
+    entity_flags = entity->creature.state_flags;
     if ((entity_flags & ACTOR_PLAYER_SIDE) != 0) {
-        if ((entity->action_flags & ACTOR_ACTION_PENDING) != 0) {
-            entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        if ((entity->creature.action_flags & ACTOR_ACTION_PENDING) != 0) {
+            entity->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
     } else if ((entity_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) == 0) {
         if ((entity_flags & ACTOR_PLAYER_AWARE) != 0) {
-            entity->facing = get_rounded_facing_and_rounding_flag(
+            entity->creature.facing = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
                 reference_tile_object.tile_y, direction_scratch);
         }

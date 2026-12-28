@@ -31,8 +31,9 @@
 #include "dungeon/actor/state_ids.h"
 
 
-/* Advance the actor action state and update its directional animation. */
-void wait_blume_status_and_animate(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_in) {
+/* Run Blume's sleep: lie down, get a 1 in 8 chance to wake on turns taken near the player and return to its action
+ * dispatch once awake. */
+void update_sleeping_blume(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_in) {
     ActorRecord *actor;
     u8 state;
     DungeonGlobalStatus *global_state;
@@ -44,7 +45,7 @@ void wait_blume_status_and_animate(ActorRecord *body, ObjectPosition *position, 
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             DungeonGlobalStatus *counter;
 
-            SELECT_VIEW_FRAMES(sprite, blume_direction_frames_2, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, blume_sleep_direction_frames, actor->creature.facing);
             counter = &g_dungeon_status;
             counter->activity_counts.parts.pending_action_count--;
             body->action_phase++;
@@ -53,23 +54,23 @@ void wait_blume_status_and_animate(ActorRecord *body, ObjectPosition *position, 
         break;
 
     case ACTOR_REST_WAIT:
-        if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
             global_state = &g_dungeon_status;
             if (global_state->flags & TURN_ACTORS_MOVE) {
                 break;
             }
 
-            if (actor->hp_delta != 0) {
-                if (begin_ready_actor_directional_action(body, position, sprite, 0) != 0) {
+            if (actor->creature.hp_delta != 0) {
+                if (apply_healing_or_begin_recoil(body, position, sprite, 0) != 0) {
                     break;
                 }
             }
 
-            if (actor->mp == 0) {
+            if (actor->creature.mp == 0) {
                 if (global_state->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                     break;
                 }
-                advance_actor_pending_action(body, position, sprite, actor);
+                begin_actor_out_of_mp(body, position, sprite, actor);
                 break;
             }
 
@@ -77,7 +78,7 @@ void wait_blume_status_and_animate(ActorRecord *body, ObjectPosition *position, 
                 break;
             }
 
-            if (actor->flags1C & ACTOR_PUSH_PENDING) {
+            if (actor->creature.state_flags & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(body, position, sprite, actor);
                 break;
             }
@@ -86,43 +87,43 @@ void wait_blume_status_and_animate(ActorRecord *body, ObjectPosition *position, 
                 break;
             }
 
-            if (actor->flags1C & ACTOR_LIFTED) {
-                begin_actor_move_to_target_facing(body, position, sprite, actor);
+            if (actor->creature.state_flags & ACTOR_LIFTED) {
+                begin_carried_actor_state(body, position, sprite, actor);
                 func_80174890(body, position, sprite, actor);
                 break;
             }
 
-            if (actor->pending_turn_updates == 0) {
+            if (actor->creature.pending_turn_updates == 0) {
                 break;
             }
 
             if (has_pending_actor_or_turn_action(actor) != 0) {
-                if (check_entity_relation(
-                        actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(
+                        actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     break;
                 }
             }
 
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
-            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
                 SpriteFrameState *origin = &reference_tile_object;
                 s8 tile = sprite->room_index;
 
                 if (((tile == origin->room_index) && (tile >= 0)) ||
                     (get_tile_chebyshev_distance(origin, sprite) < 2)) {
                     if (!(generate_random_value() & 7)) {
-                        clear_slots_of_type(actor, STATUS_SLEEP);
+                        end_actor_status_effects(actor, STATUS_SLEEP);
                     }
                 }
             }
 
-            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
                 break;
             }
         }
 
-        SELECT_VIEW_FRAMES(sprite, blume_status_wait_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, blume_status_wait_frames, actor->creature.facing);
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_callback.handler = dispatch_monster_actions_with_special;
             break;

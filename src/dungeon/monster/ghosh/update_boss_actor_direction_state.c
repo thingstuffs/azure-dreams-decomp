@@ -13,8 +13,9 @@
 #include "modules/dungeon_ovl_7f43f800_p01.h"
 #include "shared/actor_status_flags.h"
 
-/* Update actor direction, copy linked output state, and propagate status flags. */
-void update_boss_actor_direction_state(ActorRecord *actor_arg, ObjectPosition *position_arg, SpriteFrameState *sprite_arg)
+/* Keep a child sprite on the U-Boat of Ghosh's scene: follow its position, facing, size and colors, and remove it
+ * with the U-Boat. */
+void sync_u_boat_child_sprite_with_parent(ActorRecord *actor_arg, ObjectPosition *position_arg, SpriteFrameState *sprite_arg)
 {
     ActorRecord *actor;
     ObjectPosition *position;
@@ -47,29 +48,29 @@ void update_boss_actor_direction_state(ActorRecord *actor_arg, ObjectPosition *p
         return;
     }
 
-    apply_monster_koyaw_data(base->flags1C, &sprite->color);
-    if ((base->flags1C & ACTOR_PARALYZED) == 0) {
+    apply_actor_status_tint(base->creature.state_flags, &sprite->color);
+    if ((base->creature.state_flags & ACTOR_PARALYZED) == 0) {
         advance_sprite_animation_and_textures(sprite);
     }
 
-    if (linked->frameTable == ghosh_frame_set_2) {
+    if (linked->frameTable == ghosh_uboat_move_direction_frames) {
         advance_sprite_animation_and_textures(sprite);
         advance_sprite_animation_and_textures(sprite);
     }
 
-    old_angle = actor->facing;
-    new_angle = base->facing;
-    new_angle_bits = base->facing;
+    old_angle = actor->creature.facing;
+    new_angle = base->creature.facing;
+    new_angle_bits = base->creature.facing;
     if (old_angle != new_angle) {
         u8 *facing_frames;
 
-        actor->facing = new_angle_bits;
+        actor->creature.facing = new_angle_bits;
         facing_index = VIEW_DIRECTION(new_angle);
         facing_frames = sprite->frameTable;
         select_sprite_entry(sprite, facing_frames[facing_index], 0);
     }
 
-    direction_index = VIEW_DIRECTION(actor->facing);
+    direction_index = VIEW_DIRECTION(actor->creature.facing);
     direction_short = direction_index;
     if (actor->sprite_direction != direction_short) {
         u8 *facing_frames = sprite->frameTable;
@@ -82,7 +83,7 @@ void update_boss_actor_direction_state(ActorRecord *actor_arg, ObjectPosition *p
     position->y.w.i = source->y.w.i;
     position->z.w.i = source->z.w.i;
 
-    effect_index = VIEW_DIRECTION(actor->facing);
+    effect_index = VIEW_DIRECTION(actor->creature.facing);
     effect = view_direction_depth_biases[effect_index];
     sprite->depth_bias = effect << 2;
     sprite->scale_x = linked->scale_x;

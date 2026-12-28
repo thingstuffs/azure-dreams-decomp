@@ -69,11 +69,11 @@ void spawn_randomized_quad_effects(void) {
             quad_data->vertices[3].z = diagonal->z;
 
             if ((quad_index % 32) < 0x10) {
-                quad_data->colors[0].word = row_quad_top_color.word;
-                quad_data->colors[1].word = row_quad_bottom_color.word;
+                quad_data->colors[0].word = row_quad_even_color.word;
+                quad_data->colors[1].word = row_quad_odd_color.word;
             } else {
-                quad_data->colors[1].word = row_quad_top_color.word;
-                quad_data->colors[0].word = row_quad_bottom_color.word;
+                quad_data->colors[1].word = row_quad_even_color.word;
+                quad_data->colors[0].word = row_quad_odd_color.word;
             }
         }
     }

@@ -3,11 +3,12 @@
 
 #include "common.h"
 #include "shared/gpu_packets.h"
+#include "shared/sprite_part_command.h"
 
-/* Display-command lists: 12-byte commands read in order by draw_tinted_node_sprites, which hands each
- * one to apply_command_colors until a command with flag 0x80 in its first byte ends the list.  The
- * opcode byte is a GPU primitive code (enum GpuPacketCode) or one of the codes below.  A shaded command
- * is followed by one 12-byte slot of extra vertex colours. */
+/* Display-command lists: 12-byte commands read in order by draw_tinted_node_sprites, which draws the textured quads
+ * (codes 0x2C to 0x2F) itself and hands the other commands to build_tinted_command_packet, until a command with flag 0x80 in
+ * its first byte ends the list.  The opcode byte is a GPU primitive code (enum GpuPacketCode) or one of the codes
+ * below.  A shaded command is followed by one 12-byte slot of extra vertex colours. */
 enum DisplayCommandCode {
     DISPLAY_TEXTURE_WINDOW = 0x80,
     DISPLAY_DRAW_MODE = 0x81,
@@ -75,13 +76,36 @@ typedef struct DrawModeCommand {
     /* 0x08 */ u8 pad_08[4];
 } DrawModeCommand;
 
+/* The 0x80 display command encodes the texture window size minus one. */
+typedef struct TextureWindowCommand {
+    u8 flags;
+    u8 code;
+    u8 pad_02[6];
+    u8 x;
+    u8 y;
+    u8 width_minus_one;
+    u8 height_minus_one;
+} TextureWindowCommand;
+
 /* One 12-byte slot of a command list.
- * UNION: the code byte of a slot selects its kind, and the slot after a shaded command holds colours: build_tinted_gradient_rect
- * fills quads, colours and a draw mode slot by slot, card_background_init_prims a fan, its colours and a draw mode. */
+ * UNION: the code byte, which every kind has at the same place, selects the member: build_tinted_command_packet tests it and reads
+ * part of a shaded textured quad, color of a flat or shaded quad or a line, fan of an ellipse, mode of a draw mode and
+ * window of a texture window. The slot after a shaded command has no code of its own: the command before it says that it
+ * holds colors. build_tinted_gradient_rect writes quads, colours and a draw mode slot by slot, card_background_init_prims a
+ * fan, its colours and a draw mode, the text builders part (a glyph or an icon). init_tpage_prims and
+ * card_background_build_draw_packets write their four commands, the texture windows among them, through Prim12, another
+ * record of the slot.
+ * common is the frame every kind begins with, and the texture of a textured quad: for that kind common and part have the
+ * same members, and the drawing routines read as common.texture what the text builders wrote as part. words is the slot
+ * as draw_tinted_node_sprites copies it, whatever its kind. It places no corners when words[2] is zero. */
 typedef union CommandSlot {
+    DisplayCommand common;
+    u32 words[3];
     ColorCommand color;
     EllipseFanCommand fan;
     DrawModeCommand mode;
+    TextureWindowCommand window;
+    SpritePartTexture part;
     PacketColorWords colors;
 } CommandSlot;
 

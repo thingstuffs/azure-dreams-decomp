@@ -6,7 +6,8 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect/spell_effect.h"
 
-/* The loaded spell effect: selection in the low six bits, bit six for the alternate table; negative when none is valid. */
+/* The spell whose effect code was last requested from disc: its number in the low six bits, bit six for the alternate
+ * table; negative when none is valid. */
 extern s8 spell_effect_selector_cache;
 
 /* The update routine of a spell effect, as run_active_node_callbacks calls it. Every spell body starts with SpellEffectHeader. */

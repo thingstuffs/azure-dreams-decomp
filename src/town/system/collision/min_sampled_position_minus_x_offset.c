@@ -15,5 +15,5 @@ s16 min_sampled_position_minus_x_offset(ObjectPosition *position) {
     record.position.x = position->x.v - position->velocity_x.v;
     record.position.y = position->y.v;
     record.position.z = position->z.v;
-    return min_summed_vector_minus_base(&record.position, town_x_probe_offsets, 2);
+    return find_smallest_surface_x_over_probes(&record.position, town_x_probe_offsets, 2);
 }

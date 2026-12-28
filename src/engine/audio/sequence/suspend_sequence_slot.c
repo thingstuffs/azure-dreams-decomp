@@ -8,7 +8,7 @@
 /* Silences the voices of the sequence and pauses its slot. */
 void suspend_sequence_slot(s16 slot_index)
 {
-    SpuVoiceAttr_ request;
+    SpuVoiceAttr request;
     s32 entry_index;
 
     audio_update_guard = 1;
@@ -18,7 +18,7 @@ void suspend_sequence_slot(s16 slot_index)
             request.voice = audio_voice_masks[entry_index];
             request.volume.left = 0;
             request.volume.right = 0;
-            apply_spu_voice_attributes(&request);
+            SpuSetVoiceAttr(&request);
         }
     }
     audio_sequence_slots[slot_index].state = SEQUENCE_SLOT_PAUSED;

@@ -10,7 +10,7 @@ defines the terms without duplicating changing totals.
 | Check | Scope and limit |
 |---|---|
 | Per-row verification (`tools/verify.py`) | Ordinary SLUS rows compare pinned objects; overlay rows compare retail slices. Grouped SLUS candidates use their module/partition image context. This is the candidate feedback step. |
-| SLUS image gate | Rebuilds the executable and checks its retail SHA-1 and pinned build recipe. |
+| SLUS image gate | Rebuilds the executable and checks its retail SHA-1. It also reports whether the build recipe still equals the pinned copy. |
 | `make check` | Builds and compares every selected image and extra recipe layout with the disc. Current content-bound receipts identify compiled rows; native TUs use the canonical genuine ASPSX comparison when provisioned. |
 | Byte-map census | Accounts for physical container extents, including code outside registered C, library code, data and unresolved spans. It does not turn a data label into compiled C. |
 
@@ -32,7 +32,7 @@ of a source file.
 
 | Level | Additional requirement |
 |---|---|
-| L0 | Recorded byte-exact baseline at the registered recipe. This alone says little about readability. |
+| L0 | Recorded byte-exact baseline at the registered recipe; a row without one gets -1. L0 alone says little about readability. |
 | L1 | No decompiler boilerplate or blocking fidelity spelling; pin erasure has been attempted where pins remain. Whole functions emitted as assembly remain blocking. |
 | L2 | Typed access replaces raw `M2C_FIELD`/`FIELD` access. Partial types may retain unknown fields. |
 | L3 | A recorded source refinement is present, and every tail-jump dependency has an acceptable split audit. Unresolved or intra-function pseudo-call boundaries block it. |
@@ -43,7 +43,7 @@ A byte-verified real `jal` call with no assembler rewrite can be excluded from
 the tail-jump count when its split audit establishes that fact. A real call to
 a non-returning function is not automatically a pseudo-call. The evaluator also
 distinguishes a source-dependent assembler workaround from dependence on a model
-of the toolchain; no row needs either now. The compilers are known: see
+of the toolchain; no row needs either now. The recipes are all recorded; of one compiler, 2.6.3, we hold no original: see
 [FIDELITY.md](FIDELITY.md#compiler-and-assembler-evidence).
 
 L4 and L5 are not a measure of readability. Both require a registered module,
@@ -52,8 +52,8 @@ several functions of one image do not hold neighbours. The build links every pie
 image does not test which functions shared an original file. A low L4 figure
 mostly means that few functions have been put into registered modules.
 
-The machine-readable `l4_residue` and `l5_residue` fields explain why a row stops
-at its current level. A matching image alone grants neither L4 nor L5, and
+The machine-readable `l4_residue` and `l5_residue` fields say what keeps a row from L4
+and L5. For a lower level look at the baseline and the table above. A matching image alone grants neither L4 nor L5, and
 an exact C row does not prove that all other code in its container is decompiled.
 
 ## Making a change

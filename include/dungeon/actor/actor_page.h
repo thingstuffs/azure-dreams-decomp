@@ -7,7 +7,7 @@
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
 
-/* Setup points dungeon_actor_ring_anchor at the start of the player body.
+/* Setup points dungeon_player_actor at the start of the player body.
  * Some routines address it through the page base at 0x800E0000. */
 typedef struct DungeonActorPage {
     u8 pad_00[0x296C];

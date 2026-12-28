@@ -7,7 +7,6 @@
 
 #include "shared/dungeon_item_entries.h"
 
-/* Functions defined in this file. */
 s32 find_value_index_or_count(DungeonItemEntry **values, DungeonItemEntry *target_value, s32 count);
 
 #endif

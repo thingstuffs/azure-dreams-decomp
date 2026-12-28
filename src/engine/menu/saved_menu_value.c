@@ -14,12 +14,12 @@ static s32 saved_value_output_enabled = 1;
 static s32 selection_menu_saved_value = 0;
 
 /* Pass the saved value when enabled, or zero otherwise. */
-struct ObjectNodeHeader *submit_enabled_saved_display_value(struct ObjectNodeHeader *unused_owner, s32 unused_argument) {
+struct ObjectNodeHeader *create_selection_menu_with_saved_value(struct ObjectNodeHeader *unused_owner, s32 unused_argument) {
     int value = 0;
     if (saved_value_output_enabled != 0) {
         value = selection_menu_saved_value;
     }
-    return create_gauge_with_selection_menu(value);
+    return create_selection_menu_object(value);
 }
 
 
@@ -47,7 +47,7 @@ void fade_effect_parts(MenuSelectionBody *effect, struct ObjectPosition *positio
 }
 
 extern s32 D_800814A0_abs __attribute__((section(".data")));
-/* Starts the fade callback, releases the attachment, and sets global and child flags. */
+/* Saves the selected entry, starts the menu's fade out, destroys the attached menu and marks the owner for removal. */
 void begin_selection_menu_teardown_and_fade(ObjectNodeHeader *object)
 {
     MenuSelectionBody *state = NODE_BODY(object);
@@ -68,7 +68,8 @@ void begin_selection_menu_teardown_and_fade(ObjectNodeHeader *object)
     }
 }
 
-/* Releases the attachment and effect parts, restores the saved value, and sets completion flags. */
+/* Closes the menu at once: destroys the attached menu, saves the selected entry, frees the buffers and marks menu and
+ * owner for removal. */
 void destroy_selection_menu_and_release_owner(ObjectNodeHeader *object)
 {
     MenuSelectionBody *state = NODE_BODY(object);

@@ -19,11 +19,11 @@ s16 init_sound_slot_from_header(VabHdr *header, s16 requested_slot, u32 spu_addr
 
     if (requested_slot == -1) {
         while (1) {
-            if (audio_bank_slots[slot].marker == -1) {
+            if (audio_bank_slots[slot].slot_id == -1) {
                 break;
             }
             slot++;
-            if (slot >= 16) {
+            if (slot >= SOUND_BANK_COUNT) {
                 return -1;
             }
         }
@@ -32,17 +32,17 @@ s16 init_sound_slot_from_header(VabHdr *header, s16 requested_slot, u32 spu_addr
         SoundBankSlot *old_entry;
 
         slot = requested_slot;
-        if (slot >= 16) {
+        if (slot >= SOUND_BANK_COUNT) {
             return -1;
         }
         slots = audio_bank_slots;
         old_entry = &slots[slot];
-        if (old_entry->marker != -1) {
+        if (old_entry->slot_id != -1) {
             release_sound_ram_block(old_entry->transfer.spu_address);
         }
     }
     entry = &audio_bank_slots[slot];
-    entry->marker = slot;
+    entry->slot_id = slot;
     entry->source = header;
     offset_blocks = header_fields->ps;
     entry->data_size = (offset_blocks << 9) + 0xA20;

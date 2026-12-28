@@ -7,12 +7,13 @@
 #include "town/player/position.h"
 #include "shared/sprite_frame_state.h"
 
-/* Clears the object slot flag, sets its handler, and updates its position-dependent value. */
-void set_player_handler_and_position_value(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Turns the player toward the target with frame set 5, clears the slot's motion ID and sets
+ * forward_player_motion_state. */
+void face_player_target_in_own_frames(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(player->direction_frame_sets[5], player, sprite);
     object_index_slots[player->slot].motion_id = 0;
     player->sub_callback = &forward_player_motion_state;
-    player->facing = clamp_transform_coordinate_deltas(
+    player->facing = get_heading_to_point(
         player->target_x,
         player->target_y,
         position);

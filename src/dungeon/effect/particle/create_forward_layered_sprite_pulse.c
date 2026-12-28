@@ -18,7 +18,7 @@
 
 
 
-/* Spawn sixteen effects offset in the current object's facing direction with increasing sizes. */
+/* Creates sixteen flickering pulses of growing size at one spot in front of Beldo, above the floor. */
 void create_forward_layered_sprite_pulse(s32 unused_phase, ActorRecord *unused_target_state)
 {
     PackedDirectionOffsets direction_offsets;
@@ -32,8 +32,8 @@ void create_forward_layered_sprite_pulse(s32 unused_phase, ActorRecord *unused_t
     LayeredSpritePulseBody *effect_state;
 
     direction_offsets = beldo_direction_steps;
-    source_state = NODE_BODY(beldo_actor_nodes);
-    source_pos = beldo_actor_nodes->position;
+    source_state = NODE_BODY(beldo_actor_node);
+    source_pos = beldo_actor_node->position;
     for (effect_index = 0; effect_index < 0x10; effect_index++) {
         effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (effect != NULL) {
@@ -49,8 +49,8 @@ void create_forward_layered_sprite_pulse(s32 unused_phase, ActorRecord *unused_t
             effect_pos->x.v = source_pos->x.v;
             effect_pos->y.v = source_pos->y.v;
             effect_pos->z.v = source_pos->z.v - 0x320000;
-            effect_pos->x.w.i += direction_offsets.pair[FACING_DIRECTION(source_state->facing)].x * 0x14;
-            effect_pos->y.w.i += direction_offsets.pair[FACING_DIRECTION(source_state->facing)].y * 0x14;
+            effect_pos->x.w.i += direction_offsets.pair[FACING_DIRECTION(source_state->creature.facing)].x * 0x14;
+            effect_pos->y.w.i += direction_offsets.pair[FACING_DIRECTION(source_state->creature.facing)].y * 0x14;
             sprite = effect->sprite;
             sprite->scale_x = effect_index * 0x200 + 0x1C00;
             sprite->scale_y = effect_index * 0x200 + 0x1400;

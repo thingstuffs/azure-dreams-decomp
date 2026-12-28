@@ -8,7 +8,7 @@ struct ScriptController;
 
 #include "engine/node/registration.h"
 
-extern s16 window_variant_model_values[];
+extern s16 window_mode_y_offsets[];
 extern void *window_variant_render_data[];
 extern u8 window_default_render_data[];
 

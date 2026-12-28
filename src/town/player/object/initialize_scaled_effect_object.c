@@ -8,13 +8,15 @@
 #include "town/scene.h"
 
 
-/* Initializes the object and sets its transform scale to 0xC00 on all axes. */
-void initialize_scaled_effect_object(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
+/* Sets up the effect object at three quarters of its size. */
+void initialize_scaled_effect_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+    LitMeshSprite *mesh = (LitMeshSprite *)sprite;
+
     NODE_HEADER(object)->update_callback = &retire_object_on_check_or_callback;
     object->state_callback = 0;
-    initialize_sprite_defaults(object, sprite, 0x48);
+    initialize_and_register_lit_mesh(object, mesh, 0x48);
     init_scene_node_mode_3(&object->collider.head, position, &scaled_effect_object_bounds);
-    sprite->offset_x = 0xC00;
-    sprite->scale_y = ONE * 3 / 4;
-    sprite->scale_x = ONE * 3 / 4;
+    mesh->scale[2] = 0xC00;
+    mesh->scale[1] = ONE * 3 / 4;
+    mesh->scale[0] = ONE * 3 / 4;
 }

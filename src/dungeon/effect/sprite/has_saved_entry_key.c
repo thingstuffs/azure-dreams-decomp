@@ -3,7 +3,7 @@
 #include "dungeon/effect/sprite.h"
 
 /* Whether one of the 20 carried items has this kind and id. */
-s16 has_saved_entry_key(s32 key, s32 item_id) {
+s16 has_inventory_item(s32 key, s32 item_id) {
     s32 entry_index;
 
     /* key comes in as the kind */

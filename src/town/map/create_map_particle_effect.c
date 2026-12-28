@@ -17,7 +17,7 @@
 #include "town/map/state_callbacks_api.h"
 #include "town/map/object/clear_object_link_and_mark_complete_g01169.h"
 
-void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *position, SpriteFrameState *unused_sprite)
+void create_spinning_mesh_and_sprite_group(TownObjectRecord *parent, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
     s32 child_index;
     TownSpawnEntry *spawn_entry;
@@ -67,7 +67,7 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
             } else {
                 child_pos->z.v = 0;
             }
-            init_scene_node_mode_3(&child->collider.head, child_pos, map_particle_part_parameters[child_index]);
+            init_scene_node_mode_3(&child->collider.head, child_pos, map_particle_part_bounds[child_index]);
         }
     }
 

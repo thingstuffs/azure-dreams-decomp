@@ -8,7 +8,7 @@
 #include "frontend/libcard.h"
 #include "frontend/card/server_aliases.h"
 
-/* Initializes the memory card information object and its working state. */
+/* Creates the card information panel, or resets it if active, for the given slot, with 21 entries; returns its node. */
 void *init_card_info_object(ObjectNodeHeader *owner, s32 info_value) {
     CardDevInfoNode *base;
     CardDevSlotDetails *card_state;
@@ -30,8 +30,8 @@ void *init_card_info_object(ObjectNodeHeader *owner, s32 info_value) {
     card_state->selected_slot = info_value;
     initialize_menu_primitive_entries(card_state, 0x15);
     base->template_node = &card_state->template_node;
-    card_state->template_node.next = register_owner_handler_table(card_state->entries);
-    initialize_menu_overlay_objects(card_state, owner);
+    card_state->template_node.next = link_card_info_panel_entries(card_state->entries);
+    card_dev_initialize_slot_details(card_state, owner);
     base->update_callback = 0;
     return base;
 }

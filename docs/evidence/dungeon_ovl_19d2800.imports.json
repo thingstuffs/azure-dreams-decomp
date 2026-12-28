@@ -354,24 +354,6 @@
       "kind": "external_code_entry_view",
       "basis": "Actual external code at proven PS-X EXE or DUNGEON resident load map, not data."
     },
-    "func_80066460": {
-      "vma": 2147902560,
-      "foff": 236640,
-      "map": "slus_load",
-      "asset": "baserom/slus_006.14",
-      "entry_bytes": {
-        "$retail": {
-          "file": "SLUS_006.14",
-          "offset": 236640,
-          "length": 16,
-          "sha256": "5cea361dc5c9f0e81b17f4da7ac9dd92f80e6b513fc85620d27083290f98e663"
-        },
-        "format": "hex"
-      },
-      "entry_sha256": "5cea361dc5c9f0e81b17f4da7ac9dd92f80e6b513fc85620d27083290f98e663",
-      "kind": "external_code_entry_view",
-      "basis": "Actual external code at proven PS-X EXE or DUNGEON resident load map, not data."
-    },
     "func_80066640": {
       "vma": 2147903040,
       "foff": 237120,

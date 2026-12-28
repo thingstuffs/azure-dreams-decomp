@@ -16,23 +16,23 @@
 
 
 /* Updates directional motion and returns the entity to its tile when the timer expires. */
-void update_viper_dash_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_viper_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s16 timer;
-    s32 tracked_entity;
+    ObjectNodeHeader *owner_node;
     s32 direction;
 
-    direction = FACING_DIRECTION(entity->movement_facing);
+    direction = FACING_DIRECTION(entity->creature.movement_facing);
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
-        apply_clamped_actor_value_delta(entity);
+        apply_actor_hp_delta(entity);
         motion->velocity_x.v = dir_step_x[direction] << 17;
         motion->velocity_y.v = dir_step_y[direction] << 17;
         body->action_phase++;
 
-        if (entity->hp == 0) {
+        if (entity->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, viper_frame_set);
+            begin_actor_defeat_with_frames(body, motion, sprite, viper_frame_set);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -40,7 +40,7 @@ void update_viper_dash_motion(ActorRecord *body, ObjectPosition *motion, SpriteF
             body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
-        if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             timer = 8;
         } else {
             timer = -1;
@@ -63,9 +63,9 @@ void update_viper_dash_motion(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (body->action_timer != 0) {
             return;
         }
-        if (entity->hp == 0) {
+        if (entity->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, viper_frame_set);
+            begin_actor_defeat_with_frames(body, motion, sprite, viper_frame_set);
             return;
         }
         body->action_timer = 8;
@@ -98,9 +98,9 @@ void update_viper_dash_motion(ActorRecord *body, ObjectPosition *motion, SpriteF
         set_record_integer_tile_center(motion, sprite->tile_x,
                       sprite->tile_y);
 
-        tracked_entity = (s32)g_dungeon_status.pending_display_owner;
-        if (tracked_entity == (s32)NODE_HEADER(entity)) {
-            g_dungeon_status.pending_display_owner = tracked_entity & ~DISPLAY_OWNER_BUSY;
+        owner_node = g_dungeon_status.pending_display_owner;
+        if (owner_node == NODE_HEADER(entity)) {
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
         body->action_callback.handler = dispatch_monster_actions_with_special;
         return;

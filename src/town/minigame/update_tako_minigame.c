@@ -33,9 +33,9 @@ void update_tako_minigame(TakoMinigameState *minigame)
 
     scene_data = &g_game_work;
     if (scene_data->pressed_buttons & PAD_CROSS) {
-        minigame->counter = 0;
+        minigame->press_ticks = 0;
     }
-    minigame->counter++;
+    minigame->press_ticks++;
 
     phase = minigame->state;
     switch (phase) {
@@ -54,31 +54,31 @@ void update_tako_minigame(TakoMinigameState *minigame)
 
             scene_data->view.view_offset.parts.vx +=
                 (-0x80 - scene_data->view.view_offset.parts.vx) >> 1;
-            first_object = minigame->objects[0];
+            first_object = minigame->targets[0];
             if (first_object->body.state != TAKO_TARGET_READY) {
                 break;
             }
             scene_data->view.view_offset.parts.vx = -0x80;
-            minigame->counter = 0;
-            round_delay = tako_target_timing_table[minigame->table_y][minigame->table_x].delay;
+            minigame->press_ticks = 0;
+            round_delay = tako_target_timing_table[minigame->timing_pattern][minigame->round].delay;
             minigame->state = TAKO_GAME_ROUNDS;
             minigame->timer = round_delay;
             break;
         }
 
     case TAKO_GAME_ROUNDS:
-        scene_object_payload_alias.facing = ANGLE_QUARTER_TURN;
+        town_player_record.facing = ANGLE_QUARTER_TURN;
         flags = minigame->flags;
 
         if (flags & TAKO_GAME_THROW) {
             minigame->flags = flags & ~TAKO_GAME_THROW;
-            minigame->table_x++;
-            if (minigame->table_x >= 10) {
+            minigame->round++;
+            if (minigame->round >= 10) {
                 minigame->state = TAKO_GAME_END;
                 minigame->timer = 30;
                 return;
             }
-            minigame->timer = tako_target_timing_table[minigame->table_y][minigame->table_x].delay;
+            minigame->timer = tako_target_timing_table[minigame->timing_pattern][minigame->round].delay;
             return;
         }
 
@@ -91,15 +91,15 @@ void update_tako_minigame(TakoMinigameState *minigame)
             TakoChildNode **object_slot;
 
             loop_index = 2;
-            object_slot = &minigame->objects[2];
+            object_slot = &minigame->targets[2];
             while (loop_index >= 0) {
-                (*object_slot)->body.column_index = rand() % 3;
+                (*object_slot)->body.throw_index = rand() % 3;
                 object_slot--;
                 loop_index--;
             }
-        } while (minigame->objects[0]->body.column_index == minigame->objects[1]->body.column_index ||
-                 minigame->objects[1]->body.column_index == minigame->objects[2]->body.column_index ||
-                 minigame->objects[2]->body.column_index == minigame->objects[0]->body.column_index);
+        } while (minigame->targets[0]->body.throw_index == minigame->targets[1]->body.throw_index ||
+                 minigame->targets[1]->body.throw_index == minigame->targets[2]->body.throw_index ||
+                 minigame->targets[2]->body.throw_index == minigame->targets[0]->body.throw_index);
         break;
 
     case TAKO_GAME_END:
@@ -114,7 +114,7 @@ void update_tako_minigame(TakoMinigameState *minigame)
 
         loop_index = 2;
         object_state = loop_index;
-        object_slot_2 = &minigame->objects[2];
+        object_slot_2 = &minigame->targets[2];
         while (loop_index >= 0) {
             TakoChildBody *target = &(*object_slot_2)->body;
 
@@ -123,7 +123,7 @@ void update_tako_minigame(TakoMinigameState *minigame)
             target->timer = 0;
             target->state = object_state;
         }
-        initialize_player_object_data();
+        stop_player_and_return_to_standing();
         initialize_global_player_object();
         minigame->timer = 25;
         minigame->state = TAKO_GAME_FADE;
@@ -164,13 +164,13 @@ void update_tako_minigame(TakoMinigameState *minigame)
             s16 progress;
 
             tw_sd_sq_ld_call(0x20, 0x200);
-            initialize_player_object_data();
+            stop_player_and_return_to_standing();
             progress = GAME_STATE->tako_best_score;
             GAME_STATE->tako_best_score = progress;
-            if (progress < minigame->threshold) {
+            if (progress < minigame->score) {
                 sound_set_cd_cue_parameters(0, DISC_TOWN_SOUND, TOWN_SOUND_RECORD_FROM, TOWN_SOUND_RECORD_TO);
                 SD_Call(AUDIO_PLAY_CD_CUE);
-                GAME_STATE->tako_best_score = minigame->threshold;
+                GAME_STATE->tako_best_score = minigame->score;
                 set_resident_bit(F_sbs42_pad12); /* a new best score */
             } else {
                 sound_set_cd_cue_parameters(0, DISC_TOWN_SOUND, TOWN_SOUND_NO_RECORD_FROM, TOWN_SOUND_NO_RECORD_TO);

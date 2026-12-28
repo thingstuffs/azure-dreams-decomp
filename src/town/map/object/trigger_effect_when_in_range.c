@@ -16,12 +16,12 @@ s32 trigger_effect_when_in_range(TownRangeEntry *entry) {
     offset_x = entry->x - view_reference_entity.x.w.i;
     distance_x = abs(offset_x);
     distance_z = abs(entry->y - view_reference_entity.y.w.i);
-    if (test_resident_bitmap_bit(entry->check_id) != 0) {
+    if (test_resident_bitmap_bit(entry->required_flag) != 0) {
         if (entry->inner_range_x >= distance_x) {
             coord_value_3 = distance_z;
             if (entry->inner_range_y >= coord_value_3) {
-                tw_sd_sq_ld_call(entry->effect_a, entry->effect_b);
-                callback = switch_callback_beyond_distance_limit;
+                tw_sd_sq_ld_call(entry->stream_index, entry->sequence_command);
+                callback = replay_map_sequence_on_leaving_range;
                 entry->callback = callback;
                 return 1;
             }

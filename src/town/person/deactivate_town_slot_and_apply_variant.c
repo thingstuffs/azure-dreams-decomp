@@ -7,7 +7,7 @@
 #include "town/person/state.h"
 
 /* Deactivate the town slot, apply its variant to the object and its spawn entry, and update the object. */
-void deactivate_town_slot_and_apply_variant(TownObjectRecord *town_object, ObjectPosition *position, SpriteFrameState *sprite)
+void set_origin_heading_and_clear_slot_motion(TownObjectRecord *town_object, ObjectPosition *position, SpriteFrameState *sprite)
 {
     u32 slot;
     u8 raw_variant;

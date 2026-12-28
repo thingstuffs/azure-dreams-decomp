@@ -6,6 +6,6 @@
 
 extern u8 collection_actor_jump_frames[12];
 
-extern SnowballTargetPosition kind_table_object_positions[][8];
+extern SnowballTargetPosition old_snowball_target_positions[][8];
 
 #endif

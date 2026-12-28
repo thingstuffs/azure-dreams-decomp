@@ -1,11 +1,9 @@
 #ifndef TOWN_SCENE_FLAG_LIST_H
 #define TOWN_SCENE_FLAG_LIST_H
 
-#include "town/data.h"
+#include "town/devkit/flag_tables.h"
 
-typedef DevkitShopFlagLink SceneFlagListLink;
-
-extern SceneFlagListLink devkit_rejection_flag_ids[];
+extern DevkitStepFlag devkit_rejection_step_flags[];
 
 
 #endif

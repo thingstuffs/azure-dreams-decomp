@@ -5,7 +5,8 @@
 #include "slus/audio_master_level.h"
 #include "slus/jtbl_80057D20.h"
 
-/* Resets global state tables and applies per-entry and combined flags. */
+/* Resets the sequence tracks, the sequence channels and their voices, keying the voices off, and sets the master
+ * level. */
 void audio_reset_sequence_tracks_and_channels(void) {
     s32 combined_flags;
     s32 entry_index;
@@ -13,20 +14,20 @@ void audio_reset_sequence_tracks_and_channels(void) {
 
     combined_flags = 0;
     audio_master_level = 0x7F;
-    for (entry_index = 0; entry_index < 0x20; entry_index++) {
+    for (entry_index = 0; entry_index < SEQUENCE_TRACK_COUNT; entry_index++) {
         audio_sequence_tracks[entry_index].position = 0;
         audio_sequence_tracks[entry_index].loop_position = 0;
         audio_sequence_tracks[entry_index].loop_count = 0;
         audio_sequence_tracks[entry_index].unk_0C = 0;
         audio_sequence_tracks[entry_index].delay_ticks = 0;
-        audio_sequence_tracks[entry_index].step = 0;
-        audio_sequence_tracks[entry_index].next_position = 0;
+        audio_sequence_tracks[entry_index].length = 0;
+        audio_sequence_tracks[entry_index].end_position = 0;
         audio_sequence_tracks[entry_index].tempo = 0;
         audio_sequence_tracks[entry_index].tick_step = 0;
         audio_sequence_tracks[entry_index].unk_28 = 0;
         audio_sequence_tracks[entry_index].track_finished = 1;
         audio_sequence_tracks[entry_index].time_signature = 0;
-        audio_sequence_tracks[entry_index].previous_position = 0;
+        audio_sequence_tracks[entry_index].track_start_position = 0;
         audio_sequence_tracks[entry_index].tick_accumulator = 0x78;
         audio_sequence_tracks[entry_index].delay_remainder = 0;
         audio_sequence_tracks[entry_index].unk_48 = 0;
@@ -58,11 +59,11 @@ void audio_reset_sequence_tracks_and_channels(void) {
             entry_flags = audio_voice_masks[entry_index];
             sound_reset_indexed_voice_envelope(entry_index);
             combined_flags |= entry_flags;
-            SpuSetKey(0, entry_flags);
+            SpuSetKey(SPU_OFF, entry_flags);
         }
     }
 
-    for (entry_index = 0; entry_index < 0x10; entry_index++) {
+    for (entry_index = 0; entry_index < AUDIO_CHANNEL_COUNT; entry_index++) {
         audio_channel_controls[entry_index].volume = 0x7F;
         audio_channel_controls[entry_index].pan = 0x40;
         audio_channel_controls[entry_index].sustain_hold = 0;
@@ -70,7 +71,7 @@ void audio_reset_sequence_tracks_and_channels(void) {
         audio_channel_controls[entry_index].expression = 0x7F;
         audio_channel_controls[entry_index].f20 = 0x7F;
         audio_channel_controls[entry_index].f24 = 0x7F;
-        audio_channel_controls[entry_index].vibrato_rate = 0;
+        audio_channel_controls[entry_index].modulation = 0;
         audio_channel_controls[entry_index].vibrato_offset = 0;
         audio_channel_controls[entry_index].vibrato_divisor = 0;
         audio_channel_controls[entry_index].vibrato_limit = 0;
@@ -93,5 +94,5 @@ void audio_reset_sequence_tracks_and_channels(void) {
         audio_channel_controls[entry_index].mono = 0;
     }
 
-    SpuSetKey(0, combined_flags);
+    SpuSetKey(SPU_OFF, combined_flags);
 }

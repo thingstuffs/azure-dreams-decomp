@@ -8,7 +8,8 @@
 #include "slus/data.h"
 #include "town/data.h"
 
-/* Initialize drawing state and upload image and palette data. */
+/* Set up the town map grid, save the building textures and palette from video memory, update the active buildings and
+ * load the map resources. */
 void initialize_building_graphics(void)
 {
     GameWork *base;
@@ -41,7 +42,7 @@ void initialize_building_graphics(void)
     image_width = 8;
     image_rect->w = image_width;
     image_rect->h = 0x80;
-    status->flags16 &= 0xFFFE;
+    status->entry_flags &= 0xFFFE;
     StoreImage(first_rect, image_data);
 
     building_upload_rect.x = 0x330;
@@ -61,5 +62,5 @@ void initialize_building_graphics(void)
     draw_buffer = town_tile_grid;
     base->map.cells = draw_buffer;
     update_active_building_entries();
-    runtime_load_packed_resource_chunks(0, town_map_resource_stream);
+    runtime_load_packed_resource_chunks(0, town_map_resource_buffer);
 }

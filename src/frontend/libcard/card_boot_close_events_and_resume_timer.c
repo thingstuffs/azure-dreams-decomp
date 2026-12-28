@@ -11,7 +11,8 @@
 #include "frontend/card.h"
 
 
-/* Set state 2, run setup, select sound behavior, and clear the high flag bit. */
+/* Leave the card screens: close the card events, restore animation speed and the timer event, resume town audio or
+ * drop the music hold, and unlock scene reset. */
 void card_boot_close_events_and_resume_timer(void) {
     animation_tick_scale = 2;
     card_boot_close_events();
@@ -21,5 +22,5 @@ void card_boot_close_events_and_resume_timer(void) {
     } else {
         scene_music_hold = 0;
     }
-    runtime_dispatch_state.flags0F &= (0xFF & ~SCENE_RESET_LOCKED);
+    runtime_dispatch_state.control_flags &= (0xFF & ~SCENE_RESET_LOCKED);
 }

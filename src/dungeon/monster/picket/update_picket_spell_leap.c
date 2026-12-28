@@ -48,12 +48,12 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
     s32 dir_x;
     s32 dir_y;
     u32 state;
-    u8 *selector;
+    ActorAbility *ability;
     s32 special;
     u16 position[3];
 
     dir_x_table = dir_step_x;
-    angle = actor->facing;
+    angle = actor->creature.facing;
     dir_offset = angle >> 8;
     dir_offset = (dir_offset & 0xE) >> 1;
     dir_x = dir_x_table[dir_offset];
@@ -64,53 +64,53 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
 
     case PICKET_SPELL_CAST:
         body->tail.scratch.picket.launch_height = motion->z.w.i;
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             u16 action_kind;
 
-            action_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
+            action_kind = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (action_kind) {
             case TURN_ACTION_COMBINED_3:
                 special = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_3:
-                selector = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
                 special = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_2:
-                selector = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
                 special = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_1:
-                selector = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             case TURN_ACTION_UNUSED:
             default:
-                selector = 0;
+                ability = 0;
             }
         } else {
             u16 action_kind;
 
-            action_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
+            action_kind = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (action_kind) {
             case TURN_ACTION_ABILITY_3:
-                selector = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_ABILITY_2:
-                selector = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_ABILITY_1:
-                selector = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                selector = 0;
+                ability = 0;
             }
         }
 
-        if (*selector != 0) {
+        if (ability->id != 0) {
             ActorRecord *owner;
             u16 use_owner;
             SpriteFrameState *move_result;
@@ -119,26 +119,26 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
             use_owner = special;
             if (use_owner) {
                 owner = primary_actor_record;
-                actor->target = owner;
+                actor->creature.target = owner;
                 move_result = NODE_HEADER(owner)->sprite;
-                actor->target_tile_x = move_result->tile_x;
-                actor->target_tile_y = move_result->tile_y;
+                actor->creature.target_tile_x = move_result->tile_x;
+                actor->creature.target_tile_y = move_result->tile_y;
             } else {
-                dir_offset = *selector;
-                if (spell_definitions[dir_offset].kind == SPELL_AIM_TARGET) {
-                    owner = actor->target;
+                dir_offset = ability->id;
+                if (spell_definitions[dir_offset].aim == SPELL_AIM_TARGET) {
+                    owner = actor->creature.target;
                     if (owner != 0) {
                         move_result = NODE_HEADER(owner)->sprite;
-                        actor->target_tile_x = move_result->tile_x;
-                        actor->target_tile_y = move_result->tile_y;
+                        actor->creature.target_tile_x = move_result->tile_x;
+                        actor->creature.target_tile_y = move_result->tile_y;
                     }
                 } else {
-                    actor->target = scan_actor_along_heading(actor,
+                    actor->creature.target = scan_actor_along_heading(actor,
                         sprite->tile_x,
                         sprite->tile_y,
-                        actor->facing, SPELL_CAST_SCAN_TILES);
-                    actor->target_tile_x = abs(actor->target_tile_x);
-                    actor->target_tile_y = abs(actor->target_tile_y);
+                        actor->creature.facing, SPELL_CAST_SCAN_TILES);
+                    actor->creature.target_tile_x = abs(actor->creature.target_tile_x);
+                    actor->creature.target_tile_y = abs(actor->creature.target_tile_y);
                 }
             }
 
@@ -149,7 +149,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
                 position[0] = motion->x.w.i;
                 position[1] = motion->y.w.i;
                 position[2] = motion->z.w.i;
-                move_result = create_actor_spell_effect(move_actor, selector, special,
+                move_result = create_actor_spell_effect(move_actor, ability, special,
                                             &body->action_state_flags);
             }
             if (!move_result) {
@@ -189,10 +189,10 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
             owner->action_data.halves.high--;
         }
         advance_status_timers(actor);
-        actor->pending_turn_updates--;
+        actor->creature.pending_turn_updates--;
         body->action_callback.handler = update_picket_behavior;
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case PICKET_SPELL_LEAP:
@@ -242,7 +242,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
 
     case PICKET_SPELL_FALL:
         motion->velocity_z.v += WORLD_UNITS(2);
-        if (!((actor->flags1C & ACTOR_GROUNDED) && (motion->z.w.i <= body->tail.scratch.picket.launch_height))) {
+        if (!((actor->creature.state_flags & ACTOR_GROUNDED) && (motion->z.w.i <= body->tail.scratch.picket.launch_height))) {
             if (motion->z.w.i <= body->tail.scratch.picket.launch_height) {
                 return;
             }
@@ -254,8 +254,8 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
             body->action_timer = 4;
             sprite->scale_x = ONE * 5 / 4;
             sprite->scale_y = ONE * 3 / 4;
-            effect = picket_frame_set_1;
-            SELECT_VIEW_FRAMES(sprite, effect, actor->facing);
+            effect = picket_direction_frames;
+            SELECT_VIEW_FRAMES(sprite, effect, actor->creature.facing);
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             body->action_phase++;
             return;
@@ -275,7 +275,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (body->action_timer > 0) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, picket_frame_set_2, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, picket_dash_direction_frames, actor->creature.facing);
         body->action_timer = 10;
         body->action_phase++;
         return;
@@ -322,8 +322,8 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if (sprite->frameTable != picket_frame_set_1) {
-            SELECT_VIEW_FRAMES(sprite, picket_frame_set_1, actor->facing);
+        if (sprite->frameTable != picket_direction_frames) {
+            SELECT_VIEW_FRAMES(sprite, picket_direction_frames, actor->creature.facing);
         }
         if (g_dungeon_status.active_actor != 0) {
             return;
@@ -332,11 +332,11 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_callback.handler = update_picket_behavior;
         advance_status_timers(actor);
-        if (actor->pending_turn_updates > 0) {
-            actor->pending_turn_updates--;
+        if (actor->creature.pending_turn_updates > 0) {
+            actor->creature.pending_turn_updates--;
         }
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
     }
     /* fallthrough */

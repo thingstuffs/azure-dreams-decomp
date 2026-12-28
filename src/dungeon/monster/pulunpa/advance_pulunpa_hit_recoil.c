@@ -14,28 +14,29 @@
 #include "shared/direction.h"
 
 
-/* Slows directional motion, returns the entity to its tile, and switches behavior. */
+/* Applies Pulunpa's pending HP change and plays the recoil, then settles it on its tile; at 0 HP starts its defeat,
+ * which can also set the state of a recorded familiar slot. */
 void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
-        apply_clamped_actor_value_delta(entity);
+        apply_actor_hp_delta(entity);
         motion->velocity_x.v =
-            dir_step_x[FACING_DIRECTION(entity->movement_facing)] << 19;
+            dir_step_x[FACING_DIRECTION(entity->creature.movement_facing)] << 19;
         motion->velocity_y.v =
-            dir_step_y[FACING_DIRECTION(entity->movement_facing)] << 19;
+            dir_step_y[FACING_DIRECTION(entity->creature.movement_facing)] << 19;
         body->action_phase++;
 
-        if (entity->hp == 0) {
+        if (entity->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             if (body->action_data.bytes[3] != 0) {
-                begin_actor_display_action(body, motion, sprite, pulunpa_alternate_recoil_frames);
+                begin_actor_defeat_with_frames(body, motion, sprite, pulunpa_alternate_recoil_frames);
                 if (body->tail.scratch.pulunpa.recalled_slot_plus_one != 0) {
-                    ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_slot_state[body->tail.scratch.pulunpa.recalled_slot_plus_one - 1] = 1;
+                    ((PlayerRecord *)dungeon_player_actor)->familiar_slot_state[body->tail.scratch.pulunpa.recalled_slot_plus_one - 1] = 1;
                 }
                 return;
             }
-            begin_actor_display_action(body, motion, sprite, pulunpa_default_recoil_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, pulunpa_default_recoil_frames);
             return;
         }
 
@@ -44,7 +45,7 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
             body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
-        body->action_timer = (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) ? 8 : -1;
+        body->action_timer = (entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) ? 8 : -1;
                         /* fall through */
 
     case ACTOR_RECOIL_SLIDE:
@@ -60,16 +61,16 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
         if (body->action_timer != 0) {
             return;
         }
-        if (entity->hp == 0) {
+        if (entity->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             if (body->action_data.bytes[3] != 0) {
-                begin_actor_display_action(body, motion, sprite, pulunpa_alternate_recoil_frames);
+                begin_actor_defeat_with_frames(body, motion, sprite, pulunpa_alternate_recoil_frames);
                 if (body->tail.scratch.pulunpa.recalled_slot_plus_one != 0) {
-                    ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_slot_state[body->tail.scratch.pulunpa.recalled_slot_plus_one - 1] = 1;
+                    ((PlayerRecord *)dungeon_player_actor)->familiar_slot_state[body->tail.scratch.pulunpa.recalled_slot_plus_one - 1] = 1;
                 }
                 return;
             }
-            begin_actor_display_action(body, motion, sprite, pulunpa_default_recoil_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, pulunpa_default_recoil_frames);
             return;
         }
         body->action_timer = 8;
@@ -91,7 +92,7 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
-            *(u32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
         }
         if (body->action_data.bytes[3] != 0) {
             body->action_callback.handler = update_pulunpa_behavior;

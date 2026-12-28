@@ -9,7 +9,7 @@
 static __inline__ void store_facing(ScriptController *controller, int slot)
 {
     if (object_index_slots[slot].active == 0) {
-        ObjectNodeHeader *node = object_index_slots[slot].object;
+        ObjectNodeHeader *node = object_index_slots[slot].node;
 
         if (node != 0) {
             TownPlayerRecord *player = NODE_BODY(node);

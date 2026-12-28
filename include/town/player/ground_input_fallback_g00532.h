@@ -20,9 +20,8 @@ struct SpriteFrameState;
 
 extern void init_input_action_fallback(struct TownPlayerRecord *record, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
-/* Functions defined in this file. */
 void update_actor_ground_and_input(struct TownPlayerRecord *controller, ObjectPosition *position, struct SpriteFrameState *sprite);
-void update_and_fallback_on_input(struct TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite);
-void update_input_and_fallback_action(struct TownPlayerRecord *player, ObjectPosition *input_a, struct SpriteFrameState *sprite);
+void update_player_until_circle_release_or_stop(struct TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void update_player_until_circle_release(struct TownPlayerRecord *player, ObjectPosition *input_a, struct SpriteFrameState *sprite);
 
 #endif

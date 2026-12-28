@@ -18,18 +18,18 @@
 
 /* Starts the charge once no action is pending. Returns 0 when it started and -1 otherwise. */
 s32 begin_golem_charge(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
-    entity->movement_queue_state &= PATH_LENGTH_MASK;
+    entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
-        if ((entity->action_flags & ACTOR_ACTION_PENDING) || !(g_dungeon_status.flags & TURN_PLAYER_STEP)) {
+        if ((entity->creature.action_flags & ACTOR_ACTION_PENDING) || !(g_dungeon_status.flags & TURN_PLAYER_STEP)) {
             if (try_claim_dungeon_action_slot(entity) == 0) {
                 apply_camera_offset_and_select_target(NODE_HEADER(entity), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
                 if (try_claim_dungeon_action_slot(entity) == 0) {
                     body->action_id = GOLEM_STATE_CHARGE;
                     body->action_phase = 0;
                     body->action_callback.handler = 0;
-                    SELECT_VIEW_FRAMES(sprite, golem_charge_direction_frames, entity->facing);
+                    SELECT_VIEW_FRAMES(sprite, golem_charge_direction_frames, entity->creature.facing);
                     advance_status_timers(entity);
-                    entity->pending_turn_updates--;
+                    entity->creature.pending_turn_updates--;
                     return 0;
                 }
             }

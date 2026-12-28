@@ -3,7 +3,7 @@
 #include "engine/texture.h"
 #include "slus.h"
 
-extern SpriteBundle *func_80047AB0(SpriteBundle *a0, s32 a1, s32 a2, s32 a3, void *a4);
+#include "engine/scene.h"
 
 /* Registers a sprite bundle and its type in three consecutive slots, then starts loading. */
 void *register_sprite_resource(s32 type_id, SpriteBundle *bundle)
@@ -21,5 +21,5 @@ void *register_sprite_resource(s32 type_id, SpriteBundle *bundle)
     sprite_resource_slots[slot_index + 2].id = type_id;
 
     load_offset = (slot_index * 3 + 0x1D2) * 64;
-    return func_80047AB0(bundle, slot_index + 5, load_offset, 0xD, &dungeon_resource_buffer);
+    return upload_image_tiles(bundle, slot_index + 5, load_offset, 0xD, &dungeon_resource_buffer.sheet);
 }

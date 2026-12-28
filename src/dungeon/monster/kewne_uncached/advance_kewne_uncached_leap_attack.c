@@ -31,7 +31,7 @@ void advance_kewne_uncached_leap_attack(ActorRecord *body, ObjectPosition *motio
         if (flags & SPRITE_OFFSCREEN) {
             sprite->flags = flags | SPRITE_ANIM_DONE;
             body->action_phase = ACTOR_QUICK_ATTACK_FINISH;
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
             return;
         }
         if ((flags & SPRITE_ANIM_DONE) == 0) {
@@ -40,7 +40,7 @@ void advance_kewne_uncached_leap_attack(ActorRecord *body, ObjectPosition *motio
         if (body->height_offset.parts.high != 0) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, kewne_uncached_leap_attack_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, kewne_uncached_leap_attack_direction_frames, actor->creature.facing);
         body->action_timer = 0;
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         body->action_phase++;
@@ -48,7 +48,7 @@ void advance_kewne_uncached_leap_attack(ActorRecord *body, ObjectPosition *motio
 
     case ACTOR_QUICK_ATTACK_STRIKE:
         timer = body->action_timer++;
-        direction = FACING_DIRECTION(actor->facing);
+        direction = FACING_DIRECTION(actor->creature.facing);
         delta_x = -dir_step_x[direction] << 16;
         delta_y = -dir_step_y[direction] << 16;
         if (timer >= 3 && timer < 11) {
@@ -61,12 +61,12 @@ void advance_kewne_uncached_leap_attack(ActorRecord *body, ObjectPosition *motio
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         }
         if (sprite->frame_index == 5 && (sprite->flags & (SPRITE_ANIM_STEPPED | SPRITE_OFFSCREEN))) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
         }
         if ((sprite->flags & SPRITE_ANIM_DONE) == 0) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, kewne_uncached_turn_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, kewne_uncached_turn_direction_frames, actor->creature.facing);
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         body->action_phase++;
@@ -80,6 +80,6 @@ void advance_kewne_uncached_leap_attack(ActorRecord *body, ObjectPosition *motio
         body->action_callback.handler = dispatch_kewne_uncached_actions;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }
 }

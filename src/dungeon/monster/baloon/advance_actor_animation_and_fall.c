@@ -26,8 +26,9 @@ enum BaloonAttackPhase {
     BALOON_ATTACK_FINISH = 4, /* end the animation, spend MP, give control back */
 };
 
-/* Advance the actor animation state, timers, and downward movement. */
-void advance_actor_animation_and_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Run Baloon's attack: once sunk to the floor it strikes, rises to hover height, spends 1 MP and returns to choosing
+ * actions. */
+void update_baloon_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 state;
 
     state = body->action_phase;
@@ -40,13 +41,13 @@ void advance_actor_animation_and_fall(ActorRecord *body, ObjectPosition *motion,
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = BALOON_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
             return;
         }
         if (body->height_offset.parts.high !=
             (s16)(sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                                actor->ground_height - HEIGHT_STEP) -
-                  actor->ground_height)) {
+                                actor->creature.ground_height - HEIGHT_STEP) -
+                  actor->creature.ground_height)) {
             return;
         }
         body->action_phase++;
@@ -55,7 +56,7 @@ void advance_actor_animation_and_fall(ActorRecord *body, ObjectPosition *motion,
         return;
 
     case BALOON_ATTACK_START:
-        SELECT_VIEW_FRAMES(sprite, baloon_attack_strike_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, baloon_attack_strike_direction_frames, actor->creature.facing);
         body->action_timer = 0;
         body->action_phase++;
         return;
@@ -65,7 +66,7 @@ void advance_actor_animation_and_fall(ActorRecord *body, ObjectPosition *motion,
             s32 duration = 10;
             u16 timer = ++body->action_timer;
             if ((s16)timer == duration || (sprite->flags & SPRITE_OFFSCREEN)) {
-                resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+                resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
                 body->action_timer = duration;
                 body->action_phase++;
                 sprite->flags |= SPRITE_ANIM_PAUSED;
@@ -85,7 +86,7 @@ void advance_actor_animation_and_fall(ActorRecord *body, ObjectPosition *motion,
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             body->action_state_flags |= ACTION_NO_GRAVITY;
-            SELECT_VIEW_FRAMES(sprite, baloon_fall_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, baloon_rise_direction_frames, actor->creature.facing);
             return;
         }
 
@@ -103,8 +104,8 @@ void advance_actor_animation_and_fall(ActorRecord *body, ObjectPosition *motion,
         body->action_callback.handler = update_baloon_turn_action;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        actor->flags1C |= ACTOR_HOVERING;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.state_flags |= ACTOR_HOVERING;
         body->action_state_flags |= ACTION_NO_GRAVITY;
         sprite->flags = sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
     }

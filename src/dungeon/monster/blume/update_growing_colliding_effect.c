@@ -8,7 +8,9 @@
 
 
 
-/* Update effect motion, collisions, sprite growth, and timed fading. */
+/* Update effect motion, collisions, sprite growth, and timed fading.
+ * BUG: the velocity is already cut to two thirds when a hit takes the step back in x or y, so a third of the step
+ * stays and the sprite ends less than six units nearer the wall. */
 void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 move_height;
     s32 fade_height;
@@ -18,7 +20,7 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
     if (effect->phase == 0) {
         position->x.v += effect->velocity_x;
         effect->velocity_x = (effect->velocity_x * 2) / 3;
-        if (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
+        if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
             position->z.w.i) != 0) {
             position->x.v -= effect->velocity_x;
             effect->velocity_x = 0;
@@ -26,7 +28,7 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
         }
         position->y.v += effect->velocity_y;
         effect->velocity_y = (effect->velocity_y * 2) / 3;
-        if (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
+        if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
             position->z.w.i) != 0) {
             position->y.v -= effect->velocity_y;
             effect->velocity_y = 0;

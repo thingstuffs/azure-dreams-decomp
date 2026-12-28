@@ -29,7 +29,8 @@ enum NyuelAttackPhase {
     NYUEL_ATTACK_SETTLE = 5, /* glide to the tile centre, wait for the end of the frames, spend MP, give control back */
 };
 
-/* Advance the action phases, updating movement and directional animation. */
+/* Advance Nyuel's lunge attack: dash ahead, strike, return to the tile, then spend a base 1 MP and hand back to
+ * Nyuel's behavior. */
 void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 move_ticks;
     s16 settle_ticks;
@@ -42,11 +43,11 @@ void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, Sprit
             body->action_phase = NYUEL_ATTACK_SETTLE;
             body->action_timer = 0;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
             return;
         }
-        motion->velocity_x.v = (dir_step_x[FACING_DIRECTION(actor->facing)] << 0x14);
-        motion->velocity_y.v = (dir_step_y[FACING_DIRECTION(actor->facing)] << 0x14);
+        motion->velocity_x.v = (dir_step_x[FACING_DIRECTION(actor->creature.facing)] << 0x14);
+        motion->velocity_y.v = (dir_step_y[FACING_DIRECTION(actor->creature.facing)] << 0x14);
         body->action_phase++;
         return;
     case NYUEL_ATTACK_LUNGE:
@@ -55,7 +56,7 @@ void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, Sprit
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, nyuel_frame_set_9, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, nyuel_frame_set_9, actor->creature.facing);
         body->action_phase++;
         return;
     case NYUEL_ATTACK_WIND_UP:
@@ -65,7 +66,7 @@ void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, Sprit
             return;
         }
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
-        SELECT_VIEW_FRAMES(sprite, nyuel_frame_set_10, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, nyuel_attack_strike_direction_frames, actor->creature.facing);
         body->action_phase++;
         return;
     case NYUEL_ATTACK_STRIKE:
@@ -73,7 +74,7 @@ void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, Sprit
             if (sprite->flags & SPRITE_ANIM_STEPPED) {
                 u16 move_duration;
 
-                resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+                resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
                 move_duration = 6;
                 body->action_timer = move_duration;
                 body->action_phase++;
@@ -83,8 +84,8 @@ void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, Sprit
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, nyuel_frame_set_4, actor->facing);
-        resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+        SELECT_VIEW_FRAMES(sprite, nyuel_attack_settle_direction_frames, actor->creature.facing);
+        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
         body->action_phase = NYUEL_ATTACK_SETTLE;
         body->action_timer = 0;
         return;
@@ -108,7 +109,7 @@ void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, Sprit
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, nyuel_frame_set_4, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, nyuel_attack_settle_direction_frames, actor->creature.facing);
         body->action_phase++;
         return;
     case NYUEL_ATTACK_SETTLE:
@@ -137,7 +138,7 @@ void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, Sprit
         spend_actor_mp(actor, MP_POINTS(1));
         body->action_callback.handler = update_nyuel_behavior;
         g_dungeon_status.active_actor = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         advance_status_timers(actor);
         return;
     default:

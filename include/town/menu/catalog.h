@@ -14,7 +14,7 @@ enum CatalogPhase {
     CATALOG_GRID_BEGIN = 0,
     CATALOG_GRID = 1,                /* the player moves in the grid of entries */
     CATALOG_GRID_MOVE = 2,           /* the cursor glides to the next row, */
-    CATALOG_GRID_MOVE_COLUMN = 3,    /* from the last row to the other column, */
+    CATALOG_GRID_MOVE_COLUMN = 3,    /* past the first or last row to the other column, */
     CATALOG_GRID_MOVE_LAST_PAGE = 4, /* between the two entries of the last page */
     CATALOG_LOAD_DETAIL = 5,
     CATALOG_OPEN_DETAIL = 6,
@@ -60,8 +60,8 @@ typedef struct CatalogDisplay {
     u8 previous_entry;
     u8 final_page_locked;
     u8 active_detail_slot;
-    /* Detail input indexes either of the adjacent selection bytes. */
-    u8 choices[2];
+    /* The entry whose detail texture each of the two slots holds, 0xFF before any load. */
+    u8 loaded_detail_entries[2];
     u8 pad_19[7];
     /* 0x20 */ MenuDisplayBlock block;
     /* 0x30 */ ItemMenuDisplayPosition vector;

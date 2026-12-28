@@ -195,7 +195,7 @@ class SlusView:
                     os.utime(p, ns=saved["times"])
         paths = partitions.output_paths(getattr(self, "partitions", []))
         for parent in getattr(self, "partitions", []):
-            if Path(parent["source"]).stem in stems:
+            if Path(parent["source"]).stem in stems and not partitions.retired(parent):
                 for relative in [paths["remainders"][parent["source"]], *paths["parts"][parent["id"]].values()]:
                     p = self.dest / relative
                     if p.exists():

@@ -28,9 +28,9 @@
 /* Updates an item-use action, its animation, and its particle effects. */
 /* Starts a targeted spell, emits randomly colored particles during its animation, then restores movement
  * and status. */
-void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    u8 *item_slot;
+    ActorAbility *ability;
     s16 is_special;
     ActorRecord *target;
     SpriteFrameState *target_sprite;
@@ -42,89 +42,89 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
     is_special = 0;
     switch (body->action_phase) {
     case ACTOR_HELD_SPELL_CAST:
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
                 is_special = 1;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_3:
-                item_slot = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
                 is_special = 1;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_2:
-                item_slot = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
                 is_special = 1;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_1:
-                item_slot = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                item_slot = 0;
+                ability = 0;
                 break;
             }
         } else {
-            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_ABILITY_3:
-                item_slot = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_ABILITY_2:
-                item_slot = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_ABILITY_1:
-                item_slot = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                item_slot = 0;
+                ability = 0;
                 break;
             }
         }
 
-        if (*item_slot != 0) {
+        if (ability->id != 0) {
             u8 *animations;
 
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             if (is_special != 0) {
                 target = primary_actor_record;
-                actor->target = target;
+                actor->creature.target = target;
                 target_sprite = NODE_HEADER(target)->sprite;
-                actor->target_tile_x = target_sprite->tile_x;
-                actor->target_tile_y = target_sprite->tile_y;
+                actor->creature.target_tile_x = target_sprite->tile_x;
+                actor->creature.target_tile_y = target_sprite->tile_y;
             } else {
                 u8 item_id;
 
-                item_id = *item_slot;
-                if (spell_definitions[item_id].kind == SPELL_AIM_TARGET) {
-                    target = actor->target;
+                item_id = ability->id;
+                if (spell_definitions[item_id].aim == SPELL_AIM_TARGET) {
+                    target = actor->creature.target;
                     if (target != 0) {
                         target_sprite = NODE_HEADER(target)->sprite;
-                        actor->target_tile_x = target_sprite->tile_x;
-                        actor->target_tile_y = target_sprite->tile_y;
+                        actor->creature.target_tile_x = target_sprite->tile_x;
+                        actor->creature.target_tile_y = target_sprite->tile_y;
                     }
                 } else {
                     s32 dx;
                     s32 dy;
 
-                    actor->target = scan_actor_along_heading(
+                    actor->creature.target = scan_actor_along_heading(
                         actor, sprite->tile_x, sprite->tile_y,
-                        actor->facing, SPELL_CAST_SCAN_TILES);
-                    dx = abs(actor->target_tile_x);
-                    dy = abs(actor->target_tile_y);
-                    actor->target_tile_x = dx;
-                    actor->target_tile_y = dy;
+                        actor->creature.facing, SPELL_CAST_SCAN_TILES);
+                    dx = abs(actor->creature.target_tile_x);
+                    dy = abs(actor->creature.target_tile_y);
+                    actor->creature.target_tile_x = dx;
+                    actor->creature.target_tile_y = dy;
                 }
             }
 
-            if (create_actor_spell_effect(actor, item_slot, is_special, &body->action_state_flags) == 0) {
+            if (create_actor_spell_effect(actor, ability, is_special, &body->action_state_flags) == 0) {
                 return;
             }
             body->action_timer = 0x11;
 
-            animations = barong_frame_set_3;
-            SELECT_VIEW_FRAMES(sprite, animations, actor->facing);
+            animations = barong_hold_direction_frames;
+            SELECT_VIEW_FRAMES(sprite, animations, actor->creature.facing);
             body->action_phase++;
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
@@ -135,10 +135,10 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
         g_dungeon_status.active_actor = 0;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
-        actor->pending_turn_updates--;
+        actor->creature.pending_turn_updates--;
         body->action_callback.handler = update_barong_turn_action;
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case ACTOR_HELD_SPELL_WAIT_CD:
@@ -162,10 +162,10 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
             u8 *animations;
             s32 direction;
 
-            animations = barong_frame_set;
+            animations = barong_spell_direction_frames;
             sprite->frameTable = animations;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            direction = VIEW_DIRECTION(actor->facing);
+            direction = VIEW_DIRECTION(actor->creature.facing);
             select_sprite_entry(sprite, animations[direction], 0);
         }
         if (body->action_timer < 2) {
@@ -195,7 +195,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
             }
 
             ramp = NODE_BODY(particle);
-            ramp->count = 8;
+            ramp->ticks_left = 8;
             particle->update_callback = particle_update;
             register_node(particle, project_sprite_chain);
             particle_sprite = particle->sprite;
@@ -222,7 +222,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
             initial_color = COLOR_NEUTRAL_LEVEL;
             particle_sprite->color.c.r = particle_sprite->color.c.g = particle_sprite->color.c.b =
                 initial_color;
-            ramp->sprite_source = barong_item_use_particle_sprite_source;
+            ramp->sprite_source = barong_spell_particle_sprite_source;
             particle_sprite->source = &ramp->sprite_source;
 
             color_roll = rand() & 3;
@@ -271,7 +271,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
                 animations = barong_direction_frames;
                 sprite->frameTable = animations;
-                direction = VIEW_DIRECTION(actor->facing);
+                direction = VIEW_DIRECTION(actor->creature.facing);
                 select_sprite_entry(sprite, animations[direction], 0);
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
             }
@@ -281,9 +281,9 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             body->action_callback.handler = update_barong_turn_action;
             advance_status_timers(actor);
-            actor->target_tile_x = actor->target_tile_y = 0;
-            actor->pending_turn_updates--;
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+            actor->creature.pending_turn_updates--;
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         }
 

@@ -8,7 +8,7 @@
 #include "engine/window.h"
 
 /* Creates an effect at the supplied position and initializes its sprite and random state. */
-void *create_randomized_position_effect(ObjectPosition *source_position) {
+void *create_fading_sprite_with_random_lifetime(ObjectPosition *source_position) {
 
     s32 random_offset;
     SpriteFrameState *sprite;
@@ -37,8 +37,9 @@ void *create_randomized_position_effect(ObjectPosition *source_position) {
     return object;
 }
 
-/* Use the low half of each spread as the random limit and the full signed word to center the range. */
-void build_randomized_offset_records(const ObjectPosition *origin, const IntVector3 *spread, s32 count) {
+/* Creates count effects at random offsets: X and Y up to half the spread to either side of the origin, Z between half
+ * the spread and one and a half spreads above it. */
+void spawn_effects_at_random_offsets(const ObjectPosition *origin, const IntVector3 *spread, s32 count) {
 
     ObjectPosition record;
     s32 index;
@@ -55,7 +56,7 @@ void build_randomized_offset_records(const ObjectPosition *origin, const IntVect
             record.y.w.i = (origin->y.w.i + scale_random_by_limit(spread->y)) - (spread->y / 2);
             z = ((u16)origin->z.w.i - scale_random_by_limit(spread->z)) - (spread->z / 2);
             record.z.w.i = z;
-            create_randomized_position_effect(&record);
+            create_fading_sprite_with_random_lifetime(&record);
         }
     }
 }

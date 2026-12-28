@@ -16,17 +16,18 @@
 #include "dungeon/data.h"
 #include "shared/audio_commands.h"
 
-/* Handle item use on a target, deferring the player action or consuming the item. */
+/* Uses a paralysis item: the player's use is deferred (returns 0). A monster that eats it may be paralyzed; one that
+ * refuses it drops it. */
 s32 apply_paralysis_item(ActorRecord *target, DungeonItemEntry *item, s16 use_type) {
-    if (target == dungeon_actor_ring_anchor) {
+    if (target == dungeon_player_actor) {
         ((PlayerRecord *)target)->pending_item_action = item;
-        begin_deferred_item_action(target, &view_reference_entity, &reference_tile_object, target);
+        begin_player_eating(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
     if ((u32)target < KSEG1_BASE) {
-        display_item_status_message(target, item, use_type);
+        show_item_feeding_or_hit_message(target, item, use_type);
         if (feed_actor_restore_mp(target,
-                          (entity_action_selectors[target->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
+                          (species_feed_gains[target->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
                           0) == 0) {
             place_actor_item(target, item);
             return 1;

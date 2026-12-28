@@ -13,5 +13,5 @@ void begin_monster_hop_with_two_frame_windup(ActorRecord *body, ObjectPosition *
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
     body->action_phase = 0;
     body->action_count = 2;
-    SELECT_VIEW_FRAMES(sprite, noise_hop_start_direction_frames, actor->facing);
+    SELECT_VIEW_FRAMES(sprite, noise_hop_start_direction_frames, actor->creature.facing);
 }

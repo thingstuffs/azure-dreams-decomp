@@ -96,12 +96,12 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
                 coord_base = tile_center(effect->tile_x);
                 object_y = tile_center(effect->tile_y);
                 if (effect->next_tile_blocked == 0) {
-                    if (check_left_tile_and_center_height(coord_base, object_y,
+                    if (is_position_blocked_or_without_floor(coord_base, object_y,
                                        motion->z.w.i) != 0) {
                         effect->next_tile_blocked = 1;
                     }
                     if (effect->next_tile_blocked == 0) {
-                        if (find_species_actor_on_tile(owner, effect->tile_x,
+                        if (find_wall_or_rock_on_tile(owner, effect->tile_x,
                                           effect->tile_y,
                                           motion->z.w.i) != 0) {
                             effect->next_tile_blocked = 1;
@@ -124,41 +124,41 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
                     effect->timer = 0;
                     motion->velocity_y.v = 0;
                     motion->velocity_x.v = 0;
-                    object = effect->secondary;
+                    object = effect->start_tile_actor;
                     if (object == 0) {
                         return;
                     }
                     object_data = NODE_BODY(object);
                     display = object->sprite;
                     transform = object->position;
-                    object_data->flags14 &= ~ACTOR_MOTION_HELD;
+                    object_data->creature.property_flags &= ~ACTOR_MOTION_HELD;
                     set_record_integer_tile_center(transform, display->tile_x, display->tile_y);
-                    cycle_map_cell_flags(display->tile_x, display->tile_y,
-                                  (object_data->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                    set_tile_flags_or_count_occupant(display->tile_x, display->tile_y,
+                                  (object_data->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
                     refresh_actor_proximity_state(object_data);
                     return;
                 }
 
-                if (effect->primary == 0) {
+                if (effect->actor_ahead == 0) {
                     new_object = find_eligible_actor_on_tile(owner,
                                 (u16)effect->tile_x,
                                 (u16)effect->tile_y,
                                 motion->z.w.i);
-                    effect->primary = new_object;
+                    effect->actor_ahead = new_object;
                     if (new_object == 0) {
                         goto secondary_object;
                     }
                     object = new_object;
                     object_data = NODE_BODY(object);
                     display = object->sprite;
-                    object_data->flags14 |= ACTOR_MOTION_HELD;
+                    object_data->creature.property_flags |= ACTOR_MOTION_HELD;
                     update_map_cell_flags_with_item_limit(display->tile_x, display->tile_y,
-                                  (object_data->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                  (object_data->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
                 }
             }
         }
-        if (effect->primary != 0) {
-            object = effect->primary;
+        if (effect->actor_ahead != 0) {
+            object = effect->actor_ahead;
             display = object->sprite;
             transform = object->position;
             object_data = NODE_BODY(object);
@@ -173,13 +173,13 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
                     object_y = tile_center(display->tile_y);
 
                     if (!blocked) {
-                        if (check_left_tile_and_center_height(coord_base, object_y,
+                        if (is_position_blocked_or_without_floor(coord_base, object_y,
                                            transform->z.w.i) != 0) {
                             blocked = 1;
                         }
                     }
                     if (!blocked) {
-                        if (find_species_actor_on_tile(owner, display->tile_x,
+                        if (find_wall_or_rock_on_tile(owner, display->tile_x,
                                           display->tile_y,
                                           motion->z.w.i) != 0) {
                             blocked = 1;
@@ -187,38 +187,38 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
                     }
                     if (!blocked) {
                         floor_height = sample_terrain_surface_height(coord_base, object_y,
-                                              object_data->ground_height - HEIGHT_STEP);
+                                              object_data->creature.ground_height - HEIGHT_STEP);
                         if (floor_height >= TERRAIN_NO_FLOOR) {
                             blocked = 1;
-                        } else if (floor_height > object_data->ground_height + 0x20) {
+                        } else if (floor_height > object_data->creature.ground_height + 0x20) {
                             blocked = 1;
-                        } else if (floor_height < object_data->ground_height) {
+                        } else if (floor_height < object_data->creature.ground_height) {
                             blocked = 1;
                         }
                     }
 
                     if (find_eligible_actor_on_tile(object_data, display->tile_x,
-                                      display->tile_y, object_data->ground_height) != 0) {
+                                      display->tile_y, object_data->creature.ground_height) != 0) {
                         blocked = 1;
                     }
                     if (blocked == 1) {
-                        object_data->flags14 &= ~ACTOR_MOTION_HELD;
+                        object_data->creature.property_flags &= ~ACTOR_MOTION_HELD;
                         display->tile_x -=
                             glacier_direction_offsets[effect->direction].x;
                         display->tile_y -=
                             glacier_direction_offsets[effect->direction].y;
                         set_record_integer_tile_center(transform, display->tile_x, display->tile_y);
-                        cycle_map_cell_flags(display->tile_x, display->tile_y,
-                                      (object_data->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                        set_tile_flags_or_count_occupant(display->tile_x, display->tile_y,
+                                      (object_data->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
                         refresh_actor_proximity_state(object_data);
                         effect->phase = ICE_BLOCK_BREAK;
                         effect->timer = 0;
                         motion->velocity_y.v = 0;
                         motion->velocity_x.v = 0;
-                        apply_attack_power_and_element_effects(object_data, 7, owner->level, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
-                                      owner->facing, (void *)((unsigned long)owner | 0xA0000000), 2);
+                        apply_attack_power_and_element_effects(object_data, 7, owner->creature.level, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
+                                      owner->creature.facing, (void *)((unsigned long)owner | 0xA0000000), 2);
 
-                        new_object = effect->secondary;
+                        new_object = effect->start_tile_actor;
                         if (new_object == 0) {
                             return;
                         }
@@ -226,10 +226,10 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
                         object_data = NODE_BODY(object);
                         display = object->sprite;
                         transform = object->position;
-                        object_data->flags14 &= ~ACTOR_MOTION_HELD;
+                        object_data->creature.property_flags &= ~ACTOR_MOTION_HELD;
                         set_record_integer_tile_center(transform, display->tile_x, display->tile_y);
-                        cycle_map_cell_flags(display->tile_x, display->tile_y,
-                                      (object_data->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                        set_tile_flags_or_count_occupant(display->tile_x, display->tile_y,
+                                      (object_data->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
                         refresh_actor_proximity_state(object_data);
                         return;
                     }
@@ -241,10 +241,10 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
                 transform->y.w.i) {
                 floor_height = sample_terrain_surface_height(tile_center(display->tile_x),
                     tile_center(display->tile_y),
-                                      object_data->ground_height);
+                                      object_data->creature.ground_height);
                 if (transform->z.w.i < floor_height) {
                     transform->z.w.i += 0x10;
-                    object_data->ground_height = floor_height;
+                    object_data->creature.ground_height = floor_height;
                 }
             }
             transform->x.v += motion->velocity_x.v;
@@ -253,7 +253,7 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
         }
 
 secondary_object:
-        new_object = effect->secondary;
+        new_object = effect->start_tile_actor;
         if (new_object != 0) {
             object = new_object;
             display = object->sprite;
@@ -268,10 +268,10 @@ secondary_object:
             } else {
                 floor_height = sample_terrain_surface_height(tile_center(display->tile_x),
                     tile_center(display->tile_y),
-                                      object_data->ground_height);
+                                      object_data->creature.ground_height);
                 if (transform->z.w.i < floor_height) {
                     transform->z.w.i += 0x10;
-                    object_data->ground_height = floor_height;
+                    object_data->creature.ground_height = floor_height;
                 }
             }
             transform->x.v += motion->velocity_x.v;

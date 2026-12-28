@@ -12,8 +12,9 @@
 typedef s32 (*Callback)(s32, void *);
 
 
-/* Resolve the key to its table entry, using the slot-4 special case or the paged lookup table. */
-void *resolve_event_response_key(struct SceneObjectSet *object_set, s32 entry_index, s32 person_id)
+/* Return a speaker's response, from the first-time table on the first call and the repeat table later; the player's
+ * entry 4 has its own replies. */
+void *select_home_response_first_or_repeat(struct SceneObjectSet *object_set, s32 entry_index, s32 person_id)
 {
     s32 index;
     TownEventState *state0;
@@ -33,7 +34,7 @@ void *resolve_event_response_key(struct SceneObjectSet *object_set, s32 entry_in
 
         state1 = town_event_state;
         if (state1->selected_entry == 4) {
-            if (town_scene_root->services->get_player_homerank(0, table) == 2) {
+            if (town_scene_root->services->get_player_homerank(0) == 2) {
                 if (count_enabled_town_entries() >= 3) {
                     return home_entry_4_three_enabled_response;
                 }

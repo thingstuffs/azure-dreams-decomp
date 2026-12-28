@@ -27,7 +27,7 @@ void init_item_menu_list_position(ItemMenuListMotion *motion, ItemMenuDisplayLin
     config->display->x = x;
     config->display->y = y;
     config->display->depth = 0x400;
-    config->display->mode = 4;
+    config->display->order = 4;
     motion->initial_x = x;
     motion->initial_y = y;
     motion->initial_depth = 0x400;

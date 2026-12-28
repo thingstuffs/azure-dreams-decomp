@@ -5,7 +5,7 @@ struct ExpandingSpiralBody;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-void lower_sprite_until_animation_finishes(void *body, struct ObjectPosition *position,
+void raise_sprite_until_animation_finishes(void *body, struct ObjectPosition *position,
                                        struct SpriteFrameState *sprite);
 
 #endif

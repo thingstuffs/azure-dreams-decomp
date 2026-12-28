@@ -3,7 +3,8 @@
 #include "shared/dungeon_item_entries.h"
 
 
-/* Clears a triggered trap's hidden bit unless bit 0x40 protects it, returning 0 when it was hidden. */
+/* Reveals the player's triggered trap unless TRAP_STAYS_HIDDEN keeps it hidden. Returns 0 if the trap was hidden,
+ * else 1. */
 s32 reveal_triggered_trap(PlayerRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *unused_target) {
     s32 slot;
     DungeonItemEntry *entry;

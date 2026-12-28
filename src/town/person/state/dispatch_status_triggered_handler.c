@@ -3,7 +3,7 @@
 #include "town/person/state.h"
 
 /* Calls the object handler when either monitored status flag is set. */
-void dispatch_status_triggered_handler(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+void restore_handler_when_animation_done(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     if (sprite->flags & SPRITE_ANIM_DONE) {
         install_object_handler_and_clear_slot_flag(object, position, sprite);
     }

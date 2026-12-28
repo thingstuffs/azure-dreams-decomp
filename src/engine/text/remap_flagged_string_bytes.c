@@ -2,7 +2,7 @@
 #include "engine/text.h"
 
 /* Replaces the digits of a string by the small ones and returns the string. */
-char *remap_flagged_string_bytes(char *string) {
+char *convert_string_digits_to_small_glyphs(char *string) {
     u8 *cursor = string;
     u8 *char_flags;
     u8 character;

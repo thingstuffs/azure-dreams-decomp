@@ -12,14 +12,14 @@ void reset_sound_slots(void)
     s32 i;
 
     for (i = 0; i < 16; i++) {
-        audio_bank_slots[i].marker = -1;
+        audio_bank_slots[i].slot_id = -1;
         audio_bank_slots[i].transfer.preset19 = 0x7F;
         audio_bank_slots[i].transfer.preset1A = 0x7F;
         audio_bank_slots[i].transfer.pan = 0x40;
     }
 
     for (i = 0; i < 16; i++) {
-        audio_sequence_slots[i].sequence_id = -1;
+        audio_sequence_slots[i].bank_slot = -1;
         audio_sequence_slots[i].state = SEQUENCE_SLOT_FREE;
         audio_sequence_slots[i].right_gain = 0x7F;
         audio_sequence_slots[i].left_gain = 0x7F;
@@ -27,5 +27,5 @@ void reset_sound_slots(void)
         audio_ram_blocks[i].address = 0;
     }
 
-    audio_slot_service_word[0] = 0x1000;
+    audio_timer_service_state[0] = 0x1000;
 }

@@ -25,16 +25,27 @@ typedef struct CdCommandParameters {
  * argument. */
 typedef struct CdQueueEntry {
     u8 command;
-    /* UNION: command selects the member: service_cd_command_queue passes sector to CdIntToPos for CdlSetloc, CdlSeekL and
-     * CdlReadS and unpacks read for CdlReadN, and update_cd_queue_head_entry copies read when command is CdlReadN.
-     * CD_QUEUE_CALLBACK keeps the address of a routine in sector; the parameters then hold the pointer passed to it. */
+    /* UNION: enqueue_cd_command_record stores every argument through sector; command selects the member that is read:
+     * service_cd_command_queue passes sector to CdIntToPos for CdlSetloc, CdlSeekL and CdlReadS and unpacks read for
+     * CdlReadN, and cancel_or_buffer_cd_queue_entry copies read when command is CdlReadN. For CD_QUEUE_CALLBACK the service
+     * calls callback with the pointer that the parameters hold. */
     union {
         u32 sector;
         CdReadCommand *read;
+        void (*callback)(void *);
     } argument;
-    CdCommandParameters parameters;
+    /* UNION: command selects the member: the service passes callback_argument to argument.callback for CD_QUEUE_CALLBACK, and
+     * reads command.parameters for CdlSetfilter and CdlSetmode and command.stream_flag after CdlReadS. For CdlReadN the
+     * first 16 bytes of read_cd_data_and_wait's buffer land in command; nothing reads them there. enqueue_cd_command_record clears
+     * stream_flag of every entry, and the callback's pointer does not reach that byte. It is 0 wherever it is read, since
+     * CdlReadS is queued without a payload. */
+    union {
+        CdCommandParameters command;
+        void *callback_argument;
+    } parameters;
 } CdQueueEntry;
-extern CdQueueEntry cd_command_records[32];
+#define CD_QUEUE_LENGTH 32
+extern CdQueueEntry cd_command_records[CD_QUEUE_LENGTH];
 
-void update_cd_queue_head_entry(CdQueueEntry *entry);
+void cancel_or_buffer_cd_queue_entry(CdQueueEntry *entry);
 #endif

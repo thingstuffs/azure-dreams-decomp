@@ -6,7 +6,7 @@
 /* Pass the selected shared audio channel control to the voice volume updater. */
 
 
-/* Process each entry with a valid dispatch index using its dispatch record and parameters. */
+/* Recomputes and applies the stereo volume of every voice on a channel below 16, the sequence channels. */
 void audio_refresh_sequence_voice_volumes(void) {
     s32 entry_index;
 

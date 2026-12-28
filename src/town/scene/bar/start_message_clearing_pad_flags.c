@@ -10,7 +10,8 @@
 
 
 
-/* Initialize state, process two entries, set the data pointer, and invoke the callback. */
+/* Set F_sbs32_pad34, clear pad11 and pad12, make bar_event_message_script the default script and reserve town stream
+ * 14. */
 s32 start_message_clearing_pad_flags(void) {
     set_script_flag_sbs32_pad34();
     clear_script_flag_bit(F_sbs32_pad11);

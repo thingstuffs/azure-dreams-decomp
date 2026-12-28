@@ -7,5 +7,5 @@
 
 /* Register TOWN_PERSON_BUNNY2 with its four data tables. */
 void init_bunny2_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
-    register_object_slot_with_tables(object, TOWN_PERSON_BUNNY2, slot_81_first_registration_table, slot_81_second_registration_table, slot_81_first_source_table, slot_81_second_source_table);
+    register_object_slot_with_tables(object, TOWN_PERSON_BUNNY2, bunny2_state_handlers, bunny2_script_action_handlers, bunny2_animation_lists, bunny2_descriptor);
 }

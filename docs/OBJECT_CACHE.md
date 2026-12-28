@@ -22,7 +22,8 @@ original order. If Clang cannot parse or fully partition the text, or sees a
 directive, the whole preprocessed text and raw header hashes are used.
 
 When every source in a recipe projects successfully, the outer key binds
-compiler-discovered C header paths and presence instead of their raw bytes.
+the path and presence of each `.h` file that the compiler found under `include/`
+and `build_slus/include/`, instead of its raw bytes.
 All source files, non-C inputs, tool closure, compiler binaries, assembly
 inputs and name witnesses retain their existing bindings. A header also read
 by an emitted assembler include keeps its raw hash even when the C compiler
@@ -56,8 +57,8 @@ older schemas remain untouched.
 Schema 4 retains schema 2's separation of a compile's content key from its name
 lookup witness. The outer key binds the recipe, source and current include walk,
 projected preprocessed output, compiler and tool bytes, environment and executable
-hashes. Recipes that fail projection bind the whole preprocessed output and raw
-header hashes.
+hashes. A source that fails projection binds its whole preprocessed output, and the raw
+header hashes then stay in the key of the recipe.
 For supported recipes with `name_input`, it omits `config/names.tsv`. Files also discovered
 as raw compiler or assembler inputs retain their whole-file hashes, except for
 projected C headers as described above.
@@ -82,14 +83,14 @@ used by section selection. Native compiles merge the sectioning and names-only
 passes, preserving the first pass's extra lookups. Native storage witnesses also
 record reverse-alias queries by canonical symbol, including empty results and
 aliases shadowed in the forward map. Configure refreshes and verifies these
-queries too. For config symbol sets, lookup compares membership
-of canonicalized tokens in each witnessed file. An absent optional file and an
-empty file are equivalent until membership relevant to the compile changes.
+queries too. Lookup compares the recorded
+tokens and the reverse queries with the current `config/names.tsv`. A missing table
+and an empty one give the same projection.
 
 Candidates with a different projection are skipped, so older variants remain
 available after a table change is reverted. Malformed manifests, witnesses and
-artifact checksum failures fail closed. Publication requires a current witness
-and complete config evidence. Snapshot hashes guard table edits during a
+artifact checksum failures fail closed. For a recipe with a witness, publication
+requires that the witness is current; other recipes keep the whole table in their key. Snapshot hashes guard table edits during a
 compile or restore; these hashes are checked for races and are not persistent
 key inputs.
 
@@ -117,7 +118,7 @@ unchanged.
 `build/.state/compiletools.list` (the import closure of the compile entry
 points, `tools/build/compile_tools.py`) still schedules every compile rule
 through `build/.state/compiletools.ok`, so an edit to any listed tool reruns
-every compile. The object key no longer binds that whole list or the stamp.
+every compile (in `mkbuild.py` only an edit of the code, not of comments or layout). The object key no longer binds that whole list or the stamp.
 For ordinary overlay recipes (C and assembler) and SLUS recipes it binds only
 the tools that turn a source into object bytes:
 
@@ -144,8 +145,9 @@ mkbuild compile path and `name_inputs.py`; the front ends above run as
 subprocesses. The gate tools are imported in the compile process only to
 compute the key (the gate loader and the module include closure enumerate its
 inputs) and, for projected units, before the key, where the projected source
-they write is itself a hashed key input. What they produce at configure time
-for a compile (name-input witnesses, projection records) is a recipe dependency and is hashed as data. A recipe
+they write is itself a hashed key input. The projection records that they
+produce at configure time are recipe dependencies and are hashed as data. The name witness is not in the key: the
+compile makes it, and it tells the stored variants apart. A recipe
 generator edit therefore changes only the keys of the recipes whose JSON or
 generated inputs change.
 
@@ -160,8 +162,8 @@ stamp (the previous key form):
   when the root lacks one of the object tools, or when Python has no
   `sys.monitoring`.
 
-A gate edit still reruns the gates and relinks: each compile rule reruns and
-restores its object, every image rule depends on `build/.state/linktools.ok`
+A gate edit still reruns the gates and relinks: a compile rule whose tools changed
+reruns and takes its object from the cache when it is there, every overlay image rule depends on `build/.state/linktools.ok`
 (all of `tools/gate`, `tools/link`, `tools/fidelity`, maspsx, `mkbuild.py` and
 `slus_rodata_trim.py`), and `make check` compares every image with retail.
 Only identical objects are no longer recompiled.
@@ -204,12 +206,12 @@ python3 -m unittest tools.build.tests.test_object_cache
 python3 -m unittest discover -s tools/build/tests
 ```
 
-For an independent differential check, select a private `AZURE_OBJECT_CACHE_DIR`,
+For an independent differential check, set `AZURE_OBJECT_CACHE=1` and a private `AZURE_OBJECT_CACHE_DIR`,
 fill it with a cold build and run `make check`. Retire only aliases absent from
 the completed witnesses, regenerate the build and run with
 `AZURE_OBJECT_VERIFY=100`. If make correctly skips all unaffected objects, use
 `make -j6 -W build/.state/compiletools.ok` to exercise lookup and byte verification
-for every object while keeping the stamp's actual content unchanged. Run
+for every object that uses the cache, while keeping the stamp's actual content unchanged. Run
 `make check` again, restore the alias edit and check the final tree. Keep the
 cache and logs in an ignored private directory.
 

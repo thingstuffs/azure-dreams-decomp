@@ -8,6 +8,7 @@
 #include "dungeon/effect/sprite.h"
 #include "engine/node.h"
 #include "dungeon/data.h"
+#include "shared/direction.h"
 
 /* Create sixteen objects in a ring around the given center with a scaled radius. */
 ObjectNodeHeader *create_ring_object_group(s16 center_x, s16 center_y, s16 center_z, s16 radius_scale) {
@@ -52,9 +53,9 @@ ObjectNodeHeader *create_ring_object_group(s16 center_x, s16 center_y, s16 cente
             position->z.w.i = center_z;
             state->spawn_z = center_z;
             transform = object->sprite;
-            transform->source = &ring_effect_work;
+            transform->source = &ring_sprite_command;
             transform->scale_x = ONE;
-            transform->angle_z = angle + 0x400;
+            transform->angle_z = angle + ANGLE_QUARTER_TURN;
             neg_y_fixed = 0 - (rsin(angle) << 0xC);
             transform->angle_x = (neg_y_fixed / 6) >> 0xC;
             x_fixed = rcos(angle) << 0xC;

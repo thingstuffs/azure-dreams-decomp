@@ -3,7 +3,7 @@
 #include "town/shop.h"
 
 /* Set two entry bytes to complementary values derived from the amount. */
-void *set_complementary_entry_bytes(SpritePartCommand *command, s16 amount) {
+void *set_hp_bar_fill_width(SpritePartCommand *command, s16 amount) {
     void *result;
     s32 remaining;
     s32 hidden_v1;
@@ -25,8 +25,9 @@ void *set_complementary_entry_bytes(SpritePartCommand *command, s16 amount) {
     return result;
 }
 
-/* Positions three display elements, assigns their content, and updates the shared value buffer. */
-void *layout_three_display_elements(ActorRecord *actor, ItemMenuPart **elements, SpritePartCommand *content) {
+/* Places the status display's three parts, gives them their sprites and sets the HP bar from the actor's HP and
+ * maximum HP. */
+void *layout_status_parts_with_hp_bar(ActorRecord *actor, ItemMenuPart **elements, SpritePartCommand *content) {
     elements[0]->position->x = -0x38;
     elements[0]->position->y = 8;
     elements[0]->handler = status_display_shared_sprite_commands;
@@ -36,7 +37,7 @@ void *layout_three_display_elements(ActorRecord *actor, ItemMenuPart **elements,
     elements[2]->position->x = -0x18;
     elements[2]->position->y = 0x30;
     elements[2]->handler = hp_bar_sprite_commands;
-    set_complementary_entry_bytes(&hp_bar_sprite_commands[0], actor->hp);
-    set_complementary_entry_bytes(&hp_bar_sprite_commands[1], actor->max_hp);
+    set_hp_bar_fill_width(&hp_bar_sprite_commands[0], actor->creature.hp);
+    set_hp_bar_fill_width(&hp_bar_sprite_commands[1], actor->creature.max_hp);
     return elements;
 }

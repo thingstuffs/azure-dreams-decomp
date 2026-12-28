@@ -10,7 +10,7 @@
 #include "engine/window/params.h"
 
 extern const WindowParameters attached_node_default_parameters;
-extern s16 attached_node_variant_data[];
+extern s16 attached_window_y_translations[];
 extern SpritePartCommand attached_node_default_render_data[1];
 
 #endif

@@ -3,7 +3,7 @@
 #include "engine/item.h"
 
 
-/* Stores two values in the selected slot and returns the corresponding record. */
+/* Stores the two keys in the first free item data slot and returns its record, or 0 when all 20 slots are taken. */
 ItemDataSlotRecord *alloc_item_data_slot(s32 first_value, s32 second_value)
 {
     ItemDataSlotRecord *record = 0;
@@ -11,8 +11,8 @@ ItemDataSlotRecord *alloc_item_data_slot(s32 first_value, s32 second_value)
 
     if (slot < 0x14) {
         record = GAME_STATE->item_data + slot;
-        GAME_STATE->item_data_keys[slot].a = first_value;
-        GAME_STATE->item_data_keys[slot].b = second_value;
+        GAME_STATE->item_data_keys[slot].category = first_value;
+        GAME_STATE->item_data_keys[slot].record_index = second_value;
     }
 
     return record;

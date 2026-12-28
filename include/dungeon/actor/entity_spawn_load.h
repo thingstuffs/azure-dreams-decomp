@@ -20,7 +20,8 @@
 #include "dungeon/system/random.h"
 
 
-/* Recall and deployment copy an actor up to its action callback. */
+/* Bytes of an actor record that the staged replacement of a party member copies to the new actor: all before its action
+ * callback. */
 enum { ACTOR_STATE_COPY_SIZE = 0x8C };
 
 typedef MonsterFactory SpawnFunc;
@@ -38,7 +39,5 @@ typedef MonsterFactory SpawnFunc;
 #include "shared/dungeon_image_buffer.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-
-/* Functions defined in this file. */
 
 #endif

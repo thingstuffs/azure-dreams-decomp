@@ -7,7 +7,7 @@
 typedef struct LaunchedEffectScratch {
     ObjectPosition target;
     SVECTOR probe;
-    s16 result;
+    s16 facing_flags;
     u16 map_flags;
 } LaunchedEffectScratch;
 

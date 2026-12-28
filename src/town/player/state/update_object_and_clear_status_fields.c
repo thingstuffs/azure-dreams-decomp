@@ -5,11 +5,12 @@
 #include "town/player/state.h"
 
 
-/* Update the object and clear fields selected by the combined status flags. */
-s32 update_object_and_clear_status_fields(ObjectPosition *position) {
+/* Keep the position within limits, bounds and edges, zero the X or Y velocity on a side that was hit and return the
+ * hit flags. */
+s32 clamp_xy_and_stop_blocked_motion(ObjectPosition *position) {
     s32 status_flags;
 
-    update_state_limits(position);
+    adjust_blocking_rect_x_edges_by_y(position);
     status_flags = clamp_coordinates_to_bounds(&position->x.v, &position->y.v);
     status_flags |= push_point_to_containing_edges(&position->x.v, &position->y.v);
     if (status_flags & 0x11) {

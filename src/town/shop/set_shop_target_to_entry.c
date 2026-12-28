@@ -5,7 +5,7 @@
 #include "town/shop/target_position_data.h"
 
 /* Selects a town entry and writes its root-relative coordinates to the output. */
-s32 set_shop_target_to_entry(s32 entryIndex) {
+s32 set_hut_slot_target(s32 entryIndex) {
     TownRectangle *root = town_script_state_slots[0];
     TownSpawnEntry *entries;
     FixedVector3 *output;

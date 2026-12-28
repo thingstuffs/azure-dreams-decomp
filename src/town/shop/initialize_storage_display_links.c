@@ -33,7 +33,7 @@ void initialize_storage_display_links(ItemMenuDisplayLinks *links, StorageDispla
     links->display->x = offset;
     links->display->y = offset;
     links->display->depth = 0x228;
-    links->display->ramp = 0;
+    links->display->scale_y = 0;
     links->position->position.offset_y = 0x30;
-    links->display->mode = 4;
+    links->display->order = 4;
 }

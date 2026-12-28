@@ -25,7 +25,7 @@ s32 select_entry_by_input_direction(MovingCollider *collider)
         do {
             if (direction == entry_direction_octants[direction_index]) {
                 slot = entry_slot_indices[direction_index];
-                if (collider->pending_flags[slot] != 0) {
+                if (collider->contact_counts[slot] != 0) {
                     entry = collider->slots[slot];
                     collider->selected_face = slot;
                     collider->head.selected = entry;
@@ -42,7 +42,8 @@ s32 select_entry_by_input_direction(MovingCollider *collider)
     return 0;
 }
 
-/* Returns the status of the active entry matching the current direction. */
+/* Checks the pad direction, seen from the camera: returns -1 if the pending collider there has mode 1, 1 for another
+ * mode, else 0. */
 s32 get_status_active_entry_matching_direction(MovingCollider *entries)
 {
     s16 angle;
@@ -60,7 +61,7 @@ s32 get_status_active_entry_matching_direction(MovingCollider *entries)
         do {
             if (direction == entry_direction_octants[entry_index]) {
                 slot = entry_slot_indices[entry_index];
-                if (entries->pending_flags[slot] != 0) {
+                if (entries->contact_counts[slot] != 0) {
                     entry = entries->slots[slot];
                     if (entry->mode == blocked_state) {
                         return -1;

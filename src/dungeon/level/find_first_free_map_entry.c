@@ -14,6 +14,6 @@ s32 find_first_free_map_entry(void) {
             continue;
         }
         return (s16)entry_index;
-    } while (entry_index < 0x20);
+    } while (entry_index < FLOOR_OBJECT_COUNT);
     return -1;
 }

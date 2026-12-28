@@ -9,7 +9,7 @@
 
 
 
-/* Creates sixteen radial effect segments around the supplied position. */
+/* Creates the sixteen segments of a ring centered -0x440 units on Y from the given position. */
 void create_multi_form_segment_ring(ObjectPosition *origin) {
     s32 origin_z;
     s32 start_angle;

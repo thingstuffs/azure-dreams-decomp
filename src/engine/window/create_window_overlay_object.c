@@ -22,7 +22,7 @@ void create_window_overlay_object(ObjectNodeHeader *node_addr, WindowModel *disp
     MessageWindow *message;
 
     node = initialize_runtime_node_storage(0x11, node_addr, 0x49, &window_node_list_storage.task.header.next);
-    node->update_callback = update_window_state;
+    node->update_callback = update_window_overlay;
     register_node(node, draw_linked_sprite_nodes);
 
     overlay = NODE_BODY(node);
@@ -39,7 +39,7 @@ void create_window_overlay_object(ObjectNodeHeader *node_addr, WindowModel *disp
     copy_window_params(&overlay->head.draw, window_overlay_parameter_template);
     prepend_embedded_object_node(owner, &overlay->head);
 
-    overlay->handler = scroll_window_y;
+    overlay->handler = rotate_overlay_y_toward_zero;
     message = &owner->window;
     render_data->color.word = COLOR_NEUTRAL;
     render_data->source = window_overlay_default_render_data;
@@ -48,11 +48,11 @@ void create_window_overlay_object(ObjectNodeHeader *node_addr, WindowModel *disp
     render_data->frame_ticks = 0;
     overlay->message = message;
 
-    overlay->head.draw.textured.size.height = window_overlay_field_12_values[message->controller->mode];
-    overlay->head.draw.solid.size.height = window_overlay_field_2e_values[message->controller->mode];
-    overlay->head.draw.solid.texture_size.height = window_overlay_field_36_values[message->controller->mode];
+    overlay->head.draw.textured.size.height = window_overlay_textured_heights[message->controller->window_mode];
+    overlay->head.draw.gradient.size.height = window_overlay_gradient_heights[message->controller->window_mode];
+    overlay->head.draw.gradient.texture_size.height = window_overlay_gradient_texture_heights[message->controller->window_mode];
     copy_window_offset_rectangle(&overlay->head.draw.textured, overlay->message);
-    render_data->source = window_overlay_render_variants[message->controller->mode];
-    overlay->head.draw.render.model->translation_y =
-        window_overlay_model_values[message->controller->mode];
+    render_data->source = window_overlay_render_variants[message->controller->window_mode];
+    overlay->head.draw.render.model->translation.vy =
+        window_overlay_y_translations[message->controller->window_mode];
 }

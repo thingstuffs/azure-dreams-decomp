@@ -24,10 +24,10 @@
 
 
 /* Updates a timed effect sequence and restores the actor animation when it finishes. */
-void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_zu_bark_slot_f(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     SVECTOR spawn_offset;
-    Record10 effect_values_1c = zu_slot_f_timed_effect_scale_x_steps.values;
-    Record10 effect_values_1e = zu_slot_f_timed_effect_scale_y_steps.values;
+    Record10 effect_values_1c = zu_slot_f_timed_effect_scale_x_steps.scale_steps;
+    Record10 effect_values_1e = zu_slot_f_timed_effect_scale_y_steps.scale_steps;
     u16 animation_flags;
     s16 timer;
     ObjectNodeHeader *effect_object;
@@ -40,9 +40,9 @@ void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, Sprite
     case ZU_BARK_BEGIN:
         animation_flags = sprite->flags;
         if (animation_flags & SPRITE_OFFSCREEN) {
-            effect_data = actor->target;
+            effect_data = actor->creature.target;
             if (effect_data != 0) {
-                advance_eligible_actor_or_perform_action(effect_data, 0x10, 0x10);
+                apply_bark_to_actor(effect_data, 0x10, 0x10);
                 body->action_phase = ZU_BARK_FINISH;
             } else {
                 body->action_phase = ZU_BARK_FINISH;
@@ -54,7 +54,7 @@ void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, Sprite
             return;
         }
 
-        if (resolve_record_orientation_or_fallback(sprite->source, sprite, &spawn_offset, 0) == 0) {
+        if (get_sprite_attachment_offset(sprite->source, sprite, &spawn_offset, 0) == 0) {
             spawn_offset.vx = spawn_offset.vy = spawn_offset.vz = 0;
         }
 
@@ -74,23 +74,23 @@ void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, Sprite
         body->action_timer = 0x1E; body->action_phase++;
         return;
     case ZU_BARK_HOLD:
-        effect_data = actor->target;
+        effect_data = actor->creature.target;
         if (effect_data != 0) {
             timer = body->action_timer;
             if (timer >= 0x12) {
                 effect_object = NODE_HEADER(effect_data);
                 if (timer < 0x17) {
-                    effect_object->sprite->scale_x = effect_values_1c.value[timer - 0x12];
-                    effect_object->sprite->scale_y = effect_values_1e.value[body->action_timer
+                    effect_object->sprite->scale_x = effect_values_1c.scales[timer - 0x12];
+                    effect_object->sprite->scale_y = effect_values_1e.scales[body->action_timer
                         - 0x12];
                 }
             }
         }
 
         if (body->action_timer == 0x14) {
-            effect_data = actor->target;
+            effect_data = actor->creature.target;
             if (effect_data != 0) {
-                advance_eligible_actor_or_perform_action(effect_data, 0x10, 0x10);
+                apply_bark_to_actor(effect_data, 0x10, 0x10);
             }
         }
 
@@ -99,7 +99,7 @@ void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, Sprite
             return;
         }
 
-        SELECT_VIEW_FRAMES(sprite, timed_visual_slot_f_wait_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, timed_visual_slot_f_wait_frames, actor->creature.facing);
         body->action_phase++;
         return;
     case ZU_BARK_FINISH:
@@ -107,11 +107,11 @@ void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, Sprite
 
             motion->velocity_x.v = motion->velocity_y.v = 0;
             spend_actor_mp(actor, MP_POINTS(8));
-            SELECT_VIEW_FRAMES(sprite, timed_visual_slot_f_return_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, timed_visual_slot_f_return_frames, actor->creature.facing);
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             advance_status_timers(actor);
-            actor->pending_turn_updates = 0;
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->creature.pending_turn_updates = 0;
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             body->action_callback.handler = update_zu_behavior;
         }
         break;

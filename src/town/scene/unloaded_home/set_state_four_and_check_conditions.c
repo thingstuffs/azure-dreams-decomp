@@ -4,7 +4,7 @@
 #include "town/scene.h"
 #include "town/player/state.h"
 
-/* Set state 4 and return whether check 0x3FE fails or check 0x3FF succeeds. */
+/* Set scene_update_state to 4; return 0 if F_sbs01_pad09 is set and F_sbs01_pad10 is clear, else 1. */
 s32 set_state_four_and_check_conditions(void) {
     s32 result;
     s32 ret;

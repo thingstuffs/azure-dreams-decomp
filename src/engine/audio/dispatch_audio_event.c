@@ -26,7 +26,7 @@ void dispatch_audio_event(s32 event) {
             handle_sequence_control_code(AUDIO_STOP_SEQUENCE);
         }
         if (event_bits & SOUND_KIND_EFFECTS) {
-            stop_flagged_sound_voices();
+            stop_effect_voices_of_loaded_banks();
         }
         if (event_bits & SOUND_KIND_STREAM) {
             audio_handle_stream_control_event(AUDIO_STOP_CD);
@@ -54,14 +54,14 @@ void dispatch_audio_event(s32 event) {
         if (packed_event & SOUND_KIND_SEQUENCE) {
             if (sound_playback_state.flags00 & SOUND_SEQUENCE_PLAYING) {
                 if (!(sound_playback_state.flags00 & SOUND_SEQUENCE_PAUSED)) {
-                    set_sound_task_priority(packed_event & 0xFFF1, &sound_sequence_task);
+                    begin_sound_task_fade_out(packed_event & 0xFFF1, &sound_sequence_task);
                 }
             }
         }
         if (packed_event & SOUND_KIND_STREAM) {
             if (sound_playback_state.flags00 & SOUND_STREAM_PLAYING) {
                 if (!(sound_playback_state.flags00 & SOUND_STREAM_PAUSED)) {
-                    set_sound_task_priority(packed_event & 0xFFF4, &sound_stream_task);
+                    begin_sound_task_fade_out(packed_event & 0xFFF4, &sound_stream_task);
                 }
             }
         }

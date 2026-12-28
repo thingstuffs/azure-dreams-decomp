@@ -15,28 +15,28 @@
 void update_multi_form_actor_movement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     switch (body->tail.scratch.beldo_large.pose) {
     case BELDO_FORM_FIRST:
-        if (sprite->frameTable != beldo_large_frame_set_2) {
-            SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_2, actor->facing);
+        if (sprite->frameTable != beldo_initial_form_direction_frames) {
+            SELECT_VIEW_FRAMES(sprite, beldo_initial_form_direction_frames, actor->creature.facing);
         }
         break;
     case BELDO_FORM_UNUSED:
-        if (sprite->frameTable != beldo_large_frame_set_5) {
-            SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_5, actor->facing);
+        if (sprite->frameTable != beldo_variant_form_direction_frames) {
+            SELECT_VIEW_FRAMES(sprite, beldo_variant_form_direction_frames, actor->creature.facing);
         }
         break;
     case BELDO_FORM_SECOND:
-        if (sprite->frameTable != beldo_large_frame_set_1) {
-            SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_1, actor->facing);
+        if (sprite->frameTable != beldo_mid_form_direction_frames) {
+            SELECT_VIEW_FRAMES(sprite, beldo_mid_form_direction_frames, actor->creature.facing);
         }
         break;
     case BELDO_FORM_THIRD:
-        if (sprite->frameTable != beldo_large_frame_set_3) {
-            SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_3, actor->facing);
+        if (sprite->frameTable != beldo_final_form_direction_frames) {
+            SELECT_VIEW_FRAMES(sprite, beldo_final_form_direction_frames, actor->creature.facing);
         }
         break;
     }
 
-    if (update_actor_transform_from_parent(body, position, sprite, actor) != 0) {
+    if (update_carried_actor(body, position, sprite, actor) != 0) {
         if (check_actor_floor_trap(sprite, actor) > 0) {
             body->action_callback.handler = update_multi_form_actor_control;
         }

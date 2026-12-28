@@ -6,10 +6,10 @@
 
 
 /* Decrements an object's countdown and invokes both handlers when it expires. */
-void advance_object_countdown_and_invoke_handlers(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+void install_object_handler_after_countdown(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     object->timer--;
     if (object->timer <= 0) {
         set_record_data_pointer(object);
-        apply_object_setup_and_update(object, position, sprite);
+        reset_person_animation_and_script_handler(object, position, sprite);
     }
 }

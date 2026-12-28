@@ -70,14 +70,14 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
 
 
     actor = entity;
-    if (entity->experience == 0) {
+    if (entity->creature.experience == 0) {
         level_seed = GAME_STATE->ghosh_counter_low | (GAME_STATE->ghosh_counter_high << 8);
         scaled_level = (u32) level_seed >> 2;
         if (level_seed < 0) {
             scaled_level = (u32) (level_seed + 3) >> 2;
         }
-        entity->experience = level_experience_table[clamp_level(scaled_level)] + 1;
-        while (level_experience_table[actor->level + 1] <= actor->experience) {
+        entity->creature.experience = level_experience_table[clamp_level(scaled_level)] + 1;
+        while (level_experience_table[actor->creature.level + 1] <= actor->creature.experience) {
             raise_entity_level(actor, 0);
         }
     }
@@ -89,14 +89,14 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             GAME_STATE->log.head.flags |= LOG_SCRIPTED_SCENE;
 
             queue_pool_service_script(ghosh_encounter_end_script);
-            actor->pending_turn_updates = 0;
+            actor->creature.pending_turn_updates = 0;
             entity->action_phase = 0;
             entity->tail.scratch.ghosh.progress.parts.mode = 0;
             for (actor_index = 0; actor_index < 2; actor_index++) {
-                linked_actor = dungeon_actor_ring_anchor->tail.player.familiars[actor_index];
+                linked_actor = dungeon_player_actor->tail.player.familiars[actor_index];
                 if (linked_actor != NULL) {
                     clear_actor_action_markers(linked_actor);
-                    actor_header = NODE_HEADER(dungeon_actor_ring_anchor->tail.player.familiars[actor_index]);
+                    actor_header = NODE_HEADER(dungeon_player_actor->tail.player.familiars[actor_index]);
                     *(u32 *)&actor_header->update_callback |= NODE_CALLBACK_RUNS;
                 }
             }
@@ -105,7 +105,7 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
 
     if (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) {
         for (actor_index = 1; actor_index >= 0; actor_index--) {
-            linked_entry = dungeon_actor_ring_anchor->tail.player.familiars[actor_index];
+            linked_entry = dungeon_player_actor->tail.player.familiars[actor_index];
             if (linked_entry != NULL) {
                 NODE_HEADER(linked_entry)->sprite->flags &= ~SPRITE_UPDATED_THIS_FRAME;
             }
@@ -113,10 +113,10 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
     }
     if (entity->tail.scratch.ghosh.state != 0) {
         if (--entity->tail.scratch.ghosh.countdown == 0) {
-            actor->flags14 &= ~ACTOR_MOTION_HELD;
+            actor->creature.property_flags &= ~ACTOR_MOTION_HELD;
             entity->tail.scratch.ghosh.state = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            status_record = entity->action_data.address;
+            status_record = entity->action_data.nodes[0];
             status_record->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
@@ -127,28 +127,28 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             paused_callback(entity, motion, sprite, actor);
             return;
         }
-        actor->movement_queue_state &= PATH_LENGTH_MASK;
+        actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
-    prior_state = actor->pending_turn_updates;
+    prior_state = actor->creature.pending_turn_updates;
     if (refresh_actor_facing_and_lifecycle(entity, motion, sprite, actor) == 0) {
         update_callback = entity->action_callback.handler;
         if (update_callback != 0) {
             update_callback(entity, motion, sprite, actor);
         }
         ghosh_callbacks[entity->action_id](entity, motion, sprite, actor);
-        if (prior_state != actor->pending_turn_updates) {
+        if (prior_state != actor->creature.pending_turn_updates) {
             try_move_actor_to_valid_position(entity, motion, sprite, actor);
         }
         sprite_flags = sprite->flags;
         if (!(sprite_flags & SPRITE_OFFSCREEN)) {
-            view_direction = VIEW_DIRECTION(actor->facing);
+            view_direction = VIEW_DIRECTION(actor->creature.facing);
             prior_direction = entity->sprite_direction;
             direction_index = view_direction;
             if (prior_direction != direction_index) {
                 direction_animations = sprite->frameTable;
                 if (direction_animations != NULL) {
-                    select_indirect_table_entry(sprite, direction_animations[direction_index], sprite->frame_index);
+                    set_sprite_group_frame(sprite, direction_animations[direction_index], sprite->frame_index);
                 }
                 entity->sprite_direction = view_direction;
             }
@@ -157,14 +157,14 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             } else {
                 sprite->flags &= ~SPRITE_FLIP_X;
             }
-            if (!(actor->flags1C & ACTOR_PARALYZED)) {
+            if (!(actor->creature.state_flags & ACTOR_PARALYZED)) {
                 if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                     advance_sprite_animation_and_textures(sprite);
                 }
             } else {
                 sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
             }
-            apply_monster_koyaw_data(actor->flags1C, &sprite->color);
+            apply_actor_status_tint(actor->creature.state_flags, &sprite->color);
         } else {
             if (sprite_flags & SPRITE_ANIM_PAUSED) {
                 sprite->flags = sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
@@ -182,36 +182,36 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
         }
         entity->height_offset.value += motion->velocity_z.v;
         if (!(entity->action_state_flags & ACTION_NO_LANDING)) {
-            floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i, actor->ground_height - HEIGHT_STEP);
+            floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i, actor->creature.ground_height - HEIGHT_STEP);
             if (floor_height < TERRAIN_NO_FLOOR) {
-                base_height = actor->ground_height;
+                base_height = actor->creature.ground_height;
                 if ((entity->height_offset.parts.high + base_height) < floor_height) {
-                    actor->flags1C &= ~ACTOR_GROUNDED;
+                    actor->creature.state_flags &= ~ACTOR_GROUNDED;
                 } else {
                     if (floor_height >= base_height) {
                         entity->height_offset.value = 0;
                     } else {
-                        entity->height_offset.parts.high = floor_height - actor->ground_height;
+                        entity->height_offset.parts.high = floor_height - actor->creature.ground_height;
                     }
                     motion->velocity_z.v = 0;
-                    actor->flags1C |= ACTOR_GROUNDED;
+                    actor->creature.state_flags |= ACTOR_GROUNDED;
                     entity->fall_ticks = 0;
                 }
-                if (actor->flags1C & ACTOR_REFRESH_GROUND) {
-                    actor->flags1C &= ~ACTOR_REFRESH_GROUND;
+                if (actor->creature.state_flags & ACTOR_REFRESH_GROUND) {
+                    actor->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
                     floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
                         tile_center(sprite->tile_y),
-                        actor->ground_height - HEIGHT_STEP);
-                    entity->height_offset.parts.high += actor->ground_height - floor_height;
-                    actor->ground_height = floor_height;
+                        actor->creature.ground_height - HEIGHT_STEP);
+                    entity->height_offset.parts.high += actor->creature.ground_height - floor_height;
+                    actor->creature.ground_height = floor_height;
                 }
-                motion->z.w.i = actor->ground_height + entity->height_offset.parts.high;
+                motion->z.w.i = actor->creature.ground_height + entity->height_offset.parts.high;
                 sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
                 return;
             }
         }
-        actor->flags1C &= ~ACTOR_GROUNDED;
-        motion->z.w.i = actor->ground_height + entity->height_offset.parts.high;
+        actor->creature.state_flags &= ~ACTOR_GROUNDED;
+        motion->z.w.i = actor->creature.ground_height + entity->height_offset.parts.high;
         sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
     }
 }

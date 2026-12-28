@@ -28,8 +28,6 @@ typedef struct EffectPartCallbacks {
 
 extern EffectPartCallbacks randomized_effect_part_callbacks[6];
 
-/* Shared import declarations; data casts preserve each measured view. */
-
 void initialize_timed_fade_object(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 #endif

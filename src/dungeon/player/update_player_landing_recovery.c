@@ -29,17 +29,17 @@ void update_player_landing_recovery(PlayerRecord *player, ObjectPosition *motion
             return;
         }
         motion->velocity_z.v = 0;
-        if ((entity->ground_height - entity->action_param) >= 0x41) {
-            initialize_timed_motion_step(8, 0x10);
-            if (entity->flags1C & ACTOR_CARRYING) {
+        if ((entity->creature.ground_height - entity->creature.action_param) >= 0x41) {
+            start_camera_shake(8, 0x10);
+            if (entity->creature.state_flags & ACTOR_CARRYING) {
                 linked_object = player->carried_or_pushed_object;
                 saved_status = *(s32 *)&held_item_record;
-                object_flags = linked_object->flags1C;
-                *(s32 *)&held_item_record = 0;
-                linked_object->flags1C = object_flags & ~ACTOR_LIFTED;
-                entity_flags = entity->flags1C;
+                object_flags = linked_object->creature.state_flags;
+                CLEAR_ITEM_ENTRY(&held_item_record);
+                linked_object->creature.state_flags = object_flags & ~ACTOR_LIFTED;
+                entity_flags = entity->creature.state_flags;
                 saved_held_item_word = saved_status;
-                entity->flags1C = entity_flags & ~ACTOR_CARRYING;
+                entity->creature.state_flags = entity_flags & ~ACTOR_CARRYING;
             }
             state_or_ticks = 0xC;
             player->actor.action_timer = state_or_ticks;
@@ -49,13 +49,13 @@ void update_player_landing_recovery(PlayerRecord *player, ObjectPosition *motion
         player->actor.action_phase++;
                 /* fall through */
     case PLAYER_LANDING_START:
-        if (entity->flags1C & ACTOR_CARRYING) {
+        if (entity->creature.state_flags & ACTOR_CARRYING) {
             player->actor.action_callback.player_handler = handle_carrying_player_input;
             return;
         }
         sprite->frameTable = player_landing_frame_set;
         set_sprite_animation_frame(sprite,
-            player_landing_frame_set[VIEW_DIRECTION(entity->facing)],
+            player_landing_frame_set[VIEW_DIRECTION(entity->creature.facing)],
             0, 1);
         sprite->flags |= SPRITE_ANIM_PAUSED;
         player->actor.action_phase++;

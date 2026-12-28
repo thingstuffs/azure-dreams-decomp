@@ -5,9 +5,9 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 #include "engine/graphics.h"
+#include "slus.h"
 
-
-/* Process linked entries with flag 0x80 clear using their coordinates and combined offset. */
+/* Draw each sprite of a linked chain that is not hidden at its x and y, with z plus depth_bias as its depth. */
 s32 draw_linked_sprites(void *first_payload, ObjectPosition *first_coords, SpriteFrameState *sprite) {
     void *payload;
     ObjectPosition *coords;
@@ -37,4 +37,10 @@ s32 draw_linked_sprites(void *first_payload, ObjectPosition *first_coords, Sprit
     }
 
     return 0;
+}
+
+/* Return the query result as a signed halfword. */
+short draw_linked_sprites_and_narrow_result(void *payload, struct ObjectPosition *coords, struct SpriteFrameState *sprite)
+{
+    return draw_linked_sprites(payload, coords, sprite);
 }

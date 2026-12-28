@@ -15,7 +15,7 @@ void decode_and_upload_image_array(DispatchImage *images)
     s32 image_bytes;
 
     entry = images;
-    while (entry->data != 0) {
+    while (entry->compressed_pixels != 0) {
         width = entry->rect.w;
         column_bytes = entry->rect.h * 2;
         image_bytes = width * column_bytes;
@@ -23,7 +23,7 @@ void decode_and_upload_image_array(DispatchImage *images)
             gpu_scratch_write_pointer = gpu_scratch_buffer_base;
             DrawSync(0);
         }
-        decompress_lz(entry->data, gpu_scratch_write_pointer);
+        decompress_lz(entry->compressed_pixels, gpu_scratch_write_pointer);
         LoadImage(&entry->rect, gpu_scratch_write_pointer);
         width = entry->rect.w;
         column_bytes = entry->rect.h * 2;

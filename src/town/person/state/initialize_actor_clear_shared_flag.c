@@ -10,8 +10,8 @@
 
 
 /* Initialize the actor, clear the shared flag, and set its handler and counter. */
-void initialize_actor_clear_shared_flag(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    initialize_object_entries((actor), sprite, person_clear_shared_flag_entries);
+void start_timed_actor_animation(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+    set_direction_animations((actor), sprite, person_clear_shared_flag_entries);
     D_80082710 = 0;
     actor->handler = &apply_setup_on_timeout_variant_1;
     actor->timer = 0x15;

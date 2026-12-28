@@ -10,7 +10,7 @@ The ordinary aggregator remains `src/konami_runtime_w_80035888_owned.c`. Canonic
 
 Recipe: `2.7.2-cdk`; assembler flags ``. This is the current common member recipe, preserved without a per-row exception.
 
-The module interface is `include/slus/render_words.h`. Existing declaration prefixes and record layouts move verbatim into this guarded header; one-line prototypes use the actual definitions. Allocated/static globals remain in their canonical source. Function bodies are checked byte-for-byte as source slices before compilation. No extra extent, semantic field meaning, volatile qualifier, pin, or storage is inferred. Existing padded views and fidelity residues remain source-quality debt for the normal level ladder.
+The module interface is `include/engine/object/render_words.h`. Existing declaration prefixes and record layouts move verbatim into this guarded header; one-line prototypes use the actual definitions. Allocated/static globals remain in their canonical source. Function bodies are checked byte-for-byte as source slices before compilation. No extra extent, semantic field meaning, volatile qualifier, pin, or storage is inferred. Existing padded views and fidelity residues remain source-quality debt for the normal level ladder.
 
 Data ownership remains exactly the manifest symbols and carved spans: `D_800809B8`, `D_800809BC`. No adjacent symbol or collector remainder is silently included. A full image build, unchanged production ownership prover, and certify_slus_module.py dry-run must independently pass before this module is offered for reviewed certification. The orchestrator supplies review identity and runs real --write under the landing lock after all final inputs. Placement alone does not grant L4/L5.
 

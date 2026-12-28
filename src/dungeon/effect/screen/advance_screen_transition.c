@@ -24,7 +24,7 @@ enum ScreenTransitionPhase {
     SCREEN_TRANSITION_BEGIN = 0, /* load the image */
     SCREEN_TRANSITION_WAIT_RELEASE = 1, /* wait until the caster lets the spell go, then create the ellipse and start to darken green and blue */
     SCREEN_TRANSITION_WAIT_ELLIPSE = 2, /* wait until the ellipse is in its phase 1 */
-    SCREEN_TRANSITION_PLAY_CUE = 3, /* wait 14 ticks, then play the CD cue */
+    SCREEN_TRANSITION_PLAY_CUE = 3, /* wait 14 ticks, then play the CD cue or resume the paused stream */
     SCREEN_TRANSITION_WAIT_CHAIN = 4, /* wait until the linked effects end */
     SCREEN_TRANSITION_RESTORE = 5, /* bring the green and blue of the view back */
     SCREEN_TRANSITION_FINISH = 6, /* wait until no part was updated, then remove */
@@ -51,7 +51,7 @@ void update_fire_shoot_spell(ScreenTransitionSpellBody *body, ObjectPosition *un
         upload_vram_row_and_cache(screen_transition_pixels, CLUT_ID(0, 491), 1, PALETTES_NOT_KEPT);
         linked_effect_chain_updated[0] = 1;
         linked_effect_chain_attack_option = body->spell.variant;
-        linked_effect_chain_attack_event[0] = body->spell.caster;
+        linked_effect_chain_caster[0] = body->spell.caster;
 
         object = primary_actor_record;
         ((PlayerRecord *)object)->trail_sprite_source = screen_effect_sprite_entries;

@@ -20,19 +20,19 @@
  * first turns at random. */
 void begin_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *part, ActorRecord *actor) {
 
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) &&
         (has_pending_dungeon_activity(actor) == 0)) {
         u8 *facing_frames;
 
-        if (actor->flags1C & ACTOR_CONFUSED) {
+        if (actor->creature.state_flags & ACTOR_CONFUSED) {
             s32 link;
 
-            link = actor->flags14;
+            link = actor->creature.property_flags;
             if (!(link & ACTOR_CONFUSION_ROLLED)) {
                 link |= ACTOR_CONFUSION_ROLLED;
-                actor->flags14 = link;
-                actor->facing +=
+                actor->creature.property_flags = link;
+                actor->creature.facing +=
                     (generate_random_value() & 7) << 9;
             }
         }
@@ -46,7 +46,7 @@ void begin_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position,
         part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         part->clut -= CLUT_ROWS(2);
         g_dungeon_status.activity_counts.parts.pending_action_count++;
-        actor->pending_turn_updates--;
+        actor->creature.pending_turn_updates--;
         part->frameTable = stealth_disappear_direction_frames;
         part->color.word = 0xFFFFFF;
         part->tpage_abr = BLEND_ADD_QUARTER;
@@ -54,7 +54,7 @@ void begin_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position,
         facing_frames = part->frameTable;
         select_sprite_entry(part,
             facing_frames[
-                VIEW_DIRECTION(actor->facing)],
+                VIEW_DIRECTION(actor->creature.facing)],
             0);
     }
 }

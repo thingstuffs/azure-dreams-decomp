@@ -9,6 +9,16 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7F787800: native_resource_03_slot_0",
   "entries": [
     {
+      "row": "dungeon/func_809C9054",
+      "home": "dungeon/func_809C9054",
+      "tu": "src/dungeon/monster/dragon/spawn_mode_dependent_object.c",
+      "foff": "0x9E9000",
+      "vma": "0x80170800",
+      "size": 552,
+      "body_offset": 84,
+      "evidence": "the member of the module begins with the entry pointers and the switch tables of its bank (84 bytes); a copy places the routine alone"
+    },
+    {
       "row": "dungeon/func_809C9228",
       "tu": "src/dungeon/monster/dragon/spawn_mode_dependent_object.c",
       "home": "dungeon/func_809C9228",

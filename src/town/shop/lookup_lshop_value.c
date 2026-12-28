@@ -5,8 +5,8 @@
 #include "town/scene/dialogue.h"
 #include "town/shop.h"
 
-/* Look up a value by group and entry index and pass it to the handler. */
-void lookup_lshop_value(s32 group_index, s32 entry_index) {
+/* Put the description of the item record at group and entry, with the shared suffix, into the shared text buffer. */
+void prepare_lshop_item_description(s32 group_index, s32 entry_index) {
     TownResourceContext *root;
     TownResourceLinks *level;
     ItemCategory *groups;
@@ -16,5 +16,5 @@ void lookup_lshop_value(s32 group_index, s32 entry_index) {
     level = root->links;
     groups = level->item_categories;
     entries = groups[group_index].records.full;
-    prepare_shared_text_buffer(entries[entry_index].text_08);
+    prepare_shared_text_buffer(entries[entry_index].description);
 }

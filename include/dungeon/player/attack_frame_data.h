@@ -5,6 +5,6 @@
 
 extern u8 player_attack_frame_groups[];
 extern u8 player_attack_followup_frames[];
-extern u8 player_attack_frame_groups_alt[];
+extern u8 player_unarmed_attack_frames[];
 
 #endif

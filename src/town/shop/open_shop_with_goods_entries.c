@@ -6,8 +6,8 @@
 
 /* Build the goods entries, open the shop and return its handle. */
 ObjectNodeHeader *open_shop_with_goods_entries(void) {
-    clear_bytes(shop_scene_entry_bytes, 0x100);
-    build_shop_goods_entries(shop_scene_entry_bytes);
+    clear_bytes(shop_scene_goods_entries, 0x100);
+    build_shop_goods_entries(shop_scene_goods_entries);
     return shop_scene_registration_handle =
-        town_scene_root->services->open_shop(0, 0, 1, shop_scene_entry_bytes);
+        town_scene_root->services->open_shop(0, 0, 1, shop_scene_goods_entries);
 }

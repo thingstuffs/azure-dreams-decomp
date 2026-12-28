@@ -14,8 +14,9 @@
 #include "town/player/object/entity_record_fields.h"
 #include "town/player/position.h"
 
-/* Updates the entity and dispatches a state transition when its countdown expires. */
-void update_entity_and_dispatch_timed_state(TownPlayerRecord *state_arg, ObjectPosition *position, struct SpriteFrameState *sprite) {
+/* Pick up wait: when the timer runs out, stops the player and opens the item menu if an interaction is pending, else
+ * returns to standing. */
+void slow_player_then_open_pending_item_menu(TownPlayerRecord *state_arg, ObjectPosition *position, struct SpriteFrameState *sprite) {
     resolve_collision_axis_order(position);
     apply_velocity_friction(position);
     state_arg->timer--;
@@ -24,9 +25,9 @@ void update_entity_and_dispatch_timed_state(TownPlayerRecord *state_arg, ObjectP
         sync_collision_motion_xyz(position);
         if (town_interaction_pending != 0 && create_item_menu_unless_minigame(&NODE_HEADER(state_arg)->next) != 0) {
             dispatch_selected_entry_if_nonzero(standing_direction_frames, state_arg, sprite);
-            initialize_shared_scene_data(state_arg, position, sprite);
+            suspend_player_action(state_arg, position, sprite);
             return;
         }
-        initialize_scene_action_record(state_arg, position, sprite);
+        start_player_standing(state_arg, position, sprite);
     }
 }

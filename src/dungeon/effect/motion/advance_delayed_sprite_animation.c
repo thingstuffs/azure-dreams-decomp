@@ -7,7 +7,8 @@
 #include "dungeon/effect/motion.h"
 #include "dungeon/effect/spell_effect.h"
 
-/* Advance a timed two-state action and propagate target status flags. */
+/* Draws a spell sprite after a delay, steps its animation at intervals and removes it at the end; keeps the spell
+ * marked alive. */
 void advance_delayed_sprite_animation(DelayedSpellSprite *state_data, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s16 timer;
     DirectionalSpell *linked_data;

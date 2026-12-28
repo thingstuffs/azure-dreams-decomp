@@ -19,8 +19,7 @@ enum CasterCopyPhase {
     CASTER_COPY_WAIT_PARTS = 3, /* eight ticks, then until no part is left, then remove */
 };
 
-/* Creates a tinted sprite copy at the actor's attachment offset, plays its sound, and waits for
-   completion. */
+/* Runs a spell that shows a tinted copy of the caster's sprite with a CD cue and ends when its parts are gone. */
 void update_flame_sword_spell(TintedSpriteCopySpell *action, ObjectPosition *saved_position)
 {
     ActorRecord *owner_work;
@@ -70,7 +69,7 @@ void update_flame_sword_spell(TintedSpriteCopySpell *action, ObjectPosition *sav
             u16 coord_integer;
 
             offset_part = owner->sprite;
-            if (resolve_record_orientation_or_fallback(offset_part->source, offset_part, &offsets, 0) == 0) {
+            if (get_sprite_attachment_offset(offset_part->source, offset_part, &offsets, 0) == 0) {
                 offsets.vx = offsets.vy = offsets.vz = 0;
             }
             effect->update_callback = update_attached_sprite_burst;
@@ -83,7 +82,7 @@ void update_flame_sword_spell(TintedSpriteCopySpell *action, ObjectPosition *sav
             effect_part->flags = source_part->flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_PAUSED));
             colors = source_part->frameTable;
             effect_part->frameTable = colors;
-            color_index = ((g_game_work.view.camera_rotation.parts.viewAngle + owner_work->facing) + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            color_index = ((g_game_work.view.camera_rotation.parts.viewAngle + owner_work->creature.facing) + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
             colors += color_index & DIRECTION_MASK;
             select_sprite_entry(effect_part, *colors, 0);
             effect_part->scale_x = effect_part->scale_y = ONE;

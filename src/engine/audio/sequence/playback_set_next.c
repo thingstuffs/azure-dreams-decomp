@@ -6,11 +6,12 @@
 /* Stores the position the playback advances to after one step. */
 static inline void playback_set_next(SequenceTrack *track, s32 position, s32 step)
 {
-    track->next_position = position + step;
+    track->end_position = position + step;
 }
 
-/* Updates the playback position and next position, returning 1 if playback has ended. */
-s32 seek_sequence_tag_and_schedule_step(SequenceTrack *track)
+/* Finds the track by its tag, reads its length and sets its start and end positions. Returns 1 if there is no tag,
+ * else 0. */
+s32 find_track_and_set_bounds(SequenceTrack *track)
 {
     s32 updated_position;
 
@@ -19,8 +20,8 @@ s32 seek_sequence_tag_and_schedule_step(SequenceTrack *track)
     if (updated_position == -1) {
         return 1;
     }
-    track->step = read_big_endian_word(track);
-    track->previous_position = track->position;
-    playback_set_next(track, track->position, track->step);
+    track->length = read_big_endian_word(track);
+    track->track_start_position = track->position;
+    playback_set_next(track, track->position, track->length);
     return 0;
 }

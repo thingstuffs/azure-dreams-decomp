@@ -6,7 +6,8 @@
 #include "dungeon/monster/saber.h"
 #include "shared/object_node.h"
 
-/* Advance the actor, fade and shrink its sprite, and flag proximity or fade completion. */
+/* Move the returning effect while shrinking and fading it, and mark it for removal on reaching its origin or once
+ * faded out. */
 void update_shrinking_sprite_effect(ReturningSpriteEffect *effect, ObjectPosition *position,
                                     SpriteFrameState *sprite)
 {

@@ -25,8 +25,8 @@ void create_window_object(ObjectNodeHeader *object_addr, WindowModel *model, Scr
     state = NODE_BODY(object);
     state->head.draw.render.model = model;
     model->ordering_depth = 6;
-    state->head.draw.render.model->offset_x = 0;
-    state->head.draw.render.model->rotation_x = ANGLE_QUARTER_TURN;
+    state->head.draw.render.model->offset.vx = 0;
+    state->head.draw.render.model->rotation.vx = ANGLE_QUARTER_TURN;
     state->head.draw.render.image = 0;
     state->head.draw.render.draw_callback = 0;
     prepend_embedded_object_node(config, &state->head);
@@ -40,9 +40,9 @@ void create_window_object(ObjectNodeHeader *object_addr, WindowModel *model, Scr
     appearance->frame_index = 0;
     appearance->frame_ticks = 0;
     state->controller = config;
-    state->head.draw.render.model->offset_y =
-        window_variant_model_values[config->mode];
+    state->head.draw.render.model->offset.vy =
+        window_mode_y_offsets[config->window_mode];
     appearance->source =
-        window_variant_render_data[state->controller->mode];
+        window_variant_render_data[state->controller->window_mode];
 }
 ObjectNodeHeader *current_window_object = 0;

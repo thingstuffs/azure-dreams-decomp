@@ -6,6 +6,7 @@
 #include "sdk/libc.h"
 #include "dungeon/effect/shade.h"
 #include "dungeon/effect/shade/color_cycling_sprite_burst.h"
+#include "shared/direction.h"
 
 
 /* Update the effect's color, rotation, growth, motion, and phase transitions. */
@@ -28,7 +29,7 @@ void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, struct 
     s32 random_bias;
     u16 wait_phase;
 
-    effect->owner->active_child_count++;
+    effect->owner->child_updates++;
     next_tick = effect->color_step + 1;
     color_cycle = next_tick;
     effect->elapsed_ticks++;
@@ -77,7 +78,7 @@ void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, struct 
         random_bias = rand();
         angle = random_bias % 4096;
         create_random_rotation_effect(effect, motion, angle);
-        opposite_angle = angle + 0x800;
+        opposite_angle = angle + ANGLE_HALF_TURN;
         opposite_bias = opposite_angle;
         if (opposite_angle < 0) {
             opposite_bias = angle + 0x17FF;

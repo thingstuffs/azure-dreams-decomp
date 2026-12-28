@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import types
 
 
@@ -37,8 +38,8 @@ def portable(value, root_text):
 # derived from source bytes: the link graph's TU source_sha256 witnesses (and the shard and layout_inline digests in
 # its manifest), and layout_inline's member extents, hashes and original include spellings (an #include edit inside
 # an inlined fragment rewrites them). Their readers are bound per checkpoint instead:
-# - mkbuild binds the raw link-graph files on the 'graph' checkpoint (bind=), the only checkpoint that reads them, and
-#   its consumers use only the structure (attestation refreshes every source witness from the live snapshot);
+# - the link graph is a record list (RECORD_LISTS): the 'graph' and 'attestation-model' checkpoints bind it, no other may
+#   open it, and what the others take from its model is in their keys. The bootstrap still judges it by its structure;
 # - each checkpoint that reads a TU named by layout_inline binds that TU's records with its bytes (see bound()): the
 #   extents, hashes and include spellings only select, restore or check bytes of their own TU, so any reader must
 #   read that TU.
@@ -58,6 +59,17 @@ PER_RECORD = frozenset({'config/names.tsv'})
 # read directly (each read is observed). A checkpoint that consumes a row's path without reading the layout reads the
 # row through its flat view link, which it binds (view_links).
 PER_RECORD |= {'ledger/layout.jsonl', 'ledger/splits/overlay_modules.build.json'}
+
+# The overlay lists most batches change leave the guard as well: a record binds the ones its checkpoint read. Two things
+# make that safe, and both are needed for every list named here:
+# - every process copy of the list announces its file on each access, not only on the first (mkbuild.announcing);
+# - a value derived from the list outside a checkpoint and used inside it is part of the checkpoint's key.
+# A new record list needs both, and tools/tests/test_configure_reads.py compares them with a fresh process.
+RECORD_LISTS = re.compile(r'config/overlays/(?:\w+\.(?:as_flags|rowbase|rodata_owners)\.jsonl|modules\.json'
+                          r'|module_placements\.json)|config/link(?:_graph)?/.+|docs/evidence/.+')
+# Lists that are only ever read together: a record binds the whole directory as one input, '\0group:<prefix>'.
+GROUP = '\0group:'
+GROUPED = ('config/link/', 'config/link_graph/')
 
 # Derived per-entry view links: build_*/layout_flat/<container>/<entry> (one per row TU and per entry directly in
 # src/<container>/, a projection of the source tree and the row layout) and build_slus/src/<entry> (one per
@@ -159,6 +171,9 @@ def inline_slices(root, digest):
             for tu, records in groups.items() if isinstance(tu, str)}
 
 
+# Checkpoints around the include walk, whose read cache merges every scan into each observer: observing thousands of
+# them would cost more than the walk. They read sources and headers only, and an emitted recipe's key holds its spec.
+WALKS = ('closure:', 'emit-recipe:')
 USES = '\0uses:'  # gate_read_cache.uses markers
 LISTED = '\0listed:'  # gate_read_cache directory-listing markers
 
@@ -171,7 +186,7 @@ def refuse_unbound(key, read, used, bind):
     - layout_inline's extents, hashes and include spellings of a TU (gate_read_cache.uses): the checkpoint must
       have read that TU, so bound() binds its inline slice with it.
     Raising makes a future reader fail loudly in its first cold configure instead of reusing a stale record."""
-    graph = sorted(n for n in read if n and n.startswith('config/link_graph/') and n not in bind)
+    graph = sorted(n for n in read if n and n.startswith('config/link_graph/') and not {n, grouped(n)} & bind)
     if graph:
         raise ValueError(f'configure checkpoint {key} read {graph[0]} without binding it; the guard binds only the '
                          "link graph's structure: take the model from the 'graph' checkpoint or bind the files")
@@ -183,7 +198,24 @@ def refuse_unbound(key, read, used, bind):
 
 def per_record(name):
     """Inputs the guard leaves to the records that read them (content and presence)."""
-    return name.startswith(('src/', 'include/')) or name in PER_RECORD
+    return name.startswith(('src/', 'include/')) or name in PER_RECORD or is_record_list(name)
+
+
+def is_record_list(name):
+    return RECORD_LISTS.fullmatch(name) is not None
+
+
+def grouped(name):
+    """The input a record binds for this one: its group when the file is read only with the rest of its directory."""
+    return next((GROUP + p for p in GROUPED if name.startswith(p) or name + '/' == p), name)
+
+
+def undeclared_lists(key, read, declared):
+    """A checkpoint with declared dependencies is not bound to what it reads: refuse a record list it does not name."""
+    missing = sorted({grouped(n) for n in read if n and is_record_list(n)} - {grouped(n) for n in declared})
+    if missing:
+        raise ValueError(f'configure checkpoint {key} read {missing[0]!r} without declaring it; the guard leaves this '
+                         'list to the records that read it (recipe_cache.RECORD_LISTS)')
 
 
 class RecipeCache:
@@ -195,7 +227,7 @@ class RecipeCache:
         # per-entry ones (guard_links): a record binds those it resolved a read through (memo, view_links).
         root = context.get('root')
         authority = {n: (True if n in PER_RECORD else structural_digest(root, n, v))
-                     for n, v in inputs.items() if not n.startswith(('src/', 'include/'))}
+                     for n, v in inputs.items() if not n.startswith(('src/', 'include/')) and not is_record_list(n)}
         return hashlib.sha256(json.dumps([authority, context], sort_keys=True).encode()).hexdigest()
 
     @staticmethod
@@ -218,6 +250,7 @@ class RecipeCache:
         self.inputs = inputs
         self.digests = dict(inputs)
         self.used = set()
+        self.groups = {}
         self.names = {}
         self.closure_entry = closure_entry
         self.guard = self.guard_for(inputs, context)
@@ -303,6 +336,21 @@ class RecipeCache:
                            if n not in UNLISTED_DIRECTORIES or not os.path.isdir(os.path.join(root, name, n)))
             return 'directory:' + hashlib.sha256(json.dumps(names).encode()).hexdigest()
 
+    @staticmethod
+    def hashes_at(root, names):
+        """hash_at of many names. An include walk binds each path it tried in vain: every directory is listed once here,
+        instead of opening tens of thousands of files that do not exist."""
+        present, result = {}, {}
+        for name in names:
+            parent, _, base = name.rpartition('/')
+            if parent not in present:
+                try:
+                    present[parent] = set(os.listdir(root/parent))
+                except (FileNotFoundError, NotADirectoryError):
+                    present[parent] = ()
+            result[name] = RecipeCache.hash_at(root, name) if base in present[parent] else None
+        return result
+
     def current_digest(self, name):
         return self.hash_at(self.root, name)
 
@@ -312,8 +360,17 @@ class RecipeCache:
             self.digests[name] = self.current_digest(name)
         return self.digests[name]
 
+    def group(self, prefix):
+        """One digest for every configure input below a directory whose files are only read together."""
+        if prefix not in self.groups:
+            members = sorted([n, v] for n, v in self.inputs.items() if n.startswith(prefix))
+            self.groups[prefix] = 'group:' + hashlib.sha256(json.dumps(members).encode()).hexdigest()
+        return self.groups[prefix]
+
     def bound(self, name):
         """A record's binding of one input: its digest, plus its layout_inline records when it is a TU named there."""
+        if name.startswith(GROUP):
+            return self.group(name[len(GROUP):])
         digest = self.digest(name)
         inline = self.inline.get(name)
         return digest if digest is None or inline is None else digest + '+inline:' + inline
@@ -329,7 +386,7 @@ class RecipeCache:
             from gate_read_cache import observing, stamp_of
             with observing() as observed:
                 value = produce()
-            probes, used, listed, links = {}, {}, set(), set()
+            probes, used, listed, links, groups = {}, {}, set(), set(), set()
             for path, stamp in observed.items():
                 if path == '\0volatile':
                     continue
@@ -344,6 +401,10 @@ class RecipeCache:
                 if (not name or name.startswith(('build/.state/', 'build_slus/build/'))
                         or '__pycache__' in name.split('/') or name.endswith(('.pyc', '.tmp'))):
                     continue
+                if grouped(name) != name:
+                    groups.add(grouped(name))
+                    if name in self.inputs or os.path.isdir(path):
+                        continue  # bound with its group; a file the inventory does not know is bound by itself too
                 if per_record(name) or name not in self.inputs:
                     probes[name] = (path, stamp)
                 physical, through = self.resolve(os.path.abspath(path))
@@ -363,7 +424,7 @@ class RecipeCache:
             # Bind undeclared review files and absent optional inputs too. Their
             # parent directory name sets catch new siblings outside inventories.
             links.discard(None)
-            names = set(probes) | links
+            names = set(probes) | links | groups
             for name in links:
                 self.digest(name)
             for name, (path, stamp) in probes.items():
@@ -372,11 +433,20 @@ class RecipeCache:
                     raise ValueError('inputs changed during generation (checkpoint '+key+')')
             cacheable = '\0volatile' not in observed
         else:
-            value = produce()
+            if key.startswith(WALKS):
+                value = produce()
+                read = None
+            else:
+                from gate_read_cache import observing
+                with observing() as observed:
+                    value = produce()
+                read = {self.name(p) for p in observed if not p.startswith('\0')}
             paths = list(dependencies(value))
             # a dependency named through a view (an include walk over build_slus/src) binds the links it resolves
             # through as well as the file
             names = ({self.name(p) for p in paths} | {n for p in paths for n in self.view_links(p)}) - {None}
+            if read is not None:
+                undeclared_lists(key, read, names | set(bind))
             for name in names:
                 if is_view_link(name):
                     self.digest(name)
@@ -393,7 +463,9 @@ class RecipeCache:
 
     def extra_changed(self):
         """Names bound by records (outside the configure inputs) whose content changed since they were bound."""
-        return sorted(n for n in self.used if n not in self.inputs and self.current_digest(n) != self.digests[n])
+        names = [n for n in self.used if n not in self.inputs]
+        current = self.hashes_at(self.root, names)
+        return sorted(n for n in names if current[n] != self.digests[n])
 
     def closure(self, module, root, starts):
         # Do not observe M.closure's invocation-wide read cache: its observer
@@ -456,7 +528,7 @@ class RecipeCache:
                 value['artifacts'] = list(value['artifacts'])
                 record = dict(record, value=value)
             records[key] = record
-        return gzip.compress(json.dumps(dict(codec=2, guard=self.guard, closure_guard=self.closure_guard,
+        return gzip.compress(json.dumps(dict(codec=3, guard=self.guard, closure_guard=self.closure_guard,
                                              records=records,
                                              artifacts=artifacts),
                                         sort_keys=True, separators=(',', ':')).encode(), compresslevel=1, mtime=0)
@@ -470,7 +542,7 @@ def walk(module, root, starts):
 def load(path):
     try:
         saved = json.loads(gzip.decompress(path.read_bytes()))
-        if saved.get('codec') != 2:
+        if saved.get('codec') != 3:
             return {}
         def restore_entry(entry):
             if entry is not None:

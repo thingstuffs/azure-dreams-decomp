@@ -4,9 +4,9 @@
 
 #include "common.h"
 
-extern u8 kewne_uncached_frame_set[];
-extern u8 kewne_uncached_frame_set_2[];
-extern u8 kewne_uncached_frame_set_3[];
-extern u8 kewne_uncached_frame_set_4[];
+extern u8 kewne_uncached_slot_b_idle_direction_frames[];
+extern u8 kewne_uncached_slot_c_idle_direction_frames[];
+extern u8 kewne_uncached_slot_d_idle_direction_frames[];
+extern u8 kewne_uncached_slot_e_idle_direction_frames[];
 
 #endif

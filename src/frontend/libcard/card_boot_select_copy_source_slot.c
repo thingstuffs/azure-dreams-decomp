@@ -12,7 +12,8 @@
 
 
 
-/* Select an entry handler and update the owning object's callback. */
+/* Takes the selected slot as the copy source and goes on to the choice of the destination; for a slot without a saved
+ * game it shows a notice. */
 void card_boot_select_copy_source_slot(CardSlotMenuState *menu) {
     s32 entry_id = menu->selected_slot;
 

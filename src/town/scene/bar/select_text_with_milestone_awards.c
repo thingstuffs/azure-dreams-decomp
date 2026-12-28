@@ -19,7 +19,7 @@ char *select_text_with_milestone_awards(struct SceneObjectSet *unused_set, s32 e
     case TOWN_PERSON_BARTEN:
         return scene_choice_text;
     case TOWN_PERSON_OKAMI:
-        return bar_choice_eighteen_message;
+        return bar_okami_message;
     case TOWN_PERSON_VIVIAN:
         if (get_script_flag_mask(F_sbs32_pad32) != 0) {
             return bar_theater_unnoticed_message;
@@ -28,7 +28,7 @@ char *select_text_with_milestone_awards(struct SceneObjectSet *unused_set, s32 e
     case TOWN_PERSON_HUNTER_52:
     case TOWN_PERSON_HUNTER_53:
     case TOWN_PERSON_HUNTER_54:
-        return award_next_unearned_milestone(person_id);
+        return get_bar_milestone_reward(person_id);
     default:
         return scene_string_fallback;
     }

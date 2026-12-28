@@ -5,8 +5,8 @@
 #include "town/person/object.h"
 #include "town/person/position.h"
 
-/* Moves the position toward the object's target over the remaining steps, then lowers its height by 0x40
- * and clamps it with get_clamped_transform_coordinate. */
+/* Moves the object to its target over its timer, on the surface but never below height 0; on arrival also calls
+ * reset_person_animation_and_script_handler. */
 void move_position_toward_target(TownObjectRecord *object, ObjectPosition *position_data, SpriteFrameState *sprite) {
     s16 remaining_count;
     s32 remaining;
@@ -16,7 +16,7 @@ void move_position_toward_target(TownObjectRecord *object, ObjectPosition *posit
     if (remaining <= 0) {
         position_data->x.v = object->target_x << 16;
         position_data->y.v = object->target_y << 16;
-        apply_object_setup_and_update(object, position_data, sprite);
+        reset_person_animation_and_script_handler(object, position_data, sprite);
     } else {
         s32 current_x;
         s32 current_y;

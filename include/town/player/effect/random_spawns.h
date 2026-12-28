@@ -4,6 +4,6 @@
 #include "common.h"
 #include "shared/town_object.h"
 
-void tick_random_radial_spawns(TownObjectRecord *object, s32 target);
+void tick_random_radial_spawns(TownObjectRecord *object, struct ObjectPosition *position);
 
 #endif

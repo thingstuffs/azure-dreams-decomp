@@ -23,6 +23,7 @@ struct ColorCommand;
 struct CardDevMenu10;
 struct CardDevMenuEntry;
 struct MenuDisplayNode;
+struct ObjectPosition;
 union CardDisplayBlock;
 union StorageVector;
 struct CardBackgroundBody;
@@ -33,8 +34,8 @@ typedef struct CardSlotScreenEffect CardSlotScreenEffect;
 
 struct CardChooserBody;
 void release_devkit_node_handles(struct ObjectNodeHeader *node);
-void set_record_values(struct CardChooserBody *menu, struct ObjectNodeHeader *request, s32 mode);
-CardSlotScreenEffect *create_card_dev_slot_screen_effect(struct ObjectNodeHeader *request, s32 mode);
+void set_card_chooser_request_and_mode(struct CardChooserBody *menu, struct ObjectNodeHeader *request, s32 mode);
+CardSlotScreenEffect *create_card_dev_chooser(struct ObjectNodeHeader *request, s32 mode);
 
 /* Card grid mode is set for the whole row before the selected entries. */
 struct CardDevRowEntry;
@@ -49,9 +50,8 @@ s32 card_dev_event_error_handler_804009D4(void);
 s32 card_dev_event_timeout_handler_804009E8(void);
 s32 card_dev_event_new_handler_804009FC(void);
 struct CardDevCommandPanel;
-void card_dev_fade_four_values(struct CardDevCommandPanel *panel);
+void card_dev_release_command_panel_text(struct CardDevCommandPanel *panel);
 struct CardDevDialogDisplay;
-/* server addresses 0x80402CD4 and 0x80402BB8, called by the dialog object's initializer */
 void card_dev_initialize_command_panel(struct CardDevCommandPanel *panel, struct ObjectNodeHeader *owner);
 void func_80404708(void *templates, void *primary, void *secondary);
 void func_80402974(struct MenuDisplayNode *templates, union CardDisplayBlock *primary, union StorageVector *secondary);   /* card_dev_init_view_defaults */
@@ -74,7 +74,7 @@ struct MenuDisplayNode *build_reverse_indexed_chain_80047358(void *entries, void
 s32 func_80047938(void *, s32, s32);
 s32 find_active_list_node_80047FD8(void *);
 s32 func_800484A4(s32, s32 *);
-s16 draw_tinted_node_sprites_scratch_8004DBDC(void);
+s16 draw_tinted_node_sprites_scratch_8004DBDC(void *body, struct ObjectPosition *position, struct MenuDisplayNode *node);
 struct CardDevMenu4;
 struct CardDevLoadNode;
 /* Its result is stored in the SME frame entry's next link, like the build_reverse_indexed_chain_80047358 linkers' results. */
@@ -111,7 +111,7 @@ s32 OpenEvent_8007C998(u32 event_class, s32 spec, s32 mode, s32 (*callback)(void
 s32 CloseEvent_8007C9A8(s32 event);
 s32 TestEvent_8007C9C8(s32 event);
 s32 EnableEvent_8007C9D8(s32 event);
-void EnterCriticalSection_8007CA38(void);
+s32 EnterCriticalSection_8007CA38(void);
 void ExitCriticalSection_8007CA48(void);
 /* Devkit file stubs, at a common +0x129B4 offset from the resident SDK stubs. */
 s32 open_8007CA58(const char *path, s32 flags);
@@ -126,20 +126,14 @@ struct DevCardDirectoryEntry *nextfile_8007CAC8(struct DevCardDirectoryEntry *en
 void rename_8007CAD8(const char *old_path, const char *new_path);
 void erase_8007CAE8(const char *path);
 void ChangeClearPAD_8007CB08(s32 mode);
-/* The server's own libcard BIOS stubs. Their names carry the address because the plain names are the stubs of the main executable. */
+/* The server's own copy of libcard. Its names carry the address because the plain names are the stubs of the main executable. */
 s32 _card_status_80408644(s32);
 void _card_wait_80408654(s32);
 s32 _card_info_80408664(s32);
 s32 _card_load_80408674(s32);
-s32 _card_write_804086BC(s32, s32, s32);
-void _new_card_804086CC(void);
-void _ExitCard_804087C8(void);
-void install_card_bios_patch_804088A0(void);
-void swap_card_bios_patch_80408958(void);
-/* The server's libcard entries, written in assembly. Callers call them at these addresses. */
-void InitCARD2_80408798(s32);
-void StartCARD2_804087A8(void);
-void StopCARD2_804087B8(void);
+s32 _card_clear_80408684(s32 channel);
+void InitCARD_804086DC(s32 enable_pad);
+void StartCARD_80408730(void);
 /* --- end of imports --- */
 
 /* The two frame draw contexts of the card server, 0x108D4 bytes apart as upper_draw_context is. */

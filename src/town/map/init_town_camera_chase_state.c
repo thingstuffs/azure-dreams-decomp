@@ -4,7 +4,8 @@
 #include "town/map/object.h"
 #include "town/map/state.h"
 
-/* Copy the default position and initialize the primary camera callbacks. */
+/* Start the town chase camera at the player's view position, with no override and midpoint tracking reset. The target
+ * selection starts once is_runtime_script_or_map_change_pending allows it. */
 void init_town_camera_chase_state(TownCameraState *control) {
     ObjectPosition *dst = &town_position_reference_state;
     s32 value;

@@ -7,7 +7,7 @@
 #include "engine/graphics/sprite_scratch.h"
 
 /* Update primitive shading and transform object coordinates, or mark it inactive. */
-void render_shaded_object_primitive(DoorProjectionChild *object, ObjectPosition *coords, SpriteFrameState *sprite) {
+void update_door_projection_sprite(DoorProjectionChild *object, ObjectPosition *coords, SpriteFrameState *sprite) {
     s32 matrix_index;
     s32 red_scaled;
     s32 green_scaled;

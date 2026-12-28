@@ -4,7 +4,7 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/item/effect.h"
 
-/* Create an object holding the actor record and increment the global object count. */
+/* Creates the Return Magic sacrifice effect for the actor and counts a pending action. Returns the object, or NULL. */
 void *create_return_magic_effect(ActorRecord *actor) {
     ObjectNodeHeader *object;
     ReturnMagicEffectBody *body;

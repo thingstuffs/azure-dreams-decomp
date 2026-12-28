@@ -21,7 +21,7 @@ void *create_status_linked_render_effect(ObjectPosition *source_pos, SpritePartC
     object = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
     if (object != NULL) {
         object->update_callback = &retire_effect_when_status_set;
-        register_node(object, &render_actor_sprite_chain);
+        register_node(object, &render_status_linked_sprite_chain);
         position = object->position;
         position->x.w.i = source_pos->x.w.i;
         position->y.w.i = source_pos->y.w.i;
@@ -31,7 +31,7 @@ void *create_status_linked_render_effect(ObjectPosition *source_pos, SpritePartC
         render_data->color.word = COLOR_NEUTRAL;
         render_data->scale_x = render_data->scale_y = ONE;
         body = NODE_BODY(object);
-        body->initial_state = initial_state;
+        body->vertex_y_offset = initial_state;
         body->status = status;
         *status = 0;
     }

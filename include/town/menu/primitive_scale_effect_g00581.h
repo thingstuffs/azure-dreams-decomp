@@ -7,7 +7,6 @@
 
 
 
-/* Functions defined in this file. */
-void initialize_neutral_primitive(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void start_opposing_scale_effect(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 #endif

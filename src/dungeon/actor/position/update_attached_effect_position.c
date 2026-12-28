@@ -7,10 +7,12 @@
 #include "shared/entity.h"
 #include "dungeon/actor/position.h"
 #include "slus.h"
+#include "slus/display_commands.h"
 
 
-/* Updates status colors and exit animation, releases finished objects, and copies their position. */
-void update_attached_effect_position(ActorStatusPanel *panel, ObjectPosition *position, SpriteFrameState *anim_state) {
+/* Updates a familiar's status panel: flashes low HP and MP, keeps it above the familiar and removes it once the
+ * familiar is no longer the selected one. */
+void update_familiar_status_panel(ActorStatusPanel *panel, ObjectPosition *position, SpriteFrameState *anim_state) {
     ObjectPosition *source;
     s32 z_adjustment;
     u16 frame_count;
@@ -35,15 +37,15 @@ void update_attached_effect_position(ActorStatusPanel *panel, ObjectPosition *po
     }
 
     color++;
-    if (info->max_hp /
-        ((info->level >> 1) + 2) >=
-        info->hp) {
+    if (info->creature.max_hp /
+        ((info->creature.level >> 1) + 2) >=
+        info->creature.hp) {
         color->c.r = -0x80 - phase * 8;
         color->c.g = color->c.b = 0x10;
     }
 
     color++;
-    if (info->mp < 10) {
+    if (info->creature.mp < 10) {
         color->c.r = -0x80 - phase * 8;
         color->c.g = color->c.b = 0x10;
     }
@@ -57,7 +59,7 @@ void update_attached_effect_position(ActorStatusPanel *panel, ObjectPosition *po
         if (anim_offset != 0) {
             anim_state->angle_y = anim_offset + 0x80;
         }
-        if (((PlayerRecord *)dungeon_actor_ring_anchor)->selected_familiar !=
+        if (((PlayerRecord *)dungeon_player_actor)->selected_familiar !=
             panel->actor) {
             panel->mode++;
         }
@@ -74,9 +76,9 @@ void update_attached_effect_position(ActorStatusPanel *panel, ObjectPosition *po
         } else {
             s32 entry_index;
 
-            noop_release_notification(panel->commands[3]);
+            noop_release_notification(&panel->commands[3]->part);
             for (entry_index = 0; entry_index < 4; entry_index++) {
-                void *entry = panel->text_buffers[entry_index];
+                CommandSlot *entry = panel->text_buffers[entry_index];
                 if (entry != 0) {
                     NODE_MARK_REMOVE(entry);
                 }
@@ -92,6 +94,6 @@ void update_attached_effect_position(ActorStatusPanel *panel, ObjectPosition *po
     source = NODE_HEADER(info)->position;
     position->x.w.i = source->x.w.i;
     position->y.w.i = source->y.w.i;
-    z_adjustment = entity_height_offsets[info->species] + 0x50;
+    z_adjustment = entity_height_offsets[info->creature.species] + 0x50;
     position->z.w.i = source->z.w.i - z_adjustment;
 }

@@ -13,7 +13,7 @@
 void begin_noise_play_flute(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 direction;
 
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(actor) == 0) {
@@ -21,16 +21,16 @@ void begin_noise_play_flute(ActorRecord *body, ObjectPosition *position, SpriteF
             body->action_timer = 0xF;
             body->action_callback.handler = 0;
             body->action_phase = 0;
-            SELECT_VIEW_FRAMES(sprite, noise_play_flute_direction_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, noise_play_flute_direction_frames, actor->creature.facing);
             sprite->flags |= SPRITE_ANIM_PAUSED;
             advance_status_timers(actor);
-            actor->pending_turn_updates--;
-            direction = FACING_DIRECTION(actor->facing);
-            actor->target = find_eligible_actor_at_tile_and_height(
+            actor->creature.pending_turn_updates--;
+            direction = FACING_DIRECTION(actor->creature.facing);
+            actor->creature.target = find_eligible_actor_at_tile_and_height(
                 actor,
                 (sprite->tile_x + (u16)dir_step_x[direction]) & 0xFFFF,
                 (sprite->tile_y + (u16)dir_step_y[direction]) & 0xFFFF,
-                actor->ground_height);
+                actor->creature.ground_height);
         }
     }
 }
@@ -43,8 +43,8 @@ enum NoiseFlutePhase {
     NOISE_FLUTE_FINISH = 3, /* bind the magic of the target, spend MP, give control back */
 };
 
-/* Noise plays: a sprite appears at the target, or at Noise without one. After 45 ticks it tries to bind the target's
- * magic and spends 0x400 MP. */
+/* Noise plays: a sprite appears at the target, or at Noise without one. After 45 ticks, or at once off screen, it
+ * tries to bind the target's magic and spends 4 MP. */
 void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     SVECTOR delta;
     DepthProjectionWork projection;
@@ -91,7 +91,7 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
             effect_body->ticks_remaining = 0x2D;
             effect_body->secondary_ticks = 0x2D;
             node->update_callback = update_effect_visuals_and_lifetime;
-            linked_body = actor->target;
+            linked_body = actor->creature.target;
             if (linked_body == 0) {
                 effect_body->reference_position = position;
                 effect_body->use_linked_position = 0;
@@ -100,7 +100,7 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
                 effect_body->use_linked_position = 1;
                 effect_body->reference_position = linked_owner;
             }
-            effect_body->direction = actor->facing;
+            effect_body->direction = actor->creature.facing;
             effect_mesh = node->sprite;
             anchor_pos = effect_body->reference_position;
             *effect_mesh = *sprite;
@@ -112,17 +112,17 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
             mesh_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect_mesh->flags = mesh_flags;
             register_node(node, project_sprite_chain);
-            call_value = noise_frame_set_2[0];
-            effect_mesh->frameTable = noise_frame_set_2;
+            call_value = noise_flute_effect_frames[0];
+            effect_mesh->frameTable = noise_flute_effect_frames;
             select_sprite_entry(effect_mesh, call_value, 0);
             spawn_position = node->position;
             spawn_position->x.w.i = anchor_pos->x.w.i;
             spawn_position->y.w.i = anchor_pos->y.w.i;
             anchor_z = anchor_pos->z.w.i;
             spawn_position->z.w.i = anchor_z;
-            if (actor->target == 0) {
+            if (actor->creature.target == 0) {
                 owner_sprite = owner->sprite;
-                if (resolve_record_orientation_or_fallback(owner_sprite->source,
+                if (get_sprite_attachment_offset(owner_sprite->source,
                                                            owner_sprite, &delta, 0) != 0) {
                     spawn_position->x.w.i += delta.vx;
                     spawn_position->y.w.i += delta.vy;
@@ -160,7 +160,7 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
                 sprite->frameTable = noise_direction_frames;
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
                 facing_frames = sprite->frameTable;
-                select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(actor->facing)], 0);
+                select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
             }
         }
         if (!(sprite->flags & SPRITE_OFFSCREEN)) {
@@ -177,20 +177,20 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
             sprite->frameTable = noise_direction_frames;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             facing_frames = sprite->frameTable;
-            select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(actor->facing)], 0);
+            select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
         }
         body->action_phase++;
         return;
     case NOISE_FLUTE_FINISH:
     {
-        ActorRecord *target = actor->target;
+        ActorRecord *target = actor->creature.target;
         if (target != 0) {
             try_apply_magic_bind_scaled(actor, target);
         }
         spend_actor_mp(actor, MP_POINTS(4));
         body->action_callback.handler = update_noise_behavior;
         g_dungeon_status.active_actor = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 
         return;
     }

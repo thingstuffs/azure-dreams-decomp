@@ -14,7 +14,7 @@ void tick_counter_and_enter_state_three(TownObjectRecord *object, ObjectPosition
         object->timer--;
         if (object->timer <= 0) {
             object->unk_90 = 3;
-            initialize_actor_reaction_and_fixed_state(object, position, sprite);
+            start_actor_reaction_jump(object, position, sprite);
         }
     }
 }

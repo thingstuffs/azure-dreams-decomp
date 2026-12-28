@@ -27,27 +27,27 @@
 /* Processes an entity event, handling the player separately and completing other events. */
 s32 use_item_to_wake_actor(ActorRecord *entity, DungeonItemEntry *event, s16 event_type)
 {
-    if (entity == dungeon_actor_ring_anchor) {
+    if (entity == dungeon_player_actor) {
         ((PlayerRecord *)entity)->pending_item_action = event;
-        begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
+        begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
 
     if ((u32)entity < KSEG1_BASE) {
-        display_item_status_message(entity, event, event_type);
+        show_item_feeding_or_hit_message(entity, event, event_type);
         if (feed_actor_restore_mp(
-                entity, (entity_action_selectors[entity->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+                entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(entity, event);
             return 1;
         }
     }
 
     create_timed_paired_particle_emitter(NODE_HEADER(entity)->position, 0xC0C0C0, entity);
-    if ((entity->flags14 & ACTOR_PARTY_MEMBER) &&
-        !(entity->flags1C & ACTOR_ASLEEP)) {
+    if ((entity->creature.property_flags & ACTOR_PARTY_MEMBER) &&
+        !(entity->creature.state_flags & ACTOR_ASLEEP)) {
         display_formatted_context_message(wake_actor_fallback_message);
     }
-    clear_slots_of_type(entity, STATUS_SLEEP);
+    end_actor_status_effects(entity, STATUS_SLEEP);
     clear_item_slot(event);
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;

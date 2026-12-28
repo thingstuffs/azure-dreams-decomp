@@ -11,12 +11,13 @@
 
 #include "town/data.h"
 
-/* Looks up entry data and applies entry-specific overrides. */
-void *lookup_entry_and_apply_override(SceneObjectSet *lookup_key, s32 unused, s32 person_id)
+/* Returns the casino response for the speaker, with flag-gated overrides for Kikka, Romi and Vivian; for Vivian,
+ * clears F_sbs43_pad14 while the entry's flag is not set. */
+void *select_casino_response_by_person(SceneObjectSet *lookup_key, s32 unused, s32 person_id)
 {
     void *entry_data;
 
-    entry_data = apply_entry_position(&casino_override_response_entries, casino_override_required_entry_flags, lookup_key, person_id);
+    entry_data = update_entry_flags_and_get_response(&casino_override_response_entries, casino_override_required_entry_flags, lookup_key, person_id);
 
     if (person_id == TOWN_PERSON_KIKKA && resolve_entry_flag(&casino_override_response_entries, lookup_key, TOWN_PERSON_KIKKA)) {
         return casino_selection_50_override_response;

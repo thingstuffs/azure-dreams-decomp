@@ -6,7 +6,8 @@
 #include "shared/vector.h"
 #include "shared/town_root.h"
 
-/* Invokes the root callback and adjusts two object fields using signed offsets. */
+/* Puts the player's position into the script variables, moved by the X offset and by half of the Y offset less
+ * 0x40. */
 void apply_position_offset_pair(SignedPair16 *offsets)
 {
     TownResourceContext *root;

@@ -42,8 +42,8 @@ void render_shaded_map_tiles(void) {
     u32 *ordering_table;
     u8 draw_mode;
     u32 draw_flags;
-    Vec8 *vertices;
-    Vec8 *normals;
+    MapVertex *vertices;
+    SVECTOR *normals;
     s32 work_bits;
     s32 work_value;
     u16 half_y;
@@ -99,7 +99,7 @@ void render_shaded_map_tiles(void) {
     draw_mode = game->options.draw_mode;
     draw_flags = game->options.blend_enabled;
     scratch.ptr->scan.x_shift = width_shift;
-    scratch.ptr->draw_flags = draw_flags;
+    scratch.ptr->blend_enabled = draw_flags;
     scratch.ptr->scan.ordering_table = ordering_table;
     scratch.ptr->scan.y_shift = height_shift;
     scratch.ptr->scan.map_width = 0x40 << scratch.ptr->scan.x_shift;
@@ -112,7 +112,8 @@ void render_shaded_map_tiles(void) {
     packet = render_buffer->packetCursor;
     scratch.ptr->scan.last_normal = 0xFFFF;
     scratch.ptr->edge_count = 4;
-    scratch.ptr->packet_limit = (u8 *) packet + 0xCCCC;
+    /* The map may fill 80 per cent of the packet storage from here. */
+    scratch.ptr->packet_limit = (u8 *)packet + sizeof(render_buffer->packets) * 80 / 100;
     scratch.ptr->scan.scan_y = init_polygon_edges(view_bounds, edges, edge_count);
     if (scratch.ptr->edge_count != 0) {
         one = 1;
@@ -141,9 +142,9 @@ void render_shaded_map_tiles(void) {
                     if (scratch.ptr->scan.edges[edge_index].error >= 0) {
                         do {
                             scratch.ptr->scan.edges[edge_index].x += scratch.ptr->scan.edges[edge_index].x_inc;
-                            scratch.ptr->scan.edges[edge_index].height -= 0x40;
+                            scratch.ptr->scan.edges[edge_index].remaining_x -= 0x40;
                             scratch.ptr->scan.edges[edge_index].error -= scratch.ptr->scan.edges[edge_index].error_dec;
-                        } while (scratch.ptr->scan.edges[edge_index].height > 0 && scratch.ptr->scan.edges[edge_index].error >= 0);
+                        } while (scratch.ptr->scan.edges[edge_index].remaining_x > 0 && scratch.ptr->scan.edges[edge_index].error >= 0);
                     }
                     scratch.ptr->scan.edge_x = scratch.ptr->scan.edges[edge_index].x;
                     if (scratch.ptr->scan.edge_x < scratch.ptr->scan.min_x.word) {
@@ -219,7 +220,7 @@ void render_shaded_map_tiles(void) {
                                 work_value = polygon->vertex_indices[0];
                                 work_bits = polygon->uv3_flags.word;
                                 *(s32 *)&scratch.ptr->face_uv3 = work_bits;
-                                work_value = vertices[work_value].xy;
+                                work_value = vertices[work_value].xy.word;
                                 work_bits = (u16)scratch.ptr->scan.cell_height;
                                 scratch.ptr->vtx.word = work_value;
                                 work_value = polygon->vertex_indices[0];
@@ -227,7 +228,7 @@ void render_shaded_map_tiles(void) {
                                 work_value <<= 3;
                                 work_value += (s32)vertices;
                                 packed_xy += coord_offset;
-                                work_value = (u16)((Vec8 *)work_value)->z;
+                                work_value = (u16)((MapVertex *)work_value)->z;
                                 packed_xy &= 0xFFFF;
                                 work_value -= work_bits;
                                 scratch.ptr->scan.v[0].z = work_value;
@@ -242,14 +243,14 @@ void render_shaded_map_tiles(void) {
                                 scratch.ptr->scan.v[0].xy = packed_xy;
                                 packed_xy = (u16) scratch.ptr->scan.min_x.word;
                                 work_bits = (u16)scratch.ptr->scan.cell_height;
-                                work_value = vertices[work_value].xy;
+                                work_value = vertices[work_value].xy.word;
                                 scratch.ptr->vtx.word = work_value;
                                 work_value = polygon->vertex_indices[1];
                                 coord_offset = scratch.ptr->vtx.parts.x;
                                 work_value <<= 3;
                                 work_value += (s32)vertices;
                                 packed_xy += coord_offset;
-                                work_value = (u16)((Vec8 *)work_value)->z;
+                                work_value = (u16)((MapVertex *)work_value)->z;
                                 packed_xy &= 0xFFFF;
                                 work_value -= work_bits;
                                 scratch.ptr->scan.v[1].z = work_value;
@@ -263,7 +264,7 @@ void render_shaded_map_tiles(void) {
                                 packed_xy |= work_bits;
                                 scratch.ptr->scan.v[1].xy = packed_xy;
                                 packed_xy = (u16) scratch.ptr->scan.min_x.word;
-                                work_value = vertices[work_value].xy;
+                                work_value = vertices[work_value].xy.word;
                                 scratch.ptr->vtx.word = work_value;
                                 work_value = scratch.ptr->vtx.parts.x;
                                 half_y = ((volatile ShadedTileScratch *)(scratch.ptr))->vtx.parts.y;
@@ -296,7 +297,7 @@ void render_shaded_map_tiles(void) {
                                     }
                                     work_value = polygon->vertex_indices[3];
                                     packed_xy = (u16) scratch.ptr->scan.min_x.word;
-                                    work_value = vertices[work_value].xy;
+                                    work_value = vertices[work_value].xy.word;
                                     scratch.ptr->vtx.word = work_value;
                                     work_value = scratch.ptr->vtx.parts.x;
                                     half_y = ((volatile ShadedTileScratch *)(scratch.ptr))->vtx.parts.y;
@@ -323,15 +324,17 @@ void render_shaded_map_tiles(void) {
                                     if ((u32)scratch.ptr->scan.depth >= 0x200) {
                                         scratch.ptr->scan.depth = 0x1FF;
                                     }
+                                    /* The face is level and looks up: x and y of its normal are 0. */
+                                    /* BYTES: x and y of the normal are tested as one word; two member tests load two halfwords. */
                                     if (((scratch.ptr->scan.depth < 0x1C1) || ((s32)(scratch.ptr->scan.v[0].z << 0x10) >= 0)
-                                        || (normals[scratch.ptr->scan.last_normal].z < 0
-                                            && !(normals[scratch.ptr->scan.last_normal].xy & 0x0FFF0FFF)))
+                                        || (normals[scratch.ptr->scan.last_normal].vz < 0
+                                            && !(*(s32 *)&normals[scratch.ptr->scan.last_normal].vx & 0x0FFF0FFF)))
                                         && ((u32) scratch.ptr->scan.depth < 0x200U)) {
                                         setlen(packet, GPU_POLY_FT4_LENGTH);
                                         packet->color.word =
                                             scratch.ptr->scan.lit_color;
                                         if (scratch.ptr->face_flags & 1) {
-                                            packet->color.c.code |= 2;
+                                            packet->color.c.code |= GPU_CODE_SEMI_TRANS;
                                         } else {
                                             if ((scratch.ptr->tile_flags & (TOWN_CELL_SEE_THROUGH | TOWN_CELL_CAN_FADE))
                                                 == (TOWN_CELL_SEE_THROUGH | TOWN_CELL_CAN_FADE)) {
@@ -355,7 +358,7 @@ void render_shaded_map_tiles(void) {
 
                                         addPrim(scratch.ptr->scan.ordering_table + scratch.ptr->scan.depth, packet);
                                         packet++;
-                                        work_bits = scratch.ptr->face_kind;
+                                        work_bits = scratch.ptr->group_counts;
                                         if ((work_bits & 0xF) == one) {
                                             work_value = scratch.ptr->face_flags;
                                             work_value <<= 0x18;
@@ -371,15 +374,15 @@ void render_shaded_map_tiles(void) {
                                     }
                                     break;
                                 }
-                                if (normals[scratch.ptr->face_attr.parts.x].z < 0) {
-                                    if (scratch.ptr->face_kind != one
+                                if (normals[scratch.ptr->face_attr.parts.x].vz < 0) {
+                                    if (scratch.ptr->group_counts != one
                                         || (s32) scratch.ptr->face_flags << 0x18 >= 0) {
                                         polygon++;
                                         continue;
                                     }
                                     break;
                                 }
-                                work_bits = scratch.ptr->face_kind;
+                                work_bits = scratch.ptr->group_counts;
                                 if ((work_bits & 0xF0) || (s32) scratch.ptr->face_flags << 0x18 >= 0) {
                                     work_bits &= 0xF;
                                     polygon += work_bits;
@@ -387,7 +390,7 @@ void render_shaded_map_tiles(void) {
                                 }
                                 break;
                             }
-                            if (polygon->uv3_flags.parts.kind != one || polygon->uv3_flags.parts.flags >= 0) {
+                            if (polygon->uv3_flags.parts.group_counts != one || polygon->uv3_flags.parts.flags >= 0) {
                                 polygon++;
                                 continue;
                             }
@@ -444,7 +447,7 @@ void draw_empty_map_cell_quads(u8 *packet_limit)
     u16 *cell_table;
     s32 edge_active;
     DungeonVertex *vertices;
-    s32 draw_rect[2];
+    GpuRectBuffer draw_rect;
     s32 x_shift;
     s32 y_shift;
     s32 map_height;
@@ -498,22 +501,22 @@ void draw_empty_map_cell_quads(u8 *packet_limit)
     scratch->chain_tag = chain_addr;
     scratch->y_shift = y_shift;
     scratch->x_shift = x_shift;
-    scratch->step_x = 0x40 << x_shift;
+    scratch->world_width = 0x40 << x_shift;
     bound_x = map_bounds->maskX;
     bound_y = map_bounds->maskY;
     uv_scroll = (state->frame_counter >> 1) & 0x3F;
     map_height = 0x40 << y_shift;
-    scratch->step_y = map_height;
-    scratch->map_width = bound_x;
-    scratch->map_height = bound_y;
+    scratch->world_height = map_height;
+    scratch->column_mask = bound_x;
+    scratch->row_mask = bound_y;
     scratch->uv_scroll = uv_scroll;
 
     packet = render_state->packetCursor;
     scratch->color = state->view.tint.word;
-    draw_rect[0] = 0;
-    draw_rect[1] = 0x01000100;
+    draw_rect.words[0] = 0;
+    draw_rect.words[1] = RECT_WORD(0x100, 0x100);
     cell_table = state->map.cells;
-    SetDrawMode(packet, 0, 0, 0x20, draw_rect);
+    SetDrawMode(packet, 0, 0, 0x20, &draw_rect.rect);
     AddPrim(scratch->chain_tag, packet);
     packet += sizeof(DR_MODE);
     scratch->edge_count = 4;
@@ -552,9 +555,9 @@ void draw_empty_map_cell_quads(u8 *packet_limit)
                     if (edge_error >= 0) {
                         do {
                             scratch->edges[edge_index].x += scratch->edges[edge_index].x_inc;
-                            scratch->edges[edge_index].height -= 0x40;
+                            scratch->edges[edge_index].remaining_x -= 0x40;
                             scratch->edges[edge_index].error -= scratch->edges[edge_index].error_dec;
-                        } while ((scratch->edges[edge_index].height > 0) &&
+                        } while ((scratch->edges[edge_index].remaining_x > 0) &&
                                  (scratch->edges[edge_index].error >= 0));
                     }
                     x = scratch->edges[edge_index].x;
@@ -587,7 +590,7 @@ void draw_empty_map_cell_quads(u8 *packet_limit)
             if (row < 0) {
                 scratch->row_base = 0;
             } else {
-                row_bound = scratch->map_height;
+                row_bound = scratch->row_mask;
                 if (row >= row_bound) {
                     row_base = row_bound << scratch->x_shift;
                 } else {
@@ -606,7 +609,7 @@ void draw_empty_map_cell_quads(u8 *packet_limit)
                         cell_index += cell_x;
                         scratch->cell_index = cell_index;
                     } else {
-                        col_bound = scratch->map_width;
+                        col_bound = scratch->column_mask;
                         if (cell_x >= col_bound) {
                             cell_index = scratch->row_base;
                             cell_x &= 3;
@@ -665,7 +668,7 @@ void draw_empty_map_cell_quads(u8 *packet_limit)
                             twice_avg = tri_avg << 1;
                             scratch->depth =
                                 (tri_avg + twice_avg + last_value + 3) >> 2;
-                            if (scratch->depth >= 0x1E0) {
+                            if (scratch->depth >= GPU_ORDER_DEPTH_COUNT) {
                                 scratch->depth = 0x1DF;
                             }
                             tri_avg = scratch->shade;
@@ -735,9 +738,9 @@ void draw_empty_map_cell_quads(u8 *packet_limit)
     }
 
 done:
-    draw_rect[1] = 0x400040;
-    draw_rect[0] = 0;
-    SetDrawMode(packet, 0, 0, 0x20, draw_rect);
+    draw_rect.words[1] = RECT_WORD(0x40, 0x40);
+    draw_rect.words[0] = 0;
+    SetDrawMode(packet, 0, 0, 0x20, &draw_rect.rect);
     AddPrim(scratch->chain_tag, packet);
     packet += sizeof(DR_MODE);
     state->draw_buffer->packetCursor = packet;

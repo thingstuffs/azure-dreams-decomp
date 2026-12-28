@@ -4,14 +4,15 @@
 
 #include "common.h"
 
-extern u8 nyuel_frame_set_1[];
-extern u8 nyuel_frame_set_11[];
-extern u8 nyuel_frame_set_12[];
-extern u8 nyuel_frame_set_2[ ];
+extern u8 nyuel_direction_frames[];
+extern u8 nyuel_sleep_direction_frames[];
+extern u8 nyuel_hurt_direction_frames[];
+extern u8 nyuel_spell_direction_frames[];
+extern u8 nyuel_idle_direction_frames[ ];
 extern u8 nyuel_frame_set_3[];
 
-extern u8 nyuel_frame_set_10[];
-extern u8 nyuel_frame_set_4[];
+extern u8 nyuel_attack_strike_direction_frames[];
+extern u8 nyuel_attack_settle_direction_frames[];
 extern u8 nyuel_frame_set_9[];
 
 #endif

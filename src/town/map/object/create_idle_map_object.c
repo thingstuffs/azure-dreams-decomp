@@ -3,7 +3,7 @@
 #include "town/map/object.h"
 #include "town/map.h"
 
-/* Allocate an object and set its data pointer. */
+/* Creates a map object whose update does nothing. */
 void create_idle_map_object(void) {
     ObjectNodeHeader *object;
 

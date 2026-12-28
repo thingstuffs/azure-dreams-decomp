@@ -497,7 +497,7 @@ def placements(disc, code_map, root, keys, file_of):
                     v = int(m[1], 16)
                     if (not several or v == own) and (v < CONSOLE_END or row['container'] == 'main'):
                         got.add((row['container'], row['foff'], v))
-        if not got and own and own < CONSOLE_END and file.startswith(('src/slus/', 'src/engine/')):
+        if not got and own and own < CONSOLE_END and file.startswith(('src/slus/', 'src/engine/', 'src/sdk/')):
             got.add(('slus', own - base.delta, own))
         out[name, file] = sorted(past_leading_data(got, own, size) or disc.packed_places[name, file])
     return out
@@ -526,7 +526,7 @@ class Search:
         self.play = Play(args.play, files, self.defined, moves)
         self.file_of, self.lost = unit_files(self.map, files, moves, self.defined)
         # Files of the resident program that were merged since the map recorded their recipes: they have no unit of their own.
-        merged = {f for fs in self.defined.values() for f in fs if f.startswith(('src/engine/', 'src/slus/'))
+        merged = {f for fs in self.defined.values() for f in fs if f.startswith(('src/engine/', 'src/slus/', 'src/sdk/'))
                   } - set(self.file_of.values())
         self.disc = Disc(root, args.containers or root / 'work/disc/containers', self.map, read_tsv(args.scenes), self.file_of,
                          merged)

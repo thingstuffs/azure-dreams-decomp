@@ -6,7 +6,8 @@
 
 
 
-/* Updates event state and checks completion conditions, invoking a callback if unmet. */
+/* Clears F_hos_first_cheriru and F_hos_first_hush. If the flags for hospital scene 6 pass, sets F_sbs16_pad03 and
+ * returns 1; else reserves town stream 16 and returns 0. */
 s32 check_hospital_scene06_prerequisites(void)
 {
     clear_script_flag_bit(F_hos_first_cheriru);

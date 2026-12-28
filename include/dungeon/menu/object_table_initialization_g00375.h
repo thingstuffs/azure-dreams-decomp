@@ -10,7 +10,7 @@
 #include "dungeon/data.h"
 
 typedef struct MenuTableSetup {
-    MenuDisplayNode *nodes; /* sixteen display nodes in one allocated body: update_dungeon_menu_object passes node i to slot callback i */
+    MenuDisplayNode *nodes; /* sixteen display nodes in one allocated body: update_dungeon_menu_object passes nodes 1 to 7 to slot_updates[0] to [6] */
     MenuDisplayBlock *blocks;
     StorageVector *vectors;
     void **record_lists;
@@ -24,9 +24,9 @@ typedef struct DungeonMenuSetupBody {
     u8 pad_08[0x8];
     s32 cached_hp; /* hit points last drawn (bar and number); invalidate_hud_cache stores the complement */
     s32 cached_max_hp; /* maximum hit points last drawn (bar and number); invalidate_hud_cache stores the complement */
-    s32 turn_frames; /* frames left in the display turn */
+    s32 turn_frames; /* rotation steps left in the display turn (the pause is not counted) */
     s32 turn_delay; /* frames to wait before the next turn step */
-    s32 label_pending; /* the label is redrawn or removed on the next update */
+    s32 label_pending; /* set while the label still has to be redrawn or removed */
     s32 label_shown; /* the label replaces the hit point numbers while set */
     s32 turn_stage; /* DisplayTurnStage */
     char *label_text; /* label text: measured with strlen and passed to create_label_glyph_entries */
@@ -46,10 +46,9 @@ extern void *dungeon_menu_element_record_lists; /* first of nine command pointer
 extern MenuDisplayBlock dungeon_menu_element_blocks[9];
 extern StorageVector dungeon_menu_element_vectors[9];
 void invalidate_hud_cache(ObjectNodeHeader *node);
-MenuDisplayNode *run_object_setup_and_finalize(MenuTableSetup *setup, s32 context);
+MenuDisplayNode *link_menu_nodes_and_copy_vram_block(MenuTableSetup *setup, s32 context);
 
 
-/* Functions defined in this file. */
 void initialize_nine_records_and_vectors(MenuTableSetup *setup);
 s32 initialize_nine_record_tables(MenuTableSetup *setup, MenuDisplayNode *nodes);
 void *create_dungeon_menu_object(void);

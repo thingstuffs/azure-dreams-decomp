@@ -11,7 +11,7 @@
 
 
 
-/* Create and initialize an object at the global position. */
+/* Create the hidden emitter of a staged particle effect at the player's position. */
 void create_player_centered_sequence_effect(ActorRecord *unused_actor, ObjectPosition *unused_transform, SpriteFrameState *unused_sprite)
 {
     ObjectNodeHeader * object;
@@ -41,7 +41,7 @@ void create_player_centered_sequence_effect(ActorRecord *unused_actor, ObjectPos
         sub_object->color.c.r = sub_object->color.c.g = sub_object->color.c.b = COLOR_NEUTRAL_LEVEL;
         sub_object->flags |= SPRITE_HIDDEN;
 
-        effect_state->initial_data = encounter_object_position_template;
-        sub_object->source = &effect_state->initial_data;
+        effect_state->sprite_source = encounter_sprite_texture_template;
+        sub_object->source = &effect_state->sprite_source;
     }
 }

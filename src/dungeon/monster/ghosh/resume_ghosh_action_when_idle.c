@@ -4,7 +4,7 @@
 #include "dungeon/monster/ghosh.h"
 
 
-/* Advances the object's counter and switches its script when the dungeon is ready. */
+/* After a few frames, once no actions are pending, brightens the scene and returns Ghosh to its turn routine. */
 void resume_ghosh_action_when_idle(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor)
 {
     u8 previous_count;
@@ -15,10 +15,10 @@ void resume_ghosh_action_when_idle(ActorRecord *body, ObjectPosition *unused_pos
     body->action_phase = count;
 
     if (count == 1) {
-        s32 state_code = (s32)g_dungeon_status.pending_display_owner;
+        ObjectNodeHeader *owner_node = g_dungeon_status.pending_display_owner;
 
-        if (state_code == (s32)NODE_HEADER(actor)) {
-            g_dungeon_status.pending_display_owner = state_code & ~DISPLAY_OWNER_BUSY;
+        if (owner_node == NODE_HEADER(actor)) {
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
             return;
         }
     } else if (count >= 5) {

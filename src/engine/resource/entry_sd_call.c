@@ -6,7 +6,8 @@
 #include "slus.h"
 #include "slus/gp_d92c_owned.h"
 
-/* Updates the requested state and triggers transition handling when needed. */
+/* Requests a change to another scene entry, fading out the sound unless the music is held. Ignored while the title is
+ * queued. */
 void request_scene_dispatch_state(s32 requested_state)
 {
     u16 state_index = requested_state & 0xFFFF;
@@ -16,7 +17,7 @@ void request_scene_dispatch_state(s32 requested_state)
         return;
     }
     if ((state_index == SCENE_TOWN_ENTRY) && (runtime_dispatch_state.mode == SCENE_CATEGORY_DUNGEON)) {
-        reset_tagged_entry_states();
+        convert_first_visit_kewne_to_kewne();
     }
     runtime_dispatch_state.transition_requested = 1;
     current_state = runtime_dispatch_state.mode;

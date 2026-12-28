@@ -4,15 +4,16 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 #include "shared/town_pointees.h"
+#include "shared/dungeon_item_entries.h"
 
 
 
-/* Return the callback result for the pair (5, 0x17) minus the stored value. */
-s32 get_query_minus_stored_progress(void) {
-    s8 queryPair[2];
+/* Return the price of the fountain building minus the town progress total. */
+s32 get_fountain_price_remaining(void) {
+    DungeonItemEntry building;
 
-    queryPair[1] = ITEM_KIND_BUILDING;
-    queryPair[0] = TOWN_BUILDING_FOUNTAIN;
-    return town_scene_root->services->get_item_buy_money(queryPair)
+    building.kind = ITEM_KIND_BUILDING;
+    building.subtype = TOWN_BUILDING_FOUNTAIN;
+    return town_scene_root->services->get_item_buy_money(&building)
     - town_scene_root->event_data[TOWN_PROGRESS_TOTAL_ENTRY].progress.value;
 }

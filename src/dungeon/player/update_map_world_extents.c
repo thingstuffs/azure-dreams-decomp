@@ -48,7 +48,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
     s32 base_angle;
     s32 signed_angle;
     s32 angle;
-    s32 tail_value; /* The value stored by the shared code at the end is held in the local tail_value to match the original. */
+    s32 tail_value; /* The height of the item is computed in this local because the original does it so. */
 
     switch (body->actor.action_phase) {
     case PLAYER_ITEM_ALIGN:
@@ -60,7 +60,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
             anim_sprite->frameTable = anim_table;
             set_sprite_animation_frame(
                 anim_sprite,
-                anim_table[VIEW_DIRECTION(actor->facing)],
+                anim_table[VIEW_DIRECTION(actor->creature.facing)],
                 0,
                 1);
             body->actor.action_phase++;
@@ -69,10 +69,10 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
 
                    /* The locals here are needed to match the original. */
         base_angle = g_game_work.view.camera_rotation.parts.viewAngle;
-        signed_angle = actor->facing;
+        signed_angle = actor->creature.facing;
 
                        /* angle holds facing read as a u16 to match the original. */
-        angle = (u16)actor->facing;
+        angle = (u16)actor->creature.facing;
         if (NEAREST_DIRECTION(base_angle + signed_angle) == VIEW_DIRECTION_FRONT) {
             u8 *anim_table;
             SpriteFrameState *anim_sprite = sprite;
@@ -81,22 +81,22 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
             anim_sprite->frameTable = anim_table;
             set_sprite_animation_frame(
                 anim_sprite,
-                anim_table[VIEW_DIRECTION(actor->facing)],
+                anim_table[VIEW_DIRECTION(actor->creature.facing)],
                 0,
                 1);
             body->actor.action_phase++;
             return;
         }
 
-        actor->facing = angle + ANGLE_STEP;
+        actor->creature.facing = angle + ANGLE_STEP;
         return;
     case PLAYER_ITEM_DISPLAY:
-        if (resolve_record_orientation_or_fallback(sprite->source, sprite, &offset, 0) == 0 &&
+        if (get_sprite_attachment_offset(sprite->source, sprite, &offset, 0) == 0 &&
             !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
 
-        if (!(actor->flags1C & ACTOR_CARRYING)) {
+        if (!(actor->creature.state_flags & ACTOR_CARRYING)) {
             effect_obj = create_item_render_object(
                 &NODE_HEADER(body)->next, body->pending_item_action, 0, 0, 0);
             if (effect_obj != 0) {
@@ -108,16 +108,16 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
 
                 effect = NODE_BODY(effect_obj);
                 if (sprite->flags & SPRITE_OFFSCREEN) {
-                    effect_prim->z.w.i = actor->ground_height - 0x50;
+                    effect_prim->z.w.i = actor->creature.ground_height - 0x50;
                 } else {
                     effect_prim->x.w.i += offset.vx;
                     effect_prim->y.w.i += offset.vy;
                     tail_value = (u16)offset.vz;
-                    tail_value += (u16)actor->ground_height;
+                    tail_value += (u16)actor->creature.ground_height;
                     effect_prim->z.w.i = tail_value;
                 }
                 effect->lifetime = 0x1E;
-                effect->visibility = 2;
+                effect->attachment_mode = 2;
                 effect->source_sprite = sprite;
                 effect->target_position = target_position;
                 effect->item = &body->shown_item;
@@ -137,7 +137,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
             text = expand_text_control_codes(dungeon_map_item_used_period_message, text_cursor);
             entity = body->pending_item_action;
             if (entity->kind != ITEM_KIND_BALL) {
-                text = append_item_reveal_text(entity, text);
+                text = identify_item_and_append_reveal_text(entity, text);
             }
             clear_byte_and_advance(text);
             display_text_with_fullwidth_adjustment(text_root);
@@ -155,8 +155,8 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
                 begin_deferred_player_item_effect(body, target_position, sprite, actor);
                 return;
             }
-            process_unflagged_linked_entries_alt(actor->next_actor_header);
-            process_unflagged_linked_entries(actor->next_actor_header);
+            advance_party_turn_fractions(actor->creature.next_actor_header);
+            advance_non_party_turn_fractions(actor->creature.next_actor_header);
                            /* Written this way to match the original; the simpler form does not. */
             g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
             body->actor.action_callback.player_handler = handle_player_input;

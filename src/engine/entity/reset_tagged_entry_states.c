@@ -7,18 +7,18 @@
 #include "shared/monster_ids.h"
 
 /* The guide of the first visit is an ordinary Kewne again: in the hut, among the items and in what the player carries. */
-void reset_tagged_entry_states(void) {
+void convert_first_visit_kewne_to_kewne(void) {
     s32 slot;
     u32 index;
 
-    for (slot = 0x3F; slot >= 0; slot--) {
+    for (slot = TOWN_MONSTER_COUNT - 1; slot >= 0; slot--) {
         if (GAME_STATE->town_monster_entries[slot].kind == ITEM_KIND_FAMILIAR && GAME_STATE->town_monster_entries[slot].subtype == MONSTER_KEWNE_FIRST_VISIT) {
             index = GAME_STATE->town_monster_entries[slot].flags & TOWN_MONSTER_RECORD_MASK;
             GAME_STATE->town_monster_entries[slot].subtype = MONSTER_KEWNE;
             GAME_STATE->town_monsters[index].species = MONSTER_KEWNE;
         }
     }
-    for (slot = 0x13; slot >= 0; slot--) {
+    for (slot = CARRIED_ITEM_COUNT - 1; slot >= 0; slot--) {
         if (GAME_STATE->items[slot].kind == ITEM_KIND_FAMILIAR && GAME_STATE->items[slot].subtype == MONSTER_KEWNE_FIRST_VISIT) {
             GAME_STATE->items[slot].subtype = MONSTER_KEWNE;
         }

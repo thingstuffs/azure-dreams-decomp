@@ -13,8 +13,8 @@
 
 
 
-/* Creates an object with its owner, rendering parameters, and supplied data. */
-void *create_owner_tinted_effect(FacingTravelSpell *owner, ObjectPosition *origin)
+/* Creates a small spinning additive sprite at the origin that lasts for the owner's duration. Returns it, or NULL. */
+void *create_timed_spinning_sprite(FacingTravelSpell *owner, ObjectPosition *origin)
 {
     SpriteFrameState *render;
     ObjectNodeHeader *object;
@@ -26,7 +26,7 @@ void *create_owner_tinted_effect(FacingTravelSpell *owner, ObjectPosition *origi
         void *call_obj;
 
         state = NODE_BODY(object);
-        object->update_callback = update_owner_tinted_spinning_effect;
+        object->update_callback = update_timed_spinning_sprite;
         state->owner = owner;
         state->elapsed_ticks = 0;
         state->lifetime = owner->duration;

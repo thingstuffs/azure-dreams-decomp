@@ -10,19 +10,20 @@
 
 /* Load a record into the shared buffer, process it, and write it back. */
 void refresh_entity_slot_snapshot(TownSlotSnapshot *snapshot) {
-    restore_actor_stats_from_snapshot(&town_actor_scratch, snapshot);
-    reset_person_object_entries(&town_actor_scratch);
+    restore_actor_stats_from_snapshot(&town_actor_scratch.creature, snapshot);
+    clear_actor_status_and_restore_stats(&town_actor_scratch);
     build_entity_slot_snapshot(snapshot, &town_actor_scratch);
 }
 
-/* Processes entries in state 19 and triggers their associated sounds. */
+/* For each familiar among the town monster entries within capacity, refreshes its snapshot and sets the resident flag
+ * of that entry. */
 void refresh_active_slot_snapshots(void) {
     s32 entry_count;
     s32 entry_index;
     GameState *state_page;
     u8 state;
 
-    entry_count = town_record_capacities[find_target_index_in_list()];
+    entry_count = town_record_capacities[get_monster_hut_size_index()];
     state_page = GAME_STATE;
     for (entry_index = 0; entry_index < entry_count; entry_index++) {
         state = state_page->town_monster_entries[entry_index].kind;
@@ -35,10 +36,7 @@ void refresh_active_slot_snapshots(void) {
     }
 }
 
-/*
- * Walks the zero-terminated town item pointer table and processes the 84-byte record selected by
- * each type-0x13 object byte-3 low five bits.
- */
+/* Refreshes the monster snapshot of each familiar in the item list. */
 void refresh_item_list_snapshots(void) {
     DungeonItemEntry **object_entry;
     DungeonItemEntry *object;

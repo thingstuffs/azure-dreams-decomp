@@ -31,7 +31,7 @@ struct TownPlayerRecord;
 /* Updates the actor's position and dispatches town actions from input and interaction state. */
 void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPosition *body, struct SpriteFrameState *sprite) {
     GameWork *input_state;
-    struct TownVec **position_data;
+    struct SVECTOR **position_data;
     MovingCollider *interaction_ctrl;
     s16 position;
     s32 input_flags;
@@ -46,26 +46,26 @@ void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPositi
     position_data = &position_query_scratch;
     position = query_capped_surface_height(body, position_data);
     if ((position - body->z.w.i) >= 4) {
-        if (town_actor_control.collider.pending_flags[1] == 0) {
+        if (town_actor_control.collider.contact_counts[1] == 0) {
             init_radial_effects_action(actor, body, sprite);
             return;
         }
-    } else if (town_actor_control.collider.pending_flags[1] == 0) {
+    } else if (town_actor_control.collider.contact_counts[1] == 0) {
         set_height_and_slope_velocity((body), position, position_data);
     }
 
     input_flags = input_state->pressed_buttons;
     if (input_flags & PAD_TRIANGLE) {
-        initialize_input_driven_scene_object((actor), (body), sprite);
+        begin_town_jump_while_carrying((actor), (body), sprite);
         return;
     }
     if (input_flags & PAD_CROSS) {
-        initialize_busy_checked_countdown_action(actor, body, sprite);
+        begin_town_player_throw(actor, body, sprite);
         return;
     }
 
     interaction_ctrl = &town_actor_control.collider;
-    if ((get_status_active_entry_matching_direction(interaction_ctrl) == -1) && (is_map_state_in_special_range() == 0)) {
+    if ((get_status_active_entry_matching_direction(interaction_ctrl) == -1) && (is_in_monster_hut_map() == 0)) {
         select_entry_by_input_direction(interaction_ctrl);
         store_input_angle(actor);
         dispatch_selected_entry_if_nonzero(movement_interaction_direction_frames, actor, sprite);
@@ -74,7 +74,7 @@ void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPositi
         entity = actor->carried_object;
         handler = entity->state_callback;
         if ((handler != &update_motion_toward_shared_target) && (handler != &update_motion_toward_town_target)) {
-            if (handler != resolve_owner_position_and_dispatch) {
+            if (handler != position_carried_object_and_dispatch) {
                 actor->carried_object = 0;
             }
         }
@@ -83,7 +83,7 @@ void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPositi
         if (response_script != 0) {
             call_script(response_script);
         } else {
-            submit_object_resource_data(town_actor_control.collider.head.selected);
+            run_town_object_script(town_actor_control.collider.head.selected);
         }
         town_player_action_callback = begin_town_actor_interaction;
         return;
@@ -93,9 +93,9 @@ void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPositi
         position = --actor->step_sound_timer;
         play_periodic_sound(position, 0xC);
         store_input_angle(actor);
-        accelerate_toward_input_keep_speed(body);
+        accelerate_toward_input_with_speed_cap(body);
         return;
     }
 
-    initialize_actor_movement_interaction_action(actor, body, sprite);
+    begin_town_player_carry(actor, body, sprite);
 }

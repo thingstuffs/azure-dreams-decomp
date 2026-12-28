@@ -5,12 +5,13 @@
 #include "slus/item_menu_primary_page_data.h"
 
 
-/* Update status flags and state pointers from the current value and its limit. */
+/* Note whether the shop is on its first or last page, and draw the left or right mark when another page lies that
+ * way. */
 void update_shop_page_edge_flags(ShopWindow *window) {
     if (window->page > 0) {
         s32 branch_flags;
 
-        window->widgets->left_child->handler = item_menu_primary_page_data;
+        window->widgets->left_child->handler = menu_left_marker_commands;
         branch_flags = window->page_edge_flags;
         branch_flags &= ~SHOP_PAGE_IS_FIRST;
         window->page_edge_flags = branch_flags;
@@ -28,7 +29,7 @@ void update_shop_page_edge_flags(ShopWindow *window) {
         clear_mask = ~SHOP_PAGE_IS_LAST;
         window->page_edge_flags &= clear_mask;
 
-        window->widgets->right_child->handler = card_selection_display_data;
+        window->widgets->right_child->handler = menu_right_marker_commands;
         return;
     }
 

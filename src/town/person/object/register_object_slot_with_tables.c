@@ -25,5 +25,5 @@ void register_object_slot_with_tables(TownObjectRecord *object, s32 person_id, T
     object->animation_tables.lists = animation_tables;
     registered_slot = object->slot;
     object->descriptor = descriptor;
-    object_index_slots[registered_slot].object = NODE_HEADER(object);
+    object_index_slots[registered_slot].node = NODE_HEADER(object);
 }

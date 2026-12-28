@@ -9,7 +9,8 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/item.h"
 
-/* Checks the adjacent tile's flags and whether its sampled value is below 0x200. */
+/* Returns 1 if the next tile in the direction has a floor and is unoccupied, not blocked and not hover-only, else 0.
+ * Stores the floor height it samples. */
 s16 check_adjacent_tile_height(s16 tile_x, s16 tile_y, s32 height, s16 direction, s16 *sample_out) {
     u16 tile_flags;
     s16 sample;
@@ -29,10 +30,9 @@ s16 check_adjacent_tile_height(s16 tile_x, s16 tile_y, s32 height, s16 direction
     return 0;
 }
 
-/* Find a reachable target tile and create an object with the source display and context. */
-/* Checks monster and resource limits, finds a reachable nearby tile, and creates a copied-sprite travel
- * effect. */
-void create_knockback_travel_object(ActorRecord *body, ObjectPosition *origin, SpriteFrameState *source_sprite, ActorRecord *actor) {
+/* Launches Manoeva's split: a copy flies to a free tile to become another Manoeva. Not if its target is the player
+ * holding the Vital Sword, or at 32 monsters. */
+void try_launch_manoeva_split(ActorRecord *body, ObjectPosition *origin, SpriteFrameState *source_sprite, ActorRecord *actor) {
     Vec3s world_offset;
     Vec3s local_offset;
     u16 hit;
@@ -51,8 +51,8 @@ void create_knockback_travel_object(ActorRecord *body, ObjectPosition *origin, S
     u32 initial_result;
 
     target_y = target_x = 0;
-    if (actor->target == dungeon_actor_ring_anchor) {
-        special_data = actor->target->weapon;
+    if (actor->creature.target == dungeon_player_actor) {
+        special_data = actor->creature.target->creature.weapon;
         if (special_data != 0) {
             if (special_data->kind == ITEM_KIND_SWORD && special_data->subtype == ITEM_VITAL_SWORD) {
                 return;
@@ -63,14 +63,14 @@ void create_knockback_travel_object(ActorRecord *body, ObjectPosition *origin, S
     if (g_dungeon_status.monster_count >= 32) {
         return;
     }
-    if (!find_or_retain_sprite_resource_slot(actor->species, MONSTER_SLOT_FLOOR) && !find_or_retain_sprite_resource_slot(actor->species, MONSTER_SLOT_FAMILIAR)) {
+    if (!find_or_retain_sprite_resource_slot(actor->creature.species, MONSTER_SLOT_FLOOR) && !find_or_retain_sprite_resource_slot(actor->creature.species, MONSTER_SLOT_FAMILIAR)) {
         return;
     }
 
-    direction = ((actor->facing >> DIRECTION_SHIFT) + 4) & DIRECTION_MASK;
+    direction = ((actor->creature.facing >> DIRECTION_SHIFT) + 4) & DIRECTION_MASK;
     initial_result = check_adjacent_tile_height(source_sprite->tile_x, source_sprite->tile_y, origin->z.w.i, direction, &hit) << 16;
     if (initial_result == 0) {
-        for (trial_dir = 0; trial_dir < 8; trial_dir++) {
+        for (trial_dir = 0; trial_dir < DIRECTION_COUNT; trial_dir++) {
             if (check_adjacent_tile_height(source_sprite->tile_x + dir_step_x[direction],
                                    source_sprite->tile_y + dir_step_y[direction],
                                    origin->z.w.i, trial_dir, &hit) != 0) {
@@ -79,7 +79,7 @@ void create_knockback_travel_object(ActorRecord *body, ObjectPosition *origin, S
                 break;
             }
         }
-        if (trial_dir >= 8) {
+        if (trial_dir >= DIRECTION_COUNT) {
             return;
         }
     } else {
@@ -94,7 +94,7 @@ void create_knockback_travel_object(ActorRecord *body, ObjectPosition *origin, S
 
     display = object->sprite;
     work = NODE_BODY(object);
-    object->update_callback = update_knockback_travel_object;
+    object->update_callback = update_manoeva_split_and_spawn_child;
     work->source = source_sprite;
     work->position = origin;
 
@@ -103,9 +103,9 @@ void create_knockback_travel_object(ActorRecord *body, ObjectPosition *origin, S
     display->animation_resource = source_sprite->animation_resource;
     display->clut = source_sprite->clut;
 
-    offset_x_index = VIEW_DIRECTION(actor->facing);
+    offset_x_index = VIEW_DIRECTION(actor->creature.facing);
     local_offset.x = manoeva_knockback_spawn_xy_offsets[offset_x_index * 2];
-    offset_y_index = VIEW_DIRECTION(actor->facing);
+    offset_y_index = VIEW_DIRECTION(actor->creature.facing);
     local_offset.y = manoeva_knockback_spawn_xy_offsets[offset_y_index * 2 + 1];
     local_offset.z = 0;
     project_vector_by_view_angle(&local_offset, &world_offset);
@@ -116,18 +116,18 @@ void create_knockback_travel_object(ActorRecord *body, ObjectPosition *origin, S
     select_sprite_entry(display, 0x41, 0);
     register_node(object, project_sprite_chain);
 
-    work->facing = &actor->facing;
+    work->facing = &actor->creature.facing;
     work->ticks_left = 8;
     work->target_tile_x = target_x;
     work->target_tile_y = target_y;
     work->target_height = hit;
-    property_flags = actor->flags14;
-    work->inherited_flags = property_flags & (ACTOR_CLASS_ENABLED | ACTOR_ELEMENT_MASK);
+    property_flags = actor->creature.property_flags;
+    work->inherited_flags = property_flags & (ACTOR_BASE_PLAYER_SIDE | ACTOR_ELEMENT_MASK);
     work->source_clut = source_sprite->clut;
     owner_byte = body->tail.scratch.manoeva.action.parts.mode;
     work->parent_node = NODE_HEADER(actor);
     work->parent_actor = actor;
-    work->owner_byte = owner_byte;
+    work->parent_transform_mode = owner_byte;
 
     g_dungeon_status.activity_counts.parts.pending_action_count++;
 

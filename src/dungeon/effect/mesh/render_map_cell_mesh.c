@@ -24,7 +24,7 @@ void render_map_cell_mesh(void) {
     SVECTOR view_corners[6];
     MapVertex *vertices;
     DungeonGenerationCell *cells;
-    Vec8 *normals;
+    SVECTOR *normals;
     s32 coord;
     s32 overlay_color;
     s32 normal_index;
@@ -66,7 +66,7 @@ void render_map_cell_mesh(void) {
         s32 flat_color;
         u32 draw_mode;
         u32 draw_flags;
-        void *render_buffer;
+        GpuContext *render_buffer;
 
         coord = sample_terrain_surface_height(view->camera_position.vx,
             view->camera_position.vy,
@@ -149,14 +149,12 @@ void render_map_cell_mesh(void) {
         scratch->scan.row_mask = max_row;
         scratch->scan.flat_color = flat_color;
         scratch->draw_mode = draw_mode;
-        /* one local holds the context, then a packet limit 0xAF3A bytes into it (inside the packet storage) */
         render_buffer = scene->draw_buffer;
         scratch->scan.map_height = 0x40 << scratch->scan.y_shift;
-        context = render_buffer;
-        packet = context->packetCursor;
-        render_buffer = (u8 *)render_buffer + 0xAF3A;
+        packet = render_buffer->packetCursor;
+        /* The map may fill the first 65 per cent of the packet storage. */
+        scratch->packet_end = &render_buffer->packets[sizeof(render_buffer->packets) * 65 / 100];
         scratch->scan.last_normal = 0xFFFF;
-        scratch->packet_end = render_buffer;
         scratch->active_edges = 4;
         scratch->scan.scan_y = init_polygon_edges(view->outline, scratch->scan.edges, &scratch->active_edges);
         if (scratch->active_edges != 0) {
@@ -186,8 +184,8 @@ void render_map_cell_mesh(void) {
                         while (scratch->scan.edges[loop_tmp].error >= 0) {
                             scratch->scan.edges[loop_tmp].x += scratch->scan.edges[loop_tmp].x_inc;
                             scratch->scan.edges[loop_tmp].error -= scratch->scan.edges[loop_tmp].error_dec;
-                            scratch->scan.edges[loop_tmp].height -= 0x40;
-                            if (scratch->scan.edges[loop_tmp].height <= 0) {
+                            scratch->scan.edges[loop_tmp].remaining_x -= 0x40;
+                            if (scratch->scan.edges[loop_tmp].remaining_x <= 0) {
                                 break;
                             }
                         }
@@ -220,7 +218,7 @@ void render_map_cell_mesh(void) {
                             MapVertex *vertex;
                             s32 vertex_xy;
 
-                            scratch->scan.cell_height = cells[scratch->scan.cell_index].value;
+                            scratch->scan.cell_height = cells[scratch->scan.cell_index].height;
                             face = map->cell_faces[cells[scratch->scan.cell_index].kind];
                             for (;;) {
                                 vertex_xy = scratch->scan.min_x.parts.x;
@@ -228,7 +226,7 @@ void render_map_cell_mesh(void) {
                                 vertex_value = face->vertex_indices[0];
                                 vertex_offset = face->uv3_flags.word;
                                 scratch->face_control.word = vertex_offset;
-                                vertex_value = vertices[vertex_value].xy;
+                                vertex_value = vertices[vertex_value].xy.word;
                                 /* BYTES: the height word is read back as a halfword at each vertex; a plain read differs. */
                                 vertex_offset = (u16)scratch->scan.cell_height;
                                 scratch->vtx.word = vertex_value;
@@ -236,7 +234,7 @@ void render_map_cell_mesh(void) {
                                 vertex_x = scratch->vtx.parts.x;
                                 vertex = (MapVertex *)(vertex_value * sizeof(MapVertex) + (s32)vertices);
                                 vertex_xy += vertex_x;
-                                vertex_value = vertex->z;
+                                vertex_value = (u16)vertex->z;
                                 vertex_xy &= 0xFFFF;
                                 vertex_value -= vertex_offset;
                                 scratch->scan.v[0].z = vertex_value;
@@ -251,12 +249,12 @@ void render_map_cell_mesh(void) {
 
                                 vertex_xy = scratch->scan.min_x.parts.x;
                                 vertex_offset = (u16)scratch->scan.cell_height;
-                                scratch->vtx.word = vertices[vertex_value].xy;
+                                scratch->vtx.word = vertices[vertex_value].xy.word;
                                 vertex_value = face->vertex_indices[1];
                                 vertex_x = scratch->vtx.parts.x;
                                 vertex = (MapVertex *)(vertex_value * sizeof(MapVertex) + (s32)vertices);
                                 vertex_xy += vertex_x;
-                                vertex_value = vertex->z;
+                                vertex_value = (u16)vertex->z;
                                 vertex_xy &= 0xFFFF;
                                 vertex_value -= vertex_offset;
                                 scratch->scan.v[1].z = vertex_value;
@@ -270,7 +268,7 @@ void render_map_cell_mesh(void) {
                                 scratch->scan.v[1].xy = vertex_xy;
 
                                 vertex_xy = scratch->scan.min_x.parts.x;
-                                scratch->vtx.word = vertices[vertex_value].xy;
+                                scratch->vtx.word = vertices[vertex_value].xy.word;
                                 vertex_offset = scratch->vtx.parts.y;
                                 vertex_xy += scratch->vtx.parts.x;
                                 vertex_xy &= 0xFFFF;
@@ -294,29 +292,32 @@ void render_map_cell_mesh(void) {
                                         normal_index = scratch->face_attr.parts.x;
                                         if (scratch->scan.last_normal != normal_index) {
                                             scratch->scan.last_normal = normal_index;
-                                            if (normals[normal_index].z >= 0) {
-                                                if (!(normals[normal_index].xy & 0x0FFF0FFF)) {
-                                                    scratch->scan.step.word = normals[normal_index].xy;
-                                                    if (scratch->scan.step.parts.x > 0) {
-                                                        scratch->scan.step.parts.x = 1;
-                                                    } else if (scratch->scan.step.parts.x < 0) {
-                                                        scratch->scan.step.parts.x = -1;
+                                            if (normals[normal_index].vz >= 0) {
+                                                /* The face looks straight along an axis: x and y are each 0 or a whole unit. */
+                                                /* BYTES: x and y of the normal are tested as one word; two member tests load two halfwords. */
+                                                if (!(*(s32 *)&normals[normal_index].vx & 0x0FFF0FFF)) {
+                                                    /* BYTES: x and y are copied as one word; two member stores copy two halfwords. */
+                                                    *(s32 *)&scratch->scan.step = *(s32 *)&normals[normal_index].vx;
+                                                    if (scratch->scan.step.x > 0) {
+                                                        scratch->scan.step.x = 1;
+                                                    } else if (scratch->scan.step.x < 0) {
+                                                        scratch->scan.step.x = -1;
                                                     }
-                                                    if (scratch->scan.step.parts.y > 0) {
-                                                        scratch->scan.step.parts.y = 1 << scratch->scan.x_shift;
-                                                    } else if (scratch->scan.step.parts.y < 0) {
-                                                        scratch->scan.step.parts.y = -(1 << scratch->scan.x_shift);
+                                                    if (scratch->scan.step.y > 0) {
+                                                        scratch->scan.step.y = 1 << scratch->scan.x_shift;
+                                                    } else if (scratch->scan.step.y < 0) {
+                                                        scratch->scan.step.y = -(1 << scratch->scan.x_shift);
                                                     }
 
-                                                    scratch->scan.neighbor_index = (scratch->scan.column + scratch->scan.step.parts.x) & scratch->scan.column_mask;
-                                                    scratch->scan.neighbor_index += (scratch->scan.row_base + scratch->scan.step.parts.y) & (scratch->scan.row_mask << scratch->scan.x_shift);
+                                                    scratch->scan.neighbor_index = (scratch->scan.column + scratch->scan.step.x) & scratch->scan.column_mask;
+                                                    scratch->scan.neighbor_index += (scratch->scan.row_base + scratch->scan.step.y) & (scratch->scan.row_mask << scratch->scan.x_shift);
                                                     neighbor_flags = cells[scratch->scan.neighbor_index].flags;
                                                     if (neighbor_flags & 1) {
                                                         scratch->scan.min_height = 0x7FFF;
                                                     } else if (neighbor_flags & 0x80) {
                                                         if (cells[scratch->scan.cell_index].flags & 0x80) {
                                                             if (!(scratch->face_control.parts.flags & 2)) {
-                                                                if (scratch->face_control.parts.kind != 1 || scratch->face_control.parts.flags >= 0) {
+                                                                if (scratch->face_control.parts.group_counts != 1 || scratch->face_control.parts.flags >= 0) {
                                                                     face++;
                                                                     scratch->scan.last_normal = 0xFFFF;
                                                                     continue;
@@ -330,7 +331,7 @@ void render_map_cell_mesh(void) {
                                                     } else if (neighbor_flags & TILE_CHECK_HEIGHT) {
                                                         scratch->scan.min_height = 0x7FFF;
                                                     } else {
-                                                        scratch->scan.min_height = -cells[scratch->scan.neighbor_index].value;
+                                                        scratch->scan.min_height = -cells[scratch->scan.neighbor_index].height;
                                                     }
                                                 } else {
                                                     scratch->scan.min_height = 0x7FFF;
@@ -348,26 +349,26 @@ void render_map_cell_mesh(void) {
                                             && ((s16) scratch->scan.v[2].z >= scratch->scan.min_height)
                                             && ((s16) scratch->scan.v[3].z >= scratch->scan.min_height)) {
                                             if (scratch->face_control.parts.flags >= 0) {
-                                                face += scratch->face_control.parts.kind & 0xF;
+                                                face += scratch->face_control.parts.group_counts & 0xF;
                                                 continue;
                                             }
                                         } else {
                                             scratch->vtx.word =
-                                                vertices[face->vertex_indices[3]].xy;
+                                                vertices[face->vertex_indices[3]].xy.word;
                                             scratch->scan.v[3].xy = ((scratch->scan.min_x.parts.x + scratch->vtx.parts.x) & 0xFFFF)
                                                 | ((scratch->scan.scan_y + (s16) scratch->vtx.parts.y) << 0x10);
                                             gte_ldv0(&scratch->scan.v[3]);
-                                            packet->uv0.w = face->uv_clut;
+                                            packet->uv0.word = face->uv_clut;
                                             gte_rtps_b();
-                                            packet->uv1.w = face->uv_page;
-                                            packet->uv2.h.uv = scratch->face_attr.parts.y;
-                                            packet->uv3.h.uv = scratch->face_control.parts.uv3;
+                                            packet->uv1.word = face->uv_page;
+                                            packet->uv2.halves.uv = scratch->face_attr.parts.y;
+                                            packet->uv3.halves.uv = scratch->face_control.parts.uv3;
                                             gte_stsxy(&packet->xy3.word);
                                             gte_stszotz(&scratch->scan.fourth_depth);
 
                                             scratch->scan.depth = (scratch->scan.depth + scratch->scan.depth * 2 + scratch->scan.fourth_depth) >> 2;
                                             if ((u32)scratch->scan.depth < 0x1BE) {
-                                                packet->tag.link.len = GPU_POLY_FT4_LENGTH;
+                                                packet->tag.len = GPU_POLY_FT4_LENGTH;
                                                 packet->color.word = scratch->scan.lit_color;
                                                 if (scratch->face_control.parts.flags & 1) {
                                                     packet->color.c.code |= GPU_CODE_SEMI_TRANS;
@@ -379,18 +380,18 @@ void render_map_cell_mesh(void) {
                                                         || ((s16) scratch->scan.v[1].z < scratch->view_height)
                                                         || ((s16) scratch->scan.v[2].z < scratch->view_height)
                                                         || ((s16) scratch->scan.v[3].z < scratch->view_height))) {
-                                                        packet->uv0.w =
+                                                        packet->uv0.word =
                                                             packet->xy1.word;
                                                         packet->xy1.word =
                                                             packet->xy2.word;
-                                                        packet->uv1.w =
+                                                        packet->uv1.word =
                                                             packet->xy3.word;
                                                         overlay_color = scratch->scan.flat_color;
-                                                        packet->tag.link.len = GPU_POLY_F4_LENGTH;
+                                                        packet->tag.len = GPU_POLY_F4_LENGTH;
                                                         packet->color.word = overlay_color;
                                                         addPrim(&scratch->scan.ordering_table[scratch->scan.depth], packet);
                                                         packet++;
-                                                        packet->tag.link.len = GPU_DRAW_TPAGE_LENGTH;
+                                                        packet->tag.len = GPU_DRAW_TPAGE_LENGTH;
 
                                                         packet->color.word = 0xE1000000 | (scratch->draw_mode & 0x9FF);
                                                     }
@@ -398,7 +399,7 @@ void render_map_cell_mesh(void) {
                                                 addPrim(&scratch->scan.ordering_table[scratch->scan.depth], packet);
                                                 packet++;
                                             } else if ((u32)scratch->scan.depth < 0x1DE) {
-                                                packet->tag.link.len = GPU_POLY_FT4_LENGTH;
+                                                packet->tag.len = GPU_POLY_FT4_LENGTH;
                                                 packet->color.word = scratch->scan.lit_color;
                                                 packet->color.c.code |= GPU_CODE_SEMI_TRANS;
                                                 addPrim(&scratch->scan.ordering_table[scratch->scan.depth], packet);
@@ -406,9 +407,9 @@ void render_map_cell_mesh(void) {
                                             } else {
                                                 break;
                                             }
-                                            if ((scratch->face_control.parts.kind & 0xF) == 1) {
+                                            if ((scratch->face_control.parts.group_counts & 0xF) == 1) {
                                                 if (scratch->face_control.parts.flags >= 0) {
-                                                    face += (scratch->face_control.parts.kind >> 4) + 1;
+                                                    face += (scratch->face_control.parts.group_counts >> 4) + 1;
                                                     continue;
                                                 }
                                             } else {
@@ -418,14 +419,14 @@ void render_map_cell_mesh(void) {
                                         }
                                     }
                                 } else {
-                                    if (normals[scratch->face_attr.parts.x].z < 0) {
-                                        if ((scratch->face_control.halves.kind_flags & 0x80FF) != 0x8001) {
+                                    if (normals[scratch->face_attr.parts.x].vz < 0) {
+                                        if ((scratch->face_control.halves.counts_flags & 0x80FF) != 0x8001) {
                                             face++;
                                             continue;
                                         }
                                     } else {
-                                        if ((scratch->face_control.parts.kind & 0xF0) || scratch->face_control.parts.flags >= 0) {
-                                            face += scratch->face_control.parts.kind & 0xF;
+                                        if ((scratch->face_control.parts.group_counts & 0xF0) || scratch->face_control.parts.flags >= 0) {
+                                            face += scratch->face_control.parts.group_counts & 0xF;
                                             continue;
                                         }
                                     }
@@ -433,7 +434,7 @@ void render_map_cell_mesh(void) {
                                 break;
                             }
 
-                            if (scratch->packet_end < packet) {
+                            if (scratch->packet_end < (u8 *)packet) {
                                 scene->draw_buffer->packetCursor = packet;
                                 return;
                             }

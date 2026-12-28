@@ -24,7 +24,7 @@
 
 
 /* Advances the actor's hop animation and finishes the action when its timer expires. */
-void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
+void update_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     u16 facing_aux;
     s32 y_offset;
@@ -35,9 +35,9 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
         if (body->tail.scratch.baloon.timer < 2) {
             break;
         }
-        SELECT_VIEW_FRAMES(sprite, baloon_hop_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, baloon_hop_frames, actor->creature.facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        actor->flags1C &= ~ACTOR_GROUNDED;
+        actor->creature.state_flags &= ~ACTOR_GROUNDED;
         body->tail.scratch.baloon.timer = HOP_FRAMES;
         body->action_data.height = 0;
         body->action_phase++;
@@ -61,23 +61,23 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
         if (body->tail.scratch.baloon.timer < 0) {
             body->height_offset.parts.high = -0x10;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            actor->flags1C |= ACTOR_GROUNDED;
+            actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;
         }
                         /* fallthrough */
     case ACTOR_HOP_LAND:
-        if (actor->flags1C & ACTOR_GROUNDED) {
+        if (actor->creature.state_flags & ACTOR_GROUNDED) {
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-            SELECT_VIEW_FRAMES(sprite, baloon_landing_direction_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, baloon_landing_direction_frames, actor->creature.facing);
             body->action_phase++;
         }
         break;
         break;
     case ACTOR_HOP_RECOVER:
         if (sprite->frameTable != baloon_default_frames) {
-            SELECT_VIEW_FRAMES(sprite, baloon_default_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, baloon_default_frames, actor->creature.facing);
             body->action_count = 0;
         }
         break;
@@ -94,15 +94,15 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
             g_dungeon_status.activity_counts.parts.pending_movement_count--;
         }
-        actor_flags = actor->flags1C;
+        actor_flags = actor->creature.state_flags;
         if (actor_flags & ACTOR_PLAYER_SIDE) {
-            if (actor->action_flags & ACTOR_ACTION_PENDING) {
-                actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            if (actor->creature.action_flags & ACTOR_ACTION_PENDING) {
+                actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
         } else {
             if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
                 if (actor_flags & ACTOR_PLAYER_AWARE) {
-                    actor->facing = get_rounded_facing_and_rounding_flag(
+                    actor->creature.facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_aux);
                 }

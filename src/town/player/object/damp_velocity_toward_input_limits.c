@@ -8,8 +8,8 @@
 #include "town/player/object.h"
 
 /*
- * For held input, reduces oversized X/Y components by sine/cosine steps scaled by 64 and clamps at
- * direction-dependent limits scaled by 128.
+ * For held input, reduces an oversized X or Y velocity that has the sign of the input: sine/cosine steps scaled by
+ * 64, down to limits scaled by 128.
  */
 void damp_velocity_toward_input_limits(ObjectPosition *motion) {
     s32 angle;

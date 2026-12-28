@@ -24,7 +24,8 @@ struct DroppedObjectMotionBody;
 
 #include "shared/dungeon_floor.h"
 
-/* Handles a target or active-slot update and decrements the shared count on completion. */
+/* Handles the item that turns everything on the floor into gold coins: starts its use by the player, hands it to a
+ * monster, or, when the use takes effect, converts every ground item. */
 s32 convert_ground_items_to_gold(ActorRecord *target, DungeonItemEntry *action, s16 action_type,
     struct DroppedObjectMotionBody *action_param)
 {
@@ -36,7 +37,7 @@ s32 convert_ground_items_to_gold(ActorRecord *target, DungeonItemEntry *action, 
         return resolve_item_attack(action, action_param);
     }
 
-    if (target == dungeon_actor_ring_anchor) {
+    if (target == dungeon_player_actor) {
         ((PlayerRecord *)target)->pending_item_action = action;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
@@ -49,18 +50,18 @@ s32 convert_ground_items_to_gold(ActorRecord *target, DungeonItemEntry *action, 
         cursor = expand_text_control_codes(ground_item_to_gold_middle_text, cursor);
         cursor = append_entity_display_text(target, cursor);
         cursor = expand_text_control_codes(ground_item_to_gold_period, cursor);
-        cursor = write_status_prefix_bytes(cursor);
+        cursor = append_sixteen_frame_wait(cursor);
         clear_byte_and_advance(cursor);
         display_text_with_fullwidth_adjustment(buffer);
 
-        if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & FEED_GAIN_MASK, action) == 0) {
+        if (feed_actor_restore_mp(target, species_feed_gains[target->creature.species] & FEED_GAIN_MASK, action) == 0) {
             place_actor_item(target, action);
             return 1;
         }
     } else {
         create_fullscreen_fade(1, 8);
         play_sound_if_enabled(0x80F);
-        for (slot_index = 0; slot_index < 0x40; slot_index++) {
+        for (slot_index = 0; slot_index < GROUND_ITEM_COUNT; slot_index++) {
             if (dungeon_ground_items[slot_index].kind != 0) {
                 dungeon_ground_items[slot_index].kind = ITEM_KIND_COIN;
                 dungeon_ground_items[slot_index].subtype = ITEM_GOLD_COIN;

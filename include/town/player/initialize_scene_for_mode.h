@@ -27,13 +27,13 @@ struct ObjectPosition;
 
 
 void initialize_scene_for_mode(void);
-void synchronize_mode_and_pending_callback(void);
-void initialize_global_scene_record(void);
+void sync_player_swimsuit_sprite_and_run_init(void);
+void set_player_reset_frames(void);
 void plt_init_sleep_set(void);
 void initialize_scene_render_state(void);
 void initialize_scene_render_object(void);
 s32 to_camera_zero_00(void);
-void clear_record_state_or_update(struct ObjectPosition *position);
+void center_camera_angle_by_player_y(struct ObjectPosition *position);
 #include "town/player.h"
 
 #include "engine/object.h"

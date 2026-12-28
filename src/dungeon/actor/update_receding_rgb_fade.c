@@ -3,8 +3,8 @@
 #include "shared/object_flags.h"
 #include "dungeon/monster/ghosh.h"
 
-/* Move the fade effect backward by two units while updating its scaled colors. */
-void update_receding_scaled_rgb_fade(GhoshTrailFade *fade, struct ObjectPosition *position) {
+/* Raises the trail copy by two units and fades its color over the remaining steps, then removes it. */
+void update_rising_trail_rgb_fade(GhoshTrailFade *fade, struct ObjectPosition *position) {
     s16 steps_left;
 
     position->z.v -= WORLD_UNITS(2);

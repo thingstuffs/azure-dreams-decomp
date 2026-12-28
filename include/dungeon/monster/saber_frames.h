@@ -4,16 +4,12 @@
 
 #include "common.h"
 
-extern u8 saber_frame_set_10[ ];
+extern u8 saber_hurt_direction_frames[ ];
 extern u8 saber_frame_set_11[];
-extern u8 saber_frame_set_2[];
+extern u8 saber_spell_direction_frames[];
 
 extern u8 saber_frame_set[ ];
 
-extern u8 saber_frame_set_3[];
-extern u8 saber_frame_set_5[];
 extern u8 saber_frame_set_9[];
-extern u8 saber_frame_set_7[];
-extern u8 saber_frame_set_8[];
 
 #endif

@@ -15,10 +15,17 @@ typedef struct PackedQuadVertex {
 
 typedef UnsignedPair16 SpriteScratchScreenPoint;
 
+/* A projected corner. */
+typedef union SpriteLinkedCorner {
+    s32 word; /* UNION: RotTransPers writes both halves at once; the ring and a facing test use the word, the quad builders read x and y */
+    SpriteScratchScreenPoint point;
+} SpriteLinkedCorner;
+
 /* A corner as a GTE vector, with x and y also as one word.
  * UNION: update_rotating_effect_fade adds the three halfwords to a position; draw_transformed_sprite_parts moves x and y
  * into its packet as one word; build_elliptical_triangle_fan writes x and y and copies them as one word;
- * transform_shade_and_queue_model_quads copies x and y of a model's vertex as one word and gives RotAverage4 the vector. */
+ * transform_shade_and_queue_model_quads copies x and y of a model's vertex as one word and gives RotAverage4 the vector;
+ * render_three_by_three_terrain_grid clears x and y as one word and gives RotTransPers and RotAverageNclip4 the vectors. */
 typedef union RotatedCorner {
     SVECTOR vector;
     PackedQuadVertex packed;
@@ -43,19 +50,19 @@ typedef struct SpriteQuadScratch {
     /* 0x028 */ SVECTOR rotation; /* RotMatrix angles; RotTransPers input position in transform_mesh_and_append_draw_packets */
     /* 0x030 */ VECTOR input; /* camera angles, then the ScaleMatrix scale */
     /* 0x040 */ VECTOR translation;
-    /* 0x050 */ MATRIX matrix_50; /* composed matrix set into the GTE in most renderers; RotMatrix output in three */
+    /* 0x050 */ MATRIX matrix_50; /* composed matrix set into the GTE in most renderers, and RotMatrix writes it directly in several */
     /* 0x070 */ SVECTOR vertices[4]; /* RotTransPers4/RotAverage4 inputs */
     /* 0x090 */ s32 depth_cue;
     /* 0x094 */ s32 gte_flag;
     /* 0x098 */ RotatedCorner rotated[4]; /* rotated corners of the rotating quads; projected parts in draw_transformed_sprite_parts; [0] holds RotMatrix angles in the sprite quad builders */
-    /* 0x0B8 */ SpriteScratchScreenPoint screen_origin;
+    /* 0x0B8 */ SpriteLinkedCorner screen_origin;
     /* 0x0BC */ u8 pad_BC[4];
     /* 0x0C0 */ s32 sort_depth;
     /* 0x0C4 */ s32 second_depth; /* second vertex depth in transform_mesh_and_append_draw_packets; depth base in render_three_by_three_terrain_grid */
     /* 0x0C8 */ s32 third_depth;
     /* 0x0CC */ s32 depth_offset;
     /* 0x0D0 */ MATRIX matrix_D0; /* RotMatrix output in most renderers; composed matrix set into the GTE in three */
-    /* 0x0F0 */ SpriteScratchScreenPoint projected_vertices[4];
+    /* 0x0F0 */ SpriteLinkedCorner projected_vertices[4]; /* RotTransPers4 outputs */
     /* 0x100 */ SVECTOR angles; /* RotMatrix input */
     /* 0x108 */ u16 extent_x;
     /* 0x10A */ u16 extent_y;
@@ -85,16 +92,9 @@ typedef union SpriteLinkedMatrix {
 } SpriteLinkedMatrix;
 
 typedef struct SpriteLinkedScreenPoint {
-    u16 x;
-    u16 y;
+    SpriteLinkedCorner corner;
     u32 pad;
 } SpriteLinkedScreenPoint;
-
-/* A projected corner. */
-typedef union SpriteLinkedCorner {
-    s32 word; /* UNION: RotTransPers writes both halves at once; the ring builder keeps and tests the word, the quad builders read x and y */
-    SpriteScratchScreenPoint point;
-} SpriteLinkedCorner;
 
 /* The linked renderer's scratch slots are displaced by four bytes from the
  * other quad renderers: vertices begin at +0x74 and projected XY at +0x9C. The town menu and map
@@ -111,21 +111,21 @@ typedef struct SpriteLinkedScratch {
     /* 0x024 */ u32 *ordering_table;
     /* 0x028 */ u16 context_flags;
     /* 0x02A */ u8 pad_02A[2];
-    /* 0x02C */ SVECTOR work_vector; /* RotMatrix angles in animate_spinning_shrinking_object; RotTransSV position in render_shaded_object_primitive */
-    /* 0x034 */ VECTOR input; /* ScaleMatrix scale */
+    /* 0x02C */ SVECTOR work_vector; /* RotMatrix angles in animate_spinning_shrinking_object; RotTransSV position in update_door_projection_sprite */
+    /* 0x034 */ VECTOR scale; /* ScaleMatrix scale */
     /* 0x044 */ VECTOR translation;
     /* 0x054 */ SpriteLinkedMatrix matrix;
     /* 0x074 */ SVECTOR vertices[4]; /* RotTransPers4 inputs */
     /* 0x094 */ s32 depth_cue;
     /* 0x098 */ s32 gte_flag;
     /* 0x09C */ SpriteLinkedScreenPoint projected_vertices[4];
-    /* 0x0BC */ SpriteScratchScreenPoint screen_origin;
+    /* 0x0BC */ SpriteLinkedCorner screen_origin;
     /* 0x0C0 */ u8 pad_0C0[4];
     /* 0x0C4 */ s32 ordering_depth;
     /* 0x0C8 */ MATRIX work_matrix;
     /* 0x0E8 */ SpriteLinkedCorner screen[4]; /* RotTransPers4 outputs of the menu and map builders; in the ring builder the inner and middle point of this step, then of the step before */
     /* 0x0F8 */ SVECTOR work_angles; /* RotMatrix angles for work_matrix in draw_sprites_with_dimmed_copies */
-    /* 0x100 */ SVECTOR angles;
+    /* 0x100 */ SVECTOR sprite_offset;
     /* 0x108 */ u8 pad_108[0xC];
     /* 0x114 */ SpriteColor ring_color; /* from here on only the town ring builder: this step and the step before */
     /* 0x118 */ SpriteColor previous_ring_color;

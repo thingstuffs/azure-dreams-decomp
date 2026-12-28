@@ -76,7 +76,7 @@ def main(argv=None):
         files = [base] if base.is_file() else sorted(base.rglob('*.c'))
         for path in files:
             rel = str(path.relative_to(root))
-            if rel in skip or rel.startswith('src/slus/'):
+            if rel in skip:
                 continue
             text = path.read_text(errors='surrogateescape')
             hits = dead_in(text, only)

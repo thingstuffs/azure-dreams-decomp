@@ -13,7 +13,7 @@
 #include "town/shop/object.h"
 #include "town/shop/state.h"
 
-s32 load_storage_display_resource(ShopFirstCallbackObject *status, s32 resource) {
+s32 allocate_monster_status_parts(ShopFirstCallbackObject *status, s32 resource) {
     s32 success = 0;
     ItemMenuPart **parts = rebuild_pointer_pool(status->allocations, resource, 12);
     status->parts = parts;

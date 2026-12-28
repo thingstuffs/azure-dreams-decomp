@@ -13,16 +13,16 @@
 #include "town/data.h"
 #include "script_symbols.h"
 
-/* Builds the casino display: the betting model and three payout digits under
- * one display root, then saves the palette row the digits recolour. */
+/* Builds the wheel of fortune: its controller, the wheel and the three fields to bet on, then backs up a palette
+ * row. Returns 0. */
 s32 initialize_casino_minigame(void)
 {
-    TownEffect *display = 0;
+    BettingGame *display = 0;
     RECT rect = { 112, 449, 48, 1 };
     const u8 *interaction_script = casino_empty_interaction_script;
     ObjectNodeHeader *node;
-    SpinPhaseWork *main;
-    MinigameTransitionObject *digit;
+    BettingWheel *main;
+    BettingPanel *digit;
     ObjectPosition *position;
     LitMeshSprite *mesh;
     s32 index;
@@ -35,20 +35,20 @@ s32 initialize_casino_minigame(void)
     node = allocate_flagged_object_node(NODE_SPRITE);
     if (node != 0) {
         display = NODE_BODY(node);
-        node->update_callback = update_betting_effect;
+        node->update_callback = update_wheel_betting_round;
     }
 
     node = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null display pointer
      * here; the low 64 KB is mapped on the console, so the store does not fault. */
-    display->child = node;
+    display->center = node;
     if (node != 0) {
         main = NODE_BODY(node);
         register_node(node, draw_linked_lit_meshes);
         position = node->position;
         mesh = (LitMeshSprite *)node->sprite;
-        node->update_callback = update_effect_position_spin_phases;
-        main->owner = display;
+        node->update_callback = update_casino_wheel;
+        main->game = display;
         mesh->scale[0] = ONE;
         mesh->scale[1] = ONE;
         mesh->scale[2] = ONE;
@@ -74,13 +74,13 @@ s32 initialize_casino_minigame(void)
 
     for (index = 2; index >= 0; index--) {
         node = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
-        display->digit_nodes[index] = node;
+        display->panels[index] = node;
         if (node != 0) {
             register_node(node, draw_linked_lit_meshes);
             digit = NODE_BODY(node);
             position = node->position;
-            node->update_callback = update_minigame_transition;
-            digit->owner = display;
+            node->update_callback = update_wheel_bet_field;
+            digit->game = display;
             digit->index = index;
             mesh = (LitMeshSprite *)node->sprite;
             mesh->clut = 0;

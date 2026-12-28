@@ -21,7 +21,7 @@ typedef struct FixedInteractionEffectBody {
     /* 0x4C */ u8 pad_4C[0x1C];
     /* 0x68 */ s16 state;
     /* 0x6A */ u8 pad_6A[2];
-    /* 0x6C */ s16 counter;
+    /* 0x6C */ s16 ticks_left;
 } FixedInteractionEffectBody;
 
 /* advance_actor_state_nearby_activation.c */
@@ -29,17 +29,17 @@ struct TownObjectRecord;
 void advance_actor_state_nearby_activation(struct TownObjectRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 /* advance_interaction_state_animating_cursor.c */
-void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self, struct ObjectPosition *position, struct LitMeshSprite *cursor_data);
+void update_turning_mesh_and_swap_picture(FixedInteractionEffectBody *self, struct ObjectPosition *position, struct LitMeshSprite *cursor_data);
 
 /* process_slot_machine_state.c */
 void process_slot_machine_state(struct SlotMachineBody *state, struct ObjectPosition *position);
 
 struct TextGlyphBody;
 /* retire_text_when_linked_removed.c */
-void retire_text_when_linked_removed(struct TextGlyphBody *record);
+void remove_race_track_menu_text_on_close(struct TextGlyphBody *record);
 
 /* retire_tile_when_linked_removed.c */
-void retire_tile_when_linked_removed(struct MenuLineBody *tile);
+void remove_race_track_menu_tile_on_close(struct MenuLineBody *tile);
 
 /* retire_line_effect_on_linked_phase.c */
 struct TownCollectionLine;
@@ -64,7 +64,7 @@ void toggle_gym_sprite_by_scene_phase(struct GymPhaseSpriteBody *body, struct Ob
 void update_tile_row_position(struct MenuLineBody *tile);
 
 /* update_object_state_and_size.c */
-void update_object_state_and_size(MenuLineBody *tile);
+void update_race_track_marker(MenuLineBody *tile);
 
 extern s16 slot_machine_symbol_payouts[16];
 /* Active node update receives the body, motion record and sprite. */

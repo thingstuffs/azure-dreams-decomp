@@ -8,7 +8,7 @@
 
 
 
-/* Store a value and its converted result in the selected state slot. */
+/* Store the matching file count and the remaining 8K block count of the selected card channel. */
 void card_boot_refresh_directory_summary(void) {
     s32 state_index;
     s32 source_value;

@@ -14,7 +14,8 @@
 
 
 
-/* Initializes the object with default data and updates its associated state. */
+/* Sets up a semi-transparent prop object: its interaction script, three animation sources, collider and starting
+ * sprite. */
 void init_default_sprite_object(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite)
 {
     sprite->flags |= SPRITE_SHADE_TEXTURE | SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;

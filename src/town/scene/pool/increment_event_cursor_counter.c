@@ -8,7 +8,7 @@
 
 
 
-/* Increment the byte counter in the record at offset 0x68. */
+/* Add one to the event countdown in the town's event cursor entry. */
 void increment_event_cursor_counter(void) {
     TownProgressEntry *counter_record;
 

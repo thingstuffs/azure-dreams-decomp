@@ -3,7 +3,7 @@
 #include "town/scene.h"
 #include "town/player/state.h"
 
-/* Process 0xFB7 and 0xFB8, then return whether the 0xFC0 check succeeds. */
+/* Clear F_hos_first_cheriru and F_hos_first_hush, then return whether Fr_cheriru_scene03 is set. */
 s32 reset_hospital_flags_and_check_scene03(void) {
     clear_script_flag_bit(F_hos_first_cheriru);
     clear_script_flag_bit(F_hos_first_hush);

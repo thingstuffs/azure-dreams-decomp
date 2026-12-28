@@ -28,10 +28,6 @@ void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *positi
     u32 flipped_width;
     u32 depth;
     u32 ot_depth;
-    u8 part_u;
-    u8 part_v;
-    u8 part_width;
-    u8 part_height;
     u8 scaled_right_u;
     u8 scaled_bottom_v;
     u8 flipped_right_u;
@@ -65,7 +61,7 @@ void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *positi
     scratch->position.vy = position->y.w.i;
     scratch->position.vz = position->z.w.i;
     packet = (POLY_GT4 *)render_root->packetCursor;
-    scratch->sort_depth = RotTransPers(&scratch->position, (s32 *)&scratch->screen_origin, &scratch->depth_cue, &scratch->gte_flag);
+    scratch->sort_depth = RotTransPers(&scratch->position, &scratch->screen_origin.word, &scratch->depth_cue, &scratch->gte_flag);
     sprite->flags |= SPRITE_OFFSCREEN;
     depth = scratch->sort_depth;
     projection_matrix = &sprite_projection_matrix;
@@ -75,8 +71,8 @@ void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *positi
     if (ot_depth < 0x1D6U) {
         PushMatrix();
         angles = &scratch->angles;
-        scratch->screen_origin.x -= 0xA0;
-        scratch->screen_origin.y -= 0x78;
+        scratch->screen_origin.point.x -= 0xA0;
+        scratch->screen_origin.point.y -= 0x78;
         camera_rot_x = render_state->view.camera_rotation.parts.camera_rotation_x;
         camera_rot_y = render_state->view.camera_rotation.parts.camera_rotation_y;
         camera_rot_z = render_state->view.camera_rotation.parts.viewAngle;
@@ -109,19 +105,15 @@ void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *positi
         scratch->sprite_flags = sprite->flags;
         for (;;) {
             if (!(part->flags & SPRITE_PART_CALLBACK)) {
-                part_u = part->data.texture.u0;
-                scratch->uv_u_start = part_u;
-                part_width = part->data.texture.width;
-                scratch->uv_u_extent = part_width;
-                if (((part_u + part_width) >= 0x100) || (sprite->angle_z != 0)) {
-                    scratch->uv_u_extent = part_width - 1;
+                scratch->uv_u_start = part->data.texture.u0;
+                scratch->uv_u_extent = part->data.texture.width;
+                if (scratch->uv_u_start + scratch->uv_u_extent >= 0x100 || sprite->angle_z != 0) {
+                    scratch->uv_u_extent--;
                 }
-                part_v = part->data.texture.v0;
-                scratch->uv_v_start = part_v;
-                part_height = part->data.texture.height;
-                scratch->uv_v_extent = part_height;
-                if (((part_v + part_height) >= 0x100) || (sprite->angle_z != 0)) {
-                    scratch->uv_v_extent = part_height - 1;
+                scratch->uv_v_start = part->data.texture.v0;
+                scratch->uv_v_extent = part->data.texture.height;
+                if (scratch->uv_v_start + scratch->uv_v_extent >= 0x100 || sprite->angle_z != 0) {
+                    scratch->uv_v_extent--;
                 }
                 if ((part->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_X) {
                     flipped_left_x = (0 - part->offset_x) - scratch->extent_x;
@@ -163,17 +155,17 @@ void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *positi
                     scratch->vertices[2].vy = edge_y;
                 }
                 RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
-                    (s32 *)&scratch->projected_vertices[0], (s32 *)&scratch->projected_vertices[1],
-                    (s32 *)&scratch->projected_vertices[2], (s32 *)&scratch->projected_vertices[3],
+                    &scratch->projected_vertices[0].word, &scratch->projected_vertices[1].word,
+                    &scratch->projected_vertices[2].word, &scratch->projected_vertices[3].word,
                     &scratch->depth_cue, &scratch->gte_flag);
-                packet->x0 = scratch->projected_vertices[0].x + scratch->screen_origin.x;
-                packet->y0 = scratch->projected_vertices[0].y + scratch->screen_origin.y;
-                packet->x1 = scratch->projected_vertices[1].x + scratch->screen_origin.x;
-                packet->y1 = scratch->projected_vertices[1].y + scratch->screen_origin.y;
-                packet->x2 = scratch->projected_vertices[2].x + scratch->screen_origin.x;
-                packet->y2 = scratch->projected_vertices[2].y + scratch->screen_origin.y;
-                packet->x3 = scratch->projected_vertices[3].x + scratch->screen_origin.x;
-                packet->y3 = scratch->projected_vertices[3].y + scratch->screen_origin.y;
+                packet->x0 = scratch->projected_vertices[0].point.x + scratch->screen_origin.point.x;
+                packet->y0 = scratch->projected_vertices[0].point.y + scratch->screen_origin.point.y;
+                packet->x1 = scratch->projected_vertices[1].point.x + scratch->screen_origin.point.x;
+                packet->y1 = scratch->projected_vertices[1].point.y + scratch->screen_origin.point.y;
+                packet->x2 = scratch->projected_vertices[2].point.x + scratch->screen_origin.point.x;
+                packet->y2 = scratch->projected_vertices[2].point.y + scratch->screen_origin.point.y;
+                packet->x3 = scratch->projected_vertices[3].point.x + scratch->screen_origin.point.x;
+                packet->y3 = scratch->projected_vertices[3].point.y + scratch->screen_origin.point.y;
                 if (SPRITE_ON_SCREEN(packet->x0, packet->y0)
                     | SPRITE_ON_SCREEN(packet->x1, packet->y1)
                     | SPRITE_ON_SCREEN(packet->x2, packet->y2)

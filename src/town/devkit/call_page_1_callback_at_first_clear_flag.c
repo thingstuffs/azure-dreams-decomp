@@ -10,12 +10,12 @@ s32 call_page_1_callback_at_first_clear_flag(void)
     EntryConditionCallbacks callbacks;
     s32 choice_index;
 
-    table = &devkit_first_failure_conditions;
+    table = &page_1_flag_branch_table;
     test_values = table->tests;
     callbacks = table->branches;
     choice_index = 0;
-    while (test_values.value[choice_index] != 0) {
-        if (test_indexed_flag(test_values.value[choice_index]) == 0) {
+    while (test_values.flag_ids[choice_index] != 0) {
+        if (test_indexed_flag(test_values.flag_ids[choice_index]) == 0) {
             break;
         }
         choice_index++;

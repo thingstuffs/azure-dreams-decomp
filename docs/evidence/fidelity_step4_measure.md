@@ -18,7 +18,8 @@ Measured at HEAD 559b8f5a (maspsx and tools/build unchanged since ca253080; re-c
   their pins, `town/func_8032F794` and `slus/w_800423C0` are pin-free). 6 of the 10 are `recipe-switch` trades (the
   pinned text is exact at the target too), 4 are `coherence` trades.
 - **Rule 2 (pinned text exact at an evidenced recipe): 7 rows** - the 6 above plus `slus/w_8005A1D0`, already landed
-  at cdk (ca253080; exact at 2.8.1 as well; not staged).
+  at cdk (ca253080; exact at 2.8.1 as well; not staged). This is the measurement of 24 September, on the text and
+  the tools of that day. The present C, `release_sound_ram_block`, is not exact at 2.8.1: two words differ.
 - **Genuine-ASPSX small-data model (step-3 decision 3), slus only: 6 more rows become exact** that cannot pass the
   SLUS gate today: `slus/w_8003D92C` (5 -> 0 pins, the sceptic's text), `slus/w_8003FAD4` (3 -> 0), `slus/w_80041588`
   (3 -> 3, externs respelled), `slus/w_80041AB0`, `slus/w_80043CD0` and `slus/w_8004AB7C` (pin-free, maspsx-dependent:

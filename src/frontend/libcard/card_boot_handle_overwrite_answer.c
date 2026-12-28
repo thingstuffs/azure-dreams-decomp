@@ -4,7 +4,7 @@
 #include "frontend/libcard/interfaces.h"
 #include "frontend/libcard.h"
 
-/* Placed copy of card_boot_enter_copying_progress. */
+/* Placed copy of enter_card_write_progress. */
 
 
 /* Selects card_boot_update_save_slot_menu_input when the state field is nonzero or enters copying progress. */

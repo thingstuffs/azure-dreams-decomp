@@ -4,8 +4,8 @@
 #include "frontend/card/server_imports.h"
 
 /*
- * Devkit-server build of card_boot_initialize_slot_window: the same three steps on the server's smaller slot
- * record (frame block at +0x1C8, primary display block at +0x1A0, position words at +0x1B0).
+ * Devkit version of card_boot_initialize_slot_window: stores the slot index and owner, builds the frame and lays out
+ * the slot's entries.
  */
 void card_dev_initialize_slot_window(CardDevMenu10 *window, struct ObjectNodeHeader *owner, s32 slot_index)
 {

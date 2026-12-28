@@ -20,7 +20,7 @@ struct SpriteFrameState;
 struct SceneCollider;
 
 
-struct ObjectNodeHeader *create_animated_menu_ring(ObjectPosition *origin);
+struct ObjectNodeHeader *create_fading_ring(ObjectPosition *origin);
 struct TownPlayerRecord;
 #include "engine/node.h"
 
@@ -29,8 +29,6 @@ struct TownPlayerRecord;
 void func_80042640(void *obj, s16 monsterId);
 
 #include "town/data.h"
-
-/* Shared import declarations; data casts preserve each measured view. */
 
 #include "town/shop/position.h"
 #include "slus.h"

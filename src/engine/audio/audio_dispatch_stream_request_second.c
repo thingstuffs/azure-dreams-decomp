@@ -13,7 +13,7 @@ void drain_audio_commands_and_service_channels(void) {
     s32 command;
     s32 command_type;
 
-    audio_stream_request_count[0] += 1;
+    audio_queue_drain_count[0] += 1;
     while (1) {
         command = pop_audio_queue();
         command_code = command & 0xFFFF;
@@ -35,7 +35,7 @@ void drain_audio_commands_and_service_channels(void) {
         case 0x700:
         case 0x800:
         case 0x600:
-            decode_audio_selector(command & 0xFFFF);
+            start_or_stop_effect_voices(command & 0xFFFF);
             break;
         }
     }

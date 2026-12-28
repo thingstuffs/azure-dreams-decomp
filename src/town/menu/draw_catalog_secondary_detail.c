@@ -9,7 +9,7 @@
 
 #include "sdk/libgpu_types.h"
 
-/* Clear display regions and draw the selected entry images and numbered label. */
+/* Clear the second detail panel and draw there the previous entry's heading, habitat, detail texts and number. */
 void draw_catalog_secondary_detail(CatalogDisplay *display)
 {
     RECT clear_rect;
@@ -39,19 +39,19 @@ void draw_catalog_secondary_detail(CatalogDisplay *display)
     ClearImage(&clear_rect, 0, 0, 0);
 
     entry_index = display->previous_entry;
-    draw_cached_catalog_text(catalog_glyphs[entry_index].image, 0x1C0, 0x90);
+    draw_cached_catalog_text(catalog_glyphs[entry_index].label_text, 0x1C0, 0x90);
     draw_vram_glyph_text(catalog_habitat_label, 0x1C7, 0xC0);
 
     entry_index = display->previous_entry;
-    draw_vram_glyph_text(*catalog_glyphs[entry_index].image_ref,
+    draw_vram_glyph_text(*catalog_glyphs[entry_index].habitat_text_ref,
                   0x1CF - catalog_glyphs[entry_index].label_width, 0xD0);
 
     entry_index = display->previous_entry;
     pos = 0;
-    if (catalog_detail_images[entry_index].count != 0) {
-        image_lists = catalog_detail_images;
+    if (catalog_detail_texts[entry_index].count != 0) {
+        image_lists = catalog_detail_texts;
         do {
-            draw_vram_glyph_text(image_lists[entry_index].images[pos], 0x2C0, pos * 0x10);
+            draw_vram_glyph_text(image_lists[entry_index].text_lines[pos], 0x2C0, pos * 0x10);
             if ((pos & 1) || (pos < (image_lists[display->previous_entry].count - 1))) {
                 DrawSync(0);
             }

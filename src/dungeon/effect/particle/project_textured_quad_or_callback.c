@@ -54,7 +54,7 @@ void apply_water_protect_status(ActorRecord *entity, s32 direction, ActorRecord 
     void *message_start;
     void *message_end;
 
-    if (try_trigger_target_record_effect(entity, ACTOR_ELEMENT_WATER, caster) == 0) {
+    if (try_reflect_spell_with_mirror(entity, ACTOR_ELEMENT_WATER, caster) == 0) {
         /*
          * BUG: set_or_clear_actor_status_slot returns a slot index (0..3), or -1 on
          * failure. Testing it as nonzero misreports slot 0 as failure and -1 as success.
@@ -64,11 +64,11 @@ void apply_water_protect_status(ActorRecord *entity, s32 direction, ActorRecord 
         if (set_or_clear_actor_status_slot(
                 entity, STATUS_WATER_PROTECT,
                 ((get_random_scaled_value(direction & 0xFF) + 4) << 24) >> 24) << 16) {
-            if (entity->flags14 & ACTOR_PARTY_MEMBER) {
-                adjust_source_value_and_finalize(entity, water_protect_text);
+            if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
+                display_message_after_actor_name(entity, water_protect_text);
                 return;
             }
-        } else if (entity->flags14 & ACTOR_PARTY_MEMBER) {
+        } else if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
             message_end = get_unused_text_buffer();
             message_start = message_end;
             message_end = expand_text_control_codes(no_effect_target_prefix, message_end);
@@ -141,17 +141,17 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
 
         depth_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
                               &scratch->vertices[2], &scratch->vertices[3],
-                              (s32 *)&packet->x0, (s32 *)&packet->x1,
-                              (s32 *)&packet->x2, (s32 *)&packet->x3,
+                              &packet->xy0.word, &packet->xy1.word,
+                              &packet->xy2.word, &packet->xy3.word,
                               &scratch->depth_cue, &scratch->gte_flag) - depth_bias - 6;
         scratch->ot_index = depth_index;
 
         if ((u32)depth_index < GPU_ORDER_DEPTH_COUNT) {
             if (
-                SPRITE_ON_SCREEN(packet->x0, packet->y0) |
-                SPRITE_ON_SCREEN(packet->x1, packet->y1) |
-                SPRITE_ON_SCREEN(packet->x2, packet->y2) |
-                SPRITE_ON_SCREEN(packet->x3, packet->y3)
+                SPRITE_ON_SCREEN(packet->xy0.parts.x, packet->xy0.parts.y) |
+                SPRITE_ON_SCREEN(packet->xy1.parts.x, packet->xy1.parts.y) |
+                SPRITE_ON_SCREEN(packet->xy2.parts.x, packet->xy2.parts.y) |
+                SPRITE_ON_SCREEN(packet->xy3.parts.x, packet->xy3.parts.y)
                 ) {
                 setlen(packet, GPU_POLY_FT4_LENGTH);
                 packet->color.c.code = GPU_POLY_FT4;
@@ -198,11 +198,11 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
                 packet->tex3.halves.uv = scratch->uv_v_extent +
                                            scratch->uv_u_extent;
 
-                if (packet->x0 > packet->x3) {
+                if (packet->xy0.parts.x > packet->xy3.parts.x) {
                     packet->tex1.bytes.u--;
                     packet->tex3.bytes.u--;
                 }
-                if (packet->y0 > packet->y3) {
+                if (packet->xy0.parts.y > packet->xy3.parts.y) {
                     packet->tex2.bytes.v--;
                     packet->tex3.bytes.v--;
                 }
@@ -270,7 +270,6 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
     s32 depth_index;
     s32 clut;
     s32 tpage;
-    s32 uv_end;
     s32 clut_override;
     s32 tpage_override;
     s32 material_flags;
@@ -323,8 +322,8 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
                 longitude_offset = mesh->longitude_offset;
                 next_longitude = ((column + 1) << 0xC) / column_count;
                 longitude += longitude_offset;
-                latitude = latitude_offset + 0x400;
-                next_latitude = next_latitude_offset + 0x400;
+                latitude = latitude_offset + ANGLE_QUARTER_TURN;
+                next_latitude = next_latitude_offset + ANGLE_QUARTER_TURN;
                 if (longitude >= 0x1001) {
                     longitude -= 0x1000;
                 }
@@ -390,15 +389,13 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
 
                         sprite->flags &= ~SPRITE_OFFSCREEN;
                         SetPolyFT4(quad);
-                        uv_end = scratch->uv_u_extent + scratch->uv_u_start;
-                        scratch->uv_u_extent = uv_end;
-                        if (uv_end & 0x100) {
-                            scratch->uv_u_extent = uv_end - 1;
+                        scratch->uv_u_extent += scratch->uv_u_start;
+                        if (scratch->uv_u_extent & 0x100) {
+                            scratch->uv_u_extent--;
                         }
-                        uv_end = scratch->uv_v_extent + scratch->uv_v_start;
-                        scratch->uv_v_extent = uv_end;
-                        if (uv_end & 0x100) {
-                            scratch->uv_v_extent = uv_end - 1;
+                        scratch->uv_v_extent += scratch->uv_v_start;
+                        if (scratch->uv_v_extent & 0x100) {
+                            scratch->uv_v_extent--;
                         }
                         scratch->uv_v_start = scratch->uv_v_start << 8;
                         scratch->uv_v_extent = scratch->uv_v_extent << 8;
@@ -469,7 +466,7 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
 /* Draw the record and then every record chained through each header's chain_next link (the record
  * follows its node header); each node supplies the position and sprite pointers for its record.
  * The chain ends at a null link. */
-s32 draw_chained_object_records(TexturedSparkSphereBody *mesh, ObjectPosition *position, SpriteFrameState *sprite) {
+s32 draw_chained_sphere_meshes(TexturedSparkSphereBody *mesh, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *node;
 
     for (;;) {
@@ -485,8 +482,8 @@ s32 draw_chained_object_records(TexturedSparkSphereBody *mesh, ObjectPosition *p
 }
 
 
-/* Projects a colored point and links its drawing packets into the ordering table. */
-s32 project_colored_point(TerrainSeekingPointBody *render_data, ObjectPosition *position)
+/* Draws a chain of points as translucent additive dots, their color scaled by the intensity. */
+s32 project_colored_point(TerrainSeekingPointBody *render_data, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
     GpuContext **context_slot;
     SpriteQuadScratch *scratch;
@@ -545,7 +542,7 @@ s32 project_colored_point(TerrainSeekingPointBody *render_data, ObjectPosition *
     return 0;
 }
 
-/* Adjust height conditionally and set flags when the countdown reaches zero or below. */
+/* Moves a fading point by its Z velocity while it is above the ground, and removes it once faded out. */
 void advance_point_effect_toward_terrain(TerrainSeekingPointBody *body, ObjectPosition *position)
 {
     sphere_particle_effect_updated = 1;
@@ -604,8 +601,8 @@ void create_terrain_seeking_point_effect(
 
 
 
-/* Per-state particle step: the c4 state spawns 0x20 randomised sparks in one do-while. */
-void spawn_randomized_spark_burst(TexturedSparkSphereBody *p, ObjectPosition *unused_position, SpriteFrameState *sprite)
+/* Runs a textured spark sphere: it widens, shrinks, throws out 32 sparks, then fades and is removed. */
+void update_dewall_sphere_effect(TexturedSparkSphereBody *p, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     s16 old;
     s16 h0;
@@ -683,7 +680,7 @@ void spawn_randomized_spark_burst(TexturedSparkSphereBody *p, ObjectPosition *un
         p->sprite_source = spark_burst_sprite_source;
         sprite->source = &p->sprite_source;
         p->timer = 0; p->mode++;
-        p->spell->burst_done = 1;
+        p->spell->burst_started = 1;
 
         for (i = 0; i < 0x20; i++) {
             r0 = (rand() & 0xFF) | 0x80;
@@ -751,22 +748,18 @@ void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPos
     owner = effect->owner;
     sphere_particle_effect_updated = 1;
     if (owner->quad_marker == 0x37) {
-        /* vertex 0 of the quad */
         effect->vertex_x[0] =
             (effect->radius *
                    rcos(effect->angle)) >> 12;
         y_factor = rsin(effect->angle);
         effect->vertex_y[0] = (effect->radius * y_factor) >> 12;
         effect->vertex_z[0] = 0;
-        /* x of vertices 1..3 */
         effect->vertex_x[1] = effect->vertex_x[0] + 0x10;
         effect->vertex_x[2] = effect->vertex_x[0];
         effect->vertex_x[3] = effect->vertex_x[0] + 0x10;
-        /* y of vertices 1..3 */
         effect->vertex_y[1] = effect->vertex_y[0];
         effect->vertex_y[2] = effect->vertex_y[0];
         effect->vertex_y[3] = effect->vertex_y[0];
-        /* z of vertices 1..3 */
         effect->vertex_z[1] = effect->vertex_z[0];
         effect->vertex_z[2] = effect->vertex_z[0] + 0x10;
         effect->vertex_z[3] = effect->vertex_z[0] + 0x10;
@@ -839,14 +832,12 @@ void update_dewall_spell(TargetParticleStatusSpellBody *effect, ObjectPosition *
         effect->sprite_part = animated_effect_sprite_source;
         sprite->source = &effect->sprite_part;
         (&sphere_particle_effect_updated)[0] = 1;
-        effect->direction = FACING_DIRECTION(obj->facing);
+        effect->direction = FACING_DIRECTION(obj->creature.facing);
         effect->spell.phase++;
     /* fallthrough */
     case WATER_PROTECT_AT_CASTER:
-        result = get_sprite_attachment_vector(
-            caster_node->sprite->source,
-            caster_node->sprite, &delta, 0);
-        if (result == 0) {
+        if (get_sprite_attachment_vector(caster_node->sprite->source,
+                caster_node->sprite, &delta, 0) == NULL) {
             if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
                 return;
             }
@@ -874,19 +865,19 @@ L0_adjust_z:
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect->render_flags |= 4;
         }
-        if (obj->target != 0) {
+        if (obj->creature.target != 0) {
             SpriteFrameState *resident_work;
-            target_position = NODE_HEADER(obj->target)->position;
+            target_position = NODE_HEADER(obj->creature.target)->position;
             effect->dest_x = target_position->x.w.i;
             effect->dest_y = target_position->y.w.i;
-            effect->dest_z = target_position->z.w.i - entity_height_offsets[obj->target->species] - 0x60;
+            effect->dest_z = target_position->z.w.i - entity_height_offsets[obj->creature.target->creature.species] - 0x60;
             resident_work = NODE_HEADER(obj)->sprite;
             effect->front_tile_x = resident_work->tile_x +
                 dir_step_x[effect->direction];
             effect->front_tile_y = resident_work->tile_y +
                 dir_step_y[effect->direction];
-            target_position = NODE_HEADER(obj->target)->position;
-            if (obj->target_tile_x != resident_work->tile_x) {
+            target_position = NODE_HEADER(obj->creature.target)->position;
+            if (obj->creature.target_tile_x != resident_work->tile_x) {
                 effect->travel_ticks = abs(motion->x.w.i - target_position->x.w.i) /
                     abs(copy.entries[effect->direction].x);
             } else {
@@ -899,7 +890,7 @@ L0_adjust_z:
                 copy.entries[effect->direction].x * effect->travel_ticks;
             effect->dest_y = motion->y.w.i +
                 copy.entries[effect->direction].y * effect->travel_ticks;
-            effect->dest_z = obj->ground_height - 0x50;
+            effect->dest_z = obj->creature.ground_height - 0x50;
         }
         motion->velocity_x.v = copy.entries[effect->direction].x << 16;
         motion->velocity_y.v = copy.entries[effect->direction].y << 16;
@@ -930,7 +921,7 @@ L0_adjust_z:
                 work->tpage_abr = BLEND_ADD;
                 dst = spawn->position;
                 quad->radius = (rand() & 7) + 12;
-                quad->angle = rand() & 0xFFF;
+                quad->angle = rand() & ANGLE_MASK;
                 work->angle_x = (rand() & 0xFF) << 4;
                 work->angle_y = (rand() & 0xFF) << 4;
                 work->angle_z = (rand() & 0xFF) << 4;
@@ -961,10 +952,10 @@ L0_adjust_z:
             effect->sprite_part.u0 -= 0x18;
             effect->flicker_phase = 0;
         }
-        result = check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
-                               motion->z.w.i, obj->target);
+        result = is_over_floor_gap_without_target(motion->x.w.i, motion->y.w.i,
+                               motion->z.w.i, obj->creature.target);
         if (result == 0) {
-            node = obj->target;
+            node = obj->creature.target;
             if (node == 0) {
                 sprite->color.c.r -= 4;
                 sprite->color.c.g -= 4;
@@ -977,10 +968,10 @@ L0_adjust_z:
             if (count > 0) {
                 goto L1_calc;
             }
-            if (obj->target != 0) {
+            if (obj->creature.target != 0) {
                 effect->spell.phase = WATER_PROTECT_ARRIVE;
                 effect->phase_timer = 0;
-                target_position = NODE_HEADER(obj->target)->position;
+                target_position = NODE_HEADER(obj->creature.target)->position;
                 motion->x.w.i = target_position->x.w.i;
                 motion->y.w.i = target_position->y.w.i;
                 motion->z.w.i = effect->dest_z;
@@ -1023,7 +1014,7 @@ L1_calc:
             sphere = particle;
             sphere->timer = 0;
             sphere->owner = obj;
-            sphere->target = obj->target;
+            sphere->target = obj->creature.target;
             sphere->spell = effect;
             sphere->columns = 0x0C;
             sphere->rows = 8;
@@ -1032,18 +1023,18 @@ L1_calc:
             sphere->unk_12 = 0;
             sphere->unk_1C = 0;
             sphere->current_radius = 0x40;
-            target_position = NODE_HEADER(obj->target)->position;
-            second_spawn->update_callback = spawn_randomized_spark_burst;
-            register_node(second_spawn, draw_chained_object_records);
+            target_position = NODE_HEADER(obj->creature.target)->position;
+            second_spawn->update_callback = update_dewall_sphere_effect;
+            register_node(second_spawn, draw_chained_sphere_meshes);
             work = second_spawn->sprite;
             work->tpage_abr = BLEND_ADD;
             work->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             dst = second_spawn->position;
             dst->x.v = target_position->x.v;
             dst->y.v = target_position->y.v;
-            target_actor = obj->target;
+            target_actor = obj->creature.target;
             dst->z.v = target_position->z.v -
-                (entity_height_offsets[target_actor->species] << 15);
+                (entity_height_offsets[target_actor->creature.species] << 15);
             work = second_spawn->sprite;
             work->scale_x = work->scale_y = ONE;
             work->color.c.r = work->color.c.g = work->color.c.b = COLOR_NEUTRAL_LEVEL;
@@ -1084,7 +1075,7 @@ L1_calc:
         return;
 
     case WATER_PROTECT_WAIT_BURST:
-        if (effect->burst_done == 0) {
+        if (effect->burst_started == 0) {
             return;
         }
         effect->phase_timer = 0;
@@ -1097,8 +1088,8 @@ L1_calc:
         ActorRecord *fade_node;
         SpriteFrameState *fade_entry;
         effect->phase_timer++;
-        fade_node = obj->target;
-        fade_node->flags1C |= ACTOR_NO_STATUS_TINT;
+        fade_node = obj->creature.target;
+        fade_node->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         fade_entry = NODE_HEADER(fade_node)->sprite;
         if (effect->phase_timer >= 36) {
             fade_entry->color.c.r += 2;
@@ -1112,11 +1103,11 @@ L1_calc:
         if (effect->phase_timer < 71) {
             return;
         }
-        tail_node = obj->target;
-        tail_node->flags1C &= ~ACTOR_NO_STATUS_TINT;
+        tail_node = obj->creature.target;
+        tail_node->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;
         fade_entry = NODE_HEADER(tail_node)->sprite;
         fade_entry->color.c.r = fade_entry->color.c.g = fade_entry->color.c.b = COLOR_NEUTRAL_LEVEL;
-        apply_water_protect_status(obj->target, effect->spell.variant, obj);
+        apply_water_protect_status(obj->creature.target, effect->spell.variant, obj);
         effect->phase_timer = 13;
         effect->spell.phase++;
         return;

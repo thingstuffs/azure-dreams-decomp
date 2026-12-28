@@ -6,8 +6,8 @@
 #include "town/shop.h"
 
 /*
- * Sets entry flag 0x20 and searches 20 four-byte slots at 0x80010248; saves a successful index at
- * 0x80012D52 and returns the search result.
+ * Marks the item as in use and, if it is one of the 20 items of the game state, stores its index as the first
+ * familiar's item. Returns the index or -1.
  */
 s32 equip_entry_and_save_slot(DungeonItemEntry *item) {
     s32 entry_index;

@@ -18,8 +18,9 @@
 #include "shared/audio_commands.h"
 
 
-/* Spawns an object from stored appearance data and advances the actor's state. */
-void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor_data)
+/* Runs a monster's defeat: once no actions are pending, tosses up its carried item and fades the monster out until it
+ * is removed. */
+void drop_carried_item_and_fade_defeated_actor(ActorRecord *actor, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor_data)
 {
     s32 pos_z;
     s32 pos_x;
@@ -39,7 +40,7 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, Spri
         actor->action_phase = ACTOR_FADE_DEFEAT_BEGIN;
     /* fallthrough */
     case ACTOR_FADE_DEFEAT_BEGIN:
-        if (actor_data->carried_item.kind != ITEM_KIND_NONE) {
+        if (actor_data->creature.carried_item.kind != ITEM_KIND_NONE) {
             spawned_obj = allocate_flagged_object_node(NODE_WITH_SPRITE);
             if (spawned_obj != 0) {
                 spawned_transform = spawned_obj->position;
@@ -58,29 +59,29 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, Spri
                 spawned_data = NODE_BODY(spawned_obj);
                 spawned_render->scale_x = angle;
                 work_data = spawned_data;
-                if (actor_data->carried_item.kind == ITEM_KIND_EGG) {
+                if (actor_data->creature.carried_item.kind == ITEM_KIND_EGG) {
                     render_asset = item_effect_descriptor;
                     spawned_render->source = render_asset;
                 } else {
                     render_asset = lookup_item_category_mapped_value(
-                        actor_data->carried_item.kind, actor_data->carried_item.subtype);
+                        actor_data->creature.carried_item.kind, actor_data->creature.carried_item.subtype);
                     spawned_render->source = render_asset;
                 }
                 work_data->tail.scratch.picket_drop.tile_x = sprite->tile_x;
                 work_data->tail.scratch.picket_drop.tile_y = sprite->tile_y;
-                spawned_data->carried_item =
-                    actor_data->carried_item;
+                spawned_data->creature.carried_item =
+                    actor_data->creature.carried_item;
                 create_tracked_effect(spawned_obj, 0, 0, 0);
                 spawned_obj->update_callback = &func_80173770;
             }
-            actor_data->carried_item.subtype = 0;
-            actor_data->carried_item.kind = ITEM_KIND_NONE;
+            actor_data->creature.carried_item.subtype = 0;
+            actor_data->creature.carried_item.kind = ITEM_KIND_NONE;
         }
 
         sprite->tpage_abr = BLEND_ADD;
         sprite->clut -= CLUT_ROWS(2);
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        actor_data->flags1C |= ACTOR_NO_STATUS_TINT;
+        actor_data->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         sprite->color.word = COLOR_NEUTRAL;
         actor->action_timer = 0x10;
         actor->action_phase++;

@@ -9,5 +9,5 @@ s32 apply_entry_set_mascot2(SquareSceneEntry *entry, s32 entry_index) {
     if (get_script_flag_mask(F_set_mascot2) != 0) {
         set_current_entry_script_flag();
     }
-    return apply_selected_entry_values(entry, entry_index);
+    return apply_choice_flag_if_unblocked(entry, entry_index);
 }

@@ -20,9 +20,8 @@ typedef struct ShopMenu {
     ScriptReturnStack returns;
 } ShopMenu;
 
-/* Functions defined in this file. */
 void save_shop_script_state(struct ShopMenu *shop);
 void restore_shop_script_state(struct ShopMenu *shop);
-void *open_shop(s32 unused, s32 primary_param, s32 secondary_param, DungeonItemEntry *items);
+struct ObjectNodeHeader *open_shop(s32 unused, s32 primary_param, s32 secondary_param, DungeonItemEntry *items);
 
 #endif

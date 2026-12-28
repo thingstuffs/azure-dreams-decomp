@@ -11,24 +11,24 @@ void cycle_prop_animation(TownObjectRecord *prop, ObjectPosition *unused_positio
     advance_sprite_animation_and_textures(sprite);
     switch (prop->phase) {
     case 0:
-        if ((service_script_controller() != 0) && (check_town_target_and_callback(prop) != 0)) {
+        if ((is_runtime_script_or_map_change_pending() != 0) && (check_town_target_and_callback(prop) != 0)) {
             select_record_entry_and_value(sprite, prop->tail.sprite_prop.sources[1], 0);
             prop->phase++;
         }
         break;
     case 1:
-        if ((service_script_controller() == 0) || (check_town_target_and_callback(prop) == 0)) {
+        if ((is_runtime_script_or_map_change_pending() == 0) || (check_town_target_and_callback(prop) == 0)) {
             prop->phase++;
         }
         break;
     case 2:
-        if ((service_script_controller() != 0) && (check_town_target_and_callback(prop) != 0)) {
+        if ((is_runtime_script_or_map_change_pending() != 0) && (check_town_target_and_callback(prop) != 0)) {
             select_record_entry_and_value(sprite, prop->tail.sprite_prop.sources[0], 0);
             prop->phase++;
         }
         break;
     case 3:
-        if ((service_script_controller() == 0) || (check_town_target_and_callback(prop) == 0)) {
+        if ((is_runtime_script_or_map_change_pending() == 0) || (check_town_target_and_callback(prop) == 0)) {
             prop->phase = 0;
         }
         break;

@@ -10,25 +10,23 @@
 #include "town/scene/object.h"
 #include "town/scene.h"
 #include "town/data.h"
-#define AZ_FOREIGN_LOCAL_SD_CALL_80058F88
 #include "town/devkit/old_minigame_imports.h"
 #include "shared/object_node_flags.h"
 #include "shared/direction.h"
+#include "sdk/abs.h"
 #include "shared/object_flags.h"
-#undef AZ_FOREIGN_LOCAL_SD_CALL_80058F88
 
-void SD_Call_80058F88();         /* SD_Call_80058F88 is SD_Call(int). It is declared without a prototype because the extra arguments passed to it are needed to match. */
 typedef struct CollectionLineSpawnData {
     SVECTOR points[2];
     SpriteColor colors[2];
     u8 pad_18[0x10];
 } CollectionLineSpawnData;
 
-/* Advances the animation and item collection sequence and clamps its position. */
+/* Runs the older snowball game: the player aims and curves each roll, the targets hit are counted, and after eight
+ * rounds the game ends. Keeps the player inside the field. */
 void old_snowball_update_controller(TownCollectionSequence *sequence) {
     TextGlyphBody record_params;
     CollectionLineSpawnData line_params;
-    s32 sound;
     s16 state;
     s32 speed_magnitude;
     s32 angle_magnitude;
@@ -36,9 +34,7 @@ void old_snowball_update_controller(TownCollectionSequence *sequence) {
     s32 angle;
     s32 orbit_offset;
     s32 cosine;
-    s16 *round_counts;
     s32 height_or_index;
-    s32 coord_delta;
     ObjectNodeHeader *owner;
     u16 item_flags;
     u16 round_flags;
@@ -60,7 +56,7 @@ void old_snowball_update_controller(TownCollectionSequence *sequence) {
     u16 next_state;
     s32 eased_y;
 
-    owner = sequence->owner;
+    owner = sequence->actor_node;
     state = sequence->state;
     position = owner->position;
     work = &devkit_player_record;
@@ -76,7 +72,7 @@ void old_snowball_update_controller(TownCollectionSequence *sequence) {
         town_motion_state.velocity_z.v = WORLD_UNITS(-32);
         town_motion_state.velocity_x.v = town_motion_state.velocity_y.v = WORLD_UNITS(-32);
         work->action_callback = invoke_object_state_callback_802483B8;
-        work->sub_callback = fall_to_ground_height;
+        work->sub_callback = apply_gravity_and_clamp_to_surface;
 
     /* fallthrough */
     case SNOWBALL_TWIRL:
@@ -243,32 +239,27 @@ void old_snowball_update_controller(TownCollectionSequence *sequence) {
             round_count_addr = &collection_round_item_counts[sequence->round_index];
             record_params.state = 0;
             record_params.owner = sequence;
-            record_params.value = round_count_addr;
+            record_params.number = round_count_addr;
             old_minigame_create_text(&old_snowball_update_round_text, &record_params);
             sequence->state = SNOWBALL_ROLL;
         }
         break;
 
     case SNOWBALL_ROLL:
-        round_counts = collection_round_item_counts;
         for (height_or_index = 7; height_or_index >= 0; height_or_index--) {
             item = sequence->targets[height_or_index];
             target = NODE_BODY(item);
             item_flags = target->flags;
             item_position = item->position;
             if (!(item_flags & 3)) {
-                s32 distance_x;
-
-                distance_x = __builtin_abs(item_position->x.w.i - position->x.w.i);
-                coord_delta = __builtin_abs(item_position->y.w.i - position->y.w.i);
-                if ((distance_x + coord_delta) < 0x20) {
+                if (abs(item_position->x.w.i - position->x.w.i) + abs(item_position->y.w.i - position->y.w.i) < 0x20) {
                     target->flags = item_flags | 1;
-                    round_counts[sequence->round_index]++;
-                    sound = 0x703;
-                    if (round_counts[sequence->round_index] < 7) {
-                        sound = 0x702;
+                    collection_round_item_counts[sequence->round_index]++;
+                    if (collection_round_item_counts[sequence->round_index] < 7) {
+                        SD_Call_80058F88(0x702);
+                    } else {
+                        SD_Call_80058F88(0x703);
                     }
-                    SD_Call_80058F88(sound, item, item_flags);
                 }
             }
         }

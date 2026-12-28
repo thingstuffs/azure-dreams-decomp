@@ -26,6 +26,9 @@
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
 #include "dungeon/player/object.h"
 #include "dungeon/effect/sprite.h"
+#include "engine/node/registration.h"
+#include "engine/graphics/sprite_animation.h"
+#include "engine/node/allocation.h"
 
 /* Spell that starts the ellipse launcher, dims the image and restores the tint. */
 typedef struct ImageTintTransitionBody {
@@ -44,7 +47,7 @@ typedef struct EllipseEffectBody {
     u8 padC[0x18];
     SVECTOR offset;
     s16 state;
-    s16 active;
+    s16 offset_ready;
 } EllipseEffectBody;
 typedef struct HomingEffectBody {
     /* PAD: Bytes 0x00-0x2F, 0x32-0x35 keep the body layout. Nothing uses them after the node is cleared. */
@@ -99,18 +102,16 @@ typedef struct LinkedHomingEffectBody {
     u16 aim_timer;
     ActorRecord *target;
 } LinkedHomingEffectBody;
-extern s16 image_tint_update_count;
+extern s16 launcher_part_updates;
 extern s32 D_800269D0;
 extern u8 tint_transition_image[];
 extern u16 tint_transition_vram_row[];
-extern s16 tint_transition_image_pending;
-extern u8 tint_transition_kind;
+extern s16 homing_attack_pending;
+extern u8 launcher_spell_variant;
 extern ActorRecord *tint_transition_source;
-#include "engine/node/registration.h"
 extern s32 launcher_second_ellipse_parameters;
 extern s32 double_ellipse_effect_commands;
 extern s32 double_ellipse_first_parameters;
-#include "engine/graphics/sprite_animation.h"
 extern u8 random_motion_particle_sprite_sources[];
 extern SpritePartCommand positioned_motion_sprite_data[];
 extern s16 curved_trail_sample_count;
@@ -121,19 +122,18 @@ extern u8 homing_effect_frame_particle_counts[];
 #include "dungeon/player/actor_sprite_sources.h"
 extern LauncherAnimationSlot linked_homing_part_animation_slots[];
 extern u8 linked_homing_part_parent_indices[];
-s32 draw_linked_model_chain(void *, s32, void *);
-extern ObjectNodeHeader *allocate_list_node(s32, void *);
+#include "dungeon/effect/mesh_callbacks_api.h"
 extern u8 launcher_camera_z_ease_pending_flag[16];
 void update_snow_shoot_spell(ImageTintTransitionBody *transition);
 void update_nine_effect_launcher(EllipseEffectBody *entity, ObjectPosition *position, SpriteFrameState *sprite);
 EllipseEffectBody *create_double_ellipse_sprite_effect(ObjectPosition *source_position, ActorRecord *owner_body);
-void move_fade_and_expand_effect(HomingEffectBody *effect_data, ObjectPosition *motion, SpriteFrameState *sprite_data);
+void move_fade_and_shrink_effect(HomingEffectBody *effect_data, ObjectPosition *motion, SpriteFrameState *sprite_data);
 void *spawn_random_motion_particles(s16 x, s16 y, s16 z, s16 heading, s16 count);
 void advance_effect_motion_and_color_fade(HomingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 void *spawn_thirty_two_angled_particles(s16 x, s16 y, s16 z, s16 angle, s32 unused_context);
 void fade_effect_color_by_quarter(TrailFadeBody *effect_data, ObjectPosition *unused_position, SpriteFrameState *sprite);
-ObjectNodeHeader *spawn_effect_actor_or_curved_trail(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor);
-void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *visual);
+ObjectNodeHeader *spawn_fading_sprite_or_curved_trail(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor);
+void update_homing_attack_and_copies(LinkedHomingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *visual);
 void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle);
 void select_sprite_entry_and_clear_flags(SpriteFrameState *sprite, s16 entry_index);
 void step_and_clamp_entry_index(SpriteFrameState *sprite, s16 *index_step, s32 min_index, s32 max_index);

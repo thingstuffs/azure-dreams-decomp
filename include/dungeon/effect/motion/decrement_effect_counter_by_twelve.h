@@ -6,10 +6,9 @@
 #include "shared/object_node.h"
 #include "dungeon/effect/sprite.h"
 #include "sdk/rand.h"
-/* Subtracts 12 from the object counter and sets flags when it reaches zero. */
 
 /* Creates an object with randomized position offsets and initializes its state and callbacks. */
-ObjectNodeHeader *allocate_list_node(s32, void *);
+#include "engine/node/allocation.h"
 extern s16 pulsing_bolt_effect_updated;
 void fade_jittered_particle(JitteredCountdownParticleBody *body);
 void create_jittered_countdown_effect(

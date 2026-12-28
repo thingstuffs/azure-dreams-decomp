@@ -4,7 +4,7 @@
 #include "shared/object_node_flags.h"
 
 /* Restore the chooser callback when its notice completes. */
-void card_boot_restore_chooser_mode(CardChooserBody *menu) {
+void card_boot_resume_input_when_task_done(CardChooserBody *menu) {
     u16 flags;
     ObjectNodeHeader *base_record;
 

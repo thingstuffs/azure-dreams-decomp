@@ -8,7 +8,6 @@
 
 #include "town/shop/grid_menu.h"
 
-/* Functions defined in this file. */
 s32 count_leading_typed_records(DungeonItemEntry *entries);
 void refresh_paged_selection_state(GridMenuObject *grid);
 

@@ -17,7 +17,7 @@ s32 retain_spawn_resource(s32 entry_type, s16 entry_key) {
     entry = find_or_retain_sprite_resource_slot(type, entry_key);
     if (entry != NULL) {
         entry->resource_id = type;
-        entry->count++;
+        entry->ref_count++;
         g_dungeon_status.monster_count++;
         return 1;
     }

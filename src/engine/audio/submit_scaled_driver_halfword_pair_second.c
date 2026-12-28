@@ -4,8 +4,8 @@
 #include "engine/audio.h"
 
 /*
- * While the CD stream plays (flag 0x400): the level of sound_stream_task, scaled by volume scale [2], becomes the
- * CD input volume.
+ * While SOUND_STREAM_PLAYING is set, makes the level of sound_stream_task, scaled by g_volume_scale[2] and its ramp
+ * level, the CD input volume.
  */
 void apply_scaled_cd_stream_volume(void) {
     s16 level;

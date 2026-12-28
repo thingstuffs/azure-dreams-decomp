@@ -11,10 +11,10 @@ CommandSlot *build_menu_backdrop_corner_glow_mirrored(CommandSlot *slot)
 
     /* The mirrored corner preset stores centre colour, extent and edge colour in three adjacent words. */
     slot->fan.opcode = DISPLAY_SHADED_ELLIPSE;
-    extent = object_header_c_default_word_08.value;
+    extent = mirrored_corner_glow_extent.value;
     slot->fan.extent = extent;
-    center_color = object_header_c_default_word_04.value;
-    edge_color = object_header_c_default_word_0c.value;
+    center_color = mirrored_corner_glow_center_color.value;
+    edge_color = mirrored_corner_glow_edge_color.value;
     slot->fan.opcode |= GPU_CODE_SEMI_TRANS;
     slot->fan.flags |= DISPLAY_QUARTER_ELLIPSE | DISPLAY_64_SEGMENTS | DISPLAY_MIRROR_X;
     slot->fan.center_color = center_color;

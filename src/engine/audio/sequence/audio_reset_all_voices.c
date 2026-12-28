@@ -12,7 +12,7 @@
 /* 24 voices, one per SPU voice: the .bss records fill 0x80085458..0x80085F97 (24 * 0x78) up to
  * audio_update_guard, the masks are 1 << 0 .. 1 << 23, and set_audio_entry_count rejects counts above 24. */
 
-/* Resets global state, re-registers active slots, and initializes the shared request with their combined flags. */
+/* Resets the sequence tracks and channels, every voice and the controls of channel 11, and keys all voices off. */
 void audio_reset_all_voices(void) {
     AudioChannelControl *channel;
     s32 slot;
@@ -31,7 +31,7 @@ void audio_reset_all_voices(void) {
         slot_flags = audio_voice_masks[slot];
         sound_reset_indexed_voice_envelope(slot);
         all_flags |= slot_flags;
-        SpuSetKey(0, slot_flags);
+        SpuSetKey(SPU_OFF, slot_flags);
     }
 
     channel = &audio_channel_controls[11];
@@ -42,8 +42,8 @@ void audio_reset_all_voices(void) {
     channel->expression = 0x7F;
     channel->f20 = 0x7F;
     channel->f24 = 0x7F;
-    channel->vibrato_rate = 0;
+    channel->modulation = 0;
     channel->f94 = 0;
     channel->portamento_time = 0;
-    SpuSetKey(0, all_flags);
+    SpuSetKey(SPU_OFF, all_flags);
 }

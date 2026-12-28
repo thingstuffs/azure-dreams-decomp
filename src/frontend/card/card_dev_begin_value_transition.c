@@ -3,8 +3,9 @@
 #include "frontend/card/command_panel.h"
 #include "shared/object_node.h"
 
-/* Saves and replaces the object's value, setting its control fields to 0 and 3. */
-void card_dev_begin_value_transition(ObjectNodeHeader *object, s32 new_value) {
+/* Starts a transition of a card menu panel from its current target row to the given one; does nothing without a
+ * panel. */
+void card_dev_begin_option_row_transition(ObjectNodeHeader *object, s32 new_value) {
     s32 previous_value;
 
     if (object != NULL) {

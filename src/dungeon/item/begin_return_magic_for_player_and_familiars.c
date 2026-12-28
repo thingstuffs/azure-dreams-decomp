@@ -9,20 +9,21 @@
 #include "dungeon/data.h"
 
 
-/* Update the two occupied object slots using their table heights when enabled. */
+/* Starts the return magic's fade and a teleport effect in the class hue for each familiar present; returns 0 without
+ * the fade. */
 s32 begin_return_magic_for_player_and_familiars(void)
 {
     s32 slot_index;
     ActorRecord *object;
 
-    if (create_linked_actor_fade_effect(&scene_object_list_anchor) == 0) {
+    if (create_return_magic_ascent_effect(&scene_object_list_anchor) == 0) {
         return 0;
     }
 
     for (slot_index = 1; slot_index >= 0; slot_index--) {
-        object = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
+        object = dungeon_player_actor->tail.player.familiars[slot_index];
         if (object != 0) {
-            create_orbiting_teleport_effect(object, actor_event_values[get_entity_class(object)],
+            create_orbiting_teleport_effect(object, teleport_hue_by_class[get_entity_class(object)],
                           slot_index, 0);
         }
     }

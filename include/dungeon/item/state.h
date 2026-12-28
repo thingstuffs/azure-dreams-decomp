@@ -15,16 +15,16 @@ typedef struct RegionFlagExpiryBody {
 
 /* feed_item_to_restore_mp.c */
 struct ActorRecord;
-s32 feed_item_to_restore_mp(struct ActorRecord *entity, DungeonItemEntry *action_id, s16 action_arg);
+s32 feed_item_to_restore_or_raise_max_mp(struct ActorRecord *entity, DungeonItemEntry *action_id, s16 action_arg);
 
 /* create_timed_region_flag_expiry.c */
 void *create_timed_region_flag_expiry(s32 unused0, s32 unused1, s32 unused2, s16 payloadValueA, s16 payloadValueC);
 
 /* set_monster_reachability_flag.c */
-s16 set_monster_reachability_flag(void);
+s16 check_floor_collapse_limits(void);
 
 /* tick_region_flag_expiry.c */
-void tick_region_flag_expiry(RegionFlagExpiryBody *body);
+void tick_holy_bell_room_timer(RegionFlagExpiryBody *body);
 
 struct SpriteFrameState;
 
@@ -32,7 +32,7 @@ struct SpriteFrameState;
 s32 update_actor_proximity_flag(struct SpriteFrameState *sprite, struct ActorRecord *actor, s32 lower_limit, s32 upper_limit, s8 *result);
 
 /* write_status_prefix_bytes.c */
-u8 *write_status_prefix_bytes(u8 *dst);
+u8 *append_sixteen_frame_wait(u8 *dst);
 
 extern u8 familiar_feed_partial_mp_suffix_text[];
 extern u8 familiar_feed_max_mp_growth_suffix_text[];

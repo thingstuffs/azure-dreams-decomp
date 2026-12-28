@@ -12,7 +12,7 @@
 typedef struct ScatteredTimedEffectBody {
     /* PAD: Bytes 0x00-0x0F, 0x12-0x47, 0x4A-0x4B keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x10];
-    s16 landing_height;
+    s16 spawner_z;
     u8 pad_12[0x36];
     u16 ticks_left;
     u8 pad_4A[0x2];
@@ -21,7 +21,7 @@ typedef struct ScatteredTimedEffectBody {
 
 #include "engine/scene.h"
 
-/* Shared packed-vertex projection record. */
+/* create_two_effect_groups makes two groups of four jittering copies of a sprite at a position. */
 
 struct SpriteFrameState;
 void create_two_effect_groups(ObjectPosition *position, struct SpriteFrameState *source_visual, ActorRecord *actor, s16 effect_param);

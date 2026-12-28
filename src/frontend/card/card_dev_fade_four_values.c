@@ -4,7 +4,7 @@
 #include "frontend/card/command_panel.h"
 
 /* Release the draw handle in each of the last four text entries. */
-void card_dev_fade_four_values(CardDevCommandPanel *panel)
+void card_dev_release_command_panel_text(CardDevCommandPanel *panel)
 {
     s32 i;
 

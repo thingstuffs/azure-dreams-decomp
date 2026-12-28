@@ -102,13 +102,15 @@ build does not establish genuine assembler comparison. Native diagnostic
 window gates that require genuine comparison fail if the inputs are absent.
 Rerun `make configure` after installing or changing them.
 
-With the images built, `make genuine-check` holds every C object that an image
-takes against ASPSX 2.79: the same instructions and relocations in each
-function. It is no part of `make check`. A first run takes minutes; later runs
-judge only the units whose object, recipe or assembler tools changed. Sources
-whose recipe names the older ASPSX 2.34 are held against that one where it can
-run ([Psy-Q setup](TOOLCHAIN_PSYQ.md)). Elsewhere they are accepted from the
-list `tools/fidelity/genuine_accepted.tsv`.
+With the images built, `make genuine-check` holds the C objects of the
+executable and the overlays against ASPSX: the same instructions and relocations
+in each function. The compressed menu program has its own target,
+`make decoded-genuine-check`. Neither is a part of `make check`. A first run takes minutes; later runs
+judge only the units whose object, recipe or assembler tools changed. The
+version is 2.79, or the older 2.34 for sources whose recipe names it, where that one
+can run ([Psy-Q setup](TOOLCHAIN_PSYQ.md)). Where it cannot, 2.79 takes its place,
+and a difference is accepted only for a unit in the list
+`tools/fidelity/genuine_accepted.tsv`.
 
 ## 4. Configure, compile and compare
 
@@ -137,8 +139,8 @@ playable disc image.
 
 ## What the check proves
 
-The build covers **402 load/file outputs**: SLUS, MAIN, OVMOVIE, two resident
-engines, 60 town views and 337 dungeon banks. Additional `check_<recipe>` and
+The build covers SLUS, MAIN, OVMOVIE, the two resident engines, the town views
+and the dungeon banks. Additional `check_<recipe>` and
 `check_place_<id>` images exercise compiled recipes and registered placements
 outside those extents. These extra images are diagnostic layouts, not claims
 that the game loads those combinations at runtime. The last line of

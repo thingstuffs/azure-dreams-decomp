@@ -1,11 +1,6 @@
 #ifndef SHARED_TOWN_EVENT_STATE_H
 #define SHARED_TOWN_EVENT_STATE_H
 
-/* The pointer word D_8001E950 addresses byte state used by town event logic.
- * +1 is reset to zero, set to one/two, and indexes the callback table in the
- * town event dispatcher. +3/+4 index several value tables; their game meanings
- * are not established. +6 is read, set to one, and reset to zero. This layout
- * covers the observed seven bytes, without claiming an allocation boundary. */
 /* Town event selection and dispatch bytes reached through town_event_state.
  * select_next_event_state chooses the event mode and entry; start_dispatch_event starts dispatch. */
 typedef struct TownEventState {
@@ -22,10 +17,10 @@ extern TownEventState *town_event_state;
 
 /* Paired town-event arguments returned by select_event_data_table. */
 /* Two signed arguments selected from the town event data tables by select_event_data_table.
- * start_dispatch_event and start_event_message pass them to service +0x2F8. */
+ * start_dispatch_event and reserve_event_sequence_and_advance pass them to service +0x2F8. */
 typedef struct TownEventArgumentPair16 {
-    short sequence_id; /* first town_seq_reserve argument (service +0x2F8, script call 190); 0x27 in the active-event handler */
-    short sequence_flags; /* second town_seq_reserve argument; 0x200 at every literal call */
+    short stream_index; /* first town_seq_reserve argument (service +0x2F8, script call 190); 0x27 in the active-event handler */
+    short sequence_command; /* second town_seq_reserve argument; 0x200 at every literal call */
 } TownEventArgumentPair16;
 
 #endif

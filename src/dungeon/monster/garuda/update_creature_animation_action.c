@@ -34,54 +34,54 @@
 #include "shared/monster_ids.h"
 
 /* Update creature animation and dispatch its dungeon action. */
-void update_creature_animation_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite_arg, ActorRecord *creature) {
+void dispatch_garuda_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_arg, ActorRecord *actor) {
     u16 direction_aux;
     s8 room_id;
     u16 action;
     SpriteFrameState *sprite;
     u32 dungeon_flags = g_dungeon_status.flags;
     if (dungeon_flags & TURN_ACTORS_MOVE) {
-        actor->action_id = ACTOR_STATE_NO_OP;
-        advance_stored_entity_path(actor, position, sprite_arg, creature);
+        body->action_id = ACTOR_STATE_NO_OP;
+        advance_stored_entity_path(body, position, sprite_arg, actor);
         return;
     }
-    if (creature->mp == 0) {
+    if (actor->creature.mp == 0) {
         u8 *anim_table;
-        advance_actor_pending_action(actor, position, sprite_arg, creature);
-        if (sprite_arg->frameTable == garuda_frame_set_2) {
+        begin_actor_out_of_mp(body, position, sprite_arg, actor);
+        if (sprite_arg->frameTable == garuda_sleep_direction_frames) {
             return;
         }
-        anim_table = garuda_zero_mp_direction_frames;
-        SELECT_VIEW_FRAMES(sprite_arg, anim_table, creature->facing);
+        anim_table = garuda_reset_direction_frames;
+        SELECT_VIEW_FRAMES(sprite_arg, anim_table, actor->creature.facing);
         return;
     }
     sprite = sprite_arg;
-    if (creature->flags1C & ACTOR_ASLEEP) {
-        if (sprite->frameTable == garuda_frame_set_2) {
-            actor->action_id = ACTOR_STATE_ASLEEP;
-            actor->action_phase = ACTOR_REST_WAIT;
-            actor->action_callback.handler = 0;
-            creature->flags1C &= ~ACTOR_HOVERING;
+    if (actor->creature.state_flags & ACTOR_ASLEEP) {
+        if (sprite->frameTable == garuda_sleep_direction_frames) {
+            body->action_id = ACTOR_STATE_ASLEEP;
+            body->action_phase = ACTOR_REST_WAIT;
+            body->action_callback.handler = 0;
+            actor->creature.state_flags &= ~ACTOR_HOVERING;
             return;
         }
-        if (reset_actor_action_state(actor, position, sprite, garuda_zero_mp_direction_frames) != 0) {
+        if (try_begin_actor_sleep(body, position, sprite, garuda_reset_direction_frames) != 0) {
             return;
         }
     }
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
-        if (creature->flags1C & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(actor, position, sprite, creature);
+        if (actor->creature.state_flags & ACTOR_PUSH_PENDING) {
+            begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
         {
             void *current_anim;
             u8 *anim_table;
-            switch (actor->action_id) {
+            switch (body->action_id) {
             case ACTOR_STATE_NO_OP:
                 break;
 
             default:
-                actor->action_id = ACTOR_STATE_NO_OP;
+                body->action_id = ACTOR_STATE_NO_OP;
                 break;
 
             }
@@ -89,90 +89,90 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *positi
             current_anim = sprite->frameTable;
             anim_table = garuda_walk_direction_frames;
             if (current_anim != anim_table) {
-                SELECT_VIEW_FRAMES(sprite, anim_table, creature->facing);
+                SELECT_VIEW_FRAMES(sprite, anim_table, actor->creature.facing);
                 sprite->frame_ticks = 1;
-                actor->action_data.halves.high = 0;
-                actor->tail.scratch.garuda.bob_phase = 0;
+                body->action_data.halves.high = 0;
+                body->tail.scratch.garuda.bob_phase = 0;
             }
         }
-        creature->flags1C |= ACTOR_HOVERING;
-        actor->action_state_flags &= ~ACTION_NO_GRAVITY;
-        if (creature->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor, position, sprite, garuda_hp_delta_direction_frames) != 0) {
+        actor->creature.state_flags |= ACTOR_HOVERING;
+        body->action_state_flags &= ~ACTION_NO_GRAVITY;
+        if (actor->creature.hp_delta != 0) {
+            if (apply_healing_or_begin_recoil(body, position, sprite, garuda_hp_delta_direction_frames) != 0) {
                 return;
             }
         }
-        if (creature->flags1C & ACTOR_LIFTED) {
+        if (actor->creature.state_flags & ACTOR_LIFTED) {
             s16 adjusted_offset;
-            begin_actor_move_to_target_facing(actor, position, sprite, creature);
-            adjusted_offset = actor->height_offset.parts.high - actor->action_data.halves.high;
-            actor->action_data.halves.high = 0;
-            actor->tail.scratch.garuda.bob_phase = 0;
-            actor->height_offset.parts.high = adjusted_offset;
-            func_80173834(actor, position, sprite, creature);
+            begin_carried_actor_state(body, position, sprite, actor);
+            adjusted_offset = body->height_offset.parts.high - body->action_data.halves.high;
+            body->action_data.halves.high = 0;
+            body->tail.scratch.garuda.bob_phase = 0;
+            body->height_offset.parts.high = adjusted_offset;
+            func_80173834(body, position, sprite, actor);
             return;
         }
-        if (can_entity_gain_level(creature) != 0) {
-            process_selected_actor_record(actor, position, sprite, creature);
+        if (can_entity_gain_level(actor) != 0) {
+            apply_pending_actor_level_up(body, position, sprite, actor);
         }
     }
     room_id = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
     sprite->room_index = room_id;
-    if (creature->pending_turn_updates > 0) {
-        if (creature->flags1C & ACTOR_PARALYZED) {
-            update_actor_status_and_mp(creature);
+    if (actor->creature.pending_turn_updates > 0) {
+        if (actor->creature.state_flags & ACTOR_PARALYZED) {
+            update_actor_status_and_mp(actor);
             return;
         }
         if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
-            choose_monster_move(actor, position, sprite, creature);
+            choose_monster_move(body, position, sprite, actor);
             return;
         }
-        if (!(creature->action_flags & ACTOR_ACTION_PENDING)) {
+        if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-                if (check_entity_relation(creature, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
-            if (resolve_monster_turn_choice(actor, position, sprite, 0) == 0) {
+            if (resolve_monster_turn_choice(body, position, sprite, 0) == 0) {
                 return;
             }
-            action = creature->action_flags | ACTOR_ACTION_AUTOMATIC;
-            creature->action_flags = action;
+            action = actor->creature.action_flags | ACTOR_ACTION_AUTOMATIC;
+            actor->creature.action_flags = action;
             if (!(action & ACTOR_ACTION_PENDING)) {
-                choose_monster_move(actor, position, sprite, creature);
+                choose_monster_move(body, position, sprite, actor);
                 return;
             }
         }
-        action = creature->action_flags & ACTOR_ACTION_CODE_MASK;
+        action = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
         if (((u32) (action - 1)) >= TURN_ACTION_WAIT) {
-            choose_monster_move(actor, position, sprite, creature);
+            choose_monster_move(body, position, sprite, actor);
             return;
         }
         switch (action) {
         case TURN_ACTION_SPECIAL:
         {
-            ActorRecord *target = probe_directional_neighbor(creature, sprite->tile_x, sprite->tile_y, creature->facing);
-            actor->tail.scratch.garuda.target = target;
+            ActorRecord *target = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing);
+            body->tail.scratch.garuda.target = target;
             if (target == 0) {
-                choose_monster_move(actor, position, sprite, creature);
+                choose_monster_move(body, position, sprite, actor);
                 return;
             }
             if (is_actor_abduct_proof(target) != 0) {
-                choose_monster_move(actor, position, sprite, creature);
+                choose_monster_move(body, position, sprite, actor);
                 return;
             }
-            if (actor->tail.scratch.garuda.target->species < MONSTER_WALL_OF_FIRE) {
-                begin_garuda_abduct(actor, position, sprite, creature);
+            if (body->tail.scratch.garuda.target->creature.species < MONSTER_WALL_OF_FIRE) {
+                begin_garuda_abduct(body, position, sprite, actor);
                 return;
             }
-            choose_monster_move(actor, position, sprite, creature);
+            choose_monster_move(body, position, sprite, actor);
             return;
         }
         case TURN_ACTION_ATTACK:
-            if (try_monster_attack(actor, position, sprite, creature) != 0) {
+            if (try_monster_attack(body, position, sprite, actor) != 0) {
                 return;
             }
-            begin_monster_attack_without_gravity(actor, position, sprite, creature);
+            begin_monster_attack_without_gravity(body, position, sprite, actor);
             return;
         case TURN_ACTION_COMBINED_1:
         case TURN_ACTION_COMBINED_2:
@@ -184,37 +184,37 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *positi
             facing_angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                 player_pos->tile_x, player_pos->tile_y, &direction_aux);
             player = primary_actor_record;
-            creature->facing = facing_angle;
+            actor->creature.facing = facing_angle;
             if (player->action_id == ACTOR_STATE_ATTACK) {
-                begin_actor_spell_action(actor, position, sprite, garuda_frame_set, update_creature_animation_action);
+                begin_actor_spell_action(body, position, sprite, garuda_spell_direction_frames, dispatch_garuda_actions);
                 return;
             }
         }
         /* fallthrough */
         case TURN_ACTION_WAIT:
-            update_actor_status_and_mp(creature);
+            update_actor_status_and_mp(actor);
             return;
         case TURN_ACTION_ABILITY_1:
         case TURN_ACTION_ABILITY_2:
         case TURN_ACTION_ABILITY_3:
-            begin_actor_spell_action(actor, position, sprite, garuda_frame_set, update_creature_animation_action);
+            begin_actor_spell_action(body, position, sprite, garuda_spell_direction_frames, dispatch_garuda_actions);
             return;
         case TURN_ACTION_UNUSED:
         case TURN_ACTION_SPECIAL_2:
         case TURN_ACTION_MOVE:
         default:
-            choose_monster_move(actor, position, sprite, creature);
+            choose_monster_move(body, position, sprite, actor);
             return;
         }
     }
-    if (!(creature->flags1C & ACTOR_PLAYER_SIDE)) {
+    if (!(actor->creature.state_flags & ACTOR_PLAYER_SIDE)) {
         s32 room_index = room_id;
         if ((room_index < 0) || (!(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM))) {
-            if (!(creature->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
+            if (!(actor->creature.state_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
                 SpriteFrameState *player_pos = &reference_tile_object;
-                if (test_neighbor_position_relation(sprite->tile_x, sprite->tile_y,
+                if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y,
                     player_pos->tile_x, player_pos->tile_y) != 0) {
-                    creature->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
+                    actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
                         sprite->tile_y, player_pos->tile_x,
                         player_pos->tile_y, &direction_aux);
                 }

@@ -4,6 +4,7 @@ struct MenuDisplayNode;
 struct ItemMenuPart;
 struct ObjectNodeHeader;
 struct SpritePartTexture;
+union CommandSlot;
 #include "common.h"
 #include "sdk/libgte_matrix.h"
 #include "shared/vector.h"
@@ -47,29 +48,29 @@ typedef struct MapMarkerRevealBody {
     u8 pad_1E[0xA];
     /* 0x28 */ s32 floor_flags; /* dungeon_floor_flags bits set when the marker finishes */
     u8 pad_2C[0x2];
-    /* 0x2E */ s16 mode; /* zero: the creator sets floor flag 0x40000 and the finished marker clears it */
+    /* 0x2E */ s16 marker_index; /* zero: the creator sets floor flag 0x40000 and the finished marker clears it */
 } MapMarkerRevealBody;
 struct DungeonMenuSetupBody;
 void hud_dispatch_no_op(struct DungeonMenuSetupBody *unused_menu, struct MenuDisplayNode *unused_node);
 void advance_wrapped_cycle_index(void);
 void or_record_list_halfword_flags(struct SpritePartTexture *record, s32 flag_mask);
-void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style, s16 compact, u16 unused_flags);
-void *copy_record_list(void *dest, const struct SpritePartTexture *src);
-struct ObjectNodeHeader *get_work_value(struct ObjectNodeHeader *parent);
-struct ObjectNodeHeader *get_second_work_value(struct ObjectNodeHeader *parent);
-char *get_work_value_third(struct ObjectNodeHeader *node);
+void build_hud_button_label_widget(s16 icon, s32 value_a, s32 value_b, s32 style, s16 compact, u16 unused_flags);
+union CommandSlot *copy_record_list(union CommandSlot *dest, const struct SpritePartTexture *src);
+struct ObjectNodeHeader *get_item_view_menu(struct ObjectNodeHeader *parent);
+struct ObjectNodeHeader *get_item_view_selection_child(struct ObjectNodeHeader *parent);
+char *get_editor_child_text(struct ObjectNodeHeader *node);
 void copy_string_to_object_buffer(struct ObjectNodeHeader *object, char *source);
 void write_text_and_advance_selection(struct ObjectNodeHeader *node, char *text);
 #include "shared/catalog_text.h"
 void draw_hud_number_tall(s32 first_number, s32 second_number, u16 width, s16 y, u16 x, s16 mode);
-void initialize_menu_object_state(struct ObjectNodeHeader *node, s32 initial_value);
+void open_name_entry_grid(struct ObjectNodeHeader *node, s32 initial_value);
 void offset_record_coordinates(struct SpritePartTexture *record, s32 x_offset, s32 y_offset);
 void copy_menu_vram_block(void);
-void queue_black_draw_buffer_rectangle(InactiveTypeTwelveObjectBody *transition);
-void draw_nearby_map_markers(u32 *ordering_table, InactiveTypeTwelveObjectBody *unused_object);
+void queue_map_markers_with_black_background(InactiveTypeTwelveObjectBody *transition);
+void draw_floor_map_dots(u32 *ordering_table, InactiveTypeTwelveObjectBody *unused_object);
 void append_map_dot_tile(s32 x, s32 y, const SpriteColor *color_data, u32 *submissionTarget);
 void retire_menu_object(struct ObjectNodeHeader *header);
-void select_paired_value_tables(struct CatalogDisplay *display);
+void select_active_and_alternate_catalog_values(struct CatalogDisplay *display);
 void or_flags_into_record_list(struct SpritePartTexture *record, s32 flags);
 void set_record_flags_and_negate_x(struct SpritePartTexture *record, s32 flags);
 
@@ -85,7 +86,7 @@ typedef struct ViewportSpriteQuadScratch {
     /* 0x00 */ s16 origin_x; /* placement X; the transform translates by it and the projected center subtracts it */
     /* 0x02 */ s16 origin_y; /* placement Y */
     u8 pad_04[0x4];
-    /* 0x08 */ s32 tex_u; /* frame texture left U; shifted into the packed UV words */
+    /* 0x08 */ s32 tex_u; /* frame texture left U; the low byte of the UV words of the two left corners */
     /* 0x0C */ s32 tex_v; /* frame texture top V */
     /* 0x10 */ s32 tex_width; /* frame texture width, then advanced to the right U */
     /* 0x14 */ s32 tex_height; /* frame texture height, then advanced to the bottom V */
@@ -94,8 +95,8 @@ typedef struct ViewportSpriteQuadScratch {
     /* 0x24 */ u16 sprite_flags; /* copy of the sprite's flags */
     u8 pad_26[0x2];
     /* 0x28 */ SVECTOR center_offset; /* offset of the sprite center from its extent, rotated to find the screen center */
-    /* 0x30 */ IntVector3 scale; /* ScaleMatrix scale vector */
-    u8 pad_3C[0xC];
+    /* 0x30 */ VECTOR scale; /* ScaleMatrix scale vector */
+    u8 pad_40[0x8];
     /* 0x48 */ s32 unk_48;
     u8 pad_4C[0x24];
     /* 0x70 */ SVECTOR corners[4]; /* the four frame corners passed to RotTransSV */
@@ -114,14 +115,14 @@ void update_map_marker_reveal(MapMarkerRevealBody *body, ObjectPosition *unused_
 s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Functions and data declared for other files. */
-void build_owned_floating_number_widget(struct DungeonItemEntry *owner, s32 value_a, s32 value_b, s32 style, s16 compact, u16 flags);
+void build_item_icon_and_name_widget(struct DungeonItemEntry *owner, s32 value_a, s32 value_b, s32 style, s16 compact, u16 flags);
 void *create_actor_status_panel(ActorRecord *owner);
 
 struct ObjectNodeHeader *create_selection_child_object(struct ObjectNodeHeader *parent_object, s32 type_code, char *text);
 void *create_menu_child_object(struct ObjectNodeHeader *parent, s32 descriptor_value);
 struct SpritePartTexture *find_record_list_end(struct SpritePartTexture *record);
-void *get_mapped_menu_table_entry(s32 row_id, s32 entry_index);
-void wrap_position_and_set_state_value(char *label);
+void *get_name_entry_preset_name(s32 row_id, s32 entry_index);
+void show_hud_status_label(char *label);
 
 void copy_cached_hud_rectangle_to_fixed_position(void);
 void draw_item_map_markers(void);
@@ -137,7 +138,7 @@ struct DungeonParameters;
 extern u8 map_marker_sprite_source[]; /* create_map_marker stores it as the marker sprite source */
 extern struct DungeonParameters map_marker_ellipse_parameters; /* the map marker ellipse begin_map_marker_draw gives draw_textured_ellipse */
 
-void create_map_position_object(s32 world_x, s32 world_z);
+void create_floor_exit_platform(s32 world_x, s32 world_z);
 
 extern u8 menu_entry_link_order;
 extern u8 menu_entry_link_order_alt[];
@@ -149,17 +150,14 @@ void *create_selection_menu_controller(s16 initialValue);
 
 void switch_selected_preview(struct ObjectNodeHeader *object, s16 new_index);
 
-extern u32 has_available_object(struct ObjectNodeHeader *object);
+extern u32 is_text_editor_cursor_at_start(struct ObjectNodeHeader *object);
 
 extern s32 has_text_editor_content(struct ObjectNodeHeader *);
 
 void *create_map_marker(s16 x, s16 y, s32 initial_value, s32 update_param, s32 mode);
 
 struct MenuTableSetup;
-void set_attached_object_position(struct MenuTableSetup *setup, s32 alternate_position);
-
-/* Resident calls into the decoded menu at 0x80016000.
- * release_menu_entry_object and get_menu_actor_mask use the menu image's own symbols. */
+void position_dungeon_menu_base_block(struct MenuTableSetup *setup, s32 alternate_position);
 
 extern char *name_entry_character_pages[];
 #endif

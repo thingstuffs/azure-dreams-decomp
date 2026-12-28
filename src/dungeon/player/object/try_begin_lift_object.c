@@ -36,8 +36,8 @@ s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused_position,
     s32 tail_result;
     s32 target_kind;
 
-    direction_index = FACING_DIRECTION(actor->facing);
-    lifted = get_lift_target_at_tile(
+    direction_index = FACING_DIRECTION(actor->creature.facing);
+    lifted = take_lift_target_at_tile(
         actor,
         sprite->tile_x + dir_step_x[direction_index],
         sprite->tile_y + dir_step_y[direction_index]);
@@ -47,30 +47,30 @@ s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused_position,
         if ((s32)lifted > 0) {
             return -1;
         }
-        if (!(lifted->flags14 & ACTOR_LIFTABLE)) {
+        if (!(lifted->creature.property_flags & ACTOR_LIFTABLE)) {
             action->message_actor = action->carried_or_pushed_object;
             action->carried_or_pushed_object = 0;
         } else {
             if (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_FIRST_VISIT) {
-                target_kind = lifted->species;
+                target_kind = lifted->creature.species;
                 if ((target_kind == MONSTER_KEWNE_FIRST_VISIT) || (target_kind == MONSTER_KEWNE)) {
                     if (g_game_work.pressed_buttons & PAD_CROSS) {
                         play_sound_if_enabled(AUDIO_REFUSED);
-                        adjust_source_value_and_finalize(action->carried_or_pushed_object, &dungeon_lift_floor_forbidden_tail_message);
+                        display_message_after_actor_name(action->carried_or_pushed_object, dungeon_lift_floor_forbidden_tail_message);
                         tail_result = 0;
                     } else {
                         tail_result = 0;
                     }
-                    *(s32 *)&held_item_record = 0;
+                    CLEAR_ITEM_ENTRY(&held_item_record);
                     action->carried_or_pushed_object = 0;
                     action->actor.action_callback.player_handler = handle_player_input;
                     return tail_result;
                 }
             }
             target = action->carried_or_pushed_object;
-            target->flags1C |= ACTOR_LIFTED;
-            actor->flags1C |= ACTOR_CARRYING;
-            action->carried_or_pushed_object->target = actor;
+            target->creature.state_flags |= ACTOR_LIFTED;
+            actor->creature.state_flags |= ACTOR_CARRYING;
+            action->carried_or_pushed_object->creature.target = actor;
             append_packed_action_record(actor, LOG_ACTION_LIFT, 0, 0);
             play_sound_if_enabled(AUDIO_PICK_UP);
         }
@@ -80,7 +80,7 @@ s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused_position,
         sprite->frameTable = player_lift_frames;
         set_sprite_animation_frame(
             sprite,
-            player_lift_frames[VIEW_DIRECTION(actor->facing)],
+            player_lift_frames[VIEW_DIRECTION(actor->creature.facing)],
             0, 1);
         tail_result = 1;
         return tail_result;

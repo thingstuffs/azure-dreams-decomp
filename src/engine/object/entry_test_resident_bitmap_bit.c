@@ -15,11 +15,11 @@ u8 *get_speaker_name(s32 person_id) {
     }
 
     if (person_id == TOWN_PERSON_KEWNE) {
-        return resident_bitmap_special_value[0];
+        return kewne_speaker_name[0];
     }
 
     if (person_id == TOWN_PERSON_MIA && test_resident_bitmap_bit(Ft_mia_new) == 0) {
-        return bitmap_fallback[0];
+        return mia_initial_speaker_name[0];
     }
 
     return speaker_name_table[person_id];

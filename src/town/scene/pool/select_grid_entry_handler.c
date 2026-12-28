@@ -5,7 +5,7 @@
 #include "town/scene/entry_requests.h"
 
 
-/* Passes the grid entry index at row 0xD and column two to select_handler_by_state_code_0x798. */
-void select_grid_entry_handler(void) {
-    select_handler_by_state_code_0x798(find_carried_item_index(ITEM_KIND_TOWN_ITEM, ITEM_WATER_MEDAL));
+/* Finds the Water Medal among the carried items and passes its index, or -1, to remove_carried_item_and_compact_list. */
+void remove_carried_water_medal(void) {
+    remove_carried_item_and_compact_list(find_carried_item_index(ITEM_KIND_TOWN_ITEM, ITEM_WATER_MEDAL));
 }

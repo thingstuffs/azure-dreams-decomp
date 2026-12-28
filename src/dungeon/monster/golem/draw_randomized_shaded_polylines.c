@@ -7,6 +7,7 @@
 #include "sdk/libc.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_packets.h"
+#include "sdk/libgte.h"
 
 #include "dungeon/effect/particle/create_randomly_rotated_sprite_object.h"
 
@@ -100,7 +101,7 @@ void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition 
         prim->b1 = 0;
         prim->r2 = endpoint_red;
 
-        scratch->ot_index = func_80065530(
+        scratch->ot_index = RotAverage3(
             &scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2],
             &scratch->screen[0].word, &scratch->screen[1].word, &scratch->screen[2].word,
             &scratch->depth_cue, &scratch->gte_flag);

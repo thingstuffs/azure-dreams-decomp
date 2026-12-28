@@ -20,7 +20,7 @@ typedef struct CachedFusionMenu {
     ObjectNodeHeader *owner;
     ObjectNodeHeader *actor_choice;
     struct AnimatedSelectionEntry *confirmation_panel;
-    ObjectNodeHeader *result_node;
+    ObjectNodeHeader *indicator_node;
 } CachedFusionMenu;
 
 typedef struct CachedItemActionMenu {
@@ -41,7 +41,7 @@ void queue_action_cleanup_message(CachedItemActionMenu *menu);
 ObjectNodeHeader *release_action_node(ObjectNodeHeader *node);
 void *ensure_action_close(CachedItemActionMenu *menu);
 void start_action_close(CachedItemActionMenu *menu);
-void finish_action_cleanup(ObjectNodeHeader *node);
+void close_item_action_menus(ObjectNodeHeader *node);
 ObjectNodeHeader *release_menu_pair_node(ObjectNodeHeader *node);
 void *ensure_menu_pair_close(CachedItemList *list);
 void start_menu_pair_close(CachedItemList *list);
@@ -99,7 +99,7 @@ void initialize_storage_rectangle(CachedStoragePanelPacket *packet, s32 height_i
 ItemMenuPart *link_storage_display_entries(ItemMenuPart **entries);
 void configure_storage_display_blocks(ItemMenuDisplayLinks *links, StorageDisplayBlock *primary,
                                              ItemMenuDisplayPosition *secondary);
-void initialize_storage_request(CachedStoragePanel *panel, ObjectNodeHeader *owner);
+void initialize_storage_item_selection(CachedStoragePanel *panel, ObjectNodeHeader *owner);
 void configure_storage_panel(CachedStoragePanel *panel, ObjectNodeHeader *owner);
 s32 prepare_storage_parts(CachedStoragePanel *panel, s32 count);
 
@@ -110,18 +110,18 @@ void release_menu_pair_active_panel(ObjectNodeHeader *node);
 void release_menu_pair_and_queue_message(CachedItemList *body);
 
 void schedule_menu_pair_close(ObjectNodeHeader *node);
-extern SpritePartCommand cached_fixed_storage_cursor[];
+extern SpritePartCommand cached_fixed_cursor[];
 extern SpritePartCommand cached_storage_one_row_frame[];
 extern SpritePartCommand cached_storage_two_row_frame[];
 
-void refresh_storage_header(CachedStoragePanel *panel);
+void refresh_storage_cursor(CachedStoragePanel *panel);
 void populate_storage_panel_rows(CachedStoragePanel *panel);
 void refresh_storage_panel(CachedStoragePanel *panel);
 void resume_storage_display(ObjectNodeHeader *node);
 void resume_menu_pair_panel(ObjectNodeHeader *node);
-void resume_menu_pair_for_familiar(ObjectNodeHeader *node);
+void resume_menu_pair_for_second_item(ObjectNodeHeader *node);
 s32 is_familiar_item(const DungeonItemEntry *item);
-extern char cached_familiar_action_context[];
+extern char cached_use_on_item_prompt[];
 
 void initialize_menu_pair(CachedItemList *list, s32 position,
                                  ObjectNodeHeader *owner, s32 mode);

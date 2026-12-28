@@ -14,7 +14,7 @@
 static __inline__ void init_line_colors(GradientLinePacket *line, u32 color0, u32 color1) { line->color0.word = color0; line->color1.word = color1; }
 
 /* Draw depth-sorted gradient lines for the linked nodes. */
-s32 draw_depth_sorted_gradient_lines(TownMapFallingObject *body)
+s32 draw_depth_sorted_gradient_lines(TownMapFallingObject *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
 {
     SVECTOR endpoint;
     s32 projection_param;

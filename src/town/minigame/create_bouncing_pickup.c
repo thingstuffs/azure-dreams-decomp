@@ -6,10 +6,10 @@
 #include "shared/slus_callbacks.h"
 
 /* Creates a bouncing pickup from copied source and motion data and initializes its sprite. */
-void create_bouncing_pickup(minigame_pickup_source *source_data, ObjectPosition *source_motion)
+void create_bouncing_pickup(BettingCoin *source_data, ObjectPosition *source_motion)
 {
     ObjectNodeHeader *allocated;
-    minigame_pickup_source *payload;
+    BettingCoin *payload;
     SpriteFrameState *part;
     const u8 *interaction_script;
 
@@ -23,12 +23,12 @@ void create_bouncing_pickup(minigame_pickup_source *source_data, ObjectPosition 
         register_node(allocated, project_sprite_chain);
         part = allocated->sprite;
         part->scale_x = part->scale_y = ONE;
-        part->source = minigame_pickup_sprite_sources[source_data->x];
+        part->source = minigame_pickup_sprite_sources[source_data->kind];
         part->frame_index = 0;
         part->frame_ticks = 0;
         part->color.word = COLOR_NEUTRAL;
         part->flags |= SPRITE_HIDDEN;
         payload->interaction_script = interaction_script;
-        init_scene_node_mode_1(&payload->scene, allocated->position, minigame_source_bounds);
+        init_scene_node_mode_1(&payload->scene, allocated->position, casino_pickup_bounds);
     }
 }

@@ -31,7 +31,7 @@ typedef struct WindowTextureRect {
 } TEX_RECT;
 
 /* Body prefix of every node drawn by draw_linked_sprite_nodes (the six 0x11 window and cursor constructors and
- * the two town-map object initializers): its first word selects the model, the transform record made by
+ * initialize_town_map_object_state): its first word selects the model, the transform record made by
  * init_unit_scale_record, and its third word is 0 or the node's extra drawer, which the walker calls with the
  * node body. */
 typedef struct WindowRenderPrefix {
@@ -44,7 +44,7 @@ typedef struct WindowRenderPrefix {
 typedef struct WindowDrawDescriptor {
     WindowRenderPrefix render;
     TEX_RECT textured;
-    TEX_RECT solid;
+    TEX_RECT gradient;
 } DRAW_DESC;
 
 /* Window templates have a 0x54-byte stride. The copy resets the two UV offsets in each layer. */
@@ -64,7 +64,7 @@ typedef struct WindowParameters {
     u16 rotation_z;
     u8 pad_1A[2];
     TEX_RECT textured;
-    TEX_RECT solid;
+    TEX_RECT gradient;
 } WindowParameters;
 
 void copy_window_params(DRAW_DESC *draw, const WindowParameters *source);

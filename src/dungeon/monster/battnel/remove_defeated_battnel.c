@@ -16,7 +16,8 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/audio_commands.h"
 
-/* Advance the action phase and process the actor when the tile flags are set. */
+/* Finish Battnel's defeat: after pending actions and its animation grant experience and remove Battnel from the
+ * floor. */
 void remove_defeated_battnel(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 status_flags;
     s32 actor_flags;
@@ -29,7 +30,7 @@ void remove_defeated_battnel(ActorRecord *body, ObjectPosition *unused_position,
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
-        status_flags = actor->flags14;
+        status_flags = actor->creature.property_flags;
         if (status_flags & ACTOR_PARTY_MEMBER) {
             if (!(status_flags & ACTOR_STAND_IN)) {
                 announce_familiar_defeat(actor);
@@ -42,13 +43,13 @@ void remove_defeated_battnel(ActorRecord *body, ObjectPosition *unused_position,
     case ACTOR_SHORT_DEFEAT_REMOVE:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
-                *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
+                g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
             }
 
             distribute_experience_and_report_gains(actor);
             detach_record_and_update_slot_state(actor);
 
-            actor_flags = actor->flags1C;
+            actor_flags = actor->creature.state_flags;
             x = sprite->tile_x;
             y = sprite->tile_y;
             strength = TILE_OTHER_SIDE_COUNT_MASK;

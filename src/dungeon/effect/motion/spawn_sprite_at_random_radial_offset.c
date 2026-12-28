@@ -14,7 +14,7 @@
 #include "dungeon/effect/spell_effect.h"
 
 
-/* Spawn an effect at a random radial offset from the given position. */
+/* Creates a sprite at a random point on a small ring around the origin. */
 void spawn_sprite_at_random_radial_offset(ObjectPosition *origin)
 {
     GameWork *scene_state;
@@ -28,7 +28,7 @@ void spawn_sprite_at_random_radial_offset(ObjectPosition *origin)
     scene_state = &g_game_work;
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != 0) {
-        effect->update_callback = update_sprite_angle_and_drop;
+        effect->update_callback = update_sprite_angle_and_rise;
         adjusted_random = rand();
         random_value = adjusted_random;
         effect_state = NODE_BODY(effect);

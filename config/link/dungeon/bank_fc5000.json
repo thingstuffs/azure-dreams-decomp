@@ -10,26 +10,12 @@
   "entries": [
     {
       "row": "dungeon/func_80FA5000",
-      "tu": "src/dungeon/monster/zu/create_configured_overlay_actor_third.c",
-      "home": "dungeon/func_80F93000",
+      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "home": "dungeon/func_80F87000",
       "foff": "0xFC5080",
       "vma": "0x80152880",
       "size": 496,
-      "bindings": {
-        "0x80083498": "0x80083498",
-        "0x8003FD64": "0x8003FD64",
-        "0x80045340": "0x80045340",
-        "0x8004491C": "0x8004491C",
-        "0x80168AD4": "0x80156AD4",
-        "0x800A6D30": "0x800A6D30",
-        "0x800A48F0": "0x800A48F0",
-        "0x80168AFC": "0x80156AFC",
-        "0x800A9C18": "0x800A9C18",
-        "0x800AA36C": "0x800AA36C",
-        "0x80170A70": "0x80152A70",
-        "0x80171138": "0x80153138"
-      },
-      "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_80F8D000 onto dungeon/func_80F87000; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_80FA5270",

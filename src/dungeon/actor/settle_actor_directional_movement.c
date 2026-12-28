@@ -12,25 +12,25 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates directional movement, decelerates it, and settles the entity at its tile. */
-void settle_actor_directional_movement(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+void update_actor_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s16 ticks_left;
     s32 direction;
-    s32 tracked_entity;
+    ObjectNodeHeader *owner_node;
 
-    direction = FACING_DIRECTION(actor->movement_facing);
+    direction = FACING_DIRECTION(actor->creature.movement_facing);
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
-        apply_clamped_actor_value_delta(actor);
+        apply_actor_hp_delta(actor);
         motion->velocity_x.v =
             dir_step_x[direction] << 18;
         motion->velocity_y.v =
             dir_step_y[direction] << 18;
         body->action_phase++;
 
-        if (actor->hp == 0) {
+        if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, 0);
+            begin_actor_defeat_with_frames(body, motion, sprite, 0);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -38,7 +38,7 @@ void settle_actor_directional_movement(ActorRecord *body, ObjectPosition *motion
             body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
-        if (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             ticks_left = 8;
         } else {
             ticks_left = -1;
@@ -61,9 +61,9 @@ void settle_actor_directional_movement(ActorRecord *body, ObjectPosition *motion
         if (body->action_timer != 0) {
             return;
         }
-        if (actor->hp == 0) {
+        if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, 0);
+            begin_actor_defeat_with_frames(body, motion, sprite, 0);
             return;
         }
         body->action_timer = 8;
@@ -82,11 +82,11 @@ void settle_actor_directional_movement(ActorRecord *body, ObjectPosition *motion
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
-        tracked_entity = (s32)g_dungeon_status.pending_display_owner;
-        if (tracked_entity == (s32)NODE_HEADER(actor)) {
-            g_dungeon_status.pending_display_owner = tracked_entity & ~DISPLAY_OWNER_BUSY;
+        owner_node = g_dungeon_status.pending_display_owner;
+        if (owner_node == NODE_HEADER(actor)) {
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
-        body->action_callback.handler = update_actor_facing_animation;
+        body->action_callback.handler = update_idle_actor_turn;
         return;
 
     default:

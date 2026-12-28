@@ -11,11 +11,10 @@
 
 typedef struct Ent Ent;
 
-extern u8 golem_frame_set[];
+extern u8 golem_attack_direction_frames[];
 
 struct SpriteFrameState;
 
-/* Functions defined in this file. */
 #include "dungeon/monster/golem.h"
 
 #endif

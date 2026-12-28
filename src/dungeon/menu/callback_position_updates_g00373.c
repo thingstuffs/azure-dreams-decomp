@@ -5,7 +5,7 @@
 #include "dungeon/menu/object_table_initialization_g00375.h"
 
 /* Moves the current value toward its selected target and updates the object state. */
-void move_value_toward_target(DungeonMenuSetupBody *menu, s32 unused_coord, s32 unused_y) {
+void step_menu_row_rotation(DungeonMenuSetupBody *menu, s32 unused_coord, s32 unused_y) {
     MenuTableSetup *state;
     u32 flags;
     s32 current;
@@ -19,7 +19,7 @@ void move_value_toward_target(DungeonMenuSetupBody *menu, s32 unused_coord, s32 
     flags = menu->display_flags;
     current = state->vectors[1].position.rotation_y;
     /* BYTES: The flag bit is itself the byte offset; every index form shifts it first. */
-    target = *(s16 *)((u8 *)dungeon_menu_slot_callbacks.row_rotations + (flags & 2));
+    target = *(s16 *)((u8 *)dungeon_menu_slot_callbacks.display_rotations + (flags & 2));
     delta = target - current;
 
     if (delta < 0) {
@@ -53,11 +53,11 @@ void move_value_toward_target(DungeonMenuSetupBody *menu, s32 unused_coord, s32 
         /* The head display node sits in the node's sprite slot; draw_tinted_node_sprites reads it back as a node. */
         dungeon_menu_object->sprite = (SpriteFrameState *)result;
     } while (0);
-    set_object_value_and_negation(state, current);
+    set_menu_part_rotations(state, current);
 }
 
 /* Move toward the indexed position, then apply the pending index once settled. */
-void slide_menu_cursor_to_index(DungeonMenuSetupBody *menu)
+void slide_hud_to_display_position(DungeonMenuSetupBody *menu)
 {
     s32 coord;
     s32 delta_x;
@@ -72,7 +72,7 @@ void slide_menu_cursor_to_index(DungeonMenuSetupBody *menu)
     MenuDisplayBlock *position;
     UnsignedPair16 *target;
 
-    positions = menu_cursor_target_positions;
+    positions = menu_display_target_positions;
     index = menu->display_flags;
     holder = menu->tables.nodes;
     target = &positions[index];
@@ -94,7 +94,7 @@ void slide_menu_cursor_to_index(DungeonMenuSetupBody *menu)
         biased_dy = delta_y > 0 ? delta_y + 3 : delta_y - 3;
         position->fields.y = coord + (biased_dy >> 2);
     }
-    move_value_toward_target(menu, coord, target_y);
+    step_menu_row_rotation(menu, coord, target_y);
     if (menu->moving != 0) {
         return;
     }
@@ -108,7 +108,7 @@ void slide_menu_cursor_to_index(DungeonMenuSetupBody *menu)
 }
 
 /* Updates the low flag bits and activity field from the referenced state. */
-void update_state_activity_flags(DungeonMenuSetupBody *menu) {
+void set_menu_display_flags_from_cycle_index(DungeonMenuSetupBody *menu) {
     s32 state_or_flags;
     s32 flag_value;
 
@@ -147,7 +147,7 @@ void advance_wrapped_cycle_index(void) {
     cycleIndexToWrap = cycleState->cycle_index_ptr;
     incrementedIndex = *cycleIndexToWrap;
     *cycleIndexToWrap = incrementedIndex % 3;
-    update_state_activity_flags(cycleState);
+    set_menu_display_flags_from_cycle_index(cycleState);
 }
 
 /* Runs callbacks for slots 1 through 7, then processes the object and its final callback. */
@@ -158,7 +158,7 @@ void update_dungeon_menu_object(DungeonMenuSetupBody *menu) {
     for (slot = 1; slot < 8; slot++) {
         dungeon_menu_slot_callbacks.slot_updates[slot - 1](menu, &menu->tables.nodes[slot]);
     }
-    slide_menu_cursor_to_index(menu);
+    slide_hud_to_display_position(menu);
     final_callback = menu->final_callback;
     if (final_callback != 0) {
         final_callback(menu);

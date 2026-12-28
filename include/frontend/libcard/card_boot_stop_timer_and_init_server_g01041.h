@@ -14,9 +14,5 @@ struct ObjectNodeHeader;
 
 #include "slus/animation_tick_data.h"
 
-/* Shared import declarations; data casts preserve each measured view. */
-
-
-/* Functions defined in this file. */
 
 #endif

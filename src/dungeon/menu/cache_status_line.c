@@ -14,7 +14,7 @@ void build_actor_status_line(ActorRecord *actor, ItemMenuPart **parts)
     char text[64];
 
     memcpy(text, cached_status_prefix, 5);
-    strcat(text, primary_actor_record->name);
+    strcat(text, primary_actor_record->creature.name);
     strcat(text, cached_status_break);
     strcat(text, cached_status_label[0]);
     strcat(text, cached_status_separator);

@@ -21,17 +21,17 @@ typedef struct ScoreTimingStep {
     ScoreColumnMotion columns[3];
 } ScoreTimingStep;
 
-extern ScoreTimingStep town_display_timing_table[][10];
+extern ScoreTimingStep old_tako_timing_table[][10];
 
 /* The panel stores its address in the rising sprite's initial body. The sprite
  * copies that address to both children, which set the panel flag while shrinking. */
 typedef struct RisingScorePanel {
-    TownScoreCounterBody *score;
-    u8 work[0x48];
+    TownScoreCounterBody *parent;
+    u8 scene[0x48];
     const u8 *interaction_script;
     s16 mode;
     s16 timer;
-    s16 progress;
+    s16 deflect_count;
     s16 column;
     u16 flags;
 } RisingScorePanel;
@@ -60,14 +60,14 @@ extern void *score_sprite_initial_value[];
 /* The three kind-indexed sources in the Town score image table. */
 extern void *score_object_images[3];
 
-extern u8 shop_panel_alternate_sprite_entries[];
+extern u8 old_tako_target_throw_frames[];
 /* Start position of the player object that initialize_global_player_object_8024A884 makes. */
 extern struct ObjectPosition devkit_player_start_position;
 typedef struct RootPair {
     char *entries[2];
 } RootPair;
 
-extern RootPair shop_display_label_text_pair;
-extern RootPair shop_display_counter_buffer_pair;
+extern RootPair old_tako_score_labels;
+extern RootPair old_tako_counter_buffers;
 
 #endif

@@ -11,14 +11,13 @@ typedef struct CollisionBounds {
 
 /* The head every member of the collider ring begins with. The ring helpers link
  * prev/next; init_scene_list_node stores position and bounds and marks it active;
- * the resolver reads other members only through these members. Three body records
- * embed it by value. */
+ * the resolver reads other members only through these members. Body records embed it by value, some not at offset 0. */
 typedef struct SceneCollider {
     /* 0x00 */ struct SceneCollider *prev;
     /* 0x04 */ struct SceneCollider *next;
     /* 0x08 */ ObjectPosition *position;
     /* 0x0C */ CollisionBounds *bounds;
-    /* 0x10 */ struct SceneCollider *selected; /* the collider in contact */
+    /* 0x10 */ struct SceneCollider *selected; /* the collider in contact, or the one the player acts on, such as the carried object */
     /* 0x14 */ unsigned char mode;
     /* 0x15 */ unsigned char active;
     /* 0x16 */ short angle; /* facing used to pick the bounds of a turning object */
@@ -33,7 +32,7 @@ typedef struct MovingCollider {
     /* 0x18 */ int selected_face;
     /* 0x1C */ SceneCollider *slots[6];
     /* 0x34 */ unsigned char response_flags[6]; /* by face: 2 and 3 stop x (low, high), 4 and 5 stop y (low, high) */
-    /* 0x3A */ unsigned char pending_flags[6];
+    /* 0x3A */ unsigned char contact_counts[6];
 } MovingCollider;
 
 /* The player's moving collider; it is also the sentinel of the collider ring. */
@@ -55,8 +54,8 @@ typedef struct CollisionScratch {
     /* 0x10 */ int x_near, x_far;
     /* 0x18 */ int y_near, y_far;
     /* 0x20 */ int z_near, z_far;
-    /* 0x28 */ unsigned char face_x, face_y, face_z, pad_2B;
-    /* 0x2C */ int axis_x, axis_y, axis_z;
+    /* 0x28 */ unsigned char suppress_x_response, suppress_y_response, suppress_z_response, pad_2B;
+    /* 0x2C */ int x_face_index, y_face_index, z_face_index;
     /* 0x38 */ int face_index;
 } CollisionScratch;
 

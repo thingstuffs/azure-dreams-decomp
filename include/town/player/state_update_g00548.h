@@ -24,9 +24,8 @@ extern u8 *timed_action_direction_frames[];
 extern u8 *slow_to_stop_direction_frames[];
 #include "town/data.h"
 
-/* Functions defined in this file. */
-void update_player_global_state(struct TownPlayerRecord *entity, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void advance_player_state_table(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void handle_player_up_down_and_cross_input(struct TownPlayerRecord *entity, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void return_player_to_standing_on_timeout(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 struct SpriteFrameState;
 
 #endif

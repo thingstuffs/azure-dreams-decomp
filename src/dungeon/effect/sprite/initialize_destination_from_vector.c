@@ -3,7 +3,7 @@
 #include "dungeon/effect/sprite.h"
 
 /* Build the chain node's matrix from its selected rotation, translation and scale. */
-void initialize_destination_from_vector(MATRIX *dest, LinkedSpriteFrame *frame) {
+void build_sprite_frame_matrix(MATRIX *dest, LinkedSpriteFrame *frame) {
     VECTOR scale;
 
     RotMatrix(&frame->rotation, dest);

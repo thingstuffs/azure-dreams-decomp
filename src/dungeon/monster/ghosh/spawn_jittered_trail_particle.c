@@ -45,7 +45,7 @@ void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 state_value, s1
         if (mode_index == 1) {
             callback = advance_ghosh_trail_fade;
         } else {
-            callback = update_receding_scaled_rgb_fade;
+            callback = update_rising_trail_rgb_fade;
         }
     }
     object->update_callback = callback;

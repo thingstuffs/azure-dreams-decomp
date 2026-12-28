@@ -27,7 +27,7 @@ s32 update_actor_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteF
     switch (body->action_phase) {
     case ACTOR_SCALED_HOP_BEGIN:
         body->action_timer = 0x10;
-        actor->flags1C &= ~ACTOR_HOVERING;
+        actor->creature.state_flags &= ~ACTOR_HOVERING;
         if ((GAME_STATE->log.head.flags & LOG_RESTORE) != 0) {
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->scale_x = ONE;
@@ -35,7 +35,7 @@ s32 update_actor_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteF
             body->action_phase = ACTOR_SCALED_HOP_DONE;
         } else {
             body->action_phase++;
-            actor->action_param = 0x800 / body->action_timer;
+            actor->creature.action_param = 0x800 / body->action_timer;
         }
         return 0;
 
@@ -58,7 +58,7 @@ s32 update_actor_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteF
             motion->velocity_z.v = ((-(rsin(body->action_timer << 6) >> 4) - (height_offset = body->height_offset.parts.high - HOVER_HEIGHT))
                 << 16) / body->action_timer;
         }
-        scale = sprite->scale_x + actor->action_param;
+        scale = sprite->scale_x + actor->creature.action_param;
         sprite->scale_x = scale;
         sprite->scale_y = scale;
         body->action_timer--;

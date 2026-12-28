@@ -4,12 +4,12 @@
 #include "common.h"
 #include "engine/script/opcodes.h"
 
-/* A TOWN scene image is one packed CD read to 0x80016000. The scene loader reads it whole: change_map copies
- * a scene descriptor's record pointer (+8) into the pending scene, resource_load_current_optional_descriptor
- * passes it to Control_CD(6), and the CD worker decodes the record as word 0 = sector count << 23 |
- * destination, word 1 = disc LBA. Word 0 of every image is the root pointer D_80016000, patched at run time;
- * two entry records follow. Each is a short script that calls one routine of the image; the second then
- * goes on with the script that the routine returned in variable 15. */
+/* A TOWN scene image is one packed CD read to 0x80016000. The scene loader reads it whole: change_map queues the CD
+ * command of the new scene in next_descriptor (a shared one unless the selector is SCENE_PLACE),
+ * resource_load_current_optional_descriptor passes it to Control_CD(6), and the CD worker decodes the record as word 0
+ * = sector count << 23 | destination, word 1 = disc LBA. Word 0 of every image is set at run time to point at the town
+ * resource context (LOADED_SCENE_IMAGE->state); two entry records follow. Each is a short script that calls one routine
+ * of the image; the second then goes on with the script that the routine returned in variable 15. */
 #define TOWN_SCENE_CALL SCRIPT_BYTES(SCRIPT_OP_NOP_07, SCRIPT_OP_NOP_07, SCRIPT_OP_NOP_07, SCRIPT_OP_CALL_NATIVE)
 typedef struct TownSceneEntry {
     /* 0x00 */ u32 call; /* TOWN_SCENE_CALL */

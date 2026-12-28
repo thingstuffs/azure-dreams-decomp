@@ -15,7 +15,7 @@
 /* Selector bank entry calls the complete native initialization member. */
 void (*const random_particle_field_entry_pointer)(FallingParticleFieldSpellBody *, ObjectPosition *) = update_acid_rain_spell;
 /* Decrements the amounts of flagged entries in the object's two item slots and returns how many changed. */
-s32 decrement_flagged_item_parameters(ActorRecord *actor) {
+s32 rust_metal_weapon_and_shield(ActorRecord *actor) {
     s32 changed_count;
     DungeonItemEntry *entry;
 
@@ -23,7 +23,7 @@ s32 decrement_flagged_item_parameters(ActorRecord *actor) {
     if (is_actor_equipment_rustproof(actor) != 0) {
         return changed_count;
     }
-    entry = actor->weapon;
+    entry = actor->creature.weapon;
     if (entry != 0) {
         u8 category = entry->kind;
         u8 column = entry->subtype;
@@ -34,7 +34,7 @@ s32 decrement_flagged_item_parameters(ActorRecord *actor) {
             changed_count = 1;
         }
     }
-    entry = actor->shield;
+    entry = actor->creature.shield;
     if (entry != 0) {
         u8 category = entry->kind;
         u8 column = entry->subtype;
@@ -51,12 +51,12 @@ s32 decrement_flagged_item_parameters(ActorRecord *actor) {
 /* spell.phase of the spell with the field of particles. */
 enum ParticleFieldSpellPhase {
     PARTICLE_FIELD_WAIT_RELEASE = 0, /* wait until the caster lets the spell go, then play the CD cue */
-    PARTICLE_FIELD_RUN = 1, /* create particles, do the damage to the actors around */
+    PARTICLE_FIELD_RUN = 1, /* create particles; with 30 ticks left do the damage to the actors around that are not on the player's side */
     PARTICLE_FIELD_FINISH = 0xFF, /* wait until no part was updated, then remove */
 };
 
-/* Emits a field of falling particles, attacks nearby eligible actors, and reduces their flagged item
-   amounts. */
+/* Drops a field of particles, then attacks enemies in the player's room or beside the player with water; tries to
+ * rust metal weapons and shields there, allies' too. */
 void update_acid_rain_spell(FallingParticleFieldSpellBody *self, ObjectPosition *position)
 {
     ActorRecord *effect;
@@ -139,12 +139,12 @@ void update_acid_rain_spell(FallingParticleFieldSpellBody *self, ObjectPosition 
             target = primary_actor_record;
             if (target != NULL) {
                 ActorRecord *lookup_origin = target;
-                while ((target = find_eligible_nearby_entry(reference_tile_object.tile_x, reference_tile_object.tile_y, lookup_origin, target)) != NULL) {
-                    if ((target->flags1C & ACTOR_PLAYER_SIDE) == 0) {
+                while ((target = find_next_actor_in_room_or_adjacent(reference_tile_object.tile_x, reference_tile_object.tile_y, lookup_origin, target)) != NULL) {
+                    if ((target->creature.state_flags & ACTOR_PLAYER_SIDE) == 0) {
                         apply_attack_power_and_element_effects(target, 0x20, self->spell.variant, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
-                                      effect->facing, effect, 2);
+                                      effect->creature.facing, effect, 2);
                     }
-                    decrement_flagged_item_parameters(target);
+                    rust_metal_weapon_and_shield(target);
                 }
             }
         }
@@ -225,7 +225,7 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
         if (impact_effect != 0) {
             SpriteSourceEntry *animation;
 
-            impact_effect->update_callback = randomize_color;
+            impact_effect->update_callback = animate_random_color_impact;
             impact_body = NODE_BODY(impact_effect);
             impact_body->owner = effect->owner;
             register_node(impact_effect, project_sprite_chain);

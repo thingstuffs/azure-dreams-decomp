@@ -8,7 +8,7 @@
 
 
 
-/* Runs the context callback and checks whether the state code is in 0x3DC through 0x3E4. */
+/* Calls a scene service, then returns 1 if the scene's X position is within 988 to 996. */
 s32 is_scene_x_in_event_range(void) {
     s32 stateCode;
 

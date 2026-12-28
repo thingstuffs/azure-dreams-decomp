@@ -10,7 +10,8 @@
 #include "shared/pad_state.h"
 
 
-/* Updates the selected callback or triggers a one-time action when no callback is selected. */
+/* Waits for the card status: Circle switches card and returns to chooser input, a status goes to its handler, a
+ * running load shows the wait notice once. */
 void card_boot_poll_card_chooser_status(CardChooserBody *chooser) {
     s32 callback_index;
     void (*callback)(CardChooserBody *);

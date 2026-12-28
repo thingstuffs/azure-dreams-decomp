@@ -3,6 +3,14 @@
 #include "slus.h"
 #include "sdk/libgpu_types.h"
 
+/* Encode the value's nibbles and fixed dimensions into a four-byte record. */
+void glyph_id_to_rect(u32 glyph_id, u8 *rect) {
+    rect[0] = (glyph_id & 0xF) << 3;
+    rect[1] = (glyph_id & 0xF0) - 0x20;
+    rect[2] = 8;
+    rect[3] = 0x10;
+}
+
 /* Converts the selected rectangle to VRAM coordinates and dimensions. */
 void get_glyph_vram_rectangle(s32 rect_id, RECT *vram_rect)
 {

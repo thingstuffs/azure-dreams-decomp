@@ -10,7 +10,7 @@ extern s16 gym_lane_positions[];
 
 /* Controller body created by initialize_gym_minigame and linked at the
  * first word of every score object. Score updates signal flags 1/2 and
- * read the score signed; the controller initializes it unsigned. */
+ * read the score signed. */
 
 /* GymState.flags */
 enum GymFlag {
@@ -18,7 +18,8 @@ enum GymFlag {
     GYM_LAST_DONE = 2, /* the last object goes to its place */
 };
 
-/* GymState.state. GYM_PLAY is also read as the number 32: the ticks between two objects while the best score is below 10. */
+/* GymState.state. GYM_PLAY is also read as the number 32: less a tenth of the best score, it gives the ticks between
+ * two objects, at least 1. */
 enum GymGameState {
     GYM_BEGIN = 0,
     GYM_TURN = 1, /* the player turns and */

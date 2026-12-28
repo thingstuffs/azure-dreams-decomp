@@ -4,5 +4,5 @@
 
 /* Refresh the alternate storage menu on this node. */
 void update_and_finalize_record_node(ObjectNodeHeader *node) {
-    update_paged_menu_record(NODE_BODY(node));
+    refresh_storage_page_slots_and_indicators(NODE_BODY(node));
 }

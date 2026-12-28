@@ -10,8 +10,8 @@ CardDevAllocatedObject *create_card_object(s32 unused, s32 *init_data, s32 init_
 
     object = allocate_card_object_8003C480(0);
     if (object != NULL) {
-        object->body.value = init_data;
-        object->body.index = init_index;
+        object->body.result_slot = init_data;
+        object->body.operation_index = init_index;
         card_object_callbacks[init_index](object);
         object->node.update_callback = update_card_object_and_linked_value;
     }

@@ -24,7 +24,8 @@ typedef struct {
 } CoordBuf;
 
 
-/* Advance the animation and handle delayed object spawning. */
+/* Cycles a floor palette and, after the ending, places a Wind Crystal on the floor after a delay if none is held or
+ * lying there. */
 void animate_and_schedule_dungeon_spawn(FloorAnimationBody *state, struct ObjectPosition *unused_position,
                                         struct SpriteFrameState *unused_sprite) {
     DungeonItemEntry spawn_data;
@@ -45,7 +46,7 @@ void animate_and_schedule_dungeon_spawn(FloorAnimationBody *state, struct Object
         }
         upload_vram_row_and_cache(spawn_animation_vram_rows + (state->row * 2), CLUT_ID(0, 462), 1, PALETTES_NOT_KEPT);
     }
-    if ((test_resident_bit(F_end_ending) != 0) && (has_saved_entry_key(ITEM_KIND_CRYSTAL, ITEM_WIND_CRYSTAL) == 0) && (has_active_dungeon_cell_key(ITEM_KIND_CRYSTAL, ITEM_WIND_CRYSTAL) == 0)) {
+    if ((test_resident_bit(F_end_ending) != 0) && (has_inventory_item(ITEM_KIND_CRYSTAL, ITEM_WIND_CRYSTAL) == 0) && (has_ground_item(ITEM_KIND_CRYSTAL, ITEM_WIND_CRYSTAL) == 0)) {
         DungeonItemEntry *item = &held_item_record;
         if ((item->subtype != ITEM_WIND_CRYSTAL) || (item->kind != ITEM_KIND_CRYSTAL)) {
             if (state->spawn_delay == 0) {

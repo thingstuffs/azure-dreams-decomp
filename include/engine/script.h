@@ -12,7 +12,7 @@ struct MessageWindow;
  * script context, so the slot leaves their parameters unspecified. */
 typedef void (*ScriptOpcodeHandler)();
 
-/* Defined with its interpreter in src/slus/konami_runtime_w_80038AB8.c. */
+/* Defined with its interpreter in src/engine/script/vm/script_interpreter.c. */
 extern ScriptOpcodeHandler script_opcode_handlers[SCRIPT_OP_COUNT];
 /* The result occupies the final word of the resident script value queue. */
 extern int script_status[];
@@ -23,7 +23,7 @@ struct MessageWindow;
 void call_script(u8 *script);
 
 /* flag_script_list_nonempty.c */
-void flag_script_list_nonempty(void);
+void request_script_reset_if_objects_present(void);
 
 struct ScriptController;
 
@@ -109,7 +109,7 @@ void script_store_indirect_by_variable(MessageWindow *window);
 void remove_all_controller_nodes(struct ScriptController *controller);
 
 /* service_script_controller.c */
-s32 service_script_controller(void);
+s32 is_runtime_script_or_map_change_pending(void);
 
 /* set_flag_if_list_nonempty.c */
 void set_flag_if_list_nonempty(struct ScriptController *controller);

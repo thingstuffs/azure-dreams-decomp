@@ -53,9 +53,9 @@ top:
             encounter_script_cursor = script + 1;
             beldo_script_timer = 0;
         }
-        old_flags = actor->action_flags;
-        actor->facing = (command & 7) << 9;
-        actor->action_flags = old_flags | ACTOR_ACTION_PENDING;
+        old_flags = actor->creature.action_flags;
+        actor->creature.facing = (command & 7) << 9;
+        actor->creature.action_flags = old_flags | ACTOR_ACTION_PENDING;
         opcode = command_byte & 0xF8;
         switch (opcode) {
         case 0xD0:
@@ -70,35 +70,35 @@ top:
             return 0;
 
         case 0xF0:
-            start_actor_directional_action(entity, position, sprite, actor);
+            begin_large_beldo_ribbon_knockback(entity, position, sprite, actor);
             return 0;
 
         case 0xE8:
-            actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
+            actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y, angle_out);
-            complete_actor_facing_action(entity, position, sprite, actor);
+            begin_large_beldo_targeted_ribbons(entity, position, sprite, actor);
             return 0;
 
         case 0x10:
             switch (entity->tail.scratch.beldo_large.pose) {
             case BELDO_FORM_FIRST:
-                if (sprite->frameTable != beldo_large_frame_set_2) {
-                    SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_2, actor->facing);
+                if (sprite->frameTable != beldo_initial_form_direction_frames) {
+                    SELECT_VIEW_FRAMES(sprite, beldo_initial_form_direction_frames, actor->creature.facing);
                 }
                 break;
             case BELDO_FORM_UNUSED:
-                if (sprite->frameTable != beldo_large_frame_set_5) {
-                    SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_5, actor->facing);
+                if (sprite->frameTable != beldo_variant_form_direction_frames) {
+                    SELECT_VIEW_FRAMES(sprite, beldo_variant_form_direction_frames, actor->creature.facing);
                 }
                 break;
             case BELDO_FORM_SECOND:
-                if (sprite->frameTable != beldo_large_frame_set_1) {
-                    SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_1, actor->facing);
+                if (sprite->frameTable != beldo_mid_form_direction_frames) {
+                    SELECT_VIEW_FRAMES(sprite, beldo_mid_form_direction_frames, actor->creature.facing);
                 }
                 break;
             case BELDO_FORM_THIRD:
-                if (sprite->frameTable != beldo_large_frame_set_3) {
-                    SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_3, actor->facing);
+                if (sprite->frameTable != beldo_final_form_direction_frames) {
+                    SELECT_VIEW_FRAMES(sprite, beldo_final_form_direction_frames, actor->creature.facing);
                 }
                 break;
             default:
@@ -119,7 +119,7 @@ top:
                     break;
                 }
                 sprite->frameTable = beldo_initial_transform_direction_frames;
-                select_sprite_entry(sprite, beldo_initial_transform_direction_frames[VIEW_DIRECTION(actor->facing)], sprite->frame_index);
+                select_sprite_entry(sprite, beldo_initial_transform_direction_frames[VIEW_DIRECTION(actor->creature.facing)], sprite->frame_index);
                 entity->action_phase++;
                 entity->action_timer = 0;
                 break;
@@ -131,7 +131,7 @@ top:
                     break;
                 }
                 entity->tail.scratch.beldo_large.pose = BELDO_FORM_SECOND;
-                SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_1, actor->facing);
+                SELECT_VIEW_FRAMES(sprite, beldo_mid_form_direction_frames, actor->creature.facing);
                 entity->action_phase++;
                 break;
             }
@@ -150,7 +150,7 @@ top:
                     break;
                 }
                 sprite->frameTable = beldo_final_transform_direction_frames;
-                select_sprite_entry(sprite, beldo_final_transform_direction_frames[VIEW_DIRECTION(actor->facing)], sprite->frame_index);
+                select_sprite_entry(sprite, beldo_final_transform_direction_frames[VIEW_DIRECTION(actor->creature.facing)], sprite->frame_index);
                 entity->action_phase++;
                 entity->action_timer = 0;
                 break;
@@ -159,7 +159,7 @@ top:
             {
                 entity->action_timer++;
                 if (entity->action_timer == 0x1A) {
-                    advance_secondary_object_state();
+                    advance_blink_effect_phase();
                     advance_multi_form_ring_phase();
                     beldo_pulse_fade_trigger = event_state;
                     func_80170838();
@@ -171,7 +171,7 @@ top:
                     break;
                 }
                 entity->tail.scratch.beldo_large.pose = BELDO_FORM_THIRD;
-                SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_3, actor->facing);
+                SELECT_VIEW_FRAMES(sprite, beldo_final_form_direction_frames, actor->creature.facing);
                 entity->action_phase++;
                 break;
             }
@@ -188,7 +188,7 @@ top:
                 entity->tail.scratch.beldo_large.shake_step = 0;
             /* fallthrough */
             case 1:
-                actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
+                actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, angle_out);
                 entity->action_timer++;
                 if (entity->action_timer & 1) {
@@ -204,12 +204,12 @@ top:
             state = entity->action_phase;
             switch (state) {
             case 0:
-                actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
+                actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, angle_out);
                 entity->action_phase++;
                 entity->action_timer = 0;
                 entity->tail.scratch.beldo_large.shake_step = 0;
-                /* Advance the form transition from phase 1. */
+                /* The encounter goes to state 2. */
                 entity->tail.scratch.beldo_large.state = 2;
                 break;
             case 1:
@@ -218,15 +218,15 @@ top:
                 if (entity->action_timer >= 4) {
                     entity->action_timer = 0;
                     entity->action_phase++;
-                    actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
+                    actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y, angle_out);
                     entity->tail.scratch.beldo_large.pose = BELDO_FORM_FIRST;
-                    SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_2, actor->facing);
+                    SELECT_VIEW_FRAMES(sprite, beldo_initial_form_direction_frames, actor->creature.facing);
                 }
             }
             /* fallthrough */
             case 2:
-                actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
+                actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, angle_out);
                 break;
             }

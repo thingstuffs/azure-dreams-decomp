@@ -4,7 +4,7 @@
 #include "shared/object_node_flags.h"
 
 
-/* Returns whether free nodes plus active nodes flagged 0x200 reach the limit. */
+/* Returns 1 if the free nodes and the active NODE_EVICTABLE nodes together reach the limit, else 0. */
 s32 has_enough_available_nodes(s32 limit) {
     ObjectNodeHeader *node;
     s32 count;

@@ -13,34 +13,34 @@
 #include "town/map/camera.h"
 
 /* Pick the title-screen object's next handler and timing from the current scene and progress flags. */
-void select_title_object_handler(MapSecondaryCallbackState *obj)
+void choose_view_offset_for_player_state(MapSecondaryCallbackState *obj)
 {
     ObjectNodeHeader *context = &scene_object_list_anchor;
     TownPlayerRecord *player = NODE_BODY(context);
 
-    if ((context->update_callback == update_effect_record_and_dispatch) &&
-        ((player->action_callback == update_actor_movement_and_actions) ||
+    if ((context->update_callback == update_player_on_bicycle) &&
+        ((player->action_callback == update_camera_steered_bicycle) ||
          (player->action_callback == update_object_view_transition))) {
-        obj->current_y = 0x80;
-        obj->current_z = 0x300;
-        obj->select_title = set_fallback_record_handler;
+        obj->target_y = 0x80;
+        obj->target_z = 0x300;
+        obj->update_view_target = restore_view_offset_after_player_action;
         return;
     }
 
     if ((estimate_vector_length(town_position_reference_state.velocity_x.v,
                        town_position_reference_state.velocity_y.v) > 0xDFFFF) &&
         (map_runtime_state.scene_selector != SCENE_PLACE)) {
-        obj->current_z = 0x448;
-        obj->select_title = set_record_handler_below_threshold;
+        obj->target_z = 0x448;
+        obj->update_view_target = restore_view_depth_when_player_slows;
         return;
     }
 
-    if (service_script_controller() != 0) {
+    if (is_runtime_script_or_map_change_pending() != 0) {
         if (map_runtime_state.scene_selector == SCENE_PLACE && map_runtime_state.map_index == 56) {
-            obj->current_z = 0x448;
+            obj->target_z = 0x448;
         } else {
-            obj->current_z = 0x380;
+            obj->target_z = 0x380;
         }
-        obj->select_title = select_title_handler_when_script_idle;
+        obj->update_view_target = reset_view_depth_when_script_idle;
     }
 }

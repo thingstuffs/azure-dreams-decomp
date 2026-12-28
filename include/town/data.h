@@ -1,5 +1,6 @@
 #ifndef TOWN_DATA_H
 #define TOWN_DATA_H
+#include "town/devkit/flag_tables.h"
 #include "town/scene/list_setup.h"
 #include "town/scene/corrected_probe_samples_data.h"
 #include "town/map/variant_data.h"
@@ -37,16 +38,16 @@ struct TownSelectionBuffer;
 struct MapSecondaryCallbackState;
 typedef void (*MapSecondaryCallback)(struct MapSecondaryCallbackState *);
 typedef struct MapSecondaryCallbackState {
-    s16 current_x;
-    s16 current_y;
-    s16 current_z;
+    s16 target_x;
+    s16 target_y;
+    s16 target_z;
     u8 pad_06[0xA];
     u16 saved_x;
     u16 saved_y;
     s16 saved_z;
     u8 pad_16[2];
     s32 transition_ticks;
-    MapSecondaryCallback select_title;
+    MapSecondaryCallback update_view_target;
     MapSecondaryCallback update_coordinates;
 } MapSecondaryCallbackState;
 
@@ -69,7 +70,7 @@ extern s16 catalog_lookup_count;
 extern u8 catalog_number_prefix[ 16 ];
 extern u16 catalog_override_glyph[ ];
 extern void *catalog_selected_digits[ 10 ];
-extern u8 catalog_selection_state[ ];
+extern u8 catalog_detail_scroll_state[ ];
 extern u32 catalog_texture_buffer[ ];
 extern u32 catalog_texture_pixels[ ];
 extern CdReadCommand catalog_texture_request;
@@ -81,17 +82,17 @@ extern s32 devkit_flag_test_result;
 extern SpriteSourceEntry emote_sprite_entries[ ];
 extern SpritePartCommand gym_sprite_source;
 extern u8 item_display_chain_indices[ ];
-extern u8 item_menu_slot_handler_address[ ];
+extern u8 item_menu_slot_draw_commands[ ];
 extern ObjectNodeHeader *keima_panel_object;
 extern s16 keima_payout_factors[ ];
 extern SpritePartCommand map_particle_first_sprite_entries[];
-extern CollisionBounds *map_particle_part_parameters[];
+extern CollisionBounds *map_particle_part_bounds[];
 extern SpritePartCommand map_particle_second_sprite_entries[];
 extern CollisionBounds minigame_actor_bounds[];
 extern u32 minigame_image_backup[ ];
 extern u8 minigame_motion_frames[ ];
 extern u32 minigame_palette_backup[ ];
-extern s32 minigame_pickup_sprite_sources[ ];
+extern struct SpritePartCommand *minigame_pickup_sprite_sources[ ];
 extern SpriteSourceEntry minigame_sprite_entries[ ];
 extern u8 monster_display_chain_indices[ ];
 extern s8 mother_event_reset_byte;
@@ -104,8 +105,8 @@ extern u8 *short_countdown_direction_frames[2];
  * A 0x80000000 minimum X marks the end, including at word 32 in mode 10. */
 extern s32 player_blocking_rects[33];
 extern s32 player_motion_bounds[ 4 ];
-extern u8 pool_palette_rect[ ];
-extern u8 pool_palette_rect_2[ ];
+extern RECT pool_palette_rect;
+extern RECT pool_palette_rect_2;
 extern s32 radial_sprite_entries;
 extern s32 ring_segment_count;
 extern s32 ring_segment_counts[ ];
@@ -121,14 +122,14 @@ extern u8 *attack_direction_frames[];
 extern struct ActorRecord town_actor_scratch;
 /* Two rows of three sprite sources used by the Yorozu prop animation. */
 struct SpriteSourceEntry;
-extern struct SpriteSourceEntry *town_item_layout_coordinates[][3];
+extern struct SpriteSourceEntry *yorozu_staged_prop_sprite_sources[][3];
 extern CdReadCommand *town_map_entry_list[ ];
 extern u8 town_map_event_kind;
 extern u8 *town_map_place_texts[];
 extern u8 town_minigame_directional_frames[ ];
 extern struct SpriteSourceEntry *town_object_defaults[3];
-extern struct CollisionBounds town_object_resource_table;
-extern u16 town_overlay_rotation_offset;
+extern struct CollisionBounds town_object_collision_bounds;
+extern u16 town_overlay_depth_bias;
 extern s32 town_player_target_adjustment;
 extern struct TownProbeSample *town_position_entry_samples;
 extern s32 *town_probe_adjustment_samples;
@@ -142,12 +143,12 @@ extern s32 town_y_speed_limits[ 4 ];
 extern u32 view_gray_command[ ];
 
 /* Functions and data declared for other files. */
-extern s32 betting_round_handle[ 3 ];
+extern struct ObjectNodeHeader *betting_round_handle[ 3 ];
 extern u8 keima_entries[ ];
 extern s16 keima_flag_conditions[];
 extern s32 scene_charge;
 extern s32 scene_choice_values[ ];
-extern s32 scene_command_result;
+extern s32 carpenter_selected_building_price;
 extern struct SceneObjectSet *scene_current_cell_pointer;
 extern s32 scene_current_entry_value;
 extern s16 scene_dependency_ids[ 3 ];
@@ -155,42 +156,43 @@ extern s16 scene_event_test_id;
 extern s16 scene_gate_script_flag;
 extern u8 scene_mode_response_data[ ];
 extern s32 scene_object_flags;
-extern s16 scene_pair_dispatch_context[];
+extern s16 scene_pair_required_flags[];
 extern s32 scene_price;
 struct TownSpawnEntry;
 extern struct TownSpawnEntry *scene_record_list;
-extern struct ObjectNodeHeader *scene_registered_data_handle;
-extern struct ObjectNodeHeader *scene_registered_entry_handle;
+extern struct ObjectNodeHeader *weapon_shop_grid_handle;
+extern struct ObjectNodeHeader *sell_shop_grid_handle;
 extern s32 scene_response_enabled;
-extern s32 scene_saved_player_value;
-extern s32 scene_second_component_values[ ];
+extern s32 carpenter_selected_lot;
+extern s32 home_trailing_component_values[ ];
 extern u8 scene_shared_text_buffer[ ];
 extern s16 scene_threshold_counter;
-extern u8 score_sprite_bounds[24];
-extern u8 score_sprite_handler_address[ ];
+extern u8 old_wheel_pickup_bounds[24];
+extern u8 old_coin_animation_frames[ ];
 extern s32 script_rescan_request;
-extern u8 shop_panel_sprite_entries[ ];
-extern void *slot_machine_bet_effect[ ];
+extern u8 old_tako_idle_sprite_entries[ ];
+extern struct ObjectNodeHeader *slot_machine_bet_effect[ ];
 extern u8 slot_machine_symbol_strips[ ] [ 12 ];
 extern u8 town_counted_record_ids[ ];
 extern u8 town_enabled_entry_order[ ];
 extern u8 town_entry_check_zero[ ];
 extern s16 town_event_counter;
 extern u8 town_event_value_list[ ];
-extern u8 town_hud_image_data[ ];
-extern s32 town_indexed_event_values[ ];
-extern IntVector3 town_player_fixed_position;
+extern u8 old_slots_three_phase_strip_backup[ ];
+extern u8 *town_indexed_event_values[ ];
+extern ObjectPosition town_player_fixed_position;
 extern s32 town_repeat_value_selected;
 extern s16 town_response_key_indices[ ];
 extern s32 town_secondary_price;
 extern s32 town_selected_valid_entry[ ];
-extern IntVector3 town_service_fixed_position;
+extern ObjectPosition town_service_fixed_position;
 extern s32 town_stored_amount;
 extern u8 town_wrapped_entry_order[ ];
 
-/* Signed flag-ID tables of the 0x832800 diagnostic devkit build. */
+/* Script flags that update_entry_flags_and_get_response checks, ended by zero: when all are set, it sets the entry flag of the scene
+ * object set. */
 
-extern s16 scene_request_context[];
+extern s16 hospital_position_required_flags[];
 
 
 /* Imported data that no C file defines. */
@@ -209,18 +211,8 @@ extern DevkitCachedServiceTable *devkit_runtime_methods;
 
 extern DevkitCachedServiceTable *devkit_trace_methods;
 
-typedef struct DevkitShopFlagLink {
-    u16 first;
-    u16 next;
-} DevkitShopFlagLink;
-
-extern DevkitShopFlagLink devkit_shop_flag_links[];
-
-/* A pair of flag indices: the source flag's state is copied into the target flag. */
-typedef struct DevkitFlagPair {
-    u16 source;
-    u16 target;
-} DevkitFlagPair;
+/* Per row: the flag that marks it done and the list of flags it needs. Each program has its own. */
+extern DevkitStepFlag row_flag_and_list_links[];
 
 /* Disc-backed text allocations. */
 extern const u8 dev_asset_path[28];
@@ -234,12 +226,12 @@ extern s32 home_leading_component_values[];
 void map_particle_child_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern s16 snowball_round_scores[];
 extern s32 carpenter_cached_row_index;
-struct SceneObjectSet;
+struct FlagPairObjectSet;
 struct InputRecord;
-extern struct SceneObjectSet *installed_object_sets;
+extern struct FlagPairObjectSet *installed_object_sets;
 extern s16 repeat_entry_flag_id;
 extern s16 theater_action_flag_id[5];
-extern u8 town_hud_two_phase_strip_backup[];
+extern u8 old_slots_two_phase_strip_backup[];
 extern s16 collection_round_item_counts[];
 extern u8 bar_okami_give_cape_event[];
 extern void **fur_animation_lists[];
@@ -253,7 +245,8 @@ extern void *mother_event_default_entries[];
 extern DungeonItemEntry scene_command_records[];
 extern s32 scene_entry_rescan_requested;
 
-/* One script flag for each scene entry: select_data_pointer_by_conditions picks its message by it. */
+/* Object slot named by a script message; select_object_setup_path resets the heading of the town object in this slot,
+ * clear_action_globals clears it. */
 extern u8 script_camera_target_slot;
 extern void *timed_reaction_entries[];
 extern u8 town_map_square_flag_override_response;
@@ -267,7 +260,7 @@ extern ItemMenuPart catalog_display_parts[98];
 extern CollisionBounds slot_machine_trigger_bounds[];
 extern SpriteSourceEntry bouncing_pickup_frames[6];
 extern s32 casino_override_response_entries;
-extern MovieListNode town_transition_music_hold_node;
+extern MovieListNode play_movie_and_reload_town_files_callback;
 extern s16 scene_indexed_position_triples[];
 
 extern u8 scene_mode_event_data[];
@@ -285,7 +278,7 @@ extern char stat_text_newline[];
 extern u8 devkit_redraw_assert_filename[16];
 extern ItemMenuPartPosition catalog_display_part_positions[98];
 extern ItemMenuDisplayPosition catalog_display_part_vectors[98];
-extern MovieListNode town_movie_music_hold_node;
+extern MovieListNode reserve_town_characters_6_and_3_callback;
 extern s32 library_entry_count_response_entries;
 extern u8 nico_house_sero_repeat_response[];
 extern u8 nico_house_gated_cycle_response_entries[16];
@@ -312,16 +305,18 @@ extern u8 town_map_square_record_spawn_entries[];
 extern s16 weapon_shop_required_entry_flags[];
 extern struct TownSelectionBuffer rev_b_object_selection_buffer;
 extern s32 shop_slot_fallback_spawn_entries;
-extern s8 history_trace_format[];
-extern s32 history_vertex_index_label[];
-extern s8 history_vertex_y_label[];
+extern char history_trace_format[];
+extern char history_vertex_index_label[];
+extern char history_vertex_y_label[];
 extern s32 devkit_callback_lookup_result;
 extern s32 devkit_value;
 extern s32 devkit_entry_dispatch_values[];
-extern DevEntry devkit_gated_entry_codes[];
+extern DevkitStepFlag devkit_gated_step_flags[];
 extern s32 devkit_grid_cell_flags[];
 extern DevSlot devkit_group_slot_ready_table[][2];
-extern DevSlot devkit_cursor_slot_table[][2];
+/* Two entries per row: bit 0 of flags requests the step flag, the other word is the value of the entry.
+ * Each program has its own. */
+extern DevSlot row_column_step_entries[][2];
 extern s16 devkit_page_source_flags[];
 extern s32 devkit_selected_shop_row_alias_0[];
 extern s32 devkit_selected_shop_row_alias_1[];
@@ -336,7 +331,7 @@ extern u8 birth_default_player_name[];
 extern struct SceneObjectSet birth_floor_step_data[];
 extern s32 birth_initial_step_data[3];
 extern s32 birth_rain_step_data;
-extern s32 birth_service_224_argument;
+extern ObjectPosition birth_camera_target;
 extern struct SceneObjectSet *camera_preset_active_object_sets[];
 extern struct SceneObjectSet camera_preset_object_sets[];
 extern struct SceneObjectSet *sbs09_active_sets[];
@@ -389,9 +384,10 @@ extern struct MoleColumnTexts mogura_counter_value_texts;
 extern u8 mole_game_finish_label[];
 
 extern SpritePartCommand user_data_object_sprite_source[];
-extern DevkitShopFlagLink devkit_uncached_step_flag_links[];
+extern DevkitStepFlag devkit_uncached_step_flags[];
 extern DevkitFlagPair devkit_stage_flag_pairs[];
-extern DevkitFlagPair devkit_shop_flag_pairs[];
+/* Source and target flag of each copy; unused pairs are zero. Each program has its own. */
+extern DevkitFlagPair propagation_flag_pairs[];
 extern s32 devkit_redraw_argument;
 extern CdReadCommand town_map_kind_15_default_resource;
 extern CdReadCommand town_map_kind_15_variant_11_resource;
@@ -451,13 +447,13 @@ extern u8 home_mode_four_response[];
 extern s32 jacof_house_rescan_requested;
 extern u8 *race_track_active_sets;
 extern u8 race_track_object_set_data[];
-extern s32 registered_entry_cached_value;
+extern s32 sell_shop_selected_index;
 extern u8 restaurant_kind_six_response[9];
 extern RECT scene_image_rect_0;
 extern RECT scene_image_rect_1;
 extern s32 scene_item_buy_price;
 extern s32 scene_toggle_rescan_requested;
-extern s32 shop_scene_cached_value;
+extern s32 shop_scene_selected_index;
 extern u8 town_map_default_spawn_entries[];
 extern s32 uncle_house_entry_value;
 extern u8 monster_hut_entry_37_table[];
@@ -499,7 +495,7 @@ extern s32 scene_entry_h_rescan_requested;
 extern s32 restaurant_dish_remarks[];
 extern ScenePositionEntry theater_entry_value_response_entries[];
 extern s32 theater_saved_choice_index;
-extern s32 theater_saved_choice_row;
+extern struct SceneObjectSet *theater_saved_choice_row;
 extern s8 town_map_bar_closed;
 extern u16 town_map_default_blit_cells[];
 extern RECT town_map_default_blit_rect;
@@ -516,12 +512,12 @@ extern WordBlock12 home_callback_values;
 extern TownSpawnEntry home_selected_entry_spawn_entries[];
 extern u8 nico_house_selector_override_entries[16];
 extern struct SceneObjectSet *sbs12_active_sets;
-extern void *scene_capture_installed_sets;
-extern u8 scene_capture_object_set_data[];
+extern struct FlagPairObjectSet *scene_capture_installed_sets;
+extern struct FlagPairObjectSet scene_capture_object_set_data[];
 extern s32 scene_entry_u_rescan_requested;
 extern u8 scene_shared_buffer_aa[];
 extern u8 scene_shared_buffer_ab[];
-extern WordBlock12 theater_command_words;
+extern ObjectPosition theater_camera_target;
 extern s32 *vivian_outing_active_sets;
 extern int vivian_outing_rescan_requested;
 extern u8 *attack_third_phase_direction_frames[2];
@@ -532,12 +528,12 @@ extern s32 *cherrl_house_active_sets;
 extern s32 cherrl_house_object_set_data;
 extern const RECT item_menu_panel_rectangle;
 extern s32 shop_selected_object_set_data;
-extern s32 weapon_shop_cached_value;
+extern s32 weapon_shop_selected_index;
 extern u8 scene_fallback_default_script[];
 extern u8 scene_fallback_object_set_data[];
 extern const u8 casino_empty_interaction_script[]; /* ends at once: the casino models say nothing */
 extern void *group_response_text_slot[];
 extern u8 scene_event_reset_resource[];
-extern s32 window_kind_19_sprite_data;
+extern s32 town_familiar_clut_flags;
 
 #endif

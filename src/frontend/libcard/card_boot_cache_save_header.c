@@ -6,7 +6,7 @@
 
 
 
-/* Copies 128 bytes from the source's offset 0x200 into a table entry and marks it active. */
+/* Copies the save image's slot header into the slot's metadata and marks the slot occupied. */
 void card_boot_cache_save_header(s32 entry_index, CardSaveImage *source) {
     const u8 *header = source->slot_header_start;
 

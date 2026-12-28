@@ -29,11 +29,11 @@ s32 update_actor_random_warp(ActorRecord *body, ObjectPosition *position, Sprite
 
     switch (body->action_phase) {
     case ACTOR_RANDOM_WARP_BEGIN:
-        actor->movement_facing = actor->facing & ANGLE_MASK;
+        actor->creature.movement_facing = actor->creature.facing & ANGLE_MASK;
         body->action_phase++;
                 /* fall through */
     case ACTOR_RANDOM_WARP_RISE:
-        actor->facing += ANGLE_STEP;
+        actor->creature.facing += ANGLE_STEP;
         position->velocity_z.v -= WORLD_UNITS(1);
 
         body->action_timer--;
@@ -45,23 +45,23 @@ s32 update_actor_random_warp(ActorRecord *body, ObjectPosition *position, Sprite
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         body->action_timer = 0x10;
 
-        if (!(actor->flags14 & ACTOR_PARTY_MEMBER)) {
+        if (!(actor->creature.property_flags & ACTOR_PARTY_MEMBER)) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             detach_record_and_update_slot_state(actor);
             unlink_entity_node(actor);
             NODE_MARK_REMOVE(actor);
         } else {
-            actor->ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
+            actor->creature.ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
                 tile_center(sprite->tile_y),
                 TERRAIN_FROM_TOP);
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            actor->flags1C &= ~ACTOR_UNAVAILABLE;
+            actor->creature.state_flags &= ~ACTOR_UNAVAILABLE;
             body->action_timer = 0x10;
             body->action_phase++;
         }
         break;
     case ACTOR_RANDOM_WARP_FALL:
-        actor->facing += ANGLE_STEP;
+        actor->creature.facing += ANGLE_STEP;
         body->action_timer--;
         if (body->action_timer > 0) {
             return 0;
@@ -70,16 +70,16 @@ s32 update_actor_random_warp(ActorRecord *body, ObjectPosition *position, Sprite
         body->height_offset.value = 0;
         tile_x = sprite->tile_x;
         tile_y = sprite->tile_y;
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             force = TILE_PLAYER_SIDE_COUNT_MASK;
         } else {
             force = TILE_OTHER_SIDE_COUNT_MASK;
         }
-        cycle_map_cell_flags(tile_x, tile_y, force);
+        set_tile_flags_or_count_occupant(tile_x, tile_y, force);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
 
         finished = 1;
-        actor->facing = actor->movement_facing;
+        actor->creature.facing = actor->creature.movement_facing;
         return finished;
     }
     return 0;

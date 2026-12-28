@@ -6,7 +6,7 @@
 
 
 /* Sets up display element content and positions for the selected entry. */
-void card_dev_layout_selected_slot_entries(CardDevMenu10 *window) {
+void card_dev_layout_occupied_slot_entries(CardDevMenu10 *window) {
     CardDevMenuEntry *element;
     u8 formatted_value[8];
 
@@ -26,7 +26,7 @@ void card_dev_layout_selected_slot_entries(CardDevMenu10 *window) {
     element->display.block->fields.y = 0x91;
 
     element = window->entries[4];
-    func_80051804(card_slot_detail_records[window->slot_index].detail, 4, formatted_value);
+    func_80051804(card_slot_detail_records[window->slot_index].tower_entry_count, 4, formatted_value);
     remap_flagged_string_bytes_80051900(formatted_value);
     element->display.draw_commands = build_positioned_text_glyphs_80051520(window->value_text, formatted_value, 1);
     element->display.block->fields.x = 0x13F;

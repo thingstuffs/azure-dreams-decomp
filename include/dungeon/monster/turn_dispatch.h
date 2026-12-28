@@ -12,7 +12,7 @@ struct SpriteFrameState;
  * goes on after a level up. */
 void dispatch_monster_actions_without_special(struct ActorRecord *body, struct ObjectPosition *position,
     struct SpriteFrameState *sprite, struct ActorRecord *actor);
-/* Blume, Naplass, Stealth, Viper, Weadog: TURN_ACTION_SPECIAL starts begin_actor_directional_target_action. */
+/* Blume, Naplass, Stealth, Viper, Weadog: TURN_ACTION_SPECIAL starts begin_blume_brainwash. */
 void dispatch_monster_actions_with_special(struct ActorRecord *body, struct ObjectPosition *position,
     struct SpriteFrameState *sprite, struct ActorRecord *actor);
 /* Arachne, Block, Unicorn: TURN_ACTION_SPECIAL attacks, as TURN_ACTION_ATTACK does; after a level up the monster waits

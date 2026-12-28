@@ -28,17 +28,17 @@ void dispatch_actor_behavior_state(ActorRecord *actor_state, ObjectPosition *pos
     }
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
         actor_state->action_id = ACTOR_STATE_NO_OP;
-        entity->flags1C |= ACTOR_HOVERING;
+        entity->creature.state_flags |= ACTOR_HOVERING;
         actor_state->action_state_flags &= ~ACTION_NO_GRAVITY;
-        if (entity->hp == 0 || (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) != 0) {
-            set_actor_action_state_eight(actor_state, position, sprite);
+        if (entity->creature.hp == 0 || (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) != 0) {
+            begin_actor_defeat(actor_state, position, sprite);
             return;
         }
         if (can_entity_gain_level(entity) != 0) {
             if ((g_dungeon_status.active_actor == entity) &&
                 ((s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) &&
                 !(g_dungeon_status.flags & TURN_PLAYER_STEP)) {
-                entity->experience = 0;
+                entity->creature.experience = 0;
                 g_dungeon_status.active_actor = 0;
             }
             return;
@@ -46,11 +46,11 @@ void dispatch_actor_behavior_state(ActorRecord *actor_state, ObjectPosition *pos
     }
     sprite->room_index = find_active_rect_containing_point(
         sprite->tile_x, sprite->tile_y);
-    if ((entity->pending_turn_updates > 0) &&
+    if ((entity->creature.pending_turn_updates > 0) &&
         (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) ||
-         (check_entity_relation(entity,
-            NODE_BODY(primary_actor_record->previous_actor_header)) == 0))) {
-        choose_best_eligible_entry_for_actor(actor_state, position, sprite);
+         (move_actor_after_in_turn_order(entity,
+            NODE_BODY(primary_actor_record->creature.previous_actor_header)) == 0))) {
+        choose_target_and_attack_or_step(actor_state, position, sprite);
     }
 }
 
@@ -61,25 +61,25 @@ static void advance_actor_along_path_points(ActorRecord *body, ObjectPosition *u
     s32 old_x;
     s32 old_y;
 
-    if ((s8)actor->movement_queue_state <= 0) {
+    if ((s8)actor->creature.movement_queue_state <= 0) {
         return;
     }
-    if (actor->movement_queue_state <= actor->action_param) {
+    if (actor->creature.movement_queue_state <= actor->creature.action_param) {
         return;
     }
 
     old_x = sprite->tile_x;
     old_y = sprite->tile_y;
     sprite->tile_x =
-        actor->path_x[actor->action_param];
+        actor->creature.path_x[actor->creature.action_param];
     sprite->tile_y =
-        actor->path_y[actor->action_param];
-    actor->action_param++;
+        actor->creature.path_y[actor->creature.action_param];
+    actor->creature.action_param++;
 
-    actor->facing =
+    actor->creature.facing =
         get_rounded_facing_and_rounding_flag(old_x, old_y, sprite->tile_x,
                       sprite->tile_y, &body->action_state_flags);
-    actor->flags1C |= ACTOR_REFRESH_GROUND;
+    actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
     body->action_id = ACTOR_STATE_WALK;
     body->action_callback.handler = 0;
 
@@ -89,7 +89,7 @@ static void advance_actor_along_path_points(ActorRecord *body, ObjectPosition *u
     }
 
     body->action_timer = 8;
-    step_count = actor->movement_queue_state;
+    step_count = actor->creature.movement_queue_state;
     if (step_count > 0) {
         body->action_timer = 8 / step_count;
     }

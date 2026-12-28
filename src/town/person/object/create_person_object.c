@@ -16,21 +16,22 @@
 #include "town/person/motion.h"
 
 
-/* Creates an object and initializes its state, rendering data, and position. */
-void create_person_object(void) {
+/* Creates the follower for a player carrying Kewne: it starts at the player's position, raised by the map step, and
+ * moves by history samples. */
+void create_kewne_follower(void) {
     ObjectNodeHeader *object;
     TownObjectRecord *state;
     ObjectPosition *position;
     SpriteFrameState *render_data;
 
-    object = create_town_effect_object(0, 0, update_person_view_and_record, 0);
+    object = create_town_effect_object(0, 0, update_kewne_follower, 0);
     state = NODE_BODY(object);
     if (object != NULL) {
         position = object->position;
         render_data = object->sprite;
         state->shared_animation = 1;
-        render_data->animation_resource = loaded_town_resource_attributes[0];
-        initialize_object_entries(state, render_data, person_object_spawn_entries);
+        render_data->animation_resource = loaded_town_sprite_bundle_slots[0];
+        set_direction_animations(state, render_data, person_object_spawn_entries);
         register_node_if_unregistered(state, project_sprite_chain);
         fill_position_history();
         state->unk_90 = 0;
@@ -38,6 +39,6 @@ void create_person_object(void) {
         state->sequence_step = 0;
         position->x.w.i = view_reference_entity.x.w.i;
         position->y.w.i = view_reference_entity.y.w.i;
-        position->z.w.i = view_reference_entity.z.w.i - get_map_cell_step_size(position);
+        position->z.w.i = view_reference_entity.z.w.i - get_map_cell_height_offset(position);
     }
 }

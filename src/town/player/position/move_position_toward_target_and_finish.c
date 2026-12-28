@@ -19,5 +19,5 @@ void move_position_toward_target_and_finish(TownPlayerRecord *motion, ObjectPosi
     position->x.w.i = motion->move_target_x;
     position->y.w.i = motion->move_target_y;
     clear_object_velocity(position);
-    initialize_record_with_handler_table(motion, (position), sprite);
+    stand_player_and_schedule_mode_dispatch(motion, (position), sprite);
 }

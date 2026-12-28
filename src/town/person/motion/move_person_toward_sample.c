@@ -12,7 +12,7 @@ void move_person_toward_sample(TownObjectRecord *object, ObjectPosition *positio
     u16 target_z;
 
     load_position_history_entry(target_entries, 4);
-    offset = get_map_cell_step_size(position);
+    offset = get_map_cell_height_offset(position);
     total_offset = offset;
     offset = advance_person_sine_offset(object);
     target_z = target_entries[2].w.i;

@@ -13,25 +13,26 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 
-/* Updates decaying movement and tile alignment before advancing or finishing the action. */
-void update_decaying_movement_and_alignment(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data) {
+/* Applies Nyuel's pending HP change; at 0 HP starts its defeat, otherwise slows the recoil and settles Nyuel back on
+ * its tile. */
+void update_monster_recoil_fast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data) {
     s16 timer;
-    s32 tracked_actor;
+    ObjectNodeHeader *owner_node;
     s32 velocity_x;
     s32 velocity_y;
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
-        apply_clamped_actor_value_delta(actor_data);
+        apply_actor_hp_delta(actor_data);
         motion->velocity_x.v =
-            dir_step_x[FACING_DIRECTION(actor_data->movement_facing)] << 19;
+            dir_step_x[FACING_DIRECTION(actor_data->creature.movement_facing)] << 19;
         motion->velocity_y.v =
-            dir_step_y[FACING_DIRECTION(actor_data->movement_facing)] << 19;
+            dir_step_y[FACING_DIRECTION(actor_data->creature.movement_facing)] << 19;
         body->action_phase++;
 
-        if (actor_data->hp == 0) {
+        if (actor_data->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, nyuel_frame_set);
+            begin_actor_defeat_with_frames(body, motion, sprite, nyuel_frame_set);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -39,7 +40,7 @@ void update_decaying_movement_and_alignment(ActorRecord *body, ObjectPosition *m
             body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
-        if (actor_data->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (actor_data->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             timer = 8;
         } else {
             timer = -1;
@@ -60,13 +61,13 @@ void update_decaying_movement_and_alignment(ActorRecord *body, ObjectPosition *m
         if (body->action_timer != 0) {
             return;
         }
-        if (actor_data->hp != 0) {
+        if (actor_data->creature.hp != 0) {
             body->action_timer = 8;
             body->action_phase++;
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        begin_actor_display_action(body, motion, sprite, nyuel_frame_set);
+        begin_actor_defeat_with_frames(body, motion, sprite, nyuel_frame_set);
         return;
 
     case ACTOR_RECOIL_SETTLE:
@@ -80,17 +81,17 @@ void update_decaying_movement_and_alignment(ActorRecord *body, ObjectPosition *m
             return;
         }
         if ((sprite->flags & SPRITE_ANIM_DONE) &&
-            actor_data->hp == 0) {
+            actor_data->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, nyuel_frame_set);
+            begin_actor_defeat_with_frames(body, motion, sprite, nyuel_frame_set);
             return;
         } else {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
-            tracked_actor = (s32)g_dungeon_status.pending_display_owner;
-            if (tracked_actor == (s32)NODE_HEADER(actor_data)) {
-                g_dungeon_status.pending_display_owner = tracked_actor & ~DISPLAY_OWNER_BUSY;
+            owner_node = g_dungeon_status.pending_display_owner;
+            if (owner_node == NODE_HEADER(actor_data)) {
+                g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
             }
             body->action_callback.handler = update_nyuel_behavior;
             return;

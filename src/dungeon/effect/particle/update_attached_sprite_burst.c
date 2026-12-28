@@ -32,7 +32,7 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
         if (sprite->scale_y >= 0x140) {
             sprite->scale_x = sprite->scale_y -= 0x140;
         }
-        if (resolve_record_orientation_or_fallback(reference_tile_object.source,
+        if (get_sprite_attachment_offset(reference_tile_object.source,
                                                    &reference_tile_object, &offset, 0)) {
             int ticks = effect->ticks;
             effect->x.v += (offset.vx + view_reference_entity.x.w.i - effect->x.w.i) << 14;
@@ -60,7 +60,7 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
             sprite->scale_x = sprite->scale_y = ONE / 2;
         }
         remaining = 9;
-        if (resolve_record_orientation_or_fallback(reference_tile_object.source,
+        if (get_sprite_attachment_offset(reference_tile_object.source,
                                                    &reference_tile_object, &offset, 0)) {
             effect->x.v += (offset.vx + view_reference_entity.x.w.i - effect->x.w.i) << 15;
             effect->y.v += (offset.vy + view_reference_entity.y.w.i - effect->y.w.i) << 15;
@@ -74,13 +74,13 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
         break;
     case 3:
         remaining = 10;
-        if (resolve_record_orientation_or_fallback(reference_tile_object.source,
+        if (get_sprite_attachment_offset(reference_tile_object.source,
                                                    &reference_tile_object, &offset, 0)) {
             effect->x.v += (offset.vx + view_reference_entity.x.w.i - effect->x.w.i) << 15;
             effect->y.v += (offset.vy + view_reference_entity.y.w.i - effect->y.w.i) << 15;
             effect->z.v += (offset.vz + view_reference_entity.z.w.i - effect->z.w.i) << 15;
         }
-        if (primary_actor_record->target && effect->ticks >= 25) {
+        if (primary_actor_record->creature.target && effect->ticks >= 25) {
             for (i = 3; i >= 0; i--) {
                 node = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (node) {
@@ -89,9 +89,9 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
                     particle = node->sprite;
                     child = NODE_BODY(node);
                     child->parent = effect->parent;
-                    node->position->x.w.i = effect->x.w.i + (func_80069EF8() & 63) - 32;
-                    node->position->y.w.i = effect->y.w.i + (func_80069EF8() & 63) - 32;
-                    node->position->z.w.i = effect->z.w.i - func_80069EF8() % 96;
+                    node->position->x.w.i = effect->x.w.i + (rand() & 63) - 32;
+                    node->position->y.w.i = effect->y.w.i + (rand() & 63) - 32;
+                    node->position->z.w.i = effect->z.w.i - rand() % 96;
                     particle->scale_x = particle->scale_y = ONE;
                     particle->tpage_abr = BLEND_ADD_QUARTER;
                     particle->frame_entry = effect_sprite_sources;
@@ -121,14 +121,14 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
             particle = node->sprite;
             child = NODE_BODY(node);
             child->parent = effect->parent;
-            node->position->x.v = effect->x.v + (((func_80069EF8() & 1023) - 511) << (shift + burst));
-            node->position->y.v = effect->y.v + (((func_80069EF8() & 1023) - 511) << (shift + burst));
-            node->position->z.v = effect->z.v + (((func_80069EF8() & 1023) - 511)
+            node->position->x.v = effect->x.v + (((rand() & 1023) - 511) << (shift + burst));
+            node->position->y.v = effect->y.v + (((rand() & 1023) - 511) << (shift + burst));
+            node->position->z.v = effect->z.v + (((rand() & 1023) - 511)
                                          << (effect->phase == 3 ? shift + 1 : shift - 1));
             if (effect->phase != 3) {
                 node->position->velocity_z.v = 0;
             } else {
-                node->position->velocity_z.v = -0x80000 - func_80069EF8() * 8;
+                node->position->velocity_z.v = -0x80000 - rand() * 8;
             }
             particle->scale_x = ONE + (burst << 10);
             particle->scale_y = effect->phase == 3 ? 0x15e0 + (burst << 10) : ONE;

@@ -54,13 +54,13 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
         !(GAME_STATE->log.head.flags & LOG_PLAYBACK) && (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
         body->tail.scratch.beldo_large.step = 1;
         queue_pool_service_script(beldo_first_update_pool_script);
-        body->pending_turn_updates = 0;
+        body->creature.pending_turn_updates = 0;
         body->action_phase = 0;
     }
 
     if (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) {
         for (slot_index = 1; slot_index >= 0; slot_index--) {
-            slot_entry = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
+            slot_entry = dungeon_player_actor->tail.player.familiars[slot_index];
             if (slot_entry != NULL) {
                 slot_record = NODE_HEADER(slot_entry)->sprite;
                 slot_record->flags &= ~SPRITE_UPDATED_THIS_FRAME;
@@ -71,7 +71,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
     if (body->tail.scratch.beldo_large.state == 1) {
         set_or_clear_actor_status_slot(actor, STATUS_SPEED, 1);
     } else {
-        clear_slots_of_type(actor, STATUS_SPEED);
+        end_actor_status_effects(actor, STATUS_SPEED);
     }
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         special_callback = body->action_callback.handler;
@@ -79,7 +79,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
             special_callback(body, motion, sprite, actor);
             return;
         } else {
-            actor->movement_queue_state &= PATH_LENGTH_MASK;
+            actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
             return;
         }
     }
@@ -88,7 +88,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
     call_motion = motion;
     call_data = sprite;
 
-    initial_state = actor->pending_turn_updates;
+    initial_state = actor->creature.pending_turn_updates;
     if (refresh_actor_facing_and_lifecycle(call_owner, call_motion, call_data, actor) != 0) {
         return;
     }
@@ -98,7 +98,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
         update_callback(body, motion, sprite, actor);
     }
     beldo_large_callbacks[body->action_id](body, motion, sprite, actor);
-    if (initial_state != actor->pending_turn_updates) {
+    if (initial_state != actor->creature.pending_turn_updates) {
         try_move_actor_to_valid_position(body, motion, sprite, actor);
     }
 
@@ -106,13 +106,13 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
     if (!(status & SPRITE_OFFSCREEN)) {
         u16 frame_status;
         u16 cleared_status;
-        state_bits = g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2;
+        state_bits = g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2;
         state_bits = (s32)state_bits >> DIRECTION_SHIFT;
         direction = state_bits & DIRECTION_MASK;
         if (body->sprite_direction != direction) {
             u8 *facing_steps = sprite->frameTable;
             if (facing_steps != NULL) {
-                select_indirect_table_entry(sprite, facing_steps[direction], sprite->frame_index);
+                set_sprite_group_frame(sprite, facing_steps[direction], sprite->frame_index);
             }
             body->sprite_direction = direction;
         }
@@ -120,14 +120,14 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
         frame_status = sprite->flags;
         cleared_status = frame_status & ~SPRITE_FLIP_X;
         sprite->flags = cleared_status;
-        if (!(actor->flags1C & ACTOR_PARALYZED)) {
+        if (!(actor->creature.state_flags & ACTOR_PARALYZED)) {
             if (!(frame_status & SPRITE_UPDATED_THIS_FRAME)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
             sprite->flags = cleared_status | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
         }
-        apply_monster_koyaw_data(actor->flags1C, &sprite->color);
+        apply_actor_status_tint(actor->creature.state_flags, &sprite->color);
     } else {
         sprite->flags = (status & SPRITE_ANIM_PAUSED) ?
                                 (status & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (status | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
@@ -145,13 +145,13 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
 
     if (!(body->action_state_flags & ACTION_NO_LANDING) &&
         ((terrain_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                           actor->ground_height - HEIGHT_STEP)),
+                           actor->creature.ground_height - HEIGHT_STEP)),
          terrain_height < TERRAIN_NO_FLOOR)) {
         height_offset = body->height_offset.parts.high;
-        signed_height = actor->ground_height;
-        height = actor->ground_height;
+        signed_height = actor->creature.ground_height;
+        height = actor->creature.ground_height;
         if (height_offset + signed_height < terrain_height) {
-            actor->flags1C &= ~ACTOR_GROUNDED;
+            actor->creature.state_flags &= ~ACTOR_GROUNDED;
         } else {
             if (terrain_height >= signed_height) {
                 body->height_offset.value = 0;
@@ -159,23 +159,23 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
                 body->height_offset.parts.high = terrain_height - height;
             }
             motion->velocity_z.v = 0;
-            actor->flags1C |= ACTOR_GROUNDED;
+            actor->creature.state_flags |= ACTOR_GROUNDED;
             body->fall_ticks = 0;
         }
-        actor_flags = actor->flags1C;
+        actor_flags = actor->creature.state_flags;
         if (actor_flags & ACTOR_REFRESH_GROUND) {
-            actor->flags1C = actor_flags & ~ACTOR_REFRESH_GROUND;
+            actor->creature.state_flags = actor_flags & ~ACTOR_REFRESH_GROUND;
             terrain_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                                   actor->ground_height - HEIGHT_STEP);
-            body->height_offset.parts.high += actor->ground_height - terrain_height;
-            actor->ground_height = terrain_height;
+                                   actor->creature.ground_height - HEIGHT_STEP);
+            body->height_offset.parts.high += actor->creature.ground_height - terrain_height;
+            actor->creature.ground_height = terrain_height;
         }
     } else {
-        actor->flags1C &= ~ACTOR_GROUNDED;
+        actor->creature.state_flags &= ~ACTOR_GROUNDED;
     }
 
     motion->z.w.i = body->tail.scratch.beldo_large.shake_step +
-                              (actor->ground_height +
+                              (actor->creature.ground_height +
                                body->height_offset.parts.high);
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

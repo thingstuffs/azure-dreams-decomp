@@ -8,7 +8,7 @@
 #include "town/scene/event.h"
 
 /* Updates the current town entry and clears its state on a nonzero result or global state 1. */
-s32 update_entry_state_and_clear(SceneObjectSet *set, s32 entry_index)
+s32 apply_choice_or_reserve_sequence(SceneObjectSet *set, s32 entry_index)
 {
     s32 update_result;
     u8 entry_state;
@@ -17,7 +17,7 @@ s32 update_entry_state_and_clear(SceneObjectSet *set, s32 entry_index)
     entry_state = town_scene_root->event_data[town_scene_root->entry_index].progress.state;
     scene_cell_dispatch_code = entry_state;
     if (entry_state != 2) {
-        update_result = apply_selected_entry_values(set, entry_index);
+        update_result = apply_choice_flag_if_unblocked(set, entry_index);
     }
     if ((update_result != 0) || (invoke_callback_event_11(), scene_cell_dispatch_code == 1)) {
         town_scene_root->event_data[town_scene_root->entry_index].progress.state = 0;

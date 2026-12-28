@@ -3,7 +3,7 @@
 #include "shared/object_node.h"
 
 
-/* Process the initial value and each linked record value until the chain ends. */
+/* Draws a shaded quad ring for the object and for each node after it in the draw chain. Returns 0. */
 s32 draw_linked_shaded_quad_rings(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *next;
 

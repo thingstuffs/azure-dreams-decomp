@@ -7,19 +7,11 @@
 
 
 
-/* Store two 16.16 values, clear the third component, and invoke both callbacks. */
-void submit_player_position_record(void) {
-    s32 *fixed_values;
-    s32 second_value;
-
-    cherrl_house_player_position[0] =
-        town_scene_root->position->x
-    << 16;
-    second_value =
-        town_scene_root->position->y;
-    fixed_values = cherrl_house_player_position;
-    fixed_values[2] = 0;
-    fixed_values[1] = second_value << 16;
+/* Keeps the place where the player stands and lets the camera follow its usual target again. */
+void save_position_and_reset_camera_chase(void) {
+    cherrl_house_player_position.x.v = town_scene_root->position->x << 16;
+    cherrl_house_player_position.y.v = town_scene_root->position->y << 16;
+    cherrl_house_player_position.z.v = 0;
     town_scene_root->services->tcame_chase_set(0);
     town_scene_root->services->tcame_chase_fix_reset(0);
 }

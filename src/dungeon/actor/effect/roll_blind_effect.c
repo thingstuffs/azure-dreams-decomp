@@ -6,7 +6,8 @@
 
 #include "dungeon/actor/status.h"
 
-/* Rolls against the actor's luck and limit to set status slot 3, returning 1 on success. */
+/* Tries to blind the actor: unless protected, rolls limit against its luck (a limit of 255 always passes). Returns 1
+ * if the status update succeeds. */
 s32 roll_blind_effect(ActorRecord *actor, s16 limit, s16 byte_input) {
     s8 byte_value = byte_input;
     s32 dividend;
@@ -16,8 +17,8 @@ s32 roll_blind_effect(ActorRecord *actor, s16 limit, s16 byte_input) {
         return 0;
     }
     dividend = generate_random_value() & 0xFFFF;
-    if (actor->luck != 0) {
-        roll = dividend % actor->luck;
+    if (actor->creature.luck != 0) {
+        roll = dividend % actor->creature.luck;
     } else {
         roll = 0;
     }

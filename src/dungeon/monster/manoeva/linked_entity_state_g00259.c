@@ -14,8 +14,9 @@
 #include "dungeon/item/monster_slot_types.h"
 #include "dungeon/level.h"
 
-/* Copies linked object data and transfers or releases its state. */
-void transfer_linked_object_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* While Manoeva's stand-in lives, keeps to its tile and fades it out if its monster data is unloaded; once it is
+ * removed, takes its record back as Manoeva. */
+void update_manoeva_stand_in_and_restore(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ObjectNodeHeader *linked_object;
     ActorRecord *linked_state;
     ActorRecord *current_state;
@@ -28,28 +29,28 @@ void transfer_linked_object_state(ActorRecord *body, ObjectPosition *position, S
     u8 can_release;
     s16 state_kind;
 
-    linked_object = body->action_data.address;
+    linked_object = body->action_data.nodes[0];
     linked_state = NODE_BODY(linked_object);
     source_object = linked_object->sprite;
     sprite->tile_x = source_object->tile_x;
     sprite->tile_y = source_object->tile_y;
-    actor->ground_height = linked_state->ground_height;
+    actor->creature.ground_height = linked_state->creature.ground_height;
     set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
 
-    linked_object = body->action_data.address;
+    linked_object = body->action_data.nodes[0];
     if (linked_object->flags & NODE_REMOVE) {
-        if ((linked_state->species == MONSTER_MANOEVA) && (linked_state->hp != 0)) {
-            actor->pending_turn_updates = 1;
+        if ((linked_state->creature.species == MONSTER_MANOEVA) && (linked_state->creature.hp != 0)) {
+            actor->creature.pending_turn_updates = 1;
         }
         /* BUG: A missing slot returns -1. Both stores use it unchecked, writing before their arrays. */
-        if (actor->flags14 & ACTOR_PARTY_MEMBER) {
-            call_result = find_linked_object_slot_index(linked_state);
-            state_table = dungeon_actor_ring_anchor;
+        if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
+            call_result = find_player_familiar_slot(linked_state);
+            state_table = dungeon_player_actor;
             state_slot = (PlayerRecord *)state_table;
             state_slot->actor.tail.player.familiars[call_result] = actor;
-            state_slot->menu_alternate[call_result] = 0;
-            if (state_table->target == linked_state) {
-                state_table->target = actor;
+            state_slot->replaced_familiars[call_result] = 0;
+            if (state_table->creature.target == linked_state) {
+                state_table->creature.target = actor;
             }
         }
 
@@ -60,37 +61,37 @@ void transfer_linked_object_state(ActorRecord *body, ObjectPosition *position, S
          * Found and documented by the Azure Dreams community
          * (adrando.com/guide/bugs.html).
          */
-        if ((linked_state->species != MONSTER_MANOEVA) && (linked_state->hp == 0)) {
+        if ((linked_state->creature.species != MONSTER_MANOEVA) && (linked_state->creature.hp == 0)) {
             g_dungeon_status.activity_counts.parts.pending_action_count++;
         }
 
-        actor->flags14 = 0;
-        actor->flags1C = 0;
-        copy_entity_record(actor, linked_state);
-        actor->flags14 &= ~ACTOR_STAND_IN;
-        call_result = get_entity_effect_value(actor, STATUS_SLEEP);
+        actor->creature.property_flags = 0;
+        actor->creature.state_flags = 0;
+        copy_entity_record(actor, &linked_state->creature);
+        actor->creature.property_flags &= ~ACTOR_STAND_IN;
+        call_result = get_entity_effect_value(&actor->creature, STATUS_SLEEP);
         if (call_result != 0) {
-            actor->flags1C |= ACTOR_ASLEEP;
+            actor->creature.state_flags |= ACTOR_ASLEEP;
         } else {
-            actor->flags1C &= ~ACTOR_ASLEEP;
+            actor->creature.state_flags &= ~ACTOR_ASLEEP;
         }
 
-        actor->species = MONSTER_MANOEVA;
+        actor->creature.species = MONSTER_MANOEVA;
         insert_node_before_primary_actor(NODE_HEADER(body));
-        actor->target = linked_state->target;
-        reset_linked_entity_state(body, position, sprite, actor);
-        body->action_data.address = 0;
+        actor->creature.target = linked_state->creature.target;
+        begin_manoeva_reappearance(body, position, sprite, actor);
+        body->action_data.nodes[0] = 0;
         return;
     }
 
-    if ((((s8)linked_state->species - 1) < 0) ||
-        (linked_state->species == MONSTER_MANOEVA) ||
+    if ((((s8)linked_state->creature.species - 1) < 0) ||
+        (linked_state->creature.species == MONSTER_MANOEVA) ||
         (body->action_phase != 0)) {
         return;
     }
 
     current_state = NODE_BODY(linked_object);
-    state_kind = current_state->species;
+    state_kind = current_state->creature.species;
     kind_entry = find_monster_entry_by_type_and_id(state_kind, MONSTER_SLOT_FLOOR);
     if (kind_entry == 0) {
         kind_unlisted = 1;
@@ -114,7 +115,7 @@ void transfer_linked_object_state(ActorRecord *body, ObjectPosition *position, S
     if (g_dungeon_status.active_actor == linked_state) {
         g_dungeon_status.active_actor = 0;
     }
-    begin_actor_flagged_action(linked_state, NODE_HEADER(linked_state)->position,
+    begin_actor_fade_out(linked_state, NODE_HEADER(linked_state)->position,
                   NODE_HEADER(linked_state)->sprite, linked_state);
     body->action_phase++;
 }
@@ -123,7 +124,7 @@ void transfer_linked_object_state(ActorRecord *body, ObjectPosition *position, S
 void begin_manoeva_transform(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *entity) {
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        entity->movement_queue_state &= PATH_LENGTH_MASK;
+        entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
@@ -132,21 +133,21 @@ void begin_manoeva_transform(ActorRecord *body, ObjectPosition *unused_position,
         body->action_id = MANOEVA_STATE_TRANSFORM;
         body->action_phase = 0;
         body->action_callback.handler = 0;
-        SELECT_VIEW_FRAMES(animation, manoeva_transform_direction_frames, entity->facing);
+        SELECT_VIEW_FRAMES(animation, manoeva_transform_direction_frames, entity->creature.facing);
 
         body->action_timer = 0;
-        entity->flags1C |= ACTOR_NO_STATUS_TINT;
+        entity->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
-        entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        entity->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }
 }
 
-/* Resets state to code 0x19 and updates the associated record flags. */
-void reset_linked_entity_state(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Starts Manoeva's reappearance, the fade-in after the link, with the sprite unpaused and status tint off. */
+void begin_manoeva_reappearance(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     body->action_id = MANOEVA_STATE_REAPPEAR;
     body->action_phase = 0;
     body->action_callback.handler = 0;
     sprite->flags &= ~SPRITE_ANIM_PAUSED;
     body->action_timer = 0;
-    actor->flags1C |= ACTOR_NO_STATUS_TINT;
+    actor->creature.state_flags |= ACTOR_NO_STATUS_TINT;
 }

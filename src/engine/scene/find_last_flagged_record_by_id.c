@@ -3,7 +3,8 @@
 #include "engine/scene.h"
 
 
-/* Return the last ID match with flag 0x20 (or NULL) and subtract half the entry count from its index (or zero). */
+/* Return the last callback part whose clut is the wanted value, or NULL; store its index, or 0, less half the number
+ * of parts. */
 SpritePartCommand *find_last_flagged_record_by_id(SpritePartCommand *entry, s32 want, u16 *idx_out)
 {
     u32 entry_count;

@@ -21,7 +21,7 @@ void show_party_menu_notice(void)
 {
     set_message_mode(1);
     call_message_mode_handler();
-    build_object_registration_script(cached_no_linked_actor_notice);
+    show_message_and_wait_button(cached_no_linked_actor_notice);
 }
 
 ObjectNodeHeader *create_party_menu(ObjectNodeHeader *owner, s32 actor_index, s32 preserve_owner)
@@ -68,7 +68,7 @@ ObjectNodeHeader *open_party_submenu(ObjectNodeHeader *owner, s32 actor_index)
 
 void release_party_menu_children(CachedPartyMenu *menu)
 {
-    set_dungeon_menu_flag_if_idle();
+    set_menu_display_flag_unless_switched_off();
     release_party_actor_choice(menu->actor_choice);
     release_selection_panel(menu->command_panel);
     release_party_command_state(menu->command_state);
@@ -170,7 +170,7 @@ void open_party_preview(CachedPartyMenu *menu)
 
 void prepare_party_preview(CachedPartyMenu *menu)
 {
-    submit_control_and_reset_status();
+    read_cd_and_reset_spell_selector();
     drain_cd_command_queue();
     start_party_choice_focus(menu->actor_choice, 0);
     set_party_command_marker(menu->command_state);

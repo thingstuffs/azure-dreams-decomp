@@ -228,21 +228,15 @@
     },
     {
       "row": "dungeon/func_812C83F8",
-      "home": "dungeon/func_800AD508",
-      "tu": "src/dungeon/effect/state/advance_linked_actor_motion.c",
+      "home": "dungeon/func_80DE61E8",
+      "tu": "src/dungeon/monster/volcano/volcano_actions.c",
       "foff": "0x012E83F8",
       "vma": "0x80157BF8",
       "size": 56,
       "bindings": {
-        "0x800AB378": "0x800AC7EC",
-        "0x800B2A60": "0x80153FA4",
-        "0x800B2C68": "0x80157BF8",
-        "0x80173408": "0x80173408",
-        "0x80172234": "0x80172234",
-        "0x8017169C": "0x8017169C",
-        "0x80173930": "0x80173930"
+        "0x80170E5C": "0x80153FA4"
       },
-      "evidence": "LL3a attestation sha256:35bbdb796c2cdd455a2478aacf9ff0990845f89423071958c32e9391ce2190e7; current-TU paired HI16/LO16 relocation screen; scoped window gate"
+      "evidence": "placement: its instructions are those of dungeon/func_80DE61E8 on the disc, and the addresses reached at each instruction give the bindings"
     }
   ]
 }

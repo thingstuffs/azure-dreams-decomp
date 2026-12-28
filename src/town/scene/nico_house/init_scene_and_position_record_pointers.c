@@ -10,8 +10,8 @@
 
 
 
-/* Initializes the global and current record's data pointers. */
-void init_scene_and_position_record_pointers(void) {
+/* Sets up Nico's house: its object sets and its default script. */
+void init_nico_house_sets_and_default_script(void) {
     nico_house_active_sets = nico_house_object_sets;
     town_scene_root->position->default_script = nico_house_default_script;
 }

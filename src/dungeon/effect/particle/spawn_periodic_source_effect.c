@@ -12,7 +12,7 @@
 void D_8010C460(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Periodically spawns an effect and retires the source when its countdown expires. */
-void spawn_periodic_source_effect(TimedParticleEmitter *emitter, ObjectPosition *origin, s32 spawn_arg2) {
+void spawn_periodic_source_effect(TimedParticleEmitter *emitter, ObjectPosition *origin, SpriteFrameState *sprite) {
     ObjectPosition *effect_position;
     EmitterParticleNode *effect;
     SpriteFrameState *render_state;
@@ -20,12 +20,12 @@ void spawn_periodic_source_effect(TimedParticleEmitter *emitter, ObjectPosition 
     if (++emitter->age < 23 && (emitter->age & 1)) {
         effect = func_7003CF18(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (effect != NULL) {
-            func_7010C7A8(effect, emitter, origin, spawn_arg2);
+            func_7010C7A8(effect, emitter, origin, sprite);
             effect->body.remaining_ticks = 0x1E;
             effect->body.initial_ticks = 0x1E;
             effect->header.update_callback = D_8010C460;
             effect_position = effect->header.position;
-            effect_position->z.w.i -= emitter_height_offsets[emitter->source->species] >> 1;
+            effect_position->z.w.i -= emitter_height_offsets[emitter->source->creature.species] >> 1;
             render_state = effect->header.sprite;
             effect->body.command = periodic_source_effect_sprite_command;
             render_state->source = &effect->body.command;
@@ -39,6 +39,6 @@ void spawn_periodic_source_effect(TimedParticleEmitter *emitter, ObjectPosition 
 
         *flag_word |= NODE_REMOVE;
         particle_object_flags |= OBJECT_REMOVE_PENDING;
-        emitted_effect_counter[0]--;
+        active_particle_emitter_count[0]--;
     }
 }

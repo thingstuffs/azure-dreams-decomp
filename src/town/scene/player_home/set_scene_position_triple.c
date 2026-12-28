@@ -5,7 +5,7 @@
 #include "shared/town_root.h"
 
 
-/* Copy three signed 16-bit components into the current 32-bit component array and return the last component. */
+/* Set the scene position record's script_var_0, x and y from three signed values and return y. */
 s32 set_scene_position_triple(s16 *components) {
     TownResourceContext *context;
 

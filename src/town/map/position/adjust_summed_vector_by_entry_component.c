@@ -1,8 +1,9 @@
 #include "town/map/surface_queries.h"
 
 
-/* Queries the highest valid surface at an indexed offset and removes its Y offset, preserving zero. */
-s16 adjust_summed_vector_by_entry_component(ObjectPosition *vector, SurfaceQueryOffset *entries, s32 entry_index)
+/* Returns the largest surface Y found at the position plus an offset, less the offset's Y in whole units, or 0 when
+ * there is none. */
+s16 find_greatest_surface_y_at_probe(ObjectPosition *vector, SurfaceQueryOffset *entries, s32 entry_index)
 {
     SurfaceQueryScratch sum;
     s16 result;
@@ -10,7 +11,7 @@ s16 adjust_summed_vector_by_entry_component(ObjectPosition *vector, SurfaceQuery
     sum.position.x.v = vector->x.v + entries[entry_index].x;
     sum.position.y.v = vector->y.v + entries[entry_index].y;
     sum.position.z.v = vector->z.v + entries[entry_index].z;
-    result = find_highest_valid_cell_height_at(&sum.position);
+    result = find_greatest_surface_y_at(&sum.position);
 
     if (result == 0) {
         return 0;

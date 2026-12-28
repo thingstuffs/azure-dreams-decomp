@@ -10,7 +10,8 @@
 #include "dungeon/player/action_handlers_data.h"
 #include "shared/action_log_codes.h"
 
-/* Initializes object state and its directional display, then dispatches an action. */
+/* Starts the player's familiar change action, keeping the given tile as its target, and records a familiar call or
+ * return in the action log. */
 void begin_familiar_deployment_change(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite, s32 mode, s16 variant) {
     s32 action_kind;
     ActorRecord *action_obj;
@@ -27,24 +28,24 @@ void begin_familiar_deployment_change(ActorRecord *actor, ObjectPosition *unused
     saved_mode = mode;
     set_sprite_animation_frame(
         sprite,
-        direction_table[VIEW_DIRECTION(actor->facing)],
+        direction_table[VIEW_DIRECTION(actor->creature.facing)],
         0,
         1);
 
-    actor->target_tile_x = saved_mode;
-    actor->target_tile_y = variant;
+    actor->creature.target_tile_x = saved_mode;
+    actor->creature.target_tile_y = variant;
 
 
     if (selected_item_record_alias.subject.item != NULL) {
         lookup_result = get_item_slot_number(selected_item_record_alias.subject.item);
         action_obj = actor;
         action_kind = LOG_ACTION_FAMILIAR_CALL;
-        field_value = actor->action_param;
+        field_value = actor->creature.action_param;
         action_arg = lookup_result;
     } else {
         action_kind = LOG_ACTION_FAMILIAR_RETURN;
         action_obj = actor;
-        field_value = action_obj->action_param;
+        field_value = action_obj->creature.action_param;
         action_arg = 0;
     }
     append_packed_action_record(action_obj, action_kind, field_value, action_arg);

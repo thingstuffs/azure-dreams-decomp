@@ -4,8 +4,8 @@
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
 
-DungeonItemEntry *copy_and_terminate_coordinate_entries(DungeonItemEntry *buffer);
+DungeonItemEntry *copy_item_list_and_mark_unavailable(DungeonItemEntry *buffer);
 
-extern DungeonItemEntry coordinate_entry_list_header;
+extern DungeonItemEntry sell_list_header;
 
 #endif

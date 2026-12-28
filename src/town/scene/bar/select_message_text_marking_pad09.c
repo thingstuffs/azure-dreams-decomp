@@ -9,7 +9,8 @@
 #include "town/scene/dialogue/close_dialogue_data.h"
 
 
-/* Selects a response string and triggers the event for selector 18. */
+/* Returns the text for the person: Okami's also sets F_sbs32_pad09, and hunters 52 to 54 get
+ * get_bar_milestone_reward's result. */
 char *select_message_text_marking_pad09(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
 {
     switch (person_id) {
@@ -21,7 +22,7 @@ char *select_message_text_marking_pad09(struct SceneObjectSet *unused_set, s32 e
     case TOWN_PERSON_HUNTER_52:
     case TOWN_PERSON_HUNTER_53:
     case TOWN_PERSON_HUNTER_54:
-        return award_next_unearned_milestone(person_id);
+        return get_bar_milestone_reward(person_id);
     case TOWN_PERSON_VIVIAN:
         return event_string_fallback;
     default:

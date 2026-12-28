@@ -6,8 +6,9 @@
 #include "frontend/card/server_aliases.h"
 #include "frontend/card.h"
 
-/* Starts the selected card operation and maps its completion status. */
-s32 card_dev_run_selected_operation(s32 card_index) {
+/* Formats the card in the given slot and waits. Returns CARD_EVENT_DONE, CARD_STATUS_NO_CARD on a timeout, else
+ * CARD_STATUS_FAILED. */
+s32 card_dev_format_card_and_wait(s32 card_index) {
     const char **card_entry;
     s32 count;
     s32 result;
@@ -15,7 +16,7 @@ s32 card_dev_run_selected_operation(s32 card_index) {
     count = 0;
     _card_wait_80408654(0);
     _card_wait_80408654(1);
-    card_dev_drain_sw_events();
+    card_dev_drain_hardware_events();
     card_entry = dev_card_paths;
     if (card_index != 0) {
         card_entry++;

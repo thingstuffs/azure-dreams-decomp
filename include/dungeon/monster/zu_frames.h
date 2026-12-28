@@ -4,12 +4,11 @@
 
 #include "common.h"
 
-extern u8 zu_frame_set[];
-extern u8 zu_frame_set_1[];
-extern u8 zu_frame_set_2[];
-extern u8 zu_frame_set_7[];
+extern u8 zu_hurt_direction_frames[];
+extern u8 zu_sleep_direction_frames[];
+extern u8 zu_attack_direction_frames[];
+extern u8 zu_spell_direction_frames[];
 
-extern u8 zu_slot_a_sleep_direction_frames[];
 
 extern u8 zu_wake_direction_frames[];
 

@@ -3,7 +3,7 @@
 #include "slus/display_commands.h"
 
 /* Sets or clears status bit 0x2 in each variable-size record through the end marker. */
-void update_record_chain_status_bit(DisplayCommand *record, s32 set_status_bit) {
+void set_display_chain_semi_transparency(DisplayCommand *record, s32 set_status_bit) {
     DisplayCommand *next_record = record;
     u8 record_flags;
 

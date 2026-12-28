@@ -98,13 +98,13 @@ void resume_menu_pair_panel(ObjectNodeHeader *node)
     }
 }
 
-void resume_menu_pair_for_familiar(ObjectNodeHeader *node)
+void resume_menu_pair_for_second_item(ObjectNodeHeader *node)
 {
     CachedItemList *list = NODE_BODY(node);
 
-    list->script_pending = 1;
+    list->selecting_second_item = 1;
     resume_menu_pair_panel(node);
-    submit_script_with_registered_context(cached_familiar_action_context);
+    submit_script_with_registered_context(cached_use_on_item_prompt);
 }
 
 s32 is_familiar_item(const DungeonItemEntry *item)
@@ -114,7 +114,7 @@ s32 is_familiar_item(const DungeonItemEntry *item)
 
 void refresh_storage_panel(CachedStoragePanel *panel)
 {
-    refresh_storage_header(panel);
+    refresh_storage_cursor(panel);
     populate_storage_panel_rows(panel);
 }
 
@@ -227,7 +227,7 @@ void initialize_menu_pair(CachedItemList *list, s32 position,
     }
 }
 
-/* Create the menu node, release its child if initialization fails and retire the node. */
+/* Create the menu pair node. If its panel cannot be made, queue a message, mark the node for removal and return 0. */
 ObjectNodeHeader *allocate_menu_pair(ObjectNodeHeader *owner, s32 position, s32 mode)
 {
     ObjectNodeHeader *node = allocate_list_node(0, &owner->next);

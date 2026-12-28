@@ -7,8 +7,9 @@
 
 #include "town/data.h"
 
-/* Update the object and select the action for 0x5BC from the combined status checks. */
-s32 update_scene_and_select_action(SceneObjectSet *set, s32 value) {
+/* Save the theater choice, then clear F_sbs11_pad25 if the set's flag and the theater action flag are both set, else
+ * set it; nonzero if both are. */
+s32 save_theater_choice_and_update_pad25(SceneObjectSet *set, s32 value) {
     s32 status;
 
     store_scene_value_pair(set, value);

@@ -27,11 +27,11 @@ void begin_special_tile_transition(ActorRecord *body, ObjectPosition *unused_pos
     body->action_phase = 0;
     body->action_callback.handler = 0;
     clear_player_linked_action_flags();
-    if (get_entity_effect_value(actor, STATUS_FROG) == 0) {
+    if (get_entity_effect_value(&actor->creature, STATUS_FROG) == 0) {
         sprite->frameTable = player_wait_frames;
-        set_sprite_animation_frame(sprite, player_wait_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
+        set_sprite_animation_frame(sprite, player_wait_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
     }
-    tile_type = lookup_definition_pair_value(sprite->tile_x, sprite->tile_y);
+    tile_type = get_floor_marker_kind_at_tile(sprite->tile_x, sprite->tile_y);
     if (tile_type == FLOOR_MARKER_WAY_OUT) {
         slot_index = reserve_transition_slot(SCREEN_FADE_OUT, 0x20);
         transition_runtime_slot_index = slot_index;

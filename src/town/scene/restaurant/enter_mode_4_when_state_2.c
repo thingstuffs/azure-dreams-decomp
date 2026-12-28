@@ -6,9 +6,9 @@
 
 
 /* Set state 4 and run the transition handler when the mode is 2. */
-void enter_mode_4_when_state_2(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
+void enter_mode_4_when_state_2(void) {
     if (scene_cell_dispatch_code == 2) {
         scene_dispatch_mode_index = 4;
-        clear_indexed_entry_flag();
+        clear_current_progress_state();
     }
 }

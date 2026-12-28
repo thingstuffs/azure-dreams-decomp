@@ -3,7 +3,7 @@
 #include "town/scene/event.h"
 
 /* Return 2 when check 3 passes, otherwise return whether check 2 passes. */
-s32 query_priority_event_state(void) {
+s32 get_goods_history_variant(void) {
     if (record_value_table_contains_first_byte(3) != 0) {
         return 2;
     }

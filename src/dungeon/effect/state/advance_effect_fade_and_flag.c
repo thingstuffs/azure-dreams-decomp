@@ -8,7 +8,7 @@
 
 
 /* Advance effect motion, fade its color, and flag it when its lifetime expires. */
-void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_accelerating_fading_sprite(OppositeOffsetEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 velocity_y;
     s32 velocity_z;
     s32 accel_z_step;

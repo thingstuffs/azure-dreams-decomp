@@ -6,7 +6,8 @@
 #include "town/player.h"
 #include "town/player/position.h"
 
-/* Advance interpolation toward the target and finish when the countdown expires. */
+/* Move the player's Z evenly toward move_target_z over the timer, then stop the player there and return to
+ * standing. */
 void interpolate_actor_height_until_timeout(TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite) {
     s32 target_pos;
     s16 ticks_left;
@@ -20,7 +21,7 @@ void interpolate_actor_height_until_timeout(TownPlayerRecord *player, ObjectPosi
         motion->velocity_y.v = 0;
         motion->velocity_z.v = 0;
         motion->z.v = player->move_target_z << 0x10;
-        initialize_scene_action_record(player, motion, sprite);
+        start_player_standing(player, motion, sprite);
         return;
     }
     motion->velocity_z.v =

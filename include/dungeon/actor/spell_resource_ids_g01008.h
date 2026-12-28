@@ -42,7 +42,6 @@ extern s32 spell_audio_cues[];
 struct CdReadCommand;
 extern struct CdReadCommand spell_effect_module_read_descriptor;
 
-/* Functions defined in this file. */
 s16 resolve_spell_effect_resource_id(s16 index);
 SpellEffectUpdate load_spell_effect_code(s16 selection_id, s16 alternate_table, s32 unused);
 

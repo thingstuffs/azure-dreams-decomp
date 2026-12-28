@@ -10,10 +10,9 @@
 #include "dungeon/monster/troll.h"
 #include "dungeon/monster/troll/draw_segmented_motion_lines.h"
 
-/* Project the effect's motion vector from its position in 16-unit segments
- * (at least one), queue one LINE_F2 packet per segment in the ordering
- * table, then queue a draw-mode packet. SPRITE_SET_SEMI_TRANS and SPRITE_SEMI_TRANS select the
- * semi-transparency bit of both the sprite and the line color command. */
+/* Draws a line from the effect along its motion vector, in steps of 16 units or more (one step for a shorter vector),
+ * and queues a draw-mode packet behind it. SPRITE_SET_SEMI_TRANS and SPRITE_SEMI_TRANS choose whether it is
+ * see-through. */
 void draw_segmented_motion_lines(FlashLineBody *body,
     ObjectPosition *position, SpriteFrameState *sprite, s32 depth_bias)
 {

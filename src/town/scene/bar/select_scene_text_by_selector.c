@@ -9,7 +9,7 @@
 
 
 /* Selects a text string, delegating selector 52 to the shared lookup. */
-char *select_scene_text_by_selector(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
+char *select_bar_text_by_person_with_pad06(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
 {
     switch (person_id) {
     case TOWN_PERSON_BARTEN:
@@ -19,7 +19,7 @@ char *select_scene_text_by_selector(struct SceneObjectSet *unused_set, s32 entry
     case TOWN_PERSON_HUNTER_52:
     case TOWN_PERSON_HUNTER_53:
     case TOWN_PERSON_HUNTER_54:
-        return award_next_unearned_milestone(person_id);
+        return get_bar_milestone_reward(person_id);
     case TOWN_PERSON_VIVIAN:
         return event_string_fallback;
     default:

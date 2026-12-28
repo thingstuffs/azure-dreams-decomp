@@ -199,7 +199,7 @@ void old_slots_update_machine(SlotMachineBody *self, ObjectPosition *position)
             for (scan_index = 2; scan_index >= 0; scan_index--) {
                 for (row_or_digit_sum = 2; row_or_digit_sum >= 0; row_or_digit_sum--) {
                     matrix_frame.values[scan_index][row_or_digit_sum] = slot_machine_symbol_strips[scan_index]
-                        [(row_or_digit_sum + self->reels[scan_index]->body.symbol) % 12];
+                        [(row_or_digit_sum + self->reels[scan_index]->body.strip_position) % 12];
                 }
             }
 
@@ -318,7 +318,7 @@ void old_slots_update_machine(SlotMachineBody *self, ObjectPosition *position)
             s32 hundreds_left = DIGIT2;
             if (payout_digits[0] + DIGIT1 + hundreds_left == 0) {
                 if (!(self->win_flags & SLOTS_COIN_ALIVE)) {
-                    void *bet_effect = slot_machine_bet_effect[0];
+                    ObjectNodeHeader *bet_effect = slot_machine_bet_effect[0];
                     self->bet = 0;
                     set_advance_inner_value_callback_80232A08(bet_effect);
                     self->ticks = 10;
@@ -368,14 +368,14 @@ void old_slots_update_machine(SlotMachineBody *self, ObjectPosition *position)
             }
 
             tint = COLOR_NEUTRAL;
-            sprite->frame_entry = score_sprite_handler_address;
+            sprite->frame_entry = old_coin_animation_frames;
             sprite->source = score_sprite_initial_value[0];
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
             sprite->color.word = tint;
             payout_body->machine = self;
             payout_body->interaction_script = interaction_script;
-            func_8023FA58(payout_body->mode_record, effect_obj->position, falling_object_bounds);
+            func_8023FA58(payout_body->scene, effect_obj->position, falling_object_bounds);
         }
     }
 

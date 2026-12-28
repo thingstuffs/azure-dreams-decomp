@@ -41,7 +41,7 @@ typedef struct CachedFamiliarPromptFlow {
     ObjectNodeHeader *prompt;
 } CachedFamiliarPromptFlow;
 
-ItemMenuPart *link_cached_action_parts(ItemMenuPart **parts);
+ItemMenuPart *link_open_familiar_prompt_parts(ItemMenuPart **parts);
 ItemMenuPart *link_familiar_prompt_parts(ItemMenuPart **parts);
 void release_familiar_prompt_labels(ItemMenuPart **parts);
 void release_familiar_prompt(ObjectNodeHeader *node);
@@ -81,15 +81,15 @@ typedef struct CachedFamiliarCursorShape {
     u8 red;
     u8 green;
     u8 blue;
-    u8 color_flags;
+    u8 color_code;
     u8 unused[2];
     u8 width;
     u8 height;
 } CachedFamiliarCursorShape;
 
 void initialize_familiar_cursor_shape(CachedFamiliarCursorShape *shape);
-void set_familiar_previous_page(ItemMenuPart **parts, s32 show);
-void set_familiar_next_page(ItemMenuPart **parts, s32 show);
+void set_familiar_previous_page_indicator(ItemMenuPart **parts, s32 show);
+void set_familiar_next_page_indicator(ItemMenuPart **parts, s32 show);
 void position_familiar_prompt_cursors(ItemMenuPart **parts, s32 index);
 void build_familiar_backdrop(OutlinedGradientCommands *backdrop);
 void update_familiar_prompt_page(ItemMenuPart **parts, CachedFamiliarPrompt *prompt);

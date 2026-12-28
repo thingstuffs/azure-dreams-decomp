@@ -27,7 +27,7 @@
 
 
 /* Updates actor callbacks, facing, movement, and floor contact. */
-void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite)
+void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     ActorActionHandler update_callback;
     ActorRecord *actor = entity;
@@ -45,17 +45,17 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
     s32 slot_index;
     void *linked_body;
 
-    if (entity->flags14 & ACTOR_EVENT_PENDING) {
-        entity->flags14 &= ~ACTOR_EVENT_PENDING;
+    if (entity->creature.property_flags & ACTOR_EVENT_PENDING) {
+        entity->creature.property_flags &= ~ACTOR_EVENT_PENDING;
         queue_pool_service_script(ghosh_boss_flag_event_script);
-        entity->pending_turn_updates = 0;
+        entity->creature.pending_turn_updates = 0;
         entity->action_phase = 0;
-        entity->movement_queue_state &= PATH_LENGTH_MASK;
+        entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
     }
 
     if (system_update_flags & LOG_SCRIPTED_SCENE) {
         for (slot_index = 1; slot_index >= 0; slot_index--) {
-            linked_body = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
+            linked_body = dungeon_player_actor->tail.player.familiars[slot_index];
             if (linked_body != 0) {
                 (NODE_HEADER(linked_body)->sprite)->flags &= ~SPRITE_UPDATED_THIS_FRAME;
             }
@@ -64,15 +64,15 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         paused_callback = entity->action_callback.handler;
-        if (paused_callback == update_boss_actor_action) {
+        if (paused_callback == dispatch_selfi_actions) {
             paused_callback(entity, motion, sprite, actor);
             return;
         }
-        actor->movement_queue_state &= PATH_LENGTH_MASK;
+        actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
-    old_direction = actor->pending_turn_updates;
+    old_direction = actor->creature.pending_turn_updates;
     if (refresh_actor_facing_and_lifecycle(entity, motion, sprite, actor) != 0) {
         return;
     }
@@ -81,16 +81,16 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
     if (update_callback != 0) {
         update_callback(entity, motion, sprite, actor);
     }
-    ghosh_action_handlers[entity->action_id](entity, motion, sprite, actor);
+    ghosh_selfi_action_handlers[entity->action_id](entity, motion, sprite, actor);
 
-    if (old_direction != actor->pending_turn_updates) {
+    if (old_direction != actor->creature.pending_turn_updates) {
         try_move_actor_to_valid_position(entity, motion, sprite, actor);
     }
 
     sprite_flags = sprite->flags;
     updated_flags = sprite_flags & SPRITE_OFFSCREEN;
     if (updated_flags == 0) {
-        old_direction = VIEW_DIRECTION(actor->facing);
+        old_direction = VIEW_DIRECTION(actor->creature.facing);
         previous_direction = entity->sprite_direction;
         direction_value = old_direction;
         direction_copy = old_direction;
@@ -98,7 +98,7 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
             direction_tiles = sprite->frameTable;
             if (direction_tiles != 0) {
                 tile_slot = direction_tiles + direction_value;
-                select_indirect_table_entry(sprite,
+                set_sprite_group_frame(sprite,
                     *tile_slot,
                     sprite->frame_index);
             }
@@ -111,7 +111,7 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
         } else {
             sprite->flags &= ~SPRITE_FLIP_X;
         }
-        if (!(actor->flags1C & ACTOR_PARALYZED)) {
+        if (!(actor->creature.state_flags & ACTOR_PARALYZED)) {
             if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                 advance_sprite_animation_and_textures(sprite);
             }
@@ -119,7 +119,7 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
             sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
         }
 
-        apply_monster_koyaw_data(actor->flags1C, &sprite->color);
+        apply_actor_status_tint(actor->creature.state_flags, &sprite->color);
     } else {
         updated_flags = sprite_flags & SPRITE_ANIM_PAUSED;
         if (updated_flags != 0) {
@@ -143,11 +143,11 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
 
     if (!(entity->action_state_flags & ACTION_NO_LANDING)) {
         floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                              actor->ground_height - HEIGHT_STEP);
+                              actor->creature.ground_height - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
-            actor_height = actor->ground_height;
+            actor_height = actor->creature.ground_height;
             if (entity->height_offset.parts.high + actor_height < floor_height) {
-                actor->flags1C &= ~ACTOR_GROUNDED;
+                actor->creature.state_flags &= ~ACTOR_GROUNDED;
             } else {
                 if (floor_height >= actor_height) {
                     entity->height_offset.value = 0;
@@ -155,23 +155,23 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
                     entity->height_offset.parts.high = floor_height - actor_height;
                 }
                 motion->velocity_z.v = 0;
-                actor->flags1C |= ACTOR_GROUNDED;
+                actor->creature.state_flags |= ACTOR_GROUNDED;
                 entity->fall_ticks = 0;
             }
 
-            if (actor->flags1C & ACTOR_REFRESH_GROUND) {
-                actor->flags1C &= ~ACTOR_REFRESH_GROUND;
+            if (actor->creature.state_flags & ACTOR_REFRESH_GROUND) {
+                actor->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
                 floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                                      actor->ground_height - HEIGHT_STEP);
-                entity->height_offset.parts.high += actor->ground_height - floor_height;
-                actor->ground_height = floor_height;
+                                      actor->creature.ground_height - HEIGHT_STEP);
+                entity->height_offset.parts.high += actor->creature.ground_height - floor_height;
+                actor->creature.ground_height = floor_height;
             }
         } else {
-            actor->flags1C &= ~ACTOR_GROUNDED;
+            actor->creature.state_flags &= ~ACTOR_GROUNDED;
         }
     } else {
-        actor->flags1C &= ~ACTOR_GROUNDED;
+        actor->creature.state_flags &= ~ACTOR_GROUNDED;
     }
-    motion->z.w.i = actor->ground_height + entity->height_offset.parts.high;
+    motion->z.w.i = actor->creature.ground_height + entity->height_offset.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

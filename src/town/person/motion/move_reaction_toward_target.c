@@ -6,7 +6,8 @@
 #include "shared/object_node.h"
 #include "town/person/motion.h"
 
-/* Move halfway toward the target each tick and finish the transition when the timer expires. */
+/* Move the person halfway to the player each tick; when the timer ends, start easing it back to its origin and play a
+ * sound. */
 void move_reaction_toward_target(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite)
 {
     GameWork *game = &g_game_work;

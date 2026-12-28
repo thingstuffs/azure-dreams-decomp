@@ -16,7 +16,7 @@ void plt_carry_item_del_ext(void) {
     TownObjectRecord *saved_object;
     void *context;
 
-    base = &scene_object_payload_alias;
+    base = &town_player_record;
     context = base;
     input_values = NODE_HEADER(base);
     position = input_values->position;
@@ -26,7 +26,7 @@ void plt_carry_item_del_ext(void) {
     if (get_linked_carry_item_data(context, position, sprite) != 0) {
         TownObjectRecord *linked_object;
 
-        initialize_record_and_select_active_data(base, position, sprite);
+        save_player_pose_and_schedule_mode_dispatch(base, position, sprite);
         do {
             linked_object = base->carried_object;
         } while (0);

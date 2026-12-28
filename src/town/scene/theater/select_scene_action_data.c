@@ -13,8 +13,9 @@
 
 
 
-/* Initializes the data pointer, conditionally selects a data source, and dispatches an action. */
-void select_scene_action_data(void) {
+/* Sets the theater's object sets; if F_sbs11_pad31 is set, picks the entry script by F_sbs11_pad28 and clears pad31,
+ * else clears F_sbs11_pad33. */
+void install_theater_sets_and_entry_script(void) {
     theater_active_sets = theater_object_sets;
     if (get_script_flag_mask(F_sbs11_pad31) != 0) {
         if (get_script_flag_mask(F_sbs11_pad28) != 0) {

@@ -39,7 +39,7 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFra
     case ORBIT_BURST_BEGIN:
         spell->timer = 0;
         spell->effect.phase++;
-        spell->direction = FACING_DIRECTION(caster->facing);
+        spell->direction = FACING_DIRECTION(caster->creature.facing);
         spell->age = 0;
         spell->busy = 0;
         spell->core = 0;
@@ -50,7 +50,7 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFra
         /* fall through */
     case ORBIT_BURST_AT_CASTER:
         caster_node = NODE_HEADER(caster);
-        if (!resolve_record_orientation_or_fallback(caster_node->sprite->source, caster_node->sprite, &delta, 0) &&
+        if (!get_sprite_attachment_offset(caster_node->sprite->source, caster_node->sprite, &delta, 0) &&
             !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
@@ -67,17 +67,17 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFra
             motion->z.w.i -= 64;
         }
         if (!(spell->flags & 1)) {
-            register_node(NODE_HEADER(spell), dispatch_effect_rendering);
+            register_node(NODE_HEADER(spell), draw_orbit_burst_by_phase);
             spell->flags |= 1;
         }
         if (!(*spell->effect.context & ACTION_SPELL_RELEASED)) {
             break;
         }
-        if (caster->target) {
-            target_position = NODE_HEADER(caster->target)->position;
+        if (caster->creature.target) {
+            target_position = NODE_HEADER(caster->creature.target)->position;
             delta.vx = abs(target_position->x.w.i - motion->x.w.i);
             delta.vy = abs(target_position->y.w.i - motion->y.w.i);
-            delta.vz = abs(caster->target->ground_height - motion->z.w.i);
+            delta.vz = abs(caster->creature.target->creature.ground_height - motion->z.w.i);
             spell->duration = delta.vx;
             for (i = 1; i < 3; i++) {
                 s16 distance = (&delta.vx)[i];
@@ -91,7 +91,7 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFra
             }
             motion->velocity_x.w.i = (target_position->x.w.i - motion->x.w.i) / spell->duration;
             motion->velocity_y.w.i = (target_position->y.w.i - motion->y.w.i) / spell->duration;
-            motion->velocity_z.w.i = (caster->target->ground_height - motion->z.w.i) / spell->duration;
+            motion->velocity_z.w.i = (caster->creature.target->creature.ground_height - motion->z.w.i) / spell->duration;
             spell->effect.phase++;
         } else {
             i = 0;
@@ -99,17 +99,17 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFra
             tile_y = caster_node->sprite->tile_y;
             end_tile_x = tile_x;
             end_tile_y = tile_y;
-            while (i < 8) {
+            while (i < 8) { /* it flies eight tiles at most */
                 grid_x = tile_x;
                 grid_y = tile_y;
-                if (check_layer_offset_height(tile_origin(grid_x), tile_origin(grid_y), caster->ground_height,
+                if (is_next_tile_blocked_or_without_floor(tile_origin(grid_x), tile_origin(grid_y), caster->creature.ground_height,
                                                    spell->direction << DIRECTION_SHIFT)) {
                     break;
                 }
                 height = sample_terrain_surface_height(tile_center(grid_x + dir_step_x[spell->direction]),
                     tile_center(grid_y + dir_step_y[spell->direction]),
-                                                       caster->ground_height - HEIGHT_STEP);
-                if (height > TERRAIN_NO_FLOOR || (s16)(height - caster->ground_height) < -63) {
+                                                       caster->creature.ground_height - HEIGHT_STEP);
+                if (height > TERRAIN_NO_FLOOR || (s16)(height - caster->creature.ground_height) < -63) {
                     break;
                 }
                 i++;
@@ -153,10 +153,10 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFra
         if (spell->timer >= spell->duration) {
             spell->timer = 0;
             spell->effect.phase++;
-            target_position = NODE_HEADER(caster->target)->position;
+            target_position = NODE_HEADER(caster->creature.target)->position;
             motion->x.w.i = target_position->x.w.i;
             motion->y.w.i = target_position->y.w.i;
-            motion->z.w.i = caster->target->ground_height;
+            motion->z.w.i = caster->creature.target->creature.ground_height;
             spell->core = create_effect_sprite_at(motion);
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         } else {
@@ -195,7 +195,7 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFra
         break;
     case ORBIT_BURST_HIT:
         if (spell->timer >= 16) {
-            apply_attack_power_and_element_effects(caster->target, 19, spell->effect.variant, ACTOR_ELEMENT_FIRE, spell->direction << DIRECTION_SHIFT,
+            apply_attack_power_and_element_effects(caster->creature.target, 19, spell->effect.variant, ACTOR_ELEMENT_FIRE, spell->direction << DIRECTION_SHIFT,
                                                    caster, 1);
             spell->timer = 0;
             spell->effect.phase++;

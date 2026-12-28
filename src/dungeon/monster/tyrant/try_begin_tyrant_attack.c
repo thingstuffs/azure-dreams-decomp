@@ -11,20 +11,21 @@
 #include "dungeon/player/object.h"
 #include "dungeon/player/object/action_state.h"
 
-/* Checks action eligibility and updates the actor state and directional animation on success. */
+/* Starts Tyrant's attack on the faced neighbor (any one when wild) if height allows. Returns 1 if started, 0 without
+ * a target, -1 if it has to wait. */
 s16 try_begin_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
     ActorRecord *target;
     u16 status_flags;
     u16 state_flag;
 
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
 
     target = probe_directional_neighbor(actor, sprite->tile_x,
-        sprite->tile_y, actor->facing);
+        sprite->tile_y, actor->creature.facing);
 
     if ((body->action_state_flags & TYRANT_WILD)
         ? target == 0
@@ -36,7 +37,7 @@ s16 try_begin_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteF
     if (status_flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
-    if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
+    if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
         if (status_flags & TURN_PLAYER_STEP) {
             return -1;
         }
@@ -56,8 +57,8 @@ s16 try_begin_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteF
     body->action_id = ACTOR_STATE_ATTACK;
     body->action_phase = 0;
     body->action_callback.handler = 0;
-    actor->accuracy = ACCURACY_NORMAL;
-    actor->attack_bonus = 0;
+    actor->creature.accuracy = ACCURACY_NORMAL;
+    actor->creature.attack_bonus = 0;
     state_flag = body->action_state_flags & TYRANT_WILD;
     /* BYTES: the original tests this value but the branch left no code; the assignment inside is a stand-in that nothing reads. */
     if (state_flag) {
@@ -65,9 +66,9 @@ s16 try_begin_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteF
     }
     (sprite->frameTable) = tyrant_direction_frames;
     select_sprite_entry(sprite,
-        tyrant_direction_frames[VIEW_DIRECTION(actor->facing)],
+        tyrant_direction_frames[VIEW_DIRECTION(actor->creature.facing)],
         0);
-    actor->pending_turn_updates--;
-    prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
+    actor->creature.pending_turn_updates--;
+    prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
     return 1;
 }

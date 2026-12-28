@@ -30,11 +30,11 @@ extern RestaurantDish restaurant_dishes[19]; /* row 0 is empty */
 extern s32 scene_update_state;
 
 /* Four-byte context passed to town scene entry dispatchers. */
-extern s16 scene_state_dispatch_context[];
+extern s16 scene_state_required_flags[];
 
 void decrement_entry_counter_if_flag(void);
 
-TownSpawnEntry *copy_indexed_entry_to_state(s32 entry_index);
+TownSpawnEntry *set_spawn_callback_and_offsets_by_index(s32 entry_index);
 
 struct SceneObjectSet;
 extern struct SceneObjectSet *scene_saved_choice_row;
@@ -44,7 +44,7 @@ extern s32 scene_saved_choice_index;
 extern s16 scene_request_flag_id;
 
 
-/* Linked copy of copy_indexed_entry_to_state. */
+/* Linked copy of set_spawn_callback_and_offsets_by_index. */
 TownSpawnEntry *func_80017F5C(s32);
 extern ScenePositionEntry scene_state_dispatch_entries[];
 

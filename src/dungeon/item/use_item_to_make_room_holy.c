@@ -24,7 +24,8 @@ struct DroppedObjectMotionBody;
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
 
-/* Handles an item action for a target and updates dungeon record flags. */
+/* Uses a holy item: puts a timed Holy Beam on the user's room if it has none. A monster eats it instead, and thrown
+ * it attacks. */
 s32 use_item_to_make_room_holy(ActorRecord *target, DungeonItemEntry *item, s16 action,
     struct DroppedObjectMotionBody *action_param)
 {
@@ -37,7 +38,7 @@ s32 use_item_to_make_room_holy(ActorRecord *target, DungeonItemEntry *item, s16 
         return resolve_item_attack(item, action_param);
     }
 
-    if (target == dungeon_actor_ring_anchor) {
+    if (target == dungeon_player_actor) {
         ((PlayerRecord *)target)->pending_item_action = item;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
@@ -46,7 +47,7 @@ s32 use_item_to_make_room_holy(ActorRecord *target, DungeonItemEntry *item, s16 
     if ((u32)target < KSEG1_BASE) {
         display_actor_item_status_message(target, item);
         if (feed_actor_restore_mp(target,
-                          entity_action_selectors[target->species] & FEED_GAIN_MASK,
+                          species_feed_gains[target->creature.species] & FEED_GAIN_MASK,
                           item) == 0) {
             place_actor_item(target, item);
             return 1;
@@ -57,7 +58,7 @@ s32 use_item_to_make_room_holy(ActorRecord *target, DungeonItemEntry *item, s16 
         if (record_index >= 0 && !(dungeon_rooms[record_index].flags & ROOM_HOLY_BEAM)) {
             if (create_timed_region_flag_expiry(record_obj->tile_x,
                               record_obj->tile_y,
-                              target->ground_height,
+                              target->creature.ground_height,
                               item->subtype, record_index) == 0) {
                 return 0;
             }

@@ -46,57 +46,57 @@ void update_manoeva_behavior(ActorRecord *body, ObjectPosition *position, Sprite
         return;
     }
 
-    if (actor_data->mp == 0) {
-        advance_actor_pending_action(body, position, sprite, actor_data);
+    if (actor_data->creature.mp == 0) {
+        begin_actor_out_of_mp(body, position, sprite, actor_data);
         if (sprite->frameTable == manoeva_sleep_frames) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, manoeva_frame_set_3, actor_data->facing);
+        SELECT_VIEW_FRAMES(sprite, manoeva_reset_direction_frames, actor_data->creature.facing);
         return;
     }
 
-    if (actor_data->flags1C & ACTOR_ASLEEP) {
+    if (actor_data->creature.state_flags & ACTOR_ASLEEP) {
         if (sprite->frameTable == manoeva_sleep_frames) {
             body->action_id = ACTOR_STATE_ASLEEP;
             body->action_phase = ACTOR_REST_WAIT;
             body->action_callback.handler = 0;
-            actor_data->flags1C &= ~ACTOR_HOVERING;
+            actor_data->creature.state_flags &= ~ACTOR_HOVERING;
             return;
         }
-        if (reset_actor_action_state(body, position, sprite, manoeva_frame_set_3) != 0) {
+        if (try_begin_actor_sleep(body, position, sprite, manoeva_reset_direction_frames) != 0) {
             return;
         }
     }
 
     if ((g_dungeon_status.flags & TURN_ACTORS_CHOOSE) == 0) {
-        if (actor_data->flags1C & ACTOR_PUSH_PENDING) {
+        if (actor_data->creature.state_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(body, position, sprite, actor_data);
             return;
         }
 
         if (body->action_id != ACTOR_STATE_NO_OP) {
-            if (sprite->frameTable != manoeva_frame_set_1) {
-                SELECT_VIEW_FRAMES(sprite, manoeva_frame_set_1, actor_data->facing);
+            if (sprite->frameTable != manoeva_direction_frames) {
+                SELECT_VIEW_FRAMES(sprite, manoeva_direction_frames, actor_data->creature.facing);
             }
             body->action_id = ACTOR_STATE_NO_OP;
         }
 
         body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
 
-        if (actor_data->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(body, position, sprite, manoeva_ready_action_frames) != 0) {
+        if (actor_data->creature.hp_delta != 0) {
+            if (apply_healing_or_begin_recoil(body, position, sprite, manoeva_hurt_direction_frames) != 0) {
                 return;
             }
         }
 
-        if (actor_data->flags1C & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(body, position, sprite, actor_data);
+        if (actor_data->creature.state_flags & ACTOR_LIFTED) {
+            begin_carried_actor_state(body, position, sprite, actor_data);
             func_801737B8(body, position, sprite, actor_data);
             return;
         }
 
         if (can_entity_gain_level(actor_data) != 0) {
-            process_selected_actor_record(body, position, sprite, actor_data);
+            apply_pending_actor_level_up(body, position, sprite, actor_data);
         }
     }
 
@@ -104,8 +104,8 @@ void update_manoeva_behavior(ActorRecord *body, ObjectPosition *position, Sprite
         sprite->tile_y);
     sprite->room_index = tile_index;
 
-    if (actor_data->pending_turn_updates > 0) {
-        if (actor_data->flags1C & ACTOR_PARALYZED) {
+    if (actor_data->creature.pending_turn_updates > 0) {
+        if (actor_data->creature.state_flags & ACTOR_PARALYZED) {
             update_actor_status_and_mp(actor_data);
             return;
         }
@@ -113,26 +113,26 @@ void update_manoeva_behavior(ActorRecord *body, ObjectPosition *position, Sprite
             advance_actor_turn_path(body, position, sprite, actor_data);
             return;
         }
-        action_flags = actor_data->action_flags;
+        action_flags = actor_data->creature.action_flags;
         if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
             if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-                if (check_entity_relation(
-                        actor_data, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(
+                        actor_data, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
             if ((s16)dispatch_actor_action_state(body, position, sprite, 0) == 0) {
                 return;
             }
-            action_flags = actor_data->action_flags | ACTOR_ACTION_AUTOMATIC;
-            actor_data->action_flags = action_flags;
+            action_flags = actor_data->creature.action_flags | ACTOR_ACTION_AUTOMATIC;
+            actor_data->creature.action_flags = action_flags;
             if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
                 advance_actor_turn_path(body, position, sprite, actor_data);
                 return;
             }
         }
 
-        switch (actor_data->action_flags & ACTOR_ACTION_CODE_MASK) {
+        switch (actor_data->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
         case TURN_ACTION_ATTACK:
             if (try_monster_attack(body, position, sprite, actor_data) != 0) {
                 return;
@@ -141,7 +141,7 @@ void update_manoeva_behavior(ActorRecord *body, ObjectPosition *position, Sprite
             return;
 
         case TURN_ACTION_SPECIAL:
-            if (!(actor_data->flags14 & ACTOR_STAND_IN)) {
+            if (!(actor_data->creature.property_flags & ACTOR_STAND_IN)) {
                 begin_manoeva_transform(body, position, sprite, actor_data);
                 return;
             }
@@ -155,7 +155,7 @@ void update_manoeva_behavior(ActorRecord *body, ObjectPosition *position, Sprite
                 sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
             target_actor = primary_actor_record;
-            actor_data->facing = facing_angle;
+            actor_data->creature.facing = facing_angle;
             if (target_actor->action_id == ACTOR_STATE_ATTACK) {
                 begin_actor_spell_action(body, position, sprite, manoeva_spell_direction_frames, update_manoeva_behavior);
                 return;
@@ -179,15 +179,15 @@ void update_manoeva_behavior(ActorRecord *body, ObjectPosition *position, Sprite
         }
     }
 
-    status_flags = actor_data->flags1C;
+    status_flags = actor_data->creature.state_flags;
     if (!(status_flags & ACTOR_PLAYER_SIDE)) {
         if ((tile_index < 0) ||
             !(dungeon_rooms[tile_index].flags & ROOM_HOLY_BEAM)) {
             if (!(status_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
-                if (test_neighbor_position_relation(
+                if (are_tiles_adjacent_no_cross_room_diagonal(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
-                    actor_data->facing = get_rounded_facing_and_rounding_flag(
+                    actor_data->creature.facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
                 }
@@ -201,9 +201,9 @@ void update_manoeva_behavior(ActorRecord *body, ObjectPosition *position, Sprite
     if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {
         return;
     }
-    animation_table = manoeva_frame_set_1;
+    animation_table = manoeva_direction_frames;
     if (sprite->frameTable == animation_table) {
         return;
     }
-    SELECT_VIEW_FRAMES(sprite, animation_table, actor_data->facing);
+    SELECT_VIEW_FRAMES(sprite, animation_table, actor_data->creature.facing);
 }

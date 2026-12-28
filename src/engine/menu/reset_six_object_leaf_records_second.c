@@ -5,8 +5,15 @@
 #include "slus.h"
 #include "slus/data.h"
 
-/* Initialize entry data, enable context flags, and set subobject offsets. */
-void initialize_gauge_menu_display_rows(MenuSelectionWidgets *widgets, MenuSelectionBody *body, s32 unused_selection)
+/* Return the display template for a menu row count from the global table. */
+void *get_menu_count_template(int count)
+{
+    return menu_count_template_table[count];
+}
+
+/* Sets the draw commands of the selection menu's rows and cursors and places the rows at their starting positions and
+ * turns. */
+void initialize_selection_menu_display_rows(MenuSelectionWidgets *widgets, MenuSelectionBody *body, s32 unused_selection)
 {
     s32 i;
     MenuDisplayNode *variant_entry;
@@ -25,12 +32,12 @@ void initialize_gauge_menu_display_rows(MenuSelectionWidgets *widgets, MenuSelec
         variant_data = menu_leaf_variant_template_1;
     }
     variant_entry->draw_commands = variant_data;
-    widgets->rows[SELECTION_CURSOR]->draw_commands = menu_leaf_template_5;
-    widgets->rows[SELECTION_SECONDARY_CURSOR]->draw_commands = menu_leaf_template_6;
+    widgets->rows[SELECTION_CURSOR]->draw_commands = selection_cursor_commands;
+    widgets->rows[SELECTION_SECONDARY_CURSOR]->draw_commands = menu_cursor_template;
 
     body->animation_frames = 1;
     body->animation_tick = 1;
-    reset_menu_slot_leaf_records(widgets);
+    reset_menu_row_positions_and_colors(widgets);
 
     widgets->rows[SELECTION_COUNT_ROW]->block->fields.y = 0;
     for (i = SELECTION_SECONDARY_ENTRY; i < SELECTION_SECONDARY_ENTRY + 6; i++) {

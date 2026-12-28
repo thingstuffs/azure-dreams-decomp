@@ -24,6 +24,6 @@ void step_x_toward_fixed_target(TownPlayerRecord *player, ObjectPosition *positi
                lowered_value < 0x4C3)) {
         position->x.w.i = 0x4C2;
         set_resident_bitmap_bit(sn_open_sekkyo_ready);
-        initialize_record_with_handler_table(player, (position), sprite);
+        stand_player_and_schedule_mode_dispatch(player, (position), sprite);
     }
 }

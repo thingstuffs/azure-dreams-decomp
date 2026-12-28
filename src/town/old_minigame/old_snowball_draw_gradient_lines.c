@@ -9,24 +9,22 @@
 #include "shared/object_node.h"
 
 /* Build projected primitives and draw modes for linked records and add them to the ordering table. */
-s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record) {
-    s32 ot_slot;
+s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
+    s16 ot_slot;
     GradientLinePacket *primitive;
     DR_MODE *draw_mode;
     GradientLinePacket *primitive_cursor;
     DR_MODE *mode_cursor;
-    u16 depth1_raw;
-    u32 depth0_shifted;
-    u32 depth1_shifted;
-    s32 depth0;
-    s32 depth1;
     TownCollectionLine *record;
     ObjectNodeHeader *next;
     DevkitMinigameDrawBuffer **render_root;
     s32 *screen_coords;
     s16 *depths;
     u16 *transform_scratch;
-    void *primitive_base;
+    DevkitMinigameDrawBuffer *line_buffer;
+    DevkitMinigameDrawBuffer *mode_buffer;
+    DevkitMinigameDrawBuffer *line_pool;
+    DevkitMinigameDrawBuffer *mode_pool;
 
     record = first_record;
     render_root = &devkit_game_work.draw_buffer;
@@ -36,42 +34,33 @@ s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record) {
     for (;;) {
         func_8006BFA0(record->points, screen_coords, depths, transform_scratch, transform_scratch, 2);
         primitive_cursor = 0;
-        primitive = (*render_root)->packet_cursor;
-        primitive_base = *render_root;
+        line_pool = *render_root;
+        primitive = line_pool->packet_cursor;
+        line_buffer = *render_root;
         if (primitive != 0) {
-            primitive_cursor = (void *)(primitive + 1) <= primitive_base + sizeof(DevkitMinigameDrawBuffer) ? primitive + 1 : 0;
+            primitive_cursor = primitive + 1 <= (GradientLinePacket *)(line_pool + 1) ? primitive + 1 : 0;
         }
-        (*render_root)->packet_cursor = primitive_cursor;
+        line_buffer->packet_cursor = primitive_cursor;
+
         mode_cursor = 0;
-        primitive_base = (*render_root)->packet_cursor;
-        draw_mode = primitive_base;
-        depth1_shifted = (u32)*render_root;
+        mode_pool = *render_root;
+        draw_mode = mode_pool->packet_cursor;
+        mode_buffer = *render_root;
         if (draw_mode != 0) {
-            mode_cursor = draw_mode + 1 <= (DR_MODE *)(depth1_shifted + sizeof(DevkitMinigameDrawBuffer)) ? draw_mode + 1 : 0;
+            mode_cursor = draw_mode + 1 <= (DR_MODE *)(mode_pool + 1) ? draw_mode + 1 : 0;
         }
-        (*render_root)->packet_cursor = mode_cursor;
-        /* BUG: The cursor is null once the packet pool is full; see GpuContext. */
+        mode_buffer->packet_cursor = mode_cursor;
+
+        /* BUG: The cursor is null once the packet storage is full; see DevkitMinigameDrawBuffer. */
         func_8006F49C(draw_mode, 0, 0, func_8006D9DC(0, 0, 0, 0) & 0xFFFF, 0);
-        /* BUG: The cursor is null once the packet pool is full; see GpuContext. */
+        /* BUG: The cursor is null once the packet storage is full; see DevkitMinigameDrawBuffer. */
         primitive->color0.word = record->colors[0].word;
         primitive->color1.word = record->colors[1].word;
         func_8006DD4C(primitive);
         func_8006DBBC(primitive, 1);
         primitive->xy0 = screen_coords[0];
         primitive->xy1 = screen_coords[1];
-        depth0_shifted = (u16)depths[0] << 0x10;
-        depth1_raw = depths[1];
-        depth0 = (s32)depth0_shifted >> 0x10;
-        /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
-        do {
-            depth1_shifted = depth1_raw << 0x10;
-        } while (0);
-        depth1 = (s32)depth1_shifted >> 0x10;
-        depth0_shifted = (s32)depth0_shifted >> 0x13;
-        if (depth0 >= depth1) {
-            depth0_shifted = (s32)depth1_shifted >> 0x13;
-        }
-        ot_slot = (s16)depth0_shifted;
+        ot_slot = depths[0] < depths[1] ? depths[0] >> 3 : depths[1] >> 3;
         addPrim(&(*render_root)->buckets[ot_slot], primitive);
         addPrim(&(*render_root)->buckets[ot_slot], draw_mode);
         next = NODE_HEADER(record)->chain_next;

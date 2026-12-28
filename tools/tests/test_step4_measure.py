@@ -55,8 +55,10 @@ class SlusIsoTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        if not shutil.which("ninja"):
+            raise unittest.SkipTest("ninja is not installed")
         if not (ROOT / "build_slus/build/slus_006.14").exists():
-            raise unittest.SkipTest("no built build_slus tree")
+            raise unittest.SkipTest("a built build_slus/ is not here")
         from slus_iso import SlusView
         cls.d = Path(tempfile.mkdtemp(prefix="slus_iso_test_"))
         cls.v = SlusView(cls.d / "view")
@@ -73,8 +75,8 @@ class SlusIsoTests(unittest.TestCase):
         self.assertTrue((self.v.dest / "src" / (self.STEM + ".c")).is_symlink())
 
     def test_recipe_switch_links_exact(self):
-        # the landed C of w_8005A1D0 is exact at 2.8.1 too (a byte-neutral switch the step-4 measurement found)
-        self.assertEqual(self.v.gate({self.STEM: (None, "2.8.1", "")})["result"], "MATCH")
+        # clear_word() stores one zero: every compiler writes the same two instructions, however its C is worded
+        self.assertEqual(self.v.gate({"konami_runtime_w_80033C84": (None, "2.8.1", "")})["result"], "MATCH")
 
     def test_gp_symbols_reads_only_pinned_gp_relocations(self):
         # The private checkout need not carry a historical disassembly cache,

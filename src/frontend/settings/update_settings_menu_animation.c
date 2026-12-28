@@ -110,7 +110,7 @@ void update_title_menu(TitleMenuBody *obj, ObjectPosition *position) {
 
     case TITLE_SKIP_BEGIN:
         obj->fade.elapsed_frames = 0;
-        obj->fade.param = 8;
+        obj->fade.duration = 8;
         obj->state = TITLE_SKIP_FADE_OUT;
                         /* fallthrough */
     case TITLE_SKIP_FADE_OUT:

@@ -6,8 +6,8 @@
 #include "town/person/object.h"
 
 /* Store the object in its slot, mark the slot inactive, and call the next handler. */
-void store_object_slot_and_dispatch(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    object_index_slots[object->slot].object = NODE_HEADER(object);
+void store_person_in_slot_and_reset(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+    object_index_slots[object->slot].node = NODE_HEADER(object);
     object_index_slots[object->slot].motion_id = 0;
-    apply_object_setup_and_update(object, position, sprite);
+    reset_person_animation_and_script_handler(object, position, sprite);
 }

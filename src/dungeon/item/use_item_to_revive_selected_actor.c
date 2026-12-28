@@ -20,6 +20,7 @@
 #include "shared/dungeon_floor.h"
 #include "dungeon/player/familiar_record.h"
 #include "shared/actor_status_flags.h"
+#include "shared/game_state.h"
 
 struct DroppedObjectMotionBody;
 /* Processes an entity action and updates the selected target or reports failure. */
@@ -34,14 +35,14 @@ s32 use_item_to_revive_selected_actor(ActorRecord *entity, DungeonItemEntry *act
     if (action_type == 0xD) {
         return resolve_item_attack(action, thrown);
     }
-    if (entity == dungeon_actor_ring_anchor) {
+    if (entity == dungeon_player_actor) {
         ((PlayerRecord *)entity)->pending_item_action = action;
         begin_mode_selected_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
     if ((u32)entity < KSEG1_BASE) {
-        display_item_status_message(entity, action, action_type);
-        if (feed_actor_restore_mp(entity, entity_action_selectors[entity->species] & FEED_GAIN_MASK, 0) == 0) {
+        show_item_feeding_or_hit_message(entity, action, action_type);
+        if (feed_actor_restore_mp(entity, species_feed_gains[entity->creature.species] & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(entity, action);
             return 1;
         }
@@ -53,17 +54,17 @@ s32 use_item_to_revive_selected_actor(ActorRecord *entity, DungeonItemEntry *act
     selection = selected_item_record_alias.secondary_item;
     if (selection->kind == ITEM_KIND_FAMILIAR) {
         target_index = selection->flags & FAMILIAR_RECORD_MASK;
-        if (target_index < 0x14) {
+        if (target_index < FAMILIAR_RECORD_COUNT) {
             target = familiar_record_slots[target_index];
-            if (get_entity_effect_value(target, 0xE) != 0) {
-                void *update_target;
+            if (get_entity_effect_value(&target->creature, 0xE) != 0) {
+                ActorRecord *update_target;
 
                 update_target = target;
-                target->hp = (target->max_hp >> 1) + 1;
-                target->flags1C &= ~ACTOR_OUT_OF_ACTION;
-                apply_entity_effects(update_target);
+                target->creature.hp = (target->creature.max_hp >> 1) + 1;
+                target->creature.state_flags &= ~ACTOR_OUT_OF_ACTION;
+                apply_entity_effects(&update_target->creature);
                 target_updated = 1;
-                adjust_source_value_and_finalize(target, revive_message);
+                display_message_after_actor_name(target, revive_message);
             }
         }
     }

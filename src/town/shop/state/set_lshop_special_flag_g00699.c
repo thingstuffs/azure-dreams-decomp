@@ -6,7 +6,7 @@
 #include "town/shop/state.h"
 #include "town/shop/object.h"
 
-/* Set flag 0x11F8 when the record bytes are 2 and 0xD. */
+/* Set flag F_sell_mizu_medaru when the item is the Water Medal. */
 void set_water_medal_sold_flag(DungeonItemEntry *item) {
     if ((item->kind == ITEM_KIND_TOWN_ITEM) && (item->subtype == ITEM_WATER_MEDAL)) {
         set_script_flag_bit(F_sell_mizu_medaru);

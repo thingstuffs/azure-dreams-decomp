@@ -48,32 +48,32 @@ char *format_compared_stat_pairs(char *text, ActorRecord *actor) {
     s32 second_indicator;
 
     memcpy(text, compared_stats_text_prefix, sizeof(compared_stats_text_prefix));
-    first_indicator = compare_values_to_display_code(actor->base_attack, actor->current_attack);
+    first_indicator = compare_values_to_display_code(actor->creature.base_attack, actor->creature.current_attack);
     if (first_indicator != 0) {
         strcat(text, stat_text_format_separator);
         strcat(text, uint_to_dec_str(first_indicator, format_buf));
     }
     strcat(text, compared_attack_value_prefix);
-    format_int_space_padded(actor->current_attack, 3, format_buf);
+    format_int_space_padded(actor->creature.current_attack, 3, format_buf);
     strcat(text, format_buf);
     strcat(text, stat_text_format_separator);
     strcat(text, uint_to_dec_str(0, format_buf));
     strcat(text, attack_defense_value_separator);
-    second_indicator = compare_values_to_display_code(actor->base_defense, actor->current_defense);
+    second_indicator = compare_values_to_display_code(actor->creature.base_defense, actor->creature.current_defense);
     if (second_indicator != 0) {
         strcat(text, stat_text_format_separator);
         strcat(text, uint_to_dec_str(second_indicator, format_buf));
     }
-    format_int_space_padded(actor->current_defense, 3, format_buf);
+    format_int_space_padded(actor->creature.current_defense, 3, format_buf);
     strcat(text, format_buf);
     strcat(text, stat_text_format_separator);
     strcat(text, uint_to_dec_str(0, format_buf));
     strcat(text, stat_text_newline);
     strcat(text, &stat_value_default_prefix_text);
-    format_int_space_padded(actor->base_attack, 3, format_buf);
+    format_int_space_padded(actor->creature.base_attack, 3, format_buf);
     strcat(text, format_buf);
     strcat(text, attack_defense_value_separator);
-    format_int_space_padded(actor->base_defense, 3, format_buf);
+    format_int_space_padded(actor->creature.base_defense, 3, format_buf);
     strcat(text, format_buf);
     return text;
 }
@@ -85,23 +85,23 @@ void format_and_display_entity_stats(ActorRecord *actor, ItemMenuPart **panels) 
 
     memcpy(text, level_line_indent, 5);
 
-    format_int_space_padded(actor->level, 2, digits);
-    remap_flagged_string_bytes(digits);
+    format_int_space_padded(actor->creature.level, 2, digits);
+    convert_string_digits_to_small_glyphs(digits);
     strcat(text, digits);
     strcat(text, level_line_break_text);
     strcat(text, hp_label_text);
 
-    format_int_space_padded(actor->hp, 3, digits);
+    format_int_space_padded(actor->creature.hp, 3, digits);
     strcat(text, digits);
     strcat(text, stat_pair_separator);
 
-    format_int_space_padded(actor->max_hp, 3, digits);
+    format_int_space_padded(actor->creature.max_hp, 3, digits);
     strcat(text, digits);
 
-    set_storage_entry_text(panels[4], text, 0, 0x6C, 0x98);
-    set_storage_entry_text(panels[19], attack_defense_labels, 0, 0x48,
+    set_menu_part_text_at(panels[4], text, 0, 0x6C, 0x98);
+    set_menu_part_text_at(panels[19], attack_defense_labels, 0, 0x48,
                   0xB8);
-    set_storage_entry_text(panels[5],
+    set_menu_part_text_at(panels[5],
                   format_gauge_text(text, actor), 0, 0x48, 0xC0);
 }
 
@@ -113,12 +113,12 @@ void collect_selected_record_values(DungeonItemEntry **output, ActorRecord *acto
     DungeonItemEntry *second_value;
 
     write_ptr = output;
-    first_value = actor->weapon;
+    first_value = actor->creature.weapon;
     if (first_value != 0) {
         write_ptr[0] = first_value;
         write_ptr += 1;
     }
-    second_value = actor->shield;
+    second_value = actor->creature.shield;
     if (second_value != 0) {
         write_ptr[0] = second_value;
         write_ptr += 1;
@@ -141,7 +141,7 @@ u8 *format_optional_signed_value(DungeonItemEntry *item, u8 *text) {
         text[0] = value > 0 ? 0x6B : 0x6C;
         format_int_space_padded(item->amount >= 0 ? item->amount : -item->amount,
                       2, text + 1);
-        remap_flagged_string_bytes(text);
+        convert_string_digits_to_small_glyphs(text);
     }
     return text;
 }
@@ -170,8 +170,8 @@ void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display) {
         if (entry == NULL) {
             break;
         }
-        set_display_entry_text_and_position(row_display[6], select_item_data(entry, &scratch.text_style), scratch.text_style, 0x58, 0xD8 + row_index * 0x10);
-        set_storage_entry_text(row_display[9], format_optional_signed_value(scratch.entries[row_index], scratch.detail_text), 0, 0xA0, 0xD8 + row_index * 0x10);
+        set_display_entry_text_and_position(row_display[6], get_item_label_and_text_style(entry, &scratch.text_style), scratch.text_style, 0x58, 0xD8 + row_index * 0x10);
+        set_menu_part_text_at(row_display[9], format_optional_signed_value(scratch.entries[row_index], scratch.detail_text), 0, 0xA0, 0xD8 + row_index * 0x10);
         entry_info = scratch.entries[row_index];
         row_display[12]->handler = lookup_item_category_mapped_value(entry_info->kind, entry_info->subtype);
         row_display[12]->position->x = -0x30;

@@ -5,10 +5,10 @@
 #include "common.h"
 
 extern u8 hikewne_direction_frames[];
-extern u8 hikewne_frame_set[];
-extern u8 hikewne_frame_set_1[];
-extern u8 hikewne_frame_set_18[];
-extern u8 hikewne_frame_set_2[];
-extern u8 hikewne_frame_set_3[];
+extern u8 hikewne_reset_direction_frames[];
+extern u8 hikewne_lie_down_direction_frames[];
+extern u8 hikewne_hurt_direction_frames[];
+extern u8 hikewne_sleep_direction_frames[];
+extern u8 hikewne_wake_direction_frames[];
 
 #endif

@@ -1,7 +1,7 @@
 # One change from start to finish
 
 This page follows one small change through all the steps. You need a finished [build](BUILD.md), because the proof
-compiles code and compares it. Words you do not know are in the [glossary](GLOSSARY.md).
+compiles code and compares it. The proof also needs `clang`. Words you do not know are in the [glossary](GLOSSARY.md).
 
 The example is a routine of the town that says whether the player can pay a price.
 
@@ -48,7 +48,7 @@ nice -n 10 python3 tools/typing/tu_identity.py snapshot \
     --edit src/town/scene/pool/has_money_at_least.c --workers 4 --receipt build/review/before.jsonl
 ```
 
-This compiles every file that includes the one you want to edit and keeps the results. For a C file that is the file
+This compiles every file that includes the one you want to edit and keeps the results. For most C files that is the file
 itself. For a header it can be thousands.
 
 ## 4. Edit
@@ -102,7 +102,7 @@ make -j4
 make check
 ```
 
-`make check` compares all images with your disc and ends with `CHECK N/N images SHA-1 MATCH`. With Sony's assembler
+`make check` compares all images with your disc, and its last line begins with `CHECK N/N images SHA-1 MATCH`. With Sony's assembler
 installed, run `make genuine-check` too.
 
 ## 7. Run the cheap checks and hand it in
@@ -114,7 +114,8 @@ git commit -am "has_money_at_least: say that the value is the player's money"
 python3 tools/preflight.py --base HEAD^
 ```
 
-It tells you which file and rule is concerned if something is wrong. Open a pull request with the reason for the
+It names the step and the reason if something is wrong. Without the maintainers' private inputs a good
+run ends with `INCOMPLETE`. Open a pull request with the reason for the
 change and the last lines of `make check`. [Contributing](../CONTRIBUTING.md) has the house style and what a report
 should contain.
 
@@ -125,4 +126,4 @@ should contain.
 | A new name for a function or global | Also change `config/names.tsv`, the header and all callers |
 | A field or type in a header | The snapshot covers every file that includes it |
 | Moving a file | The tables of the [layout](LAYOUT.md) move with it, so plan that together with a maintainer |
-| A page or comment in a page | Steps 3 to 6 fall away; run `python3 tools/docs/check_links.py` |
+| A page or comment in a page | Steps 3 to 6 fall away; run `python3 tools/docs/check_links.py docs/WORKED_EXAMPLE.md` with the page you changed |

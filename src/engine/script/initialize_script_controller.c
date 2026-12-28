@@ -5,7 +5,7 @@
 void initialize_script_controller(ScriptController *controller) {
     MapRuntimeState *defaults = &map_runtime_state;
 
-    controller->mode = 2;
+    controller->window_mode = 2;
     controller->object_list.next = &controller->object_list;
     controller->object_list.backlink = &controller->object_list;
     controller->variable_addresses = defaults->variable_addresses;

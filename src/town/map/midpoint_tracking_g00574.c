@@ -17,9 +17,9 @@ void track_camera_midpoint(TownCameraState *camera) {
         blend_camera_toward_midpoint(camera);
         return;
     }
-    camera->position.x = (current->x.v + camera->other->x.v) / 2;
-    camera->position.y = (camera->target->y.v + camera->other->y.v) / 2;
-    camera->position.z = (camera->target->z.v + camera->other->z.v) / 2;
+    camera->position.x = (current->x.v + camera->midpoint_partner->x.v) / 2;
+    camera->position.y = (camera->target->y.v + camera->midpoint_partner->y.v) / 2;
+    camera->position.z = (camera->target->z.v + camera->midpoint_partner->z.v) / 2;
 }
 
 /* Reset on target changes or move toward the midpoint of the two targets. */
@@ -36,9 +36,9 @@ void blend_camera_toward_midpoint(TownCameraState *camera) {
         track_camera_midpoint(camera);
         return;
     }
-    camera->position.x += (((target->x.v + camera->other->x.v) / 2) - camera->position.x) / camera->steps;
-    camera->position.y += (((camera->target->y.v + camera->other->y.v) / 2) - camera->position.y) / camera->steps;
-    camera->position.z += (((camera->target->z.v + camera->other->z.v) / 2) - camera->position.z) / camera->steps;
+    camera->position.x += (((target->x.v + camera->midpoint_partner->x.v) / 2) - camera->position.x) / camera->steps;
+    camera->position.y += (((camera->target->y.v + camera->midpoint_partner->y.v) / 2) - camera->position.y) / camera->steps;
+    camera->position.z += (((camera->target->z.v + camera->midpoint_partner->z.v) / 2) - camera->position.z) / camera->steps;
     camera->steps--;
     if (camera->steps <= 0) {
         camera->track_target = track_camera_midpoint;

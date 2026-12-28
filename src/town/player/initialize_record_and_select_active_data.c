@@ -9,10 +9,10 @@
 
 /*
  * Copies motion parameters and initializes the handler table, then selects
- * initialize_scene_action_record as the deferred player action.
+ * start_player_standing as the deferred player action.
  */
-void initialize_record_and_select_active_data(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+void save_player_pose_and_schedule_mode_dispatch(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     copy_motion_parameters_and_reset_flag(player, position);
-    initialize_record_with_handler_table(player, position, sprite);
-    town_player_action_callback = initialize_scene_action_record;
+    stand_player_and_schedule_mode_dispatch(player, position, sprite);
+    town_player_action_callback = start_player_standing;
 }

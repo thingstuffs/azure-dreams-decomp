@@ -28,7 +28,7 @@ void update_sled_spell(DirectionalSpell *spell, ObjectPosition *position, Sprite
     ActorRecord *caster = spell->effect.caster;
     ObjectNodeHeader *caster_node;
     SpriteFrameState *caster_sprite = NODE_HEADER(caster)->sprite;
-    int i = FACING_DIRECTION(caster->facing);
+    int i = FACING_DIRECTION(caster->creature.facing);
     int dx = dir_step_x[i], dy = dir_step_y[i];
     ObjectPosition endpoint;
     ObjectNodeHeader *node;
@@ -49,9 +49,9 @@ void update_sled_spell(DirectionalSpell *spell, ObjectPosition *position, Sprite
         position->z.v = caster_node->position->z.v;
         position->velocity_x.v = dx << 19;
         position->velocity_y.v = dy << 19;
-        caster->target = scan_actor_along_heading(caster, caster_sprite->tile_x,
-            caster_sprite->tile_y, caster->facing, get_spell_range(SPELL_SLED));
-        if (!caster->target) {
+        caster->creature.target = scan_actor_along_heading(caster, caster_sprite->tile_x,
+            caster_sprite->tile_y, caster->creature.facing, get_spell_range(SPELL_SLED));
+        if (!caster->creature.target) {
             endpoint.x.w.i = ((caster_sprite->tile_x + dx * get_spell_range(SPELL_SLED)) << TILE_SHIFT) + TILE_SIZE / 2;
             /* BUG: The no-target endpoint uses tile_x as the origin for both axes. */
             endpoint.y.w.i = ((caster_sprite->tile_x + dy * get_spell_range(SPELL_SLED)) << TILE_SHIFT) + TILE_SIZE / 2;
@@ -63,9 +63,9 @@ void update_sled_spell(DirectionalSpell *spell, ObjectPosition *position, Sprite
             for (distance = 0; get_spell_range(SPELL_SLED) > distance; distance++) {
                 i = tile_center(caster_sprite->tile_x + dx * distance);
                 j = tile_center(caster_sprite->tile_y + dy * distance);
-                /* The callee's last parameter is an integer in its other callers; the target pointer is passed as its value. */
+                /* The callee's last parameter is an integer; the target pointer is passed as its value. */
                 if (check_enabled_neighbor_height((u16)i, (u16)j, sample_terrain_surface_height(i, j, TERRAIN_FROM_TOP),
-                        caster->facing, (long)caster->target) ||
+                        caster->creature.facing, caster->creature.target) ||
                     sample_terrain_surface_height(i, j, caster_node->position->z.w.i - 48) >= TERRAIN_NO_FLOOR) {
                     break;
                 }
@@ -73,7 +73,7 @@ void update_sled_spell(DirectionalSpell *spell, ObjectPosition *position, Sprite
             i = dx * distance;
             j = dy * distance;
         } else {
-            node = NODE_HEADER(caster->target);
+            node = NODE_HEADER(caster->creature.target);
             endpoint = *node->position;
             i = node->sprite->tile_x - caster_sprite->tile_x;
             j = node->sprite->tile_y - caster_sprite->tile_y;
@@ -132,7 +132,7 @@ void update_sled_spell(DirectionalSpell *spell, ObjectPosition *position, Sprite
             j = 0;
         }
         spell->timer = distance * 4 + 2;
-        if (caster->target) {
+        if (caster->creature.target) {
             node = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
             if (node) {
                 SpriteSourceEntry *entry;
@@ -201,9 +201,9 @@ void update_sled_spell(DirectionalSpell *spell, ObjectPosition *position, Sprite
             }
         }
         if (spell->timer < 0) {
-            if (caster->target) {
-                apply_attack_power_and_element_effects(caster->target, 8, spell->effect.variant, 1,
-                                                       caster->facing, caster, 2);
+            if (caster->creature.target) {
+                apply_attack_power_and_element_effects(caster->creature.target, 8, spell->effect.variant, 1,
+                                                       caster->creature.facing, caster, 2);
             }
             spell->timer = 16;
             spell->effect.phase++;

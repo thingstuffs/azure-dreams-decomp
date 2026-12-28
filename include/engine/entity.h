@@ -25,7 +25,8 @@ extern s32 monster_native_trait_masks[];
 struct DungeonItemEntry;
 
 /* apply_entity_effects.c */
-void apply_entity_effects(struct ActorRecord *actor);
+struct FamiliarRecord;
+void apply_entity_effects(struct FamiliarRecord *creature);
 void func_80041E70(void *entity);
 
 /* build_cubic_cumulative_table.c */
@@ -44,7 +45,6 @@ void apply_actor_template_and_direction(struct ActorRecord *actor, s16 unused, s
 void func_80042640(void *obj, s16 monsterId);
 void init_monster_from_stats(struct ActorRecord *actor, s16 monsterId);
 
-/* is_frame_packet_arena_overflowed.c */
 short enqueue_audio_command(u16 command);
 s32 clamp_sound_value_to_seven_bits(s16 value);
 s32 lookup_level_experience_threshold(struct ActorRecord *actor, s16 index_offset);
@@ -54,22 +54,22 @@ void load_primary_optional_resource_descriptor(void);
 s32 is_frame_packet_arena_overflowed(const u8 *cursor);
 void set_audio_channel_program(unsigned char entry_index, unsigned char program);
 void sort_signed_word_array(int count, int *words);
-int read_audio_channel_control(int unused_0, short entry_index, int unused_2);
+int read_audio_channel_control(int unused_0, short entry_index);
 
 /* reset_entry_flags.c */
-void reset_entry_flags(void);
+void reset_story_mode_and_item_flags(void);
 
 /* reset_state_defaults.c */
-void reset_state_defaults(void);
+void reset_money_and_view_defaults(void);
 
 /* reset_tagged_entry_states.c */
-void reset_tagged_entry_states(void);
+void convert_first_visit_kewne_to_kewne(void);
 
 /* set_troll_spawn_variant_code.c */
 void set_troll_spawn_variant_code(struct ActorRecord *entity);
 
 /* swap_saved_state_block.c */
-void swap_saved_state_block(void);
+void save_or_restore_game_options(void);
 
 /* test_item_action_pattern.c */
 s32 test_spell_element_pattern(s16 entry_id);
@@ -79,7 +79,7 @@ void mark_scripted_boundary_cells(void);
 
 /* update_owner_class_bits.c */
 void func_80042984(void *entity);
-void update_owner_class_bits(struct ActorRecord *entity);
+void set_monster_sprite_clut_by_class(struct ActorRecord *entity);
 
 /* Functions and data declared for other files. */
 #include "shared/entity.h"
@@ -87,6 +87,6 @@ void update_owner_class_bits(struct ActorRecord *entity);
 void map_familiar_spawn_variant_code(DungeonItemEntry *input);
 
 s32 get_entity_class(ActorRecord *actor);
-void copy_entity_record(ActorRecord *dst_record, ActorRecord *src_record);
+void copy_entity_record(ActorRecord *dst_record, struct FamiliarRecord *src_record);
 
 #endif

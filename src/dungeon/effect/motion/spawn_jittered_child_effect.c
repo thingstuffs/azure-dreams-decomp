@@ -38,9 +38,9 @@ void spawn_jittered_child_effect(
     ObjectPosition *dest_y;
     ObjectPosition *dest_z;
 
-    object_cursor = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, source);
+    object_cursor = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &source->next);
     if (object_cursor != NULL) {
-        object_cursor->update_callback = raise_entity_to_ground;
+        object_cursor->update_callback = lower_and_fade_effect_point;
         jitter_x = rand() & 0x1F;
         position_x = source->position->x.w.i;
         dest_x = object_cursor->position;

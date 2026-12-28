@@ -92,14 +92,14 @@ void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect)
         SetPolyG3(triangle);
         SetSemiTrans(triangle, 1);
 
-        triangle->x0 = center_x - effect->triangle_width / 32;
+        triangle->x0 = center_x - effect->triangle_length / 32;
         triangle->y0 = 0;
-        triangle->x1 = center_x + effect->triangle_width / 32;
+        triangle->x1 = center_x + effect->triangle_length / 32;
         triangle->y1 = 0;
         triangle->x2 =
-            center_x - (effect->triangle_width * rsin(angle)) / 4096;
+            center_x - (effect->triangle_length * rsin(angle)) / 4096;
         triangle->y2 =
-            (effect->triangle_width * rcos(angle)) / 4096;
+            (effect->triangle_length * rcos(angle)) / 4096;
 
         render_state = g_game_work.draw_buffer;
         draw_packet = render_state->packetCursor;

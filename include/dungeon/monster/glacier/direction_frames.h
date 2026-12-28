@@ -4,13 +4,13 @@
 #include "common.h"
 #include "shared/sprite_part_command.h"
 
-extern u8 glacier_ready_action_frames[];
+extern u8 glacier_hurt_direction_frames[];
 extern u8 glacier_hop_takeoff_frames[];
 extern u8 glacier_hop_landing_frames[];
 extern u8 glacier_attack_direction_frames[];
-extern u8 glacier_recoil_display_frames;
+extern u8 glacier_defeat_direction_frames;
 extern u8 glacier_spell_direction_frames[];
-extern u8 glacier_zero_mp_direction_frames[];
+extern u8 glacier_reset_direction_frames[];
 extern u8 glacier_spell_effect_frames[];
 extern SpritePartTexture glacier_ice_sprite_source;
 

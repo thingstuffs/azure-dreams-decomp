@@ -5,9 +5,10 @@
 #include "frontend/card/service/operation_state_data.h"
 #include "frontend/card/service/event_mode_data.h"
 
-/* Wait for the selected poll to succeed, then clear the pending flag and set the ready flag. */
-s32 card_dev_wait_poll_ready(s32 poll_id) {
-    card_dev_drain_hw_events();
+/* Request information on a card, retrying until the request is accepted, then record CARD_OPERATION_INFO with
+ * software events. Always returns 1. */
+s32 card_dev_start_info_request(s32 poll_id) {
+    card_dev_drain_software_events();
     do {
 
     } while (_card_info_80408664(poll_id) == 0);

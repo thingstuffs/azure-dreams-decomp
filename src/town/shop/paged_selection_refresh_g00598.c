@@ -30,6 +30,6 @@ void refresh_paged_selection_state(GridMenuObject *grid) {
             grid->selected_index = 0;
             grid->last_page = 0;
         }
-        grid->selected_row = grid->selected_index / 5;
+        grid->page = grid->selected_index / 5;
     }
 }

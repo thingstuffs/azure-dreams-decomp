@@ -40,7 +40,7 @@ struct Entity;
 
 /* ActorRecord.action_phase of the removal of an actor. */
 enum ActorRemovalPhase {
-    ACTOR_REMOVAL_WAIT = 0, /* wait until no other action runs */
+    ACTOR_REMOVAL_WAIT = 0, /* wait until no other action runs (a split body does not wait) */
     ACTOR_REMOVAL_BEGIN = 3, /* start to fade; a familiar from the town gets the teleport effect and goes to STORE */
     ACTOR_REMOVAL_FADE = 4, /* fade and shrink for 16 ticks (off screen go on at once), then show the message and remove the actor */
     ACTOR_REMOVAL_STORE = 0x10, /* write the familiar back to its town slot, clear its item and remove it */
@@ -74,10 +74,10 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
     void *state4_result;
     s32 flags_mask;
 
-    actor_flags = actor->flags14;
+    actor_flags = actor->creature.property_flags;
     if (actor_flags & ACTOR_STAND_IN) {
-        actor->flags14 = actor_flags | ACTOR_LEAVE_AFTER_FADE;
-        begin_actor_flagged_action(body, position, visual, actor);
+        actor->creature.property_flags = actor_flags | ACTOR_LEAVE_AFTER_FADE;
+        begin_actor_fade_out(body, position, visual, actor);
         return 0;
     }
 
@@ -86,12 +86,12 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
     case ACTOR_REMOVAL_WAIT:
     {
 
-        if (actor->town_monster_slot != TOWN_MONSTER_SPLIT_BODY) {
+        if (actor->creature.town_monster_slot != TOWN_MONSTER_SPLIT_BODY) {
             if (has_active_actor_or_pending_action(actor) != 0) {
                 break;
             }
         } else {
-            ((PlayerRecord *)dungeon_actor_ring_anchor)->pending_item_action = 0;
+            ((PlayerRecord *)dungeon_player_actor)->pending_item_action = 0;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         body->action_phase = ACTOR_REMOVAL_BEGIN;
@@ -99,12 +99,12 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
     }
 
     case ACTOR_REMOVAL_BEGIN:
-        if (actor->flags1C & ACTOR_LIFTED) {
+        if (actor->creature.state_flags & ACTOR_LIFTED) {
             clear_player_linked_action_flags();
         }
-        if (actor->town_monster_slot < 0x40U) {
-            create_orbiting_teleport_effect(actor, actor_event_values[get_entity_class(actor)],
-                actor == dungeon_actor_ring_anchor->tail.player.familiars[0], 2);
+        if (actor->creature.town_monster_slot < TOWN_MONSTER_COUNT) {
+            create_orbiting_teleport_effect(actor, teleport_hue_by_class[get_entity_class(actor)],
+                actor == dungeon_player_actor->tail.player.familiars[0], 2);
             body->action_timer = 0;
             body->action_phase = ACTOR_REMOVAL_STORE;
             break;
@@ -115,7 +115,7 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         visual->tpage_abr = BLEND_ADD;
         visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         body->action_timer = 0x10;
-        actor->flags1C |= ACTOR_NO_STATUS_TINT;
+        actor->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         body->action_phase++;
         break;
 
@@ -139,7 +139,7 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         }
         event_source = get_unused_text_buffer();
         event_arg = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, event_source);
-        state_or_type = actor->town_monster_slot;
+        state_or_type = actor->creature.town_monster_slot;
         if (state_or_type == TOWN_MONSTER_NONE) {
             state4_result = append_entity_display_text(actor, event_arg);
             state4_event = summoned_creature_removed_message;
@@ -154,40 +154,37 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
             pending_marked_actor_count--;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
-        mark_owned_linked_actor_actions(actor);
-        actor_slot4 = find_linked_object_slot_index(actor);
+        mark_linked_manoevas_to_leave(actor);
+        actor_slot4 = find_player_familiar_slot(actor);
         if (actor_slot4 >= 0) {
 
-            dungeon_actor_ring_anchor->tail.player.familiars[actor_slot4] = 0;
-            ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_items[actor_slot4] = 0;
+            dungeon_player_actor->tail.player.familiars[actor_slot4] = 0;
+            ((PlayerRecord *)dungeon_player_actor)->familiar_items[actor_slot4] = 0;
         }
-        if (((PlayerRecord *)dungeon_actor_ring_anchor)->pending_item_action != NULL) {
-            decrement_monster_entry_count(actor->species, MONSTER_SLOT_FAMILIAR);
+        if (((PlayerRecord *)dungeon_player_actor)->pending_item_action != NULL) {
+            decrement_monster_entry_count(actor->creature.species, MONSTER_SLOT_FAMILIAR);
             object_id4 =
-                ((PlayerRecord *)dungeon_actor_ring_anchor)->pending_item_action->flags & FAMILIAR_RECORD_MASK;
+                ((PlayerRecord *)dungeon_player_actor)->pending_item_action->flags & FAMILIAR_RECORD_MASK;
             familiar = familiar_record_slots[object_id4];
-            familiar->species = 0;
+            familiar->creature.species = 0;
             familiar_record_storage[object_id4].species = 0;
-            globals4 = (PlayerRecord *)dungeon_actor_ring_anchor;
+            globals4 = (PlayerRecord *)dungeon_player_actor;
             familiar_record_slots[object_id4] = NULL;
             clear_item_slot(globals4->pending_item_action);
         } else {
-            decrement_monster_entry_count(actor->species, MONSTER_SLOT_SUMMONED);
+            decrement_monster_entry_count(actor->creature.species, MONSTER_SLOT_SUMMONED);
         }
-        if (get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY) == 0) {
-            effect_actor_flags = actor->flags1C;
+        if (get_entity_effect_value(&actor->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
+            effect_actor_flags = actor->creature.state_flags;
             effect_x = visual->tile_x;
             effect_y = visual->tile_y;
             effect_flags = TILE_OTHER_SIDE_COUNT_MASK;
             if (effect_actor_flags & ACTOR_PLAYER_SIDE) {
                 effect_flags = TILE_PLAYER_SIDE_COUNT_MASK;
             }
-            /*
-             * BUG: freeing a lifted familiar clears Koh's occupancy here. ACTOR_REMOVAL_BEGIN drops the carried flag, but
-             * the cached sprite tile still names Koh's tile; the departure effect changes world position without
-             * moving that tile. Preserve Koh's occupancy at removal. Found and documented by the Azure Dreams
-             * community (adrando.com/guide/bugs.html).
-             */
+            /* BUG: freeing a lifted familiar clears Koh's occupancy here. ACTOR_REMOVAL_BEGIN drops the carried flag,
+             * but the cached sprite tile still names Koh's tile. Preserve Koh's occupancy at removal. Found and
+             * documented by the Azure Dreams community (adrando.com/guide/bugs.html). */
             update_map_cell_flags_with_item_limit(effect_x, effect_y, effect_flags);
         }
         unlink_entity_node(actor);
@@ -200,38 +197,38 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         return 0;
 
     case ACTOR_REMOVAL_STORE:
-        actor->flags14 = actor_flags | ACTOR_PARTY_MEMBER;
+        actor->creature.property_flags = actor_flags | ACTOR_PARTY_MEMBER;
         flags_mask = actor_flags & ACTOR_PARTY_MEMBER;
-        adjust_source_value_and_finalize(actor, dungeon_actor_returned_to_town_tail_message);
+        display_message_after_actor_name(actor, dungeon_actor_returned_to_town_tail_message);
         if (flags_mask == 0) {
-            actor->flags14 &= ~ACTOR_PARTY_MEMBER;
+            actor->creature.property_flags &= ~ACTOR_PARTY_MEMBER;
         }
-        mark_owned_linked_actor_actions(actor);
-        actor_type = actor->town_monster_slot;
-        actor->taken_from_hut = 0;
-        if (get_entity_effect_value(actor, STATUS_FROG) != 0) {
-            actor->species = actor->tail.scratch.common.unk_A8;
+        mark_linked_manoevas_to_leave(actor);
+        actor_type = actor->creature.town_monster_slot;
+        actor->creature.taken_from_hut = 0;
+        if (get_entity_effect_value(&actor->creature, STATUS_FROG) != 0) {
+            actor->creature.species = actor->tail.scratch.common.unk_A8;
         }
         template_base = GAME_STATE->town_monsters;
         template_index = actor_type;
         build_entity_slot_snapshot(&template_base[template_index], actor);
-        decrement_monster_entry_count(actor->species, MONSTER_SLOT_FAMILIAR);
-        actor_slot16 = find_linked_object_slot_index(actor);
+        decrement_monster_entry_count(actor->creature.species, MONSTER_SLOT_FAMILIAR);
+        actor_slot16 = find_player_familiar_slot(actor);
         if (actor_slot16 >= 0) {
 
-            dungeon_actor_ring_anchor->tail.player.familiars[actor_slot16] = 0;
-            ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_items[actor_slot16] = 0;
+            dungeon_player_actor->tail.player.familiars[actor_slot16] = 0;
+            ((PlayerRecord *)dungeon_player_actor)->familiar_items[actor_slot16] = 0;
         }
         object_id16 =
-            ((PlayerRecord *)dungeon_actor_ring_anchor)->pending_item_action->flags & FAMILIAR_RECORD_MASK;
+            ((PlayerRecord *)dungeon_player_actor)->pending_item_action->flags & FAMILIAR_RECORD_MASK;
         familiar = familiar_record_slots[object_id16];
-        familiar->species = 0;
+        familiar->creature.species = 0;
         familiar_record_storage[object_id16].species = 0;
-        globals16 = (PlayerRecord *)dungeon_actor_ring_anchor;
+        globals16 = (PlayerRecord *)dungeon_player_actor;
         familiar_record_slots[object_id16] = NULL;
         clear_item_slot(globals16->pending_item_action);
-        if (get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY) == 0) {
-            effect_actor_flags = actor->flags1C;
+        if (get_entity_effect_value(&actor->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
+            effect_actor_flags = actor->creature.state_flags;
             effect_x = visual->tile_x;
             effect_y = visual->tile_y;
             effect_flags = 0x3000;

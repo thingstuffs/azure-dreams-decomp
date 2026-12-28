@@ -8,7 +8,7 @@
 #include "shared/object_node_flags.h"
 #include "frontend/libcard/message_callbacks_api.h"
 
-/* Record the maximum string length and last nonempty slot across five strings. */
+/* Record the longest of the five lines and the line count up to the last nonempty one, at least 1. */
 void card_boot_measure_five_line_message(CardMenuEntry *entry)
 {
     u8 **strings;
@@ -23,7 +23,7 @@ void card_boot_measure_five_line_message(CardMenuEntry *entry)
     longest = 0;
     last_nonempty = longest;
     string_index = longest;
-    strings = entry->words;
+    strings = entry->lines;
     do {
         length = 0;
         text = *strings;
@@ -42,11 +42,11 @@ check:
         string_index++;
         strings++;
     } while (string_index < 5);
-    entry->max_chars = longest;
+    entry->max_line_bytes = longest;
     entry->line_count = last_nonempty + 1;
 }
 
-/* Sets record fields and processes the selected table entry. */
+/* Stores the message dialog's owner, result pointer, entry index and mode, and measures the five line message. */
 void card_boot_bind_message_dialog_record(CardMessageDialogBody *dialog, ObjectNodeHeader *owner, s32 entry_index, s32 value_0c, s32 *result) {
     dialog->owner = owner;
     dialog->result = result;
@@ -83,7 +83,8 @@ static __inline__ void set_handler(ObjectNodeHeader *base) {
     base->update_callback = card_boot_activate_message_dialog;
 }
 
-/* Creates or resets the entity, initializes its nodes and record, and installs its handler. */
+/* Opens the card message dialog with the given message and mode for the owner, closing one already open first.
+ * Returns its node. */
 ObjectNodeHeader *card_boot_create_or_reset_message_dialog(ObjectNodeHeader *owner, s32 entry_index, s32 value_0c, s32 *result) {
     ObjectNodeHeader *base;
     CardMessageDialogBody *context;

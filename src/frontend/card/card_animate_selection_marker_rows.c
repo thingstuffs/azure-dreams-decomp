@@ -25,7 +25,7 @@ void card_animate_selection_marker_rows(CardDevCommandPanel *panel)
     delta = panel->target_row - start;
     step = (delta * (panel->frame << 4)) / panel->frames;
     step += 10;
-    panel->entries[CARD_OPTION_RESOURCE]->block->fields.y = start * 16 + step;
+    panel->entries[CARD_OPTION_MARKER]->block->fields.y = start * 16 + step;
 
     for (i = 0; i < 4; i++) {
         old_offset = panel->row_offsets[i];
@@ -33,13 +33,13 @@ void card_animate_selection_marker_rows(CardDevCommandPanel *panel)
             ? (step = (8 - old_offset) / (panel->frames - panel->frame + 1), old_offset + step)
             : step_down(old_offset);
         offset = panel->row_offsets[i];
-        panel->entries[CARD_OPTION_MIDDLE + i]->block->fields.x = offset + 0x24;
-        panel->entries[CARD_OPTION_LOWER + i]->block->fields.x = offset + 0x8F;
+        panel->entries[CARD_OPTION_HIGHLIGHT + i]->block->fields.x = offset + 0x24;
+        panel->entries[CARD_OPTION_LABELS + i]->block->fields.x = offset + 0x8F;
         panel->entries[CARD_OPTION_LEFT + i]->block->fields.x = offset + 9;
         panel->entries[CARD_OPTION_RIGHT + i]->block->fields.x = offset + 0x42;
-        panel->entries[CARD_OPTION_MIDDLE + i]->block->color.c.r = panel->row_offsets[i] * 3 + 0x68;
-        panel->entries[CARD_OPTION_MIDDLE + i]->block->color.c.g = panel->row_offsets[i] * 3 + 0x68;
-        panel->entries[CARD_OPTION_MIDDLE + i]->block->color.c.b = panel->row_offsets[i] * 4 + 0x60;
+        panel->entries[CARD_OPTION_HIGHLIGHT + i]->block->color.c.r = panel->row_offsets[i] * 3 + 0x68;
+        panel->entries[CARD_OPTION_HIGHLIGHT + i]->block->color.c.g = panel->row_offsets[i] * 3 + 0x68;
+        panel->entries[CARD_OPTION_HIGHLIGHT + i]->block->color.c.b = panel->row_offsets[i] * 4 + 0x60;
     }
 
     if (panel->frame < panel->frames)

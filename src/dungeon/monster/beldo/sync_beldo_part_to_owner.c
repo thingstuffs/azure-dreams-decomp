@@ -36,7 +36,7 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition
     output_pos->z.w.i = owner_position->z.w.i;
 
     motion_part = owner->sprite;
-    if (resolve_record_orientation_or_fallback(motion_part->source, motion_part, &offset,
+    if (get_sprite_attachment_offset(motion_part->source, motion_part, &offset,
                       root->offset_id) != 0) {
         output_pos->x.w.i +=
             (offset.vx + root->previous_offset_x) / 2;

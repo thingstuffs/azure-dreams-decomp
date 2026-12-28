@@ -10,7 +10,7 @@
 #include "engine/graphics/image_scratch.h"
 
 /* Initialize frame data and ordering tables and enable the display. */
-void init_frame_buffers_for_scene(void)
+void reset_scene_and_begin_object_loading(void)
 {
     GpuContext *frame_data;
 
@@ -19,8 +19,8 @@ void init_frame_buffers_for_scene(void)
     reset_node_pool();
     reset_scene_frame_callback_list();
     g_game_work.draw_buffer = upper_draw_context;
-    ClearOTagR(upper_draw_context->orderTag, 0x218);
-    ClearOTagR(alternate_frame_ordering_table.ot, 0x218);
+    ClearOTagR(upper_draw_context->orderTag, GPU_ORDER_COUNT);
+    ClearOTagR(alternate_frame_ordering_table.ot, GPU_ORDER_COUNT);
     frame_data = g_game_work.draw_buffer;
     frame_data->packetCursor = frame_data->packets;
     SetDispMask(1);

@@ -16,28 +16,28 @@
 void clear_item_slot(DungeonItemEntry *item) {
     s16 lookup_result;
     if (item != 0) {
-        *(s32 *)item = 0;
+        CLEAR_ITEM_ENTRY(item);
         lookup_result = find_table_value_index(item);
         if (lookup_result >= 0) {
             compact_item_entry_table(lookup_result);
             return;
         }
         if (item == &held_item_record) {
-            ActorRecord *state = dungeon_actor_ring_anchor;
+            ActorRecord *state = dungeon_player_actor;
             ((PlayerRecord *)state)->carried_or_pushed_object = 0;
-            state->flags1C &= ~ACTOR_CARRYING;
+            state->creature.state_flags &= ~ACTOR_CARRYING;
             return;
         }
-        if (item == &temporary_item_record || item == ((PlayerRecord *)dungeon_actor_ring_anchor)->selected_floor_entry) {
+        if (item == &temporary_item_record || item == ((PlayerRecord *)dungeon_player_actor)->selected_floor_entry) {
             s16 record_index;
-            *(u32 *)&temporary_item_record = 0;
+            CLEAR_ITEM_ENTRY(&temporary_item_record);
             record_index = get_bounded_stride_index(
-                (unsigned long)((PlayerRecord *)dungeon_actor_ring_anchor)->selected_floor_entry,
+                (unsigned long)((PlayerRecord *)dungeon_player_actor)->selected_floor_entry,
                 (unsigned long)dungeon_ground_items, 4, 0x40);
             if (record_index >= 0) {
                 update_map_cell_flags_with_item_limit(dungeon_ground_item_positions[record_index].x, dungeon_ground_item_positions[record_index].y, TILE_HAS_ITEM);
             }
-            *(s32 *)((PlayerRecord *)dungeon_actor_ring_anchor)->selected_floor_entry = 0;
+            CLEAR_ITEM_ENTRY(((PlayerRecord *)dungeon_player_actor)->selected_floor_entry);
         }
     }
 }

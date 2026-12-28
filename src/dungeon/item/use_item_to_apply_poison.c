@@ -28,33 +28,34 @@
 #include "shared/actor_property_flags.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Handles an item action for an entity, including its effect and item cleanup. */
+/* Uses a poison item: poisons the target for 8 turns. The player's use is deferred (returns 0); a refused item is
+ * dropped. */
 s32 use_item_to_apply_poison(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
     SpriteFrameState *tile;
 
-    if (entity == dungeon_actor_ring_anchor) {
+    if (entity == dungeon_player_actor) {
         ((PlayerRecord *)entity)->pending_item_action = item;
-        begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
+        begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
     if ((u32)entity < KSEG1_BASE) {
-        display_item_status_message(entity, item, action_type);
-        if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+        show_item_feeding_or_hit_message(entity, item, action_type);
+        if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(entity, item);
             return 1;
         }
     }
     tile = NODE_HEADER(entity)->sprite;
     spawn_randomized_particle_burst(tile_origin(tile->tile_x) | TILE_SIZE / 2, tile_origin(tile->tile_y) | TILE_SIZE / 2,
-        entity->ground_height, 0x802080, 0x20, 1);
+        entity->creature.ground_height, 0x802080, BLEND_ADD, 1);
     /*
      * BUG: set_or_clear_actor_status_slot returns a slot index (0..3), or -1 when
      * insertion fails. This nonzero test suppresses feedback for success in slot 0 and gives
      * it for failure (-1). try_apply_confusion_status uses the correct nonnegative success
      * test.
      */
-    if (((set_or_clear_actor_status_slot(entity, STATUS_POISON, 8) << 0x10) != 0) && (entity->flags14 & ACTOR_PARTY_MEMBER)) {
-        adjust_source_value_and_finalize(entity, poison_applied_message);
+    if (((set_or_clear_actor_status_slot(entity, STATUS_POISON, 8) << 0x10) != 0) && (entity->creature.property_flags & ACTOR_PARTY_MEMBER)) {
+        display_message_after_actor_name(entity, poison_applied_message);
     }
     clear_item_slot(item);
     g_dungeon_status.activity_counts.parts.pending_action_count--;

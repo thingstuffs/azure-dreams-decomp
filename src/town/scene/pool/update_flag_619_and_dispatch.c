@@ -9,8 +9,8 @@
 #include "shared/object_node.h"
 #include "town/scene/pool_scene_data.h"
 
-/* Conditionally updates flag 0x619, then dispatches D_800190C0 to the callback. */
-void change_map_after_flag_test(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
+/* Clears F_sbs13_pad32 if Fp_bibian_pool is set, then changes to the pool map. */
+void change_map_to_pool(void) {
     if (get_script_flag_mask(Fp_bibian_pool) != 0) {
         clear_script_flag_bit(F_sbs13_pad32);
     }

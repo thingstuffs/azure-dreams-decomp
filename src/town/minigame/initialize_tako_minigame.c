@@ -45,14 +45,14 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     if (object != NULL) {
         parent_state = NODE_BODY(object);
         object->update_callback = update_tako_minigame;
-        parent_state->table_y = rand() & 1;
+        parent_state->timing_pattern = rand() & 1;
     }
 
     for (index = 2; index >= 0; index--) {
         object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
         /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null parent pointer
          * here; the low 64 KB is mapped on the console, so the store does not fault. */
-        parent_state->objects[index] = (struct TakoChildNode *)object;
+        parent_state->targets[index] = (struct TakoChildNode *)object;
         if (object != NULL) {
             object->update_callback = update_tako_target;
             register_node(object, project_sprite_chain);
@@ -64,7 +64,7 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
             packet->z.v = WORLD_UNITS(128);
             packet->velocity_z.v = WORLD_UNITS(-4);
             child_state->parent = parent_state;
-            child_state->column_index = index;
+            child_state->throw_index = index;
             draw_state->scale_x = draw_state->scale_y = ONE;
             select_record_entry_and_value(draw_state, tako_minigame_sprites, 0);
             draw_state->color.word = COLOR_NEUTRAL;
@@ -107,10 +107,10 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
             right_state->text = right_data[index];
             switch (index) {
             case 0:
-                right_state->value = &parent_state->field_12;
+                right_state->number = &parent_state->shots_launched;
                 break;
             case 1:
-                right_state->value = &parent_state->threshold;
+                right_state->number = &parent_state->score;
                 break;
             }
             right_state->owner = parent_state;

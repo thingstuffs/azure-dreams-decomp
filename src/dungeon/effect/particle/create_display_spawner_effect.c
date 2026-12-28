@@ -34,14 +34,14 @@ const RectTable linked_particle_texture_rects = {{
 
 
 
-/* Advance the effect countdown, update its parameters, and flag completion. */
+/* Fades an afterimage sprite and, when its time is up, frees its slot and removes it. */
 void fade_linked_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s32 scale;
     u16 ticks_left;
 
     ticks_left = effect->remaining - 1;
-    scale = ((ticks_left << 0x10) >> 9) / effect->fade_step;
-    parent_effect_update_flag = 1;
+    scale = ((ticks_left << 0x10) >> 9) / effect->fade_duration;
+    palette_transition_part_updated = 1;
     effect->remaining = ticks_left;
     sprite->color.c.g -= 4;
     sprite->color.c.r = sprite->color.c.b = scale;
@@ -67,7 +67,7 @@ void spawn_green_player_afterimage(DisplaySpawnerEffectBody *owner) {
     ObjectPosition *child_words;
 
 
-    parent_effect_update_flag = 1;
+    palette_transition_part_updated = 1;
 
     slot = 0;
     while (slot < 8 && owner->slot_flags[slot] != 0) {
@@ -84,7 +84,7 @@ void spawn_green_player_afterimage(DisplaySpawnerEffectBody *owner) {
         if (child != 0) {
             child_work = NODE_BODY(child);
             child_work->remaining = 7;
-            child_work->fade_step = 7;
+            child_work->fade_duration = 7;
             child_work->slot_index = slot;
             child_work->owner = owner;
             child->update_callback = fade_linked_display_sprite;
@@ -118,8 +118,8 @@ void spawn_green_player_afterimage(DisplaySpawnerEffectBody *owner) {
 
 
 
-/* Create an object linked to its parent and initialize its position and part data. */
-void create_display_spawner_effect(SpellEffectHeader *parent, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+/* Create the node that leaves afterimages of the player, placed at its parent's position. */
+void create_green_afterimage_spawner(SpellEffectHeader *parent, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     ObjectPosition *position;
     SpriteFrameState *part;
     ObjectNodeHeader *object;
@@ -155,12 +155,12 @@ void create_display_spawner_effect(SpellEffectHeader *parent, ObjectPosition *un
 
 /*
  * Clamps nonzero primitive brightness above 64, reduces it by five, and decrements the lifetime.
- * Sets parent_effect_update_flag each update and flags removal when the signed lifetime expires.
+ * Sets palette_transition_part_updated each update and flags removal when the signed lifetime expires.
  */
 void fade_primitive_effect(TransitionParticlePayload *particle, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u16 ticks_left = particle->lifetime;
 
-    parent_effect_update_flag = 1;
+    palette_transition_part_updated = 1;
     ticks_left -= 1;
     particle->lifetime = ticks_left;
 
@@ -230,16 +230,16 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
     case PHASE_SETUP: /* initialise palette/tint state, then fall into the wait */
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = palette_transition_trail_commands;
         reference_tile_object.depth_bias = 6;
-        ellipse_palette_channel_limits.low_r = 0;
-        ellipse_palette_channel_limits.low_g = 0;
-        ellipse_palette_channel_limits.low_b = 0;
-        ellipse_palette_channel_limits.high_r = 0xFF;
-        ellipse_palette_channel_limits.high_g = 0xFF;
-        ellipse_palette_channel_limits.high_b = 0xFF;
+        transition_ellipse_parameters.center_r = 0;
+        transition_ellipse_parameters.center_g = 0;
+        transition_ellipse_parameters.center_b = 0;
+        transition_ellipse_parameters.outer_r = 0xFF;
+        transition_ellipse_parameters.outer_g = 0xFF;
+        transition_ellipse_parameters.outer_b = 0xFF;
         upload_rect.words[0] = RECT_WORD(0x340, 0x100);
         upload_rect.words[1] = RECT_WORD(0x40, 0x40);
-        draw_textured_ellipse(&ellipse_palette_channel_limits, &upload_rect, 1, 0);
-        parent_effect_update_flag = 1;
+        draw_textured_ellipse(&transition_ellipse_parameters, &upload_rect, 1, 0);
+        palette_transition_part_updated = 1;
         body->spell.phase++;
         /* fallthrough */
     case PHASE_WAIT_CONFIRM: /* wait for the trigger bit, then snapshot facing and start the effect */
@@ -248,28 +248,28 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
             body->countdown = 0x14;
             actor->action_data.halves.high -= 1; /* halfword counter at +0xA6 (high half of action_data) */
             actor->tail.player.attack_spell_id = body->spell.spell_id;
-            actor_facing = primary_actor_record->facing;
+            actor_facing = primary_actor_record->creature.facing;
             body->spell.phase++;
             body->ticks = 0;
             body->facing = actor_facing;
-            create_display_spawner_effect(&body->spell, source_position, source_sprite);
-            if (body->part_b != 0) {
+            create_green_afterimage_spawner(&body->spell, source_position, source_sprite);
+            if (body->overlay_display != 0) {
                 source_rect[0] = 0x340;
                 source_rect[1] = 0x100;
                 source_rect[2] = 0x40;
                 source_rect[3] = 0x40;
                 destination_xy[0] = 0x360;
                 destination_xy[1] = 0x120;
-                draw_transformed_sprite_with_clip_rect(body->part_b, source_rect, destination_xy, 0, 1);
+                draw_transformed_sprite_with_clip_rect(body->overlay_display, source_rect, destination_xy, 0, 1);
             }
-            if (body->part_a != 0) {
+            if (body->clearing_display != 0) {
                 source_rect[0] = 0x340;
                 source_rect[1] = 0x100;
                 source_rect[2] = 0x40;
                 source_rect[3] = 0x40;
                 destination_xy[0] = 0x360;
                 destination_xy[1] = 0x120;
-                draw_transformed_sprite_with_clip_rect(body->part_a, source_rect, destination_xy, 1, 1);
+                draw_transformed_sprite_with_clip_rect(body->clearing_display, source_rect, destination_xy, 1, 1);
             }
         }
         break;
@@ -328,8 +328,8 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
                     render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = 0xFF;
                     particle_body->resource = linked_particle_resource_template;
                     render_part->source = &particle_body->resource;
-                    particle_body->resource.width = 0x40;
-                    particle_body->resource.height = 0x40;
+                    particle_body->resource.u0 = 0x40;
+                    particle_body->resource.v0 = 0x40;
                 }
                 if (!(body->countdown & 1)) {
                     particle = allocate_flagged_object_node(PARTICLE_NODE_FLAGS);
@@ -377,8 +377,8 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
                     render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = 0xFF;
                     particle_body->resource = linked_particle_resource_template;
                     render_part->source = &particle_body->resource;
-                    particle_body->resource.width = 0;
-                    particle_body->resource.height = 0;
+                    particle_body->resource.u0 = 0;
+                    particle_body->resource.v0 = 0;
                 }
                 particle = allocate_flagged_object_node(PARTICLE_NODE_FLAGS);
                 if (particle != 0) {
@@ -429,8 +429,8 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
                     render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = 0xFF;
                     particle_body->resource = linked_particle_resource_template;
                     render_part->source = &particle_body->resource;
-                    particle_body->resource.width = 0;
-                    particle_body->resource.height = 0;
+                    particle_body->resource.u0 = 0;
+                    particle_body->resource.v0 = 0;
                 }
             }
             body->previous_x = body->current_x;
@@ -482,8 +482,8 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
                 render_part->scale_x = render_part->scale_y = (((0x10 - scale_countdown) * 0x300) + PARTICLE_SCALE_BASE);
                 particle_body->resource = linked_particle_resource_template;
                 render_part->source = &particle_body->resource;
-                particle_body->resource.width = 0x40;
-                particle_body->resource.height = 0x40;
+                particle_body->resource.u0 = 0x40;
+                particle_body->resource.v0 = 0x40;
             }
             if (!(body->countdown & 1)) {
                 particle = allocate_flagged_object_node(PARTICLE_NODE_FLAGS);
@@ -510,9 +510,9 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
                 }
             }
         }
-        target = primary_actor_record->target;
+        target = primary_actor_record->creature.target;
         if (target != 0) {
-            target->flags1C |= ACTOR_NO_STATUS_TINT;
+            target->creature.state_flags |= ACTOR_NO_STATUS_TINT;
             tint_part = NODE_HEADER(target)->sprite;
             target_tint = 0;
             if (transition_flags->frame_counter & 1) {
@@ -525,10 +525,10 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
         }
         break;
     case PHASE_FINISH: /* restore tints and release the transition */
-        if (parent_effect_update_flag == 0) {
-            target = primary_actor_record->target;
+        if (palette_transition_part_updated == 0) {
+            target = primary_actor_record->creature.target;
             if (target != 0) {
-                target->flags1C &= ~ACTOR_NO_STATUS_TINT;
+                target->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;
                 tint_part = NODE_HEADER(target)->sprite;
                 tint_part->color.word = COLOR_NEUTRAL;
             }
@@ -540,51 +540,51 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
             tint_part->color.word = COLOR_NEUTRAL;
             NODE_MARK_REMOVE(body);
         } else {
-            parent_effect_update_flag = 0;
+            palette_transition_part_updated = 0;
         }
         break;
     }
-    /* Alternate palette uploads once the transition is active. */
+    /* From tick 12 on the ellipse is drawn in colours that change with every count, from tick 15 on twice. */
     if ((body->spell.phase >= PHASE_ENTER) && (body->ticks >= 0xC)) {
         if (!(body->countdown & 1)) {
-            first_palette = &ellipse_palette_channel_limits;
+            first_palette = &transition_ellipse_parameters;
             upload_value = 0;
-            first_palette->low_r = upload_value;
-            first_palette->low_g = upload_value;
-            first_palette->low_b = upload_value;
+            first_palette->center_r = upload_value;
+            first_palette->center_g = upload_value;
+            first_palette->center_b = upload_value;
             upload_value = 0xFF;
         } else {
-            first_palette = &ellipse_palette_channel_limits;
+            first_palette = &transition_ellipse_parameters;
             upload_value = 0x60;
-            first_palette->low_r = upload_value;
-            first_palette->low_g = upload_value;
-            first_palette->low_b = upload_value;
+            first_palette->center_r = upload_value;
+            first_palette->center_g = upload_value;
+            first_palette->center_b = upload_value;
             upload_value = 0x20;
         }
-        first_palette->high_r = upload_value;
-        first_palette->high_g = upload_value;
-        first_palette->high_b = upload_value;
+        first_palette->outer_r = upload_value;
+        first_palette->outer_g = upload_value;
+        first_palette->outer_b = upload_value;
         upload_rect = (GpuRectBuffer) {0x01400380, 0x00400040};
-        draw_textured_ellipse(&ellipse_palette_channel_limits, &upload_rect, 1, 0);
+        draw_textured_ellipse(&transition_ellipse_parameters, &upload_rect, 1, 0);
         if (body->ticks >= 0xF) {
             if (!(body->countdown & 1)) {
-                ellipse_palette_channel_limits.low_r = 0;
-                ellipse_palette_channel_limits.low_g = 0;
-                ellipse_palette_channel_limits.low_b = 0;
-                ellipse_palette_channel_limits.high_r = 0x50;
-                ellipse_palette_channel_limits.high_g = 0x50;
-                ellipse_palette_channel_limits.high_b = 0x50;
+                transition_ellipse_parameters.center_r = 0;
+                transition_ellipse_parameters.center_g = 0;
+                transition_ellipse_parameters.center_b = 0;
+                transition_ellipse_parameters.outer_r = 0x50;
+                transition_ellipse_parameters.outer_g = 0x50;
+                transition_ellipse_parameters.outer_b = 0x50;
             } else {
-                ellipse_palette_channel_limits.low_r = 0x50;
-                ellipse_palette_channel_limits.low_g = 0x50;
-                ellipse_palette_channel_limits.low_b = 0x50;
-                ellipse_palette_channel_limits.high_r = 0;
-                ellipse_palette_channel_limits.high_g = 0;
-                ellipse_palette_channel_limits.high_b = 0;
+                transition_ellipse_parameters.center_r = 0x50;
+                transition_ellipse_parameters.center_g = 0x50;
+                transition_ellipse_parameters.center_b = 0x50;
+                transition_ellipse_parameters.outer_r = 0;
+                transition_ellipse_parameters.outer_g = 0;
+                transition_ellipse_parameters.outer_b = 0;
             }
             upload_rect.words[0] = RECT_WORD(0x380, 0x180);
             upload_rect.words[1] = RECT_WORD(0x40, 0x40);
-            draw_textured_ellipse(&ellipse_palette_channel_limits, &upload_rect, 1, 0);
+            draw_textured_ellipse(&transition_ellipse_parameters, &upload_rect, 1, 0);
         }
     }
 }

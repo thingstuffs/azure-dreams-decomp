@@ -8,9 +8,7 @@
 #include "sdk/memory.h"
 #include "sdk/strcpy.h"
 char * strcat(char *, const char *);
-char * func_80069E88(char *, const char *, s32);
 s32 strlen(const char *);
-s32 func_80069EF8(void);
 s32 printf(const char *, ...);
 s32 puts(const char *);
 #include "sdk/rand.h"

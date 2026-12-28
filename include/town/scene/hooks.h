@@ -1,8 +1,10 @@
 #ifndef TOWN_SCENE_HOOKS_H
 #define TOWN_SCENE_HOOKS_H
+struct ObjectPosition;
+struct SpriteFrameState;
 struct CatalogDisplay;
 struct SceneObjectSet;
-/* Prototypes of the functions defined in src/town/scene/hooks/. */
+/* Prototypes of the scene hooks and small callbacks. */
 
 #include "common.h"
 
@@ -10,7 +12,7 @@ struct SceneObjectSet;
 void clear_script_flag_db3(void);
 
 /* forward_context_value_options.c */
-void forward_context_value_options(s32 context, s32 value, s32 options);
+void update_resident_flags_node(void *unused_body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 /* forward_context_value_to_handler.c */
 s32 forward_context_value_to_handler_d(struct SceneObjectSet *first_arg, s32 second_arg);
@@ -46,7 +48,7 @@ s32 forward_pair_to_handler_b(struct SceneObjectSet *set, s32 entry_index);
 s32 check_object_set_in_chosen_building(struct SceneObjectSet *set);
 
 /* forward_request_with_local_words.c */
-void *dispatch_scene_request_with_local_words(struct SceneObjectSet *request, s32 unused, s32 selection);
+void *get_response_from_local_entry_pair(struct SceneObjectSet *request, s32 unused, s32 selection);
 
 /* forward_request_with_tables_d.c */
 s32 dispatch_scene_alt_tables(struct SceneObjectSet *request, s32 unused, s32 mode);
@@ -55,7 +57,7 @@ s32 dispatch_scene_alt_tables(struct SceneObjectSet *request, s32 unused, s32 mo
 s32 forward_scene_inputs(struct SceneObjectSet *set, s32 entry_index);
 
 /* forward_selected_entry_to_callback.c */
-void forward_selected_entry_to_callback(void);
+void change_to_selected_home_map(void);
 
 /* forward_shared_data.c */
 void forward_shared_data(void);
@@ -73,7 +75,7 @@ void *get_shared_entry_buffer_l(void);
 void *get_shared_entry_buffer_y(void);
 
 /* get_shared_threshold_value.c */
-s32 get_shared_threshold_value(void);
+s32 get_scene_shop_price_total(void);
 
 /* increase_shared_byte_four_enter_state_eight.c */
 void scroll_catalog_text_down(struct CatalogDisplay *controller);
@@ -122,7 +124,7 @@ void send_shared_town_record(void);
 void set_global_entry_pair(struct SceneObjectSet *row, s32 entry_index);
 
 /* set_global_entry_value_s.c */
-void capture_global_entry_value(void);
+void install_scene_capture_object_sets(void);
 
 /* set_script_flag_db3.c */
 void set_script_flag_db3(void);
@@ -132,7 +134,7 @@ void shared_script_no_op(void);
 
 void set_saved_choice_entry_flag(void);
 
-void *dispatch_scene_request_with_flag_20_template(struct SceneObjectSet *request, s32 unused, s32 selection);
+void *get_response_from_local_rows_and_flags(struct SceneObjectSet *request, s32 unused, s32 selection);
 
 struct InputRecord;
 

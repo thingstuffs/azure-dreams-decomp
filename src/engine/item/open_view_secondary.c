@@ -4,8 +4,8 @@
 #include "engine/item.h"
 #include "slus.h"
 
-/* Submits and drains CD task 6, then allocates the item with mode 2 and the supplied data pointers. */
-struct ObjectNodeHeader *open_view_secondary(struct ObjectNodeHeader *owner, s32 item_index, struct DungeonItemEntry *item)
+/* Runs the CD read for item views and waits for the CD queue, then opens the item's view in mode 2. */
+struct ObjectNodeHeader *open_action_menu_item_view(struct ObjectNodeHeader *owner, s32 item_index, struct DungeonItemEntry *item)
 {
     submit_global_cd_command_six();
     drain_cd_command_queue();

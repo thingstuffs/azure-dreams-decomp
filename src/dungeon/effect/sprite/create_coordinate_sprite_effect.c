@@ -10,28 +10,25 @@
 
 /* Adds a random actor value delta with an optional half bonus, clamps it, displays a popup, and
    applies it. */
-void apply_small_random_value_gain(ActorRecord *target, s32 effect_param, ActorRecord *source) {
+void apply_small_random_fire_hp_gain(ActorRecord *target, s32 effect_param, ActorRecord *source) {
     s32 base_gain;
     s32 stat_gain;
 
-    if (try_trigger_target_record_effect(target, ACTOR_ELEMENT_FIRE, source) == 0) {
+    if (try_reflect_spell_with_mirror(target, ACTOR_ELEMENT_FIRE, source) == 0) {
         base_gain = get_random_scaled_value(effect_param & 0xFF) + 4;
         stat_gain = base_gain;
-        if (target->hp & 1) {
+        if (target->creature.hp & 1) {
             stat_gain = base_gain + ((s16)base_gain >> 1);
         }
-        target->hp_delta += stat_gain;
-        cap_pending_actor_value_delta(target);
+        target->creature.hp_delta += stat_gain;
+        cap_hp_delta_at_max_hp(target);
         base_gain = POPUP_FLASHING | 4;
-        create_actor_value_popup(base_gain, target, target->hp_delta, 1);
-        apply_clamped_actor_value_delta(target);
+        create_actor_value_popup(base_gain, target, target->creature.hp_delta, 1);
+        apply_actor_hp_delta(target);
     }
 }
 
-/*
- * Increments the owner counter, advances animation, randomizes the sprite angle modulo 0x1000, and
- * restarts coordinate_effect_sprite_data when flags 0x6000 are set.
- */
+/* Loops the sprite's animation at a random angle each update and counts itself in the owner's busy. */
 void animate_randomly_rotated_sprite(OrbitRingSpell **source_ref, ObjectPosition *unused_position,
                    SpriteFrameState *sprite) {
     s32 random_value;
@@ -46,7 +43,7 @@ void animate_randomly_rotated_sprite(OrbitRingSpell **source_ref, ObjectPosition
 }
 
 /* Creates a gray half-scale animated sprite at the supplied coordinates and stores the user data. */
-ObjectNodeHeader *create_coordinate_sprite_effect(struct OrbitRingSpell *owner, ObjectPosition *source_coords) {
+ObjectNodeHeader *create_randomly_rotated_sprite(struct OrbitRingSpell *owner, ObjectPosition *source_coords) {
     ObjectNodeHeader *obj;
     OrbitRingSpell **owner_slot;
     SpriteFrameState *render_data;
@@ -83,7 +80,7 @@ void advance_counted_sprite_animation(CountedSpriteOwner **owner, ObjectPosition
 
 /* Creates an initially black, full-scale animated sprite at the supplied coordinates and links it to
    its context. */
-ObjectNodeHeader *create_black_animated_sprite(CountedSpriteOwner *owner, MovingPosition *initial_position) {
+ObjectNodeHeader *create_black_animated_sprite(CountedSpriteOwner *owner, ObjectPosition *initial_position) {
     SpriteFrameState *render_state;
     ObjectNodeHeader *object;
     CountedSpriteOwner **owner_slot;
@@ -101,9 +98,9 @@ ObjectNodeHeader *create_black_animated_sprite(CountedSpriteOwner *owner, Moving
         render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         register_node(object, project_sprite_chain);
         position = object->position;
-        position->x.w.i = initial_position->x;
-        position->y.w.i = initial_position->y;
-        position->z.w.i = initial_position->z;
+        position->x.w.i = initial_position->x.w.i;
+        position->y.w.i = initial_position->y.w.i;
+        position->z.w.i = initial_position->z.w.i;
         return object;
     }
     return NULL;

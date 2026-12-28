@@ -11,7 +11,8 @@
 
 #include "dungeon/actor/spend_actor_mp_api.h"
 
-/* Process an interaction and reset the object's state when the checks allow it. */
+/* Moves Maximum to its tile; on arrival spends a little MP, advances status timers and, unless a floor trap goes off,
+ * returns to its action dispatch. */
 void finish_maximum_tile_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if (update_actor_movement_to_tile(body, position, sprite, actor) != 0) {
         spend_actor_mp(actor, 5);

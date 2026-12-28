@@ -14,13 +14,13 @@
 typedef void (*Callback)(s32);
 
 
-/* Save the state value in scene_saved_player_value and invoke the state callback with 0. */
-void save_player_value_and_run_service_44(void) {
-    scene_saved_player_value = town_scene_root->position->script_var_15;
+/* Keeps the chosen lot, script variable 15, in carpenter_selected_lot and calls the town service town_map_del. */
+void save_selected_lot_and_close_town_map(void) {
+    carpenter_selected_lot = town_scene_root->position->script_var_15;
     town_scene_root->services->town_map_del(0);
 }
 
-/* Call the context callback with the two global values. */
+/* Orders the chosen building for the saved lot. */
 void build_land_building_from_saved_values(void) {
-    town_scene_root->services->BuildLandBuilding(scene_saved_player_value, carpenter_selected_building_id);
+    town_scene_root->services->BuildLandBuilding(carpenter_selected_lot, carpenter_selected_building_id);
 }

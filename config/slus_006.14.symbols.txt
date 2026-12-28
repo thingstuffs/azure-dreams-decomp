@@ -1,3 +1,34 @@
+// How the library names below were proven: object signature, release 4.0.
+// Every constant byte of the library object was compared with the program at the object's place;
+// the bytes that a relocation fills are left out. No constant byte differs in any row.
+// library:object, object size, constant bytes: routines
+//   LIBETC.LIB:INTR.OBJ, 1808, 1520: ResetCallback, DMACallback
+//   LIBCD.LIB:CDROM.OBJ, 48, 37: StSetRing
+//   LIBCD.LIB:SYS.OBJ, 1932, 1729: CdSync, CdReadyCallback, CdDataCallback, CdIntToPos, CdPosToInt
+//   LIBCD.LIB:CDREAD2.OBJ, 180, 146: CdRead2
+//   LIBCD.LIB:C_003.OBJ, 132, 99: StUnSetRing
+//   LIBCD.LIB:C_005.OBJ, 136, 101: StSetStream
+//   LIBCD.LIB:C_007.OBJ, 184, 165: StFreeRing
+//   LIBCD.LIB:C_009.OBJ, 196, 160: StGetNext
+//   LIBCD.LIB:C_011.OBJ, 2912, 2272: StCdInterrupt
+//   LIBGTE.LIB:SMP_00.OBJ, 528, 528: OuterProduct0
+//   LIBGTE.LIB:SMP_01.OBJ, 256, 256: RotTransSV
+//   LIBGTE.LIB:CMB_01.OBJ, 96, 96: RotAverage3
+//   LIBGTE.LIB:CMB_05.OBJ, 176, 176: RotNclip4
+//   LIBGTE.LIB:CMB_07.OBJ, 176, 176: RotAverageNclip4
+//   LIBGTE.LIB:CMB_16.OBJ, 112, 112: RotTransPersN
+//   LIBGPU.LIB:EXT.OBJ, 688, 652: SetDefDrawEnv, SetDefDispEnv
+//   LIBGPU.LIB:PRIM.OBJ, 1780, 1675: GetTPage
+//   LIBGPU.LIB:SYS.OBJ, 12436, 10736: ClearOTagR, PutDrawEnv, PutDispEnv
+//   LIBCARD.LIB:C172.OBJ, 16, 16: _card_load
+//   LIBCARD.LIB:A92.OBJ, 16, 16: _card_status
+//   LIBCARD.LIB:CARD.OBJ, 56, 50: _card_clear
+//   LIBC.LIB:C26.OBJ, 16, 16: strncpy
+//   LIBC.LIB:C47.OBJ, 16, 16: rand
+//   LIBAPI.LIB:A11.OBJ, 16, 16: TestEvent
+//   LIBAPI.LIB:A36.OBJ, 16, 16: EnterCriticalSection
+//   LIBAPI.LIB:A37.OBJ, 16, 16: ExitCriticalSection
+
 // libsn
 __SN_ENTRY_POINT = 0x80033930; // type:func
 __main = 0x800339d0; // type:func

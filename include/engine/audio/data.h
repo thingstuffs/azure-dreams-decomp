@@ -21,14 +21,16 @@ extern void *audio_bank_owner_payloads[];
 extern s8 scene_music_hold;
 extern u8 dungeon_music_restart_pending;
 
-/* Per-slot active flags and per-slot sequence format words (sized: addressed through the full-size path). */
+/* Nonzero in element 0 while a sequence plays (no routine uses the others), and the format of the sequence set up last
+ * (sized: addressed through the full-size path). */
 extern s32 audio_sequence_active[4];
 extern s32 audio_sequence_format;
 
-/* Stream requests issued since the last status reset (extent left open: both users address it in full). */
-extern s32 audio_stream_request_count[];
+/* Calls that drain the audio command queue since reset_audio_status, empty ones included (extent left open: both users
+ * address it in full). */
+extern s32 audio_queue_drain_count[];
 
-/* The sound bank or sequence data in main memory that the next load command hands to the sound slots. */
+/* The sound bank data in main memory that the next load command puts into audio_bank_owner_payloads. */
 void *read_sound_payload_slot(void);
 void set_sound_payload_slot(void *payload);
 

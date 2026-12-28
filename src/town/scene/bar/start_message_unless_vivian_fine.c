@@ -6,8 +6,9 @@
 #include "town/player/state.h"
 
 
-// Dispatches the town callback if check 0x1068 fails, otherwise issues commands 0x94F and 0x93E.
-s32 start_message_unless_vivian_fine(void) {
+// If Frg_vivian_fine is set, sets F_sbs32_pad37 and F_sbs32_pad20 and returns 1; else reserves town stream 14 and
+// returns 0.
+s32 check_vivian_fine_or_reserve_sequence_0e(void) {
     s32 checkPassed;
 
     set_script_flag_sbs32_pad34();

@@ -14,9 +14,9 @@ struct ObjectNodeHeader;
 #include "shared/game_state.h"
 #include "shared/action_log_codes.h"
 
-/* Resets the Ghosh actor action and animation, updates system flags, and relinks up to two attached
- * objects. */
-void reset_ghosh_actor_and_release_links(void)
+/* Ends Ghosh's scripted scene: starts a fade, puts Ghosh in phase 1 with its frames and the familiars back into the
+ * actor ring. */
+void reset_ghosh_and_relink_familiars(void)
 {
     s32 i;
     void *object;
@@ -26,17 +26,17 @@ void reset_ghosh_actor_and_release_links(void)
     create_fade_message_effect();
     base = NODE_BODY(ghosh_actor_node);
     linked = ghosh_actor_node->sprite;
-    base->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    base->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     GAME_STATE->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
-    reset_timed_sequence_data();
+    restore_action_log_data_pointer();
     base->tail.scratch.ghosh.phase = 1;
     base->tail.scratch.ghosh.script_active = 0;
-    if (linked->frameTable != ghosh_frame_set_4) {
-        SELECT_VIEW_FRAMES(linked, ghosh_frame_set_4, base->facing);
+    if (linked->frameTable != ghosh_post_scene_idle_direction_frames) {
+        SELECT_VIEW_FRAMES(linked, ghosh_post_scene_idle_direction_frames, base->creature.facing);
     }
 
     for (i = 0; i < 2; i++) {
-        object = dungeon_actor_ring_anchor->tail.player.familiars[i];
+        object = dungeon_player_actor->tail.player.familiars[i];
         if (object != 0) {
             insert_node_before_primary_actor(NODE_HEADER(object));
         }

@@ -17,7 +17,7 @@ void *select_one_time_interaction_response(SceneObjectSet *set, s32 check_value,
     }
 
     response_table = &fur_shop_latched_interaction_response_entries;
-    default_response = apply_entry_position(response_table, scene_override_context, set, selection);
+    default_response = update_entry_flags_and_get_response(response_table, fur_shop_override_required_flags, set, selection);
     response = default_response;
     if (resolve_entry_flag(response_table, set, selection) != 0) {
         if (get_script_flag_mask(set->entry_flag) != 0) {
@@ -25,9 +25,9 @@ void *select_one_time_interaction_response(SceneObjectSet *set, s32 check_value,
             response = &fur_shop_latched_entry_flag_set_response;
         } else {
 
-            if (progress_entry_reset_word == 0) {
+            if (fur_shop_first_response_used == 0) {
 
-                progress_entry_reset_word = 1;
+                fur_shop_first_response_used = 1;
                 response = &fur_shop_latched_first_response;
             } else {
 

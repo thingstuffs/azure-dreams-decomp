@@ -5,8 +5,8 @@
 
 
 /*
- * Advances removal fading and decrements the bounded counter on completion; otherwise clears the
- * halfword at offset 0x12.
+ * Fades out and removes a defeated actor, then decrements temporary_actor_count; until it is removed, sets the
+ * sprite's CLUT to 0.
  */
 void fade_counted_actor_to_removal(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if (fade_actor_to_removal(body, position, sprite, actor) != 0) {

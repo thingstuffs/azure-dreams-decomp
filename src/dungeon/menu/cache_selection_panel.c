@@ -74,7 +74,7 @@ void process_selection_input(CachedSelectionPanel *panel)
         } else if (pressed & PAD_CROSS) {
             SD_Call(AUDIO_ACCEPT);
             if (panel->selected_row != 0) {
-                start_menu_message_mode(panel->owner);
+                schedule_party_behavior_panel(panel->owner);
                 panel->enabled = 0;
             } else {
                 schedule_menu_preview(panel->owner);
@@ -144,13 +144,13 @@ void slide_selection_panel_out(CachedSelectionPanel *panel)
     process_selection_input(panel);
 }
 
-/* Initialize the command labels, row packets and display templates. */
+/* Give the selection panel's parts their display templates and row packets, and create the two row indicator labels. */
 void populate_selection_parts(CachedSelectionPanel *panel)
 {
     s32 index;
 
     panel->parts[0]->handler = get_menu_count_template(2);
-    panel->parts[1]->handler = menu_leaf_template_6;
+    panel->parts[1]->handler = menu_cursor_template;
 
     for (index = 0; index < 2; index++) {
         panel->parts[index + 4]->handler = cached_selection_row_left_template;
@@ -182,7 +182,7 @@ void initialize_selection_display(CachedSelectionPanel *panel, ItemMenuDisplayLi
     links->display->x = 176;
     links->display->y = -88;
     links->display->depth = 0x200;
-    links->display->mode = 4;
+    links->display->order = 4;
 }
 
 /* Lay out both rows and initialize the selection transition counters. */

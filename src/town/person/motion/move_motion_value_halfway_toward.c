@@ -5,7 +5,7 @@
 #include "town/menu/indexed_effect_vectors_g00583.h"
 
 /* Move the motion value halfway toward the target sum and switch callbacks when the countdown expires. */
-void move_motion_value_halfway_toward(TownObjectRecord *actor, ObjectPosition *motion) {
+void move_person_z_halfway_to_offset_from_player(TownObjectRecord *actor, ObjectPosition *motion) {
     s32 current_value;
 
     current_value = motion->z.v;

@@ -6,7 +6,8 @@
 
 #include "town/scene/active_object_overlap_g00529.h"
 
-/* Initialize the object with its indexed resource and set its flag and data pointer. */
+/* Links the object's collider with the bounds for its state index, sets it to mode 1 and makes
+ * reset_matching_transform_object its state callback. */
 void initialize_person_transform(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     init_secondary_list_record(&object->collider.head, position, person_transform_defaults[(u8)object->state_index]);
     object->collider.head.mode = 1;

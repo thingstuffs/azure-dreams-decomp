@@ -9,5 +9,5 @@
 void unregister_and_update_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     unlink_node_if_registered(object);
     object_index_slots[object->slot].motion_id = 0;
-    apply_object_setup_and_update(object, position, sprite);
+    reset_person_animation_and_script_handler(object, position, sprite);
 }

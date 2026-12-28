@@ -5,14 +5,15 @@
 #include "engine/runtime.h"
 #include "engine/scene.h"
 
-/* Runs runtime updates and adds the counter increment, capping the total at one billion. */
-void refresh_items_and_add_counter(void) {
+/* On return from the dungeon, updates the familiar items and adds the dungeon money to the town money, capped at one
+ * billion. */
+void refresh_items_and_bank_dungeon_money(void) {
     GameState *page;
     u32 total;
 
-    reset_entry_flags();
-    delete_negative_status_familiar_items();
-    refresh_monster_items_from_creature_records();
+    reset_story_mode_and_item_flags();
+    delete_negative_town_slot_familiar_items();
+    store_familiar_items_to_town_monsters();
 
     page = GAME_STATE;
     total = page->town_money;

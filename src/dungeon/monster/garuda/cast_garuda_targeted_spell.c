@@ -28,7 +28,7 @@
 /* Starts the selected actor action, waits for completion, and resets its state. */
 void cast_garuda_targeted_spell(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    u8 *action_data;
+    ActorAbility *ability;
     SpriteFrameState *target_sprite;
     s32 phase;
     s32 is_special;
@@ -40,88 +40,88 @@ void cast_garuda_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprit
     is_special = 0;
     switch (phase) {
     case ACTOR_SPELL_CAST:
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
                 is_special = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_3:
-                action_data = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
                 is_special = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_2:
-                action_data = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
                 is_special = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_1:
-                action_data = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                action_data = 0;
+                ability = 0;
                 break;
             }
         } else {
-            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_ABILITY_3:
-                action_data = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_ABILITY_2:
-                action_data = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_ABILITY_1:
-                action_data = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                action_data = 0;
+                ability = 0;
                 break;
             }
         }
-        if (*action_data != 0) {
+        if (ability->id != 0) {
             x = body->action_state_flags;
             x &= ~ACTION_SPELL_RELEASED;
             body->action_state_flags = x;
             x = is_special;
             if (x != 0) {
                 target = primary_actor_record;
-                actor->target = target;
+                actor->creature.target = target;
                 target_sprite = NODE_HEADER(target)->sprite;
-                actor->target_tile_x = target_sprite->tile_x;
-                actor->target_tile_y = target_sprite->tile_y;
-            } else if (spell_definitions[*action_data].kind == SPELL_AIM_TARGET) {
-                target = actor->target;
+                actor->creature.target_tile_x = target_sprite->tile_x;
+                actor->creature.target_tile_y = target_sprite->tile_y;
+            } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
+                target = actor->creature.target;
                 if (target != 0) {
                     target_sprite = NODE_HEADER(target)->sprite;
-                    actor->target_tile_x = target_sprite->tile_x;
-                    actor->target_tile_y = target_sprite->tile_y;
+                    actor->creature.target_tile_x = target_sprite->tile_x;
+                    actor->creature.target_tile_y = target_sprite->tile_y;
                 }
             } else {
                 s32 abs_x;
                 s32 abs_y;
 
-                actor->target =
+                actor->creature.target =
                     scan_actor_along_heading(actor,
                                   sprite->tile_x,
                                   sprite->tile_y,
-                                  actor->facing, SPELL_CAST_SCAN_TILES);
-                abs_x = abs(actor->target_tile_x);
-                abs_y = abs(actor->target_tile_y);
-                actor->target_tile_x = abs_x;
-                actor->target_tile_y = abs_y;
+                                  actor->creature.facing, SPELL_CAST_SCAN_TILES);
+                abs_x = abs(actor->creature.target_tile_x);
+                abs_y = abs(actor->creature.target_tile_y);
+                actor->creature.target_tile_x = abs_x;
+                actor->creature.target_tile_y = abs_y;
             }
 
             position.vx = motion->x.w.i;
             position.vy = motion->y.w.i;
             position.vz = motion->z.w.i;
-            if (create_actor_spell_effect(actor, action_data, is_special,
+            if (create_actor_spell_effect(actor, ability, is_special,
                               &body->action_state_flags) == 0) {
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            create_two_row_object_group(&position, (*action_data - 1) % 3);
+            create_two_row_object_group(&position, (ability->id - 1) % 3);
             play_sound_if_enabled(AUDIO_SPELL_CAST);
             body->action_phase++;
             return;
@@ -132,10 +132,10 @@ void cast_garuda_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprit
         g_dungeon_status.active_actor = 0;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
-        actor->pending_turn_updates--;
-        body->action_callback.handler = update_creature_animation_action;
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.pending_turn_updates--;
+        body->action_callback.handler = dispatch_garuda_actions;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case ACTOR_SPELL_WAIT_CD:
@@ -159,8 +159,8 @@ void cast_garuda_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprit
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if (sprite->frameTable != garuda_frame_set_3) {
-            SELECT_VIEW_FRAMES(sprite, garuda_frame_set_3, actor->facing);
+        if (sprite->frameTable != garuda_action_recover_direction_frames) {
+            SELECT_VIEW_FRAMES(sprite, garuda_action_recover_direction_frames, actor->creature.facing);
         }
 
         if (g_dungeon_status.active_actor != 0) {
@@ -168,13 +168,13 @@ void cast_garuda_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprit
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        body->action_callback.handler = update_creature_animation_action;
+        body->action_callback.handler = dispatch_garuda_actions;
         advance_status_timers(actor);
-        if (actor->pending_turn_updates > 0) {
-            actor->pending_turn_updates--;
+        if (actor->creature.pending_turn_updates > 0) {
+            actor->creature.pending_turn_updates--;
         }
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 
         return;

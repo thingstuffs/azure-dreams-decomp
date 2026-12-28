@@ -9,6 +9,23 @@
 
 static u8 *current_sort_rank_table = 0;
 
+/* Count entries in a NULL-terminated pointer array. */
+s32 count_pointer_list_entries(DungeonItemEntry **entries)
+{
+    DungeonItemEntry **list;
+    s32 count;
+
+    list = entries;
+    count = 0;
+    if (*list != 0) {
+        do {
+            list++;
+            count++;
+        } while (*list != 0);
+    }
+    return count;
+}
+
 /* Compare strings by their first characters' translated ordering values. */
 int compare_mapped_leading_bytes(void *left, void *right)
 {

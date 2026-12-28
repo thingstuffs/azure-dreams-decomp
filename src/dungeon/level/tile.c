@@ -41,43 +41,44 @@ struct ObjectNodeHeader;
 #include "dungeon/item/position.h"
 
 
-/* Apply scaled velocity and reset the entity motion state. */
-void apply_scaled_entity_velocity(ActorRecord *entity) {
-    entity->movement_queue_state = PATH_CHOICE_OPEN;
-    *(u16 *)&entity->turn_fraction += (entity->turn_speed * g_dungeon_status.turn_scale) >> 8;
-    entity->pending_experience_low = 0;
-    entity->pending_experience_high = 0;
-    entity->flags1C &= ~ACTOR_TURN_ORDER_DONE;
-    entity->flags14 &= ~(ACTOR_CONFUSION_ROLLED | ACTOR_ABILITY_ROLLED | ACTOR_ONCE_PER_TURN_DONE);
+/* Give the actor its turn gain (turn_speed scaled by turn_scale), reopen its path choice and clear its once-per-turn
+ * flags and pending experience. */
+void advance_actor_turn_fraction(ActorRecord *entity) {
+    entity->creature.movement_queue_state = PATH_CHOICE_OPEN;
+    *(u16 *)&entity->creature.turn_fraction += (entity->creature.turn_speed * g_dungeon_status.turn_scale) >> 8;
+    entity->creature.pending_experience_low = 0;
+    entity->creature.pending_experience_high = 0;
+    entity->creature.state_flags &= ~ACTOR_TURN_ORDER_DONE;
+    entity->creature.property_flags &= ~(ACTOR_CONFUSION_ROLLED | ACTOR_ABILITY_ROLLED | ACTOR_ONCE_PER_TURN_DONE);
 }
 
 
-/* Walk the linked entries and process those without flag 0x4000. */
-void process_unflagged_linked_entries(ObjectNodeHeader *first_node) {
+/* Give the turn gain to each actor that is not a party member, walking from first_node until the player is reached. */
+void advance_non_party_turn_fractions(ObjectNodeHeader *first_node) {
     ActorRecord *entry;
 
     entry = NODE_BODY(first_node);
     if (entry != primary_actor_record) {
         do {
-            if (!(entry->flags14 & ACTOR_PARTY_MEMBER)) {
-                apply_scaled_entity_velocity(entry);
+            if (!(entry->creature.property_flags & ACTOR_PARTY_MEMBER)) {
+                advance_actor_turn_fraction(entry);
             }
-            entry = NODE_BODY(entry->next_actor_header);
+            entry = NODE_BODY(entry->creature.next_actor_header);
         } while (entry != primary_actor_record);
     }
 }
 
-// Process linked entries with flag 0x4000 until reaching the global sentinel.
-void process_unflagged_linked_entries_alt(ObjectNodeHeader *first_node) {
+// Give the turn gain to each party member, walking from first_node until the player is reached.
+void advance_party_turn_fractions(ObjectNodeHeader *first_node) {
     ActorRecord *entry;
 
     entry = NODE_BODY(first_node);
     if (entry != primary_actor_record) {
         do {
-            if (entry->flags14 & ACTOR_PARTY_MEMBER) {
-                apply_scaled_entity_velocity(entry);
+            if (entry->creature.property_flags & ACTOR_PARTY_MEMBER) {
+                advance_actor_turn_fraction(entry);
             }
-            entry = NODE_BODY(entry->next_actor_header);
+            entry = NODE_BODY(entry->creature.next_actor_header);
         } while (entry != primary_actor_record);
     }
 }
@@ -91,12 +92,12 @@ void insert_node_before_primary_actor(ObjectNodeHeader *node)
 
     owner = primary_actor_record;
     *(u32 *)&node->update_callback &= ~NODE_CALLBACK_RUNS;
-    neighbor_links = NODE_BODY(owner->previous_actor_header);
+    neighbor_links = NODE_BODY(owner->creature.previous_actor_header);
     entry_links = NODE_BODY(node);
-    entry_links->next_actor_header = neighbor_links->next_actor_header;
-    entry_links->previous_actor_header = owner->previous_actor_header;
-    owner->previous_actor_header = node;
-    neighbor_links->next_actor_header = node;
+    entry_links->creature.next_actor_header = neighbor_links->creature.next_actor_header;
+    entry_links->creature.previous_actor_header = owner->creature.previous_actor_header;
+    owner->creature.previous_actor_header = node;
+    neighbor_links->creature.next_actor_header = node;
 }
 
 /* Unlink a node and advance the global cursor if it references that node. */
@@ -108,39 +109,40 @@ void unlink_entity_node(ActorRecord *actor) {
     ActorRecord *next_links;
 
     if (cursor == NODE_HEADER(actor)) {
-        actor_update_node_cursor = actor->next_actor_header;
+        actor_update_node_cursor = actor->creature.next_actor_header;
     }
 
-    prev = actor->previous_actor_header;
-    next = actor->next_actor_header;
+    prev = actor->creature.previous_actor_header;
+    next = actor->creature.next_actor_header;
     if (prev != NULL && next != NULL) {
         prev_links = NODE_BODY(prev);
         next_links = NODE_BODY(next);
-        prev_links->next_actor_header = next;
-        next_links->previous_actor_header = prev;
-        actor->next_actor_header = NULL;
-        actor->previous_actor_header = NULL;
+        prev_links->creature.next_actor_header = next;
+        next_links->creature.previous_actor_header = prev;
+        actor->creature.next_actor_header = NULL;
+        actor->creature.previous_actor_header = NULL;
     }
 }
 
-/* Mark and process entries without flag 0x4000, then set the global update flag. */
+/* Take every actor outside the party out of the actor ring, marking it to be linked back later, and stop monsters
+ * from appearing. */
 void remove_non_party_actors(void)
 {
     ActorRecord *entry;
     ObjectNodeHeader *node;
     ActorRecord *next_entry;
 
-    entry = dungeon_actor_ring_anchor;
+    entry = dungeon_player_actor;
     do {
-        node = entry->next_actor_header;
+        node = entry->creature.next_actor_header;
         next_entry = NODE_BODY(node);
-        if (!(entry->flags14 & ACTOR_PARTY_MEMBER)) {
+        if (!(entry->creature.property_flags & ACTOR_PARTY_MEMBER)) {
             node = NODE_HEADER(entry);
             node->flags |= 0x1000;
             unlink_entity_node(entry);
         }
         entry = next_entry;
-    } while (entry != dungeon_actor_ring_anchor);
+    } while (entry != dungeon_player_actor);
 
     dungeon_floor_flags |= FLOOR_NO_SPAWNS;
 }
@@ -152,8 +154,8 @@ void remove_non_party_actors(void)
 /* The struct is padded on purpose; without the extra size the access does not match. */
 
 /*
- * Processes active nodes with flag 0x1000, then clears dungeon_floor_flags bit 28 unless the word
- * at 0x80012090 is one.
+ * Links the active nodes with flag 0x1000 into the actor ring before the primary actor, then clears FLOOR_NO_SPAWNS
+ * except on the floor of the first visit.
  */
 void link_pending_actor_nodes(void) {
     ObjectNodeHeader *node = active_node_list_head;
@@ -173,30 +175,30 @@ void link_pending_actor_nodes(void) {
 
 
 /* Marks an actor processed and moves it beside the anchor in the actor ring unless already marked. */
-s16 check_entity_relation(ActorRecord *entry, ActorRecord *anchor) {
+s16 move_actor_after_in_turn_order(ActorRecord *entry, ActorRecord *anchor) {
     ObjectNodeHeader *next;
     ActorRecord *follower;
 
     if (entry == anchor) {
-        anchor->flags1C |= ACTOR_TURN_ORDER_DONE;
+        anchor->creature.state_flags |= ACTOR_TURN_ORDER_DONE;
         return 0;
     }
-    if (entry->flags1C & ACTOR_TURN_ORDER_DONE) {
+    if (entry->creature.state_flags & ACTOR_TURN_ORDER_DONE) {
         return 0;
     }
-    entry->flags1C |= ACTOR_TURN_ORDER_DONE;
+    entry->creature.state_flags |= ACTOR_TURN_ORDER_DONE;
     unlink_entity_node(entry);
-    next = anchor->next_actor_header;
-    entry->next_actor_header = next;
+    next = anchor->creature.next_actor_header;
+    entry->creature.next_actor_header = next;
     follower = NODE_BODY(next);
-    entry->previous_actor_header = follower->previous_actor_header;
-    follower->previous_actor_header = NODE_HEADER(entry);
-    anchor->next_actor_header = NODE_HEADER(entry);
+    entry->creature.previous_actor_header = follower->creature.previous_actor_header;
+    follower->creature.previous_actor_header = NODE_HEADER(entry);
+    anchor->creature.next_actor_header = NODE_HEADER(entry);
     return 1;
 }
 
-/* Sets map cell flags or cycles the selected flag fields. */
-void cycle_map_cell_flags(s16 x, s16 y, u16 flags)
+/* Sets flags on a map cell; given an occupant count mask instead, raises that side's count by one, stopping at 3. */
+void set_tile_flags_or_count_occupant(s16 x, s16 y, u16 flags)
 {
     GameWork *state = &g_game_work;
     TerrainMapCell *cells = state->map.cells;
@@ -254,7 +256,7 @@ s32 is_neighbor_tile_blocked(s16 origin_x, s16 origin_y, s32 direction) {
 }
 
 
-/* Returns the grid entry value at the selected offset and writes its flags. */
+/* Returns the face index of the neighbor cell in the given direction and writes that cell's flags. */
 s16 get_offset_map_cell_value_and_flags(s16 x, s16 y, s16 offset_index, u16 *flags)
 {
     s32 grid_x;
@@ -272,7 +274,8 @@ s16 get_offset_map_cell_value_and_flags(s16 x, s16 y, s16 offset_index, u16 *fla
     return cells[entry_index].face_index;
 }
 
-/* Clears selected cell flags or decrements their encoded value, clamping at zero. */
+/* Clears flags on a map cell or lowers a side's occupant count, not below 0. The item flag stays while two or more
+ * items lie on the tile. */
 void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags)
 {
     TerrainMapCell *cells;
@@ -310,7 +313,8 @@ void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags)
     }
 }
 
-/* Checks the sides of a diagonal direction for terrain above 0x200. */
+/* Returns 0 if the direction is diagonal and one of its two side tiles has a map face but no floor found from the
+ * height; else returns 1. */
 s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height)
 {
     s32 tile_flags;
@@ -363,7 +367,7 @@ s16 check_movement_clearance_and_height(s16 move_flags, SpriteFrameState *sprite
     s32 status;
 
     direction = (move_flags >> DIRECTION_SHIFT) & DIRECTION_MASK;
-    height = actor->ground_height;
+    height = actor->creature.ground_height;
     x_shifted = tile_origin(sprite->tile_x);
     y_shifted = tile_origin(sprite->tile_y);
     x_base = x_shifted + TILE_SIZE / 2;
@@ -388,20 +392,20 @@ s16 check_movement_clearance_and_height(s16 move_flags, SpriteFrameState *sprite
                       dir_step_y[direction]));
             if (monster_index >= 0 &&
                 (dungeon_rooms[monster_index].flags & ROOM_HOLY_BEAM) &&
-                !(actor->flags1C & ACTOR_PLAYER_SIDE)) {
+                !(actor->creature.state_flags & ACTOR_PLAYER_SIDE)) {
                 return MOVE_BLOCKED;
             }
         }
 
-        if (flags & 0x8402) {
+        if (flags & (TILE_BLOCKED | TILE_HOVER_ONLY | TILE_HOLY_BEAM)) {
             return MOVE_BLOCKED;
         }
 
-        if (flags & 0x3300) {
+        if (flags & TILE_OCCUPANT_COUNT_MASK) {
             s32 y_coord;
             s32 x_coord;
 
-            if (!(flags & 0x40)) {
+            if (!(flags & TILE_CHECK_HEIGHT)) {
                 status = MOVE_OCCUPIED;
                 return status;
             }
@@ -493,7 +497,7 @@ s16 check_directional_move_and_terrain(s16 move_flags, SpriteFrameState *sprite,
                     sprite_tile_y = sprite->tile_y;
                     coord_or_height = sprite_tile_x;
                     offset_work = sprite_tile_y;
-                    height = body->ground_height;
+                    height = body->creature.ground_height;
                     coord_or_height <<= TILE_SHIFT;
                     coord_work_2 = coord_or_height + TILE_SIZE / 2;
                     tile_coord = (s16)coord_work_2 >> TILE_SHIFT;
@@ -510,7 +514,7 @@ s16 check_directional_move_and_terrain(s16 move_flags, SpriteFrameState *sprite,
                         coord_work = direction_y_offsets[direction] + center_y;
                         get_offset_map_cell_value_and_flags(sprite->tile_x, sprite->tile_y,
                                      y_or_direction, collision_out);
-                        if ((collision & 0x8002) != 0) {
+                        if ((collision & (TILE_BLOCKED | TILE_HOLY_BEAM)) != 0) {
                             result = MOVE_BLOCKED;
                             return MOVE_BLOCKED;
                         }
@@ -523,14 +527,16 @@ s16 check_directional_move_and_terrain(s16 move_flags, SpriteFrameState *sprite,
                                                        (sprite->tile_y + (u16)*y_step) & 0xFFFF),
                          (monster_index < 0)) ||
                         !(dungeon_rooms[monster_index].flags & ROOM_HOLY_BEAM) ||
-                        (result = MOVE_BLOCKED, ((body->flags1C & ACTOR_PLAYER_SIDE) != 0)))) {
+                        (result = MOVE_BLOCKED, ((body->creature.state_flags & ACTOR_PLAYER_SIDE) != 0)))) {
                         return MOVE_BLOCKED;
                     }
-                    if (collision & 0x3300) {
+                    if (collision & TILE_OCCUPANT_COUNT_MASK) {
                         target_x &= 0xFFFF;
-                        if (collision & 0x40) {
+                        if (collision & TILE_CHECK_HEIGHT) {
                             u16 sample_x;
                             sample_x = target_x;
+                            /* BYTES: target_x has 16 bits already. Without writing it back, it and sprite swap registers. */
+                            target_x = sample_x;
                             target_y_u16 = coord_work & 0xFFFF;
                             sampled_height = sample_terrain_surface_height(
                                 sample_x, target_y_u16, height - height_offset);
@@ -538,11 +544,9 @@ s16 check_directional_move_and_terrain(s16 move_flags, SpriteFrameState *sprite,
                             y_or_direction = target_y_u16 >> 6;
                             target_height = sampled_height;
                             if (target_height > TERRAIN_NO_FLOOR) {
-                                target_height = body->ground_height;
+                                target_height = body->creature.ground_height;
                             }
-                            /* Target X is dead after the tile argument is formed. */
-                            target_x = find_eligible_actor_at_tile_and_height(body, tile_coord, y_or_direction, target_height);
-                            if (target_x != 0) {
+                            if (find_eligible_actor_at_tile_and_height(body, tile_coord, y_or_direction, target_height) != 0) {
                                 return MOVE_OCCUPIED;
                             }
                         } else {
@@ -616,10 +620,10 @@ s16 classify_adjacent_tile_height(u32 direction_bits, ObjectPosition *position, 
         y = wrapped_y;
         object = find_eligible_actor_at_tile_and_height(primary_actor_record, x >> TILE_SHIFT, y >> TILE_SHIFT, target_height);
         if (object != 0) {
-            if (object->flags1C & ACTOR_PLAYER_SIDE) {
-                if (!(object->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP | ACTOR_CONFUSED))) {
-                    if (!(object->flags14 & ACTOR_CHARGED)) {
-                        if (*(s16 *)&object->turn_fraction + ((object->turn_speed * g_dungeon_status.turn_scale) >> 8) < 0x100) {
+            if (object->creature.state_flags & ACTOR_PLAYER_SIDE) {
+                if (!(object->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP | ACTOR_CONFUSED))) {
+                    if (!(object->creature.property_flags & ACTOR_CHARGED)) {
+                        if (*(s16 *)&object->creature.turn_fraction + ((object->creature.turn_speed * g_dungeon_status.turn_scale) >> 8) < 0x100) {
                             return STEP_OCCUPIED;
                         }
                     } else {
@@ -669,8 +673,8 @@ s16 can_push_adjacent_actor(ActorRecord *pusher, ActorRecord *actor, s16 tile_x,
 
     map = g_game_work.map.cells;
     map_state = &g_game_work.map;
-    direction = FACING_DIRECTION(pusher->facing);
-    if (!(actor->flags14 & ACTOR_PUSHABLE) ||
+    direction = FACING_DIRECTION(pusher->creature.facing);
+    if (!(actor->creature.property_flags & ACTOR_PUSHABLE) ||
         (height = sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y), initial_height),
          height >= TERRAIN_NO_FLOOR)) {
         return 0;
@@ -694,8 +698,9 @@ s16 can_push_adjacent_actor(ActorRecord *pusher, ActorRecord *actor, s16 tile_x,
 
 
 
-/* Checks successive tiles in a direction and returns the stopping distance. */
-s32 measure_directional_stopping_distance(u32 direction_flags, ObjectPosition *origin, SpriteFrameState *sprite, u16 max_steps) {
+/* Returns how many tiles a throw travels: to an occupied tile, short of an obstacle, or max_steps + 1. May set up a
+ * Barong's catch. */
+s32 measure_distance_and_check_barong_catch(u32 direction_flags, ObjectPosition *origin, SpriteFrameState *sprite, u16 max_steps) {
     u16 tile_flags;
     s32 direction_index;
     s32 direction;
@@ -726,14 +731,14 @@ s32 measure_directional_stopping_distance(u32 direction_flags, ObjectPosition *o
                 if (tile_flags & TILE_OCCUPANT_COUNT_MASK) {
                     ActorRecord *world;
 
-                    world = dungeon_actor_ring_anchor;
-                    occupant = tile_finder_words(world, tile_x & 0xFFFF, tile_y & 0xFFFF, world->ground_height);
+                    world = dungeon_player_actor;
+                    occupant = tile_finder_words(world, tile_x & 0xFFFF, tile_y & 0xFFFF, world->creature.ground_height);
                     if (occupant != NULL) {
-                        if (occupant->species == MONSTER_BARONG) {
-                            if (!(occupant->flags1C & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY))) {
-                                if ((s8)((PlayerRecord *)dungeon_actor_ring_anchor)->carried_or_pushed_object->species < 0) {
+                        if (occupant->creature.species == MONSTER_BARONG) {
+                            if (!(occupant->creature.state_flags & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY))) {
+                                if ((s8)((PlayerRecord *)dungeon_player_actor)->carried_or_pushed_object->creature.species < 0) {
                                     thrown_item_barong_catch = 1;
-                                    occupant->flags14 |= ACTOR_EVENT_PENDING;
+                                    occupant->creature.property_flags |= ACTOR_EVENT_PENDING;
                                 }
                             }
                         }
@@ -801,25 +806,25 @@ ActorRecord *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s
         return 0;
     }
     sentinel = actor;
-    actor = NODE_BODY(actor->next_actor_header);
+    actor = NODE_BODY(actor->creature.next_actor_header);
     while (actor != sentinel) {
         sprite = NODE_HEADER(actor)->sprite;
         if (sprite->tile_x == target_x && sprite->tile_y == y) {
-            value_gap = actor->ground_height - target_value;
+            value_gap = actor->creature.ground_height - target_value;
             if (value_gap < 0) {
                 value_gap = -value_gap;
             }
-            if (value_gap < 0x40 && check_entity_eligibility(actor) != 0) {
+            if (value_gap < 0x40 && check_actor_targetable(actor) != 0) {
                 return actor;
             }
         }
-        actor = NODE_BODY(actor->next_actor_header);
+        actor = NODE_BODY(actor->creature.next_actor_header);
     }
     return 0;
 }
 
 
-/* Find an eligible object at the tile within 64 units of the target height. */
+/* Finds an eligible actor on the tile whose ground height is less than 64 units from the target height. */
 ActorRecord *find_object_near_tile_height(s32 tile_x_in, s32 tile_y_in, s32 target_height_in)
 {
     u16 tile_x = tile_x_in;
@@ -838,22 +843,22 @@ ActorRecord *find_object_near_tile_height(s32 tile_x_in, s32 tile_y_in, s32 targ
         return 0;
     }
 
-    object = dungeon_actor_ring_anchor;
+    object = dungeon_player_actor;
     first_object = object;
     do {
         tile = NODE_HEADER(object)->sprite;
         if (tile->tile_x == tile_x &&
             tile->tile_y == tile_y) {
-            height_delta = object->ground_height - target_height;
+            height_delta = object->creature.ground_height - target_height;
             if (height_delta < 0) {
                 height_delta = -height_delta;
             }
             if (height_delta < 0x40 &&
-                check_entity_eligibility(object) != 0) {
+                check_actor_targetable(object) != 0) {
                 return object;
             }
         }
-        object = NODE_BODY(object->next_actor_header);
+        object = NODE_BODY(object->creature.next_actor_header);
     } while (object != first_object);
     return 0;
 }
@@ -871,15 +876,15 @@ ActorRecord *find_eligible_entry_at_coordinates(ActorRecord *entry, s32 input_x,
     tile_y = y;
     list_head = entry;
     if ((get_offset_map_cell_value_and_flags(tile_x - 1, y, 0, &tile_flags) == 0) || ((tile_flags & TILE_OCCUPANT_COUNT_MASK) != 0)) {
-        entry = NODE_BODY(entry->next_actor_header);
+        entry = NODE_BODY(entry->creature.next_actor_header);
         if (entry != list_head) {
             do {
                 SpriteFrameState *entry_data = NODE_HEADER(entry)->sprite;
                 if ((entry_data->tile_x == tile_x) && (entry_data->tile_y == tile_y)
-                    && (check_entity_eligibility(entry) != 0)) {
+                    && (check_actor_targetable(entry) != 0)) {
                     return entry;
                 }
-                entry = NODE_BODY(entry->next_actor_header);
+                entry = NODE_BODY(entry->creature.next_actor_header);
             }
             while (entry != list_head);
         }
@@ -887,8 +892,9 @@ ActorRecord *find_eligible_entry_at_coordinates(ActorRecord *entry, s32 input_x,
     return 0;
 }
 
-/* Spawns an object at the target position and updates the active source state. */
-void *get_lift_target_at_tile(ActorRecord *actor, s16 target_x, s16 target_y) {
+/* Returns the actor on the tile, or an object made from its floor item, for the actor to lift; 0 if none or blocked,
+ * LIFT_TARGET_NOT_CREATED on failure. Records what the player holds. */
+void *take_lift_target_at_tile(ActorRecord *actor, s16 target_x, s16 target_y) {
     ActorRecord **active_source;
     ActorRecord *spawned;
     DungeonItemEntry *entry;
@@ -897,20 +903,18 @@ void *get_lift_target_at_tile(ActorRecord *actor, s16 target_x, s16 target_y) {
     s32 state_code;
     s32 probe_result;
     s32 direction;
-    s32 property_flags;
-    s32 flags3c;
+    s32 item_index;
     s32 entry_value;
-    ObjectNodeHeader *created;
-    DroppedObjectMotionBody *result;
+    DroppedItemNode *created;
     u16 spawn_x;
     u16 spawn_y;
 
-    direction = FACING_DIRECTION(actor->facing);
+    direction = FACING_DIRECTION(actor->creature.facing);
 
     probe_result = check_diagonal_side_height(direction,
                                  target_x - dir_step_x[direction],
                                  target_y - dir_step_y[direction],
-                                 actor->ground_height - HEIGHT_STEP);
+                                 actor->creature.ground_height - HEIGHT_STEP);
     spawn_x = target_x;
     spawn_y = target_y;
     probe_result <<= 0x10;
@@ -919,14 +923,13 @@ void *get_lift_target_at_tile(ActorRecord *actor, s16 target_x, s16 target_y) {
         return 0;
     }
 
-    spawned = tile_finder_words(actor, spawn_x, spawn_y,
-                            actor->ground_height);
-    if (spawned != (void *)0) {
-        if ((spawned->flags14 & ACTOR_LIFTABLE) && actor == *active_source) {
-            held_item_record.subtype = spawned->species;
+    spawned = tile_finder_words(actor, spawn_x, spawn_y, actor->creature.ground_height);
+    if (spawned != 0) {
+        if ((spawned->creature.property_flags & ACTOR_LIFTABLE) && actor == *active_source) {
+            held_item_record.subtype = spawned->creature.species;
             held_item_record.kind = ITEM_KIND_FAMILIAR;
             state_code = 0x14;
-            if (spawned->flags14 & ACTOR_PARTY_MEMBER) {
+            if (spawned->creature.property_flags & ACTOR_PARTY_MEMBER) {
                 state_code = find_familiar_slot_index(spawned);
                 if ((s16)state_code < 0) {
                     state_code = 0x14;
@@ -940,52 +943,39 @@ void *get_lift_target_at_tile(ActorRecord *actor, s16 target_x, s16 target_y) {
 
     x = target_x;
     y = target_y;
-    flags3c = find_floor_item_at_world_position(x, y, actor->ground_height);
-    if (flags3c >= 0) {
-        entry = &dungeon_ground_items[flags3c];
-        created = create_dropped_item_object(actor,
-                                NODE_HEADER(actor)->position,
-                                NODE_HEADER(actor)->sprite,
-                                actor, entry, flags3c);
+    item_index = find_floor_item_at_tile_and_height(x, y, actor->creature.ground_height);
+    if (item_index >= 0) {
+        entry = &dungeon_ground_items[item_index];
+        created = create_carryable_item_object(actor, NODE_HEADER(actor)->position,
+                                             NODE_HEADER(actor)->sprite, actor, entry, item_index);
         if (created == 0) {
             return LIFT_TARGET_NOT_CREATED;
         }
-        /* BYTES: The source actor is stored through the node base (joint trial with the item store). A pointer to the body used here changes the generated code. */
-        ((DroppedObjectMotionBody *)NODE_BODY(created))->source_actor = actor;
+        created->body.source_actor = actor;
         if (actor == *active_source) {
             entry_value = *(s32 *)entry;
-            /* BYTES: The item word is stored through the node base (joint trial with the source actor store). A pointer to the body used here changes the generated code. */
-            ((DroppedObjectMotionBody *)NODE_BODY(created))->item = &held_item_record;
+            created->body.item = &held_item_record;
             *(s32 *)&held_item_record = entry_value;
         }
         entry->kind = 0;
         entry->subtype = 0;
         update_map_cell_flags_with_item_limit(x, y, TILE_HAS_ITEM);
-        result = NODE_BODY(created);
-        /* BYTES: The property flags are read through the node base. A pointer to the body used here changes the generated code. */
-        property_flags = ((DroppedObjectMotionBody *)NODE_BODY(created))->property_flags;
-        /* BYTES: The state flags are read through the node base. A pointer to the body used here changes the generated code. */
-        flags3c = ((DroppedObjectMotionBody *)NODE_BODY(created))->state_flags;
-        property_flags |= 0x80000;
-        flags3c |= 0x2000;
-        /* BYTES: The property flags are rewritten through the node base. A pointer to the body used here changes the generated code. */
-        ((DroppedObjectMotionBody *)NODE_BODY(created))->property_flags = property_flags;
-        /* BYTES: The state flags are rewritten through the node base. A pointer to the body used here changes the generated code. */
-        ((DroppedObjectMotionBody *)NODE_BODY(created))->state_flags = flags3c;
-        return result;
+        created->body.property_flags |= ACTOR_LIFTABLE;
+        created->body.state_flags |= ACTOR_PLAYER_SIDE;
+        return &created->body;
     }
     return 0;
 }
 
 /* Updates the object's coordinates when a target passes the checks and new coordinates are found. */
-s16 update_object_coordinates_if_valid(SpriteFrameState *sprite, ActorRecord *actor) {
+s16 move_actor_off_occupied_tile(SpriteFrameState *sprite, ActorRecord *actor) {
     s16 next_x;
     s16 next_y;
-    void *target;
+    ActorRecord *target;
 
-    target = find_eligible_actor_at_tile_and_height(actor, sprite->tile_x, sprite->tile_y, actor->ground_height);
+    target = find_eligible_actor_at_tile_and_height(actor, sprite->tile_x, sprite->tile_y, actor->creature.ground_height);
     if (target != 0) {
-        if (get_entity_effect_value(target, STATUS_NO_TILE_OCCUPANCY) == 0) {
+        if (get_entity_effect_value(&target->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
             if (find_valid_nearby_position(actor, sprite->tile_x, sprite->tile_y,
                                             &next_x, &next_y) != 0) {
                 sprite->tile_x = next_x;
@@ -1015,16 +1005,6 @@ s16 find_valid_nearby_position(ActorRecord *entry, s16 target_x, s16 target_y, s
     SpriteFrameState *object;
     s32 object_x;
     s32 object_y;
-    u16 *near_dx;
-    u16 *near_dy;
-    u16 *far_dx;
-    u16 *far_dy;
-    s32 near_offset_x;
-    s32 near_offset_y;
-    s32 far_offset_x;
-    s32 far_offset_y;
-    s32 tile_offset_x;
-    s32 tile_offset_y;
     s32 delta_x;
     s32 delta_y;
     s32 tile_distance;
@@ -1036,7 +1016,7 @@ s16 find_valid_nearby_position(ActorRecord *entry, s16 target_x, s16 target_y, s
     s16 attempts;
     s32 center_x;
     s32 center_y;
-    s32 far_x;
+    s32 base_coord; /* the row of the target in the first search, its column in the second */
     s32 far_y;
     s32 wrap_pending;
     s16 wrap_check;
@@ -1046,12 +1026,12 @@ s16 find_valid_nearby_position(ActorRecord *entry, s16 target_x, s16 target_y, s
         actor = entry;
         wrap_pending = 0;
     } else {
-        actor = dungeon_actor_ring_anchor;
+        actor = dungeon_player_actor;
         wrap_pending = 1;
-        entry = NODE_BODY(actor->previous_actor_header);
+        entry = NODE_BODY(actor->creature.previous_actor_header);
     }
     zero_words(occupied, 7);
-    entry = NODE_BODY(entry->next_actor_header);
+    entry = NODE_BODY(entry->creature.next_actor_header);
     while (entry != actor || (wrap_check = wrap_pending) != 0) {
         object = NODE_HEADER(entry)->sprite;
         object_x = object->tile_x;
@@ -1081,7 +1061,7 @@ s16 find_valid_nearby_position(ActorRecord *entry, s16 target_x, s16 target_y, s
             }
         }
 
-        entry = NODE_BODY(entry->next_actor_header);
+        entry = NODE_BODY(entry->creature.next_actor_header);
     }
 
     if (occupied[0] == 0) {
@@ -1090,9 +1070,9 @@ s16 find_valid_nearby_position(ActorRecord *entry, s16 target_x, s16 target_y, s
         if ((is_map_coordinate_out_of_bounds(target_x, target_y) == 0) &&
             (get_offset_map_cell_value_and_flags(target_x - 1, center_y, 0, &tile_flags) != 0) &&
             ((tile_flags & TILE_BLOCKED) == 0) &&
-            ((tile_flags & TILE_HOVER_ONLY) == 0 || (entry->flags1C & ACTOR_HOVERING) != 0) &&
+            ((tile_flags & TILE_HOVER_ONLY) == 0 || (entry->creature.state_flags & ACTOR_HOVERING) != 0) &&
             (sample_terrain_surface_height(tile_center(center_x), tile_center(center_y),
-                           actor->ground_height - HEIGHT_STEP) < TERRAIN_NO_FLOOR)) {
+                           actor->creature.ground_height - HEIGHT_STEP) < TERRAIN_NO_FLOOR)) {
             *out_x = target_x;
             *out_y = target_y;
             return 1;
@@ -1102,26 +1082,21 @@ s16 find_valid_nearby_position(ActorRecord *entry, s16 target_x, s16 target_y, s
     attempts = 0;
     near_x = target_x;
     search_seed = g_dungeon_status.turn_counter;
-    far_x = target_y;
+    base_coord = target_y;
     slot = search_seed & 7;
     do {
         near_dir = slot;
         if (*(occupied + near_dir + 1) == 0) {
-            near_dx = dir_step_x + near_dir;
-            near_dy = dir_step_y + near_dir;
-            if ((near_offset_x = near_dx[0], near_offset_y = near_dy[0],
-                 is_map_coordinate_out_of_bounds(target_x + near_offset_x, target_y + near_offset_y)) == 0 &&
-                get_offset_map_cell_value_and_flags(near_x, far_x, near_dir, &tile_flags) != 0 &&
+            if (is_map_coordinate_out_of_bounds(target_x + dir_step_x[near_dir],
+                                                target_y + dir_step_y[near_dir]) == 0 &&
+                get_offset_map_cell_value_and_flags(near_x, base_coord, near_dir, &tile_flags) != 0 &&
                 (tile_flags & TILE_BLOCKED) == 0 &&
-                ((tile_flags & TILE_HOVER_ONLY) == 0 || (entry->flags1C & ACTOR_HOVERING) != 0) &&
-                sample_terrain_surface_height(tile_center(near_x + (s16)near_dx[0]),
-                    tile_center(far_x + (s16)near_dy[0]),
-                                   actor->ground_height - HEIGHT_STEP) < TERRAIN_NO_FLOOR) {
-                s16 near_result_x, near_result_y;
-                near_result_x = near_dx[0];
-                *out_x = target_x + near_result_x;
-                near_result_y = near_dy[0];
-                *out_y = target_y + near_result_y;
+                ((tile_flags & TILE_HOVER_ONLY) == 0 || (entry->creature.state_flags & ACTOR_HOVERING) != 0) &&
+                sample_terrain_surface_height(tile_center(near_x + dir_step_x[near_dir]),
+                    tile_center(base_coord + dir_step_y[near_dir]),
+                    actor->creature.ground_height - HEIGHT_STEP) < TERRAIN_NO_FLOOR) {
+                *out_x = target_x + dir_step_x[near_dir];
+                *out_y = target_y + dir_step_y[near_dir];
                 return 1;
             }
         }
@@ -1130,28 +1105,22 @@ s16 find_valid_nearby_position(ActorRecord *entry, s16 target_x, s16 target_y, s
     } while (attempts < 8);
 
     attempts = 0;
-    far_x = target_x;
+    base_coord = target_x;
     search_seed = g_dungeon_status.turn_counter;
     far_y = target_y;
-    near_dy = search_seed & 15;
-    slot = near_dy;
+    slot = search_seed & 15;
     do {
         far_dir = slot;
         if (*(occupied + far_dir + 9) == 0) {
-            far_dx = outer_ring_dx + far_dir;
-            far_dy = outer_ring_dy + far_dir;
-
-            if ((far_offset_x = far_dx[0], far_offset_y = far_dy[0],
-                 is_map_coordinate_out_of_bounds(offset_tile(target_x, far_offset_x), offset_tile(target_y, far_offset_y))) == 0 &&
-                (tile_offset_x = far_dx[0], tile_offset_y = far_dy[0],
-                  get_offset_map_cell_value_and_flags(target_x + tile_offset_x - 1, target_y + tile_offset_y, 0, &tile_flags)) != 0 &&
+            if (is_map_coordinate_out_of_bounds(offset_tile(target_x, outer_ring_dx[far_dir]), offset_tile(target_y, outer_ring_dy[far_dir])) == 0 &&
+                get_offset_map_cell_value_and_flags(target_x + outer_ring_dx[far_dir] - 1, target_y + outer_ring_dy[far_dir], 0, &tile_flags) != 0 &&
                 (tile_flags & TILE_BLOCKED) == 0 &&
-                ((tile_flags & TILE_HOVER_ONLY) == 0 || (entry->flags1C & ACTOR_HOVERING) != 0) &&
-                sample_terrain_surface_height(tile_center(far_x + (s16)far_dx[0]),
-                    tile_center(far_y + (s16)far_dy[0]),
-                                   actor->ground_height - HEIGHT_STEP) < TERRAIN_NO_FLOOR) {
-                *out_x = target_x + far_dx[0];
-                *out_y = target_y + far_dy[0];
+                ((tile_flags & TILE_HOVER_ONLY) == 0 || (entry->creature.state_flags & ACTOR_HOVERING) != 0) &&
+                sample_terrain_surface_height(tile_center(base_coord + (s16)outer_ring_dx[far_dir]),
+                    tile_center(far_y + (s16)outer_ring_dy[far_dir]),
+                    actor->creature.ground_height - HEIGHT_STEP) < TERRAIN_NO_FLOOR) {
+                *out_x = target_x + outer_ring_dx[far_dir];
+                *out_y = target_y + outer_ring_dy[far_dir];
                 return 1;
             }
         }

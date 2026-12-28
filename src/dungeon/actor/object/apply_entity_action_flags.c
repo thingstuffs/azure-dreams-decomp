@@ -27,8 +27,9 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/level/tile.h"
 
-/* Applies an action to the object's flags and tile state, then updates the object. */
-void apply_entity_action_flags(ActorRecord *actor, s32 action) {
+/* Applies what a status does at once: its actor flag, a change of tile occupancy or the frog reset, then recalculates
+ * the stats. */
+void apply_actor_status_effect(ActorRecord *actor, s32 action) {
     s32 clear_mask;
     s32 enable_clear_mask;
     s32 set_mask;
@@ -43,35 +44,35 @@ void apply_entity_action_flags(ActorRecord *actor, s32 action) {
 
     switch ((s16)action) {
     case STATUS_SLEEP:
-        actor->flags1C |= ACTOR_ASLEEP;
+        actor->creature.state_flags |= ACTOR_ASLEEP;
         break;
     case STATUS_CONFUSION:
-        actor->flags1C |= ACTOR_CONFUSED;
+        actor->creature.state_flags |= ACTOR_CONFUSED;
         break;
     case STATUS_BLIND:
-        actor->flags1C = ((actor->flags1C & ~ACTOR_PLAYER_AWARE) | ACTOR_BLIND);
+        actor->creature.state_flags = ((actor->creature.state_flags & ~ACTOR_PLAYER_AWARE) | ACTOR_BLIND);
         break;
     case STATUS_PARALYSIS:
-        actor->flags1C |= ACTOR_PARALYZED;
+        actor->creature.state_flags |= ACTOR_PARALYZED;
         break;
     case STATUS_POISON:
-        actor->flags1C |= ACTOR_POISONED;
+        actor->creature.state_flags |= ACTOR_POISONED;
         break;
     case STATUS_MAGIC_BIND:
-        actor->flags1C |= ACTOR_MAGIC_BOUND;
+        actor->creature.state_flags |= ACTOR_MAGIC_BOUND;
         break;
     case STATUS_CURSE:
-        actor->flags1C |= ACTOR_CURSED;
+        actor->creature.state_flags |= ACTOR_CURSED;
         break;
     case STATUS_ANGER:
-        actor->flags1C |= ACTOR_ANGRY;
+        actor->creature.state_flags |= ACTOR_ANGRY;
         break;
     case STATUS_NO_TILE_OCCUPANCY:
         target_sprite = NODE_HEADER(actor)->sprite;
         tile_x = target_sprite->tile_x;
         tile_y = target_sprite->tile_y;
         clear_mask = TILE_OTHER_SIDE_COUNT_MASK;
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             clear_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(tile_x, tile_y, clear_mask);
@@ -81,51 +82,51 @@ void apply_entity_action_flags(ActorRecord *actor, s32 action) {
         tile_x = target_sprite->tile_x;
         tile_y = target_sprite->tile_y;
         enable_clear_mask = TILE_OTHER_SIDE_COUNT_MASK;
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             enable_clear_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(tile_x, tile_y, enable_clear_mask);
-        updated_flags = actor->flags1C | ACTOR_PLAYER_SIDE;
-        actor->flags1C = updated_flags;
+        updated_flags = actor->creature.state_flags | ACTOR_PLAYER_SIDE;
+        actor->creature.state_flags = updated_flags;
         tile_x = target_sprite->tile_x;
         tile_y = target_sprite->tile_y;
         set_mask = TILE_OTHER_SIDE_COUNT_MASK;
         if (updated_flags & ACTOR_PLAYER_SIDE) {
             set_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
-        cycle_map_cell_flags(tile_x, tile_y, set_mask);
+        set_tile_flags_or_count_occupant(tile_x, tile_y, set_mask);
         break;
     case STATUS_BRAINWASH:
         target_sprite = NODE_HEADER(actor)->sprite;
         tile_x = target_sprite->tile_x;
         tile_y = target_sprite->tile_y;
         disable_clear_mask = TILE_OTHER_SIDE_COUNT_MASK;
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             disable_clear_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(tile_x, tile_y, disable_clear_mask);
-        actor->flags1C &= ~ACTOR_PLAYER_SIDE;
+        actor->creature.state_flags &= ~ACTOR_PLAYER_SIDE;
         tile_x = target_sprite->tile_x;
         tile_y = target_sprite->tile_y;
-        set_mask = 0x3000;
-        cycle_map_cell_flags(tile_x, tile_y, set_mask);
+        set_mask = TILE_OTHER_SIDE_COUNT_MASK;
+        set_tile_flags_or_count_occupant(tile_x, tile_y, set_mask);
         break;
     case STATUS_FROG:
         set_packed_2bit_flag(0x2E, 0);
-        if (actor->flags14 & ACTOR_STAND_IN) {
-            begin_actor_flagged_action(actor, NODE_HEADER(actor)->position, NODE_HEADER(actor)->sprite,
+        if (actor->creature.property_flags & ACTOR_STAND_IN) {
+            begin_actor_fade_out(actor, NODE_HEADER(actor)->position, NODE_HEADER(actor)->sprite,
                 actor);
             return;
         }
-        reset_actor_animation_state(actor);
-        if (actor->species != 0) {
+        turn_actor_into_frog(actor);
+        if (actor->creature.species != 0) {
             break;
         }
         restore_player_control_callback(actor, actor);
         update_state = &reference_tile_object;
         update_state->frameTable = actor_default_frames;
         select_record_entry_and_value(update_state,
-            actor_default_frames[VIEW_DIRECTION(actor->facing)], 0);
+            actor_default_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
         reset_index = 3;
         reset_slot = sprite_resource_pointer_slots;
         reset_slot += 3;
@@ -135,5 +136,5 @@ void apply_entity_action_flags(ActorRecord *actor, s32 action) {
             reset_slot -= 1;
         }
     }
-    apply_entity_effects(actor);
+    apply_entity_effects(&actor->creature);
 }

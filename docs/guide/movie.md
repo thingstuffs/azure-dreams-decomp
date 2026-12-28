@@ -2,54 +2,67 @@
 
 [Guide index](README.md) · [Scene loading](engine.md)
 
-Movie work crosses three source locations. Scene-side wrappers request a
-movie; the OVMOVIE game code manages playback and display restoration; the
-movie/playback file implements decoder services. The
-[OVMOVIE row index](../../src/ovmovie/INDEX.md) maps the latter two locations
-to rows in the `OVMOVIE.BIN` container named by the
-[file catalog](../../config/link_graph/files.000.jsonl).
+The game plays seven movies from the disc. The player is a program of its own,
+`OVMOVIE.BIN`; the engine loads it once and the scenes ask it for a movie. The
+[OVMOVIE row index](../../src/ovmovie/INDEX.md) lists its routines.
+
+## The movies
+
+| File | Frames | Size | Dispatch entry | Next entry | Started by |
+| --- | --- | --- | --- | --- | --- |
+| `KONAMI.STR` | 142 | 320x240 | 1 | 30 | the start of the game, when no button is held |
+| `JO001_WS.STR` | 116 | 320x224 | 26 | 3 | town: `play_movie_and_load_town` |
+| `JO002_WS.STR` | 199 | 320x224 | 27 | 3 | town: `play_movie_and_reload_town_files` |
+| `JO003_WS.STR` | 773 | 320x224 | 28, 29 | 3 | town: script call `town_movie3_call` |
+| `LOP2_WS.STR` | 2,233 | 320x224 | 30 | 3 | after the first movie; the title screen when it is left alone |
+| `KONAMI.STR` | 142 | 320x240 | 31 | 32 | no request found |
+| `LOP1_WS.STR` | 1,500 | 320x192 | 32 | 3 | the title screen when it is left alone; town: `setup_town_scene` |
+| `TOP_WS.STR` | 95 | 320x224 | 33 | 17 | dungeon, floor 40 |
+
+All have 15 frames a second, ten sectors a frame, and 24-bit colour. The town
+starts its movies directly and does not use entries 26 to 29: no request for
+these was found in the C sources or in the map-change records. The other `.STR`
+files of the disc hold no picture in this format.
+
+`movie_frame_control` holds the number of the last frame and two flags,
+declared in [`ovmovie.h`](../../include/ovmovie.h): 240 lines instead of 224,
+and a picture that starts at the top line instead of 15 lines lower (16 is asked for, and in
+24-bit colour the offset is cut to a multiple of three).
 
 ## Folder map
 
 | Location | Responsibility and reading entry point |
 | --- | --- |
-| `src/engine/movie/`, `src/engine/scene/` | [`town_movie_exe`](../../src/engine/movie/town_movie_exe.c) records sector/control values; [`play_scene_movie`](../../src/engine/scene/play_scene_movie.c) refreshes dispatch state after playback |
-| `src/ovmovie/game_movie_playback_g01063.c` | [`play_selected_movie_and_restore_display`, `play_movie_frames_with_skip_fade`](../../src/ovmovie/game_movie_playback_g01063.c) and the frame/buffer helpers |
-| `src/ovmovie/modules/` | Only headers remain here (the game-side declarations in [`ovmovie_game.h`](../../src/ovmovie/modules/ovmovie_game.h)); the function bodies are in the merged implementation above |
-| `src/movie/playback/libpress.c` | [`set_movie_decode_mode`, `reset_decoder_and_load_tables`, `request_decoder_output_dma`](../../src/movie/playback/libpress.c): decoder initialization, tables and hardware transfers |
+| `src/engine/movie/`, `src/engine/scene/` | [`town_movie_exe`](../../src/engine/movie/town_movie_exe.c) records sector and control values; [`play_scene_movie`](../../src/engine/scene/play_scene_movie.c) plays the movie of a dispatch entry and goes on to the next |
+| `src/ovmovie/game_movie_playback_g01063.c` | The player: [`play_selected_movie_and_restore_display`, `play_movie_stream`](../../src/ovmovie/game_movie_playback_g01063.c) and their helpers. Types and declarations are in [`movie_player.h`](../../include/ovmovie/movie_player.h) |
+| [`include/sdk/libpress.h`](../../include/sdk/libpress.h) | Sony's decoder library: `DecDCTReset`, `DecDCTin`, `DecDCTout` and `DecDCTvlc`. It is [library code](../evidence/ovmovie_libpress.md) and has no C here |
 
-The merged game file labels its original-file evidence **inferred-weak**;
-that is its stated evidence level, not proof of an original filename.
-[`libpress.c`](../../src/movie/playback/libpress.c) includes its initialized
-tables and hardware register pointers as C source. Movie video/audio assets
-are not supplied by those C files.
+The player's file is called original on weak evidence: its routines stand
+together and share a compiler. The code follows the movie sample of Sony's
+development kit, routine by routine.
 
 ## Follow one playback
 
 [`town_movie_exe`](../../src/engine/movie/town_movie_exe.c) writes
-`movie_frame_control` and `movie_start_sector`, invokes
-`play_selected_movie_and_restore_display`, then reloads dispatch entry zero's
-files. In the
-[game implementation](../../src/ovmovie/game_movie_playback_g01063.c), that
-playback entry adjusts audio/display state, extracts control bits and calls
-`play_movie_frames_with_skip_fade`; afterward it resets streaming callbacks,
-clears display areas and restores draw buffers.
+`movie_frame_control` and `movie_start_sector`, calls
+`play_selected_movie_and_restore_display`, then loads the files of dispatch
+entry zero again. The playback entry stops the sound unless the scene holds its music, clears the screen,
+switches both frame buffers to 24-bit colour and calls `play_movie_stream`;
+afterwards it stops the drive, takes its callbacks away and restores the frame
+buffers.
 
-In the same file, `play_movie_frames_with_skip_fade` initializes frame buffers
-and streaming, requests decoder output, waits for strips and alternates display
-buffers. `movie_skip_requested` uses scene mode and button history; a skip or
-the approaching frame limit starts the volume fade. `decode_next_movie_frame`
-polls for input and changes the active decode buffer; `poll_movie_frame_and_update_dimensions`
-updates frame number, dimensions and rounded strip height from frame metadata.
+`play_movie_stream` starts the decoder and the drive. Then, for each frame:
+`decode_next_movie_frame` takes the next frame of the stream and unpacks its
+run-length data, while the decoder turns the frame before it into pixels.
+The decoder gives the picture in upright slices of 16 pixels;
+`upload_movie_slice` copies each to video memory and asks for the next. Two
+pictures lie one above the other there, one shown and one being filled.
 
-The relevant views are `MovieState`, `MovieBuffer`, `FrameInfo`
-and display/draw environments, declared through
-[`movie_display_setup_g00426.h`](../../include/ovmovie/movie_display_setup_g00426.h)
-and [`movie_frame_playback_g00427.h`](../../include/ovmovie/movie_frame_playback_g00427.h).
-The merged file's
-[`owning header`](../../include/ovmovie/game_movie_playback_g01063.h) includes
-both interfaces. Start at the particular helper's argument type rather than
-treating all movie buffers as one interchangeable layout.
+From twenty frames before the last the sound fades in eight steps, one a frame; the
+picture does not. The movie ends when the sound is gone, at the latest eight frames
+before the last. A button starts such a fade earlier, in ten steps (`movie_skip_requested`): in entries 1,
+30 and 32 any held button, in the others Start, Select or one of the four
+shape buttons, newly pressed. An opened lid ends the movie too.
 
 ## Overlay and stream loading
 
@@ -58,8 +71,8 @@ The type-4 branch of
 calls [`load_movie_overlay_once`](../../src/engine/scene/load_shared_resource_once.c)
 and selects movie sector/control data. The latter queues the shared descriptor
 once and marks it loaded after draining the CD queue. Inside playback,
-`start_movie_cd_stream_and_wait_ready` submits CD command 0x15 and waits for
-stream readiness in the
+`start_movie_cd_read` moves the drive to the first sector and starts the
+stream in the
 [game file](../../src/ovmovie/game_movie_playback_g01063.c).
 
 These branches distinguish preparing the shared resource from starting the

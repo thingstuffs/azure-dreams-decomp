@@ -5,7 +5,7 @@
 #include "sdk/libgte.h"
 #include "slus.h"
 
-/* Updates radial position or sets completion flags based on the object state. */
+/* Moves the effect sprite outward from its origin while it rises, and marks it for removal when its animation ends. */
 void update_radial_motion_or_complete(RandomizedMotionObjectBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 y_offset;

@@ -7,6 +7,6 @@ void apply_input_choice_value(StorageMenuObject *menu) {
 
     entry_index = select_choice_from_input_flags(menu);
     if (entry_index != -1) {
-        write_choice_template_value(menu, entry_index);
+        set_storage_choice_color(menu, entry_index);
     }
 }

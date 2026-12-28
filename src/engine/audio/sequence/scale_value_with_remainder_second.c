@@ -21,7 +21,7 @@ s32 initialize_audio_sequence_tracks(void)
     s32 format;
     s32 mode;
 
-    audio_sequence_timing_word = 0;
+    audio_sequence_active_division = 0;
     audio_sequence_format = SEQUENCE_FORMAT_MIDI;
     offset = 0;
     format = audio_sequence_data_base->bytes[0];
@@ -49,7 +49,7 @@ s32 initialize_audio_sequence_tracks(void)
                     entity->position = offset + 1;
                     entity->tick_step = default_value;
                     entity->tempo = default_value;
-                    seek_sequence_tag_and_schedule_step(entity);
+                    find_track_and_set_bounds(entity);
                     offset = entity->position;
                 }
                 entity->loop_position = entity->position;
@@ -59,7 +59,7 @@ s32 initialize_audio_sequence_tracks(void)
                 entity->using_running_status = 0;
                 entity->track_finished = 0;
                 entity->delay_remainder = 0;
-                if (audio_sequence_timing_word != 0) {
+                if (audio_sequence_active_division != 0) {
                     scale_value_with_remainder(entity);
                 }
                 entity_index++;
@@ -77,21 +77,21 @@ s32 initialize_audio_sequence_tracks(void)
             entity = &audio_sequence_tracks[entity_index];
             entity->position = offset;
             length = header->track_lengths[entity_index];
-            entity->step = length;
+            entity->length = length;
             entity->tick_step = packed_default;
             entity->tempo = packed_default;
             start = entity->position;
             entity->loop_position = start;
-            entity->previous_position = start;
+            entity->track_start_position = start;
             offset += length;
-            entity->next_position = entity->position + entity->step;
+            entity->end_position = entity->position + entity->length;
             entity->delay_ticks = read_base_128_vlq(entity);
             entity->unk_48 = 0;
             entity->running_status = 0;
             entity->using_running_status = 0;
             entity->track_finished = 0;
             entity->delay_remainder = 0;
-            if (audio_sequence_timing_word != 0) {
+            if (audio_sequence_active_division != 0) {
                 scale_value_with_remainder(entity);
             }
             entity_index++;

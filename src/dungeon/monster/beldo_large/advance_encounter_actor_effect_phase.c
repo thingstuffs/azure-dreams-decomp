@@ -17,7 +17,7 @@
 /* Updates the effect phases, particle bursts, movement, and directional sprite. */
 /* Shrinks Beldo while emitting particles, sustains spark bursts, then turns, moves, and hides the
  * encounter sprite. */
-void advance_encounter_actor_effect_phase(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     u16 distance;
     s32 direction;
     s32 count;
@@ -34,9 +34,9 @@ void advance_encounter_actor_effect_phase(ActorRecord *actor, ObjectPosition *po
     u16 table_angle;
     u32 table_index;
 
-    heading = NODE_BODY(beldo_actor_nodes);
+    heading = NODE_BODY(beldo_actor_node);
     for (count = 1; count >= 0; count--) {
-        linked_entity = dungeon_actor_ring_anchor->tail.player.familiars[count];
+        linked_entity = dungeon_player_actor->tail.player.familiars[count];
         if (linked_entity != NULL) {
             linked_object = NODE_HEADER(linked_entity)->sprite;
             linked_object->flags &= ~SPRITE_UPDATED_THIS_FRAME;
@@ -47,7 +47,7 @@ void advance_encounter_actor_effect_phase(ActorRecord *actor, ObjectPosition *po
     case 0:
     {
         s32 shrink_step;
-        heading->facing = get_rounded_facing_and_rounding_flag(
+        heading->creature.facing = get_rounded_facing_and_rounding_flag(
             sprite->tile_x, sprite->tile_y,
             reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
         actor->action_timer++;
@@ -69,7 +69,7 @@ void advance_encounter_actor_effect_phase(ActorRecord *actor, ObjectPosition *po
     case 1:
     {
         s32 burst_step;
-        heading->facing = get_rounded_facing_and_rounding_flag(
+        heading->creature.facing = get_rounded_facing_and_rounding_flag(
             sprite->tile_x, sprite->tile_y,
             reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
         burst_step = -(sprite->scale_y << 6) / 0x1000;
@@ -100,21 +100,21 @@ void advance_encounter_actor_effect_phase(ActorRecord *actor, ObjectPosition *po
     case 4:
         turn_ticks = ++actor->action_timer;
         if ((turn_ticks == 3) || (turn_ticks == 6) || (turn_ticks == 9) || (turn_ticks == 0xC)) {
-            angle = heading->facing;
+            angle = heading->creature.facing;
             turned_angle = angle - ANGLE_STEP;
             angle = turned_angle;
             if (turned_angle < 0)
                 angle += ANGLE_FULL_TURN;
-            heading->facing = angle;
+            heading->creature.facing = angle;
         }
         if (actor->action_timer < 0xE)
             break;
         actor->action_timer = 0;
         table_page = beldo_large_direction_offsets; actor->action_id++;
-        table_angle = heading->facing;
+        table_angle = heading->creature.facing;
         table_index = FACING_DIRECTION(table_angle);
         position->velocity_x.v = table_page[table_index * 2] * 0x30000;
-        table_index = FACING_DIRECTION(heading->facing);
+        table_index = FACING_DIRECTION(heading->creature.facing);
         position->velocity_y.v = table_page[table_index * 2 + 1] * 0x30000;
         break;
     case 5:
@@ -133,16 +133,16 @@ void advance_encounter_actor_effect_phase(ActorRecord *actor, ObjectPosition *po
     default:
         break;
     }
-    if (beldo_actor_nodes != 0) {
+    if (beldo_actor_node != 0) {
         s16 sprite_direction;
         s32 old_direction;
         common_page = g_game_work.view.camera_rotation.parts.viewAngle;
-        direction = NEAREST_DIRECTION((s32)common_page + heading->facing);
+        direction = NEAREST_DIRECTION((s32)common_page + heading->creature.facing);
         old_direction = actor->sprite_direction;
         sprite_direction = direction;
         if (old_direction != sprite_direction) {
             u8 *facing_frames = sprite->frameTable;
-            select_indirect_table_entry(sprite, facing_frames[sprite_direction], sprite->frame_index);
+            set_sprite_group_frame(sprite, facing_frames[sprite_direction], sprite->frame_index);
             actor->sprite_direction = direction;
         }
         advance_sprite_animation_and_textures(sprite);

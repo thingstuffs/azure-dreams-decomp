@@ -44,7 +44,7 @@ s32 create_display_object_series(struct TownObjectRecord *owner, TownSpawnEntry 
     index = count;
     do {
         index -= 1;
-        if (allocate_and_initialize_display_object(owner, spawn_entry, origin, index, &run_callback_until_state_clears, &initialize_directional_object_state) == 0) {
+        if (allocate_and_initialize_display_object(owner, spawn_entry, origin, index, &run_door_part_while_spawn_active, &initialize_mirrored_door_mesh_part) == 0) {
             index += 1;
             break;
         }
@@ -53,7 +53,7 @@ s32 create_display_object_series(struct TownObjectRecord *owner, TownSpawnEntry 
 }
 
 /* Set object and global flags when the state is zero, otherwise invoke the callback. */
-void run_callback_until_state_clears(DoorDisplayBody *door, ObjectPosition *position, struct LitMeshSprite *mesh)
+void run_door_part_while_spawn_active(DoorDisplayBody *door, ObjectPosition *position, struct LitMeshSprite *mesh)
 {
     TownSpawnEntry *spawn_entry;
 
@@ -65,8 +65,9 @@ void run_callback_until_state_clears(DoorDisplayBody *door, ObjectPosition *posi
     door->callback(door, position, mesh);
 }
 
-/* Initialize object state and placement with a direction-dependent offset. */
-void initialize_directional_object_state(DoorDisplayBody *door, ObjectPosition *position, LitMeshSprite *mesh_sprite) {
+/* Set up a door part at its origin: part 0 goes 144 to the plus X side, any other 144 to the minus X side with its
+ * mesh flipped. */
+void initialize_mirrored_door_mesh_part(DoorDisplayBody *door, ObjectPosition *position, LitMeshSprite *mesh_sprite) {
     mesh_sprite->frame_entry = 0;
     mesh_sprite->frame_index = 0;
     mesh_sprite->frame_ticks = 0;
@@ -74,7 +75,7 @@ void initialize_directional_object_state(DoorDisplayBody *door, ObjectPosition *
     position->x.v = door->origin->x.v;
     position->y.v = door->origin->y.v;
     position->z.v = door->origin->z.v;
-    door->callback = &copy_directional_value;
+    door->callback = &turn_door_part_by_signed_owner_heading;
     if (door->part_index == 0) {
         s32 heading;
         heading = 1;
@@ -89,8 +90,8 @@ void initialize_directional_object_state(DoorDisplayBody *door, ObjectPosition *
     mesh_sprite->rotation[2] = 0;
 }
 
-/* Copy the inner value into the output, negated unless the object's flag is set. */
-void copy_directional_value(DoorDisplayBody *door, ObjectPosition *unused_position, struct LitMeshSprite *mesh) {
+/* Turn the door part's mesh by the door's present opening angle, in the opposite direction for part 0. */
+void turn_door_part_by_signed_owner_heading(DoorDisplayBody *door, ObjectPosition *unused_position, struct LitMeshSprite *mesh) {
     TownObjectRecord *owner = door->owner;
 
     if (door->part_index != 0) {
@@ -100,7 +101,8 @@ void copy_directional_value(DoorDisplayBody *door, ObjectPosition *unused_positi
     mesh->rotation[2] = -owner->origin_heading;
 }
 
-/* Forward four inputs to allocate_and_initialize_display_object with two fixed data pointers. */
+/* Creates a display object with the default update (flag_inactive_object_or_run_callback) and setup
+ * (initialize_door_mesh_to_follow_heading). */
 struct ObjectNodeHeader *create_default_display_object(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin, s32 part_index) {
-    return allocate_and_initialize_display_object(owner, spawn_entry, origin, part_index, flag_inactive_object_or_run_callback, initialize_lit_mesh_object_with_phase);
+    return allocate_and_initialize_display_object(owner, spawn_entry, origin, part_index, flag_inactive_object_or_run_callback, initialize_door_mesh_to_follow_heading);
 }

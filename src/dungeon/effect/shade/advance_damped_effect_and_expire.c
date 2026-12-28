@@ -17,15 +17,15 @@ void advance_damped_effect_and_expire(DampedFadeBody *effect, ObjectPosition *mo
     motion->velocity_y.v /= 2;
     motion->velocity_z.v /= 2;
 
-    effect->current.color.red = (effect->base_color.c.r * effect->remaining) /
+    effect->current.c.r = (effect->base_color.c.r * effect->remaining) /
                 effect->total;
-    effect->current.color.green = (effect->base_color.c.g * effect->remaining) /
+    effect->current.c.g = (effect->base_color.c.g * effect->remaining) /
                 effect->total;
-    effect->current.color.blue = (effect->base_color.c.b * effect->remaining) /
+    effect->current.c.b = (effect->base_color.c.b * effect->remaining) /
                 effect->total;
 
     ticks_left = --effect->remaining;
-    effect->output = effect->current.packed;
+    effect->color = effect->current.word;
     if (ticks_left <= 0) {
         NODE_MARK_REMOVE(effect);
     }

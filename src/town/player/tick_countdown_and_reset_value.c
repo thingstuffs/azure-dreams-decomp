@@ -9,11 +9,12 @@
 
 
 
-/* Decrement the countdown, then call initialize_record_with_handler_table and set unk_10 to 0x400 at zero. */
-void tick_countdown_and_reset_value(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Count the player's timer down; when it runs out, call stand_player_and_schedule_mode_dispatch and face a quarter
+ * turn. */
+void face_player_quarter_turn_on_timeout(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     player->timer--;
     if (player->timer <= 0) {
-        initialize_record_with_handler_table(player, position, sprite);
+        stand_player_and_schedule_mode_dispatch(player, position, sprite);
         player->facing = ANGLE_QUARTER_TURN;
     }
 }

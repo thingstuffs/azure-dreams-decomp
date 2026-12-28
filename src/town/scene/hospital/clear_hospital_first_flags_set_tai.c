@@ -3,7 +3,8 @@
 #include "town/scene/flags.h"
 #include "town/player/state.h"
 
-/* Reset two flags, set flag 0xFE4, and set flag 0x680 if flag 0x11FD is active. */
+/* Clear F_hos_first_cheriru and F_hos_first_hush, set Ft_tai; if Fp_cheriru_kangofu is set, set F_sbs16_pad06 and
+ * return 1, else 0. */
 s32 clear_hospital_first_flags_set_tai(void) {
     clear_script_flag_bit(F_hos_first_cheriru);
     clear_script_flag_bit(F_hos_first_hush);

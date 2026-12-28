@@ -14,26 +14,27 @@
 #include "shared/monster_ids.h"
 
 
-/* Process an entity's pending updates and clear its update flags. */
+/* Spends an actor's pending turns without acting: status timers run and some species pay MP. Also clears its pending
+ * action. */
 void update_actor_status_and_mp(ActorRecord *entity) {
     s8 updates_left;
     u8 entity_type;
 
-    entity->movement_queue_state &= PATH_LENGTH_MASK;
+    entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_ACTORS_DUE))) {
-        if (entity->pending_turn_updates != 0) {
+        if (entity->creature.pending_turn_updates != 0) {
             do {
                 if (!(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) {
-                    if (!(entity->flags1C & ACTOR_MP_EMPTY) && ((entity_type = entity->species, ((entity_type
+                    if (!(entity->creature.state_flags & ACTOR_MP_EMPTY) && ((entity_type = entity->creature.species, ((entity_type
                         < MONSTER_SALAMAN) != 0)) || (entity_type == MONSTER_KEWNE_FIRST_VISIT))) {
                         spend_actor_mp(entity, MP_PER_STEP_OR_WAIT);
                     }
                     advance_status_timers(entity);
                 }
-                updates_left = --entity->pending_turn_updates;
+                updates_left = --entity->creature.pending_turn_updates;
             } while (updates_left != 0);
         }
-        entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        entity->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         refresh_actor_proximity_state(entity);
     }
 }

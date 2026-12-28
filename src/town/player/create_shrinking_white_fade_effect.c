@@ -8,17 +8,17 @@
 
 /* Creates a white effect with scale 0x1800 and installs its fade-and-shrink callback. */
 void create_shrinking_white_fade_effect(ObjectPosition *position) {
-    SpriteFrameState *model;
+    LitMeshSprite *mesh;
     ObjectNodeHeader *object;
 
     object = create_town_effect_object(0, position, fade_effect_and_mark_cleanup, 0);
     if (object != NULL) {
-        model = object->sprite;
-        initialize_sprite_defaults(NODE_BODY(object), model, 0x3A1);
-        model->offset_x = 0x1800;
-        model->scale_y = ONE * 3 / 2;
-        model->scale_x = ONE * 3 / 2;
-        model->color.c.r = model->color.c.g = model->color.c.b = 0xFF;
-        model->flags |= SPRITE_SHADE_TEXTURE | SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        mesh = (LitMeshSprite *)object->sprite;
+        initialize_and_register_lit_mesh(NODE_BODY(object), mesh, 0x3A1);
+        mesh->scale[2] = 0x1800;
+        mesh->scale[1] = ONE * 3 / 2;
+        mesh->scale[0] = ONE * 3 / 2;
+        mesh->color.c.r = mesh->color.c.g = mesh->color.c.b = 0xFF;
+        mesh->flags |= SPRITE_SHADE_TEXTURE | SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
     }
 }

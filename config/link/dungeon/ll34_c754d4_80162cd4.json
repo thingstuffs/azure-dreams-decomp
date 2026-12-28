@@ -9,17 +9,15 @@
   "entries": [
     {
       "row": "dungeon/func_80C554D4",
-      "tu": "src/dungeon/actor/set_default_action_after_floor_trap.c",
-      "home": "dungeon/func_800CF1BC",
+      "tu": "src/dungeon/monster/univern/create_anchored_directional_object.c",
+      "home": "dungeon/func_80C18C24",
       "foff": "0xC754D4",
       "vma": "0x80162CD4",
       "size": 56,
       "bindings": {
-        "0x800AB464": "0x800AB464",
-        "0x800D4494": "0x8015EE7C",
-        "0x800D491C": "0x80162CD4"
+        "0x801713A8": "0x8015EE7C"
       },
-      "evidence": "fresh current-home native object, all relocation fields evaluated and exact retail bytes"
+      "evidence": "placement: its instructions are those of dungeon/func_80C18C24 on the disc, and the addresses reached at each instruction give the bindings"
     }
   ],
   "load_evidence": {

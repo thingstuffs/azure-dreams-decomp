@@ -4,7 +4,7 @@
 #include "town/scene/event.h"
 #include "town/player/state.h"
 
-/* Dispatch event 0x402 when the state byte is nonzero. */
+/* If the dispatch state is nonzero, set F_sbs01_pad13 and return 1; else return 0. */
 s32 set_pad13_if_dispatch_started(void) {
     if (town_event_state->dispatchState == 0) {
         return 0;

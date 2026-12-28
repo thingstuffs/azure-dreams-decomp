@@ -18,11 +18,11 @@
  * relative to the camera.
  */
 static __inline__ void set_direction_table(SpriteFrameState *sprite, ActorRecord *actor, u8 *frame_table) {
-    SELECT_VIEW_FRAMES(sprite, frame_table, actor->facing);
+    SELECT_VIEW_FRAMES(sprite, frame_table, actor->creature.facing);
 }
 
 /* Advance the timed dungeon object sequence and update its direction table. */
-void advance_beldo_large_pose_sequence(ActorRecord *body, ObjectPosition *motion,
+void update_beldo_ribbon_volley(ActorRecord *body, ObjectPosition *motion,
                    SpriteFrameState *sprite, ActorRecord *actor) {
     s32 mode_2;
     s16 timer_2;
@@ -31,16 +31,16 @@ void advance_beldo_large_pose_sequence(ActorRecord *body, ObjectPosition *motion
         mode_2 = body->tail.scratch.beldo_large.pose;
         switch (mode_2) {
         case BELDO_FORM_FIRST:
-            set_direction_table(sprite, actor, beldo_large_frame_set_6);
+            set_direction_table(sprite, actor, beldo_initial_form_spell_direction_frames);
             break;
         case BELDO_FORM_UNUSED:
-            set_direction_table(sprite, actor, beldo_large_frame_set_17);
+            set_direction_table(sprite, actor, beldo_variant_form_spell_direction_frames);
             break;
         case BELDO_FORM_SECOND:
-            set_direction_table(sprite, actor, beldo_large_frame_set_18);
+            set_direction_table(sprite, actor, beldo_mid_form_spell_direction_frames);
             break;
         case BELDO_FORM_THIRD:
-            set_direction_table(sprite, actor, beldo_large_frame_set_6 + 0x18);
+            set_direction_table(sprite, actor, beldo_initial_form_spell_direction_frames + 0x18);
             break;
         }
         create_layered_sprite_pulse(motion);
@@ -92,23 +92,23 @@ void advance_beldo_large_pose_sequence(ActorRecord *body, ObjectPosition *motion
         mode = body->tail.scratch.beldo_large.pose;
         switch (mode) {
         case BELDO_FORM_FIRST:
-            if (sprite->frameTable != beldo_large_frame_set_2) {
-                SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_2, actor->facing);
+            if (sprite->frameTable != beldo_initial_form_direction_frames) {
+                SELECT_VIEW_FRAMES(sprite, beldo_initial_form_direction_frames, actor->creature.facing);
             }
             break;
         case BELDO_FORM_UNUSED:
-            if (sprite->frameTable != beldo_large_frame_set_5) {
-                SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_5, actor->facing);
+            if (sprite->frameTable != beldo_variant_form_direction_frames) {
+                SELECT_VIEW_FRAMES(sprite, beldo_variant_form_direction_frames, actor->creature.facing);
             }
             break;
         case BELDO_FORM_SECOND:
-            if (sprite->frameTable != beldo_large_frame_set_1) {
-                SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_1, actor->facing);
+            if (sprite->frameTable != beldo_mid_form_direction_frames) {
+                SELECT_VIEW_FRAMES(sprite, beldo_mid_form_direction_frames, actor->creature.facing);
             }
             break;
         case BELDO_FORM_THIRD:
-            if (sprite->frameTable != beldo_large_frame_set_2 + 0x18) {
-                SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_2 + 0x18, actor->facing);
+            if (sprite->frameTable != beldo_initial_form_direction_frames + 0x18) {
+                SELECT_VIEW_FRAMES(sprite, beldo_initial_form_direction_frames + 0x18, actor->creature.facing);
             }
             break;
         default:
@@ -133,10 +133,10 @@ case0:
         return;
 
     case 6:
-        actor->target_tile_x = actor->target_tile_y = 0;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
         body->action_callback.handler = update_multi_form_actor_control;
         g_dungeon_status.active_actor = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 
         return;
     }

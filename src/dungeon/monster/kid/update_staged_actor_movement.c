@@ -43,7 +43,7 @@ enum KidAttackPhase {
 /* Updates an actor's staged movement, particle effects, and return to its tile. */
 /* Animates a backward leap and forward strike with particle trails, resolves damage, then recenters and
  * spends MP. */
-void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *actor)
+void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *actor)
 {
     s32 particle_x_offset;
     u8 *move_frames;
@@ -74,7 +74,7 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
     KidTrailParticleBody *particle_motion;
     SpriteFrameState *sprite;
 
-    index = FACING_DIRECTION(actor->facing);
+    index = FACING_DIRECTION(actor->creature.facing);
     x_step = dir_step_x[index];
     y_step = dir_step_y[index];
     body->action_timer--;
@@ -112,7 +112,7 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
                 particle_motion->translation.vy = particle_y;
                 particle_motion->translation.vz = motion->z.w.i + 8;
                 particle_motion->rotation.vx = rand();
-                heading_raw = (u16)actor->facing;
+                heading_raw = (u16)actor->creature.facing;
                 particle_motion->phase = 0;
                 particle_motion->trail_parameter = 0;
                 particle_motion->rotation.vz = heading_raw;
@@ -138,20 +138,20 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
         if (flags & SPRITE_OFFSCREEN) {
             body->action_phase = KID_ATTACK_RETURN;
             tile->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, tile, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, tile, actor->creature.facing, 1);
             return;
         }
         if (flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             move_frames = kid_backward_leap_direction_frames;
             tile->frameTable = move_frames;
-            move_angle = g_game_work.view.camera_rotation.parts.viewAngle + actor->facing;
+            move_angle = g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing;
             move_direction = NEAREST_DIRECTION(move_angle);
             select_sprite_entry(tile, move_frames[move_direction], 0);
             motion->velocity_x.v = (-x_step) << 0x12;
             motion->velocity_y.v = (-y_step) << 0x12;
             body->action_state_flags |= ACTION_NO_GRAVITY;
-            actor->flags1C &= ~ACTOR_GROUNDED;
-            actor->flags1C &= ~ACTOR_HOVERING;
+            actor->creature.state_flags &= ~ACTOR_GROUNDED;
+            actor->creature.state_flags &= ~ACTOR_HOVERING;
             body->action_timer = 4;
             motion->velocity_z.v = WORLD_UNITS(-4);
             body->action_phase++;
@@ -195,7 +195,7 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
             motion->velocity_x.v = motion->velocity_y.v = 0;
         }
         if (body->action_timer == 1) {
-            resolve_attack_damage_and_effects(actor, tile, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, tile, actor->creature.facing, 1);
             play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         }
         if (body->action_timer <= 0) {
@@ -227,7 +227,7 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = 0;
-        actor->flags1C |= ACTOR_HOVERING;
+        actor->creature.state_flags |= ACTOR_HOVERING;
         set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
         spend_actor_mp(actor, MP_POINTS(1));
         body->action_callback.handler = update_kid_behavior;
@@ -235,15 +235,15 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
         advance_status_timers(actor);
         motion->velocity_z.v = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
-        actor->flags1C |= ACTOR_GROUNDED;
+        actor->creature.state_flags |= ACTOR_GROUNDED;
         body->tail.scratch.kid.bob_frame = 7;
         idle_frames = kid_alt_direction_frames;
         tile->frameTable = idle_frames;
-        idle_angle = g_game_work.view.camera_rotation.parts.viewAngle + actor->facing;
+        idle_angle = g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing;
         idle_direction = NEAREST_DIRECTION(idle_angle);
         select_sprite_entry(tile, idle_frames[idle_direction], 2);
-        if (actor->pending_turn_updates == 0) {
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        if (actor->creature.pending_turn_updates == 0) {
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         } else {
             actor_update_node_cursor = NODE_HEADER(actor);
         }

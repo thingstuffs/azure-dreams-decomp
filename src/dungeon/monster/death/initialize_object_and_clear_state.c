@@ -4,8 +4,9 @@
 #include "dungeon/actor/motion.h"
 #include "dungeon/monster/death.h"
 
-/* Initialize the object, save its A4 value, and clear its trailing state. */
-void initialize_object_and_clear_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Advances Death's hop and shrink, saves the action height in saved_motion, and clears the height's whole units, the
+ * velocity and the acceleration. */
+void update_death_hop_and_shrink(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 saved_motion;
 
     update_actor_hop_and_shrink(body, position, sprite, actor);

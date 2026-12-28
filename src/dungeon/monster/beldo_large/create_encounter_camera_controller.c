@@ -15,7 +15,8 @@
 
 
 
-/* Creates an object with default coordinates and initializes its rendering state. */
+/* Creates Beldo's camera object, a hidden sprite that starts at the player's position and is run by
+ * update_encounter_camera_focus. */
 void create_encounter_camera_controller(void) {
     ObjectPosition *coords;
     SpriteFrameState *render_state;
@@ -41,7 +42,7 @@ void create_encounter_camera_controller(void) {
         render_flags = render_state->flags;
         beldo_camera_object = object;
         render_state->flags = render_flags | SPRITE_HIDDEN;
-        camera->sprite_source = encounter_object_position_template;
+        camera->sprite_source = encounter_sprite_texture_template;
         render_state->source = &camera->sprite_source;
     }
 }

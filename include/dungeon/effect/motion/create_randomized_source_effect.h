@@ -20,8 +20,6 @@
 #include "sdk/abs.h"
 #include "sdk/rand.h"
 
-/* Advance the motion counter, update status flags, and move the position. */
-
 /* Body of the spell effect that moves to its caster's target, lifts and spins the target and applies the
    attack. The radial and rotating sprites it creates keep it as their parent: they read its timer, travel
    frames, target height and target position, and count their updates in child_updates, which it clears
@@ -35,7 +33,7 @@ typedef struct TargetLiftSpellBody {
     s16 child_updates;
     s16 target_ground_height;
     u16 saved_facing;
-    s16 added_property_flag;
+    s16 added_motion_held;
     ActorRecord *target;
     ObjectPosition *target_position;
     SpriteFrameState *target_sprite;
@@ -50,8 +48,6 @@ typedef struct RandomizedSourceEffectBody {
     s16 radius;
 } RandomizedSourceEffectBody;
 
-/* Allocate and initialize an object with randomized state and data copied from its source. */
-
 /* Updates object motion and timers through movement, waiting, falling, and completion states. */
 typedef struct ScaledRotatingEffectBody {
     TargetLiftSpellBody *parent;
@@ -65,7 +61,7 @@ typedef struct ScaledRotatingEffectBody {
 
 /* Scratch storage for the orientation result and its movement deltas. */
 typedef struct RandomSourceMotionScratch {
-    ObjectPosition destination; /* fallback tile center when there is no target */
+    ObjectPosition destination; /* where it flies when there is no target: on the far edge or corner, in its direction, of the last tile reached */
     SVECTOR movement_delta;
 } RandomSourceMotionScratch;
 
@@ -76,7 +72,7 @@ void D_80024048(void *body, struct ObjectPosition *position, struct SpriteFrameS
 #include "shared/entity.h"
 extern SpritePartCommand scaled_rotating_effect_commands;
 void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
-void *create_randomized_source_effect(TargetLiftSpellBody *parent);
+void *create_random_heading_sprite_at_target(TargetLiftSpellBody *parent);
 void advance_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition *parent_position);
 void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite);

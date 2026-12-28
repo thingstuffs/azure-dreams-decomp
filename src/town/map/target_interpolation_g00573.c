@@ -2,7 +2,8 @@
 #include "town/map/target_interpolation_g00573.h"
 #include "town/map.h"
 
-/* Reset state when the value source changes; otherwise copy its three values. */
+/* Hold the camera on its target; when the target changes, start a nine step move to it with
+ * interpolate_camera_to_target. */
 void follow_camera_target(TownCameraState *camera) {
     ObjectPosition *values;
 
@@ -22,7 +23,8 @@ void follow_camera_target(TownCameraState *camera) {
     camera->position.z = camera->target->z.v;
 }
 
-/* Restart interpolation when the target changes, otherwise advance toward its position. */
+/* Move the camera toward its target over the remaining steps, then go back to follow_camera_target; a new target is
+ * snapped to at once. */
 void interpolate_camera_to_target(TownCameraState *camera) {
     ObjectPosition *target;
 

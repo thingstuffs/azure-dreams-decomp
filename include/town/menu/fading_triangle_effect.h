@@ -13,7 +13,7 @@ typedef struct FadingTriangleEffectBody {
     /* 0x0A */ u16 phase_x_offset;
     /* 0x0C */ u16 phase_y_offset;
     /* 0x0E */ u8 pad_0E[2];
-    /* 0x10 */ s32 triangle_width;
+    /* 0x10 */ s32 triangle_length;
     /* 0x14 */ FlickeringTriangleSpawner *parameters;
 } FadingTriangleEffectBody;
 

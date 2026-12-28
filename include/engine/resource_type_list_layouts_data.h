@@ -8,7 +8,7 @@
 /* How the geometry of one map kind is loaded and laid out: the disc command, the number of packed chunks, the
  * number of face lists, and where the parts begin, in words from the start of the unpacked block. */
 typedef struct ResourceTypeListLayout {
-    CdReadCommand *data;
+    CdReadCommand *read_command;
     u16 packed_chunk_count;
     u16 face_list_count; /* their addresses are relative to the block until relocate_resource_type_lists adds it */
     u16 cell_faces_word; /* the four offsets lead to the members of MapGrid with the same names */

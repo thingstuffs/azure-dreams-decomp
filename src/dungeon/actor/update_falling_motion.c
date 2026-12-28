@@ -34,7 +34,7 @@ void update_falling_motion(TownObjectRecord *owner, MovingCollider *actor, Objec
     if (motion->z.w.i >= ground_height_s32) {
         stop_at_max_z(actor, motion, ground_height_s32);
         owner->state_handlers[MOVABLE_LANDED](owner, actor, motion, sprite);
-    } else if (actor->pending_flags[1] != 0) {
+    } else if (actor->contact_counts[1] != 0) {
         motion->velocity_x.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_z.v = 0;
@@ -44,7 +44,7 @@ void update_falling_motion(TownObjectRecord *owner, MovingCollider *actor, Objec
         owner->state_callback == actor_surface_callback_address) {
         s32 tile_type;
 
-        tile_type = check_masked_value_in_current_range(read_map_cell_at_world_position(
+        tile_type = get_cell_height_limit_group(read_map_cell_at_world_position(
             motion->x.w.i, motion->y.w.i));
         if (tile_type != 0) {
             s16 height = motion->z.w.i;

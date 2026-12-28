@@ -10,8 +10,9 @@
 
 
 
-/* Initialize the object state, motion, behavior data, and counter. */
-void initialize_randomized_object_action(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite) {
+/* Start running: accelerate toward the input angle, select run frames, set the running action and a timer of 12 or
+ * 13. */
+void start_player_run_with_random_timer(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite) {
     player->step_sound_timer = 6;
     store_input_angle(player);
     accelerate_toward_input_angle(motion);

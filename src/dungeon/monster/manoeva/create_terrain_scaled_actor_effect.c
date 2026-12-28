@@ -9,8 +9,6 @@
 #include "dungeon/effect.h"
 
 
-   /* ((S_80174B90_6 *)arg0)->unk_08 in create_terrain_scaled_actor_effect */
-
 
 
 
@@ -42,7 +40,7 @@ void create_terrain_scaled_actor_effect(ObjectNodeHeader *source, s16 *facing, u
         effect->position->z.w.i =
             source->position->z.w.i;
         select_sprite_entry(render_data, 0x46, 0);
-        register_node(effect, process_linked_states_mode_zero);
+        register_node(effect, draw_linked_sprites_with_zero_depth_adjustment);
         effect_state->owner_facing = facing;
         effect_state->owner_action = action;
         effect_state->owner_action_flags = flags;

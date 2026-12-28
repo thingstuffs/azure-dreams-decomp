@@ -7,7 +7,7 @@
 #include "town/scene/paired_scene_data.h"
 
 
-/* Call process_history_entries_by_mode, then set the global pointer and base-derived value. */
+/* Process the history entries, activate the third object sets and point scene_progress_event_entry at event entry 1. */
 void process_history_and_bind_pointers(void) {
     TownResourceContext *base;
 

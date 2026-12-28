@@ -8,7 +8,7 @@
 
 
 
-/* Call update_actor_hop_and_shrink and clear the state field at offset 0xA2. */
+/* Run the shared hop and shrink update, then clear action_work.parts.high, a stored height offset. */
 void update_hovering_monster_recall(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     update_actor_hop_and_shrink(body, position, sprite, actor);
     body->action_work.parts.high = 0;

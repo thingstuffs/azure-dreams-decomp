@@ -575,7 +575,7 @@ def land(args, root, patches, steps, log_dir, head):
     accounting(root, step)
     tests = ['tools.tests.test_mkbuild', 'tools.tests.test_land_make', 'tools.tests.test_make_negative',
              'tools.tests.test_compile_inputs', 'tools.build.tests.test_object_cache',
-             'tools.tests.test_recipe_cache', 'tools.lint.test_closure_detect', 'tools.lint.test_closure',
+             'tools.tests.test_recipe_cache', 'tools.tests.test_configure_reads', 'tools.lint.test_closure_detect', 'tools.lint.test_closure',
              'tools.lint.test_closure_bootstrap', 'tools.lint.test_closure_v5', 'tools.lint.test_closure_v6',
              'tools.lint.test_closure_asm'] + args.test_module
     env = dict(os.environ, PYTHONPATH=os.pathsep.join(str(root/d) for d in ('tools', 'tools/tests', '.')),

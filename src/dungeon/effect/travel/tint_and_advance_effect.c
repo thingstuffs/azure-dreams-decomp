@@ -39,46 +39,43 @@ void (*const dungeon_18a0800_entry)(TrackingEffect *, ObjectPosition *, SpriteFr
 
 
 
-/* Updates a moving effect through initialization, target tracking, fading, and cleanup. */
+/* Runs the Fire Mirror spell: an accelerating shot that tries to give the status after its hit effect at the target,
+ * or fades out on a miss. */
 void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, SpriteFrameState *part)
 {
     ActorRecord *owner;
     ObjectNodeHeader *owner_base;
     ObjectPosition *owner_motion;
-    void *target;
-    s32 state;
+    ActorRecord *target;
     s32 direction_step;
     s32 height_result;
-    u32 height_offset;
-    u32 target_height;
     s32 velocity;
     s32 position;
     s32 over_limit;
     s32 z_pos;
     s32 z_delta;
-    s32 coord;
+    u8 tile_x;
+    s16 steps_left;
+    u8 tile_y;
     ActorRecord *spawn_target;
     s32 cell_center_x;
     u32 red;
     u32 green;
     u32 blue;
-    u32 color;
     SVECTOR attach_offset;
     GpuRectBuffer texture_init;
     s32 next_x_velocity;
     s32 next_y_velocity;
 
     owner = self->spell.caster;
-    state = self->spell.phase;
     owner_base = NODE_HEADER(owner);
     owner_motion = owner_base->position;
-    switch (state) {
+    switch (self->spell.phase) {
     case BLOCKABLE_SPELL_BEGIN:
-        color = COLOR_NEUTRAL;
-        part->color.word = color;
+        part->color.word = COLOR_NEUTRAL;
         part->scale_x = part->scale_y = ONE / 2;
         part->source = condition_projectile_sprite_source;
-        self->direction = FACING_DIRECTION(owner->facing);
+        self->direction = FACING_DIRECTION(owner->creature.facing);
         texture_init.words[0] = RECT_WORD(0x340, 0x100);
         texture_init.words[1] = RECT_WORD(0x20, 0x20);
         draw_textured_ellipse(condition_projectile_ellipse_parameters, &texture_init, 1, 0);
@@ -112,7 +109,7 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
             self->flags |= 4;
         }
 
-        if (owner->target != 0) {
+        if (owner->creature.target != 0) {
             s16 x_step_direction;
             s32 owner_coord;
             s32 tile_distance;
@@ -122,16 +119,13 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
             u8 target_type;
             u8 *height_table;
             u8 tile_coord;
-            target_position = NODE_HEADER(owner->target)->position;
+            target_position = NODE_HEADER(owner->creature.target)->position;
             self->target_x = target_position->x.w.i;
             self->target_y = target_position->y.w.i;
             height_table = entity_height_offsets;
-            target_actor = owner->target;
-            target_type = target_actor->species;
-            height_offset = height_table[target_type];
-            height_offset += 0x20;
-            target_height = (u16)target_position->z.w.i;
-            self->target_z = target_height - height_offset;
+            target_actor = owner->creature.target;
+            target_type = target_actor->creature.species;
+            self->target_z = target_position->z.w.i - (height_table[target_type] + 0x20);
 
             x_step_direction = self->direction;
             owner_sprite = NODE_HEADER(owner)->sprite;
@@ -141,10 +135,10 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
             tile_coord = owner_sprite->tile_y + dir_step_y[self->direction];
             self->current_tile.tile.y = tile_coord;
             self->previous_tile.tile.y = tile_coord;
-            owner_coord = owner->target_tile_x;
+            owner_coord = owner->creature.target_tile_x;
             z_pos = owner_sprite->tile_x;
             if (owner_coord == z_pos) {
-                owner_coord = owner->target_tile_y;
+                owner_coord = owner->creature.target_tile_y;
                 z_pos = owner_sprite->tile_y;
                 tile_distance = owner_coord - z_pos;
             } else {
@@ -158,13 +152,14 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
             self->tiles_left = 8;
             self->target_x = motion->x.w.i;
             self->target_y = motion->y.w.i;
-            self->target_z = owner->ground_height - 0x50;
+            self->target_z = owner->creature.ground_height - 0x50;
         }
         direction_step = dir_step_x[self->direction];
         motion->velocity_x.w.i = direction_step << 3;
         direction_step = dir_step_y[self->direction];
         motion->velocity_y.w.i = direction_step << 3;
-        self->unk_1C = 0; self->spell.phase++;
+        self->unk_1C = 0;
+        self->spell.phase++;
         break;
 
     case BLOCKABLE_SPELL_TRAVEL:
@@ -211,26 +206,25 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
         z_delta >>= 3;
         z_pos += z_delta;
         motion->z.v = z_pos;
-        create_effect_from_endpoints(motion, part);
+        create_fading_trail_segment(motion, part);
 
-        coord = motion->x.w.i / TILE_SIZE;
-        self->current_tile.tile.x = coord;
+        self->current_tile.tile.x = motion->x.w.i / TILE_SIZE;
         self->current_tile.tile.y = motion->y.w.i / TILE_SIZE;
         if (self->previous_tile.packed == self->current_tile.packed) {
             break;
         }
 
-        if (owner->target != 0) {
+        if (owner->creature.target != 0) {
             if (self->sound_played == 0) {
                 if (get_byte_coordinate_chebyshev_distance((u8)self->current_tile.tile.x, (u8)self->current_tile.tile.y,
-                                     (u8)owner->target_tile_x, (u8)owner->target_tile_y) < 5) {
+                                     (u8)owner->creature.target_tile_x, (u8)owner->creature.target_tile_y) < 5) {
                     self->sound_played = 1;
                     play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 }
             }
         }
-        if (owner->target != 0 &&
-            owner->target_tile_x == self->current_tile.tile.x && owner->target_tile_y == self->current_tile.tile.y) {
+        if (owner->creature.target != 0 &&
+            owner->creature.target_tile_x == self->current_tile.tile.x && owner->creature.target_tile_y == self->current_tile.tile.y) {
             motion->x.w.i = self->target_x;
             motion->y.w.i = self->target_y;
             motion->z.w.i = self->target_z;
@@ -238,17 +232,14 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
             break;
         }
 
-        coord = (u8)self->current_tile.tile.x;
-        z_pos = self->tiles_left;
-        z_pos -= 1;
-        target = (u8)self->current_tile.tile.y;
-        self->tiles_left = z_pos;
-        z_pos <<= 16;
-        self->previous_tile.tile.x = coord;
-        self->previous_tile.tile.y = target;
-        if (z_pos != 0) {
-            cell_center_x = ((self->current_tile.tile.x << 6) + 0x20) & 0xFFE0;
-            height_result = check_left_tile_and_center_height(cell_center_x,
+        tile_x = self->current_tile.tile.x;
+        tile_y = self->current_tile.tile.y;
+        steps_left = --self->tiles_left;
+        self->previous_tile.tile.x = tile_x;
+        self->previous_tile.tile.y = tile_y;
+        if (steps_left != 0) {
+            cell_center_x = tile_center(self->current_tile.tile.x) & 0xFFE0;
+            height_result = is_position_blocked_or_without_floor(cell_center_x,
                 tile_center(self->current_tile.tile.y),
                 motion->z.w.i);
             if (height_result == 0) {
@@ -259,8 +250,8 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
         break;
 
     case BLOCKABLE_SPELL_IMPACT:
-        spawn_target = owner->target;
-        self->child = create_brightening_follower(self, motion, spawn_target->ground_height, spawn_target);
+        spawn_target = owner->creature.target;
+        self->child = create_target_tint_and_spark_emitter(self, motion, spawn_target->creature.ground_height, spawn_target);
         if (self->child == 0) {
             break;
         }
@@ -272,9 +263,9 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
         if ((self->child->flags & NODE_REMOVE) == 0) {
             break;
         }
-        target = owner->target;
+        target = owner->creature.target;
         if (target != 0) {
-            apply_indexed_effect_condition(target, self->spell.variant, owner);
+            try_apply_fire_mirror_status(target, self->spell.variant, owner);
         }
         self->spell.phase = BLOCKABLE_SPELL_END;
         break;
@@ -294,7 +285,7 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
         part->color.c.r = red - (red >> 1);
         part->color.c.g = green - (green >> 1);
         part->color.c.b = blue - (blue >> 1);
-        create_effect_from_endpoints(motion, part);
+        create_fading_trail_segment(motion, part);
         if (part->color.c.r >= 2) {
             break;
         }
@@ -312,8 +303,8 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
 
 
 
-/* Tint the object red, restore its color, and advance its motion. */
-void tint_effect_and_advance_motion(BrighteningFollowerEffectBody *effect, ObjectPosition *motion) {
+/* Tints the target red and back while an effect rises from it throwing sparks, then removes the effect. */
+void tint_target_red_and_emit_sparks(BrighteningFollowerEffectBody *effect, ObjectPosition *motion) {
     ActorRecord *object;
     SpriteFrameState *sprite;
 
@@ -322,7 +313,7 @@ void tint_effect_and_advance_motion(BrighteningFollowerEffectBody *effect, Objec
     switch (effect->state) {
     case 0:
         object = effect->target;
-        object->flags1C |= ACTOR_NO_STATUS_TINT;
+        object->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         effect->state++;
 
     /* fallthrough */
@@ -344,7 +335,7 @@ void tint_effect_and_advance_motion(BrighteningFollowerEffectBody *effect, Objec
             sprite->color.c.b = 0x40;
         }
 
-        if (tint_effect_phase_counts < 14) {
+        if (tint_effect_live_count < 14) {
             effect->state++;
         }
         break;
@@ -366,8 +357,8 @@ void tint_effect_and_advance_motion(BrighteningFollowerEffectBody *effect, Objec
             sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         }
 
-        if (tint_effect_phase_counts == 0) {
-            effect->target->flags1C &= ~ACTOR_NO_STATUS_TINT;
+        if (tint_effect_live_count == 0) {
+            effect->target->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;
             NODE_MARK_REMOVE(effect);
         }
         break;
@@ -376,11 +367,11 @@ void tint_effect_and_advance_motion(BrighteningFollowerEffectBody *effect, Objec
     motion->z.v += motion->velocity_z.v;
     motion->velocity_z.v += WORLD_UNITS(-8);
     create_spark_burst_effect(motion);
-    effect->particle_count++;
+    effect->burst_count++;
 }
 
-/* Creates an object, copies three values into its data, and initializes it. */
-void *create_brightening_follower(TrackingEffect *parent, ObjectPosition *origin, s16 setup_value, ActorRecord *target) {
+/* Creates the follower that tints the target and spawns a ring of effects around the origin. Returns it, or NULL. */
+void *create_target_tint_and_spark_emitter(TrackingEffect *parent, ObjectPosition *origin, s16 setup_value, ActorRecord *target) {
     ObjectPosition *target_values;
     ObjectNodeHeader *object;
     BrighteningFollowerEffectBody *body;
@@ -388,7 +379,7 @@ void *create_brightening_follower(TrackingEffect *parent, ObjectPosition *origin
     object = allocate_list_node(NODE_SPRITE, &NODE_HEADER(parent)->next);
     if (object != NULL) {
         target_values = object->position;
-        object->update_callback = tint_effect_and_advance_motion;
+        object->update_callback = tint_target_red_and_emit_sparks;
         target_values->x.w.i = origin->x.w.i;
         target_values->y.w.i = origin->y.w.i;
         target_values->z.w.i = origin->z.w.i;
@@ -399,7 +390,7 @@ void *create_brightening_follower(TrackingEffect *parent, ObjectPosition *origin
     return object;
 }
 
-/* Advances counters and conditionally processes the target, propagating its status flag. */
+/* Steps a spark's animation every second update and removes the spark when the animation ends. */
 void advance_sprite_every_other_tick(SparkBurstEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     u16 ticks = effect->animation_ticks;
@@ -447,7 +438,7 @@ void *create_spark_burst_effect(ObjectPosition *source_coords)
 }
 
 /* Advance an effect through its delay, motion, brightness changes, and periodic emissions. */
-void advance_rising_fading_emitter(RisingFadingEmitterBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void advance_falling_fading_emitter(RisingFadingEmitterBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 state;
     s32 wave_value;
     s16 frame_count;
@@ -469,7 +460,7 @@ void advance_rising_fading_emitter(RisingFadingEmitterBody *effect, ObjectPositi
     } else {
         sprite->color.word += 0xFFFBFBFC;
         if (sprite->color.c.r < 4) {
-            tint_effect_phase_counts--;
+            tint_effect_live_count--;
             /* BYTES: the two marks form one statement; written apart, the counter update is moved between them. */
             do {
                 NODE_HEADER(effect)->flags |= NODE_REMOVE;
@@ -489,9 +480,9 @@ void advance_rising_fading_emitter(RisingFadingEmitterBody *effect, ObjectPositi
         sprite->color.word = 0x404040;
     advance_sprite_animation_and_textures(sprite);
     if (!(effect->frame_count & 0x1F))
-        create_tinted_travel_sprite(motion, effect->height_limit, effect->effect_value);
+        create_tinted_travel_sprite(motion, effect->height_limit, effect->direction_index);
     if (!(effect->frame_count & 3))
-        create_spark_effect(motion, (effect->effect_value << 24) >> 16, 0x10, 0);
+        create_spark_effect(motion, (effect->direction_index << 24) >> 16, 0x10, 0);
 }
 
 
@@ -507,7 +498,7 @@ void *spawn_ring_effects(ObjectPosition *source_pos, s16 effect_param) {
     for (effect_index = 0; effect_index < 0x10; effect_index++) {
         effect = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
         if (effect != NULL) {
-            effect->update_callback = advance_rising_fading_emitter;
+            effect->update_callback = advance_falling_fading_emitter;
             register_node(effect, draw_linked_sprites_clipped);
             angle = effect_index << 8;
             position = effect->position;
@@ -522,10 +513,10 @@ void *spawn_ring_effects(ObjectPosition *source_pos, s16 effect_param) {
             body = NODE_BODY(effect);
             component->angle_x = ANGLE_QUARTER_TURN;
             component->angle_y = angle - 0x400;
-            body->effect_value = effect_index;
+            body->direction_index = effect_index;
             body->height_limit = effect_param;
             body->initial_delay = effect_index * 2;
-            tint_effect_phase_counts++;
+            tint_effect_live_count++;
         }
     }
     return effect;
@@ -545,7 +536,7 @@ void move_and_fade_effect(TravelSpriteEffectBody *effect, ObjectPosition *positi
     brightness = visual_data->color.c.b - 2;
     visual_data->color.c.r = visual_data->color.c.g = visual_data->color.c.b = brightness;
     if (brightness < 0x20) {
-        tint_effect_phase_counts--;
+        tint_effect_live_count--;
         /* BYTES: the two marks form one statement; written apart, the counter update is moved between them. */
         do {
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
@@ -557,7 +548,7 @@ void move_and_fade_effect(TravelSpriteEffectBody *effect, ObjectPosition *positi
     visual_data->scale_x += 8;
 }
 
-/* Creates a render object at the supplied position and initializes its effect state. */
+/* Creates a tall, thin translucent sprite at a position, turned by its index, that moves and fades. */
 void *create_tinted_travel_sprite(ObjectPosition *source_pos, s16 effect_param, s16 size)
 {
     s32 signed_size;
@@ -587,12 +578,13 @@ void *create_tinted_travel_sprite(ObjectPosition *source_pos, s16 effect_param, 
         effect_state->direction_index = size;
         effect_state->height_limit = effect_param;
         effect_state->double_direction_index = signed_size * 2;
-        tint_effect_phase_counts++;
+        tint_effect_live_count++;
     }
     return object;
 }
 
-/* Updates effect motion and marks it inactive when its lifetime or owner expires. */
+/* Moves a spark along its heading while it is above the floor, and removes it when its steps run out or it goes off
+ * screen. */
 void update_spark_effect(JitteredSparkEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     s32 y_step;
@@ -697,7 +689,8 @@ s32 queue_projected_point_primitives(JitteredSparkEffectBody *node_data, ObjectP
     }
 }
 
-/* Allocates a node, copies or jitters its source values, and initializes its fields. */
+/* Creates a spark at origin with the given heading and step count. In mode 0 it is scattered by up to 16 units and
+ * placed 80 units higher. */
 void create_spark_effect(ObjectPosition *origin, s16 field_1a, s16 field_1c, s16 spawn_mode) {
     ObjectNodeHeader *node;
 
@@ -756,8 +749,8 @@ void fade_effect_color_below_eight(void *effect, ObjectPosition *unused_position
 }
 
 
-/* Creates an object with initial values, endpoint differences, and copied settings. */
-void *create_effect_from_endpoints(ObjectPosition *endpoints, SpriteFrameState *source_sprite) {
+/* Leaves a fading trail segment behind a projectile, one velocity step long, with the look of the source sprite. */
+void *create_fading_trail_segment(ObjectPosition *endpoints, SpriteFrameState *source_sprite) {
     ObjectPosition *transition;
     ObjectNodeHeader *object;
     SpriteFrameState *object_settings;
@@ -784,9 +777,10 @@ void *create_effect_from_endpoints(ObjectPosition *endpoints, SpriteFrameState *
 }
 
 
-/* Unless the target's own effect triggers, sets one status slot to a value from packedValue and shows dungeon_wind_reflect_gained_tail_message. */
-void apply_indexed_effect_condition(ActorRecord *target, u8 packedValue, ActorRecord *owner_context) {
-    if (try_trigger_target_record_effect(target, ACTOR_ELEMENT_FIRE, owner_context) == 0) {
+/* Unless a mirror or shield of the target catches the spell, tries to give the target a Fire Mirror for 2 plus a
+ * quarter of packedValue, with a message. */
+void try_apply_fire_mirror_status(ActorRecord *target, u8 packedValue, ActorRecord *owner_context) {
+    if (try_reflect_spell_with_mirror(target, ACTOR_ELEMENT_FIRE, owner_context) == 0) {
         s32 valueGroupIndex = packedValue >> 2;
         valueGroupIndex += 2;
         /*
@@ -796,7 +790,7 @@ void apply_indexed_effect_condition(ActorRecord *target, u8 packedValue, ActorRe
          * try_apply_confusion_status uses the nonnegative success test.
          */
         if ((set_or_clear_actor_status_slot(target, STATUS_FIRE_MIRROR, valueGroupIndex) << 16) != 0) {
-            adjust_source_value_and_finalize(target, dungeon_wind_reflect_gained_tail_message);
+            display_message_after_actor_name(target, dungeon_wind_reflect_gained_tail_message);
         }
     }
 }

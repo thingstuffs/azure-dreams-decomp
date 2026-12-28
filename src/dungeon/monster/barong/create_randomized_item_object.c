@@ -9,7 +9,8 @@
 #include "dungeon/data.h"
 #include "dungeon/level/movement_limits.h"
 
-/* Creates a dungeon entity with the supplied position, direction, and object data. */
+/* Tosses a random replacement for the item that Barong carries along its facing, from 32 units above it; Barong no
+ * longer carries an item. */
 void create_randomized_item_object(ActorRecord *body, ObjectPosition *source_pos, SpriteFrameState *unused_sprite,
                    ActorRecord *actor)
 {
@@ -33,31 +34,31 @@ void create_randomized_item_object(ActorRecord *body, ObjectPosition *source_pos
     render->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
     work = NODE_BODY(entity);
     work->owner = body;
-    work->item = actor->carried_item;
+    work->item = actor->creature.carried_item;
     select_random_replacement_item(&work->item, actor);
-    actor->carried_item.subtype = 0;
-    actor->carried_item.kind = 0;
+    actor->creature.carried_item.subtype = 0;
+    actor->creature.carried_item.kind = 0;
 
     position = entity->position;
     position->x.w.i = source_pos->x.w.i;
     position->y.w.i = source_pos->y.w.i;
     position->z.w.i = source_pos->z.w.i - 0x20;
 
-    work->velocity_x = barong_direction_vectors[FACING_DIRECTION(actor->facing)].x << 18;
-    work->velocity_y = barong_direction_vectors[FACING_DIRECTION(actor->facing)].y << 18;
+    work->velocity_x = barong_direction_vectors[FACING_DIRECTION(actor->creature.facing)].x << 18;
+    work->velocity_y = barong_direction_vectors[FACING_DIRECTION(actor->creature.facing)].y << 18;
     work->velocity_z = -0x80000;
     work->acceleration_z = 0x14900;
-    work->direction = FACING_DIRECTION(actor->facing);
+    work->direction = FACING_DIRECTION(actor->creature.facing);
 
     render = entity->sprite;
     render->scale_x = render->scale_y = ONE;
-    render->depth_bias = barong_direction_vectors[FACING_DIRECTION(actor->facing)].y * 6;
+    render->depth_bias = barong_direction_vectors[FACING_DIRECTION(actor->creature.facing)].y * 6;
 
     body->action_work.parts.high = 0x4D;
     work->cell_x = source_pos->x.w.i / TILE_SIZE;
     work->cell_y = source_pos->y.w.i / TILE_SIZE;
 
-    results = item_display_icon_words;
+    results = display_icon_commands;
     item_category_table = item_category_groups;
     render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
 

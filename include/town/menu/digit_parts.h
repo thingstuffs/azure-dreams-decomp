@@ -4,6 +4,6 @@
 #include "common.h"
 #include "town/shop/storage_page.h"
 
-void set_item_menu_entry_coordinates_variant(AlternateStorageOwner *object);
+void position_alternate_storage_cursors(AlternateStorageOwner *object);
 
 #endif

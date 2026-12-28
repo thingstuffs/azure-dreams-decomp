@@ -23,7 +23,7 @@ static s32 message_command_start_index = 0;
    */
 
 /* Registers the text or its fallback in the next slot and advances the slot counter. */
-void register_message_command_object(const char *text)
+void append_message_text_pointer(const char *text)
 {
     const char *registered_ptr = text;
     if (registered_ptr == 0) {
@@ -62,7 +62,7 @@ void submit_script_with_registered_context(const char *text)
     entry_value = buffer_value;
     script_message_command_words[write_index] = entry_value;
     message_command_write_index = header_index + 1;
-    register_message_command_object(text);
+    append_message_text_pointer(text);
 
     buffer_value = message_command_write_index;
     write_index = buffer_value;
@@ -87,12 +87,12 @@ void clear_win_sw0_resident_bit(void) {
 }
 
 /* Build and submit a command buffer using the supplied data. */
-void build_object_registration_script(const char *text)
+void show_message_and_wait_button(const char *text)
 {
     message_command_write_index &= 0xF;
     message_command_start_index = message_command_write_index;
     script_message_command_words[message_command_write_index++] = SCRIPT_BYTES(SCRIPT_OP_NOP_07, SCRIPT_OP_NOP_07, SCRIPT_OP_CLEAR_TEXT_WINDOW, SCRIPT_OP_CALL);
-    register_message_command_object(text);
+    append_message_text_pointer(text);
     script_message_command_words[message_command_write_index++] =
         SCRIPT_BYTES(SCRIPT_OP_WAIT_BUTTON, SCRIPT_OP_SET_FLAG, sn_win_sw0, 0);
     script_message_command_words[message_command_write_index++] = SCRIPT_OP_END_MESSAGE;
@@ -100,7 +100,7 @@ void build_object_registration_script(const char *text)
 }
 
 /* Shows a message with a choice of two answers; an answer sets sn_win_sw1 or sn_win_sw2. */
-void dispatch_control_coded_message(char *message)
+void dispatch_two_choice_message(char *message)
 {
     char *cursor;
     u32 address;
@@ -135,7 +135,7 @@ void dispatch_control_coded_message(char *message)
 }
 
 /* Builds and dispatches a control-coded string, then resets its referenced words. */
-void dispatch_control_string_with_suffix(const char *text)
+void dispatch_two_choice_message_with_suffix(const char *text)
 {
     u8 *buffer;
     char *cursor;
@@ -207,5 +207,5 @@ void enqueue_script_message_command(void)
     *slot = 1;
     message_command_write_index = slot_index + 1;
     set_script_record_buffer(slot);
-    flag_script_list_nonempty();
+    request_script_reset_if_objects_present();
 }

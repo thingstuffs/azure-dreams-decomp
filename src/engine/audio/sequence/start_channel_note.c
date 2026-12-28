@@ -228,7 +228,9 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                     sample_offset += *sample_sizes;
                     sample_sizes++;
                 }
-                audio_voice_request.mask = 0x601EF;
+                audio_voice_request.mask = SPU_VOICE_VOLL | SPU_VOICE_VOLR | SPU_VOICE_VOLMODEL | SPU_VOICE_VOLMODER |
+                    SPU_VOICE_NOTE | SPU_VOICE_SAMPLE_NOTE | SPU_VOICE_WDSA | SPU_VOICE_ADSR_AMODE |
+                    SPU_VOICE_ADSR_ADSR1 | SPU_VOICE_ADSR_ADSR2;
                 audio_voice_request.volmode.left = 0;
                 audio_voice_request.volmode.right = 0;
                 audio_voice_request.voice = audio_voice_masks[voice_idx];
@@ -241,9 +243,9 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 audio_voice_request.adsr2 = adsr2;
                 voice->adsr2 = adsr2;
                 if (tone->adsr1 & 0x80) {
-                    audio_voice_request.a_mode = 5;
+                    audio_voice_request.a_mode = SPU_VOICE_EXPIncN;
                 } else {
-                    audio_voice_request.a_mode = 1;
+                    audio_voice_request.a_mode = SPU_VOICE_LINEARIncN;
                 }
                 voice->attack_mode = audio_voice_request.a_mode;
                 channel->last_note = note;

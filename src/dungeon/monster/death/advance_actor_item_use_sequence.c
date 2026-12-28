@@ -39,7 +39,7 @@ enum DeathSpellPhase {
  * idle state. */
 void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    u8 *spell;
+    ActorAbility *ability;
     s16 on_player;
     u16 i;
     s32 saved_motion;
@@ -52,65 +52,65 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
     on_player = 0;
     switch (body->action_phase) {
     case DEATH_SPELL_CAST:
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
                 on_player = 1;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_3:
-                spell = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
                 on_player = 1;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_2:
-                spell = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
                 on_player = 1;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_1:
-                spell = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                spell = NULL;
+                ability = NULL;
                 break;
             }
         } else {
-            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_ABILITY_3:
-                spell = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_ABILITY_2:
-                spell = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_ABILITY_1:
-                spell = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                spell = NULL;
+                ability = NULL;
                 break;
             }
         }
-        if (*spell != 0) {
+        if (ability->id != 0) {
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             if (on_player != 0) {
-                actor->target = primary_actor_record;
-                target_sprite = NODE_HEADER(actor->target)->sprite;
-                actor->target_tile_x = target_sprite->tile_x;
-                actor->target_tile_y = target_sprite->tile_y;
-            } else if (spell_definitions[*spell].kind == SPELL_AIM_TARGET) {
-                if (actor->target != NULL) {
-                    target_sprite = NODE_HEADER(actor->target)->sprite;
-                    actor->target_tile_x = target_sprite->tile_x;
-                    actor->target_tile_y = target_sprite->tile_y;
+                actor->creature.target = primary_actor_record;
+                target_sprite = NODE_HEADER(actor->creature.target)->sprite;
+                actor->creature.target_tile_x = target_sprite->tile_x;
+                actor->creature.target_tile_y = target_sprite->tile_y;
+            } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
+                if (actor->creature.target != NULL) {
+                    target_sprite = NODE_HEADER(actor->creature.target)->sprite;
+                    actor->creature.target_tile_x = target_sprite->tile_x;
+                    actor->creature.target_tile_y = target_sprite->tile_y;
                 }
             } else {
-                actor->target = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y, actor->facing, SPELL_CAST_SCAN_TILES);
-                actor->target_tile_x = abs(actor->target_tile_x);
-                actor->target_tile_y = abs(actor->target_tile_y);
+                actor->creature.target = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing, SPELL_CAST_SCAN_TILES);
+                actor->creature.target_tile_x = abs(actor->creature.target_tile_x);
+                actor->creature.target_tile_y = abs(actor->creature.target_tile_y);
             }
-            if (create_actor_spell_effect(actor, spell, on_player, &body->action_state_flags) == 0) {
+            if (create_actor_spell_effect(actor, ability, on_player, &body->action_state_flags) == 0) {
                 return;
             }
             body->action_phase++;
@@ -121,10 +121,10 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         g_dungeon_status.active_actor = 0;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
-        actor->pending_turn_updates--;
+        actor->creature.pending_turn_updates--;
         body->action_callback.handler = dispatch_death_actions;
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
     case DEATH_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth()) {
@@ -217,7 +217,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != death_direction_frames) {
             sprite->frameTable = death_direction_frames;
-            select_sprite_entry(sprite, death_direction_frames[VIEW_DIRECTION(actor->facing)], 2);
+            select_sprite_entry(sprite, death_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 2);
             sprite->frame_ticks = 1;
             saved_motion = body->action_data.height;
             body->action_data.halves.high = 0;
@@ -232,9 +232,9 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->action_callback.handler = dispatch_death_actions;
         advance_status_timers(actor);
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->pending_turn_updates--;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.pending_turn_updates--;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;
     }

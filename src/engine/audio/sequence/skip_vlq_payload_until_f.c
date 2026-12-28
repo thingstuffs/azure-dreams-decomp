@@ -1,7 +1,8 @@
 #include "common.h"
 #include "engine/audio/sequence.h"
 
-/* Consumes at least one stream byte, stopping at the VLQ byte count or 0xF7. */
+/* Skips a block of the sequence: reads its length, then at least one byte, up to that length or to
+ * MIDI_SYSTEM_EXCLUSIVE_END. */
 void skip_sequence_vlq_payload(SequenceTrack *stream)
 {
     u32 bytes_read = 0;

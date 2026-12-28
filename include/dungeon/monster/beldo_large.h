@@ -53,13 +53,13 @@ typedef struct MultiFormSegmentRingBody {
     s16 vertices[4][3]; /* +0x74, two pairs of endpoints copied into each ribbon segment */
 } MultiFormSegmentRingBody;
 
-/* Callback state initialized by create_action_offset_object. */
+/* Callback state initialized by create_scripted_sword_equip_sprite. */
 typedef struct ActionOffsetObjectBody {
     /* PAD: Bytes 0x00-0x11, 0x14-0x23, 0x28-0x57 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x12];
     s16 phase; /* 0: follow the script node; 3: send the message and retire */
     u8 pad_14[0x10];
-    void *source_data;
+    void *owner;
     u8 pad_28[0x30];
     s8 tile_x;
     s8 tile_y;
@@ -71,9 +71,9 @@ typedef struct LinkedObjectPositionBody {
     u8 pad_00[0x12];
     s16 phase;
     u8 pad_14[0x4];
-    u16 elapsed_frames;
+    u16 bob_counter;
     u8 pad_1A[0xA];
-    void *source_data;
+    void *owner;
     u8 pad_28[0x30];
     s8 tile_x;
     s8 tile_y;
@@ -98,12 +98,12 @@ typedef struct PlayerCenteredSequenceEffectBody {
     u8 pad_14[4];
     s16 frame;
     u8 pad_1A[0xE];
-    SpritePartTexture initial_data;
+    SpritePartTexture sprite_source;
     u8 pad_34[0x30];
     s32 launch_velocity;
 } PlayerCenteredSequenceEffectBody;
-/* Body of the burst effect that create_encounter_actor_object starts (allocate_flagged_object_node(0x112), the
- * update callback update_beldo_particle_burst, drawn through project_sprite_chain). */
+/* Body of the burst effect that create_player_attack_burst_effect starts (allocate_flagged_object_node(0x112), the
+ * update callback update_player_breath_burst_against_beldo, drawn through project_sprite_chain). */
 typedef struct EncounterBurstBody {
     /* PAD: Bytes 0x00-0x11, 0x14-0x17 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x12];
@@ -124,40 +124,40 @@ extern ObjectNodeHeader *multi_form_ring_segments[16];
 extern ObjectNodeHeader *encounter_offset_object;
 
 void create_multi_form_segment_ring(ObjectPosition *origin);
-void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 
 
 
 void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
-void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
+void update_hikewne_egg_and_place_on_landing(LinkedObjectPositionBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 void *prepare_encounter_resource_descriptor(s32 image_set);
-void register_encounter_cd_callbacks(s32 input_value);
+void start_encounter_cd_read(s32 input_value);
 
 /* Callback entry points. */
 void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void darken_encounter_view_color(EncounterDarkenerBody *effect);
-void update_beldo_particle_burst(EncounterBurstBody *effect);
+void update_player_breath_burst_against_beldo(EncounterBurstBody *effect);
 void create_timed_offset_motion_effect(ObjectNodeHeader *unused, s16 duration, s32 offset_x, s32 offset_y, s32 offset_z);
 s32 run_beldo_large_action_script(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite);
-void start_actor_directional_action(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_large_beldo_ribbon_knockback(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void advance_actor_movement_step(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPosition *origin, SpriteFrameState *sprite);
-void initialize_action_offset_and_notify(ActionOffsetObjectBody *action, ObjectPosition *position);
-void resume_multi_form_actor_control(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void update_scripted_sword_and_equip_player(ActionOffsetObjectBody *action, ObjectPosition *position);
+void start_beldo_transition_script(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
-void upload_encounter_texture(void);
+void upload_encounter_palette(void);
 
-void complete_actor_facing_action(ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void begin_large_beldo_targeted_ribbons(ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 void create_player_centered_sequence_effect(ActorRecord *unused_actor, ObjectPosition *unused_transform, SpriteFrameState *unused_sprite);
 s16 try_actor_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_multi_form_actor_movement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_beldo_attack_and_transition_script(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-s16 resolve_actor_movement_action(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);
+s16 resolve_beldo_turn_choice(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);
 
 void advance_multi_form_turn_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 void start_actor_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
@@ -185,11 +185,11 @@ extern void *beldo_linked_item_effect_object;
 extern u8 beldo_script_equip_item_record[];
 
 extern SpritePartTexture beldo_overlay_texture_command;
-extern u8 beldo_large_frame_set_12[];
-extern u8 beldo_large_frame_set_9[];
+extern u8 beldo_mid_form_idle_variant_direction_frames[];
+extern u8 beldo_final_form_idle_variant_direction_frames[];
 
 void animate_encounter_overlay_slide(struct EncounterOverlayBody *transition, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
-void advance_encounter_actor_effect_phase(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
+void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 struct TimedOffsetMotionBody;
 struct EncounterCameraBody;
 
@@ -199,9 +199,9 @@ extern ActorActionHandler beldo_large_callbacks[];
 s32 get_player_relative_point_octant(ObjectPosition *position);
 
 void advance_multi_form_ring_phase(void);
-void advance_secondary_object_state(void);
-void apply_script_direction_record(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *unused_sprite);
-void create_action_offset_object(void);
+void advance_blink_effect_phase(void);
+void face_scripted_kewne_and_snap_to_player(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *unused_sprite);
+void create_scripted_sword_equip_sprite(void);
 s16 func_8016F428(void *arg);
 void func_8016ECFC(void);
 void func_80170838(void);
@@ -211,7 +211,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 void update_phase_driven_motion_offset(struct ActorRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
-/* Called on the two linked actors before their node updates are disabled. */
+/* Called on the two linked actors before their node updates are turned on again. */
 void func_80164BA4(ActorRecord *actor);
 
 /* tail.scratch.beldo_large.pose: the form that is drawn. */

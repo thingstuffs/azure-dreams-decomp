@@ -5,7 +5,7 @@
 #include "dungeon/menu/entries.h"
 
 /* Clear the object's state and install its default update callback. */
-void reset_object_to_default_data(ObjectNodeHeader *object) {
+void schedule_item_view_window_callback(ObjectNodeHeader *object) {
     ItemViewBody *view = NODE_BODY(object);
 
     view->child_index = ITEM_VIEW_WINDOW;

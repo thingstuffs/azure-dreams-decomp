@@ -6,7 +6,8 @@
 #include "town/data.h"
 #include "town/person/falling_effect_data.h"
 
-/* Moves the object by its velocity and switches callbacks when vertical velocity is nonnegative. */
+/* Moves a rising object by the shared X and Y steps and its own Z speed; from the top of the arc, step_falling_object
+ * takes over. */
 void move_object_velocity(TownObjectRecord *owner, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
     s32 *velocity;

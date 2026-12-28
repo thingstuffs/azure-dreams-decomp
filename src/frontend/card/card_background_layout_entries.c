@@ -9,7 +9,7 @@ void card_background_layout_entries(CardBackgroundBody *background) {
     entry = background->entry_table[0];
     entry->display.block->fields.x = 6;
     entry->display.block->fields.y = 0x10;
-    entry->display.draw_commands = background->first_packets;
+    entry->display.draw_commands = background->base_fan_packets;
 
     entry = background->entry_table[5];
     entry->display.block->fields.x = 0;

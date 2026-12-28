@@ -48,35 +48,35 @@ typedef struct OrbitingTeleportEffectBody {
  * its installed update callback. */
 typedef struct PairedParticleEmitterState {
     u8 pad_00[2];
-    s16 count;
+    s16 ticks_left;
     u8 pad_04[0x18];
-    ObjectPosition *data;
+    ObjectPosition *origin;
     u16 source_x;
     u16 source_y;
     u16 source_z;
     u8 pad_26[2];
-    ActorRecord *meta;
+    ActorRecord *source_actor;
 } PairedParticleEmitterState;
 
 /* The body of an orbiting particle: tick_paired_particle_emitter creates two per tick and
  * animate_orbiting_effect_particle updates it. */
 typedef struct OrbitingParticleBody {
-    s16 type;
-    s16 count;
+    s16 stage;
+    s16 ticks_left;
     u8 pad_04[8];
     u16 source_x;
     u16 source_y;
     u16 phase;
-    s16 max;
-    s16 current;
+    s16 max_radius;
+    s16 radius;
     s16 angle;
-    s16 mode;
+    s16 flickering;
     u8 pad_1A[2];
-    ObjectPosition *work; /* the emitter source position (create_timed_paired_particle_emitter -> tick_paired_particle_emitter) */
+    ObjectPosition *orbit_center; /* the emitter source position (create_timed_paired_particle_emitter -> tick_paired_particle_emitter) */
 } OrbitingParticleBody;
 
 /* create_linked_actor_fade_effect.c */
-void *create_linked_actor_fade_effect(struct ObjectNodeHeader *source);
+struct ObjectNodeHeader *create_return_magic_ascent_effect(struct ObjectNodeHeader *source);
 
 /* create_orbiting_teleport_effect.c */
 void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 direction, s16 effect_mode);

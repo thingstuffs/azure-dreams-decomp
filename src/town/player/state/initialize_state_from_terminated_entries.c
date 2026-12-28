@@ -6,7 +6,7 @@
 
 
 /* Process the terminated entry list and initialize the blocking bounds for the current map. */
-void initialize_state_from_terminated_entries(struct TownRectangle **entries) {
+void init_place_motion_bounds(struct TownRectangle **entries) {
     s16 map_index;
 
     player_motion_bounds[0] = 0x1FFFFFFF;

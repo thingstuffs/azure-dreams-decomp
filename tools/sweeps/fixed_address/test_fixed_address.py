@@ -189,3 +189,7 @@ def _as_method(fn):
 for _name, _fn in list(globals().items()):
     if _name.startswith('test_') and callable(_fn):
         setattr(FixedAddressTests, _name, _as_method(_fn))
+
+
+if __name__ == '__main__':
+    unittest.main()

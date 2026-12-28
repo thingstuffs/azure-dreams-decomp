@@ -2,8 +2,9 @@
 #include "shared/record_ptrs.h"
 #include "town/scene/event.h"
 #include "shared/town_root.h"
-/* Call the scene object's 0x248 method, then copy the state's two coordinate pairs across with an offset. */
-s32 set_target_offset_x_from_position(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
+/* Call the scene service player_now_pos_get, then set script variable 4 to the state's X plus 40 and variable 5 to its
+ * Y. */
+s32 set_target_offset_x_from_position(void)
 {
     TownPositionState *state;
     TownPositionState *state_2;

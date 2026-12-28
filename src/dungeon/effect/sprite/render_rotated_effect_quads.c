@@ -37,10 +37,6 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     PriorityAndSpriteQuad *change;
     SpriteQuadPacket *packet;
     ObjectPosition *draw_callback_arg;
-    s32 edge_value;
-    s32 width_minus_one;
-    s32 height_minus_one;
-    s32 bottom_v;
     s32 view_axis_x;
     s32 view_axis_y;
     s32 view_axis_z;
@@ -69,8 +65,8 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     change = render_context->packetCursor;
     scratch->ordering_table = ordering_tag;
     scratch->sort_depth = 0;
-    scratch->screen_origin.x = screen_pos->x - 0xA0;
-    scratch->screen_origin.y = screen_pos->y - 0x78;
+    scratch->screen_origin.point.x = screen_pos->x - 0xA0;
+    scratch->screen_origin.point.y = screen_pos->y - 0x78;
     saved_draw_mode = draw_mode;
     shifted_mode = draw_mode << 0x10;
     if (shifted_mode != 0) {
@@ -138,36 +134,32 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
                 scratch->vertices[2].vy = scratch->vertices[3].vy = quad_y;
             }
             RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
-                (s32 *)&scratch->projected_vertices[0], (s32 *)&scratch->projected_vertices[1],
-                (s32 *)&scratch->projected_vertices[2], (s32 *)&scratch->projected_vertices[3], &scratch->depth_cue, &scratch->gte_flag);
-            packet->x0 = (scratch->projected_vertices[0].x) + scratch->screen_origin.x;
-            packet->y0 = ((scratch->projected_vertices[0].y)
-                + scratch->screen_origin.y);
-            packet->x1 = ((scratch->projected_vertices[1].x)
-                + scratch->screen_origin.x);
-            packet->y1 = ((scratch->projected_vertices[1].y)
-                + scratch->screen_origin.y);
-            packet->x2 = ((scratch->projected_vertices[2].x)
-                + scratch->screen_origin.x);
-            packet->y2 = ((scratch->projected_vertices[2].y)
-                + scratch->screen_origin.y);
-            packet->x3 = ((scratch->projected_vertices[3].x)
-                + scratch->screen_origin.x);
-            projected_y = scratch->projected_vertices[3].y;
-            screen_y = scratch->screen_origin.y;
+                &scratch->projected_vertices[0].word, &scratch->projected_vertices[1].word,
+                &scratch->projected_vertices[2].word, &scratch->projected_vertices[3].word, &scratch->depth_cue, &scratch->gte_flag);
+            packet->xy0.parts.x = (scratch->projected_vertices[0].point.x) + scratch->screen_origin.point.x;
+            packet->xy0.parts.y = ((scratch->projected_vertices[0].point.y)
+                + scratch->screen_origin.point.y);
+            packet->xy1.parts.x = ((scratch->projected_vertices[1].point.x)
+                + scratch->screen_origin.point.x);
+            packet->xy1.parts.y = ((scratch->projected_vertices[1].point.y)
+                + scratch->screen_origin.point.y);
+            packet->xy2.parts.x = ((scratch->projected_vertices[2].point.x)
+                + scratch->screen_origin.point.x);
+            packet->xy2.parts.y = ((scratch->projected_vertices[2].point.y)
+                + scratch->screen_origin.point.y);
+            packet->xy3.parts.x = ((scratch->projected_vertices[3].point.x)
+                + scratch->screen_origin.point.x);
+            projected_y = scratch->projected_vertices[3].point.y;
+            screen_y = scratch->screen_origin.point.y;
             setlen(packet, GPU_POLY_FT4_LENGTH);
-            packet->y3 = (projected_y + screen_y);
-            width_minus_one = scratch->uv_u_extent - 1;
-            edge_value = width_minus_one + scratch->uv_u_start;
-            scratch->uv_u_extent = edge_value;
-            if (edge_value & 0x100) {
-                scratch->uv_u_extent = edge_value - 1;
+            packet->xy3.parts.y = (projected_y + screen_y);
+            scratch->uv_u_extent += scratch->uv_u_start - 1;
+            if (scratch->uv_u_extent & 0x100) {
+                scratch->uv_u_extent--;
             }
-            height_minus_one = scratch->uv_v_extent - 1;
-            bottom_v = height_minus_one + scratch->uv_v_start;
-            scratch->uv_v_extent = bottom_v;
-            if (bottom_v & 0x100) {
-                scratch->uv_v_extent = bottom_v - 1;
+            scratch->uv_v_extent += scratch->uv_v_start - 1;
+            if (scratch->uv_v_extent & 0x100) {
+                scratch->uv_v_extent--;
             }
             scratch->uv_v_extent <<= 8;
             scratch->uv_v_start <<= 8;
@@ -194,10 +186,10 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
             }
             packet->tex2.halves.uv = scratch->uv_v_extent | scratch->uv_u_start;
             packet->tex3.halves.uv = scratch->uv_v_extent | scratch->uv_u_extent;
-            if (packet->x0 > packet->x3) {
+            if (packet->xy0.parts.x > packet->xy3.parts.x) {
                 packet->tex1.bytes.u = packet->tex3.bytes.u--;
             }
-            if (packet->y0 > packet->y3) {
+            if (packet->xy0.parts.y > packet->xy3.parts.y) {
                 packet->tex2.bytes.v = packet->tex3.bytes.v--;
             }
             prim_code = frame->code;
@@ -215,23 +207,23 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
             quad_copies[0] = *packet;
             quad_copies[1] = quad_copies[0];
             row_index = 0;
-            wave_phase = effect->ramp_level;
+            wave_phase = effect->wave_phase;
             do {
 
                 setlen(packet, GPU_POLY_FT4_LENGTH);
                 *packet = quad_copies[0];
-                packet->x0 += (rsin(wave_phase) * effect->values[row_index]) >> 0x10;
-                packet->x1 += (rsin(wave_phase) * effect->values[row_index]) >> 0x10;
-                wave_phase = wave_phase + effect->value_8e;
+                packet->xy0.parts.x += (rsin(wave_phase) * effect->row_amplitudes[row_index]) >> 0x10;
+                packet->xy1.parts.x += (rsin(wave_phase) * effect->row_amplitudes[row_index]) >> 0x10;
+                wave_phase = wave_phase + effect->row_phase_step;
                 if (wave_phase >= 0x1001) {
                     wave_phase -= 0x1000;
                 }
-                packet->x2 += (rsin(wave_phase) * effect->values[row_index]) >> 0x10;
-                packet->x3 += (rsin(wave_phase) * effect->values[row_index]) >> 0x10;
-                packet->y0 = quad_copies[1].y0;
-                packet->y1 = quad_copies[1].y0;
-                packet->y2 = (quad_copies[1].y0 + 1);
-                packet->y3 = (quad_copies[1].y0 + 1);
+                packet->xy2.parts.x += (rsin(wave_phase) * effect->row_amplitudes[row_index]) >> 0x10;
+                packet->xy3.parts.x += (rsin(wave_phase) * effect->row_amplitudes[row_index]) >> 0x10;
+                packet->xy0.parts.y = quad_copies[1].xy0.parts.y;
+                packet->xy1.parts.y = quad_copies[1].xy0.parts.y;
+                packet->xy2.parts.y = (quad_copies[1].xy0.parts.y + 1);
+                packet->xy3.parts.y = (quad_copies[1].xy0.parts.y + 1);
                 packet->tex0.bytes.v = quad_copies[1].tex0.bytes.v;
                 packet->tex1.bytes.v = quad_copies[1].tex0.bytes.v;
                 row_index += 1;
@@ -239,15 +231,15 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
                 packet->tex3.bytes.v = (quad_copies[1].tex0.bytes.v) + 1;
                 addPrim(scratch->ordering_table, packet);
                 quad_copies[1] = *packet;
-                next_row_y = ++quad_copies[1].y0;
+                next_row_y = ++quad_copies[1].xy0.parts.y;
                 quad_copies[1].tex0.bytes.v += 1;
-                wave_phase = wave_phase + effect->value_8e;
+                wave_phase = wave_phase + effect->row_phase_step;
                 packet++;
                 if (wave_phase >= 0x1001) {
                     wave_phase -= 0x1000;
                 }
             }
-            while (next_row_y < quad_copies[0].y2);
+            while (next_row_y < quad_copies[0].xy2.parts.y);
         }
         else {
             draw_callback = frame->data.callback;
@@ -308,12 +300,12 @@ void draw_effect_and_restore_clip(OrbChildEffect *draw_data, GpuRectBuffer *clip
         packet_page->packetCursor = fill_packet + 1;
         fill_packet->command = GPU_COLOR_WORD(GPU_TILE, 0);
         fill_packet->tag.len = GPU_TILE_LENGTH;
-        fill_packet->x = clip_rect->rect.x;
+        fill_packet->xy.parts.x = clip_rect->rect.x;
         rect_y = clip_rect->rect.y;
         if (offset_y != 0) {
             rect_y -= 0xE0;
         }
-        fill_packet->y = rect_y;
+        fill_packet->xy.parts.y = rect_y;
         fill_packet->size = clip_rect->words[1];
         addPrim(order_table, fill_packet);
     }

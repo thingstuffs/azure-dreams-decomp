@@ -7,7 +7,7 @@
 #include "engine/window/choice_info.h"
 
 /* Handles active-object state transitions and dispatches the object's handler. */
-void update_window_state(WindowOverlayBody *overlay, ObjectPosition *position, SpriteFrameState *sprite, s32 child_state)
+void update_window_overlay(WindowOverlayBody *overlay, ObjectPosition *position, SpriteFrameState *sprite, s32 child_state)
 {
     WindowNodeHead *parent;
     ObjectNodeHeader *node;
@@ -30,7 +30,7 @@ void update_window_state(WindowOverlayBody *overlay, ObjectPosition *position, S
         if (child_state == WINDOW_PART_CLOSE) {
             overlay->head.child_state[WINDOW_ADVANCE_CURSOR] = remove;
             overlay->head.child_state[WINDOW_CHOICE_CURSOR] = remove;
-            overlay->handler = advance_cursor_extent;
+            overlay->handler = rotate_window_overlay_out;
         }
     }
 

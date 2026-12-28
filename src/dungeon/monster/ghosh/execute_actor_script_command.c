@@ -44,8 +44,8 @@ s32 execute_actor_script_command(ActorRecord *actor, ObjectPosition *position, S
         ghosh_script_repeat_count = 0;
     }
 
-    actor->facing = (command & 7) << 9;
-    actor->action_flags |= ACTOR_ACTION_PENDING;
+    actor->creature.facing = (command & 7) << 9;
+    actor->creature.action_flags |= ACTOR_ACTION_PENDING;
     opcode = command_wide & 0xF8;
 
     switch (opcode) {
@@ -58,32 +58,32 @@ s32 execute_actor_script_command(ActorRecord *actor, ObjectPosition *position, S
         return 0;
 
     case 0x10:
-        if (sprite->frameTable != ghosh_frame_set_3) {
-            sprite->frameTable = ghosh_frame_set_3;
-            direction_index = VIEW_DIRECTION(actor->facing);
-            select_sprite_entry(sprite, ghosh_frame_set_3[direction_index], 0);
+        if (sprite->frameTable != ghosh_idle_direction_frames) {
+            sprite->frameTable = ghosh_idle_direction_frames;
+            direction_index = VIEW_DIRECTION(actor->creature.facing);
+            select_sprite_entry(sprite, ghosh_idle_direction_frames[direction_index], 0);
         }
         break;
 
     case 0xF8:
-        if (sprite->frameTable != ghosh_frame_set_13) {
-            sprite->frameTable = ghosh_frame_set_13;
-            direction_index = VIEW_DIRECTION(actor->facing);
-            select_sprite_entry(sprite, ghosh_frame_set_13[direction_index], 0);
+        if (sprite->frameTable != ghosh_actor_command_f8_direction_frames) {
+            sprite->frameTable = ghosh_actor_command_f8_direction_frames;
+            direction_index = VIEW_DIRECTION(actor->creature.facing);
+            select_sprite_entry(sprite, ghosh_actor_command_f8_direction_frames[direction_index], 0);
         }
         break;
 
     case 0xF0:
         if (actor->action_phase == 0) {
-            actor->facing = get_direction_toward_target_position(position) << DIRECTION_SHIFT;
-            if (sprite->frameTable != ghosh_frame_set_9) {
-                sprite->frameTable = ghosh_frame_set_9;
-                direction_index = VIEW_DIRECTION(actor->facing);
-                select_sprite_entry(sprite, ghosh_frame_set_9[direction_index], 0);
+            actor->creature.facing = get_direction_to_player(position) << DIRECTION_SHIFT;
+            if (sprite->frameTable != ghosh_actor_command_f0_direction_frames) {
+                sprite->frameTable = ghosh_actor_command_f0_direction_frames;
+                direction_index = VIEW_DIRECTION(actor->creature.facing);
+                select_sprite_entry(sprite, ghosh_actor_command_f0_direction_frames[direction_index], 0);
             }
             if (create_five_point_effect(sprite->tile_x,
                               sprite->tile_y,
-                              actor->ground_height,
+                              actor->creature.ground_height,
                               return_effect_sprite_source, 0x2800, 0x208020,
                               start_actor_fade_effect) == 0) {
                 return 0;

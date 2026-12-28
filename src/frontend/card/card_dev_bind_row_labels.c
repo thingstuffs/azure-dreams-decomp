@@ -5,7 +5,7 @@
 #include "frontend/card/server_imports.h"
 
 
-/* Process four entries spaced 0x3C bytes apart using consecutive table values. */
+/* Put the four row label texts of the devkit command panel into its labels. */
 void card_dev_bind_row_labels(CardDevCommandPanel *panel) {
     u8 **labels;
     s32 entry_index;

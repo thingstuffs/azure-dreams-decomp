@@ -5,52 +5,52 @@
 
 struct SceneObjectSet;
 
-/* The event scripts pass four words and use these handlers for their side effects. */
-void advance_town_event_counter(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void clear_hal_flags_and_update_sbs36(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void mark_sbs01_pad12_once(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void set_theater_build_flag(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void set_fkoya_isaku_scene00_ok_flag(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void set_patty_kuinige_and_call_services(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void set_rain_delete_flag(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void set_sbs11_pad37_and_entry_state(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void set_script_flag_cheriru_love(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void set_script_flag_sbs07_pad25(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void set_script_flag_sbs07_pad27(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void set_script_flag_sbs14_pad21(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void set_script_flag_tt_pad80(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void set_script_flag_tt_pad81(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void set_script_flag_tt_pad89(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void set_vivian_love_and_pad32(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void trigger_event_resource_400(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void trigger_event_resource_400_again(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
+/* The event scripts use these handlers for their side effects. They pass four words; a handler lists those that it reads. */
+void advance_town_event_counter(void);
+void clear_hal_flags_and_update_sbs36(void);
+void mark_sbs01_pad12_once(void);
+void set_theater_build_flag(void);
+void set_fkoya_isaku_scene00_ok_flag(void);
+void set_patty_kuinige_and_change_map(void);
+void set_rain_delete_flag(void);
+void start_sbs11_pad37_countdown_and_change_map(void);
+void set_script_flag_cheriru_love(void);
+void set_script_flag_sbs07_pad25(void);
+void set_script_flag_sbs07_pad27(void);
+void set_script_flag_sbs14_pad21(void);
+void set_script_flag_tt_pad80(void);
+void set_script_flag_tt_pad81(void);
+void set_script_flag_tt_pad89(void);
+void set_vivian_love_and_pad32(void);
+void set_sbs01_pad11_flag(void);
+void set_sbs01_pad11_flag_again(void);
 
 s32 get_script_flag_tt_pad81(void);
 s32 get_script_flag_sbs14_pad22(void);
 s32 get_script_flag_sbs20_pad07(void);
-s32 invoke_callback_event_11(void);
+void invoke_callback_event_11(void);
 
 /* Functions and data declared for other files. */
 u8 *select_event_data_table(s32 unused, s32 selector);
 
 /* Each scene selects one initializer between the dependency and object list updates. */
-void initialize_active_event_data(void);
-void init_town_event_counter(void);
+void init_town_map_sets_building_and_doors(void);
+void init_sbs42_scene_and_tako_score_floor(void);
 void clear_bar_top_flag_and_set_buffer(void);
 void restore_pending_town_event(void);
-void init_scene_and_position_record_pointers(void);
+void init_nico_house_sets_and_default_script(void);
 void update_sbs48_pad15_flag(void);
 void install_table_and_test_entries(void);
-void init_entry_pointers(void);
-void init_scene_pointers(void);
+void init_restaurant_entries_and_default_script(void);
+void init_vivian_outing_sets_and_script(void);
 void update_cheril_door_and_nurse_flags(void);
 void process_history_and_bind_pointers(void);
 void process_history_and_copy_entry_value(void);
-void select_data_by_kind_and_index(void);
-void select_scene_action_data(void);
+void install_sbs27_object_sets(void);
+void install_theater_sets_and_entry_script(void);
 void select_scene_data_table_by_entry_index(void);
 void toggle_active_scene_event(void);
-void bind_selected_runtime_pointer(void);
+void bind_shop_object_set_and_clear_pad07(void);
 
 s32 check_event_value_in_list(s32 target_value);
 s32 forward_context_request_to_handler(struct SceneObjectSet *set, s32 entry_index);
@@ -59,19 +59,19 @@ void *select_response_setting_nico_and_ghosh(struct SceneObjectSet *dispatch_val
 void *select_sero_end_response(struct SceneObjectSet *set, s32 unused, s32 eventCode);
 void set_ending_event_state(void);
 
-u8 *clear_event_resource_state_and_get_buffer(s32 unused_selected_entry);
+u8 *clear_home_ending_and_get_event_response(s32 unused_selected_entry);
 void set_script_flag_sbs14_pad22(void);
 u8 *get_event_data_pointer(void);
 
 void forward_stored_pair(void);
 void clear_script_flag_sbs14_pad02(void);
 
-s32 query_priority_event_state(void);
+s32 get_goods_history_variant(void);
 
 /* The two event-state callbacks of invoke_event_state_callback: its slot returns a generic pointer (one returns a
  * counter resource, the other a byte table). */
 void *advance_event_state_and_get_resource(void);
-void *reset_event_entry_and_get_resource(void);
+void *reset_selection_mode_and_get_response(void);
 
 
 /* Choice predicates of SceneChoice.predicate, installed by scene data and called by find_first_eligible_entry. */
@@ -80,7 +80,7 @@ s32 store_selected_buffer_if_mode_five(struct SceneObjectSet *set, s32 index);
 s32 store_value_pair_if_mode_four(struct SceneObjectSet *set, s32 index);
 s32 store_value_pair_if_mode_six(struct SceneObjectSet *set, s32 index);
 /* Choice text selector of SceneChoice.text, called by save_context_and_dispatch_entry_type. */
-char *select_message_text_by_pad14(struct SceneObjectSet *unused_set, s32 unused_1, s32 person_id);
+char *select_bar_text_by_person_and_set_pad14(struct SceneObjectSet *unused_set, s32 unused_1, s32 person_id);
 /* Map-exit callback (MapChangeCallback) that change_map stores and calls. */
 struct MapRuntimeState;
 struct CdReadCommand;
@@ -88,12 +88,12 @@ void advance_dispatch_state_on_request(struct MapRuntimeState *unused_transition
 
 /* The scene choice table calls the predicate before the selected entry action. */
 s32 check_open_end_script_flag(struct SceneObjectSet *unused_0, s32 unused_1);
-s32 run_event_14(struct SceneObjectSet *unused_0, s32 unused_1);
+s32 check_open_sekkyo_end_flag(struct SceneObjectSet *unused_0, s32 unused_1);
 void *invoke_event_state_callback(struct SceneObjectSet *unused_0, s32 unused_1, s32 unused_2);
-s32 select_indexed_event_value(struct SceneObjectSet *unused_0, s32 unused_1, s32 person_id);
+u8 *select_indexed_event_value(struct SceneObjectSet *unused_0, s32 unused_1, s32 person_id);
 
 void clear_sbs10_pad22_and_pad30(struct MapRuntimeState *unused_0, struct CdReadCommand *unused_1);
 
-void dispatch_state_entry_event_8(void);
+void hold_town_music(void);
 
 #endif

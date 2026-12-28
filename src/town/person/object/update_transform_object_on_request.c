@@ -9,13 +9,14 @@
 #include "town/player.h"
 
 
-/* Update the current object and set its and the global flags when the request succeeds. */
-void update_transform_object_on_request(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+/* While a script runs, remove this object if it is current_transform_object and the player's action is
+ * invoke_object_state_callback. */
+void remove_current_person_on_script(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     TownObjectRecord *current_object;
 
-    if (service_script_controller() != 0) {
+    if (is_runtime_script_or_map_change_pending() != 0) {
         current_object = current_transform_object;
-        if (current_object == object && scene_object_payload_alias.action_callback == invoke_object_state_callback) {
+        if (current_object == object && town_player_record.action_callback == invoke_object_state_callback) {
             unlink_scene_list_node(current_object);
             NODE_MARK_REMOVE(current_object);
         }

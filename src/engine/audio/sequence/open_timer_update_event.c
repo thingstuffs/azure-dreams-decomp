@@ -13,7 +13,7 @@ void open_timer_2_update_event(void)
     if (audio_timer_setup_guard == 0) {
         audio_timer_setup_guard = 1;
         EnterCriticalSection();
-        audio_timer_event_handle = OpenEvent(RCntCNT2, EvSpINT, EvMdINTR, sound_tick_guarded_periodic_update);
+        audio_timer_event_handle = OpenEvent(RCntCNT2, EvSpINT, EvMdINTR, tick_sequences_and_service_voices);
         EnableEvent(audio_timer_event_handle);
         SetRCnt(RCntCNT2, 0x1C00, 0x1000);
         StartRCnt(RCntCNT2);

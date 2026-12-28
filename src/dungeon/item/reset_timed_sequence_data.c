@@ -3,7 +3,7 @@
 #include "dungeon/item.h"
 
 
-/* Stores address 0x80013720 in the pointer slot at 0x8001371C. */
-void reset_timed_sequence_data(void) {
+/* Puts the action log's data pointer back to its first entry. */
+void restore_action_log_data_pointer(void) {
     GAME_STATE->log.data = GAME_STATE->log.entries;
 }

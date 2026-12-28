@@ -7,7 +7,8 @@
 #include "frontend/card/save_image.h"
 #include "shared/object_node.h"
 
-/* Select a state pointer from the operation result and clear the trailing word. */
+/* Loads the selected save and goes on to the scene change, or shows a failure notice and returns to the slot
+ * selection. */
 void card_boot_load_selected_slot(CardSlotMenuState *menu) {
     void *next_state;
     s32 result;

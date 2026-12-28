@@ -7,14 +7,14 @@
 #include "town/scene/flags.h"
 #include "town/scene/object.h"
 
-/* Set the entry flag and clear the owner flag if the guard passes. */
-s32 apply_flag_test_entry(SceneObjectSet *set, s32 choice_index) {
+/* When the guard passes, set the choice's script flag, clear the set's entry flag unless it is 1, and return 1. */
+s32 set_choice_flag_if_flag_test_passes(FlagPairObjectSet *set, s32 choice_index) {
     s16 entryValue;
 
     entryValue = set->choices.rows[choice_index].script_flag;
     if (entryValue != 0 && check_flag_test_record(set) != 0) {
-        set_object_bitmap_bit(entryValue);
-        clear_indexed_flag_unless_identifier(set->entry_flag);
+        set_event_flag_bit(entryValue);
+        clear_event_flag_unless_flag_one(set->entry_flag);
         return 1;
     }
     return 0;
@@ -25,7 +25,7 @@ s32 check_all_flags_set(s16 *flag_ids) {
     s16 *flag_id = flag_ids;
 
     while (*flag_id != 0) {
-        if (test_object_bitmap_bit(*flag_id) == 0) {
+        if (test_event_flag_bit(*flag_id) == 0) {
             break;
         }
         flag_id++;

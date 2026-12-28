@@ -6,8 +6,9 @@
 #include "town/player/item.h"
 #include "town/player/position.h"
 
-/* Initialize an object with its handler, two settings, and a state value of 20. */
-void initialize_returned_item_action(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
+/* Start the approach to the selected object: save the player's present X and Y as the move target and run
+ * approach_linked_position_until_timeout with the timer at 20. */
+void start_player_approach_to_selected_object(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
     u16 secondSetting;
 
     dispatch_selected_entry_if_nonzero(expiring_movement_direction_frames, player, sprite);

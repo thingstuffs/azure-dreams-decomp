@@ -12,7 +12,7 @@ void *select_event_response_with_flag_overrides(struct SceneObjectSet *set, s32 
     if (check_table_result_below_minus_47() != 0) {
         return &scene_result_fallback;
     }
-    default_result = apply_entry_position(&fur_shop_flag_override_response_entries, scene_override_context, set, selector);
+    default_result = update_entry_flags_and_get_response(&fur_shop_flag_override_response_entries, fur_shop_override_required_flags, set, selector);
     result = default_result;
     if (resolve_entry_flag(&fur_shop_flag_override_response_entries, set, selector) != 0) {
         if (get_script_flag_mask(set->entry_flag) != 0) {

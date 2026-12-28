@@ -8,12 +8,12 @@
 
 
 
-/* Finalizes and flags the object when its check succeeds or its countdown expires. */
+/* Removes the object when its timer runs out, or once its spawn flag or the window rules it out. */
 void retire_object_on_check_or_timeout(TownObjectRecord *object, ObjectPosition *position)
 {
     TownSpawnEntry *spawn_entry;
 
-    if (classify_object_against_bounds(object, position) != 0) {
+    if (classify_object_by_spawn_flags_and_window(object, position) != 0) {
         spawn_entry = object->spawn_entry;
         if (spawn_entry != 0) {
             spawn_entry->active = 0;

@@ -7,7 +7,7 @@
 #include "town/scene/record_queries.h"
 
 /* Processes active entries for the selected variant and updates 2x2 cells for the first group. */
-void update_enabled_event_cells(void) {
+void update_goods_history_cells(void) {
     GameState *state;
     HistoryVertex *position;
     s32 variant;
@@ -17,16 +17,16 @@ void update_enabled_event_cells(void) {
     s32 y;
 
     state = town_scene_root->town_state;
-    if (record_value_table_contains(1) != 0) {
+    if (has_pending_building(1) != 0) {
         variant = 0;
-    } else if (record_value_table_contains(2) != 0) {
+    } else if (has_pending_building(2) != 0) {
         variant = 1;
     } else {
         variant = 2;
     }
     town_scene_root->services->town_map_mod_yorozu_item(4, 4, 0);
     for (group = 0; group < 16; group++) {
-        for (index = 0; index < grandpa_house_event_cell_group_slots[group][variant].flag; index++) {
+        for (index = 0; index < grandpa_house_event_cell_group_slots[group][variant].entry_count; index++) {
             if (state->goods_history[group][index] == 0) {
                 break;
             }

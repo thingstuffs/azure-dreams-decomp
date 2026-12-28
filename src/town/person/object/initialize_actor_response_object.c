@@ -9,7 +9,7 @@
 
 // Sets up an object, clears its indexed flag, assigns its state pointer, and runs the follow-up update.
 void initialize_actor_response_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    initialize_object_entries(object, sprite, person_response_init_entries);
+    set_direction_animations(object, sprite, person_response_init_entries);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = install_actor_response_tables;
     create_object_given_position_preset(position);

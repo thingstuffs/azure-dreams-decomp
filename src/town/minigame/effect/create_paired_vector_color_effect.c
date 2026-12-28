@@ -7,7 +7,7 @@
 
 
 /* Creates an effect with two vectors, two colors, and the supplied parameters. */
-void create_paired_vector_color_effect(TownCollectionLineUpdate update, const SVECTOR *vectors,
+void create_translucent_gradient_line(TownCollectionLineUpdate update, const SVECTOR *vectors,
                                        const SpriteColor *colors, TownCollectionSequence *sub_param)
 {
     ObjectNodeHeader *effect;

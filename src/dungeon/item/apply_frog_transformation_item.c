@@ -23,7 +23,7 @@ struct ObjectNodeHeader;
 #include "shared/dungeon_floor.h"
 #include "shared/actor_status_flags.h"
 
-/* Applies an interaction to an entity and displays the outcome. */
+/* Uses a frog item: a monster eats it and turns into a frog if it can. The player's use is deferred. */
 s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *action_id, s16 mode) {
     s32 blocked = 0;
     s32 result;
@@ -32,23 +32,23 @@ s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *action
     u8 *message;
     u8 *text;
 
-    if (entity == dungeon_actor_ring_anchor) {
+    if (entity == dungeon_player_actor) {
         ((PlayerRecord *)entity)->pending_item_action = action_id;
-        begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
+        begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
     } else {
         u8 *blocked_message;
 
         if ((u32)entity < KSEG1_BASE) {
-            display_item_status_message(entity, action_id, mode);
-            if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+            show_item_feeding_or_hit_message(entity, action_id, mode);
+            if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
                 place_actor_item(entity, action_id);
                 return 1;
             }
         }
 
-        if (entity->species < MONSTER_FROG) {
-            if (entity->species == MONSTER_MANOEVA) {
-                if ((entity->action_data.address != 0) || (entity->tail.scratch.common.unk_AA != 0)) {
+        if (entity->creature.species < MONSTER_FROG) {
+            if (entity->creature.species == MONSTER_MANOEVA) {
+                if ((entity->action_data.nodes[0] != 0) || (entity->tail.scratch.common.unk_AA != 0)) {
                     blocked = 1;
                 }
                 result = blocked;
@@ -71,16 +71,16 @@ s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *action
                 return 1;
             }
 
-            original_species = entity->species;
-            if (entity->flags1C & ACTOR_LIFTED) {
+            original_species = entity->creature.species;
+            if (entity->creature.state_flags & ACTOR_LIFTED) {
                 NODE_HEADER(entity)->sprite->depth_bias = 0;
             }
             if (set_or_clear_actor_status_slot(entity, STATUS_FROG, 0x20) >= 0) {
-                frog_species = entity->species;
+                frog_species = entity->creature.species;
                 message = get_unused_text_buffer();
-                entity->species = original_species;
+                entity->creature.species = original_species;
                 text = append_entity_display_text(entity, message);
-                entity->species = frog_species;
+                entity->creature.species = frog_species;
                 text = expand_text_control_codes(frog_transformation_message, text);
             } else {
                 message = get_unused_text_buffer();

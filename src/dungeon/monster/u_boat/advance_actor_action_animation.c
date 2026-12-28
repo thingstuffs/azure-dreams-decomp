@@ -20,8 +20,9 @@
 #include "dungeon/actor.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Advance an actor action through animation completion and status checks. */
-void advance_actor_action_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Keep U-Boat down while its MP is zero, handling damage, pushes, lifts and turns; then let it hover, clear the
+ * MP-empty flag and resume. */
+void wait_u_boat_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 reset_offset;
     u16 value_before_reset;
     s32 actor_flags;
@@ -33,7 +34,7 @@ void advance_actor_action_animation(ActorRecord *body, ObjectPosition *position,
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        SELECT_VIEW_FRAMES(sprite, uboat_action_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, uboat_sleep_direction_frames, actor->creature.facing);
         body->action_phase++;
         return;
 
@@ -41,8 +42,8 @@ void advance_actor_action_animation(ActorRecord *body, ObjectPosition *position,
         if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
             return;
         }
-        if (actor->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(body, position, sprite, 0) != 0) {
+        if (actor->creature.hp_delta != 0) {
+            if (apply_healing_or_begin_recoil(body, position, sprite, 0) != 0) {
                 return;
             }
         }
@@ -55,36 +56,36 @@ void advance_actor_action_animation(ActorRecord *body, ObjectPosition *position,
         if (has_pending_actor_or_turn_action(actor) != 0) {
             return;
         }
-        actor_flags = actor->flags1C;
+        actor_flags = actor->creature.state_flags;
         if (actor_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
         if (actor_flags & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(body, position, sprite, actor);
+            begin_carried_actor_state(body, position, sprite, actor);
             value_before_reset = body->height_offset.parts.high;
             reset_offset = body->action_work.parts.high;
             body->action_work.parts.high = 0;
             body->action_count = 0;
             body->height_offset.parts.high = value_before_reset - reset_offset;
-            update_actor_action_transition(body, position, sprite, actor);
+            update_u_boat_parent_motion(body, position, sprite, actor);
             return;
         }
-        if (actor->pending_turn_updates == 0) {
+        if (actor->creature.pending_turn_updates == 0) {
             return;
         }
         if (has_pending_actor_or_turn_action(actor) != 0) {
-            if (check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+            if (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
         update_actor_status_and_mp(actor);
         on_actor_status_updated(actor);
-        if (actor->mp == 0) {
+        if (actor->creature.mp == 0) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, u_boat_motion_frames, actor->facing);
-        actor->flags1C |= ACTOR_HOVERING;
+        SELECT_VIEW_FRAMES(sprite, u_boat_motion_frames, actor->creature.facing);
+        actor->creature.state_flags |= ACTOR_HOVERING;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
 
         body->action_phase++;
@@ -96,7 +97,7 @@ void advance_actor_action_animation(ActorRecord *body, ObjectPosition *position,
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        actor->flags1C &= ~ACTOR_MP_EMPTY;
+        actor->creature.state_flags &= ~ACTOR_MP_EMPTY;
         body->action_callback.handler = update_actor_turn_and_action;
 
         return;

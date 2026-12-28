@@ -5,7 +5,7 @@
 #include "frontend/card/service.h"
 
 
-/* Copy 128 bytes from the source's offset 0x200 into an entry and mark it active. */
+/* Copy the save's header into the slot header cache and mark the slot occupied. */
 void card_dev_cache_save_header(s32 entry_index, struct CardDevSaveWork *source) {
     const u8 *header = source->slot_header;
 

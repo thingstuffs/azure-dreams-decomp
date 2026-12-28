@@ -14,7 +14,7 @@
  */
 void init_countdown_handler_entry_group(TownObjectRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite)
 {
-    initialize_object_entries(object, sprite, countdown_handler_heading_entries);
+    set_direction_animations(object, sprite, countdown_handler_heading_entries);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = install_handler_on_timer_expiry;
     object->timer = 13;

@@ -19,8 +19,9 @@
 
 
 
-/* Services pending redraw flags, then draws map markers for nearby monsters, dropped items, and large map entries. */
-void draw_nearby_map_markers(u32 *ordering_table, InactiveTypeTwelveObjectBody *unused_object) {
+/* Draws the map dots for the player, monsters in sight, and known or revealed items, elevators and traps, after any
+ * map redraw the floor flags ask for. */
+void draw_floor_map_dots(u32 *ordering_table, InactiveTypeTwelveObjectBody *unused_object) {
     SpriteColor colour;
     ActorRecord *head;
     ActorRecord *entry;
@@ -36,7 +37,7 @@ void draw_nearby_map_markers(u32 *ordering_table, InactiveTypeTwelveObjectBody *
     s32 distance;
 
     system = &g_game_work;
-    head = dungeon_actor_ring_anchor;
+    head = dungeon_player_actor;
 
     if (dungeon_floor_flags & 0x1000) {
         dungeon_floor_flags &= ~0x1000;
@@ -70,10 +71,10 @@ void draw_nearby_map_markers(u32 *ordering_table, InactiveTypeTwelveObjectBody *
     colour.c.r = colour.c.g = brightness;
     append_map_dot_tile(player->tile_x, player->tile_y, firstColour, ordering_table);
 
-    entry = NODE_BODY(head->next_actor_header);
+    entry = NODE_BODY(head->creature.next_actor_header);
     colour.c.g = 0;
     if (entry != head) {
-        for (; entry != head; entry = NODE_BODY(entry->next_actor_header)) {
+        for (; entry != head; entry = NODE_BODY(entry->creature.next_actor_header)) {
             /* UNION: The initialized entryFlag local receives the flag tested for this map entry. */
             union { s32 value; } entryFlag = {0};
             /* UNION: The initialized entryType local holds the current entry type for both comparisons. */
@@ -84,7 +85,7 @@ void draw_nearby_map_markers(u32 *ordering_table, InactiveTypeTwelveObjectBody *
             union { long value; } kind = {0};
             /* UNION: The initialized object local holds the sprite used for visibility and tile coordinates. */
             union { SpriteFrameState *value; } object = {0};
-            if ((s8)entry->species > 0) {
+            if ((s8)entry->creature.species > 0) {
                 object.value = NODE_HEADER(entry)->sprite;
                 if (!(dungeon_floor_flags & FLOOR_MONSTERS_VISIBLE)) {
                     if (object.value->room_index < 0 ||
@@ -98,13 +99,13 @@ void draw_nearby_map_markers(u32 *ordering_table, InactiveTypeTwelveObjectBody *
                 }
 
                 kind.value = 0;
-                if ((entryType.value = entry->species) == MONSTER_MANOEVA) {
+                if ((entryType.value = entry->creature.species) == MONSTER_MANOEVA) {
                     if ((entryFlag.value = entry->tail.scratch.common.unk_AC.parts.action_marker) != 0) {
                         kind.value = 2;
                     } else {
                         kind.value = 1;
                     }
-                } else if ((entryType.value = entry->species) != MONSTER_STEALTH ||
+                } else if ((entryType.value = entry->creature.species) != MONSTER_STEALTH ||
                            entry->action_data.halves.high == 0 ||
                            (dungeon_floor_flags & FLOOR_MONSTERS_VISIBLE)) {
                     kind.value = 1;
@@ -140,7 +141,7 @@ void draw_nearby_map_markers(u32 *ordering_table, InactiveTypeTwelveObjectBody *
             }
         }
         playerAndIndex++;
-    } while (playerAndIndex < 0x40);
+    } while (playerAndIndex < GROUND_ITEM_COUNT);
 
     playerAndIndex = 0;
     objectEntry = dungeon_floor_marker_entries;

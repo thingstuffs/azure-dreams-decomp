@@ -9,6 +9,16 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7F53B800: native_resource_17_slot_0",
   "entries": [
     {
+      "row": "dungeon/func_80C1509C",
+      "home": "dungeon/func_80C1509C",
+      "tu": "src/dungeon/monster/univern/create_anchored_directional_object.c",
+      "foff": "0xC35000",
+      "vma": "0x80170800",
+      "size": 952,
+      "body_offset": 156,
+      "evidence": "the member of the module begins with the entry pointers and the switch tables of its bank (156 bytes); a copy places the routine alone"
+    },
+    {
       "row": "dungeon/func_80C153B8",
       "tu": "src/dungeon/monster/univern/create_anchored_directional_object.c",
       "home": "dungeon/func_80C153B8",
@@ -55,6 +65,14 @@
       "foff": "0xC380E0",
       "vma": "0x801738E0",
       "size": 1584
+    },
+    {
+      "row": "dungeon/func_80C18C24",
+      "tu": "src/dungeon/monster/univern/create_anchored_directional_object.c",
+      "home": "dungeon/func_80C18C24",
+      "foff": "0xC38C24",
+      "vma": "0x80174424",
+      "size": 56
     },
     {
       "row": "dungeon/func_80C18C5C",

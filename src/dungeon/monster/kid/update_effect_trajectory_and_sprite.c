@@ -8,8 +8,8 @@
 #include "dungeon/monster/kid.h"
 #include "dungeon/effect/particle/vertex_transform.h"
 
-/* Update the effect trajectory and sprite, then flag completion when its animation ends. */
-void update_effect_trajectory_and_sprite(KidTrailParticleBody *effect, MovingPosition *position, SpriteFrameState *sprite)
+/* Move Kid's trail particle along its arc while looping and fading it, then mark it for removal once it has faded. */
+void update_effect_trajectory_and_sprite(KidTrailParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     VertexTransformRequest transform;
     SVECTOR transformed_position;
@@ -28,21 +28,21 @@ void update_effect_trajectory_and_sprite(KidTrailParticleBody *effect, MovingPos
             effect->phase++;
         }
 
-        angle = effect->angle + 10;
+        angle = effect->vertex_z + 10;
         quarter_angle = (angle << 16) >> 18;
-        effect->angle = angle;
-        effect->vertex_y = -(quarter_angle * quarter_angle) >> 4;
+        effect->vertex_z = angle;
+        effect->vertex_x = -(quarter_angle * quarter_angle) >> 4;
 
-        transform.source = &effect->vertex_y;
+        transform.source = &effect->vertex_x;
         transform.destination = &transformed_position;
         transform.rotation = effect->rotation;
         transform.translation = effect->translation;
         transform.count = 1;
         transform.rotation_mode = 1;
         transform_rotated_vertices(&transform);
-        position->x = transformed_position.vx;
-        position->y = transformed_position.vy;
-        position->z = transformed_position.vz;
+        position->x.w.i = transformed_position.vx;
+        position->y.w.i = transformed_position.vy;
+        position->z.w.i = transformed_position.vz;
 
         break;
     case 1:

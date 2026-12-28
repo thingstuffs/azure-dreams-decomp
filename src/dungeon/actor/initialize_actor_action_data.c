@@ -5,10 +5,10 @@
 
 
 /*
- * Advances removal fading and decrements the bounded counter on completion; otherwise sets the CLUT
- * to 0x7E40 and enables sprite flag 0x100.
+ * Fades out and removes a defeated actor, then decrements temporary_actor_count; until it is removed, gives the
+ * sprite its own CLUT at row 505.
  */
-void initialize_actor_action_data(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void fade_counted_actor_with_own_clut(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if (fade_actor_to_removal(body, position, sprite, actor) != 0) {
         decrement_bounded_counter();
         return;

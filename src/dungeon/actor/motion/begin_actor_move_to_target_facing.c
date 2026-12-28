@@ -7,7 +7,7 @@
 #include "dungeon/level/map_cell_flags.h"
 
 /* Reset action state, update the tile, and refresh entity flags and data. */
-void begin_actor_move_to_target_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_carried_actor_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 tile_x;
     u8 tile_y;
     s32 update_mask;
@@ -18,12 +18,12 @@ void begin_actor_move_to_target_facing(ActorRecord *body, ObjectPosition *positi
     tile_x = sprite->tile_x;
     tile_y = sprite->tile_y;
     update_mask = TILE_OTHER_SIDE_COUNT_MASK;
-    if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+    if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
         update_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     update_map_cell_flags_with_item_limit(tile_x, tile_y, update_mask);
     body->action_state_flags |= ACTION_NO_GRAVITY;
-    actor->flags1C &= ~ACTOR_HOVERING;
+    actor->creature.state_flags &= ~ACTOR_HOVERING;
     body->action_timer = 0;
-    actor->movement_facing = actor->target->facing;
+    actor->creature.movement_facing = actor->creature.target->creature.facing;
 }

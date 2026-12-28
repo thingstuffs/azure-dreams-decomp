@@ -15,5 +15,5 @@
 struct SpriteFrameState;
 extern u8 tyrant_attack_direction_frames[];
 extern u8 tyrant_attack_hold_frames[];
-void advance_tyrant_attack_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 #endif

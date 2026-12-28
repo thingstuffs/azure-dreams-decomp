@@ -30,8 +30,6 @@
 #include "dungeon/player/action_handlers_data.h"
 #include "engine/cd_commands.h"
 
-   /* ((S_80095A10_2 *)arg3)->unk_60 in update_familiar_summoning */
-
 
 /* Advances the resource loading, object creation, and animation sequence. */
 void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor) {
@@ -56,7 +54,7 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
             return;
         }
         animation->frameTable = familiar_save_restore_frames;
-        set_sprite_animation_frame(animation, familiar_save_restore_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
+        set_sprite_animation_frame(animation, familiar_save_restore_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
         animation->flags |= SPRITE_UPLOAD_ALWAYS;
         create_familiar_deployment_effect_with_owner_state(body, position, animation);
         create_familiar_deployment_overlay(body, position, animation);
@@ -91,11 +89,11 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
             return;
         }
         map_familiar_spawn_variant_code(selected_item_record_alias.subject.item);
-        object = load_monster_code_module(resource_info->subtype, spawn_resource, 1)(6,
-            actor->target_tile_x, actor->target_tile_y,
-            actor->ground_height - 0x20);
+        object = load_monster_code_module(resource_info->subtype, spawn_resource, 1)(MONSTER_SPAWN_HELPER | MONSTER_SPAWN_READY,
+            actor->creature.target_tile_x, actor->creature.target_tile_y,
+            actor->creature.ground_height - 0x20);
         if (object != 0) {
-            actor->target = object;
+            actor->creature.target = object;
             familiar_record_slots[resource_info->flags & FAMILIAR_RECORD_MASK] = object;
             object_scale = NODE_HEADER(object)->sprite;
             object_scale->scale_x = object_scale->scale_y = ONE / 2;
@@ -103,18 +101,18 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
             object_position->x.w.i = position->x.w.i;
             object_position->y.w.i = position->y.w.i;
             object_position->z.w.i = position->z.w.i - 0x10;
-            func_80042640(object, object->species);
-            apply_actor_template_and_class(object, object->species, resource_info);
-            object_flags = object->flags1C;
+            func_80042640(object, object->creature.species);
+            apply_actor_template_and_class(object, object->creature.species, resource_info);
+            object_flags = object->creature.state_flags;
             object_flags |= ACTOR_ARRIVE_PENDING;
             object_flags |= ACTOR_PLAYER_AWARE;
-            object->flags1C = object_flags;
+            object->creature.state_flags = object_flags;
             replay_actor_status_slots(object);
             play_sound_if_enabled(AUDIO_FAMILIAR_MAGIC);
-            clear_slots_of_type(object, STATUS_BLIND);
-            clear_slots_of_type(object, STATUS_SLEEP);
-            if (object->mp == 0) {
-                object->mp = 1;
+            end_actor_status_effects(object, STATUS_BLIND);
+            end_actor_status_effects(object, STATUS_SLEEP);
+            if (object->creature.mp == 0) {
+                object->creature.mp = 1;
             }
         }
         animation_flags = 0x10;
@@ -126,7 +124,7 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
             return;
         }
         animation->frameTable = familiar_save_frames;
-        set_sprite_animation_frame(animation, familiar_save_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
+        set_sprite_animation_frame(animation, familiar_save_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
         previous_state = body->action_phase;
         body->action_phase = previous_state + 1;
         return;
@@ -139,20 +137,20 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
         animation->flags = animation_flags & ~SPRITE_UPLOAD_ALWAYS;
 set_animation:
         animation->frameTable = animation_table;
-        set_sprite_animation_frame(animation, animation_table[VIEW_DIRECTION(actor->facing)], 0, 1);
+        set_sprite_animation_frame(animation, animation_table[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
 advance_state:
         previous_state = body->action_phase;
 store_next_state:
         body->action_phase = previous_state + 1;
         return;
     case SUMMON_FINISH:
-        if (actor->target->flags14 & ACTOR_MOTION_HELD) {
+        if (actor->creature.target->creature.property_flags & ACTOR_MOTION_HELD) {
             return;
         }
-        resolve_familiar_deployment_request(body, position, animation, resource_info);
+        try_begin_familiar_removal(body, position, animation, resource_info);
         body->action_callback.player_handler = handle_player_input;
-        process_unflagged_linked_entries_alt(actor->next_actor_header);
-        process_unflagged_linked_entries(actor->next_actor_header);
+        advance_party_turn_fractions(actor->creature.next_actor_header);
+        advance_non_party_turn_fractions(actor->creature.next_actor_header);
         g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
         return;
     }

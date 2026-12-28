@@ -26,15 +26,15 @@ void spend_actor_mp(ActorRecord *entity, s32 base_reduction) {
     u8 level_limit;
 
     reduction = base_reduction;
-    if ((s8)entity->species > 0) {
-        remaining_amount = *(u16 *)&entity->mp_fraction;
-        initial_level = entity->mp;
-        if (get_entity_effect_value(entity, STATUS_NO_MP_DRAIN) != 0) {
+    if ((s8)entity->creature.species > 0) {
+        remaining_amount = *(u16 *)&entity->creature.mp_fraction;
+        initial_level = entity->creature.mp;
+        if (get_entity_effect_value(&entity->creature, STATUS_NO_MP_DRAIN) != 0) {
             reduction = 0;
-        } else if (entity->status_flags & TALENT_MP_USE_DECREASED) {
+        } else if (entity->creature.talent_flags & TALENT_MP_USE_DECREASED) {
             reduction = (reduction + 1) >> 1;
         }
-        if (get_entity_effect_value(entity, STATUS_MP_DRAIN) != 0) {
+        if (get_entity_effect_value(&entity->creature, STATUS_MP_DRAIN) != 0) {
             reduction *= 2;
         }
         remaining_amount -= reduction;
@@ -43,23 +43,23 @@ void spend_actor_mp(ActorRecord *entity, s32 base_reduction) {
         } else if (remaining_amount > 0x10000) {
             remaining_amount = 0xFFFF;
         }
-        level_limit = entity->max_mp;
-        *(u16 *)&entity->mp_fraction = remaining_amount;
-        if (level_limit < entity->mp) {
-            entity->mp = level_limit;
-            entity->mp_fraction = 0xFF;
+        level_limit = entity->creature.max_mp;
+        *(u16 *)&entity->creature.mp_fraction = remaining_amount;
+        if (level_limit < entity->creature.mp) {
+            entity->creature.mp = level_limit;
+            entity->creature.mp_fraction = 0xFF;
         }
-        if (entity->mp == 0) {
+        if (entity->creature.mp == 0) {
             s32 dungeon_mode;
 
             dungeon_mode = GAME_STATE->dungeon_mode_state;
             if ((dungeon_mode == DUNGEON_MODE_FIRST_VISIT) &&
-                ((entity->species == MONSTER_KEWNE) ||
-                 (entity->species == MONSTER_KEWNE_FIRST_VISIT))) {
-                entity->mp = dungeon_mode;
+                ((entity->creature.species == MONSTER_KEWNE) ||
+                 (entity->creature.species == MONSTER_KEWNE_FIRST_VISIT))) {
+                entity->creature.mp = dungeon_mode;
                 return;
             }
-            if (entity->flags1C & ACTOR_LIFTED) {
+            if (entity->creature.state_flags & ACTOR_LIFTED) {
                 clear_player_linked_action_flags();
             }
             if (initial_level != 0) {

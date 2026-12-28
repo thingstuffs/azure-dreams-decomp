@@ -16,9 +16,9 @@ void load_record_list_by_index(s32 list_index, s32 argument) {
         devkit_page_trace_methods->set_mode(1);
     }
     devkit_indexed_list_entered_flag = 1;
-    scale_stored_value_and_base();
+    scale_index_and_add_offset();
     devkit_indexed_list_owner_pointer[0]->rows = devkit_indexed_scene_row_tables[list_index];
     for (row = devkit_indexed_list_owner_pointer[0]->rows; row->flags != 0x80; row++) {
-        row->callback_id = devkit_indexed_row_index_lookup_pointer[0][row->callback_id];
+        row->callback.word = devkit_indexed_row_index_lookup_pointer[0][row->callback.word];
     }
 }

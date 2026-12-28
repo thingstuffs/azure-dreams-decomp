@@ -24,22 +24,22 @@ void (*const dungeon_ovl_188298c_entry)(LinkedTargetEffectBody *ctrl, ObjectPosi
 
 /* Attempts a status effect on compatible, eligible actors within two tiles of the supplied center. */
 void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 flags) {
-    ActorRecord *actor = dungeon_actor_ring_anchor;
+    ActorRecord *actor = dungeon_player_actor;
     x = (s16)x;
     y = (s16)y;
     flags = ((u8)flags >> 2) + 0x10;
     do {
         if (check_entity_interaction_compatibility(caster, actor) != 0) {
             SpriteFrameState *sprite = NODE_HEADER(actor)->sprite;
-            if (abs(sprite->tile_x - x) < 3 && abs(sprite->tile_y - y) < 3 && check_entity_eligibility(actor) != 0) {
+            if (abs(sprite->tile_x - x) < 3 && abs(sprite->tile_y - y) < 3 && check_actor_targetable(actor) != 0) {
                 s32 amount = flags + (generate_random_value() & 3);
                 s32 mode = 0x10;
                 if (current_spell_effect_variant == 0xFF) mode = 0xFF;
-                try_apply_status_effect(actor, mode, amount);
+                try_apply_poison_effect(actor, mode, amount);
             }
         }
-        actor = NODE_BODY(actor->next_actor_header);
-    } while (actor != dungeon_actor_ring_anchor);
+        actor = NODE_BODY(actor->creature.next_actor_header);
+    } while (actor != dungeon_player_actor);
 }
 
 /* Expands and fades a sprite, restarts at frame 4 after its first completed animation, and removes it
@@ -49,7 +49,7 @@ void fade_sprite_and_replay_once(RisingReplaySpriteBody *body, ObjectPosition *u
     u16 size;
     u8 brightness;
 
-    body->owner->active++;
+    body->owner->child_updates++;
     size = sprite->scale_y + 0x400;
     brightness = sprite->color.c.b - 4;
     sprite->scale_x = sprite->scale_y = size;
@@ -68,7 +68,7 @@ void fade_sprite_and_replay_once(RisingReplaySpriteBody *body, ObjectPosition *u
 }
 
 /* Creates a gray sprite at the source's horizontal coordinates with a randomized vertical offset. */
-void spawn_rising_sprite_at_source(LinkedTargetEffectBody *owner, ObjectPosition *origin)
+void spawn_expanding_sprite_above_source(LinkedTargetEffectBody *owner, ObjectPosition *origin)
 {
     s32 roll;
     /* The sprite and position share one address temporary across the calls. */
@@ -107,15 +107,15 @@ void spawn_rising_sprite_at_source(LinkedTargetEffectBody *owner, ObjectPosition
 
 /* Advances sprite animation, spawns a child at update 10, and removes the effect when its animation
    finishes. */
-void animate_and_spawn_rising_sprite(RadiusDirectionalEffectsBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void animate_and_spawn_expanding_sprite(RadiusDirectionalEffectsBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     LinkedTargetEffectBody *linked_object;
 
     linked_object = body->owner;
-    linked_object->active++;
+    linked_object->child_updates++;
     advance_sprite_animation_and_textures(sprite);
     body->update_count++;
     if (body->update_count == 0xA) {
-        spawn_rising_sprite_at_source(body->owner, position);
+        spawn_expanding_sprite_above_source(body->owner, position);
     }
     if (sprite->flags & SPRITE_ANIM_DONE) {
         NODE_MARK_REMOVE(body);
@@ -142,7 +142,7 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
         effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (effect != 0) {
             effect_data = effect->sprite;
-            effect->update_callback = animate_and_spawn_rising_sprite;
+            effect->update_callback = animate_and_spawn_expanding_sprite;
             body = NODE_BODY(effect);
             body->owner = owner;
             body->update_count = 0;
@@ -160,7 +160,7 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
             position->z.w.i = origin->z.w.i;
         }
     } else {
-        for (direction = 0; direction < 8; direction++) {
+        for (direction = 0; direction < DIRECTION_COUNT; direction++) {
             if (blocked_dirs[direction] == 0) {
                 source_x = origin->x.w.i;
                 tile_x = (source_x / TILE_SIZE) + (dir_step_x[direction] * radius_arg);
@@ -169,14 +169,14 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
                 origin_z = origin->z.w.i;
                 target_x = tile_center(tile_x);
                 target_y = tile_center(tile_dy);
-                if (check_left_tile_and_center_height(target_x & 0xFFE0, target_y & 0xFFE0, origin_z) != 0) {
+                if (is_position_blocked_or_without_floor(target_x & 0xFFE0, target_y & 0xFFE0, origin_z) != 0) {
                     blocked_dirs[direction] = 1;
                     continue;
                 }
                 effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                 if (effect != 0) {
                     effect_data = effect->sprite;
-                    effect->update_callback = animate_and_spawn_rising_sprite;
+                    effect->update_callback = animate_and_spawn_expanding_sprite;
                     body = NODE_BODY(effect);
                     body->owner = owner;
                     body->update_count = 0;
@@ -249,9 +249,9 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
     scratch->vertices[0].vx = line->saved.x.w.i;
     scratch->vertices[0].vy = line->saved.y.w.i;
     scratch->vertices[0].vz = line->saved.z.w.i;
-    scratch->vertices[1].vx = line->target[0].w.i;
-    scratch->vertices[1].vy = line->target[1].w.i;
-    scratch->vertices[1].vz = line->target[2].w.i;
+    scratch->vertices[1].vx = line->target.x.w.i;
+    scratch->vertices[1].vy = line->target.y.w.i;
+    scratch->vertices[1].vz = line->target.z.w.i;
 
     phase_or_depth = line->timer - 1;
     switch (phase_or_depth) {
@@ -402,7 +402,7 @@ void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *motion
 {
     ActorRecord *root;
     s16 effect_tick;
-    /* Caster header, then either the linked position or the forward target coordinates. */
+    ObjectPosition *endpoint; /* where the target stands, or the point ahead of the caster */
     ObjectNodeHeader *source;
     SpriteFrameState *lookup;
     SpriteFrameState *source_sprite;
@@ -422,12 +422,13 @@ void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *motion
     s32 state;
 
     state = ctrl->spell.phase;
-    root = ctrl->spell.caster; ctrl->timer++;
+    root = ctrl->spell.caster;
+    ctrl->timer++;
     switch (state) {
     case AREA_STATUS_BEGIN:
         ctrl->timer = 0;
         ctrl->spell.phase++;
-        ctrl->angle = FACING_DIRECTION(root->facing);
+        ctrl->direction = FACING_DIRECTION(root->creature.facing);
         for (step = 0; step < 8; step++) {
             ctrl->slots[step] = 0;
         }
@@ -436,7 +437,7 @@ void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *motion
     /* fallthrough */
     case AREA_STATUS_AT_CASTER:
         source = NODE_HEADER(root);
-        if (resolve_record_orientation_or_fallback(source->sprite->source,
+        if (get_sprite_attachment_offset(source->sprite->source,
                                                    source->sprite, &delta, 0) == 0) {
             if (!(source->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
@@ -460,40 +461,34 @@ void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *motion
         }
 
         ctrl->saved = *motion;
-        linked_root = root->target;
+        linked_root = root->creature.target;
         if (linked_root != 0) {
-            ObjectPosition *linked_position;
-
-            source = (ObjectNodeHeader *)NODE_HEADER(linked_root)->position;
-            linked_position = (ObjectPosition *)source;
+            endpoint = NODE_HEADER(linked_root)->position;
 
             start_coord = motion->x.w.i;
-            delta.vx = __builtin_abs(linked_position->x.w.i - start_coord);
+            delta.vx = abs(endpoint->x.w.i - start_coord);
+            delta.vy = abs(endpoint->y.w.i - motion->y.w.i);
 
-            delta.vy = __builtin_abs(linked_position->y.w.i - motion->y.w.i);
-
-            linked_root = root->target;
+            linked_root = root->creature.target;
             start_coord = motion->z.w.i;
-            delta.vz = __builtin_abs(linked_root->ground_height - start_coord);
+            delta.vz = abs(linked_root->creature.ground_height - start_coord);
 
-            linked_root = root->target;
+            linked_root = root->creature.target;
             lookup = NODE_HEADER(linked_root)->sprite;
             ctrl->cell_x = lookup->tile_x;
             ctrl->cell_y = lookup->tile_y;
 
-            ctrl->target[0].v = linked_position->x.v;
-            ctrl->target[1].v = linked_position->y.v;
-            linked_root = root->target;
-            diff = (u16)linked_root->ground_height;
-            ctrl->target[2].w.frac = 0;
-            ctrl->target[2].w.i = diff;
+            ctrl->target.x.v = endpoint->x.v;
+            ctrl->target.y.v = endpoint->y.v;
+            linked_root = root->creature.target;
+            diff = (u16)linked_root->creature.ground_height;
+            ctrl->target.z.w.frac = 0;
+            ctrl->target.z.w.i = diff;
 
-            motion->velocity_x.v = (ctrl->target[0].v - motion->x.v) / 15;
-            motion->velocity_y.v = (ctrl->target[1].v - motion->y.v) / 15;
-            motion->velocity_z.v = (ctrl->target[2].v - motion->z.v) / 15;
+            motion->velocity_x.v = (ctrl->target.x.v - motion->x.v) / 15;
+            motion->velocity_y.v = (ctrl->target.y.v - motion->y.v) / 15;
+            motion->velocity_z.v = (ctrl->target.z.v - motion->z.v) / 15;
         } else {
-            Fixed1616 *target_2;
-
             step = 0;
             source_sprite = source->sprite;
             cell_x = source_sprite->tile_x;
@@ -508,28 +503,27 @@ void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *motion
                 u16 root_z;
                 s32 direction_2;
 
-                if (check_layer_offset_height(tile_origin(cell_x), tile_origin(cell_y),
-                                       root->ground_height,
-                                       ctrl->angle << 9) != 0) {
+                if (is_next_tile_blocked_or_without_floor(tile_origin(cell_x), tile_origin(cell_y),
+                                       root->creature.ground_height,
+                                       ctrl->direction << DIRECTION_SHIFT) != 0) {
                     break;
                 }
 
-                direction = ctrl->angle;
-                root_z = root->ground_height;
-                lookup = &dir_step_x[direction];
-                x_step = lookup;
-                probe_z = root_z - 32;
+                direction = ctrl->direction;
+                root_z = root->creature.ground_height;
+                x_step = &dir_step_x[direction];
+                probe_z = root_z - HEIGHT_STEP;
                 floor_height = sample_terrain_surface_height(tile_center(cell_x + *x_step),
-                    tile_center(cell_y + *(&dir_step_y[direction])),
+                    tile_center(cell_y + dir_step_y[direction]),
                                              probe_z);
                 if (floor_height > TERRAIN_NO_FLOOR) {
                     break;
                 }
-                if ((s16)(floor_height - root->ground_height) < -63) {
+                if ((s16)(floor_height - root->creature.ground_height) < -63) {
                     break;
                 }
 
-                direction_2 = ctrl->angle;
+                direction_2 = ctrl->direction;
                 step++;
                 cell_x += dir_step_x[direction_2];
                 cell_y += dir_step_y[direction_2];
@@ -537,23 +531,22 @@ void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *motion
                 final_y = cell_y;
             } while (step < 8);
 
-            source = (ObjectNodeHeader *)ctrl->target;
-            target_2 = (Fixed1616 *)source;
+            endpoint = &ctrl->target;
 
-            target_2[2].v = 0;
-            target_2[1].v = 0;
-            target_2[0].v = 0;
-            target_2[0].w.i = ((final_x << 16) >> 10) + TILE_SIZE / 2;
-            target_2[1].w.i = ((final_y << 16) >> 10) + TILE_SIZE / 2;
-            target_2[2].w.i = -1024;
-            target_2[2].w.i = sample_terrain_surface_height(target_2[0].w.i, target_2[1].w.i, TERRAIN_FROM_TOP);
-            if (target_2[2].w.i >= 513) {
-                target_2[2].w.i = motion->z.w.i + 32;
+            endpoint->z.v = 0;
+            endpoint->y.v = 0;
+            endpoint->x.v = 0;
+            endpoint->x.w.i = ((final_x << 16) >> 10) + TILE_SIZE / 2;
+            endpoint->y.w.i = ((final_y << 16) >> 10) + TILE_SIZE / 2;
+            endpoint->z.w.i = TERRAIN_FROM_TOP;
+            endpoint->z.w.i = sample_terrain_surface_height(endpoint->x.w.i, endpoint->y.w.i, TERRAIN_FROM_TOP);
+            if (endpoint->z.w.i > TERRAIN_NO_FLOOR) {
+                endpoint->z.w.i = motion->z.w.i + 32;
             }
 
-            motion->velocity_x.v = (ctrl->target[0].v - motion->x.v) / 15;
-            motion->velocity_y.v = (ctrl->target[1].v - motion->y.v) / 15;
-            motion->velocity_z.v = (ctrl->target[2].v - motion->z.v) / 15;
+            motion->velocity_x.v = (ctrl->target.x.v - motion->x.v) / 15;
+            motion->velocity_y.v = (ctrl->target.y.v - motion->y.v) / 15;
+            motion->velocity_z.v = (ctrl->target.z.v - motion->z.v) / 15;
             ctrl->cell_x = final_x;
             ctrl->cell_y = final_y;
         }
@@ -597,7 +590,7 @@ void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *motion
         break;
 
     case AREA_STATUS_WAIT_PARTS:
-        if (ctrl->active == 0) {
+        if (ctrl->child_updates == 0) {
             g_dungeon_status.active_actor = 0;
             NODE_MARK_REMOVE(ctrl);
         }
@@ -607,5 +600,5 @@ void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *motion
         break;
     }
 
-    ctrl->active = 0;
+    ctrl->child_updates = 0;
 }

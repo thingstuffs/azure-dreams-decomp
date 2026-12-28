@@ -18,8 +18,9 @@
 #include "dungeon/effect/camera_follow.h"
 #include "shared/direction.h"
 
-/* Validates the actor's direction and state, then initializes its action and animation. */
-s16 validate_direction_and_initialize_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Starts Killer's attack or chosen Get Serious on the faced neighbor. Returns 1 if started, 0 without a fit target,
+ * -1 if it has to wait. */
+s16 try_killer_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     DungeonGlobalStatus *flags_base;
     u8 *direction_frames;
     u16 flags;
@@ -27,14 +28,14 @@ s16 validate_direction_and_initialize_action(ActorRecord *body, ObjectPosition *
     s16 relative_height;
     s32 result;
 
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     flags_base = &g_dungeon_status;
     result = 0;
     if (flags_base->flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
 
-    neighbor = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->facing);
+    neighbor = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
         return result;
     }
@@ -43,7 +44,7 @@ s16 validate_direction_and_initialize_action(ActorRecord *body, ObjectPosition *
     if (flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
-    if ((actor->action_flags & ACTOR_ACTION_PENDING) == 0 && (flags & TURN_PLAYER_STEP) != 0) {
+    if ((actor->creature.action_flags & ACTOR_ACTION_PENDING) == 0 && (flags & TURN_PLAYER_STEP) != 0) {
         return -1;
     }
 
@@ -65,28 +66,28 @@ s16 validate_direction_and_initialize_action(ActorRecord *body, ObjectPosition *
     body->action_callback.handler = 0;
     if (body->action_state_flags & KILLER_GET_SERIOUS_CHOSEN) {
         body->action_id = KILLER_STATE_GET_SERIOUS;
-        if (actor->flags1C & ACTOR_ANGRY) {
+        if (actor->creature.state_flags & ACTOR_ANGRY) {
             body->action_state_flags |= KILLER_WAS_ANGRY;
         } else {
             body->action_state_flags &= ~KILLER_WAS_ANGRY;
         }
-        body->tail.scratch.killer.saved_luck = actor->luck;
-        actor->luck = 0xFF;
-        actor->accuracy = 0x7E;
-        actor->attack_bonus = 8;
+        body->tail.scratch.killer.saved_luck = actor->creature.luck;
+        actor->creature.luck = 0xFF;
+        actor->creature.accuracy = 0x7E;
+        actor->creature.attack_bonus = 8;
     } else {
         body->action_id = ACTOR_STATE_ATTACK;
-        actor->accuracy = ACCURACY_NORMAL;
-        actor->attack_bonus = 8;
+        actor->creature.accuracy = ACCURACY_NORMAL;
+        actor->creature.attack_bonus = 8;
     }
 
     direction_frames = killer_direction_frames;
     sprite->frameTable = direction_frames;
-    select_sprite_entry(sprite, direction_frames[VIEW_DIRECTION(actor->facing)], 0);
-    actor->pending_turn_updates--;
-    prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
+    select_sprite_entry(sprite, direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
+    actor->creature.pending_turn_updates--;
+    prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
     if ((body->action_state_flags & KILLER_GET_SERIOUS_CHOSEN) == 0) {
-        actor->flags1C &= ~ACTOR_CRITICAL_HIT;
+        actor->creature.state_flags &= ~ACTOR_CRITICAL_HIT;
     }
     return result;
 }

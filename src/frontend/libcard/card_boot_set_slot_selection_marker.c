@@ -4,7 +4,8 @@
 #include "slus/card_selection_display_data.h"
 
 
-/* Set the object color, optional display table, and display dimensions. */
+/* Give a slot window the normal tint and place its selection marker, shown when enable_table is nonzero and hidden
+ * otherwise. */
 void card_boot_set_slot_selection_marker(ObjectNodeHeader *object_addr, s32 enable_table) {
     CardSlotWindow *window;
     CardChoiceDisplayNode *marker;
@@ -14,7 +15,7 @@ void card_boot_set_slot_selection_marker(ObjectNodeHeader *object_addr, s32 enab
         marker = window->pointers[9];
         window->frame_block.fields.tint = 0x808080;
         if (enable_table != 0) {
-            marker->draw_commands = card_selection_display_data;
+            marker->draw_commands = menu_right_marker_commands;
         } else {
             marker->draw_commands = 0;
         }

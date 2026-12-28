@@ -3,8 +3,9 @@
 #include "town/scene.h"
 
 
-/* Advances the accumulator and resets it when clamping the stored value to a nonpositive bound. */
-void fall_to_height_capped_at_zero(struct TownPlayerRecord *unused_player, ObjectPosition *motion)
+/* Adds gravity to the Z velocity; on reaching the ground (or height zero, if the ground is lower) stops the fall
+ * there. */
+void apply_gravity_and_clamp_to_nonpositive_height(struct TownPlayerRecord *unused_player, ObjectPosition *motion)
 {
     s32 upperBound;
 

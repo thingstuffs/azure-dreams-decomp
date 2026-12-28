@@ -18,8 +18,8 @@ typedef struct CardDevDialogDisplay {
     CommandSlot command_buffer[24]; /* the panel from slot 0, the marks of the selected row from slot 22 */
     u8 pad_144[0xF0];
     u8 text_buffers[4][0x108];
-    MenuDisplayBlock primary;
-    StorageVector secondary;
+    MenuDisplayBlock template_block;
+    StorageVector template_vector;
     DisplayPositionWords settings;
     MenuDisplayNode template_node;
     CardChoiceDisplayNode *entries[6];
@@ -27,6 +27,6 @@ typedef struct CardDevDialogDisplay {
     MenuDisplayBlock blocks[6];
 } CardDevDialogDisplay;
 struct ObjectPosition;
-void init_menu_object(CardDevDialogDisplay *dialog, struct ObjectPosition *unused_position, MenuDisplayNode *unused_template);
+void initialize_card_dialog_layout_and_input(CardDevDialogDisplay *dialog, struct ObjectPosition *unused_position, MenuDisplayNode *unused_template);
 void card_dev_initialize_message_dialog_layout(CardDevDialogDisplay *, struct ObjectNodeHeader *, s32, s32, s32 *);
 #endif

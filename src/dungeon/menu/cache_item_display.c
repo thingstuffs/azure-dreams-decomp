@@ -102,10 +102,10 @@ void populate_item_icons(MenuPanelState *display)
 void refresh_item_page(MenuPanelState *display)
 {
     populate_item_icons(display);
-    update_item_page_bounds(display);
+    update_item_page_turn_indicators(display);
     populate_item_page_text(display);
     populate_item_labels(display->parts, display);
-    populate_item_page_indicators(display->parts, display);
+    mark_assigned_familiars_on_item_page(display->parts, display);
 }
 
 /* Refresh the page and update the label for the selected item. */
@@ -114,14 +114,14 @@ void redraw_item_selection(MenuPanelState *display)
     refresh_item_cursor_pair(display);
     populate_item_icons(display);
     populate_item_page_text(display);
-    update_item_page_bounds(display);
+    update_item_page_turn_indicators(display);
     populate_item_labels(display->parts, display);
-    populate_item_page_indicators(display->parts, display);
-    get_item_name(display->list->entries[display->list->position]);
+    mark_assigned_familiars_on_item_page(display->parts, display);
+    submit_item_description(display->list->entries[display->list->position]);
 }
 
 /* Attach the owning list and set the visible range before opening the display. */
-void initialize_item_request(MenuPanelState *display, ObjectNodeHeader *owner)
+void initialize_item_list_panel(MenuPanelState *display, ObjectNodeHeader *owner)
 {
     s32 count;
 
@@ -139,7 +139,7 @@ void initialize_item_request(MenuPanelState *display, ObjectNodeHeader *owner)
 /* Initialize the request and attach its display blocks and parts. */
 void configure_item_display(MenuPanelState *display, ObjectNodeHeader *owner)
 {
-    initialize_item_request(display, owner);
+    initialize_item_list_panel(display, owner);
     initialize_item_menu_linked_blocks(&display->links, &display->display, &display->display_position);
     initialize_item_parts(display);
 }
@@ -166,7 +166,7 @@ void initialize_item_parts(MenuPanelState *panel)
     s32 slot_index;
 
     for (slot_index = 0; slot_index < 2; slot_index++) {
-        panel->parts[slot_index]->handler = item_menu_slot_handler_address;
+        panel->parts[slot_index]->handler = item_menu_slot_draw_commands;
         panel->parts[slot_index]->position->x = slot_index << 7;
     }
 
@@ -194,13 +194,13 @@ ObjectNodeHeader *create_open_item_display(ObjectNodeHeader *owner)
     object = create_item_display(owner);
     if (object != 0) {
         state = NODE_BODY(object);
-        object->update_callback = update_menu_panel_colors;
-        state->links.display->ramp = 0x1000;
+        object->update_callback = update_item_panel_and_poll_input;
+        state->links.display->scale_y = 0x1000;
     }
     return object;
 }
 
-/* Release the item parts and clear the selected panel slot. */
+/* Release an item display's parts and labels, mark it for removal and return null for the caller to store. */
 ObjectNodeHeader *release_item_display(ObjectNodeHeader *node)
 {
     MenuPanelState *panel;
@@ -232,12 +232,12 @@ void resume_item_display(ObjectNodeHeader *node)
 void refresh_item_cursor_graphics(MenuPanelState *panel)
 {
     if (panel->visible_count != 0) {
-        if (panel->list->script_pending == 0) {
+        if (panel->list->selecting_second_item == 0) {
             initialize_scaled_entry_cursor(&panel->cursor, &shop_cursor_template,
                                                    &panel->parts[4]->handler);
         } else {
             panel->cursor.output = 0;
-            panel->parts[4]->handler = cached_fixed_storage_cursor;
+            panel->parts[4]->handler = cached_fixed_cursor;
         }
     }
 }
@@ -267,7 +267,7 @@ void populate_item_page_text(MenuPanelState *display)
         if (index >= display->visible_count) {
             break;
         }
-        text = select_item_data(display->list->entries[index], &mode);
+        text = get_item_label_and_text_style(display->list->entries[index], &mode);
         entry = display->list->entries[index];
         if ((categories[entry->kind].records.full[entry->subtype].flags & ITEM_ASKS_SECOND_ITEM) && (entry->flags & ITEM_MARKED)) {
             mode = 6;
@@ -278,13 +278,13 @@ void populate_item_page_text(MenuPanelState *display)
     } while (part < 26);
 }
 
-void update_item_page_bounds(MenuPanelState *display)
+void update_item_page_turn_indicators(MenuPanelState *display)
 {
-    display->parts[38]->handler = display->list->page > 0 ? item_menu_primary_page_data : 0;
-    display->parts[39]->handler = display->list->page < display->list->last_page ? card_selection_display_data : 0;
+    display->parts[38]->handler = display->list->page > 0 ? menu_left_marker_commands : 0;
+    display->parts[39]->handler = display->list->page < display->list->last_page ? menu_right_marker_commands : 0;
 }
 
-void populate_item_page_indicators(ItemMenuPart **parts, MenuPanelState *display)
+void mark_assigned_familiars_on_item_page(ItemMenuPart **parts, MenuPanelState *display)
 {
     s32 row;
     s32 index;
@@ -301,7 +301,7 @@ void populate_item_page_indicators(ItemMenuPart **parts, MenuPanelState *display
         }
         entry = display->list->entries[index];
         if (entry->kind == ITEM_KIND_FAMILIAR && (entry->flags & ITEM_IN_USE)) {
-            slot = get_menu_actor_index(resolve_item_record_slot_value(entry));
+            slot = get_menu_actor_index(get_familiar_item_actor(entry));
             if (slot != 2) {
                 SpritePartCommand *marker = get_assigned_familiar_marker(slot);
 
@@ -323,10 +323,10 @@ void cancel_item_selection(MenuPanelState *display)
 {
     CachedItemList *list = display->list;
 
-    if (list->script_pending == 0) {
+    if (list->selecting_second_item == 0) {
         schedule_menu_pair_close(display->owner);
     } else {
-        list->script_pending = 0;
+        list->selecting_second_item = 0;
         selected_item_record_alias.subject.item->flags &= ~ITEM_MARKED;
         selected_item_record_alias.subject.item = 0;
         selected_item_record_alias.request = 0;
@@ -380,7 +380,7 @@ void confirm_item_selection(MenuPanelState *display)
 {
     CachedItemList *list = display->list;
 
-    if (list->script_pending == 0) {
+    if (list->selecting_second_item == 0) {
         if (open_item_display_selection_action(display) == 0) {
             void (*previous_update)();
 
@@ -424,7 +424,7 @@ void poll_item_display_input(MenuPanelState *display)
                 SD_Call(AUDIO_MENU_CONFIRM);
                 sort_entries_by_category(GAME_STATE->item_list);
                 refresh_item_page(display);
-                get_item_name(display->list->entries[display->list->position]);
+                submit_item_description(display->list->entries[display->list->position]);
             }
         } else if (input->buttons & PAD_DIRECTIONS) {
             if (input->pressed_buttons & PAD_DIRECTIONS) {
@@ -475,7 +475,7 @@ void poll_item_display_input(MenuPanelState *display)
                     display->list->position = position;
                     position = display->list->position / 10;
                     position_item_cursors(display);
-                    get_item_name(display->list->entries[display->list->position]);
+                    submit_item_description(display->list->entries[display->list->position]);
                     if (position != display->list->page) {
                         display->list->page = position;
                         refresh_item_page(display);

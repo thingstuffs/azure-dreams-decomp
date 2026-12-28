@@ -13,7 +13,8 @@
 
 
 
-/* Handles the conditional callback and selects data according to flag 0x1460. */
+/* Issac with Guru's pot held sets Ftt_fkoya_isaku_scene01_ok. Returns the person's response from the table that flag
+ * selects. */
 void *select_isaku_scene01_response(SceneObjectSet *set, s32 unused, s32 person_id) {
     void *selected_data;
 
@@ -28,5 +29,5 @@ void *select_isaku_scene01_response(SceneObjectSet *set, s32 unused, s32 person_
     } else {
         selected_data = &town_map_isaku_scene01_not_ok_response_entries;
     }
-    return apply_entry_position(selected_data, scene_dispatch_context, set, person_id);
+    return update_entry_flags_and_get_response(selected_data, scene_dispatch_required_flags, set, person_id);
 }

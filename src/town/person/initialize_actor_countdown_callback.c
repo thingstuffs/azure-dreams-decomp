@@ -10,9 +10,9 @@
 #include "town/system.h"
 
 
-/* Initialize the actor state, clear its entry flag, and set a callback with a 32-tick countdown. */
+/* Load the countdown animations, clear the motion ID and wait 32 ticks before applying the person's normal setup. */
 void initialize_actor_countdown_callback(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    initialize_object_entries(actor, sprite, countdown_object_heading_entries);
+    set_direction_animations(actor, sprite, countdown_object_heading_entries);
     object_index_slots[actor->slot].motion_id = 0;
     actor->handler = &run_setup_on_timer_expiry;
     actor->timer = 0x20;

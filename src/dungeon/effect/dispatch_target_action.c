@@ -16,22 +16,23 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Dispatch an target action and update the actor and destination state. */
-void dispatch_target_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
+/* Turn of a creature Manoeva made: it reacts to hits and pushes, and fades out without MP, asleep, at a level-up or
+ * beside a foe. */
+void update_manoeva_item_disguise_and_fade(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     DungeonGlobalStatus *flags = &g_dungeon_status;
 
 
     if (!(flags->flags & TURN_ACTORS_MOVE)) {
-        if (actor->mp == 0) {
+        if (actor->creature.mp == 0) {
             body->tail.scratch.common.unk_AC.parts.action_marker = 0;
-            begin_actor_flagged_action(body, position, sprite, actor);
+            begin_actor_fade_out(body, position, sprite, actor);
             return;
         }
 
-        if (get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
+        if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) == 0) {
             if (!(flags->flags & TURN_ACTORS_CHOOSE)) {
-                if (actor->flags1C & ACTOR_PUSH_PENDING) {
+                if (actor->creature.state_flags & ACTOR_PUSH_PENDING) {
                     begin_pushed_actor_move(body, position, sprite, actor);
                     return;
                 }
@@ -41,27 +42,27 @@ void dispatch_target_action(ActorRecord *body, ObjectPosition *position, SpriteF
                 }
                 body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
 
-                if ((actor->hp_delta != 0) &&
-                    (begin_ready_actor_directional_action(body, position, sprite, 0) != 0)) {
+                if ((actor->creature.hp_delta != 0) &&
+                    (apply_healing_or_begin_recoil(body, position, sprite, 0) != 0)) {
                     return;
                 }
 
-                if (actor->flags1C & ACTOR_LIFTED) {
-                    begin_actor_move_to_target_facing(body, position, sprite, actor);
+                if (actor->creature.state_flags & ACTOR_LIFTED) {
+                    begin_carried_actor_state(body, position, sprite, actor);
                     update_actor_transform_from_parent_callback(body, position, sprite, actor);
                     return;
                 }
 
                 if (can_entity_gain_level(actor) != 0) {
                     body->tail.scratch.common.unk_AC.parts.action_marker = 0;
-                    begin_actor_flagged_action(body, position, sprite, actor);
+                    begin_actor_fade_out(body, position, sprite, actor);
                     return;
                 }
             }
 
             sprite->room_index = find_active_rect_containing_point(sprite->tile_x,
                                                      sprite->tile_y);
-            if (actor->pending_turn_updates <= 0) {
+            if (actor->creature.pending_turn_updates <= 0) {
                 return;
             }
             if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
@@ -73,14 +74,14 @@ void dispatch_target_action(ActorRecord *body, ObjectPosition *position, SpriteF
             if (find_compatible_adjacent_actor(actor, sprite->tile_x,
                               sprite->tile_y) != 0) {
                 body->tail.scratch.common.unk_AC.parts.action_marker = 0;
-                begin_actor_flagged_action(body, position, sprite, actor);
+                begin_actor_fade_out(body, position, sprite, actor);
                 return;
             }
         } else {
             body->tail.scratch.common.unk_AC.parts.action_marker = 0;
-            begin_actor_flagged_action(body, position, sprite, actor);
+            begin_actor_fade_out(body, position, sprite, actor);
             return;
         }
-        actor->pending_turn_updates = 0;
+        actor->creature.pending_turn_updates = 0;
     }
 }

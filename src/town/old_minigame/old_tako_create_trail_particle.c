@@ -7,7 +7,7 @@
 #include "town/devkit/old_minigame_imports.h"
 
 
-/* Spawn a 0x136 effect at the seed's offset position with a randomised vertical kick. */
+/* Spawn a half-size additive trail particle just off the source, with half its x speed and a random vertical speed. */
 void old_tako_create_trail_particle(ObjectPosition *source_motion) {
     u32 page;
     u16 flags;

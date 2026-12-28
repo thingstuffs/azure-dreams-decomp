@@ -22,7 +22,7 @@ void (*const dungeon_ovl_19a332c_entry)(ImageTintTransitionBody *transition) = u
 enum LauncherSpellPhase {
     LAUNCHER_SPELL_BEGIN = 0, /* load the image */
     LAUNCHER_SPELL_WAIT_RELEASE = 1, /* wait until the caster lets the spell go, then create the launcher */
-    LAUNCHER_SPELL_WAIT_IMAGE = 2, /* wait until the launcher has cleared the image mark */
+    LAUNCHER_SPELL_WAIT_IMAGE = 2, /* wait until a homing effect has cleared the image mark */
     LAUNCHER_SPELL_RESTORE = 3, /* bring the red and green of the view back */
     LAUNCHER_SPELL_FINISH = 4, /* wait until no part was updated, then remove */
 };
@@ -45,12 +45,12 @@ void update_snow_shoot_spell(ImageTintTransitionBody *transition) {
         setup_args.words[1] = RECT_WORD(0x20, 0x40);
         decode_and_upload_image(tint_transition_image, &setup_args.rect);
         upload_vram_row_and_cache(tint_transition_vram_row, CLUT_ID(0, 491), 1, PALETTES_NOT_KEPT);
-        tint_transition_image_pending = 1;
+        homing_attack_pending = 1;
         transition_kind = transition->spell.variant;
         active_state = (PlayerRecord *)primary_actor_record;
         D_800269D0 = 0;
-        tint_transition_kind = transition_kind;
-        /* Reading the caster through its slot keeps the load after tint_transition_kind. */
+        launcher_spell_variant = transition_kind;
+        /* Reading the caster through its slot keeps the load after launcher_spell_variant. */
         {
             ActorRecord **caster_slot = &transition->spell.caster;
             source_data = *caster_slot;
@@ -78,7 +78,7 @@ void update_snow_shoot_spell(ImageTintTransitionBody *transition) {
         break;
     case LAUNCHER_SPELL_WAIT_IMAGE:
         state_or_frames = 0x10;
-        if (tint_transition_image_pending != 0) {
+        if (homing_attack_pending != 0) {
             break;
         }
         transition->restore_frames = state_or_frames;
@@ -97,7 +97,7 @@ void update_snow_shoot_spell(ImageTintTransitionBody *transition) {
         transition->spell.phase++;
         break;
     case LAUNCHER_SPELL_FINISH:
-        if (image_tint_update_count != 0) {
+        if (launcher_part_updates != 0) {
             break;
         }
         g_dungeon_status.active_actor = 0;
@@ -117,7 +117,7 @@ update_dimming:
             transition->dimming = 0;
         }
     }
-    image_tint_update_count = 0;
+    launcher_part_updates = 0;
 }
 /* Places the launcher on its owner, brightens it, spawns nine linked effects, then fades out. */
 
@@ -127,20 +127,20 @@ void update_nine_effect_launcher(EllipseEffectBody *entity, ObjectPosition *posi
     SpriteFrameState *owner_sprite;
     ObjectPosition *origin;
 
-    image_tint_update_count++;
+    launcher_part_updates++;
     state = entity->state;
 
     if (state == 0) {
         owner_sprite = entity->owner->sprite;
-        if (entity->active == 0) {
-            if (resolve_record_orientation_or_fallback(owner_sprite->source, owner_sprite,
+        if (entity->offset_ready == 0) {
+            if (get_sprite_attachment_offset(owner_sprite->source, owner_sprite,
                               &entity->offset, 0) != 0) {
-                entity->active = 1;
+                entity->offset_ready = 1;
             } else if (owner_sprite->flags & SPRITE_OFFSCREEN) {
-                entity->active = 1;
+                entity->offset_ready = 1;
                 entity->offset.vz = -0x40;
             }
-            if (entity->active == 0) {
+            if (entity->offset_ready == 0) {
                 return;
             }
         }
@@ -160,7 +160,7 @@ void update_nine_effect_launcher(EllipseEffectBody *entity, ObjectPosition *posi
             return;
         }
         if (create_nine_linked_effects(position->x.w.i, position->y.w.i, position->z.w.i,
-                          tint_transition_source->facing) != 0) {
+                          tint_transition_source->creature.facing) != 0) {
             entity->state++;
         }
         return;
@@ -213,16 +213,16 @@ EllipseEffectBody *create_double_ellipse_sprite_effect(ObjectPosition *source_po
 
 /* Advances an accelerating particle, fades its color, and eases its scale toward 0x400 until its
    countdown ends. */
-void move_fade_and_expand_effect(HomingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite_data)
+void move_fade_and_shrink_effect(HomingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite_data)
 {
     s32 next_x;
     u16 scale;
     u16 count_or_scale;
     u8 brightness;
     u8 faded_brightness;
-    count_or_scale = image_tint_update_count + 1;
+    count_or_scale = launcher_part_updates + 1;
     next_x = motion->x.v + motion->velocity_x.v;
-    image_tint_update_count = count_or_scale;
+    launcher_part_updates = count_or_scale;
     motion->x.v = next_x;
     motion->y.v = motion->y.v + motion->velocity_y.v;
     motion->z.v = motion->z.v + motion->velocity_z.v;
@@ -259,7 +259,7 @@ void *spawn_random_motion_particles(s16 x, s16 y, s16 z, s16 heading, s16 count)
             SpriteFrameState *sprite;
             HomingEffectBody *extra;
 
-            particle->update_callback = move_fade_and_expand_effect;
+            particle->update_callback = move_fade_and_shrink_effect;
             register_node(particle, project_sprite_chain);
             motion = particle->position;
             motion->x.w.i = x;
@@ -297,10 +297,10 @@ void advance_effect_motion_and_color_fade(HomingEffectBody *effect, ObjectPositi
     u8 brightness;
     u8 faded_brightness;
 
-    update_count = image_tint_update_count;
+    update_count = launcher_part_updates;
     velocity_x = motion->velocity_x.v;
     velocity_y = motion->velocity_y.v;
-    image_tint_update_count = update_count + 1;
+    launcher_part_updates = update_count + 1;
     motion->x.v += velocity_x;
     motion->y.v += velocity_y;
     motion->z.v = motion->z.v + motion->velocity_z.v;
@@ -358,7 +358,7 @@ void fade_effect_color_by_quarter(TrailFadeBody *effect_data, ObjectPosition *un
     u8 green;
     u8 blue;
 
-    image_tint_update_count++;
+    launcher_part_updates++;
 
     red = sprite->color.c.r;
     green = sprite->color.c.g;
@@ -374,7 +374,7 @@ void fade_effect_color_by_quarter(TrailFadeBody *effect_data, ObjectPosition *un
 
 /* Creates a fading sprite or samples positions and emits 16 sprites along a curved trail on the fourth
    call. */
-ObjectNodeHeader *spawn_effect_actor_or_curved_trail(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor) {
+ObjectNodeHeader *spawn_fading_sprite_or_curved_trail(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor) {
     ObjectNodeHeader *actor;
     TrailFadeBody *trail;
     ObjectPosition *coord;
@@ -415,7 +415,7 @@ ObjectNodeHeader *spawn_effect_actor_or_curved_trail(s16 x, s16 y, s16 z, s16 an
             path_y = y + step_y;
             path_z = z + step_z;
             for (point_index = 0; point_index < 16; point_index++) {
-                spawn_effect_actor_or_curved_trail(path_x + ((rcos(angle) * rsin(point_index << 7)) >> 21),
+                spawn_fading_sprite_or_curved_trail(path_x + ((rcos(angle) * rsin(point_index << 7)) >> 21),
                               path_y + ((rsin(angle) * rsin(point_index << 7)) >> 21),
                               path_z, angle, 1);
                 path_x += step_x;
@@ -447,7 +447,7 @@ enum LinkedHomingPhase {
 
 /* Moves a homing attack through launch, target hits, and fade-out, or follows its owner as an attached
    copy. */
-void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *visual) {
+void update_homing_attack_and_copies(LinkedHomingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *visual) {
     SVECTOR emit_offset;
     s32 aim_angle;
     s32 step;
@@ -470,7 +470,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
     ObjectPosition *state34_move;
     ObjectPosition *state34_emit;
 
-    image_tint_update_count++;
+    launcher_part_updates++;
     for (history_index = 0; history_index >= 0; history_index--) {
         effect->history[history_index + 1] = effect->history[history_index];
     }
@@ -481,12 +481,12 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
     if (owner_ref == 0) {
         switch (effect->phase) {
         case LINKED_HOMING_BEGIN:
-            resolve_record_orientation_or_fallback(actor_direction_sprites[VIEW_DIRECTION(dungeon_actor_ring_anchor->facing)], &reference_tile_object, &effect->target_position, 0);
-            effect->target_position.vx += view_reference_entity.x.w.i - (rcos(dungeon_actor_ring_anchor->facing) >> 4)
-                + (rcos(dungeon_actor_ring_anchor->facing - ANGLE_QUARTER_TURN) >> 4);
-            effect->target_position.vy += view_reference_entity.y.w.i - (rsin(dungeon_actor_ring_anchor->facing) >> 4)
-                + (rsin(dungeon_actor_ring_anchor->facing - ANGLE_QUARTER_TURN) >> 4);
-            effect->target_position.vz += dungeon_actor_ring_anchor->ground_height - 0x50;
+            get_sprite_attachment_offset(actor_direction_sprites[VIEW_DIRECTION(dungeon_player_actor->creature.facing)], &reference_tile_object, &effect->target_position, 0);
+            effect->target_position.vx += view_reference_entity.x.w.i - (rcos(dungeon_player_actor->creature.facing) >> 4)
+                + (rcos(dungeon_player_actor->creature.facing - ANGLE_QUARTER_TURN) >> 4);
+            effect->target_position.vy += view_reference_entity.y.w.i - (rsin(dungeon_player_actor->creature.facing) >> 4)
+                + (rsin(dungeon_player_actor->creature.facing - ANGLE_QUARTER_TURN) >> 4);
+            effect->target_position.vz += dungeon_player_actor->creature.ground_height - 0x50;
             effect->timer = 16;
             motion->velocity_z.v = ((effect->target_position.vz - motion->z.w.i) << 16) / effect->timer;
             effect->phase++;
@@ -529,10 +529,10 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             if (__builtin_abs(motion->z.w.i - effect->target_position.vz) >= 0x40) {
                 break;
             }
-            resolve_record_orientation_or_fallback(actor_direction_sprites[VIEW_DIRECTION(dungeon_actor_ring_anchor->facing)], &reference_tile_object, &effect->target_position, 0);
+            get_sprite_attachment_offset(actor_direction_sprites[VIEW_DIRECTION(dungeon_player_actor->creature.facing)], &reference_tile_object, &effect->target_position, 0);
             effect->target_position.vx += view_reference_entity.x.w.i;
             effect->target_position.vy += view_reference_entity.y.w.i;
-            effect->target_position.vz += dungeon_actor_ring_anchor->ground_height - 0x50;
+            effect->target_position.vz += dungeon_player_actor->creature.ground_height - 0x50;
             primary_actor_record->action_data.halves.high--;
             effect->phase++;
             break;
@@ -575,14 +575,14 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             effect->timer = 4;
             effect->phase++;
             primary_actor_record->action_timer = 0;
-            effect->heading = dungeon_actor_ring_anchor->facing;
+            effect->heading = dungeon_player_actor->creature.facing;
             curved_trail_sample_count = 0;
-            effect->attack_direction = FACING_DIRECTION(dungeon_actor_ring_anchor->facing);
+            effect->attack_direction = FACING_DIRECTION(dungeon_player_actor->creature.facing);
             break;
         case LINKED_HOMING_FLASH:
         case LINKED_HOMING_TRAIL:
             state34_base = &reference_tile_object;
-            if (resolve_record_orientation_or_fallback(state34_base->source, state34_base, &emit_offset, 0) != 0) {
+            if (get_sprite_attachment_offset(state34_base->source, state34_base, &emit_offset, 0) != 0) {
                 if (effect->phase == LINKED_HOMING_FLASH) {
                     state34_move = &view_reference_entity;
                     spawn_blinking_sprite_flash(state34_move->x.w.i + emit_offset.vx, state34_move->y.w.i + emit_offset.vy,
@@ -590,10 +590,10 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
                     effect->phase++;
                 }
                 state34_emit = &view_reference_entity;
-                spawn_effect_actor_or_curved_trail(state34_emit->x.w.i + emit_offset.vx,
+                spawn_fading_sprite_or_curved_trail(state34_emit->x.w.i + emit_offset.vx,
                     state34_emit->y.w.i + emit_offset.vy,
                     state34_emit->z.w.i + emit_offset.vz,
-                    dungeon_actor_ring_anchor->facing, 0);
+                    dungeon_player_actor->creature.facing, 0);
             }
             motion->velocity_x.v = rcos((s16) effect->heading) << 8;
             motion->velocity_y.v = rsin((s16) effect->heading) << 8;
@@ -601,9 +601,9 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             motion->x.v += motion->velocity_x.v;
             motion->y.v += motion->velocity_y.v;
             motion->z.v += motion->velocity_z.v;
-            if (motion->z.w.i > dungeon_actor_ring_anchor->ground_height) {
+            if (motion->z.w.i > dungeon_player_actor->creature.ground_height) {
                 motion->z.w.i =
-                    dungeon_actor_ring_anchor->ground_height;
+                    dungeon_player_actor->creature.ground_height;
             }
             effect->timer--;
             if (effect->timer > 0) {
@@ -629,15 +629,15 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
                 break;
             }
             hit_actor = primary_actor_record;
-            for (hit_actor = NODE_BODY(hit_actor->next_actor_header); hit_actor != primary_actor_record;
-                hit_actor = NODE_BODY(hit_actor->next_actor_header)) {
+            for (hit_actor = NODE_BODY(hit_actor->creature.next_actor_header); hit_actor != primary_actor_record;
+                hit_actor = NODE_BODY(hit_actor->creature.next_actor_header)) {
                 actor_sprite = NODE_HEADER(hit_actor)->sprite;
                 if ((actor_sprite->tile_x == effect->tile_x) &&
                     (actor_sprite->tile_y == effect->tile_y)) {
-                    hit_height_gap = __builtin_abs(hit_actor->ground_height - motion->z.w.i);
+                    hit_height_gap = __builtin_abs(hit_actor->creature.ground_height - motion->z.w.i);
                     hit_node = NODE_HEADER(hit_actor);
                     if ((hit_height_gap < 0x80) && !(hit_node->flags & NODE_EFFECT_STRUCK)) {
-                        apply_attack_power_and_element_effects(hit_actor, 0xC, tint_transition_kind, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED, effect->attack_direction << DIRECTION_SHIFT,
+                        apply_attack_power_and_element_effects(hit_actor, 0xC, launcher_spell_variant, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED, effect->attack_direction << DIRECTION_SHIFT,
                             tint_transition_source, 2);
                         related_motion = NODE_HEADER(hit_actor)->position;
                         spawn_thirty_two_angled_particles(related_motion->x.w.i,
@@ -697,7 +697,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
                 if (__builtin_abs(motion->x.w.i - related_motion->x.w.i) < 0x20) {
                     if (__builtin_abs(motion->y.w.i - related_motion->y.w.i) < 0x20) {
                         hit_node = NODE_HEADER(effect->target);
-                        apply_attack_power_and_element_effects(effect->target, 0xC, tint_transition_kind, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED, effect->attack_direction << DIRECTION_SHIFT,
+                        apply_attack_power_and_element_effects(effect->target, 0xC, launcher_spell_variant, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED, effect->attack_direction << DIRECTION_SHIFT,
                             tint_transition_source, 2);
                         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                         spawn_thirty_two_angled_particles(related_motion->x.w.i, related_motion->y.w.i,
@@ -757,7 +757,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             if (effect->phase_counter > 0) {
                 return;
             }
-            tint_transition_image_pending = 0;
+            homing_attack_pending = 0;
             do {
                 NODE_MARK_REMOVE(effect);
                 return;
@@ -768,7 +768,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
         scale = visual->scale_x;
         red = visual->color.c.r;
         aim_angle = step * 4;
-        step = aim_angle + 0x400;
+        step = aim_angle + ANGLE_QUARTER_TURN;
         visual->angle_x = step;
         step = (0x2000 - scale) >> 2;
         scale += step;
@@ -810,7 +810,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             motion->y.w.i, related_motion->x.w.i,
             related_motion->y.w.i) - ANGLE_QUARTER_TURN;
         aim_angle = (related_motion->z.w.i - motion->z.w.i) * 10;
-        visual->angle_x = aim_angle + 0x400;
+        visual->angle_x = aim_angle + ANGLE_QUARTER_TURN;
         visual->flags = actor_sprite->flags;
         motion->x.w.i = owner_state->history[1].x;
         motion->y.w.i = owner_state->history[1].y;
@@ -862,7 +862,7 @@ void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle)
     for (object_index = 0; object_index < 9; object_index++) {
         objects[object_index] = allocate_list_node(NODE_SPRITE, object_index != 0 ? &objects[object_index - 1]->next
             : &scene_object_list_anchor.next);
-        objects[object_index]->update_callback = update_homing_effect_and_attached_copies;
+        objects[object_index]->update_callback = update_homing_attack_and_copies;
         register_node(objects[object_index], draw_linked_model_chain);
 
         pos = objects[object_index]->position;
@@ -939,7 +939,7 @@ void copy_anim_entry_and_widen_fields(MATRIX *dst, AnimEntry *src)
     dst->t[2] = src->t[2];
 }
 
-/* Resets the entry substate, clears flags 0x6000, and selects the indexed 0x16-byte animation entry. */
+/* Points the sprite at the given entry of its animation table and resets its tick count and SPRITE_ANIM_DONE. */
 void select_sprite_entry_and_clear_flags(SpriteFrameState *sprite, s16 entry_index) {
     LauncherAnimationSlot *slot;
     AnimEntry *entries;
@@ -996,14 +996,14 @@ void clear_nonplayer_actor_node_flag(PlayerRecord *unused_actor)
     ObjectNodeHeader *node;
 
     actor = primary_actor_record;
-    for (actor = NODE_BODY(actor->next_actor_header); actor != primary_actor_record; actor = NODE_BODY(actor->next_actor_header)) {
+    for (actor = NODE_BODY(actor->creature.next_actor_header); actor != primary_actor_record; actor = NODE_BODY(actor->creature.next_actor_header)) {
         node = NODE_HEADER(actor);
         node->flags &= ~NODE_EFFECT_STRUCK;
     }
 }
 
-/* Finds an eligible linked actor by matching its owner's +0x26 to the source, or by a four-tile
-   distance limit. */
+/* Returns the first actor that passes the player's target checks and is not yet struck, in the source sprite's room
+ * or, if it is in none, within three tiles; else 0. */
 ActorRecord *find_eligible_nearby_entity(SpriteFrameState *source_sprite)
 {
     ActorRecord *node;
@@ -1018,13 +1018,13 @@ ActorRecord *find_eligible_nearby_entity(SpriteFrameState *source_sprite)
     if (source_sprite->room_index < 0) {
         initial_limit = 4;
     }
-    next_link = node->next_actor_header;
+    next_link = node->creature.next_actor_header;
     node = NODE_BODY(next_link);
     if (node != primary_actor_record) {
         do {
             ObjectNodeHeader *entry_link;
             if ((check_entity_interaction_compatibility(primary_actor_record, node) != 0) &&
-                (check_entity_eligibility(node) != 0) &&
+                (check_actor_targetable(node) != 0) &&
                 !(NODE_HEADER(node)->flags & NODE_EFFECT_STRUCK)) {
                 entity_floor = source_sprite->room_index;
                 owner = NODE_HEADER(node)->sprite;
@@ -1039,7 +1039,7 @@ ActorRecord *find_eligible_nearby_entity(SpriteFrameState *source_sprite)
                     }
                 }
             }
-            entry_link = node->next_actor_header;
+            entry_link = node->creature.next_actor_header;
             node = NODE_BODY(entry_link);
         } while (node != primary_actor_record);
     }
@@ -1095,7 +1095,7 @@ s32 set_camera_track_target(ObjectNodeHeader *unused, ObjectPosition *target_pos
     previous_key = substate->target;
     substate->target = target_position;
     substate->unk_28 = 0;
-    substate->output = next_field;
+    substate->vector = next_field;
     saved_value = transition_frames_left;
     change_flags = previous_key != target_position;
     if (substate->mode != 9) {

@@ -2,7 +2,8 @@
 #include "town/map.h"
 #include "town/map/building_display_data.h"
 
-/* Blit an image at its origin-adjusted position into a 128-wide buffer, skipping zero pixels. */
+/* Copies the image's tile block into the 128-wide town grid, offset by the block's origin and skipping empty (zero)
+ * tiles. */
 void blit_indexed_tile_block_with_origin(s32 dst_x, s32 dst_y, s32 image_id, u16 *dst) {
     s16 col;
     s16 row;

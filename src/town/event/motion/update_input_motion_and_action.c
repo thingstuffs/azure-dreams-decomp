@@ -17,10 +17,10 @@ struct TownPlayerRecord;
 #include "town/player/ground_input_fallback_g00532.h"
 #include "shared/pad_state.h"
 struct TownObj;
-struct TownVec;
+struct SVECTOR;
 
 /* Updates input-driven motion and handles object action transitions. */
-void update_input_motion_and_action(TownPlayerRecord *controller, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void update_player_with_orbit_effect_input(TownPlayerRecord *controller, ObjectPosition *position, struct SpriteFrameState *sprite) {
     GameWork *buttons;
     Fixed1616 *rotation;
     s16 angle;
@@ -32,12 +32,12 @@ void update_input_motion_and_action(TownPlayerRecord *controller, ObjectPosition
     apply_velocity_friction(position);
     angle = query_capped_surface_height(position, &position_query_scratch);
     if (angle - position->z.w.i >= 4) {
-        if (town_actor_control.collider.pending_flags[1] == 0) {
+        if (town_actor_control.collider.contact_counts[1] == 0) {
             initialize_action_object(controller, position, sprite);
             town_saved_motion_pointer = 0;
             return;
         }
-    } else if (town_actor_control.collider.pending_flags[1] == 0) {
+    } else if (town_actor_control.collider.contact_counts[1] == 0) {
         set_height_and_slope_velocity(position, angle, &position_query_scratch);
     }
 
@@ -76,7 +76,7 @@ void update_input_motion_and_action(TownPlayerRecord *controller, ObjectPosition
         }
     }
 
-    rotation = &town_event_motion_pair;
+    rotation = &town_motion_orbit_angle;
     wave = rcos(rotation->w.i - 0x400);
     rotation->v += 0x500000 - (wave << 10);
     rise = town_orbit_radius;
@@ -92,5 +92,5 @@ void update_input_motion_and_action(TownPlayerRecord *controller, ObjectPosition
     } else {
         town_mesh_scale = 0x1000;
     }
-    update_positions_from_origin(position);
+    update_orbit_and_draw_effects(position);
 }

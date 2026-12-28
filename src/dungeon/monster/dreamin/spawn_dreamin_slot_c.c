@@ -43,29 +43,29 @@ ActorRecord *spawn_dreamin_slot_c(s16 init_flags, s16 tile_x, s16 tile_y, s16 sp
         body = object + 1;
         state = body;
         object->update_callback = update_monster_motion_and_facing;
-        state->species = MONSTER_DREAMIN;
+        state->creature.species = MONSTER_DREAMIN;
         register_node(object, project_sprite_chain);
         position = object->position;
         position->z.w.i = spawn_height;
         data_0c = object->sprite;
-        init_mode = init_flags & 3;
+        init_mode = init_flags & MONSTER_SPAWN_SIDE_MASK;
         data_0c->tile_y = saved_tile_y;
         extended_state = body;
         data_0c->frameTable = dreamin_slot_c_direction_frames;
         data_0c->tile_x = saved_tile_x;
-        if (init_mode == 1) {
-            state->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
-            state->flags1C = (state->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER));
-        } else if (init_mode >= 2) {
-            state->flags14 |= ACTOR_CLASS_ENABLED;
-            state->flags1C |= ACTOR_PLAYER_SIDE;
+        if (init_mode == MONSTER_SPAWN_FAMILIAR) {
+            state->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
+            state->creature.state_flags = (state->creature.state_flags | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER));
+        } else if (init_mode >= MONSTER_SPAWN_HELPER) {
+            state->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
+            state->creature.state_flags |= ACTOR_PLAYER_SIDE;
         } else {
             object_arg = object;
-            if ((init_flags & ~3) == 0) {
-                if (!(state->flags14 & ACTOR_RESIST_SLEEP)) {
+            if ((init_flags & ~MONSTER_SPAWN_SIDE_MASK) == 0) {
+                if (!(state->creature.property_flags & ACTOR_RESIST_SLEEP)) {
                     data_arg = position;
                     if (generate_random_value() & 1) {
-                        state->flags1C |= ACTOR_ASLEEP;
+                        state->creature.state_flags |= ACTOR_ASLEEP;
                         set_or_clear_actor_status_slot(state, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                     }
                 }

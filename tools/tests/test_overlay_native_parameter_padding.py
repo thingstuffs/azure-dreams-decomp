@@ -24,3 +24,7 @@ class ParameterPaddingTests(unittest.TestCase):
         for assembly in bad:
             with self.subTest(assembly=assembly):
                 with self.assertRaises(ValueError):N.validate_switch_assembly(self.m, assembly)
+
+
+if __name__ == '__main__':
+    unittest.main()

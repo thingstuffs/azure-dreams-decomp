@@ -12,7 +12,8 @@
 
 #include "dungeon/data.h"
 
-/* Update the current state and create an object with default color, scale, and mode flags. */
+/* Loads the given resource package if needed and creates the circular segment object, set up for the top floor or the
+ * second tower. */
 void create_circular_segment_object(s16 new_state) {
     s8 *state;
     s32 mode;
@@ -29,7 +30,7 @@ void create_circular_segment_object(s16 new_state) {
     obj = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (obj != NULL) {
         obj->update_callback = &advance_object_phase_counters;
-        register_node(obj, &process_circular_segments);
+        register_node(obj, &draw_background_cylinder);
         obj->sprite->source = circular_segment_sprite_source;
         color = obj->sprite;
         color->color.c.r = color->color.c.g = color->color.c.b = 0xE0;

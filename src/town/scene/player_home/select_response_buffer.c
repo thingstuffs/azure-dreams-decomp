@@ -8,8 +8,9 @@
 #include "town/data.h"
 
 
-/* Selects a response buffer by request type, refreshing state for the initial request. */
-u8 *select_response_buffer(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
+/* Returns the home response for a speaker; person 0 also sets the ending state and answers by the selected entry,
+ * fixing that entry if invalid. */
+u8 *set_ending_state_and_select_home_response(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
     u8 *response;
 
     if (person_id == 0) {
@@ -31,7 +32,7 @@ u8 *select_response_buffer(struct SceneObjectSet *set, s32 entry_index, s32 pers
         return scene_mode_response_data;
     }
     if (person_id != TOWN_PERSON_PLAYER) {
-        response = resolve_event_response_key(set, entry_index, person_id);
+        response = select_home_response_first_or_repeat(set, entry_index, person_id);
     } else {
         response = home_default_event_response;
     }

@@ -37,7 +37,7 @@ void card_dev_update_menu_input(CardSaveOperationBody *root)
         pressed_buttons = boot_pressed_buttons;
         if (pressed_buttons & PAD_CIRCLE) {
             SD_Call_80063FF8(0x514);
-            select_save_slot_callback(root);
+            card_dev_check_copy_destination(root);
         } else {
             flags5000 = boot_pad_state;
             if (flags5000 & (PAD_UP | PAD_DOWN)) {
@@ -77,7 +77,7 @@ void card_dev_update_menu_input(CardSaveOperationBody *root)
         }
     }
 
-    result = card_devkit_poll_stable_slot_state();
+    result = card_devkit_poll_and_debounce_slot_state();
     card_dev_print_status();
     if (result == CARD_STATUS_PENDING) {
         return;
@@ -86,6 +86,6 @@ void card_dev_update_menu_input(CardSaveOperationBody *root)
         return;
     }
     release_card_screen_parts(NODE_HEADER(root));
-    create_card_dev_slot_screen_effect(root->request, 0);
+    create_card_dev_chooser(root->request, 0);
 
 }

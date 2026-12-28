@@ -38,5 +38,5 @@ void init_shaded_line_effect_sequence(ObjectNodeHeader *node, Controller *owner)
         slot_index++;
     } while (slot_index < 0x10);
 
-    init_sixteen_packed_templates();
+    init_shaded_line_sprite_templates();
 }

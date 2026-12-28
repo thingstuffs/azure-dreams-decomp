@@ -8,11 +8,11 @@
 
 typedef void (*Callback)(TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
 
-/* Clears and flags the object when the check succeeds, or invokes its callback. */
-void finalize_transform_object_or_callback(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
+/* Removes the person once its spawn flag or the window rules it out; otherwise runs its state handler. */
+void retire_person_or_run_state_callback(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
     TownSpawnEntry *spawn_entry;
 
-    if (classify_object_against_bounds(object, position) != 0) {
+    if (classify_object_by_spawn_flags_and_window(object, position) != 0) {
         unlink_scene_list_node(object);
         spawn_entry = object->spawn_entry;
         if (spawn_entry != 0) {

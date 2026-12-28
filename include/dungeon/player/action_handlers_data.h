@@ -10,7 +10,7 @@ extern ActorActionHandler player_action_handlers[];
 /* Entries selected by the linked actor's action identifier. */
 void update_player_pickup_pause(PlayerRecord *player, ObjectPosition *unused_position,
                                 struct SpriteFrameState *unused_sprite, ActorRecord *unused_actor);
-void update_timed_actor_action(ActorRecord *body, ObjectPosition *unused_position,
+void update_player_frog_sleep(ActorRecord *body, ObjectPosition *unused_position,
                                struct SpriteFrameState *unused_sprite, ActorRecord *actor);
 
 /* ActorRecord.action_phase of PLAYER_STATE_FAMILIAR_CHANGE. */
@@ -41,7 +41,7 @@ enum FamiliarSummonPhase {
 /* ActorRecord.action_phase of PLAYER_STATE_FLOOR_EXIT. */
 enum FloorExitPhase {
     FLOOR_EXIT_BEGIN = 0, /* start the effect */
-    FLOOR_EXIT_NEXT_FLOOR = 1, /* wait 61 frames, save the state and raise the floor number */
+    FLOOR_EXIT_NEXT_FLOOR = 1, /* wait 61 frames, save the state and raise the floor number (a demo floor goes to the title instead) */
     FLOOR_EXIT_CLOSE_VIEW = 2, /* cover the view */
     FLOOR_EXIT_OPEN_MENU = 3, /* open the menu */
     FLOOR_EXIT_WAIT_MENU = 4, /* wait until the menu is gone, then ask for the scene */
@@ -109,13 +109,13 @@ enum PlayerPushPhase {
 enum IdlePosePhase {
     IDLE_POSE_WAIT_FRAMES = 0, /* wait for the end of the running frames */
     IDLE_POSE_HOLD = 1, /* hold the pose until a button is pressed */
-    IDLE_POSE_LEAVE = 2, /* leave the pose; an action input ends it at once */
+    IDLE_POSE_LEAVE = 2, /* leave the pose; an action started by input ends it at once */
 };
 
 /* ActorRecord.action_phase of PLAYER_STATE_DIRECTED_POSE. */
 enum DirectedPosePhase {
     DIRECTED_POSE_TURN = 0, /* turn until the player faces the camera */
-    DIRECTED_POSE_POSE = 1, /* wait for the pose, then create the effect */
+    DIRECTED_POSE_POSE = 1, /* wait for the pose, then create the effect (a scripted scene goes to DIRECTED_POSE_HOLD_POSE or gives control back instead) */
     DIRECTED_POSE_WAIT_ACTIONS = 2, /* wait for other actions, then start the item effect kept for later */
     DIRECTED_POSE_HOLD_POSE = 0x10, /* in a scripted scene, hold the pose until the ticks end */
 };
@@ -123,7 +123,7 @@ enum DirectedPosePhase {
 /* ActorRecord.action_phase of PLAYER_STATE_FROG_ATTACK. */
 enum FrogAttackPhase {
     FROG_ATTACK_LEAP = 0, /* jump toward the tile ahead */
-    FROG_ATTACK_STRIKE = 1, /* do the damage after three ticks (off screen at once), then wait for the frames */
+    FROG_ATTACK_STRIKE = 1, /* do the damage after three ticks (off screen at once; none when special_attack is set), then wait for the frames or the ground */
     FROG_ATTACK_LAND = 2, /* wait for the ground */
     FROG_ATTACK_RECOVER = 3, /* wait for the end of the frames */
     FROG_ATTACK_RETURN = 4, /* glide back to the tile centre and end the turn */
@@ -140,7 +140,7 @@ enum FrogJumpPhase {
 enum PlayerEatPhase {
     PLAYER_EAT_BEGIN = 0, /* start the animation */
     PLAYER_EAT_MESSAGE = 1, /* show the message */
-    PLAYER_EAT_FINISH = 2, /* run the effect */
+    PLAYER_EAT_FINISH = 2, /* once the frames have ended or the player is off the screen, start the effect of a pending item or give control back */
 };
 
 /* ActorRecord.action_phase of PLAYER_STATE_JUMP. */
@@ -153,7 +153,7 @@ enum PlayerJumpPhase {
 /* ActorRecord.action_phase of PLAYER_STATE_LANDING. */
 enum PlayerLandingPhase {
     PLAYER_LANDING_TOUCH_DOWN = 0, /* reach the floor */
-    PLAYER_LANDING_START = 1, /* start the frames */
+    PLAYER_LANDING_START = 1, /* when carrying, give control back; else set the landing frames, paused */
     PLAYER_LANDING_RECOVER = 2, /* wait for the ticks, then for the end of the frames or an action input */
 };
 

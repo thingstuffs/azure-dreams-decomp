@@ -11,19 +11,16 @@
 #include "dungeon/effect/shade.h"
 
 
-extern void PushMatrix(s32);
 #include "sdk/libgte_matrix.h"
 #include "dungeon/effect/shade_callbacks_api.h"
 #include "dungeon/effect/shade/staged_fade_data.h"
-extern void SetRotMatrix(void *);
-extern void SetTransMatrix(void *);
-extern void RotMatrix(void *, void *);
+#include "sdk/libgte.h"
 
 /* Rotate and move four effect vertices, fade their colors, and mark the effect expired when its lifetime ends. */
 void update_rotating_effect_fade(RotatingFadeQuadBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
 {
-    u16 angles[3];
-    s32 matrix[8];
+    SVECTOR angles;
+    MATRIX matrix;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     s32 center_z;
     u16 vertex_z;
@@ -51,17 +48,17 @@ void update_rotating_effect_fade(RotatingFadeQuadBody *effect, ObjectPosition *m
     staged_fade_count = update_count;
     scratch->vertices[2].vz = relative_z;
     scratch->vertices[3].vz = effect->vertices[3].z - motion->z.w.i;
-    PushMatrix(center_z);
+    PushMatrix();
 
-    angles[0] = sprite->angle_x;
-    angles[1] = sprite->angle_y;
-    angles[2] = 0;
-    matrix[7] = 0;
-    matrix[6] = 0;
-    matrix[5] = 0;
-    RotMatrix(angles, matrix);
-    SetTransMatrix(matrix);
-    SetRotMatrix(matrix);
+    angles.vx = sprite->angle_x;
+    angles.vy = sprite->angle_y;
+    angles.vz = 0;
+    matrix.t[2] = 0;
+    matrix.t[1] = 0;
+    matrix.t[0] = 0;
+    RotMatrix(&angles, &matrix);
+    SetTransMatrix(&matrix);
+    SetRotMatrix(&matrix);
 
     RotTransSV(&scratch->vertices[0], &scratch->rotated[0].vector,
                   &scratch->gte_flag);

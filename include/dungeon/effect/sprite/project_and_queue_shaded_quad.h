@@ -35,7 +35,7 @@ typedef struct RadialSparkBody {
 /* Update effect values and flags, then mark the object when its countdown expires. */
 /* Body of the grey sprite that create_positioned_render_effect places at an item projectile's impact:
  * it sets both counts to 60 and keeps the projectile's target, and installs
- * update_effect_values_and_expire, which counts ticks_left down to removal. */
+ * spin_scale_and_flicker_sprite, which counts ticks_left down to removal. */
 typedef struct PositionedRenderEffectBody {
     /* PAD: Bytes 0x00-0x59, 0x5E-0x75, 0x82-0x87 keep the body layout.
      * Nothing uses them after the node is cleared. Observed from creation to removal. */
@@ -48,10 +48,8 @@ typedef struct PositionedRenderEffectBody {
     struct ActorRecord *target;
 } PositionedRenderEffectBody;
 
-/* Create an effect at the supplied position and initialize its rendering state. */
-
 /* Body of the sprite effect that grows and fades: create_random_offset_effect sets the two counts and
- * installs grow_sprite_to_double_scale_and_fade. */
+ * installs grow_and_fade_trail_sprite. */
 typedef struct FadingSpriteEffectBody {
     /* PAD: Bytes 0x00-0x59 keep the body layout.
      * Nothing uses them after the node is cleared. Observed from creation to removal. */
@@ -59,8 +57,6 @@ typedef struct FadingSpriteEffectBody {
     s16 ticks_left;
     s16 tick_total;
 } FadingSpriteEffectBody;
-
-/* Creates and initializes an effect at a random offset from the given position. */
 
 /* Phase, caster animation flag, and directional child for the resolved item effect. */
 typedef struct ResolvedItemEffect {
@@ -72,7 +68,7 @@ typedef struct ResolvedItemEffect {
     u8 pad_80[4];
     s16 frame;
     s16 complete;
-    s16 value;
+    s16 follow_spawned;
     u8 pad_8A[0x16];
     s8 tile_x;
     s8 tile_y;
@@ -130,9 +126,9 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
 s32 draw_linked_shaded_quads(RadialSparkBody *quad, ObjectPosition *position, SpriteFrameState *sprite);
 void fade_four_colors_to_black(RadialSparkBody *body);
 void create_randomized_radial_effect(ResolvedItemProjectile *projectile, ObjectPosition *origin, SpriteFrameState *unused_sprite);
-void update_effect_values_and_expire(PositionedRenderEffectBody *effect, s32 unused, SpriteFrameState *sprite);
+void spin_scale_and_flicker_sprite(PositionedRenderEffectBody *effect, s32 unused, SpriteFrameState *sprite);
 void create_positioned_render_effect(ResolvedItemProjectile *projectile, ObjectPosition *position, SpriteFrameState *unused_sprite);
-void grow_sprite_to_double_scale_and_fade(FadingSpriteEffectBody *effect_body, s32 unused, SpriteFrameState *sprite);
+void grow_and_fade_trail_sprite(FadingSpriteEffectBody *effect_body, s32 unused, SpriteFrameState *sprite);
 void create_random_offset_effect(ResolvedItemProjectile *projectile, ObjectPosition *origin, SpriteFrameState *unused_sprite);
-void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_item_projectile_and_bursts(ResolvedItemProjectile *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 #endif

@@ -3,7 +3,8 @@
 #include "frontend/card/service.h"
 #include "frontend/card/server_imports.h"
 
-/* Processes an entry using its table value and a temporary slot-5 buffer. */
+/* Saves to a slot by way of the file of slot 5: an existing save is renamed to it, the new data is written there, and
+ * it is renamed back. */
 s32 card_dev_write_save_via_temporary_path(s32 entry_id, struct CardDevSaveWork *request_id) {
     u8 entry_buffer[32];
     u8 work_buffer[32];

@@ -6,12 +6,12 @@
 #include "dungeon/actor.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Attempts a pending action and updates dungeon state on success. */
+/* Springs the floor trap under an actor once it can claim the dungeon action. Returns 0 while the trap is not done. */
 s32 resolve_actor_floor_trap_once(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 result;
 
     if (body->action_phase == ACTOR_FLOOR_TRAP_SPRING) {
-        actor->movement_queue_state &= PATH_LENGTH_MASK;
+        actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
         if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
             return 0;
         }

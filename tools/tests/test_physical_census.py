@@ -1481,7 +1481,7 @@ class PhysicalCensusTests(unittest.TestCase):
                                          (i % 4)*32, 128+64*(i//4), 32, 64)
         struct.pack_into('<HHIHHIHHI', data, first+64, 0, 1, moving, 2, 2, base+parts, 0, 0, still)
         targets = {'card_dev_slot_pair_row_mapping': layout, 'card_dev_paired_choice_data': layout+4,
-                   'card_dev_initial_slot_enabled_flags': layout+20, 'card_dev_initial_slot_selected_flags': layout+28}
+                   'card_dev_initial_slot_enabled_flags': layout+20, 'card_dev_initial_slot_update_flags': layout+28}
         with patch.object(card, 'reader'), patch.object(card, 'source', side_effect=lambda *a: targets[a[-1]]):
             self.assertEqual(census.card_cursor_spans(card, control=True), [[first, first+88], [layout, layout+36]])
             for pos in (layout, layout+7, layout+12, layout+16, layout+20, layout+32, first+8, first+68, first+84, parts+14, parts+20):
@@ -1615,7 +1615,7 @@ class PhysicalCensusTests(unittest.TestCase):
         data[204:208] = glyph*2
 
         def source(code, at, *args, **kwargs):
-            if at == 0x34 and code == 'build_memory_task_text':
+            if at == 0x34 and code == 'card_dev_build_remaining_saves_text':
                 return 196
             return locations[at]
 
@@ -1700,12 +1700,13 @@ class PhysicalCensusTests(unittest.TestCase):
         data = bytearray(320)
         base = 0x80400000
         image = dict(container='main', foff=16, size=304, vma=base)
-        names = {'card_dev_init': 'func_80400010', 'create_card_dev_slot_screen_effect': 'func_80400020'}
+        names = {'card_dev_init': 'func_80400010', 'create_card_dev_chooser': 'func_80400020'}
         rows = []
-        for i, label in enumerate(('first', 'second', 'default')):
+        for i, name in enumerate((
+                'card_dev_open_normal_save_chooser', 'card_dev_open_dungeon_save_chooser', 'card_dev_open_file_management_chooser')):
             pos = 80+i*64
             symbol = f'func_{base+pos-16:X}'
-            names[f'card_dev_enter_mode_{label}_effect'] = symbol
+            names[name] = symbol
             rows.append(dict(container='main', foff=pos, size=64, true_name=symbol))
             struct.pack_into('<I', data, pos+24, 0x0c100004)
             struct.pack_into('<II', data, pos+36, 0x0c100008, (0x24050001, 0x24050002, 0x2821)[i])
@@ -2118,7 +2119,7 @@ class PhysicalCensusTests(unittest.TestCase):
         flags = bytes(range(8))
         header[32:40] = flags
         addresses = dict(devkit_runtime_scene_entries=8, devkit_runtime_scene_entry_indices=16,
-                         devkit_shop_flag_links=32, devkit_shop_entry_step_flags=40)
+                         row_flag_and_list_links=32, row_entry_step_bits=40)
         struct.pack_into('<I', header, 8, 1 << 23 | (base+buf & 0x7fffff))
         struct.pack_into('<I', header, buf, 1)
         struct.pack_into('<I', header, 60, base+buf+4)
@@ -3550,3 +3551,7 @@ Linker script and memory map
         entry['foff'] += 4
         with self.assertRaisesRegex(ValueError, 'pointer differs from its registered C entry'):
             check(record, data, registry)
+
+
+if __name__ == '__main__':
+    unittest.main()

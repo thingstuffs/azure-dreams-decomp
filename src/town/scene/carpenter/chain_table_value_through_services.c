@@ -5,8 +5,9 @@
 #include "town/scene/service.h"
 #include "town/data.h"
 
-/* Stores the selected table value, chains the state's callbacks on the shared buffer and returns the map result. */
-s32 chain_table_value_through_services(void) {
+/* Keeps the building of the selected row and gives the lots that can take it to town_map_set, whose result it
+ * returns. */
+s32 select_carpenter_building_and_set_town_map(void) {
     u8 selected_value;
     u8 *value_table;
     TownResourceContext **state_slot;

@@ -46,7 +46,7 @@ void create_rotating_layered_line_cage(TownCollectionSequence *effect)
         for (index = 3; index >= 0; index--) {
             edge[0] = edge[index + 2];
             edge[1] = edge[((index + 1) & 3) + 2];
-            create_paired_vector_color_effect(retire_transient_line_effect, edge, color, effect);
+            create_translucent_gradient_line(retire_transient_line_effect, edge, color, effect);
         }
 
         for (index = 3; index >= 0; index--) {

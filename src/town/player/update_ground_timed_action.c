@@ -21,7 +21,7 @@
 
 
 
-/* Update the entity, handle a large value change, and advance the state countdown. */
+/* Leap attack wind up: follow the ground or start a fall, and call init_actor_action_state when the timer runs out. */
 void update_ground_timed_action(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 sampled_value;
 
@@ -29,11 +29,11 @@ void update_ground_timed_action(TownPlayerRecord *player, ObjectPosition *positi
     apply_velocity_friction(position);
     sampled_value = query_capped_surface_height(position, &position_query_scratch);
     if ((sampled_value - position->z.w.i) >= 4) {
-        if (town_actor_control.collider.pending_flags[1] == 0) {
+        if (town_actor_control.collider.contact_counts[1] == 0) {
             initialize_action_object(player, position, sprite);
             return;
         }
-    } else if (town_actor_control.collider.pending_flags[1] == 0) {
+    } else if (town_actor_control.collider.contact_counts[1] == 0) {
         set_height_and_slope_velocity((position), sampled_value, &position_query_scratch);
     }
     if (player->timer == 0) {

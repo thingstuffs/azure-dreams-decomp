@@ -4,15 +4,15 @@
   "container": "dungeon",
   "foff": "0xb93054",
   "size": 476,
-  "vma": "0x80b73054",
-  "evidence": "ledger/splits/dungeon.jsonl: func_80B73054 matched home source coordinates; baseline window config/overlays/dungeon_deep_t8b_b93000_truebase_8016a800.overlay.yaml; no destination load claim",
+  "vma": "0x8016a854",
+  "evidence": "ledger/splits/dungeon.jsonl: func_80B73054 matched home source coordinates; baseline window config/overlays/dungeon_deep_t8b_b93000_truebase_8016a800.overlay.yaml; the jumps of the routine to itself are for 0x8016A854",
   "entries": [
     {
       "row": "dungeon/func_80B73054",
       "tu": "src/dungeon/monster/battnel/create_dungeon_actor_from_spawn_flags.c",
       "home": "dungeon/func_80B73054",
-      "foff": "0xb93054",
-      "vma": "0x80b73054",
+      "foff": "0xB93054",
+      "vma": "0x8016A854",
       "size": 476
     }
   ]

@@ -8,7 +8,7 @@
 #include "town/scene.h"
 
 /* Return the integer part of the scene anchor's Z coordinate. */
-s32 get_current_nested_record_value(void) {
+s32 get_scene_anchor_z(void) {
     ObjectNodeHeader *anchor = town_scene_root->links->scene_anchor;
 
     return anchor->position->z.w.i;

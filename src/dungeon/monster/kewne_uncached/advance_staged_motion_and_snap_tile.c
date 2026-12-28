@@ -10,8 +10,9 @@
 #include "shared/direction.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Updates staged motion and snaps to the target tile when the countdown ends. */
-void advance_staged_motion_and_snap_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Applies the pending HP change to Kewne, never leaving it at 0 HP, then plays the recoil and settles Kewne on its
+ * tile. */
+void update_kewne_uncached_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 ticks_left;
     s32 active_flag;
     s32 state;
@@ -20,27 +21,27 @@ void advance_staged_motion_and_snap_tile(ActorRecord *body, ObjectPosition *moti
     active_flag = 1;
     switch (state) {
     case ACTOR_RECOIL_HIT:
-        apply_clamped_actor_value_delta(actor);
+        apply_actor_hp_delta(actor);
         body->action_phase++;
-        if (actor->hp == 0) {
-            actor->hp = active_flag;
+        if (actor->creature.hp == 0) {
+            actor->creature.hp = active_flag;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0;
             body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
-        motion->velocity_x.v = (-(dir_step_x[FACING_DIRECTION(actor->movement_facing)])) << 0xF;
-        motion->velocity_y.v = (-(dir_step_y[FACING_DIRECTION(actor->movement_facing)])) << 0xF;
+        motion->velocity_x.v = (-(dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)])) << 0xF;
+        motion->velocity_y.v = (-(dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)])) << 0xF;
         body->action_timer = 8;
     /* fallthrough */
     case ACTOR_RECOIL_SLIDE:
-        motion->velocity_x.v += (dir_step_x[FACING_DIRECTION(actor->movement_facing)]) << 0xA;
-        motion->velocity_y.v += (dir_step_y[FACING_DIRECTION(actor->movement_facing)]) << 0xA;
+        motion->velocity_x.v += (dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)]) << 0xA;
+        motion->velocity_y.v += (dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)]) << 0xA;
         body->action_timer--;
         if (body->action_timer <= 0) {
-            if (actor->hp == 0) {
-                actor->hp = 1;
+            if (actor->creature.hp == 0) {
+                actor->creature.hp = 1;
             }
             body->action_timer = 8;
             body->action_phase++;
@@ -59,7 +60,7 @@ void advance_staged_motion_and_snap_tile(ActorRecord *body, ObjectPosition *moti
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
-                *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
+                g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
                 body->action_callback.handler = dispatch_kewne_uncached_actions;
             } else {
                 body->action_callback.handler = dispatch_kewne_uncached_actions;

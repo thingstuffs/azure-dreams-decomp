@@ -5,9 +5,9 @@
 #include "town/person/object_setup.h"
 #include "town/person.h"
 
-/* Apply descriptor setup, clear the indexed flag, and reset the object callback and state. */
+/* Load animation set 5, clear the motion ID and set the heading to 0; the next call restores the normal setup. */
 void reset_object_entries_from_descriptor(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    initialize_object_entries(object, sprite, object->descriptor->entries[5]);
+    set_direction_animations(object, sprite, object->descriptor->entries[5]);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = apply_object_setup_update;
     object->heading = 0;

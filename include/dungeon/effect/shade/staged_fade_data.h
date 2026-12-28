@@ -11,7 +11,7 @@ extern u16 path_effect_active_count;
  * consumer tests it for zero, clears it and advances it from a widened copy. */
 extern s16 staged_fade_count;
 
-/* Slot 0x6F sets the flag that lets the waiting path effects fade. */
+/* Set to 1 by slot 0x6F: it releases the waiting path effects, which are removed after a short delay. */
 extern s16 path_effect_release_flag;
 
 #include "shared/sprite_part_command.h"

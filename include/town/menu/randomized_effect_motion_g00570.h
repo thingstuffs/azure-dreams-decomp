@@ -9,16 +9,16 @@
 #include "shared/entity.h"
 #include "sdk/libgte.h"
 
-/* Body installed by create_scattered_motion_object and called through dispatch_menu_state_callback. */
+/* Body installed by create_scattered_motion_object and called through invoke_motion_burst_callback. */
 typedef struct RandomizedEffectMotionBody {
     /* 0x00 */ void (*callback)(struct RandomizedEffectMotionBody *, ObjectPosition *, SpriteFrameState *);
     /* 0x04 */ u8 pad_04[0x1E];
     /* 0x22 */ s16 variant;
     /* 0x24 */ s32 ticks_left;
     /* 0x28 */ u8 pad_28[4];
-    /* 0x2C */ s32 velocity_x;
-    /* 0x30 */ s32 velocity_y;
-    /* 0x34 */ s32 velocity_z;
+    /* 0x2C */ s32 deceleration_x;
+    /* 0x30 */ s32 deceleration_y;
+    /* 0x34 */ s32 deceleration_z;
 } RandomizedEffectMotionBody;
 
 #include "engine/graphics/sprite_animation.h"
@@ -30,8 +30,7 @@ extern void decrease_primitive_brightness_and_mark_cleanup(RandomizedEffectMotio
 
 extern SpriteSourceEntry *randomized_effect_animation_lists[];
 
-/* Functions defined in this file. */
-void initialize_randomized_motion_vector(RandomizedEffectMotionBody *obj, ObjectPosition *position, SpriteFrameState *sprite);
+void initialize_scattered_effect_sprite(RandomizedEffectMotionBody *obj, ObjectPosition *position, SpriteFrameState *sprite);
 void advance_motion_and_reset_appearance(RandomizedEffectMotionBody *effect, ObjectPosition *transform, SpriteFrameState *sprite);
 
 #endif

@@ -5,8 +5,8 @@
 #include "common.h"
 #include "engine/object.h"
 
-WindowPoint attached_node_initial_word_14 = { 0x3E0, 0x1DE };
-WindowSize attached_node_initial_word_18 = { 0x30, 0x10 };
+WindowPoint attached_window_default_page = { 0x3E0, 0x1DE };
+WindowSize attached_window_default_texture_size = { 0x30, 0x10 };
 
 
 /* Registers an attached message-window node with fade, drawing and update callbacks and variant data. */
@@ -38,9 +38,9 @@ void initialize_attached_message_window_node(ObjectNodeHeader *node_storage, Win
     prepend_embedded_object_node(owner, &object->head);
 
     color = COLOR_NEUTRAL;
-    object->head.draw.textured.page = attached_node_initial_word_14;
+    object->head.draw.textured.page = attached_window_default_page;
     object->handler = install_speaker_name_plate_handler;
-    object->head.draw.textured.texture_size = attached_node_initial_word_18;
+    object->head.draw.textured.texture_size = attached_window_default_texture_size;
     aux_state->x.w.i = 0;
     render_state->color.word = color;
     render_state->source = attached_node_default_render_data;
@@ -48,7 +48,7 @@ void initialize_attached_message_window_node(ObjectNodeHeader *node_storage, Win
     render_state->frame_index = 0;
     render_state->frame_ticks = 0;
     object->owner = owner;
-    object->speaker_id = owner->camera_target_slot;
-    object->head.draw.render.model->translation_y =
-        attached_node_variant_data[object->owner->mode];
+    object->speaker_id = owner->speaker_id;
+    object->head.draw.render.model->translation.vy =
+        attached_window_y_translations[object->owner->window_mode];
 }

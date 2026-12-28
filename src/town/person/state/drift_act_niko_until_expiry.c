@@ -8,7 +8,7 @@
 
 #include "town/scene/object/unlink_scene_list_node_api.h"
 
-/* Adjust the state values and trigger completion when the object's countdown expires. */
+/* Moves Nico away until the countdown ends, then sets F_act_niko and removes the person. */
 void drift_act_nico_until_expiry(TownObjectRecord *object, ObjectPosition *position) {
     position->x.v -= 0x3333;
     position->y.v += WORLD_UNITS(4);

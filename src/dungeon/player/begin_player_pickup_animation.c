@@ -32,7 +32,7 @@ void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_
 
     sprite->frameTable = &player_carry_frames[0];
 
-    set_sprite_animation_frame(sprite, player_carry_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
+    set_sprite_animation_frame(sprite, player_carry_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
 
     effect = create_item_render_object(&NODE_HEADER(&player->actor)->next, player->held_item, 0, 0, 0);
     player->carried_or_pushed_object = (ActorRecord *)effect; /* the held item's node, not an actor */
@@ -42,8 +42,8 @@ void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_
         transform->x.w.i = tile_center(sprite->tile_x);
         transform->y.w.i = tile_center(sprite->tile_y);
         effect_state = NODE_BODY(effect);
-        transform->z.w.i = actor->ground_height;
-        effect_state->visibility = 1;
+        transform->z.w.i = actor->creature.ground_height;
+        effect_state->attachment_mode = 1;
         effect_state->lifetime = 0x1E;
         effect_state->source_sprite = sprite;
         effect_state->target_position = target_position;
@@ -55,8 +55,8 @@ void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_
         }
         play_sound_if_enabled(sound_id);
 
-        effect_state->pulse = actor->action_flags == 1;
-        player->actor.action_flags = 0;
+        effect_state->pulse = actor->creature.action_flags == 1;
+        player->actor.creature.action_flags = 0;
         return;
     }
     player->actor.action_callback.player_handler = handle_player_input;

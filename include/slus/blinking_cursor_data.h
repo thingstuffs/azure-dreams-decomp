@@ -23,6 +23,6 @@ extern BlinkingCursorDescriptor blinking_cursor_texture_descriptor_1;
 extern BlinkingCursorDescriptor blinking_cursor_texture_descriptor_2;
 
 /* Three pointer-sized variant entries before the template at 0x8006A988. */
-extern void *texture_descriptor_variant_values[3];
+extern void *blinking_cursor_sprite_sources[3];
 
 #endif

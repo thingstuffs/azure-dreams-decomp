@@ -5,7 +5,7 @@
 #include "slus.h"
 #include "dungeon/effect/shade_callbacks_api.h"
 
-// Updates the object, retains its 0x6000 flags, and marks the preceding and global flags if any remain.
+// Plays the sprite's animation and marks the effect for removal when it is done; clears every other sprite flag.
 void update_effect_until_animation_ends(void *dataAfterFlags, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u16 retainedFlags;
 

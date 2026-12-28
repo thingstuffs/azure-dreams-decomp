@@ -11,7 +11,7 @@
 
 
 void start_person_countdown(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    initialize_object_entries(actor, sprite, person_countdown_action_entries);
+    set_direction_animations(actor, sprite, person_countdown_action_entries);
     object_index_slots[actor->slot].motion_id = 0;
     actor->handler = run_setup_on_timer_expiry;
     actor->timer = 28;

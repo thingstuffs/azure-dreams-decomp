@@ -4,7 +4,7 @@
 #include "shared/object_flags.h"
 #include "town/menu.h"
 
-/* Call the record handler and update its data if the record remains active. */
+/* Run the object's state callback, then animate its sprite unless the callback marked the object for removal. */
 void run_record_handler_if_active(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     void (*handler)(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 

@@ -36,7 +36,7 @@
 
 void show_cached_linked_actor_notice(void)
 {
-    build_object_registration_script(cached_no_linked_actor_notice);
+    show_message_and_wait_button(cached_no_linked_actor_notice);
 }
 
 /* Allocate the group and create the selector and command panel together. */
@@ -87,7 +87,7 @@ void release_cached_linked_actor_children(CachedLinkedActorMenu *menu)
 {
     release_actor_choice(menu->actor_choice);
     release_cached_linked_actor_panel(menu->command_panel);
-    set_dungeon_menu_flag_if_idle();
+    set_menu_display_flag_unless_switched_off();
     update_selection_tile_markers(0, 0);
     enqueue_script_message_command();
 }
@@ -137,11 +137,11 @@ void set_cached_actor_preview_target(ObjectNodeHeader *node, s32 actor_index)
     }
 }
 
-void reset_cached_linked_actor_preview(ObjectNodeHeader *node)
+void commit_linked_actor_menu_command(ObjectNodeHeader *node)
 {
     if (node != 0) {
         CachedLinkedActorMenu *menu = NODE_BODY(node);
-        reset_actor_command_panel(menu->command_panel);
+        commit_actor_command_panel(menu->command_panel);
     }
 }
 
@@ -182,21 +182,21 @@ const CachedActorActionText *find_cached_actor_action_text(const ActorRecord *ac
     s32 row;
     for (row = 0; cached_linked_actor_action_text[row].species != 0; row++) {
         const CachedActorActionText *entry = &cached_linked_actor_action_text[row];
-        if (entry->species == actor->species && entry->variant == variant) {
+        if (entry->species == actor->creature.species && entry->variant == variant) {
             return entry;
         }
     }
     return 0;
 }
 
-const char *get_cached_actor_action_label(const ActorRecord *actor, s32 variant)
+const char *get_species_command_hint(const ActorRecord *actor, s32 variant)
 {
-    return find_cached_actor_action_text(actor, variant)->label;
+    return find_cached_actor_action_text(actor, variant)->hint_text;
 }
 
-const char *get_cached_actor_action_description(const ActorRecord *actor, s32 variant)
+const char *get_species_command_label(const ActorRecord *actor, s32 variant)
 {
-    return find_cached_actor_action_text(actor, variant)->description;
+    return find_cached_actor_action_text(actor, variant)->row_label;
 }
 
 static const u8 linked_actor_grid_draw_order[] __attribute__((aligned(4))) = {
@@ -270,8 +270,8 @@ s32 is_actor_command_input_disabled(ActorRecord *actor)
 {
     s32 disabled;
 
-    if (actor->flags1C & ACTOR_PLAYER_AWARE) {
-        disabled = get_entity_effect_value(actor, STATUS_BRAINWASH) != 0;
+    if (actor->creature.state_flags & ACTOR_PLAYER_AWARE) {
+        disabled = get_entity_effect_value(&actor->creature, STATUS_BRAINWASH) != 0;
     } else {
         disabled = 1;
     }
@@ -286,10 +286,10 @@ void run_actor_command_input(CachedLinkedActorPanel *panel)
 void advance_actor_command_grid_opening(CachedLinkedActorPanel *panel)
 {
     poll_actor_command_panel(panel);
-    panel->links.display->ramp = panel->opening_step * 1024;
-    panel->opening_step++;
-    if (panel->opening_step >= 5) {
-        panel->opening_step = 0;
+    panel->links.display->scale_y = panel->animation_step * 1024;
+    panel->animation_step++;
+    if (panel->animation_step >= 5) {
+        panel->animation_step = 0;
         panel->draw_chain = link_cached_actor_grid_parts(panel->parts);
         NODE_HEADER(panel)->update_callback = finish_actor_command_grid_opening;
     }
@@ -318,7 +318,7 @@ s32 prepare_actor_command_parts(CachedLinkedActorPanel *panel, s32 count)
     return ready;
 }
 
-void initialize_actor_command_background(CachedLinkedActorPanel *panel, ItemMenuDisplayLinks *links,
+void initialize_actor_command_linked_blocks(CachedLinkedActorPanel *panel, ItemMenuDisplayLinks *links,
                                                 StorageDisplayBlock *display, ItemMenuDisplayPosition *position)
 {
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
@@ -338,46 +338,46 @@ void initialize_actor_command_background(CachedLinkedActorPanel *panel, ItemMenu
     links->display->x = 2;
     links->display->y = -104;
     links->display->depth = 512;
-    links->display->ramp = 0;
-    links->display->mode = 4;
+    links->display->scale_y = 0;
+    links->display->order = 4;
 }
 
-void *create_actor_command_description(s32 action, ActorRecord *actor)
+void *create_actor_command_label(s32 action, ActorRecord *actor)
 {
     char text[64];
     s32 slot;
     slot = action - 1;
     if ((u32)slot < 3) {
-        strcpy(text, cached_actor_command_descriptions[0]);
-        strcat(text, spell_definitions[actor->abilities[slot].id].normal_name);
+        strcpy(text, cached_actor_command_labels[0]);
+        strcat(text, spell_definitions[actor->creature.abilities[slot].id].normal_name);
     } else if ((u32)(slot = action - 5) < 3) {
-        strcpy(text, cached_actor_command_descriptions[1]);
-        strcat(text, spell_definitions[actor->abilities[slot].id].normal_name);
+        strcpy(text, cached_actor_command_labels[1]);
+        strcat(text, spell_definitions[actor->creature.abilities[slot].id].normal_name);
     } else if (action == 0) {
-        strcpy(text, cached_actor_command_descriptions[2]);
+        strcpy(text, cached_actor_command_labels[2]);
     } else if (action == 12) {
-        strcpy(text, cached_actor_command_descriptions[3]);
+        strcpy(text, cached_actor_command_labels[3]);
     } else if (action == 9) {
-        strcpy(text, get_cached_actor_action_description(actor, 0));
+        strcpy(text, get_species_command_label(actor, 0));
     } else if (action == 10) {
-        strcpy(text, get_cached_actor_action_description(actor, 1));
+        strcpy(text, get_species_command_label(actor, 1));
     } else if (action == 8) {
-        strcpy(text, cached_actor_command_descriptions[4]);
+        strcpy(text, cached_actor_command_labels[4]);
     } else if (action == 11) {
-        strcpy(text, cached_actor_command_descriptions[5]);
+        strcpy(text, cached_actor_command_labels[5]);
     }
 
     return create_label_glyph_entries(text, 1);
 }
 
-void populate_actor_command_descriptions(CachedLinkedActorPanel *panel, ActorRecord *actor)
+void populate_actor_command_rows(CachedLinkedActorPanel *panel, ActorRecord *actor)
 {
     s32 row;
 
     panel->parts[0]->handler = get_menu_count_template(panel->action_count);
     {
         ItemMenuPart *cursor = panel->parts[1];
-        cursor->handler = is_actor_command_input_disabled(actor) == 0 ? menu_leaf_template_6 : 0;
+        cursor->handler = is_actor_command_input_disabled(actor) == 0 ? menu_cursor_template : 0;
     }
     row = 0;
     if (row < panel->action_count) {
@@ -390,7 +390,7 @@ void populate_actor_command_descriptions(CachedLinkedActorPanel *panel, ActorRec
             panel->parts[row + 2]->handler = left_template;
             panel->parts[row + 14]->handler = right_template;
             panel->parts[row + 26]->handler = panel->panel_packets;
-            label = create_actor_command_description(panel->action_ids[row + 1], actor);
+            label = create_actor_command_label(panel->action_ids[row + 1], actor);
             panel->parts[row + 38]->handler = label;
             row++;
         } while (row < panel->action_count);
@@ -403,11 +403,11 @@ s32 build_actor_command_options(CachedLinkedActorPanel *panel, u8 *actions, Acto
 
     actions[0] = 11;
     actions[1] = 8;
-    if (get_entity_effect_value(actor, STATUS_MAGIC_BIND) == 0) {
+    if (get_entity_effect_value(&actor->creature, STATUS_MAGIC_BIND) == 0) {
         s32 ability_slot;
 
         for (ability_slot = 0; ability_slot < 3; ability_slot++) {
-            if (actor->abilities[ability_slot].id != 0) {
+            if (actor->creature.abilities[ability_slot].id != 0) {
                 actions[count++] = ability_slot + 1;
                 actions[count++] = ability_slot + 5;
             }
@@ -429,7 +429,7 @@ s32 count_actor_command_abilities(ActorRecord *actor)
     s32 slot = available;
 
     do {
-        if (actor->abilities[slot].id != 0) {
+        if (actor->creature.abilities[slot].id != 0) {
             available++;
         }
         slot++;
@@ -460,14 +460,14 @@ void initialize_actor_command_request(CachedLinkedActorPanel *panel, ObjectNodeH
     panel->owner = owner;
     panel->actor = get_cached_player_familiar(actor_index);
     panel->ability_count = count_actor_command_abilities(panel->actor);
-    panel->has_primary_action = familiar_command_flag(panel->actor->species, 5);
-    secondary = familiar_command_flag(panel->actor->species, 6);
+    panel->has_primary_action = familiar_command_flag(panel->actor->creature.species, 5);
+    secondary = familiar_command_flag(panel->actor->creature.species, 6);
     panel->has_secondary_action = secondary;
     /* BYTES: provisional count (the option builder's result replaces it); the flag reloads unsigned, an unsigned field changes the builder's test, and the natural sum order folds the 2 and the 1 into one constant (one word shorter). */
     panel->action_count = secondary + (panel->ability_count * 2 + ((u16)panel->has_primary_action + 2)) + 1;
     panel->action_count = build_actor_command_options(panel, &panel->action_ids[1], panel->actor);
     initialize_linked_actor_panel_packets(panel->panel_packets);
-    populate_actor_command_descriptions(panel, panel->actor);
+    populate_actor_command_rows(panel, panel->actor);
     panel->selected_row = find_actor_command_row(panel, panel->actor);
     panel->previous_row = panel->selected_row;
     update_selection_tile_markers(panel->actor, panel->action_ids[panel->selected_row + 1]);
@@ -477,7 +477,7 @@ void initialize_actor_command_request(CachedLinkedActorPanel *panel, ObjectNodeH
 void configure_actor_command_panel(CachedLinkedActorPanel *panel, ObjectNodeHeader *owner, s32 actor_index)
 {
     initialize_actor_command_request(panel, owner, actor_index);
-    initialize_actor_command_background(panel, &panel->links, &panel->display, &panel->position);
+    initialize_actor_command_linked_blocks(panel, &panel->links, &panel->display, &panel->position);
     initialize_actor_command_row_layout(panel);
 }
 
@@ -537,7 +537,7 @@ void begin_actor_command_update(ObjectNodeHeader *node, s32 actor_index)
     }
 }
 
-void reset_actor_command_panel(ObjectNodeHeader *node)
+void commit_actor_command_panel(ObjectNodeHeader *node)
 {
     if (node != 0) {
         CachedLinkedActorPanel *panel = NODE_BODY(node);
@@ -554,12 +554,12 @@ const char *get_actor_command_hint(s32 action, ActorRecord *actor)
 
     if ((u32)slot < 3) {
         const SpellDefinition *definitions = spell_definitions;
-        return definitions[actor->abilities[slot].id].normal_description;
+        return definitions[actor->creature.abilities[slot].id].normal_description;
     }
     slot = action - 5;
     if ((u32)slot < 3) {
         const SpellDefinition *definitions = spell_definitions;
-        s32 alternate = get_weapon_spell_id(actor->abilities[slot].id);
+        s32 alternate = get_weapon_spell_id(actor->creature.abilities[slot].id);
         return definitions[alternate].alternate_description;
     }
     if (action == 8) {
@@ -569,10 +569,10 @@ const char *get_actor_command_hint(s32 action, ActorRecord *actor)
         return cached_actor_current_direction_move_hint;
     }
     if (action == 9) {
-        return get_cached_actor_action_label(actor, 0);
+        return get_species_command_hint(actor, 0);
     }
     if (action == 10) {
-        return get_cached_actor_action_label(actor, 1);
+        return get_species_command_hint(actor, 1);
     }
     {
         const char *label;
@@ -594,14 +594,14 @@ void finish_actor_command_grid_opening(CachedLinkedActorPanel *panel)
     if (panel->action_count > 0) {
         do {
             ItemMenuDisplayPosition *transform = panel->parts[row + 38]->vector;
-            transform->position.rotation_x = 1024 - (panel->opening_step + 1) * 256;
+            transform->position.rotation_x = 1024 - (panel->animation_step + 1) * 256;
             row++;
         } while (row < panel->action_count);
     }
 
-    panel->opening_step++;
-    if (panel->opening_step >= 4) {
-        panel->opening_step = 0;
+    panel->animation_step++;
+    if (panel->animation_step >= 4) {
+        panel->animation_step = 0;
         NODE_HEADER(panel)->update_callback = run_actor_command_input;
     }
 }
@@ -613,13 +613,13 @@ void animate_actor_command_change(CachedLinkedActorPanel *panel)
     if (panel->action_count > 0) {
         do {
             ItemMenuDisplayPosition *transform = panel->parts[row + 38]->vector;
-            transform->position.rotation_x = -panel->opening_step * 256;
+            transform->position.rotation_x = -panel->animation_step * 256;
             row++;
         } while (row < panel->action_count);
     }
-    panel->opening_step++;
-    if (panel->opening_step >= 5) {
-        panel->opening_step = 0;
+    panel->animation_step++;
+    if (panel->animation_step >= 5) {
+        panel->animation_step = 0;
         restart_actor_command_panel(panel);
         update_selection_tile_markers(panel->actor, panel->action_ids[panel->selected_row + 1]);
     }
@@ -689,7 +689,7 @@ void save_cached_linked_actor_action_flags(CachedLinkedActorPanel *panel)
         ActorRecord *actor = player->tail.player.familiars[slot];
 
         if (actor != 0) {
-            panel->saved_action_flags[slot] = actor->action_flags;
+            panel->saved_action_flags[slot] = actor->creature.action_flags;
         }
     }
 }
@@ -703,7 +703,7 @@ void restore_cached_linked_actor_action_flags(CachedLinkedActorPanel *panel)
         ActorRecord *actor = player->tail.player.familiars[slot];
 
         if (actor != 0) {
-            actor->action_flags = panel->saved_action_flags[slot];
+            actor->creature.action_flags = panel->saved_action_flags[slot];
         }
     }
 }
@@ -715,14 +715,14 @@ void apply_actor_command(CachedLinkedActorPanel *panel)
     s32 slot;
     s32 action = panel->action_ids[panel->selected_row + 1];
 
-    actor->action_flags = action & 0x3F;
+    actor->creature.action_flags = action & 0x3F;
     slot = panel->actor_index;
     selection->request = MENU_REQUEST_COMMAND;
     /* This request passes the familiar slot in the item word. */
     selected_item_record_alias.subject.familiar_slot = slot;
     if (action != 0) {
-        append_packed_action_record(actor, LOG_ACTION_FAMILIAR_ACTION, (s16)panel->actor_index, actor->action_flags);
-        actor->action_flags |= ACTOR_ACTION_PENDING;
+        append_packed_action_record(actor, LOG_ACTION_FAMILIAR_ACTION, (s16)panel->actor_index, actor->creature.action_flags);
+        actor->creature.action_flags |= ACTOR_ACTION_PENDING;
     }
 }
 
@@ -734,7 +734,7 @@ s32 find_actor_command_row(CachedLinkedActorPanel *panel, ActorRecord *actor)
     if (is_actor_command_input_disabled(actor) != 0) {
         return -1;
     }
-    action = (u8)actor->action_flags;
+    action = (u8)actor->creature.action_flags;
     for (row = 0; row < panel->action_count; row++) {
         if (panel->action_ids[row + 1] == action) {
             break;

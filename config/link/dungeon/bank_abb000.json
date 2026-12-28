@@ -9,6 +9,16 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7F6B5800: native_resource_08_slot_0",
   "entries": [
     {
+      "row": "dungeon/func_80A9B07C",
+      "home": "dungeon/func_80A9B07C",
+      "tu": "src/dungeon/monster/griffon/update_griffon_actor_behavior.c",
+      "foff": "0xABB000",
+      "vma": "0x80170800",
+      "size": 592,
+      "body_offset": 124,
+      "evidence": "the member of the module begins with the entry pointers and the switch tables of its bank (124 bytes); a copy places the routine alone"
+    },
+    {
       "row": "dungeon/func_80A9BFF8",
       "tu": "src/dungeon/monster/griffon/update_griffon_actor_behavior.c",
       "home": "dungeon/func_80A9BFF8",
@@ -31,6 +41,14 @@
       "foff": "0xABD4E8",
       "vma": "0x80172CE8",
       "size": 1356
+    },
+    {
+      "row": "dungeon/func_80A9DA34",
+      "tu": "src/dungeon/monster/griffon/update_griffon_actor_behavior.c",
+      "home": "dungeon/func_80A9DA34",
+      "foff": "0xABDA34",
+      "vma": "0x80173234",
+      "size": 1108
     },
     {
       "row": "dungeon/func_80A9E980",

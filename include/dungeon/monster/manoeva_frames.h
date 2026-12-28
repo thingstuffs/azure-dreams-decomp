@@ -4,6 +4,6 @@
 
 #include "common.h"
 
-extern u8 manoeva_frame_set_3[];
+extern u8 manoeva_reset_direction_frames[];
 
 #endif

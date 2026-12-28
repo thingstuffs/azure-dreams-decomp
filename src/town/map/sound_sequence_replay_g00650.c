@@ -30,7 +30,7 @@ s32 town_sd_sq_callagain_sub(s32 sequence_flags) {
         town_effect = town_entry->stream_index;
         current_sound[2] = town_effect;
         if (town_effect != -1) {
-            select_sound_stream(town_entry->stream_index, 0);
+            load_sound_stream_and_sound_set(town_entry->stream_index, 0);
         }
         town_sequence = town_entry->sequence_command;
         current_sound[3] = town_sequence;
@@ -41,12 +41,12 @@ s32 town_sd_sq_callagain_sub(s32 sequence_flags) {
         sequence |= sequence_flags;
         sequence = (u16)sequence;
     } else {
-        fallback_index = find_target_index_in_list();
+        fallback_index = get_monster_hut_size_index();
         fallback_entries = fallback_sound_pairs;
         fallback_entry = fallback_entries + (fallback_index * 2);
         fallback_effect = fallback_entry[0];
         town_saved_sound[2] = fallback_effect;
-        select_sound_stream(fallback_effect, 0);
+        load_sound_stream_and_sound_set(fallback_effect, 0);
         fallback_sequence = fallback_entry[1];
         town_saved_sound[3] = fallback_sequence;
         sequence = fallback_sequence | sequence_flags;

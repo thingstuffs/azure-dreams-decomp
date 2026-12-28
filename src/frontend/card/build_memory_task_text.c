@@ -7,7 +7,7 @@
 #include "sdk/memory.h"
 
 /* Builds count-dependent text and sets its display position. */
-void build_memory_task_text(CardDevSlotDetails *panel) {
+void card_dev_build_remaining_saves_text(CardDevSlotDetails *panel) {
     s32 count;
     u8 count_text[64];
     u8 number_text[16];

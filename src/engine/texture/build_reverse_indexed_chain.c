@@ -1,6 +1,7 @@
 #include "common.h"
 #include "engine/texture.h"
 #include "shared/item_menu.h"
+#include "slus.h"
 
 /* Builds a reversed list of indexed nodes until an index reaches the limit and returns its head. */
 ItemMenuPart *build_reverse_indexed_chain(void *table, const u8 *indices, s32 index_limit) {
@@ -16,4 +17,12 @@ ItemMenuPart *build_reverse_indexed_chain(void *table, const u8 *indices, s32 in
     }
 
     return head;
+}
+
+/* Append a node to the end of a linked list. */
+void append_linked_chain(ItemMenuPart *tail, ItemMenuPart *node) {
+    while (tail->next != 0) {
+        tail = tail->next;
+    }
+    tail->next = node;
 }

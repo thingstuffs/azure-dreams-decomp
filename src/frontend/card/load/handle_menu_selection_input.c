@@ -28,14 +28,14 @@ void handle_menu_selection_input(CardDevLoadSlotScreen *screen)
         pressed_buttons = buttons[0];
         if (pressed_buttons & PAD_CROSS) {
             SD_Call_80063FF8(0x515);
-            card_dev_release_load_screen_parts(NODE_HEADER(screen));
-            create_card_dev_slot_screen_effect(screen->request, screen->mode);
+            card_dev_release_save_destination_parts(NODE_HEADER(screen));
+            create_card_dev_chooser(screen->request, screen->mode);
             return;
         }
         if (pressed_buttons & PAD_CIRCLE) {
             SD_Call_80063FF8(0x514);
-            select_load_slot_callback(screen);
-        } else if (held_buttons & 0x5000) {
+            route_save_destination_choice(screen);
+        } else if (held_buttons & (PAD_UP | PAD_DOWN)) {
             if (pressed_buttons & (PAD_UP | PAD_DOWN)) {
                 buttons = &screen->repeat_ticks;
                 *buttons = 0;
@@ -53,9 +53,9 @@ void handle_menu_selection_input(CardDevLoadSlotScreen *screen)
                     *buttons = repeat_ticks - 4;
                     buttons = &boot_pad_state.held;
                     repeat_buttons = buttons[0];
-                    if (repeat_buttons & 0x1000) {
+                    if (repeat_buttons & PAD_UP) {
                         direction = -1;
-                    } else if (repeat_buttons & 0x4000) {
+                    } else if (repeat_buttons & PAD_DOWN) {
                         direction = 1;
                     }
                 } else {
@@ -67,11 +67,11 @@ void handle_menu_selection_input(CardDevLoadSlotScreen *screen)
             SD_Call_80063FF8(0x502);
             screen->selection =
                 advance_card_menu_index_80058FF0(screen->selection, direction, 5);
-            card_devkit_highlight_selected_load_slot(screen);
+            card_devkit_highlight_save_destination(screen);
         }
     }
 
-    direction = card_devkit_poll_stable_slot_state();
+    direction = card_devkit_poll_and_debounce_slot_state();
     card_dev_print_status();
     if (direction == CARD_STATUS_PENDING) {
         return;
@@ -79,6 +79,6 @@ void handle_menu_selection_input(CardDevLoadSlotScreen *screen)
     if (direction == CARD_STATUS_READY) {
         return;
     }
-    card_dev_release_load_screen_parts(NODE_HEADER(screen));
-    create_card_dev_slot_screen_effect(screen->request, screen->mode);
+    card_dev_release_save_destination_parts(NODE_HEADER(screen));
+    create_card_dev_chooser(screen->request, screen->mode);
 }

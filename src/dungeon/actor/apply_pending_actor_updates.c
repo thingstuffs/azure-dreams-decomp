@@ -18,14 +18,14 @@
 
 
 /* Apply pending actor updates and handle input-driven state transitions. */
-void apply_pending_actor_updates(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
+void handle_sleeping_frog_input(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    s16 pending_delta = actor->hp_delta;
+    s16 pending_delta = actor->creature.hp_delta;
     GameWork *input_state = &g_game_work;
 
     if (pending_delta < 0) {
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        run_saved_actor_action(&player->actor, position, sprite, actor);
+        begin_player_frog_hit_reaction(&player->actor, position, sprite, actor);
         return;
     }
 
@@ -34,7 +34,7 @@ void apply_pending_actor_updates(PlayerRecord *player, ObjectPosition *position,
     }
 
     if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK) && (input_state->buttons & PAD_SQUARE)) {
-        actor->action_param = 2;
+        actor->creature.action_param = 2;
         dungeon_menu_action_state.argument = 2;
         begin_player_menu_action(&player->actor, position, sprite, create_animated_selection_menu_owner);
         selected_item_record_alias.subject.item = NULL;
@@ -44,8 +44,8 @@ void apply_pending_actor_updates(PlayerRecord *player, ObjectPosition *position,
     }
 
     if (player->actor.action_id != PLAYER_STATE_FROG_ASLEEP &&
-        (actor->flags1C & ACTOR_ASLEEP)) {
+        (actor->creature.state_flags & ACTOR_ASLEEP)) {
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        finish_paralyzed_actor_action(&player->actor, position, sprite, actor);
+        begin_player_frog_sleep(&player->actor, position, sprite, actor);
     }
 }

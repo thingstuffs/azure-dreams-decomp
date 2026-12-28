@@ -389,5 +389,81 @@ class BuildProjectionTest(unittest.TestCase):
             path.write_text(f'slus\t{A}\t{A}\n')
             self.assertEqual(P.read_aliases(path), {})
 
+def retired_parent() -> dict:
+    """The fixture row after the last of its routines went to the file of a module."""
+    x = parent()
+    x["retired"] = x["id"]
+    x["parts"] = [{"module": "alpha", "functions": [A], "source": "module"},
+                  {"module": "beta", "functions": [B, C], "source": "module"}]
+    return x
+
+
+class RetiredRowTest(unittest.TestCase):
+    def load(self, one):
+        with tempfile.TemporaryDirectory() as td:
+            file = Path(td) / "plan.json"
+            file.write_text(json.dumps({"version": 1, "parents": [one]}))
+            return P.load_plan(file)
+
+    def refused(self, one, text):
+        with self.assertRaises(P.PartitionError) as caught:
+            self.load(one)
+        self.assertIn(text, str(caught.exception))
+
+    def test_a_row_with_everything_placed_retires_and_keeps_its_entry(self):
+        plan = self.load(retired_parent())
+        self.assertEqual(plan, [retired_parent()])
+        self.assertEqual(plan[0]["functions"], [A, B, C])
+        self.assertEqual(P.expected_units(plan, modules()),
+                         {"src/alpha.c": {OTHER_A, A}, "src/beta.c": {OTHER_B, B, C}})
+        self.assertEqual([(u["source"], u["role"]) for u in P.row_units("slus/code", plan, modules())],
+                         [("src/alpha.c", "module"), ("src/beta.c", "module")])
+        self.assertEqual(P.output_paths(plan), {"remainders": {}, "parts": {"slus/code": {}}})
+        # No object is compiled for it, and its logical edge keeps the recipe.
+        self.assertEqual(P.project_edges([], plan), [edge()])
+        with self.assertRaises(P.PartitionError):
+            P.project_edges([edge()], plan)
+
+    def test_without_the_entry_the_refusal_stays(self):
+        x = retired_parent(); del x["retired"]
+        with self.assertRaises(P.PartitionError) as caught:
+            self.load(x)
+        self.assertEqual(str(caught.exception), "parent: empty remainder requires an explicit row-retirement migration")
+
+    def test_the_entry_names_its_own_row(self):
+        for name in ("slus/code2", "", True, None):
+            with self.subTest(name=name):
+                self.refused(dict(retired_parent(), retired=name), "must name its own row")
+
+    def test_a_row_that_still_holds_a_routine_does_not_retire(self):
+        x = retired_parent(); x["parts"][1]["functions"] = [B]
+        self.refused(x, "retired row still holds: ['" + C + "']")
+
+    def test_a_routine_owned_twice_is_refused(self):
+        x = retired_parent(); x["parts"][0]["functions"] = [A, B]
+        self.refused(x, "duplicate function ownership")
+
+    def test_a_retired_row_gives_no_text(self):
+        x = retired_parent(); del x["parts"][0]["source"]
+        self.refused(x, "cannot give text")
+
+    def test_the_objects_hold_each_routine_once(self):
+        expected = P.expected_units([retired_parent()], modules())
+        good = {"src/alpha.c": [OTHER_A, A], "src/beta.c": [OTHER_B, B, C]}
+        P.check_emitted(expected, good)
+        for bad in (dict(good, **{"src/beta.c": [OTHER_B, B]}), dict(good, **{"src/alpha.c": [OTHER_A, A, B]}),
+                    dict(good, **{"src/code.c": [C]})):
+            with self.subTest(bad=bad), self.assertRaises(P.PartitionError):
+                P.check_emitted(expected, bad)
+
+    def test_a_source_that_is_still_there_is_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td); (root / "src").mkdir()
+            P.render_files([retired_parent()], root)
+            (root / "src/code.c").write_text(SOURCE)
+            with self.assertRaisesRegex(P.PartitionError, "still has a source"):
+                P.render_files([retired_parent()], root)
+
+
 if __name__ == "__main__":
     unittest.main()

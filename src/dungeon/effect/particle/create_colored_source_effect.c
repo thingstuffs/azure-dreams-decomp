@@ -8,7 +8,7 @@
 #include "shared/object_node.h"
 
 
-/* Create a colored effect at its source position. */
+/* Creates an effect of the given color at the source, with a lifetime of 60. */
 void create_colored_source_effect(ObjectNodeHeader *source, u32 color)
 {
     TimedEmitterNode *effect;
@@ -39,6 +39,6 @@ void create_colored_source_effect(ObjectNodeHeader *source, u32 color)
         render->clut = CLUT_ID(224, 503);
         render->flags |= SPRITE_OWN_CLUT;
         func_7003A7C4(render, positioned_effect_source, 0);
-        emitted_effect_counter[0]++;
+        active_particle_emitter_count[0]++;
     }
 }

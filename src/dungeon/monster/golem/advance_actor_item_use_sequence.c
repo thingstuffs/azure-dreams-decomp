@@ -26,9 +26,9 @@
 
 
 /* Advances an actor's item-use sequence and resets its state when the action ends. */
-void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
+void update_golem_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    u8 *item;
+    ActorAbility *ability;
     s32 special_mode;
     s32 item_selector;
     s32 target_x;
@@ -42,76 +42,76 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
     special_mode = 0;
     switch (body->action_phase) {
     case ACTOR_LATE_SPELL_CAST:
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
                 special_mode = 1;
                 /* fall through */
             case TURN_ACTION_ABILITY_3:
-                item = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
                 special_mode = 1;
                 /* fall through */
             case TURN_ACTION_ABILITY_2:
-                item = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
                 special_mode = 1;
                 /* fall through */
             case TURN_ACTION_ABILITY_1:
-                item = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                item = 0;
+                ability = 0;
                 break;
             }
         } else {
-            item_selector = actor->action_flags & ACTOR_ACTION_CODE_MASK;
+            item_selector = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (item_selector) {
             case TURN_ACTION_ABILITY_3:
-                item = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_ABILITY_2:
-                item = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_ABILITY_1:
-                item = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                item = 0;
+                ability = 0;
                 break;
             }
         }
 
-        if (*item != 0) {
+        if (ability->id != 0) {
 
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             use_shared_object = (special_mode == 1);
             if (use_shared_object) {
                 copy_object = primary_actor_record;
-                actor->target = copy_object;
+                actor->creature.target = copy_object;
                 target_sprite = NODE_HEADER(copy_object)->sprite;
-                actor->target_tile_x = target_sprite->tile_x;
-                actor->target_tile_y = target_sprite->tile_y;
-            } else if (spell_definitions[*item].kind == SPELL_AIM_TARGET) {
-                copy_object = actor->target;
+                actor->creature.target_tile_x = target_sprite->tile_x;
+                actor->creature.target_tile_y = target_sprite->tile_y;
+            } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
+                copy_object = actor->creature.target;
                 if (copy_object != 0) {
                     target_sprite = NODE_HEADER(copy_object)->sprite;
-                    actor->target_tile_x = target_sprite->tile_x;
-                    actor->target_tile_y = target_sprite->tile_y;
+                    actor->creature.target_tile_x = target_sprite->tile_x;
+                    actor->creature.target_tile_y = target_sprite->tile_y;
                 }
             } else {
-                actor->target = scan_actor_along_heading(actor,
+                actor->creature.target = scan_actor_along_heading(actor,
                     sprite->tile_x,
                     sprite->tile_y,
-                    actor->facing, SPELL_CAST_SCAN_TILES);
-                target_x = __builtin_abs(actor->target_tile_x);
-                target_y = __builtin_abs(actor->target_tile_y);
-                actor->target_tile_x = target_x;
-                actor->target_tile_y = target_y;
+                    actor->creature.facing, SPELL_CAST_SCAN_TILES);
+                target_x = __builtin_abs(actor->creature.target_tile_x);
+                target_y = __builtin_abs(actor->creature.target_tile_y);
+                actor->creature.target_tile_x = target_x;
+                actor->creature.target_tile_y = target_y;
             }
-            if (create_actor_spell_effect(actor, item, special_mode, &body->action_state_flags)) {
+            if (create_actor_spell_effect(actor, ability, special_mode, &body->action_state_flags)) {
                 create_actor_linked_effect(actor);
                 body->action_phase++;
             }
@@ -123,10 +123,10 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
             g_dungeon_status.active_actor = 0;
             active_object->action_data.halves.high--;
             advance_status_timers(actor);
-            actor->pending_turn_updates--;
+            actor->creature.pending_turn_updates--;
             body->action_callback.handler = update_golem_actor_behavior;
-            actor->target_tile_x = actor->target_tile_y = 0;
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             break;
         }
 
@@ -169,7 +169,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != golem_direction_frames) {
-            SELECT_VIEW_FRAMES(sprite, golem_direction_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, golem_direction_frames, actor->creature.facing);
         }
 
         action_status = &g_dungeon_status;
@@ -179,9 +179,9 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
         action_status->activity_counts.parts.pending_action_count--;
         body->action_callback.handler = update_golem_actor_behavior;
         advance_status_timers(actor);
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->pending_turn_updates--;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.pending_turn_updates--;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 
     }

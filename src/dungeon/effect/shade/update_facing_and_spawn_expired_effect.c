@@ -18,7 +18,7 @@
 
 
 /* Update sprite facing and animation, then spawn an effect when the countdown expires. */
-void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_facing_and_spawn_sprite_on_expiry(ActorItemActionEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR delta;
     s16 facing;
     u8 *direction_frames;
@@ -31,7 +31,7 @@ void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *body, Obj
     if (body->direction_index != facing) {
         direction_frames = sprite->frameTable;
         if (direction_frames != 0) {
-            select_indirect_table_entry(sprite, direction_frames[facing], sprite->frame_index);
+            set_sprite_group_frame(sprite, direction_frames[facing], sprite->frame_index);
         }
         body->direction_index = facing;
     }
@@ -54,7 +54,7 @@ void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *body, Obj
             effect_render->depth_bias = sprite->depth_bias;
             effect->update_callback = update_effect_until_animation_ends;
             owner = NODE_HEADER(body)->sprite;
-            if (resolve_record_orientation_or_fallback(owner->source, owner, &delta, 0) != 0) {
+            if (get_sprite_attachment_offset(owner->source, owner, &delta, 0) != 0) {
                 effect_pos->x.w.i += delta.vx;
                 effect_pos->y.w.i += delta.vy;
                 effect_pos->z.w.i += delta.vz;

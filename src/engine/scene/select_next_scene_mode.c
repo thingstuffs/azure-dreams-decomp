@@ -7,7 +7,7 @@
 #include "engine/scene.h"
 
 /* Selects the next mode, clears transient state, and dispatches mode setup. */
-void select_next_scene_mode(void)
+void select_and_load_startup_scene(void)
 {
     RuntimeDispatchState *state_ptr = &runtime_dispatch_state;
     RuntimeDispatchState *reset_state;
@@ -37,10 +37,10 @@ void select_next_scene_mode(void)
     state_ptr->current_entry = next_mode;
     reset_state = &runtime_dispatch_state;
     buffer_size = reset_state->current_entry;
-    flags = reset_state->flags0F;
+    flags = reset_state->control_flags;
     reset_state->field_D = 0;
     reset_state->field_C = 0;
     reset_state->previous_entry = 0;
-    reset_state->flags0F = flags & (0xFF & ~(SCENE_RESET_LOCKED | SCENE_LOOP_ENDS));
+    reset_state->control_flags = flags & (0xFF & ~(SCENE_RESET_LOCKED | SCENE_LOOP_ENDS));
     load_scene_resource_group(buffer_size);
 }

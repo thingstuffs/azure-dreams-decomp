@@ -12,7 +12,8 @@
 #include "sdk/libgpu_packets.h"
 
 
-/* Transform sprite quads, clip them to the screen, and link visible packets into the ordering table. */
+/* Draws the parts of a sprite as quads, keeping each quad with a corner near the screen, and marks the sprite
+ * offscreen if none is. */
 void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
 {
     s32 translation;
@@ -70,25 +71,16 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
 
     for (;;) {
         if (!(entry->flags & SPRITE_PART_CALLBACK)) {
-            u8 u_start;
-            u8 width;
-            u8 v_start;
-            u8 height;
-
-            u_start = entry->data.texture.u0;
-            scratchpad->uv_u_start = u_start;
-            width = entry->data.texture.width;
-            scratchpad->uv_u_extent = width;
-            if ((u_start + width >= 0x100) || sprite->angle_z != 0) {
-                scratchpad->uv_u_extent = width - 1;
+            scratchpad->uv_u_start = entry->data.texture.u0;
+            scratchpad->uv_u_extent = entry->data.texture.width;
+            if (scratchpad->uv_u_start + scratchpad->uv_u_extent >= 0x100 || sprite->angle_z != 0) {
+                scratchpad->uv_u_extent--;
             }
 
-            v_start = entry->data.texture.v0;
-            scratchpad->uv_v_start = v_start;
-            height = entry->data.texture.height;
-            scratchpad->uv_v_extent = height;
-            if ((v_start + height >= 0x100) || sprite->angle_z != 0) {
-                scratchpad->uv_v_extent = height - 1;
+            scratchpad->uv_v_start = entry->data.texture.v0;
+            scratchpad->uv_v_extent = entry->data.texture.height;
+            if (scratchpad->uv_v_start + scratchpad->uv_v_extent >= 0x100 || sprite->angle_z != 0) {
+                scratchpad->uv_v_extent--;
             }
 
             if ((entry->flags ^ scratchpad->sprite_flags) & SPRITE_PART_FLIP_X) {
@@ -118,16 +110,16 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
             depth = RotAverage4(
                 &scratchpad->vertices[0], &scratchpad->vertices[1],
                 &scratchpad->vertices[2], &scratchpad->vertices[3],
-                (s32 *)&packet->x0, (s32 *)&packet->x1, (s32 *)&packet->x2, (s32 *)&packet->x3,
+                &packet->xy0.word, &packet->xy1.word, &packet->xy2.word, &packet->xy3.word,
                 &scratchpad->depth_cue, &scratchpad->gte_flag);
             depth = depth - depth_bias - 8;
             scratchpad->sort_depth = depth;
 
             if ((u32)depth < GPU_ORDER_DEPTH_LIMIT) {
-                if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
-                    SPRITE_ON_SCREEN(packet->x1, packet->y1) |
-                    SPRITE_ON_SCREEN(packet->x2, packet->y2) |
-                    SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
+                if (SPRITE_ON_SCREEN(packet->xy0.parts.x, packet->xy0.parts.y) |
+                    SPRITE_ON_SCREEN(packet->xy1.parts.x, packet->xy1.parts.y) |
+                    SPRITE_ON_SCREEN(packet->xy2.parts.x, packet->xy2.parts.y) |
+                    SPRITE_ON_SCREEN(packet->xy3.parts.x, packet->xy3.parts.y)) {
                     setlen(packet, GPU_POLY_FT4_LENGTH);
                     sprite->flags &= ~SPRITE_OFFSCREEN;
 
@@ -158,11 +150,11 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
                     if (matrix_yy >= 0x1800) {
                         packet->tex2.bytes.v = packet->tex3.bytes.v--;
                     }
-                    if (packet->x0 > packet->x3) {
+                    if (packet->xy0.parts.x > packet->xy3.parts.x) {
                         packet->tex1.bytes.u--;
                         packet->tex3.bytes.u--;
                     }
-                    if (packet->y0 > packet->y3) {
+                    if (packet->xy0.parts.y > packet->xy3.parts.y) {
                         packet->tex2.bytes.v--;
                         packet->tex3.bytes.v--;
                     }

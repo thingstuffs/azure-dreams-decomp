@@ -11,7 +11,7 @@ void update_linked_four_column_number(TextGlyphBody *sprite_object) {
     GymState *controller;
 
     controller = sprite_object->owner;
-    format_decimal_field_space_padded(*sprite_object->value, 4, sprite_object->text + 7);
+    format_decimal_field_space_padded(*sprite_object->number, 4, sprite_object->text + 7);
     if (controller->state == 0) {
         NODE_MARK_REMOVE(sprite_object);
     }

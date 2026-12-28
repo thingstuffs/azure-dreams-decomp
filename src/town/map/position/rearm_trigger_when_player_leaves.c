@@ -5,7 +5,8 @@
 #include "sdk/libc.h"
 #include "slus.h"
 
-/* Trigger an action and update the object state when either position limit is exceeded. */
+/* Once the player is past either reset distance, sends the trigger's sound command with bit 0x1000 set and arms the
+ * trigger again. */
 void rearm_trigger_when_player_leaves(map_trigger_record *trigger)
 {
     s32 x_offset;
@@ -21,5 +22,5 @@ void rearm_trigger_when_player_leaves(map_trigger_record *trigger)
         return;
     }
     SD_Call(trigger->argument | 0x1000);
-    trigger->handler = trigger_entity_action_when_allowed;
+    trigger->handler = play_trigger_sound_when_player_near;
 }

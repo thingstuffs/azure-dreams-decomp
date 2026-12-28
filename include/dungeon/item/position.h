@@ -1,6 +1,6 @@
 #ifndef DUNGEON_ITEM_POSITION_H
 #define DUNGEON_ITEM_POSITION_H
-/* Prototypes of the functions defined in src/dungeon/item/position/. */
+/* Item effects on a tile, map searches and headings. */
 
 struct SpriteFrameState;
 #include "common.h"
@@ -14,7 +14,7 @@ s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *object_data, 
 s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry *item, s16 action);
 
 /* create_and_initialize_player_tile_actor.c */
-s32 create_and_initialize_player_tile_actor(void);
+s32 spawn_salaman_on_player_tile(void);
 
 /* find_neighbor_outside_room.c */
 s32 find_neighbor_outside_room(struct SpriteFrameState *sprite, s16 *direction);

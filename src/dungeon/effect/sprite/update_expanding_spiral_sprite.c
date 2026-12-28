@@ -8,13 +8,13 @@
 
 
 
-/* Advance an expanding spiral effect and update its sprite. */
+/* Moves a sprite out in a widening spiral while it darkens, restarting its animation when it ends. */
 void update_expanding_spiral_sprite(ExpandingSpiralBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s16 angle;
     GameWork *angle_table;
 
-    body->owner->active++;
+    body->owner->child_updates++;
     sprite->color.word += 0xFFF7F7F8;
 
     angle = body->angle + body->angle_step;

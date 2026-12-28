@@ -8,14 +8,14 @@
 #include "dungeon/effect/spell_effect.h"
 #include "shared/sprite_part_command.h"
 #include "shared/dungeon_effect_views.h"
+#include "engine/node/allocation.h"
 
 typedef struct { u16 pad0, x, pad4, y, pad8, z; } ParticleVector;
-struct ObjectNodeHeader *allocate_list_node(s32, void *);
 
 s32 random_sign(void);
 struct ObjectPosition;
-/* Raise the point until its brightness reaches zero. */
-void lift_particle_above_terrain_and_age(PointRecord *point, struct ObjectPosition *position);
+/* Let the point sink to the terrain while its brightness drops by 8 a tick, and remove it at 0 or below. */
+void fall_and_fade_rectangle_point(PointRecord *point, struct ObjectPosition *position);
 struct ObjectNodeHeader;
 void spawn_linked_effect_particle(struct ObjectNodeHeader *owner, s32 direction, s32 color, s32 brightness, s16 dx, s16 dy, s16 dz);
 void update_grayscale_fade_effect(OrbChildEffect *effect, ObjectPosition *position, SpriteFrameState *sprite);

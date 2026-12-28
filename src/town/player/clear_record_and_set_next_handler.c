@@ -10,7 +10,7 @@
 
 
 /* Run object setup and assign its next handler. */
-void clear_record_and_set_next_handler(TownPlayerRecord *player, ObjectPosition *position) {
+void stop_player_before_ground_refresh(TownPlayerRecord *player, ObjectPosition *position) {
     clear_object_velocity((position));
     player->sub_callback = &refresh_object_position_and_initialize;
 }

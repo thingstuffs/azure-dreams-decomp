@@ -10,5 +10,5 @@
 /* Forward the values with two leading zeros and return the allocated node. */
 void *allocate_node_body(int value)
 {
-    return create_node_with_record_pair(0, 0, value);
+    return create_node_with_optional_removal_counter(0, 0, value);
 }

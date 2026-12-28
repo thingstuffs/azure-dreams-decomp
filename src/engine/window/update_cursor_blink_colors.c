@@ -38,5 +38,5 @@ void update_cursor_blink_colors(WindowCursorBody *cursor, ObjectPosition *positi
     }
 
     sprite->source =
-        cursor_blink_variant_values[(entry_flags & WINDOW_CURSOR_SELECTION_MASK) + cursor->variant_offset];
+        cursor_variant_sprite_sources[(entry_flags & WINDOW_CURSOR_SELECTION_MASK) + cursor->variant_offset];
 }

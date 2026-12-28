@@ -5,7 +5,8 @@
 #include "engine/window.h"
 #include "shared/direction.h"
 
-/* Chooses a random movement direction and advances the entity state. */
+/* Picks a random direction that stays within the roaming range (16 tries), faces it and starts
+ * advance_bounded_motion. */
 void choose_random_movement_direction(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 attempt;
     s32 direction;
@@ -45,6 +46,6 @@ void choose_random_movement_direction(TownObjectRecord *entity, ObjectPosition *
     }
 
     entries = entity->animation_tables.lists[1];
-    initialize_object_entries(entity, sprite, entries);
+    set_direction_animations(entity, sprite, entries);
     entity->state_callback = advance_bounded_motion;
 }

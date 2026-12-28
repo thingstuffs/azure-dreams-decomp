@@ -3,7 +3,8 @@
 #include "town/scene/flags.h"
 #include "town/player/state.h"
 
-/* Clear flags 0xFCB and 0xFCD; if 0x7D1 and 0xFC6 are set and 0x7D2 is clear, set flag 0x7D5 and return 1. */
+/* Clear F_cheriru_first_cheriru and F_cheriru_first_nadia. If F_sbs24_top and Fr_cheriru_scene09 are set,
+ * F_sbs24_pad00 clear: set F_sbs24_pad03, return 1. */
 s32 set_sbs24_pad03_if_ready(void)
 {
     clear_script_flag_bit(F_cheriru_first_cheriru);

@@ -28,12 +28,12 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
     if (state->head.flags & LOG_PLAYBACK) {
         return;
     }
-    if (state->head.length >= 0xF01U) {
+    if (state->head.write_index >= 0xF01U) {
         return;
     }
 
-    entry = state->data + state->head.length;
-    compare_kind = FACING_DIRECTION(actor->facing);
+    entry = state->data + state->head.write_index;
+    compare_kind = FACING_DIRECTION(actor->creature.facing);
     kind_byte = compare_kind;
     kind = kind_byte;
 
@@ -44,7 +44,7 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
              entry_action &= LOG_ACTION_CODE_MASK,
              entry_action != shifted_action) ||
             entry->payload >= 0x7F) {
-            state->head.length++;
+            state->head.write_index++;
             entry++;
             entry->action = 0;
             entry->payload = 0;
@@ -72,7 +72,7 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
         entry->payload = saved_payload | 0x80;
         entry[1].payload = saved_extra;
         entry[1].action = 0;
-        state->head.length += 2;
+        state->head.write_index += 2;
         entry++;
         break;
     case 112:
@@ -81,10 +81,10 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
     case 144:
         old_entry = entry;
         entry_tag = saved_action | kind;
-        entry = find_matching_action_record(entry_tag, (saved_payload & 1) << LOG_FAMILIAR_SHIFT);
+        entry = find_familiar_action_log_slot(entry_tag, (saved_payload & 1) << LOG_FAMILIAR_SHIFT);
         flag_bit = (saved_payload & 1) << LOG_FAMILIAR_SHIFT;
         if (old_entry != entry) {
-            state->head.length--;
+            state->head.write_index--;
             entry->action = entry_tag;
             entry->payload = flag_bit | -0x80 | (saved_extra & LOG_VALUE_MASK);
             return;

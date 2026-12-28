@@ -11,7 +11,7 @@ void reset_scene_frame_callback_list(void) {
 }
 
 /* Append a value to the global word list and restore its zero terminator. */
-void append_terminated_runtime_word(void (*value)(void))
+void append_frame_callback(void (*value)(void))
 {
     *runtime_callback_write_cursor = value;
     runtime_callback_write_cursor++;

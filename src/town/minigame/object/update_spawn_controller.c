@@ -23,7 +23,7 @@
 #include "shared/disc_layout.h"
 
 /* Advances object spawning, result displays, and high-score handling. */
-void update_spawn_controller(MoleGameController *controller)
+void update_mole_game_controller(MoleGameController *controller)
 {
     ObjectNodeHeader *object;
     TextGlyphBody *label;
@@ -37,7 +37,7 @@ void update_spawn_controller(MoleGameController *controller)
     s32 dialog_zero;
 
     callback = mole_game_finish_label;
-    spawn_rate = controller->rate;
+    spawn_rate = controller->moles_surfaced;
     spawn_interval = 42 - spawn_rate / 6;
     if (spawn_interval < 16) {
         spawn_interval = 16;
@@ -51,11 +51,11 @@ void update_spawn_controller(MoleGameController *controller)
     case 0:
     case 1:
         if ((controller->timer % spawn_interval) == 0) {
-            if (controller->countdown > 0 || (controller->state == 1 && (controller->flags & 4))) {
+            if (controller->spawns_left > 0 || (controller->state == 1 && (controller->flags & 4))) {
                 controller->timer = 0;
-                controller->phase = (controller->phase + 1) & 3;
+                controller->hole_index = (controller->hole_index + 1) & 3;
                 if (controller->state == 0) {
-                    controller->countdown--;
+                    controller->spawns_left--;
                 }
 
                 object = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
@@ -68,7 +68,7 @@ void update_spawn_controller(MoleGameController *controller)
                     object->position->x.v = WORLD_UNITS(0x320);
                     object->position->y.v = WORLD_UNITS(0x2E0);
                     object->position->z.v = WORLD_UNITS(-4);
-                    object_phase = controller->phase;
+                    object_phase = controller->hole_index;
                     object_tail->controller = controller;
                     object_tail->hole = object_phase;
                     inner_data->scale_x = inner_data->scale_y = ONE;
@@ -83,7 +83,7 @@ void update_spawn_controller(MoleGameController *controller)
         if (controller->flags & 1) {
             break;
         }
-        if (controller->countdown > 0) {
+        if (controller->spawns_left > 0) {
             break;
         }
         if (controller->flags & 4) {
@@ -94,7 +94,7 @@ void update_spawn_controller(MoleGameController *controller)
         object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
         if (object != 0) {
             label = NODE_BODY(object);
-            object->update_callback = decrement_timer_and_set_completion_flag;
+            object->update_callback = count_down_then_remove_glyph;
             register_node(object, build_text_glyph_sprites);
             label->x = 0x7C;
             label->y = 0x78;
@@ -125,7 +125,7 @@ void update_spawn_controller(MoleGameController *controller)
         object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
         if (object != 0) {
             label = NODE_BODY(object);
-            object->update_callback = decrement_timer_and_set_completion_flag;
+            object->update_callback = count_down_then_remove_glyph;
             register_node(object, build_text_glyph_sprites);
             label->x = 0x80;
             label->y = 0x78;

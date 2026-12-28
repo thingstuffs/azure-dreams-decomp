@@ -14,13 +14,13 @@
 #include "town/data.h"
 
 
-/* Initializes resources and assigns their data pointer when lookup succeeds. */
+/* If the player carries the Blue Cape, sets up Okami's cape event: sets its flags and makes it the default script. */
 void init_okami_give_cape_state(void) {
     s32 resource_id;
 
     resource_id = find_carried_item_index(ITEM_KIND_TOWN_ITEM, ITEM_BLUE_CAPE);
     if (resource_id != -1) {
-        select_handler_by_state_code_0x798(resource_id);
+        remove_carried_item_and_compact_list(resource_id);
         set_script_flag_bit(F_sbs32_pad02);
         set_script_flag_bit(F_sbs32_pad03);
         set_script_flag_bit(F_sbs32_pad04);

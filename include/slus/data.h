@@ -29,8 +29,8 @@ struct RECT;
 extern SpriteColor shared_primitive_color;
 /* Resident slots registered by register_sprite_slot and drained by flush_sprite_resource_slots. */
 extern SpriteFrameState *sprite_resource_pointer_slots[4];
-extern MovieListNode town_movie_callback_list;
-extern MovieListNode town_transition_callback_list;
+extern MovieListNode town_callbacks_before_sound;
+extern MovieListNode town_callbacks_after_sound;
 extern char scene_string_fallback[];
 extern MATRIX sprite_projection_matrix;
 void D_800212DC(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -38,7 +38,7 @@ extern s16 map_change_reset_state[ 5 ];
 extern s8 status_code_query_effect_ids[ ];
 extern u8 mapped_object_status_codes[ ];
 extern MATRIX effect_view_matrix; /* view matrix the effect and linked-sprite renderers compose with; t[2] takes the projection distance or the scaled sprite depth */
-extern char *item_name_text_table[ 4 ];
+extern char *item_description_fallback_texts[ 4 ];
 extern unsigned char menu_backdrop_link_indices[ 16 ];
 extern unsigned char selection_menu_link_indices[ 16 ];
 extern s32 audio_sequence_reset_state;
@@ -55,13 +55,13 @@ extern s32 object_flag_block_tail_alias;
 extern u16 frame_counter_halfword_alias[ ];
 
 extern char audio_init_hook_data[]; /* 0x210 bytes set aside at start-up; nothing else uses it */
-extern s32 sound_mode_four_pending_state;
+extern s32 sound_stream_fade_phase;
 extern int sequence_tempo_step[ 4 ];
 extern char *creature_default_name_pointers[ 3 ];
 extern void (*script_indexed_callbacks[])(void); /* script opcode 0x26 calls entry n with no argument and drops its result */
 extern SpritePartCommand shared_fade_initial_sprite_commands[1];
 extern s32 (**script_group_callback_tables[])(u32); /* per service group: a table of message service handlers */
-extern u8 town_map_resource_stream[ ];
+extern u8 town_map_resource_buffer[ ];
 extern u8 upper_frame_packet_limit[ 12 ];
 extern u8 lower_frame_packet_limit[ 12 ];
 /* WINDOW_NODE_STORAGE: 0x124-byte static storage of one runtime node (the four are 0x124 apart from 0x800820A8);
@@ -78,13 +78,13 @@ extern u8 audio_sequence_entry_marker[ 12 ];
 extern s8 audio_sequence_header_tag[ ];
 extern s32 audio_sequence_stream_limit;
 extern s32 audio_sequence_task_phase;
-extern s32 audio_sequence_timing_word;
+extern s32 audio_sequence_active_division;
 extern s8 audio_sequence_track_tag[ ];
-extern int audio_slot_service_word[ 3 ];
+extern int audio_timer_service_state[ 3 ];
 extern u8 audio_staging_storage[ ];
 extern s32 audio_timer_event_handle;
 extern short audio_voice_drain_suppressed[ 5 ];
-extern u8 *bitmap_fallback[];
+extern u8 *mia_initial_speaker_name[];
 extern u8 callback_node_storage[ ];
 extern u8 cd_command_status_flags[ 1 ];
 extern u8 cd_location_second_byte_alias[ 2 ];
@@ -92,7 +92,7 @@ extern u8 cd_location_third_byte_alias[ 1 ];
 extern u8 cd_read_status_bytes[ 8 ];
 extern unsigned char cd_sector_position_result[ 8 ];
 extern u32 cd_stream_end_sector[ 3 ];
-extern void *cursor_blink_variant_values[ ];
+extern void *cursor_variant_sprite_sources[ ];
 extern u8 cursor_sprite_source[ ];
 extern SpritePartCommand cursor_texture_descriptor_0[];
 extern SpritePartCommand cursor_texture_descriptor_1[];
@@ -106,18 +106,18 @@ extern SpritePartCommand cursor_texture_template_2[];
 extern SpritePartCommand cursor_texture_template_3[];
 extern SpritePartCommand cursor_texture_template_4[];
 extern SpritePartCommand cursor_texture_template_5[];
-extern s16 cursor_variant_values[];
+extern s16 cursor_mode_y_offsets[];
 extern struct WindowModel default_window_model_storage;
 extern ObjectNodeHeader default_window_node_storage[]; /* WINDOW_NODE_STORAGE */
 extern CdReadCommand direct_load_resource_descriptor;
-extern s32 dispatch_entry_resource_values[ ];
+extern s32 media_start_sectors[ ];
 extern u8 entity_class_lookup[ 9 ];
 extern s32 entity_cubic_table_constant[ 3 ];
 extern struct SpriteSourceEntry flagged_effect_source_0[5];
 extern struct SpriteSourceEntry flagged_effect_source_1[5];
-extern u32 frame_packet_limit_pointers[ 3 ];
+extern const u8 *frame_packet_limit_pointers[3];
 extern GameView game_view_state_alias;
-extern s32 glyph_code_values[ ];
+extern s32 packed_glyph_rectangles[ ];
 extern s32 glyph_vram_column_steps[ ];
 extern s32 glyph_vram_row_steps[ ];
 extern u8 gpu_scratch_ring_buffer[ ];
@@ -132,7 +132,7 @@ extern struct InputRecord *home_rank_secondary_map_table[];
 extern struct InputRecord *home_rank_tertiary_map_table[];
 extern CdReadCommand *indexed_resource_packages[ ];
 #include "slus/indexed_sprite_bundle_data.h"
-extern struct SpritePartCommand *item_display_icon_words[ 256 ];
+extern struct SpritePartCommand *display_icon_commands[ 256 ];
 extern char *item_name_suffix_texts[ ];
 extern char *item_text_checked_fallback_pair[ 4 ];
 extern char *item_text_default_fallback_pair[ 4 ];
@@ -144,27 +144,27 @@ extern u8 menu_leaf_template_1[ 12 ];
 extern u8 menu_leaf_template_2[ 12 ];
 extern u8 menu_leaf_template_3[ 12 ];
 extern u8 menu_leaf_template_4[ 12 ];
-extern u8 menu_leaf_template_5[ 12 ];
+extern u8 selection_cursor_commands[ 12 ];
 extern u8 menu_leaf_variant_template_0[ 12 ];
 extern u8 menu_leaf_variant_template_1[ 12 ];
 extern u8 menu_object_pointer_order[ ];
 extern u8 menu_state_callback_flags[ ];
 extern char message_appended_suffix[ ];
-extern u8 message_mode_default_bytes[ ];
-extern u8 message_mode_row_scale[ ];
+extern u8 cd_cue_defaults_by_target_slot[ ];
+extern u8 message_mode_row_counts[ ];
 extern u8 message_mode_work_buffer[ 2 ];
 extern s32 message_primary_output_control_word;
 extern s32 message_row_heights[ ];
 extern const char message_window_audio_sync_format[];
 extern s32 movie_frame_control;
 extern s32 movie_start_sector;
-extern s32 (*node_registration_ids[ ])();
-extern s32 object_header_a_default_word_04[ 4 ];
-extern s32 object_header_a_default_word_08[ 4 ];
-extern u32 object_header_a_default_word_0c[ 4 ];
-extern s32 object_header_b_default_word_04[ ];
-extern s32 object_header_b_default_word_08[ ];
-extern s32 object_header_b_default_word_0c[ ];
+extern s32 (*preferred_draw_callbacks[ ])();
+extern s32 ellipse_glow_center_color[ 4 ];
+extern s32 ellipse_glow_extent[ 4 ];
+extern u32 ellipse_glow_edge_color[ 4 ];
+extern s32 corner_glow_center_color[ ];
+extern s32 corner_glow_extent[ ];
+extern s32 corner_glow_edge_color[ ];
 /* Three adjacent imported words; only the first word at each name is used. The padding is on purpose: without
  * the 12-byte size the access does not match. */
 typedef struct BackdropGlowWord {
@@ -172,32 +172,32 @@ typedef struct BackdropGlowWord {
     u8 pad_04[8];
 } BackdropGlowWord;
 
-extern BackdropGlowWord object_header_c_default_word_04;
-extern BackdropGlowWord object_header_c_default_word_08;
-extern BackdropGlowWord object_header_c_default_word_0c;
-extern u8 object_render_rotation_angles[ ];
+extern BackdropGlowWord mirrored_corner_glow_center_color;
+extern BackdropGlowWord mirrored_corner_glow_extent;
+extern BackdropGlowWord mirrored_corner_glow_edge_color;
+extern SVECTOR object_render_rotation_angles;
 extern u8 orbit_motion_sprite_source[ 12 ];
 extern SpriteColor panel_gradient_primitive_template[1];
 extern RECT panel_primary_primitive_template[1];
-extern s16 pending_sound_selection_entries[ ] [ 16 ];
+extern s16 selection_reverb_depths[ ] [ 16 ];
 extern s32 primary_mode_resource_table;
-extern u8 primary_packet_limit_indices[ 16 ];
+extern u8 patterned_icon_indices[ 16 ];
 extern u16 primary_voice_volume_scale_alias[ 8 ];
 #include "engine/text.h"
 #include "slus/command_slots_81554.h"
 extern u8 record_sort_key_weights[ 256 ];
 extern ResidentBitmapEntry resident_bitmap_key_map[ ];
-extern u8 *resident_bitmap_special_value[];
+extern u8 *kewne_speaker_name[];
 extern u8 *speaker_name_table[];
 extern u16 resident_byte_lookup_keys[ ];
 extern u8 resident_byte_lookup_values[ ];
 extern RECT resource_directory_upload_rectangles[];
 extern s8 resource_sentinel_keys[ ];
 extern struct SpeakerResourceEntry *resource_sentinel_values[];
-extern char *runtime_mode_two_values[ 3 ];
+extern char *dungeon_creature_default_names[ 3 ];
 extern struct WindowModel runtime_object_pool[];
 extern u8 runtime_pool_service_script[ ];
-extern u8 runtime_saved_state_byte_06;
+extern u8 saved_option_toggle_flags;
 extern u8 runtime_state_restore_requested;
 extern u16 runtime_transition_flags_alias[ 5 ];
 extern u8 scene_common_texture_resource_0[ 8 ];
@@ -223,12 +223,12 @@ extern struct WindowModel scrolling_window_display_storage[];
 extern ObjectNodeHeader scrolling_window_node_storage[]; /* WINDOW_NODE_STORAGE */
 extern struct InputRecord *second_house_rank_map_table[];
 extern s32 secondary_mode_resource_table;
-extern u8 secondary_packet_limit_indices[ 256 ];
+extern u8 unpatterned_icon_indices[ 256 ];
 extern u8 selection_menu_animation_keys[][3];
 extern u8 selection_menu_shade_keys[ ];
 extern s32 sequence_header_word;
-extern u8 session_reset_default_block[ 10 ];
-extern u8 session_reset_default_pair[ 10 ];
+extern u8 session_default_kewne_name[ 10 ];
+extern u8 session_default_player_name[ 10 ];
 /* Table of CD read descriptors; the first entry is the movie overlay. */
 extern u32 resource_read_descriptors[2];
 extern s8 movie_overlay_loaded;
@@ -236,7 +236,7 @@ extern CdCueSequenceFrame sixteen_sprite_sequence_source[];
 extern s32 sound_ram_reserved_sizes[ 9 ];
 extern s32 sound_stream_primary_marker_address[ 4 ];
 extern s32 sound_stream_secondary_marker_address[ 4 ];
-extern s16 sprite_depth_amplitude_table[ ];
+extern s16 sprite_copy_offset_amplitudes[ ];
 extern MATRIX sprite_fixed_transform_matrix;
 extern CdReadCommand sprite_image_read_descriptor;
 extern CdReadCommand sprite_metadata_read_descriptor;
@@ -248,14 +248,14 @@ extern u16 town_facing_angles[ ];
 extern CdReadCommand town_initial_object_resource_0;
 extern CdReadCommand town_initial_object_resource_1;
 extern CdReadCommand town_initial_object_resource_2;
-extern MovieListNode town_movie_descriptor_0;
-extern MovieListNode town_movie_descriptor_1;
-extern MovieListNode town_movie_descriptor_2;
-extern MovieListNode town_movie_descriptor_3;
-extern MovieListNode town_movie_descriptor_4;
-extern MovieListNode town_movie_descriptor_5;
+extern MovieListNode setup_town_scene_callback;
+extern MovieListNode init_town_runtime_sleep_callback;
+extern MovieListNode init_town_runtime_callback;
+extern MovieListNode init_town_runtime_with_sequence_callback;
+extern MovieListNode init_town_runtime_with_sound_effect_callback;
+extern MovieListNode load_town_start_resources_callback;
 extern CdReadCommand town_movie_primary_resource;
-extern MovieListNode town_movie_resource_descriptor;
+extern MovieListNode move_town_vram_strip_callback;
 extern CdReadCommand town_movie_secondary_resource;
 extern s32 town_record_capacities[ ];
 extern s16 town_saved_sequence_command;
@@ -272,17 +272,17 @@ extern s16 voice_packed_tone[ ];
 extern s16 voice_tremolo_left_volume_alias[ 8 ];
 extern s32 vram_row_upload_cache[ 128 ];
 extern SpritePartCommand window_overlay_default_render_data[];
-extern u16 window_overlay_field_12_values[ ];
-extern u16 window_overlay_field_2e_values[ ];
-extern u16 window_overlay_field_36_values[ ];
-extern s16 window_overlay_model_values[ ];
+extern u16 window_overlay_textured_heights[ ];
+extern u16 window_overlay_gradient_heights[ ];
+extern u16 window_overlay_gradient_texture_heights[ ];
+extern s16 window_overlay_y_translations[ ];
 extern const WindowParameters window_overlay_parameter_template[];
 extern void *window_overlay_render_variants[ ];
 
 /* Imported data that no C file defines. */
 extern s32 audio_timer_setup_guard;
-/* The timer update enable flag is one word. The padding is on purpose: without it the two functions that use
- * the flag do not match. */
+/* The timer update enable flag is one word. The padding is on purpose: without it the two functions that read the flag
+ * do not match. */
 typedef struct AudioTimerUpdateEnabled {
     s32 value;
     s32 pad[2];
@@ -298,5 +298,5 @@ extern s16 view_facing_angle_alias;
 extern u16 scaled_window_quad_points[24];
 
 
-extern u8 indexed_count_byte_table[];
+extern u8 opening_step_icon_ids[];
 #endif

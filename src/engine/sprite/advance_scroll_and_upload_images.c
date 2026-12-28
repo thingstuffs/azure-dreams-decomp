@@ -2,8 +2,8 @@
 
 #include "engine/sprite.h"
 
-/* Advances scroll state and uploads images for eligible records according to operation flags. */
-void process_sprite_scroll_and_texture_uploads(SpritePackTile *records, struct SpriteBundle **image_ref, s32 operation_flags)
+/* Gives a sprite's tiles their places in VRAM (flag 2) and uploads their textures there (flag 1). */
+void assign_and_upload_sprite_tiles(SpritePackTile *records, struct SpriteBundle **image_ref, s32 operation_flags)
 {
     SpritePackTile *record;
     struct SpriteBundle **image_ref_ptr;

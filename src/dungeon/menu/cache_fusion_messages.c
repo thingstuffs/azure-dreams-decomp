@@ -16,7 +16,7 @@ void show_fusion_need_two(void)
 {
     set_message_mode(1);
     call_message_mode_handler();
-    build_object_registration_script(cached_fusion_need_two_message);
+    show_message_and_wait_button(cached_fusion_need_two_message);
 }
 
 /* Show the error for a pair of familiars that cannot be fused. */
@@ -24,7 +24,7 @@ void show_fusion_invalid_pair(void)
 {
     set_message_mode(1);
     call_message_mode_handler();
-    build_object_registration_script(fusion_invalid_pair_message);
+    show_message_and_wait_button(fusion_invalid_pair_message);
 }
 
 /* Open the text prompt for confirming or cancelling a fusion. */
@@ -32,7 +32,7 @@ void show_fusion_confirmation(void)
 {
     set_message_mode(1);
     call_message_mode_handler();
-    dispatch_control_coded_message(cached_fusion_confirm_message);
+    dispatch_two_choice_message(cached_fusion_confirm_message);
 }
 
 /* Close on the window signal or poll for cancellation. */

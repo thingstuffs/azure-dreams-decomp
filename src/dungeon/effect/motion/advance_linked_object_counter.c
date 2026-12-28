@@ -6,8 +6,8 @@
 #include "dungeon/effect/orbit_burst_spell.h"
 #include "slus.h"
 
-/* Increment the linked object's counter, process the target, and propagate its status flags. */
-void advance_linked_object_counter(LinkedCounterSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+/* Count itself in its owner's busy count, animate the sprite and remove it when the animation loops or ends. */
+void animate_sprite_once_marking_owner_busy(LinkedCounterSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     body->owner->busy += 1;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {

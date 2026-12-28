@@ -8,8 +8,8 @@
 #include "shared/pad_state.h"
 
 
-/* Returns whether the state flag is set or global flag bits 0x60 are clear. */
-s32 check_state_or_global_flags(MessageWindow *window)
+/* Returns 1 when skipping is disabled for the window or neither Circle nor Cross is held, else 0. */
+s32 is_message_skip_inactive(MessageWindow *window)
 {
     GameWork *global = &g_game_work;
 

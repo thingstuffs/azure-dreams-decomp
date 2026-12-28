@@ -3,7 +3,10 @@
 #include "engine/scene.h"
 #include "sdk/libgte.h"
 
-/* Builds a transform with a fixed-point offset and passes it to the output helper. */
+/* Builds a transform with a fixed-point offset and passes it to the output helper.
+ * BUG: the offset is shifted up by 12 bits, but the rotation reads Z from the lower half of the word, where the 0xA0
+ * of the only caller leaves nothing. So the first light of Fire Shoot stands still for 16 updates where it should fly
+ * outward and turn. */
 void build_offset_transform(SVECTOR *source, s32 offset, VECTOR *output) {
     MATRIX transform;
     s32 input[2]; /* Packed SVECTOR, XY in the first word and Z in the second. */

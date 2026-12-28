@@ -99,7 +99,7 @@ s32 request_familiar_alternate_deployment(CachedPagedMenu *menu);
 s32 open_paged_fusion_menu(CachedPagedMenu *menu);
 s32 open_paged_party_menu(CachedPagedMenu *menu);
 s32 open_paged_linked_actor_menu(CachedPagedMenu *menu);
-s32 request_target_item_use(CachedPagedMenu *menu);
+s32 request_item_heat_up(CachedPagedMenu *menu);
 s32 request_familiar_deployment(CachedPagedMenu *menu);
 s32 request_item_registration_mode_two(CachedPagedMenu *menu);
 s32 request_item_registration_mode_one(CachedPagedMenu *menu);

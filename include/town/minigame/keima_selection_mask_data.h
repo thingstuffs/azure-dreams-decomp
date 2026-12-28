@@ -4,7 +4,7 @@
 #include "common.h"
 
 /* Signed mask for the current race track selection.
- * update_race_track_selection_menu updates the selected entries.
+ * update_race_track_bet_menu updates the selected entries.
  * update_race_track_minigame copies and tests the mask.
  * randomize_race_track_payout_factors clears it when setting payouts. */
 extern s16 keima_selection_mask;

@@ -1,29 +1,11 @@
 #ifndef TOWN_MINIGAME_EFFECT_H
 #define TOWN_MINIGAME_EFFECT_H
-/* Prototypes of the functions defined in src/town/minigame/effect/. */
+/* Minigame effect bodies, data and prototypes. */
 
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_source.h"
 #include "town/scene/collection.h"
-
-/* Body of the casino display root: initialize_casino_minigame allocates it, links the spinning
- * model node and the three payout digit nodes and installs update_betting_effect; the model's
- * spin callback (SpinPhaseWork.owner) and the digits' callback (MinigameTransitionObject.owner)
- * read it back. */
-typedef struct TownEffect {
-    /* 0x00 */ struct ObjectNodeHeader *child; /* the spinning model node (SpinPhaseWork body) */
-    /* 0x04 */ struct ObjectNodeHeader *digit_nodes[3]; /* the payout digit nodes */
-    /* 0x10 */ s32 payout_scale;
-    /* 0x14 */ s32 amount;
-    /* 0x18 */ s16 state;
-    /* 0x1A */ s16 timer; /* countdown of the betting states; the spin callback accumulates the wheel angle in it */
-    /* 0x1C */ s16 count;
-    /* 0x1E */ s16 ticks;
-    /* 0x20 */ u16 flags;
-    /* 0x22 */ s16 phase; /* 3 while no digit is chosen; a digit sets its index here */
-    /* 0x24 */ s16 phase2; /* the sector the spin stopped in */
-} TownEffect;
 
 struct SpriteFrameState;
 
@@ -39,7 +21,7 @@ void create_brief_randomized_particle(ObjectPosition *origin);
 
 /* create_paired_vector_color_effect.c */
 union SpriteColor;
-void create_paired_vector_color_effect(TownCollectionLineUpdate update, const SVECTOR *vectors,
+void create_translucent_gradient_line(TownCollectionLineUpdate update, const SVECTOR *vectors,
                                        const union SpriteColor *colors, struct TownCollectionSequence *sub_param);
 
 /* create_randomized_trail_particle.c */
@@ -52,13 +34,13 @@ void create_tinted_animated_particle(s32 color, s32 x, s32 y, s32 z);
 void retire_transient_line_effect(struct TownCollectionLine *line);
 
 /* copy_scene_effect_until_timer_expires.c */
-void copy_scene_effect_until_timer_expires(SceneEffectCopyObject *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
+void follow_source_position_until_timer_expires(SceneEffectCopyObject *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 extern void *betting_column_sprite_sources[];
 extern u8 *button_transition_direction_frames[];
 extern SpriteSourceEntry randomized_trail_particle_frames[];
 
-extern s32 transition_mode_sources[];
+extern s32 casino_idle_field_mesh_ids[];
 void move_particle_until_animation_ends(void *, ObjectPosition *, struct SpriteFrameState *);
 struct BriefRandomParticleBody;
 struct ObjectPosition;

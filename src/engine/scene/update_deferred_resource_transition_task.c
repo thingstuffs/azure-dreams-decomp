@@ -19,7 +19,7 @@ void update_deferred_resource_transition_task(ScheduleDeferredResourceTransition
         u8 *loaded = controller->resource;
 
         if (*loaded != 0) {
-            s16 slot_arg = controller->slot_argument;
+            s16 slot_arg = controller->fade_frames;
             if (slot_arg != 0) {
                 controller->slot_index = reserve_transition_slot(SCREEN_FADE_IN, slot_arg);
             }
@@ -37,7 +37,7 @@ void update_deferred_resource_transition_task(ScheduleDeferredResourceTransition
         if (node == 0) {
             runtime_transition_slots[controller->slot_index].type = SCREEN_FADE_OUT;
             runtime_transition_slots[controller->slot_index].elapsed_frames = 1;
-            runtime_transition_slots[controller->slot_index].param = 1;
+            runtime_transition_slots[controller->slot_index].duration = 1;
             runtime_transition_slots[controller->slot_index].blend_mode = 0;
             return;
         }

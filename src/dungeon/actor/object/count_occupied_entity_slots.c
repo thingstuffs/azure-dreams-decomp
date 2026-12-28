@@ -7,13 +7,14 @@
 
 
 
-/* Counts the two occupied slots when the current entity has flag 8 set. */
-s32 count_occupied_entity_slots(ActorRecord *entity) {
+/* Counts the player's filled familiar slots while the player has the Strength Increased talent; zero for anyone
+ * else. */
+s32 count_familiars_for_strength_talent(ActorRecord *entity) {
     s32 slot_index;
     s32 active_count;
 
     active_count = 0;
-    if (entity == dungeon_actor_ring_anchor) {
+    if (entity == dungeon_player_actor) {
         slot_index = 1;
         do {
             /*
@@ -22,7 +23,7 @@ s32 count_occupied_entity_slots(ActorRecord *entity) {
              * Found and documented by the Azure Dreams community
              * (adrando.com/guide/bugs.html).
              */
-            if ((entity->tail.player.familiars[slot_index] != 0) && (dungeon_actor_ring_anchor->status_flags & TALENT_STRENGTH_INCREASED)) {
+            if ((entity->tail.player.familiars[slot_index] != 0) && (dungeon_player_actor->creature.talent_flags & TALENT_STRENGTH_INCREASED)) {
                 active_count += 1;
             }
             slot_index -= 1;

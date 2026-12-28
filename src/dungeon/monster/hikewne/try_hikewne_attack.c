@@ -28,10 +28,10 @@ s16 try_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     ActorRecord *nearby_actor;
     u8 actor_flags;
 
-    actor_flags = actor_data->movement_queue_state;
+    actor_flags = actor_data->creature.movement_queue_state;
 
     actor_flags &= PATH_LENGTH_MASK;
-    actor_data->movement_queue_state = actor_flags;
+    actor_data->creature.movement_queue_state = actor_flags;
     action_ready = 0;
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
@@ -40,7 +40,7 @@ s16 try_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
 
     nearby_actor = probe_directional_neighbor(
         actor_data, sprite->tile_x, sprite->tile_y,
-        actor_data->facing);
+        actor_data->creature.facing);
     result = 0;
 
     if (check_entity_interaction_compatibility(actor_data, nearby_actor) == 0) {
@@ -49,7 +49,7 @@ s16 try_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
-    if ((actor_data->action_flags & ACTOR_ACTION_PENDING) == 0) {
+    if ((actor_data->creature.action_flags & ACTOR_ACTION_PENDING) == 0) {
         if (g_dungeon_status.flags & TURN_PLAYER_STEP) {
             return -1;
         }
@@ -60,7 +60,7 @@ s16 try_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     }
 
     action_ready = 1;
-    if ((actor_data->action_flags & ACTOR_ACTION_PENDING) == 0) {
+    if ((actor_data->creature.action_flags & ACTOR_ACTION_PENDING) == 0) {
         if (g_dungeon_status.flags & TURN_PLAYER_STEP) {
             return -1;
         }
@@ -83,9 +83,9 @@ s16 try_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
 
         body->action_callback.handler = 0;
         body->action_id = ACTOR_STATE_ATTACK;
-        facing = actor_data->facing;
-        actor_data->accuracy = ACCURACY_NORMAL;
-        actor_data->attack_bonus = 0; actor_data->pending_turn_updates--;
+        facing = actor_data->creature.facing;
+        actor_data->creature.accuracy = ACCURACY_NORMAL;
+        actor_data->creature.attack_bonus = 0; actor_data->creature.pending_turn_updates--;
         prepare_directional_attack(actor_data, sprite, facing, 1, 0);
     }
 

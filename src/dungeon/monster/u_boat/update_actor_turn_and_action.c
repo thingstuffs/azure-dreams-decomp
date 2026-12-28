@@ -47,16 +47,16 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position,
         return;
     }
 
-    if (actor->mp == 0) {
+    if (actor->creature.mp == 0) {
         if (entity->tail.scratch.u_boat.submerged == 0) {
             u8 *anim_table;
 
-            advance_actor_pending_action(entity, position, sprite, actor);
-            if (sprite->frameTable == uboat_action_frames) {
+            begin_actor_out_of_mp(entity, position, sprite, actor);
+            if (sprite->frameTable == uboat_sleep_direction_frames) {
                 return;
             }
             anim_table = u_boat_frame_set;
-            SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, anim_table, actor->creature.facing);
             return;
         } else {
             begin_u_boat_surface(entity, position, sprite, 0, 0);
@@ -64,21 +64,21 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position,
         }
     }
 
-    if (actor->flags1C & ACTOR_ASLEEP) {
-        if (sprite->frameTable == uboat_action_frames) {
+    if (actor->creature.state_flags & ACTOR_ASLEEP) {
+        if (sprite->frameTable == uboat_sleep_direction_frames) {
             entity->action_id = ACTOR_STATE_ASLEEP;
             entity->action_phase = ACTOR_REST_WAIT;
             entity->action_callback.handler = 0;
-            actor->flags1C &= ~ACTOR_HOVERING;
+            actor->creature.state_flags &= ~ACTOR_HOVERING;
             return;
         }
-        if (reset_actor_action_state(entity, position, sprite, u_boat_frame_set) != 0) {
+        if (try_begin_actor_sleep(entity, position, sprite, u_boat_frame_set) != 0) {
             return;
         }
     }
 
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
-        if (actor->flags1C & ACTOR_PUSH_PENDING) {
+        if (actor->creature.state_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(entity, position, sprite, actor);
             return;
         }
@@ -91,7 +91,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position,
             u8 is_active;
 
             if (sprite->frameTable != anim_table) {
-                SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
+                SELECT_VIEW_FRAMES(sprite, anim_table, actor->creature.facing);
                 sprite->frame_ticks = 1;
                 is_active = entity->tail.scratch.u_boat.state;
                 entity->action_count = 0;
@@ -103,31 +103,31 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position,
                 create_owner_linked_directional_object(entity, position, sprite);
             }
             if (entity->tail.scratch.u_boat.submerged == 0) {
-                actor->flags1C |= ACTOR_HOVERING;
+                actor->creature.state_flags |= ACTOR_HOVERING;
                 entity->action_state_flags &= ~ACTION_NO_GRAVITY;
             }
         }
 
-        if (actor->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(entity, position, sprite, uboat_ready_frames) != 0) {
+        if (actor->creature.hp_delta != 0) {
+            if (apply_healing_or_begin_recoil(entity, position, sprite, uboat_hurt_direction_frames) != 0) {
                 return;
             }
         }
 
-        if (actor->flags1C & ACTOR_LIFTED) {
+        if (actor->creature.state_flags & ACTOR_LIFTED) {
             s16 height_delta;
 
-            begin_actor_move_to_target_facing(entity, position, sprite, actor);
+            begin_carried_actor_state(entity, position, sprite, actor);
             height_delta = entity->height_offset.parts.high - entity->action_work.parts.high;
             entity->action_work.parts.high = 0;
             entity->action_count = 0;
             entity->height_offset.parts.high = height_delta;
-            update_actor_action_transition(entity, position, sprite, actor);
+            update_u_boat_parent_motion(entity, position, sprite, actor);
             return;
         }
 
         if (can_entity_gain_level(actor) != 0) {
-            process_selected_actor_record(entity, position, sprite, actor);
+            apply_pending_actor_level_up(entity, position, sprite, actor);
         }
     }
 
@@ -135,8 +135,8 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position,
         sprite->tile_y);
     sprite->room_index = room_id;
 
-    if (actor->pending_turn_updates > 0) {
-        if (actor->flags1C & ACTOR_PARALYZED) {
+    if (actor->creature.pending_turn_updates > 0) {
+        if (actor->creature.state_flags & ACTOR_PARALYZED) {
             update_actor_status_and_mp(actor);
             return;
         }
@@ -144,29 +144,29 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position,
             choose_and_execute_actor_step(entity, position, sprite, actor);
             return;
         }
-        if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
+        if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
 
-                if (check_entity_relation(actor,
-                        NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(actor,
+                        NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
             if (resolve_monster_turn_choice(entity, position, sprite, 0) == 0) {
                 return;
             }
-            action_state = actor->action_flags | ACTOR_ACTION_AUTOMATIC;
-            actor->action_flags = action_state;
+            action_state = actor->creature.action_flags | ACTOR_ACTION_AUTOMATIC;
+            actor->creature.action_flags = action_state;
             if (!(action_state & ACTOR_ACTION_PENDING)) {
                 choose_and_execute_actor_step(entity, position, sprite, actor);
                 return;
             }
         }
 
-        action_state = actor->action_flags & ACTOR_ACTION_CODE_MASK;
+        action_state = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
         switch (action_state) {
         case TURN_ACTION_ATTACK:
-            if (try_turn_actor_toward_target(entity, position, sprite, actor) != 0) {
+            if (try_u_boat_attack_or_surface(entity, position, sprite, actor) != 0) {
                 return;
             }
             begin_u_boat_attack_action(entity, position, sprite, actor);
@@ -204,17 +204,17 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position,
                     reference_tile_object.tile_x, reference_tile_object.tile_y,
                     &distance);
                 player = primary_actor_record;
-                actor->facing = facing;
+                actor->creature.facing = facing;
                 if (player->action_id != ACTOR_STATE_ATTACK) {
                     update_actor_status_and_mp(actor);
                     return;
                 }
                 if (entity->tail.scratch.u_boat.submerged == 0) {
-                    prepare_actor_directional_action(entity, position, sprite, u_boat_spell_direction_frames, update_actor_turn_and_action);
+                    begin_u_boat_spell_or_join_attack(entity, position, sprite, u_boat_spell_direction_frames, update_actor_turn_and_action);
                     return;
                 }
             }
-            leader = dungeon_actor_ring_anchor;
+            leader = dungeon_player_actor;
 
             if ((unsigned short)leader->action_data.halves.high != 0) {
                 choose_and_execute_actor_step(entity, position, sprite, actor);
@@ -245,17 +245,17 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position,
         }
     }
 
-    if (!(actor->flags1C & ACTOR_PLAYER_SIDE)) {
+    if (!(actor->creature.state_flags & ACTOR_PLAYER_SIDE)) {
         s32 room_index = room_id;
 
         if ((room_index < 0) ||
             !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
-            if (!(actor->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
+            if (!(actor->creature.state_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
-                if (test_neighbor_position_relation(
+                if (are_tiles_adjacent_no_cross_room_diagonal(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
-                    actor->facing = get_rounded_facing_and_rounding_flag(
+                    actor->creature.facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &distance);

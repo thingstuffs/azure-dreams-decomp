@@ -20,7 +20,8 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Updates movement, directional animation, and action completion. */
+/* Hops Ghosh in an arc onto its tile's center and, when the hop timer ends, turns it to the player if aware and
+ * checks for a floor trap. */
 void update_movement_and_directional_animation(ActorRecord *body, ObjectPosition *motion,
                                                 SpriteFrameState *sprite, ActorRecord *entity) {
     u16 direction_info;
@@ -36,7 +37,7 @@ void update_movement_and_directional_animation(ActorRecord *body, ObjectPosition
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        entity->flags1C &= ~ACTOR_GROUNDED;
+        entity->creature.state_flags &= ~ACTOR_GROUNDED;
         body->action_count = HOP_FRAMES;
         body->action_work.height = 0;
         body->action_phase++;
@@ -59,12 +60,12 @@ void update_movement_and_directional_animation(ActorRecord *body, ObjectPosition
         if (body->action_count < 0) {
             body->height_offset.value = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            entity->flags1C |= ACTOR_GROUNDED;
+            entity->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;
         }
     /* fallthrough */
     case ACTOR_HOP_LAND:
-        if (entity->flags1C & ACTOR_GROUNDED) {
+        if (entity->creature.state_flags & ACTOR_GROUNDED) {
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
@@ -74,15 +75,15 @@ void update_movement_and_directional_animation(ActorRecord *body, ObjectPosition
     case ACTOR_HOP_RECOVER:
         if (body->tail.scratch.ghosh.phase == 0) {
             current_anims = sprite->frameTable;
-            anims = ghosh_frame_set_3;
+            anims = ghosh_idle_direction_frames;
             if (current_anims != anims) {
-                SELECT_VIEW_FRAMES(sprite, anims, entity->facing);
+                SELECT_VIEW_FRAMES(sprite, anims, entity->creature.facing);
             }
         } else {
             current_anims = sprite->frameTable;
-            anims = ghosh_frame_set_4;
+            anims = ghosh_post_scene_idle_direction_frames;
             if (current_anims != anims) {
-                SELECT_VIEW_FRAMES(sprite, anims, entity->facing);
+                SELECT_VIEW_FRAMES(sprite, anims, entity->creature.facing);
             }
         }
         break;
@@ -96,16 +97,16 @@ void update_movement_and_directional_animation(ActorRecord *body, ObjectPosition
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
             g_dungeon_status.activity_counts.parts.pending_movement_count--;
         }
-        entity_flags = entity->flags1C;
+        entity_flags = entity->creature.state_flags;
         if (entity_flags & ACTOR_PLAYER_SIDE) {
-            status_flags = entity->action_flags;
+            status_flags = entity->creature.action_flags;
             if (status_flags & ACTOR_ACTION_PENDING) {
-                entity->action_flags = status_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
+                entity->creature.action_flags = status_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
         } else {
             if (!(entity_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
                 if (entity_flags & ACTOR_PLAYER_AWARE) {
-                    entity->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
+                    entity->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
                         sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_info);
                 }
             }

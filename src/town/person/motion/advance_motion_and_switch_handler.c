@@ -4,17 +4,15 @@
 #include "town/person/motion.h"
 #include "town/player.h"
 
-   /* ((TownObjectRecord *)arg0)->unk_80 in advance_motion_and_switch_handler */
-
 #include "town/person/object/initialize_object_entries_api.h"
 #include "town/person/object.h"
 
 /* Advances motion and changes the object handler when the motion step is nonnegative. */
-void advance_motion_and_switch_handler(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
+void rise_person_until_jump_apex(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
     motion->z.v += motion->velocity_z.v;
     add_vertical_gravity(motion);
     if (motion->velocity_z.v >= 0) {
-        initialize_object_entries((object), sprite, object->descriptor->entries[8]);
-        object->handler = &advance_and_clamp_entity_value;
+        set_direction_animations((object), sprite, object->descriptor->entries[8]);
+        object->handler = &fall_person_until_landing;
     }
 }

@@ -13,7 +13,7 @@
 
 
 /* Queues projected points and texture-page packets in the ordering table. */
-s32 queue_projected_mesh_points_and_texture_packets(PointRecord *item_data, ObjectPosition *coords)
+s32 queue_projected_points_with_additive_blend(PointRecord *item_data, ObjectPosition *coords, struct SpriteFrameState *unused_sprite)
 {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GameWork *globals = &g_game_work;

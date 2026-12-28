@@ -3,15 +3,15 @@
 #include "town/player/state.h"
 
 /*
- * When F_sbs22_pad29 is set, clears D_8001B208 and returns func_80019928; otherwise applies the
- * signed indexed value and returns one.
+ * With F_sbs22_pad29 set, clear fur_shop_first_response_used and return apply_choice_flag_if_entry_flagged's result; else set the
+ * row's flag and return 1.
  */
 s32 process_entry_if_sbs22_pad29(struct SceneObjectSet *set, s32 entryIndex) {
     s32 result;
 
     if (get_script_flag_mask(F_sbs22_pad29) != 0) {
-        progress_entry_reset_word = 0;
-        result = process_checked_entry(set, entryIndex);
+        fur_shop_first_response_used = 0;
+        result = apply_choice_flag_if_entry_flagged(set, entryIndex);
     } else {
         set_flag_from_indexed_entry(set, entryIndex);
         result = 1;

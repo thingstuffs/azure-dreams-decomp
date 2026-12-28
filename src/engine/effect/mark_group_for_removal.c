@@ -14,7 +14,7 @@ void mark_group_for_removal(ObjectNodeHeader *node)
     ObjectNodeHeader *child;
     CdCueSequenceBody *sequence = NODE_BODY(node);
 
-    sequence->owner->group = 0;
+    sequence->owner->cue_sequence_node = 0;
     child_index = 0;
     sequence->owner->finished++;
     do {

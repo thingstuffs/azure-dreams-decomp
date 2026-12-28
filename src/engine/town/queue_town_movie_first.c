@@ -5,7 +5,7 @@
 #include "slus/data.h"
 
 
-/* Appends town_movie_descriptor_0 to town_movie_callback_list. */
-void queue_town_movie_first(void) {
-    append_list_tail(&town_movie_callback_list, &town_movie_descriptor_0);
+/* Appends setup_town_scene_callback to town_callbacks_before_sound. */
+void queue_setup_town_scene(void) {
+    append_list_tail(&town_callbacks_before_sound, &setup_town_scene_callback);
 }

@@ -18,7 +18,7 @@ void advance_cyclone_bobbing_effect(CycloneBobbingMotionBody *motion, ObjectPosi
     s16 frame_count;
     ObjectNodeHeader *object;
 
-    frame_count = ++motion->count;
+    frame_count = ++motion->ticks;
     switch (motion->state) {
     case 0:
         sprite->scale_y += 0x40;
@@ -28,9 +28,9 @@ void advance_cyclone_bobbing_effect(CycloneBobbingMotionBody *motion, ObjectPosi
         motion->path.y.v = motion->path.y.v + motion->path.velocity_y.v;
         position->y.v = motion->path.y.v;
         motion->path.z.v = motion->path.z.v + motion->path.velocity_z.v;
-        position->z.v = motion->path.z.v - ((rsin(motion->count << 6) >> 4) * 0xC000);
-        if (motion->count >= 0x20) {
-            motion->count = 0;
+        position->z.v = motion->path.z.v - ((rsin(motion->ticks << 6) >> 4) * 0xC000);
+        if (motion->ticks >= 0x20) {
+            motion->ticks = 0;
             motion->state++;
         }
         break;
@@ -42,7 +42,7 @@ void advance_cyclone_bobbing_effect(CycloneBobbingMotionBody *motion, ObjectPosi
         return;
     }
     object = NODE_HEADER(motion);
-    select_nearby_target_and_initialize_slot(object, position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
+    start_camera_tracking_if_near(object, position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
         select_sprite_entry(sprite, 0x47, 0);

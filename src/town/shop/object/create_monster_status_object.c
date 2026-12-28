@@ -17,7 +17,7 @@ void *create_monster_status_object(struct ActorRecord *actor, s32 slot_index, s3
     object = allocate_flagged_object_node(0);
     state = NODE_BODY(object);
     if (object != 0) {
-        if (load_storage_display_resource(state, 0x18) != 0) {
+        if (allocate_monster_status_parts(state, 0x18) != 0) {
             object->sprite = (struct SpriteFrameState *)&state->display;
             state->display.next = link_monster_status_display_entries(state->parts);
             initialize_monster_status_object(state, actor, slot_index, x, y, z);

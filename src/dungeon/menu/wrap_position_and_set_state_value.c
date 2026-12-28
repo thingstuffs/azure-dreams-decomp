@@ -4,7 +4,7 @@
 #include "dungeon/menu/object_table_initialization_g00375.h"
 
 /* Wraps the turn frame counter and sets the status label for the menu. */
-void wrap_position_and_set_state_value(char *label) {
+void show_hud_status_label(char *label) {
     s32 position;
     s32 adjusted_position;
     DungeonMenuSetupBody *state;

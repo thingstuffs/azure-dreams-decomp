@@ -6,8 +6,17 @@
 #include "shared/game_state.h"
 
 #include "engine/item.h"
+
+/* Species records share the twenty-byte item-category layout. ID zero is a
+ * special sentinel. */
+const char *monster_get_species_name_text(int index)
+{
+    ItemRecord *entries = monster_species_table[0];
+    return entries[index].name;
+}
+
 /* Select item data by category and state, and report its mode. */
-const char *select_item_data(DungeonItemEntry *item, s32 *out_mode)
+const char *get_item_label_and_text_style(DungeonItemEntry *item, s32 *out_mode)
 {
     s32 item_flags;
     ItemCategory *categories;
@@ -17,19 +26,19 @@ const char *select_item_data(DungeonItemEntry *item, s32 *out_mode)
     *out_mode = 0;
     if (runtime_dispatch_mode_alias[0] != SCENE_CATEGORY_TOWN) {
         if (item->kind == ITEM_KIND_FAMILIAR) {
-            item_text = resolve_item_record_slot_value(item)->name;
+            item_text = get_familiar_item_actor(item)->creature.name;
         }
         else {
-            item_flags = get_item_category_flags(item);
+            item_flags = get_dungeon_item_identification_flags(item);
             if (item_flags != 0) {
                 kind = item->kind;
                 if ((((u32) (kind - ITEM_KIND_SWORD)) < 3U) || ((kind == ITEM_KIND_BALL) && ((item_flags & ITEM_NAME_UNKNOWN) == 0))) {
                     item_text =
-                        itemCategoryTable[item->kind].records.full[item->subtype].text_04;
+                        itemCategoryTable[item->kind].records.full[item->subtype].name;
                 }
                 else {
                     item_text =
-                        itemCategoryTable[item->kind].records.full[item->subtype].data;
+                        itemCategoryTable[item->kind].records.full[item->subtype].unidentified_name;
                 }
                 *out_mode = 4;
             }
@@ -37,8 +46,8 @@ const char *select_item_data(DungeonItemEntry *item, s32 *out_mode)
                 categories = itemCategoryTable;
                 category = categories + item->kind;
                 item_text = (category->record_format == 0)
-                    ? category->records.full[item->subtype].text_04
-                    : category->records.brief[item->subtype].text_04;
+                    ? category->records.full[item->subtype].name
+                    : category->records.brief[item->subtype].name;
             }
         }
     }
@@ -54,8 +63,8 @@ const char *select_item_data(DungeonItemEntry *item, s32 *out_mode)
             category_table = itemCategoryTable;
             category = category_table + item->kind;
             item_text = (category->record_format == 0)
-                ? category->records.full[item->subtype].text_04
-                : category->records.brief[item->subtype].text_04;
+                ? category->records.full[item->subtype].name
+                : category->records.brief[item->subtype].name;
         }
     return item_text;
 }

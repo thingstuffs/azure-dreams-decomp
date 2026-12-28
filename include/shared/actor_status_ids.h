@@ -1,14 +1,15 @@
 #ifndef SHARED_ACTOR_STATUS_IDS_H
 #define SHARED_ACTOR_STATUS_IDS_H
 
-/* Byte IDs in four actor status slots at +0x2C; 0 means empty, these values are not bit masks.
- * The next byte is a signed duration/value: nonzero counts toward zero per status update, zero does not time out.
- * get_entity_effect_value returns 0x100 for an active zero value and 0 for an absent named status.
- * Two numbers stay without a name, as none was found in the texts and tables of the game:
- * 0xE: use_item_to_revive_selected_actor revives only a familiar that has it. No call in the source sets it by number, and
- * no spell in spell_definitions gives it.
- * 0x18: the shrinking effect of impact.c sets it for 20 updates when it ends and takes the actor's HP to 0. While it lasts,
- * process_selected_actor_record.c does not count a familiar of level 20 or more as eligible. */
+/* Byte IDs in four actor status slots at +0x2C; 0 means empty, these values are not bit masks. The next byte is a
+ * signed duration/value: nonzero counts toward zero per status update, zero does not time out. get_entity_effect_value
+ * returns 0x100 for an active zero value and 0 for an absent named status. Two numbers stay without a name, as none was
+ * found in the texts and tables of the game:
+ * 0xE: use_item_to_revive_selected_actor asks for it; with no slot of this number get_entity_effect_value answers
+ * whether the HP are below 1, so a defeated familiar passes. No call in the source sets it by number, and no spell in
+ * spell_definitions gives it.
+ * 0x18: the shrinking effect of impact.c sets it for 20 updates when it ends and takes the actor's HP to 0. While it
+ * lasts, process_selected_actor_record.c does not count a familiar of level 20 or more as eligible. */
 enum ActorStatusId {
     /* Behavioral slots: player-side conversion and tile occupancy suppression.
      * Anorexia is named explicitly by the feeding refusal text. */
@@ -27,12 +28,12 @@ enum ActorStatusId {
     STATUS_FROG = 0xA, /* temporary frog form; ending restores the saved monster species and resource when needed */
     STATUS_BRAINWASH = 0xC, /* temporarily clears current player-side state; ending sets it again and updates cell occupancy */
     STATUS_MP_DRAIN = 0xF, /* doubles the reduction in spend_actor_mp after other MP-cost adjustments */
-    STATUS_FIRE_PROTECT = 0x12, /* fire-protection slot; end_status_effect_message selects its elemental recovery text */
-    STATUS_WATER_PROTECT = 0x13, /* water-protection slot; end_status_effect_message selects its elemental recovery text */
-    STATUS_WIND_PROTECT = 0x14, /* wind-protection slot; end_status_effect_message selects its elemental recovery text */
-    STATUS_FIRE_MIRROR = 0x15, /* set by the technique of this name; change.c asks for it when magic of fire strikes */
+    STATUS_FIRE_PROTECT = 0x12, /* fire-protection slot; end_actor_status_effect selects its elemental recovery text */
+    STATUS_WATER_PROTECT = 0x13, /* water-protection slot; end_actor_status_effect selects its elemental recovery text */
+    STATUS_WIND_PROTECT = 0x14, /* wind-protection slot; end_actor_status_effect selects its elemental recovery text */
+    STATUS_FIRE_MIRROR = 0x15, /* set by the technique of this name; it sends wind magic back */
     STATUS_WATER_MIRROR = 0x16, /* the same for water */
-    STATUS_WIND_MIRROR = 0x17, /* the same for wind */
+    STATUS_WIND_MIRROR = 0x17, /* set by the technique of this name; it sends water magic back */
     STATUS_GO_WILD = 0x1A, /* the rage of a tyrant: set by update_tyrant_go_wild, ended when its action ends */
     STATUS_REVERSAL = 0x1C, /* the view is turned over: set by the reversal trap */
     STATUS_DAMAGE_GUARD = 0x1D, /* checked by HP-delta handling to suppress negative damage; uses the ordinary slot timer */

@@ -46,7 +46,7 @@ void start_action_close(CachedItemActionMenu *menu)
 }
 
 
-void finish_action_cleanup(ObjectNodeHeader *node)
+void close_item_action_menus(ObjectNodeHeader *node)
 {
     CachedItemActionMenu *menu = NODE_BODY(node);
 

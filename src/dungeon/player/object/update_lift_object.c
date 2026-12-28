@@ -53,7 +53,7 @@ void update_lift_object(PlayerRecord *effect_state, ObjectPosition *unused_posit
             lift_jitter_offsets[0] = 0;
             lift_jitter_offsets[1] = 0;
             carried = effect_state->carried_or_pushed_object;
-            entity_flags = carried->flags1C;
+            entity_flags = carried->creature.state_flags;
             effect_target = animation;
             if (!(entity_flags & ACTOR_PLAYER_SIDE)) {
                 if (!(entity_flags & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY))) {
@@ -69,7 +69,7 @@ void update_lift_object(PlayerRecord *effect_state, ObjectPosition *unused_posit
             effect_state->actor.action_callback.player_handler = handle_carrying_player_input;
             effect_target->frameTable = player_carry_frames;
             set_sprite_animation_frame(effect_target,
-                player_carry_frames[VIEW_DIRECTION(owner->actor.facing)],
+                player_carry_frames[VIEW_DIRECTION(owner->actor.creature.facing)],
                 0, 1);
             return;
         }
@@ -85,26 +85,26 @@ void update_lift_object(PlayerRecord *effect_state, ObjectPosition *unused_posit
                 return;
             }
             play_sound_if_enabled(0x510);
-            adjust_source_value_and_finalize(effect_state->carried_or_pushed_object, dungeon_lift_object_dislike_tail_message);
+            display_message_after_actor_name(effect_state->carried_or_pushed_object, dungeon_lift_object_dislike_tail_message);
 
             entity = effect_state->carried_or_pushed_object;
             saved_global = *(s32 *)&held_item_record;
-            *(s32 *)&held_item_record = 0;
-            entity->flags1C &= ~ACTOR_LIFTED;
+            CLEAR_ITEM_ENTRY(&held_item_record);
+            entity->creature.state_flags &= ~ACTOR_LIFTED;
             saved_held_item_word = saved_global;
-            owner->actor.flags1C &= ~ACTOR_CARRYING;
+            owner->actor.creature.state_flags &= ~ACTOR_CARRYING;
             effect_state->actor.action_phase++;
             return;
         }
 
         g_dungeon_status.flags |= TURN_PLAYER_ATTACK | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
-        process_unflagged_linked_entries_alt(owner->actor.next_actor_header);
-        process_unflagged_linked_entries(owner->actor.next_actor_header);
+        advance_party_turn_fractions(owner->actor.creature.next_actor_header);
+        advance_non_party_turn_fractions(owner->actor.creature.next_actor_header);
         target = animation;
         effect_state->actor.action_callback.player_handler = handle_player_input;
         target->frameTable = player_wait_frames;
         set_sprite_animation_frame(target,
-            player_wait_frames[VIEW_DIRECTION(owner->actor.facing)],
+            player_wait_frames[VIEW_DIRECTION(owner->actor.creature.facing)],
             0, 1);
         return;
     }
@@ -138,6 +138,6 @@ void update_lift_object(PlayerRecord *effect_state, ObjectPosition *unused_posit
     effect_state->actor.action_callback.player_handler = handle_player_input;
     target->frameTable = player_wait_frames;
     set_sprite_animation_frame(target,
-        player_wait_frames[VIEW_DIRECTION(owner->actor.facing)],
+        player_wait_frames[VIEW_DIRECTION(owner->actor.creature.facing)],
         0, 1);
 }

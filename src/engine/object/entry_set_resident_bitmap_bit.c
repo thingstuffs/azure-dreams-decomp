@@ -11,7 +11,7 @@ void set_resident_bits_for_matching_key(s16 key) {
     if (entry->key != 0) {
         do {
             if (key == entry->key) {
-                set_resident_bitmap_bit(entry->value);
+                set_resident_bitmap_bit(entry->bit_index);
             }
             entry++;
         } while (entry->key != 0);

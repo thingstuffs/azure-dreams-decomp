@@ -28,8 +28,6 @@
 #include "dungeon/actor/effect.h"
 #include "dungeon/data.h"
 
-   /* arg3 in advance_actor_replacement_sequence */
-
 #include "engine/graphics/run_cd_image_commands_api.h"
 #include "engine/texture/select_indirect_table_entry_api.h"
 #include "dungeon/level/unlink_entity_node_api.h"
@@ -67,32 +65,32 @@ void advance_actor_replacement_sequence(ActorRecord *body, ObjectPosition *posit
         run_cd_image_commands(&kid_image_commands, &kid_image_load_done, 0);
         body->tail.scratch.kid.unk_B0 = 0;
         body->action_phase++;
-        actor->action_param = actor->facing;
-        actor->flags1C &= ~ACTOR_HOVERING;
+        actor->creature.action_param = actor->creature.facing;
+        actor->creature.state_flags &= ~ACTOR_HOVERING;
     /* fallthrough */
     case ACTOR_REPLACE_TURN_AND_WAIT:
-        direction = VIEW_DIRECTION(actor->facing);
+        direction = VIEW_DIRECTION(actor->creature.facing);
         if (kid_image_load_done == 0 || direction != VIEW_DIRECTION_FRONT) {
             if (direction == VIEW_DIRECTION_FRONT) {
                 return;
             }
-            actor->facing += ANGLE_STEP;
+            actor->creature.facing += ANGLE_STEP;
             return;
         }
 
         run_cd_image_commands(&kid_image_commands, &kid_image_load_done, 1);
         sound_set_cd_cue_parameters(0, cd_cue_base, TOWER_SOUND_REPLACE_FROM, TOWER_SOUND_REPLACE_TO);
-        Control_CD(CdlSeekL, read_stream_cue_start_offset(), NULL);
-        kid_effect_load_done = 0;
-        Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &kid_effect_load_done);
-        select_nearby_target_and_initialize_slot(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
+        Control_CD(CdlSeekL, (void *)get_stream_cue_seek_sector(), NULL);
+        kid_cue_seek_done = 0;
+        Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &kid_cue_seek_done);
+        start_camera_tracking_if_near(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         body->action_timer = 0x10;
         body->action_phase++;
     /* fallthrough */
     case ACTOR_REPLACE_TINT_VIEW:
         previous_ticks = body->action_timer;
         if (--body->action_timer <= 0) {
-            status = kid_effect_load_done;
+            status = kid_cue_seek_done;
             body->action_timer = previous_ticks;
             if (status == 0) {
                 return;
@@ -101,7 +99,7 @@ void advance_actor_replacement_sequence(ActorRecord *body, ObjectPosition *posit
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             return;
         }
-        target_color = actor_effect_color_targets[lookup_masked_byte_table(actor)];
+        target_color = actor_effect_color_targets[get_actor_element_index(actor)];
         scene_color->view.tint.parts.r +=
             (target_color->r - scene_color->view.tint.parts.r) / body->action_timer;
         scene_color->view.tint.parts.g +=
@@ -123,16 +121,16 @@ void advance_actor_replacement_sequence(ActorRecord *body, ObjectPosition *posit
         body->tail.scratch.kid.effect = node;
         node->position->x.v = position->x.v;
         node->position->y.v = position->y.v;
-        kid_effect_depth_offset = -4;
+        kid_sprite_vertex_y_offset = -4;
         node->position->z.v = position->z.v;
         effect_sprite = node->sprite;
         effect_sprite->scale_x = effect_sprite->scale_y = ONE;
         effect_sprite->color.word = COLOR_NEUTRAL;
-        effect_index = lookup_masked_byte_table(actor) - 1;
+        effect_index = get_actor_element_index(actor) - 1;
         if (effect_index < 0) {
             effect_index = rand() % 3;
         }
-        select_record_entry_and_value(effect_sprite, &dungeon_resource_buffer[kid_fade_effect_image_offsets[effect_index]], 0);
+        select_record_entry_and_value(effect_sprite, &dungeon_resource_buffer.image_pack[kid_fade_effect_image_offsets[effect_index]], 0);
         sprite->flags |= SPRITE_HIDDEN;
         body->action_timer = 0;
         body->action_phase++;
@@ -147,7 +145,7 @@ void advance_actor_replacement_sequence(ActorRecord *body, ObjectPosition *posit
         if (effect_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             body->action_timer = 0x10;
             body->action_phase++;
-            decrement_monster_entry_count(actor->species, MONSTER_SLOT_FAMILIAR);
+            decrement_monster_entry_count(actor->creature.species, MONSTER_SLOT_FAMILIAR);
             update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
             unlink_entity_node(actor);
             node = NODE_HEADER(actor);
@@ -159,12 +157,12 @@ void advance_actor_replacement_sequence(ActorRecord *body, ObjectPosition *posit
         if (body->action_phase != ACTOR_REPLACE_REMOVE_OLD) {
             return;
         }
-        if (create_status_linked_render_effect(position, kid_effect_sprite_source, kid_effect_depth_offset, &staged_spawn_count) == 0) {
+        if (create_status_linked_render_effect(position, kid_effect_sprite_source, kid_sprite_vertex_y_offset, &monster_replacement_complete) == 0) {
             return;
         }
         body->action_timer = 0x10;
         body->action_phase++;
-        decrement_monster_entry_count(actor->species, MONSTER_SLOT_FAMILIAR);
+        decrement_monster_entry_count(actor->creature.species, MONSTER_SLOT_FAMILIAR);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         unlink_entity_node(actor);
         node = NODE_HEADER(actor);
@@ -172,28 +170,28 @@ void advance_actor_replacement_sequence(ActorRecord *body, ObjectPosition *posit
         *(u32 *)&node->update_callback |= NODE_CALLBACK_RUNS;
         return;
     case ACTOR_REPLACE_LOAD_NEW:
-        actor->target = advance_staged_entity_load(sprite, actor);
-        if (actor->target == NULL) {
+        actor->creature.target = load_and_replace_actor(sprite, actor);
+        if (actor->creature.target == NULL) {
             return;
         }
         body->action_timer = 0x10;
         body->action_phase++;
-        actor->target->facing = actor->facing;
-        model = actor->target;
+        actor->creature.target->creature.facing = actor->creature.facing;
+        model = actor->creature.target;
         model_sprite = NODE_HEADER(model)->sprite;
-        direction = VIEW_DIRECTION(model->facing);
+        direction = VIEW_DIRECTION(model->creature.facing);
         direction_frames = model_sprite->frameTable;
-        select_indirect_table_entry(model_sprite, direction_frames[direction], model_sprite->frame_index);
+        set_sprite_group_frame(model_sprite, direction_frames[direction], model_sprite->frame_index);
         model_sprite->flags &= ~SPRITE_FLIP_X;
     /* fallthrough */
     case ACTOR_REPLACE_FINISH:
         if (--body->action_timer > 0) {
             return;
         }
-        actor->target->facing = actor->action_param;
+        actor->creature.target->creature.facing = actor->creature.action_param;
         NODE_MARK_REMOVE(body);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        actor->pending_turn_updates = 0;
+        actor->creature.pending_turn_updates = 0;
         return;
     }
 }

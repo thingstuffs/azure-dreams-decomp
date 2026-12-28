@@ -15,8 +15,9 @@
 #include "shared/item_ids.h"
 #include "town/menu.h"
 
-/* Update position and displacement, then dispatch the active entity handler. */
-void bob_entity_and_dispatch_handler(TownObjectRecord *entity, SceneCollider *selected, ObjectPosition *motion, SpriteFrameState *sprite) {
+/* Bob the item up and down; when the player has selected it, start its move to the player or unlink it, as the
+ * player's action asks. */
+void bob_item_and_check_player_action(TownObjectRecord *entity, SceneCollider *selected, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 previous_pos;
 
     previous_pos = motion->z.v;
@@ -24,22 +25,21 @@ void bob_entity_and_dispatch_handler(TownObjectRecord *entity, SceneCollider *se
     entity->timer += 0x40;
     motion->velocity_z.v = (motion->z.v - previous_pos);
     if (town_actor_control.collider.head.selected == selected) {
-        if (scene_object_payload_alias.action_callback == update_entity_and_dispatch_timed_state) {
+        if (town_player_record.action_callback == slow_player_then_open_pending_item_menu) {
             start_slot_entity_move_toward_view(entity, town_actor_control.collider.head.selected, motion, sprite);
             return;
         }
-        if (scene_object_payload_alias.action_callback == follow_linked_position_until_timeout) {
+        if (town_player_record.action_callback == follow_linked_position_until_timeout) {
             unlink_entity_and_set_bob_handler(entity, town_actor_control.collider.head.selected, motion, sprite);
         }
     }
 }
 
 /*
- * Moves halfway toward the view reference with a 0x200000 Z offset, then resolves the item after
- * countdown expiry. On success updates slot/type flags and clears the linked signal; otherwise
- * restores saved X/Y and initializes the type-dependent motion state.
+ * Moves the item toward the player; when the timer ends, adds it to the item list and updates the hut records, or
+ * puts it back if the list is full.
  */
-void move_entity_toward_view_reference(TownObjectRecord *entity, MovingCollider *collider, ObjectPosition *motion, SpriteFrameState *sprite) {
+void move_slot_item_to_player_and_try_pickup(TownObjectRecord *entity, MovingCollider *collider, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 result[5];
     TownSpawnEntry *spawn_entry;
     TownSpawnEntry *cleared_entry;
@@ -56,7 +56,7 @@ void move_entity_toward_view_reference(TownObjectRecord *entity, MovingCollider 
     entity->timer--;
     if (entity->timer <= 0) {
         slot = entity->item_slot;
-        if (remove_object_if_item_found(entity, collider, motion, sprite, result) != 0) {
+        if (pick_up_item_if_inventory_has_room(entity, collider, motion, sprite, result) != 0) {
             if (entity->item.kind == ITEM_KIND_FAMILIAR) {
                 GameState *game = GAME_STATE;
                 s32 record_index = game->town_monster_entries[slot].flags & TOWN_MONSTER_RECORD_MASK;
@@ -68,13 +68,13 @@ void move_entity_toward_view_reference(TownObjectRecord *entity, MovingCollider 
                 pulsing_item_sync_timer_flag[0] = 0;
                 cleared_entry = spawn_entry;
             } else {
-                *(s32 *)&GAME_STATE->town_monster_entries[slot] = 0;
+                CLEAR_ITEM_ENTRY(&GAME_STATE->town_monster_entries[slot]);
                 cleared_entry = entity->spawn_entry;
                 if (cleared_entry != NULL) {
                     cleared_entry->active = 0;
                 }
             }
-            dispatch_paired_table_values();
+            sync_resident_flags_with_hut_familiars();
             return;
         }
         motion->x.v = 0;
@@ -86,8 +86,8 @@ void move_entity_toward_view_reference(TownObjectRecord *entity, MovingCollider 
 }
 
 /*
- * Sets both state bytes, clears all motion deltas, sets Z to -0x200000, and installs bob_entity_and_dispatch_handler
- * with a random 12-bit phase. Selects variant 0x58 for type 0x12 or 0x59 otherwise.
+ * Stops the item and starts it bobbing 32 units up at a random phase; its slot becomes 0x58 for an egg, 0x59
+ * otherwise.
  */
 void start_entity_bob(TownObjectRecord *entity, MovingCollider *collider, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
@@ -99,7 +99,7 @@ void start_entity_bob(TownObjectRecord *entity, MovingCollider *collider, Object
     position->velocity_z.v = 0;
     entity->tail.item.rest_height = -0x200000;
     position->z.v = WORLD_UNITS(-32);
-    entity->state_callback = bob_entity_and_dispatch_handler;
+    entity->state_callback = bob_item_and_check_player_action;
     entity->timer = scale_random_by_limit(0x1000);
     variant_id = ITEM_KIND_EGG;
     if (entity->item.kind != variant_id) {
@@ -110,14 +110,15 @@ void start_entity_bob(TownObjectRecord *entity, MovingCollider *collider, Object
     }
 }
 
-/* Initialize the entity's action and copy its selected record for state 0x13. */
+/* Start the item's move to the player: turn its collider off and, for a familiar, copy its town record into
+ * town_slot_snapshot. */
 void start_slot_entity_move_toward_view(TownObjectRecord *entity, SceneCollider *action, ObjectPosition *unused_motion, SpriteFrameState *unused_sprite)
 {
     u8 state;
     void *callback;
 
     action->mode = 4;
-    callback = &move_entity_toward_view_reference;
+    callback = &move_slot_item_to_player_and_try_pickup;
     action->active = 0;
     state = entity->item.kind;
     entity->state_callback = callback;
@@ -131,7 +132,7 @@ void start_slot_entity_move_toward_view(TownObjectRecord *entity, SceneCollider 
     }
 }
 
-/* get_target_itemp: Prepares the target item and returns its item data pointer, or zero. */
+/* get_target_itemp: Returns the item of the player's selected object when its collider mode is 4, else zero. */
 DungeonItemEntry *get_target_itemp(void) {
     TownObjectRecord *target_object = (TownObjectRecord *)town_actor_control.collider.head.selected;
 
@@ -148,7 +149,7 @@ DungeonItemEntry *get_target_itemp(void) {
 
 /*
  * Sets target Z from the saved origin plus a sine offset and advances phase by 0x40. For the
- * matching active event and approach_target_tile_until_timeout payload, processes input, allocates callbacks, plays sound
+ * matching active event and approach_move_target_until_timeout payload, processes input, allocates callbacks, plays sound
  * 0x513, and synchronizes town state.
  */
 void bob_entity_and_wait_for_event(TownObjectRecord *object, SceneCollider *event, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -158,18 +159,17 @@ void bob_entity_and_wait_for_event(TownObjectRecord *object, SceneCollider *even
         + (rsin(object->timer) << 7);
     object->timer += 0x40;
     active_event = town_actor_control.collider.head.selected;
-    if ((active_event == event) && (scene_object_payload_alias.action_callback == approach_target_tile_until_timeout)) {
+    if ((active_event == event) && (town_player_record.action_callback == approach_move_target_until_timeout)) {
         spawn_randomized_motion_burst(position);
-        create_animated_menu_ring(position);
+        create_fading_ring(position);
         SD_Call(0x513);
-        snapshot_entity_slot_and_start_jitter(object, active_event, position, sprite);
+        create_town_monster_and_start_jitter(object, active_event, position, sprite);
     }
 }
 
 /*
- * Jitters Z by -8 through 7 fixed-point units and pulses opposite X/Y scales around 0x1000 using a
- * countdown-driven sine wave. Restores both scales and initializes type-dependent motion when the
- * countdown expires.
+ * Jitters Z by -8 through 7 world units and pulses opposite X/Y scales around 0x1000 using a countdown-driven sine
+ * wave. Restores both scales and starts the item's bobbing when the countdown expires.
  */
 void jitter_and_pulse_entity_scale(TownObjectRecord *entity, MovingCollider *collider, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 scale_x_wave;
@@ -198,7 +198,7 @@ void unlink_entity_and_set_bob_handler(TownObjectRecord *object, SceneCollider *
  * type/index fields, and applies the mode-selected object state. Installs the jitter/pulse
  * callback with a ten-tick countdown.
  */
-void snapshot_entity_slot_and_start_jitter(TownObjectRecord *entity, SceneCollider *unused_entry, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void create_town_monster_and_start_jitter(TownObjectRecord *entity, SceneCollider *unused_entry, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     TownSlotSnapshot *snapshots;
     s32 record_value;
     s32 slot_index;
@@ -215,18 +215,18 @@ void snapshot_entity_slot_and_start_jitter(TownObjectRecord *entity, SceneCollid
     build_entity_slot_snapshot(&town_slot_snapshot, &town_actor_scratch);
     snapshots = GAME_STATE->town_monsters;
     snapshots[record_index] = town_slot_snapshot;
-    __builtin_memcpy(GAME_STATE->town_monsters[record_index].name, get_mode_table_entry(entity->item.subtype),
+    __builtin_memcpy(GAME_STATE->town_monsters[record_index].name, get_default_creature_name(entity->item.subtype),
                      CREATURE_DEFAULT_NAME_SIZE);
     game = GAME_STATE;
     game->town_monster_entries[slot_index].flags = (game->town_monster_entries[slot_index].flags & ~TOWN_MONSTER_RECORD_MASK) | record_index;
-    /* The first 0x4C bytes of a snapshot are copied from the actor. */
+    /* The slot index is set after the snapshot has been copied. */
     game->town_monsters[record_index].town_monster_slot = slot_index;
     entity->item.kind = game->town_monster_entries[slot_index].kind;
     entity->item.flags = game->town_monster_entries[slot_index].flags;
     record_index = game->town_monster_entries[entity->item_slot].flags & TOWN_MONSTER_RECORD_MASK;
-    record_value = game->town_monsters[record_index].flags14;
+    record_value = game->town_monsters[record_index].property_flags;
     set_packed_2bit_flag(entity->item.subtype, 1);
-    set_window_sprite_for_mode(entity, sprite, entity->item.subtype, record_value);
+    set_familiar_sprite_by_subtype_and_flags(entity, sprite, entity->item.subtype, record_value);
     entity->state_callback = &jitter_and_pulse_entity_scale;
     entity->timer = 0xA;
 }

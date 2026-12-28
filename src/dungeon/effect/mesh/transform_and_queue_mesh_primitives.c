@@ -45,13 +45,14 @@ void (*const dungeon_189a800_entry)(ProjectileEffect *, ObjectPosition *, Sprite
 
 
 
-/* Attempts to apply an effect and reports the outcome for flagged targets. */
+/* Gives the target wind protection for some turns unless the target's mirror catches the spell. Party members get a
+ * message. */
 void try_apply_wind_protection(ActorRecord *target, s32 effect_arg, ActorRecord *caster)
 {
     void *message;
     void *message_start;
 
-    if (try_trigger_target_record_effect(target, ACTOR_ELEMENT_WIND, caster) == 0) {
+    if (try_reflect_spell_with_mirror(target, ACTOR_ELEMENT_WIND, caster) == 0) {
         /*
          * BUG: set_or_clear_actor_status_slot returns a slot index (0..3), or -1 on
          * failure. Testing it as nonzero misreports slot 0 as failure and -1 as success.
@@ -60,11 +61,11 @@ void try_apply_wind_protection(ActorRecord *target, s32 effect_arg, ActorRecord 
          */
         if ((set_or_clear_actor_status_slot(target, STATUS_WIND_PROTECT,
                            get_random_scaled_value(effect_arg & 0xFF) + 2) << 16) != 0) {
-            if (target->flags14 & ACTOR_PARTY_MEMBER) {
-                adjust_source_value_and_finalize(target, &wind_protect_text);
+            if (target->creature.property_flags & ACTOR_PARTY_MEMBER) {
+                display_message_after_actor_name(target, wind_protect_text);
                 return;
             }
-        } else if (target->flags14 & ACTOR_PARTY_MEMBER) {
+        } else if (target->creature.property_flags & ACTOR_PARTY_MEMBER) {
             message = get_unused_text_buffer();
             message_start = message;
             message = expand_text_control_codes(no_effect_target_prefix, message);
@@ -145,16 +146,16 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
 
             ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
                                      &scratch->vertices[2], &scratch->vertices[3],
-                                     (s32 *)&packet->x0, (s32 *)&packet->x1,
-                                     (s32 *)&packet->x2, (s32 *)&packet->x3,
+                                     &packet->xy0.word, &packet->xy1.word,
+                                     &packet->xy2.word, &packet->xy3.word,
                                      &scratch->depth_cue, &scratch->gte_flag) - depth_offset - 6;
             scratch->ot_index = ot_index;
 
             if ((u32)ot_index < GPU_ORDER_DEPTH_COUNT &&
-                (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
-                 SPRITE_ON_SCREEN(packet->x1, packet->y1) |
-                 SPRITE_ON_SCREEN(packet->x2, packet->y2) |
-                 SPRITE_ON_SCREEN(packet->x3, packet->y3))) {
+                (SPRITE_ON_SCREEN(packet->xy0.parts.x, packet->xy0.parts.y) |
+                 SPRITE_ON_SCREEN(packet->xy1.parts.x, packet->xy1.parts.y) |
+                 SPRITE_ON_SCREEN(packet->xy2.parts.x, packet->xy2.parts.y) |
+                 SPRITE_ON_SCREEN(packet->xy3.parts.x, packet->xy3.parts.y))) {
                 u32 palette_id;
 
                 setlen(packet, GPU_POLY_FT4_LENGTH);
@@ -191,7 +192,7 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
 
                 texture_adjust = sprite->tpage_abr;
                 if (texture_adjust != 0) {
-                    packet->tex1.halves.attr = texture_adjust + (texture->tpage & 0xFF9F);
+                    packet->tex1.halves.attr = texture_adjust + (texture->tpage & (0xFFFF & ~BLEND_MASK));
                 } else {
                     packet->tex1.halves.attr = texture->tpage;
                 }
@@ -199,11 +200,11 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
                 packet->tex2.halves.uv = scratch->uv_v_extent + scratch->uv_u_start;
                 packet->tex3.halves.uv = scratch->uv_v_extent + scratch->uv_u_extent;
 
-                if (packet->x0 > packet->x3) {
+                if (packet->xy0.parts.x > packet->xy3.parts.x) {
                     packet->tex1.bytes.u--;
                     packet->tex3.bytes.u--;
                 }
-                if (packet->y0 > packet->y3) {
+                if (packet->xy0.parts.y > packet->xy3.parts.y) {
                     packet->tex2.bytes.v--;
                     packet->tex3.bytes.v--;
                 }
@@ -360,7 +361,6 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
                                       depth_cue, projection_flags);
                 scratch->ot_index = depth;
                 if (depth < GPU_ORDER_DEPTH_LIMIT) {
-                    /* The packed color word is stored before channel scaling. */
                     point_packet->color.word = points->color;
                     point_packet->color.c.r =
                         ((point_packet->color.c.r *
@@ -402,13 +402,13 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
     return hard_zero;
 }
 
-/* Add the object increment to the target and flag completion when its countdown expires. */
+/* Spins the point cloud about Z and fades it, removing it once its intensity runs out. */
 void rotate_point_cloud_until_expired(RandomRadialVectorEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s16 remaining;
 
     sprite->angle_z += body->spin_rate;
     remaining = body->intensity - 0x20;
-    point_cloud_update_flag[0] = 1;
+    wind_protection_part_updated[0] = 1;
     body->intensity = remaining;
     if (remaining <= 0) {
         NODE_MARK_REMOVE(body);
@@ -417,8 +417,8 @@ void rotate_point_cloud_until_expired(RandomRadialVectorEffectBody *body, Object
 
 
 
-/* Projects a colored point and links its drawing packets into the ordering table. */
-s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *render_data, ObjectPosition *position)
+/* Draws a chain of points as translucent additive dots, their color scaled by the intensity. */
+s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *render_data, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
     GpuContext **context_slot;
     SpriteQuadScratch *scratch;
@@ -477,14 +477,14 @@ s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *rend
     return 0;
 }
 
-/* Conditionally advances the position and decrements a counter, setting flags when it expires. */
+/* Moves a fading point by its Z velocity while it is above the ground, and removes it once faded out. */
 void advance_colored_point_toward_terrain(TerrainSeekingColoredPointBody *point, ObjectPosition *position)
 {
     s16 minimum_height = position->z.w.i + 2;
     u16 query_x = position->x.w.i;
     u16 query_y = position->y.w.i;
 
-    *point_cloud_update_flag = 1;
+    *wind_protection_part_updated = 1;
     if (position->z.w.i < sample_terrain_surface_height(query_x, query_y, minimum_height)) {
         position->z.v += point->z_velocity;
     }
@@ -496,7 +496,8 @@ void advance_colored_point_toward_terrain(TerrainSeekingColoredPointBody *point,
 }
 
 
-/* Creates an object at a randomized offset from the source and initializes its actor data. */
+/* Creates a colored point at a random offset around the source, with its direction, intensity and color and a random
+ * vertical speed. */
 void create_terrain_seeking_colored_point(
     ObjectNodeHeader *source,
     s32 field_04_value,
@@ -565,7 +566,7 @@ void create_terrain_seeking_colored_point(
 
 /* Create an effect with 23 random radial vectors and initialize its position and state. */
 void create_random_radial_vector_effect(s32 radius, s32 initial_value, s16 extent, s16 position_x_word, s16 position_y_word, s16 position_z_word) {
-    /* Retail accepts word arguments, then carries their low halves across calls. */
+    /* The three signed coordinates are kept in unsigned copies because the original does it so. */
     u16 position_x = position_x_word;
     u16 position_y = position_y_word;
     u16 position_z = position_z_word;
@@ -583,8 +584,8 @@ void create_random_radial_vector_effect(s32 radius, s32 initial_value, s16 exten
     if (effect != NULL) {
         state = NODE_BODY(effect);
         for (point_count = 0; point_count < 0x17; point_count++) {
-            angle_a = rand() & 0xFFF;
-            angle_b = rand() & 0xFFF;
+            angle_a = rand() & ANGLE_MASK;
+            angle_b = rand() & ANGLE_MASK;
             plane_radius = (radius * rcos(angle_a)) >> 12;
             component = (plane_radius * rsin(angle_b)) >> 12;
             state->point_x[point_count] = component;
@@ -615,10 +616,10 @@ void advance_fading_effect_animation(StarEdgeEffectBody *effect_data, ObjectPosi
     s32 tick_limit;
     s32 phase_state;
 
-    point_cloud_update_flag[0] = 1;
+    wind_protection_part_updated[0] = 1;
     effect_data->remaining_ticks--;
 
-    if (effect_data->phase_and_ticks.at00.v == 0) {
+    if (effect_data->phase_and_ticks.word == 0) {
         s32 mid_y;
         u16 mid_x;
 
@@ -631,7 +632,7 @@ void advance_fading_effect_animation(StarEdgeEffectBody *effect_data, ObjectPosi
         effect_data->quad_x1 = effect_data->quad_x3 = mid_x;
     }
 
-    phase_state = effect_data->phase_and_ticks.at00.v;
+    phase_state = effect_data->phase_and_ticks.word;
     tick_limit = 1;
     if (phase_state == tick_limit) {
         effect_data->tip_x =
@@ -648,7 +649,7 @@ void advance_fading_effect_animation(StarEdgeEffectBody *effect_data, ObjectPosi
             effect_data->tip_y;
     }
 
-    if (effect_data->phase_and_ticks.at00.v == 0x10000) {
+    if (effect_data->phase_and_ticks.word == 0x10000) {
         u32 start_x = (u16)effect_data->end_x;
         u32 start_y = (u16)effect_data->end_y;
 
@@ -656,43 +657,43 @@ void advance_fading_effect_animation(StarEdgeEffectBody *effect_data, ObjectPosi
         effect_data->quad_y1 = effect_data->quad_y3 = start_y;
     }
 
-    if (effect_data->phase_and_ticks.at00u.v == tick_limit) {
+    if (effect_data->phase_and_ticks.parts.ticks == tick_limit) {
         s32 phase;
-        effect_data->phase_and_ticks.at00u.v = 0;
-        phase = effect_data->phase_and_ticks.at02.v;
+        effect_data->phase_and_ticks.parts.ticks = 0;
+        phase = effect_data->phase_and_ticks.parts.phase;
         switch (phase) {
         case 0:
-            effect_data->phase_and_ticks.at02.v = 1;
+            effect_data->phase_and_ticks.parts.phase = 1;
             break;
 
         case 1:
-            effect_data->phase_and_ticks.at02.v = 2;
+            effect_data->phase_and_ticks.parts.phase = 2;
             effect_data->texture.u0 += 0x20;
             break;
 
         case 2:
-            effect_data->phase_and_ticks.at02.v = 3;
+            effect_data->phase_and_ticks.parts.phase = 3;
             effect_data->texture.u0 += 0x20;
             break;
 
         case 3:
-            effect_data->phase_and_ticks.at02.v = 4;
+            effect_data->phase_and_ticks.parts.phase = 4;
             effect_data->texture.u0 += 0x20;
             break;
 
         case 4:
-            effect_data->phase_and_ticks.at02.v = 5;
+            effect_data->phase_and_ticks.parts.phase = 5;
             effect_data->texture.u0 = 0x80;
             effect_data->texture.v0 += 0x20;
             break;
 
         case 5:
-            effect_data->phase_and_ticks.at02.v = 6;
+            effect_data->phase_and_ticks.parts.phase = 6;
             effect_data->texture.u0 += 0x20;
             break;
 
         case 6:
-            effect_data->phase_and_ticks.at02.v = 7;
+            effect_data->phase_and_ticks.parts.phase = 7;
             effect_data->texture.u0 += 0x20;
             break;
 
@@ -710,7 +711,7 @@ void advance_fading_effect_animation(StarEdgeEffectBody *effect_data, ObjectPosi
             break;
         }
     } else {
-        effect_data->phase_and_ticks.at00p.v++;
+        effect_data->phase_and_ticks.parts.ticks++;
     }
 
     if (effect_data->remaining_ticks < 30) {
@@ -734,7 +735,7 @@ void advance_fading_effect_animation(StarEdgeEffectBody *effect_data, ObjectPosi
 /* Advance the effect fade, scale primitive colors, and flag completion. */
 void update_projectile_trail_flash(ProjectileTrailFlashBody *effect, s32 unused, SpriteFrameState *sprite)
 {
-    point_cloud_update_flag[0] = 1;
+    wind_protection_part_updated[0] = 1;
     effect->remaining_ticks--;
 
     switch (effect->flicker_phase) {
@@ -770,7 +771,7 @@ void update_projectile_trail_flash(ProjectileTrailFlashBody *effect, s32 unused,
 
 
 /* Initializes a five-point star and spawns its edge effects over successive updates. */
-void initialize_star_effect_sequence(StarSequenceBody *state_data, ObjectPosition *source_position) {
+void update_deowall_star_edges(StarSequenceBody *state_data, ObjectPosition *source_position) {
     ObjectNodeHeader *node;
     StarEdgeEffectBody *edge_data;
     SpriteFrameState *sprite;
@@ -786,7 +787,7 @@ void initialize_star_effect_sequence(StarSequenceBody *state_data, ObjectPositio
     u16 next_coord_2;
 
     mode = state_data->mode;
-    point_cloud_update_flag[0] = 1;
+    wind_protection_part_updated[0] = 1;
 
     switch (mode) {
     default:
@@ -954,7 +955,7 @@ const PointTable projectile_direction_steps = {{{32,0},{32,32},{0,32},{-32,32},{
 
 /* spell.phase of the spell that protects its target from wind. */
 enum WindProtectSpellPhase {
-    WIND_PROTECT_BEGIN = 0, /* set up */
+    WIND_PROTECT_BEGIN = 0,
     WIND_PROTECT_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
     WIND_PROTECT_FLY = 2, /* fly on, leaving flashes behind; at a wall or without a target go to the end */
     WIND_PROTECT_ARRIVE = 3, /* create the star at the target */
@@ -964,7 +965,8 @@ enum WindProtectSpellPhase {
     WIND_PROTECT_FINISH = 7, /* wait until no part was updated, then remove */
 };
 
-/* Update a projectile effect, its trail, and the target hit animation. */
+/* Runs the wind protection spell: it flies from the caster to the target, flashes and tints it, then tries to protect
+ * it. */
 void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     u16 origin_offset[4];
     PointTable direction_steps;
@@ -1016,8 +1018,8 @@ void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *motion, Spri
         sprite->scale_x = sprite->scale_y = ONE;
         effect->sprite_data = projectile_trail_sprite_source;
         sprite->source = &effect->sprite_data;
-        facing = owner->facing;
-        point_cloud_update_flag[0] = 1;
+        facing = owner->creature.facing;
+        wind_protection_part_updated[0] = 1;
         effect->direction = FACING_DIRECTION(facing);
         effect->spell.phase += 1;
 
@@ -1058,7 +1060,7 @@ void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *motion, Spri
             effect->flags |= 4;
         }
 
-        hit_target = owner->target;
+        hit_target = owner->creature.target;
         offset_value = 0x10;
         if (hit_target != 0) {
             ActorRecord *target_actor;
@@ -1069,17 +1071,17 @@ void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *motion, Spri
             tpos = object;
             effect->target_x = tpos->x.w.i;
             effect->target_y = tpos->y.w.i;
-            target_actor = owner->target;
-            effect->target_z = tpos->z.w.i - (entity_height_offsets[target_actor->species] + 0x20);
+            target_actor = owner->creature.target;
+            effect->target_z = tpos->z.w.i - (entity_height_offsets[target_actor->creature.species] + 0x20);
             owner_sprite = NODE_HEADER(owner)->sprite;
             effect->next_tile_x = owner_sprite->tile_x + dir_step_x[effect->direction];
             effect->next_tile_y = owner_sprite->tile_y + dir_step_y[effect->direction];
-            tile_distance = owner->target_tile_x;
+            tile_distance = owner->creature.target_tile_x;
             grid = owner_sprite->tile_x;
             if (tile_distance != grid) {
                 tile_distance -= grid;
             } else {
-                tile_distance = owner->target_tile_y;
+                tile_distance = owner->creature.target_tile_y;
                 grid = owner_sprite->tile_y;
                 tile_distance -= grid;
             }
@@ -1098,7 +1100,7 @@ void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *motion, Spri
             travel_ticks = (u8)effect->travel_ticks;
             travel_ticks = (s8)travel_ticks;
             effect->target_y = motion->y.w.i + y_step * travel_ticks;
-            effect->target_z = owner->ground_height - 0x50;
+            effect->target_z = owner->creature.ground_height - 0x50;
         }
 
         motion->velocity_x.v = direction_steps.p[effect->direction].x << 16;
@@ -1141,8 +1143,8 @@ void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *motion, Spri
                 spawn_sprite->source = &flash->texture;
             }
 
-            if (check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i, motion->z.w.i,
-                                   owner->target) != 0) {
+            if (is_over_floor_gap_without_target(motion->x.w.i, motion->y.w.i, motion->z.w.i,
+                                   owner->creature.target) != 0) {
                 effect->spell.phase = WIND_PROTECT_FINISH;
                 effect->timer = 0;
                 render_flags = sprite->flags;
@@ -1153,12 +1155,12 @@ void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *motion, Spri
 
             effect->travel_ticks--;
             if (effect->travel_ticks <= 0) {
-                if (owner->target != 0) {
+                if (owner->creature.target != 0) {
                     ObjectPosition *tpos;
 
                     effect->spell.phase = WIND_PROTECT_ARRIVE;
                     effect->timer = 0;
-                    object = NODE_HEADER(owner->target)->position;
+                    object = NODE_HEADER(owner->creature.target)->position;
                     tpos = object;
                     motion->x.w.i = tpos->x.w.i;
                     motion->y.w.i = tpos->y.w.i;
@@ -1202,7 +1204,7 @@ void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *motion, Spri
             star->initial_count = 8;
             star->radius = 0x30;
             star->base_angle = -0xDE;
-            star_node->update_callback = initialize_star_effect_sequence;
+            star_node->update_callback = update_deowall_star_edges;
             spawn_sprite = star_node->sprite;
             spawn_sprite->tpage_abr = BLEND_ADD;
             spawn_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -1257,14 +1259,14 @@ void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *motion, Spri
         red_scaled = (red_scaled - effect->timer) * 32;
         effect->red = red_scaled / 0x28;
 
-        object = NODE_HEADER(owner->target)->position;
+        object = NODE_HEADER(owner->creature.target)->position;
         for (particle_index = 0; particle_index < 2; particle_index++) {
             ObjectPosition *tpos = object;
             particle_color = (effect->blue << 16) + (effect->green << 8) + effect->red;
-            create_random_radial_vector_effect((entity_height_offsets[owner->target->species] >> 1) + 4,
+            create_random_radial_vector_effect((entity_height_offsets[owner->creature.target->creature.species] >> 1) + 4,
                           particle_color, 0x80, tpos->x.w.i, tpos->y.w.i,
                           tpos->z.w.i -
-                                (entity_height_offsets[owner->target->species] >> 1));
+                                (entity_height_offsets[owner->creature.target->creature.species] >> 1));
         }
         if (effect->timer >= 0x28) {
             effect->timer = 0;
@@ -1283,19 +1285,19 @@ void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *motion, Spri
             effect->red = ((0x46 - effect->timer) * 0xE0) / 0x23;
         }
 
-        object = NODE_HEADER(owner->target)->position;
+        object = NODE_HEADER(owner->creature.target)->position;
         for (particle_index = 0; particle_index < 2; particle_index++) {
             ObjectPosition *tpos = object;
             particle_color = (effect->blue << 16) + (effect->green << 8) + effect->red;
-            create_random_radial_vector_effect((entity_height_offsets[owner->target->species] >> 1) + 4,
+            create_random_radial_vector_effect((entity_height_offsets[owner->creature.target->creature.species] >> 1) + 4,
                           particle_color, 0x80, tpos->x.w.i, tpos->y.w.i,
                           tpos->z.w.i -
-                                (entity_height_offsets[owner->target->species] >> 1));
+                                (entity_height_offsets[owner->creature.target->creature.species] >> 1));
         }
 
-        target = owner->target;
+        target = owner->creature.target;
         hit_actor = target;
-        hit_actor->flags1C |= ACTOR_NO_STATUS_TINT;
+        hit_actor->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         target_data = NODE_HEADER(target)->sprite;
         if (effect->timer >= 0x24) {
             target_data->color.c.r -= 3;
@@ -1310,11 +1312,11 @@ void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *motion, Spri
             return;
         }
 
-        released = owner->target;
+        released = owner->creature.target;
         target_data = NODE_HEADER(released)->sprite;
-        released->flags1C &= ~ACTOR_NO_STATUS_TINT;
+        released->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;
         target_data->color.c.r = target_data->color.c.g = target_data->color.c.b = COLOR_NEUTRAL_LEVEL;
-        try_apply_wind_protection(owner->target, effect->spell.variant, owner);
+        try_apply_wind_protection(owner->creature.target, effect->spell.variant, owner);
         effect->timer = 0x14;
         effect->spell.phase += 1;
         return;
@@ -1325,14 +1327,14 @@ void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *motion, Spri
         if (finish_tick < 0x15) {
             return;
         }
-        effect_busy = point_cloud_update_flag[0];
+        effect_busy = wind_protection_part_updated[0];
         effect->timer = finish_tick;
         if (effect_busy == 0) {
             g_dungeon_status.active_actor = NULL;
             NODE_MARK_REMOVE(effect);
             return;
         }
-        point_cloud_update_flag[0] = 0;
+        wind_protection_part_updated[0] = 0;
 
         return;
     default:

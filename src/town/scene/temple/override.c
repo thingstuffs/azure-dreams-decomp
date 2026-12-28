@@ -5,14 +5,15 @@
 #include "shared/record_ptrs.h"
 #include "town/scene.h"
 #include "shared/town_root.h"
+#include "shared/dungeon_item_entries.h"
 
 
 
-/* Pass the byte pair 0x12, 0x17 to the town callback and store its result. */
-s32 store_scene_service_response(void) {
-    s8 callback_args[2];
+/* Ask the town service for the temple building's price, keep it in scene_item_buy_price and return it. */
+s32 store_temple_buy_price(void) {
+    DungeonItemEntry building;
 
-    callback_args[1] = ITEM_KIND_BUILDING;
-    callback_args[0] = TOWN_BUILDING_TEMPLE;
-    return scene_item_buy_price = town_scene_root->services->get_item_buy_money(callback_args);
+    building.kind = ITEM_KIND_BUILDING;
+    building.subtype = TOWN_BUILDING_TEMPLE;
+    return scene_item_buy_price = town_scene_root->services->get_item_buy_money(&building);
 }

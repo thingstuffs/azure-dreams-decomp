@@ -4,7 +4,7 @@
 #include "shared/town_pointees.h"
 #include "town/scene/motion.h"
 
-/* Invoke the town callback with 1 and move the position by -0x40 in X and +0x40 in Y. */
+/* Puts the player's position into the script variables, 0x40 less in X and 0x40 more in Y. */
 void shift_scene_position_left_down(void)
 {
     town_scene_root->services->player_now_pos_get(1);

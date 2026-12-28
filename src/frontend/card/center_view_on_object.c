@@ -3,7 +3,7 @@
 #include "frontend/card.h"
 
 /* Set the linked coordinates to (160, 120) and reference the object's embedded data. */
-void center_view_on_object(CardDevDialogDisplay *dialog) {
+void center_card_dialog_frame(CardDevDialogDisplay *dialog) {
     CardChoiceDisplayNode *item = dialog->entries[4];
 
     item->block->fields.x = 0xA0;

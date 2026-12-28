@@ -18,8 +18,8 @@
 #include "dungeon/actor/state_ids.h"
 
 
-/* Advances an actor's animation sequence and handles its completion. */
-void advance_actor_sprite_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Runs Manoeva's attack and resolves its damage (at once off screen), then spends 1 MP and returns to its behavior. */
+void update_manoeva_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 sprite_flags;
     s32 state;
 
@@ -34,7 +34,7 @@ void advance_actor_sprite_action(ActorRecord *body, ObjectPosition *motion, Spri
         if (sprite_flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
             return;
         }
 
@@ -42,7 +42,7 @@ void advance_actor_sprite_action(ActorRecord *body, ObjectPosition *motion, Spri
             motion->velocity_x.v =
                 motion->velocity_y.v =
                 motion->velocity_z.v = 0;
-            SELECT_VIEW_FRAMES(sprite, manoeva_stopped_action_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, manoeva_stopped_action_frames, actor->creature.facing);
             create_action_sprite_effect(NODE_HEADER(body));
             body->action_timer = 0;
             body->action_phase++;
@@ -55,11 +55,11 @@ void advance_actor_sprite_action(ActorRecord *body, ObjectPosition *motion, Spri
 
         if (body->action_timer == 2 ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
         }
 
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            SELECT_VIEW_FRAMES(sprite, manoeva_frame_set_2, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, manoeva_action_finish_direction_frames, actor->creature.facing);
             body->action_phase++;
             body->action_state_flags &= (0xFFFF & ~ACTION_ABILITY_ALLOWED);
             return;
@@ -70,7 +70,7 @@ void advance_actor_sprite_action(ActorRecord *body, ObjectPosition *motion, Spri
             spend_actor_mp(actor, MP_POINTS(1));
             body->action_callback.handler = update_manoeva_behavior;
             g_dungeon_status.active_actor = 0;
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             advance_status_timers(actor);
         }
     }

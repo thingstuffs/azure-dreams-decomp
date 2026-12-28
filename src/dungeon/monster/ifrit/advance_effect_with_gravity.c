@@ -5,7 +5,7 @@
 #include "shared/object_node.h"
 
 /* Advance motion and set completion flags when the countdown expires. */
-void advance_effect_with_gravity(IfritStripEffectBody *motion) {
+void update_ifrit_strip_peak_and_pinch(IfritStripEffectBody *motion) {
     motion->profile_peak.v += motion->profile_velocity;
     motion->profile_velocity += motion->profile_accel;
     motion->profile_accel += -0xC000;

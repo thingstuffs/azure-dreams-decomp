@@ -45,8 +45,6 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
     s16 ex;
     s16 ey;
     s32 screen_coord;
-    s32 u_end;
-    s32 v_end;
     s32 v_end_bits;
     s32 v_start_bits;
     u16 texture_page;
@@ -73,7 +71,7 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
         scratch->position.vx = position->x.w.i;
         scratch->position.vy = position->y.w.i;
         scratch->position.vz = position->z.w.i;
-        scratch->ordering_depth = RotTransPers(&scratch->position, (s32 *)&scratch->screen_origin, &scratch->depth_cue, &scratch->gte_flag);
+        scratch->ordering_depth = RotTransPers(&scratch->position, &scratch->screen_origin.word, &scratch->depth_cue, &scratch->gte_flag);
         render_state->flags |= SPRITE_OFFSCREEN;
         /* sprite_scaled_depth_word aliases sprite_projection_matrix.t[2]. */
         sprite_scaled_depth_word[0] = (scaled_depth = scratch->ordering_depth << 2);
@@ -86,13 +84,13 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
             copies = 1;
             do {
                 PushMatrix();
-                center_x = scratch->screen_origin.x - 0xA0;
-                center_y = scratch->screen_origin.y - 0x78;
-                scratch->screen_origin.x = center_x;
+                center_x = scratch->screen_origin.point.x - 0xA0;
+                center_y = scratch->screen_origin.point.y - 0x78;
+                scratch->screen_origin.point.x = center_x;
             } while (0);
             base_x = center_x;
             abs_offset = abs((s16)base_x);
-            scratch->screen_origin.y = center_y;
+            scratch->screen_origin.point.y = center_y;
             base_y = center_y;
             if (abs_offset < 0x330) {
                 abs_offset = center_y;
@@ -109,13 +107,13 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
                     if (copy_index != 0) {
                         scratch->ordering_depth = 10;
                         sin_x = rsin(ratan2((s16) base_x, 0x200));
-                        amplitude_base = sprite_depth_amplitude_table;
+                        amplitude_base = sprite_copy_offset_amplitudes;
                         amplitude = amplitude_base + copy_index;
                         product_x = (*amplitude) * sin_x;
-                        scratch->screen_origin.x = base_x - (product_x / 4096);
+                        scratch->screen_origin.point.x = base_x - (product_x / 4096);
                         sin_y = rsin(ratan2(base_y, 0x200));
                         product_y = (*amplitude) * sin_y;
-                        scratch->screen_origin.y = base_y - (product_y / 4096);
+                        scratch->screen_origin.point.y = base_y - (product_y / 4096);
                     }
 
                     scratch->work_angles.vx = render_state->angle_x;
@@ -123,13 +121,12 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
                     scratch->work_angles.vz = render_state->angle_z;
                     scale = render_state->offset_x;
                     scratch->work_matrix.t[0] = scale;
-                    scratch->angles.vx = scale;
+                    scratch->sprite_offset.vx = scale;
                     scale = render_state->offset_y;
                     scratch->work_matrix.t[1] = scale;
-                    scratch->angles.vy = scale;
+                    scratch->sprite_offset.vy = scale;
                     RotMatrix(&scratch->work_angles, fixed_matrix);
                     if (copy_index != 0) {
-                        /* The per-copy flags are part of the sprite transform table. */
                         if (sprite_transform_copy_flags[copy_index] != 0) {
                             CompMatrix(&sprite_fixed_transform_matrix, fixed_matrix, &scratch->matrix.transform);
                         }
@@ -154,25 +151,25 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
                             scratch->uv_u_extent = record->data.texture.width;
                             scratch->uv_v_extent = record->data.texture.height;
                             if ((record->flags ^ scratch->context_flags) & SPRITE_PART_FLIP_X) {
-                                sx = (-record->offset_x) - scratch->angles.vx;
+                                sx = (-record->offset_x) - scratch->sprite_offset.vx;
                                 scratch->vertices[0].vx = scratch->vertices[2].vx = sx;
                                 ex = sx - scratch->uv_u_extent;
                                 scratch->vertices[1].vx = scratch->vertices[3].vx = ex;
                             }
                             else {
-                                sx = record->offset_x - scratch->angles.vx;
+                                sx = record->offset_x - scratch->sprite_offset.vx;
                                 scratch->vertices[0].vx = scratch->vertices[2].vx = sx;
                                 ex = sx + scratch->uv_u_extent;
                                 scratch->vertices[1].vx = scratch->vertices[3].vx = ex;
                             }
                             if ((record->flags ^ scratch->context_flags) & SPRITE_PART_FLIP_Y) {
-                                sy = (-record->offset_y) - scratch->angles.vy;
+                                sy = (-record->offset_y) - scratch->sprite_offset.vy;
                                 scratch->vertices[0].vy = scratch->vertices[1].vy = sy;
                                 ey = sy - scratch->uv_v_extent;
                                 scratch->vertices[2].vy = scratch->vertices[3].vy = ey;
                             }
                             else {
-                                sy = record->offset_y - scratch->angles.vy;
+                                sy = record->offset_y - scratch->sprite_offset.vy;
                                 scratch->vertices[0].vy = scratch->vertices[1].vy = sy;
                                 ey = sy + scratch->uv_v_extent;
                                 scratch->vertices[2].vy = scratch->vertices[3].vy = ey;
@@ -182,40 +179,38 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
                             RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3], &scratch->screen[0].word,
                                 &scratch->screen[1].word, &scratch->screen[2].word, &scratch->screen[3].word, &scratch->depth_cue, &scratch->gte_flag);
                             screen_coord = scratch->screen[0].point.x;
-                            screen_coord += scratch->screen_origin.x;
-                            prim->x0 = screen_coord;
+                            screen_coord += scratch->screen_origin.point.x;
+                            prim->xy0.parts.x = screen_coord;
                             screen_coord = scratch->screen[0].point.y;
-                            screen_coord += scratch->screen_origin.y;
-                            prim->y0 = screen_coord;
+                            screen_coord += scratch->screen_origin.point.y;
+                            prim->xy0.parts.y = screen_coord;
                             screen_coord = scratch->screen[1].point.x;
-                            screen_coord += scratch->screen_origin.x;
-                            prim->x1 = screen_coord;
+                            screen_coord += scratch->screen_origin.point.x;
+                            prim->xy1.parts.x = screen_coord;
                             screen_coord = scratch->screen[1].point.y;
-                            screen_coord += scratch->screen_origin.y;
-                            prim->y1 = screen_coord;
+                            screen_coord += scratch->screen_origin.point.y;
+                            prim->xy1.parts.y = screen_coord;
                             screen_coord = scratch->screen[2].point.x;
-                            screen_coord += scratch->screen_origin.x;
-                            prim->x2 = screen_coord;
+                            screen_coord += scratch->screen_origin.point.x;
+                            prim->xy2.parts.x = screen_coord;
                             screen_coord = scratch->screen[2].point.y;
-                            screen_coord += scratch->screen_origin.y;
-                            prim->y2 = screen_coord;
-                            prim->x3 = (scratch->screen[3].point.x) + scratch->screen_origin.x;
-                            prim->y3 = (scratch->screen[3].point.y) + scratch->screen_origin.y;
-                            if (SPRITE_ON_SCREEN(prim->x0, prim->y0) |
-                                SPRITE_ON_SCREEN(prim->x1, prim->y1) |
-                                SPRITE_ON_SCREEN(prim->x2, prim->y2) |
-                                SPRITE_ON_SCREEN(prim->x3, prim->y3)) {
+                            screen_coord += scratch->screen_origin.point.y;
+                            prim->xy2.parts.y = screen_coord;
+                            prim->xy3.parts.x = (scratch->screen[3].point.x) + scratch->screen_origin.point.x;
+                            prim->xy3.parts.y = (scratch->screen[3].point.y) + scratch->screen_origin.point.y;
+                            if (SPRITE_ON_SCREEN(prim->xy0.parts.x, prim->xy0.parts.y) |
+                                SPRITE_ON_SCREEN(prim->xy1.parts.x, prim->xy1.parts.y) |
+                                SPRITE_ON_SCREEN(prim->xy2.parts.x, prim->xy2.parts.y) |
+                                SPRITE_ON_SCREEN(prim->xy3.parts.x, prim->xy3.parts.y)) {
                                 prim->tag.len = GPU_POLY_FT4_LENGTH;
                                 render_state->flags &= ~SPRITE_OFFSCREEN;
-                                u_end = scratch->uv_u_extent + scratch->uv_u_start;
-                                scratch->uv_u_extent = u_end;
-                                if (u_end & 0x100) {
-                                    scratch->uv_u_extent = u_end - 1;
+                                scratch->uv_u_extent += scratch->uv_u_start;
+                                if (scratch->uv_u_extent & 0x100) {
+                                    scratch->uv_u_extent--;
                                 }
-                                v_end = scratch->uv_v_extent + scratch->uv_v_start;
-                                scratch->uv_v_extent = v_end;
-                                if (v_end & 0x100) {
-                                    scratch->uv_v_extent = v_end - 1;
+                                scratch->uv_v_extent += scratch->uv_v_start;
+                                if (scratch->uv_v_extent & 0x100) {
+                                    scratch->uv_v_extent--;
                                 }
                                 v_end_bits = scratch->uv_v_extent << 8;
                                 v_start_bits = scratch->uv_v_start << 8;
@@ -252,11 +247,11 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
                                 packed_uv += (u16)scratch->uv_u_start;
                                 prim->tex2.halves.uv = packed_uv;
                                 prim->tex3.halves.uv = scratch->uv_v_extent + scratch->uv_u_extent;
-                                if (prim->x0 > prim->x3) {
+                                if (prim->xy0.parts.x > prim->xy3.parts.x) {
                                     prim->tex1.bytes.u--;
                                     prim->tex3.bytes.u--;
                                 }
-                                if (prim->y0 > prim->y3) {
+                                if (prim->xy0.parts.y > prim->xy3.parts.y) {
                                     prim->tex2.bytes.v--;
                                     prim->tex3.bytes.v--;
                                 }

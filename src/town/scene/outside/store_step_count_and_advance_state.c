@@ -6,7 +6,7 @@
 #include "shared/town_root.h"
 
 /* Store the step count and advance the state counter by twice that count plus one. */
-void store_step_count_and_advance_state(s32 step_count) {
+void store_fountain_payment_and_advance_progress(s32 step_count) {
     TownResourceContext *root;
     TownProgressEntry *entries;
     s32 counter;
@@ -14,7 +14,7 @@ void store_step_count_and_advance_state(s32 step_count) {
     root = town_scene_root;
     entries = root->event_data;
     counter = entries[TOWN_PROGRESS_TOTAL_ENTRY].progress.value;
-    scene_progress_step = step_count;
+    fountain_payment = step_count;
     counter = counter + 1;
     counter = counter + (step_count * 2);
     entries[TOWN_PROGRESS_TOTAL_ENTRY].progress.value = counter;

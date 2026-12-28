@@ -53,19 +53,19 @@ void build_record_pointer_table(AudioSelectionBlock *block, u32 table_index);
 void check_cd_stream_end(void);
 
 /* decode_audio_selector.c */
-void decode_audio_selector(s32 selector);
+void start_or_stop_effect_voices(s32 selector);
 
 /* dispatch_audio_event.c */
 void dispatch_audio_event(s32 event);
 
 /* key_off_active_voices.c */
-void key_off_active_voices(s16 unused);
+void key_off_all_voices(s16 unused);
 
 /* entry_release_enabled_sound_channel.c */
 void release_sound_channel_and_mark_pending(s16 channel);
 
 /* entry_test_sound_channel_availability.c */
-void stop_flagged_sound_voices(void);
+void stop_effect_voices_of_loaded_banks(void);
 
 /* Alias at sound_sequence_task +0x0C. The separate symbol and twelve-byte
  * declaration preserve absolute addressing. Only ramp_mode is used here. */
@@ -76,8 +76,8 @@ typedef struct SequenceRampMode {
 
 extern SequenceRampMode audio_sequence_task_mode;
 
-/* find_sound_table_entry.c */
-SpeakerSoundEntry *find_sound_table_entry(s32 sound_id);
+/* resource_directory.c */
+SpeakerSoundEntry *find_speaker_resource_state(s32 sound_id);
 
 /* get_volume_scale_by_selector.c */
 s32 get_volume_scale_by_selector(s32 selector);
@@ -98,13 +98,13 @@ short dispatch_sound_word_unless_disabled(int inputValue);
 void process_first_pending_sound_channel(void);
 
 /* read_capped_audio_meter.c */
-s32 read_capped_audio_meter(void);
+s32 get_capped_dungeon_floor(void);
 
 /* release_enabled_sound_channel.c */
 void release_enabled_sound_channel(s16 channel);
 
 /* reset_audio_command_state.c */
-void reset_audio_command_state(void);
+void reset_cd_stream_positions_and_mix(void);
 
 /* reset_audio_status.c */
 void reset_audio_status(void);
@@ -122,13 +122,13 @@ void service_audio_channels(void);
 void service_audio_events(void);
 
 /* service_audio_timer.c */
-void service_audio_timer(void);
+void enable_audio_timer_updates(void);
 
 /* set_cd_audio_mix_mode.c */
 void set_cd_audio_mix_mode(s32 mix_mode);
 
 /* set_sound_task_priority.c */
-void set_sound_task_priority(s32 pad_event, SoundTask *task);
+void begin_sound_task_fade_out(s32 pad_event, SoundTask *task);
 
 /* set_volume_scale_by_selector.c */
 void set_volume_scale_by_selector(s16 scale, s32 stat_index);
@@ -155,7 +155,7 @@ void sound_set_spu_master_volume(s32 left_volume, s32 right_volume);
 void start_scaled_effect_voices(s32 target_id, s32 note_pitch);
 
 /* sound_stream_load.c */
-s32 select_sound_stream(s16 entry_index, s16 mode);
+s32 load_sound_stream_and_sound_set(s16 entry_index, s16 mode);
 s32 func_8004450C(s16 state_index);
 s32 load_sound_set(s16 state_index);
 
@@ -163,18 +163,16 @@ s32 load_sound_set(s16 state_index);
 void start_pending_selection(void);
 
 /* stop_audio_playback.c */
-void stop_audio_playback(void);
+void shut_down_audio(void);
 
 /* set_spu_cd_or_ext_volume.c */
 void set_spu_cd_or_ext_volume(s32 mode, s16 value_1, s16 value_2);
-
-/* submit_scaled_driver_halfword_pair_second.c */
 
 /* set_cd_ext_reverb_or_mix.c */
 void set_cd_ext_reverb_or_mix(u8 type_group, u8 type_variant, u8 value);
 
 /* test_sound_channel_availability.c */
-s16 test_sound_channel_availability(s16 bit_index);
+s16 is_sound_bank_loaded(s16 bit_index);
 
 /* update_audio_fade.c */
 s32 update_audio_fade(struct SoundTask *gauge);
@@ -183,12 +181,12 @@ s32 update_audio_fade(struct SoundTask *gauge);
 void update_audio_ramp(struct SoundTask *ramp);
 
 /* update_cd_stream_flags.c */
-void update_cd_stream_flags(void);
+void start_cd_stream_and_mix_when_ready(void);
 
 /* wait_until_sound_idle.c */
-void wait_until_sound_idle(void);
+void fade_sequence_and_wait_until_idle(void);
 
 /* Data declarations. */
-extern s8 sound_stream_state_index;
+extern s8 loaded_sound_set_index;
 
 #endif

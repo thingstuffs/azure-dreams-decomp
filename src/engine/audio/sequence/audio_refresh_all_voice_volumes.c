@@ -3,10 +3,8 @@
 #include "engine/audio/sequence.h"
 
 
-/* Select the shared audio channel control using the voice channel index. */
 
-
-/* Dispatch each active entry with its matching slot, then its field pair with its index. */
+/* Recomputes and applies the stereo volume of every voice, up to the voice count, from its channel's controls. */
 void audio_refresh_all_voice_volumes(void)
 {
     s32 entry_index;

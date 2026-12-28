@@ -785,13 +785,24 @@ def mapped_sites(sites, line_map):
 
 
 def same_after_renames(base_message, head_message, names):
-    """Two warning messages are one message when they differ only in quoted identifiers that config/names.tsv
-    records at one address (a callee renamed between BASE and HEAD)."""
+    """Two message texts of a group say the same when their messages pair off one to one and the two of a pair
+    differ only in quoted identifiers that config/names.tsv records at one address (a callee renamed between BASE
+    and HEAD).  The census sorts a group's messages, so new names can stand in another order: order is ignored."""
     quoted = re.compile(r"'([A-Za-z_]\w*)'")
-    if quoted.sub("''", base_message or '') != quoted.sub("''", head_message or ''):
-        return False
-    return all(a == b or (names.get(a, set()) & names.get(b, set()))
-               for a, b in zip(quoted.findall(base_message or ''), quoted.findall(head_message or '')))
+
+    def same(a, b):
+        return quoted.sub("''", a) == quoted.sub("''", b) and all(
+            x == y or (names.get(x, set()) & names.get(y, set()))
+            for x, y in zip(quoted.findall(a), quoted.findall(b)))
+
+    left = (head_message or '').split(' | ')
+    for message in (base_message or '').split(' | '):
+        # the message itself first, so a kept name never takes the partner of a renamed one
+        partner = message if message in left else next((m for m in left if same(message, m)), None)
+        if partner is None:
+            return False
+        left.remove(partner)
+    return not left
 
 
 def proven_rename(base_findings, row, old, names, line_map=None, renames=None):

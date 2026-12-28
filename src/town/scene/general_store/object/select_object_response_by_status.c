@@ -19,7 +19,7 @@ void *select_object_response_by_status(SceneObjectSet *set, s32 check_mode, s32 
     }
 
     data_table = &fur_shop_entry_flag_response_entries;
-    result = apply_entry_position(data_table, scene_override_context, set, selection);
+    result = update_entry_flags_and_get_response(data_table, fur_shop_override_required_flags, set, selection);
     if (resolve_entry_flag(data_table, set, selection) != 0) {
         status_or_base = get_script_flag_mask(set->entry_flag);
         if (status_or_base == 0) {

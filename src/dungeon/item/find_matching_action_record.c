@@ -5,7 +5,7 @@
 #include "shared/action_log_codes.h"
 
 /* Scan backward through special entry kinds for a matching kind and flag bit. */
-ActionLogEntry *find_matching_action_record(s32 wanted_kind, s32 wanted_flag) {
+ActionLogEntry *find_familiar_action_log_slot(s32 wanted_kind, s32 wanted_flag) {
     s32 entry_index;
     s32 kind_group;
     s32 group_70;
@@ -15,7 +15,7 @@ ActionLogEntry *find_matching_action_record(s32 wanted_kind, s32 wanted_flag) {
     ActionLogEntry *entries;
     ActionLogEntry *entry;
 
-    entry_index = GAME_STATE->log.head.length - 1;
+    entry_index = GAME_STATE->log.head.write_index - 1;
     entries = GAME_STATE->log.entries;
     if (entry_index >= 0) {
         group_70 = LOG_ACTION_FAMILIAR_FACING;
@@ -33,7 +33,7 @@ ActionLogEntry *find_matching_action_record(s32 wanted_kind, s32 wanted_flag) {
                     return entry;
                 }
             } else {
-                return entries + GAME_STATE->log.head.length;
+                return entries + GAME_STATE->log.head.write_index;
             }
             entry_index--;
         } while (entry_index >= 0);

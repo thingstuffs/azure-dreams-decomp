@@ -5,8 +5,9 @@
 #include "shared/vector.h"
 #include "town/scene/secondary_probe_samples_data.h"
 
-/* Queries the lowest surface at an indexed offset and removes its Y offset, preserving sentinel 0x7FFF. */
-s16 evaluate_summed_position_minus_y_offset(IntVector3 *position,
+/* Returns the smallest surface Y found at the position plus an offset, less the offset's Y in whole units, or 0x7FFF
+ * when there is none. */
+s16 find_smallest_surface_y_at_probe(IntVector3 *position,
                                         TownProbeSample *offsets,
                                         s32 offset_index)
 {
@@ -21,7 +22,7 @@ s16 evaluate_summed_position_minus_y_offset(IntVector3 *position,
     query_position.position.y.v = position->y + offset->y;
     query_position.position.z.v = position->z + offset->z;
 
-    result = find_lowest_surface_height_at(&query_position.position);
+    result = find_smallest_surface_y_at(&query_position.position);
 
     /* Preserve the sentinel when no surface intersects the sample. */
     if (result == 0x7FFF) {

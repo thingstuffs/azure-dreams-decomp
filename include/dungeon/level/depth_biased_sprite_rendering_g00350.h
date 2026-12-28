@@ -14,6 +14,4 @@
 
 #include "engine/entity.h"
 
-/* Functions defined in this file. */
-
 #endif

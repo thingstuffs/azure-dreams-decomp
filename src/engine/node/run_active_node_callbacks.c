@@ -5,8 +5,8 @@
 
 /* head of the active node list (only the head word is read) */
 
-/* Calls the update routine of every active node, except while flag 0x400 is set or bit 31 of the routine's address is
- * clear: a suspended node keeps its routine with that bit off. */
+/* Calls the update routine of every active node, except while NODE_SKIP_CALLBACK is set or the routine pointer's bit
+ * 31 is clear, as on a suspended node. */
 void run_active_node_callbacks(void)
 {
     ObjectNodeHeader *node;

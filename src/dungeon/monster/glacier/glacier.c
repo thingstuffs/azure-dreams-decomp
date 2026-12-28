@@ -19,7 +19,7 @@ void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPo
 
     position->x.v += effect->velocity_x;
     effect->velocity_x += effect->acceleration_x;
-    if (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
+    if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
                        position->z.w.i) != 0) {
         position->x.v -= effect->velocity_x;
         effect->velocity_x = 0;
@@ -28,7 +28,7 @@ void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPo
 
     position->y.v += effect->velocity_y;
     effect->velocity_y += effect->acceleration_y;
-    if (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
+    if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
                        position->z.w.i) != 0) {
         position->y.v -= effect->velocity_y;
         effect->velocity_y = 0;

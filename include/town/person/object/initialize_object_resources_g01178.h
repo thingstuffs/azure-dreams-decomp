@@ -22,10 +22,7 @@ extern TownIndexedHandler camera_chase_script_action_handlers[];
 #include "engine/node/registration.h"
 #include "town/data.h"
 
-/* Shared import declarations; data casts preserve each measured view. */
 #include "town/person/object_setup.h"
 #include "town/person.h"
-
-/* Functions defined in this file. */
 
 #endif

@@ -73,9 +73,9 @@ print_message:
         clear_byte_and_advance(text_cursor);
         display_text_with_fullwidth_adjustment(message_id);
         if (item->kind == ITEM_KIND_SHIELD) {
-            change_equipped_item_and_notify(actor_state, item);
+            equip_or_remove_shield(actor_state, item);
         } else {
-            equip_item_and_update_status(actor_state, item);
+            equip_or_remove_weapon(actor_state, item);
         }
     }
 
@@ -88,7 +88,7 @@ print_message:
     primitive = result->position;
     primitive->x.w.i = tile_center(sprite->tile_x);
     primitive->y.w.i = tile_center(sprite->tile_y);
-    primitive->z.w.i = actor_state->ground_height - 0x30;
+    primitive->z.w.i = actor_state->creature.ground_height - 0x30;
 
     state = NODE_BODY(result);
     /* BYTES: Copy the packed item in one word, as in the carried slot. */
@@ -110,11 +110,11 @@ print_message:
 
     set_sprite_animation_frame(
         sprite,
-        player_carry_frames[VIEW_DIRECTION(actor_state->facing)],
+        player_carry_frames[VIEW_DIRECTION(actor_state->creature.facing)],
         0,
         1);
     play_sound_if_enabled(AUDIO_PICK_UP);
-    actor_state->flags1C |= ACTOR_CARRYING;
+    actor_state->creature.state_flags |= ACTOR_CARRYING;
     clear_item_slot(item);
     return result;
 

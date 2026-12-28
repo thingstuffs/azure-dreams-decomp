@@ -8,9 +8,9 @@
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 
 
-/* Selects the slot-six direction frames and installs update_countdown_and_fallback with count six. */
-void initialize_action_object_type_six(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+/* Selects the slot-six direction frames and installs handle_interactions_until_idle_timeout with count six. */
+void begin_six_tick_player_landing(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(landing_direction_frames, player, sprite);
-    player->action_callback = update_countdown_and_fallback;
+    player->action_callback = handle_interactions_until_idle_timeout;
     player->timer = 6;
 }

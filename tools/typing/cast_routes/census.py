@@ -348,7 +348,10 @@ def main():
             for tu in sorted(tus)]
     # Registered SLUS partition streams omit sibling functions from their canonical parent file.
     # The lexical ratchet counts those functions too, so also parse the complete parents.
-    for tu in ('src/slus/code.c', 'src/slus/code2.c'):
+    partitions = root / 'config/slus_partitions.json'
+    parents = {p['id'] for p in json.loads(partitions.read_text())['parents'] if 'retired' not in p} if partitions.is_file() else set()
+    layout = [json.loads(line) for line in (root / 'ledger/layout.jsonl').read_text().splitlines()] if parents else []
+    for tu in sorted(r['path'] for r in layout if r['id'] in parents):
         jobs.append((str(root), tu, None, accepted,
                      str(cache / (hashlib.sha256((stamp + 'raw:' + tu).encode()).hexdigest() + '.json.gz'))))
     ast, old_ast, callbacks, errors = defaultdict(list), defaultdict(list), set(), []

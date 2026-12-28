@@ -17,7 +17,8 @@
 
 
 
-/* Handles menu selection input and refreshes the displayed state pair. */
+/* Card chooser input: left or right picks the card, Circle confirms, Cross leaves. Also tracks which cards are
+ * present and reports their status. */
 void card_boot_handle_menu_selection_input(CardChooserBody *menu)
 {
     s32 state_changed[2];
@@ -45,7 +46,7 @@ void card_boot_handle_menu_selection_input(CardChooserBody *menu)
             SD_Call_80063FF8(0x514);
             set_card_selection_state(menu->selected_channel);
             menu->status_callback_index = 0;
-            NODE_HEADER(menu)->update_callback = card_boot_update_object_state_and_callback;
+            NODE_HEADER(menu)->update_callback = card_boot_poll_card_status_and_dispatch;
             return;
         } else if (buttons & (PAD_RIGHT | PAD_LEFT)) {
             if (buttons & PAD_LEFT) {

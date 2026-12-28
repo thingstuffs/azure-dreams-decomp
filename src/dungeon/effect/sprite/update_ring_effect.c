@@ -56,10 +56,10 @@ void update_ring_effect(FollowingColorBlendEffectBody *body, ObjectPosition *pos
     case 1:
         if (body->ring_index == 0) {
             if (create_linked_object_chain(body->spawn_x, body->spawn_y,
-                body->spawn_z, dungeon_actor_ring_anchor->facing) == 0) {
+                body->spawn_z, dungeon_player_actor->creature.facing) == 0) {
                 break;
             }
-            spawn_ring_sparks(body->spawn_x, body->spawn_y,
+            spawn_screen_copy_ring(body->spawn_x, body->spawn_y,
                 body->spawn_z);
         }
         body->stage_ticks = 0x10;
@@ -84,9 +84,9 @@ void update_ring_effect(FollowingColorBlendEffectBody *body, ObjectPosition *pos
     if (body->radius_scale != 0) {
         return;
     }
-    tickCountNext = ring_effect_work[9] + 1;
-    ring_effect_work[9] = tickCountNext;
+    tickCountNext = ring_sprite_command[9] + 1;
+    ring_sprite_command[9] = tickCountNext;
     if (tickCountNext >= 0x20) {
-        ring_effect_work[9] = 0;
+        ring_sprite_command[9] = 0;
     }
 }

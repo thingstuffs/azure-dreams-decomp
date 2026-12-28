@@ -23,11 +23,11 @@ typedef struct ScanEdge {
     s32 x_inc;
     s32 start_y;
     s32 state;
-    s32 height;
+    s32 remaining_x;
     s32 pad_24;
 } ScanEdge;
 
-/* Projected map cell vertex: the packed screen xy word, then the depth word. */
+/* Map cell vertex to be projected: x and y packed in one word, then z. */
 typedef struct MapCellVertex {
     s32 xy;
     u16 z;
@@ -42,8 +42,8 @@ typedef struct CdCueEffectBody {
     s16 state;
     s16 timer;
     u8 pad_08[2];
-    s16 index;
-    s16 completion;
+    s16 visual_index;
+    s16 trigger;
 } CdCueEffectBody;
 
 #include "shared/object_node.h"
@@ -56,11 +56,11 @@ typedef struct Controller {
     s16 attached;
     s16 finished;
     CdCueVisualStep *script;
-    ObjectNodeHeader *child0; /* staged motion, init_arc_motion_sprite */
+    ObjectNodeHeader *staged_motion_node; /* staged motion, init_arc_motion_sprite */
     ObjectNodeHeader *child1; /* sine motion node, init_orbit_motion_sprite */
-    ObjectNodeHeader *child2; /* fade in and out, init_fade_in_out_effect */
+    ObjectNodeHeader *fade_in_out_node; /* fade in and out, init_fade_in_out_effect */
     ObjectNodeHeader *child3; /* colour fade, init_color_fade_effect */
-    ObjectNodeHeader *group; /* the cue sequence node (init_shaded_line_effect_sequence) */
+    ObjectNodeHeader *cue_sequence_node; /* the cue sequence node (init_shaded_line_effect_sequence) */
 } Controller;
 
 
@@ -90,7 +90,7 @@ void begin_fade_to_black(void);
 void clear_fade_manager(void);
 
 /* create_callback_node.c */
-void create_marked_callback_node(void);
+void create_fade_manager_node(void);
 
 /* create_cd_cue_effect.c */
 void create_cd_cue_effect(void);
@@ -99,9 +99,9 @@ void create_cd_cue_effect(void);
 void schedule_deferred_resource_transition(struct ResourceTransitionBody *body);
 
 /* decay_gauge_counters.c */
-void decay_gauge_counters(struct MenuSelectionBody *menu, struct ObjectPosition *position, struct MenuDisplayNode *gauge);
+void settle_selection_menu_row_rotations(struct MenuSelectionBody *menu, struct ObjectPosition *position, struct MenuDisplayNode *gauge);
 
-/* fade_effect_parts.c */
+/* saved_menu_value.c */
 void fade_effect_parts(struct MenuSelectionBody *effect, struct ObjectPosition *position, struct MenuDisplayNode *gauge);
 
 /* fade_manager_step_black.c */
@@ -111,7 +111,7 @@ void fade_manager_step_black(FadeManagerBody *manager, struct ObjectPosition *un
 void fade_manager_step_out(FadeManagerBody *manager, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* flag_fade_manager_dirty.c */
-void flag_fade_manager_dirty(void);
+void remove_fade_manager(void);
 
 /* has_tile_coordinate_pair.c */
 s16 has_tile_coordinate_pair(u16 first_value, u16 second_value);
@@ -126,7 +126,7 @@ void init_fade_in_out_effect(ObjectNodeHeader *object, struct Controller *owner)
 void link_typed_list_node(struct ObjectNodeHeader *anchor, struct ObjectNodeHeader *node);
 
 /* dispatch_after_controller_release.c */
-void *dispatch_after_controller_release(struct ResourceTransitionBody *body);
+void *dispatch_when_images_and_sound_ready(struct ResourceTransitionBody *body);
 
 /* play_timed_animation_sequence.c */
 void play_timed_animation_sequence(struct CdCueSequenceBody *sequence);
@@ -137,7 +137,7 @@ void ramp_fade_up_fast(FadeManagerBody *manager, struct ObjectPosition *unused_p
 /* ramp_fade_up_slow.c */
 void ramp_fade_up_slow(FadeManagerBody *manager, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
 
-/* reorder_selection_menu_entries.c */
+/* actor_selection_menu.c */
 void reorder_selection_menu_entries(struct AnimatedSelectionMenuBody *list);
 
 /* mark_group_for_removal.c */
@@ -165,7 +165,7 @@ s32 sync_saved_view_vectors(void);
 void initialize_shared_sprite_fade_display(void);
 
 /* start_gauge_ramp.c */
-void start_gauge_ramp(struct MenuSelectionBody *obj);
+void start_selection_menu_opening(struct MenuSelectionBody *obj);
 
 /* tick_screen_fade_slots.c */
 void tick_screen_fade_slots(void);
@@ -177,7 +177,7 @@ void update_color_fade_effect(CdCueEffectBody *effect, ObjectPosition *unused_po
 void update_fade_in_out_effect(CdCueEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *visual);
 
 /* update_scene_effect_controller.c */
-void update_scene_effect_controller(struct Controller *controller);
+void run_cd_effects_and_enter_town(struct Controller *controller);
 
 /* update_shaded_line_effect.c */
 void update_shaded_line_effect(struct ShadedLineEffectBody *line, ObjectPosition *position, SpriteFrameState *sprite);
@@ -191,9 +191,9 @@ void update_staged_motion_effect(CdCueEffectBody *obj, ObjectPosition *position,
 /* Functions and data declared for other files. */
 #include "shared/gpu_packets.h"
 #include "shared/menu_display.h"
-void init_gauge_object(struct MenuSelectionBody *menu, s32 selection);
-void set_gauge_context(struct MenuSelectionBody *menu, s32 selection);
-void init_gauge_blocks(struct MenuSelectionBody *owner, struct MenuDisplayNode *gauge, MenuDisplayBlock *primary_data, StorageVector *vector);
+void init_selection_menu_display(struct MenuSelectionBody *menu, s32 selection);
+void set_selection_menu_context(struct MenuSelectionBody *menu, s32 selection);
+void init_selection_menu_root_blocks(struct MenuSelectionBody *owner, struct MenuDisplayNode *gauge, MenuDisplayBlock *primary_data, StorageVector *vector);
 
 s32 calc_gauge_fill(ActorRecord *actor);
 

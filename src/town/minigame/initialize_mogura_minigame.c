@@ -40,15 +40,15 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     set_resident_bit(F_t_attack_enable);
     set_resident_bit(F_minigame_tyu);
     load_default_object_palette(7);
-    set_packed_2bit_flag(0x3F, parent_state);
+    set_packed_2bit_flag(0x3F, 0);
 
     object = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
     if (object != NULL) {
         parent_state = NODE_BODY(object);
-        object->update_callback = &update_spawn_controller;
-        parent_state->countdown = 0x1E;
+        object->update_callback = &update_mole_game_controller;
+        parent_state->spawns_left = 0x1E;
         random_value = rand();
-        parent_state->phase = random_value & 3;
+        parent_state->hole_index = random_value & 3;
         parent_state->flags |= MOLE_GAME_NONE_MISSED;
     }
 
@@ -87,13 +87,13 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
             element->text = secondary_values.texts[column];
             switch (column) {
             case 0:
-                element->value = &parent_state->score;
+                element->number = &parent_state->score;
                 break;
             case 1:
-                element->value = &parent_state->rate;
+                element->number = &parent_state->moles_surfaced;
                 break;
             case 2:
-                element->value = &parent_state->countdown;
+                element->number = &parent_state->spawns_left;
                 break;
             }
             element->owner = parent_state;

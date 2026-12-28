@@ -10,12 +10,12 @@
 s32 try_apply_paralysis_effect(ActorRecord *actor, s32 chance, s32 action)
 {
     if (roll_paralysis_effect(actor, chance, action)) {
-        adjust_source_value_and_finalize(actor, paralyzed_message);
-        if (actor->species == 0) {
-            wrap_position_and_set_state_value(paralysis_status_label);
+        display_message_after_actor_name(actor, paralyzed_message);
+        if (actor->creature.species == 0) {
+            show_hud_status_label(paralysis_status_label);
         }
         return 1;
     }
-    adjust_source_value_and_finalize(actor, paralysis_failed_message);
+    display_message_after_actor_name(actor, paralysis_failed_message);
     return 0;
 }

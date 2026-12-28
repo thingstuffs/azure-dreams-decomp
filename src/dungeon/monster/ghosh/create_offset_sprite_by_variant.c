@@ -13,8 +13,8 @@
 #include "dungeon/effect/motion.h"
 
 /* Creates a node at an offset from the origin and configures its display variant. */
-/* Creates an offset gray sprite at scale 0x1400, choosing effect_sprite_sources or rising_sprite_entries from the
- * variant. */
+/* Creates an additive sprite at the offset from origin, 5/4 size, from effect_sprite_sources if variant is 0, else
+ * from rising_sprite_entries. */
 void create_offset_sprite_by_variant(ObjectPosition *origin, s16 x_offset, s16 y_offset, s16 z_offset, s16 variant) {
     SpriteFrameState *setup_sub;
     SpriteFrameState *display_sub;

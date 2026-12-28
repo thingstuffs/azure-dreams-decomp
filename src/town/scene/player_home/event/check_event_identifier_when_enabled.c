@@ -4,8 +4,8 @@
 #include "town/data.h"
 #include "town/player/state.h"
 
-/* Return whether the identifier check passes when the state permits it. */
-s32 check_event_identifier_when_enabled(void) {
+/* Return 1 if the selected entry is not 1 and the flag scene_event_test_id is set, else 0. */
+s32 test_event_flag_unless_entry_one(void) {
     s32 check_passed;
 
     check_passed = 0;

@@ -9,16 +9,11 @@
   "entries": [
     {
       "row": "dungeon/func_80E0E0B4",
-      "home": "dungeon/func_80B97C10",
-      "tu": "src/dungeon/monster/nyuel/update_actor_movement_and_tile_position.c",
-      "foff": "0xe2e0b4",
-      "vma": "0x801718b4",
-      "size": 1864,
-      "bindings": {
-        "0x8009a66c": "0x8009a8c0",
-        "0x80171e00": "0x80171ffc"
-      },
-      "evidence": ": dungeon/func_80E0E0B4"
+      "tu": "src/dungeon/monster/cyclone/choose_cyclone_move.c",
+      "home": "dungeon/func_80E0E0B4",
+      "foff": "0xE2E0B4",
+      "vma": "0x801718B4",
+      "size": 1864
     },
     {
       "row": "dungeon/func_80E0EF2C",

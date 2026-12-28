@@ -7,7 +7,7 @@
 /* Sixteen pool CLUT colors at 0x80113138; the next object starts at 0x80113158. */
 extern u16 pool_palette_backup[16];
 
-void pool_clut_store(s32 unused_0);
+void pool_clut_store(void);
 
 extern SpritePartCommand pool_clean_effect_sprite_source[];
 

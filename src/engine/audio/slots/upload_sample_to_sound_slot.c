@@ -16,7 +16,7 @@ s32 upload_sample_to_sound_slot(void *samples, s32 sound_addr, s32 size, s16 req
     slot_id = 0;
     if (requested_slot == -1) {
         while (1) {
-            if (audio_bank_slots[slot_id].marker == -1) {
+            if (audio_bank_slots[slot_id].slot_id == -1) {
                 break;
             }
             slot_id++;
@@ -26,14 +26,14 @@ s32 upload_sample_to_sound_slot(void *samples, s32 sound_addr, s32 size, s16 req
         }
     } else {
         slot_id = requested_slot;
-        if (audio_bank_slots[slot_id].marker != -1) {
+        if (audio_bank_slots[slot_id].slot_id != -1) {
             release_sound_ram_block(audio_bank_slots[slot_id].transfer.spu_address);
         }
     }
     slot_index = slot_id;
     slot = &audio_bank_slots[slot_index];
     slot->transfer.body_size = size;
-    slot->marker = slot_id;
+    slot->slot_id = slot_id;
     slot->source = samples;
     slot->data_size = size;
     slot->transfer.volume = 0x7F;

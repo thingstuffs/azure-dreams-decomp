@@ -11,7 +11,8 @@
 
 /* object_flag_block's first word, declared as a scalar: the struct member lets the stores change order. */
 
-/* Interpolate target values after a delay, then reduce its counter to zero and update flags. */
+/* After a delay shows the map marker, blends it to its color and shrinks it away, then applies its floor flags and
+ * removes it. */
 void update_map_marker_reveal(MapMarkerRevealBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u16 target_counter;
     u16 *node_flags;
@@ -48,7 +49,7 @@ void update_map_marker_reveal(MapMarkerRevealBody *body, ObjectPosition *unused_
             node_flags = &NODE_HEADER(body)->flags;
             *node_flags |= NODE_REMOVE;
             object_removal_flags |= OBJECT_REMOVE_PENDING;
-            if (body->mode == 0) {
+            if (body->marker_index == 0) {
                 dungeon_floor_flags = merged_flags & ~FLOOR_CAMERA_LOCKED;
             }
         }

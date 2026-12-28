@@ -14,8 +14,10 @@
  */
 #include "common.h"
 
-/* The line drawers use 512 depth buckets starting at +B0. Both advance
- * the same cursor, rejecting packet ends past buffer +0x108D4. */
+/* The line drawers use 512 depth buckets starting at +B0. Both advance the same cursor, rejecting packet ends past
+ * buffer +0x108D4.
+ * BUG: Once a frame's packets would pass the end of the storage the cursor becomes null. The next packet is then
+ * written through that null cursor; the low 64 KB is mapped on the console, so the writes do not fault. */
 typedef struct DevkitMinigameDrawBuffer {
     u8 pad_00[0xB0];
     u32 buckets[0x200];
@@ -24,8 +26,8 @@ typedef struct DevkitMinigameDrawBuffer {
     u8 packets[0x10000];
 } DevkitMinigameDrawBuffer;
 
-/* Common base used by the line drawers and all three game controllers in
- * this image. Only the draw pointer and two button samples are observed. */
+/* Common base of the line drawers and the mini game routines in this image. Only the draw pointer and two button
+ * samples are observed. */
 typedef struct DevkitGameWork {
     DevkitMinigameDrawBuffer *draw_buffer;
     u8 pad_04[4];
@@ -47,7 +49,7 @@ void select_record_entry_and_value_80034A1C(void *, void *, s32);
 void func_800351A8(s32, s32);
 struct ObjectNodeHeader *allocate_flagged_object_node_800373DC(s32);
 struct ObjectNodeHeader *allocate_list_node_800374FC(s32, void *);   /* now allocate_list_node at 0x8003FD64 */
-void func_8003B0B8(void *, void *);
+void func_8003B0B8(void *format, ...);
 s32 register_node_8003BC18(struct ObjectNodeHeader *node, s32 (*draw_callback)());
 s32 project_sprite_chain_8003C558(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 s32 draw_linked_lit_meshes_8003D588(void *body, struct ObjectPosition *position, struct LitMeshSprite *mesh);
@@ -81,8 +83,8 @@ s32 strlen_80071424(char *);   /* now strlen at 0x80069E98 */
 #ifndef AZ_FOREIGN_LOCAL_RAND_80071494
 s32 rand_80071494(void);   /* now rand at 0x80069EF8 */
 #endif
-s32 create_floating_number_widget_80232868(s32, s32, s32);
-void set_advance_inner_value_callback_80232A08(s32);
+struct ObjectNodeHeader *create_floating_number_widget_80232868(struct ObjectNodeHeader *owner, s32 x, s32 y);
+void set_advance_inner_value_callback_80232A08(struct ObjectNodeHeader *object);
 #ifndef AZ_FOREIGN_LOCAL_FUNC_8023FA58
 void func_8023FA58(void *, void *, void *);
 #endif

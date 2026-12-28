@@ -22,44 +22,45 @@ struct ObjectNodeHeader;
 #include "dungeon/system.h"
 #include "shared/audio_commands.h"
 
-/* Applies an entity action, updates its state, and displays the result. */
-s32 feed_item_to_restore_mp(ActorRecord *entity, DungeonItemEntry *action_id, s16 action_arg) {
+/* Uses an MP food: restores MP and, if MP was already full, raises the level's maximum MP by 1. The player's use is
+ * deferred. */
+s32 feed_item_to_restore_or_raise_max_mp(ActorRecord *entity, DungeonItemEntry *action_id, s16 action_arg) {
     s16 match_state;
     void *message_id;
     u16 type_flags;
     u8 update_count;
 
     match_state = 0;
-    if (entity == dungeon_actor_ring_anchor) {
+    if (entity == dungeon_player_actor) {
         ((PlayerRecord *)entity)->pending_item_action = action_id;
-        begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
+        begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
 
     if ((u32)entity < KSEG1_BASE) {
-        display_item_status_message(entity, action_id, action_arg);
+        show_item_feeding_or_hit_message(entity, action_id, action_arg);
 
-        if (entity->mp == entity->max_mp) {
+        if (entity->creature.mp == entity->creature.max_mp) {
             match_state = 1;
         }
 
-        type_flags = entity_action_selectors[entity->species];
+        type_flags = species_feed_gains[entity->creature.species];
         if ((s16)feed_actor_restore_mp(entity, (type_flags >> FEED_FOOD_SHIFT) & FEED_GAIN_MASK, action_id) == 0) {
             place_actor_item(entity, action_id);
             return 1;
         }
 
         if (match_state != 0) {
-            update_count = entity->level_max_mp;
+            update_count = entity->creature.level_max_mp;
             if (update_count < 0xFF) {
-                entity->level_max_mp = update_count + 1;
-                apply_entity_effects(entity);
+                entity->creature.level_max_mp = update_count + 1;
+                apply_entity_effects(&entity->creature);
             }
         }
 
-        if ((entity->flags14 & ACTOR_PARTY_MEMBER) != 0) {
+        if ((entity->creature.property_flags & ACTOR_PARTY_MEMBER) != 0) {
             if (match_state == 0) {
-                if (entity->mp != entity->max_mp) {
+                if (entity->creature.mp != entity->creature.max_mp) {
                     match_state = -1;
                 }
             }

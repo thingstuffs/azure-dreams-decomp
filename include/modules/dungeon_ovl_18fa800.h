@@ -6,7 +6,7 @@ struct ObjectPosition;
 #include "shared/sprite_frame_state.h"
 struct GrowingTargetBurstBody;
 struct Unk818DAD38Target;
-void advance_target_growth_and_fade(struct GrowingTargetBurstBody *, struct ObjectPosition *, SpriteFrameState *);
+void grow_and_fade_target_burst_sprite(struct GrowingTargetBurstBody *, struct ObjectPosition *, SpriteFrameState *);
 struct GrowingTargetRipple;
-void ramp_progress_value_over_countdown(struct GrowingTargetRipple *);
+void ramp_screen_ripple_brightness(struct GrowingTargetRipple *);
 #endif

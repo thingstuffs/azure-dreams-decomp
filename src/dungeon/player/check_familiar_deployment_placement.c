@@ -14,7 +14,8 @@
 #include "dungeon/level/tile.h"
 
 
-/* Check the forward tile and selected slot, then clear the actor action flags on success. */
+/* Check a familiar change: return 3 if the one to send out is out of action, 1 if there is no room, 2 if the deployed
+ * one is lost; else end carrying and return 0. */
 s16 check_familiar_deployment_placement(PlayerRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *sprite, s16 *out_x, s16 *out_y, DungeonItemEntry *item) {
     s16 next_y;
     s16 saved_x;
@@ -32,26 +33,26 @@ s16 check_familiar_deployment_placement(PlayerRecord *actor, ObjectPosition *unu
         FamiliarRecord *record = familiar_record_slots[item->flags & FAMILIAR_RECORD_MASK];
 
         blocked_result = 3;
-        if (record->flags1C & 0x04000000) {
+        if (record->state_flags & ACTOR_OUT_OF_ACTION) {
             return blocked_result;
         }
-        direction = FACING_DIRECTION(actor->actor.facing);
+        direction = FACING_DIRECTION(actor->actor.creature.facing);
         next_x = sprite->tile_x + dir_step_x[direction];
         next_y = sprite->tile_y + dir_step_y[direction];
         if (((probe_result = find_valid_nearby_position(0, next_x, next_y, out_x, out_y)) == 0) ||
-            ((actor->actor.flags1C & ACTOR_CARRYING) &&
+            ((actor->actor.creature.state_flags & ACTOR_CARRYING) &&
              (status = actor->carried_or_pushed_object, (status != NULL)) &&
-             ((s8)status->species > 0) && /* carried kind byte: -1 on a dropped-item body, read signed */
+             ((s8)status->creature.species > 0) && /* carried kind byte: -1 on a dropped-item body, read signed */
              (saved_x = *out_x, saved_y = *out_y,
-              cycle_map_cell_flags(saved_x, saved_y, TILE_BLOCKED),
+              set_tile_flags_or_count_occupant(saved_x, saved_y, TILE_BLOCKED),
               probe_result = find_valid_nearby_position(0, next_x, next_y, out_x, out_y),
               update_map_cell_flags_with_item_limit(saved_x, saved_y, TILE_BLOCKED),
               (probe_result == 0)))) {
             return 1;
         }
     }
-    selected_slot = actor->actor.tail.player.familiars[actor_base->action_param];
-    if ((selected_slot != NULL) && !(selected_slot->flags1C & ACTOR_PLAYER_AWARE)) {
+    selected_slot = actor->actor.tail.player.familiars[actor_base->creature.action_param];
+    if ((selected_slot != NULL) && !(selected_slot->creature.state_flags & ACTOR_PLAYER_AWARE)) {
         return 2;
     }
     clear_player_linked_action_flags();

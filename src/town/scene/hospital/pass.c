@@ -11,8 +11,9 @@
 #include "town/data.h"
 
 
-/* Update flag 0x681 when triggered and dispatch the corresponding record. */
-void *lookup_entry_after_grid_match(SceneObjectSet *dispatch_context, s32 unused, s32 dispatch_arg)
+/* With a healing herb held, call plt_carry_item_del_ext and set F_sbs16_pad07. Return the matched response once set,
+ * else the unmatched. */
+void *select_hospital_response_by_healing_herb(SceneObjectSet *dispatch_context, s32 unused, s32 dispatch_arg)
 {
     TownServiceTable *callback_table;
     void *response;
@@ -21,11 +22,11 @@ void *lookup_entry_after_grid_match(SceneObjectSet *dispatch_context, s32 unused
         callback_table = town_scene_root->services;
         callback_table->plt_carry_item_del_ext(0);
         set_script_flag_bit(F_sbs16_pad07);
-        response = apply_entry_position(&hospital_grid_matched_response_entries, scene_request_context, dispatch_context, dispatch_arg);
+        response = update_entry_flags_and_get_response(&hospital_grid_matched_response_entries, hospital_position_required_flags, dispatch_context, dispatch_arg);
     } else if (get_script_flag_mask(F_sbs16_pad07) == 0) {
-        response = apply_entry_position(&hospital_grid_unmatched_response_entries, scene_request_context, dispatch_context, dispatch_arg);
+        response = update_entry_flags_and_get_response(&hospital_grid_unmatched_response_entries, hospital_position_required_flags, dispatch_context, dispatch_arg);
     } else {
-        response = apply_entry_position(&hospital_grid_matched_response_entries, scene_request_context, dispatch_context, dispatch_arg);
+        response = update_entry_flags_and_get_response(&hospital_grid_matched_response_entries, hospital_position_required_flags, dispatch_context, dispatch_arg);
     }
     return response;
 }

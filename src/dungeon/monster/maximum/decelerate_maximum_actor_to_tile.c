@@ -14,7 +14,7 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates directional movement, then returns the actor to its tile position. */
-void decelerate_maximum_actor_to_tile(ActorRecord *body, ObjectPosition *motion,
+void update_maximum_recoil(ActorRecord *body, ObjectPosition *motion,
                    SpriteFrameState *sprite, ActorRecord *actor) {
     s16 timer;
     s32 direction;
@@ -22,21 +22,21 @@ void decelerate_maximum_actor_to_tile(ActorRecord *body, ObjectPosition *motion,
     s32 move_ticks;
 
     timer = (u16)body->action_timer - 1;
-    direction = FACING_DIRECTION(actor->movement_facing);
+    direction = FACING_DIRECTION(actor->creature.movement_facing);
     state = body->action_phase;
     body->action_timer = timer;
 
     switch (state) {
     case ACTOR_RECOIL_DELAY_HIT:
-        apply_clamped_actor_value_delta(actor);
+        apply_actor_hp_delta(actor);
         body->action_timer = 2;
         body->action_phase++;
-        if (actor->hp == 0) {
+        if (actor->creature.hp == 0) {
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             body->action_timer = 0;
-            begin_actor_display_action(body, motion, sprite, maximum_frame_set_3);
+            begin_actor_defeat_with_frames(body, motion, sprite, maximum_defeat_direction_frames);
             return;
         }
         if ((sprite->flags & SPRITE_OFFSCREEN) != 0) {
@@ -51,7 +51,7 @@ void decelerate_maximum_actor_to_tile(ActorRecord *body, ObjectPosition *motion,
         motion->velocity_x.v = dir_step_x[direction] << 18;
         motion->velocity_y.v = dir_step_y[direction] << 18;
         move_ticks = 5;
-        if ((actor->flags1C & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY)) != 0) {
+        if ((actor->creature.state_flags & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY)) != 0) {
             move_ticks = 8;
         }
         body->action_timer = move_ticks;
@@ -65,9 +65,9 @@ void decelerate_maximum_actor_to_tile(ActorRecord *body, ObjectPosition *motion,
         if (body->action_timer != 0) {
             return;
         }
-        if (actor->hp == 0) {
+        if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, maximum_frame_set_3);
+            begin_actor_defeat_with_frames(body, motion, sprite, maximum_defeat_direction_frames);
             return;
         }
         body->action_timer = 4;
@@ -93,7 +93,7 @@ void decelerate_maximum_actor_to_tile(ActorRecord *body, ObjectPosition *motion,
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
-            g_dungeon_status.pending_display_owner = (s32)g_dungeon_status.pending_display_owner & ~DISPLAY_OWNER_BUSY;
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
         }
         body->action_callback.handler = dispatch_monster_actions_without_special;
         break;

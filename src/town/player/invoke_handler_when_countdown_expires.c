@@ -10,7 +10,8 @@
 #include "town/player/position.h"
 
 
-/* Decrements the state countdown and invokes its handler when it expires. */
+/* Counts down a player action: selects the expiry frames while the timer is 0 and calls init_actor_action_state when
+ * it runs out. */
 void invoke_handler_when_countdown_expires(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     resolve_collision_axis_order((position));
     if (player->timer == 0) {

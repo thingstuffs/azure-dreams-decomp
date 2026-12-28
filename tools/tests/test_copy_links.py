@@ -269,21 +269,73 @@ class Stated(Fixture):
                    image("bank_fb3000", "0xFB3000", "0x80170800", [twin]))
         self.refuses("names 2 placed homes", {"func_80173E64": self.LINKS["func_80F8A664"]})
 
-    def test_another_home_with_the_same_words_refuses(self):
-        twin = dict(HOME, row="dungeon/func_80F96664", home="dungeon/func_80F96664", foff="0xFB6664",
-                    vma="0x80173E64", tu="src/dungeon/other.c")
-        self.write(image("bank_fa7000", "0xFA7000", "0x80170800", [HOME]),
-                   image("bank_fad000", "0xFAD000", "0x8016A800", [COPY]),
-                   image("bank_fb3000", "0xFB3000", "0x80170800", [twin]))
+    def two_homes(self, home, other, copy, *entries, copy_of=HOME):
+        """HOME in one bank, a second home at 0xFB6664 in another, the copy in a third; ENTRIES: (foff, home row or None, words)."""
+        twin = dict(HOME, row="dungeon/func_80F96664", home="dungeon/func_80F96664", foff="0xFB6664", tu="src/dungeon/other.c")
+        rows = {"dungeon/func_80F8A664": HOME["tu"], twin["row"]: twin["tu"]}
+        banks = {0xFA7000: [HOME], 0xFAD000: [dict(COPY, home=copy_of["row"], tu=copy_of["tu"]) if copy_of is HOME else
+                                              dict(COPY, home=twin["row"], tu=twin["tu"])], 0xFB3000: [twin]}
+        vma = {0xFA7000: 0x80170800, 0xFAD000: 0x8016A800, 0xFB3000: 0x80170800}
+        self.disc(home, copy)
         with (self.root / "work/disc/containers/DUNGEON_DUNGEON.BIN").open("r+b") as f:
-            f.seek(0xFB6664)
-            f.write(struct.pack("<14I", *self.BODY))
-            f.flush()
-            self.refuses("words of other homes too: src/dungeon/other.c")
-            f.seek(0xFB6664)
-            f.write(struct.pack("<I", 0x3C038001))
-            f.flush()
+            for foff, words in [(0xFB6664, other), *((e[0], e[2]) for e in entries)]:
+                f.seek(foff)
+                f.write(struct.pack("<%dI" % len(words), *words))
+        for foff, owner, words in entries:
+            if owner is not None:
+                bank = max(b for b in banks if b <= foff)
+                row = "dungeon/func_%08X" % (0x7FFE0000 + foff)
+                rows.setdefault(row, "src/dungeon/callee_%X.c" % foff)
+                owner = owner or row
+                banks[bank].append(dict(row=row, home=owner, tu=rows[owner], foff="0x%X" % foff,
+                                        vma="0x%X" % (vma[bank] + foff - bank), size=4 * len(words)))
+        self.write(*(image("bank_%x" % b, "0x%X" % b, "0x%X" % vma[b], sorted(e, key=lambda x: int(x["foff"], 16)))
+                     for b, e in banks.items()))
+
+    @staticmethod
+    def calling(address):
+        return [0x0C000000 | (address & 0x0FFFFFFF) >> 2, 0, 0x27BDFFE8] + [0] * 11
+
+    ONE, TWO = [0x24020001, 0x03E00008, 0, 0], [0x24020002, 0x03E00008, 0, 0]          # li v0,1 (li v0,2); jr ra
+    OTHER = {"func_80F96664": {"copy": "func_8016DE64", "source": "src/dungeon/other.c", "foff": "0xFB0664"}}
+
+    def test_what_the_copy_calls_tells_two_homes_with_the_same_words_apart(self):
+        """HOME calls the routine at 0xFA8000 and the other home the one at 0xFB4000; the copy calls a placement of one of them."""
+        first, second = "dungeon/func_%08X" % (0x7FFE0000 + 0xFA8000), "dungeon/func_%08X" % (0x7FFE0000 + 0xFB4000)
+        words = self.calling(0x80171800), self.calling(0x80171800), self.calling(0x8016B800)
+        for called, body, right, wrong, of in ((first, self.ONE, self.LINKS, self.OTHER, HOME), (second, self.TWO, self.OTHER, self.LINKS, None)):
+            callees = (0xFA8000, "", self.ONE), (0xFB4000, "", self.TWO), (0xFAE000, called, body)
+            with self.subTest(called=called):
+                self.two_homes(*words, *callees, copy_of=of or dict(row="", tu=""))
+                self.assertEqual(self.renames(right), {next(iter(right)): "func_8016DE64"})
+                self.refuses("holds dungeon/", wrong)                         # the link list and the record have to agree
+                self.two_homes(*words, *callees, copy_of=dict(row="", tu="") if of else HOME)      # both name the wrong home
+                self.refuses("do not single out the one named.*reaches 0x8016B800 there", wrong)
+
+    def test_a_called_routine_that_no_list_has_is_told_by_its_words(self):
+        first = "dungeon/func_%08X" % (0x7FFE0000 + 0xFA8000)
+        words = self.calling(0x80171800), self.calling(0x80171800), self.calling(0x8016B800)
+        self.two_homes(*words, (0xFA8000, "", self.ONE), (0xFB4000, None, self.TWO), (0xFAE000, first, self.ONE))
         self.assertEqual(self.renames(), {"func_80F8A664": "func_8016DE64"})
+        self.two_homes(*words, (0xFA8000, "", self.ONE), (0xFB4000, None, self.ONE), (0xFAE000, first, self.ONE))
+        self.refuses("other.c dungeon/func_80F96664 open word 0: nothing says")
+
+    def test_two_homes_that_reach_the_same_or_neither_refuse(self):
+        same = self.calling(0x80012340)                                       # the main program: the same routine for all
+        self.two_homes(same, same, same)
+        self.refuses("agrees; src/dungeon/other.c dungeon/func_80F96664 agrees")
+        self.two_homes(same, same, self.calling(0x80012380))
+        self.refuses("differs word 0 .*other.c dungeon/func_80F96664 differs word 0")
+        self.two_homes(same, self.calling(0x80012380), same)
+        self.assertEqual(self.renames(), {"func_80F8A664": "func_8016DE64"})
+        self.two_homes(same, same[:2] + [0x27BDFFE0] + same[3:], self.calling(0x80012380))     # one home has the words: they decide, as before
+        self.assertEqual(self.renames(), {"func_80F8A664": "func_8016DE64"})
+
+    def test_data_that_no_list_names_does_not_decide(self):
+        """The same words with a table of each bank: nothing says whose table it is."""
+        load = lambda a: [0x3C020000 | (a + 0x8000) >> 16, 0x8C420000 | a & 0xFFFF] + [0] * 12
+        self.two_homes(load(0x80173000), load(0x80173100), load(0x8016D000))
+        self.refuses("open word 1: nothing says whether 0x8016D000 there is 0x80173000 at home")
 
     def test_a_copy_in_another_load_refuses(self):
         self.caller(0x80100000)

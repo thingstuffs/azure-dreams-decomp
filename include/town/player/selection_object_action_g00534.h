@@ -22,16 +22,15 @@ typedef struct {
 #include "town/player/action_initializers.h"
 #include "town/shop.h"
 extern s32 count_live_item_links(void);
-extern u8 item_suffix_strings_ball_fruit_seed[];
-extern u8 item_suffix_strings_herb[];
+extern u8 town_drop_place_rejected_message[];
+extern u8 town_drop_item_limit_message[];
 extern u8 town_drop_monster_rejected_message[];
 extern u8 town_monster_entries_full_message[];
 extern u8 town_special_range_item_rejected_message[];
 #include "town/menu/indexed_effect_vectors_g00583.h"
 
-/* Functions defined in this file. */
-s32 is_town_state_pair_accepted(void);
+s32 is_item_drop_refused_on_map(void);
 #include "town/player.h"
-void create_selected_town_object(void);
+void check_and_carry_selected_item(void);
 
 #endif

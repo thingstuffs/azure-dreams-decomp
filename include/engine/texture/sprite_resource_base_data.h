@@ -2,8 +2,9 @@
 #define ENGINE_TEXTURE_SPRITE_RESOURCE_BASE_DATA_H
 
 #include "common.h"
+#include "engine/texture/sprite_part_list.h"
 
-/* Base pointer for the registered sprite resource storage. */
-extern u8 *sprite_resource_base;
+/* Where the next sprite sheet is read to. */
+extern SpriteSheetImage *sprite_resource_image_buffer;
 
 #endif

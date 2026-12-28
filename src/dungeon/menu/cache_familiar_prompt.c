@@ -10,7 +10,7 @@
 #include "shared/item_ids.h"
 #include "slus.h"
 
-static const u8 cached_action_draw_order[] __attribute__((aligned(4))) = {
+static const u8 cached_familiar_prompt_open_draw_order[] __attribute__((aligned(4))) = {
     1, 0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
     15, 16, 17, 18, 2, 19, 20, 21, 22, 23, 24, 26, 25, 27,
 };
@@ -18,9 +18,9 @@ static const u8 cached_familiar_prompt_draw_order[] __attribute__((aligned(4))) 
     1, 0, 21, 22, 23, 24, 26, 25, 27,
 };
 
-ItemMenuPart *link_cached_action_parts(ItemMenuPart **parts)
+ItemMenuPart *link_open_familiar_prompt_parts(ItemMenuPart **parts)
 {
-    return build_reverse_indexed_chain(parts, cached_action_draw_order, 27);
+    return build_reverse_indexed_chain(parts, cached_familiar_prompt_open_draw_order, 27);
 }
 
 ItemMenuPart *link_familiar_prompt_parts(ItemMenuPart **parts)
@@ -98,7 +98,7 @@ ObjectNodeHeader *create_cached_familiar_prompt_flow(ObjectNodeHeader *owner, s3
     do {
         while (*entries != 0) {
             if ((*entries)->kind == ITEM_KIND_FAMILIAR) {
-                actor = resolve_item_record_slot_value(*entries);
+                actor = get_familiar_item_actor(*entries);
                 break;
             }
             entries++;
@@ -143,14 +143,14 @@ void start_familiar_prompt_close(CachedFamiliarPromptFlow *flow)
 
 void schedule_familiar_prompt_close(ObjectNodeHeader *node)
 {
-    set_dungeon_menu_flag_if_idle();
+    set_menu_display_flag_unless_switched_off();
     node->update_callback = start_familiar_prompt_close;
 }
 
 /* Close the prompt and release its selection owner on the next update. */
 void schedule_familiar_prompt_cleanup(ObjectNodeHeader *node)
 {
-    set_dungeon_menu_flag_if_idle();
+    set_menu_display_flag_unless_switched_off();
     node->update_callback = finish_familiar_prompt_close;
 }
 
@@ -254,7 +254,7 @@ void configure_familiar_prompt_links(CachedFamiliarPrompt *prompt, ItemMenuDispl
     links->display->x = x.coordinate;
     links->display->y = y.coordinate;
     links->display->depth = 512;
-    links->display->mode = 4;
+    links->display->order = 4;
 }
 
 void setup_familiar_prompt(CachedFamiliarPrompt *prompt, ObjectNodeHeader *owner,

@@ -14,7 +14,7 @@ void init_message_window(ScriptController *controller, u8 mode) {
     window->width = 0xFC;
     window->x_offset = 0;
     window->scroll_offset = 0;
-    window->cursor = message_window_state_data;
+    window->cursor = message_window_default_script;
     window->row = 0;
     window->column = 0;
     window->text_advance_mode = 0;
@@ -23,6 +23,6 @@ void init_message_window(ScriptController *controller, u8 mode) {
     window->text_speed = text_speed;
     window->returns.next = window->returns.addresses;
     window->message_handler = update_message_window;
-    controller->mode = mode;
-    update_text_row_scale(controller, mode);
+    controller->window_mode = mode;
+    set_message_row_count_and_height(controller, mode);
 }

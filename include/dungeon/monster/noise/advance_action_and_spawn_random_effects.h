@@ -22,7 +22,7 @@
 #include "dungeon/monster/noise/attack_particle.h"
 
 #include "modules/dungeon_ovl_7f43f800_p01.h"
-extern u8 noise_frame_set_1[];
+extern u8 noise_attack_direction_frames[];
 extern u8 noise_particle_frames;
-void advance_action_and_spawn_random_effects(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_noise_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 #endif

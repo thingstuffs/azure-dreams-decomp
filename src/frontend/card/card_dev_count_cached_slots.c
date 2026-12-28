@@ -1,7 +1,7 @@
 #include "common.h"
 #include "frontend/card.h"
 
-/* Count nonzero heads in the five 0x80-byte slots. */
+/* Return how many of the five cached card slot headers are marked occupied. */
 s32 card_dev_count_cached_slots(void) {
     s32 count;
     s32 index;

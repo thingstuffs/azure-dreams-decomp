@@ -9,13 +9,8 @@
 #include "engine/graphics/sprite_packet.h"
 
 
-extern void PushMatrix(void);
 #include "sdk/libgte_matrix.h"
-extern void TransMatrix(void *m, void *v, s32 z);
-extern void RotMatrix(void *r, void *m);
-extern struct MATRIX *ScaleMatrix(void *m, void *v);
-extern void SetRotMatrix(void *m);
-extern void SetTransMatrix(void *m);
+#include "sdk/libgte.h"
 
 /* Transform sprite parts into textured quads and add them to the ordering table. */
 void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
@@ -31,8 +26,6 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
     u16 flags;
     u16 sprite_x;
     s32 origin_x;
-    u8 uv_start;
-    u8 uv_size;
 
     context = g_game_work.draw_buffer;
     scratch = SPRITE_SCRATCH;
@@ -58,8 +51,8 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
     sprite_x = sprite->offset_x;
     scratch->translation.vx = origin_x + sprite_x;
     scratch->translation.vy = scratch->position.vy + sprite->offset_y;
-    TransMatrix(&scratch->matrix_50, &scratch->translation, sprite_x);
-    RotMatrix(&sprite->angle_x, &scratch->matrix_50);
+    TransMatrix(&scratch->matrix_50, &scratch->translation);
+    RotMatrix((SVECTOR *)&sprite->angle_x, &scratch->matrix_50);
     ScaleMatrix(&scratch->matrix_50, &scratch->input);
     SetRotMatrix(&scratch->matrix_50);
     SetTransMatrix(&scratch->matrix_50);
@@ -68,20 +61,16 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
         if (!(parts->flags & SPRITE_PART_CALLBACK)) {
             u8 prim_code;
             s16 flipped_offset;
-            uv_start = parts->data.texture.u0;
-            scratch->uv_u_start = uv_start;
-            uv_size = parts->data.texture.width;
-            scratch->uv_u_extent = uv_size;
-            if (uv_start + uv_size >= 0x100) {
-                scratch->uv_u_extent = uv_size - 1;
+            scratch->uv_u_start = parts->data.texture.u0;
+            scratch->uv_u_extent = parts->data.texture.width;
+            if (scratch->uv_u_start + scratch->uv_u_extent >= 0x100) {
+                scratch->uv_u_extent--;
             }
 
-            uv_start = parts->data.texture.v0;
-            scratch->uv_v_start = uv_start;
-            uv_size = parts->data.texture.height;
-            scratch->uv_v_extent = uv_size;
-            if (uv_start + uv_size >= 0x100) {
-                scratch->uv_v_extent = uv_size - 1;
+            scratch->uv_v_start = parts->data.texture.v0;
+            scratch->uv_v_extent = parts->data.texture.height;
+            if (scratch->uv_v_start + scratch->uv_v_extent >= 0x100) {
+                scratch->uv_v_extent--;
             }
 
             if ((parts->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_X) {
@@ -114,19 +103,19 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
 
             gte_ldv0(&scratch->vertices[0]);
             gte_rtv0tr();
-            gte_stsv(&prim->x0);
+            gte_stsv(&prim->xy0.parts.x);
 
             gte_ldv0(&scratch->vertices[1]);
             gte_rtv0tr();
-            gte_stsv(&prim->x1);
+            gte_stsv(&prim->xy1.parts.x);
 
             gte_ldv0(&scratch->vertices[2]);
             gte_rtv0tr();
-            gte_stsv(&prim->x2);
+            gte_stsv(&prim->xy2.parts.x);
 
             gte_ldv0(&scratch->vertices[3]);
             gte_rtv0tr();
-            gte_stsv(&prim->x3);
+            gte_stsv(&prim->xy3.parts.x);
 
             prim->tag.len = GPU_POLY_FT4_LENGTH;
             sprite->flags &= ~SPRITE_OFFSCREEN;
@@ -161,12 +150,12 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
                 prim->tex3.bytes.v = edge_v + 0xFF;
                 prim->tex2.bytes.v = edge_v;
             }
-            if (prim->x0 > prim->x3) {
+            if (prim->xy0.parts.x > prim->xy3.parts.x) {
                 u8 edge_u = prim->tex3.bytes.u;
                 prim->tex3.bytes.u = edge_u + 0xFF;
                 prim->tex1.bytes.u = edge_u;
             }
-            if (prim->y0 > prim->y3) {
+            if (prim->xy0.parts.y > prim->xy3.parts.y) {
                 u8 edge_v = prim->tex3.bytes.v;
                 prim->tex3.bytes.v = edge_v + 0xFF;
                 prim->tex2.bytes.v = edge_v;

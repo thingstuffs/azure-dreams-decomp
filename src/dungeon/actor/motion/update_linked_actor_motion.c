@@ -6,7 +6,8 @@
 #include "dungeon/player/object.h"
 #include "shared/actor_status_flags.h"
 
-/* Follows the linked position until the countdown expires, then resets and marks completion. */
+/* Moves the actor along with its target until the timer ends or it is off screen, then stops it on its tile. Returns
+ * 1 when done. */
 s32 update_linked_actor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ObjectPosition *linked_transform;
 
@@ -14,7 +15,7 @@ s32 update_linked_actor_motion(ActorRecord *body, ObjectPosition *position, Spri
         body->action_timer = 0;
     }
     if (body->action_timer != 0) {
-        linked_transform = NODE_HEADER(actor->target)->position;
+        linked_transform = NODE_HEADER(actor->creature.target)->position;
         position->velocity_x.v = linked_transform->velocity_x.v;
         position->velocity_y.v = linked_transform->velocity_y.v;
     }
@@ -25,7 +26,7 @@ s32 update_linked_actor_motion(ActorRecord *body, ObjectPosition *position, Spri
     position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
     set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
     body->action_state_flags &= ~ACTION_NO_GRAVITY;
-    actor->flags1C |= ACTOR_REFRESH_GROUND;
+    actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
     g_dungeon_status.activity_counts.parts.pending_action_count -= 1;
     return 1;
 }

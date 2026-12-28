@@ -5,10 +5,10 @@
 
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
-/* Decrement the countdown and call apply_object_setup_and_update when it reaches zero. */
+/* Decrement the countdown and call reset_person_animation_and_script_handler when it reaches zero. */
 void advance_entity_countdown(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     object->timer--;
     if (object->timer <= 0) {
-        apply_object_setup_and_update(object, position, sprite);
+        reset_person_animation_and_script_handler(object, position, sprite);
     }
 }

@@ -12,7 +12,7 @@
  * Appends the entity name and expanded dungeon_pulunpa_collar_jack_attack_message message to an unused text buffer, terminates it,
  * and displays it with fullwidth adjustment.
  */
-void display_actor_message(ActorRecord *body) {
+void show_collar_jack_attack_message(ActorRecord *body) {
     void *original_value;
     void *current_value;
     void *adjusted_value;

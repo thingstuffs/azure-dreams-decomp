@@ -9,6 +9,7 @@
 #include "slus.h"
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
+#include "slus/jtbl_80052144.h"
 
 /* SineMotionBody.state. */
 enum SineMotionPhase {
@@ -21,6 +22,16 @@ enum SineMotionPhase {
     SINE_MOTION_SWING_BACK = 6, /* then REST again */
     SINE_MOTION_LEAVE = 7,
 };
+
+/* Mark the sine motion node's body when the node's callback is update_sine_motion_effect. */
+void trigger_sine_motion_effect(ObjectNodeHeader *node)
+{
+    if (node->update_callback == update_sine_motion_effect) {
+        SineMotionBody *effect = NODE_BODY(node);
+
+        effect->trigger = 1;
+    }
+}
 
 /* Advances a triggered sprite through curved and oscillating motion, then detaches it from its parent. */
 void update_sine_motion_effect(

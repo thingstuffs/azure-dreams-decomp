@@ -9,7 +9,7 @@
 #include "town/scene/event/map_change_data.h"
 
 /* Starts the current theater entry's countdown and requests the map change. */
-void set_sbs11_pad37_and_entry_state(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
+void start_sbs11_pad37_countdown_and_change_map(void) {
     set_script_flag_bit(F_sbs11_pad37);
     town_scene_root->event_data[town_scene_root->entry_index].status.countdown = 2;
     town_scene_root->services->change_map(&theater_map_change_input);

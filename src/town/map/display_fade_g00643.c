@@ -87,7 +87,7 @@ void decay_timed_display_object(TimedDisplayDecayBody *body)
 }
 
 /* Builds two display entries and initializes a display object. */
-void create_two_text_display_entries(const char *text, s32 position_offset)
+void create_fading_text_banner(const char *text, s32 position_offset)
 {
     TownBannerPositions layout = { { 233, 184 }, { 160, 48 } };
     ObjectNodeHeader *display_obj;
@@ -96,7 +96,7 @@ void create_two_text_display_entries(const char *text, s32 position_offset)
     noop_display_setup_hook();
     layout.text.x += (position_offset << 16) >> 14;
     create_positioned_callback_object(&layout.text, fade_timed_color_object,
-                  decode_fullwidth_text(banner_decoded_glyph_buffer, text, 0));
+                  &decode_fullwidth_text(banner_decoded_glyph_buffer, text, 0)->part);
     create_positioned_callback_object(&layout.sprite, fade_timed_color_object, banner_sprite_commands);
 
     display_obj = allocate_flagged_object_node(NODE_PLAIN_SPRITE);

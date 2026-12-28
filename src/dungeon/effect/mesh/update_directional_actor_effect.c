@@ -60,7 +60,7 @@ void update_thunder_blade_spell(TargetTintWork *state_data)
     switch (phase) {
     case TARGET_TINT_BEGIN:
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = player_trail_sprite_commands;
-        create_linked_effect_controller(NODE_HEADER(state_data->spell.caster), state_data->spell.context);
+        create_delayed_arc_trail(NODE_HEADER(state_data->spell.caster), state_data->spell.context);
         state_data->spell.phase++;
     /* fallthrough */
     case TARGET_TINT_WAIT_RELEASE:
@@ -78,7 +78,7 @@ void update_thunder_blade_spell(TargetTintWork *state_data)
             play_sound_if_enabled(AUDIO_RESUME_CD);
         }
         primary_actor_record->tail.player.attack_spell_id = state_data->spell.spell_id;
-        state_data->facing = primary_actor_record->facing;
+        state_data->facing = primary_actor_record->creature.facing;
         state_data->spell.phase++;
         break;
 
@@ -92,12 +92,12 @@ void update_thunder_blade_spell(TargetTintWork *state_data)
         break;
 
     case TARGET_TINT_TINT_TARGET:
-        entry = primary_actor_record->target;
+        entry = primary_actor_record->creature.target;
         if (entry != 0) {
-            s32 entry_flags = entry->flags1C | ACTOR_NO_STATUS_TINT;
+            s32 entry_flags = entry->creature.state_flags | ACTOR_NO_STATUS_TINT;
             u32 tint = 0;
 
-            entry->flags1C = entry_flags;
+            entry->creature.state_flags = entry_flags;
             child = NODE_HEADER(entry)->sprite;
             if ((effect_flags->frame_counter & 1) != 0) {
                 tint = 0x0080FF80;
@@ -110,13 +110,13 @@ void update_thunder_blade_spell(TargetTintWork *state_data)
                 break;
             }
         }
-        entry = primary_actor_record->target;
+        entry = primary_actor_record->creature.target;
         if (entry != 0) {
             u32 clear_effect_mask = ~ACTOR_NO_STATUS_TINT;
             u32 tint = COLOR_NEUTRAL;
 
             child = NODE_HEADER(entry)->sprite;
-            entry->flags1C &=
+            entry->creature.state_flags &=
                 clear_effect_mask;
             child->color.word = tint;
         }
@@ -124,7 +124,7 @@ void update_thunder_blade_spell(TargetTintWork *state_data)
         break;
 
     case TARGET_TINT_WAIT_PARTS:
-        if (child_effects_alive_count == 0) {
+        if (target_tint_part_updates == 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             g_dungeon_status.active_actor = 0;
             NODE_MARK_REMOVE(state_data);
@@ -137,9 +137,9 @@ void update_thunder_blade_spell(TargetTintWork *state_data)
         draw_params.words[0] = RECT_WORD(0x360, 0x100);
         draw_params.words[1] = RECT_WORD(0x20, 0x20);
         draw_textured_ellipse(parameters, &draw_params, 1, 0);
-        parameters->x0 += 0x10;
+        parameters->tex_u += 0x10;
     }
-    child_effects_alive_count = 0;
+    target_tint_part_updates = 0;
 }
 
 
@@ -165,13 +165,13 @@ void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition 
     SpritePartCommand *trail_commands;
     s32 arc_height;
     s32 flags_value;
-    child_effects_alive_count++;
+    target_tint_part_updates++;
 
     switch (self->state) {
     case 0:
         sprite = self->owner_node->sprite;
         if ((sprite->flags & SPRITE_OFFSCREEN) ||
-            resolve_record_orientation_or_fallback(sprite->source, sprite, &delta, 0)) {
+            get_sprite_attachment_offset(sprite->source, sprite, &delta, 0)) {
             position = self->owner_node->position;
             coords->x.w.i = position->x.w.i;
             coords->y.w.i = position->y.w.i;
@@ -221,8 +221,8 @@ loop_top:
         target[1] = position->y.v;
         target[2] = (self->ground_height - 0x50) << 16;
 
-        if (resolve_record_orientation_or_fallback(
-                actor_direction_sprites[VIEW_DIRECTION(primary_actor_record->facing)],
+        if (get_sprite_attachment_offset(
+                actor_direction_sprites[VIEW_DIRECTION(primary_actor_record->creature.facing)],
                 self->anchor->sprite, &delta, 0)) {
             target[0] += delta.vx << 16;
             target[1] += delta.vy << 16;
@@ -263,7 +263,7 @@ loop_top:
 
 
 /* Allocate a node and initialize its child with supplied values and shared source data. */
-void create_linked_effect_controller(ObjectNodeHeader *node_value, u16 *child_value)
+void create_delayed_arc_trail(ObjectNodeHeader *node_value, u16 *child_value)
 {
     ObjectNodeHeader *node;
     LinkedEffectControllerBody *child;
@@ -280,7 +280,7 @@ void create_linked_effect_controller(ObjectNodeHeader *node_value, u16 *child_va
         child->command = command;
         child->owner_node = node_value;
         child->anchor = &scene_object_list_anchor;
-        source_value = source->ground_height;
+        source_value = source->creature.ground_height;
         child->context = child_value;
         child->last_node = node;
         child->ground_height = source_value;

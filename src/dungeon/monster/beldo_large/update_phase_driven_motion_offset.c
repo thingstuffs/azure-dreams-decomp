@@ -4,9 +4,8 @@
 #include "sdk/libgte.h"
 #include "dungeon/data.h"
 
-/* Advances the phase-driven offset and writes the adjusted output value. */
-/* Updates Beldo's vertical bob from the current sprite table, with different phase speeds and amplitudes
- * by frame. */
+/* Updates the actor's vertical bob and height. The sprite's frame table sets the bob's speed, and frames 1 to 4 move
+ * it half as far. */
 void update_phase_driven_motion_offset(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *owner;
     void *command_table;
@@ -17,7 +16,7 @@ void update_phase_driven_motion_offset(ActorRecord *actor, ObjectPosition *posit
     s16 signed_count;
 
     command_table = sprite->frameTable;
-    if (command_table == &beldo_large_frame_set_8) {
+    if (command_table == &beldo_slow_bob_direction_frames) {
         if (sprite->frame_index == 0 && sprite->frame_ticks == 1) {
             actor->action_count = 0;
             actor->action_work.height = 0;
@@ -33,7 +32,7 @@ void update_phase_driven_motion_offset(ActorRecord *actor, ObjectPosition *posit
             phase = signed_count * 0xAA;
             actor->action_work.height += rsin(phase) << 6;
         }
-    } else if (command_table == &beldo_large_frame_set_14) {
+    } else if (command_table == &beldo_fast_bob_direction_frames) {
         if (sprite->frame_index == 0 && sprite->frame_ticks == 1) {
             actor->action_count = 0;
             actor->action_work.height = 0;
@@ -53,5 +52,5 @@ void update_phase_driven_motion_offset(ActorRecord *actor, ObjectPosition *posit
         }
     }
     owner = NODE_BODY(beldo_script_node);
-    position->z.w.i = (owner->ground_height + actor->height_offset.parts.high) - actor->action_work.parts.high;
+    position->z.w.i = (owner->creature.ground_height + actor->height_offset.parts.high) - actor->action_work.parts.high;
 }

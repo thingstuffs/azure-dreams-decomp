@@ -2,7 +2,7 @@
 #include "dungeon/monster/ghosh.h"
 
 
-/* Select a table entry, reset its counter, and mark the object state active. */
+/* Select one of Ghosh's encounter action scripts by index, start it from the beginning and mark a script as active. */
 void select_encounter_action_script(s32 table_index) {
     ActorRecord *state;
 

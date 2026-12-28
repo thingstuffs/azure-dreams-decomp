@@ -4,7 +4,7 @@
 #include "town/scene/flags.h"
 
 
-/* Updates flag 0x5C4 to reflect flag 0x5C3 and returns its state. */
+/* Copies the state of F_sbs11_pad32 into F_sbs11_pad33 and returns it. */
 s32 mirror_sbs11_pad32_flag(void) {
     if (get_script_flag_mask(F_sbs11_pad32) != 0) {
         set_script_flag_bit(F_sbs11_pad33);

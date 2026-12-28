@@ -4,6 +4,6 @@
 #include "common.h"
 
 struct CardDevSlotDetails;
-void select_memory_task_exit(struct CardDevSlotDetails *panel);
+void card_build_slot_or_empty_text(struct CardDevSlotDetails *panel);
 
 #endif

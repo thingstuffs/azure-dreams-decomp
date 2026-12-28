@@ -10,12 +10,12 @@
   "entries": [
     {
       "row": "dungeon/func_80F8D000",
-      "home": "dungeon/func_80F8D000",
-      "tu": "src/dungeon/monster/zu/spawn_zu_slot_f.c",
-      "foff": "0xfad080",
-      "vma": "0x8016a880",
+      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "home": "dungeon/func_80F87000",
+      "foff": "0xFAD080",
+      "vma": "0x8016A880",
       "size": 496,
-      "evidence": "spawn_zu_slot_f installs the Zu movement updater and turn callback from the same bank. The retail address pairs resolve to 0x8016AA70 and 0x8016B138."
+      "evidence": "placement: every monster is one program linked once for each slot; the words here equal those of the home or are moved by the distance of the slots"
     },
     {
       "row": "dungeon/func_80F8D270",

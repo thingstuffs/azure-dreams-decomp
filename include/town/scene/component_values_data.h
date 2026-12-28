@@ -4,6 +4,6 @@
 #include "common.h"
 
 /* Three word values used by the town scene entry callbacks. */
-extern s32 scene_first_component_values[3];
+extern s32 middle_spawn_offsets[3];
 
 #endif

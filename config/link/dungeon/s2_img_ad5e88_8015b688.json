@@ -9,17 +9,12 @@
   "entries": [
     {
       "row": "dungeon/func_80AB5E88",
-      "tu": "src/dungeon/actor/forward_actor_defeat_removal_second.c",
-      "home": "dungeon/func_809D1AC0",
+      "tu": "src/dungeon/actor/forward_actor_defeat_removal.c",
+      "home": "dungeon/func_8097DD68",
       "foff": "0xAD5E88",
       "vma": "0x8015B688",
       "size": 32,
-      "bindings": {
-        "0x800AD058": "0x800AD058",
-        "0x8016D2C0": "0x8015B688",
-        "0x801741D0": "0x801741D0"
-      },
-      "evidence": "fresh current-home native object, all relocation fields evaluated and exact retail bytes"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_809D1AC0 onto dungeon/func_8097DD68; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_80AB5F20",

@@ -2,7 +2,7 @@
 #include "town/shop.h"
 #include "shared/item_ids.h"
 
-/* Check whether the entry passes the type and flag filter. */
+/* Return whether a shop row shows a price: 0 for the pay button and for a meal with flag 8 set, else 1. */
 s32 check_shop_entry_type_and_flags(DungeonItemEntry *item) {
     u8 value;
 

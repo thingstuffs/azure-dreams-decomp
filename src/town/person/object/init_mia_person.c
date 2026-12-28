@@ -4,8 +4,6 @@
 #include "town/person.h"
 #include "town/person/object.h"
 
-   /* ((TownObjectRecord *)arg0)->unk_80 in init_mia_person */
-
 #include "town/data.h"
 #include "town/person/actor_data_references_g00663.h"
 

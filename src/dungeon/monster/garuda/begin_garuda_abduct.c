@@ -17,11 +17,10 @@
 #line 1 "a"
 /* Starts to abduct the actor ahead once no activity is pending, and shows the message that says so. */
 void begin_garuda_abduct(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *part, ActorRecord *actor) {
-    s32 original_value;
-    s32 current_value;
-    s32 adjusted_value;
+    u8 *text;
+    u8 *text_end;
 
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) &&
         (has_pending_dungeon_activity(actor) == 0)) {
         u8 *table = garuda_walk_direction_frames;
@@ -29,16 +28,15 @@ void begin_garuda_abduct(ActorRecord *body, ObjectPosition *unused_position, Spr
         body->action_id = GARUDA_STATE_ABDUCT;
         body->action_callback.handler = 0;
         body->action_phase = 0;
-        SELECT_VIEW_FRAMES(part, table, actor->facing);
-        actor->pending_turn_updates--;
+        SELECT_VIEW_FRAMES(part, table, actor->creature.facing);
+        actor->creature.pending_turn_updates--;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
-        adjusted_value = append_entity_display_text(actor, current_value = get_unused_text_buffer());
-        original_value = current_value;
-        current_value = adjusted_value;
+        text = text_end = get_unused_text_buffer();
+        text_end = append_entity_display_text(actor, text_end);
         clear_byte_and_advance(expand_text_control_codes(
             garuda_away_text,
             append_entity_display_text(body->tail.scratch.garuda.target,
-                expand_text_control_codes(garuda_took_text, current_value))));
-        display_text_with_fullwidth_adjustment(original_value);
+                expand_text_control_codes(garuda_took_text, text_end))));
+        display_text_with_fullwidth_adjustment(text);
     }
 }

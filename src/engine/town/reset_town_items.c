@@ -5,7 +5,7 @@
 
 /* Runs the three runtime routines in sequence. */
 void reset_town_items(void) {
-    reset_entry_flags();
-    clear_town_item_entries();
+    reset_story_mode_and_item_flags();
+    return_slotted_familiars_to_town();
     delete_all_town_items();
 }

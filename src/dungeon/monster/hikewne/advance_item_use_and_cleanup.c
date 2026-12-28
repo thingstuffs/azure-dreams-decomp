@@ -47,9 +47,9 @@ enum HikewneSpellPhase {
 /* Advance item use through effect activation, actor animation, and cleanup. */
 /* Starts a targeted spell, waits for loading, emits directional effects, and restores the actor after
  * either sequence. */
-void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+void update_hikewne_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    u8 *effect_slot;
+    ActorAbility *ability;
     s16 is_special;
     s32 effect_special;
     ActorRecord *target;
@@ -66,51 +66,51 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
     is_special = 0;
     switch (body->action_phase) {
     case HIKEWNE_SPELL_CAST:
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
                 is_special = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_3:
-                effect_slot = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
                 is_special = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_2:
-                effect_slot = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
                 is_special = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_1:
-                effect_slot = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                effect_slot = 0;
+                ability = 0;
                 break;
             }
         } else {
             s32 item_kind;
 
-            item_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
+            item_kind = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (item_kind) {
             case TURN_ACTION_ABILITY_3:
-                effect_slot = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_ABILITY_2:
-                effect_slot = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_ABILITY_1:
-                effect_slot = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                effect_slot = 0;
+                ability = 0;
                 break;
             }
         }
 
-        if (*effect_slot != 0) {
+        if (ability->id != 0) {
             s32 special_target;
 
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
@@ -118,20 +118,20 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
             special_target = is_special;
             if (special_target != 0) {
                 target = primary_actor_record;
-                actor->target = target;
+                actor->creature.target = target;
                 linked = NODE_HEADER(target)->sprite;
-                actor->target_tile_x = linked->tile_x;
-                actor->target_tile_y = linked->tile_y;
+                actor->creature.target_tile_x = linked->tile_x;
+                actor->creature.target_tile_y = linked->tile_y;
             } else {
                 u8 effect_id;
 
-                effect_id = *effect_slot;
-                if (spell_definitions[effect_id].kind == SPELL_AIM_TARGET) {
-                    target = actor->target;
+                effect_id = ability->id;
+                if (spell_definitions[effect_id].aim == SPELL_AIM_TARGET) {
+                    target = actor->creature.target;
                     if (target != 0) {
                         linked = NODE_HEADER(target)->sprite;
-                        actor->target_tile_x = linked->tile_x;
-                        actor->target_tile_y = linked->tile_y;
+                        actor->creature.target_tile_x = linked->tile_x;
+                        actor->creature.target_tile_y = linked->tile_y;
                     }
                 } else {
                     s32 dx;
@@ -139,23 +139,23 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
 
                     target = scan_actor_along_heading(
                         actor, sprite->tile_x, sprite->tile_y,
-                        actor->facing, SPELL_CAST_SCAN_TILES);
-                    actor->target = target;
-                    dx = abs(actor->target_tile_x);
-                    dy = abs(actor->target_tile_y);
-                    actor->target_tile_x = dx;
-                    actor->target_tile_y = dy;
+                        actor->creature.facing, SPELL_CAST_SCAN_TILES);
+                    actor->creature.target = target;
+                    dx = abs(actor->creature.target_tile_x);
+                    dy = abs(actor->creature.target_tile_y);
+                    actor->creature.target_tile_x = dx;
+                    actor->creature.target_tile_y = dy;
                 }
             }
 
             effect_special = is_special;
-            if (create_actor_spell_effect(actor, effect_slot, effect_special, &body->action_state_flags) == 0) {
+            if (create_actor_spell_effect(actor, ability, effect_special, &body->action_state_flags) == 0) {
                 return;
             }
             body->action_timer = 0;
             body->action_phase++;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            if (*effect_slot < 0x2E || *effect_slot > 0x30) {
+            if (ability->id < 0x2E || ability->id > 0x30) {
                 return;
             }
             if (effect_special == 1) {
@@ -170,10 +170,10 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         g_dungeon_status.active_actor = 0;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
-        actor->pending_turn_updates--;
+        actor->creature.pending_turn_updates--;
         body->action_callback.handler = update_hikewne_actor_behavior;
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case HIKEWNE_SPELL_WAIT_CD:
@@ -209,7 +209,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_timer = 0;
         body->action_phase++;
         play_sound_if_enabled(AUDIO_SPELL_CAST);
-        SELECT_VIEW_FRAMES(sprite, hikewne_item_use_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, hikewne_spell_swing_direction_frames, actor->creature.facing);
         return;
 
     case HIKEWNE_SPELL_SWING:
@@ -257,7 +257,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         }
         model = hikewne_direction_frames;
 
-        SELECT_VIEW_FRAMES(sprite, model, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, model, actor->creature.facing);
         body->action_count = 0;
         body->height_offset.parts.high = HOVER_HEIGHT;
         return;
@@ -269,9 +269,9 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->action_callback.handler = update_hikewne_actor_behavior;
         advance_status_timers(actor);
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->pending_turn_updates--;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.pending_turn_updates--;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;
 
@@ -306,7 +306,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_timer = 0;
         body->action_phase++;
         play_sound_if_enabled(AUDIO_SPELL_CAST);
-        SELECT_VIEW_FRAMES(sprite, hikewne_item_use_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, hikewne_spell_swing_direction_frames, actor->creature.facing);
         return;
 
     case HIKEWNE_SPELL_ALONE_SWING:
@@ -345,7 +345,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_timer = 0;
         body->action_phase++;
 
-        SELECT_VIEW_FRAMES(sprite, hikewne_frame_set_17, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, hikewne_solo_spell_recovery_direction_frames, actor->creature.facing);
         return;
 
     case HIKEWNE_SPELL_ALONE_REST:

@@ -3,7 +3,8 @@
 #include "engine/resource.h"
 #include "engine/effect.h"
 
-/* Prepare the state when needed, set the manager callback, and process the state. */
+/* Starts fade_manager_step_black, which darkens the fade sprite and shrinks it away; a sprite still in neutral color
+ * is first set to additive blending. */
 void begin_fade_to_black(void) {
     FadeManagerBody *manager = &fade_manager_state;
     SpriteFrameState *state = NODE_HEADER(manager)->sprite;

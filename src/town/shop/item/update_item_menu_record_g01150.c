@@ -7,10 +7,10 @@
 #include "shared/game_state.h"
 #include "engine/effect.h"
 
-/* Run the record update sequence and process its stored value. */
+/* Refill the item menu's icons, page indicators, current page and page parts, after a sort or a page change. */
 void refresh_item_menu_page(ItemMenuObject *menu) {
-    populate_item_menu_lower_entries(menu);
-    update_item_menu_page_bounds(menu);
+    populate_item_menu_icons(menu);
+    update_item_menu_page_indicators(menu);
     populate_current_item_menu_page(menu);
     populate_item_menu_page_entries(menu->parts, menu);
     item_menu_no_op(menu->parts, menu);
@@ -87,7 +87,7 @@ void update_item_menu_selection(ItemMenuObject *obj)
         sort_entries_by_category(GAME_STATE->item_list);
         refresh_item_menu_page(obj);
         action_inner = obj->menu;
-        get_item_name(action_inner->entries[action_inner->position]);
+        submit_item_description(action_inner->entries[action_inner->position]);
         return;
     }
 
@@ -134,9 +134,9 @@ void update_item_menu_selection(ItemMenuObject *obj)
     SD_Call(AUDIO_CURSOR_MOVE);
     obj->menu->position = next_position;
     next_band = obj->menu->position / 10;
-    set_item_menu_entry_coordinates(obj);
+    position_item_menu_cursors(obj);
     refreshed_inner = obj->menu;
-    get_item_name(refreshed_inner->entries[refreshed_inner->position]);
+    submit_item_description(refreshed_inner->entries[refreshed_inner->position]);
     if (next_band == obj->menu->page) {
         return;
     }
@@ -159,7 +159,7 @@ void update_item_menu_frame(ItemMenuObject *entity) {
 
 /* Ramp the display block open over five steps, then install the steady-state update callback. */
 void advance_item_menu_open_ramp(ItemMenuObject *object) {
-    object->links.display->ramp = (object->open_step << 0xC) / 5;
+    object->links.display->scale_y = (object->open_step << 0xC) / 5;
     object->open_step++;
     if (object->open_step < 6) {
     } else {

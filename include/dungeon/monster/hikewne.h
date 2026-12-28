@@ -21,7 +21,6 @@ void update_hovering_monster_recall(ActorRecord *body, ObjectPosition *position,
 
 
 
-void update_entity_behavior_movement_and_height(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 
 void walk_hovering_monster_to_tile(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *source, ActorRecord *target);
@@ -34,17 +33,16 @@ void begin_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
 s16 resolve_monster_turn_choice(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
 s16 try_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
 
-void advance_hikewne_attack_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
+void update_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
 
-extern u8 hikewne_item_use_direction_frames[];
-extern u8 hikewne_motion_frame_set[];
+extern u8 hikewne_spell_swing_direction_frames[];
+extern u8 hikewne_defeat_direction_frames[];
 extern u8 hikewne_sleep_transition_direction_frames[];
 
 extern ActorActionHandler hikewne_behavior_handlers[];
-extern ActorActionHandler hikewne_slot_f_behavior_handlers[];
 
 void create_tracking_fade_sprite(ActorRecord *unused_body, ObjectPosition *source_pos, SpriteFrameState *sprite_template, ActorRecord *actor);
-void update_directional_sprite_state_and_signals(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_hikewne_parent_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct ActorRecord;
 struct ObjectPosition;
@@ -52,10 +50,8 @@ struct SpriteFrameState;
 
 /* Linked copies of choose_hovering_monster_move. */
 void func_80171854(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-void func_8015F854(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 /* Linked copies of resolve_monster_turn_choice. */
-s16 func_8016066C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, s32);
 s16 func_80173EAC(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, s32);
 
 /* ActorRecord.action_phase of ACTOR_STATE_ASLEEP in update_sleeping_hovering_monster_with_landing, which Hikewne and

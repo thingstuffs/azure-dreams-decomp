@@ -7,7 +7,7 @@
 
 
 /* Copy global state into the object and values, then conditionally call set_person_velocity_from_angle. */
-void update_person_global_state(TownObjectRecord *object, TownObjectRecord *same_object, ObjectPosition *position) {
+void restore_person_heading_and_position(TownObjectRecord *object, TownObjectRecord *same_object, ObjectPosition *position) {
     u16 saved_value = town_saved_motion_heading;
     Fixed1616 *saved_values = town_saved_motion_pointer;
 
@@ -18,7 +18,7 @@ void update_person_global_state(TownObjectRecord *object, TownObjectRecord *same
         position->z.v = saved_values[2].v;
     }
 
-    if (scene_object_payload_alias.action_callback != update_input_motion_and_action) {
+    if (town_player_record.action_callback != update_player_with_orbit_effect_input) {
         set_person_velocity_from_angle(object, same_object, position);
     }
 }

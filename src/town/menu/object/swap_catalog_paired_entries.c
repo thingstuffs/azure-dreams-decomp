@@ -37,5 +37,5 @@ void swap_catalog_paired_entries(CatalogDisplay *display) {
     left_value->x = right_value->x;
     catalog_display_node_slots[22]->position->x = saved_x;
     display->active_detail_slot ^= 1;
-    select_paired_value_tables(display);
+    select_active_and_alternate_catalog_values(display);
 }

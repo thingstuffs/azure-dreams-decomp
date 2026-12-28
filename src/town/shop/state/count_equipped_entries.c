@@ -4,8 +4,8 @@
 
 #include "shared/dungeon_item_entries.h"
 
-/* Count entries with flag 0x20, excluding IDs 0x17 and 0x18. */
-s32 count_equipped_entries(DungeonItemEntry *entries) {
+/* Counts the list's entries selected in the shop, leaving out buildings and furniture. */
+s32 count_selected_inventory_items(DungeonItemEntry *entries) {
     s32 count;
     DungeonItemEntry *entry;
     u8 entry_id;

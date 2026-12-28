@@ -14,57 +14,49 @@
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "dungeon/actor/status.h"
-
-
-
-
 #include "dungeon/monster/stealth.h"
-
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Spawn this overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select, then finish through the mode branch that either zeroes or arms the actor's 0xA6 state. */
-/* Creates Stealth with frames at stealth_frame_set; a random display variant changes sprite flags and unlinks the
- * node. */
-ActorRecord *spawn_stealth_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+/* Creates Stealth with frames at stealth_direction_frames. With no flag set, one in four starts semi-transparent with
+ * another palette, its node unlinked. */
+ActorRecord *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     s32 mode;
-    void *object_base;
+    ObjectNodeHeader *object_base;
     SpriteFrameState *part1;
     ObjectPosition *part0;
     ActorRecord *actor;
     ObjectNodeHeader *object;
     ActorRecord *result;
-    void *body;
 
     result = 0;
     mode = 1;
     object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != 0) {
-        body = object + 1;
-        result = body;
+        result = NODE_BODY(object);
         object->update_callback = update_entity_callbacks_and_floor;
-        result->species = MONSTER_STEALTH;
+        result->creature.species = MONSTER_STEALTH;
         register_node(object, project_sprite_chain);
         part0 = object->position;
         part0->z.w.i = spawn_height;
         part1 = object->sprite;
         part1->tile_y = tile_y;
-        actor = body;
-        part1->frameTable = stealth_frame_set;
-        kind = flags & 3;
+        actor = result;
+        part1->frameTable = stealth_direction_frames;
+        kind = flags & MONSTER_SPAWN_SIDE_MASK;
         part1->tile_x = tile_x;
-        if (kind == 1) {
-            result->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            result->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-        } else if (kind >= 2) {
-            result->flags14 |= ACTOR_CLASS_ENABLED;
-            result->flags1C |= ACTOR_PLAYER_SIDE;
-        } else if ((flags & ~3) == 0) {
-            if (!(result->flags14 & ACTOR_RESIST_SLEEP)) {
+        if (kind == MONSTER_SPAWN_FAMILIAR) {
+            result->creature.property_flags |= (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            result->creature.state_flags |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+        } else if (kind >= MONSTER_SPAWN_HELPER) {
+            result->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
+            result->creature.state_flags |= ACTOR_PLAYER_SIDE;
+        } else if ((flags & ~MONSTER_SPAWN_SIDE_MASK) == 0) {
+            if (!(result->creature.property_flags & ACTOR_RESIST_SLEEP)) {
                 if (generate_random_value() & 1) {
-                    result->flags1C |= ACTOR_ASLEEP;
+                    result->creature.state_flags |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(result, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                     part1->frameTable = stealth_sleep_direction_frames;
                 }
@@ -85,7 +77,7 @@ ActorRecord *spawn_stealth_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_h
             part1->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             part1->clut -= CLUT_ROWS(2);
             unlink_node(object_base);
-            retire_tracked_effect_by_id(object_base);
+            retire_first_tracked_effect_by_owner(object_base);
         }
         try_move_actor_to_valid_position(actor, part0, part1, result);
     }

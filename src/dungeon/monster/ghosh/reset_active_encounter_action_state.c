@@ -3,7 +3,7 @@
 
 
 
-/* Clears the two action fields at offsets 0x9B and 0x96 in the Ghosh actor data. */
+/* Clears the action phase and action timer of the Ghosh actor. */
 void reset_active_encounter_action_state(void) {
     ActorRecord *state;
     void *body;

@@ -31,7 +31,7 @@ void *create_effect_object_groups(s16 x, s16 y, s16 z)
     }
     group_index = 2;
 
-    callback = update_staged_effect_fade;
+    callback = update_spinning_radial_group;
     texture = glow_texture_sprite_commands;
 
     while (group_index >= 0) {

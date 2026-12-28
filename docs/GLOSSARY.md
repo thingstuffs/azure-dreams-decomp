@@ -26,7 +26,8 @@ Words that the pages, tables and comments of this project use in a fixed sense.
 | Partition | Functions of a mixed file that are compiled with another recipe. |
 | Recipe | The compiler version and options of a file. |
 | Link list | The table that says which compiled piece stands where in an image. |
-| Map, byte map, census | The account of every byte of the disc files: C, library, data, padding or unknown. |
+| Map, byte map | The account of every byte of one image: C, library and other code, data, padding or unknown. |
+| Census | The same account for the whole files on the disc, each byte counted once. |
 
 ## Proof
 
@@ -57,7 +58,7 @@ Words that the pages, tables and comments of this project use in a fixed sense.
 
 | Form | Meaning |
 | --- | --- |
-| `func_80F90A60`, `D_800814A0` | A function or data object known only by its address |
+| `func_800542A4`, `D_80011F48` | A function or data object known only by its address. A routine that has a name keeps such a form as its ID. |
 | `w_8003D5A4` | A row of the executable, named after its address |
 | `unk_1C` | A field at offset 0x1C whose meaning is not known |
 | `S_` or `Rec_` and an address | A record layout made by a tool. It waits for a real type. |

@@ -3,8 +3,8 @@
 #include "town/shop.h"
 
 
-/* Set the object's data pointer when the object is present. */
-void set_apply_record_values_callback(ObjectNodeHeader *object) {
+/* Gives the object, if there is one, close_item_move_menu as its update. */
+void start_closing_item_move_menu(ObjectNodeHeader *object) {
     if (object != NULL) {
         object->update_callback = &close_item_move_menu;
     }

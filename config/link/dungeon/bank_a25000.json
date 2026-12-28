@@ -9,6 +9,15 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7F739800: native_resource_04_slot_3; symbol map: r121 obj_screen bindings of the placements in this image (rule 5)",
   "entries": [
     {
+      "row": "dungeon/func_80A050DC",
+      "tu": "src/dungeon/monster/kid/create_kid_actor_with_animation.c",
+      "home": "dungeon/func_809F30DC",
+      "foff": "0xA250DC",
+      "vma": "0x8015E8DC",
+      "size": 796,
+      "evidence": "placement: every monster is one program linked once for each slot; the words here equal those of the home or are moved by the distance of the slots"
+    },
+    {
       "row": "dungeon/func_80A053F8",
       "home": "dungeon/func_809F33F8",
       "tu": "src/dungeon/monster/kid/update_actor_callbacks_and_terrain.c",
@@ -139,20 +148,12 @@
     },
     {
       "row": "dungeon/func_80A06F2C",
-      "tu": "src/dungeon/actor/install_actor_action_handler.c",
-      "home": "dungeon/func_800CEE70",
+      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "home": "dungeon/func_80F88C30",
       "foff": "0xA26F2C",
       "vma": "0x8016072C",
       "size": 100,
-      "bindings": {
-        "0x80170BF8": "0x80170BF8",
-        "0x80171400": "0x80171400",
-        "0x80174800": "0x80174800",
-        "0x80173C3C": "0x80173C3C",
-        "0x80174B20": "0x80174B20",
-        "0x80172790": "0x80172790"
-      },
-      "evidence": "; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding"
+      "evidence": "placement: its instructions are those of dungeon/func_80F88C30 on the disc, and the addresses reached at each instruction give the bindings"
     },
     {
       "row": "dungeon/func_80A06F90",
@@ -421,20 +422,15 @@
     },
     {
       "row": "dungeon/func_80A098D0",
-      "tu": "src/dungeon/actor/set_default_action_after_floor_trap.c",
-      "home": "dungeon/func_800CF1BC",
+      "tu": "src/dungeon/monster/univern/create_anchored_directional_object.c",
+      "home": "dungeon/func_80C18C24",
       "foff": "0xA298D0",
       "vma": "0x801630D0",
       "size": 56,
       "bindings": {
-        "0x80170BF8": "0x80170BF8",
-        "0x80171400": "0x80171400",
-        "0x80174800": "0x80174800",
-        "0x80173C3C": "0x80173C3C",
-        "0x80174B20": "0x80174B20",
-        "0x80172790": "0x80172790"
+        "0x801713A8": "0x8015F400"
       },
-      "evidence": "; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding"
+      "evidence": "placement: its instructions are those of dungeon/func_80C18C24 on the disc, and the addresses reached at each instruction give the bindings"
     },
     {
       "row": "dungeon/func_80A09908",

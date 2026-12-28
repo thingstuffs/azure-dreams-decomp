@@ -8,7 +8,7 @@
 /* Retail writes +0x19..+0x1B; the asset allocation extent is not established here. */
 
 /* Initialize town projection, lighting, view bounds, and color state. */
-void initialize_person_projection(void) {
+void init_town_projection_and_lighting(void) {
     GameView *view_state;
     GameWork *render_data;
     s32 screen_distance;

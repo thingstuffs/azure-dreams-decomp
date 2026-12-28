@@ -18,11 +18,11 @@ void populate_display_row(DungeonItemEntry *item, ItemMenuPart **parts, s32 row)
     s32 *info_out;
 
     info_out = entry_info;
-    entry_value = select_item_data(item, info_out);
+    entry_value = get_item_label_and_text_style(item, info_out);
     row_offset = row * 0x10;
     text_y = row_offset + 0xD8;
     set_display_entry_text_and_position(parts[row + 8], entry_value, entry_info[0], 0x58, text_y);
-    set_storage_entry_text(parts[row + 11],
+    set_menu_part_text_at(parts[row + 11],
                   format_optional_signed_value(item, detail_info), 0, 0xA0, text_y);
     parts[row + 14]->handler = lookup_item_category_mapped_value(
         item->kind, item->subtype);

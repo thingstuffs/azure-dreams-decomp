@@ -6,8 +6,8 @@
 #include "engine/entity.h"
 
 /*
- * When playback flag 0x100 is set, scales the sequence task value by g_volume_scale[1] and its
- * task multiplier, clamps to seven bits, and writes the same volume to both slot channels.
+ * While SOUND_SEQUENCE_PLAYING is set, sets both sequence channels to the task's level, scaled by g_volume_scale[1]
+ * and its ramp level, within seven bits.
  */
 void apply_scaled_sound_slot_volume(void)
 {

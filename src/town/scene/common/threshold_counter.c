@@ -10,6 +10,6 @@
 #include "shared/town_root.h"
 
 
-s32 check_counter_threshold(void) { return town_scene_root->town_state->town_money >= scene_item_price_threshold[0]; }
+s32 check_counter_threshold(void) { return town_scene_root->town_state->town_money >= scene_item_price[0]; }
 
-void subtract_threshold_from_counter(void) { town_scene_root->town_state->town_money -= scene_item_price_threshold[0]; }
+void subtract_threshold_from_counter(void) { town_scene_root->town_state->town_money -= scene_item_price[0]; }

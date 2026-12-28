@@ -50,10 +50,10 @@ enum BaloonRidePhase {
     BALOON_RIDE_LEAVING = 20, /* wait until the floor changes */
 };
 
-/* Updates the actor's approach, descent, and return sequence. */
-/* Spends MP to descend with the player, then saves party state for a scene change or returns with a
- * message. */
-void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+/* Runs Baloon's ride up the tower for 32 MP: flies to the player, lifts them, saves the party and moves to the next
+ * floor. On the story's top floor, or with a level below the floor number, it refuses with a message and flies
+ * back. */
+void update_baloon_floor_ascent(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     ActorRecord *effect_actor;
     s32 tile_dx;
@@ -113,15 +113,15 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         } else {
             direction = 5;
         }
-        actor->facing = direction << 9;
+        actor->creature.facing = direction << 9;
 
         if ((GAME_STATE->dungeon_mode_state != DUNGEON_MODE_STORY) || (current_dungeon_floor != DUNGEON_TOP_FLOOR)) {
-            if (actor->level >= current_dungeon_floor) {
+            if (actor->creature.level >= current_dungeon_floor) {
                 for (slot = 0; slot < 2; slot++) {
-                    companion = dungeon_actor_ring_anchor->tail.player.familiars[slot];
+                    companion = dungeon_player_actor->tail.player.familiars[slot];
                     if ((companion != 0) && (companion != actor)) {
                         companion_type = get_entity_class(companion);
-                        create_orbiting_teleport_effect(companion, actor_event_values[companion_type], slot, 0);
+                        create_orbiting_teleport_effect(companion, teleport_hue_by_class[companion_type], slot, 0);
                     }
                 }
             }
@@ -174,7 +174,7 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
 
     case BALOON_RIDE_POSE:
         sprite->frameTable = baloon_hop_frames;
-        facing = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        facing = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
         select_sprite_entry(sprite, baloon_hop_frames[facing & DIRECTION_MASK], 0);
         body->action_timer = 0;
         body->action_phase++;
@@ -187,10 +187,10 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
             return;
         }
         body->action_phase++;
-        player = dungeon_actor_ring_anchor;
+        player = dungeon_player_actor;
 
         body->action_timer = 0;
-        player->flags14 |= ACTOR_MOTION_HELD;
+        player->creature.property_flags |= ACTOR_MOTION_HELD;
         play_sound_if_enabled(0x603);
         return;
 
@@ -208,7 +208,7 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
 
         if ((GAME_STATE->dungeon_mode_state == DUNGEON_MODE_STORY) && (current_dungeon_floor == DUNGEON_TOP_FLOOR)) {
             body->action_phase = BALOON_RIDE_REFUSE;
-        } else if (actor->level >= current_dungeon_floor) {
+        } else if (actor->creature.level >= current_dungeon_floor) {
             body->action_phase++;
         } else {
             body->action_phase = BALOON_RIDE_REFUSE;
@@ -221,12 +221,12 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         return;
 
     case BALOON_RIDE_NEXT_FLOOR:
-        snapshot_inventory_and_familiars((dungeon_actor_ring_anchor));
+        snapshot_inventory_and_familiars((dungeon_player_actor));
         snapshot_inventory_familiar_records();
-        check_action_boundary_and_set_flag();
+        set_music_hold_for_floor_change();
 
         counter_page = GAME_STATE;
-        map_id = scene_mode_code;
+        map_id = current_scene;
 
         next_floor = (u16)floor_generation_state.floor_number + 1; counter_page->dungeon_floor++;
         floor_generation_state.floor_number = next_floor;
@@ -237,20 +237,20 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         motion->velocity_x.v = 0;
         body->action_timer = 0;
         body->action_phase = BALOON_RIDE_LEAVING;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         break;
 
     case BALOON_RIDE_REFUSE:
-        player = dungeon_actor_ring_anchor;
+        player = dungeon_player_actor;
 
 
         scene_base = &scene_object_list_anchor;
         scene_actor = NODE_BODY(scene_base);
-        player->flags14 &= ~ACTOR_MOTION_HELD;
-        height = view_reference_entity.z.w.i - scene_actor->ground_height;
+        player->creature.property_flags &= ~ACTOR_MOTION_HELD;
+        height = view_reference_entity.z.w.i - scene_actor->creature.ground_height;
         player->height_offset.parts.high = height;
-        scene_actor->ground_height = height;
-        scene_actor->flags1C |= ACTOR_REFRESH_GROUND;
+        scene_actor->creature.ground_height = height;
+        scene_actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
         {
             s16 *timer = &body->action_timer;
             *timer = 0x28;
@@ -323,22 +323,22 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         body->action_callback.handler = update_baloon_turn_action;
         body->action_id = ACTOR_STATE_NO_OP;
         g_dungeon_status.active_actor = 0;
-        actor->flags1C |= ACTOR_HOVERING;
+        actor->creature.state_flags |= ACTOR_HOVERING;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         sprite->frameTable = baloon_default_frames;
-        facing = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        facing = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
         select_sprite_entry(sprite, baloon_default_frames[facing & DIRECTION_MASK], 0);
         sprite->frame_ticks = 1;
         body->action_work.parts.high = 0;
         body->action_count = 0;
         body->height_offset.parts.high = HOVER_HEIGHT;
-        actor->ground_height = body->tail.scratch.baloon.saved_ground_height;
+        actor->creature.ground_height = body->tail.scratch.baloon.saved_ground_height;
         motion->x.w.i = tile_center(sprite->tile_x);
         motion->y.w.i = tile_center(sprite->tile_y);
-        motion->z.w.i = actor->ground_height +
+        motion->z.w.i = actor->creature.ground_height +
             body->height_offset.parts.high - body->action_work.parts.high;
 
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 
     /* fallthrough */
     case BALOON_RIDE_LEAVING:

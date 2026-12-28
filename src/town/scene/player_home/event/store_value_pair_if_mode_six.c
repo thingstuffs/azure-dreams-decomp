@@ -4,10 +4,10 @@
 #include "town/scene.h"
 
 
-/* In event state 6, store prepare_stored_value_pair() in the indexed entry and return 0; otherwise return 1. */
+/* In event state 6, store fill_home_pair_slot_spawn_offsets() in the indexed entry and return 0; otherwise return 1. */
 s32 store_value_pair_if_mode_six(SceneObjectSet *set, s32 index) {
     if (town_event_state->selection_mode == 6) {
-        set->choices.rows[index].value = prepare_stored_value_pair();
+        set->choices.rows[index].spawn_entries = fill_home_pair_slot_spawn_offsets();
         return 0;
     }
     return 1;

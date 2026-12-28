@@ -12,12 +12,12 @@ s32 apply_entry_selfi_rescued(SceneObjectSet *set, s32 entry_index) {
     if (get_script_flag_mask(5000) != 0) {
         set_current_entry_script_flag();
     }
-    return apply_selected_entry_values(set, entry_index);
+    return apply_choice_flag_if_unblocked(set, entry_index);
 }
 
 /* Complete choice array, including its terminal fallback record. */
 SceneChoice square_progress_choices[6] = {
-    { set_record_flag_on_query_failure, select_response_setting_nico_and_ghosh, town_map_nico_ghosh_spawn_entries, 3431, 0 },
+    { hide_previous_object_set_on_choice_failure, select_response_setting_nico_and_ghosh, town_map_nico_ghosh_spawn_entries, 3431, 0 },
     { apply_entry_selfi_rescued, get_shared_entry_buffer, town_map_default_spawn_entries, 3432, 0 },
     { forward_context_request_to_handler, select_response_checking_free_slots, town_map_free_slots_spawn_entries, 3433, 0 },
     { dispatch_entry_for_active_flags, get_shared_entry_buffer, town_map_default_spawn_entries, 3434, 0 },

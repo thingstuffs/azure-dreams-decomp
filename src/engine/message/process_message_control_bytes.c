@@ -2,6 +2,7 @@
 #include "engine/message/data.h"
 #include "engine/script/vm.h"
 #include "engine/town.h"
+#include "engine/script/opcodes.h"
 
 /* Processes stream control bytes until the next data byte. */
 void process_message_control_bytes(MessageWindow *window) {
@@ -18,7 +19,7 @@ void process_message_control_bytes(MessageWindow *window) {
     while ((u8)(opcode + 3) < 3U || opcode == 0) {
         command_ptr = window->cursor;
         signed_opcode = *command_ptr;
-        if (signed_opcode == -3) {
+        if (signed_opcode == MESSAGE_SHOW_VARIABLE) {
             *window->returns.next = command_ptr + 2;
             decimal_operand = window->cursor;
             window->returns.next++;
@@ -26,13 +27,13 @@ void process_message_control_bytes(MessageWindow *window) {
             format_fullwidth_decimal(controller->variables[decimal_operand[1]],
                                      window->controller->decimal_text);
             window->cursor = window->controller->decimal_text;
-        } else if (signed_opcode == -2) {
+        } else if (signed_opcode == MESSAGE_SHOW_STRING) {
             *window->returns.next = command_ptr + 2;
             command_ptr = window->cursor;
             window->returns.next++;
             window->cursor = command_ptr + 1;
             window->cursor = message_control_string_table[command_ptr[1]];
-        } else if (signed_opcode == -1) {
+        } else if (signed_opcode == MESSAGE_SHOW_TEXT_AT) {
             *window->returns.next = command_ptr + 5;
             command_ptr = window->cursor;
             operand_ptr = command_ptr + 1;

@@ -14,8 +14,9 @@
 #include "dungeon/effect/camera_follow.h"
 #include "dungeon/effect/screen.h"
 
-/* Attempts an actor action and initializes its output and directional display on success. */
-s16 attempt_actor_action_and_display(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *acting_actor) {
+/* Starts Golem's attack on the faced neighbor if target and height allow. Returns 1 if started, 0 without a fit
+ * target, -1 if it has to wait. */
+s16 try_golem_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *acting_actor) {
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
     u8 *direction_table;
     ActorRecord *target_actor;
@@ -23,14 +24,14 @@ s16 attempt_actor_action_and_display(ActorRecord *body, ObjectPosition *position
     s32 action_code;
     u16 state_flags;
 
-    acting_actor->movement_queue_state &= PATH_LENGTH_MASK;
+    acting_actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         result = -1;
         return result;
     }
 
     target_actor = probe_directional_neighbor(acting_actor, sprite->tile_x,
-        sprite->tile_y, acting_actor->facing);
+        sprite->tile_y, acting_actor->creature.facing);
     if (check_entity_interaction_compatibility(((acting_actor)), target_actor) == 0) {
         result = 0;
         return result;
@@ -41,7 +42,7 @@ s16 attempt_actor_action_and_display(ActorRecord *body, ObjectPosition *position
         result = -1;
         return result;
     }
-    if (!(acting_actor->action_flags & ACTOR_ACTION_PENDING)) {
+    if (!(acting_actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
         if (state_flags & TURN_PLAYER_STEP) {
             result = -1;
             return result;
@@ -65,31 +66,32 @@ s16 attempt_actor_action_and_display(ActorRecord *body, ObjectPosition *position
         action_code = ACCURACY_NORMAL;
         body->action_phase = 0;
         body->action_callback.handler = 0;
-        acting_actor->accuracy = action_code;
-        acting_actor->attack_bonus = 4;
-        direction_table = golem_frame_set;
-        SELECT_VIEW_FRAMES(sprite, direction_table, acting_actor->facing);
-        acting_actor->pending_turn_updates--;
-        prepare_directional_attack(acting_actor, sprite, acting_actor->facing, 1, 0);
+        acting_actor->creature.accuracy = action_code;
+        acting_actor->creature.attack_bonus = 4;
+        direction_table = golem_attack_direction_frames;
+        SELECT_VIEW_FRAMES(sprite, direction_table, acting_actor->creature.facing);
+        acting_actor->creature.pending_turn_updates--;
+        prepare_directional_attack(acting_actor, sprite, acting_actor->creature.facing, 1, 0);
         result = 1;
     }
     return result;
 }
 
-/* Update actor action state and directional animation when eligible. */
+/* End the path choice and, with the action slot, start Golem's attack on the faced tile with normal accuracy and a
+ * bonus of 4. */
 void begin_golem_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(actor) == 0) {
             body->action_id = ACTOR_STATE_ATTACK;
             body->action_phase = 0;
             body->action_callback.handler = 0;
-            SELECT_VIEW_FRAMES(sprite, golem_frame_set, actor->facing);
-            actor->accuracy = ACCURACY_NORMAL;
-            actor->attack_bonus = 4;
-            actor->pending_turn_updates--;
-            prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
+            SELECT_VIEW_FRAMES(sprite, golem_attack_direction_frames, actor->creature.facing);
+            actor->creature.accuracy = ACCURACY_NORMAL;
+            actor->creature.attack_bonus = 4;
+            actor->creature.pending_turn_updates--;
+            prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
         }
     }
 }

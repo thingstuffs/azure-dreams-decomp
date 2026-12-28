@@ -13,7 +13,7 @@ s32 find_last_zero_entry_run_start(void) {
     s32 entry_index;
 
     run_start = -1;
-    for (entry_index = 0x13; entry_index >= 0; entry_index--) {
+    for (entry_index = CARRIED_ITEM_COUNT - 1; entry_index >= 0; entry_index--) {
         if (GAME_STATE->items[entry_index].kind == 0) {
             run_start = entry_index;
         } else if (run_start >= 0) {
@@ -24,13 +24,13 @@ s32 find_last_zero_entry_run_start(void) {
     return shifted_index >> 0x10;
 }
 
-/* Find the first empty slot and clear its associated table entry. */
-s32 find_and_clear_empty_item_slot(void) {
+/* Returns the first empty slot of the item list and clears the slot after it, or returns -1 when the list is full. */
+s32 find_free_item_slot_and_end_list(void) {
     s32 slot_index;
     s32 empty_index;
 
     empty_index = -1;
-    for (slot_index = 0; slot_index < 20; slot_index++) {
+    for (slot_index = 0; slot_index < CARRIED_ITEM_COUNT; slot_index++) {
         if (GAME_STATE->item_list[slot_index] == 0) {
             empty_index = slot_index;
             break;
@@ -41,14 +41,11 @@ s32 find_and_clear_empty_item_slot(void) {
     }
     return (s16)empty_index;
 }
-/*
- * Searches up to 20 words at 0x8001029C, stopping at the first zero; returns the matching index or
- * -1.
- */
+/* Returns the index of the item in the first 20 entries of the item list, or -1. An empty entry ends the search. */
 s32 find_table_value_index(DungeonItemEntry *target_entry) {
     GameState *state = GAME_STATE;
     s32 entry_index;
-    for (entry_index = 0; entry_index < 20; entry_index++) {
+    for (entry_index = 0; entry_index < CARRIED_ITEM_COUNT; entry_index++) {
         if (state->item_list[entry_index] == 0)
             break;
         if (state->item_list[entry_index] == target_entry)

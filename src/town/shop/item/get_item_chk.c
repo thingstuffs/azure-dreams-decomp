@@ -10,7 +10,7 @@ s32 get_item_chk(void) {
 
     item_index = count_nonzero_entries(GAME_STATE->item_list);
     invalid_index = -1;
-    if (item_index >= 20) {
+    if (item_index >= CARRIED_ITEM_COUNT) {
         return invalid_index;
     }
     return item_index;

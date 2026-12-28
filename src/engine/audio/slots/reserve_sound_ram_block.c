@@ -32,14 +32,14 @@ s32 reserve_sound_ram_block(u32 addr, s32 size)
         return -1;
     }
     reserve_index = sound_ram_reserve_mode[0];
-    for (slot = 0; slot < 16; slot++, block++) {
+    for (slot = 0; slot < SOUND_RAM_BLOCK_COUNT; slot++, block++) {
         if (slot == 0) {
             next_addr = audio_ram_blocks[0].address;
             if (addr < next_addr) {
                 if (next_addr < size + addr) {
                     return -1;
                 }
-                for (; slot < 16; slot++) {
+                for (; slot < SOUND_RAM_BLOCK_COUNT; slot++) {
                     if (audio_ram_blocks[slot].size == 0) {
                         goto insert_first;
                     }
@@ -82,7 +82,7 @@ insert_first:
         if ((s32)next_addr < (s32)(addr + size)) {
             return -1;
         }
-        for (; slot < 16; slot++) {
+        for (; slot < SOUND_RAM_BLOCK_COUNT; slot++) {
             if (audio_ram_blocks[slot].size == 0) {
                 audio_ram_blocks[slot].address = addr;
                 audio_ram_blocks[slot].size = size;

@@ -20,6 +20,8 @@
 #include "shared/object_links.h"
 #include "shared/position_views.h"
 #include "dungeon/effect/depth_projection_work.h"
+#include "engine/node/allocation.h"
+#include "engine/node/registration.h"
 struct ObjectNodeHeader;
 
 /* Advance the effect motion, fade its color, and flag it near its target or when faded out. */
@@ -29,10 +31,6 @@ struct ObjectNodeHeader;
 
 
 
-extern struct ObjectNodeHeader *allocate_list_node(s32, void *);
-#include "engine/node/registration.h"
-
-/* Creates an offset effect and initializes its motion back toward the parent. */
 
 
 
@@ -41,11 +39,8 @@ extern struct ObjectNodeHeader *allocate_list_node(s32, void *);
 
 
 
-
-/* Spawn an effect at an offset from its parent with randomized motion. */
 
 /* Update the effect's transform, color, and depth, and flag it when its lifetime expires. */
-#include "dungeon/monster/metal/build_projected_tile_packets.h"
 
 void advance_damped_motion_and_fade_effect(DampedFadeBody *,ObjectPosition *);
 

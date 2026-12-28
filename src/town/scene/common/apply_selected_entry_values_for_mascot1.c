@@ -8,5 +8,5 @@ s32 apply_selected_entry_values_for_mascot1(SceneObjectSet *set, s32 entry_index
     if (get_script_flag_mask(F_set_mascot1) != 0) {
         set_current_entry_script_flag();
     }
-    return apply_selected_entry_values(set, entry_index);
+    return apply_choice_flag_if_unblocked(set, entry_index);
 }

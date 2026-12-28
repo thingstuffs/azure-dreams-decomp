@@ -15,7 +15,7 @@ void *ms_mot_accpt_ow(u8 object_index)
     void (*object_type)();
     void *body;
 
-    node = object_index_slots[object_index].object;
+    node = object_index_slots[object_index].node;
     if (node == 0) {
         return 0;
     }

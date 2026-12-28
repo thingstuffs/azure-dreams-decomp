@@ -10,7 +10,7 @@
  * turn has no active actor any more unless a level-up is due. */
 void finish_player_action_animation(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     PlayerActionHandler handler;
-    if (!(actor->flags1C & ACTOR_CARRYING)) {
+    if (!(actor->creature.state_flags & ACTOR_CARRYING)) {
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             handler = handle_player_input;
         } else {

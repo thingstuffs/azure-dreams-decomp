@@ -4,14 +4,13 @@
 #include "common.h"
 
 typedef struct {
-    u16 value[5];
+    u16 scales[5];
 } Record10;
 
-/* Retail stores each five-halfword record in a word-aligned 12-byte slot.
- * Keep the local copies at ten bytes; the storage wrapper owns the two zero
- * tail bytes that genuine ASPSX does not add implicitly at section end. */
+/* A table of five scale steps in a word-aligned slot of 12 bytes; a local copy takes only the ten bytes of the
+ * steps. */
 typedef struct {
-    Record10 values;
+    Record10 scale_steps;
 } __attribute__((aligned(4))) ParameterRecord5;
 
 #endif

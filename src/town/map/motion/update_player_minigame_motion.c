@@ -74,7 +74,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
     if ((course_type == 2) || (course_type == 6)) {
         ground_probe.z.v = WORLD_UNITS(-0x200);
     }
-    ground_height = query_lowered_transform_position(&ground_probe);
+    ground_height = query_ground_height(&ground_probe);
     if (ground_height > 0) {
         ground_height = 0;
     }
@@ -174,7 +174,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
             }
         }
     }
-    if (town_actor_control.collider.pending_flags[0] != 0) {
+    if (town_actor_control.collider.contact_counts[0] != 0) {
         motion->velocity_z.v = 0;
         copy_z_to_collision_motion((motion));
     }
@@ -221,7 +221,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
     case KEIMA_PLAYER_RACES:
         prev_stage = progress->lap_count;
         advance_path_waypoint(motion, progress);
-        fill_eligible_negative_slots(course, progress, 0);
+        record_race_track_finisher_after_four_laps(course, progress, 0);
         if (progress->lap_count != prev_stage) {
             s32 *best_time;
 

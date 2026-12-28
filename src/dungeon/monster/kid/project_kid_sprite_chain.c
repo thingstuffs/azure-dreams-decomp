@@ -8,15 +8,15 @@
 #include "dungeon/monster/kid.h"
 
 
-/* Projects visible entries in the linked sprite chain using the current transition depth adjustment. */
-s32 project_replacement_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *sprite, s32 unused)
+/* Projects the visible sprites of the chain, moved vertically by the transition's offset. */
+s32 project_replacement_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *sprite)
 {
     void *payload = initial_payload;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     ObjectNodeHeader *next_entry;
 
     for (;;) {
-        scratch->vertex_y_offset = kid_effect_depth_offset;
+        scratch->vertex_y_offset = kid_sprite_vertex_y_offset;
 
         if (!(sprite->flags & SPRITE_HIDDEN)) {
             project_sprite_commands(payload, position, sprite, sprite->depth_bias);

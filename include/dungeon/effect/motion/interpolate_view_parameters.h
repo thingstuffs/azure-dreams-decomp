@@ -20,6 +20,7 @@ struct SpriteFrameState;
 #include "shared/entity.h"
 #include "dungeon/effect/spell_effect.h"
 #include "shared/dir_step.h"
+#include "sdk/libgpu.h"
 
 /* Payload of the action object. The entity and motion data are separate objects. */
 typedef struct TargetedDamageSpell {
@@ -28,15 +29,12 @@ typedef struct TargetedDamageSpell {
     s16 direction;
     s16 ticks;
     s16 reserved_12;
-    s16 active_child_count;
-    s16 completed_a;
-    s16 completed_b;
+    s16 child_updates;
+    s16 projectiles_completed;
+    s16 burst_sprites_completed;
 } TargetedDamageSpell;
 
-/* Smooth shared state toward tracked target values and advance countdowns. */
-
 /* Initializes a dispatch request and reports changes to its identifier and prior mode. */
-/* Advance motion counters and position, and set completion flags past the lifetime. */
 
 
 /* The flash reports each rendered frame to the spell that created it. */
@@ -95,11 +93,9 @@ typedef struct AttachedRandomAngleEffectBody {
     u8 pad_2C[0x9C];
 } AttachedRandomAngleEffectBody;
 
-/* Advance the seven-stage action and its attached movement and effects. Every finished stage clears the tick
- * counter and steps to the next phase. */
+/* Advance the seven-stage action and its attached movement and effects. The first six stages clear the tick counter
+ * when they finish and step to the next; the last waits for the child effects to end and removes the spell. */
 #include "engine/node/registration.h"
-void SetTile(void *);
-void AddPrim(void *, void *);
 #include "engine/node/allocation.h"
 #include "sdk/abs.h"
 #include "engine/scene.h"
@@ -125,7 +121,7 @@ ObjectNodeHeader *create_orbit_projectile_trail(OrbitProjectileBody *source, Obj
 void burst_orbit_projectile(OrbitProjectileBody *projectile, ObjectPosition *position, struct SpriteFrameState *visual);
 void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *position, struct SpriteFrameState *sprite);
 void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, ObjectPosition *start_pos);
-void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, ObjectPosition *transform, struct SpriteFrameState *visual);
-void *create_growing_orbit_sprite(TargetedDamageSpell *owner, ObjectPosition *src_transform, s16 effect_index);
+void update_growing_radial_sprite(AttachedRandomAngleEffectBody *effect, ObjectPosition *transform, struct SpriteFrameState *visual);
+void *create_growing_radial_sprite(TargetedDamageSpell *owner, ObjectPosition *src_transform, s16 effect_index);
 void update_leograve_spell(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual);
 #endif

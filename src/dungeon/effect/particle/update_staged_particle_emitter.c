@@ -7,7 +7,7 @@
 #include "dungeon/effect/particle/landing_sparks.h"
 #include "dungeon/effect/particle.h"
 
-/* Advances a timed particle effect, emitting particles and sounds until completion. */
+/* Emits particles and sounds in two timed phases, then waits a few frames and removes itself. */
 void update_staged_particle_emitter(PlayerCenteredSequenceEffectBody *effect)
 {
     s32 particle_index;

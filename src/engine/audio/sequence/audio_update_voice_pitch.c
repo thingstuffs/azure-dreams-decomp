@@ -4,7 +4,8 @@
 #include "engine/audio/spu.h"
 
 
-/* Updates voice pitch parameters and clears a completed pitch adjustment. */
+/* Sends the voice's pitch to the SPU when modulation or bend calls for it or it is forced; drops vibrato once the
+ * voice is off. */
 void audio_update_voice_pitch(SoundVoiceRecord *voice, s32 force_update) {
     s32 pitch_offset;
     s32 packed_pitch;
@@ -16,7 +17,7 @@ void audio_update_voice_pitch(SoundVoiceRecord *voice, s32 force_update) {
     s32 *voice_table;
     channel = audio_channel_controls + voice->channel;
     if ((voice->tremolo_target_depth != 0) || (voice->vibrato_target_depth != 0) ||
-        (channel->vibrato_rate != 0) || (channel->portamento_time != 0) ||
+        (channel->modulation != 0) || (channel->portamento_time != 0) ||
         (channel->pitch_bend != voice->last_pitch_bend) || (force_update != 0)) {
         voice->last_pitch_bend = channel->pitch_bend;
         pitch_offset = (u16)voice->vibrato_offset + ((u16)channel->vibrato_offset + (u16)channel->portamento_offset);
@@ -37,7 +38,7 @@ void audio_update_voice_pitch(SoundVoiceRecord *voice, s32 force_update) {
             audio_voice_request.sample_note = voice->center_fine | (voice->center_note << 8);
         }
         audio_voice_request.note = packed_pitch;
-        apply_spu_voice_attributes(&audio_voice_request);
+        SpuSetVoiceAttr(&audio_voice_request);
     }
     if (voice->vibrato_target_depth != 0) {
         voice_entry = audio_voice_masks;

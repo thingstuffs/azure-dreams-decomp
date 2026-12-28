@@ -50,7 +50,7 @@ void update_timed_color_transition_effect(TimedColorTransitionState *state, s32 
         unlink_node(effect);
         sprite->clut -= CLUT_ROWS(2);
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        register_node(effect, process_linked_states_mode_zero);
+        register_node(effect, draw_linked_sprites_with_zero_depth_adjustment);
         sprite->color.c.code = 0;
         state->phase++;
         break;
@@ -62,7 +62,7 @@ void update_timed_color_transition_effect(TimedColorTransitionState *state, s32 
                 sprite->color.c.b += -sprite->color.c.b / sprite->color.c.code;
         } else {
             NODE_MARK_REMOVE(state);
-            retire_tracked_effect_by_id(NODE_HEADER(state));
+            retire_first_tracked_effect_by_owner(NODE_HEADER(state));
         }
         break;
     }

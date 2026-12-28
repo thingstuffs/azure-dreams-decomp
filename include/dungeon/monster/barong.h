@@ -12,17 +12,17 @@
 extern SignedPair16 barong_direction_vectors[8];
 
 
-/* Body of the scale ramp particle of Barong's item use: update_item_use_action allocates the node, sets
+/* Body of the scale ramp particle of Barong's spell cast: update_barong_spell_cast allocates the node, sets
  * the count and installs tick_effect_scale_ramp, which counts it down while it grows and then shrinks the
  * sprite. */
 typedef struct BarongScaleRampBody {
     u8 pad_00[0x2];
-    s16 count;
+    s16 ticks_left;
     u8 pad_04[0x1C];
     SpritePartTexture sprite_source;
 } BarongScaleRampBody;
 
-extern SpritePartTexture barong_item_use_particle_sprite_source;
+extern SpritePartTexture barong_spell_particle_sprite_source;
 
 /* Motion payload of Barong's tossed item node (allocation flags 0x12).
  * The initializer and terrain updater agree on the direction, item bytes,
@@ -60,9 +60,8 @@ extern u8 barong_direction_frames[];
 
 
 
-void update_barong_jump_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-/* The terrain test stops each blocked component. Landing starts the final countdown. */
+/* The terrain test stops each blocked component. The first landing marks the node for removal on that update. */
 typedef struct BarongGrowingSpriteBody {
     u8 pad_00[0x1A];
     s16 landed;
@@ -89,13 +88,11 @@ void advance_barong_attack(ActorRecord *body, ObjectPosition *motion, SpriteFram
 
 
 void advance_arcing_actor_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void hop_actor_and_restore_scale(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_timed_hop_and_landing(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Callback entry points. */
 void update_tossed_item_motion(TossedItemMotionBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 
-void wait_for_barong_activity(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *actor);
+void begin_barong_item_replacement(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *actor);
 
 void update_barong_recoil(ActorRecord *body, ObjectPosition *motion_arg, SpriteFrameState *sprite_arg, ActorRecord *entity_arg);
 
@@ -111,7 +108,7 @@ extern ActorActionHandler barong_callbacks[];
 
 void create_randomized_item_object(ActorRecord *body, ObjectPosition *source_pos, SpriteFrameState *unused_sprite, ActorRecord *actor);
 s32 select_random_replacement_item(DungeonItemEntry *selection, ActorRecord *actor);
-void start_barong_facing_pose(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_barong_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum BarongState {

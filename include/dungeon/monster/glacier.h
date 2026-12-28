@@ -8,7 +8,7 @@
 
 /* Body of the 0x212 node that create_glacier_ice allocates for the ice (update_glacier_ice moves it):
  * its phase and timer, the direction index it advances along, the actor that owns it, the actor nodes it
- * pushes (find_eligible_actor_on_tile and find_species_actor_on_tile return a node) and the tile it works on. */
+ * pushes (find_eligible_actor_on_tile and find_wall_or_rock_on_tile return a node) and the tile it works on. */
 typedef struct GlacierIceBody {
     u8 pad_00[0x16];
     s16 phase;
@@ -19,8 +19,8 @@ typedef struct GlacierIceBody {
     u8 pad_20[6];
     s16 next_tile_blocked;
     ActorRecord *owner;
-    struct ObjectNodeHeader *primary;
-    struct ObjectNodeHeader *secondary;
+    struct ObjectNodeHeader *actor_ahead;
+    struct ObjectNodeHeader *start_tile_actor;
     SpritePartTexture sprite_source;
     u8 pad_40[0xC];
     s8 tile_x;
@@ -70,7 +70,7 @@ struct SelectedItemActionEffectBody;
 
 void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void set_action_sprite_frame(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_glacier_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void spawn_brief_directional_particle(GlacierIceBody *push, ObjectPosition *origin, SpriteFrameState *unused_sprite);
 void spawn_directional_particle(GlacierIceBody *push, ObjectPosition *origin, SpriteFrameState *unused_sprite);
 
@@ -82,7 +82,7 @@ void glacier_object_callback_2(void *body, struct ObjectPosition *position, stru
 
 extern ActorActionHandler glacier_callbacks[];
 
-struct ObjectNodeHeader *find_species_actor_on_tile(ActorRecord *body, u16 key_a, u16 key_b, s16 range_center);
+struct ObjectNodeHeader *find_wall_or_rock_on_tile(ActorRecord *body, u16 key_a, u16 key_b, s16 range_center);
 void create_glacier_ice(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */

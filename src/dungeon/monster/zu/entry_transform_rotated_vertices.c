@@ -10,7 +10,7 @@
 #include "dungeon/effect/projected_quad_scratch.h"
 
 typedef struct {
-    ScreenPoint16 xy;
+    DVECTOR xy;
     s32 z;
 } ScreenPoint;
 

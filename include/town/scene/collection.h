@@ -1,6 +1,7 @@
 #ifndef TOWN_SCENE_COLLECTION_H
 #define TOWN_SCENE_COLLECTION_H
 
+struct ObjectPosition;
 #include "shared/sprite_frame_state.h"
 #include "engine/text/glyph_body.h"
 #include "common.h"
@@ -12,7 +13,7 @@
 
 struct ObjectNodeHeader;
 struct SpriteFrameState;
-extern struct ObjectNodeHeader *scene_object_factory_data;
+extern struct ObjectNodeHeader *old_minigame_node_list;
 
 /* The two score sprites follow the actor's position until their timer expires. */
 typedef struct CollectionScoreFollower {
@@ -24,17 +25,16 @@ typedef struct CollectionScoreFollower {
 void old_snowball_update_follower(CollectionScoreFollower *follower, ObjectPosition *position,
                                        struct SpriteFrameState *sprite);
 
-/* Collection-round setup initializes the three velocity words. The betting scene
- * integrates them into the 16.16 positions before running its bounce callback. */
+/* Position and velocity of the player in the older build, set and moved by the snowball and wheel round controllers. */
 extern ObjectPosition town_motion_state;
-/* The player record of the older build (0x801328E8), scene_object_payload_alias in the released one. Both round
- * controllers install its two callbacks, turn its facing and set it up again when the round ends. */
+/* The player's record in the older build. Both round controllers install its callbacks, turn its facing and reset its
+ * action. */
 extern TownPlayerRecord devkit_player_record;
 /* The reference tile object of the older build (0x80095AA0), third argument of its scene action record setup. */
 extern struct SpriteFrameState devkit_reference_tile_object;
 
 /* Interior Y coordinate imported independently at 0x80132AEC. */
-extern volatile s32 collection_target_y;
+extern volatile s32 old_wheel_player_y;
 
 /* TownCollectionSequence.state: the snowball game, seen from the player. */
 enum SnowballState {
@@ -89,8 +89,8 @@ enum SnowballActorState {
 
 typedef struct TownCollectionSequence {
     /* 0x00 */ s32 speed;
-    /* 0x04 */ struct ObjectNodeHeader *owner;
-    /* 0x08 */ struct ObjectNodeHeader *targets[8]; /* populated by create_eight_linked_scene_sprites */
+    /* 0x04 */ struct ObjectNodeHeader *actor_node;
+    /* 0x08 */ struct ObjectNodeHeader *targets[8]; /* populated by create_snowball_targets */
     /* 0x28 */ s16 timer_or_angle;
     /* 0x2A */ u16 flags; /* Bit zero is set when the terminal countdown expires. */
     /* 0x2C */ s16 angle;
@@ -114,7 +114,7 @@ typedef struct TownCollectionLine {
 typedef void (*TownCollectionLineUpdate)(TownCollectionLine *);
 void old_snowball_retire_last_line(TownCollectionLine *line);
 void old_snowball_retire_transient_line(TownCollectionLine *line);
-s32 old_snowball_draw_gradient_lines(TownCollectionLine *line);
+s32 old_snowball_draw_gradient_lines(TownCollectionLine *line, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 /* TownCollectionSequence.flags. */
 enum TownCollectionFlags {
@@ -124,9 +124,9 @@ enum TownCollectionFlags {
     TOWN_COLLECTION_SWING_BACK = 0x8000 /* the markers of direction and curve swing to and fro: this is the way back */
 };
 
-/* Actor body linked back to the collection controller at +0xAC. The callback
- * switches on +0x68, decrements +0x6C, and sets/clears flag bit 0 at +0xA8 on
- * contact. This callback layout is distinct from the stat-bearing ActorRecord. */
+/* Body of the snowball actor, linked back to its controller. At the end of a roll it sets bit 0 of flags when all eight
+ * targets were hit and clears it otherwise; with the bit set the actor sways in X on its next approach. This layout is
+ * not ActorRecord. */
 typedef struct TownCollectionActor {
     /* PAD: Bytes 0x18-0x67, 0x6A-0x6B, 0x6E-0xA7 keep the body layout.
      * Nothing uses them after the node is cleared. Observed from creation to removal. */
@@ -168,10 +168,10 @@ extern s32 D_802BC5C8[3];
 extern void *betting_game_score_sprite_sources_end[];
 extern s16 slot_machine_payout_multipliers[];
 extern s16 slot_machine_payout_digits[];
-extern RECT collection_center_vram_rect_template;
+extern RECT old_wheel_light_rect;
 
-struct BettingScoreSprite;
-void old_wheel_update_hovering_sprite(struct BettingScoreSprite *, ObjectPosition *);
+struct BettingSign;
+void old_wheel_update_hovering_sprite(struct BettingSign *, ObjectPosition *);
 struct SlotPayoutBody;
 struct ObjectPosition;
 void old_slots_update_payout_object(struct SlotPayoutBody *obj, struct ObjectPosition *motion, struct SpriteFrameState *part);

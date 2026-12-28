@@ -30,15 +30,15 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
     {
         s32 duration;
         duration_roll = rand() & 0xF;
-        if (owner->countdown >= 25) {
+        if (owner->spawns_left >= 25) {
             duration_roll = rand() & 7;
-        } else if (owner->countdown >= 19) {
+        } else if (owner->spawns_left >= 19) {
             if (duration_roll < 3) {
                 duration_roll = -rand() & 3;
             } else if (duration_roll < 5) {
                 duration_roll = (rand() % 23) + 44;
             }
-        } else if (owner->countdown >= 7) {
+        } else if (owner->spawns_left >= 7) {
             if (duration_roll < 4) {
                 duration_roll = -rand() & 3;
             } else if (duration_roll < 8) {
@@ -142,7 +142,7 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
             actor->interaction_script = "\x01";
             actor->flags |= MOLE_CAN_BE_HIT;
             init_scene_node_mode_1(&actor->scene, motion, minigame_actor_bounds);
-            owner->rate++;
+            owner->moles_surfaced++;
         }
         if (actor->ticks == 3) {
             anim->frame_entry = minigame_sprite_entries;

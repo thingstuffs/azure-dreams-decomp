@@ -5,7 +5,7 @@
 #include "slus/data.h"
 
 /* Finds or loads the three initial town object resources in order 0, 2, 1. */
-void init_town_runtime_objects(void) {
+void load_initial_town_object_resources(void) {
     find_or_load_runtime_resource_key(&town_initial_object_resource_0);
     find_or_load_runtime_resource_key(&town_initial_object_resource_2);
     find_or_load_runtime_resource_key(&town_initial_object_resource_1);

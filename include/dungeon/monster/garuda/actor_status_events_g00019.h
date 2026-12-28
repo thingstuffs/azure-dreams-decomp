@@ -17,11 +17,10 @@
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/system/random.h"
 extern void func_80173834(void *, void *, void *, void *);
-extern u8 garuda_frame_set_1[];
+extern u8 garuda_wake_direction_frames[];
 
 struct SpriteFrameState;
 
-/* Functions defined in this file. */
-void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_sleeping_garuda(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 #endif

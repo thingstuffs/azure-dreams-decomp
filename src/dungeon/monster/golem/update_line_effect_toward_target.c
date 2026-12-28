@@ -25,7 +25,7 @@ typedef struct LocalWork {
  * Moves a line effect to a tile or actor, applies damage at an actor target, then draws its
  * accelerating return.
  */
-void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, ObjectPosition *position, SpriteFrameState *context)
+void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *motion, ObjectPosition *position, SpriteFrameState *context)
 {
     SpriteFrameState *owner_sprite;
     LocalWork work;
@@ -38,7 +38,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
     work.offset.vx = work.offset.vy = work.offset.vz = 0;
     owner_sprite = motion->owner_sprite;
     if ((owner_sprite->flags & ~SPRITE_ANIM_DONE) == 0 &&
-        resolve_record_orientation_or_fallback(owner_sprite->source, owner_sprite, &work.offset, 3) != 0) {
+        get_sprite_attachment_offset(owner_sprite->source, owner_sprite, &work.offset, 3) != 0) {
         base.x.w.i += work.offset.vx;
         base.y.w.i += work.offset.vy;
         base.z.w.i += work.offset.vz;
@@ -61,7 +61,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
         motion->unk_34 = motion->unk_38 = motion->unk_3C = 0;
         switch (actor->tail.scratch.golem.action.parts.effect_state) {
         case 1:
-            direction_offset = FACING_DIRECTION(motion->source_actor->facing);
+            direction_offset = FACING_DIRECTION(motion->source_actor->creature.facing);
             motion->target_x.w.i =
                 actor->tail.scratch.golem.tile_x * TILE_SIZE + (1 + dir_step_x[direction_offset]) * (64 / 2);
             motion->target_y.w.i =
@@ -88,10 +88,10 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
             ObjectPosition *target_position;
             s32 axis;
 
-            target_position = NODE_HEADER(motion->source_actor->target)->position;
+            target_position = NODE_HEADER(motion->source_actor->creature.target)->position;
             motion->target_x.v = target_position->x.v;
             motion->target_y.v = target_position->y.v;
-            motion->target_z.v = target_position->z.v - (entity_height_offsets[motion->source_actor->target->species] << 15);
+            motion->target_z.v = target_position->z.v - (entity_height_offsets[motion->source_actor->creature.target->creature.species] << 15);
 
             work.offset.vx = abs(motion->target_x.w.i - base.x.w.i);
             work.offset.vy = abs(motion->target_y.w.i - base.y.w.i);
@@ -181,7 +181,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
             if (actor->tail.scratch.golem.action.parts.effect_state == 2) {
                 ActorRecord *source = motion->source_actor;
                 resolve_attack_damage_and_effects(source, motion->owner_sprite,
-                              source->facing, actor->tail.scratch.golem.action.halves.low);
+                              source->creature.facing, actor->tail.scratch.golem.action.halves.low);
             }
             position->velocity_x.v = (base.x.v - position->x.v) >> (motion->travel_steps + 1);
             position->velocity_y.v = (base.y.v - position->y.v) >> (motion->travel_steps + 1);
@@ -226,7 +226,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
     case GOLEM_LINE_WAIT:
     {
         SpriteFrameState *sprite = motion->owner_sprite;
-        if (sprite->frameTable != golem_frame_set_1) {
+        if (sprite->frameTable != golem_charged_punch_hold_direction_frames) {
             NODE_MARK_REMOVE(motion);
             return;
         }
@@ -238,7 +238,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
     }
 
     if (motion->phase != GOLEM_LINE_BEGIN) {
-        select_nearby_target_and_initialize_slot(NODE_HEADER(motion), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
+        start_camera_tracking_if_near(NODE_HEADER(motion), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     }
 #undef base
 }

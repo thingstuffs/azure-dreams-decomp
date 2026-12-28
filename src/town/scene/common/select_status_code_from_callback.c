@@ -4,7 +4,7 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 
-/* Chooses one of two buildings at random, 21 or 19; the game has no name for either. initialize_active_event_data
+/* Chooses one of two buildings at random, 21 or 19; the game has no name for either. init_town_map_sets_building_and_doors
  * asks for a new choice while the flag Ftt_pad01 is clear. */
 s32 choose_event_building(void) {
     s32 *chosen_building;

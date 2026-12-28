@@ -3,6 +3,6 @@
 
 #include "common.h"
 
-extern u32 scene_item_price_threshold[];
+extern u32 scene_item_price[];
 
 #endif

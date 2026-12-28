@@ -1,5 +1,7 @@
 #ifndef DUNGEON_EFFECT_MESH_H
 #define DUNGEON_EFFECT_MESH_H
+struct ObjectPosition;
+struct SpriteFrameState;
 #include "common.h"
 #include "dungeon/effect/spell_effect.h"
 #include "shared/vector.h"
@@ -56,7 +58,7 @@ typedef struct TerrainSeekingColoredPointBody {
     s32 z_velocity;
 } TerrainSeekingColoredPointBody;
 void advance_colored_point_toward_terrain(TerrainSeekingColoredPointBody *point, ObjectPosition *position);
-s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *render_data, ObjectPosition *position);
+s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *render_data, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 /* Projectile callback work at node +0x20. The +0x98 sprite template is
  * installed in sprite->source and its +8 byte is alternated during impact. */
 typedef struct ProjectileEffect {
@@ -82,17 +84,17 @@ typedef struct ProjectileEffect {
 
 /* State used by the expanding fade callback and its angle/height creator. */
 typedef struct ExpandingFadeEffectBody {
-    /* PAD: Bytes 0x00-0x03, 0x0C-0xC7 keep the body layout.
+    /* PAD: Bytes 0x00-0x03 keep the body layout.
      * Nothing uses them after the node is cleared. Observed from creation to removal. */
     u8 pad_00[0x4];
     s16 age;
     s16 radius;
     s16 angle;
     u16 height_offset;
-    u8 pad_0C[0xBC];
 } ExpandingFadeEffectBody;
 
-/* Three 23-entry coordinate arrays followed by the point-cloud lifetime data. */
+/* A cloud of points that spins and fades: color, intensity and its start value (divisor), point count, three 23-entry
+ * coordinate arrays and the spin rate. */
 typedef struct RandomRadialVectorEffectBody {
     s32 color;
     u8 pad_04[0xC];
@@ -109,9 +111,9 @@ void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *motion, Spri
 
 void create_random_radial_vector_effect(s32 radius, s32 initial_value, s16 extent, s16 x, s16 y, s16 z);
 void clear_listed_tile_flags(void);
-s32 scan_flagged_tiles_along_direction(s16 scan_direction, s32 start_x, s32 start_y);
+s32 mark_fading_tiles_along_direction(s16 scan_direction, s32 start_x, s32 start_y);
 
-/* Body of the node create_linked_effect_controller allocates (flags 0x10) for update_delayed_arc_effect: it waits
+/* Body of the node create_delayed_arc_trail allocates (flags 0x10) for update_delayed_arc_effect: it waits
  * for the spell context, then flies an arc of jittering trail effects from the owner to the anchor's position. */
 typedef struct LinkedEffectControllerBody {
     struct ObjectNodeHeader *owner_node; /* the casting actor's node: its sprite and position place the start of the arc */
@@ -149,9 +151,9 @@ typedef struct FollowSeekSpriteBody {
 void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition *motion, SpriteFrameState *visual);
 void update_expanding_fade_effect(ExpandingFadeEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* Work passed to the target-tint sequence. The elapsed counter advances on
- * entry, phase selects the callback state and timer controls its two waits.
- * create_linked_effect_controller receives the same owner and animation. */
+/* Work passed to the target-tint sequence. The elapsed counter advances on entry, phase selects the callback state and
+ * timer controls its two waits. create_delayed_arc_trail gets the caster's node and the spell context word,
+ * whose release bit starts its arc. */
 typedef struct TargetTintWork {
     SpellEffectHeader spell;
     u8 pad_0C[8];
@@ -165,7 +167,6 @@ void update_thunder_blade_spell(TargetTintWork *body);
 s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y);
 void mark_tiles_in_view_direction(void);
 
-/* Base address view used by clear_listed_tile_flags; cells start at +0x4000. */
 /* Wave body built by the projectile impact (allocate_flagged_object_node(0x212)): its 0x60 levels are the
  * per-row displacement amplitudes, rotation_angle the starting sine phase and phase_step the phase step per
  * strip. Allocating the node clears the body, so a zero wave_axis displaces rows and a nonzero one columns. */
@@ -195,8 +196,8 @@ typedef struct ParticleState {
 struct CentralChildEffectState;
 s32 draw_linked_sprite_parts_as_quads(struct CentralChildEffectState *payload, ObjectPosition *position, SpriteFrameState *render_state);
 struct PointRecord;
-s32 queue_projected_mesh_points_and_texture_packets(struct PointRecord *item_data, struct ObjectPosition *coords);
-void build_visible_tile_quads(MeshEffectObjectBody *tiles);
+s32 queue_projected_points_with_additive_blend(struct PointRecord *item_data, struct ObjectPosition *coords, struct SpriteFrameState *unused_sprite);
+void build_visible_tile_quads(MeshEffectObjectBody *tiles, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void update_owner_linked_sprite_effect(OwnerLinkedSpriteEffectBody *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* Functions and data declared for other files. */
@@ -204,7 +205,7 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
 void render_map_cell_mesh(void);
 
 #include "shared/dungeon_effect_views.h"
-void raise_entity_to_ground(PointRecord *point, ObjectPosition *position);
+void lower_and_fade_effect_point(PointRecord *point, ObjectPosition *position);
 
 void try_apply_wind_protection(ActorRecord *target, s32 effect_arg, ActorRecord *caster);
 
@@ -228,7 +229,7 @@ typedef struct RandomAngleSpriteEffectBody {
     s16 elapsed;
     s16 duration;
     u8 pad_0A[0x2];
-    s32 initial_z;
+    s32 base_z;
 } RandomAngleSpriteEffectBody;
 
 typedef struct FivePointOrbitBody {
@@ -251,7 +252,6 @@ typedef struct FivePointOrbitBody {
 
 void *create_five_point_orbit_effect(struct ApproachingImpactSpellBody *owner, ObjectPosition *origin, s16 ground_height);
 
-/* Each native module importing these text bytes declares them in a header of its own module contract. */
 /* Full-screen fade keeps its owning spell active until the countdown ends. */
 typedef struct ScreenOverlayFadeBody {
     struct ApproachingImpactSpellBody *owner;
@@ -284,24 +284,22 @@ typedef struct StripScreenPoint {
     s16 y;
 } StripScreenPoint __attribute__((packed));
 
-/* Body of the shaded rotating vertex strip (create_particle_burst_effect's node): the interpolated
+/* Body of the shaded rotating vertex strip (create_radial_spell_vertex_strip's node): the interpolated
  * line's spell, the strip's shade type, index and step, and three parallel 30-entry tables, one radius,
  * angle and height per strip point (the strip loop reads entries n+1 and n+7, its opening quad entries 0, 5
  * and 6). */
 typedef struct ShadedVertexStripRecord {
-    PlacedEffectSpellBody *spell; /* update_timed_particle_arrays increments the spell's line_activity */
-    s16 type;
-    s16 index;
-    s16 add;
+    PlacedEffectSpellBody *spell; /* advance_rotating_spell_vertex_strip increments the spell's child_updates */
+    s16 phase;
+    s16 phase_ticks;
+    s16 angle_step;
     s16 radius[30];
     s16 angle[30];
     s16 height[30];
 } ShadedVertexStripRecord;
 
-/* Per-update attachment, clipping and directional step work. */
-
-extern s32 random_angle_sprite_sources[];
-extern s32 wind_protect_text;
+extern struct SpritePartCommand *random_angle_sprite_sources[];
+extern const u8 wind_protect_text[];
 void D_80024050(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 s32 D_80024D84(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void D_800251E8(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -315,10 +313,11 @@ void func_80025508(PlacedEffectSpellBody *, ObjectPosition *);
 
 void func_800257B8(void);
 
-/* Node callbacks with no C caller: the runtime shows each installed by its creator and called by the node
- * update or draw dispatcher. Declared here so the definitions are checked against one prototype. */
+/* The constructor of the shaded vertex strip, which create_interpolated_line_effect calls directly, and two node
+ * callbacks: the strip's draw routine and the interpolated line's update. Declared here so the definitions are checked
+ * against one prototype. */
 struct ObjectNodeHeader;
-void create_particle_burst_effect(struct ObjectNodeHeader *line);
+void create_radial_spell_vertex_strip(struct ObjectNodeHeader *line);
 s32 draw_shaded_rotating_vertex_strip(ShadedVertexStripRecord *strip);
 void update_timed_movement_sequence(InterpolatedLineBody *entity);
 

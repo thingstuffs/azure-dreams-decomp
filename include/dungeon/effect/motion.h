@@ -1,5 +1,6 @@
 #ifndef DUNGEON_EFFECT_MOTION_H
 #define DUNGEON_EFFECT_MOTION_H
+struct SpriteFrameState;
 struct OrbitBurstSpell;
 #include "common.h"
 #include "shared/entity.h"
@@ -9,7 +10,7 @@ struct ObjectNodeHeader;
 struct ObjectPosition;
 void create_brief_positioned_color_effect(struct ObjectNodeHeader *source, u32 color);
 void * create_orbit_sprite_at_index(struct ObjectPosition *origin, s16 index);
-s32 draw_counter_rotating_cylinders(struct OrbitBurstSpell *spell, MovingPosition *center, s32 unused_value);
+s32 draw_counter_rotating_cylinders(struct OrbitBurstSpell *spell, struct ObjectPosition *center, struct SpriteFrameState *sprite);
 void spawn_jittered_child_effect( struct ObjectNodeHeader *source, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
 void spawn_variant_effect_with_random_motion(s32 pos_x, s32 pos_y, s32 pos_z, u32 variant);
 struct OrbitTrailBody;
@@ -65,8 +66,8 @@ typedef struct SpiralingEffectObjectBody {
 extern s16 particle_effect_active;
 
 /* Functions and data declared for other files. */
-s32 draw_concentric_effect_layers(struct OrbitBurstSpell *spell, s32 position, s32 render_param);
-s32 draw_static_cylinder_pair(struct OrbitBurstSpell *spell, s32 position, s32 render_param);
+s32 draw_concentric_effect_layers(struct OrbitBurstSpell *spell, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+s32 draw_fixed_size_counter_rotating_cylinders(struct OrbitBurstSpell *spell, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void update_spiral_spawner(SpiralingEffectObjectBody *effect_state);
 
 /* Both flight sprites keep the parent spell in their node body. */
@@ -82,7 +83,7 @@ struct ObjectNodeHeader;
 struct ObjectNodeHeader *allocate_effect_at_coordinates(struct OrbitBurstSpell *owner, struct ObjectPosition *source_coords);
 struct DelayedSpellSprite;
 void advance_delayed_sprite_animation(struct DelayedSpellSprite *state_data, ObjectPosition *unused_position, SpriteFrameState *sprite);
-void advance_linked_object_counter(LinkedCounterSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void animate_sprite_once_marking_owner_busy(LinkedCounterSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 void select_target_sprite_scale(ActorRecord *actor, s16 pair_index);
 
@@ -97,14 +98,15 @@ typedef struct IndexedColorSpriteBody {
 
 void advance_orbit_and_position(IndexedColorSpriteBody *orbit, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* Target ownership marker written when the homing effect completes. */
+/* Body of the sprite spawn_sprite_at_random_radial_offset makes: the random angle, chosen at the spawn, that places it
+ * beside the origin and turns it. */
 typedef struct RadialOffsetSpriteEffectBody {
     /* PAD: Bytes 0x00-0x07 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x8];
     s16 angle;
 } RadialOffsetSpriteEffectBody;
 
-void update_sprite_angle_and_drop(RadialOffsetSpriteEffectBody *angle_source, ObjectPosition *position, SpriteFrameState *sprite);
+void update_sprite_angle_and_rise(RadialOffsetSpriteEffectBody *angle_source, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Radius, rotation, and countdown for a spiraling effect. */
 typedef struct SpiralingBody {
@@ -134,18 +136,18 @@ s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_posi
 
 void retire_finished_sprite_effect(void *body, ObjectPosition *position, SpriteFrameState *sprite);
 void *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, struct ObjectPosition *position);
-void advance_random_rotation_flight_sprite(LinkedCounterSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void advance_sprite_random_number_of_frames(LinkedCounterSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 void *create_effect_sprite_at(struct ObjectPosition *origin);
 void spawn_sprite_at_random_radial_offset(struct ObjectPosition *origin);
-s32 dispatch_effect_rendering(struct OrbitBurstSpell *spell, s32 position, s32 render_param);
+s32 draw_orbit_burst_by_phase(struct OrbitBurstSpell *spell, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 extern u8 paired_sequence_ellipse_parameters[];
 extern u8 paired_sequence_link_text[];
 extern u8 paired_sequence_second_line_text[];
 extern u8 paired_sequence_target_suffix_text[];
 extern u8 shuffled_clear_column_order[48];
-extern s32 shuffled_clear_pixel_block[4];
+extern u32 shuffled_clear_pixel_block[4];
 extern u8 shuffled_clear_row_order[44];
 
 

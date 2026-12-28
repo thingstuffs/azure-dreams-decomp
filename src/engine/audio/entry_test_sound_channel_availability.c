@@ -2,8 +2,9 @@
 #include "engine/audio.h"
 #include "slus.h"
 
-/* Sends packed codes and region offsets for available lookup entries across 48 slots. */
-void stop_flagged_sound_voices(void) {
+/* Stops effect voices of sound banks 1 to 3, for each bank that is loaded and not still loading, over 48 program and
+ * note pairs. */
+void stop_effect_voices_of_loaded_banks(void) {
     s16 lookup[4] = { 1, 2, 3 };
     s32 slot, entry_index;
     s32 slot_group, region_offset;
@@ -20,7 +21,7 @@ inner:
         if (entry == 0) {
             code += 0x10;
         }
-        if (test_sound_channel_availability(entry) != 0) {
+        if (is_sound_bank_loaded(entry) != 0) {
             stop_matching_effect_voices(code, region_offset);
         }
         entry_index++;

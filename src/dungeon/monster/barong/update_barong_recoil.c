@@ -22,23 +22,23 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /*
- * Runs Barong's hit recoil: knocks it back along its facing, glides it to its tile, then releases
- * the pending display owner.
+ * Runs Barong's hit recoil: knocks it back along movement_facing, glides it to its tile center, then clears the busy
+ * mark of its pending display. At zero HP the defeat starts instead.
  */
 void update_barong_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
     s16 timer;
     s16 old_timer;
-    s32 display_owner_addr;
+    ObjectNodeHeader *owner_node;
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_RETURN_HIT:
-        apply_clamped_actor_value_delta(entity);
+        apply_actor_hp_delta(entity);
         body->action_timer = 4;
         body->action_phase++;
-        if (entity->hp == 0) {
+        if (entity->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, barong_defeat_direction_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, barong_defeat_direction_frames);
             return;
         }
         if (!(sprite->flags & SPRITE_OFFSCREEN)) {
@@ -52,26 +52,26 @@ void update_barong_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         timer = --body->action_timer;
         if (timer > 0) {
             motion->velocity_x.v =
-                dir_step_x[FACING_DIRECTION(entity->movement_facing)] << 19;
+                dir_step_x[FACING_DIRECTION(entity->creature.movement_facing)] << 19;
             motion->velocity_y.v =
-                dir_step_y[FACING_DIRECTION(entity->movement_facing)] << 19;
+                dir_step_y[FACING_DIRECTION(entity->creature.movement_facing)] << 19;
             return;
         }
         if (timer != 0) {
             return;
         }
         motion->velocity_x.v =
-            dir_step_x[FACING_DIRECTION(entity->movement_facing)] << 18;
+            dir_step_x[FACING_DIRECTION(entity->creature.movement_facing)] << 18;
         motion->velocity_y.v =
-            dir_step_y[FACING_DIRECTION(entity->movement_facing)] << 18;
+            dir_step_y[FACING_DIRECTION(entity->creature.movement_facing)] << 18;
         body->action_timer = 6;
         body->action_phase++;
         return;
 
     case ACTOR_RECOIL_RETURN_GLIDE_BACK:
-        if (entity->hp == 0) {
+        if (entity->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, barong_defeat_direction_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, barong_defeat_direction_frames);
             return;
         }
 
@@ -91,12 +91,12 @@ void update_barong_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrame
     case ACTOR_RECOIL_RETURN_SETTLE:
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if (sprite->frameTable == barong_frame_set_4) {
-            SELECT_VIEW_FRAMES(sprite, barong_direction_frames, entity->facing);
+        if (sprite->frameTable == barong_hurt_direction_frames) {
+            SELECT_VIEW_FRAMES(sprite, barong_direction_frames, entity->creature.facing);
         }
-        display_owner_addr = (s32)g_dungeon_status.pending_display_owner;
-        if (display_owner_addr == (s32)NODE_HEADER(entity)) {
-            g_dungeon_status.pending_display_owner = display_owner_addr & ~DISPLAY_OWNER_BUSY;
+        owner_node = g_dungeon_status.pending_display_owner;
+        if (owner_node == NODE_HEADER(entity)) {
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
         body->action_callback.handler = update_barong_turn_action;
         body->action_id = ACTOR_STATE_NO_OP;

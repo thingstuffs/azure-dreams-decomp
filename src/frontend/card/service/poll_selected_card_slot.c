@@ -9,9 +9,8 @@
 #include "frontend/card/service/selected_channel_data.h"
 
 /*
- * Polls the selected card slot, starts and waits for a detected card event, and sets the channel
- * completion flag on state-three completion. Resets operation state and returns status one for an
- * already marked slot, two for completion, or five for an unknown state.
+ * Advances the card request: info returns CARD_STATUS_READY for a channel loaded before, else starts a load once a
+ * port is ready; a load ends with CARD_STATUS_CHANGED; an unknown request returns CARD_STATUS_FAILED.
  */
 s32 poll_selected_card_slot(void) {
     s32 status;
@@ -34,7 +33,7 @@ s32 poll_selected_card_slot(void) {
                 status = CARD_STATUS_READY;
             } else if (((_card_status_80408644(0) & 1) != 0) ||
                        ((_card_status_80408644(1) & 1) != 0)) {
-                card_dev_drain_hw_events();
+                card_dev_drain_software_events();
                 while (_card_load_80408674(card_selected_channel) == 0) {
                 }
                 card_ui_event_mode = CARD_EVENTS_SOFTWARE;

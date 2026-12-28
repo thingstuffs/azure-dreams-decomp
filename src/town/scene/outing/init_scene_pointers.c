@@ -13,7 +13,7 @@
 
 
 /* Run setup and install the global and context pointers. */
-void init_scene_pointers(void) {
+void init_vivian_outing_sets_and_script(void) {
     init_sbs48_scene_flags();
     vivian_outing_active_sets = &vivian_outing_entry_data;
     town_scene_root->position->default_script = vivian_outing_default_script;

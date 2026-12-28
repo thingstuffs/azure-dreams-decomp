@@ -59,12 +59,12 @@ void layout_cached_opening_icons(ItemMenuPart **parts, s32 display_mode) {
 
     for (index = 0; index < 2; index++) {
         entry = parts[index + 21];
-        entry_id = select_display_spacing_table_entry(display_mode, menu_opening_icon_order[index]);
+        entry_id = select_opening_icon_frame(display_mode, menu_opening_icon_order[index]);
         if (index == 0 && display_mode == 4) {
             entry_id--;
         }
-        entry->handler = read_display_spacing_word(entry_id);
-        spacing = read_display_spacing_byte(entry_id);
+        entry->handler = get_opening_icon_handler(entry_id);
+        spacing = get_opening_icon_height(entry_id);
         if (spacing == 0x10) {
             entry->position->y = 0;
         } else {

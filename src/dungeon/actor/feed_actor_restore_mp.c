@@ -15,7 +15,8 @@
 #include "shared/dungeon_floor.h"
 #include "shared/entity_action_selectors.h"
 
-/* Displays the mode-specific message and updates the state meter within its limit. */
+/* Feeds the actor: restores MP by gain mode and item, up to its maximum, and returns the mode used (0 if anorexia
+ * refuses the food). */
 s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) {
     void *message;
     s32 meter;
@@ -24,7 +25,7 @@ s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) 
 
     base_message = get_unused_text_buffer();
     message = base_message;
-    if (get_entity_effect_value(actor, STATUS_ANOREXIA) != 0) {
+    if (get_entity_effect_value(&actor->creature, STATUS_ANOREXIA) != 0) {
         clear_byte_and_advance(expand_text_control_codes(feed_period,
                                     append_entity_display_text(actor,
                                                   expand_text_control_codes(feed_refused_anorexia_text, base_message))));
@@ -40,7 +41,7 @@ s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) 
         }
     }
 
-    meter = *(u16 *)&actor->mp_fraction;
+    meter = *(u16 *)&actor->creature.mp_fraction;
     old_meter = meter;
     switch (mode) {
     case FEED_GAIN_NONE:
@@ -84,13 +85,13 @@ s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) 
     if (meter > 0x10000) {
         meter = 0xFFFF;
     }
-    *(u16 *)&actor->mp_fraction = meter;
-    if (actor->mp != 0) {
-        actor->flags1C &= ~ACTOR_MP_EMPTY;
+    *(u16 *)&actor->creature.mp_fraction = meter;
+    if (actor->creature.mp != 0) {
+        actor->creature.state_flags &= ~ACTOR_MP_EMPTY;
     }
-    if (actor->max_mp < actor->mp) {
-        actor->mp = actor->max_mp;
-        actor->mp_fraction = 0xFF;
+    if (actor->creature.max_mp < actor->creature.mp) {
+        actor->creature.mp = actor->creature.max_mp;
+        actor->creature.mp_fraction = 0xFF;
     }
     return mode;
 }

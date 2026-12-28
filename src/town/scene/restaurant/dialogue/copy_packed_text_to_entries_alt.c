@@ -4,7 +4,7 @@
 #include "town/scene/dialogue.h"
 
 /* Build the restaurant shop list with the flag set on each occupied entry. */
-DungeonItemEntry *copy_packed_text_to_entries_alt(DungeonItemEntry *entries)
+DungeonItemEntry *init_restaurant_meal_entries_16_to_18(DungeonItemEntry *entries)
 {
     u8 subtypes[4] = { 16, 17, 18, 0 };
     s32 index;

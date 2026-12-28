@@ -6,10 +6,10 @@
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
 
-/* Process embedded data and set object and global flags when the object exists. */
-void card_dev_refresh_options_object(ObjectNodeHeader *node) {
+/* If the options object exists, releases the glyph lists of four of its entries and marks it for removal. */
+void card_dev_destroy_command_panel(ObjectNodeHeader *node) {
     if (node != 0) {
-        card_dev_fade_four_values(NODE_BODY(node));
+        card_dev_release_command_panel_text(NODE_BODY(node));
         {
             u16 *flags = &node->flags;
             *flags |= NODE_REMOVE;

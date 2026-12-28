@@ -6,7 +6,7 @@
 #include "shared/object_flags.h"
 
 /* Asks for the removal of the object, if there is one. */
-void card_dev_flag_object_dirty(ObjectNodeHeader *node) {
+void card_dev_mark_node_for_removal(ObjectNodeHeader *node) {
     if (node != 0) {
         node->flags |= NODE_REMOVE;
         card_ui_dirty_flags |= OBJECT_REMOVE_PENDING;

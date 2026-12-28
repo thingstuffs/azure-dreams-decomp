@@ -2,7 +2,8 @@
 
 This page says what the one number the check prints means, what it counts, what it cannot see and how its files
 change. The tool is `tools/lint/closure.py`. It runs after the landing's full `make check` and today only reports: it
-never fails a landing (the constant `GATING` in the tool says so, and flipping it is a reviewed one-line change).
+never fails a landing. To let it stop one, set the constant `GATING` in the tool and make the landing step act on the
+exit code; both are reviewed changes.
 
 ## The number
 
@@ -18,8 +19,9 @@ emits.** It is the sum of:
 - *decoded*: bytes of decoded images (the compressed menu code) that a decoded line calls `own:code`, counted in
   decoded bytes.
 
-H goes down only when C lands over code (a function is written and placed), and goes up only when a line is added.
-Every added line is printed in the report. The older menu cache is another program's stream and is not in H.
+H is computed from the lines alone. It goes down when C lands over code and the line of that code goes, and also when a
+region line is laid over code. It goes up when a code line is added outside the regions, or when a region line over code
+goes. Every added line is printed in the report, and `GAINED` lists the functions that lie over removed code lines. The older menu cache is another program's stream and is not in H.
 
 ## What the tool checks
 
@@ -34,9 +36,9 @@ Every byte of the five program files and of each decoded image is exactly one of
    `own:stream:<image>`, `own:data`, `own:padding` or `own:untyped`;
 3. **zero**: a run of at least 16 zero bytes between word boundaries (automatic; a shorter run is an ordinary byte).
 
-A byte in none of these, or in two lines, is **unknown**. An `own:` line over compiled C is refused. Region lines
+A byte in none of these is **unknown**, and so is a byte without C that two ownership lines claim. An `own:` line over compiled C is refused. Region lines
 (`region:other:<program>`, `region:stale:<file>:<k>`, `region:unreached:<family>`) say whose program a byte belongs to;
-they may lie over anything and never hide a byte from ownership. Disc files that are not program files (movies, the
+they may lie over any ownership line, but not over each other and, for `region:other`, not in a load region with load evidence, and they never hide a byte from ownership. Disc files that are not program files (movies, the
 system file, the licence data) have one whole-file line each in `disc_files.tsv`, by size and sha1; sectors that no file
 names are not covered.
 
@@ -54,13 +56,13 @@ root compares with its root commit). No flag accepts, tightens, rewrites or base
 base.
 
 Class tests: `own:padding` is one fill value ending on an alignment boundary it is shorter than; `own:data` lies on
-bytes the census map calls data; `own:vendor` lies on assembled SDK bytes of the build or inside the extent of the SDK
-object record its evidence names, and calls no compiled game function; `own:stream:<image>` equals a registered
-compressed stream (`config/decoded` or `config/closure/streams.tsv`) by extent, source hash, decoded length and command;
+bytes the census map calls data or padding, on runs of zeros or on pointer words; `own:vendor` lies on assembled SDK bytes of the build or inside the extent of the SDK
+object record its evidence names, and calls no compiled game function but `main`; `own:stream:<image>` equals a registered
+compressed stream (`config/decoded` or `config/closure/streams.tsv`) by extent, source hash and decoded length, and for `config/decoded` by command too;
 `region:other` stays out of load regions with load evidence (a load record is load evidence only when it records a
 retail load, at a base inside the retail RAM: a record that says link evidence only, or a linked base only, or sits
 above the retail RAM or in the kernel area, is not); `region:stale:<file>:0` is word for word the named program file at
-the same offsets (checked at run time against the disc's program files; the line holds offsets and sizes only).
+the same offsets (checked at run time against the disc's program files; the line holds offsets, class, evidence and a hash, none of the bytes).
 Compiled functions are counted one per `.text.<name>` member of a module object: the check reads the member extents from
 the image link map (`build/.state/link/<image>/image.map`, whose sections must tile exactly the code ranges of the
 cover list; its linker script is bound by the origin file) and leaves a chunk whole when they do not.
@@ -69,30 +71,31 @@ cover list; its linker script is bound by the origin file) and leaves a chunk wh
 
 Bytes that no compiled function emits (C data, `own:data`, `own:padding`, `own:untyped`) are scanned for code:
 
-- **D1** a `jr ra` word with the valid words behind it (a run of paired identical words, or six or more words with fewer
+- **D1** a `jr ra` word with the valid words behind it (a run of at least four words in identical pairs, or six or more words with fewer
   than three distinct instructions besides the return and zero, is a table, not a hit); **D2** a stack frame that saves
   the return address with no return in reach; **D3** a call from compiled code that lands in data, or inside another
-  function's body (reported once per entry point, with its call-site count). A call target is mapped through the chunk of
+  function's body (a call into data is reported for each call, a call into a function's body once per entry point, with its call-site count). A call target is mapped through the chunk of
   the image that is loaded at that address (a whole-file image has several load deltas); an address no chunk is loaded
   at is not judged. A call from the executable into the engine images' load range, and a mid-body call whose target is a
-  function start of another program at that address, are counted as calls to other programs and not judged. A call site
-  inside a region line is closed by it. **D4** a word that points exactly at the start of a D1 or D2 body; **D6** a compressed
-  stream with a code signature that starts inside `own:data`; **D7** in another program's region, a body whose calls all
-  land on starts of this executable.
-- **D8** (report only): a body without a return word, six or more valid words ending in a jump (`j`, or `jr` on a register
-  other than `$31`) with a grounded load or store (a base register that is the stack or global pointer, an argument
+  function start of another program at that address, are counted as calls to other programs and not judged. A region line
+  over the call site closes a call into data; a call into a function's body needs an acknowledgement. **D4** a word that points exactly at the start of a D1 or D2 body; **D6** a compressed
+  stream with a code signature that starts inside `own:data`; **D7** in another program's region, a D1 body with two or more calls into this executable that all
+  land on function starts.
+- **D8** (report only): a body without a return word, six or more valid words ending in a direct jump (`j`) to
+  a known function start, with a grounded load or store (a base register that is the stack or global pointer, an argument
   register not yet written, or an address built in the run); the tail-call endings D1 cannot see.
-- **D5** (16 valid words with loads or stores and a branch or call) and **D3B** (an image with compiled code in which no
-  local call lands on a function start) are listed and counted and not open, with two exceptions: a D5 run that contains a
+- **D5** (16 valid words in a row, none of them zero, with at least two loads or stores and a branch inside the run or a jump or call
+  into the program) and **D3B** (an image whose compiled code has calls or jumps and none of them
+  lands on a function start of its own) are listed and counted and not open, with two exceptions: a D5 run that contains a
   call landing on a function start of the build, and a D5 run that lies in no image of its file **and** has register dataflow (at least two loads or stores through a base the run
   grounds, see D8; a dense run without it is listed as `no_image_ungrounded` and is not open) (reported as the class
   `code_fragment_in_no_image`: function-shaped, no entry, no return, nothing loads it). A run in which 40 % or more of the
   halfwords carry a Shift-JIS lead byte is text and not a D5 hit unless it holds such a call.
 - The SDK startup entry's call to the game's `main` is the one named exception to "vendor code calls no game function".
 
-An open hit is closed by an acknowledgement line `ack:<rule>:<verdict>` with the hit's exact extent and hash
-(`data`, `other_program`, `code_in_c_data`, `cross_image_call`, `midbody_entry`, ...), or by a region line over it. An
-acknowledgement that matches no hit is stale and refused.
+An open hit is closed by an acknowledgement line `ack:<rule>:<verdict>` with the hit's exact extent and hash (under 16 bytes: the hash of a window around it)
+(`data`, `other_program`, `code_in_c_data`, `cross_image_call`, `midbody_entry`, ...), or, for D1, D2, D4, D5 and a
+call into data, by a region line over it. An acknowledgement that matches no hit is stale and refused.
 
 ## Assembler in C units
 
@@ -108,11 +111,12 @@ assembler use:
 - (b) an `asm` statement inside a function body whose template holds instructions only (the GTE templates of
   `include/common.h` and the stack-switch templates of `include/slus/spadstk.h`): allowed when its string contains no
   token that starts with a dot (no directive: no section, include, incbin, word, byte, ent, end, size, set) **and** its
-  exact text is a row `template` of `config/asm_templates.tsv` (30 rows today, none with a directive);
+  exact text is a row `template` of `config/asm_templates.tsv` (none with a directive);
 - (c) everything else is refused, and the build fails for that unit with the file and line: any file-scope assembler
   block, a directive inside a template, a template text that is not listed, a section attribute naming a code section
-  (`.text...`) that is not listed. The two file-scope lines every unit carries (`.include "include/labels.inc"`, bound by
-  the sha256 of that file) and two `.size name, N` lines of tables placed in code sections are listed by exact text.
+  (`.text...`) that is not listed. The file-scope line that `include/include_asm.h` puts into each unit that reads it
+  (`.include "include/labels.inc"`, bound by
+  the sha256 of that file) and the `.size name, N` line of a table placed in a code section are listed by exact text.
 
 The check runs from the Makefile (`make`, `make check`, the landing's build and check): for every unit on every run,
 cached or not, over the overlay recipes (modules and the movie overlay included), the executable's recipes and the
@@ -121,8 +125,8 @@ Run it alone with `python3 tools/lint/closure_asm.py check [--census OUT.json] [
 rewrites the list from the tree (a reviewer reads the diff; a new template is a visible landing change). What it does
 not see: assembler that gcc itself emits for a legitimate template with operands (the operand constraints are not
 read), and a template that is listed but later changes meaning because an included file changes (only the labels file
-is hash-bound). `INCLUDE_ASM` and `INCLUDE_RODATA` are gone from the headers; the two file-scope `.include` lines of
-`include/include_asm.h` stay because every unit's assembly carries them and removing them re-keys every object.
+is hash-bound). No C file uses `INCLUDE_ASM` or `INCLUDE_RODATA`; the headers still define them. The file-scope `.include` line of
+`include/include_asm.h` stays because the assembly of nearly every unit carries it and removing it re-keys those objects.
 
 ## What a landing prints
 
@@ -170,7 +174,7 @@ what it claims: the landing prints every such line and row in full, and the revi
   as C and cannot tell whether the C names the right callee.
 - A false but well-formed added line (a function called "data" or "other program"): the machine tests narrow this and the
   printed list of added lines is what a reviewer reads.
-- Compiled sections that carry code but not a FUNC symbol of the section's size count as C data and show up as hits (the
-  first run found three such cases, 1,324 bytes).
+- Compiled sections that carry code but not a FUNC symbol of the section's size count as C data. They show up as hits
+  only when a detector matches them.
 - Whether the first exception files are right: they were imported once from the census map, the build and a short
   evidence table, and nobody has read them line by line. After that every change is a per-line diff.

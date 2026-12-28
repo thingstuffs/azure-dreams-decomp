@@ -47,15 +47,15 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
     RECT rect;
 
     scratch->ordering_table = &state->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->scale.z = 0x1000;
+    scratch->scale.vz = 0x1000;
     scratch->unk_48 = 0;
 
     SetDrawArea(packet, &state->draw.clip);
     AddPrim(scratch->ordering_table + position->z.w.i,
                   packet);
 
-    scratch->scale.x = sprite->scale_x;
-    scratch->scale.y = sprite->scale_y;
+    scratch->scale.vx = sprite->scale_x;
+    scratch->scale.vy = sprite->scale_y;
     scratch->origin_x = position->x.w.i;
     scratch->origin_y = position->y.w.i;
     frame = sprite->source;

@@ -4,9 +4,9 @@
 #include "town/person.h"
 #include "town/person/object/initialize_object_entries_api.h"
 
-/* Initialize the object and set its data pointer and initial field values. */
+/* Start circling: load the moving animations and run update_object_orbit_and_timer with size 80 for 210 ticks. */
 void initialize_orbiting_object(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    initialize_object_entries(object, sprite, moving_reaction_entries);
+    set_direction_animations(object, sprite, moving_reaction_entries);
     object->state_callback = &update_object_orbit_and_timer;
     object->origin_x = 0x50;
     object->timer = 0xD2;

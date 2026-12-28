@@ -11,6 +11,6 @@
 /* Store the value table, apply the selected value to the target, and clear its status byte. */
 void store_value_table_and_reset_target(TownObjectRecord *object, SpriteFrameState *sprite, void **value_table) {
     object->direction_animations = value_table;
-    clear_object_status_and_dispatch_target(object, sprite, object->direction_animations[get_facing_sector(object->heading)], 0);
+    clear_animation_hold_and_select_sprite_frame(object, sprite, object->direction_animations[get_facing_sector(object->heading)], 0);
     sprite->frame_ticks = 0;
 }

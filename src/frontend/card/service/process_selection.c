@@ -5,11 +5,10 @@
 #include "frontend/card/service/event_mode_data.h"
 #include "frontend/card/service/operation_state_data.h"
 #include "frontend/card/service/selected_channel_data.h"
-#include "frontend/libcard.h"
 #include "frontend/card.h"
 
 /* Processes the selection selection_state and clears the selected slot on completion. */
-s32 process_selection(void)
+s32 card_dev_advance_selected_operation(void)
 {
     s32 selection_state;
     s32 return_code;
@@ -20,8 +19,8 @@ s32 process_selection(void)
     if (selection_state != CARD_OPERATION_NONE) {
         switch (selection_state) {
         case CARD_OPERATION_INFO:
-            card_dev_drain_sw_events();
-            if ((libcard_select_slot(card_selected_channel) != 0) &&
+            card_dev_drain_hardware_events();
+            if ((_card_clear_80408684(card_selected_channel) != 0) &&
                 ((_card_status_80408644(card_selected_channel != 0) & 4) != 0)) {
                 card_ui_event_mode = selection_state;
                 card_ui_operation_state++;

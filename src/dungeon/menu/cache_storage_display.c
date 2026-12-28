@@ -53,11 +53,11 @@ void configure_storage_display_blocks(ItemMenuDisplayLinks *links, StorageDispla
     links->display->y = offset;
     links->display->depth = 0x200;
     links->position->position.offset_y = 0x30;
-    links->display->mode = 4;
+    links->display->order = 4;
 }
 
 /* Collect the extra items and select the active storage row. */
-void initialize_storage_request(CachedStoragePanel *panel, ObjectNodeHeader *owner)
+void initialize_storage_item_selection(CachedStoragePanel *panel, ObjectNodeHeader *owner)
 {
     s32 count;
 
@@ -76,7 +76,7 @@ void initialize_storage_request(CachedStoragePanel *panel, ObjectNodeHeader *own
     panel->regular_entry_count = panel->list->count - count;
     panel->selected_extra_index = count - (panel->list->count - panel->list->position);
     panel->enabled = 1;
-    get_item_name(panel->extra_entries[panel->selected_extra_index]);
+    submit_item_description(panel->extra_entries[panel->selected_extra_index]);
     NODE_HEADER(panel)->update_callback = handle_storage_panel_input;
 }
 
@@ -206,7 +206,7 @@ void poll_storage_panel_input(CachedStoragePanel *panel)
                     panel->list->position = selection;
                     panel->selected_extra_index = selection - panel->regular_entry_count;
                     locate_storage_cursor(panel);
-                    get_item_name(panel->extra_entries[panel->selected_extra_index]);
+                    submit_item_description(panel->extra_entries[panel->selected_extra_index]);
                 } else {
                     if (regular_count != 0) {
                         if (delta < -1) {
@@ -236,10 +236,10 @@ void cancel_storage_selection(CachedStoragePanel *panel)
 {
     CachedItemList *list = panel->list;
 
-    if (list->script_pending == 0) {
+    if (list->selecting_second_item == 0) {
         schedule_menu_pair_close(panel->owner);
     } else {
-        list->script_pending = 0;
+        list->selecting_second_item = 0;
         selected_item_record_alias.subject.item->flags &= ~ITEM_MARKED;
         selected_item_record_alias.subject.item = 0;
         selected_item_record_alias.request = 0;
@@ -247,15 +247,15 @@ void cancel_storage_selection(CachedStoragePanel *panel)
     }
 }
 
-void refresh_storage_header(CachedStoragePanel *panel)
+void refresh_storage_cursor(CachedStoragePanel *panel)
 {
     if (panel->extra_entry_count != 0) {
-        if (panel->list->script_pending == 0) {
+        if (panel->list->selecting_second_item == 0) {
             initialize_scaled_entry_cursor(&panel->cursor, &shop_cursor_template,
                                                    &panel->parts[2]->handler);
         } else {
             panel->cursor.output = 0;
-            panel->parts[2]->handler = cached_fixed_storage_cursor;
+            panel->parts[2]->handler = cached_fixed_cursor;
         }
     }
 }
@@ -269,7 +269,7 @@ void populate_storage_panel_rows(CachedStoragePanel *panel)
 
         do {
             s32 mode;
-            const char *text = select_item_data(panel->extra_entries[index], &mode);
+            const char *text = get_item_label_and_text_style(panel->extra_entries[index], &mode);
             DungeonItemEntry *item = panel->extra_entries[index];
             const ItemRecord *records = categories[item->kind].records.full;
 
@@ -302,9 +302,9 @@ void initialize_storage_parts(CachedStoragePanel *panel)
     panel->parts[1]->handler = &panel->packet;
     panel->parts[3]->handler = cached_item_secondary_cursor;
     if (panel->regular_entry_count != 0) {
-        panel->parts[10]->handler = item_menu_primary_page_data;
+        panel->parts[10]->handler = menu_left_marker_commands;
     }
-    refresh_storage_header(panel);
+    refresh_storage_cursor(panel);
     locate_storage_cursor(panel);
     index = 0;
     if (index < panel->extra_entry_count) {
@@ -316,10 +316,10 @@ void initialize_storage_parts(CachedStoragePanel *panel)
 
             panel->parts[index + 4]->handler = lookup_item_category_mapped_value(
                 panel->extra_entries[index]->kind, panel->extra_entries[index]->subtype);
-            text = select_item_data(panel->extra_entries[index], &glyph_style);
+            text = get_item_label_and_text_style(panel->extra_entries[index], &glyph_style);
             panel->parts[index + 6]->handler = create_label_glyph_entries(text, glyph_style);
             if (panel->extra_entries[index]->kind != ITEM_KIND_FAMILIAR &&
-                get_item_category_flags(panel->extra_entries[index]) == 0) {
+                get_dungeon_item_identification_flags(panel->extra_entries[index]) == 0) {
                 panel->parts[index + 8]->handler = create_item_label(panel->extra_entries[index]);
             }
             panel->parts[index + 6]->position->x = 96;
@@ -370,7 +370,7 @@ CachedMenuRetryResult open_storage_selection_action(CachedStoragePanel *panel)
 
 void confirm_storage_selection(CachedStoragePanel *panel)
 {
-    if (panel->list->script_pending == 0) {
+    if (panel->list->selecting_second_item == 0) {
         if (open_storage_selection_action(panel) == 0) {
             void (*previous_update)();
 
@@ -391,7 +391,7 @@ void confirm_storage_selection(CachedStoragePanel *panel)
 
 void configure_storage_panel(CachedStoragePanel *panel, ObjectNodeHeader *owner)
 {
-    initialize_storage_request(panel, owner);
+    initialize_storage_item_selection(panel, owner);
     configure_storage_display_blocks(&panel->links, &panel->display, &panel->position);
     initialize_storage_parts(panel);
 }

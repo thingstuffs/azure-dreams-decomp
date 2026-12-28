@@ -6,8 +6,8 @@
 
 
 /* On a zero result, process the object and set its flag and the global flag. */
-void process_transform_object_on_zero(TownObjectRecord *object, s32 value, s32 options, s32 mode) {
-    if (service_script_controller() == 0) {
+void remove_person_when_script_idle(TownObjectRecord *object) {
+    if (is_runtime_script_or_map_change_pending() == 0) {
         unlink_scene_list_node(object);
         NODE_MARK_REMOVE(object);
     }

@@ -22,7 +22,8 @@ enum PlayerPutDownPhase {
     PLAYER_PUT_DOWN_DONE = 2, /* nothing */
 };
 
-/* Initializes an actor action and completes it when the action flags are set. */
+/* Runs the player's put-down: releases the carried object at the animation's cue, then gives control back when the
+ * animation ends. */
 void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 query_flags;
     s32 event_id;
@@ -41,21 +42,21 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
                 target = action->carried_or_pushed_object;
                 player_put_down_target = target;
                 /* The carried kind byte is -1 on a dropped-item body: read it signed. */
-                if ((s8)target->species <= 0) {
+                if ((s8)target->creature.species <= 0) {
                     player_put_down_target = 0;
                 }
                 target_flags = action->carried_or_pushed_object;
-                target_flags->flags1C &= ~ACTOR_LIFTED;
-                actor->flags1C &= ~ACTOR_CARRYING;
+                target_flags->creature.state_flags &= ~ACTOR_LIFTED;
+                actor->creature.state_flags &= ~ACTOR_CARRYING;
                 get_offset_map_cell_value_and_flags(sprite->tile_x,
-                    sprite->tile_y, FACING_DIRECTION(actor->facing), &query_flags);
+                    sprite->tile_y, FACING_DIRECTION(actor->creature.facing), &query_flags);
                 event_id = AUDIO_PUT_DOWN;
                 if (query_flags & TILE_HOVER_ONLY) {
                     event_id = AUDIO_SPLASH;
                 }
                 play_sound_if_enabled(event_id);
                 saved_value = (*(s32 *)&held_item_record);
-                (*(s32 *)&held_item_record) = 0;
+                CLEAR_ITEM_ENTRY(&held_item_record);
                 saved_held_item_word = saved_value;
                 action->actor.action_phase++;
             }
@@ -64,10 +65,10 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
         if (sprite->flags & SPRITE_ANIM_DONE) {
             action->actor.action_phase = PLAYER_PUT_DOWN_DONE;
             g_dungeon_status.flags |= TURN_PLAYER_ATTACK | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
-            process_unflagged_linked_entries_alt(actor->next_actor_header);
-            process_unflagged_linked_entries(actor->next_actor_header);
+            advance_party_turn_fractions(actor->creature.next_actor_header);
+            advance_non_party_turn_fractions(actor->creature.next_actor_header);
             if (player_put_down_target != NULL) {
-                player_put_down_target->pending_turn_updates = 0;
+                player_put_down_target->creature.pending_turn_updates = 0;
             }
             action->actor.action_callback.player_handler = handle_player_input;
             g_dungeon_status.activity_counts.parts.pending_action_count--;

@@ -9,7 +9,6 @@
 #include "sdk/libgte.h"
 
 
-/* Functions defined in this file. */
 void spawn_flickering_triangles_from_view(FlickeringTriangleSpawner *spawner);
 void *create_flickering_triangle(FlickeringTriangleSpawner *state_value);
 

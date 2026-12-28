@@ -5,9 +5,9 @@
 #include "town/scene.h"
 #include "town/scene/home_value_records.h"
 
-/* Pass the callback-selected table value to the destination handler. */
-void copy_callback_value_to_destination(TownSpawnEntry *destination, const void *offset_list) {
+/* Gives the spawn entry the offsets that the list holds for the player's home rank. */
+void copy_spawn_offsets_by_callback_index(TownSpawnEntry *destination, const void *offset_list) {
     const TownSpawnOffset *const *values = offset_list;
 
-    copy_town_record_pair_fields(destination, values[town_scene_root->services->get_player_homerank(0)]);
+    copy_spawn_xy_offsets(destination, values[town_scene_root->services->get_player_homerank(0)]);
 }

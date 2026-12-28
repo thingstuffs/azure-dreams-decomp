@@ -4,6 +4,16 @@
 
 #include "engine/effect.h"
 #include "slus/data.h"
+#include "slus/jtbl_80052144.h"
+
+/* Trigger the next fade of a node that still runs update_fade_in_out_effect. */
+void trigger_fade_in_out_effect(ObjectNodeHeader *object) {
+    if (object->update_callback == update_fade_in_out_effect) {
+        CdCueEffectBody *effect = NODE_BODY(object);
+
+        effect->trigger = 1;
+    }
+}
 
 /* Fade through seven table entries, then advance the owner and mark completion. */
 void update_fade_in_out_effect(CdCueEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *visual)
@@ -16,8 +26,8 @@ void update_fade_in_out_effect(CdCueEffectBody *body, ObjectPosition *unused_pos
     body->timer = next_tick;
     switch (phase) {
     case 0:
-        if (body->completion != 0) {
-            body->completion = 0;
+        if (body->trigger != 0) {
+            body->trigger = 0;
             body->timer = 0; body->state++;
         }
         break;
@@ -44,16 +54,16 @@ void update_fade_in_out_effect(CdCueEffectBody *body, ObjectPosition *unused_pos
         if (body->timer < 0x20) {
             break;
         }
-        entry_index = ++body->index;
+        entry_index = ++body->visual_index;
         if (entry_index != 7) {
             entry_index = entry_index % 7;
-            body->index = entry_index;
+            body->visual_index = entry_index;
             visual->source = fade_effect_visual_table[entry_index];
             body->state = 0;
             body->timer = 0;
             return;
         }
-        body->owner->child2 = 0;
+        body->owner->fade_in_out_node = 0;
         body->owner->finished++;
         {
             u16 *flags = &NODE_HEADER(body)->flags;
@@ -66,7 +76,7 @@ void update_fade_in_out_effect(CdCueEffectBody *body, ObjectPosition *unused_pos
         visual->color.c.b = 0;
         visual->color.c.g = 0;
         visual->color.c.r = 0;
-        body->owner->child2 = 0;
+        body->owner->fade_in_out_node = 0;
         body->owner->finished++;
         {
             u16 *flags = &NODE_HEADER(body)->flags;

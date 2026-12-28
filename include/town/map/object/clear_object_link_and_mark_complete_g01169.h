@@ -15,10 +15,7 @@ struct LitMeshSprite;
 #include "shared/town_object.h"
 extern struct CollisionBounds town_lit_mesh_collision_bounds[];
 
-/* Shared import declarations; data casts preserve each measured view. */
 
-
-/* Functions defined in this file. */
 #include "town/map/object.h"
 void init_lit_mesh_object(TownObjectRecord *object, ObjectPosition *position, struct LitMeshSprite *sprite);
 

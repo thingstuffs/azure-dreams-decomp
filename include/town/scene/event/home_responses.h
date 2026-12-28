@@ -4,10 +4,10 @@
 #include "common.h"
 
 struct SceneObjectSet;
-void *resolve_event_response_key(struct SceneObjectSet *object_set, s32 entry_index, s32 person_id);
-void *dispatch_event_request(struct SceneObjectSet *set, s32 entry_index, s32 person_id);
+void *select_home_response_first_or_repeat(struct SceneObjectSet *object_set, s32 entry_index, s32 person_id);
+void *select_home_event_response_by_person(struct SceneObjectSet *set, s32 entry_index, s32 person_id);
 
-extern s32 town_first_response_values[];
+extern u8 *town_first_response_values[];
 extern void *home_first_event_response_pointers[];
 extern void *home_repeat_event_response_pointers[];
 

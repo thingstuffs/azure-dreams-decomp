@@ -4,7 +4,7 @@
 #include "shared/sprite_source.h"
 #include "dungeon/effect/spell_effect.h"
 
-/* Spell body of the timed sprite projectile: the common prefix, two countdown words and the child flag word
+/* Spell body of the timed sprite projectile: the common prefix, the phase countdown and the child flag word
  * (bit 0x8000 postpones cleanup for one update), then the travel countdown. */
 typedef struct TimedSpriteSpellBody {
     SpellEffectHeader spell;

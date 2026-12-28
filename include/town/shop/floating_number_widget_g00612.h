@@ -24,7 +24,7 @@ typedef struct FloatingNumberPackets {
  * part and the four further parts are linked into one draw chain; every part shares the body's display vector. */
 typedef struct FloatingNumberWidgetBody {
     ObjectNodeHeader *owner; /* the creator's node (the shop or item menu), or null for the minigame displays */
-    s32 target_x; /* the x position the display part eases toward; lower_value_toward_target also reads its low half */
+    s32 target_x; /* the x position the display part eases toward */
     FloatingNumberPackets *text_buffer; /* panel frame and money text */
     void *label_buffer; /* glyph buffer of the decoded label text */
     StorageDisplayBlock display_block; /* 0x10: position block of display_part */
@@ -46,9 +46,8 @@ void init_display_blocks_at_position(ItemMenuPart *part, StorageDisplayBlock *bl
 extern void lower_value_toward_target(FloatingNumberWidgetBody *widget);
 #include "dungeon/menu/object_table_initialization_g00375.h"
 
-/* Functions defined in this file. */
 void initialize_panel_content_and_positions(FloatingNumberWidgetBody *widget);
-void store_pair_values(FloatingNumberWidgetBody *widget, ObjectNodeHeader *owner, s32 target_x);
+void set_widget_owner_and_target_x(FloatingNumberWidgetBody *widget, ObjectNodeHeader *owner, s32 target_x);
 void initialize_floating_number_widget_part(FloatingNumberWidgetBody *widget, ObjectNodeHeader *owner, s32 x, s32 y);
 void initialize_four_anchored_nodes(FloatingNumberWidgetBody *widget);
 

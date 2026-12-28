@@ -34,7 +34,7 @@ void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosit
 
     chain_head = NULL;
     offset.vx = offset.vy = 0;
-    if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &offset, 0) == 0) {
+    if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &offset, 0) == 0) {
         offset.vz = (0 - entity_height_offsets[0]) + 0x10;
     }
     effect_index = 0;

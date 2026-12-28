@@ -6,8 +6,6 @@
 #include "sdk/libc.h"
 
 
-   /* ((Rec_D_800E3D7C *)arg0)->unk_08.at00_pv.v in create_short_lived_child_particle */
-
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "dungeon/effect/particle.h"

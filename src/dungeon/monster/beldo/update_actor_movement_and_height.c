@@ -27,7 +27,7 @@ struct SpriteFrameState;
 
 
 /* Updates actor behavior, movement, facing, and height. */
-void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite)
+void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ActorRecord *actor = body;
     u16 state_direction;
@@ -51,7 +51,7 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
     if (actor->tail.scratch.beldo.script_queued == 0 && (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
         actor->tail.scratch.beldo.script_queued = 1;
         queue_pool_service_script(beldo_effect_pool_script);
-        actor->pending_turn_updates = 0;
+        actor->creature.pending_turn_updates = 0;
         actor->action_phase = 0;
     }
 
@@ -59,7 +59,7 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
     if (global_flags & 8) {
         s32 slot_index;
         for (slot_index = 1; slot_index >= 0; slot_index--) {
-            linked_body = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
+            linked_body = dungeon_player_actor->tail.player.familiars[slot_index];
             if (linked_body != 0) {
                 record = NODE_HEADER(linked_body)->sprite;
                 record->flags &= ~SPRITE_UPDATED_THIS_FRAME;
@@ -73,14 +73,14 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
             callback(body, position, sprite, actor);
             return;
         }
-        actor->movement_queue_state &= PATH_LENGTH_MASK;
+        actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
     call_entity = body;
     call_motion = position;
     call_monster = sprite;
-    state_direction = actor->pending_turn_updates;
+    state_direction = actor->creature.pending_turn_updates;
     if (refresh_actor_facing_and_lifecycle(call_entity, call_motion, call_monster, actor) != 0) {
         return;
     }
@@ -92,7 +92,7 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
     beldo_callbacks[body->action_id](body, position, sprite, actor);
 
     saved_state = state_direction << 16;
-    current_state = actor->pending_turn_updates;
+    current_state = actor->creature.pending_turn_updates;
     saved_state >>= 16;
     if (saved_state != current_state) {
         try_move_actor_to_valid_position(body, position, sprite, actor);
@@ -101,25 +101,25 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
     position->x.v += position->velocity_x.v;
     position->y.v += position->velocity_y.v;
 
-    state_direction = VIEW_DIRECTION(actor->facing);
+    state_direction = VIEW_DIRECTION(actor->creature.facing);
     if (body->sprite_direction != state_direction) {
         u8 *facing_frames = sprite->frameTable;
-        select_indirect_table_entry(sprite,
+        set_sprite_group_frame(sprite,
                       facing_frames[state_direction],
                       sprite->frame_index);
         body->sprite_direction = state_direction;
     }
 
     sprite->flags &= ~SPRITE_FLIP_X;
-    apply_monster_koyaw_data(actor->flags1C, &sprite->color);
+    apply_actor_status_tint(actor->creature.state_flags, &sprite->color);
 
-    if (!(actor->flags1C & ACTOR_PARALYZED)) {
+    if (!(actor->creature.state_flags & ACTOR_PARALYZED)) {
         if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
             advance_sprite_animation_and_textures(sprite);
         }
     } else {
         sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
-        actor->flags1C &= ~ACTOR_HOVERING;
+        actor->creature.state_flags &= ~ACTOR_HOVERING;
     }
 
     if (body->tail.scratch.beldo.script_index == 1) {
@@ -147,13 +147,13 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
         position->z.w.i -= 4;
     }
 
-    if (actor->flags1C & ACTOR_REFRESH_GROUND) {
-        actor->flags1C &= ~ACTOR_REFRESH_GROUND;
+    if (actor->creature.state_flags & ACTOR_REFRESH_GROUND) {
+        actor->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
         floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                              actor->ground_height - HEIGHT_STEP);
+                              actor->creature.ground_height - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
-            body->height_offset.parts.high += actor->ground_height - floor_height;
-            actor->ground_height = floor_height;
+            body->height_offset.parts.high += actor->creature.ground_height - floor_height;
+            actor->creature.ground_height = floor_height;
         }
     }
 

@@ -9,7 +9,7 @@ void interpolate_person_to_saved_position(TownObjectRecord *object, ObjectPositi
         position->x.w.i = object->origin_x;
         position->y.w.i = object->origin_y;
         object->heading = object->origin_heading;
-        apply_object_setup_and_update(object, position, sprite);
+        reset_person_animation_and_script_handler(object, position, sprite);
         return;
     }
 

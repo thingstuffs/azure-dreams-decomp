@@ -13,8 +13,9 @@
 #include "slus/data.h"
 #include "dungeon/effect/sprite.h"
 
-/* Creates a Kid actor and its linked directional display, then initializes status and tile placement. */
-ActorRecord *spawn_kid_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+/* Spawns a hovering Kid on the side its flags give; without flags it may be asleep. Adds its linked sprite, tries to
+ * place it and returns it, or NULL if no node is free. */
+ActorRecord *spawn_kid(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ObjectNodeHeader *node;
     ObjectPosition *position;
@@ -28,8 +29,8 @@ ActorRecord *spawn_kid_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_heigh
     node = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (node != NULL) {
         actor = NODE_BODY(node);
-        node->update_callback = update_actor_callbacks_and_terrain;
-        actor->species = MONSTER_KID;
+        node->update_callback = update_kid_motion_and_facing;
+        actor->creature.species = MONSTER_KID;
         register_node(node, project_sprite_chain);
 
         position = node->position;
@@ -40,18 +41,18 @@ ActorRecord *spawn_kid_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_heigh
         sprite->tile_x = tile_x;
         sprite->tile_y = tile_y;
 
-        if ((flags & 3) == 1) {
-            actor->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
-            actor->flags1C |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
-        } else if ((flags & 3) >= 2) {
-            actor->flags14 |= ACTOR_CLASS_ENABLED;
-            actor->flags1C |= ACTOR_PLAYER_SIDE;
-        } else if ((flags & ~3) == 0) {
-            if (!(actor->flags14 & ACTOR_RESIST_SLEEP)) {
+        if ((flags & MONSTER_SPAWN_SIDE_MASK) == MONSTER_SPAWN_FAMILIAR) {
+            actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
+            actor->creature.state_flags |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
+        } else if ((flags & MONSTER_SPAWN_SIDE_MASK) >= MONSTER_SPAWN_HELPER) {
+            actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
+            actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
+        } else if ((flags & ~MONSTER_SPAWN_SIDE_MASK) == 0) {
+            if (!(actor->creature.property_flags & ACTOR_RESIST_SLEEP)) {
                 if (generate_random_value() & 1) {
-                    actor->flags1C |= ACTOR_ASLEEP;
+                    actor->creature.state_flags |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(actor, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
-                    sprite->frameTable = kid_alt_spawn_direction_frames;
+                    sprite->frameTable = kid_sleep_direction_frames;
                 }
             }
         }
@@ -62,7 +63,7 @@ ActorRecord *spawn_kid_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_heigh
         body->action_id = ACTOR_STATE_NONE;
         body->route_room = -1;
         body->action_callback.handler = update_kid_behavior;
-        actor->flags1C |= ACTOR_HOVERING;
+        actor->creature.state_flags |= ACTOR_HOVERING;
         body->height_offset.parts.high = HOVER_HEIGHT;
         body->tail.scratch.kid.bob_frame = 0;
         body->action_count = 1;
@@ -71,7 +72,7 @@ ActorRecord *spawn_kid_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_heigh
         do {
             ObjectNodeHeader *child = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
 
-            body->action_data.child_nodes[child_index] = child;
+            body->action_data.nodes[child_index] = child;
             if (child != NULL) {
                 BlockSpriteBody *block = NODE_BODY(child);
 
@@ -85,10 +86,10 @@ ActorRecord *spawn_kid_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_heigh
                     entry->tpage_abr = BLEND_ADD;
                     entry->color.word = COLOR_NEUTRAL;
                     entry->animation_resource = bundle;
-                    body->action_data.child_nodes[child_index]->update_callback = child_object_update_address;
-                    SELECT_VIEW_FRAMES(entry, kid_direction_frames + 0x28, actor->facing);
+                    body->action_data.nodes[child_index]->update_callback = child_object_update_address;
+                    SELECT_VIEW_FRAMES(entry, kid_direction_frames + 0x28, actor->creature.facing);
                     block->source_id = 1;
-                    set_animation_child_source(sprite, draw_sprite_effect_quads, 1);
+                    set_animation_part_draw_callback_by_id(sprite, draw_sprite_effect_quads, 1);
                     block->owner_flags = &node->flags;
                 }
             }

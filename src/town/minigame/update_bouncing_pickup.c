@@ -4,6 +4,7 @@
 #include "town/minigame.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/sprite_part_command.h"
 #include "shared/entity_objects.h"
 #include "shared/object_flags.h"
 #include "shared/town_state.h"
@@ -19,25 +20,25 @@
 
 
 /* Updates a bouncing pickup, awards its value on collection, and expires it. */
-void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *motion, SpriteFrameState *sprite)
+void update_bouncing_pickup(BettingCoin *pickup, ObjectPosition *motion, SpriteFrameState *sprite)
 {
-    TownEffect *source_object = pickup->owner;
+    BettingGame *source_object = pickup->game;
     int reward_units[3] = { 1, 10, 100 };
     s16 timer;
     s32 reward = 1;
 
     if (source_object->flags & WHEEL_BET_COUNTED) {
-        pickup->kind = PICKUP_RETIRE;
+        pickup->state = WHEEL_COIN_RETIRE;
     }
 
-    switch (pickup->kind) {
+    switch (pickup->state) {
 
-    case PICKUP_SHOW_COUNT:
+    case WHEEL_COIN_SHOW_COUNT:
     {
         s32 denomination;
         s32 scaled_count;
 
-        denomination = pickup->x;
+        denomination = pickup->kind;
         switch (denomination) {
         case 1:
             reward = 10;
@@ -48,9 +49,9 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
         default:
             break;
         }
-        scaled_count = source_object->ticks / reward;
+        scaled_count = source_object->bet_units / reward;
         reward = scaled_count % 10;
-        if (pickup->y < reward) {
+        if (pickup->stack_index < reward) {
             sprite->flags &= ~SPRITE_HIDDEN;
         } else {
             sprite->flags |= SPRITE_HIDDEN;
@@ -59,7 +60,7 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
         return;
     }
 
-    case PICKUP_SET_FRAMES:
+    case WHEEL_COIN_SET_FRAMES:
     {
         s32 denomination;
 
@@ -68,18 +69,18 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
         sprite->frame_index = 0;
         sprite->frame_ticks = rand() & 3;
         sprite->flags &= ~SPRITE_HIDDEN;
-        denomination = pickup->x;
+        denomination = pickup->kind;
         if (denomination == 0) {
             sprite->clut += 5;
         } else if (denomination == 1) {
             sprite->clut -= 5;
         }
         pickup->scene.active = 0;
-        pickup->kind = PICKUP_FALL;
+        pickup->state = WHEEL_COIN_FALL;
     }
 
     /* fallthrough */
-    case PICKUP_FALL:
+    case WHEEL_COIN_FALL:
         advance_sprite_animation_and_textures(sprite);
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
@@ -93,13 +94,13 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
         motion->z.v = WORLD_UNITS(-64);
         motion->velocity_z.v = ((rand() & 0xFF) << 11) + (-0x180000);
         pickup->timer = (rand() & 0xF) + 30;
-        pickup->kind = PICKUP_BOUNCE;
+        pickup->state = WHEEL_COIN_BOUNCE;
         return;
 
-    case PICKUP_BOUNCE:
+    case WHEEL_COIN_BOUNCE:
     {
         s32 floor_z = -0x400000;
-        s32 idle_frame;
+        SpritePartCommand *idle_frame;
 
         advance_sprite_animation_and_textures(sprite);
         motion->z.v += motion->velocity_z.v;
@@ -109,20 +110,20 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
             motion->z.v = floor_z;
             motion->velocity_z.v = -motion->velocity_z.v >> 1;
         }
-        if (offset_boxes_overlap(minigame_source_bounds, motion, &view_reference_bounds, &view_reference_entity) != 0) {
+        if (offset_boxes_overlap(casino_pickup_bounds, motion, &view_reference_bounds, &view_reference_entity) != 0) {
             SD_Call(AUDIO_COINS);
-            reward = reward_units[pickup->x] * 100;
+            reward = reward_units[pickup->kind] * 100;
             GAME_STATE->town_money += reward;
             pickup_reward_total[0] += reward;
-            pickup->kind = PICKUP_RETIRE;
+            pickup->state = WHEEL_COIN_RETIRE;
         }
         timer = --pickup->timer;
         if (timer > 0) {
             return;
         }
         pickup->timer = 180;
-        pickup->kind = PICKUP_REST;
-        idle_frame = minigame_pickup_sprite_sources[pickup->x];
+        pickup->state = WHEEL_COIN_REST;
+        idle_frame = minigame_pickup_sprite_sources[pickup->kind];
         sprite->clut = 0;
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;
@@ -131,43 +132,43 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
         return;
     }
 
-    case PICKUP_REST:
-        if (offset_boxes_overlap(minigame_source_bounds, motion, &view_reference_bounds, &view_reference_entity) != 0) {
+    case WHEEL_COIN_REST:
+        if (offset_boxes_overlap(casino_pickup_bounds, motion, &view_reference_bounds, &view_reference_entity) != 0) {
             SD_Call(AUDIO_COINS);
-            reward = reward_units[pickup->x] * 100;
+            reward = reward_units[pickup->kind] * 100;
             GAME_STATE->town_money += reward;
             pickup_reward_total[0] += reward;
-            pickup->kind = PICKUP_RETIRE;
+            pickup->state = WHEEL_COIN_RETIRE;
         }
         timer = --pickup->timer;
         if (timer > 0) {
             return;
         }
         pickup->timer = 31;
-        pickup->kind = PICKUP_BLINK;
+        pickup->state = WHEEL_COIN_BLINK;
         return;
 
-    case PICKUP_BLINK:
+    case WHEEL_COIN_BLINK:
         if ((pickup->timer >> 2) & 1) {
             sprite->flags |= SPRITE_HIDDEN;
         } else {
             sprite->flags &= ~SPRITE_HIDDEN;
         }
-        if (offset_boxes_overlap(minigame_source_bounds, motion, &view_reference_bounds, &view_reference_entity) != 0) {
+        if (offset_boxes_overlap(casino_pickup_bounds, motion, &view_reference_bounds, &view_reference_entity) != 0) {
             SD_Call(AUDIO_COINS);
-            reward = reward_units[pickup->x] * 100;
+            reward = reward_units[pickup->kind] * 100;
             GAME_STATE->town_money += reward;
             pickup_reward_total[0] += reward;
-            pickup->kind = PICKUP_RETIRE;
+            pickup->state = WHEEL_COIN_RETIRE;
         }
         timer = --pickup->timer;
         if (timer > 0) {
             return;
         }
-        pickup->kind = PICKUP_RETIRE;
+        pickup->state = WHEEL_COIN_RETIRE;
         return;
 
-    case PICKUP_RETIRE:
+    case WHEEL_COIN_RETIRE:
         unlink_scene_list_node(&pickup->scene);
         ((NODE_HEADER(pickup))->flags) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

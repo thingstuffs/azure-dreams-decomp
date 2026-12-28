@@ -21,17 +21,17 @@ void create_owner_linked_directional_object(ActorRecord *owner_data, ObjectPosit
         u16 sprite_field_1e;
 
         object_data->action_timer = 0x78;
-        object->update_callback = update_owner_sprite_facing;
+        object->update_callback = update_u_boat_sprite_copy;
         object_data->owner = NODE_HEADER(owner_data);
-        object_data->view_sector = owner_data->facing;
-        object_data->facing = owner_data->facing;
+        object_data->view_sector = owner_data->creature.facing;
+        object_data->facing = owner_data->creature.facing;
         sprite = object->sprite;
 
         *sprite = *source_sprite;
 
         register_node(object, project_sprite_chain);
         direction_table = u_boat_linked_effect_direction_frames;
-        SELECT_VIEW_FRAMES(sprite, direction_table, owner_data->facing);
+        SELECT_VIEW_FRAMES(sprite, direction_table, owner_data->creature.facing);
 
         position = object->position;
         position->x.w.i = source_position->x.w.i;
@@ -44,7 +44,7 @@ void create_owner_linked_directional_object(ActorRecord *owner_data, ObjectPosit
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->scale_y = sprite_field_1e;
         sprite->depth_bias =
-            view_direction_depth_biases[VIEW_DIRECTION(owner_data->facing)] * 4;
+            view_direction_depth_biases[VIEW_DIRECTION(owner_data->creature.facing)] * 4;
         owner_data->tail.scratch.u_boat.state++;
         create_tracked_effect(object, 0, &sprite->frameTable, &object_data->facing);
     }

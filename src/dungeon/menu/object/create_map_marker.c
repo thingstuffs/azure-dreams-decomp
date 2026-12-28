@@ -47,10 +47,10 @@ void *create_map_marker(s16 x, s16 y, s32 initial_value, s32 update_param, s32 m
         scratchpad->vertices[0].vz = 0;
         scratchpad->vertices[0].vx = x - ((1 << view_config->shiftX) / 2);
         scratchpad->vertices[0].vy = y - ((1 << view_config->shiftY) / 2);
-        RotTransPers(&SPRITE_SCRATCH->vertices[0], (s32 *)&scratchpad->projected_vertices[0],
+        RotTransPers(&SPRITE_SCRATCH->vertices[0], &scratchpad->projected_vertices[0].word,
                       &SPRITE_SCRATCH->depth_cue, &SPRITE_SCRATCH->gte_flag);
-        position->x.w.i = scratchpad->projected_vertices[0].x;
-        position->y.w.i = scratchpad->projected_vertices[0].y;
+        position->x.w.i = scratchpad->projected_vertices[0].point.x;
+        position->y.w.i = scratchpad->projected_vertices[0].point.y;
         render_data = object->sprite;
         render_data->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_data->source = map_marker_sprite_source;
@@ -59,7 +59,7 @@ void *create_map_marker(s16 x, s16 y, s32 initial_value, s32 update_param, s32 m
         state->ticks_left = 8;
         state->color.word = initial_value;
         state->floor_flags = update_param;
-        state->mode = mode;
+        state->marker_index = mode;
         if (mode == 0) {
             dungeon_floor_flags |= FLOOR_CAMERA_LOCKED;
         }

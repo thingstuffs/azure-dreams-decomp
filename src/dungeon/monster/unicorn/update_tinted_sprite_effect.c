@@ -8,7 +8,8 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/unicorn.h"
 
-/* Advance state and decrement the record count, setting record and global flags at completion. */
+/* Move the effect sprite one unit down per update while animating it, then mark it for removal once its countdown
+ * runs out. */
 void update_tinted_sprite_effect(TintedSpriteEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     position->z.v += WORLD_UNITS(1);
     advance_sprite_animation_and_textures(sprite);

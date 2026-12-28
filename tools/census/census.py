@@ -118,7 +118,7 @@ def ledger_layers(root):
         c = r['container']
         if c not in L: continue
         cat = r['category']
-        if cat in ('data_excluded', 'sdk_asm', 'estimated_code', 'window', 'unported'): L[c]['reg_' + cat].append(ext(r))
+        if cat in ('data_excluded', 'sdk_asm', 'sdk_data', 'estimated_code', 'window', 'unported'): L[c]['reg_' + cat].append(ext(r))
     byfunc = {}
     for key, ss in splits.items():
         c = 'dungeon' if key == 'dungeon_engine' else key
@@ -666,7 +666,7 @@ def characterise(args):
     return c, out
 
 # ---------------------------------------------------------------- assembly
-LEDGER_TYPED = ['linklist_data', 'matched_c_read', 'data_row', 'rodata_owner', 'exe_header', 'psyq_data', 'slus_c_data', 'slus_strings']   # C-owned / linker-placed data
+LEDGER_TYPED = ['reg_sdk_data', 'linklist_data', 'matched_c_read', 'data_row', 'rodata_owner', 'exe_header', 'psyq_data', 'slus_c_data', 'slus_strings']   # C-owned / linker-placed data
 LEDGER_AUDIT = ['reg_data_excluded', 'split_data']   # split-audit data_segment flags: contested where code detectors fire
 FMT = ['tim', 'vab', 'seq', 'tmd', 'adpcm', 'ptrtab', 'offtab', 'sjis', 'ascii']
 TIERS = ['T1_twin', 'T2_framed_ref', 'T3_leaf_ref', 'T4_shape_noref', 'T5_shape_noeval']
@@ -926,7 +926,7 @@ def heur_only(L):
     H = {}
     for c in CONTS:
         Lc = L[c]
-        data_all = merge(Lc.get('reg_data_excluded', []) + Lc.get('data_row', []) + Lc.get('split_data', []))  # as remaining.py
+        data_all = merge(Lc.get('reg_data_excluded', []) + Lc.get('reg_sdk_data', []) + Lc.get('data_row', []) + Lc.get('split_data', []))  # as remaining.py
         occ = merge(Lc.get('c_row', []) + Lc.get('instance_proven', []) + inter(Lc.get('split_code', []), Lc.get('reg_window', []))
                     + Lc.get('reg_unported', []) + Lc.get('reg_sdk_asm', []) + data_all)
         H[c] = subtract(Lc.get('reg_estimated_code', []), occ)

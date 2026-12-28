@@ -27,5 +27,5 @@ struct RandomRadialVectorEffectBody;
 struct FixedPosition3D;
 s32 project_shaded_points_to_ordering_table(struct RandomRadialVectorEffectBody *points, ObjectPosition *position, struct SpriteFrameState *sprite);
 struct StarSequenceBody;
-void initialize_star_effect_sequence(struct StarSequenceBody *state_data, ObjectPosition *source_position);
+void update_deowall_star_edges(struct StarSequenceBody *state_data, ObjectPosition *source_position);
 #endif

@@ -6,12 +6,13 @@
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
 #include "shared/item_ids.h"
-/* Applies eligible type-based adjustments before and after processing an entry. */
+/* Appends an item's name with its kind's prefix and suffix, left out while the player is blind and for swords from
+ * the Hammer up. */
 u8 *append_item_name_with_affixes(DungeonItemEntry *item, u8 *text) {
     u8 pre_type;
     s32 post_type;
     u8 *pre_adjustment, *post_adjustment, *result;
-    if (!(dungeon_actor_ring_anchor->flags1C & ACTOR_BLIND)) {
+    if (!(dungeon_player_actor->creature.state_flags & ACTOR_BLIND)) {
         pre_type = item->kind;
         pre_adjustment = item_type_text_prefixes[pre_type];
         if (pre_adjustment && (pre_type != ITEM_KIND_SWORD || item->subtype < ITEM_HAMMER)) {
@@ -19,7 +20,7 @@ u8 *append_item_name_with_affixes(DungeonItemEntry *item, u8 *text) {
         }
     }
     result = copy_selected_text_without_terminator(item, text);
-    if (!(dungeon_actor_ring_anchor->flags1C & ACTOR_BLIND)) {
+    if (!(dungeon_player_actor->creature.state_flags & ACTOR_BLIND)) {
         post_type = item->kind;
         post_adjustment = item_type_text_suffixes[post_type];
         if (post_adjustment) {

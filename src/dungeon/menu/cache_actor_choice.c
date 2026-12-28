@@ -86,8 +86,8 @@ void initialize_actor_choice(CachedActorChoice *choice)
     fill_cached_choice_actors(choice->actors, &choice->actor_count);
 }
 
-/* Find the chosen actor in the selector list. */
-/* The concrete body type is used because each selector has its own field offsets. */
+/* Returns the index of the menu actor in the choice's actor list, or the actor count if it is not there. The concrete
+ * body type is used because each selector has its own field offsets. */
 s32 find_actor_choice(CachedActorChoice *choice, s32 actor_index)
 {
     ActorRecord *actor = get_menu_actor(actor_index);
@@ -139,7 +139,7 @@ void begin_actor_choice_change(CachedActorChoice *choice, s32 delta)
     choice->animate = advance_actor_choice_transition;
     choice->previous_index = choice->selected_index;
     choice->selected_index = advance_index_with_single_wrap(choice->selected_index, delta, choice->actor_count);
-    if (choice->choice_mode == 0) {
+    if (choice->fusion_mode == 0) {
         s32 actor_index = get_menu_actor_index(choice->actors[choice->selected_index]);
         set_cached_actor_preview_target(choice->owner, actor_index);
     }
@@ -205,7 +205,7 @@ ObjectNodeHeader *create_actor_choice(ObjectNodeHeader *owner, s32 actor_index, 
         initialize_actor_choice(choice);
         choice->selected_index = find_actor_choice(choice, actor_index);
         choice->owner = owner;
-        choice->choice_mode = mode;
+        choice->fusion_mode = mode;
         choice->origin_y = origin_y;
         choice->directional_enabled = directional_enabled;
         node->update_callback = update_actor_choice;
@@ -242,7 +242,7 @@ void poll_cached_actor_message_cancel(CachedActorMessage *message)
 void start_cached_actor_message_transition(CachedActorMessage *message)
 {
     if (create_resource_transition_task(NODE_HEADER(message)) != 0) {
-        NODE_HEADER(message)->update_callback = refresh_vram_blocks_on_flag;
+        NODE_HEADER(message)->update_callback = read_vram_blocks_when_task_done;
         enqueue_script_message_command();
     }
 }
@@ -266,7 +266,7 @@ void poll_cached_actor_message_switch(CachedActorMessage *message)
     }
 }
 
-ObjectNodeHeader *create_cached_actor_message(ObjectNodeHeader *owner, s32 unused_argument)
+ObjectNodeHeader *create_floor_exit_message(ObjectNodeHeader *owner, s32 unused_argument)
 {
     ObjectNodeHeader *node = allocate_list_node(0, &owner->next);
 
@@ -276,7 +276,7 @@ ObjectNodeHeader *create_cached_actor_message(ObjectNodeHeader *owner, s32 unuse
         message->owner = owner;
         set_message_mode(0);
         call_message_mode_handler();
-        dispatch_control_string_with_suffix(cached_actor_message_text);
+        dispatch_two_choice_message_with_suffix(cached_floor_exit_prompt);
         node->update_callback = poll_cached_actor_message_switch;
     }
     return node;
@@ -305,8 +305,8 @@ void style_familiar_behavior_row(ItemMenuPart *part, ItemMenuPart *label, s32 in
 
 void update_familiar_behavior_motion(CachedFamiliarBehaviorPanel *panel)
 {
-    s32 selected = panel->selected_mode;
-    s32 previous = panel->previous_mode;
+    s32 selected = panel->selected_index;
+    s32 previous = panel->previous_index;
     s32 scaled_tick = panel->transition_tick;
     s32 difference = selected - previous;
     s32 slide;
@@ -324,7 +324,7 @@ void update_familiar_behavior_motion(CachedFamiliarBehaviorPanel *panel)
         u32 shade = panel->highlight[row];
         s32 next_shade;
 
-        if (row > panel->selected_mode) {
+        if (row > panel->selected_index) {
             next_shade = fade_cached_menu_highlight(shade);
         } else {
             next_shade = shade + (shade < 8);
@@ -344,11 +344,11 @@ void confirm_familiar_behavior(ObjectNodeHeader *node)
     if (node != 0) {
         CachedFamiliarBehaviorPanel *panel = NODE_BODY(node);
         s16 actor_index = get_menu_actor_index(panel->actor);
-        s32 mode = 4 - panel->selected_mode;
+        s32 mode = 4 - panel->selected_index;
         s16 command_mode = mode;
 
-        set_linked_actor_code_and_mirror(actor_index, command_mode);
-        append_packed_action_record(dungeon_actor_ring_anchor, LOG_ACTION_FAMILIAR_BEHAVIOR, actor_index, command_mode);
+        set_familiar_ai_mode(actor_index, command_mode);
+        append_packed_action_record(dungeon_player_actor, LOG_ACTION_FAMILIAR_BEHAVIOR, actor_index, command_mode);
     }
 }
 
@@ -356,9 +356,9 @@ void advance_familiar_behavior_opening(CachedFamiliarBehaviorPanel *panel)
 {
     ItemMenuDisplayBlock *display = panel->links.display;
 
-    display->ramp += (0x1003 - display->ramp) >> 1;
-    if (panel->links.display->ramp >= 0x1000) {
-        panel->links.display->ramp = 0x1000;
+    display->scale_y += (0x1003 - display->scale_y) >> 1;
+    if (panel->links.display->scale_y >= 0x1000) {
+        panel->links.display->scale_y = 0x1000;
         NODE_HEADER(panel)->update_callback = poll_familiar_behavior_panel;
     }
     poll_familiar_behavior_panel(panel);
@@ -377,7 +377,7 @@ void populate_familiar_behavior_labels(CachedFamiliarBehaviorPanel *panel)
         char *text;
 
         panel->parts[row + 7]->handler = graphic;
-        text = remap_flagged_string_bytes(uint_to_dec_str(number, buffer));
+        text = convert_string_digits_to_small_glyphs(uint_to_dec_str(number, buffer));
         panel->parts[row + 2]->handler = build_positioned_text_glyphs(&panel->packets->labels[row], text, 0);
         row = number;
     } while (row < 5);
@@ -406,9 +406,9 @@ void initialize_familiar_behavior_display(CachedFamiliarBehaviorPanel *panel,
     links->display->x = 72;
     links->display->y = -32;
     links->display->depth = 512;
-    links->display->ramp = 0;
+    links->display->scale_y = 0;
     links->position->position.offset_y = 40;
-    links->display->mode = 4;
+    links->display->order = 4;
 }
 
 void position_familiar_behavior_cursor(CachedFamiliarBehaviorPanel *panel, s32 mode)
@@ -442,7 +442,7 @@ void initialize_familiar_behavior_parts(CachedFamiliarBehaviorPanel *panel)
         label->color.c.r = label->color.c.g = label->color.c.b = shade;
     } while (index < 5);
     panel->parts[12]->position->y = 54;
-    position_familiar_behavior_cursor(panel, panel->selected_mode);
+    position_familiar_behavior_cursor(panel, panel->selected_index);
 }
 
 void initialize_familiar_behavior_request(CachedFamiliarBehaviorPanel *panel, ObjectNodeHeader *owner, ActorRecord *actor)
@@ -452,9 +452,9 @@ void initialize_familiar_behavior_request(CachedFamiliarBehaviorPanel *panel, Ob
     panel->owner = owner;
     panel->actor = actor;
     panel->cursor_idle = 1;
-    mode = actor->ai_mode;
+    mode = actor->creature.ai_mode;
     panel->transition_frames = 1;
-    panel->selected_mode = 4 - mode;
+    panel->selected_index = 4 - mode;
     initialize_cached_compact_panel_rectangle(&panel->packets->backdrop);
 }
 
@@ -483,7 +483,7 @@ s32 prepare_familiar_behavior_parts(CachedFamiliarBehaviorPanel *panel, s32 coun
     return ready;
 }
 
-void complete_cached_message_transition(CachedFamiliarBehaviorPanel *panel)
+void remove_familiar_behavior_panel(CachedFamiliarBehaviorPanel *panel)
 {
     NODE_MARK_REMOVE(panel);
     release_null_terminated_entries(panel->resources);
@@ -523,7 +523,7 @@ ObjectNodeHeader *create_familiar_behavior_panel(ObjectNodeHeader *owner, ActorR
             node->sprite = (SpriteFrameState *)&panel->links;
             panel->draw_chain = link_familiar_behavior_parts(panel->parts);
             configure_familiar_behavior_panel(panel, owner, actor);
-            submit_script_with_registered_context(cached_familiar_behavior_descriptions[panel->selected_mode]);
+            submit_script_with_registered_context(cached_familiar_behavior_descriptions[panel->selected_index]);
             NODE_HEADER(panel)->update_callback = advance_familiar_behavior_opening;
             register_node(node, draw_tinted_node_sprites_scratch);
             return node;
@@ -615,9 +615,9 @@ void poll_familiar_behavior_panel(CachedFamiliarBehaviorPanel *panel)
                 SD_Call(AUDIO_CURSOR_MOVE);
                 panel->cursor_idle = 0;
                 panel->transition_tick = 0;
-                panel->previous_mode = panel->selected_mode;
-                panel->selected_mode = advance_index_with_directional_clamp(panel->selected_mode, movement, 5);
-                submit_script_with_registered_context(cached_familiar_behavior_descriptions[panel->selected_mode]);
+                panel->previous_index = panel->selected_index;
+                panel->selected_index = advance_index_with_directional_clamp(panel->selected_index, movement, 5);
+                submit_script_with_registered_context(cached_familiar_behavior_descriptions[panel->selected_index]);
             }
         }
     }

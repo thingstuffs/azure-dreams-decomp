@@ -24,13 +24,13 @@ s32 queue_projected_rectangle_chain(ProjectedRectangleBody *body, ObjectPosition
 
         transform_result = RotTransPers(
             &scratch->position,
-            (s32 *)&scratch->screen_origin,
+            &scratch->screen_origin.word,
             &scratch->depth_cue,
             &scratch->gte_flag);
         scratch->sort_depth = transform_result - sprite->depth_bias;
 
-        scratch->screen_origin.x -= body->copy.width >> 1;
-        scratch->screen_origin.x +=
+        scratch->screen_origin.point.x -= body->copy.width >> 1;
+        scratch->screen_origin.point.x +=
             (rsin((body->phase << 8) + (body->displacement << 7)) * (body->displacement >> 2)) >> 9;
 
         queue_visible_rectangle_copy(&body->copy, scratch);

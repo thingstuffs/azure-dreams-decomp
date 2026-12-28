@@ -5,8 +5,8 @@
 #include "common.h"
 
 extern u8 noise_direction_frames[];
-extern u8 noise_frame_set[];
-extern u8 noise_frame_set_3[];
+extern u8 noise_sleep_direction_frames[];
+extern u8 noise_reset_direction_frames[];
 extern u8 noise_spell_frame_set[];
 
 extern u8 noise_hurt_direction_frames[];

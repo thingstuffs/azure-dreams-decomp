@@ -37,19 +37,19 @@ void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, Spri
     u8 tile_x;
 
     dungeon_state = &g_game_work;
-    move_result = classify_adjacent_tile_height(actor_data->facing, motion, sprite,
-                           actor_data->ground_height, HEIGHT_STEP);
+    move_result = classify_adjacent_tile_height(actor_data->creature.facing, motion, sprite,
+                           actor_data->creature.ground_height, HEIGHT_STEP);
 
     if (move_result > STEP_NONE) {
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
 
-        direction_index = FACING_DIRECTION(actor_data->facing);
+        direction_index = FACING_DIRECTION(actor_data->creature.facing);
         tile_x = sprite->tile_x;
         tile_x += dir_step_x[direction_index];
         sprite->tile_x = tile_x;
         sprite->tile_y += dir_step_y[direction_index];
 
-        cycle_map_cell_flags(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
+        set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
 
         g_dungeon_status.flags |= TURN_PLAYER_STEP;
         player->actor.action_callback.handler = 0;
@@ -57,7 +57,7 @@ void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, Spri
         if (move_result != STEP_DROP) {
             if (GAME_STATE->log.head.flags & LOG_RESTORE) {
                 g_dungeon_status.flags |= TURN_FAST;
-            } else if ((dungeon_state->buttons & PAD_CIRCLE) && check_action_available_without_nearby_actor()) {
+            } else if ((dungeon_state->buttons & PAD_CIRCLE) && check_fast_turn_allowed()) {
                 g_dungeon_status.flags |= TURN_FAST;
             }
         }
@@ -65,11 +65,11 @@ void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, Spri
         if ((g_dungeon_status.flags & TURN_FAST) || (move_result == STEP_LEVEL)) {
             if (sprite->frameTable != player_carry_move_frames) {
                 sprite->frameTable = player_carry_move_frames;
-                direction_index = VIEW_DIRECTION(actor_data->facing);
+                direction_index = VIEW_DIRECTION(actor_data->creature.facing);
                 set_sprite_animation_frame(sprite, player_carry_move_frames[direction_index], 0, 1);
             }
-            process_unflagged_linked_entries_alt(actor_data->next_actor_header);
-            process_unflagged_linked_entries(actor_data->next_actor_header);
+            advance_party_turn_fractions(actor_data->creature.next_actor_header);
+            advance_non_party_turn_fractions(actor_data->creature.next_actor_header);
             g_dungeon_status.movement_frames_left = 8;
             player->actor.action_id = PLAYER_STATE_CARRY_WALK;
         } else {
@@ -81,7 +81,7 @@ void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, Spri
             }
             g_dungeon_status.movement_frames_left = 8;
             player->actor.action_id = PLAYER_STATE_CARRY_STEP;
-            actor_data->flags1C |= ACTOR_REFRESH_GROUND;
+            actor_data->creature.state_flags |= ACTOR_REFRESH_GROUND;
             append_packed_action_record(actor_data, LOG_ACTION_MOVE, 0, 0);
             return;
         }
@@ -89,14 +89,14 @@ void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, Spri
         append_packed_action_record(actor_data, LOG_ACTION_MOVE, 0, 0);
     } else {
         sprite->frameTable = player_carry_frames;
-        direction_index = NEAREST_DIRECTION(dungeon_state->view.camera_rotation.parts.viewAngle + actor_data->facing);
+        direction_index = NEAREST_DIRECTION(dungeon_state->view.camera_rotation.parts.viewAngle + actor_data->creature.facing);
         set_sprite_animation_frame(sprite, player_carry_frames[direction_index], 0, 1);
         player->actor.action_callback.player_handler = handle_carrying_player_input;
         return;
     }
 
-    clear_pending_action_event();
+    restore_actor_script_when_unblocked();
     check_tile_entry_at_adjusted_height(player, motion, sprite, actor_data);
-    actor_data->flags1C |= ACTOR_REFRESH_GROUND;
+    actor_data->creature.state_flags |= ACTOR_REFRESH_GROUND;
     g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
 }

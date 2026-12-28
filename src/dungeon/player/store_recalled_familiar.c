@@ -34,7 +34,7 @@ void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_positi
     ActorRecord *owner_record;
     SpriteFrameState *position;
 
-    slot_entry = player->familiar_items[owner->action_param];
+    slot_entry = player->familiar_items[owner->creature.action_param];
     flags_index = slot_entry->flags;
     cleared_flags = flags_index & ~ITEM_IN_USE;
     flags_index &= FAMILIAR_RECORD_MASK;
@@ -45,23 +45,23 @@ void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_positi
     slot_entry->flags = cleared_flags;
     record_slot = source_table + record_index;
     source_record = *record_slot;
-    if (get_entity_effect_value(source_record, STATUS_FROG) != 0) {
-        source_record->species = source_record->tail.scratch.common.unk_A8;
+    if (get_entity_effect_value(&source_record->creature, STATUS_FROG) != 0) {
+        source_record->creature.species = source_record->tail.scratch.common.unk_A8;
     }
     record_storage = &familiar_record_storage[record_index];
     *record_slot = record_storage;
-    *record_storage = *(FamiliarRecord *)source_record;
+    *record_storage = source_record->creature;
     record_table = familiar_record_slots;
     stored_record = record_table[saved_index];
-    stored_record->flags14 &= ~0x4000;
-    player->familiar_items[owner->action_param] = 0;
-    owner->target->flags1C |= ACTOR_LEAVE_PENDING;
-    owner_record = owner->target;
+    stored_record->property_flags &= ~ACTOR_PARTY_MEMBER;
+    player->familiar_items[owner->creature.action_param] = 0;
+    owner->creature.target->creature.state_flags |= ACTOR_LEAVE_PENDING;
+    owner_record = owner->creature.target;
     position = NODE_HEADER(owner_record)->sprite;
     effect_x = position->tile_x;
     effect_y = position->tile_y;
     effect_mask = TILE_OTHER_SIDE_COUNT_MASK;
-    if (owner_record->flags1C & ACTOR_PLAYER_SIDE) {
+    if (owner_record->creature.state_flags & ACTOR_PLAYER_SIDE) {
         effect_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     /*

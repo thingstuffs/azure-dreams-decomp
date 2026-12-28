@@ -62,7 +62,7 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
     case 1:
         source = effect->source_node->sprite;
         if ((source->flags & SPRITE_OFFSCREEN) ||
-            resolve_record_orientation_or_fallback(source->source, source, &offset, 0) != 0) {
+            get_sprite_attachment_offset(source->source, source, &offset, 0) != 0) {
             ObjectPosition *source_position;
             u16 source_z;
 
@@ -81,7 +81,7 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
             }
         }
 
-        if (*effect->spell_context & 0x80) {
+        if (*effect->spell_context & ACTION_SPELL_RELEASED) {
             u16 travel_frames;
 
             travel_frames = 10;
@@ -95,9 +95,9 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
         target_position = effect->target_node->position;
         motion->velocity_x.v = target_position->x.v;
         motion->velocity_y.v = target_position->y.v;
-        motion->velocity_z.v = (primary_actor_record->ground_height - 0x50) << 16;
+        motion->velocity_z.v = (primary_actor_record->creature.ground_height - 0x50) << 16;
 
-        if (resolve_record_orientation_or_fallback(actor_direction_sprites[VIEW_DIRECTION(primary_actor_record->facing)],
+        if (get_sprite_attachment_offset(actor_direction_sprites[VIEW_DIRECTION(primary_actor_record->creature.facing)],
                           &reference_tile_object, &offset, 0) != 0) {
             motion->velocity_x.v += offset.vx << 16;
             motion->velocity_y.v += offset.vy << 16;
@@ -145,7 +145,7 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
 
 /* Creates a gray sprite with the supplied image and installs the callback that follows its source and
    arcs to the actor. */
-void allocate_effect_and_initialize_sprite(ObjectNodeHeader *effect_data, u16 *effect_param, SpritePartCommand *sprite_source)
+void create_homing_arc_sprite(ObjectNodeHeader *effect_data, u16 *effect_param, SpritePartCommand *sprite_source)
 {
     int color;
     ObjectNodeHeader *effect;
@@ -182,7 +182,7 @@ void update_circling_offset_effect(TexturedOffsetObjectBody *effect, ObjectPosit
     ThreeWayTargetSpellBody *counter_state;
 
     counter_state = effect->owner;
-    counter_state->active_children++;
+    counter_state->child_updates++;
     effect->angle += 0x100;
     position->x.v = position->velocity_x.v;
     position->y.v = position->velocity_y.v;
@@ -238,7 +238,7 @@ void create_textured_offset_object(EffectWithEndpointsBody *source_object)
         data->owner = source_object->owner;
         data->transform = source_object->transform;
 
-        offset_length = source_object->angle;
+        offset_length = source_object->radius;
         angle_or_zero = 0;
         data->radius = offset_length;
         offset_angle = source_object->phase;
@@ -288,13 +288,13 @@ void create_textured_offset_object(EffectWithEndpointsBody *source_object)
 
 /* Advances an effect along its saved travel steps and emits textured orbiting sprites until its step
    counter reaches nine. */
-void update_textured_offset_effect(EffectWithEndpointsBody *body) {
+void move_emitter_and_spawn_orbit_sprites(EffectWithEndpointsBody *body) {
     s32 velocity_y;
     s32 velocity_z;
     s32 position_y;
 
-    body->owner->active_children++;
-    body->angle = ((u32)rsin(body->ticks << 8)) >> 6;
+    body->owner->child_updates++;
+    body->radius = ((u32)rsin(body->ticks << 8)) >> 6;
     velocity_y = body->step_y;
     body->pos_x += body->step_x;
     position_y = body->pos_y;
@@ -322,7 +322,7 @@ void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, Objec
     object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != 0) {
         state = NODE_BODY(object);
-        object->update_callback = &update_textured_offset_effect;
+        object->update_callback = &move_emitter_and_spawn_orbit_sprites;
         state->owner = object_value;
         state->ticks = 0;
         state->phase = setting;
@@ -400,24 +400,24 @@ void update_heat_wave_spell(ThreeWayTargetSpellBody *effect_arg, ObjectPosition 
         effect_arg->elapsed_ticks = 0;
         effect_arg->spell.phase++;
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
-        allocate_effect_and_initialize_sprite(NODE_HEADER(effect_arg->spell.caster), effect_arg->spell.context,
+        create_homing_arc_sprite(NODE_HEADER(effect_arg->spell.caster), effect_arg->spell.context,
             three_way_target_effect_sprite_source);
     /* fallthrough */
     case THREE_WAY_SPELL_WAIT_RELEASE:
-        if (*effect_arg->spell.context & 0x80) {
+        if (*effect_arg->spell.context & ACTION_SPELL_RELEASED) {
             effect_arg->ticks_left = 0xA;
             primary_actor_record->action_data.halves.high--;
             primary_actor_record->tail.player.attack_spell_id = effect_arg->spell.spell_id;
-            launch_facing = primary_actor_record->facing;
+            launch_facing = primary_actor_record->creature.facing;
             effect_arg->spell.phase++;
             effect_arg->launch_facing = launch_facing;
             if (read_sound_mode_blocking_status(4) != 2) {
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-                effect_arg->active_children = 0;
+                effect_arg->child_updates = 0;
                 return;
             }
             play_sound_if_enabled(AUDIO_RESUME_CD);
-            effect_arg->active_children = 0;
+            effect_arg->child_updates = 0;
             return;
         }
         break;
@@ -438,14 +438,14 @@ void update_heat_wave_spell(ThreeWayTargetSpellBody *effect_arg, ObjectPosition 
         position->y.v = origin->y.v;
         actor_value = primary_actor_record;
         reference_sprite = &reference_tile_object;
-        shifted_height = (actor_value->ground_height - 0x50) << 0x10;
+        shifted_height = (actor_value->creature.ground_height - 0x50) << 0x10;
         position->z.v = shifted_height;
         view_heading = g_game_work.view.camera_rotation.parts.viewAngle;
-        state_or_heading = actor_value->facing;
+        state_or_heading = actor_value->creature.facing;
         offset_mode = 0;
         view_heading += state_or_heading;
         view_heading += ANGLE_STEP / 2;
-        if (resolve_record_orientation_or_fallback(
+        if (get_sprite_attachment_offset(
                 actor_direction_sprites[FACING_DIRECTION(view_heading)],
                 reference_sprite, &offset, offset_mode) != 0) {
             position->x.v += offset.vx << 0x10;
@@ -454,7 +454,7 @@ void update_heat_wave_spell(ThreeWayTargetSpellBody *effect_arg, ObjectPosition 
         }
         actor = primary_actor_record;
         target = scan_actor_along_heading(primary_actor_record, reference_sprite->tile_x,
-            reference_sprite->tile_y, actor->facing, 8);
+            reference_sprite->tile_y, actor->creature.facing, 8);
         effect_arg->target = target;
         if (target != NULL) {
             target_pos = NODE_HEADER(target)->position;
@@ -464,31 +464,31 @@ void update_heat_wave_spell(ThreeWayTargetSpellBody *effect_arg, ObjectPosition 
             target_pos->y.w.i = tile_center(reference_sprite->tile_y);
             for (step_count = 0; step_count < 8; step_count++) {
                 actor = primary_actor_record;
-                forward_dx = dir_step_x[FACING_DIRECTION(actor->facing)];
+                forward_dx = dir_step_x[FACING_DIRECTION(actor->creature.facing)];
                 target_pos->x.w.i += forward_dx << TILE_SHIFT;
-                forward_dy = dir_step_y[FACING_DIRECTION(actor->facing)];
+                forward_dy = dir_step_y[FACING_DIRECTION(actor->creature.facing)];
                 target_pos->y.w.i += forward_dy << TILE_SHIFT;
-                target_pos->z.w.i = actor->ground_height;
+                target_pos->z.w.i = actor->creature.ground_height;
                 ground_height = get_surface_height_at_record(target_pos);
                 target_pos->z.w.i = ground_height;
                 if (ground_height > 0x200) {
                     target_pos->z.w.i =
-                        primary_actor_record->ground_height;
+                        primary_actor_record->creature.ground_height;
                 }
-                position_valid = check_left_tile_and_center_height(target_pos->x.w.i, target_pos->y.w.i,
+                position_valid = is_position_blocked_or_without_floor(target_pos->x.w.i, target_pos->y.w.i,
                     target_pos->z.w.i);
                 if (position_valid != 0) {
                     actor = primary_actor_record;
-                    backtrack_dx = dir_step_x[FACING_DIRECTION(actor->facing)];
+                    backtrack_dx = dir_step_x[FACING_DIRECTION(actor->creature.facing)];
                     target_pos->x.w.i -= backtrack_dx << 5;
-                    backtrack_dy = dir_step_y[FACING_DIRECTION(actor->facing)];
+                    backtrack_dy = dir_step_y[FACING_DIRECTION(actor->creature.facing)];
                     target_pos->y.w.i -= backtrack_dy << 5;
-                    target_pos->z.w.i = actor->ground_height;
+                    target_pos->z.w.i = actor->creature.ground_height;
                     near_height = get_surface_height_at_record(target_pos);
                     target_pos->z.w.i = near_height;
                     if (near_height > 0x200) {
                         target_pos->z.w.i =
-                            primary_actor_record->ground_height;
+                            primary_actor_record->creature.ground_height;
                     }
                     break;
                 }
@@ -506,7 +506,7 @@ void update_heat_wave_spell(ThreeWayTargetSpellBody *effect_arg, ObjectPosition 
     case THREE_WAY_SPELL_TINT_TARGET:
         actor = effect_arg->target;
         if (actor != NULL) {
-            actor->flags1C |= ACTOR_NO_STATUS_TINT;
+            actor->creature.state_flags |= ACTOR_NO_STATUS_TINT;
             effect_data = NODE_HEADER(effect_arg->target)->sprite;
             if (effect_arg->ticks_left >= 0xC) {
                 effect_data->color.c.r += 8;
@@ -550,18 +550,18 @@ void update_heat_wave_spell(ThreeWayTargetSpellBody *effect_arg, ObjectPosition 
             clear_tint_mask = ~ACTOR_NO_STATUS_TINT;
             neutral_color = COLOR_NEUTRAL;
             target_actor = effect_arg->target;
-            target_actor->flags1C &= clear_tint_mask;
+            target_actor->creature.state_flags &= clear_tint_mask;
             effect_data = NODE_HEADER(target_actor)->sprite;
             effect_data->color.word = neutral_color;
         }
-        if (effect_arg->active_children != 0) {
+        if (effect_arg->child_updates != 0) {
             next_state_c3 = effect_arg->spell.phase;
             effect_arg->spell.phase = next_state_c3 + 1;
             break;
         }
     /* fallthrough */
     case THREE_WAY_SPELL_WAIT_PARTS:
-        if (effect_arg->active_children != 0) {
+        if (effect_arg->child_updates != 0) {
             break;
         }
         g_dungeon_status.active_actor = NULL;
@@ -571,5 +571,5 @@ void update_heat_wave_spell(ThreeWayTargetSpellBody *effect_arg, ObjectPosition 
     default:
         break;
     }
-    effect_arg->active_children = 0;
+    effect_arg->child_updates = 0;
 }

@@ -22,7 +22,7 @@ void *card_boot_build_message_window_packets(CommandSlot *buffer, CardMessageDia
     __builtin_memcpy(ids, card_dialog_window_packet_tags, sizeof(ids));
     entries = card_menu_entry_values;
     entry = entries + layout->entry_index;
-    width = entry->max_chars * 4;
+    width = entry->max_line_bytes * 4;
     height = entry->line_count * 17;
     outer_width = width + 10;
     layout->width = width + 8;

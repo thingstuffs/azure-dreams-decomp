@@ -14,23 +14,24 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 
-/* Applies backward motion, then returns the actor to its tile center or starts the next action. */
-void return_actor_to_tile_center(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Runs the hit recoil: applies the HP change, starts defeat at zero HP, else knocks the actor back, returns it to its
+ * tile center and resumes. */
+void update_garuda_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 frames_left;
-    s32 tracked_actor;
+    ObjectNodeHeader *owner_node;
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
-        apply_clamped_actor_value_delta(actor);
+        apply_actor_hp_delta(actor);
         motion->velocity_x.v =
-            -dir_step_x[FACING_DIRECTION(actor->movement_facing)] << 15;
+            -dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 15;
         motion->velocity_y.v =
-            -dir_step_y[FACING_DIRECTION(actor->movement_facing)] << 15;
+            -dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 15;
         body->action_phase++;
 
-        if (actor->hp == 0) {
+        if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, garuda_zero_hp_display_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, garuda_zero_hp_display_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -38,7 +39,7 @@ void return_actor_to_tile_center(ActorRecord *body, ObjectPosition *motion, Spri
             body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
-        if (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             frames_left = 8;
         } else {
             frames_left = -1;
@@ -50,9 +51,9 @@ void return_actor_to_tile_center(ActorRecord *body, ObjectPosition *motion, Spri
     /* fallthrough */
     case ACTOR_RECOIL_SLIDE:
         motion->velocity_x.v +=
-            dir_step_x[FACING_DIRECTION(actor->movement_facing)] << 10;
+            dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 10;
         motion->velocity_y.v +=
-            dir_step_y[FACING_DIRECTION(actor->movement_facing)] << 10;
+            dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 10;
         if (body->action_timer > 0) {
             body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
@@ -61,9 +62,9 @@ void return_actor_to_tile_center(ActorRecord *body, ObjectPosition *motion, Spri
         if (body->action_timer != 0) {
             return;
         }
-        if (actor->hp == 0) {
+        if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, garuda_zero_hp_display_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, garuda_zero_hp_display_frames);
             return;
         } else {
             body->action_timer = 8;
@@ -84,11 +85,11 @@ void return_actor_to_tile_center(ActorRecord *body, ObjectPosition *motion, Spri
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
-        tracked_actor = (s32)g_dungeon_status.pending_display_owner;
-        if (tracked_actor == (s32)NODE_HEADER(actor)) {
-            g_dungeon_status.pending_display_owner = tracked_actor & ~DISPLAY_OWNER_BUSY;
+        owner_node = g_dungeon_status.pending_display_owner;
+        if (owner_node == NODE_HEADER(actor)) {
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
-        body->action_callback.handler = update_creature_animation_action;
+        body->action_callback.handler = dispatch_garuda_actions;
         return;
 
     default:

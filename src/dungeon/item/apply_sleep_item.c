@@ -21,15 +21,15 @@
 
 /* Process an entity's item, deferring the primary entity's handling and cleaning up completed uses. */
 s32 apply_sleep_item(ActorRecord *entity, DungeonItemEntry *item, s16 use_type) {
-    if (entity == dungeon_actor_ring_anchor) {
+    if (entity == dungeon_player_actor) {
         ((PlayerRecord *)entity)->pending_item_action = item;
-        begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
+        begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
     if ((u32)entity < KSEG1_BASE) {
-        display_item_status_message(entity, item, use_type);
+        show_item_feeding_or_hit_message(entity, item, use_type);
         if (feed_actor_restore_mp(entity,
-                          (entity_action_selectors[entity->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
+                          (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
                           0) == 0) {
             place_actor_item(entity, item);
             return 1;

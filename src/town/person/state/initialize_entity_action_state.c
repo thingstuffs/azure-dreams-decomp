@@ -6,11 +6,12 @@
 #include "town/person/object.h"
 
 
-/* Initializes an entity, sets its state to 6, and copies its table entry's byte. */
-void initialize_entity_action_state(TownObjectRecord *entity, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    initialize_object_entries(entity, sprite, entity_action_state_heading_entries);
+/* Starts a 6-tick action: loads its animations, clears the motion ID and keeps motion_param as the variant of the
+ * object it then creates. */
+void start_attached_variant_countdown(TownObjectRecord *entity, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+    set_direction_animations(entity, sprite, entity_action_state_heading_entries);
     (object_index_slots[entity->slot].motion_id) = 0;
-    entity->handler = update_entity_countdown_completion;
+    entity->handler = spawn_attached_variant_on_timeout;
     entity->timer = 6;
     entity->variant = object_index_slots[entity->slot].motion_param;
 }

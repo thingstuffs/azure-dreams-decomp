@@ -4,8 +4,9 @@
 #include "common.h"
 
 struct ActorRecord;
+struct FamiliarRecord;
 
-s16 get_entity_effect_value(struct ActorRecord *actor, s32 effect_id);
-void clear_slots_of_type(struct ActorRecord *owner, s8 match_type);
+s16 get_entity_effect_value(struct FamiliarRecord *creature, s32 effect_id);
+void end_actor_status_effects(struct ActorRecord *owner, s8 match_type);
 
 #endif

@@ -28,22 +28,22 @@ void apply_random_hp_gain(ActorRecord *target, s32 gain_param, ActorRecord *owne
     s32 base_gain;
     s32 gain;
 
-    if (try_trigger_target_record_effect(target, ACTOR_ELEMENT_FIRE, owner) == 0) {
+    if (try_reflect_spell_with_mirror(target, ACTOR_ELEMENT_FIRE, owner) == 0) {
         base_gain = get_random_scaled_value(gain_param & 0xFF) + 8;
         gain = base_gain;
-        if (target->hp & 1) {
+        if (target->creature.hp & 1) {
             gain = base_gain << 1;
         }
-        target->hp_delta += gain;
-        cap_pending_actor_value_delta(target);
+        target->creature.hp_delta += gain;
+        cap_hp_delta_at_max_hp(target);
         base_gain = POPUP_FLASHING | 4;
-        create_actor_value_popup(base_gain, target, target->hp_delta, 1);
-        apply_clamped_actor_value_delta(target);
+        create_actor_value_popup(base_gain, target, target->creature.hp_delta, 1);
+        apply_actor_hp_delta(target);
     }
 }
 
-   /* Increment counters, reduce the stored value, and propagate status flags. */
-void lower_animated_sprite(ColoredOffsetSpriteBody *counter_state, ObjectPosition *position, SpriteFrameState *sprite) {
+   /* Count the update, raise the sprite by ten units and remove it when its animation ends. */
+void raise_counted_animated_sprite(ColoredOffsetSpriteBody *counter_state, ObjectPosition *position, SpriteFrameState *sprite) {
     ReachableTileTravelBody *linked_counter;
 
     linked_counter = counter_state->owner_context;
@@ -68,7 +68,7 @@ ObjectNodeHeader *create_colored_offset_sprite(ReachableTileTravelBody *owner, O
 
     object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
-        object->update_callback = lower_animated_sprite;
+        object->update_callback = raise_counted_animated_sprite;
         object_data = NODE_BODY(object);
         object_data->owner_context = owner;
         object_data->update_count = 0;
@@ -114,10 +114,10 @@ void cycle_seven_color_fade(RadialBandBody *effect, ObjectPosition *position, Sp
     effect->owner->active_children++;
     effect->frame++;
     effect->tick++;
-    effect->scroll_u += 0x80;
-    effect->scroll_v += 0x80;
+    effect->tip_band_angle += 0x80;
+    effect->ring_band_angle += 0x80;
     if (effect->frame < 8) {
-        effect->target->flags1C |= ACTOR_NO_STATUS_TINT;
+        effect->target->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         target_color = NODE_HEADER(effect->target)->sprite;
         in_cycle = effect->tick % 7 + 1;
         cycle_or_end = in_cycle;
@@ -135,7 +135,7 @@ void cycle_seven_color_fade(RadialBandBody *effect, ObjectPosition *position, Sp
         sprite->color.c.g = in_green * ((effect->frame * 3) << 3);
         sprite->color.c.b = in_blue * ((effect->frame * 3) << 3);
     } else if (effect->frame < 0x28) {
-        effect->target->flags1C |= ACTOR_NO_STATUS_TINT;
+        effect->target->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         cycle = effect->tick % 7 + 1;
         target_color = NODE_HEADER(effect->target)->sprite;
         red = cycle / 4;
@@ -150,7 +150,7 @@ void cycle_seven_color_fade(RadialBandBody *effect, ObjectPosition *position, Sp
         union { s32 v; } fade_out_red = {0};
 
         if (effect->frame < 0x30) {
-            effect->target->flags1C |= ACTOR_NO_STATUS_TINT;
+            effect->target->creature.state_flags |= ACTOR_NO_STATUS_TINT;
             target_color = NODE_HEADER(effect->target)->sprite;
             out_cycle = effect->tick % 7 + 1;
             out_color = out_cycle;
@@ -167,7 +167,7 @@ void cycle_seven_color_fade(RadialBandBody *effect, ObjectPosition *position, Sp
             sprite->color.c.g = out_green * (((cycle_or_end - effect->frame) * 3) << 3);
             sprite->color.c.b = red_or_blue * (((cycle_or_end - effect->frame) * 3) << 3);
         } else {
-            effect->target->flags1C &= ~ACTOR_NO_STATUS_TINT;
+            effect->target->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;
             NODE_MARK_REMOVE(effect);
         }
     }
@@ -352,25 +352,25 @@ s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center,
 
         angle_step = segment * 512;
         radial_offset = rand() % jitter_limit;
-        outer_wave = rsin(effect->scroll_u + angle_step);
+        outer_wave = rsin(effect->tip_band_angle + angle_step);
         radial_offset = (s16)radial_offset;
         jittered_outer = (s16)outer_radius + radial_offset;
         scratch->positions[1].vx = center->x.v +
             (((outer_wave >> 4) * jittered_outer) << 8);
         scratch->positions[1].vy = center->y.v +
-            (((rcos(effect->scroll_u + angle_step) >> 4) * jittered_outer) << 8);
-        inner_wave = rsin(effect->scroll_u + angle_step);
+            (((rcos(effect->tip_band_angle + angle_step) >> 4) * jittered_outer) << 8);
+        inner_wave = rsin(effect->tip_band_angle + angle_step);
         jittered_inner = inner_radius + radial_offset;
         scratch->positions[2].vx = center->x.v +
             (((inner_wave >> 4) * jittered_inner) << 8);
         scratch->positions[2].vy = center->y.v +
-            (((rcos(effect->scroll_u + angle_step) >> 4) * jittered_inner) << 8);
+            (((rcos(effect->tip_band_angle + angle_step) >> 4) * jittered_inner) << 8);
         next_segment = segment + 1;
         next_angle = next_segment * 512;
         scratch->positions[0].vx = scratch->positions[3].vx = center->x.v +
-            (((rsin(effect->scroll_u + next_angle) >> 4) * tip_radius) << 8);
+            (((rsin(effect->tip_band_angle + next_angle) >> 4) * tip_radius) << 8);
         scratch->positions[0].vy = scratch->positions[3].vy = center->y.v +
-            (((rcos(effect->scroll_u + next_angle) >> 4) * tip_radius) << 8);
+            (((rcos(effect->tip_band_angle + next_angle) >> 4) * tip_radius) << 8);
         draw_indexed_shaded_quad(segment, sprite);
         segment = next_segment;
     } while (segment < 8);
@@ -378,23 +378,23 @@ s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center,
     segment = 0;
     outer_offset = rand();
     outer_offset %= 5;
-    wave_x_3 = rsin(effect->scroll_v);
+    wave_x_3 = rsin(effect->ring_band_angle);
     outer_x = center->x.v +
         (((wave_x_3 >> 4) * ((s16)outer_radius + (s16)outer_offset)) << 8);
     outer_offset = (s16)outer_radius + (s16)outer_offset;
     scratch->positions[0].vx = outer_x;
     first_outer_x = outer_x;
     outer_y = center->y.v +
-        (((rcos(effect->scroll_v) >> 4) * outer_offset) << 8);
+        (((rcos(effect->ring_band_angle) >> 4) * outer_offset) << 8);
     scratch->positions[0].vy = outer_y;
     first_outer_y = outer_y;
-    wave_x_2 = rsin(effect->scroll_v + 512);
+    wave_x_2 = rsin(effect->ring_band_angle + 512);
     inner_x = center->x.v +
         (((wave_x_2 >> 4) * inner_radius) << 8);
     scratch->positions[3].vx = inner_x;
     first_inner_x = inner_x;
     inner_y = center->y.v +
-        (((rcos(effect->scroll_v + 512) >> 4) * inner_radius) << 8);
+        (((rcos(effect->ring_band_angle + 512) >> 4) * inner_radius) << 8);
     scratch->positions[3].vy = inner_y;
     first_inner_y = inner_y;
     angle_step = 512;
@@ -411,17 +411,17 @@ s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center,
         } else {
             arm_offset = rand();
             arm_offset %= 5;
-            scaled = rsin(effect->scroll_v + (segment * 512)) >> 4;
+            scaled = rsin(effect->ring_band_angle + (segment * 512)) >> 4;
             arm_radius = (s16)outer_radius + (s16)arm_offset;
             scratch->positions[0].vx = center->x.v +
                 ((scaled * arm_radius) << 8);
-            scaled = rcos(effect->scroll_v + (segment * 512)) >> 4;
+            scaled = rcos(effect->ring_band_angle + (segment * 512)) >> 4;
             scratch->positions[0].vy = center->y.v +
                 ((scaled * arm_radius) << 8);
             scratch->positions[3].vx = center->x.v +
-                (((rsin(effect->scroll_v + angle_step) >> 4) * inner_radius) << 8);
+                (((rsin(effect->ring_band_angle + angle_step) >> 4) * inner_radius) << 8);
             scratch->positions[3].vy = center->y.v +
-                (((rcos(effect->scroll_v + angle_step) >> 4) * inner_radius) << 8);
+                (((rcos(effect->ring_band_angle + angle_step) >> 4) * inner_radius) << 8);
         }
         draw_indexed_shaded_quad(segment, sprite);
         segment++;
@@ -431,7 +431,7 @@ s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center,
 }
 
 
-/* Creates an object from source data and payload, initializing two fields randomly. */
+/* Creates a radial band effect at origin with the spark's owner and target and random scroll offsets. */
 void create_randomized_radial_band_effect(SevenColorSparkBody *source, ObjectPosition *origin) {
     ObjectNodeHeader *obj;
     RadialBandBody *state;
@@ -446,8 +446,8 @@ void create_randomized_radial_band_effect(SevenColorSparkBody *source, ObjectPos
         source_value = source->variant;
         state->duration = 0x30;
         state->tick = source_value;
-        state->scroll_u = rand() % 0x1000;
-        state->scroll_v = rand() % 0x1000;
+        state->tip_band_angle = rand() % 0x1000;
+        state->ring_band_angle = rand() % 0x1000;
         state->target = source->target;
         *obj->position = *origin;
         register_node(obj, draw_two_radial_effect_bands);
@@ -541,7 +541,8 @@ void update_seven_color_spark_effect(SevenColorSparkBody *obj, ObjectPosition *m
     }
 }
 
-/* Spawn a 0x212 effect object for the owner with a random variant and spin, and copy the transform into it. */
+/* Spawn a seven-color spark for owner at the given position, with a random variant and starting angle. Returns it, or
+ * NULL. */
 ObjectNodeHeader *spawn_owner_random_variant_effect(ReachableTileTravelBody *owner, ObjectPosition *transform) {
     s32 roll;
     void *model;
@@ -597,8 +598,9 @@ void advance_spinning_effect_motion(TravelSpinBody *owner, ObjectPosition *motio
 }
 
 
-/* Spawn a 0x212 effect object owned by `owner`, give it a random 12-bit spin and copy the source transform into it. */
-s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPosition *origin)
+/* Spawn a spinning sprite for owner at origin, with the owner's travel time as its duration and a random starting
+ * angle. Returns it, or 0. */
+ObjectNodeHeader *spawn_owned_spinning_effect(ReachableTileTravelBody *owner, ObjectPosition *origin)
 {
     s32 random;
     s32 adjusted;
@@ -643,7 +645,8 @@ enum SevenColorSpellPhase {
     SEVEN_COLOR_FLY_ASTRAY = 6, /* without a target, fly ahead */
 };
 
-/* Advance movement toward a target or a reachable tile, then finish the timed action. */
+/* Runs a healing spell: a spark flies to the target and restores its HP after a wait; with no target it flies ahead
+ * and ends. */
 void update_deaforth_spell(ReachableTileTravelBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
     ReachableTileWork frame;
     s16 floor_z;
@@ -677,13 +680,13 @@ void update_deaforth_spell(ReachableTileTravelBody *body, ObjectPosition *motion
     case SEVEN_COLOR_BEGIN:
         body->phase_ticks = 0;
         body->spell.phase++;
-        body->direction = FACING_DIRECTION(owner->facing);
+        body->direction = FACING_DIRECTION(owner->creature.facing);
         sprite->color.word = COLOR_NEUTRAL;
     /* fallthrough */
     case SEVEN_COLOR_AT_CASTER:
         source_header = NODE_HEADER(owner);
         source_data = source_header->sprite;
-        if (resolve_record_orientation_or_fallback(source_data->source, source_data, &frame.offset, 0) != 0) {
+        if (get_sprite_attachment_offset(source_data->source, source_data, &frame.offset, 0) != 0) {
             source_position = source_header->position;
             motion->x.w.i = source_position->x.w.i;
             motion->y.w.i = source_position->y.w.i;
@@ -705,21 +708,21 @@ void update_deaforth_spell(ReachableTileTravelBody *body, ObjectPosition *motion
             if (!(*body->spell.context & ACTION_SPELL_RELEASED)) {
                 break;
             }
-            target = owner->target;
+            target = owner->creature.target;
         } else {
             motion->z.w.i = source_z - 0x40;
             if (!(*body->spell.context & ACTION_SPELL_RELEASED)) {
                 break;
             }
-            target = owner->target;
+            target = owner->creature.target;
         }
         if (target != NULL) {
             body->target = target;
-            destination = NODE_HEADER(owner->target)->position;
+            destination = NODE_HEADER(owner->creature.target)->position;
             target_dx = abs(destination->x.w.i - motion->x.w.i);
             frame.offset.vx = target_dx;
             frame.offset.vy = abs(destination->y.w.i - motion->y.w.i);
-            frame.offset.vz = abs(owner->target->ground_height - motion->z.w.i);
+            frame.offset.vz = abs(owner->creature.target->creature.ground_height - motion->z.w.i);
             body->travel_ticks = target_dx;
             for (index = 1; index < 3; index++) {
                 if ((&frame.offset.vx)[index] > body->travel_ticks) {
@@ -732,7 +735,7 @@ void update_deaforth_spell(ReachableTileTravelBody *body, ObjectPosition *motion
             }
             motion->velocity_x.v = (destination->x.v - motion->x.v) / body->travel_ticks;
             motion->velocity_y.v = (destination->y.v - motion->y.v) / body->travel_ticks;
-            motion->velocity_z.v = ((owner->target->ground_height << 16) - motion->z.v) / body->travel_ticks;
+            motion->velocity_z.v = ((owner->creature.target->creature.ground_height << 16) - motion->z.v) / body->travel_ticks;
             spawn_owner_random_variant_effect(body, motion);
             next_phase = body->spell.phase + 1;
         } else {
@@ -745,7 +748,7 @@ void update_deaforth_spell(ReachableTileTravelBody *body, ObjectPosition *motion
             while (index < 8) {
                 grid_x = tile_x;
                 grid_y = tile_y;
-                if (check_layer_offset_height(tile_origin(grid_x), tile_origin(grid_y), owner->ground_height,
+                if (is_next_tile_blocked_or_without_floor(tile_origin(grid_x), tile_origin(grid_y), owner->creature.ground_height,
                     body->direction << DIRECTION_SHIFT) != 0) {
                     break;
                 }
@@ -753,8 +756,8 @@ void update_deaforth_spell(ReachableTileTravelBody *body, ObjectPosition *motion
                 step_x = binding;
                 step_y = &dir_step_y[body->direction];
                 floor_z = sample_terrain_surface_height(tile_center(grid_x + *step_x), tile_center(grid_y + *step_y),
-                    owner->ground_height - HEIGHT_STEP);
-                if (floor_z > TERRAIN_NO_FLOOR || (s16)(floor_z - owner->ground_height) < -0x3F) {
+                    owner->creature.ground_height - HEIGHT_STEP);
+                if (floor_z > TERRAIN_NO_FLOOR || (s16)(floor_z - owner->creature.ground_height) < -0x3F) {
                     break;
                 }
                 index++;
@@ -785,7 +788,7 @@ void update_deaforth_spell(ReachableTileTravelBody *body, ObjectPosition *motion
             motion->velocity_x.v = (destination->x.v - motion->x.v) / body->travel_ticks;
             motion->velocity_y.v = (destination->y.v - motion->y.v) / body->travel_ticks;
             motion->velocity_z.v = (destination->z.v - motion->z.v) / body->travel_ticks;
-            spawn_owned_random_spin_effect(body, motion);
+            spawn_owned_spinning_effect(body, motion);
             next_phase = SEVEN_COLOR_FLY_ASTRAY;
         }
         body->spell.phase = next_phase;
@@ -810,7 +813,7 @@ void update_deaforth_spell(ReachableTileTravelBody *body, ObjectPosition *motion
         if (body->phase_ticks < 0x30) {
             break;
         }
-        apply_random_hp_gain(owner->target, body->spell.variant, owner);
+        apply_random_hp_gain(owner->creature.target, body->spell.variant, owner);
 advance_phase:
         body->phase_ticks = 0;
         body->spell.phase++;

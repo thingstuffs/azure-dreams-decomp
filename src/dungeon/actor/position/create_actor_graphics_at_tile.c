@@ -26,8 +26,9 @@ struct ObjectNodeHeader;
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/tile.h"
 
-/* Creates a dungeon object at the given tile and initializes its graphics and state. */
-void *create_actor_graphics_at_tile(s16 object_kind, s16 tile_x, s16 tile_y, s16 height) {
+/* Creates a wall monster on a tile, on the player's side if the kind is 1. It starts as a Wall of Ice; the caller
+ * gives it its species. Returns its actor record, or NULL. */
+void *create_wall_of_storm_actor(s16 object_kind, s16 tile_x, s16 tile_y, s16 height) {
     s32 tile_flags;
     SpriteFrameState *graphics;
     ObjectPosition *position;
@@ -44,18 +45,18 @@ void *create_actor_graphics_at_tile(s16 object_kind, s16 tile_x, s16 tile_y, s16
     object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != NULL) {
         state = NODE_BODY(object);
-        state->species = MONSTER_WALL_OF_ICE;
+        state->creature.species = MONSTER_WALL_OF_ICE;
         if (object_kind == 1) {
-            state->flags14 |= ACTOR_CLASS_ENABLED;
-            state->flags1C |= ACTOR_PLAYER_SIDE;
+            state->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
+            state->creature.state_flags |= ACTOR_PLAYER_SIDE;
         }
-        register_node(object, &render_actor_part_chain);
+        register_node(object, &render_visible_sprite_chain);
         position = object->position;
         position->z.w.i = height;
         graphics = object->sprite;
         graphics->tile_x = saved_x;
         graphics->tile_y = saved_y;
-        select_record_entry_and_value(graphics, ice_wall_sprite_source, 0);
+        select_record_entry_and_value(graphics, wall_of_storm_sprite_sources, 0);
         graphics->clut = CLUT_ID(32, 504);
         graphics->scale_x = ONE * 3 / 2;
         graphics->scale_y = ONE * 2;
@@ -66,21 +67,21 @@ void *create_actor_graphics_at_tile(s16 object_kind, s16 tile_x, s16 tile_y, s16
         state->action_callback.handler = &advance_actor_status_turn_second;
         graphics->room_index = find_active_rect_containing_point(graphics->tile_x, graphics->tile_y);
         set_record_integer_tile_center(position, graphics->tile_x, graphics->tile_y);
-        state->ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i);
+        state->creature.ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i);
         graphics->color.word = COLOR_NEUTRAL;
         graphics->flags |= SPRITE_OFFSCREEN;
         insert_node_before_primary_actor(object);
         call_x = graphics->tile_x;
         call_y = graphics->tile_y;
         tile_flags = TILE_OTHER_SIDE_COUNT_MASK;
-        if (state->flags1C & ACTOR_PLAYER_SIDE) {
+        if (state->creature.state_flags & ACTOR_PLAYER_SIDE) {
             tile_flags = TILE_PLAYER_SIDE_COUNT_MASK;
         }
-        cycle_map_cell_flags(call_x, call_y, tile_flags);
+        set_tile_flags_or_count_occupant(call_x, call_y, tile_flags);
         state->action_id = ACTOR_STATE_NO_OP;
         state->route_room = -1;
         state->action_count = 0;
-        state->flags1C |= ACTOR_REFRESH_GROUND | ACTOR_ASLEEP;
+        state->creature.state_flags |= ACTOR_REFRESH_GROUND | ACTOR_ASLEEP;
     }
     return state;
 }

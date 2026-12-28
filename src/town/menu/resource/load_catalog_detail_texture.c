@@ -59,7 +59,7 @@ void load_catalog_detail_texture(CatalogDisplay *loader)
     texture_rect.h = texture_height;
     LoadImage(upload_rect, texture_pixels);
 
-    loader->choices[loader->active_detail_slot] =
+    loader->loaded_detail_entries[loader->active_detail_slot] =
         loader->selected_entry;
     loader->phase = CATALOG_OPEN_DETAIL;
     loader->texture_load_phase = 0;

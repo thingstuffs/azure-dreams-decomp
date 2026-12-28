@@ -11,11 +11,11 @@
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
 #include "town/system.h"
-/* Decrement the countdown and call apply_object_setup_and_update when it reaches zero or becomes negative. */
+/* Decrement the countdown and call reset_person_animation_and_script_handler when it reaches zero or becomes negative. */
 void run_setup_on_timer_expiry(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
     object->timer--;
     if (object->timer <= 0) {
-        apply_object_setup_and_update(object, position, sprite);
+        reset_person_animation_and_script_handler(object, position, sprite);
     }
 }
 

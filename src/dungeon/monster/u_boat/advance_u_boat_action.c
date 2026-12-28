@@ -26,8 +26,9 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Advances the entity action through animation, behavior, and callback transitions. */
-void advance_u_boat_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
+/* Keeps U-Boat asleep, handling damage, pushes, lifts and its turns, until it wakes; then it hovers again and returns
+ * to its behavior. */
+void update_sleeping_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     s32 entity_flags;
     u16 action_value;
     u16 value_offset;
@@ -38,7 +39,7 @@ void advance_u_boat_action(ActorRecord *body, ObjectPosition *position, SpriteFr
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, uboat_action_frames, entity->facing);
+        SELECT_VIEW_FRAMES(sprite, uboat_sleep_direction_frames, entity->creature.facing);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->action_phase++;
         return;
@@ -47,65 +48,65 @@ void advance_u_boat_action(ActorRecord *body, ObjectPosition *position, SpriteFr
         if (global_base->flags & TURN_ACTORS_MOVE) {
             return;
         }
-        if (entity->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(body, position, sprite, 0) != 0) {
+        if (entity->creature.hp_delta != 0) {
+            if (apply_healing_or_begin_recoil(body, position, sprite, 0) != 0) {
                 return;
             }
         }
-        if (entity->mp == 0) {
+        if (entity->creature.mp == 0) {
             if (global_base->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                 return;
             }
-            advance_actor_pending_action(body, position, sprite, entity);
+            begin_actor_out_of_mp(body, position, sprite, entity);
             return;
         }
         if (has_pending_actor_or_turn_action(entity) != 0) {
             return;
         }
-        entity_flags = entity->flags1C;
+        entity_flags = entity->creature.state_flags;
         if (entity_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(body, position, sprite, entity);
             return;
         }
         if (entity_flags & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(body, position, sprite, entity);
+            begin_carried_actor_state(body, position, sprite, entity);
             action_value = body->height_offset.parts.high;
             value_offset = body->action_work.parts.high;
             body->action_work.parts.high = 0;
             body->action_count = 0;
             body->height_offset.parts.high = action_value - value_offset;
-            update_actor_action_transition(body, position, sprite, entity);
+            update_u_boat_parent_motion(body, position, sprite, entity);
             return;
         }
-        if (entity->pending_turn_updates == 0) {
+        if (entity->creature.pending_turn_updates == 0) {
             return;
         }
         if (has_pending_actor_or_turn_action(entity) != 0) {
             ActorRecord *owner = primary_actor_record;
 
-            if (check_entity_relation(entity,
-                    NODE_BODY(owner->previous_actor_header)) != 0) {
+            if (move_actor_after_in_turn_order(entity,
+                    NODE_BODY(owner->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
         update_actor_status_and_mp(entity);
         on_actor_status_updated(entity);
-        if (get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(&entity->creature, STATUS_SLEEP) != 0) {
             SpriteFrameState *origin = &reference_tile_object;
             s8 tile = sprite->room_index;
 
             if (((tile == origin->room_index) && (tile >= 0)) ||
                 (get_tile_chebyshev_distance(origin, sprite) < 2)) {
                 if (!(generate_random_value() & 7)) {
-                    clear_slots_of_type(entity, STATUS_SLEEP);
+                    end_actor_status_effects(entity, STATUS_SLEEP);
                 }
             }
         }
-        if (get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(&entity->creature, STATUS_SLEEP) != 0) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, u_boat_motion_frames, entity->facing);
-        entity->flags1C |= ACTOR_HOVERING;
+        SELECT_VIEW_FRAMES(sprite, u_boat_motion_frames, entity->creature.facing);
+        entity->creature.state_flags |= ACTOR_HOVERING;
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_callback.handler = update_actor_turn_and_action;
             return;

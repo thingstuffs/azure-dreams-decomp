@@ -26,16 +26,17 @@
 #include "script_symbols.h"
 
 
-/* The stage at +0x36 selects camera setup, animation and final camera clamping. */
-void update_collection_cutscene_step(TownCollectionSequence *scene)
+/* Runs the snowball game: brings the player into place, shows the aim, counts the targets hit in each of eight rounds
+ * and ends the game. */
+void update_snowball_minigame(TownCollectionSequence *scene)
 {
     TextGlyphBody draw;
     SVECTOR pos[2];
     SpriteColor color[2];
-    TownPlayerRecord *global = &scene_object_payload_alias;
+    TownPlayerRecord *global = &town_player_record;
     ObjectPosition *work;
     s16 *scores;
-    ObjectNodeHeader *root = scene->owner;
+    ObjectNodeHeader *root = scene->actor_node;
     ObjectPosition *compare = root->position;
     TownCollectionActor *part = NODE_BODY(root);
     s16 mode = scene->state;
@@ -60,8 +61,8 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         scene->saved_y = t6;
         motion->velocity_z.v = WORLD_UNITS(-32);
         motion->velocity_x.v = motion->velocity_y.v = 0;
-        scene_object_payload_alias.action_callback = invoke_object_state_callback;
-        global->sub_callback = fall_to_ground_height;
+        town_player_record.action_callback = invoke_object_state_callback;
+        global->sub_callback = apply_gravity_and_clamp_to_surface;
         facing = global->facing;
         global->facing = (facing + ANGLE_FULL_TURN) & 0xFE00;
     }
@@ -126,7 +127,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
             work->y.v = m1 + ((0x04700000 - m1) >> 1);
         }
         global->facing = (global->facing + ANGLE_STEP) & ANGLE_MASK;
-        i = query_lowered_transform_position(work);
+        i = query_ground_height(work);
         if (work->z.w.i < i) {
             break;
         }
@@ -135,8 +136,8 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         }
         tw_sd_sq_ld_call(0x24, 0x200);
         scene->state = SNOWBALL_PICK_UP;
-        create_eight_linked_scene_sprites(scene);
-        initialize_scene_action_record(global, work, &reference_tile_object);
+        create_snowball_targets(scene);
+        start_player_standing(global, work, &reference_tile_object);
         break;
 
     case SNOWBALL_PICK_UP:
@@ -155,7 +156,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
             global->facing += ANGLE_STEP;
         }
         return_zero_variadic(collection_cutscene_angle_format, global->facing);
-        if (service_script_controller() != 0) {
+        if (is_runtime_script_or_map_change_pending() != 0) {
             break;
         }
         if (part->state != SNOWBALL_ACTOR_CARRY_AIM) {
@@ -163,7 +164,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         }
         global->facing = ANGLE_HALF_TURN;
         stop_scene_player_and_defer_action_setup();
-        apply_global_scene_value(movement_interaction_direction_frames);
+        set_player_direction_frames(movement_interaction_direction_frames);
         motion = &view_reference_entity;
         scene->saved_x = motion->x.w.i;
         scene->saved_y = motion->y.w.i;
@@ -209,14 +210,14 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         pos[1].vy = scene->saved_y - t / 24;
         if (part->state == SNOWBALL_ACTOR_CARRY_CURVE) {
             stop_scene_player_and_defer_action_setup();
-            apply_global_scene_value(movement_interaction_direction_frames);
-            create_paired_vector_color_effect(retire_line_effect_on_linked_phase, pos, color, scene);
+            set_player_direction_frames(movement_interaction_direction_frames);
+            create_translucent_gradient_line(retire_line_effect_on_linked_phase, pos, color, scene);
             scene->timer_or_angle = 0x200;
             scene->angle_step = 0;
             scene->state = SNOWBALL_CURVE;
             scene->flags &= ~TOWN_COLLECTION_SWING_BACK;
         } else {
-            create_paired_vector_color_effect(retire_transient_line_effect, pos, color, scene);
+            create_translucent_gradient_line(retire_transient_line_effect, pos, color, scene);
         }
         break;
     }
@@ -251,7 +252,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         if (part->state != SNOWBALL_ACTOR_ROLL) {
             break;
         }
-        initialize_town_context_action();
+        return_town_player_to_standing();
         global->action_callback = update_actor_interaction_actions;
         draw.x = scene->round_index * 0x10 + 0x64;
         draw.y = 0xB6;
@@ -262,7 +263,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
          * flags; the other bits keep that stale value too. */
         draw.flags &= ~TEXT_SEMI_TRANS;
         draw.text = snowball_round_score_text[scene->round_index];
-        draw.value = &snowball_round_scores[scene->round_index];
+        draw.number = &snowball_round_scores[scene->round_index];
         draw.state = 0;
         draw.timer = 0;
         draw.owner = scene;
@@ -317,14 +318,14 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
             break;
         }
         scene->flags = flags & ~TOWN_COLLECTION_THROW_DONE;
-        initialize_town_context_action();
+        return_town_player_to_standing();
         scene->round_index++;
         if (scene->round_index == 8) {
             SD_Call(AUDIO_FADE_SEQUENCE_FAST);
             scene->timer_or_angle = 0x78;
             scene->state = SNOWBALL_END;
         } else {
-            create_eight_linked_scene_sprites(scene);
+            create_snowball_targets(scene);
             scene->state = SNOWBALL_PICK_UP;
         }
         break;

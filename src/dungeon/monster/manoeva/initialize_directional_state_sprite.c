@@ -11,9 +11,9 @@
 struct SpriteFrameState;
 
 // Initializes state and applies a table value selected by the combined indices.
-void initialize_directional_state_sprite(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_manoeva_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
     body->action_phase = 0;
     body->action_count = 3;
-    SELECT_VIEW_FRAMES(sprite, manoeva_initial_direction_frames, actor->facing);
+    SELECT_VIEW_FRAMES(sprite, manoeva_hop_start_direction_frames, actor->creature.facing);
 }

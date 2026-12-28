@@ -7,7 +7,7 @@ struct ScriptController;
 
 /* Head of the bodies in a script controller's window list: the window object, the attached message window and the
  * menu overlay it makes, and the cursors the overlay makes. A child has its own number in its parent: the parent
- * asks it to close through child_state, and the child sets its finished byte when it is gone. */
+ * asks it to close through child_state, and the child sets its finished byte when it closes. */
 typedef struct WindowNodeHead {
     DRAW_DESC draw; /* the window object and the cursors have a sprite and use only the first three words */
     struct WindowNodeHead *parent; /* the window that made this one; not set in the window object */
@@ -38,8 +38,8 @@ typedef struct WindowCursorBody {
 } WindowCursorBody;
 
 /* Body of the window object create_window_object makes. Its handler slot runs the opening sequence init_window_object,
- * scroll_window_x, scroll_window_x_down_to_zero, await_window_signal, wait_both_window_flags, then
- * advance_window_close_counter and cleanup_window_object; the handlers take this body and some pass on one more
+ * rotate_window_in_and_create_overlay, finish_rotating_window_in, await_window_signal, wait_both_window_flags, then
+ * rotate_window_out_and_cleanup and cleanup_window_object; the handlers take this body and some pass on one more
  * argument, so the slot has no parameter list. The controller word at +0x74 is the script controller whose first byte
  * await_window_signal tests. */
 typedef struct WindowObjectBody {

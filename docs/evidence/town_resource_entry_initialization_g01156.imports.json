@@ -8,7 +8,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_resource_entry_initialization_g01156.imports.json",
-      "declaration": "include/town/shop/twin_storage_initialization_g00618.h"
+      "declaration": "include/shared/object_flags.h"
     }
   },
   "views": {},
@@ -22,7 +22,7 @@
   },
   "address_only_anchors": {
     "D_800814A0": {
-      "declaration": "include/town/shop/twin_storage_initialization_g00618.h",
+      "declaration": "include/shared/object_flags.h",
       "view_bytes": 4,
       "basis": "Reviewed runtime view retained from absorbed module town_shop_twin_storage_initialization_g00618",
       "review_inputs": [

@@ -4,8 +4,8 @@
 #include "shared/town_root.h"
 #include "town/player.h"
 
-/* Return whether any of the 34 entries contains the requested byte value. */
-s32 record_value_table_contains(s32 target_value) {
+/* Return whether any of the 34 building slots holds the value in its second byte. */
+s32 has_pending_building(s32 target_value) {
     s32 entry_index;
     u8 (*entry)[2];
 

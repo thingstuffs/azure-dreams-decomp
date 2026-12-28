@@ -46,7 +46,7 @@ enum MidiControl {
     MIDI_CONTROL_MODULATION = 1, /* the depth of the vibrato, or its time, by MIDI_CONTROL_VIBRATO_MODE */
     MIDI_CONTROL_VIBRATO_TIME = 2, /* or its depth, by MIDI_CONTROL_VIBRATO_MODE */
     MIDI_CONTROL_VIBRATO_MODE = 3, /* from 64 on, the two before change places */
-    MIDI_CONTROL_START_AT_PLAIN_PITCH = 4, /* from 64 on, a new note starts without the bend and the vibrato */
+    MIDI_CONTROL_START_AT_PLAIN_PITCH = 4, /* from 64 on, a new note starts at the plain pitch of its start note, and the channel's pitch bend is set to the centre */
     MIDI_CONTROL_PORTAMENTO_TIME = 5,
     MIDI_CONTROL_DATA = 6, /* value for the parameter that NRPN_LOW and NRPN_HIGH chose */
     MIDI_CONTROL_VOLUME = 7,

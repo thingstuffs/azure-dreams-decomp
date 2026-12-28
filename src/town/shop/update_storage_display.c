@@ -13,7 +13,7 @@
 #include "town/shop/state.h"
 
 void update_storage_display(StorageOwner *storage) {
-    forward_source_data_to_component(storage);
+    fill_storage_page_slots(storage);
     refresh_storage_page(storage);
     update_storage_page_indicators(storage);
     forward_record_fields_to_page_loader(&storage->parts[26], storage);

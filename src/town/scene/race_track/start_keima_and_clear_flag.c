@@ -7,7 +7,8 @@
 #include "town/player/state.h"
 
 
-/* Start keima, select the fixed data pointer, and clear its script flag. */
+/* Calls start_keima_func, which starts the keima game, selects the race track's object sets and clears script flag
+ * 0x591. */
 void start_race_track_and_clear_flag(void)
 {
     town_scene_root->services->start_keima_func();

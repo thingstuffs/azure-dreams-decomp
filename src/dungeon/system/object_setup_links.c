@@ -8,8 +8,8 @@
 
 static void initialize_nine_entry_links(MenuTableSetup *setup, s32 enable_flag);
 
-/* Links nine widget records to their data, vectors, and resources, then sets layout values and the
-   enabled scale. */
+/* Links the nine menu nodes to their blocks, vectors and record lists and sets their layout; the flag gives five
+ * rotations a quarter turn (one of them the other way), else zero. */
 static void initialize_nine_entry_links(MenuTableSetup *setup, s32 enable_flag) {
     s32 entry_index;
 
@@ -34,19 +34,19 @@ static void initialize_nine_entry_links(MenuTableSetup *setup, s32 enable_flag) 
     setup->vectors[8].position.rotation_x = ANGLE_HALF_TURN;
 
     if (enable_flag != 0) {
-        return set_object_value_and_negation(setup, 0x400);
+        return set_menu_part_rotations(setup, 0x400);
     }
-    set_object_value_and_negation(setup, 0);
+    set_menu_part_rotations(setup, 0);
 }
 
 /*
  * Attaches the object position, initializes nine links, links the indexed chain, and runs shared
  * finalization; returns the chain-link result.
  */
-MenuDisplayNode *run_object_setup_and_finalize(MenuTableSetup *setup, s32 context) {
+MenuDisplayNode *link_menu_nodes_and_copy_vram_block(MenuTableSetup *setup, s32 context) {
     MenuDisplayNode *result;
 
-    set_attached_object_position(setup, context);
+    position_dungeon_menu_base_block(setup, context);
     initialize_nine_entry_links(setup, context);
     result = link_indexed_entry_chain(setup->nodes, context);
     copy_menu_vram_block();

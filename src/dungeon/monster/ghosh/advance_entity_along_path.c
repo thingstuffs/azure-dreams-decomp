@@ -24,7 +24,7 @@ void advance_entity_along_path(ActorRecord *body, ObjectPosition *position, Spri
     s32 y;
 
 
-    if ((s8)actor->movement_queue_state <= 0) {
+    if ((s8)actor->creature.movement_queue_state <= 0) {
         return;
     }
 
@@ -34,29 +34,29 @@ void advance_entity_along_path(ActorRecord *body, ObjectPosition *position, Spri
         body->fall_ticks = 0;
     }
 
-    if (actor->movement_queue_state <= actor->action_param) {
+    if (actor->creature.movement_queue_state <= actor->creature.action_param) {
         return;
     }
 
-    if (sprite->frameTable != ghosh_frame_set_7) {
-        SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_7, actor->facing);
+    if (sprite->frameTable != ghosh_move_direction_frames) {
+        SELECT_VIEW_FRAMES(sprite, ghosh_move_direction_frames, actor->creature.facing);
     }
 
     x = sprite->tile_x;
     y = sprite->tile_y;
     update_map_cell_flags_with_item_limit(x, y,
-                  (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                  (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
     heading = get_rounded_facing_and_rounding_flag(x, y,
-                            actor->path_x[actor->action_param],
-                            actor->path_y[actor->action_param],
+                            actor->creature.path_x[actor->creature.action_param],
+                            actor->creature.path_y[actor->creature.action_param],
                             &body->action_state_flags);
     x = check_movement_clearance_and_height(heading, sprite, actor, HEIGHT_STEP);
-    sprite->tile_x = actor->path_x[actor->action_param];
-    sprite->tile_y = actor->path_y[actor->action_param];
-    actor->action_param++;
-    cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
-                  (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
-    actor->facing = heading;
+    sprite->tile_x = actor->creature.path_x[actor->creature.action_param];
+    sprite->tile_y = actor->creature.path_y[actor->creature.action_param];
+    actor->creature.action_param++;
+    set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
+                  (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+    actor->creature.facing = heading;
 
     if (x == MOVE_UP) {
         if (!(g_dungeon_status.flags & TURN_FAST) && !(sprite->flags & SPRITE_OFFSCREEN)) {
@@ -69,14 +69,14 @@ void advance_entity_along_path(ActorRecord *body, ObjectPosition *position, Spri
     }
 
     body->action_callback.handler = 0;
-    actor->flags1C |= ACTOR_REFRESH_GROUND;
+    actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
     if (g_dungeon_status.flags & TURN_FAST) {
         body->action_timer = 0;
         return;
     }
 
     body->action_timer = 8;
-    x = actor->movement_queue_state;
+    x = actor->creature.movement_queue_state;
     if (x > 0) {
         body->action_timer = 8 / x;
     }

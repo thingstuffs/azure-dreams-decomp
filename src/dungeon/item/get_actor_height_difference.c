@@ -3,7 +3,8 @@
 #include "dungeon/item.h"
 #include "dungeon/item/get_actor_height_difference_api.h"
 
-/* Returns the signed difference between the records' 16-bit values at offset 0x88. */
+/* Returns the first actor's ground_height minus the second's; z grows downwards, so a positive result means the first
+ * stands lower. */
 s16 get_actor_height_difference(ActorRecord *left_actor, ActorRecord *right_actor) {
-    return left_actor->ground_height - right_actor->ground_height;
+    return left_actor->creature.ground_height - right_actor->creature.ground_height;
 }

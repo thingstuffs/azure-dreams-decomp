@@ -6,7 +6,8 @@
 #include "dungeon/effect/sprite.h"
 
 
-/* Create an object, initialize its state, and copy data with a scaled component offset. */
+/* Creates a ramping color effect at the origin, shifted in Z by three quarters of the offset, that grows up to that
+ * offset. */
 ObjectNodeHeader *create_offset_color_effect(ColorCyclingShrinkEffect *source_effect, ObjectPosition *origin, s16 offset)
 {
     ObjectPosition *object_data;

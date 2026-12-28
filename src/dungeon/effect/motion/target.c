@@ -60,7 +60,7 @@ void move_effect_toward_target(TargetEasingEffectBody *motion, ObjectPosition *p
 
 /* Grows a timed effect for four updates, cycles texture coordinates, and marks it for removal after 15
    ticks. */
-void advance_effect_state_and_frame(DirectionalActorEffectBody *effect)
+void animate_jittered_effect_strips(DirectionalActorEffectBody *effect)
 {
     s32 state;
     s16 timer;
@@ -105,10 +105,10 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
     for (;;) {
         SVECTOR world_points[5];
         s16 depths[8];
-        s16 scratch[8];
-        s16 projection_aux[8];
-        ScreenPoint16 screen_points[6];
-        ScreenPoint16 strip_points[5];
+        u16 interpolation[8];
+        u16 flags[8];
+        DVECTOR screen_points[6];
+        DVECTOR strip_points[5];
         DirectionalActorEffectBody *node = node_data;
         GameWork *work = &g_game_work;
         POLY_FT4 *primitive;
@@ -129,7 +129,7 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
             world_points[corner].vy = node->y + ((corner % 2) << 6);
             world_points[corner].vz = node->z + node->z_offset;
         }
-        func_80065770(world_points, screen_points, depths, scratch, projection_aux, 5);
+        RotTransPersN(world_points, screen_points, (u16 *)depths, interpolation, flags, 5);
 
         strip_points[0] = screen_points[4];
         for (corner = 3; corner >= 0; corner--) {

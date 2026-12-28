@@ -20,7 +20,8 @@ typedef union
 }
 SpBuf;
 
-/* town_map_mod_yorozu_item: Creates a town object by type and initializes its position and display data. */
+/* town_map_mod_yorozu_item: Builds a shop layout item by type: fills map tiles or places props; most single props
+ * also get a name script and a collider. */
 void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
 {
     SpBuf position;
@@ -72,7 +73,7 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
         position.w[1] = ((y_or_state << 6) + (dir_step_x[direction * 2] << 3)) << 16;
         position.w[2] = 0;
         variant_row = yorozu_cycling_prop_mesh_pairs[entry_index];
-        object = create_positioned_visual_object(position.w, cycle_prop_output_values, direction << 10, *variant_row);
+        object = create_positioned_visual_object(position.w, toggle_prop_mesh_on_interaction, direction << 10, *variant_row);
         body = NODE_BODY(object);
         body->tail.mesh_prop.mesh_indices = variant_row;
         break;
@@ -114,7 +115,7 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
     case 31:
         position.w[0] = (x << 22) + 0x200000;
         position.w[1] = (y_or_state << 22) + 0x200000;
-        position.h[5] = query_lowered_transform_position(position.w);
+        position.h[5] = query_ground_height(position.w);
         if (position.w[2] > 0) {
             position.w[2] = 0;
         }
@@ -145,7 +146,7 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
     case 3:
         position.w[0] = (x << 22) + 0x200000;
         position.w[1] = (y_or_state << 22) + 0x200000;
-        position.h[5] = query_lowered_transform_position(position.w);
+        position.h[5] = query_ground_height(position.w);
         object = create_town_prop_graphic_object(position.w, cycle_prop_animation, yorozu_prop_sprite_sources[object_type]);
         body = NODE_BODY(object);
         body->tail.sprite_prop.sources[0] = yorozu_toggle_prop_sprite_sources[entry_index][0];
@@ -165,12 +166,12 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
     case 23:
         position.w[0] = (x << 22) + 0x200000;
         position.w[1] = (y_or_state << 22) + 0x200000;
-        position.h[5] = query_lowered_transform_position(position.w);
+        position.h[5] = query_ground_height(position.w);
         object = create_town_prop_graphic_object(position.w, cycle_prop_animation_until_done, yorozu_prop_sprite_sources[object_type]);
         body = NODE_BODY(object);
-        body->tail.sprite_prop.sources[0] = town_item_layout_coordinates[entry_index][0];
-        body->tail.sprite_prop.sources[1] = town_item_layout_coordinates[entry_index][1];
-        body->tail.sprite_prop.sources[2] = town_item_layout_coordinates[entry_index][2];
+        body->tail.sprite_prop.sources[0] = yorozu_staged_prop_sprite_sources[entry_index][0];
+        body->tail.sprite_prop.sources[1] = yorozu_staged_prop_sprite_sources[entry_index][1];
+        body->tail.sprite_prop.sources[2] = yorozu_staged_prop_sprite_sources[entry_index][2];
         if (object_type == 0x17) {
             display_data = object->sprite;
             alt_display_flags = display_data->flags;
@@ -182,7 +183,7 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
     case 18:
         position.w[0] = (x << 22) + 0x200000;
         position.w[1] = (y_or_state << 22) + 0x200000;
-        position.h[5] = query_lowered_transform_position(position.w);
+        position.h[5] = query_ground_height(position.w);
         object = create_town_prop_graphic_object(position.w, advance_actor_animation_pose, yorozu_prop_sprite_sources[object_type]);
         body = NODE_BODY(object);
         body->tail.pose_prop.base_height = position.h[5];
@@ -193,7 +194,7 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
     }
 
     name_buffer = yorozu_prop_name_buffers + (object_type * 0x82);
-    strcpy(name_buffer, yorozu_item_record_table_ptr[0][object_type].text_08);
+    strcpy(name_buffer, yorozu_item_record_table_ptr[0][object_type].description);
     entry_index = strlen(name_buffer);
     name_buffer[entry_index] = 0x11;
     entry_index++;

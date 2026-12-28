@@ -16,19 +16,6 @@ src/dungeon/effect/mesh/build_textured_sprite_strips.c	build_textured_sprite_str
 src/dungeon/effect/mesh/build_textured_sprite_strips.c	build_textured_sprite_strips	B20-20a	BYTES: Separate U and V stores change the texture setup.
 src/dungeon/effect/mesh/build_textured_sprite_strips.c	build_textured_sprite_strips	B20-21a	BYTES: Separate U and V stores change the texture setup.
 src/dungeon/effect/mesh/build_textured_sprite_strips.c	build_textured_sprite_strips	B20-22a B20-22b	BYTES: Separate channels change the quad setup.
-src/dungeon/effect/mesh/build_textured_sprite_strips.c	draw_linked_brightness_points	B20-23a B20-23b	BYTES: Channel stores change brightness scaling.
-src/dungeon/effect/mesh/render_map_cell_mesh.c	render_map_cell_mesh	P20-24a P20-24b	BYTES: Splitting the UV, count and flags changes the face transfer.
-src/dungeon/effect/mesh/wave.c	draw_linked_brightness_points	B20-30a	BYTES: Channel stores change brightness scaling.
-src/dungeon/effect/particle/render_textured_effect_parts.c	draw_shaded_point_chain	B20-57a	BYTES: Channel stores change brightness scaling.
-src/dungeon/effect/particle/update_actor_effect_particles_and_cleanup.c	draw_actor_effect_points	B20-58a	BYTES: Channel stores change brightness scaling.
-src/dungeon/effect/particle/view_parameter_transition.c	draw_linked_brightness_points	B20-66a	BYTES: Channel stores change brightness scaling.
-src/dungeon/effect/sprite/draw.c	draw_linked_shaded_tiles	B20-81a B20-81b	BYTES: Channel stores change brightness scaling.
-src/dungeon/effect/sprite/draw.c	render_textured_effect_parts	B20-288a B20-288b	BYTES: Separate U and V stores change the texture setup.
-src/dungeon/effect/sprite/draw.c	render_textured_effect_parts	B20-289a B20-289b	BYTES: Separate channels change the quad setup.
-src/dungeon/effect/sprite/render_rotated_effect_quads.c	draw_effect_and_restore_clip	B20-83a	BYTES: Packing the width and height separately changes the fill command.
-src/dungeon/effect/sprite/route.c	project_linked_shaded_points	B20-84a	BYTES: Channel stores change brightness scaling.
-src/dungeon/effect/update_orbit_burst_spell.c	update_orbit_burst_spell	B20-291a	BYTES: Using the flag block changes the order of the removal updates.
-src/dungeon/effect/update_orbit_ring_spell.c	update_orbit_ring_spell	B20-292a	BYTES: Using the flag block changes the order of the removal updates.
 src/dungeon/item/update_return_magic_sacrifice.c	update_return_magic_sacrifice	B20-293a	BYTES: Naming the shared flags changes the removal code.
 src/dungeon/item/update_return_magic_sacrifice.c	update_return_magic_sacrifice	B20-294a	BYTES: Naming the shared flags changes the removal code.
 src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	B20-113a B20-113b	BYTES: Separate U and V stores change the texture setup.
@@ -54,9 +41,6 @@ src/dungeon/menu/object/create_viewport_transition_object.c	create_viewport_tran
 src/dungeon/menu/object/create_viewport_transition_object.c	create_viewport_transition_object	B20-141a B20-141b	BYTES: Halfword stores change the viewport setup.
 src/dungeon/menu/object/create_viewport_transition_object.c	create_viewport_transition_object	B20-142a B20-142b	BYTES: Halfword stores change the viewport setup.
 src/dungeon/menu/object/create_viewport_transition_object.c	create_viewport_transition_object	B20-143a B20-143b	BYTES: Halfword stores change the viewport setup.
-src/dungeon/menu/queue_black_draw_buffer_rectangle.c	queue_black_draw_buffer_rectangle	B20-144a B20-144b	BYTES: Separate color and command stores change the rectangle setup.
-src/dungeon/menu/queue_black_draw_buffer_rectangle.c	queue_black_draw_buffer_rectangle	B20-145a B20-145b	BYTES: Writing the coordinates as halfwords changes the rectangle setup.
-src/dungeon/menu/queue_black_draw_buffer_rectangle.c	queue_black_draw_buffer_rectangle	B20-146a B20-146b	BYTES: Writing the dimensions as halfwords changes the rectangle setup.
 src/dungeon/monster/kewne/update_ellipse_ring_effect.c	update_ellipse_ring_effect	bytes-20261220-603 bytes-20261220-604	BYTES: Separate channel and command stores change the rectangle setup.
 src/dungeon/monster/kewne/update_ellipse_ring_effect.c	update_ellipse_ring_effect	bytes-20261220-605 bytes-20261220-606	BYTES: Separate width and height stores change the packet write.
 src/dungeon/monster/kewne/update_ellipse_ring_effect.c	update_ellipse_ring_effect	bytes-20261220-606 bytes-20261220-611	BYTES: Reading the dimensions separately changes the size transfer.
@@ -70,12 +54,6 @@ src/engine/effect/render_screen_fade_decreasing_intensity.c	render_screen_fade_d
 src/engine/effect/render_screen_fade_increasing_intensity.c	render_screen_fade_increasing_intensity	B20-177a	BYTES: Writing the channels separately changes the quad setup.
 src/engine/scene/init_double_buffered_gpu_environments.c	init_double_buffered_gpu_environments	B20-187a B20-187b	BYTES: Clearing the three channels separately changes the draw environment setup.
 src/frontend/libcard/card_boot_select_channel_mode.c	card_boot_select_channel_mode	B20-274a	BYTES: Naming the selected channel changes the store sequence.
-src/town/map/shaded_tile_rendering_g00594.c	render_shaded_map_tiles	P20-199a P20-199b	BYTES: Combining the plane and UV halves changes the load.
-src/town/map/shaded_tile_rendering_g00594.c	render_shaded_map_tiles	P20-200a P20-200b	BYTES: Combining the UV and flag halves changes the load.
-src/town/map/shaded_tile_rendering_g00594.c	render_shaded_map_tiles	P20-201a P20-201b	BYTES: Splitting the UV and traversal fields changes the store.
-src/town/map/shaded_tile_rendering_g00594.c	render_shaded_map_tiles	P20-202a P20-202b	BYTES: Separate X and Y stores change the vertex transfer.
-src/town/map/shaded_tile_rendering_g00594.c	render_shaded_map_tiles	P20-203a P20-203b	BYTES: Separate X and Y stores change the vertex transfer.
-src/town/map/shaded_tile_rendering_g00594.c	render_shaded_map_tiles	P20-204a P20-204b	BYTES: Separate X and Y stores change the vertex transfer.
 src/town/map/update_current_and_saved_coordinates.c	update_current_and_saved_coordinates	bytes-20261221-tf1	BYTES: The x and y halves are read as one word; an assembled pair or per-member compares change the unit.
 src/town/map/update_current_and_saved_coordinates.c	update_current_and_saved_coordinates	bytes-20261221-tf2	BYTES: The saved pair is compared as one word; an assembled pair or per-member compares change the unit.
 src/town/player/draw_entry_overlays.c	draw_entry_overlays	bytes-20261221-tf3	BYTES: The colour and code bytes are stored as one word; four byte stores or setRGB0 change the unit.

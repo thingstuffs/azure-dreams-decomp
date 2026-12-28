@@ -9,6 +9,6 @@
 /* Process the record data, run the follow-up routine, and set its header pointer. */
 void card_dev_update_save_slot_selection(CardSaveOperationBody *menu) {
     card_devkit_refresh_save_slot_selection(menu);
-    reset_card_selection_state();
-    NODE_HEADER(menu)->update_callback = handle_object_menu_input;
+    card_dev_recheck_selected_channel();
+    NODE_HEADER(menu)->update_callback = card_dev_handle_load_and_manage_input;
 }

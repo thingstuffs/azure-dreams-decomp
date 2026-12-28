@@ -14,7 +14,7 @@ void card_boot_begin_selected_slot_load(struct CardSlotMenuState *menu);
 void card_boot_finish_slot_load_and_change_scene(CardSlotMenuState *menu);
 
 /* card_boot_highlight_selected_load_slot.c */
-void card_boot_highlight_selected_load_slot(CardSaveMenuBody *state);
+void card_boot_highlight_selected_save_slot(CardSaveMenuBody *state);
 
 /* card_boot_load_selected_slot.c */
 void card_boot_load_selected_slot(CardSlotMenuState *menu);

@@ -4,13 +4,14 @@
 #include "town/devkit.h"
 #include "town/scene/hooks.h"
 
-/* When the gate and the counter both pass, refresh the status byte and return the stage handler's result. */
+/* If test_page_flag_with_targets_clear(1) passes and the stage count is above 0, clear the flag that entry 1 of
+ * devkit_flag_ids names and run a page 1 callback; else set that flag and return the fallback. */
 s32 dispatch_scene_stage_if_counter_positive(s32 fallback_result)
 {
     DevkitPageState *state;
 
-    if ((check_devkit_secondary_condition(1) != 0) &&
-        (*devkit_overlay_page.selection_work.stage_counter->value > 0)) {
+    if ((test_page_flag_with_targets_clear(1) != 0) &&
+        (*devkit_overlay_page.selection_work.stage_counter->finished_stages > 0)) {
         clear_devkit_flag_for_index(1);
         state = devkit_state_block_pointer;
         state->status = state->status;

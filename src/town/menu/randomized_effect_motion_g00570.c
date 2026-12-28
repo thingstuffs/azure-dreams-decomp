@@ -5,8 +5,8 @@
 #include "engine/window.h"
 #include "town/menu.h"
 
-/* Initializes the object record and a randomized motion vector. */
-void initialize_randomized_motion_vector(RandomizedEffectMotionBody *obj, ObjectPosition *position, SpriteFrameState *sprite)
+/* Sets up the variant's effect sprite and throws it in a random direction, level for the first four variants. */
+void initialize_scattered_effect_sprite(RandomizedEffectMotionBody *obj, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 tilt_angle;
     s32 scale;
@@ -58,9 +58,9 @@ void initialize_randomized_motion_vector(RandomizedEffectMotionBody *obj, Object
     position->velocity_y.v *= scale;
     position->velocity_z.v *= scale;
 
-    obj->velocity_x = position->velocity_x.v / 23;
-    obj->velocity_y = position->velocity_y.v / 23;
-    obj->velocity_z = position->velocity_z.v / 23;
+    obj->deceleration_x = position->velocity_x.v / 23;
+    obj->deceleration_y = position->velocity_y.v / 23;
+    obj->deceleration_z = position->velocity_z.v / 23;
     obj->ticks_left = 0x18;
     obj->callback = advance_motion_and_reset_appearance;
 
@@ -85,9 +85,9 @@ void advance_motion_and_reset_appearance(RandomizedEffectMotionBody *effect, Obj
             ((((u16) scale_random_by_limit(0x1000)) << 1) + 0x2000) << 4;
         return;
     }
-    transform->velocity_x.v = (transform->velocity_x.v - effect->velocity_x);
-    transform->velocity_y.v = (transform->velocity_y.v - effect->velocity_y);
-    transform->velocity_z.v = (transform->velocity_z.v - effect->velocity_z);
+    transform->velocity_x.v = (transform->velocity_x.v - effect->deceleration_x);
+    transform->velocity_y.v = (transform->velocity_y.v - effect->deceleration_y);
+    transform->velocity_z.v = (transform->velocity_z.v - effect->deceleration_z);
     add_motion_deltas_to_position(transform);
     if (randomized_effect_animation_lists[effect->variant] != 0) {
         advance_sprite_animation_and_textures(sprite);

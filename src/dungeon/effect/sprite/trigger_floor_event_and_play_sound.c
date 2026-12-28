@@ -6,8 +6,8 @@
 
 
 
-/* Select buffered entry 0 in mode 1 and issue request 0x200. */
-void trigger_floor_event_and_play_sound(void) {
-    select_sound_stream(0, 1);
+/* Select sound stream 0 in mode 1 and start its sequence. */
+void load_first_sound_stream_and_play_sequence(void) {
+    load_sound_stream_and_sound_set(0, 1);
     play_sound_if_enabled(AUDIO_PLAY_SEQUENCE);
 }

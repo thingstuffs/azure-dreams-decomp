@@ -6,7 +6,8 @@
 #include "common.h"
 #include "engine/node.h"
 
-/* Allocate a type 0x12 object, clear its state, and attach a copy of the default data. */
+/* Create the node updated by darken_encounter_view_color, which dims the view tint; its own sprite is black and of
+ * zero size. */
 void create_encounter_view_darkener(void)
 {
     ObjectNodeHeader *object;

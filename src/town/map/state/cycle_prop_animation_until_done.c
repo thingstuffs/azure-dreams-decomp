@@ -14,7 +14,7 @@ void cycle_prop_animation_until_done(TownObjectRecord *self, ObjectPosition *unu
     advance_sprite_animation_and_textures(sprite);
     switch (self->phase) {
     case 0:
-        if (service_script_controller() && check_town_target_and_callback(self)) {
+        if (is_runtime_script_or_map_change_pending() && check_town_target_and_callback(self)) {
             callValue = self->tail.sprite_prop.sources[1];
             select_record_entry_and_value(sprite, callValue, 0);
             self->phase++;
@@ -30,13 +30,13 @@ void cycle_prop_animation_until_done(TownObjectRecord *self, ObjectPosition *unu
         }
         return;
     case 2:
-        if (service_script_controller() && check_town_target_and_callback(self)) {
+        if (is_runtime_script_or_map_change_pending() && check_town_target_and_callback(self)) {
             return;
         }
         self->phase++;
         return;
     case 3:
-        if (!(service_script_controller() && check_town_target_and_callback(self))) {
+        if (!(is_runtime_script_or_map_change_pending() && check_town_target_and_callback(self))) {
             return;
         }
         callValue = self->tail.sprite_prop.sources[0];
@@ -44,7 +44,7 @@ void cycle_prop_animation_until_done(TownObjectRecord *self, ObjectPosition *unu
         self->phase++;
         return;
     case 4:
-        if (service_script_controller()) {
+        if (is_runtime_script_or_map_change_pending()) {
             if (check_town_target_and_callback(self)) {
                 return;
             }

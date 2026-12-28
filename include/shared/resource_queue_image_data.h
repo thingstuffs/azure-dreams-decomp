@@ -2,6 +2,8 @@
 #define SHARED_RESOURCE_QUEUE_IMAGE_DATA_H
 
 #include "common.h"
-extern u8 resource_queue_image_buffer[16]; /* the loaded image; the size only selects its addressing */
+#include "engine/texture/sprite_part_list.h"
+
+extern SpriteSheetImage resource_queue_image_buffer;
 
 #endif

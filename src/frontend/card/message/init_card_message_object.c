@@ -8,7 +8,8 @@
 #include "frontend/card/server_aliases.h"
 
 
-/* Initializes or retrieves the memory card message object. */
+/* Opens the memory card message dialog with the given message and mode for the owner, closing one already open first.
+ * Returns its node. */
 ObjectNodeHeader *init_card_message_object(struct ObjectNodeHeader *owner, s32 message_param_2, s32 message_param_3, s32 *result_slot)
 {
     ObjectNodeHeader *root = card_message_object;
@@ -22,7 +23,7 @@ ObjectNodeHeader *init_card_message_object(struct ObjectNodeHeader *owner, s32 m
         }
         func_80040560(root, card_dev_render_panel_hierarchy);
     } else {
-        refresh_card_message_object(card_message_object_mode != 2);
+        close_card_message_and_return_selection(card_message_object_mode != 2);
         card_message_object_flags &= 0x7FFF;
         bzero_8007BFE0(child, 0x764);
     }
@@ -33,6 +34,6 @@ ObjectNodeHeader *init_card_message_object(struct ObjectNodeHeader *owner, s32 m
     root->sprite = (struct SpriteFrameState *)&child->template_node;
     child->template_node.next = bind_dialog_template(child->entries);
     card_dev_initialize_message_dialog_layout(child, owner, message_param_2, message_param_3, result_slot);
-    root->update_callback = init_menu_object;
+    root->update_callback = initialize_card_dialog_layout_and_input;
     return root;
 }

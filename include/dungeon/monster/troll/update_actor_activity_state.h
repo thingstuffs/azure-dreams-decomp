@@ -41,8 +41,8 @@ extern u8 troll_kind15_recovery_frames[];
 
 
 
-void update_actor_activity_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_in);
-void update_actor_action_animation_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor);
-void update_directional_action_display(ActorRecord *body, ObjectPosition *position, SpriteFrameState *display_arg, ActorRecord *actor);
+void update_sleeping_troll(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_in);
+void wait_troll_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor);
+void update_troll_parent_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *display_arg, ActorRecord *actor);
 #include "dungeon/monster/troll.h"
 #endif

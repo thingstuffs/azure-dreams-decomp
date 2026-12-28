@@ -9,16 +9,15 @@
   "entries": [
     {
       "row": "dungeon/func_80DA4EEC",
-      "tu": "src/dungeon/monster/troll/advance_actor_stored_path.c",
-      "home": "dungeon/func_80CE9758",
+      "tu": "src/dungeon/monster/baloon/choose_baloon_move.c",
+      "home": "dungeon/func_80D66EEC",
       "foff": "0xda4eec",
       "vma": "0x801546ec",
       "size": 1824,
       "bindings": {
-        "0x8009A66C": "0x8009A8C0",
-        "0x80173734": "0x80154E80"
+        "0x80172E80": "0x80154E80"
       },
-      "evidence": "Complete retail donor comparison; exact ELF replay and full production windows in; B10 re-homed from dungeon/func_80D0D758 (now an LL placement of dungeon/func_80CE9758): bindings translated through dungeon/func_80D0D758's object-screen resolution"
+      "evidence": "placement: its instructions are those of dungeon/func_80D66EEC on the disc, and the addresses reached at each instruction give the bindings"
     }
   ]
 }

@@ -13,14 +13,14 @@
 
 
 /*
- * Rises by the vertical velocity at +0x14 and adds 0x20000 to it each step; at the apex (velocity no
- * longer negative) selects the D_800D6290 entries and installs advance_object_position.
+ * Rises by the vertical velocity as gravity slows it; at the apex selects person_apex_transition_entries and
+ * fall_person_after_apex.
  */
 void rise_until_apex_then_advance_position(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
     motion->z.v += motion->velocity_z.v;
     add_vertical_gravity(motion);
     if (motion->velocity_z.v >= 0) {
-        initialize_object_entries((object), sprite, person_apex_transition_entries);
-        object->handler = &advance_object_position;
+        set_direction_animations((object), sprite, person_apex_transition_entries);
+        object->handler = &fall_person_after_apex;
     }
 }

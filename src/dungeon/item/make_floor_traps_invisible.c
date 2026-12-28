@@ -20,7 +20,8 @@
 
 
 struct DroppedObjectMotionBody;
-/* Apply an entity event or mark eligible slots, then finish the event. */
+/* Uses the trap hiding item: hides the floor's traps if the player is in a room. A monster eats it instead, and
+ * thrown it attacks. */
 s32 make_floor_traps_invisible(ActorRecord *entity, DungeonItemEntry *event, s16 event_type,
     struct DroppedObjectMotionBody *event_arg) {
     void *message_arg;
@@ -34,7 +35,7 @@ s32 make_floor_traps_invisible(ActorRecord *entity, DungeonItemEntry *event, s16
     if (event_type == 0xD) {
         return resolve_item_attack(event, event_arg);
     }
-    if (entity == dungeon_actor_ring_anchor) {
+    if (entity == dungeon_player_actor) {
         ((PlayerRecord *)entity)->pending_item_action = event;
         begin_mode_selected_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
@@ -43,7 +44,7 @@ s32 make_floor_traps_invisible(ActorRecord *entity, DungeonItemEntry *event, s16
         display_actor_item_status_message(entity, event);
         if (feed_actor_restore_mp(
                 entity,
-                entity_action_selectors[entity->species] & FEED_GAIN_MASK,
+                species_feed_gains[entity->creature.species] & FEED_GAIN_MASK,
                 event) == 0) {
             place_actor_item(entity, event);
             return 1;
@@ -54,7 +55,7 @@ s32 make_floor_traps_invisible(ActorRecord *entity, DungeonItemEntry *event, s16
 
         message_arg = message_buf;
         if (reference_tile_object.room_index >= 0) {
-            for (slot_index = 0; slot_index < 0x20; slot_index++) {
+            for (slot_index = 0; slot_index < FLOOR_OBJECT_COUNT; slot_index++) {
                 slot = &floor_objects[slot_index];
                 if (slot->kind != 0 && slot->subtype != 0) {
                     if (!(slot->flags & TRAP_STAYS_HIDDEN)) {

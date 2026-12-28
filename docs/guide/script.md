@@ -36,7 +36,8 @@ dungeon floor.
 ## 1. Two layers
 
 **Compiled scene modules.** TOWN.BIN holds 54 event modules, one per town scene or location. Each is
-MIPS code compiled from C, with a 0x20-byte header (magic word `0x4C070707`), and every module loads
+MIPS code compiled from C, with a pointer and two short scripts at the front (the word
+`0x4C070707` that begins both is three no-ops and a native call), and every module loads
 at `0x80016000`. A module sets up its scene: people, doors, cameras, the shop counter, which event
 runs when the player talks to someone. Modules call town functions **by number** through one shared
 call table (section 5). The list of modules, their file offsets and entry points is in
@@ -44,9 +45,9 @@ call table (section 5). The list of modules, their file offsets and entry points
 
 **The byte-code interpreter.** Dialogue and the logic around it (which line to say, menus, flag
 checks, money checks, camera moves between lines) are byte-code scripts run by the interpreter in the
-resident executable, [`interpret_script_opcodes`](../../src/slus/konami_runtime_w_80038AB8.c),
+resident executable, [`interpret_script_opcodes`](../../src/engine/script/vm/script_interpreter.c),
 through an 89-slot handler table at `0x8006AA90`. The opcode numbers and handler names are the
-[`enum ScriptOpcode`](../../include/engine/script.h); the handlers are in
+[`enum ScriptOpcode`](../../include/engine/script/opcodes.h); the handlers are in
 [`src/engine/script/`](../../src/engine/script/) and [`src/engine/script/vm/`](../../src/engine/script/vm/).
 
 **Where scripts live.** Most scripts sit in *event files* inside TOWN.BIN: 0x800-aligned subfiles
@@ -69,7 +70,7 @@ The interpreter reads a stream of bytes. What a byte means depends only on its v
 | `0x81`-`0x9F`, `0xE0`-`0xFC` | Lead byte of a two-byte Shift-JIS glyph; the glyph is drawn in the message window. |
 | `0xFD n` | Print variable `vn` as a decimal number. |
 | `0xFE n` | Insert message string `n`. `0xFE 0x00` is the hero's name (inferred from context; 541 uses in the English scripts); `0xFE 0x01`, a second name, occurs twice. |
-| `0xFF a0 a1 a2 a3` | Insert the string at the 32-bit address `a`. |
+| `0xFF a0 a1 a2 a3` | Insert the string whose address is stored at the 32-bit address `a`. |
 | `0x00` | Text return: ends an inserted string and pops back to the byte after the insertion. |
 
 The rule in the interpreter is simple: a byte that is positive as a signed 8-bit value (1-127) is an
@@ -85,10 +86,11 @@ exclusively; a decode of every English script finds only five other bytes in tex
   addresses and constants (`addr32`, `imm32`, `data32`, `func32`) four. A `var` operand is one byte,
   the number of a variable.
 - **Choice tables.** `0x1A` (`script_jump_by_choice`) is followed by an inline table of 32-bit
-  addresses, one per option of the menu just before it (`0x19`, `0x2A` or `0x2C`). A disassembler
+  addresses, one per option of the menu just before it (`0x19`, `0x2A` or `0x2C`), and after `0x2A` one more
+  for the time running out. A disassembler
   must remember the option count of the last menu to know the table length.
-- **Page start.** `0x57` (`script_page_break`) takes one byte, but the byte is read only after the
-  dispatcher has stopped and the voice channel is free (section 3).
+- **Page start.** `0x57` (`script_page_break`) takes one byte, but the byte is used only after the
+  dispatcher has stopped and the CD stream is not just starting (section 3).
 - **Script ends.** A script ends at `0x01` (end of message), `0x16` (return), `0x17` (jump),
   `0x1A` (jump by answer) or `0x48` (jump to a variable). Units in an event file are packed one after
   another, sometimes with 1-3 pad bytes before a 4-aligned start.
@@ -135,7 +137,7 @@ to the system-variable table (`+0x44`) and sixteen 32-bit variables `v0`-`v15` (
 [`call_script`](../../src/engine/script/call_script.c) (mode 2) or
 [`set_script_address`](../../src/engine/script/set_script_address.c) (mode 0). All three go through
 `reset_script_message_window`, which sets up the message window for the requested mode
-and points the cursor at the script.
+and stores the address; the next update of the window points the cursor at the script.
 
 **Dispatch.** Each frame, the interpreter loops: read the byte at the cursor, advance the cursor, call
 `script_opcode_handlers[byte]`. It keeps going while the next byte is an opcode *and* the handler left
@@ -145,9 +147,11 @@ and that action runs once per frame until it hands control back. When the next b
 text path draws glyphs at the current text speed (or all at once in instant mode).
 
 `0x57` works through the same mechanism: its handler installs a terminator action and steps the
-cursor back. The dispatcher then skips forward and installs a wait handler that, once the voice
-channel is free, plays the page sound chosen by the byte after `0x57`, consumes the byte and pauses
-five frames before the text starts.
+cursor back. The dispatcher then opens the window if there is none. Otherwise it skips forward
+and installs a wait handler. When the CD stream is not just starting, the handler leaves the
+stream alone, fades it, or stops it and waits until it is silent, as the byte after `0x57` says
+(section 4). It then consumes the byte and pauses five frames before
+the text starts.
 
 **Flags** are bits in a resident bitmap. The script opcodes take the developer's own flag numbers,
 the same `F_*` values the compiled modules test, so the names in
@@ -156,20 +160,20 @@ the same `F_*` values the compiled modules test, so the names in
 
 ## 4. Opcode reference
 
-Names are the handler names from [`script.h`](../../include/engine/script.h) (drop `script_` for a
+Names are the handler names from [`opcodes.h`](../../include/engine/script/opcodes.h) and the [handler table](../../src/engine/script/vm/script_interpreter.c) (drop `script_` for a
 mnemonic). Operands are listed in script order.
 
 ### Text and the message window
 
 | Op | Name | Operands | What it does | Retail |
 | --- | --- | --- | --- | --- |
-| `0x01` | `script_end_message` | - | End of message: unless the dispatch mode is 2, wait for the voice channel and play sound 0xC4; then park the window. The script ends here. | common |
+| `0x01` | `script_end_message` | - | End of message: unless the dispatch mode is 2 (the tower), wait until the CD stream is not just starting and send sound command `0xC4`; then park the window. The script ends here. | common |
 | `0x08` | `script_clear_text_window` | - | Clear the text window and put the cursor back at the top left. | common |
-| `0x09` | `script_set_text_speed` | u8 | Text speed: delay between glyphs. | used |
+| `0x09` | `script_set_text_speed` | s8 | Text speed: delay between glyphs. A negative value draws one batch of glyphs at once; then the normal speed returns. When the line is full before the batch ends, the negative value stays for the next line. | used |
 | `0x0A` | `script_new_line` | - | New line; scrolls when the window is full. | common |
-| `0x0B` | `script_instant_text` | - | Instant text: the rest of the page is drawn at once (used for menu option lines). | common |
+| `0x0B` | `script_instant_text` | - | Instant text: the text that follows is drawn at once, across new lines, calls, returns and the plain jump `0x17`; any other opcode right after a piece of text ends it, and so does a full line (used for menu option lines). | common |
 | `0x11` | `script_wait_button` | - | Wait for a button press. | common |
-| `0x57` | `script_page_break` | u8 | Page start. The dispatcher stops, waits while the voice channel is busy, then uses the byte as a sound mode: 0 silent, 1 sound 0xB4, anything else sound 0x74 and wait until it finishes; the byte is consumed and a 5-frame pause follows. In shipped scripts the byte is the speaker of the page (see below). | common |
+| `0x57` | `script_page_break` | u8 | Page start. The dispatcher stops, waits while the CD stream is starting, then lets the byte decide about the stream: 0 leaves it alone, 1 fades it out (command `0xB4`), anything else stops it (`0x74`) and waits until it is silent; the byte is consumed and a 5-frame pause follows. The byte is the speaker of the page (see below). | common |
 
 ### Flow control
 
@@ -182,9 +186,9 @@ mnemonic). Operands are listed in script order.
 | `0x4B` | `script_call_variable` | var | Call the script address held in a variable. | used |
 | `0x23` | `script_park` | - | Park: install an idle action and stop; game code resumes or replaces the script. | used |
 | `0x30` | `script_yield` | - | Yield: stop for this frame, continue on the next. | common |
-| `0x12` | `script_wait_frames` | u16 | Wait N frames. | used |
+| `0x12` | `script_wait_frames` | u16 | Wait N frames. Holding Circle ends the wait, unless skipping is switched off. | used |
 | `0x54` | `script_set_loop_counter` | u8 | Set the loop counter. | used |
-| `0x55` | `script_wait_loop_counter` | - | Repeat this byte while the decremented loop counter stays >= 0. With 0x54 n it waits n+1 frames. | used |
+| `0x55` | `script_wait_loop_counter` | - | Count down and stop for this frame while the loop counter stays >= 0. After `0x54` n it waits n frames for n up to 128; a larger n does not wait. | used |
 
 ### Event flags
 
@@ -244,9 +248,9 @@ mnemonic). Operands are listed in script order.
 | Op | Name | Operands | What it does | Retail |
 | --- | --- | --- | --- | --- |
 | `0x19` | `script_choice_menu` | u8 n | Choice menu with n options (the option lines are the text just before it). The answer, counted from 0, is kept for 0x1A. | common |
-| `0x2A` | `script_timed_choice_menu` | u8 n | Timed choice menu with n options. | rare |
+| `0x2A` | `script_timed_choice_menu` | u8 n | Timed choice menu: Cross answers 0, Circle n - 1; when the time runs out the answer is n. | rare |
 | `0x2C` | `script_wide_choice_menu` | u8 n | Wide choice menu with n options. | used |
-| `0x1A` | `script_jump_by_choice` | n x addr32 | Jump by answer: an inline table of n addresses follows the opcode, n taken from the menu before it. | common |
+| `0x1A` | `script_jump_by_choice` | n x addr32 | Jump by answer: an inline table of n addresses follows the opcode, n taken from the menu before it (one address more after `0x2A`). | common |
 
 ### Calls into game code
 
@@ -255,7 +259,7 @@ mnemonic). Operands are listed in script order.
 | `0x2E` | `script_call_service` | call# | Call service number n with v0..v3 as arguments; the return value goes to v15. | common |
 | `0x25` | `script_poll_service` | call# | Poll service number n every frame (with v0..v3) until it returns nonzero; result in v15. | unused |
 | `0x2F` | `script_call_service_from_table` | call#, data32 | Call entry n of a function table whose pointer is stored at data32; result in v15. | unused |
-| `0x26` | `script_call_indexed_handler` | u8 | Call entry n of a resident handler table, then resume the message window. | unused |
+| `0x26` | `script_call_indexed_handler` | u8 | Call entry n of a handler table outside the resident program, then resume the message window. | unused |
 | `0x27` | `script_poll_group_handler` | u8 group, u8 entry | Poll handler `[group][entry]` until it returns nonzero. | unused |
 | `0x4C` | `script_call_native` | func32 | Call the native function at the given address with v0..v3; result in v15. | common |
 
@@ -270,11 +274,11 @@ mnemonic). Operands are listed in script order.
 
 | Op | Name | Operands | What it does | Retail |
 | --- | --- | --- | --- | --- |
-| `0x1C` | `script_set_sound_entry_byte` | u8 key, u8 value | Set byte 2 of the sound-table entry for key. | common |
-| `0x53` | `script_set_sound_entry_bytes` | u8 key, u8 value | Set bytes 2 and 3 of the sound-table entry for key. | used |
+| `0x1C` | `script_set_speaker_resource` | u8 key, u8 value | Set byte 2 of the sound-table entry for key. | common |
+| `0x53` | `script_set_speaker_resource_and_fallback` | u8 key, u8 value | Set bytes 2 and 3 of the sound-table entry for key. | used |
 | `0x1E` | `script_sound_command` | u16 | Send a sound command to the sound driver (SD_Call). | used |
-| `0x1D` | `script_play_voice_cue` | imm32, imm32 | Play a voice / CD audio cue (two words), then sound command 0x300; waits while sound is busy. | rare |
-| `0x06` | `script_wait_voice_then_advance` | - | Wait for the voice channel, then continue the message. | unused |
+| `0x1D` | `script_play_voice_cue` | imm32, imm32 | Play a voice / CD audio cue (two words), then sound command 0x300. Waits while the CD stream is busy; if Circle or Cross is held and skipping is allowed, only while it starts or fades out. | rare |
+| `0x06` | `script_wait_voice_then_advance` | - | Wait until the CD stream is idle, then continue the message. If Circle or Cross is held and skipping is allowed, fade the stream out instead. | unused |
 | `0x56` | `script_wait_sound_idle` | - | Wait while the sound status is busy. | unused |
 
 ### No-ops and odd slots
@@ -303,12 +307,21 @@ mnemonic). Operands are listed in script order.
 | `0x38` | `script_skip_byte` | u8 | Skip one byte. | unused |
 | `0x58` | `dispatch_town_transition` | - | Slot 88 holds dispatch_town_transition, which game code also calls directly; most likely the word after the real table, not an opcode. | not an opcode |
 
-**The byte after `0x57`.** In the shipped scripts this byte is the speaker of the page. When a `0x0F`
-actor command precedes the page, the two numbers usually agree, and `n - 1` indexes the 6-character
-speaker-name table at `0x8006AC60` (0 = no speaker; 1 = the player, used for choice prompts; then
-Kewne, Guy and the rest of the cast). The interpreter code traced so far uses the byte only as the
-page-sound mode, which gives the observed pattern: narration pages are silent, the player's prompts
-use sound `0xB4`, other speakers use `0x74`. Where the name tab picks the byte up is not traced yet.
+**The byte after `0x57`.** This byte is the speaker of the page: 0 = no speaker, 1 = the player (used
+for choice prompts), then Kewne, Guy and the rest of the cast. When a `0x0F` actor command precedes
+the page, the two numbers usually agree. First the byte decides about the CD stream: a page without
+a speaker leaves it alone, a prompt of the player fades it out, every other speaker stops it. Then
+[`read_message_camera_target_and_cue_param`](../../src/engine/message/read_message_byte.c) stores it in
+`speaker_id` of the script controller. It is used from there:
+
+- [`display_speaker_name_plate`](../../src/engine/window/grow_window_extent.c) draws the name on the
+  name plate; with 0 it does nothing. `get_speaker_name` takes the name from entry `n` of
+  `speaker_name_table` at `0x8006AC5C` (entry 1 is at `0x8006AC60`). The player and
+  Kewne, and Mia until the flag `Ft_mia_new` is set, get their names from elsewhere.
+- In the town the [camera](../../src/town/map/object/select_camera_target.c) can turn to this person.
+- While a script runs or a map change waits, the town person with this number gets its
+  [heading set again](../../src/town/person/object/select_object_setup_path.c).
+- `read_message_camera_target_and_cue_param` also looks up a default value for the voice cues (`0x1D`) of the page.
 
 ## 5. Call numbers, system variables and flags
 
@@ -316,14 +329,14 @@ use sound `0xB4`, other speakers use `0x74`. Where the name tab picks the byte u
 
 The game has **one** table of numbered calls, 213 entries at `0x800D3CC8` in the town engine.
 **Number `n` selects entry `n`.** The compiled modules reach it through the town state that the town
-engine publishes at `0x80016000` (`field20` of that state), and the byte-code interpreter gets the
-same table pointer in its variable block, so `0x2E`, `0x25` and `0x2F` use the same numbering as the
-modules. Ranges:
+engine publishes at `0x80016000` (`services`, at `+0x20` of that state), and the byte-code interpreter gets the
+same table pointer in its variable block, so `0x2E` and `0x25` (up to 127, see section 9) use the same numbering as the
+modules. `0x2F` names its own table in the script. Ranges:
 
 | Numbers | Contents |
 | --- | --- |
-| 0-34 | `S_*` system calls (shops, warehouse, town map, building, flags, CD) |
-| 35-99 | One shared empty stub: a developer-console band. Only `S_printf` (90) and `S_exit` (93) are called, by the modules' assert macro; `S_sprintf` (91) and `S_getchar` (92) are named but never called. |
+| 0-34 | `S_*` system entries (shops, warehouse, town map, building, flags, CD). Of 0-14 only 9 is a routine: 6 is empty, and the others hold addresses of object slots |
+| 35-99 | One shared empty stub: a developer-console band. Only `S_printf` (90) and `S_exit` (93) are called: both by the modules' assert macro, 90 also to report counts and positions; `S_sprintf` (91) and `S_getchar` (92) are named but never called. |
 | 100-212 | `FNO_*` function numbers (cameras, person positions, name windows, minigames, map changes) |
 
 Two `S_` entries, `S_NULL1` (6) and `S_NULL2` (16), are NULL words. The numbering was settled in the
@@ -417,7 +430,7 @@ person's position into script variables) and the map change account for most use
 ### System variables
 
 `0x35` and `0x39` read and write through a second table, the variable table at `0x800D401C`. Its
-index numbers are the `V_*` and `S_ARG_*` names of the symbol dump. They are **not** call numbers,
+index numbers are the `V_*` and `S_ARG_*` names of the symbol dump, and `S_AEG_SNFG_P` (25). They are **not** call numbers,
 even where the values overlap (21 is both `S_rand_sn` and `S_ARG_MYMONEY`).
 
 | Index | Name | Notes |
@@ -455,6 +468,38 @@ sites in TOWN.BIN use constant numbers, 66 distinct entries in total. The most f
 assert macro's `S_printf` and `S_exit`, `S_plt_carry_on_chk_ext` (47 sites; by its name, a check of what the
 player carries), `FNO_change_map` (24) and `FNO_tw_sd_sq_ld_call` (18).
 
+Every module begins with the same small block of 0x1C bytes: one pointer and two short
+scripts ([`town_scene_image.h`](../../include/shared/town_scene_image.h)).
+
+| Offset | Content |
+| --- | --- |
+| `0x00` | the pointer to the town state; zero on the disc, filled in after loading |
+| `0x04` | the start script: three `0x07`, then `0x4C` with the address of a C routine of the module, then `0x01`, end |
+| `0x10` | the talk script: three `0x07`, then `0x4C` with the address of another C routine, then `0x48`, jump to the address in `v15` |
+
+The three `0x07` do nothing. With them in front, the address behind the `0x4C` stands
+on a multiple of four.
+
+- The **start script** runs each time Koh enters the place, while it loads (the phase
+  "Load" in [SLUS](slus.md#the-phases-of-a-scene)), after the module has been read:
+  [`initialize_town_resource_context`](../../src/town/menu/window.c) fills in the pointer
+  and starts it. Its C routine sets the scene up. It can also store the address of an
+  opening script in `default_script`; that one is started as the last step
+  ([an example in the restaurant](../../src/town/scene/restaurant/init_entry_pointers.c)).
+- The **talk script** runs when the player talks to someone, unless what Koh carries
+  gets an answer of its own. The module gives the persons that it places the
+  offset `0x10`
+  ([`populate_and_dispatch_entry_records`](../../src/town/scene/library_of_scenes/populate_and_dispatch_entry_records.c)),
+  and [`run_town_object_script`](../../src/dungeon/system/resource.c) starts the script
+  at that offset. Its C routine hands over to the routine of the scene that was chosen
+  when the place was set up
+  ([one example](../../src/town/scene/library_of_scenes/save_context_and_dispatch_entry_type.c)).
+  That routine gets the number of the person and returns the address of a script.
+  `0x4C` puts this address into `v15`, and the jump goes there.
+
+So the script of a person is chosen in C. The lines, and the smaller choices between them,
+are byte code.
+
 A module and its scripts work together:
 
 - The module holds the **entry tables**: which script address runs when the player talks to each
@@ -463,16 +508,18 @@ A module and its scripts work together:
   Most `0x4C` targets are addresses inside the current scene module (`0x80016000` and up): small C
   functions that move people, give items, start a minigame or return a value in `v15` for the script
   to branch on.
-- Both sides share the **flags**: a module tests a flag with `S_flgtst` or directly, a script sets it
-  with `0x0C`.
+- Both sides share the **flags**: a module tests a flag directly (for example with
+  [`test_event_flag_bit`](../../src/town/scene/draft/test_object_bitmap_bit.c)), a script sets it
+  with `0x0C`. `S_flgtst` is no such test: it was made to start a draft
+  scene, and in the released game it cannot work.
 
 The modules link their own copies of the town-scene runtime (`main.o`, `player.o`, `lshop.o`), which
 is why the same helper appears in many modules at different addresses.
 
 ## 7. How an event is built
 
-The listings below are written for this guide in a readable pseudo-assembly. Each line is one
-instruction; the comment shows its bytes. Labels stand for 32-bit addresses.
+The listings below are written for this guide in a readable pseudo-assembly. A line is one
+instruction, or a few short ones; the comments show the bytes of some. Labels stand for 32-bit addresses.
 
 ### A single line of dialogue
 
@@ -553,7 +600,7 @@ or `0x47` and followed with `0x48` (the shop counters pick their buy and sell sc
   game never loads, decode with `0x25` calls to the shop-menu services.) `0x20` never occurs in a
   script; menu labels that contain an ASCII space would run it as a no-op if the interpreter draws
   them, which is not confirmed.
-- **Not opcodes:** slot `0x00` (the byte is the text return) and slot `0x58`; the shared no-op slots
+- **Not opcodes:** slot `0x00` (the byte is the text return) and slot `0x58`; the no-op slots
   `0x02`, `0x28`, `0x29`, `0x51`, `0x52` never occur.
 - **Voice commands:** `0x06` appears only in Japanese event files that no scene loads, where it gates
   voiced lines. `0x1D` (voice cue) appears there and in one DUNGEON overlay. The US town scripts
@@ -572,7 +619,8 @@ These are in the shipped code; the decompiled C keeps them and says so in commen
   [`0x50`](../../src/engine/script/opcode_80_store_word_indirect_indexed.c))
 - **`0x25` reads its call number back as signed.** The handler stores the number and the polling
   action reads it with a signed load, so numbers `0x80`-`0xFF` would index before the start of the
-  table. ([source](../../src/engine/script/opcode_37_read_handler_arg.c))
+  table. No script on the disc does this: only the Japanese drafts use the opcode, with numbers
+  from 0 to 7. ([source](../../src/engine/script/opcode_37_read_handler_arg.c))
 - **Duplicate opcodes.** `0x44` repeats `0x33`, `0x45` repeats `0x34`, `0x46` repeats `0x36`, and
   `0x37` is `0x33` with its operands swapped. The second copies are rarely or never used.
 - **Slot `0x58`** holds `dispatch_town_transition`, a function that game code also calls directly; it
@@ -591,19 +639,19 @@ These are in the shipped code; the decompiled C keeps them and says so in commen
   in the scene module.
 - Each event file loads into a fixed RAM window; a larger file must still fit before whatever the
   scene places after it.
-- Keep message lines at 31 characters or fewer and pages at the window's line count; the window does
-  not wrap.
+- Keep message lines at 31 characters or fewer and pages at the window's line count; ordinary text does
+  not wrap. (Text that is drawn at once goes on in a new line after 32 characters.)
 - `0x1A` tables must have exactly as many entries as the preceding menu has options.
 
 ## 11. Source index
 
 | Topic | Source |
 | --- | --- |
-| Interpreter loop and byte format | [`konami_runtime_w_80038AB8.c`](../../src/slus/konami_runtime_w_80038AB8.c) |
-| Opcode enum and names | [`include/engine/script.h`](../../include/engine/script.h) |
+| Interpreter loop and byte format | [`script_interpreter.c`](../../src/engine/script/vm/script_interpreter.c) |
+| Opcode enum and names | [`include/engine/script/opcodes.h`](../../include/engine/script/opcodes.h) |
 | Opcode handlers | [`src/engine/script/`](../../src/engine/script/), [`src/engine/script/vm/`](../../src/engine/script/vm/) |
 | Starting scripts | [`start_script.c`](../../src/engine/script/start_script.c), [`call_script.c`](../../src/engine/script/call_script.c), [`set_script_address.c`](../../src/engine/script/set_script_address.c) |
-| Numbered calls | [`vm_op_call_function_table.c`](../../src/engine/script/vm/vm_op_call_function_table.c) (`0x2E`), [`vm_op_call_absolute_function.c`](../../src/engine/script/vm/vm_op_call_absolute_function.c) (`0x4C`) |
+| Numbered calls and calls by address | [`vm_op_call_function_table.c`](../../src/engine/script/vm/vm_op_call_function_table.c) (`0x2E`), [`vm_op_call_absolute_function.c`](../../src/engine/script/vm/vm_op_call_absolute_function.c) (`0x4C`) |
 | System variables | [`vm_op_load_table_pointer_value.c`](../../src/engine/script/vm/vm_op_load_table_pointer_value.c), [`vm_op_store_table_pointer_value.c`](../../src/engine/script/vm/vm_op_store_table_pointer_value.c) |
 | Page start and sound modes | [`vm_op_install_terminator_action.c`](../../src/engine/script/vm/vm_op_install_terminator_action.c), [`select_message_wait_handler.c`](../../src/engine/message/select_message_wait_handler.c), [`entry_sd_call.c`](../../src/engine/message/entry_sd_call.c) |
 | Developer symbols | [`script_symbols.h`](../../include/script_symbols.h), [`script_symbols.tsv`](../evidence/script_symbols.tsv), [`EVIDENCE.md`](../EVIDENCE.md#names-present-on-the-disc) |

@@ -14,8 +14,9 @@
 #include "dungeon/actor/state_ids.h"
 
 
-/* Reset the entity state and animation, then update its child flags. */
-void *reset_actor_animation_state(ActorRecord *body)
+/* Turns the actor into a frog, saving a monster's species and update routine. The player instead lets go of what is
+ * carried. */
+void *turn_actor_into_frog(ActorRecord *body)
 {
     SpriteFrameState *child;
     PlayerRecord *player;
@@ -27,25 +28,25 @@ void *reset_actor_animation_state(ActorRecord *body)
     entity_arg = body;
     parent = NODE_HEADER(body);
     if (g_dungeon_status.pending_display_owner == parent) {
-        g_dungeon_status.pending_display_owner = (s32)parent & 0x7FFFFFFF;
+        g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(parent);
     }
 
     child = parent->sprite;
-    if (body->species == 0) {
+    if (body->creature.species == 0) {
         clear_player_linked_action_flags();
         child->flags |= SPRITE_OFFSCREEN;
         child->clut = 0;
         child->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         return body;
     } else {
-        if (body->species == MONSTER_TYRANT) {
-            clear_slots_of_type(body, STATUS_GO_WILD);
+        if (body->creature.species == MONSTER_TYRANT) {
+            end_actor_status_effects(body, STATUS_GO_WILD);
         }
 
-        if ((body->species == MONSTER_PULUNPA) &&
+        if ((body->creature.species == MONSTER_PULUNPA) &&
             (body->action_data.bytes[3] != 0) &&
             (body->tail.scratch.pulunpa.recalled_slot_plus_one != 0)) {
-            player = (PlayerRecord *)dungeon_actor_ring_anchor;
+            player = (PlayerRecord *)dungeon_player_actor;
             player->familiar_slot_state[body->tail.scratch.pulunpa.recalled_slot_plus_one - 1] = 1;
         }
         object = NODE_BODY(parent);
@@ -54,14 +55,14 @@ void *reset_actor_animation_state(ActorRecord *body)
         object->tail.scratch.common.unk_AC.address = parent->update_callback;
         parent->update_callback = update_actor_movement_and_contact;
         *(u32 *)&parent->update_callback &= ~NODE_CALLBACK_RUNS;
-        object->tail.scratch.common.unk_A8 = body->species;
-        body->species = MONSTER_FROG;
+        object->tail.scratch.common.unk_A8 = body->creature.species;
+        body->creature.species = MONSTER_FROG;
         object->action_id = ACTOR_STATE_NONE;
         object->route_room = -1;
-        object->action_callback.handler = update_actor_facing_animation;
+        object->action_callback.handler = update_idle_actor_turn;
         child->frameTable = actor_action_frames;
 
-        frame_index = (g_game_work.view.camera_rotation.parts.viewAngle + body->facing + ANGLE_STEP / 2) >> 7;
+        frame_index = (g_game_work.view.camera_rotation.parts.viewAngle + body->creature.facing + ANGLE_STEP / 2) >> 7;
         select_record_entry_and_value(child,
                       actor_action_frames[(frame_index >> 2) & DIRECTION_MASK], 0);
         object->action_work.parts.ticks = 0x14;

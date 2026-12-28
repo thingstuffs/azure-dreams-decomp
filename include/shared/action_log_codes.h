@@ -10,8 +10,9 @@ enum ActionLogFlags {
     LOG_SCRIPT_ENDED = 0x10, /* the script of the scene ran out */
 };
 
-/* ActionLogEntry.action: a code in the upper five bits, the player's direction in the lower three.
- * Most payloads hold an item slot in bits 0-4 and a familiar's index in bits 5-6. */
+/* ActionLogEntry.action: a code in the upper five bits, the player's direction in the lower three. For walking,
+ * waiting, attacking, lifting, putting down and hatch turns the payload counts repeats; for items and familiars it
+ * holds a value in bits 0-4 and a familiar's index in bits 5-6. */
 #define LOG_ACTION_CODE_MASK 0xF8
 #define LOG_VALUE_MASK 0x1F     /* the item slot, or the behavior or action chosen for the familiar */
 #define LOG_FAMILIAR_MASK 0x60  /* which familiar */
@@ -25,7 +26,7 @@ enum ActionLogCode {
     LOG_ACTION_LIFT = 0x20,
     LOG_ACTION_PUT_DOWN = 0x28,
     LOG_ACTION_JUMP_OR_THROW = 0x30,
-    LOG_ACTION_PICK_UP = 0x40,
+    LOG_ACTION_LEAVE_ITEM = 0x40,
     LOG_ACTION_USE_ITEM = 0x48, /* the next entry's payload is the target item */
     LOG_ACTION_USE_ON_FAMILIAR = 0x50,
     LOG_ACTION_HOLD_ITEM = 0x58,
@@ -44,8 +45,7 @@ enum ActionLogCode {
     LOG_ACTION_CALL_HANDLER = 0xD8, /* scripts: call actor_command_handlers[payload & 0x7F] */
 };
 
-/* The three routines a script can call by number: remove_non_party_actors, link_pending_actor_nodes and mark_selfi_actors. None of
- * them takes an argument, but the script reader of the carrying player passes two, so the table has no parameter list. */
-extern void (*actor_command_handlers[3])();
+/* The three routines a script can call by number: remove_non_party_actors, link_pending_actor_nodes and mark_selfi_actors. */
+extern void (*actor_command_handlers[3])(void);
 
 #endif

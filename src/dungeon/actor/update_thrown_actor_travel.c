@@ -42,13 +42,13 @@ s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *motion, Sprite
     }
     body->action_timer--;
     if (body->action_timer <= 0) {
-        hit_object = prepare_directional_attack(actor, sprite, actor->movement_facing, 0, 0);
+        hit_object = prepare_directional_attack(actor, sprite, actor->creature.movement_facing, 0, 0);
         if (hit_object != NULL) {
-            apply_attack_power_and_element_effects(actor, 4, 1, HIT_NOT_REFLECTED, actor->movement_facing + ANGLE_HALF_TURN, 0, 1);
-            apply_attack_power_and_element_effects(hit_object, 8, 1, HIT_NOT_REFLECTED, actor->movement_facing, 0, 1);
+            apply_attack_power_and_element_effects(actor, 4, 1, HIT_NOT_REFLECTED, actor->creature.movement_facing + ANGLE_HALF_TURN, 0, 1);
+            apply_attack_power_and_element_effects(hit_object, 8, 1, HIT_NOT_REFLECTED, actor->creature.movement_facing, 0, 1);
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            actor->flags1C |= ACTOR_REFRESH_GROUND;
+            actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
             body->route_room = sprite->room_index;
             sprite->room_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
             update_actor_proximity_flag(sprite, actor, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &body->route_room);
@@ -60,24 +60,24 @@ s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *motion, Sprite
                 sprite->tile_x = resolved_x;
                 sprite->tile_y = resolved_y;
                 set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-                contact_flags = actor->flags1C;
+                contact_flags = actor->creature.state_flags;
                 contact_x = sprite->tile_x;
                 contact_y = sprite->tile_y;
                 contact_tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
                 if (contact_flags & ACTOR_PLAYER_SIDE) {
                     contact_tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
                 }
-                cycle_map_cell_flags(contact_x, contact_y, contact_tile_mask);
-                actor->flags1C &= ~ACTOR_THROW_ACTIVE;
+                set_tile_flags_or_count_occupant(contact_x, contact_y, contact_tile_mask);
+                actor->creature.state_flags &= ~ACTOR_THROW_ACTIVE;
                 g_dungeon_status.activity_counts.parts.pending_action_count--;
                 body->action_timer = 0;
-                actor->movement_queue_state = 0;
+                actor->creature.movement_queue_state = 0;
                 return 1;
             }
         }
-        if (check_neighbor_tile_blocking(actor->movement_facing, motion, sprite) != 0 && --actor->action_param > 0) {
-            sprite->tile_x = sprite->tile_x + dir_step_x[actor->movement_facing >> DIRECTION_SHIFT & DIRECTION_MASK];
-            sprite->tile_y = sprite->tile_y + dir_step_y[actor->movement_facing >> DIRECTION_SHIFT & DIRECTION_MASK];
+        if (check_neighbor_tile_blocking(actor->creature.movement_facing, motion, sprite) != 0 && --actor->creature.action_param > 0) {
+            sprite->tile_x = sprite->tile_x + dir_step_x[actor->creature.movement_facing >> DIRECTION_SHIFT & DIRECTION_MASK];
+            sprite->tile_y = sprite->tile_y + dir_step_y[actor->creature.movement_facing >> DIRECTION_SHIFT & DIRECTION_MASK];
             body->action_timer = 2;
         } else {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
@@ -90,11 +90,11 @@ s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *motion, Sprite
                 motion->z.w.i - 0x20);
             if (ground_height < TERRAIN_NO_FLOOR) {
                 body->height_offset.parts.high = 0;
-                actor->ground_height = ground_height;
+                actor->creature.ground_height = ground_height;
             }
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             body->action_timer = 0;
-            actor->flags1C = (actor->flags1C | ACTOR_REFRESH_GROUND) & ~ACTOR_THROW_ACTIVE;
+            actor->creature.state_flags = (actor->creature.state_flags | ACTOR_REFRESH_GROUND) & ~ACTOR_THROW_ACTIVE;
             if (find_valid_nearby_position(actor, sprite->tile_x, sprite->tile_y, &resolved_x, &resolved_y) == 0) {
                 set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
                 begin_actor_random_warp(body, motion, sprite, actor);
@@ -103,15 +103,15 @@ s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *motion, Sprite
                 sprite->tile_x = resolved_x;
                 sprite->tile_y = resolved_y;
                 set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-                stop_flags = actor->flags1C;
+                stop_flags = actor->creature.state_flags;
                 stop_x = sprite->tile_x;
                 stop_y = sprite->tile_y;
                 stop_tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
                 if (stop_flags & ACTOR_PLAYER_SIDE) {
                     stop_tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
                 }
-                cycle_map_cell_flags(stop_x, stop_y, stop_tile_mask);
-                actor->movement_queue_state = 0;
+                set_tile_flags_or_count_occupant(stop_x, stop_y, stop_tile_mask);
+                actor->creature.movement_queue_state = 0;
                 return 1;
             }
         }

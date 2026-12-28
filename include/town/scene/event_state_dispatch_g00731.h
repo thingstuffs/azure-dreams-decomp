@@ -9,9 +9,9 @@
 #include "shared/town_root.h"
 
 typedef struct TownEntry {
-    s16 event;
-    s16 check;
-    s16 enabled;
+    s16 event_flag;
+    s16 condition_flag;
+    s16 require_set;
     s16 pad_06;
 } TownEntry;
 
@@ -21,8 +21,7 @@ extern void func_8001886C(s32);
 
 extern TownEntry pool_event_dispatch_rules[7];
 
-/* Functions defined in this file. */
 s32 are_pool_events_clear(void);
-void reset_town_event_state(void);
+void clear_pool_event_flags(void);
 
 #endif

@@ -8,7 +8,7 @@ s32 camera_default_origin_tail = 0x400;
 #include "engine/camera.h"
 
 /* Clears camera transition fields, restores the default origin and rotation, and binds the view reference. */
-void reset_camera_transition_fields(void)
+void reset_camera_to_default_view(void)
 {
     GameView *state = &g_game_work.view;
 

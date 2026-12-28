@@ -34,5 +34,5 @@ void initialize_building_region_resources(void) {
                           &town_building_records[resource_index].position_entry);
         }
     }
-    create_entry_builder_controller();
+    create_town_spawn_and_camera_controller();
 }

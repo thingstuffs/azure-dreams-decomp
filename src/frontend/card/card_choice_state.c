@@ -14,7 +14,8 @@ void card_boot_set_paired_choice_selection(ObjectNodeHeader *object_addr, s32 se
     card_boot_refresh_paired_choice_labels(state);
 }
 
-/* Pass the data at offset 0x20 to card_boot_set_paired_choice_animations. */
+/* Pass the node's body to card_boot_set_paired_choice_animations, which starts or stops the animation of each choice
+ * marked active. */
 void card_boot_update_paired_choice_animations(ObjectNodeHeader *base_addr, s32 *enable_flags, s32 *active_flags) {
     card_boot_set_paired_choice_animations(NODE_BODY(base_addr), enable_flags, active_flags);
 }

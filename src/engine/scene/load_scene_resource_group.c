@@ -78,7 +78,7 @@ void load_scene_resource_group(s16 entry_index)
     }
     if (resource_type == SCENE_CATEGORY_DUNGEON) {
         buffer_size = 0x18800;
-        buffer_address = &shared_decode_staging_buffer;
+        buffer_address = &dungeon_scratch_ring_buffer;
         gpu_scratch_buffer_base = buffer_address;
     }
     else {

@@ -5,7 +5,7 @@
 #include "town/scene/flags.h"
 #include "town/player/state.h"
 
-/* Reset two flags and invoke the state callback with 0x10 and 0x200. */
+/* Clears F_hos_first_cheriru and F_hos_first_hush, reserves town stream 16 and returns 0. */
 s32 clear_hospital_first_flags_run_callback(void) {
     clear_script_flag_bit(F_hos_first_cheriru);
     clear_script_flag_bit(F_hos_first_hush);

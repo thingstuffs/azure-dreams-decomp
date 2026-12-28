@@ -6,20 +6,21 @@
 #include "shared/item_ids.h"
 #include "shared/game_state.h"
 
-/* Run setup, assign the retrieved object handler when present, and return -1. */
+/* Clear the paired flags, create an object that runs sync_resident_flags_with_hut_familiars and return -1. */
 s32 clear_paired_flags_and_install_handler(void) {
     ObjectNodeHeader *object;
 
     clear_paired_resident_flags();
     object = allocate_flagged_object_node(0);
     if (object != NULL) {
-        object->update_callback = forward_context_value_options;
+        object->update_callback = update_resident_flags_node;
     }
     return -1;
 }
 
-/* Dispatch paired table values according to each entry's kind and record flag. */
-void dispatch_paired_table_values(void)
+/* Mirror each town monster slot in its two resident flags: the first while its monster is in the hut, the second
+ * while its familiar is taken from the hut. */
+void sync_resident_flags_with_hut_familiars(void)
 {
     s32 i = 0;
     u8 entry_kind;

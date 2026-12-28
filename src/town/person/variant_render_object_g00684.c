@@ -34,7 +34,8 @@ void *create_and_invoke_render_object(TownObjectRecord *owner, s32 resource_inde
     return object;
 }
 
-/* Compute an entity-relative position, or run fallback updates if its state check fails. */
+/* Keep a child object placed from its parent's heading and sprite offset; remove it once the parent leaves its
+ * default animations. */
 void update_entity_relative_position(TownObjectRecord *entity, ObjectPosition *out_pos) {
     SpritePartCommand *source_part;
     TownObjectRecord *owner;
@@ -65,8 +66,9 @@ void invoke_object_handler(TownObjectRecord *object, ObjectPosition *position, S
     handler(object, object, position, sprite);
 }
 
-/* Initializes record state using its stored table index and setup routines. */
-void initialize_record_from_table_index(TownObjectRecord *record_data, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Sets up a variant object: slot and sprite from its variant, a flat collision box and invoke_object_handler as its
+ * update. */
+void init_variant_sprite_and_collider(TownObjectRecord *record_data, ObjectPosition *position, SpriteFrameState *sprite) {
     u8 table_index;
 
     table_index = record_data->variant;
@@ -92,8 +94,8 @@ void allocate_variant_object(s32 variant, s32 x, s32 y) {
         position->x.v = x << 0x10;
         position->y.v = y << 0x10;
         position->z.v = WORLD_UNITS(-0x100);
-        position->z.w.i = query_lowered_transform_position(position);
+        position->z.w.i = query_ground_height(position);
         state->variant = variant;
-        initialize_record_from_table_index(state, position, setup_arg);
+        init_variant_sprite_and_collider(state, position, setup_arg);
     }
 }

@@ -12,13 +12,13 @@ s32 release_monster_status_request_handles(ShopFirstCallbackObject *owner) {
     firstHandle = owner->read_handle;
     hadHandle = 0;
     if (firstHandle != 0) {
-        update_cd_queue_head_entry(firstHandle);
+        cancel_or_buffer_cd_queue_entry(firstHandle);
         owner->read_handle = 0;
         hadHandle = 1;
     }
     secondHandle = owner->completion_handle;
     if (secondHandle != 0) {
-        update_cd_queue_head_entry(secondHandle);
+        cancel_or_buffer_cd_queue_entry(secondHandle);
         owner->completion_handle = 0;
         hadHandle = 1;
     }

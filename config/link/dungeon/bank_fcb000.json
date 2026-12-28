@@ -10,12 +10,12 @@
   "entries": [
     {
       "row": "dungeon/func_80FAB000",
-      "home": "dungeon/func_80FAB000",
-      "tu": "src/dungeon/monster/zu/create_actor_kind_object.c",
-      "foff": "0xfcb080",
-      "vma": "0x8014c880",
+      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "home": "dungeon/func_80F87000",
+      "foff": "0xFCB080",
+      "vma": "0x8014C880",
       "size": 496,
-      "evidence": "create_actor_kind_object installs the Zu movement updater and turn callback from the same bank. The retail address pairs resolve to 0x8014CA70 and 0x8014D138."
+      "evidence": "placement: re-homed from relinked copy dungeon/func_80F8D000 onto dungeon/func_80F87000; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_80FAB270",
@@ -375,20 +375,15 @@
     },
     {
       "row": "dungeon/func_80FAF25C",
-      "tu": "src/dungeon/actor/set_default_action_after_floor_trap.c",
-      "home": "dungeon/func_800CF1BC",
+      "tu": "src/dungeon/monster/univern/create_anchored_directional_object.c",
+      "home": "dungeon/func_80C18C24",
       "foff": "0xFCF25C",
       "vma": "0x80150A5C",
       "size": 56,
       "bindings": {
-        "0x8016E688": "0x8016E688",
-        "0x8017445C": "0x8017445C",
-        "0x80173E64": "0x80173E64",
-        "0x80170A70": "0x80170A70",
-        "0x80173F0C": "0x80173F0C",
-        "0x80F8ADE0": "0x80F8ADE0"
+        "0x801713A8": "0x8014D138"
       },
-      "evidence": "; LL3a preserves prior rule-3 binding"
+      "evidence": "placement: its instructions are those of dungeon/func_80C18C24 on the disc, and the addresses reached at each instruction give the bindings"
     },
     {
       "row": "dungeon/func_80FAF294",

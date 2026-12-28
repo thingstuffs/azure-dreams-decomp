@@ -5,7 +5,7 @@
 #include "frontend/card/server_imports.h"
 
 
-/* Initializes three object entries with data pointers and attribute values. */
+/* Places the extra sprite, text line and packet list the slot window shows when the slot's saved mode is not zero. */
 void card_dev_layout_option_entries(CardDevMenu10 *window) {
     CardDevMenuEntry *entry;
 

@@ -6,7 +6,7 @@
 
 /* Run plt_carry_on_chk_ext using the global record and its context values. */
 void *plt_carry_on_chk_ext(void) {
-    TownPlayerRecord *record = &scene_object_payload_alias;
+    TownPlayerRecord *record = &town_player_record;
     ObjectNodeHeader *node = NODE_HEADER(record);
 
 

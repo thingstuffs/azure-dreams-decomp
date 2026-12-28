@@ -8,8 +8,9 @@
 #include "shared/dungeon_floor.h"
 #include "shared/object_node.h"
 
-/* Processes the input, then dispatches or finalizes the result according to the mode. */
-void show_entity_message_with_prefix(s32 dispatch_mode, ActorRecord *actor) {
+/* Shows the message with the actor's name for Cyclone's anorexia: taken hold when the mode is nonzero, resisted when
+ * it is zero. */
+void show_anorexia_result_message(s32 dispatch_mode, ActorRecord *actor) {
     void *result;
 
     result = get_unused_text_buffer();

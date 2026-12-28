@@ -26,8 +26,10 @@ typedef MonsterFactory SpawnFunc;
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/level/floor_flags.h"
 #include "dungeon/level/movement_limits.h"
+#include "shared/actor_property_flags.h"
 
-/* Places a monster from the spawn table and raises it to the selected level. */
+/* Modes 0 and 1 place a random monster of the spawn table and raise it to its level, mode 0 only away from the
+ * player. From mode 2 on the monster of a fixed entry is made and removed at once. */
 void spawn_floor_monster_from_table(s32 spawn_mode) {
     MonsterResourceSlot *resource_slot;
     ActorRecord *monster;
@@ -47,7 +49,7 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
     u32 *limits = 0;
     u32 *next_limits;
     SpawnFunc spawn_monster;
-    ActorRecord *level_monster; /* level_monster is a separate local so that both threshold branches pass it to the call as the original does. */
+    ActorRecord *level_monster; /* level_monster is a separate local because the original tests the carried item through it. */
 
     distance = 0x100;
     if (dungeon_floor_flags & FLOOR_NO_SPAWNS) {
@@ -100,15 +102,15 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
 
         spawn_height = sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y), TERRAIN_FROM_TOP);
         spawn_monster = load_monster_code_module(monster_type, resource_slot, 1);
-        monster = spawn_monster(0, tile_x, tile_y, spawn_height);
+        monster = spawn_monster(MONSTER_SPAWN_WILD, tile_x, tile_y, spawn_height);
         if (monster == 0) {
             return;
         }
 
         retain_spawn_resource(monster_type, MONSTER_SLOT_FLOOR);
         init_monster_from_stats(monster, monster_type);
-        monster->town_monster_slot = generate_random_value();
-        monster->ai_mode = FAMILIAR_USES_ALL;
+        monster->creature.town_monster_slot = generate_random_value();
+        monster->creature.ai_mode = FAMILIAR_USES_ALL;
 
         if (mode >= 2) {
             SpriteFrameState *owner = NODE_HEADER(monster)->sprite;
@@ -120,9 +122,9 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
         }
 
         limits = level_experience_table;
-        monster->experience = limits[spawn_level];
+        monster->creature.experience = limits[spawn_level];
         next_limits = limits + 1;
-        if ((u32)monster->experience >= next_limits[monster->level]) {
+        if ((u32)monster->creature.experience >= next_limits[monster->creature.level]) {
             u32 *level_thresholds;
             u32 next_level_exp;
             level_thresholds = next_limits;
@@ -134,14 +136,14 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
                  * (adrando.com/guide/bugs.html).
                  */
                 raise_entity_level(monster, 0);
-                next_level_exp = level_thresholds[monster->level];
-            } while ((u32)monster->experience >= next_level_exp);
+                next_level_exp = level_thresholds[monster->creature.level];
+            } while ((u32)monster->creature.experience >= next_level_exp);
         }
         level_monster = monster;
-        if (level_monster->carried_item.kind != 0) {
+        if (level_monster->creature.carried_item.kind != 0) {
             return;
         }
-        *(s32 *)&monster->carried_item = select_random_eligible_item_entry(monster);
+        *(s32 *)&monster->creature.carried_item = choose_water_medal_or_take_healing_herb(monster);
         return;
     }
 }

@@ -9,7 +9,7 @@
 void update_target_offset_from_max_hp(DungeonMenuSetupBody *menu, MenuDisplayNode *node) {
     u8 current_value;
 
-    current_value = primary_actor_record->max_hp;
+    current_value = primary_actor_record->creature.max_hp;
     if (current_value != menu->cached_max_hp) {
         MenuDisplayBlock *block = node->block;
 

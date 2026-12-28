@@ -5,12 +5,12 @@
 #include "shared/sprite_part_command.h"
 
 /*
- * Walks type-two table slots and their 12-byte nodes through flag 0x80, replacing the value only
- * for nodes with flag 0x20 and the requested ID.
+ * Sets the callback of every callback sprite part with the given ID (kept in its clut) in the sprite's type-2 part
+ * lists.
  */
-void set_animation_child_source(SpriteFrameState *sprite, SpritePartCallback callback, s32 entry_id) {
+void set_animation_part_draw_callback_by_id(SpriteFrameState *sprite, SpritePartCallback callback, s32 entry_id) {
     SpriteBundle **resource = sprite->animation_resource;
-    AnimationFrameEntry *entry = (AnimationFrameEntry *)&(*resource)->parts.list.groups[(*resource)->parts.index];
+    AnimationFrameEntry *entry = (AnimationFrameEntry *)&(*resource)->parts.list.groups[(*resource)->parts.group_count];
     SpritePartCommand *part;
 
     for (; entry < (*resource)->parts.listEnd.entry; entry++) {

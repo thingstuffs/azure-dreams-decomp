@@ -3,12 +3,13 @@
 
 #include "engine/texture/sprite_part_list.h"
 
+struct CdReadCommand;
 typedef struct IndexedSpriteBundleEntry {
-    s32 descriptor;
+    struct CdReadCommand *command;
     SpriteBundle *resource;
 } IndexedSpriteBundleEntry;
 
-/* The resident table stores an eight-byte CD descriptor/resource address pair. */
+/* One row for each bundle: its read command, two words long, and the address that the command reads to. */
 extern IndexedSpriteBundleEntry indexed_sprite_bundle_records[];
 
 struct SpriteBundle **load_dungeon_sprite_bundle(void);

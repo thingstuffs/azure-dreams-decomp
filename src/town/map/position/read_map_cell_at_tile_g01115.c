@@ -27,7 +27,8 @@ u16 read_map_cell_at_world_position(s16 world_x, s16 world_y) {
     return read_map_cell_at_tile(world_x / 0x40, world_y / 0x40) & 0xFFFF;
 }
 
-/* Write a nibble into packed data at a wrapped index. */
+/* Store the low four bits of nibble at position index modulo nibble_count, two to a byte, even positions in the low
+ * half. */
 void write_wrapped_packed_nibble(s32 nibble, s32 index, s32 nibble_count, u8 *packed_data)
 {
     s32 wrapped_index;
@@ -63,18 +64,18 @@ void pack_map_row_into_table(s32 entry_index) {
 /*
  * Uploads the 32-by-128 pixel block at town_map_packed_pixels to VRAM (0x360, 0x100) only for SCENE_PLACE, map 19.
  */
-void upload_town_movie_pixels(void) {
+void upload_packed_town_map(void) {
     if (map_runtime_state.scene_selector == SCENE_PLACE && map_runtime_state.map_index == 19) {
         upload_pixel_rectangle(0x360, 0x100, 0x20, 0x80, town_map_packed_pixels);
     }
 }
 
 /* Processes the current index, advances it, and marks completion at 128. */
-void advance_index_and_mark_completion(TownMapEntryProcessorBody *processor)
+void pack_next_map_row_and_retire_when_done(TownMapEntryProcessorBody *processor)
 {
-    pack_map_row_into_table(processor->current_index);
-    processor->current_index++;
-    if (processor->current_index >= 0x80) {
+    pack_map_row_into_table(processor->row_index);
+    processor->row_index++;
+    if (processor->row_index >= 0x80) {
         NODE_HEADER(processor)->flags |= NODE_REMOVE;
         town_map_processor = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -82,16 +83,16 @@ void advance_index_and_mark_completion(TownMapEntryProcessorBody *processor)
 }
 
 /*
- * Allocates an object node, selects advance_index_and_mark_completion as its handler, and saves its cleared data area in
+ * Allocates an object node, selects pack_next_map_row_and_retire_when_done as its handler, and saves its cleared data area in
  * town_map_processor.
  */
-void create_town_map_entry_processor(void) {
+void create_map_row_packing_task(void) {
     ObjectNodeHeader *node = allocate_flagged_object_node(0);
     if (node != NULL) {
         TownMapEntryProcessorBody *processor = NODE_BODY(node);
 
-        node->update_callback = advance_index_and_mark_completion;
-        processor->current_index = 0;
+        node->update_callback = pack_next_map_row_and_retire_when_done;
+        processor->row_index = 0;
         town_map_processor = processor;
     }
 }

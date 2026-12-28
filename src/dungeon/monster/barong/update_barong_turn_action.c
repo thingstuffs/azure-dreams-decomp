@@ -31,7 +31,8 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/room_flags.h"
 
-/* Selects Barong's movement, attacks, spells and the wait of TURN_ACTION_SPECIAL, and restores its idle frames. */
+/* Selects Barong's movement, attacks, spells and, for TURN_ACTION_SPECIAL, its item replacement, and restores its
+ * idle frames. */
 void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 *anim_table;
     s8 room_id;
@@ -44,33 +45,33 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         return;
     }
 
-    if (actor->mp == 0) {
+    if (actor->creature.mp == 0) {
         void *current_anim;
 
-        advance_actor_pending_action(body, position, sprite, actor);
+        begin_actor_out_of_mp(body, position, sprite, actor);
         current_anim = sprite->frameTable;
         sprite->frameTable = current_anim;
-        if (current_anim != barong_frame_set_2) {
-            SELECT_VIEW_FRAMES(sprite, barong_frame_set_5, actor->facing);
+        if (current_anim != barong_sleep_direction_frames) {
+            SELECT_VIEW_FRAMES(sprite, barong_reset_direction_frames, actor->creature.facing);
         }
         return;
     }
 
-    if (actor->flags1C & ACTOR_ASLEEP) {
-        if (sprite->frameTable == barong_frame_set_2) {
+    if (actor->creature.state_flags & ACTOR_ASLEEP) {
+        if (sprite->frameTable == barong_sleep_direction_frames) {
             body->action_id = ACTOR_STATE_ASLEEP;
             body->action_phase = ACTOR_REST_WAIT;
             body->action_callback.handler = 0;
-            actor->flags1C &= ~ACTOR_HOVERING;
+            actor->creature.state_flags &= ~ACTOR_HOVERING;
             return;
         }
-        if (reset_actor_action_state(body, position, sprite, barong_frame_set_5)) {
+        if (try_begin_actor_sleep(body, position, sprite, barong_reset_direction_frames)) {
             return;
         }
     }
 
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
-        if (actor->flags1C & ACTOR_PUSH_PENDING) {
+        if (actor->creature.state_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
@@ -80,7 +81,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
 
             anim_table = barong_direction_frames;
             if (sprite->frameTable != anim_table) {
-                SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
+                SELECT_VIEW_FRAMES(sprite, anim_table, actor->creature.facing);
             }
             body->action_count = 0;
             body->action_work.parts.ticks = (rand() & 0x1F) + 0xF;
@@ -88,23 +89,23 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         }
 
         body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
-        if (actor->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(body, position, sprite, barong_frame_set_4)) {
+        if (actor->creature.hp_delta != 0) {
+            if (apply_healing_or_begin_recoil(body, position, sprite, barong_hurt_direction_frames)) {
                 return;
             }
         }
 
-        if (actor->flags1C & ACTOR_LIFTED) {
+        if (actor->creature.state_flags & ACTOR_LIFTED) {
             u8 *event_table;
             u8 *anim_entry;
-            void *anim_sprite;
+            SpriteFrameState *anim_sprite;
             s32 direction_index;
 
-            begin_actor_move_to_target_facing(body, position, sprite, actor);
+            begin_carried_actor_state(body, position, sprite, actor);
             func_8017430C(body, position, sprite, actor);
             event_table = barong_frame_set_1;
             sprite->frameTable = event_table;
-            direction_index = VIEW_DIRECTION(actor->facing);
+            direction_index = VIEW_DIRECTION(actor->creature.facing);
             anim_sprite = sprite;
             anim_entry = event_table + direction_index;
             select_sprite_entry(anim_sprite, anim_entry[0], 0);
@@ -113,17 +114,17 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         }
 
         if (can_entity_gain_level(actor) != 0) {
-            process_selected_actor_record(body, position, sprite, actor);
+            apply_pending_actor_level_up(body, position, sprite, actor);
         }
     }
 
     room_id = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
     sprite->room_index = room_id;
 
-    if (actor->pending_turn_updates > 0) {
+    if (actor->creature.pending_turn_updates > 0) {
         u16 action_flags;
 
-        if (actor->flags1C & ACTOR_PARALYZED) {
+        if (actor->creature.state_flags & ACTOR_PARALYZED) {
             update_actor_status_and_mp(actor);
             return;
         }
@@ -131,26 +132,26 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
             choose_monster_move(body, position, sprite, actor);
             return;
         }
-        if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
+        if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
 
-                if (check_entity_relation(actor,
-                        NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(actor,
+                        NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
             if (resolve_monster_turn_choice(body, position, sprite, 0) == 0) {
                 return;
             }
-            action_flags = actor->action_flags | ACTOR_ACTION_AUTOMATIC;
-            actor->action_flags = action_flags;
+            action_flags = actor->creature.action_flags | ACTOR_ACTION_AUTOMATIC;
+            actor->creature.action_flags = action_flags;
             if (!(action_flags & ACTOR_ACTION_PENDING)) {
                 choose_monster_move(body, position, sprite, actor);
                 return;
             }
         }
 
-        action_flags = actor->action_flags & ACTOR_ACTION_CODE_MASK;
+        action_flags = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
         switch (action_flags) {
         case TURN_ACTION_ATTACK:
             if (try_monster_attack(body, position, sprite, actor) != 0) {
@@ -160,7 +161,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
             return;
 
         case TURN_ACTION_SPECIAL:
-            wait_for_barong_activity(body, position, sprite, actor);
+            begin_barong_item_replacement(body, position, sprite, actor);
             return;
 
         case TURN_ACTION_COMBINED_1:
@@ -175,9 +176,9 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
                 reference_tile_object.tile_x, reference_tile_object.tile_y,
                 &distance);
             player = primary_actor_record;
-            actor->facing = heading;
+            actor->creature.facing = heading;
             if (player->action_id == ACTOR_STATE_ATTACK) {
-                begin_actor_spell_action(body, position, sprite, barong_frame_set, update_barong_turn_action);
+                begin_actor_spell_action(body, position, sprite, barong_spell_direction_frames, update_barong_turn_action);
                 return;
             }
         }
@@ -190,24 +191,24 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         case TURN_ACTION_ABILITY_1:
         case TURN_ACTION_ABILITY_2:
         case TURN_ACTION_ABILITY_3:
-            begin_actor_spell_action(body, position, sprite, barong_frame_set, update_barong_turn_action);
+            begin_actor_spell_action(body, position, sprite, barong_spell_direction_frames, update_barong_turn_action);
             return;
 
         default:
             choose_monster_move(body, position, sprite, actor);
             return;
         }
-    } else if (!(actor->flags1C & ACTOR_PLAYER_SIDE)) {
+    } else if (!(actor->creature.state_flags & ACTOR_PLAYER_SIDE)) {
         s32 room_index = room_id;
 
         if ((room_index < 0) ||
             !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
-            if (!(actor->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
+            if (!(actor->creature.state_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
-                if (test_neighbor_position_relation(
+                if (are_tiles_adjacent_no_cross_room_diagonal(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
-                    actor->facing = get_rounded_facing_and_rounding_flag(
+                    actor->creature.facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &distance);
@@ -226,5 +227,5 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
     if (sprite->frameTable == anim_table) {
         return;
     }
-    SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
+    SELECT_VIEW_FRAMES(sprite, anim_table, actor->creature.facing);
 }

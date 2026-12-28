@@ -11,7 +11,7 @@ void layout_slot_window_entries(CardDevMenu10 *window) {
     func_80403F1C(window->option_packets, 0x2C, 0x14);
 
     if (card_slot_header_cache[window->slot_index].marker != 0) {
-        card_dev_layout_selected_slot_entries(window);
+        card_dev_layout_occupied_slot_entries(window);
         if (card_slot_header_cache[window->slot_index].saved_mode.word != 0) {
             card_dev_layout_option_entries(window);
             return;

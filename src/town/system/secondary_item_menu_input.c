@@ -30,12 +30,12 @@ void handle_item_move_menu_input(ItemMenuInputObject *menu) {
         pressed_buttons = pad_state->pressed_buttons;
         if (pressed_buttons & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
-            set_apply_record_values_callback(NODE_HEADER(menu));
+            start_closing_item_move_menu(NODE_HEADER(menu));
         } else if (pressed_buttons & PAD_CROSS) {
             select_result = move_item_to_list(menu);
             if (select_result == 0) {
                 SD_Call(AUDIO_MENU_CONFIRM);
-                decrement_entry_and_notify_handlers(menu);
+                clamp_selection_and_refresh_menus(menu);
             } else if (select_result == 3) {
                 SD_Call(AUDIO_REFUSED);
             }
@@ -44,11 +44,11 @@ void handle_item_move_menu_input(ItemMenuInputObject *menu) {
         } else if (pressed_buttons & PAD_TRIANGLE) {
             SD_Call(AUDIO_MENU_CONFIRM);
             sort_selected_record_entries(menu);
-            decrement_entry_and_notify_handlers(menu);
+            clamp_selection_and_refresh_menus(menu);
         } else if (pressed_buttons & PAD_L1) {
-            store_shop_display_preset(menu, 0);
+            set_item_move_source_and_destination(menu, 0);
         } else if (pressed_buttons & PAD_L2) {
-            store_shop_display_preset(menu, 1);
+            set_item_move_source_and_destination(menu, 1);
         } else if ((held_buttons & PAD_DIRECTIONS) != 0) {
             if (pressed_buttons & PAD_DIRECTIONS) {
                 menu->input_repeat_ticks = 0;

@@ -6,9 +6,9 @@
 #include "town/menu/catalog_parts.h"
 
 /* Restore saved values to the entries in slots sixteen through twenty-seven. */
-void restore_linked_values_from_backup(struct CatalogDisplay *unused_display) {
+void restore_catalog_detail_handlers(struct CatalogDisplay *unused_display) {
     s32 i = 16;
-    void **backup = menu_value_backup;
+    void **backup = catalog_handler_backup;
     ItemMenuPart **slots = catalog_display_node_slots;
     ItemMenuPart **slot = slots + 16;
 

@@ -26,34 +26,34 @@ void advance_multi_form_turn_path(ActorRecord *body, ObjectPosition *unused_posi
     s32 old_y;
     s16 direction;
 
-    if ((s8)actor->movement_queue_state <= 0) {
+    if ((s8)actor->creature.movement_queue_state <= 0) {
         return;
     }
-    path_count = actor->movement_queue_state;
-    if (actor->action_param >= path_count) {
+    path_count = actor->creature.movement_queue_state;
+    if (actor->creature.action_param >= path_count) {
         return;
     }
 
     behavior = body->tail.scratch.beldo_large.pose;
     switch (behavior) {
     case BELDO_FORM_FIRST:
-        if (sprite->frameTable != beldo_large_frame_set_10) {
-            SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_10, actor->facing);
+        if (sprite->frameTable != beldo_initial_form_move_direction_frames) {
+            SELECT_VIEW_FRAMES(sprite, beldo_initial_form_move_direction_frames, actor->creature.facing);
         }
         break;
     case BELDO_FORM_UNUSED:
-        if (sprite->frameTable != beldo_large_frame_set) {
-            SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set, actor->facing);
+        if (sprite->frameTable != beldo_variant_form_move_direction_frames) {
+            SELECT_VIEW_FRAMES(sprite, beldo_variant_form_move_direction_frames, actor->creature.facing);
         }
         break;
     case BELDO_FORM_SECOND:
-        if (sprite->frameTable != beldo_large_frame_set_15) {
-            SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_15, actor->facing);
+        if (sprite->frameTable != beldo_mid_form_move_direction_frames) {
+            SELECT_VIEW_FRAMES(sprite, beldo_mid_form_move_direction_frames, actor->creature.facing);
         }
         break;
     case BELDO_FORM_THIRD:
-        if (sprite->frameTable != beldo_large_frame_set_16) {
-            SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_16, actor->facing);
+        if (sprite->frameTable != beldo_final_form_move_direction_frames) {
+            SELECT_VIEW_FRAMES(sprite, beldo_final_form_move_direction_frames, actor->creature.facing);
         }
         break;
     }
@@ -61,29 +61,29 @@ void advance_multi_form_turn_path(ActorRecord *body, ObjectPosition *unused_posi
     move_mode = TILE_OTHER_SIDE_COUNT_MASK;
     old_x = sprite->tile_x;
     old_y = sprite->tile_y;
-    if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+    if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
         move_mode = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     update_map_cell_flags_with_item_limit(old_x, old_y, move_mode);
 
     direction = get_rounded_facing_and_rounding_flag(old_x, old_y,
-                              actor->path_x[actor->action_param],
-                              actor->path_y[actor->action_param], &body->action_state_flags);
+                              actor->creature.path_x[actor->creature.action_param],
+                              actor->creature.path_y[actor->creature.action_param], &body->action_state_flags);
     check_movement_clearance_and_height(direction, sprite, actor, HEIGHT_STEP);
 
     sprite->tile_x =
-        actor->path_x[actor->action_param];
+        actor->creature.path_x[actor->creature.action_param];
     sprite->tile_y =
-        actor->path_y[actor->action_param];
-    actor->action_param++;
+        actor->creature.path_y[actor->creature.action_param];
+    actor->creature.action_param++;
 
-    cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
-                  (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+    set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
+                  (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
 
-    actor->facing = direction;
+    actor->creature.facing = direction;
     body->action_id = ACTOR_STATE_WALK;
     body->action_callback.handler = 0;
-    actor->flags1C |= ACTOR_REFRESH_GROUND;
+    actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
 
     if (g_dungeon_status.flags & TURN_FAST) {
         body->action_timer = 0;
@@ -95,7 +95,7 @@ void advance_multi_form_turn_path(ActorRecord *body, ObjectPosition *unused_posi
     } else {
         body->action_timer = 8;
     }
-    step_count = actor->movement_queue_state;
+    step_count = actor->creature.movement_queue_state;
     if (step_count > 0) {
         body->action_timer =
             body->action_timer / step_count;

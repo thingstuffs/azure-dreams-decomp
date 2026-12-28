@@ -22,7 +22,7 @@ void * init_card_background_object(ObjectNodeHeader *owner, s32 *selection_flag)
         func_80040560(base, card_dev_render_panel_hierarchy);
     } else {
 
-        card_dev_flag_object_dirty(NODE_HEADER(obj));
+        card_dev_mark_node_for_removal(NODE_HEADER(obj));
         card_background_object.node.flags &= 0x7FFF;
         bzero_8007BFE0(obj, 0x304);
     }
@@ -32,8 +32,8 @@ void * init_card_background_object(ObjectNodeHeader *owner, s32 *selection_flag)
     base->sprite = (struct SpriteFrameState *)&obj->template_node;
     obj->template_node.next = card_background_bind_dialog_template(obj->entry_table);
     obj->selection_flag = selection_flag;
-    card_dev_initialize_option_panel(obj, owner);
-    base->update_callback = card_dev_select_sub_block;
-    card_dev_select_sub_block(obj);
+    card_dev_initialize_background(obj, owner);
+    base->update_callback = card_dev_select_background_draw_commands;
+    card_dev_select_background_draw_commands(obj);
     return base;
 }

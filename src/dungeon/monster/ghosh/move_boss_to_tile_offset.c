@@ -9,7 +9,7 @@
 #include "dungeon/level/tile.h"
 
 /* Move the entity to a selected offset from the origin and update its cell flags. */
-void move_boss_to_tile_offset(s32 offset_index) {
+void move_selfi_to_tile_offset(s32 offset_index) {
     const GhoshBossTileOffsets *offset_table;
     GhoshBossTileOffsets offsets;
     s32 old_cell_mask;
@@ -34,7 +34,7 @@ void move_boss_to_tile_offset(s32 offset_index) {
     entity->flags &= ~SPRITE_HIDDEN;
     old_x = entity->tile_x;
     old_y = entity->tile_y;
-    if (entity_state->flags1C & ACTOR_PLAYER_SIDE) {
+    if (entity_state->creature.state_flags & ACTOR_PLAYER_SIDE) {
         old_cell_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     update_map_cell_flags_with_item_limit(old_x, old_y, old_cell_mask);
@@ -46,8 +46,8 @@ void move_boss_to_tile_offset(s32 offset_index) {
     new_x = entity->tile_x;
     new_y = entity->tile_y;
     new_cell_mask = TILE_OTHER_SIDE_COUNT_MASK;
-    if (entity_state->flags1C & ACTOR_PLAYER_SIDE) {
+    if (entity_state->creature.state_flags & ACTOR_PLAYER_SIDE) {
         new_cell_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
-    cycle_map_cell_flags(new_x, new_y, new_cell_mask);
+    set_tile_flags_or_count_occupant(new_x, new_y, new_cell_mask);
 }

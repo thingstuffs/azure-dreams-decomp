@@ -12,8 +12,9 @@
 
 #include "engine/audio/channel_voice.h"
 
-/* Dispatches to the first done or empty slot and returns the result, or -1 if none is available. */
-s16 start_sequence_in_free_slot(s16 bank, s16 program, s16 tone, s16 note, s16 fine_note,
+/* Starts the voice on the first channel whose key is off, or else on the first inactive one; returns -1 if there is
+ * none. */
+s16 start_tone_in_free_voice(s16 bank, s16 program, s16 tone, s16 note, s16 fine_note,
     s16 left_gain, s16 right_gain)
 {
     s32 slot;

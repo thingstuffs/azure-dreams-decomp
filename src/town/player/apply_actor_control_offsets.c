@@ -8,7 +8,7 @@
 void apply_actor_control_offsets(ObjectPosition *position) {
     s32 z_offset;
 
-    if (town_actor_control.collider.pending_flags[1] != 0) {
+    if (town_actor_control.collider.contact_counts[1] != 0) {
         position->x.v += town_actor_control.collider.slots[1]->position->velocity_x.v;
         position->y.v += town_actor_control.collider.slots[1]->position->velocity_y.v;
         z_offset = town_actor_control.collider.slots[1]->position->velocity_z.v;

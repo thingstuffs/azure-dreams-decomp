@@ -10,19 +10,19 @@
 #include "dungeon/actor/state_ids.h"
 
 /* Advance the action delay, reset motion, and select the next handler. */
-void damp_death_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data) {
+void update_death_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data) {
     s16 delay;
-    s32 tracked_actor;
+    ObjectNodeHeader *owner_node;
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_IN_PLACE_HIT:
-        apply_clamped_actor_value_delta(actor_data);
+        apply_actor_hp_delta(actor_data);
         motion->velocity_x.v = motion->velocity_y.v = 0;
         body->action_phase++;
 
-        if (actor_data->hp == 0) {
+        if (actor_data->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, death_frame_set);
+            begin_actor_defeat_with_frames(body, motion, sprite, death_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -30,7 +30,7 @@ void damp_death_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, S
             body->action_phase = ACTOR_RECOIL_IN_PLACE_SETTLE;
             return;
         }
-        if (actor_data->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (actor_data->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             delay = 8;
         } else {
             delay = -1;
@@ -48,9 +48,9 @@ void damp_death_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, S
         if (body->action_timer != 0) {
             return;
         }
-        if (actor_data->hp == 0) {
+        if (actor_data->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, death_frame_set);
+            begin_actor_defeat_with_frames(body, motion, sprite, death_defeat_direction_frames);
             return;
         } else {
             body->action_timer = 2;
@@ -69,9 +69,9 @@ void damp_death_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, S
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
-        tracked_actor = (s32)g_dungeon_status.pending_display_owner;
-        if (tracked_actor == (s32)NODE_HEADER(actor_data)) {
-            g_dungeon_status.pending_display_owner = tracked_actor & ~DISPLAY_OWNER_BUSY;
+        owner_node = g_dungeon_status.pending_display_owner;
+        if (owner_node == NODE_HEADER(actor_data)) {
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
         body->action_callback.handler = dispatch_death_actions;
         return;

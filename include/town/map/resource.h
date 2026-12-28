@@ -7,7 +7,7 @@
 #include "town/scene/collision.h"
 
 /* create_building_resource_object.c */
-void create_building_resource_object(void);
+void create_building_texture_animator(void);
 
 /* load_resource_data.c */
 void load_resource_data(void);

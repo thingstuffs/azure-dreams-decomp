@@ -37,7 +37,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *mot
     u16 saved_pos[4];
     u16 sprite_flags;
     u16 sprite_angle;
-    u8 *ability_id;
+    ActorAbility *ability;
     s32 state;
     SpriteFrameState *effect_sprite;
     SentinelSpriteNode *new_effect;
@@ -48,72 +48,72 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *mot
     use_player = 0;
     switch (state) {
     case ACTOR_SPELL_CAST:
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            action_id = actor->action_flags & ACTOR_ACTION_CODE_MASK;
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            action_id = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (action_id) {
             case TURN_ACTION_COMBINED_3:
                 use_player = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_3:
-                ability_id = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
                 use_player = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_2:
-                ability_id = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
                 use_player = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_1:
-                ability_id = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability_id = NULL;
+                ability = NULL;
                 break;
             }
         } else {
-            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_ABILITY_3:
-                ability_id = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_ABILITY_2:
-                ability_id = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_ABILITY_1:
-                ability_id = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                ability_id = NULL;
+                ability = NULL;
                 break;
             }
         }
-        if (*ability_id != 0) {
+        if (ability->id != 0) {
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             if (use_player != 0) {
                 target = primary_actor_record;
-                actor->target = target;
+                actor->creature.target = target;
                 target_sprite = NODE_HEADER(target)->sprite;
-                actor->target_tile_x = target_sprite->tile_x;
-                actor->target_tile_y = target_sprite->tile_y;
-            } else if (spell_definitions[*ability_id].kind == SPELL_AIM_TARGET) {
-                target = actor->target;
+                actor->creature.target_tile_x = target_sprite->tile_x;
+                actor->creature.target_tile_y = target_sprite->tile_y;
+            } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
+                target = actor->creature.target;
                 if (target != NULL) {
                     target_sprite = NODE_HEADER(target)->sprite;
-                    actor->target_tile_x = target_sprite->tile_x;
-                    actor->target_tile_y = target_sprite->tile_y;
+                    actor->creature.target_tile_x = target_sprite->tile_x;
+                    actor->creature.target_tile_y = target_sprite->tile_y;
                 }
             } else {
-                actor->target = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y,
-                    actor->facing, SPELL_CAST_SCAN_TILES);
-                actor->target_tile_x = abs(actor->target_tile_x);
-                actor->target_tile_y = abs(actor->target_tile_y);
+                actor->creature.target = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y,
+                    actor->creature.facing, SPELL_CAST_SCAN_TILES);
+                actor->creature.target_tile_x = abs(actor->creature.target_tile_x);
+                actor->creature.target_tile_y = abs(actor->creature.target_tile_y);
             }
             saved_pos[0] = motion->x.w.i;
             saved_pos[1] = motion->y.w.i;
             saved_pos[2] = motion->z.w.i;
-            if (create_actor_spell_effect(actor, ability_id, use_player, &body->action_state_flags) == 0) {
+            if (create_actor_spell_effect(actor, ability, use_player, &body->action_state_flags) == 0) {
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
@@ -131,7 +131,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *mot
             new_effect->header.position->z.v = motion->z.v - 0x800000;
             new_effect->body.removal_sentinel = 0;
             effect_sprite = new_effect->header.sprite;
-            new_effect->body.facing = actor->facing;
+            new_effect->body.facing = actor->creature.facing;
             action_value = sprite->animation_resource;
             effect_sprite->scale_x = effect_sprite->scale_y = ONE;
             effect_sprite->animation_resource = action_value;
@@ -151,10 +151,10 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *mot
             g_dungeon_status.active_actor = 0;
             primary_actor_record->action_data.halves.high--;
             advance_status_timers(actor);
-            actor->pending_turn_updates--;
+            actor->creature.pending_turn_updates--;
             body->action_callback.handler = dispatch_monster_actions_without_special;
-            actor->target_tile_x = actor->target_tile_y = 0;
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
         }
     case ACTOR_SPELL_WAIT_CD:
@@ -191,8 +191,8 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *mot
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if (sprite->frameTable != maximum_frame_set_4) {
-            SELECT_VIEW_FRAMES(sprite, maximum_frame_set_4, actor->facing);
+        if (sprite->frameTable != maximum_direction_frames) {
+            SELECT_VIEW_FRAMES(sprite, maximum_direction_frames, actor->creature.facing);
         }
         if (g_dungeon_status.active_actor != 0) {
             return;
@@ -201,11 +201,11 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *mot
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_callback.handler = dispatch_monster_actions_without_special;
         advance_status_timers(actor);
-        if (actor->pending_turn_updates > 0) {
-            actor->pending_turn_updates--;
+        if (actor->creature.pending_turn_updates > 0) {
+            actor->creature.pending_turn_updates--;
         }
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;
     default:

@@ -5,13 +5,14 @@
 #include "frontend/card/server_imports.h"
 
 
-/* Marks two save slots with distinct highlight callbacks and updates the displayed selection index. */
+/* Marks the saved slot and, when it is another one, the selected slot, resets the rest and shows the selected slot's
+ * details. */
 void card_devkit_refresh_save_slot_pair_highlights(CardSaveOperationBody *menu) {
     s32 i;
 
     for (i = 0; i < 5; i++) {
         if (i == menu->saved_entry_index) {
-            card_devkit_set_window_saved_marker(menu->windows[i], 1);
+            card_devkit_set_copy_source_marker(menu->windows[i], 1);
         } else if (i == menu->entry_index) {
             card_devkit_set_window_selection_marker(menu->windows[i], 1);
         } else {

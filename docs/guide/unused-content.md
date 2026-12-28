@@ -22,6 +22,7 @@ single routine. All offsets are offsets in the named disc file.
 | [Old monster programs](#old-monster-programs) | `DUNGEON.BIN` | Linked against another version of the tower program |
 | [Developer files](#developer-files) | `TOWN.BIN` | Text and tables of the build, no program reads them |
 | [Filler](#filler) | all four container files | Output of a random number generator |
+| [A second Mia](#a-second-mia) | the resident town program | A complete entry in the table of persons, but nothing that asks for it was found |
 | [Routines without a caller](#routines-without-a-caller) | in the shipped programs | No reference found |
 
 The PlayStation has 2 MB of main memory, `0x80000000` to `0x801FFFFF`.
@@ -33,7 +34,7 @@ Development hardware had more. A program that is linked to an address such as
 43,008 bytes in `TOWN.BIN` hold an older build of the town games. It is linked
 at `0x80526400`, and it calls routines at addresses that belong to an older
 development build of the main program. In the released program those addresses
-are in the middle of other routines. No loader for these sectors was found. The
+are in the middle of routines, in data or in nothing. No loader for these sectors was found. The
 header file of its imports also states that the Japanese `TOWN.BIN` has the same
 sectors.
 Source: [the list of its imports](../../include/town/devkit/old_minigame_imports.h).
@@ -46,11 +47,11 @@ such as "title menu" does not describe the file.
 
 | Game | Old start | Released start |
 | --- | --- | --- |
-| Mole game | [old_mole_initialize](../../src/town/old_minigame/old_mole_initialize.c) | [initialize_mogura_minigame](../../src/town/minigame/initialize_mogura_minigame.c) |
+| Mole game | [old_mole_initialize](../../src/town/old_minigame/old_mole_initialize.c) | [initialize_mole_minigame](../../src/town/minigame/initialize_mogura_minigame.c) |
 | Tako (octopus) game | [old_tako_initialize](../../src/town/old_minigame/old_tako_initialize.c) | [initialize_tako_minigame](../../src/town/minigame/initialize_tako_minigame.c) |
 | Snowball | [old_snowball_initialize](../../src/town/old_minigame/old_snowball_initialize.c) | [initialize_snowball_minigame](../../src/town/minigame/initialize_snowball_minigame.c) |
-| Casino wheel | [old_wheel_initialize](../../src/town/old_minigame/old_wheel_initialize.c) | [update_betting_effect](../../src/town/minigame/effect/update_betting_effect.c) |
-| Slot machine | [old_slots_initialize](../../src/town/old_minigame/old_slots_initialize.c) | [process_slot_machine_state](../../src/town/minigame/state/process_slot_machine_state.c) |
+| Casino wheel | [old_wheel_initialize](../../src/town/old_minigame/old_wheel_initialize.c) | [initialize_casino_minigame](../../src/town/minigame/initialize_casino_minigame.c) |
+| Slot machine | [old_slots_initialize](../../src/town/old_minigame/old_slots_initialize.c) | [create_slot_machine_objects](../../src/town/minigame/create_minigame_display_objects.c) |
 | Gym | [old_gym_initialize](../../src/town/old_minigame/old_gym_initialize.c), only a beginning: it counts up and has no game | [initialize_gym_minigame](../../src/town/minigame/initialize_gym_minigame.c) |
 
 The monster race is not in the older image.
@@ -82,7 +83,8 @@ behaves, not how the old build looked in every detail.
 
 * **All six starts ran.** The mole, tako and snowball games were played to the
   end. The slot machine did one full spin, and the wheel was run for a loss and
-  a win. The gym start creates no objects.
+  a win. The gym start creates one object. It only counts up and passes
+the number on with a text format.
 * **The mole game is the same game.** With the same input and the same random
   seed, all 145 compared pictures of the old and the released version were
   identical.
@@ -114,8 +116,8 @@ Money moved too: the older build has it at `0x2BCC`, the released game at
 `MAIN.BIN` has a second memory card program next to the real one. It is linked
 at `0x80400000` and still has its checks with messages, which name the file
 `c_server.c`. A part of another copy is in `TOWN.BIN` at `0x26E000` to
-`0x272000`. The C is in [`src/frontend/card/`](../../src/frontend/card/) in the
-files with `card_dev` in the name. Sources:
+`0x272000`. The C is in [`src/frontend/card/`](../../src/frontend/card/), most of it
+in files with `card_dev` in the name. Sources:
 [imports](../../include/frontend/card/server_imports.h),
 [notes](../evidence/devkit_card_server1.md).
 
@@ -124,8 +126,8 @@ Its checksum covers four words more than the released one and so reads
 
 ## Draft scenes and test programs
 
-A table in `TOWN.BIN` lists 25 scene programs that are linked at `0x80700000`.
-They are drafts for the theater, the library and the clinic. The only way to
+A table in `TOWN.BIN` lists 25 draft scenes. Five of them begin with a program
+that is linked at `0x80700000`; the other 20 hold script only. They are drafts for the theater, the library and the clinic. The only way to
 them is call number 22, `S_flgtst` in the developers' own list. The shipped
 scripts never make that call. Older versions of these scenes (24 or all 25; the
 analyses differ), linked at address 0, are also on the disc. Nothing refers to those at all.
@@ -198,6 +200,18 @@ The end of the executable is filled in the same way. What wrote the filler is
 not known. The [census](../evidence/physical_coverage.md) explains the check,
 which calculates every one of these bytes again.
 
+## A second Mia
+
+The town makes its persons from [a table of kinds](../../src/town/menu/window.c). Kind 101
+is Mia, holding the book to the chest, with a star that flickers in the glasses. No
+list of persons in `TOWN.BIN` names this kind, and no scene program that writes the
+number into a list was found. A number that the game calculates could have been missed,
+and the programs of the development tools were not searched.
+
+The picture itself is used: scripts in the library give this pose to the ordinary
+Mia, several times. So kind 101 looks like an earlier way to the same picture
+(inferred). This was read in the data; it was not run.
+
 ## Routines without a caller
 
 The [ledger](../../ledger/unreferenced_routines.tsv) lists the routines for which no
@@ -209,7 +223,7 @@ unusual way would be missed. The grouping below was made by name and folder.
 | --- | --- |
 | Small setters and getters that many scenes have as their own copy | [set_scene_entry_value_a](../../src/town/scene/casino/set_scene_entry_value_a.c), [get_scene_entry_buffer_d](../../src/town/scene/general_store/get_scene_entry_buffer_d.c) |
 | Other town routines: flag tests, player positions, list searches | [give_healing_herb](../../src/town/scene/cherrl_house/give_healing_herb.c) |
-| Tower routines, mostly visual effects that are never made | [fade_countdown_color](../../src/dungeon/monster/hikewne/fade_countdown_color.c) |
+| Tower routines, mostly visual effects that are never made | [apply_countdown_scaled_effect_intensity](../../src/dungeon/monster/hikewne/apply_countdown_scaled_effect_intensity.c) |
 | Empty routines | [return_zero_hook](../../src/dungeon/actor/return_zero_hook.c) |
 | Starts of the older town games (six) | see above |
 | Shared engine, one routine | [clear_image_rect_with_scratch_buffer](../../src/engine/scene/clear_image_rect_with_scratch_buffer.c) |
@@ -217,3 +231,23 @@ unusual way would be missed. The grouping below was made by name and folder.
 Many of the first kind are probably part of a common set that was built into
 every scene whether the scene needed it or not (inferred from the number of
 copies).
+
+For one more routine no caller was found in the town file or in the main program:
+[`store_normalized_building_code`](../../src/town/map/store_normalized_building_code.c).
+The other files of the disc and all packed data were not searched for it, so it is not
+in the ledger. It takes the number of a building and enters the
+building as ordered on the lot where it belongs:
+
+- The circuit, the temple, Koh's home, the fountain, the hospital, the library and the
+  monster hut have a fixed lot. Four numbers that stand for no building are changed
+  first: 55 becomes the circuit, and 63, 57 and 56 become the three sizes of the home.
+- The casino, the gym, the arcade, the theater, the bowling alley and the numbers 42
+  and 43 share five lots. All of them are entered as the arcade, on the first of the
+  five where nothing is ordered, and only if there is no arcade yet.
+- A few more numbers (4, 15, 17, 44, 45 and 64 to 66) go to one of the fixed lots as they
+  are. Every other number does nothing.
+
+The scripts order a building through
+[`BuildLandBuilding`](../../src/town/map/build_land_building.c), which keeps the number as
+it is and is given the lot, except for the hut. So this looks like an earlier way to do
+the same (inferred). It was read, not run.

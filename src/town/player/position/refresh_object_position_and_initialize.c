@@ -8,11 +8,11 @@
 #include "town/scene/collision.h"
 
 
-/* Conditionally refreshes object data before passing it to initialize_record_with_handler_table. */
+/* Conditionally refreshes object data before passing it to stand_player_and_schedule_mode_dispatch. */
 void refresh_object_position_and_initialize(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectPosition *state;
 
-    if (town_actor_control.collider.pending_flags[1] != 0) {
+    if (town_actor_control.collider.contact_counts[1] != 0) {
         state = town_actor_control.collider.slots[1]->position;
         if ((state->velocity_x.v != 0) ||
             (state->velocity_y.v != 0) ||
@@ -24,5 +24,5 @@ void refresh_object_position_and_initialize(TownPlayerRecord *player, ObjectPosi
         set_height_and_slope_velocity(position, query_capped_surface_height(position, &position_query_scratch),
                       &position_query_scratch);
     }
-    initialize_record_with_handler_table(player, (position), sprite);
+    stand_player_and_schedule_mode_dispatch(player, (position), sprite);
 }

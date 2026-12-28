@@ -35,7 +35,7 @@ void create_rotating_clipped_sprite(ObjectPosition *source_pos, s16 variant) {
         child->scale_x = child->scale_y = ONE;
         child->color.c.r = child->color.c.g = child->color.c.b = COLOR_NEUTRAL_LEVEL;
         child->flags |= SPRITE_HIDDEN;
-        __builtin_memcpy(&state->part, &encounter_object_position_template, sizeof(state->part));
+        __builtin_memcpy(&state->part, &encounter_sprite_texture_template, sizeof(state->part));
         child->source = &state->part;
     }
 }

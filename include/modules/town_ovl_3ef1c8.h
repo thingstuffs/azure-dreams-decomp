@@ -14,20 +14,20 @@
 struct SceneObjectSet;
 
 extern u8 fur_shop_predicate_pair_ids;
-extern s32 fur_shop_first_state_count_response;
-extern s32 fur_shop_second_state_count_response;
-extern s32 fur_shop_third_state_count_response;
-extern s32 fur_shop_predicate_state_count_response;
-extern s32 fur_shop_state_count_fallback_response;
+extern s32 fur_shop_first_depth_response;
+extern s32 fur_shop_second_depth_response;
+extern s32 fur_shop_third_depth_response;
+extern s32 fur_shop_fourth_depth_response;
+extern s32 fur_shop_depth_fallback_response;
 extern s32 fur_shop_override_flag_response;
-extern s32 fur_shop_count_override_response_entries;
-extern s16 scene_override_context[];
+extern s32 fur_shop_depth_override_response_entries;
+extern s16 fur_shop_override_required_flags[];
 extern s32 scene_result_fallback;
 extern s32 fur_shop_progress_threshold_response_entries;
 extern s32 fur_shop_progress_threshold_response;
-extern s32 fur_shop_count_threshold_response_entries;
-extern s32 fur_shop_count_threshold_response;
-extern s16 scene_response_context[];
+extern s32 fur_shop_depth_ten_response_entries;
+extern s32 fur_shop_depth_ten_response;
+extern s16 fur_shop_response_required_flags[];
 extern s32 fur_shop_entry_flag_interaction_response_entries;
 struct InputRecord;
 extern struct InputRecord fur_shop_map_change_input;
@@ -48,17 +48,17 @@ extern s8 fur_shop_latched_repeat_response;
 extern s32 fur_shop_latched_interaction_response_entries;
 extern s8 fur_shop_latched_first_response;
 extern s8 fur_shop_latched_entry_flag_set_response;
-extern s32 progress_entry_reset_word;
+extern s32 fur_shop_first_response_used;
 extern s32 fur_shop_flag_override_response_entries;
 extern s32 fur_shop_unflagged_override_response;
 extern s32 fur_shop_fur_love_response_entries;
-extern s32 fur_shop_non_love_mode_response;
+extern s32 fur_shop_other_person_response;
 extern s32 accepted_progress_interaction_data;
 extern s32 follow_up_progress_interaction_data;
 extern s16 progress_choice_reset_flag;
-extern s32 initial_progress_choice_data;
-extern s32 ready_progress_choice_data;
-extern s32 selected_progress_choice_data;
+extern struct SceneObjectSet initial_progress_choice_data[];
+extern struct SceneObjectSet ready_progress_choice_data[];
+extern struct SceneObjectSet *selected_progress_choice_data;
 s32 func_8001A510(s32 code);
 void func_8001A418(s32 code);
 void func_8001A490(s32 code);
@@ -74,46 +74,46 @@ s32 func_8001979C(s32 match_byte_1, s32 match_byte_0);
 void func_800187AC(void);
 s32 func_80019814(void *object, s32 index);
 #include "town/scene.h"
-void *select_response_with_count_override(struct SceneObjectSet *set, s32 check_value, s32 selector);
+void *select_fur_shop_response_with_floor_override(struct SceneObjectSet *set, s32 check_value, s32 selector);
 void *select_lookup_with_progress_threshold(struct SceneObjectSet *set, s32 check_value, s32 selector);
-void *select_lookup_with_count_threshold(struct SceneObjectSet *set, s32 check_value, s32 selector);
-void invoke_handler_with_code_7_a_0(void);
-s32 check_progress_interaction_accepted(void);
+void *select_fur_shop_response_by_floor_ten(struct SceneObjectSet *set, s32 check_value, s32 selector);
+void clear_sbs22_pad36_flag(void);
+s32 has_held_or_carried_octopus_dumplings(void);
 void *select_interaction_result_with_refresh(struct SceneObjectSet *set, s32 check_value, s32 selector);
-void invoke_handler_with_code_7_a_1(void);
-void invoke_alternate_handler_with_code_7_a_1(void);
+void set_sbs22_pad37_flag(void);
+void clear_sbs22_pad37_flag(void);
 #include "town/scene/record_services.h"
 
-void invoke_handler_with_code_47_d(void);
+void set_sbs04_pad07_flag(void);
 s32 *select_response_by_selector_and_flags(struct SceneObjectSet *set, s32 check_value, s32 person_id);
 #include "town/scene/dialogue.h"
 void *select_lookup_or_threshold_fallback(struct SceneObjectSet *set, s32 check_value, s32 lookup_value);
 void *select_object_response_by_status(struct SceneObjectSet *set, s32 check_mode, s32 selection);
-s8 *get_progress_byte_pointer(void);
+s8 *get_fur_shop_flag_set_response(void);
 void *select_one_time_interaction_response(struct SceneObjectSet *set, s32 check_value, s32 selection);
 void *select_event_response_with_flag_overrides(struct SceneObjectSet *set, s32 check_value, s32 selector);
-void *select_mode_nine_lookup(struct SceneObjectSet *set, s32 check_value, s32 person_id);
+void *select_fur_love_response_for_fur(struct SceneObjectSet *set, s32 check_value, s32 person_id);
 s32 check_ready_or_run_followup(void);
 void mark_progress_state_ready(void);
 s32 install_progress_interaction_once(struct SceneObjectSet *set, s32 index);
 s32 install_progress_interaction_or_apply(struct SceneObjectSet *set, s32 index);
 void *lookup_entry_with_fallback_e(struct SceneObjectSet *object, s32 check_value, s32 selector);
 s32 apply_takoyaki_reward_entry(struct SceneObjectSet *handler_id, s32 handler_arg);
-void invoke_handler_with_code_780(void);
-void invoke_alternate_handler_with_code_780(void);
+void set_sbs22_pad04_flag(void);
+void clear_sbs22_pad04_flag(void);
 
 
 void set_fur_love_flag(void);
-void invoke_alternate_handler_with_code_79_e(void);
-void invoke_handler_with_code_79_e(void);
+void clear_sbs22_pad34_flag(void);
+void set_sbs22_pad34_flag(void);
 void prepare_progress_choice_table(void);
 void *select_choice_data_by_kind(s32 unused0, s32 unused1, s32 dataKind);
-void invoke_handler_with_code_798(void);
-void invoke_handler_with_code_799(void);
+void set_sbs22_pad28_flag(void);
+void set_sbs22_pad29_flag(void);
 void set_fur_kenkatyu_flag(void);
 void clear_fur_kenkatyu_flag(void);
 #include "town/scene/fixed_position.h"
-s32 start_callback_with_fixed_parameters(void);
+s32 load_scene_sound_sequence_26(void);
 /* Incomplete inherited argument-list evidence; retain the caller register passthrough. */
 
 #endif

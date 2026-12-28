@@ -28,12 +28,13 @@ struct TownObjectRecord;
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 #include "shared/pad_state.h"
 
-/* Update the actor and dispatch town actions from input and interaction state. */
+/* Standing town player: start a fall if the ground drops away, else act on Triangle, on Cross (interact or attack) or
+ * on a direction. */
 void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 height;
     s32 action_result;
     s32 interaction_result;
-    struct TownVec **height_data;
+    struct SVECTOR **height_data;
     GameWork *input_state = &g_game_work;
 
     resolve_collision_axis_order(position);
@@ -45,25 +46,25 @@ void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition 
         height = query_capped_surface_height(height_record, height_data);
     }
     if ((height - position->z.w.i) >= 4) {
-        if (town_actor_control.collider.pending_flags[1] == 0) {
+        if (town_actor_control.collider.contact_counts[1] == 0) {
             initialize_action_object(actor, position, sprite);
             return;
         }
-    } else if (town_actor_control.collider.pending_flags[1] == 0) {
+    } else if (town_actor_control.collider.contact_counts[1] == 0) {
         set_height_and_slope_velocity((position), height, height_data);
     }
     if (input_state->pressed_buttons & PAD_TRIANGLE) {
-        initialize_actor_action_state(actor, (position), sprite);
+        begin_town_player_jump(actor, (position), sprite);
         return;
     }
     if (input_state->pressed_buttons & PAD_CROSS) {
         action_result = select_adjacent_source_entry(actor, &town_actor_control.collider);
         if (action_result != 0) {
             if (action_result == 2) {
-                initialize_actor_movement_interaction_action(actor, position, sprite);
+                begin_town_player_carry(actor, position, sprite);
                 return;
             }
-            initialize_action_object_with_counter(actor, position, sprite);
+            begin_town_player_pickup(actor, position, sprite);
             return;
         }
         if (test_resident_bitmap_bit(F_t_attack_enable) != 0) {
@@ -75,9 +76,9 @@ void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition 
         if (interaction_result != 0) {
             if (interaction_result == -1) {
                 store_input_angle(actor);
-                initialize_record_and_select_active_data(actor, (position), sprite);
+                save_player_pose_and_schedule_mode_dispatch(actor, (position), sprite);
                 actor->carried_object = 0;
-                submit_object_resource_data(town_actor_control.collider.head.selected);
+                run_town_object_script(town_actor_control.collider.head.selected);
                 return;
             }
             init_movement_action(actor, position, sprite);

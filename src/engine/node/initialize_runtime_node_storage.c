@@ -3,9 +3,8 @@
 #include "slus.h"
 
 
-/* Clears caller-provided node storage and links it at the list head like allocate_list_node: next at 0x00,
- * the back-link slot at 0x04, flags at 0x1E, and the optional sprite and position records carved from the
- * storage's tail (word_count words). */
+/* Clears caller-provided node storage, links it at the list head marked NODE_KEEP_STORAGE, and places the sprite and
+ * position records that flags ask for at its end. */
 ObjectNodeHeader *initialize_runtime_node_storage(s32 flags, ObjectNodeHeader *storage, s16 word_count, ObjectNodeHeader **list_head)
 {
     ObjectNodeHeader *old_head;

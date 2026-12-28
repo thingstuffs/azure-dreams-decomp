@@ -54,6 +54,7 @@ segments:
       # - [0x2d854, shiftjis, str/name/kimbr]
       # - [0x2d860, shiftjis, str/name/girl2]
       # - [0x2d86c, shiftjis, str/name/girl1]
+      - [0x30270, asm, psyq/libspu/S_I] # SpuInit
       - [0x30290, asm, psyq/libspu/S_INI] # _SpuInit / SpuStart
       - [0x30404, asm, psyq/libspu/SPU] # _spu_init / _spu_FwriteByIO / _spu_FiDMA / _spu_Fr_ / _spu_t / _spu_Fw / _spu_Fr / _spu_FsetRXX / _spu_FsetRXXa / _spu_FgetRXXa / _spu_FsetPCR / _spu_FsetDelayW / _spu_FsetDelayR / _spu_Fw1ts
       - [0x30f98, asm, psyq/libspu/S_DCB] # _SpuDataCallback
@@ -142,8 +143,7 @@ segments:
       - [0x37cb8, asm, psyq/libgte/GEO_00] # rsin / sin_1
       - [0x37d84, asm, psyq/libgte/GEO_01] # rcos
       - [0x37e24, asm, psyq/libgte/FOG_00] # SetFogFar
-      - [0x37e80, bin] # 8 B: the two header data words of MSC00.OBJ (same shape as 0x3d608)
-      - [0x37e88, asm, psyq/libgte/MSC00] # InitGeom (COP2 enable + GTE control-register init; jals _patch_gte)
+      - [0x37e80, asm, psyq/libgte/MSC00] # InitGeom (COP2 enable + GTE control-register init; jals _patch_gte)
       - [0x37f10, asm, psyq/libgte/MSC01] # SquareRoot0
       - [0x37fa0, asm, psyq/libgte/MSC09] # SquareRoot12
       - [0x38040, asm, psyq/libgte/MTX_003] # CompMatrix
@@ -264,8 +264,7 @@ segments:
       - [0x3d568, asm, psyq/libcard/A76] # StopCARD2
       - [0x3d578, asm, psyq/libcard/END] # _ExitCard (zero-frame $ra->BSS BIOS-vector installer)
       - [0x3d5f8, asm, psyq/libc/A56] # exit
-      - [0x3d608, bin] # 8 B: the two data words 0x15017350, 0x0040819c between the exit (A56) and puts (A63) stubs; same shape as the MSC00 words at 0x37e80 (0x15097350, 0x00409f9c), so SDK member data of the stub objects. Whether they head puts or trail exit is not proved
-      - [0x3d610, asm, psyq/libc/A63] # puts
+      - [0x3d608, asm, psyq/libc/A63] # puts
       - [0x3d628, asm, psyq/libc/C19] # setjmp
       - [0x3d638, asm, psyq/libc/C21] # strcat
       - [0x3d648, asm, psyq/libc/C22] # strncat
@@ -286,7 +285,7 @@ segments:
       - [0x3d794, asm, psyq/libapi/C57] # InitHeap
       - [0x3d7a4, asm, psyq/libapi/C68] # FlushCache
       - [0x3d7b4, asm, psyq/libapi/C73] # GPU_cw
-      - [0x3d7cc, asm, psyq/libapi/C114] # _96_remove
+      - [0x3d7c4, asm, psyq/libapi/C114] # _96_remove
       - [0x3d7e4, asm, psyq/libapi/A07]
       - [0x3d7f4, asm, psyq/libapi/A08]
       - [0x3d804, asm, psyq/libapi/A09]

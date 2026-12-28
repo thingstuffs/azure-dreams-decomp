@@ -8,15 +8,15 @@
 
 
 /*
- * Calls apply_entry_position with the two local tables, request, and selector only when the selector has
+ * Calls update_entry_flags_and_get_response with the two local tables, request, and selector only when the selector has
  * no special data.
  */
-void *lookup_special_data_or_dispatch_request(SceneObjectSet *request, s32 unused, s32 selector)
+void *get_high_anchor_or_nico_house_response(SceneObjectSet *request, s32 unused, s32 selector)
 {
-    u8 *special_data = get_special_data_for_low_value_id(selector);
+    u8 *special_data = get_nico_house_response_for_high_anchor(selector);
 
     if (special_data == 0) {
-        return apply_entry_position(nico_house_low_id_response_entries, nico_house_low_id_required_flags, request, selector);
+        return update_entry_flags_and_get_response(nico_house_low_id_response_entries, nico_house_low_id_required_flags, request, selector);
     }
     return special_data;
 }

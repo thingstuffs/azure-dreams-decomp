@@ -8,10 +8,9 @@
 #include "town/player/coordinates.h"
 
 
-extern s8 player_assert_format[];
-extern s8 player_assert_filename[];
+extern char player_assert_format[];
+extern char player_assert_filename[];
 
-/* Functions defined in this file. */
 SVECTOR *find_nearest_point_3s(SVECTOR *entries, SVECTOR *eval_context, s32 entry_count);
 
 #endif

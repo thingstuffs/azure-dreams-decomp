@@ -6,7 +6,8 @@
 #include "town/scene/state_data.h"
 #include "shared/town_root.h"
 
-/* Decrements the current entry's counter for 0x5C8, otherwise checks 0x11FC. */
+/* While F_sbs11_pad37 is set, counts the entry down, clears the flag at zero and returns 0; else returns whether
+ * Fp_pool_open is set. */
 s32 tick_scene_counter(void) {
     if (get_script_flag_mask(F_sbs11_pad37) != 0) {
         town_scene_root->event_data[town_scene_root->entry_index].status.countdown--;

@@ -706,7 +706,7 @@ class StructuralGuardTests(unittest.TestCase):
         self.tus['recipe_witness'] = dict(cfg='y')
         self.write_tables()
         cache, _, _ = self.run_cache(saved)
-        self.assertEqual((cache.hits, cache.misses), (0, 3))
+        self.assertEqual((cache.hits, cache.misses), (2, 1))
 
     def test_inline_extent_edit_rebinds_only_readers_of_its_tu(self):
         _, _, saved = self.run_cache()
@@ -779,6 +779,21 @@ class StructuralGuardTests(unittest.TestCase):
                     (self.root/name).read_text()
                     fine = subprocess.run(child + [str(self.root/name)], capture_output=True, text=True)
                     self.assertEqual(fine.returncode, 0, fine.stderr)
+
+    def test_the_recipe_trades_are_refused_to_a_configure(self):
+        """The trades are read by the ledger and lint tools; a build tool that opens them has to be listed first."""
+        name = 'ledger/recipe_trades.jsonl'
+        (self.root/'ledger').mkdir(exist_ok=True)
+        (self.root/name).write_text('{}\n')
+        child = [sys.executable, '-c', 'import sys; open(sys.argv[1]).read()', str(self.root/name)]
+        with patch.object(B, 'ROOT', self.root):
+            self.assertNotIn(name, B.configure_inputs([name]))
+            with B.unread_inputs_enforced():
+                with self.assertRaisesRegex(ValueError, 'CONFIGURE_LEDGERS'):
+                    (self.root/name).read_text()
+                failed = subprocess.run(child, capture_output=True, text=True)
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertIn('CONFIGURE_LEDGERS', failed.stderr)
 
     def test_unread_ledgers_may_not_be_opened_by_python_subprocesses(self):
         (self.root/'ledger/unions.jsonl').write_text('{}\n')

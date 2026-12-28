@@ -27,7 +27,7 @@ void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin
     OffsetMotionObjectBody *motion;
     void *body_storage;
 
-    if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &position_offset, position_index) != 0) {
+    if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &position_offset, position_index) != 0) {
         allocation_head_address = NODE_HEADER(parent_data);
         allocation_head = allocation_head_address;
         object = allocate_list_node(NODE_ANIMATION | NODE_EVICTABLE, allocation_head);
@@ -44,11 +44,11 @@ void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin
               coords->x.w.i = origin->x.w.i + position_offset.vx,
               coords->y.w.i = origin->y.w.i + position_offset.vy,
               coords->z.w.i = origin->z.w.i + position_offset.vz,
-              direction_index = FACING_DIRECTION(parent_data->facing),
+              direction_index = FACING_DIRECTION(parent_data->creature.facing),
               coords->velocity_x.w.i = dir_step_x[direction_index],
               coords->velocity_y.w.i = dir_step_y[direction_index],
               motion->remaining_ticks = 0x10,
-              motion->facing_source = &parent_data->facing,
+              motion->facing_source = &parent_data->creature.facing,
               select_sprite_entry(object_data, 0x45, 0),
               register_node(object, &draw_linked_record_chain),
               angle = (VIEW_DIRECTION(*motion->facing_source) + 2) << DIRECTION_SHIFT,

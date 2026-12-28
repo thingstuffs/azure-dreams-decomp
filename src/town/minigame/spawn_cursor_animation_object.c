@@ -18,11 +18,11 @@
 /* Creates and initializes an object, then sets the caller and global flags. */
 #include "town/minigame/object_setup.h"
 
-void spawn_cursor_animation_object(TownObjectRecord *caller_data, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
+void spawn_turning_mesh_with_picture_swap(TownObjectRecord *caller_data, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     FixedInteractionEffectBody *transform;
     ObjectPosition *position;
     ObjectNodeHeader *object;
-    SpriteFrameState *render_state;
+    LitMeshSprite *mesh;
     const u8 *interaction_script;
     u32 color;
 
@@ -31,15 +31,15 @@ void spawn_cursor_animation_object(TownObjectRecord *caller_data, ObjectPosition
         register_node(object, draw_linked_lit_meshes);
         color = COLOR_NEUTRAL;
 
-        object->update_callback = advance_interaction_state_animating_cursor;
-        render_state = object->sprite;
-        render_state->scale_x = ONE;
-        render_state->scale_y = ONE;
-        render_state->offset_x = 0x1000;
-        render_state->color.word = color;
+        object->update_callback = update_turning_mesh_and_swap_picture;
+        mesh = (LitMeshSprite *)object->sprite;
+        mesh->scale[0] = ONE;
+        mesh->scale[1] = ONE;
+        mesh->scale[2] = 0x1000;
+        mesh->color.word = color;
         transform = NODE_BODY(object);
-        render_state->angle_z = 0;
-        render_state->source = 0x4A;
+        mesh->rotation[2] = 0;
+        mesh->mesh_index = 0x4A;
         position = object->position;
         position->x.v = WORLD_UNITS(0x2C0);
         position->y.v = WORLD_UNITS(0x230);

@@ -58,7 +58,7 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
         sprite->color.word = COLOR_NEUTRAL;
         spell->part = pulsing_bolt_spell_part_texture;
         sprite->source = &spell->part;
-        spell->direction = FACING_DIRECTION(caster->facing);
+        spell->direction = FACING_DIRECTION(caster->creature.facing);
         pulsing_bolt_ellipse_parameters.center_color.c.r = 0xE0;
         pulsing_bolt_ellipse_parameters.center_color.c.g = 0xE0;
         pulsing_bolt_ellipse_parameters.center_color.c.b = 0xE0;
@@ -97,20 +97,20 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             spell->flags |= 4;
         }
-        if (caster->target) {
-            ActorRecord *target = caster->target;
+        if (caster->creature.target) {
+            ActorRecord *target = caster->creature.target;
             SpriteFrameState *caster_sprite;
 
             target_position = NODE_HEADER(target)->position;
-            spell->target_height = target_position->z.w.i - (entity_height_offsets[target->species] >> 1);
+            spell->target_height = target_position->z.w.i - (entity_height_offsets[target->creature.species] >> 1);
             caster_sprite = NODE_HEADER(caster)->sprite;
             spell->next_tile_x = caster_sprite->tile_x + dir_step_x[spell->direction];
             spell->next_tile_y = caster_sprite->tile_y + dir_step_y[spell->direction];
-            spell->flight_ticks = abs(caster->target_tile_x != caster_sprite->tile_x
-                                          ? caster->target_tile_x - caster_sprite->tile_x
-                                          : caster->target_tile_y - caster_sprite->tile_y) * 2 - 1;
+            spell->flight_ticks = abs(caster->creature.target_tile_x != caster_sprite->tile_x
+                                          ? caster->creature.target_tile_x - caster_sprite->tile_x
+                                          : caster->creature.target_tile_y - caster_sprite->tile_y) * 2 - 1;
         } else {
-            spell->target_height = caster->ground_height - 80;
+            spell->target_height = caster->creature.ground_height - 80;
             spell->flight_ticks = 32;
         }
         position->velocity_x.v = steps[spell->direction][0] << 16;
@@ -119,7 +119,7 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
         spell->timer = 0;
         spell->shrinking = 0;
         spell->pulse_ticks = 0;
-        spell->pulse_period = 5;
+        spell->pulse_half_period = 5;
         spell->pulse_step = 200;
         spell->effect.phase++;
         spell->initial_ticks = spell->flight_ticks;
@@ -131,7 +131,7 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
    random value. */
             create_jittered_countdown_effect(NODE_HEADER(spell), spell->direction, 0xFF4040, (rand() & 63) | 64, 0, 0, 0);
         }
-        if (check_adjacent_tile_height_clearance(position->x.w.i, position->y.w.i, position->z.w.i, caster->target)) {
+        if (is_over_floor_gap_without_target(position->x.w.i, position->y.w.i, position->z.w.i, caster->creature.target)) {
             spell->effect.phase = PULSING_SPELL_END;
             spell->timer = 0;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
@@ -148,39 +148,39 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
             sprite->scale_x -= spell->pulse_step;
             sprite->scale_y -= spell->pulse_step;
         }
-        if (++spell->pulse_ticks >= spell->pulse_period) {
+        if (++spell->pulse_ticks >= spell->pulse_half_period) {
             spell->pulse_ticks = 0;
             spell->shrinking ^= 1;
         }
         if (--spell->flight_ticks <= 0) {
-            if (caster->target) {
+            if (caster->creature.target) {
                 spell->effect.phase = PULSING_SPELL_IMPACT_DELAY;
                 spell->timer = 0;
-                caster->target->flags14 |= ACTOR_MOTION_HELD;
+                caster->creature.target->creature.property_flags |= ACTOR_MOTION_HELD;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-                target_position = NODE_HEADER(caster->target)->position;
+                target_position = NODE_HEADER(caster->creature.target)->position;
                 position->x.w.i = target_position->x.w.i;
                 position->y.w.i = target_position->y.w.i;
-                position->z.w.i = target_position->z.w.i - entity_height_offsets[caster->target->species];
+                position->z.w.i = target_position->z.w.i - entity_height_offsets[caster->creature.target->creature.species];
                 node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                 if (node) {
                     burst = NODE_BODY(node);
                     burst->ticks_left = 120;
                     burst->caster = caster;
-                    burst->target = caster->target;
+                    burst->target = caster->creature.target;
                     burst->spell = spell;
-                    node->update_callback = update_oscillating_fading_effect;
-                    register_node(node, draw_linked_gap_effects);
+                    node->update_callback = update_bobbing_target_bolt_burst;
+                    register_node(node, draw_linked_bolt_bursts);
                     burst_sprite = node->sprite;
                     burst_sprite->tpage_abr = BLEND_ADD;
                     burst_sprite->depth_bias = 0;
                     burst_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                    target_position = NODE_HEADER(caster->target)->position;
+                    target_position = NODE_HEADER(caster->creature.target)->position;
                     burst_position = node->position;
                     burst_position->x.v = target_position->x.v;
                     burst_position->y.v = target_position->y.v;
                     burst_position->z.v = target_position->z.v - (20 << 16);
-                    burst_position->z.v = -((entity_height_offsets[caster->target->species] >> 1) << 16);
+                    burst_position->z.v = -((entity_height_offsets[caster->creature.target->creature.species] >> 1) << 16);
                     if (burst_position->z.v > -(20 << 16)) {
                         burst_position->z.v = -(20 << 16);
                     }
@@ -213,7 +213,7 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
         break;
     case PULSING_SPELL_APPLY:
         if ((s16)++spell->timer == 100) {
-            if (!try_trigger_target_record_effect(caster->target, ACTOR_ELEMENT_WATER, caster)) {
+            if (!try_reflect_spell_with_mirror(caster->creature.target, ACTOR_ELEMENT_WATER, caster)) {
                 int amount = (spell->effect.variant >> 2) + 2 + (generate_random_value() & 3);
                 int chance = 16;
 
@@ -221,9 +221,9 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
                 if (current_spell_effect_variant == 0xFF) {
                     chance = 0xFF;
                 }
-                try_apply_sleep_effect(caster->target, chance, amount);
+                try_apply_sleep_effect(caster->creature.target, chance, amount);
             }
-            caster->target->flags14 &= ~ACTOR_MOTION_HELD;
+            caster->creature.target->creature.property_flags &= ~ACTOR_MOTION_HELD;
         }
         if ((s16)spell->timer >= 120) {
             spell->timer = 0;
@@ -232,9 +232,9 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
         break;
     case PULSING_SPELL_WAIT_BURST:
         if (spell->burst_done) {
-            ActorRecord *target = caster->target;
+            ActorRecord *target = caster->creature.target;
 
-            target->flags14 &= ~ACTOR_MOTION_HELD;
+            target->creature.property_flags &= ~ACTOR_MOTION_HELD;
             spell->timer = 0;
             spell->effect.phase++;
         }

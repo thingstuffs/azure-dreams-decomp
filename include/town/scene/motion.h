@@ -1,6 +1,6 @@
 #ifndef TOWN_SCENE_MOTION_H
 #define TOWN_SCENE_MOTION_H
-/* Prototypes of the functions defined in src/town/scene/motion/. */
+/* Prototypes of scene motion, collision and position routines, with some of the old minigame program. */
 
 #include "common.h"
 #include "shared/entity.h"
@@ -35,32 +35,32 @@ s32 shift_scene_position_in_state_three(void);
 void old_tako_advance_particle_until_timeout(ScatteredSeedEffectBody *effect, ObjectPosition *motion);
 
 /* apply_entry_position.c */
-void *apply_entry_position(struct ScenePositionEntry *entries, s16 *required_flags, struct SceneObjectSet *set, s32 selection);
+void *update_entry_flags_and_get_response(struct ScenePositionEntry *entries, s16 *required_flags, struct SceneObjectSet *set, s32 selection);
 
 /* blend_position_and_trace.c */
 void blend_position_and_trace(s32 first_input, s32 second_input, s32 blend_weight, s32 remaining_weight);
 
-/* build_visible_tile_quads.c */
+/* init_aunt_pool_person.c */
 void init_aunt_pool_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
 /* check_scene_callback_and_position.c */
-s32 check_scene_callback_and_position(void);
+s32 is_scene_y_below_limit(void);
 
 /* min_sampled_position_minus_y_offset.c */
 s16 min_sampled_position_minus_y_offset(ObjectPosition *motion);
 
 /* copy_callback_value_to_destination.c */
 struct TownSpawnEntry;
-void copy_callback_value_to_destination(struct TownSpawnEntry *destination, const void *offset_list);
+void copy_spawn_offsets_by_callback_index(struct TownSpawnEntry *destination, const void *offset_list);
 
 /* copy_selected_row_to_player_position.c */
-void copy_selected_row_to_player_position(void);
+void store_selected_dish_in_script_var(void);
 
 /* old_slots_draw_reel.c */
 void old_slots_draw_reel(s16 column, s16 row, s16 scroll_y);
 
 /* enable_position_offset.c */
-void enable_position_offset(void);
+void request_vivian_outing_rescan(void);
 
 /* get_box_overlap_axis.c */
 struct CollisionOverlap *get_box_overlap_axis(struct SceneCollider *first_box, struct MovingCollider *second_box);
@@ -75,7 +75,6 @@ void resolve_collider_overlaps(struct MovingCollider *collider, ObjectPosition *
 struct TimedSoundObject;
 void old_tako_tick_timed_sound(struct TimedSoundObject *object);
 
-/* place_player_at_fixed_position.c */
 #include "town/scene/fixed_position.h"
 
 /* run_scene_callback_with_position_shift.c */
@@ -85,7 +84,7 @@ void run_scene_callback_with_position_shift(void);
 void scale_scene_position(void);
 
 /* set_active_position_state_record.c */
-void set_active_position_state_record(void);
+void install_birth_step_and_default_script(void);
 
 /* set_player_position_record.c */
 void set_player_position_record(void);
@@ -94,22 +93,22 @@ void set_player_position_record(void);
 void shift_scene_position(void);
 
 /* submit_player_position_record.c */
-void submit_player_position_record(void);
+void save_position_and_reset_camera_chase(void);
 
 /* submit_position_record_copy.c */
-void submit_position_record_copy(void);
+void reset_camera_chase_with_repeated_x(void);
 
 /* old_tako_update_tinted_particle.c */
 struct SpriteFrameState;
 void old_tako_update_tinted_particle(void *object, ObjectPosition *motion, struct SpriteFrameState *visual);
 
 /* Script command for building on the scene lot. */
-void build_scene_land_building(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
+void build_scene_land_building(void);
 
 void shift_scene_position_left_down(void);
 
 extern s32 birth_rescan_requested;
-extern s32 cherrl_house_player_position[3];
+extern ObjectPosition cherrl_house_player_position;
 extern void **town_scene_slot_45_animation_tables[];
 extern PersonDescriptor town_scene_slot_45_descriptor[];
 extern TownStateHandler town_scene_slot_45_state_handlers[];

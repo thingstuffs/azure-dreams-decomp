@@ -11,13 +11,13 @@
  */
 static __inline__ SceneTaggedEntry *terminate_entries(SceneTaggedEntry *base, s32 count)
 {
-    base[count].tag = 0;
+    base[count].item_kind = 0;
     base[count].id = 0;
     return base;
 }
 
-/* Build a terminated list of four-byte entries for IDs accepted by the callback. */
-SceneTaggedEntry *collect_enabled_tagged_entries(SceneTaggedEntry *entries_base) {
+/* Lists the buildings that CheckBuildBuildingLand allows as items of kind ITEM_KIND_BUILDING, with an end mark. */
+SceneTaggedEntry *collect_buildable_building_items(SceneTaggedEntry *entries_base) {
     s32 entry_count;
     s32 entry_id;
 
@@ -26,7 +26,7 @@ SceneTaggedEntry *collect_enabled_tagged_entries(SceneTaggedEntry *entries_base)
     do {
         if (town_scene_root->services->CheckBuildBuildingLand(entry_id) != 0) {
             entries_base[entry_count].id = entry_id;
-            entries_base[entry_count].tag = ITEM_KIND_BUILDING;
+            entries_base[entry_count].item_kind = ITEM_KIND_BUILDING;
             entries_base[entry_count].trailing_bytes[0] =
                 entries_base[entry_count].trailing_bytes[1] = 0;
             entry_count += 1;

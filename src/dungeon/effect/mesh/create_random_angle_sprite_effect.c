@@ -7,7 +7,7 @@
 
 
 
-/* Create an object and initialize its fields and randomized child state. */
+/* Creates an additive sprite with a random rotation for a spell, keeping the source object and the spell's context. */
 void create_random_angle_sprite_effect(ObjectNodeHeader *object_value, u16 *spell_context)
 {
     s32 random_value;

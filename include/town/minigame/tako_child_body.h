@@ -16,7 +16,7 @@ typedef struct TakoChildBody {
     /* 0x52 */ u16 timer;
     /* 0x54 */ s16 deflect_count; /* deflections of this target's projectiles; while it reads 9 the projectile in
                                  * flight shows a per-column effect, and the tenth deflection adds 10 points */
-    /* 0x56 */ s16 column_index;
+    /* 0x56 */ s16 throw_index;
     /* 0x58 */ u16 flags; /* enum TakoTargetFlag */
 } TakoChildBody;
 

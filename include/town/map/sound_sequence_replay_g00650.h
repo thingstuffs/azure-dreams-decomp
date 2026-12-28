@@ -10,6 +10,4 @@
 #include "town/map.h"
 
 
-/* Functions defined in this file. */
-
 #endif

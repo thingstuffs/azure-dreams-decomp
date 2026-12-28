@@ -17,20 +17,20 @@
 void update_monster_recoil_toward_attacker(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
     s16 timer;
-    s32 x_speed_or_entity;
+    ObjectNodeHeader *owner_node;
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
-        apply_clamped_actor_value_delta(entity);
+        apply_actor_hp_delta(entity);
         motion->velocity_x.v =
-            -dir_step_x[FACING_DIRECTION(entity->movement_facing)] << 15;
+            -dir_step_x[FACING_DIRECTION(entity->creature.movement_facing)] << 15;
         motion->velocity_y.v =
-            -dir_step_y[FACING_DIRECTION(entity->movement_facing)] << 15;
+            -dir_step_y[FACING_DIRECTION(entity->creature.movement_facing)] << 15;
         body->action_phase++;
 
-        if (entity->hp == 0) {
+        if (entity->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, hikewne_motion_frame_set);
+            begin_actor_defeat_with_frames(body, motion, sprite, hikewne_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -39,7 +39,7 @@ void update_monster_recoil_toward_attacker(ActorRecord *body, ObjectPosition *mo
             return;
         }
         timer = -1;
-        if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             timer = 8;
         }
         body->action_timer = timer;
@@ -58,9 +58,9 @@ void update_monster_recoil_toward_attacker(ActorRecord *body, ObjectPosition *mo
         if (body->action_timer != 0) {
             return;
         }
-        if (entity->hp == 0) {
+        if (entity->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, hikewne_motion_frame_set);
+            begin_actor_defeat_with_frames(body, motion, sprite, hikewne_defeat_direction_frames);
             return;
         }
         body->action_timer = 8;
@@ -94,9 +94,9 @@ void update_monster_recoil_toward_attacker(ActorRecord *body, ObjectPosition *mo
         set_record_integer_tile_center(motion, sprite->tile_x,
             sprite->tile_y);
 
-        x_speed_or_entity = (s32)g_dungeon_status.pending_display_owner;
-        if (x_speed_or_entity == (s32)NODE_HEADER(entity)) {
-            g_dungeon_status.pending_display_owner = x_speed_or_entity & ~DISPLAY_OWNER_BUSY;
+        owner_node = g_dungeon_status.pending_display_owner;
+        if (owner_node == NODE_HEADER(entity)) {
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
         body->action_callback.handler = update_hikewne_actor_behavior;
         return;

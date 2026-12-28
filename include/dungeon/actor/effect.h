@@ -14,9 +14,8 @@
 /* The spell caster joins the actor list for the active phase of the pulse. */
 typedef struct OwnerLinkedPulseBody {
     u8 pad_00[8];
-    u8 spell_id;
-    u8 variant;
-    u8 pad_0A[9];
+    ActorAbility ability; /* the spell the pulse casts, where create_actor_spell_effect reads an actor's first ability */
+    u8 pad_0B[8];
     u8 species;
     s32 property_flags;
     u8 pad_18[4];
@@ -34,7 +33,7 @@ typedef struct OwnerLinkedPulseBody {
     u16 ground_height;
     s16 height_offset;
     u8 pad_8C[4];
-    UFixed1616 start_z;
+    Fixed1616 start_z;
     s16 brightness;
     s16 scale_ticks;
     u16 action_flags;
@@ -43,17 +42,17 @@ typedef struct OwnerLinkedPulseBody {
     u8 pulse_tick;
 } OwnerLinkedPulseBody;
 
-void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos, ActorRecord *source_state, ActorRecord *owner);
+void *create_reflected_spell_effect(ObjectPosition *spawn_pos, ActorRecord *source_state, ActorRecord *owner);
 
 
 
 
-void advance_damage_effect_and_particles(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_salaman_dive_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 
-/* Body created by create_dropped_item_object (flags 0x110) and consumed by
- * update_dropped_object_motion. The creator borrows its source actor's
+/* Body created by create_carryable_item_object (flags 0x110) and consumed by
+ * update_thrown_or_dropped_item. The creator borrows its source actor's
  * position and sprite from the actor's node header. */
 typedef struct DroppedObjectMotionBody {
     u8 pad_00[0x13];
@@ -83,9 +82,15 @@ typedef struct DroppedObjectMotionBody {
     u8 pad_A6[0x16];
 } DroppedObjectMotionBody;
 
-ObjectNodeHeader *create_dropped_item_object(void *owner, ObjectPosition *source_coords, SpriteFrameState *unused_sprite,
+/* NODE_ANIMATION | NODE_POSITION leaves 0xBC bytes for the dropped item. */
+typedef struct DroppedItemNode {
+    ObjectNodeHeader header;
+    DroppedObjectMotionBody body;
+} DroppedItemNode;
+
+DroppedItemNode *create_carryable_item_object(void *owner, ObjectPosition *source_coords, SpriteFrameState *unused_sprite,
                                  ActorRecord *actor, DungeonItemEntry *init_data, s16 tile_id);
-void update_dropped_object_motion(DroppedObjectMotionBody *body, register ObjectPosition *motion, SpriteFrameState *sprite);
+void update_thrown_or_dropped_item(DroppedObjectMotionBody *body, register ObjectPosition *motion, SpriteFrameState *sprite);
 
 
 /* Callback entry points. */
@@ -107,10 +112,10 @@ void advance_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPo
 
 /* The two endpoints move by the full step and half the step respectively. */
 typedef struct AngularSegmentBody {
-    /* PAD: Bytes 0x00-0x0B, 0x18-0x65, 0x68-0x73 keep the body layout.
-     * No routine of this effect uses them after the node is cleared. Observed from creation to removal. The trail
-     * routine update_position_history_and_shading can read 0x2C-0x31 here through ActorTrailWork.follow, when that
-     * still points at a node that was freed and used again for this effect: those reads belong to the trail. */
+    /* PAD: Bytes 0x00-0x0B, 0x18-0x65, 0x68-0x73 keep the body layout. No routine of this effect uses them after the
+     * node is cleared. Observed from creation to removal. The trail routine update_position_history_and_shading can
+     * read 0x2C-0x31 here through LinkedGraphicTrailBody.follow, when that still points at a node that was freed and
+     * used again for this effect: those reads belong to the trail. */
     u8 pad_00[0xC];
     s32 step_x;
     s32 step_y;
@@ -130,7 +135,7 @@ s32 place_item_at_valid_floor_position(s16 x, s16 y, s16 z, struct SpritePartCom
 s32 try_apply_paralysis_effect(struct ActorRecord *actor, s32 chance, s32 action);
 s32 try_apply_sleep_effect(struct ActorRecord *actor, s32 chance, s32 action);
 #include "dungeon/actor/effect/create_item_render_object_api.h"
-s16 find_floor_item_at_world_position(s16 input_x, s16 input_y, s16 input_z);
+s16 find_floor_item_at_tile_and_height(s16 input_x, s16 input_y, s16 input_z);
 
 s16 find_valid_floor_item_position(s16 x, s16 y, s16 z, s16 *out_x, s16 *out_y, s16 *out_distance);
 
@@ -157,23 +162,23 @@ struct SourceLinkedFadeEffectBody;
 void fade_effect_primitive(struct SourceLinkedFadeEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 struct StatusLinkedRenderBody;
-s32 render_actor_sprite_chain(struct StatusLinkedRenderBody *initial_state, ObjectPosition *position, SpriteFrameState *sprite);
+s32 render_status_linked_sprite_chain(struct StatusLinkedRenderBody *initial_state, ObjectPosition *position, SpriteFrameState *sprite);
 /* The first argument is the body whose node owns the sprite; the routine does not read it. */
 void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern u8 blind_failed_message[];
 extern u8 blinded_message[];
-extern s32 item_lost_message;
+extern const u8 item_lost_message[];
 extern u8 paralysis_failed_message[];
 extern u8 paralyzed_message[];
-void * create_tile_centered_item_effect(s32 tile_x, s32 tile_y, s32 height, DungeonItemEntry *payload_ptr, s32 field_aa, s32 field_ac, s32 field_ae);
-s32 select_random_eligible_item_entry(ActorRecord *actor);
+void * create_item_flight_to_tile(s32 tile_x, s32 tile_y, s32 height, DungeonItemEntry *payload_ptr, s32 field_aa, s32 field_ac, s32 field_ae);
+s32 choose_water_medal_or_take_healing_herb(ActorRecord *actor);
 
 
 extern SpriteSourceEntry source_linked_fading_effect_sprite_sources[];
 
-ObjectNodeHeader *create_timed_effect_at_tile(s32 tile_x, s32 tile_y, s32 z, DungeonItemEntry *init_data);
+ObjectNodeHeader *create_rising_fading_item(s32 tile_x, s32 tile_y, s32 z, DungeonItemEntry *init_data);
 
 typedef struct BouncingItemBody {
     /* PAD: Bytes 0x00-0x97, 0x9C-0x9F, 0xA2-0xA3 keep the body layout.
@@ -183,11 +188,11 @@ typedef struct BouncingItemBody {
     u8 pad_9C[4];
     s16 state;
     u16 pad_a2;
-    s16 counter;
+    s16 squash_step;
     s16 remaining;
 } BouncingItemBody;
 
-void update_effect_bounce_and_fade(BouncingItemBody *effect, ObjectPosition *motion, SpriteFrameState *visual);
+void animate_item_squash_rise_and_fade(BouncingItemBody *effect, ObjectPosition *motion, SpriteFrameState *visual);
 
 typedef struct ThrownItemBody {
     /* PAD: Bytes 0x00-0x97, 0x9C-0x9F, 0xA2-0xA9 keep the body layout. Nothing uses them after the node is cleared. */
@@ -201,7 +206,7 @@ typedef struct ThrownItemBody {
     s16 target_height;
 } ThrownItemBody;
 
-void update_floor_object_motion(ThrownItemBody *obj, ObjectPosition *pos, SpriteFrameState *sprite);
+void move_item_to_floor_tile(ThrownItemBody *obj, ObjectPosition *pos, SpriteFrameState *sprite);
 
 s16 find_nearest_floor_item_in_room(SpriteFrameState *sprite, s32 filter, s16 *out_x, s16 *out_y);
 

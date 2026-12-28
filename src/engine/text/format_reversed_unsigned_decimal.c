@@ -1,5 +1,7 @@
 #include "common.h"
 #include "engine/text.h"
+#include "slus.h"
+
 /* Writes decimal digits least significant first, pads to width, and null-terminates. */
 char *format_reversed_unsigned_decimal(u32 value, s32 width, char *buf, s32 pad) {
     s32 char_count;
@@ -35,4 +37,10 @@ top:
     }
     *buf = 0;
     return buf - (width & 0xFFFF);
+}
+
+/* Format a value right-justified with space padding. */
+void format_reversed_decimal_space_padded(int value, unsigned short width, char *buf)
+{
+    format_reversed_unsigned_decimal(value, width, buf, ' ');
 }

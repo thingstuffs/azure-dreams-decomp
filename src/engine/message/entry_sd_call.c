@@ -4,8 +4,9 @@
 #include "slus.h"
 #include "shared/audio_commands.h"
 
-// Dispatches nonzero modes with code 0xB4 or 0x74 and reports whether 0x74 was used.
-s32 play_message_confirmation_sound(s32 mode)
+// Does nothing for mode 0, fades the CD sound out fast for mode 1 and else stops it. Returns 1 only when it stopped
+// it.
+s32 fade_or_stop_cd_by_message_mode(s32 mode)
 {
     s32 result = 0;
 

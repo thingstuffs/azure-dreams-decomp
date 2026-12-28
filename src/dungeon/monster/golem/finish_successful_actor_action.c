@@ -5,7 +5,7 @@
 #include "dungeon/actor/position.h"
 
 /* Update the actor after a successful action and reset the entity script on a positive result. */
-void finish_successful_actor_action(ActorRecord *action_entity, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void finish_golem_tile_move(ActorRecord *action_entity, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if (update_actor_movement_to_tile(action_entity, position, sprite, actor) != 0) {
         spend_actor_mp(actor, 5);
         advance_status_timers(actor);

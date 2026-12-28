@@ -17,9 +17,9 @@ s32 draw_shaded_rotating_vertex_strip(ShadedVertexStripRecord *strip) {
     u32 prev_lower_color;
 
     shade.v = 0;
-    switch (strip->type) {
+    switch (strip->phase) {
     case 0:
-        shade.w.i = strip->index * 20;
+        shade.w.i = strip->phase_ticks * 20;
         break;
     case 1:
         shade.w.i = 160;
@@ -28,7 +28,7 @@ s32 draw_shaded_rotating_vertex_strip(ShadedVertexStripRecord *strip) {
         shade.w.i = 160;
         break;
     case 3:
-        shade.w.i = 160 - strip->index * 20;
+        shade.w.i = 160 - strip->phase_ticks * 20;
         break;
     default:
         shade.w.i = 0;
@@ -36,12 +36,12 @@ s32 draw_shaded_rotating_vertex_strip(ShadedVertexStripRecord *strip) {
     }
     shade.v /= 29;
 
-    scratch->positions[0].vx = ((rsin(strip->angle[5] + strip->add) >> 4) * strip->radius[5]) << 8;
-    scratch->positions[1].vx = ((rsin(strip->angle[6] + strip->add) >> 4) * strip->radius[6]) << 8;
-    scratch->positions[2].vx = ((rsin(strip->angle[0] + strip->add) >> 4) * strip->radius[0]) << 8;
-    scratch->positions[0].vy = ((rcos(strip->angle[5] + strip->add) >> 4) * strip->radius[5]) << 8;
-    scratch->positions[1].vy = ((rcos(strip->angle[6] + strip->add) >> 4) * strip->radius[6]) << 8;
-    lower_color = strip->angle[0] + strip->add;
+    scratch->positions[0].vx = ((rsin(strip->angle[5] + strip->angle_step) >> 4) * strip->radius[5]) << 8;
+    scratch->positions[1].vx = ((rsin(strip->angle[6] + strip->angle_step) >> 4) * strip->radius[6]) << 8;
+    scratch->positions[2].vx = ((rsin(strip->angle[0] + strip->angle_step) >> 4) * strip->radius[0]) << 8;
+    scratch->positions[0].vy = ((rcos(strip->angle[5] + strip->angle_step) >> 4) * strip->radius[5]) << 8;
+    scratch->positions[1].vy = ((rcos(strip->angle[6] + strip->angle_step) >> 4) * strip->radius[6]) << 8;
+    lower_color = strip->angle[0] + strip->angle_step;
     scratch->positions[2].vy = ((rcos(lower_color) >> 4) * strip->radius[0]) << 8;
     lower_color = (((shade.v * 23) >> 16) & 0xFF) * 0x10101;
     prev_upper_color = (((shade.v * 29) >> 16) & 0xFF) * 0x10101;
@@ -61,16 +61,16 @@ s32 draw_shaded_rotating_vertex_strip(ShadedVertexStripRecord *strip) {
         s32 prev_z;
 
         scratch->positions[0].vx = scratch->positions[1].vx;
-        scaled_coord = (rsin(strip->angle[segment + 7] + strip->add) >> 4) * strip->radius[segment + 7];
+        scaled_coord = (rsin(strip->angle[segment + 7] + strip->angle_step) >> 4) * strip->radius[segment + 7];
         scratch->positions[2].vx = scratch->positions[3].vx;
         scratch->positions[1].vx = scaled_coord << 8;
-        scaled_coord = (rsin(strip->angle[segment + 1] + strip->add) >> 4) * strip->radius[segment + 1];
+        scaled_coord = (rsin(strip->angle[segment + 1] + strip->angle_step) >> 4) * strip->radius[segment + 1];
         scratch->positions[0].vy = scratch->positions[1].vy;
         scratch->positions[3].vx = scaled_coord << 8;
-        scaled_coord = (rcos(strip->angle[segment + 7] + strip->add) >> 4) * strip->radius[segment + 7];
+        scaled_coord = (rcos(strip->angle[segment + 7] + strip->angle_step) >> 4) * strip->radius[segment + 7];
         scratch->positions[2].vy = scratch->positions[3].vy;
         scratch->positions[1].vy = scaled_coord << 8;
-        last_trig_value = rcos(strip->angle[segment + 1] + strip->add);
+        last_trig_value = rcos(strip->angle[segment + 1] + strip->angle_step);
 
         lower_shade = (22 - segment) * shade.v;
         upper_shade = (28 - segment) * shade.v;

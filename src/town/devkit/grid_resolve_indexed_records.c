@@ -6,7 +6,7 @@
 #include "town/scene.h"
 
 /* Selects a record list and resolves its indices through the global lookup table. */
-void grid_resolve_indexed_records(s32 list_index) {
+void bind_scene_rows_by_index_and_remap_ids(s32 list_index, s32 unused_setup_argument) {
     TownSpawnEntry *row;
 
     if (devkit_grid_list_busy_flag != 0) {
@@ -14,9 +14,9 @@ void grid_resolve_indexed_records(s32 list_index) {
         devkit_trace_methods->set_mode(1);
     }
     devkit_grid_list_busy_flag = 1;
-    scale_stored_value_and_base();
+    scale_index_and_add_offset();
     devkit_grid_list_owner_ptr[0]->rows = devkit_grid_scene_row_tables[list_index];
     for (row = devkit_grid_list_owner_ptr[0]->rows; row->flags != 0x80; row++) {
-        row->callback_id = devkit_grid_row_index_lookup[0][row->callback_id];
+        row->callback.word = devkit_grid_row_index_lookup[0][row->callback.word];
     }
 }

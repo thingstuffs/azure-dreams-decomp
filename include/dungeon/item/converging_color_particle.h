@@ -6,7 +6,7 @@
 #include "shared/entity.h"
 
 /* Body shared by create_converging_color_particle and its installed updater: the attached tint effect hands on its
- * actor, whose flags14 bits 1, 2 and 4 select red, blue and green. */
+ * actor, whose property_flags bits 1, 2 and 4 select red, blue and green. */
 typedef struct ConvergingColorParticleBody {
     ActorRecord *color_actor;
     ObjectPosition *target_position;

@@ -2,7 +2,8 @@
 #include "shared/game_state.h"
 #include "town/map.h"
 
-/* Apply and clear pending byte updates, then copy the pending palette pair. */
+/* Make each lot's pending building ID current, and copy the two last ordered building IDs to the two last finished
+ * ones. */
 void apply_building_pending_updates(void) {
     s32 entry_index;
     s32 byte_index;

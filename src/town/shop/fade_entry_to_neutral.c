@@ -10,7 +10,7 @@ void fade_entry_to_neutral(StorageMenuObject *menu)
         menu->display.color.c.r = COLOR_NEUTRAL_LEVEL;
         menu->display.color.c.g = COLOR_NEUTRAL_LEVEL;
         menu->display.color.c.b = COLOR_NEUTRAL_LEVEL;
-        NODE_HEADER(menu)->update_callback = update_entry_resources_and_brightness;
+        NODE_HEADER(menu)->update_callback = update_storage_menu_highlights;
     }
-    update_entry_resources_and_brightness(menu);
+    update_storage_menu_highlights(menu);
 }

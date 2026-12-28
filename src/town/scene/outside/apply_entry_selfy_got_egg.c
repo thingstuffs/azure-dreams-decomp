@@ -7,5 +7,5 @@ s32 apply_entry_selfi_got_egg(SceneObjectSet *set, s32 entry_index) {
     if (get_script_flag_mask(5211) != 0) {
         set_script_flag_bit(set->entry_flag);
     }
-    return apply_selected_entry_values(set, entry_index);
+    return apply_choice_flag_if_unblocked(set, entry_index);
 }

@@ -14,7 +14,7 @@ void update_jump_motion(TownObjectRecord *actor, ObjectPosition *motion, struct 
 {
     switch ((s16)actor->sequence_step) {
     case 0:
-        initialize_object_entries(actor, sprite, person_jump_ascent_entries);
+        set_direction_animations(actor, sprite, person_jump_ascent_entries);
         motion->velocity_z.w.i = jump_velocity;
         actor->sequence_step++;
         break;
@@ -23,16 +23,16 @@ void update_jump_motion(TownObjectRecord *actor, ObjectPosition *motion, struct 
         motion->z.v += motion->velocity_z.v;
         add_vertical_gravity(motion);
         if (motion->velocity_z.v >= 0) {
-            initialize_object_entries(actor, sprite, person_jump_descent_entries);
+            set_direction_animations(actor, sprite, person_jump_descent_entries);
             actor->sequence_step++;
         }
         break;
 
     case 2:
         motion->z.v += motion->velocity_z.v;
-        if (query_lowered_transform_position(motion) < motion->z.w.i) {
+        if (query_ground_height(motion) < motion->z.w.i) {
             motion->velocity_z.v = 0;
-            motion->z.w.i = query_lowered_transform_position(motion);
+            motion->z.w.i = query_ground_height(motion);
             actor->sequence_step = 0;
             actor->phase++;
         } else {

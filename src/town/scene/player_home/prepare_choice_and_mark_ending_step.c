@@ -6,7 +6,7 @@
 
 s32 prepare_choice_and_mark_ending_step(SceneObjectSet *set, s32 index)
 {
-    set->choices.rows[index].value = populate_records_and_normalize_kind();
+    set->choices.rows[index].spawn_entries = fill_spawn_records_and_adjust_callback();
     set_script_flag_bit(F_end_ending_step0);
     return 0;
 }

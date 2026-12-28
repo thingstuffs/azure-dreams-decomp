@@ -6,8 +6,9 @@
 #include "frontend/card/server_aliases.h"
 #include "frontend/card.h"
 
-/* Initialize the object from its table entry and select its callback. */
-void init_menu_object(CardDevDialogDisplay *dialog, struct ObjectPosition *unused_position, MenuDisplayNode *unused_template) {
+/* Builds the card message dialog with its default choice, then hands over to the button handler, or in mode 2 to a
+ * wait for the result slot to clear. */
+void initialize_card_dialog_layout_and_input(CardDevDialogDisplay *dialog, struct ObjectPosition *unused_position, MenuDisplayNode *unused_template) {
     void *callback;
 
     card_boot_build_four_layout_command_groups(dialog->command_buffer, dialog);
@@ -16,7 +17,7 @@ void init_menu_object(CardDevDialogDisplay *dialog, struct ObjectPosition *unuse
     layout_last_row_item(dialog);
     callback = card_boot_handle_menu_actions_and_repeat;
     if (dialog->mode == 2) {
-        callback = clear_global_if_value_zero;
+        callback = dismiss_card_message_when_result_zero;
     }
     NODE_HEADER(dialog)->update_callback = callback;
 }

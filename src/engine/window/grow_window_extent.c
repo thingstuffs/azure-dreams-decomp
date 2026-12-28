@@ -15,7 +15,7 @@ void display_speaker_name_plate(AttachedMessageWindowBody *window) {
     u8 *speaker_name;
     SpeakerSoundEntry *sound_entry;
 
-    speaker_id = window->owner->camera_target_slot;
+    speaker_id = window->owner->speaker_id;
     if (speaker_id == 0) {
         return;
     }
@@ -23,13 +23,13 @@ void display_speaker_name_plate(AttachedMessageWindowBody *window) {
     fill_vram_rect(window->head.draw.textured.page.x, window->head.draw.textured.page.y, 0x30, 0x10, 0, 0, 0);
     speaker_name = get_speaker_name(window->speaker_id);
     draw_glyph_row(window->head.draw.textured.page.x, window->head.draw.textured.page.y, 1, speaker_name);
-    sound_entry = find_sound_table_entry(window->speaker_id);
+    sound_entry = find_speaker_resource_state(window->speaker_id);
     if (sound_entry != 0) {
         window->speaker_resource_index = sound_entry->current;
-        if (has_table_entry(window->speaker_id, window->speaker_resource_index) != 0) {
+        if (has_speaker_resource_data(window->speaker_id, window->speaker_resource_index) != 0) {
             sound_entry->current = sound_entry->fallback;
             clear_fade_manager();
-            window->counter = 1;
+            window->upload_delay = 1;
             window->handler = activate_delayed_window_resource;
             return;
         }

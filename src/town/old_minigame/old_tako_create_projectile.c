@@ -30,7 +30,7 @@ void old_tako_create_projectile(const RisingEffectObject *init_data, s32 y_posit
         position->y.v = y_position;
         position->z.v = WORLD_UNITS(-32);
         sprite->scale_x = sprite->scale_y = ONE;
-        sprite->source = (s32)rising_score_sprite_source;
+        sprite->source = old_tako_projectile_sprite_source;
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;
         sprite->color.word = COLOR_NEUTRAL;

@@ -7,10 +7,10 @@
 
 #include "town/data.h"
 
-TownSpawnEntry *prepare_stored_value_block(void)
+TownSpawnEntry *fill_home_single_slot_spawn_offsets(void)
 {
     TownSpawnEntry **stored_value = &home_single_slot_spawn_pointer;
 
-    copy_callback_value_to_destination(*stored_value, home_leading_component_values);
+    copy_spawn_offsets_by_callback_index(*stored_value, home_leading_component_values);
     return *stored_value;
 }

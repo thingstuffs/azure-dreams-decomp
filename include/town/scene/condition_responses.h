@@ -18,6 +18,6 @@ extern u8 town_pad80_query_set_response[];
 
 extern u8 scene_other_action_response[];
 
-extern u8 scene_action_three_response[];
+extern u8 scene_guy_response[];
 
 #endif

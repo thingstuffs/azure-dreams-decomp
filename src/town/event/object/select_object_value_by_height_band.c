@@ -11,7 +11,7 @@
 #include "town/data.h"
 
 /* Selects one of three object values using a position-based table difference. */
-void select_object_value_by_height_band(TownObjectRecord *object, void *context, ObjectPosition *position, SpriteFrameState *sprite)
+void set_actor_motion_and_height_sprite(TownObjectRecord *object, void *context, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 table_index;
     s16 table_delta;
@@ -21,7 +21,7 @@ void select_object_value_by_height_band(TownObjectRecord *object, void *context,
         return;
     }
 
-    table_index = check_masked_value_in_current_range(
+    table_index = get_cell_height_limit_group(
         read_map_cell_at_world_position(position->x.w.i, position->y.w.i) & 0xFFFF);
     if (table_index != 0) {
         table_delta = position->z.w.i - terrain_height_limits[table_index];

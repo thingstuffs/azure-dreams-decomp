@@ -15,8 +15,9 @@ void *advance_event_state_after_reset(void) {
     return 0;
 }
 
-/* Shop tick: on an idle counter, run the 0x1E82C check and bump the pending count. */
-void *tick_shop_event_state(void) {
+/* Home event step: wait for sn_open_sekkyo_end, then advance the event phase, resetting the dispatch state first if a
+ * floor has been reached. */
+void *advance_home_event_after_sekkyo(void) {
     if (get_script_flag_mask(sn_open_sekkyo_end) == 0) {
         return home_open_sekkyo_pending_result;
     }
@@ -27,8 +28,9 @@ void *tick_shop_event_state(void) {
     return (u8 *)0;
 }
 
-/* Town state query: when flag 0x1391 is clear or flag 0xA2 is set, return the table entry the object's 0x2D4 callback picks; otherwise run the fallback and bump its counter. */
-void *query_event_state_or_reset(void)
+/* While F_veld_kill is clear or F_end_ending set, returns the response get_player_homerank picks; else resets the
+ * dispatch and returns 0. */
+void *get_home_response_or_reset_event(void)
 {
     if ((get_script_flag_mask(F_veld_kill) == 0) ||
         (get_script_flag_mask(F_end_ending) != 0)) {
@@ -40,13 +42,13 @@ void *query_event_state_or_reset(void)
     return 0;
 }
 
-/* Return the table value selected by the callback at offset 0x2D4. */
+/* Return the entry of home_callback_selected_values that get_player_homerank picks. */
 void *get_callback_selected_table_value(void) {
     return home_callback_selected_values[town_scene_root->services->get_player_homerank(0)];
 }
 
 /* Update script flags and dispatch opcodes until a handler returns a result. */
-void run_event_opcode_script(s32 setup_arg0, s32 setup_arg1, s32 setup_arg2, s32 setup_arg3) {
+void run_event_opcode_script(void) {
     void *opcode_result;
 
     process_history_entries_by_mode();
@@ -80,7 +82,7 @@ void run_event_opcode_script(s32 setup_arg0, s32 setup_arg1, s32 setup_arg2, s32
     }
 }
 
-/* Clear two state bytes and process five fixed identifiers. */
+/* Resets the town event dispatch state and response latch and clears five script flags. */
 void reset_dispatch_state_and_flags(void) {
     town_event_state->dispatchState = 0;
     town_event_state->response_latch = 0;

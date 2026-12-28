@@ -13,8 +13,8 @@
 #include "shared/direction.h"
 
 
-/* Turns the dark spot under the submerged U-Boat and keeps it below the actor. It fades out when the actor
- * surfaces, is hit or is removed. */
+/* Turns the dark spot that marks the submerged U-Boat and keeps it at the actor. It fades out when the actor
+ * surfaces, is recalled, held or removed, and goes at once when the actor is a frog. */
 void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position, SpriteFrameState *visual) {
     ActorRecord *entity;
     ActorRecord *entity_saved;
@@ -73,8 +73,8 @@ void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position
             effect->duration = 0x14;
             effect->ticks = 0x14;
         }
-        if ((entity_saved->flags14 & ACTOR_MOTION_HELD) &&
-            (dungeon_actor_ring_anchor->action_id != PLAYER_STATE_FUSE_FAMILIARS)) {
+        if ((entity_saved->creature.property_flags & ACTOR_MOTION_HELD) &&
+            (dungeon_player_actor->action_id != PLAYER_STATE_FUSE_FAMILIARS)) {
             effect->phase = U_BOAT_SPOT_FADE_TO_SIZE;
             effect->duration = 0x14;
             effect->ticks = 0x14;
@@ -85,7 +85,7 @@ void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position
             effect->ticks = 0x14;
         }
         kind = record->frameTable;
-        if ((kind == uboat_ready_frames) || (kind == uboat_effect_end_frames)) {
+        if ((kind == uboat_hurt_direction_frames) || (kind == uboat_effect_end_frames)) {
             effect->phase = U_BOAT_SPOT_FADE_TO_SIZE;
             effect->duration = 0x14;
             effect->ticks = 0x14;
@@ -120,7 +120,7 @@ void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position
         break;
     }
 
-    if (get_entity_effect_value(entity_saved, STATUS_FROG) == 0) {
+    if (get_entity_effect_value(&entity_saved->creature, STATUS_FROG) == 0) {
         return;
     }
 

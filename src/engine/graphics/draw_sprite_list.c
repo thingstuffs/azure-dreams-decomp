@@ -16,8 +16,6 @@ void draw_sprite_list(void)
     SpriteQuadPacket *prim;
     SpritePartCommand *sprite;
     GpuContext **contexts;
-    s32 tex_start;
-    s32 tex_size;
 
     scratch = SPRITE_SCRATCH;
     prim = g_game_work.draw_buffer->packetCursor;
@@ -36,20 +34,16 @@ void draw_sprite_list(void)
     SetTransMatrix(&scratch->matrix_50);
 
     for (;; sprite++) {
-        tex_start = sprite->data.texture.u0;
-        scratch->uv_u_start = tex_start;
-        tex_size = sprite->data.texture.width;
-        scratch->uv_u_extent = tex_size;
-        if (tex_start + tex_size >= 0x100) {
-            scratch->uv_u_extent = tex_size - 1;
+        scratch->uv_u_start = sprite->data.texture.u0;
+        scratch->uv_u_extent = sprite->data.texture.width;
+        if (scratch->uv_u_start + scratch->uv_u_extent >= 0x100) {
+            scratch->uv_u_extent--;
         }
 
-        tex_start = sprite->data.texture.v0;
-        scratch->uv_v_start = tex_start;
-        tex_size = sprite->data.texture.height;
-        scratch->uv_v_extent = tex_size;
-        if (tex_start + tex_size >= 0x100) {
-            scratch->uv_v_extent = tex_size - 1;
+        scratch->uv_v_start = sprite->data.texture.v0;
+        scratch->uv_v_extent = sprite->data.texture.height;
+        if (scratch->uv_v_start + scratch->uv_v_extent >= 0x100) {
+            scratch->uv_v_extent--;
         }
 
         if (sprite->flags & SPRITE_PART_FLIP_X) {
@@ -76,10 +70,10 @@ void draw_sprite_list(void)
             scratch->vertices[2].vy = scratch->vertices[3].vy = y_start + scratch->uv_v_extent;
         }
 
-        RotTransSV(&scratch->vertices[0], (SVECTOR *)&prim->x0, &scratch->gte_flag);
-        RotTransSV(&scratch->vertices[1], (SVECTOR *)&prim->x1, &scratch->gte_flag);
-        RotTransSV(&scratch->vertices[2], (SVECTOR *)&prim->x2, &scratch->gte_flag);
-        RotTransSV(&scratch->vertices[3], (SVECTOR *)&prim->x3, &scratch->gte_flag);
+        RotTransSV(&scratch->vertices[0], (SVECTOR *)&prim->xy0.parts.x, &scratch->gte_flag);
+        RotTransSV(&scratch->vertices[1], (SVECTOR *)&prim->xy1.parts.x, &scratch->gte_flag);
+        RotTransSV(&scratch->vertices[2], (SVECTOR *)&prim->xy2.parts.x, &scratch->gte_flag);
+        RotTransSV(&scratch->vertices[3], (SVECTOR *)&prim->xy3.parts.x, &scratch->gte_flag);
 
         scratch->uv_u_extent += scratch->uv_u_start;
         scratch->uv_v_extent =
@@ -93,10 +87,10 @@ void draw_sprite_list(void)
         prim->tex2.halves.uv = scratch->uv_v_extent + scratch->uv_u_start;
         prim->tex3.halves.uv = scratch->uv_v_extent + scratch->uv_u_extent;
 
-        if (prim->x0 > prim->x3) {
+        if (prim->xy0.parts.x > prim->xy3.parts.x) {
             prim->tex1.bytes.u = prim->tex3.bytes.u--;
         }
-        if (prim->y0 > prim->y3) {
+        if (prim->xy0.parts.y > prim->xy3.parts.y) {
             prim->tex2.bytes.v = prim->tex3.bytes.v--;
         }
 

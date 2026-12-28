@@ -11,9 +11,9 @@ void update_cached_level_number(DungeonMenuSetupBody *cachedState, MenuDisplayNo
     ActorRecord **globalStateSlot;
 
     globalStateSlot = &primary_actor_record;
-    currentValue = (*globalStateSlot)->level;
+    currentValue = (*globalStateSlot)->creature.level;
     if (currentValue != cachedState->cached_level) {
         draw_hud_number_tall(currentValue, cachedState->cached_level, 2, 0x18A, 0x190, 0);
-        cachedState->cached_level = (*globalStateSlot)->level;
+        cachedState->cached_level = (*globalStateSlot)->creature.level;
     }
 }

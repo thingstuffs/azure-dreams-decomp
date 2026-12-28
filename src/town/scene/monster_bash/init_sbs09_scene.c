@@ -5,7 +5,8 @@
 #include "town/player/state.h"
 
 
-/* Installs shared buffers, clamps field +0x35BC to at least 20, and updates two scene flags. */
+/* Sets up the sbs09 scene: its object sets, a high_display_best_score of at least 20, and F_sbs09_pad05 and pad06
+ * cleared. */
 void init_sbs09_scene(void) {
     TownResourceContext *town_state;
     GameState *field_base;

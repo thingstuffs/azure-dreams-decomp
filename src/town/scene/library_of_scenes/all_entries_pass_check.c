@@ -6,7 +6,7 @@
 
 
 /* Returns whether every entry in a zero-terminated list passes get_script_flag_mask. */
-s32 all_entries_pass_check(s16 *values) {
+s32 are_all_script_flags_set(s16 *values) {
     s16 *valueCursor;
 
     for (valueCursor = values; *valueCursor != 0; valueCursor++) {

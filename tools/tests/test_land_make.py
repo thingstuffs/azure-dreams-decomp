@@ -555,3 +555,7 @@ class CodemapRefreshHookTests(unittest.TestCase):
                 time.sleep(0.1)
             else:
                 self.fail('refresh worker survived the timeout')
+
+
+if __name__ == '__main__':
+    unittest.main()

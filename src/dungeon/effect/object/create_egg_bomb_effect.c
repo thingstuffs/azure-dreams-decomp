@@ -7,7 +7,8 @@
 #include "dungeon/effect/egg_bomb.h"
 
 
-/* Allocates an object, copies the source coordinates, and increments the object counter. */
+/* Starts the egg bomb effect at the actor with a copy of the item and counts a pending action. Returns the object, or
+ * NULL. */
 void *create_egg_bomb_effect(ActorRecord *actor, DungeonItemEntry *item, s16 unused_dispatch_mode) {
     s16 coord_z;
     ObjectPosition *src_coords;

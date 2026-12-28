@@ -11,7 +11,8 @@
 #include "main.h"
 
 
-/* Initializes record values and installs its callback pointer. */
+/* Creates the card chooser's backdrop and choices, switches the selected card channel and sets the chooser input
+ * handler to run next. */
 void card_boot_create_menu_child_panels(CardChooserBody *chooser) {
     ObjectNodeHeader *owner;
 

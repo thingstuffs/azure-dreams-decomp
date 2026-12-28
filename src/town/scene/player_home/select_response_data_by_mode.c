@@ -5,8 +5,8 @@
 #include "town/data.h"
 
 
-/* Select data by mode, initializing the data for mode 0. */
-u8 *select_response_data_by_mode(struct SceneObjectSet *unused_0, s32 unused_1, s32 person_id) {
+/* Return the home response for a speaker: Wreath and Weedy have their own, and person 0 also sets the ending state. */
+u8 *select_home_response_by_person_or_ending(struct SceneObjectSet *unused_0, s32 unused_1, s32 person_id) {
     u8 *data;
 
     if (person_id == TOWN_PERSON_WREATH) {

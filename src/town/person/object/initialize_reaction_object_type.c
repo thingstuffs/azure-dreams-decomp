@@ -9,7 +9,7 @@
 
 /* Initialize the object and set its handler and initial value. */
 void init_reaction_object_with_timer(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    initialize_object_entries(object, sprite, timed_reaction_entries);
-    object->state_callback = wait_then_choose_direction;
+    set_direction_animations(object, sprite, timed_reaction_entries);
+    object->state_callback = wait_then_choose_roaming_action;
     object->timer = 0x15;
 }

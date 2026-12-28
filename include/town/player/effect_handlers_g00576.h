@@ -5,7 +5,7 @@ struct SpriteFrameState;
 
 #include "town/player/record.h"
 #include "town/player/overlay_height_data.h"
-/* Initialize player effect handlers from prior state. */
+/* The player's bicycle ride frames and the routines that put the player on the bicycle. */
 
 #include "common.h"
 #include "shared/town_handler.h"
@@ -16,8 +16,7 @@ struct SpriteFrameState;
 
 extern u8 bicycle_ride_direction_frames[];
 
-/* Functions defined in this file. */
-void initialize_effect_record_handlers(struct TownPlayerRecord *record_data, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
-void update_target_from_previous_state(void);
+void install_player_bicycle_handlers(struct TownPlayerRecord *record_data, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void start_player_bicycle_ride(void);
 
 #endif

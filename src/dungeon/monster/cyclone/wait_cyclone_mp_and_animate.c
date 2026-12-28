@@ -21,7 +21,8 @@
 #include "dungeon/monster/cyclone_frames.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Update the actor action state, directional animation, and entity flags. */
+/* Lets Cyclone rest without MP: its turns go by until MP comes back, then it hovers again and returns to its
+ * behavior. */
 void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *anim, ActorRecord *entity) {
     u32 entity_flags;
 
@@ -35,17 +36,17 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *position, S
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        direction_anims = cyclone_direction_frames;
-        SELECT_VIEW_FRAMES(anim, direction_anims, entity->facing);
+        direction_anims = cyclone_sleep_direction_frames;
+        SELECT_VIEW_FRAMES(anim, direction_anims, entity->creature.facing);
         actor->action_phase++;
         return;
     }
 
     case ACTOR_REST_WAIT:
-        if (entity->mp != 0) {
+        if (entity->creature.mp != 0) {
 
-            SELECT_VIEW_FRAMES(anim, cyclone_frame_set_1, entity->facing);
-            entity->flags1C |= ACTOR_HOVERING;
+            SELECT_VIEW_FRAMES(anim, cyclone_wake_direction_frames, entity->creature.facing);
+            entity->creature.state_flags |= ACTOR_HOVERING;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
             actor->action_phase++;
             return;
@@ -55,8 +56,8 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *position, S
             return;
         }
 
-        if (entity->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor, position, anim, 0) != 0) {
+        if (entity->creature.hp_delta != 0) {
+            if (apply_healing_or_begin_recoil(actor, position, anim, 0) != 0) {
                 return;
             }
         }
@@ -65,7 +66,7 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *position, S
             return;
         }
 
-        entity_flags = entity->flags1C;
+        entity_flags = entity->creature.state_flags;
         if (entity_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, position, anim, entity);
             return;
@@ -75,7 +76,7 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *position, S
             u16 stat_value;
             u16 stat_delta;
 
-            begin_actor_move_to_target_facing(actor, position, anim, entity);
+            begin_carried_actor_state(actor, position, anim, entity);
             stat_value = actor->height_offset.parts.high;
             stat_delta = actor->action_data.halves.high;
             actor->action_data.halves.high = 0;
@@ -85,25 +86,25 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *position, S
             return;
         }
 
-        if (entity->pending_turn_updates == 0) {
+        if (entity->creature.pending_turn_updates == 0) {
             return;
         }
         if (has_pending_actor_or_turn_action(entity) != 0) {
 
-            if (check_entity_relation(entity,
-                    NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+            if (move_actor_after_in_turn_order(entity,
+                    NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
 
         update_actor_status_and_mp(entity);
         on_actor_status_updated(entity);
-        if (entity->mp == 0) {
+        if (entity->creature.mp == 0) {
             return;
         }
 
-        SELECT_VIEW_FRAMES(anim, cyclone_frame_set_1, entity->facing);
-        entity->flags1C |= ACTOR_HOVERING;
+        SELECT_VIEW_FRAMES(anim, cyclone_wake_direction_frames, entity->creature.facing);
+        entity->creature.state_flags |= ACTOR_HOVERING;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
 
         actor->action_phase++;
@@ -112,7 +113,7 @@ void wait_cyclone_mp_and_animate(ActorRecord *actor, ObjectPosition *position, S
         if (anim->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            entity->flags1C &= ~ACTOR_MP_EMPTY;
+            entity->creature.state_flags &= ~ACTOR_MP_EMPTY;
             actor->action_callback.handler = dispatch_cyclone_actions;
         }
 

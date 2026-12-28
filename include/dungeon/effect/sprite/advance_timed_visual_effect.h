@@ -20,9 +20,9 @@ typedef struct {
 /* Creates an owner-linked object with the supplied position and appearance. */
 
 extern RECT tiled_fade_initial_tile_rect;
-extern u32 tiled_fade_pixels[0x1F8]; /* one tile of 24 x 21 pixels fills half of it; words because LoadImage and StoreImage take words */
+extern u16 tiled_fade_pixels[0x3F0]; /* one tile of 24 x 21 pixels fills half of it */
 extern SpritePartTexture mirrored_sprite_commands_template;
-void finish_timed_visual_effect(MirroredSpriteBody *body);
+void remove_mirrored_sprite(MirroredSpriteBody *body);
 #include "dungeon/effect/particle/particle_update_flag.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"

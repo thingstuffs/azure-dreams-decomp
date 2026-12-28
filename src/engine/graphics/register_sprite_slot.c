@@ -9,8 +9,8 @@ void register_sprite_slot(SpriteFrameState *sprite, s32 index) {
     if (index != 0) {
         index--;
         sprite_resource_pointer_slots[index] = sprite;
-        process_sprite_scroll_and_texture_uploads(sprite->source, sprite->animation_resource, 2);
+        assign_and_upload_sprite_tiles(sprite->source, sprite->animation_resource, 2);
     } else {
-        process_sprite_scroll_and_texture_uploads(sprite->source, sprite->animation_resource, 3);
+        assign_and_upload_sprite_tiles(sprite->source, sprite->animation_resource, 3);
     }
 }

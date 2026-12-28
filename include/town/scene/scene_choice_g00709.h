@@ -5,6 +5,4 @@
 #include "script_symbols.h"
 #include "modules/town_ovl_3ef1c8.h"
 
-/* Functions defined in this file. */
-
 #endif

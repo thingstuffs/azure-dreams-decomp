@@ -51,6 +51,6 @@ void create_interpolated_line_effect(PlacedEffectSpellBody *spell, ObjectPositio
         step_y = (end_pos->y.v - start_pos->y.v) / 12;
         motion->step_z = step_z;
         motion->step_y = step_y;
-        create_particle_burst_effect(obj);
+        create_radial_spell_vertex_strip(obj);
     }
 }

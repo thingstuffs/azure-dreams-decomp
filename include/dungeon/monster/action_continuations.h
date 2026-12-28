@@ -9,6 +9,6 @@ struct SpriteFrameState;
 
 #include "dungeon/monster/turn_dispatch.h"
 
-extern u8 naplass_frame_set_1[0x10];
+extern u8 naplass_direction_frames[0x10];
 
 #endif

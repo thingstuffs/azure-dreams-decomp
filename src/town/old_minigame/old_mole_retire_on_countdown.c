@@ -6,7 +6,7 @@
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
 
-/* Decrement the countdown and set record and global flags when it expires. */
+/* Count down the text label's timer and mark the label for removal when it runs out. */
 void old_mole_retire_on_countdown(TextGlyphBody *label) {
     u16 countdown;
 

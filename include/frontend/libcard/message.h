@@ -40,11 +40,11 @@ struct ItemMenuPart *card_boot_link_message_display_entries(CardChoiceDisplayNod
 /* card_boot_link_slot_window_entries.c */
 struct ItemMenuPart *card_boot_link_slot_window_entries(CardChoiceDisplayNode **entries);
 
-/* card_boot_measure_dialog_choice_word.c */
+/* card_boot_measure_dialog_choice_word_g01029.c */
 void card_boot_measure_dialog_choice_word(u8 *text, s32 word_index, s32 *offset_out, s32 *length_out, s32 *prior_chars_out);
 
 /* card_boot_prepare_copy_destination_message.c */
-void card_boot_prepare_copy_destination_message(struct CardSlotMenuState *menu);
+void card_boot_check_copy_destination(struct CardSlotMenuState *menu);
 
 /* card_boot_release_five_message_entries.c */
 void card_boot_release_five_message_entries(CardMessageDialogBody *dialog);
@@ -86,7 +86,7 @@ typedef struct CardBootSlotDetailsEntry {
     s32 next;
 } CardBootSlotDetailsEntry;
 
-/* Body of card_rotated_grid_object. The heading holds its own display block
+/* Body of card_boot_slot_details_object. The heading holds its own display block
  * and vector. Its chain links the four window, seven text and ten icon entries. */
 typedef struct CardBootSlotDetails {
     /* 0x000 */ struct ObjectNodeHeader *parent;

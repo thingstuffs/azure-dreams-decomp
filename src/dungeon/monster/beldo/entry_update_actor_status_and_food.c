@@ -41,8 +41,8 @@ s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *position
             saved_actor->action_phase = 0;
         }
 
-        saved_actor->facing = (command & 7) << 9;
-        saved_actor->action_flags |= ACTOR_ACTION_PENDING;
+        saved_actor->creature.facing = (command & 7) << 9;
+        saved_actor->creature.action_flags |= ACTOR_ACTION_PENDING;
 
         command_type = command_byte & 0xF8;
         switch (command_type) {
@@ -50,10 +50,10 @@ s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *position
             func_80171BE0(saved_actor, position, sprite, saved_actor);
             return 0;
         case 0x10:
-            if (sprite->frameTable != beldo_frame_set_2) {
-                sprite->frameTable = beldo_frame_set_2;
+            if (sprite->frameTable != beldo_reset_direction_frames) {
+                sprite->frameTable = beldo_reset_direction_frames;
                 select_sprite_entry(sprite,
-                              beldo_frame_set_2[VIEW_DIRECTION(saved_actor->facing)],
+                              beldo_reset_direction_frames[VIEW_DIRECTION(saved_actor->creature.facing)],
                               sprite->frame_index);
             }
             break;

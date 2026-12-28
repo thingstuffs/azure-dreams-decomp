@@ -9,9 +9,8 @@
 #include "frontend/libcard.h"
 
 /*
- * Binds the panel heading, supplied value, and decoded fullwidth text to their display records,
- * positions the heading and value at Y zero/15 and the lower text at X 0x43/0x67, Y 0x88, and
- * refreshes both numeric displays.
+ * Sets up the money widget: places the heading, the value's frame, the money label and the amount, and shows the town
+ * money.
  */
 void initialize_panel_content_and_positions(FloatingNumberWidgetBody *widget)
 {
@@ -35,14 +34,14 @@ void initialize_panel_content_and_positions(FloatingNumberWidgetBody *widget)
 }
 
 /* Stores the creator's node and the target x position in the widget body. */
-void store_pair_values(FloatingNumberWidgetBody *widget, ObjectNodeHeader *owner, s32 target_x) {
+void set_widget_owner_and_target_x(FloatingNumberWidgetBody *widget, ObjectNodeHeader *owner, s32 target_x) {
     widget->owner = owner;
     widget->target_x = target_x;
 }
 
 /* Set up the object, update its embedded records, and finalize it. */
 void initialize_floating_number_widget_part(FloatingNumberWidgetBody *widget, ObjectNodeHeader *owner, s32 x, s32 y) {
-    store_pair_values(widget, owner, x);
+    set_widget_owner_and_target_x(widget, owner, x);
     init_display_blocks_at_position(&widget->display_part, &widget->display_block, &widget->display_vector, x, y);
     initialize_panel_content_and_positions(widget);
 }

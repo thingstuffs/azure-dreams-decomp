@@ -14,21 +14,22 @@
 
 
 
-/* Updates staged movement toward a target tile and finalizes the action. */
+/* Runs Glacier's hit reaction: applies the damage, knocks it back and slides it to its tile center, or starts its
+ * defeat at 0 HP. */
 void update_glacier_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 timer;
     s16 motion_timer;
     s16 countdown;
-    s32 entity_addr;
+    ObjectNodeHeader *owner_node;
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_RETURN_HIT:
-        apply_clamped_actor_value_delta(actor);
+        apply_actor_hp_delta(actor);
         body->action_timer = 4;
         body->action_phase++;
-        if (actor->hp == 0) {
+        if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, &glacier_recoil_display_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, &glacier_defeat_direction_frames);
             return;
         }
         if (!(sprite->flags & SPRITE_OFFSCREEN)) {
@@ -42,26 +43,26 @@ void update_glacier_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprite
         timer = --body->action_timer;
         if (timer > 0) {
             motion->velocity_x.v =
-                dir_step_x[FACING_DIRECTION(actor->movement_facing)] << 19;
+                dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 19;
             motion->velocity_y.v =
-                dir_step_y[FACING_DIRECTION(actor->movement_facing)] << 19;
+                dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 19;
             return;
         }
         if (timer != 0) {
             return;
         }
         motion->velocity_x.v =
-            dir_step_x[FACING_DIRECTION(actor->movement_facing)] << 18;
+            dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 18;
         motion->velocity_y.v =
-            dir_step_y[FACING_DIRECTION(actor->movement_facing)] << 18;
+            dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 18;
         body->action_timer = 12;
         body->action_phase++;
         return;
 
     case ACTOR_RECOIL_RETURN_GLIDE_BACK:
-        if (actor->hp == 0) {
+        if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, &glacier_recoil_display_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, &glacier_defeat_direction_frames);
             return;
         }
         motion_timer = body->action_timer;
@@ -82,9 +83,9 @@ void update_glacier_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprite
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x,
             sprite->tile_y);
-        entity_addr = (s32)g_dungeon_status.pending_display_owner;
-        if (entity_addr == (s32)NODE_HEADER(actor)) {
-            g_dungeon_status.pending_display_owner = entity_addr & ~DISPLAY_OWNER_BUSY;
+        owner_node = g_dungeon_status.pending_display_owner;
+        if (owner_node == NODE_HEADER(actor)) {
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
         body->action_callback.handler = update_glacier_actor_behavior;
         return;

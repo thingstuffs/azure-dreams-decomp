@@ -1,14 +1,14 @@
 #ifndef TOWN_PERSON_INITIALIZE_SCENE_SLOT_B_G01187_H
 #define TOWN_PERSON_INITIALIZE_SCENE_SLOT_B_G01187_H
-/* Initialize scene slot b. Shared declarations. */
+/* Tables that Uncle, Master, Issac, Big Brother, Pop, Tonka, Hush and Man register with. */
 
 #include "common.h"
 #include "shared/town_object.h"
 #include "town/person.h"
 
-extern void **scene_slot_b_value_7c[];
-extern PersonDescriptor scene_slot_b_value_80[];
-extern TownStateHandler scene_slot_b_value_58[];
-extern TownIndexedHandler scene_slot_b_value_5c[];
+extern void **uncle_group_animation_lists[];
+extern PersonDescriptor uncle_group_descriptor[];
+extern TownStateHandler uncle_group_state_handlers[];
+extern TownIndexedHandler uncle_group_script_action_handlers[];
 
 #endif

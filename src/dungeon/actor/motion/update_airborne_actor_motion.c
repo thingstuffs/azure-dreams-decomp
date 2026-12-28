@@ -19,19 +19,20 @@ struct ObjectPosition;
 #include "dungeon/player/action_handlers_data.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Updates airborne movement, landing animation, and alignment to the actor's tile. */
-void update_airborne_actor_motion(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Runs the player's frog attack: a leap forward, a weak strike (none for a special attack) and the return to the tile
+ * center, then returns control. */
+void update_player_frog_attack(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 dir_offset;
     s32 dir_y;
     ActorRecord *linked_object;
 
     switch (player->actor.action_phase) {
     case FROG_ATTACK_LEAP:
-        select_nearby_target_and_initialize_slot(NODE_HEADER(actor), motion, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
+        start_camera_tracking_if_near(NODE_HEADER(actor), motion, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         sprite->frameTable = actor_alternate_frames;
         select_record_entry_and_value(sprite,
-            actor_alternate_frames[VIEW_DIRECTION(actor->facing)], 0);
-        dir_offset = FACING_DIRECTION(actor->facing);
+            actor_alternate_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
+        dir_offset = FACING_DIRECTION(actor->creature.facing);
         motion->velocity_x.v = (dir_step_x[dir_offset] << 0x11);
         dir_y = dir_step_y[dir_offset];
         motion->velocity_z.v = WORLD_UNITS(-81) / 4;
@@ -48,12 +49,12 @@ void update_airborne_actor_motion(PlayerRecord *player, ObjectPosition *motion, 
         }
         if (player->actor.action_timer == 0) {
             if (player->special_attack == 0) {
-                actor->attack_power = 1;
-                if (resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1) == 0) {
-                    linked_object = actor->target;
+                actor->creature.attack_power = 1;
+                if (resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1) == 0) {
+                    linked_object = actor->creature.target;
                     if (linked_object != 0) {
-                        actor->target = 0;
-                        linked_object->flags1C &= ~ACTOR_NO_STATUS_TINT;
+                        actor->creature.target = 0;
+                        linked_object->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;
                         NODE_HEADER(linked_object)->sprite->color.word = COLOR_NEUTRAL;
                     }
                 }
@@ -63,7 +64,7 @@ void update_airborne_actor_motion(PlayerRecord *player, ObjectPosition *motion, 
             if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
                 sprite->frameTable = actor_default_frames;
                 select_record_entry_and_value(sprite,
-                    actor_default_frames[VIEW_DIRECTION(actor->facing)], 0);
+                    actor_default_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
                 player->actor.action_phase++;
             }
         }
@@ -78,7 +79,7 @@ void update_airborne_actor_motion(PlayerRecord *player, ObjectPosition *motion, 
         }
         sprite->frameTable = actor_default_frames;
         select_record_entry_and_value(sprite,
-            actor_default_frames[VIEW_DIRECTION(actor->facing)], 0);
+            actor_default_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
         player->actor.action_phase = FROG_ATTACK_RECOVER;
         return;
     case FROG_ATTACK_RECOVER:
@@ -102,7 +103,7 @@ void update_airborne_actor_motion(PlayerRecord *player, ObjectPosition *motion, 
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        process_unflagged_linked_entries(actor->next_actor_header);
+        advance_non_party_turn_fractions(actor->creature.next_actor_header);
         g_dungeon_status.flags |= TURN_PLAYER_ATTACK | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
         player->actor.action_callback.player_handler = &update_actor_commands_and_facing;
         g_dungeon_status.active_actor = 0;

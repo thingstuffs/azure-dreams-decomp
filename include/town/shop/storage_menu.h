@@ -37,14 +37,14 @@ struct StorageMenuStrips; /* town/shop/display_template_data.h */
 
 typedef struct StorageMenuObject {
     struct ItemMenuInputObject *owner_body;
-    ObjectNodeHeader *destination_owner;
+    ObjectNodeHeader *command_menu_owner;
     s32 open_step;
     u8 pad_0C[4];
-    ObjectNodeHeader *source_owner;
+    ObjectNodeHeader *storage_list_owner;
     /* The 33-part menu uses these for parts 2..4. The 41-part menu
      * keeps its timed cursor here (StorageOwner.cursor). */
     s32 choice_ticks[3];
-    struct StorageMenuStrips *data;
+    struct StorageMenuStrips *strips;
     StorageDisplayBlock display;
     ItemMenuDisplayPosition position;
     ItemMenuDisplayPosition vector;
@@ -60,7 +60,7 @@ ItemMenuPart *link_storage_item_menu_parts(ItemMenuPart **parts);
 ItemMenuPart *link_storage_owner_menu_parts(ItemMenuPart **parts);
 ObjectNodeHeader *create_storage_item_menu(ObjectNodeHeader *owner);
 ObjectNodeHeader *create_storage_owner_menu(ObjectNodeHeader *owner);
-s32 load_storage_display_resource(struct ShopFirstCallbackObject *status, s32 resource);
+s32 allocate_monster_status_parts(struct ShopFirstCallbackObject *status, s32 resource);
 
 void update_storage_display_node(ObjectNodeHeader *node);
 

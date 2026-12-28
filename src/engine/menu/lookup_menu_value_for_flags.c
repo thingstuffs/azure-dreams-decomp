@@ -2,7 +2,7 @@
 #include "engine/menu.h"
 
 /* Returns the first command list whose mask overlaps the flags, or zero if none match. */
-struct SpritePartTexture *lookup_menu_value_for_flags(s32 flags) {
+struct SpritePartTexture *find_panel_style_commands(s32 flags) {
     struct SpritePartTexture *result = 0;
     s32 entry_index = 0;
 

@@ -15,7 +15,8 @@
 #include "town/map/state.h"
 #include "town/map/state_callbacks_api.h"
 
-/* Initializes a randomly oriented effect and its child sprites at the supplied position. */
+/* Gives the effect a random angle and creates its parts: four meshes, five spinning sprites at a fixed height and a
+ * base mesh. */
 void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPosition *position, struct SpriteFrameState *sprite_unused)
 {
     s32 child_index;
@@ -66,7 +67,7 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
             } else {
                 child_pos->z.v = 0;
             }
-            init_scene_node_mode_3(&child->collider.head, child_pos, map_particle_part_parameters[child_index]);
+            init_scene_node_mode_3(&child->collider.head, child_pos, map_particle_part_bounds[child_index]);
         }
     }
 

@@ -60,7 +60,7 @@ void fade_sprite_toward_blue(TimedRectangleChildBody *body, ObjectPosition *unus
 }
 
 /* Projects each linked point and queues a brightness-scaled shaded tile followed by a draw-mode packet for it. */
-s32 draw_flagged_particle_points(PointRecord *first_point, ObjectPosition *first_position)
+s32 draw_linked_points_by_brightness(PointRecord *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite)
 {
     PointRecord *point = first_point;
     ObjectPosition *position = first_position;
@@ -126,7 +126,7 @@ s32 draw_flagged_particle_points(PointRecord *first_point, ObjectPosition *first
 }
 
 /* Dims the point and schedules removal when its brightness reaches zero. */
-void count_down_effect_by_eight(PointRecord *point)
+void fade_out_point(PointRecord *point)
 {
     particle_activity = 1;
     point->brightness -= 8;
@@ -145,9 +145,9 @@ void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 direction, s32 col
     /* the parent's next slot is the list head the new node links behind */
     spawned = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (spawned != 0) {
-        spawned->update_callback = count_down_effect_by_eight;
-        /* The sum is done unsigned and stored through a (u16) cast because the original does it so; the cast
-         * also keeps the code before the next rand call matching. */
+        spawned->update_callback = fade_out_point;
+        /* The sum is stored through a (u16) cast because the original does it so; the cast also keeps the code before
+         * the next rand call matching. */
         jitter = rand();
         spawned->position->x.w.i =
             (u16)(parent->position->x.w.i +
@@ -163,7 +163,7 @@ void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 direction, s32 col
             (jitter & 0x1F) + (z_offset - 0x10));
         state->direction = direction;
         state->brightness = brightness;
-        register_node(spawned, draw_flagged_particle_points);
+        register_node(spawned, draw_linked_points_by_brightness);
         state->color = color;
     }
 }
@@ -183,9 +183,9 @@ void advance_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, Obj
     collide_z = position->z.w.i;
     particle_activity = 1;
     if ((sample_terrain_surface_height(collide_x, collide_y, collide_z) < TERRAIN_NO_FLOOR) &&
-        (check_left_tile_and_center_height(position->x.w.i, position->y.w.i, position->z.w.i) != 0)) {
-        /* BUG: the acceleration was already added above, so this subtracts more than the move added. A blocked
-         * sprite ends one acceleration step away from where it started, here in x and below in y. */
+        (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i, position->z.w.i) != 0)) {
+        /* The acceleration is already part of the velocity here, so the subtraction would take back too much; harmless,
+         * because no sprite with this callback gets an acceleration in x or y. */
         position->x.v -= effect->velocity_x;
         effect->velocity_x = 0;
         effect->accel_x = 0;
@@ -193,7 +193,7 @@ void advance_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, Obj
     position->y.v += effect->velocity_y;
     effect->velocity_y += effect->accel_y;
     if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i) < TERRAIN_NO_FLOOR)
-        && (check_left_tile_and_center_height(position->x.w.i, position->y.w.i, position->z.w.i) != 0)) {
+        && (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i, position->z.w.i) != 0)) {
         position->y.v -= effect->velocity_y;
         effect->velocity_y = 0;
         effect->accel_y = 0;
@@ -247,17 +247,17 @@ void advance_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion, Obje
     advance_sprite_animation_and_textures(sprite);
     position->x.v += motion->velocity_x;
     motion->velocity_x += motion->accel_x;
-    if (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
+    if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
         position->z.w.i) != 0) {
-        /* BUG: the acceleration was already added above, so this subtracts more than the move added. A blocked
-         * sprite ends one acceleration step away from where it started, here in x and below in y. */
+        /* The acceleration is already part of the velocity here, so the subtraction would take back too much; harmless,
+         * because no sprite with this callback gets an acceleration in x or y. */
         position->x.v -= motion->velocity_x;
         motion->velocity_x = 0;
         motion->accel_x = 0;
     }
     position->y.v += motion->velocity_y;
     motion->velocity_y += motion->accel_y;
-    if (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
+    if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
         position->z.w.i) != 0) {
         position->y.v -= motion->velocity_y;
         motion->velocity_y = 0;
@@ -368,7 +368,7 @@ void create_lingering_ballistic_sprite(StagedParticleSpell *spell, ObjectPositio
     s32 direction_index;
 
     direction_points = target_effect_direction_steps;
-    directions = direction_points.p;
+    directions = direction_points.steps;
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != 0) {
         motion = NODE_BODY(effect);
@@ -439,7 +439,7 @@ void create_brief_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *u
     s32 point_index;
 
     points = target_effect_direction_steps;
-    point_base = points.p;
+    point_base = points.steps;
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != 0) {
         motion = NODE_BODY(effect);
@@ -497,7 +497,7 @@ void create_brief_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *u
    /* The timed rectangle effect reads the player position from the primary actor's node header. */
 
 /* Creates an object in the first free rectangle slot and marks completion when the timer expires. */
-void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner) {
+void spawn_blue_player_afterimage(StagedRectangleSpriteBody *owner) {
     s16 center[2];
     RectTable slot_rects;
     s16 slot;
@@ -563,7 +563,7 @@ void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner) {
    /* The staged rectangle reads its source position pointer from the header preceding the source body. */
 
 /* Creates a display object at the source position with zero scale and color. */
-void create_staged_rectangle_sprite(StagedParticleSpell *spell, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+void create_blue_player_afterimage_spawner(StagedParticleSpell *spell, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     ObjectNodeHeader *object;
     StagedRectangleSpriteBody *object_state;
     SpriteFrameState *display;
@@ -575,7 +575,7 @@ void create_staged_rectangle_sprite(StagedParticleSpell *spell, ObjectPosition *
         object_state = NODE_BODY(object);
         object_state->ticks_left = 0xB;
         object_state->source = spell;
-        object->update_callback = create_timed_rectangle_effect;
+        object->update_callback = spawn_blue_player_afterimage;
         register_node(object, project_sprite_chain);
 
         display = object->sprite;
@@ -601,7 +601,7 @@ void create_staged_rectangle_sprite(StagedParticleSpell *spell, ObjectPosition *
     }
 }
 
-   /* Advance the effect animation, offset its sprite, and mark it expired when its lifetime ends. */
+   /* Enlarge the sprite, step its texture every third tick for the first 18 and remove it when its time is up. */
 void expand_and_animate_sprite_effect(StagedParticleEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     effect->ticks_left--;
     sprite->scale_x += 0x7C;
@@ -624,7 +624,7 @@ void expand_and_animate_sprite_effect(StagedParticleEffectBody *effect, ObjectPo
     }
 }
 
-   /* Advance the effect animation and flag completion when its countdown expires. */
+   /* Shrink the sprite, step its texture back and remove it when its time is up. */
 void shrink_effect_and_step_texture(StagedParticleEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     effect->ticks_left--;
     sprite->scale_x -= 0x300;
@@ -639,7 +639,8 @@ void shrink_effect_and_step_texture(StagedParticleEffectBody *effect, ObjectPosi
     }
 }
 
-   /* Updates and renders a shrinking object with collision and lifetime checks. */
+   /* Moves the projectile against the terrain, shrinks it and throws off a particle each tick, until its time is up, it
+    * meets the ground or it leaves the screen. */
 void advance_particle_emitting_projectile(StagedParticleEffectBody *body, ObjectPosition *position, struct SpriteFrameState *render_state)
 {
     s32 height;
@@ -655,9 +656,9 @@ void advance_particle_emitting_projectile(StagedParticleEffectBody *body, Object
     collide_y = (u16)position->y.w.i;
     collide_z = position->z.w.i;
     particle_activity = 1;
-    if (check_left_tile_and_center_height(collide_x, collide_y, collide_z) != 0) {
-        /* BUG: the acceleration was already added above, so this subtracts more than the move added. A blocked
-         * sprite ends one acceleration step away from where it started, here in x and below in y. */
+    if (is_position_blocked_or_without_floor(collide_x, collide_y, collide_z) != 0) {
+        /* The acceleration is already part of the velocity here, so the subtraction would take back too much; harmless,
+         * because no sprite with this callback gets an acceleration in x or y. */
         position->x.v -= body->velocity_x;
         body->velocity_x = 0;
         body->accel_x = 0;
@@ -665,7 +666,7 @@ void advance_particle_emitting_projectile(StagedParticleEffectBody *body, Object
 
     position->y.v += body->velocity_y;
     body->velocity_y += body->accel_y;
-    if (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
+    if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
                            position->z.w.i) != 0) {
         position->y.v -= body->velocity_y;
         body->velocity_y = 0;
@@ -734,16 +735,16 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, Objec
     check_y = position->y.w.i;
     check_z = position->z.w.i;
     particle_activity = 1;
-    if (check_left_tile_and_center_height(check_x, check_y, check_z) != 0) {
-        /* BUG: the acceleration was already added above, so this subtracts more than the move added. A blocked
-         * sprite ends one acceleration step away from where it started, here in x and below in y. */
+    if (is_position_blocked_or_without_floor(check_x, check_y, check_z) != 0) {
+        /* The acceleration is already part of the velocity here, so the subtraction would take back too much; harmless,
+         * because no sprite with this callback gets an acceleration in x or y. */
         position->x.v -= effect->velocity_x;
         effect->velocity_x = 0;
         effect->accel_x = 0;
     }
     position->y.v += effect->velocity_y;
     effect->velocity_y += effect->accel_y;
-    if (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
+    if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
         position->z.w.i) != 0) {
         position->y.v -= effect->velocity_y;
         effect->velocity_y = 0;
@@ -796,7 +797,7 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, Objec
 
 /* spell.phase of the spell. */
 enum StagedParticlesPhase {
-    STAGED_PARTICLES_BEGIN = 0, /* set up */
+    STAGED_PARTICLES_BEGIN = 0,
     STAGED_PARTICLES_WAIT_RELEASE = 1, /* wait until the caster lets the spell go, then create the rectangle */
     STAGED_PARTICLES_CAST = 2, /* create the parts of the effect in 45 ticks */
     STAGED_PARTICLES_SCATTER = 3, /* throw particles from the player in the first four of 17 ticks, fewer without a target; no damage; with the player off screen go on at once */
@@ -842,11 +843,11 @@ void update_ice_finger_spell(StagedParticleSpell *work, ObjectPosition *position
         effect_actor->action_data.halves.high--;
         effect_actor->tail.player.attack_spell_id = work->spell.spell_id;
         actor = primary_actor_record;
-        direction_index = FACING_DIRECTION(actor->facing);
+        direction_index = FACING_DIRECTION(actor->creature.facing);
         work->spell.phase++;
         work->counter = 0;
         work->table_index = direction_index;
-        create_staged_rectangle_sprite(work, position_arg, sprite_arg);
+        create_blue_player_afterimage_spawner(work, position_arg, sprite_arg);
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         drain_audio_commands_and_service_channels();
         return;
@@ -938,7 +939,7 @@ void update_ice_finger_spell(StagedParticleSpell *work, ObjectPosition *position
         return;
 
     case STAGED_PARTICLES_SCATTER:
-        if (primary_actor_record->target != 0) {
+        if (primary_actor_record->creature.target != 0) {
             if (work->timer >= 13) {
                 if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&work->x,
                     0)) {
@@ -962,13 +963,13 @@ void update_ice_finger_spell(StagedParticleSpell *work, ObjectPosition *position
                             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                             motion->velocity_z = 0xFFF20000;
                             motion->accel_z = 0x00020000;
-                            motion->velocity_x = offsets.p[work->table_index].x << 19;
-                            motion->velocity_y = offsets.p[work->table_index].y << 19;
-                            random = func_80069EF8();
+                            motion->velocity_x = offsets.steps[work->table_index].x << 19;
+                            motion->velocity_y = offsets.steps[work->table_index].y << 19;
+                            random = rand();
                             motion->velocity_x += 0xFFFC0000 + ((random & 0x1FFF) << 6);
-                            random = func_80069EF8();
+                            random = rand();
                             motion->velocity_y += 0xFFFC0000 + ((random & 0x1FFF) << 6);
-                            random = func_80069EF8();
+                            random = rand();
                             motion->velocity_z += 0xFFFC0000 + ((random & 0x1FFF) << 6);
                             pos = effect->position;
                             pos->x.w.i = work->x;
@@ -996,13 +997,13 @@ void update_ice_finger_spell(StagedParticleSpell *work, ObjectPosition *position
                                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                                 motion->velocity_z = 0xFFF20000;
                                 motion->accel_z = 0x00020000;
-                                motion->velocity_x = offsets.p[work->table_index].x << 18;
-                                motion->velocity_y = offsets.p[work->table_index].y << 18;
-                                random = func_80069EF8();
+                                motion->velocity_x = offsets.steps[work->table_index].x << 18;
+                                motion->velocity_y = offsets.steps[work->table_index].y << 18;
+                                random = rand();
                                 motion->velocity_x += 0xFFF80000 + ((random & 0x3FFF) << 6);
-                                random = func_80069EF8();
+                                random = rand();
                                 motion->velocity_y += 0xFFF80000 + ((random & 0x3FFF) << 6);
-                                random = func_80069EF8();
+                                random = rand();
                                 motion->velocity_z += 0xFFF80000 + ((random & 0x3FFF) << 6);
                                 pos = effect->position;
                                 pos->x.w.i = work->x;

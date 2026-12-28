@@ -3,7 +3,7 @@
 
 
 /* Sets both record fields to one. */
-void set_record_pair_to_one(CardSlotMenuState *menu) {
+void card_boot_focus_slot_list(CardSlotMenuState *menu) {
     menu->slot_focus = 1;
     menu->unk_4C = 1;
 }

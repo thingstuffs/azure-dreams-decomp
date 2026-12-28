@@ -7,7 +7,7 @@
 #include "engine/util.h"
 #include "main/data.h"
 
-/* Initialize four message slots with their data and command parameters. */
+/* Lay out an occupied slot window: its graphic, the save's title, the tower entry count and the wide panel. */
 void card_boot_format_occupied_slot_window(CardSlotWindow *slot_owner) {
     char data_buffer[8];
     CardChoiceDisplayNode *slot;
@@ -24,7 +24,7 @@ void card_boot_format_occupied_slot_window(CardSlotWindow *slot_owner) {
 
     slot = slot_owner->pointers[4];
     format_int_space_padded(card_save_slot_metadata[slot_owner->slot_index].tower_entry_count, 4, data_buffer);
-    remap_flagged_string_bytes(data_buffer);
+    convert_string_digits_to_small_glyphs(data_buffer);
     slot->draw_commands = build_positioned_text_glyphs(slot_owner->value_glyphs, data_buffer, 1);
     slot->block->fields.x = 0x147;
     slot->block->fields.y = 0x91;
@@ -35,7 +35,7 @@ void card_boot_format_occupied_slot_window(CardSlotWindow *slot_owner) {
     slot->block->fields.y = 0x18;
 }
 
-/* Initialize data pointers and layout values for three targets. */
+/* Add the dungeon save parts to an occupied slot window: its graphic, label and small panel. */
 void card_boot_layout_alternate_slot_window(CardSlotWindow *window) {
     CardChoiceDisplayNode *target;
 
@@ -55,7 +55,8 @@ void card_boot_layout_alternate_slot_window(CardSlotWindow *window) {
     target->block->fields.y = 0x18;
 }
 
-/* Processes two buffers and selects handlers using the state's indexed entry. */
+/* Fills a slot window: prepares its two panels, then lays out an empty or occupied slot, adding the alternate layout
+ * for a dungeon save. */
 void card_boot_populate_slot_window_display(CardSlotWindow *window) {
     func_80023BE4(window->wide_panel, 0x80, 0x18);
     func_80023BE4(window->small_panel, 0x2A, 0x14);

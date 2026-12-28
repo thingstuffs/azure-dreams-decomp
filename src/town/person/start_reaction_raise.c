@@ -1,4 +1,3 @@
-/* Configure this callback using its own slot, table addresses and state constants. */
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/town_object.h"
@@ -10,10 +9,10 @@
 #include "town/data.h"
 
 
-/* Initializes entries from primary_reaction_entries, clears the reaction flag and installs raise_reaction_output_until_expiry with count eight. */
-void start_reaction_raise(TownObjectRecord *actor, struct ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    initialize_object_entries(actor, sprite, primary_reaction_entries);
+/* Starts the person's eight-tick turn, after which it faces opposite its original heading. */
+void start_nico_turn_before_leaving(TownObjectRecord *actor, struct ObjectPosition *unused_position, SpriteFrameState *sprite) {
+    set_direction_animations(actor, sprite, primary_reaction_entries);
     D_800826B8 = 0;
-    actor->handler = raise_reaction_output_until_expiry;
+    actor->handler = spin_actor_then_start_nico_reaction;
     actor->timer = 0x8;
 }

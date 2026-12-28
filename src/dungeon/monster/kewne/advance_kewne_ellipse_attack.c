@@ -36,18 +36,18 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, Spr
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0x100;
             body->action_phase = KEWNE_ELLIPSE_ATTACK_FINISH;
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
             return;
         }
 
         sprite->frame_ticks -= 2;
-        direction_index = FACING_DIRECTION(actor->facing);
+        direction_index = FACING_DIRECTION(actor->creature.facing);
         motion->velocity_x.v -=
             dir_step_x[direction_index] << 16;
         motion->velocity_y.v -=
             dir_step_y[direction_index] << 16;
         if (sprite->flags & SPRITE_ANIM_DONE) {
-            SELECT_VIEW_FRAMES(sprite, kewne_ellipse_attack_rise_direction_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, kewne_ellipse_attack_rise_direction_frames, actor->creature.facing);
             body->action_phase++;
         }
 
@@ -72,7 +72,7 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, Spr
         }
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         body->action_phase++;
-        create_ellipse_ring_effect(NODE_HEADER(body), &actor->facing,
+        create_ellipse_ring_effect(NODE_HEADER(body), &actor->creature.facing,
                       &body->action_phase);
         return;
 
@@ -82,10 +82,10 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, Spr
         short *direction_y = dir_step_y;
 
         motion->velocity_x.v +=
-            direction_x[FACING_DIRECTION(actor->facing)] << 17;
+            direction_x[FACING_DIRECTION(actor->creature.facing)] << 17;
 
         motion->velocity_y.v +=
-            direction_y[FACING_DIRECTION(actor->facing)] << 17;
+            direction_y[FACING_DIRECTION(actor->creature.facing)] << 17;
 
         body->action_work.height -= body->action_timer << 17;
         body->action_timer++;
@@ -93,14 +93,14 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, Spr
             return;
         }
 
-        resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
-        SELECT_VIEW_FRAMES(sprite, kewne_ellipse_attack_strike_direction_frames, actor->facing);
+        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+        SELECT_VIEW_FRAMES(sprite, kewne_ellipse_attack_strike_direction_frames, actor->creature.facing);
 
         motion->velocity_x.v =
-            -direction_x[FACING_DIRECTION(actor->facing)] << 20;
+            -direction_x[FACING_DIRECTION(actor->creature.facing)] << 20;
 
         motion->velocity_y.v =
-            -direction_y[FACING_DIRECTION(actor->facing)] << 20;
+            -direction_y[FACING_DIRECTION(actor->creature.facing)] << 20;
         body->tail.scratch.kewne.velocity_step_x = motion->velocity_x.v / 6;
         body->tail.scratch.kewne.velocity_step_y = motion->velocity_y.v / 6;
         body->action_timer = 0;
@@ -123,9 +123,9 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, Spr
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, MP_POINTS(1));
-        body->action_callback.handler = update_actor_animation_and_behavior;
+        body->action_callback.handler = dispatch_kewne_actions;
         g_dungeon_status.active_actor = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         advance_status_timers(actor);
     }

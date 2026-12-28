@@ -83,10 +83,10 @@ void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPositi
     bottom_v = (texture_y % 0x100) + (effect->texture_height & 0xFF);
     textured_quad->v2 = textured_quad->v3 = bottom_v;
 
-    copy_moving_position_to_menu_point(&scratch->vertices[0], &position->x);
-    copy_moving_position_to_menu_point(&scratch->vertices[1], &position->x);
-    copy_moving_position_to_menu_point(&scratch->vertices[2], &position->x);
-    copy_menu_point(&scratch->vertices[3], &scratch->vertices[0]);
+    copy_position_to_vertex(&scratch->vertices[0], &position->x);
+    copy_position_to_vertex(&scratch->vertices[1], &position->x);
+    copy_position_to_vertex(&scratch->vertices[2], &position->x);
+    copy_vertex_xyz(&scratch->vertices[3], &scratch->vertices[0]);
 
     screen_xy0 = &scratch->screen[0].word;
     screen_xy1 = &scratch->screen[1].word;

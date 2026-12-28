@@ -7,7 +7,8 @@
 #include "town/player/state.h"
 
 
-// Processes IDs 0xFB7 and 0xFB8, conditionally sets a data pointer, and invokes the context callback.
+// Clears F_hos_first_cheriru and F_hos_first_hush, makes Cherrl's scene the hospital's default script if
+// Fr_cheriru_scene03 is set, and reserves town stream 0x10. Returns 0.
 s32 reset_hospital_flags_for_cherrl_scene03(void) {
     clear_script_flag_bit(F_hos_first_cheriru);
     clear_script_flag_bit(F_hos_first_hush);

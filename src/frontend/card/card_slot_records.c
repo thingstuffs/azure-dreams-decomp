@@ -11,7 +11,7 @@
  */
 
 void release_card_records_and_request_scene_state_three(CardSaveMenuBody *menu) {
-    release_card_record_handles(NODE_HEADER(menu));
+    card_boot_remove_save_menu(NODE_HEADER(menu));
     card_boot_close_events_and_resume_timer();
     request_scene_dispatch_state(SCENE_TITLE);
 }

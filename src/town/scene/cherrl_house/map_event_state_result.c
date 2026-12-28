@@ -6,8 +6,8 @@
 typedef s32 Callback(s32);
 
 
-/* Calls the callback with zero, then maps states 0-2 to results 1-3, defaulting to zero. */
-void map_event_state_result(void)
+/* Puts the player's facing plus one into script variable 14 for the facings 0 to 2, else 0. */
+void set_var_14_from_player_angle(void)
 {
     TownPositionState *state_one;
     TownPositionState *state_two;

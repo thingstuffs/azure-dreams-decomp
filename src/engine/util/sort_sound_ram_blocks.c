@@ -19,7 +19,7 @@ void sort_sound_ram_blocks(void)
 
     entry_count = 0;
     scan_entry = audio_ram_blocks;
-    while (entry_count < 16 && scan_entry[entry_count].address != 0) {
+    while (entry_count < SOUND_RAM_BLOCK_COUNT && scan_entry[entry_count].address != 0) {
         entry_count++;
     }
 

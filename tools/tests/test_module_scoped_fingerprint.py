@@ -8,6 +8,7 @@ from test_gate_all_scoped_inputs import ScopedInputsFixture
 REPO=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(REPO/'tools/gate'))
 import overlay_module_gate as M
+import unittest
 
 
 class ModuleScopedFingerprint(ScopedInputsFixture):
@@ -64,3 +65,7 @@ class ModuleScopedFingerprint(ScopedInputsFixture):
             self.edit_region()
             with self.assertRaisesRegex(ValueError,'inputs changed'):
                 M.verify_window_modules([projection],self.root)
+
+
+if __name__ == '__main__':
+    unittest.main()

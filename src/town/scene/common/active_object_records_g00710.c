@@ -2,7 +2,7 @@
 #include "town/scene/motion/coordinate_entries.h"
 #include "town/shop/grid_menu.h"
 #include "shared/object_node.h"
-/* Build and submit active object records. */
+/* Item lists for the shop menu, opened through open_shop, and the read of what was selected. */
 #include "town/scene/active_object_records_g00710.h"
 #include "town/scene.h"
 #include "town/player/state.h"
@@ -11,14 +11,14 @@
 #include "engine/item.h"
 #include "shared/item_ids.h"
 
-/* Checks whether the selected entry is 8 or 9 and query_priority_event_state returns zero. */
-s32 check_selected_entry_8(DungeonItemEntry *item) {
+/* Returns 1 if the item's record flags are 8 or 9 and get_goods_history_variant returns 0, else 0. */
+s32 is_locked_flags_8_or_9_item(DungeonItemEntry *item) {
     s32 entry_value;
     ItemRecord *records;
 
     records = town_scene_root->links->item_categories[item->kind].records.full;
     entry_value = (s16)records[item->subtype].flags;
-    if (query_priority_event_state() == 0) {
+    if (get_goods_history_variant() == 0) {
         if (entry_value >= 8 && entry_value <= 9) {
             return 1;
         }
@@ -26,8 +26,9 @@ s32 check_selected_entry_8(DungeonItemEntry *item) {
     return 0;
 }
 
-/* Builds a terminated record list with an optional entry and flags checked records. */
-DungeonItemEntry *build_town_event_records(DungeonItemEntry *unused)
+/* Builds the furniture shop list: a first entry, the music box if F_sbs22_pad36 is set, furniture, gifts and remove
+ * all furniture. */
+DungeonItemEntry *build_furniture_and_gift_shop_list(DungeonItemEntry *unused)
 {
     s32 record_count;
     s32 record_id;
@@ -59,7 +60,7 @@ DungeonItemEntry *build_town_event_records(DungeonItemEntry *unused)
         checked_record = &town_event_records[slot];
         checked_record->kind = ITEM_KIND_FURNITURE;
         checked_record->subtype = record_id;
-        if (check_selected_entry_8(checked_record) != 0) {
+        if (is_locked_flags_8_or_9_item(checked_record) != 0) {
             checked_record->flags |= SHOP_ENTRY_UNAVAILABLE;
         }
     }
@@ -85,22 +86,22 @@ DungeonItemEntry *build_town_event_records(DungeonItemEntry *unused)
 }
 
 /* Register the checked event records through the shared open_shop service in mode 0. */
-ObjectNodeHeader *register_check_event_records(void) {
+ObjectNodeHeader *open_furniture_and_gift_shop(void) {
     clear_bytes(town_event_records, 0x100);
-    build_town_event_records(town_event_records);
-    return scene_registered_event_handle = town_scene_root->services->open_shop(0, 0, 1, town_event_records);
+    build_furniture_and_gift_shop_list(town_event_records);
+    return fur_shop_menu_node = town_scene_root->services->open_shop(0, 0, 1, town_event_records);
 }
 
 /* Register coordinate event records through the shared open_shop service in mode 1. */
-ObjectNodeHeader *register_coordinate_event_records(void) {
+ObjectNodeHeader *open_shop_with_inventory_items(void) {
     clear_bytes(town_event_records, 0x100);
-    copy_and_terminate_coordinate_entries(town_event_records);
-    return scene_registered_event_handle = town_scene_root->services->open_shop(0, 1, 1, town_event_records);
+    copy_item_list_and_mark_unavailable(town_event_records);
+    return fur_shop_menu_node = town_scene_root->services->open_shop(0, 1, 1, town_event_records);
 }
 
-/* Cache the value at offset 0x24 and return the value at offset 0x20. */
-s32 cache_event_handle_value_and_get_id(void) {
-    GridMenuObject *shop = NODE_BODY(scene_registered_event_handle);
-    fur_shop_cached_event_handle_value = shop->selected_index;
+/* Keep the shop menu's selected index in fur_shop_cached_selected_index and return the menu's result. */
+s32 cache_shop_selection_and_return_result(void) {
+    GridMenuObject *shop = NODE_BODY(fur_shop_menu_node);
+    fur_shop_cached_selected_index = shop->selected_index;
     return shop->result;
 }

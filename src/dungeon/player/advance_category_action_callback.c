@@ -31,7 +31,7 @@ void advance_category_action_callback(PlayerRecord *player, ObjectPosition *unus
             bank_selector_no_op(--bank);
         }
         /* The handler is re-entered with the KSEG1 alias of the actor, so its
-         * `target == dungeon_actor_ring_anchor` deferral test fails this time. */
+         * `target == dungeon_player_actor` deferral test fails this time. */
         if (callback((ActorRecord *)((unsigned long)actor | 0xA0000000), callback_data, 0, 0) != 0) {
             player->pending_item_action = 0;
             player->actor.action_phase += 1;
@@ -40,8 +40,8 @@ void advance_category_action_callback(PlayerRecord *player, ObjectPosition *unus
         return;
     }
     if (state == PLAYER_ITEM_EFFECT_END_TURN) {
-        process_unflagged_linked_entries_alt(actor->next_actor_header);
-        process_unflagged_linked_entries(actor->next_actor_header);
+        advance_party_turn_fractions(actor->creature.next_actor_header);
+        advance_non_party_turn_fractions(actor->creature.next_actor_header);
         g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
         restore_player_control_callback(&player->actor, actor);
     }

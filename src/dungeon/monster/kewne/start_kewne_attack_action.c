@@ -14,21 +14,22 @@
 
 typedef struct Ent Ent;
 
-/* Clears the actor flag and conditionally updates its state and directional animation. */
+/* Ends the path choice and, with the action slot, starts Kewne's ellipse attack on the faced tile, with gravity off.
+ * Normal accuracy is set only after the hit has been worked out. */
 void start_kewne_attack_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(actor) == 0) {
             body->action_id = KEWNE_STATE_ELLIPSE_ATTACK;
             body->action_callback.handler = 0;
             body->action_phase = 0;
-            SELECT_VIEW_FRAMES(sprite, kewne_frame_set_3, actor->facing);
-            actor->pending_turn_updates--;
+            SELECT_VIEW_FRAMES(sprite, kewne_ellipse_attack_start_direction_frames, actor->creature.facing);
+            actor->creature.pending_turn_updates--;
             body->action_state_flags |= ACTION_NO_GRAVITY;
-            prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
-            actor->accuracy = ACCURACY_NORMAL;
-            actor->attack_bonus = 0;
+            prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
+            actor->creature.accuracy = ACCURACY_NORMAL;
+            actor->creature.attack_bonus = 0;
         }
     }
 }

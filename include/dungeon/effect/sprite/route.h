@@ -22,6 +22,8 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 #include "dungeon/system/random.h"
+#include "engine/node/allocation.h"
+#include "engine/node/registration.h"
 /* Body of the chasing star's trailing sparkle: the countdown its update ticks, and the sprite part command its sprite
  * source points at. */
 typedef struct ChasingStarEffectBody {
@@ -56,10 +58,10 @@ typedef struct {
     ObjectNodeHeader *star;
     ObjectPosition *star_position;
 } ChasingStarSpellBody;
-/* Body of the chasing star update_leblind_spell spawns: its phase and a counter (the spawn
- * distance, then the updates counted in each phase), the steps left while it flies without a target, the
- * spell variant and direction it was spawned with, its sprite command template, the caster and its target,
- * the spell state it reports its end to, the target's and the caster's tiles, and its velocity. */
+/* Body of the chasing star update_leblind_spell spawns: its phase and a counter (at the spawn the travel
+ * steps (twice the tile gap to the target, 32 without one), later the updates counted in a phase), the steps left while
+ * it flies without a target, the spell variant and direction it was spawned with, its sprite command template, the
+ * caster and its target, the spell state it reports its end to, the target's and the caster's tiles, and its velocity. */
 typedef struct ChasingStarMotionBody {
     s16 phase;
     s16 counter;
@@ -104,10 +106,8 @@ void create_jittered_terrain_seeking_point(ObjectNodeHeader *source, s16 field_3
 void move_and_grow_timed_sprite(GrowingTimedSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void tick_route_effect_countdown(ChasingStarEffectBody *body);
 void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);
-void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition *pos, SpriteFrameState *gfx);
+void update_chasing_star_and_try_confusion(ChasingStarMotionBody *star_body, ObjectPosition *pos, SpriteFrameState *gfx);
 void update_leblind_spell(ChasingStarSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite);
-ObjectNodeHeader *allocate_list_node(s32, ObjectNodeHeader **);
-#include "engine/node/registration.h"
 extern const SpriteDirectionSteps sprite_route_direction_offsets;
 extern s16 linked_point_effect_updated[5];
 #include "engine/graphics.h"

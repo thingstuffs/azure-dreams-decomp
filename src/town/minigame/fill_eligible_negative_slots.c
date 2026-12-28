@@ -4,7 +4,7 @@
 #include "town/minigame/entry_state.h"
 
 /* Fill negative slots when eligibility is at least four, then clear a duplicate second slot. */
-void fill_eligible_negative_slots(KeimaState *record, MinigameProgressPair16 *progress, s16 new_value)
+void record_race_track_finisher_after_four_laps(KeimaState *record, MinigameProgressPair16 *progress, s16 new_value)
 {
     s32 slot_index;
 

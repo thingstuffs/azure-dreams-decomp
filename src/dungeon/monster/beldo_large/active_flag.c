@@ -30,7 +30,7 @@ static __inline__ u16 active_flag(u32 flags)
 }
 
 /* Create and initialize a dungeon object and store it as the active object. */
-void create_scripted_encounter_object(void) {
+void create_scripted_kewne_actor(void) {
     s32 masked_flags;
     s32 cell_x;
     s32 cell_y;
@@ -47,8 +47,8 @@ void create_scripted_encounter_object(void) {
         u8 *facing_frames;
 
         st = NODE_BODY(object);
-        object->update_callback = &advance_linked_actor_motion_script;
-        st->species = MONSTER_KEWNE;
+        object->update_callback = &advance_kewne_scene_and_town_return;
+        st->creature.species = MONSTER_KEWNE;
         register_node(object, project_sprite_chain);
         object_attrs = object->position;
         object_attrs->z.w.i =
@@ -57,16 +57,16 @@ void create_scripted_encounter_object(void) {
         origin_x = reference_tile_object.tile_x;
         sprite->tile_x = origin_x - 1;
         origin_y = reference_tile_object.tile_y;
-        sprite->frameTable = beldo_large_frame_set_8;
+        sprite->frameTable = beldo_slow_bob_direction_frames;
         sprite->tile_y = origin_y + 7;
         initialize_actor_sprite_and_animation(object, object_attrs, sprite, 0);
-        st->facing = 3 * ANGLE_QUARTER_TURN;
+        st->creature.facing = 3 * ANGLE_QUARTER_TURN;
         facing_frames = sprite->frameTable;
         select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(3 * ANGLE_QUARTER_TURN)], 0);
         sprite->scale_x = sprite->scale_y = ONE;
-        st->flags1C |= ACTOR_HOVERING;
+        st->creature.state_flags |= ACTOR_HOVERING;
         st->action_work.height = 0;
-        masked_flags = active_flag(st->flags1C);
+        masked_flags = active_flag(st->creature.state_flags);
         st->height_offset.parts.high = HOVER_HEIGHT;
         cell_x = sprite->tile_x;
         cell_y = sprite->tile_y;

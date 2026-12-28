@@ -9,7 +9,7 @@ typedef struct FamiliarDeploymentOverlayBody {
     SpriteFrameState *owner_sprite;
     s16 mode;
     s16 ticks_left;
-    s16 animation_index;
+    s16 overlay_variant;
 } FamiliarDeploymentOverlayBody;
 
 struct ObjectPosition;

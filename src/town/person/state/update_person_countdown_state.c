@@ -11,7 +11,7 @@ void update_person_countdown_state(TownObjectRecord *object) {
     }
     object->timer--;
     if (object->timer < 0) {
-        object->state_callback = update_timed_state_transition;
+        object->state_callback = turn_kewne_follower_back_by_quarters;
         object->timer = 10;
     }
 }

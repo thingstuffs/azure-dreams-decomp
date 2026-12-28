@@ -20,7 +20,7 @@ void update_timed_rectangle_effect(OrbChildEffect *effect, ObjectPosition *unuse
     s16 frame;
 
     clip.rect = timed_rectangle_effect_rect_init;
-    rectangle_effect_updated = 1;
+    pulsing_orb_part_updated = 1;
     switch (effect->state) {
     case 0:
         effect->state++;

@@ -11,19 +11,19 @@
 #include "shared/actor_status_flags.h"
 
 /* Selects a response state or updates the sprite's directional animation. */
-void update_actor_action_transition(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
+void update_u_boat_parent_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
 {
-    if (update_actor_transform_from_parent(body, position, sprite, entity) != 0) {
+    if (update_carried_actor(body, position, sprite, entity) != 0) {
         if (check_actor_floor_trap(sprite, entity) > 0) {
             body->action_callback.handler = update_actor_turn_and_action;
             return;
         }
-    } else if (sprite->frameTable == uboat_action_frames &&
-               !(entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP))) {
+    } else if (sprite->frameTable == uboat_sleep_direction_frames &&
+               !(entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_ASLEEP))) {
         u8 *direction_frames;
 
         direction_frames = uboat_default_frames;
-        SELECT_VIEW_FRAMES(sprite, direction_frames, entity->facing);
+        SELECT_VIEW_FRAMES(sprite, direction_frames, entity->creature.facing);
         if (body->tail.scratch.u_boat.state == 0) {
             create_owner_linked_directional_object(body, position, sprite);
         }

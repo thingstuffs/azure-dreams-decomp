@@ -11,7 +11,6 @@ struct TownObjectRecord;
 
 extern s32 player_target_position[];
 
-/* Functions defined in this file. */
 void move_player_toward_target(TownPlayerRecord *player, struct ObjectPosition *motion);
 void approach_player_target_position(TownPlayerRecord *player, struct ObjectPosition *motion);
 

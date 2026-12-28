@@ -3,9 +3,9 @@
 #include "town/menu/randomized_effect_motion_g00570.h"
 #include "town/menu/state_callbacks_api.h"
 /* Node update callback: hands the body, position and sprite the active-node pass supplies to the
- * handler in the body's first word (initialize_randomized_motion_vector, which then installs
+ * handler in the body's first word (initialize_scattered_effect_sprite, which then installs
  * advance_motion_and_reset_appearance; both take all three). */
-void dispatch_menu_state_callback(RandomizedEffectMotionBody *body, ObjectPosition *position, SpriteFrameState *sprite)
+void invoke_motion_burst_callback(RandomizedEffectMotionBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
     body->callback(body, position, sprite);
 }

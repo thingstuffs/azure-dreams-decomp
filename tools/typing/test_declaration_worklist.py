@@ -283,3 +283,7 @@ class WorklistTest(unittest.TestCase):
         self.assertEqual(status, 'plan')
         self.assertEqual(changed[source], '#include "town/data.h"\n' + use)
         self.assertIn(decl, changed[home])
+
+
+if __name__ == '__main__':
+    unittest.main()

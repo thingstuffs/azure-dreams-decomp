@@ -3,8 +3,9 @@
 #include "engine/menu.h"
 #include "slus.h"
 
-/* Decays six counters, switches callbacks when the last reaches zero, and updates the object. */
-void decay_gauge_counters(MenuSelectionBody *menu, struct ObjectPosition *position, MenuDisplayNode *gauge)
+/* Turns six menu rows back to no rotation about Y step by step and hands the menu to its input routine once the last
+ * one gets there. Input is served meanwhile too. */
+void settle_selection_menu_row_rotations(MenuSelectionBody *menu, struct ObjectPosition *position, MenuDisplayNode *gauge)
 {
     s32 elem_index;
     for (elem_index = SELECTION_FIRST_ENTRY; elem_index < SELECTION_FIRST_ENTRY + 6; elem_index++) {

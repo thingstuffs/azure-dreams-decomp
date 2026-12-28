@@ -10,8 +10,9 @@
 #include "town/person.h"
 #include "town/system.h"
 
-/* Create an object with a signed position, selected palette, and supplied settings. */
-void create_paletted_position_object(s32 signed_position, s32 palette_index, KeimaState *settings, s32 scale_enabled)
+/* Creates a race result sprite at X = the magnitude of signed_position, turned the other way for a negative value;
+ * palette_index picks its source. */
+void create_keima_result_sprite(s32 signed_position, s32 palette_index, KeimaState *settings, s32 scale_enabled)
 {
     Palette palette = race_track_result_sprite_sources;
     s32 angle;

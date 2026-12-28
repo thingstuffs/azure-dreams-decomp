@@ -9,10 +9,10 @@
 
 struct SpriteFrameState;
 
-/* Initializes state and configures the target using an angle-indexed table entry. */
-void start_baloon_facing_pose(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Starts Baloon's hop to a tile with the takeoff frames for its facing. */
+void begin_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
     body->action_phase = 0;
-    SELECT_VIEW_FRAMES(sprite, baloon_hop_start_direction_frames, actor->facing);
+    SELECT_VIEW_FRAMES(sprite, baloon_hop_start_direction_frames, actor->creature.facing);
     body->tail.scratch.baloon.timer = 0;
 }

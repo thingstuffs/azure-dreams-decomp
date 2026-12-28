@@ -18,8 +18,8 @@ void release_card_screen_parts(ObjectNodeHeader *node) {
 
     body = NODE_BODY(node);
     if (node != NULL) {
-        card_dev_flag_object_dirty(body->background);
-        card_dev_refresh_options_object(body->options);
+        card_dev_mark_node_for_removal(body->background);
+        card_dev_destroy_command_panel(body->options);
         card_dev_refresh_info_object(body->information);
         for (component_count = 0; component_count < 5; component_count++) {
             card_dev_refresh_slot_window(body->windows[component_count]);

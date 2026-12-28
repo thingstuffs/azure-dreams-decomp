@@ -7,7 +7,7 @@
 
 /* mascot_anime_chg: set the mascot animation from the indexed script value. */
 void mascot_anime_chg(s32 value_index) {
-    TownObjectRecord *mascot = NODE_BODY(object_index_slots[2].object);
+    TownObjectRecord *mascot = NODE_BODY(object_index_slots[2].node);
 
     mascot->handler = town_slot_2_state_handlers[value_index + 1];
 }

@@ -14,8 +14,8 @@ s32 card_poll_selected_operation_state(void)
         switch (state) {
         case CARD_OPERATION_INFO:
             card_boot_drain_hardware_events();
-            if (func_80069C38(card_selected_channel_alias[0]) != 0) {
-                if ((func_80069C18(card_selected_channel_alias[0] != 0) & 4) != 0) {
+            if (_card_clear(card_selected_channel_alias[0]) != 0) {
+                if ((_card_status(card_selected_channel_alias[0] != 0) & 4) != 0) {
                     card_event_backend_mode[0] = state;
                     card_operation_state[0]++;
                     break;

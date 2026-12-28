@@ -43,38 +43,38 @@ ActorRecord *spawn_death(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
     if (obj != 0) {
         work = NODE_BODY(obj);
         obj->update_callback = update_death_motion_and_facing;
-        work->species = MONSTER_DEATH;
+        work->creature.species = MONSTER_DEATH;
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
         part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
-        kind = flags & 3;
+        kind = flags & MONSTER_SPAWN_SIDE_MASK;
         part_b->tile_y = saved_tile_y;
         actor = work;
         part_b->frameTable = death_direction_frames;
         part_b->tile_x = saved_tile_x;
 
-        if (kind == 1) {
-            left = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            right = work->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-            work->flags14 = left;
-            work->flags1C = right;
-        } else if (kind >= 2) {
-            work->flags14 |= ACTOR_CLASS_ENABLED;
-            work->flags1C |= ACTOR_PLAYER_SIDE;
-        } else if ((flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
+        if (kind == MONSTER_SPAWN_FAMILIAR) {
+            left = work->creature.property_flags | (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            right = work->creature.state_flags | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            work->creature.property_flags = left;
+            work->creature.state_flags = right;
+        } else if (kind >= MONSTER_SPAWN_HELPER) {
+            work->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
+            work->creature.state_flags |= ACTOR_PLAYER_SIDE;
+        } else if ((flags & ~MONSTER_SPAWN_SIDE_MASK) == 0 && !(work->creature.property_flags & ACTOR_RESIST_SLEEP)) {
             if (generate_random_value() & 1) {
                 set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                               NEW_MONSTER_SLEEP_TIME());
-                part_b->frameTable = death_frame_set_2;
+                part_b->frameTable = death_sleep_direction_frames;
             }
         }
         initialize_actor_sprite_and_animation(((obj)), part_a, part_b, flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
         actor->action_callback.handler = &dispatch_death_actions;
-        work->flags1C |= ACTOR_HOVERING;
+        work->creature.state_flags |= ACTOR_HOVERING;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

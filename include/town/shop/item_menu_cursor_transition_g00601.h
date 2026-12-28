@@ -13,8 +13,8 @@ enum {
     ITEM_ROW_CURSOR = 1,
     ITEM_ROW_LEFT = 2,
     ITEM_ROW_MIDDLE = 8,
-    ITEM_ROW_TEXT = 14,
-    ITEM_ROW_RIGHT = 20
+    ITEM_ROW_PANEL = 14,
+    ITEM_ROW_TEXT = 20
 };
 
 typedef struct ItemMenuTransition {
@@ -34,7 +34,6 @@ typedef struct ItemMenuTransition {
 } ItemMenuTransition;
 
 void style_item_menu_entry_records(ItemMenuTransition *collection);
-/* Selection-delay entry address used by the display callback installer. */
 
 struct ObjectNodeHeader;
 

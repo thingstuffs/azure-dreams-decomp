@@ -2,13 +2,14 @@
 #include "town/devkit.h"
 #include "town/scene/hooks.h"
 
-/* Devkit flag page 2: pass the value through when idle, else mark dirty and rescan. */
-s32 update_flag_page_2_value(s32 carry_value)
+/* Devkit flag page 2: if its check passes, clear its flag and run a page 2 callback; else set the flag and return the
+ * passed value. */
+s32 dispatch_page_two_if_test_passes(s32 carry_value)
 {
     DevkitPageState *page_state;
     s32 result;
 
-    if (check_devkit_secondary_condition(2) == 0) {
+    if (test_page_flag_with_targets_clear(2) == 0) {
         set_devkit_flag_for_index(2);
         result = carry_value;
     }

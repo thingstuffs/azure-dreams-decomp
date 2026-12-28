@@ -13,3 +13,16 @@ s16 read_terminal_tagged_entry_value(SpritePartTexture *entries) {
     entry_index = count_tagged_records(entries);
     return entries[entry_index - 1].offset_x + 0x80;
 }
+
+/* Count the display commands of a list through the first one whose flags have bit 0x80 set (the end of the list). */
+int count_tagged_records(SpritePartTexture *commands) {
+    int count = 0;
+    u8 flags;
+
+    do {
+        count++;
+        flags = commands++->flags;
+    } while (!(flags & SPRITE_PART_LAST));
+
+    return count;
+}

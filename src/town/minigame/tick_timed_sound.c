@@ -4,7 +4,7 @@
 #include "slus.h"
 #include "town/minigame.h"
 
-/* Starts a timed state and sets completion flags when its countdown expires. */
+/* Sends sound command 0x603, then, when the timer runs out, sends 0x1603 and marks the object for removal. */
 void tick_timed_sound(TimedSoundObject *object)
 {
     s16 state;

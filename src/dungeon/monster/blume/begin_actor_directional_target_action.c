@@ -24,10 +24,10 @@ struct SpriteFrameState;
 #include "dungeon/effect/camera_follow.h"
 
 /* Starts an actor action and selects its directional sprite and adjacent target. */
-void begin_actor_directional_target_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_blume_brainwash(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 direction;
 
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(actor) == 0) {
@@ -36,16 +36,16 @@ void begin_actor_directional_target_action(ActorRecord *body, ObjectPosition *po
             body->action_phase = 0;
             sprite->frameTable = blume_target_action_direction_frames;
             select_sprite_entry(sprite,
-                          *(blume_target_action_direction_frames + VIEW_DIRECTION(actor->facing)),
+                          *(blume_target_action_direction_frames + VIEW_DIRECTION(actor->creature.facing)),
                           0);
             advance_status_timers(actor);
-            actor->pending_turn_updates--;
-            direction = FACING_DIRECTION(actor->facing);
-            actor->target =
+            actor->creature.pending_turn_updates--;
+            direction = FACING_DIRECTION(actor->creature.facing);
+            actor->creature.target =
                 find_eligible_actor_at_tile_and_height(actor,
                               (sprite->tile_x + (u16)dir_step_x[direction]) & 0xFFFF,
                               (sprite->tile_y + (u16)dir_step_y[direction]) & 0xFFFF,
-                              actor->ground_height);
+                              actor->creature.ground_height);
         }
     }
 }

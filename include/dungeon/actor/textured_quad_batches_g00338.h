@@ -24,7 +24,7 @@ typedef struct QuadBatchScratch {
     s32 depth_cue; /* RotTransPers4 depth-cue output */
     s32 gte_flag; /* RotTransPers4 GTE flag output */
     u8 pad_98[0x20];
-    SpriteScratchScreenPoint screen_origin;
+    SpriteLinkedCorner screen_origin;
     u8 pad_BC[0x4];
     /* UNION: the batch callback stores the depth in the word; transform_linked_quad_batches turns it into the address
      * of the ordering table entry of that depth, and the packet routines take it as that pointer. */
@@ -41,7 +41,7 @@ typedef struct QuadBatchScratch {
 /* Actor status panels, floating number widgets and sine pulses register this
  * drawer. Each body starts with parallel command and tint lists. */
 typedef struct QuadBatch {
-    struct DisplayCommand **commands;
+    union CommandSlot **commands;
     SpriteColor *tints;
     u16 projection_mode;
 } QuadBatch;
@@ -53,10 +53,9 @@ void copy_position_with_z_offset(ObjectPosition *position, SpriteFrameState *spr
 
 struct POLY_FT4;
 
-/* Functions defined in this file. */
 #include "dungeon/actor.h"
 #include "sdk/libgpu_packets.h"
-void *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *sprite,
-                           struct DisplayCommand **command_cursor, struct POLY_FT4 *packet);
+struct POLY_FT4 *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *sprite,
+                           union CommandSlot **command_cursor, struct POLY_FT4 *packet);
 
 #endif

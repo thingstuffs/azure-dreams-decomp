@@ -27,7 +27,7 @@ struct ShopWindowWidgets;
 
 
 /* Functions and data declared for other files. */
-s32 is_map_state_in_special_range(void);
+s32 is_in_monster_hut_map(void);
 
 struct ObjectNodeHeader;
 struct ObjectNodeHeader *create_item_menu_object(struct ObjectNodeHeader **list_head);
@@ -36,17 +36,17 @@ s32 count_free_item_slots(void);
 
 #include "shared/entity.h"
 void advance_five_step_fixed_point_ramp(ItemMenuObject *menu);
-void *build_encoded_display_sequence(s32 source, u8 *outputBuffer);
+void *format_ability_level_text(s32 source, u8 *outputBuffer);
 void collect_selected_record_values(DungeonItemEntry **output, ActorRecord *actor);
 void close_twin_shop(ObjectNodeHeader *shop);
 s32 count_town_items_at_fixed_table(void);
 void ease_rgb_to_neutral_gray(StorageMenuObject *object);
-void fill_display_slots(ActorRecord *actor, ItemMenuPart **output);
-s32 find_target_index_in_list(void);
+void fill_actor_ability_and_item_slots(ActorRecord *actor, ItemMenuPart **output);
+s32 get_monster_hut_size_index(void);
 DungeonItemEntry *find_unused_pool_slot(DungeonItemEntry **used_addrs, s32 pool_index, s32 slot_count);
 DungeonItemEntry *find_unused_default_pool_slot(void);
 s32 find_free_entry_index(const DungeonItemEntry *item, s32 entry_count);
-s32 get_mode_selected_value(void);
+s32 get_storage_capacity_by_home_rank(void);
 void handle_grid_menu_input(GridMenuObject *menu);
 void handle_twin_shop_input(GridMenuObject *menu);
 void refresh_selected_item_name_with_fallback(GridMenuObject *entry_table);
@@ -70,44 +70,44 @@ void update_current_shop_page(struct ShopWindow *list);
 
 struct FloatingNumberWidgetBody;
 void ease_value_and_remove_node(struct FloatingNumberWidgetBody *widget);
-void apply_linked_record_defaults(AlternateStorageOwner *record);
+void initialize_alternate_storage_cursors(AlternateStorageOwner *record);
 
 struct MotionVector;
 struct ObjectPosition;
 struct TownActor;
 struct TownObjectRecord;
 struct SpriteFrameState;
-void move_toward_view_reference(struct TownObjectRecord *actor, struct MovingCollider *collider, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
-void update_entity_until_countdown_ends(struct TownObjectRecord *object, struct MovingCollider *update_ctx, struct ObjectPosition *position, s32 finish_ctx);
+void move_item_to_player_and_try_pickup(struct TownObjectRecord *actor, struct MovingCollider *collider, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
+void collide_until_timeout_then_retarget(struct TownObjectRecord *object, struct MovingCollider *update_ctx, struct ObjectPosition *position, s32 finish_ctx);
 
 void advance_item_menu_object_animation(struct ItemMenuTransition *transition);
 u8 *clear_bytes(void *data, s32 length);
-void install_slot_record_with_extra_data(s32 entry_index, const struct DungeonItemEntry *item);
+void add_item_and_store_familiar_snapshot(s32 entry_index, const struct DungeonItemEntry *item);
 void format_and_display_entity_stats(struct ActorRecord *actor, ItemMenuPart **panels);
 void initialize_storage_cursor(struct StorageOwner *storage);
 void initialize_storage_display_links(struct ItemMenuDisplayLinks *links, union StorageDisplayBlock *primary, ItemMenuDisplayPosition *secondary);
 ItemMenuPart *link_shop_nodes_in_configured_order(struct ShopWindowWidgets *node_table);
 void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display);
-s32 set_shop_target_to_entry(s32 entryIndex);
-void set_storage_entry_text(ItemMenuPart *part, char *text, s32 style, s16 x, s32 y);
+s32 set_hut_slot_target(s32 entryIndex);
+void set_menu_part_text_at(ItemMenuPart *part, char *text, s32 style, s16 x, s32 y);
 struct ItemMenuInputObject;
-void store_shop_display_preset(struct ItemMenuInputObject *menu, s32 index);
+void set_item_move_source_and_destination(struct ItemMenuInputObject *menu, s32 index);
 void update_storage_display(struct StorageOwner *storage);
-void position_decimal_digits_node(ObjectNodeHeader *node);
-void set_alternate_menu_node_coordinates(ObjectNodeHeader *node);
+void position_alternate_storage_cursors_of_node(ObjectNodeHeader *node);
+void position_storage_menu_cursors(ObjectNodeHeader *node);
 
 struct ShopMenu;
 struct ItemMenuInputObject;
 void close_item_move_menu(struct ItemMenuInputObject *menu);
 void setup_shop_window(struct ShopWindow *window, ObjectNodeHeader *owner, s32 setup_value_2, s32 setup_value_3, s32 setup_value_4, s32 setup_value_5, DungeonItemEntry *items, s32 setup_value_7);
-s32 get_mode_value_or_default(s32 mode);
+s32 get_item_list_capacity(s32 mode);
 void close_shop(struct ShopMenu *shop);
 void fade_menu_side_indicators(struct ItemMenuObject *menu);
 
-void decrement_entry_and_notify_handlers(struct ItemMenuInputObject *menu);
+void clamp_selection_and_refresh_menus(struct ItemMenuInputObject *menu);
 s32 move_item_to_list(struct ItemMenuInputObject *menu);
 void apply_input_choice_value(StorageMenuObject *menu);
-void write_choice_template_value(StorageMenuObject *menu, s32 entry_index);
+void set_storage_choice_color(StorageMenuObject *menu, s32 entry_index);
 void fade_choice_slot_colors(StorageMenuObject *menu);
 void update_active_entry_and_notify_handlers(struct ItemMenuInputObject *menu, s32 cursor_step);
 
@@ -118,14 +118,14 @@ DungeonItemEntry *build_shop_goods_entries(DungeonItemEntry *entries);
 struct ObjectNodeHeader;
 extern struct ObjectNodeHeader *shop_scene_registration_handle;
 
-extern DungeonItemEntry shop_scene_entry_bytes[];
+extern DungeonItemEntry shop_scene_goods_entries[];
 
 struct ObjectNodeHeader *open_shop_with_goods_entries(void);
 
 extern char player_name_title_separator[];
 extern const char *shop_confirm_limit_reject_script;
 extern const char *shop_confirm_locked_item_script;
-extern void *shop_selected_slot_end_colors[];
+extern void *shop_selected_slot_handlers[];
 extern unsigned char storage_item_chain_indices[16];
 extern u8 storage_owner_chain_indices[];
 
@@ -133,13 +133,12 @@ extern u8 town_money_display_gold_suffix_message[];
 extern char town_monster_tamer_title_label_message[];
 extern DungeonItemEntry *item_pool_base_pointers[];
 
-s32 check_entry_limit_or_combined_value(GridMenuObject *grid);
-void forward_source_data_to_component(StorageOwner *storage);
-void build_display_entry_string(struct ActorRecord *actor, ItemMenuPart **parts);
+s32 has_room_for_shop_item(GridMenuObject *grid);
+void fill_storage_page_slots(StorageOwner *storage);
+void show_player_name_title_and_status(struct ActorRecord *actor, ItemMenuPart **parts);
 void update_storage_page_indicators(StorageOwner *control);
 void forward_record_fields_to_page_loader(ItemMenuPart **outputs, StorageOwner *storage);
 
-/* Functions defined in this file. */
 char *format_gauge_text(char *text, ActorRecord *actor);
 
 void spawn_queued_item_object(struct ObjectPosition *position);

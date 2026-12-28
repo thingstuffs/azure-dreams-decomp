@@ -31,7 +31,7 @@ typedef struct LaunchedEffectBody {
     s16 x;
     s16 y;
     s16 z;
-    u8 status;
+    u8 spawn_kind;
     u8 pad1D[0x7B];
 } LaunchedEffectBody;
 
@@ -41,7 +41,8 @@ typedef struct RandomRotationSpriteEffectBody {
     s16 ticks;
     s16 lifetime;
 } RandomRotationSpriteEffectBody;
-/* Owner link and child counter for the randomized grayscale emitter. */
+/* Body of the gray sprite the counted sprite spawns: the owner it reports each update to and its own count of
+ * updates. */
 typedef struct RandomizedGrayscaleEffectBody {
     LaunchedEffectBody *owner;
     u16 ticks;
@@ -64,11 +65,11 @@ extern u8 sprite_effect_with_data_sprite_sources[];
 extern void func_80042640(void *, s32);
 void spin_and_expire_particle(RandomRotationSpriteEffectBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void *create_random_rotation_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *origin, s16 initial_value);
-void update_randomized_grayscale_effect(RandomizedGrayscaleEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void animate_tilted_launched_sprite(RandomizedGrayscaleEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void *create_tilted_launched_sprite(LaunchedEffectBody *owner, ObjectPosition *source_motion);
-void update_counted_sprite_effect(CountedSpriteEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
-void *create_counted_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *source_motion);
+void update_derock_arrival_sprite(CountedSpriteEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+void *create_derock_arrival_sprite(LaunchedEffectBody *owner, ObjectPosition *source_motion);
 void animate_sprite_once_counting_owner_ticks(SpriteEffectWithDataBody *object_ref, ObjectPosition *unused_position, SpriteFrameState *sprite);
-ObjectNodeHeader *create_sprite_effect_with_data(LaunchedEffectBody *owner, ObjectPosition *source_motion);
+ObjectNodeHeader *create_ice_wall_spell_sprite(LaunchedEffectBody *owner, ObjectPosition *source_motion);
 void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *motion, SpriteFrameState *part);
 #endif

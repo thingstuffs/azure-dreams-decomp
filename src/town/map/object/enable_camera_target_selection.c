@@ -5,7 +5,7 @@
 
 /* Switch to the target selector when the script controller is active. */
 void enable_camera_target_selection(TownCameraState *camera) {
-    if (service_script_controller() != 0) {
+    if (is_runtime_script_or_map_change_pending() != 0) {
         camera->select_target = select_camera_target;
     }
 }

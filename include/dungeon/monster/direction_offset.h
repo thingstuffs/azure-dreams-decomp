@@ -9,7 +9,8 @@ typedef struct EffectDirectionOffsets {
     SignedPair16 entries[8];
 } EffectDirectionOffsets;
 
-/* Unaligned copies in the Ghosh and Noise effects. */
+/* Direction offsets as a packed type, so that a copy is read unaligned; used by Ghosh and Beldo effects and by
+ * move_actor_beside_player. */
 typedef struct {
     SignedPair16 pair[8];
 } __attribute__((packed)) PackedDirectionOffsets;

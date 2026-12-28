@@ -29,8 +29,6 @@ extern ActorActionHandler tyrant_callbacks[];
 void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_dungeon_actor_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-/* Linked copies of update_tyrant_actor. */
-
 /* update_dungeon_actor_behavior at 0x80158F68. */
 void update_a_dungeon_actor_s_behavior_facing_animation_state(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 

@@ -11,6 +11,7 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 #include "town/data.h"
+#include "shared/dungeon_item_entries.h"
 
 /* Chooses building 9 for the carpenter, asks the town service for its price and keeps the price. */
 s32 select_carpenter_building_and_query_price(void) {
@@ -21,16 +22,16 @@ s32 select_carpenter_building_and_query_price(void) {
     context = town_scene_root;
     callback_table = context->services;
     carpenter_selected_building_id = TOWN_BUILDING_ARCADE;
-    return scene_command_result = callback_table->get_item_buy_money(&callback_args);
+    return carpenter_selected_building_price = callback_table->get_item_buy_money(&callback_args);
 }
 
-/* Submit the global value and command 0x17, and save the callback result. */
-s32 request_handler_command_17(void) {
-    s8 command_args[2];
+/* Ask the price of the building chosen at the carpenter, save it in carpenter_selected_building_price and return it. */
+s32 get_selected_building_price(void) {
+    DungeonItemEntry building;
     void *state_word = &carpenter_selected_building_id;
     u8 *state_byte = state_word;
 
-    command_args[1] = ITEM_KIND_BUILDING;
-    command_args[0] = *state_byte;
-    return scene_command_result = town_scene_root->services->get_item_buy_money(command_args);
+    building.kind = ITEM_KIND_BUILDING;
+    building.subtype = *state_byte;
+    return carpenter_selected_building_price = town_scene_root->services->get_item_buy_money(&building);
 }

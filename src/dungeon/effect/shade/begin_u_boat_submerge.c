@@ -15,11 +15,11 @@ struct ActorRecord;
 /* Starts U-Boat's dive once the action slot is free: gives up its tile, ends the hovering and any poison, and
  * counts one turn down. */
 void begin_u_boat_submerge(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && try_claim_dungeon_action_slot(actor) == 0 &&
         try_claim_dungeon_action_slot(actor) == 0) {
         if (set_or_clear_actor_status_slot(actor, STATUS_NO_TILE_OCCUPANCY, 0) < 0) {
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
         }
         body->action_callback.handler = 0;
@@ -29,10 +29,10 @@ void begin_u_boat_submerge(ActorRecord *body, ObjectPosition *unused_position, S
         body->tail.scratch.u_boat.phase = 0;
         body->tail.scratch.u_boat.step = 0;
         body->tail.scratch.u_boat.substep = 0;
-        actor->flags1C &= ~ACTOR_HOVERING;
+        actor->creature.state_flags &= ~ACTOR_HOVERING;
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        clear_slots_of_type(actor, STATUS_POISON);
+        end_actor_status_effects(actor, STATUS_POISON);
         advance_status_timers(actor);
-        actor->pending_turn_updates -= 1;
+        actor->creature.pending_turn_updates -= 1;
     }
 }

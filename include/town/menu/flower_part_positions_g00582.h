@@ -15,7 +15,6 @@ struct IntVector3;
 
 #include "engine/node.h"
 
-/* Functions defined in this file. */
 void present_flower_set(s32 initial_value);
 struct TownObjectRecord;
 void update_linked_part_position(struct TownObjectRecord *part, ObjectPosition *position, SpriteFrameState *unused_sprite);

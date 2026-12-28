@@ -7,7 +7,8 @@
 #include "town/minigame.h"
 #include "engine/node/registration.h"
 
-/* Creates object 0x136 with the supplied initial state and Y position. */
+/* Creates a tako projectile with a copy of the given data at the given y, at a fixed x and height, its sprite
+ * hidden. */
 void create_tako_projectile(TakoProjectileBody *init_data, s32 pos_y, s32 unused_effect_arg)
 {
     ObjectNodeHeader *obj;
@@ -19,7 +20,7 @@ void create_tako_projectile(TakoProjectileBody *init_data, s32 pos_y, s32 unused
     if (obj != 0) {
         projectile = NODE_BODY(obj);
         *projectile = *init_data;
-        obj->update_callback = update_object_movement_proximity_reactions;
+        obj->update_callback = update_tako_shot;
         register_node(obj, project_sprite_chain);
 
         data = obj->position;

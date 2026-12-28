@@ -6,7 +6,7 @@
 
 
 /* Returns 0x18 for lookup codes in three special ranges, or 0x60 otherwise. */
-s32 get_map_cell_step_size(ObjectPosition *coordinates) {
+s32 get_map_cell_height_offset(ObjectPosition *coordinates) {
     s32 lookupCode;
 
     lookupCode = read_map_cell_at_world_position(coordinates->x.w.i, coordinates->y.w.i) & 0xFFFF;

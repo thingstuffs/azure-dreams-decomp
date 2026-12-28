@@ -8,8 +8,9 @@
 #include "town/data.h"
 
 
-/* Selects a byte array based on the current state and condition checks. */
-u8 *select_town_response_data(void) {
+/* Returns the Ftt_pad89 override if set; else, when responses are enabled, one by whether Chappie is held, or the
+ * event buffer. */
+u8 *select_town_response_by_pad89_and_chappie(void) {
     if (get_script_flag_mask(Ftt_pad89) != 0) {
         return town_response_pad89_override;
     }

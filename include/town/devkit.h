@@ -12,7 +12,7 @@ extern DevkitServiceTable *devkit_kind_callback_owner[4];
 /* The state behind devkit_flag_state owns the bitmap and the adjacent input and stage
  * flags. Input handlers update bit 30 at +0x30, page handlers set bits at +0x34. */
 typedef struct DevkitFlagState {
-    s32 words[12];
+    s32 flag_words[12];
     s32 input_flags;
     u32 stage_flags;
 } DevkitFlagState;
@@ -21,11 +21,11 @@ extern DevkitFlagState *devkit_flag_state;
 
 struct ObjectNodeHeader;
 typedef struct OvWork {
-    s32 unk_00;
+    s32 image_base;
     s32 *flag_words; /* the bitmap of the indexed flags */
     s32 kind;
     TownSceneListOwner *list_owner;
-    u32 packed_index_offset; /* shift_index_and_add_offset_b adds it */
+    u32 packed_index_offset; /* scale_index_and_add_offset adds it to the scene resource number times 8 */
     s32 *row_key_lookup; /* the final key of each row key index */
     void *services; /* +0x18, the trace slots differ between images */
     u8 pad_1C[0x18];
@@ -59,7 +59,7 @@ typedef struct DevkitOverlayPage {
     /* 0x000 */ u8 prefix[0x9D4];
     /* 0x9D4 */ s32 setup_result;
     /* 0x9D8 */ s32 setup_argument;
-    /* 0x9DC */ u16 flag_pairs[7][2]; /* pairs 1 through 6 are dispatched */
+    /* 0x9DC */ u16 flag_pairs[7][2];
     /* 0x9F8 */ u8 pad_9F8[0x10];
     /* 0xA08 */ s32 table_words[0x4C]; /* the grid reads every other word */
     /* 0xB38 */ u8 pad_B38[8];
@@ -98,7 +98,7 @@ s32 advance_devkit_entry_step_152(s32 index);
 s32 advance_devkit_entry_step_278(s32 index);
 
 /* handle_devkit_page_2_clear.c */
-s32 handle_devkit_page_2_clear(s32 value);
+s32 set_stage_bit_five_and_dispatch_page_two(s32 value);
 
 /* propagate_devkit_page_flag_pair.c */
 void propagate_devkit_page_flag_pair(s32 index);
@@ -129,7 +129,7 @@ s32 call_helper_with_fixed_id_5(void);
 s32 call_helper_with_fixed_id_6(void);
 
 /* check_devkit_secondary_condition.c */
-s32 check_devkit_secondary_condition(s32 value_index);
+s32 test_page_flag_with_targets_clear(s32 value_index);
 
 /* clear_stored_id_bits.c */
 void clear_stored_id_bits(void);
@@ -153,13 +153,13 @@ void dev_copy_overlay_work_and_trace_47(OvWork *p);
 s32 dev_dispatch_flag_test_and_get_result_alt(void);
 
 /* get_selected_flag_state.c */
-s32 get_selected_flag_state(s32 unused_selection);
+s32 get_devkit_guard_flag_pair_state(s32 unused_selection);
 
 /* update_combined_flag.c */
 void update_combined_flag(void);
 
 /* print_scene_sequence_number_sno.c */
-void print_scene_sequence_number_sno(s32 kind);
+void print_selection_trace(s32 kind);
 
 /* dev_report_kind_mode_sno.c */
 void dev_report_kind_mode_sno(s32 kind);
@@ -172,7 +172,7 @@ s32 dispatch_by_leading_id_flags(void);
 s32 dispatch_devkit_callback_by_run_length(void);
 
 /* dispatch_first_rejected_entry.c */
-s32 dispatch_first_rejected_entry(void);
+s32 dispatch_first_clear_flag_row(void);
 
 /* entry_pass_indexed_table.c */
 s32 set_stage_flag_one_if_ready(s32 fallback_result);
@@ -189,20 +189,20 @@ void clear_six_flag_pairs(void);
 
 
 /* grid_resolve_indexed_records.c */
-void grid_resolve_indexed_records(s32 list_index);
+void bind_scene_rows_by_index_and_remap_ids(s32 list_index, s32 unused_setup_argument);
 
 /* set_flag_152_if_entry_bit_0.c */
 void set_flag_152_if_entry_bit_0(s32 row, s32 column);
 
 
 /* run_indexed_operation_and_get_value.c */
-s32 run_indexed_operation_and_get_value(s32 table_index, s32 call_input, s32 call_param, s32 call_extra);
+s32 propagate_shop_flag_pair_and_get_dispatch_value(s32 table_index);
 
 /* run_indexed_operation_plus_base.c */
-s32 run_indexed_operation_plus_base(s32 table_index, s32 call_input, s32 call_param);
+s32 propagate_shop_flag_pair_and_get_based_offset(s32 table_index);
 
 /* handle_devkit_page_value.c */
-s32 handle_devkit_page_2_value(s32 carry_value);
+s32 set_stage_bit_four_and_dispatch_page_two(s32 carry_value);
 
 /* invoke_runtime_callback.c */
 s32 invoke_runtime_callback(void);
@@ -225,9 +225,6 @@ void clear_devkit_flag_for_index(s32 index);
 /* set_stage_flag_two_if_ready.c */
 s32 set_stage_flag_two_if_ready(s32 fallback_result);
 
-/* reinit_card_and_write_sector.c */
-void reinit_card_and_write_sector(s32 sector);
-
 /* start_card_dev_slot_screen_mode_one.c */
 void start_card_dev_slot_screen_mode_one(struct ObjectNodeHeader *request);
 
@@ -238,23 +235,23 @@ void start_card_dev_slot_screen_mode_zero(struct ObjectNodeHeader *request);
 void clear_table_flag_pair(void);
 
 /* read_selected_table_value.c */
-s32 read_selected_table_value(void);
+s32 propagate_flag_pair_and_get_cursor_entry_value(void);
 
 /* redraw_busy_entry_list.c */
-void redraw_busy_entry_list(s32 unused_list_length, s32 unused_row_value);
+void mark_devkit_list_busy_and_remap_callbacks(s32 unused_list_length, s32 unused_row_value);
 
 
 /* dispatch_scene_stage_at_count_two.c */
-s32 dispatch_scene_stage_at_count_two(s32 entry);
+s32 dispatch_page_one_from_stage_two(s32 entry);
 
-/* dispatch_scene_stage_if_counter_positive.c */
+/* refresh_status_when_gate_and_counter_pass.c */
 s32 dispatch_scene_stage_if_counter_positive(s32 fallback_result);
 
 /* dispatch_scene_stage_at_count_three.c */
-s32 dispatch_scene_stage_at_count_three(s32 entry);
+s32 dispatch_page_one_from_stage_three(s32 entry);
 
 /* mark_card_dev_object_handles_dirty.c */
-void mark_card_dev_object_handles_dirty(struct ObjectNodeHeader *node);
+void card_dev_remove_chooser_and_children(struct ObjectNodeHeader *node);
 
 /* set_flag_107_if_entry_bit_0.c */
 void set_flag_107_if_entry_bit_0(s32 group, s32 slot);
@@ -263,34 +260,23 @@ void set_flag_107_if_entry_bit_0(s32 group, s32 slot);
 s32 advance_devkit_entry_step_107(s32 id);
 
 /* setup_data_and_resolve_record_indices.c */
-void setup_data_and_resolve_record_indices(s32 unused_list_length, s32 unused_record_value);
+void bind_setup_scene_rows_and_remap_ids(s32 unused_list_length, s32 unused_record_value);
 
 /* reset_cursor_and_redraw_list.c */
-s32 reset_cursor_and_redraw_list(void);
+s32 reset_devkit_cursor_and_prepare_list(void);
 
 /* rounded_bit_index.c */
 void clear_six_devkit_bitmap_bits(void);
 
-/* stop_card_services.c */
-void stop_card_services(void);
-
-/* init_card_services.c */
-void init_card_services(s32 shared);
-
-/* start_card_services.c */
-void start_card_services(void);
 
 
 /* scale_stored_value_and_base.c */
-void scale_stored_value_and_base(void);
+void scale_index_and_add_offset(void);
 
-
-/* select_memory_task_exit.c */
 
 /* set_devkit_value_to_nine.c */
 void set_devkit_value_to_nine(void);
 
-/* set_global_object_field_f.c */
 #include "town/devkit/mode.h"
 
 /* set_overlay_kind_from_callback.c */
@@ -328,10 +314,10 @@ s32 get_third_script_for_mode(void);
 void clear_three_flag_pairs(void);
 
 /* shop_read_selected_row_value.c */
-s32 read_flag_row_report(void);
+s32 get_shop_row_entry_three_value_and_report(void);
 
 /* shop_run_open_sequence.c */
-s32 initialize_flag_selection(void);
+s32 select_flag_row_and_load_scene_data(void);
 
 /* test_flag_list_terminator.c */
 s32 test_flag_list_terminator(s32 list_index);
@@ -349,12 +335,12 @@ void trace_work_record_kinds(struct OvWork *p);
 void set_flag_278_if_entry_bit_0(s32 row, s32 column);
 
 /* update_flag_page_2_value.c */
-s32 update_flag_page_2_value(s32 carry_value);
+s32 dispatch_page_two_if_test_passes(s32 carry_value);
 
-/* update_flagged_selection_index.c */
+/* update_indexed_flag_and_selection.c */
 s32 update_flagged_selection_index(s32 initial_index);
 
-/* update_selection_mask_and_status.c */
+/* update_input_flag_and_selection.c */
 s32 update_selection_mask_and_status(s32 index);
 
 extern DevkitPageState *devkit_state_block_pointer;
@@ -363,7 +349,7 @@ extern u8 devkit_block_assert_filename[];
 extern s32 devkit_scene_resource_entry[];
 extern s32 devkit_stored_runtime_word;
 extern s32 devkit_special_value;
-/* The first slot is the list owner in the copied work record at +0x0C. */
+/* The rows that load_scene_data_block gives the list owner of devkit_scene_overlay_work in mode 2. */
 extern TownSpawnEntry devkit_block_override_scene_rows[];
 extern TownSpawnEntry *devkit_block_scene_row_tables[];
 extern s32 devkit_block_list_busy_flag;
@@ -374,7 +360,7 @@ extern s16 devkit_leading_flag_ids[];
 
 typedef struct ValueHolder {
     u8 pad[8];
-    s32 *value;
+    s32 *finished_stages;
 } ValueHolder;
 
 extern ValueHolder *devkit_stage_value_owner[3];

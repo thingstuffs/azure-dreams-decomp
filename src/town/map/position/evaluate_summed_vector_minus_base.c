@@ -6,7 +6,7 @@
 #include "town/scene/secondary_probe_samples_data.h"
 
 /* Queries a surface X bound at an indexed offset, subtracting that offset's X unless the result is 0x7FFF. */
-s16 evaluate_summed_vector_minus_base(IntVector3 *position,
+s16 find_smallest_surface_x_at_probe(IntVector3 *position,
                                         TownProbeSample *offsets,
                                         s32 offset_index)
 {

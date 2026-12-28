@@ -4,7 +4,7 @@
 #include "town/scene/flags.h"
 
 /* Clear the indexed flag unless its identifier is 1. */
-void clear_indexed_flag_unless_identifier(s32 flag_id) {
+void clear_event_flag_unless_flag_one(s32 flag_id) {
     s32 word_index;
     TownResourceContext *context;
 

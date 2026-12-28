@@ -22,7 +22,7 @@ s32 mark_qualifying_entries_in_mode_two(void)
             source_entry = &town_indexed_values[entry_index];
             dest_entry = &entries[entry_index];
             if (get_script_flag_mask(source_entry->flag) != 0) {
-                if (source_entry->condition != 0) {
+                if (source_entry->always_mark != 0) {
                     dest_entry->bitmap_bit = 0x400;
                     if (entry_index == 1) {
                         entries[8].bitmap_bit = 0x400;

@@ -560,7 +560,7 @@ def verify_slus_partition(row, cfile, include_root=None, regions=False, diff=Fal
             view = SlusView(Path(td) / "build", source=build_root or root / "build_slus")
             if view.partitions != partitions.load_plan(root / "config/slus_partitions.json") or view.modules != modules(root):
                 raise ValueError("partition build context differs from the current manifest")
-            sources = {p["source"] for p in parents} | {m["source"] for m in owners}
+            sources = {p["source"] for p in parents if not partitions.retired(p)} | {m["source"] for m in owners}
             sources.update(member["source"] for m in owners for member in m["members"])
             for source in sources:
                 if (view.dest / source).read_bytes() != source_path(source, root).read_bytes():

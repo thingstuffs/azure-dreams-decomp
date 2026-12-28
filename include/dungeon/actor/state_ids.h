@@ -31,7 +31,7 @@ enum ActorState {
 };
 
 /* ActorRecord.action_id in routines that the banks of several monsters share. The value is the first entry after those
- * of enum ActorState; the names of each monster for it are in the enum of that monster. */
+ * of enum ActorState; a monster with another action there names it in an enum of its own. */
 enum SharedMonsterState {
     MONSTER_STATE_REPLACEMENT = 0x17, /* replaced by another monster; Snowman has it at 0x18, in a routine of its own */
     MONSTER_STATE_SPECIAL_ACTION = 0x17, /* Saber and Snowman break what is on the tile ahead, Glacier makes ice there */
@@ -112,7 +112,7 @@ enum ActorHopPhase {
 };
 
 /* ActorRecord.action_phase of the hops of the player to the next tile: a normal, a low and a high one.
- * Before the take-off advance_timed_destination_motion waits for its ticks, the others wait for the end of the frames. */
+ * Before the take-off update_player_hop_to_tile waits for its ticks, the others wait for the end of the frames. */
 enum PlayerHopPhase {
     PLAYER_HOP_BEGIN = 0, /* wait, then take off with speed 0x100000 */
     PLAYER_HOP_MOVE = 1, /* glide to the tile centre */
@@ -125,9 +125,9 @@ enum PlayerHopPhase {
 
 /* ActorRecord.action_phase of the sleep of the player. */
 enum PlayerSleepPhase {
-    PLAYER_SLEEP_BEGIN = 0, /* wait for the end of the running frames (update_timed_actor_action does not wait) */
+    PLAYER_SLEEP_BEGIN = 0, /* wait for the end of the running frames (update_player_frog_sleep does not wait) */
     PLAYER_SLEEP_WAIT = 1, /* wait asleep, pass the turns */
-    PLAYER_SLEEP_WAKE = 2, /* get up, give control back (update_timed_actor_action does not wait for the frames) */
+    PLAYER_SLEEP_WAKE = 2, /* get up, give control back (update_player_frog_sleep does not wait for the frames) */
 };
 
 /* ActorRecord.action_phase of ACTOR_STATE_SPELL for the monsters that let the spell go only in the last phase. */
@@ -263,12 +263,7 @@ enum ActorWindUpSpellPhase {
     ACTOR_WIND_UP_SPELL_FINISH = 3, /* let the spell go; when it has ended, end the pose and give control back */
 };
 
-/* ActorRecord.action_id of the block; the values below 23 are in enum ActorState. */
-enum BlockState {
-    BLOCK_STATE_REPLACEMENT = 0x17, /* replaced by another monster */
-};
-
-/* Result of relink_entity_and_clear_high_flag and select_creature_action_and_target. */
+/* Result of choose_creature_action_unless_blocked and select_creature_action_and_target. */
 enum CreatureTurnChoice {
     TURN_CHOICE_BLOCKED = -1,
     TURN_CHOICE_WAIT = 0,

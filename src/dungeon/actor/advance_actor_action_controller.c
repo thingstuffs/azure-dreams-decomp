@@ -25,8 +25,9 @@
 #include "dungeon/actor/state_ids.h"
 
 
-/* Advances the actor action state and updates its directional animation. */
-void advance_actor_action_controller(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
+/* Runs a sleeping actor: it waits through its turns, may wake by chance near the player and returns to normal once
+ * the sleep ends. */
+void update_sleeping_actor(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 actor_flags;
 
@@ -39,7 +40,7 @@ void advance_actor_action_controller(ActorRecord *body, ObjectPosition *position
             direction_table = actor_action_frames;
             sprite->frameTable = direction_table;
             select_record_entry_and_value(sprite,
-                direction_table[VIEW_DIRECTION(actor->facing)],
+                direction_table[VIEW_DIRECTION(actor->creature.facing)],
                 0);
             system_base = &g_dungeon_status;
             system_base->activity_counts.parts.pending_action_count--;
@@ -51,16 +52,16 @@ void advance_actor_action_controller(ActorRecord *body, ObjectPosition *position
             return;
         }
 
-        if ((actor->hp_delta != 0) &&
-            (begin_ready_actor_directional_action(body, position, sprite, 0) != 0)) {
+        if ((actor->creature.hp_delta != 0) &&
+            (apply_healing_or_begin_recoil(body, position, sprite, 0) != 0)) {
             return;
         }
 
-        if (actor->mp == 0) {
+        if (actor->creature.mp == 0) {
             if (g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                 return;
             }
-            advance_actor_pending_action(body, position, sprite, actor);
+            begin_actor_out_of_mp(body, position, sprite, actor);
             return;
         }
 
@@ -68,25 +69,25 @@ void advance_actor_action_controller(ActorRecord *body, ObjectPosition *position
             return;
         }
 
-        actor_flags = actor->flags1C;
+        actor_flags = actor->creature.state_flags;
         if (actor_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
 
         if (actor_flags & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(body, position, sprite, actor);
+            begin_carried_actor_state(body, position, sprite, actor);
             finish_actor_parent_motion(body, position, sprite, actor);
             return;
         }
 
-        if (actor->pending_turn_updates == 0) {
+        if (actor->creature.pending_turn_updates == 0) {
             return;
         }
 
         if (has_pending_actor_or_turn_action(actor) != 0) {
-            if (check_entity_relation(actor,
-                    NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+            if (move_actor_after_in_turn_order(actor,
+                    NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
@@ -94,7 +95,7 @@ void advance_actor_action_controller(ActorRecord *body, ObjectPosition *position
         update_actor_status_and_mp(actor);
         on_actor_status_updated(actor);
 
-        if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
             SpriteFrameState *reference_sprite;
             s8 coordinate;
 
@@ -104,17 +105,17 @@ void advance_actor_action_controller(ActorRecord *body, ObjectPosition *position
                         (coordinate >= 0)) ||
                  (get_tile_chebyshev_distance(reference_sprite, sprite) < 2)) &&
                 ((generate_random_value() & 7) == 0)) {
-                clear_slots_of_type(actor, STATUS_SLEEP);
+                end_actor_status_effects(actor, STATUS_SLEEP);
             }
         }
 
-        if (get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
+        if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) == 0) {
             SpriteSourceEntry **direction_table;
 
             direction_table = actor_action_frames;
             sprite->frameTable = direction_table;
             select_record_entry_and_value(sprite,
-                direction_table[VIEW_DIRECTION(actor->facing)],
+                direction_table[VIEW_DIRECTION(actor->creature.facing)],
                 0);
         } else {
             return;
@@ -138,6 +139,6 @@ void advance_actor_action_controller(ActorRecord *body, ObjectPosition *position
         return;
     }
 
-    actor->flags1C &= ~ACTOR_ASLEEP;
-    body->action_callback.handler = update_actor_facing_animation;
+    actor->creature.state_flags &= ~ACTOR_ASLEEP;
+    body->action_callback.handler = update_idle_actor_turn;
 }

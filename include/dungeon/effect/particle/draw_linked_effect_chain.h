@@ -29,7 +29,7 @@ typedef struct RotatingDirectionalSpriteBody {
     s16 duration;
 } RotatingDirectionalSpriteBody;
 
-/* Fade and move the effect, marking it finished when its countdown expires. */
+/* A gray sprite that dims in step with the ticks it has left and is removed at 0. */
 typedef struct GrayFadeEffectBody {
     u8 pad_00[0x3A];
     u16 ticks_left;
@@ -43,8 +43,8 @@ typedef struct EntityEffectSequencePrefix {
     u8 pad2C[0xE];
     s16 timer3A;
     s16 timer3C;
-    s16 mode3E;
-    u16 random40;
+    s16 blend_ticks;
+    u16 angle_step;
     u8 pad42[0x12];
     s16 path[18];
 } EntityEffectSequencePrefix;
@@ -66,7 +66,7 @@ typedef struct LinkedTrailSpellBody {
     s16 z;
     s16 timer;
     u8 pad34[2];
-    s16 point_index;
+    s16 direction;
     u8 pad38[2];
     u16 age;
     u8 pad3C[0x18];
@@ -74,7 +74,7 @@ typedef struct LinkedTrailSpellBody {
     s16 base[3];
 } LinkedTrailSpellBody;
 
-s32 func_80069EF8(void);
+#include "sdk/rand.h"
 #include "slus.h"
 
 extern const SpriteDirectionSteps rotating_sprite_direction_steps;
@@ -83,7 +83,7 @@ void D_800246F0(void *body, struct ObjectPosition *position, struct SpriteFrameS
 
 extern const SpriteDirectionSteps linked_effect_octant_offsets[1];
 extern SpritePartTexture linked_effect_rotating_particle_command[];
-extern SpritePartTexture linked_effect_task_values[];
+extern SpritePartTexture linked_effect_sprite_command[];
 /* The two sprite parts of a target effect, then the flag that lets it update. */
 typedef struct LinkedTargetSpriteData {
     SpritePartTexture parts[2];
@@ -92,7 +92,7 @@ typedef struct LinkedTargetSpriteData {
 extern LinkedTargetSpriteData linked_effect_target_sprite_commands;
 void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);
 s32 draw_linked_effect_chain(EntityEffectSequencePrefix *quad, ObjectPosition *position, SpriteFrameState *sprite);
-void update_effect_countdown_fields(EntityEffectSequenceBody *body);
+void animate_paired_sprites_by_timer(EntityEffectSequenceBody *body);
 void fade_moving_effect(RotatingDirectionalSpriteBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 void fade_gray_sprite_by_remaining_life(GrayFadeEffectBody *fadeState, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void fade_quad_vertex_colors(EntityEffectSequencePrefix *fade);

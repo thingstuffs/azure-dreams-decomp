@@ -11,11 +11,12 @@
 
 
 
-/* Routes a menu request result of 1 to its secondary handler and 2 to its data pointer. */
+/* Runs the menu's callback for the request; a result of 1 or 2 sets the update that releases the menu's child or the
+ * menu itself. */
 static void dispatch_item_menu_request_result(ItemMenuInput *request) {
     s32 result_code;
 
-    result_code = invoke_item_menu_object_callback(request->object, request->callback_arg);
+    result_code = invoke_item_menu_object_callback(request->list_node, request->callback_arg);
     if (result_code == 1) {
         set_item_menu_secondary_handler(request->owner);
         return;
@@ -26,7 +27,7 @@ static void dispatch_item_menu_request_result(ItemMenuInput *request) {
     }
 }
 
-/* Handles menu confirmation, cancellation, and repeated horizontal cursor movement with sound effects. */
+/* Item menu input: Circle cancels, Cross confirms, Up and Down move the selection and repeat while held. */
 void handle_item_menu_input(ItemMenuInput *menu)
 {
     s32 direction;
@@ -89,7 +90,7 @@ void handle_item_menu_input(ItemMenuInput *menu)
         return;
     }
     SD_Call(AUDIO_CURSOR_MOVE);
-    change_item_menu_selection(menu->object, direction, move_mode);
+    change_item_menu_selection(menu->list_node, direction, move_mode);
 
     return;
 }

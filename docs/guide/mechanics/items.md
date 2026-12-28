@@ -19,15 +19,15 @@ modifier or egg heat count, for example. It is not a universal item level.
 | 4 | Ball | [`use_magic_ball`](../../../src/dungeon/item/use_magic_ball.c) |
 | 5, 6, 7 | Scroll, crystal, bell | Per-subtype callback; shared food/target fallback can apply |
 | 8, 9, 10 | Glasses, loupe, sand | Per-subtype callback; reveal/identify/charge handlers below |
-| 11..13 | Not named by this header | Retain numeric kind when a specific branch uses it; kind 12 includes Meat and Blue Collar |
+| 11, 12, 13 | Gift, goods, town item | The goods include Meat and Blue Collar |
 | 14 | Coin | Category-specific data and value handling |
 | 15, 16, 17 | Sword, wand, shield | Equipment handlers and signed parameter; [combat](combat.md#physical-damage) |
 | 18, 19 | Egg, familiar | Egg special dispatch, heating, familiar registry and deployment |
 | 20, 21 | Elevator, trap | Floor objects; traps dispatch the floor slot handler at the actor tile |
 
 The category dispatcher reconstructs a callback pointer from the low 24 bits
-of a tagged table word; a nonzero high-byte tag also triggers a preparation
-call. Ordinary categories use both kind and subtype. Eggs and traps take
+of a tagged table word; for a nonzero high-byte tag it first calls
+`bank_selector_no_op`, which is empty. Ordinary categories use both kind and subtype. Traps, and eggs in every mode but `0x15`, take
 special branches before that lookup. A kind name alone does not identify a
 particular use effect.
 
@@ -38,7 +38,7 @@ a complete mapping of every subtype to its callback is not established here.
 Many handlers defer the player to an action callback first. A creature target
 may instead refuse/eat the item through its species food preference; refusal
 can put the item back. A global/item target can take another branch entirely.
-[`use_item_without_effect`](../../../src/dungeon/item/use_item_without_effect.c)
+[`use_item_without_own_effect`](../../../src/dungeon/item/use_item_without_effect.c)
 selects preference bits 0..1 or 4..5 depending on item-definition flag `0x8000`.
 See [MP feeding amounts](leveling.md#mp-is-an-88-quantity).
 
@@ -74,8 +74,8 @@ rejected -1 as true (DB003-DB006):
 Verified by reading
 [`identify_selected_item`](../../../src/dungeon/item/identify_selected_item.c),
 [`unmark_selected_item`](../../../src/dungeon/actor/effect/effect.c),
-[`get_item_category_flags`](../../../src/engine/item/get_item_category_flags.c)
-and [`get_item_name_text`](../../../src/engine/item/get_item_name_text.c).
+[`get_dungeon_item_identification_flags`](../../../src/engine/item/get_item_category_flags.c)
+and [`submit_item_description_or_fallback`](../../../src/engine/item/get_item_name_text.c).
 Identification has both instance and category state. The selected-item path
 clears entry flag `0x80`, clears the recorded category/subtype pair and clears
 definition flag `0x400`. Name selection consults the category flag query and
@@ -84,7 +84,7 @@ balls/equipment differently from ordinary definition flags; do not collapse
 these into one global identified Boolean.
 
 Verified by reading
-[`equip_item_and_update_status`, `change_equipped_item_and_notify`](../../../src/dungeon/player/equipment_status_g00319.c).
+[`equip_or_remove_weapon`, `equip_or_remove_shield`](../../../src/dungeon/player/equipment_status_g00319.c).
 Equipment flag `0x40` blocks replacing/removing the current item. Equipping
 clears the parameter-hidden flag `0x80`, sets equipped flag `0x20`, and cursed
 equipment sets the actor's curse flag. The de-curse handler clears the Cursed
@@ -122,9 +122,9 @@ has been selected, the wrapper can request these pairs:
 | Floor | Kind/ID | Additional source tests |
 | --- | --- | --- |
 | 12 | 12/4 (Blue Collar) | Player byte +0xfb is zero |
-| 15 | 13/1 | Resident bit `0x145e` set, `0x1460` clear, pair not already recorded |
-| 20 | 13/6 | Resident bit `0xac` set, `0x12c6` clear, pair not already recorded |
-| 28 | 1/8 (Healing Herb in the bug catalog) | Resident bit `0xfc3` set, `0xfad` clear, pair not already recorded |
+| 15 | 13/1 (Guru's Pot) | Resident bit `0x145e` set, `0x1460` clear, the player neither carries nor stores one |
+| 20 | 13/6 (Blue Cape) | Resident bit `0xac` set, `0x12c6` clear, the player neither carries nor stores one |
+| 28 | 1/8 (Healing Herb in the bug catalog) | Resident bit `0xfc3` set, `0xfad` clear, the player neither carries nor stores one |
 
 The ordinary population loop also tracks fruit/egg overrides from counters
 and RNG; eggs sample the floor species pool. A pending fruit override uses

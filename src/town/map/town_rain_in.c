@@ -15,14 +15,14 @@ void town_rain_in(s16 x, s16 y) {
 
     object = allocate_list_node(NODE_SPRITE, &scene_object_list_anchor.next);
     if (object != 0) {
-        object->update_callback = spawn_randomized_timed_objects;
+        object->update_callback = spawn_rain_streaks;
         state = NODE_BODY(object);
         state->origin_x = view_reference_entity.x.w.i;
         state->origin_y = view_reference_entity.y.w.i;
         preset_value = view_reference_entity.z.w.i;
         state->base_y = x;
         state->span_y = y;
-        state->count = 6;
+        state->rain_intensity = 6;
         state->origin_z = preset_value;
     }
 }

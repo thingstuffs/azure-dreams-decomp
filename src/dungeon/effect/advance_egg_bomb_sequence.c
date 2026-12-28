@@ -59,7 +59,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
         held_x = spawn_x;
         held_y = spawn_y;
         monster = load_monster_code_module(egg_bomb->item.subtype,
-            find_or_retain_sprite_resource_slot(egg_bomb->item.subtype, MONSTER_SLOT_SUMMONED), 1)(2, held_x, held_y, position->z.w.i - 0x20);
+            find_or_retain_sprite_resource_slot(egg_bomb->item.subtype, MONSTER_SLOT_SUMMONED), 1)(MONSTER_SPAWN_HELPER, held_x, held_y, position->z.w.i - 0x20);
         egg_bomb->monster = monster;
         if (monster != NULL) {
             void *body;
@@ -71,16 +71,16 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
             ActorRecord *call_obj;
             ActorRecord *call_state;
 
-            set_packed_2bit_flag(monster->species, 0);
+            set_packed_2bit_flag(monster->creature.species, 0);
             unmark_selected_item(egg_bomb);
-            init_monster_from_stats(monster, monster->species);
-            apply_actor_template_and_class(monster, monster->species, 0);
-            monster->town_monster_slot = TOWN_MONSTER_EGG_BOMB;
+            init_monster_from_stats(monster, monster->creature.species);
+            apply_actor_template_and_class(monster, monster->creature.species, 0);
+            monster->creature.town_monster_slot = TOWN_MONSTER_EGG_BOMB;
             body = monster;
             actor = body;
 
             set_or_clear_actor_status_slot(actor, STATUS_NO_TILE_OCCUPANCY, 0);
-            clamp_value = dungeon_actor_ring_anchor->level + 0x32;
+            clamp_value = dungeon_player_actor->creature.level + 0x32;
             egg_bomb_level = clamp_value;
             if (clamp_value >= 0x64) {
                 egg_bomb_level = 0x63;
@@ -92,13 +92,13 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
              * (adrando.com/guide/bugs.html).
              */
             target_experience = entity_level_thresholds[egg_bomb_level];
-            monster->experience = target_experience;
-            if ((u32) target_experience >= (u32) entity_level_thresholds[monster->level]) {
+            monster->creature.experience = target_experience;
+            if ((u32) target_experience >= (u32) entity_level_thresholds[monster->creature.level]) {
                 s32 *loop_base = entity_level_thresholds;
                 do {
                     raise_entity_level(monster, 0);
-                } while ((u32) loop_base[monster->level]
-                    <= (u32) monster->experience);
+                } while ((u32) loop_base[monster->creature.level]
+                    <= (u32) monster->creature.experience);
             }
             raw_first_result = get_unused_text_buffer();
             first_call_mode = SCRIPT_OP_CLEAR_TEXT_WINDOW;
@@ -109,9 +109,9 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
                 expand_text_control_codes(egg_bomb_spawn_prefix_text, raw_first_result)))));
             display_text_with_fullwidth_adjustment(message_id);
             call_obj = monster;
-            call_state = dungeon_actor_ring_anchor;
+            call_state = dungeon_player_actor;
             egg_bomb->frames_left = 0x10;
-            check_entity_relation(call_obj, call_state);
+            move_actor_after_in_turn_order(call_obj, call_state);
             egg_bomb->phase++;
         }
 
@@ -127,20 +127,20 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
     case 2:
         monster = egg_bomb->monster;
         if (egg_bomb->monster_removed == 0) {
-            monster->target = choose_best_eligible_entry(NODE_HEADER(monster)->sprite, monster, 2);
+            monster->creature.target = choose_nearest_target_actor(NODE_HEADER(monster)->sprite, monster, 2);
             g_dungeon_status.flags |= TURN_COUNT_DUE;
-            action_target = monster->target;
-            monster->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_WAIT;
+            action_target = monster->creature.target;
+            monster->creature.action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_WAIT;
             if (action_target != 0) {
                 action_id = choose_usable_ability_or_attack(monster, action_target, &action_parameter, 1);
-                monster->facing = action_parameter;
+                monster->creature.facing = action_parameter;
                 if (action_id >= 0) {
-                    monster->action_flags = action_id | ACTOR_ACTION_PENDING;
+                    monster->creature.action_flags = action_id | ACTOR_ACTION_PENDING;
                 }
             }
         }
-        ((PlayerRecord *)dungeon_actor_ring_anchor)->pending_item_action = 0;
-        monster->flags1C |= ACTOR_LEAVE_PENDING;
+        ((PlayerRecord *)dungeon_player_actor)->pending_item_action = 0;
+        monster->creature.state_flags |= ACTOR_LEAVE_PENDING;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         (NODE_HEADER(egg_bomb)->flags) = NODE_HEADER(egg_bomb)->flags | NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

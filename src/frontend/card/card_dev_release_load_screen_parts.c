@@ -6,17 +6,17 @@
 #include "shared/object_flags.h"
 
 /*
- * Devkit-server load-screen build of release_card_screen_parts: mark the screen's object dirty, release its
- * window and slot parts and the five slot windows, then raise the 0x8000 flag on the screen and on the card UI.
+ * Releases the parts and the five slot windows of the devkit screen where the slot to save to is chosen, and marks the
+ * screen for removal.
  */
-void card_dev_release_load_screen_parts(ObjectNodeHeader *screen)
+void card_dev_release_save_destination_parts(ObjectNodeHeader *screen)
 {
     CardDevLoadSlotScreen *body;
     s32 i;
 
     body = NODE_BODY(screen);
     if (screen != 0) {
-        card_dev_flag_object_dirty(body->background);
+        card_dev_mark_node_for_removal(body->background);
         card_dev_refresh_info_object(body->information);
         card_dev_refresh_sme_object(body->slot_display);
         for (i = 0; i < 5; i++) {

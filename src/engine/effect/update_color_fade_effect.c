@@ -6,6 +6,17 @@
 
 #include "engine/effect.h"
 #include "slus/data.h"
+#include "slus/jtbl_80052144.h"
+
+/* Mark the object when its callback is update_color_fade_effect. */
+void trigger_color_fade_effect(ObjectNodeHeader *object)
+{
+    if (object->update_callback == update_color_fade_effect) {
+        CdCueEffectBody *effect = NODE_BODY(object);
+
+        effect->trigger = 1;
+    }
+}
 
 /* Fade the color in, hold it, then fade it out and mark the effect complete. */
 void update_color_fade_effect(CdCueEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite)
@@ -19,10 +30,10 @@ void update_color_fade_effect(CdCueEffectBody *effect, ObjectPosition *unused_po
     effect->timer = next_timer;
     switch (state) {
     case 0:
-        if (effect->completion == 0) {
+        if (effect->trigger == 0) {
             return;
         }
-        effect->completion = 0;
+        effect->trigger = 0;
         effect->timer = 0; effect->state++;
         return;
     case 1:

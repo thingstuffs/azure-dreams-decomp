@@ -36,21 +36,19 @@ enum KewneSpellPhase {
     KEWNE_SPELL_FINISH = 4, /* let the spell go at frame 4; when it has ended, end the pose and give control back */
 };
 
-/* Advance an item action through targeting, audio playback, and animation cleanup. */
-/* Starts Kewne's targeted spell and linked effects, times optional CD audio playback, then restores
- * movement and status. */
-void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Casts the spell of Kewne's chosen ability, alone or combined, and when the cast ends advances status timers, uses
+ * up the turn and hands back to Kewne's behavior. */
+void update_kewne_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     SpriteFrameState *target_sprite;
     s32 state;
     s32 action_value;
     u8 has_item;
     s16 sound_id;
-    u8 *item_addr;
+    ActorAbility *ability;
     s32 item_or_audio_base;
     s32 item_id;
     s32 *audio_base;
     s32 direction;
-    s32 cd_param;
     s32 audio_index;
     void *resource;
     ActorRecord *target;
@@ -63,83 +61,83 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
     }
     switch (state) {
     case KEWNE_SPELL_CAST:
-        switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+        switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
         case TURN_ACTION_COMBINED_3:
             item_or_audio_base = 1;
             /* fallthrough */
         case TURN_ACTION_ABILITY_3:
-            item_addr = &actor->abilities[2].id;
+            ability = &actor->creature.abilities[2];
             break;
         case TURN_ACTION_COMBINED_2:
             item_or_audio_base = 1;
             /* fallthrough */
         case TURN_ACTION_ABILITY_2:
-            item_addr = &actor->abilities[1].id;
+            ability = &actor->creature.abilities[1];
             break;
         case TURN_ACTION_COMBINED_1:
             item_or_audio_base = 1;
             /* fallthrough */
         case TURN_ACTION_ABILITY_1:
-            item_addr = &actor->abilities[0].id;
+            ability = &actor->creature.abilities[0];
             break;
         default:
-            item_addr = 0;
+            ability = 0;
             break;
         }
         action_value = body->action_state_flags;
         has_item = item_or_audio_base;
         body->action_state_flags = action_value & ~ACTION_SPELL_RELEASED;
-        state = *item_addr;
+        state = ability->id;
         if (has_item != 0) {
             state |= 0x80;
         }
-        kewne_item_action_choice = state;
+        kewne_spell_id_and_combined_flag = state;
         if (has_item != 0) {
             target = primary_actor_record;
-            actor->target = target;
+            actor->creature.target = target;
             target_sprite = NODE_HEADER(target)->sprite;
-            actor->target_tile_x = target_sprite->tile_x;
-            actor->target_tile_y = target_sprite->tile_y;
-        } else if (spell_definitions[*item_addr].kind == SPELL_AIM_TARGET) {
-            target = actor->target;
+            actor->creature.target_tile_x = target_sprite->tile_x;
+            actor->creature.target_tile_y = target_sprite->tile_y;
+        } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
+            target = actor->creature.target;
             if (target != 0) {
                 target_sprite = NODE_HEADER(target)->sprite;
-                actor->target_tile_x = target_sprite->tile_x;
-                actor->target_tile_y = target_sprite->tile_y;
+                actor->creature.target_tile_x = target_sprite->tile_x;
+                actor->creature.target_tile_y = target_sprite->tile_y;
             }
         } else {
             resource = scan_actor_along_heading(actor, sprite->tile_x,
-                                sprite->tile_y, actor->facing, SPELL_CAST_SCAN_TILES);
-            actor->target = resource;
-            actor->target_tile_x = abs(actor->target_tile_x);
-            actor->target_tile_y = abs(actor->target_tile_y);
+                                sprite->tile_y, actor->creature.facing, SPELL_CAST_SCAN_TILES);
+            actor->creature.target = resource;
+            actor->creature.target_tile_x = abs(actor->creature.target_tile_x);
+            actor->creature.target_tile_y = abs(actor->creature.target_tile_y);
         }
 
-        if (create_actor_spell_effect(actor, item_addr, item_or_audio_base, &body->action_state_flags) == 0) {
+        if (create_actor_spell_effect(actor, ability, item_or_audio_base, &body->action_state_flags) == 0) {
             return;
         }
         if (item_or_audio_base != 0) {
-            kewne_effect_item_id = *item_addr;
-            actor->species |= 0x80;
+            kewne_combined_spell_id = ability->id;
+            actor->creature.species |= 0x80;
         }
-        direction = VIEW_DIRECTION(actor->facing);
+        direction = VIEW_DIRECTION(actor->creature.facing);
         facing_frames = sprite->frameTable;
         select_sprite_entry(sprite, facing_frames[direction], 2);
         sprite->flags |= SPRITE_ANIM_PAUSED;
         /* Never true: the mark 0x80 was set just above. So the CD cue for a spell of two casters is never played. */
-        if (item_or_audio_base != 0 && !(actor->species & 0x80)) {
+        if (item_or_audio_base != 0 && !(actor->creature.species & 0x80)) {
             create_linked_source_object(actor);
             create_linked_child_object(actor);
             body->action_phase++;
         } else {
-            actor->species &= 0x7F;
-            kewne_item_action_choice &= 0xFF7F;
+            actor->creature.species &= 0x7F;
+            kewne_spell_id_and_combined_flag &= 0xFF7F;
             create_actor_linked_effect(actor);
             body->action_phase++;
         }
     /* fallthrough */
     case KEWNE_SPELL_PLAY_CUE:
-        if (kewne_item_action_choice & 0x80) {
+        if (kewne_spell_id_and_combined_flag & 0x80) {
             s32 slot;
 
             if (get_cd_command_queue_depth() != 0) {
@@ -147,7 +145,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
             }
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
 
-            slot = get_weapon_spell_id(kewne_item_action_choice & 0x7F);
+            slot = get_weapon_spell_id(kewne_spell_id_and_combined_flag & 0x7F);
             body->action_timer = kewne_spell_duration_table[slot] - 0x10;
             body->action_phase++;
             return;
@@ -163,7 +161,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
         if (body->action_timer > 0) {
             return;
         }
-        item_id = kewne_item_action_choice & 0x7F;
+        item_id = kewne_spell_id_and_combined_flag & 0x7F;
         audio_base = alternate_spell_audio_cues;
         audio_index = get_weapon_spell_id(item_id);
         sound_id = 0x1300;
@@ -171,8 +169,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
         sound_set_cd_cue_parameters(0, cd_cue_base,
                       (audio_base + ((audio_index << 17) >> 16))[0],
                       (audio_base + ((audio_index << 17) >> 16))[1]);
-        cd_param = read_stream_cue_start_offset();
-        Control_CD(CdlSeekL, cd_param, 0);
+        Control_CD(CdlSeekL, (void *)get_stream_cue_seek_sector(), 0);
         body->action_phase++;
 
     /* fallthrough */
@@ -203,19 +200,19 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
         resource = kewne_direction_frames;
         if (sprite->frameTable != resource) {
             sprite->frameTable = resource;
-            direction = VIEW_DIRECTION(actor->facing);
+            direction = VIEW_DIRECTION(actor->creature.facing);
             select_sprite_entry(sprite, kewne_direction_frames[direction], 0);
         }
         if (g_dungeon_status.active_actor != 0) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        body->action_callback.handler = update_actor_animation_and_behavior;
+        body->action_callback.handler = dispatch_kewne_actions;
         advance_status_timers(actor);
-        actor->pending_turn_updates--;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.pending_turn_updates--;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         body->action_state_flags &= 0xFFBF;
-        actor->target_tile_x = actor->target_tile_y = 0;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
     }
 }

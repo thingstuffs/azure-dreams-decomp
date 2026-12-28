@@ -35,15 +35,15 @@ s16 init_polygon_edges(SVECTOR *vertices, ScanEdge *edges, u16 *edge_count) {
             edge->error = edge->remaining = vertices[bottom].vy - top_y;
             edge->error_dec = edge->remaining << 7;
             edge->x_inc = vertices[bottom].vx - edge->x;
-            edge->height = __builtin_abs(edge->x_inc);
-            edge->error_inc = edge->height << 7;
+            edge->remaining_x = __builtin_abs(edge->x_inc);
+            edge->error_inc = edge->remaining_x << 7;
             if (edge->x_inc > 0) {
                 edge->x_inc = 0x40;
             } else if (edge->x_inc < 0) {
                 edge->x_inc = -0x40;
             }
-            edge->height += 0x20;
-            edge->pad_24 = edge->height;
+            edge->remaining_x += 0x20;
+            edge->pad_24 = edge->remaining_x;
             edge->state = 0;
         }
     }

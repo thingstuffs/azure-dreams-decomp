@@ -21,7 +21,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 
-/* Updates the actor's movement animation and finishes the timed action. */
+/* Moves Pulunpa one step with a hop onto the tile; at the end of the step spends its MP, advances status timers and
+ * checks for a floor trap. */
 void hop_monster_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     u32 actor_flags;
@@ -34,9 +35,9 @@ void hop_monster_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
         if (sprite->flags & SPRITE_ANIM_DONE) {
             u8 *direction_table = pulunpa_alternate_hop_takeoff_frames;
 
-            SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, direction_table, actor->creature.facing);
             body->action_state_flags |= ACTION_NO_GRAVITY;
-            actor->flags1C &= ~ACTOR_GROUNDED;
+            actor->creature.state_flags &= ~ACTOR_GROUNDED;
             body->action_count = HOP_FRAMES;
             body->action_work.height = 0;
             body->action_phase++;
@@ -77,14 +78,14 @@ void hop_monster_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
         if (body->action_count < 0) {
             body->height_offset.value = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            actor->flags1C |= ACTOR_GROUNDED;
+            actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;
         }
     }
                         /* fall through */
 
     case ACTOR_HOP_LAND:
-        if (actor->flags1C & ACTOR_GROUNDED) {
+        if (actor->creature.state_flags & ACTOR_GROUNDED) {
             u8 *direction_table;
 
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
@@ -92,7 +93,7 @@ void hop_monster_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
             set_record_integer_tile_center(motion,
                 sprite->tile_x, sprite->tile_y);
             direction_table = pulunpa_alternate_hop_landing_frames;
-            SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, direction_table, actor->creature.facing);
             body->action_phase++;
         }
         break;
@@ -116,14 +117,14 @@ void hop_monster_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
         g_dungeon_status.activity_counts.parts.pending_movement_count--;
     }
 
-    actor_flags = actor->flags1C;
+    actor_flags = actor->creature.state_flags;
     if (actor_flags & ACTOR_PLAYER_SIDE) {
-        if (actor->action_flags & ACTOR_ACTION_PENDING) {
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        if (actor->creature.action_flags & ACTOR_ACTION_PENDING) {
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
     } else if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
         if (actor_flags & ACTOR_PLAYER_AWARE) {
-            actor->facing = get_rounded_facing_and_rounding_flag(
+            actor->creature.facing = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux);
         }

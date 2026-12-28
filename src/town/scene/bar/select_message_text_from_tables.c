@@ -10,7 +10,7 @@
 
 
 /* Select event data, using fallback data when an event handler returns null. */
-char *select_message_text_from_tables(struct SceneObjectSet *set, s32 index, s32 person_id)
+char *select_bar_text_by_person_with_fallbacks(struct SceneObjectSet *set, s32 index, s32 person_id)
 {
     char *result_addr;
 
@@ -18,7 +18,7 @@ char *select_message_text_from_tables(struct SceneObjectSet *set, s32 index, s32
     case TOWN_PERSON_BARTEN:
         /* BYTES: without the loop that runs once, set and person_id are copied to other registers at the entry. */
         do {
-            result_addr = select_address_based_input(set, index);
+            result_addr = get_bar_message_if_sbs32_pad06(set, index);
         } while (0);
         scene_event_results[0] = result_addr;
         if (result_addr == 0) {
@@ -35,7 +35,7 @@ char *select_message_text_from_tables(struct SceneObjectSet *set, s32 index, s32
     case TOWN_PERSON_HUNTER_52:
     case TOWN_PERSON_HUNTER_53:
     case TOWN_PERSON_HUNTER_54:
-        return award_next_unearned_milestone(person_id);
+        return get_bar_milestone_reward(person_id);
     case TOWN_PERSON_VIVIAN:
         return event_string_fallback;
     default:

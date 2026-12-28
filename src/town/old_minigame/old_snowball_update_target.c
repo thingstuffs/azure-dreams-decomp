@@ -15,16 +15,16 @@
 
 /* A target of the older snowball game: moves, fades and counts down by its state. */
 void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *motion, SpriteFrameState *part) {
-    WordBlock12 scratch;
-    s32 flag;
+    SnowballLaunchFrames launch;
+    SpriteSourceEntry *next_frames;
     u16 count;
     TownCollectionSequence *sequence;
     ObjectPosition *target;
 
     sequence = obj->sequence;
-    flag = 0;
-    target = sequence->owner->position;
-    scratch = scene_snowball_target_launch_animations;
+    next_frames = 0;
+    target = sequence->actor_node->position;
+    launch = scene_snowball_target_launch_animations;
     advance_sprite_animation_and_textures_8003EA54(part);
     add_motion_deltas_to_position_80245C10(motion);
     switch (obj->mode) {
@@ -38,7 +38,7 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *motion,
         break;
     case SNOWBALL_TARGET_STANDS:
         if (obj->flags & 1) {
-            flag = scratch.words[rand_80071494() % 3];
+            next_frames = launch.frames[rand_80071494() % 3];
             motion->velocity_x.v = (((rand_80071494() & 0x7F) - 0x40) << 0xF);
             motion->velocity_z.v = -((rand_80071494() & 0xF) + 8) << 16;
             if (motion->velocity_x.v > 0) {
@@ -49,9 +49,9 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *motion,
         }
         if (sequence->state == SNOWBALL_NEXT_ROUND) {
             if (rand_80071494() & 1) {
-                flag = (s32)scene_snowball_target_finish_frames_a;
+                next_frames = scene_snowball_target_finish_frames_a;
             } else {
-                flag = (s32)scene_snowball_target_finish_frames_b;
+                next_frames = scene_snowball_target_finish_frames_b;
             }
             obj->mode = SNOWBALL_TARGET_LEAVES;
         }
@@ -75,9 +75,9 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *motion,
                 break;
             }
             if (rand_80071494() & 1) {
-                flag = (s32)scene_snowball_target_rebound_frames_a;
+                next_frames = scene_snowball_target_rebound_frames_a;
             } else {
-                flag = (s32)scene_snowball_target_rebound_frames_b;
+                next_frames = scene_snowball_target_rebound_frames_b;
             }
             obj->mode++;
         }
@@ -142,8 +142,8 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *motion,
     }
     }
 
-    if (flag != 0) {
-        select_record_entry_and_value_80034A1C(part, flag, 0);
+    if (next_frames != 0) {
+        select_record_entry_and_value_80034A1C(part, next_frames, 0);
         part->flags &= ~SPRITE_ANIM_DONE;
     }
 }

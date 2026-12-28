@@ -9,7 +9,8 @@
 #include "engine/cd_commands.h"
 
 
-/* Decode the destination address or relative offset of a read command, synchronize, and dispatch the resolved values. */
+/* Reads a file from disc to its destination, or to the GPU scratch buffer if it names none, and runs its image load
+ * commands. */
 void file_load_com(CdReadCommand *descriptor)
 {
     s32 id_or_base;

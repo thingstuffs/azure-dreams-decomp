@@ -4,8 +4,8 @@
 
 #include "engine/audio.h"
 
-/* Sets a sound task to state 2 and chooses its priority from the event byte. */
-void set_sound_task_priority(s32 pad_event, SoundTask *task) {
+/* Starts a fade down of the sound task, with a step chosen by the low byte of the event. */
+void begin_sound_task_fade_out(s32 pad_event, SoundTask *task) {
     s32 priority;
 
     if (task->fade_mode != SOUND_FADE_DOWN) {

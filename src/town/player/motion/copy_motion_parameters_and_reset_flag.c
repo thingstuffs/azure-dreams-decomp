@@ -6,7 +6,8 @@
 #include "town/player/action_reset_data.h"
 
 
-/* Initialize the record from source fields, preserve its current value, and clear the global flag. */
+/* Leave the player to invoke_object_state_callback: save the position as movement target and the facing in
+ * saved_facing, and clear town_action_reset_byte. */
 void copy_motion_parameters_and_reset_flag(TownPlayerRecord *player, ObjectPosition *position) {
     u16 saved_value;
     u16 source_value;

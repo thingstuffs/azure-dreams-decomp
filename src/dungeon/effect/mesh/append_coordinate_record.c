@@ -20,9 +20,9 @@ void append_coordinate_record(s32 x, s32 y, s32 value, s32 store_value)
             record->tile_x = record_x;
             record->tile_y = record_y;
             if ((s16)store_value != 0) {
-                record->value = value;
+                record->fade_height = value;
             } else {
-                record->value = 0x8000;
+                record->fade_height = 0x8000;
             }
             tile_key_pair_count++;
             record[1].tile_x = 0;

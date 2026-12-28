@@ -2,8 +2,8 @@
 #include "town/minigame.h"
 #include "shared/sprite_frame_state.h"
 
-/* Raise the mesh angle when the reels start, then lower it back to zero. */
-void update_minigame_rise_decay(MinigameGaugeBody *cycle, ObjectPosition *unused_position, LitMeshSprite *sprite) {
+/* Moves the slot machine's lever: tilts it down when the pull starts, then brings it back to zero. */
+void animate_slot_lever(MinigameGaugeBody *cycle, ObjectPosition *unused_position, LitMeshSprite *sprite) {
     u16 reduced_value;
 
     cycle->timer--;

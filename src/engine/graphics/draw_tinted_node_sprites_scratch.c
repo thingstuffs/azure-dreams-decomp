@@ -4,10 +4,10 @@
 #include "shared/menu_display.h"
 
 /* Calls draw_tinted_node_sprites on a temporary scratchpad stack (SDK SetSpadStack/ResetSpadStack), restores the original stack, and returns zero. */
-int draw_tinted_node_sprites_scratch(void *forwarded_ptr, int unused_arg, struct MenuDisplayNode *node)
+s32 draw_tinted_node_sprites_scratch(void *body, struct ObjectPosition *unused_position, struct MenuDisplayNode *node)
 {
     SetSpadStack(SPAD_STACK_ADDR);
-    draw_tinted_node_sprites(forwarded_ptr, node);
+    draw_tinted_node_sprites(body, node);
     ResetSpadStack();
     return 0;
 }

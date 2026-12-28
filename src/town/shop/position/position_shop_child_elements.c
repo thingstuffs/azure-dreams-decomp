@@ -3,10 +3,7 @@
 #include "town/shop/position.h"
 
 
-/*
- * Writes X/Y offsets (-95, 48) and (97, 48) into the linked elements reached through child fields
- * 0x74 and 0x78.
- */
+/* Places the shop window's left and right child elements at (-95, 48) and (97, 48). */
 void position_shop_child_elements(ShopWindow *window) {
     window->widgets->left_child->position->x = -0x5F;
     window->widgets->left_child->position->y = 0x30;

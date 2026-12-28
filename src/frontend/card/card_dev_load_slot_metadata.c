@@ -4,7 +4,8 @@
 #include "frontend/card/service.h"
 #include "main/data.h"
 
-/* Looks up a slot's data and processes its record when the lookup succeeds. */
+/* Notes whether the slot's save file is on the card and, if so, reads its header into the cache. Returns 0 only if
+ * that read fails. */
 s32 card_dev_load_slot_metadata(s32 slot_index) {
     u8 slot_data[32];
     s32 *lookup_key;

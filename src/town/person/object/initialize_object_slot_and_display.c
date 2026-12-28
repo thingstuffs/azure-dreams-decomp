@@ -7,10 +7,11 @@
 
 #include "town/data.h"
 
-/* Initialize TOWN_PERSON_FUR, set its data pointers, and create its display object. */
+/* Sets up TOWN_PERSON_FUR with its handlers and tables, gives it owner_followed_heading_entries as animations and
+ * creates a sprite that follows it. */
 void init_fur_with_follower_sprite(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
     register_object_slot_with_tables(object, TOWN_PERSON_FUR, fur_state_handlers, fur_script_action_handlers, fur_animation_lists,
                   fur_descriptor);
-    set_linked_data_pointers_variant_1(object, position, sprite);
+    use_followed_sprite_animations(object, position, sprite);
     create_owner_following_sprite(object);
 }

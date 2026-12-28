@@ -12,6 +12,6 @@ void run_action_with_idle_fallback(TownPlayerRecord *player, ObjectPosition *mot
     old_action = player->action_callback;
     dispatch_actor_interaction_actions(player, motion, sprite);
     if ((old_action == player->action_callback) && (motion->velocity_x.v == 0) && (motion->velocity_y.v == 0)) {
-        initialize_scene_action_record(player, motion, sprite);
+        start_player_standing(player, motion, sprite);
     }
 }

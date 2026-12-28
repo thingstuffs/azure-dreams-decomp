@@ -275,6 +275,24 @@ class SmallLedgers(Base):
         self.assertEqual(json.loads(rk.out['tools/lint/soundness_gcc_baseline.json'])['identities'][0][:2],
                          ['src/a.c', 'spawn_thing'])
 
+    def test_soundness_two_rows_of_one_routine_both_move(self):
+        self.put('src/a.c', 'void spawn_thing(void) {\n}\n')
+        data = {'identities': [['src/a.c', 'func_80001000', 'x'], ['src/a.c', 'func_80001000', 'y']], 'schema': 2}
+        self.put('tools/lint/soundness_gcc_baseline.json', json.dumps(data, indent=2) + '\n')
+        rk = self.run_rekey()
+        self.assertEqual(json.loads(rk.out['tools/lint/soundness_gcc_baseline.json'])['identities'],
+                         [['src/a.c', 'spawn_thing', 'x'], ['src/a.c', 'spawn_thing', 'y']])
+
+    def test_soundness_two_old_names_to_one_new_name_collide(self):
+        self.put('src/a.c', 'void spawn_thing(void) {\n}\n')
+        data = {'identities': [['src/a.c', 'func_80001000', 'x'], ['src/a.c', 'func_80003000', 'y']], 'schema': 2}
+        self.put('tools/lint/soundness_gcc_baseline.json', json.dumps(data, indent=2) + '\n')
+        tables = self.tables()
+        tables.symbol_new['func_80003000'] = {'spawn_thing'}
+        rk = self.run_rekey(tables)
+        self.assertEqual(len(rk.report.collisions), 1)
+        self.assertIn('func_80003000 -> spawn_thing', str(rk.report.collisions))
+
     def bridge(self, **kw):
         return dict(dict(cast_text='(T *)rec->unk_04', evidence='e', file='src/a.c', function='func_80001000',
                          ordinal=1, reason='r', retired_by=None, site_id='src/a.c::func_80001000@abc123',

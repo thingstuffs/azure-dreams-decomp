@@ -8,11 +8,12 @@
 #include "script_symbols.h"
 #include "shared/game_state.h"
 
-/* Invokes action 0x21 once when its conditions hold, or runs the default action. */
+/* On floor 40 of the story dungeon, while the ending flag is clear, asks once for the last floor movie; otherwise reads
+ * level module A. */
 void request_scene_or_reload_level_module_a(void) {
     GameState *state;
 
-    if (scene_mode_code == SCENE_DUNGEON_FLOOR) {
+    if (current_scene == SCENE_DUNGEON_FLOOR) {
         state = GAME_STATE;
         if (state->dungeon_mode_state == DUNGEON_MODE_STORY && current_dungeon_floor == DUNGEON_TOP_FLOOR &&
             test_resident_bit(F_end_ending) == 0 && state->ending_requested == 0) {
@@ -31,7 +32,7 @@ void request_scene_or_reload_level_module_a(void) {
  * it, marking the request pending. Otherwise submits and drains CD task 6.
  */
 void request_ending_scene_or_load_floor_module_b(void) {
-    if (scene_mode_code == SCENE_DUNGEON_FLOOR) {
+    if (current_scene == SCENE_DUNGEON_FLOOR) {
         if (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_STORY && current_dungeon_floor == DUNGEON_TOP_FLOOR &&
             test_resident_bit(F_end_ending) == 0 && GAME_STATE->ending_requested == 0) {
             GAME_STATE->ending_requested = 1;

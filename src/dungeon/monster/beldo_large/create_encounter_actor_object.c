@@ -9,8 +9,9 @@
 
 #include "dungeon/monster/beldo_large_data.h"
 
-/* Creates object 0x112 and initializes its position and render state. */
-void create_encounter_actor_object(void) {
+/* Creates the hidden node at the player's position updated by update_player_breath_burst_against_beldo, and clears
+ * encounter_recovery_flag. */
+void create_player_attack_burst_effect(void) {
     ObjectNodeHeader *object;
     EncounterBurstBody *body;
     void *body_storage;
@@ -24,7 +25,7 @@ void create_encounter_actor_object(void) {
         body_storage = object + 1;
         body = body_storage;
         body->ticks = 0;
-        object->update_callback = update_beldo_particle_burst;
+        object->update_callback = update_player_breath_burst_against_beldo;
         register_node(object, project_sprite_chain);
         position_storage = object->position;
         position = position_storage;

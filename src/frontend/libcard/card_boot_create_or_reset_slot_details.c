@@ -13,14 +13,15 @@
 
 
 
-/* Create or reset the shared object and initialize its work area. */
+/* Create the slot details panel, or reset it if active, for the slot and mode, with 21 display nodes; return its
+ * node. */
 ObjectNodeHeader *card_boot_create_or_reset_slot_details(ObjectNodeHeader *parent, s32 selected_slot, s32 mode)
 {
     ObjectNodeHeader *base;
     CardBootSlotDetails *work;
 
-    base = card_rotated_grid_object;
-    work = NODE_BODY(card_rotated_grid_object);
+    base = card_boot_slot_details_object;
+    work = NODE_BODY(card_boot_slot_details_object);
     if (find_active_list_node(base) == 0) {
         base = initialize_scene_object_in_buffer(0, base, 0x394);
         register_node(base, card_boot_render_panel_hierarchy);

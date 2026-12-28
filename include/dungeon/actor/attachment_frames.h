@@ -7,7 +7,7 @@
  * sprite's selected attachment frame. */
 typedef struct DropFrameSelection {
     u8 pad_00[2];
-    u8 index;
+    u8 group_index;
 } DropFrameSelection;
 
 #endif

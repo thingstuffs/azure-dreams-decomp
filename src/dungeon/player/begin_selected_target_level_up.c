@@ -20,7 +20,9 @@ struct ObjectPosition;
 #include "shared/action_log_codes.h"
 #include "shared/audio_commands.h"
 
-/* Starts the selected target's action when ready and reports whether a target is active. */
+/* Starts a pending level-up: when the target is the active actor, no action is pending and the player is not
+ * stepping, the player enters the level-up state and the target gains a level. Returns 1 while a level-up is pending
+ * and any actor is active. */
 s32 begin_selected_target_level_up(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *target) {
     if (!(dungeon_floor_flags & FLOOR_LEVEL_UP_PENDING) || g_dungeon_status.active_actor == 0) {
         return 0;
@@ -29,10 +31,10 @@ s32 begin_selected_target_level_up(ActorRecord *actor_state, ObjectPosition *pos
         actor_state->action_id = PLAYER_STATE_LEVEL_UP;
         actor_state->action_phase = 0;
         actor_state->action_callback.handler = 0;
-        select_nearby_target_and_initialize_slot(NODE_HEADER(actor_state), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
-        if (!(target->flags1C & ACTOR_CARRYING)) {
+        start_camera_tracking_if_near(NODE_HEADER(actor_state), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
+        if (!(target->creature.state_flags & ACTOR_CARRYING)) {
             sprite->frameTable = return_magic_frames;
-            set_sprite_animation_frame(sprite, return_magic_frames[VIEW_DIRECTION(target->facing)], 1, 1);
+            set_sprite_animation_frame(sprite, return_magic_frames[VIEW_DIRECTION(target->creature.facing)], 1, 1);
         }
         play_sound_if_enabled(AUDIO_LEVEL_UP);
         if (!(GAME_STATE->log.head.flags & LOG_RESTORE)) {

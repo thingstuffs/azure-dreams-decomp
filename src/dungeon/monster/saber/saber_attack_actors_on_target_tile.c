@@ -10,8 +10,8 @@
 
 
 /*
- * Scans the actor ring at the target tile and height, preparing an attack for each entry outside
- * classes 0x33-0x36.
+ * For each actor on the tile near the height, walls of fire to rocks excepted, prepares an attack straight ahead with
+ * a bonus of one and a half times attack.
  */
 void prepare_attack_on_actors_on_tile(ActorRecord *cursor, s32 tile_x, s32 tile_y, s16 target_height)
 {
@@ -22,7 +22,7 @@ void prepare_attack_on_actors_on_tile(ActorRecord *cursor, s32 tile_x, s32 tile_
     SpriteFrameState *sprite;
 
     sprite = NODE_HEADER(head)->sprite;
-    cursor = NODE_BODY(actor->next_actor_header);
+    cursor = NODE_BODY(actor->creature.next_actor_header);
     while (cursor != head) {
         SpriteFrameState *tile = NODE_HEADER(cursor)->sprite;
         ObjectPosition *height_data = NODE_HEADER(cursor)->position;
@@ -32,13 +32,13 @@ void prepare_attack_on_actors_on_tile(ActorRecord *cursor, s32 tile_x, s32 tile_
             (tile->tile_y == (match_y & 0xFFFF)) &&
             (height = height_data->z.w.i, height <= target_height + 0x38) &&
             (height > target_height - 0x38) &&
-            (cursor->species < MONSTER_WALL_OF_FIRE || cursor->species > MONSTER_ROCK)) {
-            actor->accuracy = ACCURACY_NORMAL;
-            actor->attack_bonus =
-                (actor->current_attack * 3) >> 1;
+            (cursor->creature.species < MONSTER_WALL_OF_FIRE || cursor->creature.species > MONSTER_ROCK)) {
+            actor->creature.accuracy = ACCURACY_NORMAL;
+            actor->creature.attack_bonus =
+                (actor->creature.current_attack * 3) >> 1;
             prepare_directional_attack(actor, sprite,
-                          actor->facing, 1, 0);
+                          actor->creature.facing, 1, 0);
         }
-        cursor = NODE_BODY(cursor->next_actor_header);
+        cursor = NODE_BODY(cursor->creature.next_actor_header);
     }
 }

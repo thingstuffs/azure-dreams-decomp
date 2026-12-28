@@ -5,6 +5,7 @@
 #include "town/minigame/pickup_bounds_data.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/sprite_part_command.h"
 #include "shared/entity_objects.h"
 #include "shared/object_flags.h"
 #include "shared/town_state.h"
@@ -16,10 +17,10 @@
 
 
 /* Updates a bouncing pickup, awards its value on collision, and expires it. */
-void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *pickup, ObjectPosition *motion, SpriteFrameState *sprite)
+void update_slot_payout_coin(BouncingPickupAfterHitObject *pickup, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     int reward_values[3] = { 1, 10, 100 };
-    s32 sprite_data;
+    SpritePartCommand *sprite_data;
     s32 reward_amount;
     s32 reward_units;
     s32 sprite_flags;
@@ -47,7 +48,7 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *pickup, Obje
         pickup->state++;
         return;
 
-    case SLOT_COIN_ROLLS:
+    case SLOT_COIN_BOUNCES_AWAY:
         advance_sprite_animation_and_textures(sprite);
         motion->velocity_z.v += WORLD_UNITS(4);
         pickup->timer--;

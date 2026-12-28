@@ -6,7 +6,7 @@
 #include "modules/town_ovl_3fe0d0_p00.h"
 #include "town/scene/entry_lookup_diagnostics.h"
 
-/* Finds an entry by ID and invokes error callbacks if it is missing. */
+/* Returns the index of the entry with this ID; if there is none, prints the assert message and calls assert_exit. */
 s32 find_eight_byte_entry_or_assert(ScenePositionEntry *entries, s32 entry_id) {
     s32 entry_index;
     TownResourceContext **root;

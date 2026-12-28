@@ -1775,8 +1775,8 @@
     },
     {
       "row": "town/func_8002C374",
-      "tu": "src/town/player/state/advance_player_state.c",
-      "home": "town/func_8009C3A0",
+      "tu": "src/town/person/motion/advance_reaction_rise.c",
+      "home": "town/func_8002C374",
       "foff": "0x4C374",
       "vma": "0x800C9AD4",
       "size": 112
@@ -2183,13 +2183,13 @@
     },
     {
       "row": "town/func_8003030C",
-      "tu": "src/town/player/state/advance_player_state.c",
-      "home": "town/func_8009C3A0",
+      "tu": "src/town/person/motion/advance_reaction_rise.c",
+      "home": "town/func_8002C374",
       "foff": "0x5030C",
       "vma": "0x800CDA6C",
       "size": 112,
       "bindings": {
-        "0x8009A1A4": "0x800CDF54"
+        "0x800C9C54": "0x800CDF54"
       },
       "evidence": "r121 obj_screen (same object modulo symbols): copy relocation target (rule 2 override)"
     },
@@ -2266,7 +2266,7 @@
         "0x800B0214": "0x800B0214",
         "0x800C58F4": "0x800C58F4",
         "0x800CA60C": "0x800CA60C",
-        "0x80099B00": "0x800CDC2C"
+        "0x800C9AD4": "0x800CDC2C"
       },
       "evidence": "Complete retail donor comparison; exact ELF replay and full production windows in work/native_lane/r121_heur/evidence/placements.json; TU view gather: moved from town/heur_50898 (same load delta) so the merged file's members share one view"
     },
@@ -2454,7 +2454,6 @@
     "0x80082680": "0x800826B8",
     "0x80082710": "0x800826B8",
     "0x800891F8": "0x8008926C",
-    "0x8009A1A4": "0x800C9D40",
     "0x800B5174": "0x800B5C60",
     "0x800B52F4": "0x800B5D70",
     "0x800B5774": "0x800B5E28",

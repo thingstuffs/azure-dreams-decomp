@@ -3,11 +3,11 @@
 #include "slus.h"
 #include "engine/audio.h"
 
-/* Runs audio setup and uploads voice 4 sample data to the SPU. */
-void reinit_audio_voices(void)
+/* Keys off the voices and resets the reverb: turns it off, clears its work area and turns it on again. */
+void key_off_voices_and_reset_reverb(void)
 {
     flush_pending_sound_voice_flags();
-    key_off_active_voices(0);
+    key_off_all_voices(0);
     audio_disable_reverb();
     SpuClearReverbWorkArea(4);
     enable_spu_reverb();

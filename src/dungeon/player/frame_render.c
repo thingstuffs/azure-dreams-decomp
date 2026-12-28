@@ -52,7 +52,7 @@ void update_active_nodes_and_render_frame(void) {
         if (work->map.cells != 0) {
             run_view_callbacks();
             mark_tiles_in_view_direction();
-            if (!(primary_actor_record->flags1C & ACTOR_BLIND)) {
+            if (!(primary_actor_record->creature.state_flags & ACTOR_BLIND)) {
                 render_map_cell_mesh();
             }
         }
@@ -62,7 +62,7 @@ void update_active_nodes_and_render_frame(void) {
     queue_framebuffer_strip_quads();
 }
 
-/* Queue draw settings and horizontal strips for both ordering tables. */
+/* Queue draw settings and one 14-line strip each in two buckets of the current ordering table. */
 void queue_framebuffer_strip_quads(void) {
     POLY_F4 *quad;
     s32 cmd_value;
@@ -159,7 +159,8 @@ void queue_framebuffer_strip_quads(void) {
     work->draw_buffer->packetCursor = packet;
 }
 
-/* Dispatch eligible entry_m callbacks according to the current mode. */
+/* Run the node draw callbacks. With the scene covered or the player blind only listed ones run; else all, until the
+ * packet buffer overflows. */
 void dispatch_object_renderers(void)
 {
     s32 slot_index;
@@ -168,7 +169,7 @@ void dispatch_object_renderers(void)
     if (dungeon_floor_flags & FLOOR_SCENE_COVERED) {
         s32 i;
 
-        for (slot_index = 0; slot_index < 0x20; slot_index++) {
+        for (slot_index = 0; slot_index < DRAW_CALLBACK_COUNT; slot_index++) {
             callback = registered_draw_callbacks[slot_index];
             if (callback != 0) {
                 entry_m = registered_draw_objects[slot_index];
@@ -192,13 +193,13 @@ void dispatch_object_renderers(void)
         return;
     }
 
-    if (primary_actor_record->flags1C & ACTOR_BLIND) {
+    if (primary_actor_record->creature.state_flags & ACTOR_BLIND) {
         s32 i;
         Callback *special_scan;
 
         ObjectNodeHeader *saved;
 
-        for (i = 0; i < 0x20; i++) {
+        for (i = 0; i < DRAW_CALLBACK_COUNT; i++) {
             Callback *special_start = filtered_render_draw_callbacks;
 
             callback = registered_draw_callbacks[i];
@@ -236,7 +237,7 @@ void dispatch_object_renderers(void)
         return;
     }
 
-    for (slot_index = 0; slot_index < 0x20; slot_index++) {
+    for (slot_index = 0; slot_index < DRAW_CALLBACK_COUNT; slot_index++) {
         callback = registered_draw_callbacks[slot_index];
         if (callback != 0) {
             entry_m = registered_draw_objects[slot_index];

@@ -5,8 +5,8 @@
 
 
 
-/* Activate the collider and initialize the context's data pointer and code. */
-void set_person_status_and_code(TownObjectRecord *object, SceneCollider *collider) {
+/* Turns the person's collider on and starts its random colors, with a timer of 21. */
+void start_person_color_flash(TownObjectRecord *object, SceneCollider *collider) {
     collider->active = 1;
     object->state_callback = &randomize_person_color;
     object->timer = 0x15;

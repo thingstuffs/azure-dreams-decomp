@@ -35,7 +35,7 @@ void (*const dungeon_192a800_entry)(struct LoDownSpell *, struct ObjectPosition 
 
 /* Place in video memory of the copy of the target. The child effect that clears the copy starts from it too. */
 const Rect lodown_copy_rect = {832,256,96,88};
-const Rect rising_effect_texture_rect = {832,256,2,2};
+const Rect rising_clear_cell_rect = {832,256,2,2};
 
 #include "dungeon/effect/screen.h"
 #include "dungeon/system/random_range.h"
@@ -47,11 +47,11 @@ void try_lower_actor_level(ActorRecord *target, s32 threshold_arg, ActorRecord *
     s32 value_index;
     s32 threshold;
 
-    if (try_trigger_target_record_effect(target, ACTOR_ELEMENT_WIND, owner_context) != 0) {
+    if (try_reflect_spell_with_mirror(target, ACTOR_ELEMENT_WIND, owner_context) != 0) {
         return;
     }
 
-    value_index = (s16)(random_dungeon_range_16(0, target->luck) - 16);
+    value_index = (s16)(random_dungeon_range_16(0, target->creature.luck) - 16);
     threshold = threshold_arg & 0xFF;
     if (value_index < threshold) {
         if (lower_entity_level(target, 1) != 0) {
@@ -63,12 +63,12 @@ void try_lower_actor_level(ActorRecord *target, s32 threshold_arg, ActorRecord *
         }
     }
 
-    adjust_source_value_and_finalize(target, level_not_decreased_suffix);
+    display_message_after_actor_name(target, level_not_decreased_suffix);
     create_actor_value_popup(0x53, target, POPUP_LABEL_MISS, 1); /* with a label only the palette, 3, is used */
 }
 
 /* Projects each linked point and queues a brightness-scaled shaded tile followed by a draw-mode packet for it. */
-s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *first_position)
+s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite)
 {
     PointRecord *point = first_point;
     ObjectPosition *position = first_position;
@@ -110,7 +110,7 @@ s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *f
 
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
-            draw_page = func_80066460(0, 1, 0, 0);
+            draw_page = GetTPage(0, 1, 0, 0);
             SetDrawMode(draw_mode, 0, 0, draw_page, 0);
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
@@ -138,7 +138,7 @@ s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *f
  * Raises Z by 0x20000 plus 12-bit jitter while below sampled terrain height, subtracts eight from
  * the timer, and flags removal when its signed value is zero or negative.
  */
-void raise_effect_toward_terrain_height(PointRecord *point, ObjectPosition *position)
+void fall_and_fade_capture_point(PointRecord *point, ObjectPosition *position)
 {
     lodown_children_updated = 1;
     if (position->z.w.i <
@@ -155,7 +155,7 @@ void raise_effect_toward_terrain_height(PointRecord *point, ObjectPosition *posi
 
 /* Spawn an effect object under the parent node, placed at the parent's
  * position plus a random jitter (0..31 per axis) and the given offsets (minus half the jitter range). */
-void spawn_rising_effect_under_parent(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x,
+void spawn_falling_capture_point(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x,
                    s16 offset_y, s16 offset_z) {
     u32 color = field_28;
     ObjectNodeHeader *spawned;
@@ -176,7 +176,7 @@ void spawn_rising_effect_under_parent(ObjectNodeHeader *parent, s16 field_34, s3
     /* the parent's next slot is the list head the new node links behind */
     spawned = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (spawned != 0) {
-        spawned->update_callback = raise_effect_toward_terrain_height;
+        spawned->update_callback = fall_and_fade_capture_point;
         jitter_x = rand() & 0x1F;
         position_x = parent->position->x.w.i;
         dest_x = spawned->position;
@@ -261,8 +261,8 @@ typedef struct LoDownSpell {
     /* PAD: Bytes 0x0C-0x77, 0x7C-0x7D, 0x80-0x81, 0x84-0x87, 0x8C-0x8F, 0x92-0x95 keep the body layout.
      * Nothing uses them after the node is cleared. Observed from creation to removal. */
     u8 pad_C[0x6C];
-    u16 target_z; /* height the sprite rises to */
-    u8 draw_flags; /* bit 4: the sprite node is registered for drawing */
+    u16 target_z; /* height that the sprite flies to */
+    u8 draw_flags; /* value 4: the sprite node is registered for drawing */
     s8 steps_left;
     u8 pad_7C[0x2];
     s16 direction;
@@ -302,7 +302,7 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
     u8 *row_cursor;
 
     rect = lodown_copy_rect;
-    draw_rect = rising_effect_texture_rect;
+    draw_rect = rising_clear_cell_rect;
     state = effect->state;
     lodown_children_updated = 1;
 
@@ -401,7 +401,7 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
 
     case 6:
     {
-        s32 *draw_data;
+        u32 *draw_data;
 
         for (entry = 0; entry < 0x30; entry++) {
             draw_rect.x = shuffled_clear_column_order[entry] * 2 + 0x340;
@@ -431,7 +431,7 @@ const UnalignedDirectionSteps rising_effect_octant_offsets = {{{32,0},{32,32},{0
 
 /* spell.phase of the spell LoDown. */
 enum LoDownSpellPhase {
-    LODOWN_BEGIN = 0, /* set up */
+    LODOWN_BEGIN = 0,
     LODOWN_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
     LODOWN_FLY = 2, /* fly to the target; at a wall or without a target go to the end */
     LODOWN_COPY_TARGET = 3, /* draw the target into an image, create the copy after four ticks */
@@ -471,7 +471,7 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion_arg, Sprite
         sprite->color.word = COLOR_NEUTRAL;
         effect->part = lodown_sprite_source;
         sprite->source = &effect->part;
-        owner_flags = owner->facing;
+        owner_flags = owner->creature.facing;
         lodown_children_updated = 1;
         effect->direction = FACING_DIRECTION(owner_flags);
         next_state = ++effect->spell.phase;
@@ -481,7 +481,6 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion_arg, Sprite
     case LODOWN_AT_CASTER:
     {
         ObjectPosition *motion;
-        s32 offset_ready;
         u16 base_z;
         u16 base_height;
         ActorRecord *target;
@@ -489,9 +488,8 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion_arg, Sprite
         s32 height_or_steps;
         s32 coordinate_steps;
         s32 target_coord;
-        offset_ready = get_sprite_attachment_vector(owner_base->sprite->source,
-                           owner_base->sprite, &start_offset, 0);
-        if (offset_ready == 0 &&
+        if (get_sprite_attachment_vector(owner_base->sprite->source,
+                owner_base->sprite, &start_offset, 0) == NULL &&
             !(owner_base->sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
@@ -522,10 +520,10 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion_arg, Sprite
             return;
         }
 
-        target = owner->target;
+        target = owner->creature.target;
         if (target != 0) {
             target_pos = NODE_HEADER(target)->position;
-            height_or_steps = entity_height_offsets[target->species] + 32;
+            height_or_steps = entity_height_offsets[target->creature.species] + 32;
             effect->target_z = target_pos->z.w.i - height_or_steps;
             owner_sprite = NODE_HEADER(owner)->sprite;
             effect->tile_x =
@@ -535,19 +533,19 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion_arg, Sprite
                 owner_sprite->tile_y +
                 dir_step_y[effect->direction];
 
-            coordinate_steps = owner->target_tile_x;
+            coordinate_steps = owner->creature.target_tile_x;
             target_coord = owner_sprite->tile_x;
             if (coordinate_steps != target_coord) {
                 coordinate_steps -= target_coord;
             } else {
-                coordinate_steps = owner->target_tile_y;
+                coordinate_steps = owner->creature.target_tile_y;
                 target_coord = owner_sprite->tile_y;
                 coordinate_steps -= target_coord;
             }
             coordinate_steps = __builtin_abs(coordinate_steps);
             effect->steps_left = (coordinate_steps << 1) - 1;
         } else {
-            base_height = owner->ground_height;
+            base_height = owner->creature.ground_height;
             effect->steps_left = 32;
             effect->target_z = base_height - 80;
         }
@@ -583,7 +581,7 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion_arg, Sprite
             s32 particle_shade;
             s32 random_bits = rand();
             particle_shade = (random_bits & 0xFF) | 0x80;
-            spawn_rising_effect_under_parent(NODE_HEADER(effect), effect->direction,
+            spawn_falling_capture_point(NODE_HEADER(effect), effect->direction,
                           0x00202020, particle_shade, 0, 0, 0);
         }
         angle = sprite->angle_z + 400;
@@ -602,8 +600,8 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion_arg, Sprite
         sprite->color.c.b = ((elapsed_frames_3 * elapsed_frames_3 * 108) /
                                     effect->travel_steps_squared + 20);
         motion = binding;
-        collision = check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
-                                  motion->z.w.i, owner->target);
+        collision = is_over_floor_gap_without_target(motion->x.w.i, motion->y.w.i,
+                                  motion->z.w.i, owner->creature.target);
         if (collision != 0) {
             effect->spell.phase = LODOWN_FINISH;
             effect->phase_ticks = 0;
@@ -616,12 +614,12 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion_arg, Sprite
         }
         effect->steps_left--;
         if (effect->steps_left <= 0) {
-            if (owner->target != 0) {
+            if (owner->creature.target != 0) {
                 effect->spell.phase = LODOWN_COPY_TARGET;
                 effect->phase_ticks = 0;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-                owner->target->flags14 |= ACTOR_MOTION_HELD;
-                target_pos = NODE_HEADER(owner->target)->position;
+                owner->creature.target->creature.property_flags |= ACTOR_MOTION_HELD;
+                target_pos = NODE_HEADER(owner->creature.target)->position;
                 motion->x.w.i = target_pos->x.w.i;
                 motion->y.w.i = target_pos->y.w.i;
                 motion->z.w.i = effect->target_z;
@@ -663,7 +661,7 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion_arg, Sprite
         if (frame == 1) {
             capture_point.x = capture_rect.x + (capture_rect.w >> 1);
             capture_point.y = capture_rect.y + 72;
-            draw_transformed_sprite_with_clip_rect(owner->target, &capture_rect, &capture_point, 1,
+            draw_transformed_sprite_with_clip_rect(owner->creature.target, &capture_rect, &capture_point, 1,
                           frame);
         }
         spawn_frame = effect->phase_ticks;
@@ -675,7 +673,7 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion_arg, Sprite
             child_object = binding;
             child_data = NODE_BODY(child_object);
             child_data->owner = owner;
-            child_data->target = owner->target;
+            child_data->target = owner->creature.target;
             child_data->parent = effect;
             child_object->update_callback = update_shuffled_rect_clear_effect;
             register_node(child_object, project_sprite_chain);
@@ -686,7 +684,7 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion_arg, Sprite
             child_pos = child_object->position;
             child_data->unk_0A = 0;
             child_data->unk_0C = 0;
-            target = owner->target;
+            target = owner->creature.target;
             target_pos = NODE_HEADER(target)->position;
             child_pos->x.v = target_pos->x.v;
             child_pos->y.v = target_pos->y.v;
@@ -744,8 +742,8 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion_arg, Sprite
             sprite->color.c.b = ((100 - fade_frame) * 54) / 20;
         }
         if (effect->phase_ticks >= 0) {
-            target = owner->target;
-            target->flags1C |= ACTOR_NO_STATUS_TINT;
+            target = owner->creature.target;
+            target->creature.state_flags |= ACTOR_NO_STATUS_TINT;
             target_sprite = NODE_HEADER(target)->sprite;
             if (effect->phase_ticks >= 43) {
                 if (effect->phase_ticks < 64) {
@@ -765,8 +763,8 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion_arg, Sprite
             ActorRecord *finished_target;
             u32 clear_tint_mask;
             clear_tint_mask = ~ACTOR_NO_STATUS_TINT;
-            finished_target = owner->target;
-            finished_target->flags1C &= clear_tint_mask;
+            finished_target = owner->creature.target;
+            finished_target->creature.state_flags &= clear_tint_mask;
             target_sprite = NODE_HEADER(finished_target)->sprite;
             target_sprite->color.c.r = target_sprite->color.c.g = target_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             effect->spell.phase++;
@@ -783,13 +781,13 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion_arg, Sprite
         if (effect->child_done != 0) {
             clear_effect_mask = ~ACTOR_MOTION_HELD;
             effect_kind = 255;
-            target = owner->target;
+            target = owner->creature.target;
             target_mode = current_spell_effect_variant;
-            target->flags14 &= clear_effect_mask;
+            target->creature.property_flags &= clear_effect_mask;
             if (target_mode != effect_kind) {
                 effect_kind = effect->spell.variant;
             }
-            try_lower_actor_level(owner->target, effect_kind, owner);
+            try_lower_actor_level(owner->creature.target, effect_kind, owner);
             effect->spell.phase = LODOWN_FINISH;
             effect->phase_ticks = 30;
         }

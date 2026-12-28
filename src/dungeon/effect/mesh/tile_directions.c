@@ -76,8 +76,9 @@ s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y) {
     return first_count + second_count;
 }
 
-/* Counts flagged tiles along a direction for up to eleven steps. */
-s32 scan_flagged_tiles_along_direction(s16 scan_direction, s32 start_x, s32 start_y) {
+/* Walks up to eleven steps and makes see-through the rows of fadeable tiles crossing the path, until a row has two.
+ * Returns the hits. */
+s32 mark_fading_tiles_along_direction(s16 scan_direction, s32 start_x, s32 start_y) {
     MapGrid *map = &g_game_work.map;
     s32 direction = scan_direction;
     s32 remaining = 11;
@@ -130,7 +131,8 @@ void clear_listed_tile_flags(void) {
     tile_coordinate_records->tile_x = 0;
 }
 
-/* Processes directions around the current position based on the facing angle. */
+/* Clears the see-through tile marks and marks tiles anew, scanning from the camera along directions set by the view
+ * angle. */
 void mark_tiles_in_view_direction(void) {
     GameWork *state;
     GameView *direction_work;
@@ -159,37 +161,37 @@ void mark_tiles_in_view_direction(void) {
         direction = facing & DIRECTION_MASK;
         if (facing & 1) {
             diagonal_x = coord_x;
-            scan_flagged_tiles_along_direction((direction + 1) & DIRECTION_MASK, diagonal_x, coord_y);
-            scan_flagged_tiles_along_direction((direction - 1) & DIRECTION_MASK, diagonal_x, coord_y);
+            mark_fading_tiles_along_direction((direction + 1) & DIRECTION_MASK, diagonal_x, coord_y);
+            mark_fading_tiles_along_direction((direction - 1) & DIRECTION_MASK, diagonal_x, coord_y);
             next_direction = direction + 3;
             next_direction &= DIRECTION_MASK;
             diagonal_x_step = dir_step_x;
             diagonal_x_step = &diagonal_x_step[direction];
-            scan_flagged_tiles_along_direction(next_direction, (s16)(diagonal_x + (*diagonal_x_step * 0xA)),
+            mark_fading_tiles_along_direction(next_direction, (s16)(diagonal_x + (*diagonal_x_step * 0xA)),
                 (s16)(coord_y + (dir_step_y[direction] * 0xA)));
-            scan_flagged_tiles_along_direction((direction - 3) & DIRECTION_MASK,
+            mark_fading_tiles_along_direction((direction - 3) & DIRECTION_MASK,
                 (s16)(diagonal_x + (*diagonal_x_step * 0xA)), (s16)(coord_y + (dir_step_y[direction] * 0xA)));
         } else {
             axis_index = direction;
-            scan_flagged_tiles_along_direction(axis_index, coord_x, coord_y);
+            mark_fading_tiles_along_direction(axis_index, coord_x, coord_y);
             next_axis_direction = axis_index + 2;
             next_axis_direction &= DIRECTION_MASK;
-            scan_flagged_tiles_along_direction(next_axis_direction, coord_x, coord_y);
+            mark_fading_tiles_along_direction(next_axis_direction, coord_x, coord_y);
             last_direction = axis_index - 2;
             last_direction &= DIRECTION_MASK;
-            scan_flagged_tiles_along_direction(last_direction, coord_x, coord_y);
+            mark_fading_tiles_along_direction(last_direction, coord_x, coord_y);
             next_direction = axis_index + 4;
             next_direction &= DIRECTION_MASK;
             x_step = dir_step_x;
             x_step = &x_step[axis_index];
             offset_x_high = (coord_x + (*x_step * 0xA)) << 16;
             y_step = &dir_step_y[axis_index];
-            scan_flagged_tiles_along_direction(next_direction, offset_x_high >> 16, (s16)(coord_y
+            mark_fading_tiles_along_direction(next_direction, offset_x_high >> 16, (s16)(coord_y
                 + (*y_step * 0xA)));
-            scan_flagged_tiles_along_direction(next_axis_direction, (s16)(coord_x + (*x_step * 0xA)),
+            mark_fading_tiles_along_direction(next_axis_direction, (s16)(coord_x + (*x_step * 0xA)),
                 (s16)(coord_y + (*y_step * 0xA)));
             last_y_high = (coord_y + (*y_step * 0xA)) << 16;
-            scan_flagged_tiles_along_direction(last_direction, (s16)(coord_x + *x_step * 0xA),
+            mark_fading_tiles_along_direction(last_direction, (s16)(coord_x + *x_step * 0xA),
                 last_y_high >> 16);
         }
     }

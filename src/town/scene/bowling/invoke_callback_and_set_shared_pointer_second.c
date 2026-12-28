@@ -3,7 +3,8 @@
 #include "town/scene/hooks/invoke_callback_and_set_shared_pointer_second.h"
 #include "town/player/state.h"
 
-/* Installs shared buffers, clamps field +0x35C0 to at least 30, resets a counter, and updates three flags. */
+/* Sets up the sbs12 scene: object sets, a snowball best score of at least 30, the counter reset and F_sbs12_pad11 to
+ * pad13 cleared. */
 void init_sbs12_scene(void) {
     GameState *activeState;
     s32 valueBeforeClamp;

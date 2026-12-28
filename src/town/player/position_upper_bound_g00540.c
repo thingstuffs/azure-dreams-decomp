@@ -3,8 +3,8 @@
 #include "town/player.h"
 
 /*
- * Subtracts D_800FE5D4 from a copy of Z and returns max_position_minus_z over four entries from
- * town_upper_bound_probe_samples_pointer.
+ * Returns the greatest result of the four upper bound probe points for the position, with
+ * position_upper_bound_z_offset taken off its Z.
  */
 s32 query_position_upper_bound(ObjectPosition *position) {
     LocalVec pos;
@@ -12,10 +12,10 @@ s32 query_position_upper_bound(ObjectPosition *position) {
     pos.x = position->x.v;
     pos.y = position->y.v;
     pos.z = position->z.v - position_upper_bound_z_offset;
-    return max_position_minus_z(&pos, town_upper_bound_probe_samples_pointer, 4);
+    return find_greatest_surface_z_over_probes(&pos, town_upper_bound_probe_samples_pointer, 4);
 }
 
-/* Set the record value, clear its secondary value, and refresh it with the global flag set. */
+/* Set the player's Z to value, stop vertical motion, copy Z to the collision motion and raise player_z_sync_flag. */
 void set_player_z_and_sync_collision(ObjectPosition *motion, s32 value) {
     player_z_sync_flag = 1;
     motion->z.v = value;

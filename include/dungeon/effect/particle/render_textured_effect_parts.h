@@ -1,5 +1,7 @@
 #ifndef DUNGEON_OVL_183A800_H
 #define DUNGEON_OVL_183A800_H
+struct ObjectPosition;
+struct SpriteFrameState;
 struct CyclingOffsetParticleBody;
 #include "dungeon/effect/sprite/directional_entries.h"
 #include "shared/dungeon_effect_views.h"
@@ -25,12 +27,12 @@ typedef struct MotionState {
     s16 period;
     s16 tick;
     unsigned char pad_1E[0x3a];
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 dx;
-    s32 dy;
-    s32 dz;
+    s32 velocity_x;
+    s32 velocity_y;
+    s32 velocity_z;
+    s32 accel_x;
+    s32 accel_y;
+    s32 accel_z;
 } MotionState;
 
 /* Spell state for projectile travel, impact particles, and the delayed attack. */
@@ -55,7 +57,7 @@ typedef struct ProjectileBurstImpactBody {
 extern s16 textured_effect_update_flag;
 void animate_sprite_until_countdown_expires(OffsetPalettedSpriteBody *record_data, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void create_offset_paletted_sprite(ProjectileBurstImpactBody *unused_context, ObjectPosition *origin, SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z);
-s32 draw_shaded_point_chain(PointRecord *first_point, ObjectPosition *first_position);
+s32 draw_shaded_point_chain(PointRecord *first_point, struct ObjectPosition *first_position, struct SpriteFrameState *unused_sprite);
 void move_and_animate_sprite_until_expired(MotionState *state, ObjectPosition *position, SpriteFrameState *sprite);
 void advance_scattered_directional_particle(PointRecord *point, ObjectPosition *position);
 void spawn_scattered_point_particle(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
@@ -78,7 +80,7 @@ typedef struct CyclingOffsetParticleBody {
     s16 phase;
     SpritePartTexture part;
     u8 pad_2C[0x34];
-    s32 rise_speed;
+    s32 velocity_z;
 } CyclingOffsetParticleBody;
 
 extern s32 cycling_offset_particle_sprite_source[];

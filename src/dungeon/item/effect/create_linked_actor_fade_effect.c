@@ -11,8 +11,9 @@
 #include "shared/actor_property_flags.h"
 
 
-/* Creates and configures an entity, copies source fields, and links it to the source. */
-void *create_linked_actor_fade_effect(ObjectNodeHeader *source) {
+/* Starts the Return Magic ascent at the source's position, unlinking the source and holding its motion. Returns the
+ * effect, or NULL. */
+ObjectNodeHeader *create_return_magic_ascent_effect(ObjectNodeHeader *source) {
     ObjectNodeHeader *entity;
     ObjectPosition *source_fields;
     ObjectPosition *entity_fields;
@@ -23,7 +24,7 @@ void *create_linked_actor_fade_effect(ObjectNodeHeader *source) {
     entity = allocate_list_node(NODE_SPRITE, &source->next);
     if (entity != NULL) {
         unlink_node(source);
-        retire_tracked_effect_by_id(source);
+        retire_first_tracked_effect_by_owner(source);
         entity->update_callback = update_return_magic_ascent;
         register_node(entity, project_sprite_chain);
 
@@ -44,7 +45,7 @@ void *create_linked_actor_fade_effect(ObjectNodeHeader *source) {
         fade = NODE_BODY(entity);
         fade->counter = 0x10;
         fade->owner = source_actor;
-        source_actor->flags14 |= ACTOR_MOTION_HELD;
+        source_actor->creature.property_flags |= ACTOR_MOTION_HELD;
     }
     return entity;
 }

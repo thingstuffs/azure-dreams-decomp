@@ -14,7 +14,7 @@ struct ObjectNodeHeader;
 #include "town/person/object/initialize_object_entries_api.h"
 #include "town/person/object.h"
 
-void initialize_person_projection(void);
+void init_town_projection_and_lighting(void);
 void mia_storker_set(s32 timer, s32 variant, s32 x, s32 y);
 void trget_psn_ang_set(s32 object_slot, s32 angle_index);
 
@@ -39,18 +39,14 @@ void apply_setup_on_timeout_variant_1(TownObjectRecord *object, ObjectPosition *
 /* choose_reaction_action_and_heading.c */
 void choose_reaction_action_and_heading(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 
-void advance_mother_event_values(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
+void move_person_back_to_origin(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void spawn_effect_after_timeout(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* The callback's third context has a halfword at +0x12; its other fields
- * are not established by the recovered initializer. */
-
-/* Point descriptor list 1 and the +0x7C table at fixed data; callers pass the
- * whole callback context. */
 struct SpriteFrameState;
 s32 get_clamped_transform_coordinate(ObjectPosition *position);
 
-/* Handlers the person callbacks install in TownObjectRecord.handler. */
+/* Handlers the person callbacks install: the first two as TownObjectRecord.handler, call_owner_callback as the node's
+ * update callback. */
 void advance_weedy_reaction(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void tick_countdown_toward_target(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void call_owner_callback(TownObjectRecord *owner, ObjectPosition *motion, SpriteFrameState *sprite);
@@ -60,7 +56,7 @@ void call_owner_callback(TownObjectRecord *owner, ObjectPosition *motion, Sprite
  * initializers (contents not yet established). */
 extern void *moving_reaction_entries[];
 
-/* Person data in registration order. */
+/* Tables of Bunny and Barten, and the script handlers common to all persons. */
 extern TownStateHandler bunny_state_handlers[];
 extern TownIndexedHandler common_script_handlers[];
 extern TownIndexedHandler bunny_script_action_handlers[];
@@ -77,7 +73,7 @@ void step_person_y_down(TownObjectRecord *object, ObjectPosition *position, Spri
 void step_person_x_up(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void step_person_x_down(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void start_countdown_toward_target(TownObjectRecord *object, s32 unused, SpriteFrameState *sprite);
-void init_person_heading_quarter_turn(TownObjectRecord *object, s32 unused, SpriteFrameState *sprite);
+void start_weedy_exit_offscreen(TownObjectRecord *object, s32 unused, SpriteFrameState *sprite);
 
 void start_person_target_move(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
@@ -92,7 +88,7 @@ void *create_owner_following_sprite(TownObjectRecord *linked_object);
 
 #include "town/person/state_updates.h"
 
-/* Access view of event initialization callbacks at +0x4C/+0x50/+0x6C. */
+/* Starts of the mother event pause and of a reaction countdown; both install a state_callback. */
 
 void begin_mother_event_pause(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void start_reaction_countdown(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
@@ -100,8 +96,8 @@ void start_reaction_countdown(TownObjectRecord *object, ObjectPosition *position
 /* Functions and data declared for other files. */
 s32 advance_person_sine_offset(TownObjectRecord *object);
 void allocate_variant_object(s32 variant, s32 x, s32 y);
-s16 check_heading_past_half_sector(s32 angle, s16 divisions);
-s32 get_map_cell_step_size(ObjectPosition *coordinates);
+s16 check_heading_needs_sprite_flip(s32 angle, s16 divisions);
+s32 get_map_cell_height_offset(ObjectPosition *coordinates);
 void load_position_history_entry(Fixed1616 *destination, s32 entry_index);
 s32 map_angle_to_cardinal_direction(s16 angle);
 s32 quantize_heading_to_sector(s32 referenceAngle, s16 sectorCount);
@@ -118,14 +114,14 @@ struct ObjectNodeHeader *psn_lookable_get(s16 person_id);
 s32 check_town_target_and_callback(const void *object);
 
 void *create_and_invoke_render_object(TownObjectRecord *owner, s32 resource_index);
-void initialize_mother_event_actor(TownObjectRecord *actor, struct ObjectPosition *motion, SpriteFrameState *sprite);
+void start_mother_event_idle_wait(TownObjectRecord *actor, struct ObjectPosition *motion, SpriteFrameState *sprite);
 void set_bounce_velocity(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused_sprite);
 void move_object_velocity(TownObjectRecord *owner, ObjectPosition *position, SpriteFrameState *unused_sprite);
 void step_falling_object(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite);
 void set_record_data_pointer(TownObjectRecord *object);
 void set_linked_data_pointer(TownObjectRecord *object);
 
-void update_person_coordinates(TownObjectRecord *object, ObjectPosition *coords);
+void hover_kewne_follower_in_place(TownObjectRecord *object, ObjectPosition *coords);
 
 void install_actor_response_tables(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 struct PersonOffsetEffectBody;
@@ -134,30 +130,30 @@ void update_person_effect_fade(struct PersonOffsetEffectBody *effect_record, Obj
 void clear_mother_event_record_field(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 
 /* initialize_reaction_data_timer.c */
-void start_reaction_vertical_ease(TownObjectRecord *object);
+void start_reaction_ease_toward_anchor(TownObjectRecord *object);
 /* initialize_reaction_data_timer_b.c */
 void start_reaction_move_toward_target(TownObjectRecord *object);
 void start_reaction_ease_to_target(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, struct GameWork *unused_game);
 
 void apply_setup_on_timeout_variant_2(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
-s32 check_actor_data_references_match(TownObjectRecord *actor);
+s32 check_actor_uses_owner_followed_headings(TownObjectRecord *actor);
 void choose_random_movement_direction(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 
 void animate_scale_and_restore(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-extern void **slot_81_first_source_table[];
+extern void **bunny2_animation_lists[];
 
-extern PersonDescriptor slot_81_second_source_table[];
+extern PersonDescriptor bunny2_descriptor[];
 
-extern TownStateHandler slot_81_first_registration_table[];
+extern TownStateHandler bunny2_state_handlers[];
 
-extern TownIndexedHandler slot_81_second_registration_table[];
+extern TownIndexedHandler bunny2_script_action_handlers[];
 
 void init_bunny2_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 
 void restore_heading_when_timer_ends(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-void lower_reaction_output_until_expiry(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void spin_actor_then_restore_heading(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 void advance_nico_reaction(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern TownIndexedHandler reaction_action_handlers[];
 
@@ -166,7 +162,6 @@ void forward_mother_event_update(TownObjectRecord *object, ObjectPosition *posit
 void *create_bouncing_effect_object(ObjectPosition *source_pos);
 void count_down_and_select_next_setup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* Functions defined in this file. */
 void turn_object_after_timeout(TownObjectRecord *object, s32 unused, SpriteFrameState *sprite);
 
 struct TownObjectRecord;

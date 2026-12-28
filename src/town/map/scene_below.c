@@ -50,7 +50,7 @@ void initialize_building_scene_assets(void) {
     upload_rect->y = 0x80;
     upload_rect->w = 8;
     upload_rect->h = 0x80;
-    shared_state->flags16 |= 1;
+    shared_state->entry_flags |= 1;
     asset_data = building_map_grid_cells;
     StoreImage(upload_rect, image_data);
 
@@ -87,6 +87,6 @@ void initialize_building_scene_assets(void) {
     clear_and_initialize_building_grid(asset_data);
     scene_table = town_map_variants;
     if (scene_table[town_map_variant].tile_entry != 0x29) {
-        runtime_load_packed_resource_chunks(scene_table[town_map_variant].tile_entry, town_map_resource_stream);
+        runtime_load_packed_resource_chunks(scene_table[town_map_variant].tile_entry, town_map_resource_buffer);
     }
 }

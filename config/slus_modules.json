@@ -1481,7 +1481,12 @@
       ],
       "headers": [
         "include/common.h",
-        "include/slus/sort_rank_81540.h"
+        "include/slus/sort_rank_81540.h",
+        "include/engine/item.h",
+        "include/engine/util.h",
+        "include/sdk/libc.h",
+        "include/sdk/memory.h",
+        "include/slus.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -1708,7 +1713,10 @@
       ],
       "headers": [
         "include/common.h",
-        "include/engine/scene/command_words.h"
+        "include/engine/scene/command_words.h",
+        "include/engine/cd_commands.h",
+        "include/engine/cd.h",
+        "include/slus.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -1914,7 +1922,13 @@
       ],
       "headers": [
         "include/common.h",
-        "include/slus/gp_af3_pair.h"
+        "include/slus/gp_af3_pair.h",
+        "include/engine/audio/data.h",
+        "include/engine/cd.h",
+        "include/sdk/libgpu.h",
+        "include/slus.h",
+        "include/engine/cd_commands.h",
+        "include/engine/audio.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -2205,7 +2219,22 @@
       "headers": [
         "include/common.h",
         "include/engine/scene/cd_state.h",
-        "include/engine/scene/cd_cohort_types.h"
+        "include/engine/scene/cd_cohort_types.h",
+        "include/engine/cd.h",
+        "include/engine/cd_command_index.h",
+        "include/engine/graphics.h",
+        "include/engine/runtime.h",
+        "include/engine/scene.h",
+        "include/engine/scene/command_words.h",
+        "include/slus/cue_parameters_data.h",
+        "include/engine/util.h",
+        "include/modules/control_cd.h",
+        "include/sdk/libcd.h",
+        "include/slus.h",
+        "include/slus/data.h",
+        "include/slus/gpu_scratch_data.h",
+        "include/engine/cd_commands.h",
+        "include/sdk/libetc.h"
       ],
       "members": [
         {
@@ -2386,7 +2415,9 @@
       ],
       "evidence": "docs/evidence/gp_cd_cohort.md",
       "headers": [
-        "include/common.h"
+        "include/common.h",
+        "include/slus/data.h",
+        "include/slus.h"
       ],
       "members": [],
       "name": "table_counters_b1b_b1c",
@@ -2580,7 +2611,15 @@
       ],
       "headers": [
         "include/common.h",
-        "include/slus/jtbl_800517CC.h"
+        "include/slus/jtbl_800517CC.h",
+        "include/shared/sprite_frame_state.h",
+        "include/shared/object_flags.h",
+        "include/shared/object_node.h",
+        "include/engine/effect.h",
+        "include/slus.h",
+        "include/sdk/libgte.h",
+        "include/sdk/rand.h",
+        "include/slus/jtbl_80052144.h"
       ],
       "recipe": {
         "ccver": "2.7.2-cdk",
@@ -2706,8 +2745,8 @@
       ],
       "headers": [
         "include/common.h",
-        "include/slus/jtbl_8005F134.h",
-        "include/shared/spu_voice.h"
+        "include/sdk/libspu.h",
+        "include/sdk/libspu_internal.h"
       ],
       "recipe": {
         "ccver": "2.7.2",
@@ -2808,7 +2847,9 @@
       ],
       "headers": [
         "include/common.h",
-        "include/slus/jtbl_80057D20.h"
+        "include/slus/jtbl_80057D20.h",
+        "include/slus.h",
+        "include/engine/entity.h"
       ],
       "recipe": {
         "asflags": "-G0",
@@ -2932,7 +2973,8 @@
       ],
       "headers": [
         "include/common.h",
-        "include/slus/sound_key_buffer.h"
+        "include/sdk/libspu.h",
+        "include/sdk/libspu_internal.h"
       ],
       "recipe": {
         "ccver": "2.7.2",
@@ -3100,6 +3142,2092 @@
         }
       ],
       "evidence": "docs/evidence/slus_local_constants.md"
+    },
+    {
+      "name": "audio_command_queue",
+      "source": "src/audio_command_queue_owned.c",
+      "members": [
+        {
+          "id": "slus/w_800557C8",
+          "source": "src/w_800557C8.c",
+          "functions": [
+            "func_800557C8"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/entity.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "-G0",
+        "asflags": "-G0"
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "audio_dispatch_stream_request",
+      "source": "src/audio_dispatch_stream_request_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80054B08",
+          "source": "src/w_80054B08.c",
+          "functions": [
+            "func_80054B08"
+          ]
+        }
+      ],
+      "headers": [
+        "include/shared/sound_state.h",
+        "include/common.h",
+        "include/engine/audio.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "-G0",
+        "asflags": "-G0"
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "start_or_stop_effect_voices",
+      "source": "src/decode_audio_selector_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8005552C",
+          "source": "src/w_8005552C.c",
+          "functions": [
+            "func_8005552C"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/audio.h",
+        "include/slus.h",
+        "include/engine/audio/sequence_control.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "-G0",
+        "asflags": "-G0"
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "key_off_finished_sound_voices",
+      "source": "src/drain_ready_sound_voice_flags_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8005ACDC",
+          "source": "src/w_8005ACDC.c",
+          "functions": [
+            "func_8005ACDC"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/slus/audio_voice_data.h",
+        "include/engine/audio/spu.h",
+        "include/engine/audio/sequence.h",
+        "include/slus.h",
+        "include/slus/data.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "-G0",
+        "asflags": "-G0"
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "process_first_pending_sound_channel",
+      "source": "src/process_first_pending_sound_channel_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80055CF4",
+          "source": "src/w_80055CF4.c",
+          "functions": [
+            "func_80055CF4"
+          ]
+        }
+      ],
+      "headers": [
+        "include/shared/sound_state.h",
+        "include/common.h",
+        "include/engine/audio.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "-G0",
+        "asflags": "-G0"
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "reset_audio_status",
+      "source": "src/reset_audio_status_owned.c",
+      "members": [
+        {
+          "id": "slus/w_800559B4",
+          "source": "src/w_800559B4.c",
+          "functions": [
+            "func_800559B4"
+          ]
+        }
+      ],
+      "headers": [
+        "include/shared/sound_state.h",
+        "include/common.h",
+        "include/shared/sound_volume.h",
+        "include/engine/audio.h",
+        "include/engine/audio/data.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "-G0",
+        "asflags": "-G0"
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "audio_initialize_resident_sequence",
+      "source": "src/audio_initialize_resident_sequence_owned.c",
+      "members": [
+        {
+          "id": "slus/w_800587B4",
+          "source": "src/w_800587B4.c",
+          "functions": [
+            "func_800587B4"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/audio/sequence.h",
+        "include/engine/audio/data.h",
+        "include/slus/data.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "-G0",
+        "asflags": "-G0"
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "audio_reset_and_release_sequence_banks",
+      "source": "src/audio_reset_and_release_sequence_banks_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8005A428",
+          "source": "src/w_8005A428.c",
+          "functions": [
+            "func_8005A428"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/audio/sequence.h",
+        "include/engine/audio/slots.h",
+        "include/engine/audio/bank_table.h",
+        "include/slus/data.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "-G0",
+        "asflags": "-G0"
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "audio_sequence_note_off",
+      "source": "src/audio_sequence_note_off_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80057948",
+          "source": "src/w_80057948.c",
+          "functions": [
+            "func_80057948"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/slus/audio_voice_data.h",
+        "include/engine/audio/sequence.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "-G0",
+        "asflags": "-G0"
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "handle_sequence_meta_event",
+      "source": "src/handle_sequence_meta_event_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80058E6C",
+          "source": "src/w_80058E6C.c",
+          "functions": [
+            "func_80058E6C"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/audio/sequence.h",
+        "include/slus.h",
+        "include/slus/audio_sequence_state_data.h",
+        "include/engine/audio/data.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "-G0",
+        "asflags": "-G0"
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "read_sequence_data",
+      "source": "src/read_sequence_data_owned.c",
+      "members": [
+        {
+          "id": "slus/w_800589B8",
+          "source": "src/w_800589B8.c",
+          "functions": [
+            "func_800589B8"
+          ]
+        },
+        {
+          "id": "slus/w_80058A04",
+          "source": "src/w_80058A04.c",
+          "functions": [
+            "func_80058A04"
+          ]
+        },
+        {
+          "id": "slus/w_80058ABC",
+          "source": "src/w_80058ABC.c",
+          "functions": [
+            "func_80058ABC"
+          ]
+        },
+        {
+          "id": "slus/w_80058B2C",
+          "source": "src/w_80058B2C.c",
+          "functions": [
+            "func_80058B2C"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/audio/sequence.h",
+        "include/slus/data.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "-G0",
+        "asflags": "-G0"
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "sequence_hooks",
+      "source": "src/sequence_hooks_owned.c",
+      "members": [],
+      "headers": [
+        "include/common.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md",
+      "partition_only": true
+    },
+    {
+      "name": "sequence_tempo",
+      "source": "src/sequence_tempo_owned.c",
+      "members": [],
+      "headers": [
+        "include/common.h",
+        "include/slus.h",
+        "include/engine/audio/sequence.h",
+        "include/slus/data.h",
+        "include/slus/audio_sequence_state_data.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md",
+      "partition_only": true
+    },
+    {
+      "name": "set_channel_control_and_notify",
+      "source": "src/set_channel_control_and_notify_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80058494",
+          "source": "src/w_80058494.c",
+          "functions": [
+            "func_80058494"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/audio/sequence.h",
+        "include/slus/utility_hooks.h",
+        "include/slus.h",
+        "include/engine/entity.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "-G0",
+        "asflags": "-G0"
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "tick_sequences_and_service_voices",
+      "source": "src/sound_tick_guarded_periodic_update_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80058510",
+          "source": "src/w_80058510.c",
+          "functions": [
+            "func_80058510"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/audio/sequence.h",
+        "include/slus.h",
+        "include/slus/data.h",
+        "include/engine/audio/data.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "-G0",
+        "asflags": "-G0"
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "enable_audio_timer_updates",
+      "source": "src/service_audio_timer_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8005A33C",
+          "source": "src/w_8005A33C.c",
+          "functions": [
+            "func_8005A33C"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/audio.h",
+        "include/engine/audio/sequence.h",
+        "include/slus/data.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "-G0",
+        "asflags": "-G0"
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "set_cd_audio_mix_mode",
+      "source": "src/set_cd_audio_mix_mode_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80055B44",
+          "source": "src/w_80055B44.c",
+          "functions": [
+            "func_80055B44"
+          ]
+        }
+      ],
+      "headers": [
+        "include/shared/sound_state.h",
+        "include/common.h",
+        "include/engine/audio.h",
+        "include/slus.h",
+        "include/sdk/libcd.h",
+        "include/slus/data.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "-G0",
+        "asflags": "-G0"
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "set_volume_scale_by_selector",
+      "source": "src/set_volume_scale_by_selector_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80053E20",
+          "source": "src/w_80053E20.c",
+          "functions": [
+            "func_80053E20"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/shared/sound_volume.h",
+        "include/engine/audio.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "-G0",
+        "asflags": "-G0"
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "reverb",
+      "source": "src/reverb_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8005B378",
+          "source": "src/w_8005B378.c",
+          "functions": [
+            "func_8005B378"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/slus.h",
+        "include/slus/jtbl_80057A94.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "-G0",
+        "asflags": "-G0"
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "start_pending_selection",
+      "source": "src/start_pending_selection_owned.c",
+      "members": [
+        {
+          "id": "slus/w_800550E8",
+          "source": "src/w_800550E8.c",
+          "functions": [
+            "func_800550E8"
+          ]
+        }
+      ],
+      "headers": [
+        "include/shared/sound_state.h",
+        "include/common.h",
+        "include/engine/audio/data.h",
+        "include/engine/audio.h",
+        "include/engine/audio/sequence.h",
+        "include/slus.h",
+        "include/slus/data.h",
+        "include/engine/audio/slots.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "-G0",
+        "asflags": "-G0"
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "start_scaled_effect_voices",
+      "source": "src/start_scaled_effect_voices_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8005560C",
+          "source": "src/w_8005560C.c",
+          "functions": [
+            "func_8005560C"
+          ]
+        }
+      ],
+      "headers": [
+        "include/engine/audio/sequence.h",
+        "include/common.h",
+        "include/shared/sound_volume.h",
+        "include/engine/audio.h",
+        "include/engine/entity.h",
+        "include/slus/data.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "-G0",
+        "asflags": "-G0"
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "shut_down_audio",
+      "source": "src/stop_audio_playback_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80054228",
+          "source": "src/w_80054228.c",
+          "functions": [
+            "func_80054228"
+          ]
+        }
+      ],
+      "headers": [
+        "include/shared/sound_state.h",
+        "include/common.h",
+        "include/engine/audio/sequence.h",
+        "include/slus.h",
+        "include/engine/audio.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "-G0",
+        "asflags": "-G0"
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "copy_camera_position_from_object",
+      "source": "src/copy_camera_position_from_object_owned.c",
+      "members": [
+        {
+          "id": "slus/code13",
+          "source": "src/code13.c",
+          "functions": [
+            "func_8004D09C"
+          ]
+        }
+      ],
+      "headers": [
+        "include/shared/game_work.h",
+        "include/shared/entity.h",
+        "include/engine/camera/position_work.h",
+        "include/slus.h",
+        "include/slus/data.h",
+        "include/engine/util.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "play_timed_animation_sequence",
+      "source": "src/play_timed_animation_sequence_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8005313C",
+          "source": "src/w_8005313C.c",
+          "functions": [
+            "func_8005313C"
+          ]
+        }
+      ],
+      "headers": [
+        "include/engine/effect/cd_sequence.h",
+        "include/common.h",
+        "include/shared/object_node.h",
+        "include/shared/object_flags.h",
+        "include/engine/effect.h",
+        "include/engine/graphics.h",
+        "include/slus/data.h",
+        "include/slus/jtbl_80052144.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "update_color_fade_effect",
+      "source": "src/update_color_fade_effect_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80051F58",
+          "source": "src/w_80051F58.c",
+          "functions": [
+            "func_80051F58"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/shared/object_node.h",
+        "include/shared/object_flags.h",
+        "include/shared/entity.h",
+        "include/shared/sprite_frame_state.h",
+        "include/engine/effect.h",
+        "include/slus/data.h",
+        "include/slus/jtbl_80052144.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "update_fade_in_out_effect",
+      "source": "src/update_fade_in_out_effect_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80051CC4",
+          "source": "src/w_80051CC4.c",
+          "functions": [
+            "func_80051CC4"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/shared/entity.h",
+        "include/shared/object_flags.h",
+        "include/engine/effect.h",
+        "include/slus/data.h",
+        "include/slus/jtbl_80052144.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "update_staged_motion_effect",
+      "source": "src/update_staged_motion_effect_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80051548",
+          "source": "src/w_80051548.c",
+          "functions": [
+            "func_80051548"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/shared/object_node.h",
+        "include/shared/object_flags.h",
+        "include/shared/sprite_frame_state.h",
+        "include/shared/vector.h",
+        "include/engine/effect.h",
+        "include/sdk/libgte.h",
+        "include/slus.h",
+        "include/slus/data.h",
+        "include/slus/jtbl_80052144.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "apply_actor_template_and_direction",
+      "source": "src/apply_actor_template_and_direction_owned.c",
+      "members": [
+        {
+          "id": "slus/w_800423C0",
+          "source": "src/w_800423C0.c",
+          "functions": [
+            "func_800423C0"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/shared/dungeon_item_entries.h",
+        "include/dungeon/item/actor_target.h",
+        "include/shared/game_state.h",
+        "include/engine/entity.h",
+        "include/dungeon/player/familiar_record.h",
+        "include/shared/actor_status_flags.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "lookup_level_experience_threshold",
+      "source": "src/lookup_level_experience_threshold_owned.c",
+      "members": [],
+      "headers": [
+        "include/common.h",
+        "include/engine/entity.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md",
+      "partition_only": true
+    },
+    {
+      "name": "advance_timed_tagged_stream",
+      "source": "src/advance_timed_tagged_stream_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8004CB2C",
+          "source": "src/w_8004CB2C.c",
+          "functions": [
+            "func_8004CB2C"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/graphics.h",
+        "include/shared/timed_stream.h",
+        "include/slus/animation_tick_data.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "build_tinted_command_packet",
+      "source": "src/apply_command_colors_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8004C080",
+          "source": "src/w_8004C080.c",
+          "functions": [
+            "func_8004C080"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/shared/gpu_packets.h",
+        "include/engine/graphics.h",
+        "include/sdk/libgpu.h",
+        "include/slus/display_commands.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "begin_sprite_resource_load",
+      "source": "src/begin_sprite_resource_load_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80048118",
+          "source": "src/w_80048118.c",
+          "functions": [
+            "func_80048118"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/graphics.h",
+        "include/engine/texture.h",
+        "include/shared/monster_ids.h",
+        "include/slus.h",
+        "include/engine/cd_commands.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "draw_linked_sprites",
+      "source": "src/draw_linked_sprites_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80044BB0",
+          "source": "src/w_80044BB0.c",
+          "functions": [
+            "func_80044BB0"
+          ]
+        }
+      ],
+      "headers": [
+        "include/engine/graphics/sprite_list.h",
+        "include/common.h",
+        "include/engine/graphics/sprite_scratch.h",
+        "include/shared/object_node.h",
+        "include/shared/sprite_frame_state.h",
+        "include/shared/entity.h",
+        "include/engine/graphics.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "draw_lit_mesh",
+      "source": "src/draw_lit_mesh_owned.c",
+      "members": [
+        {
+          "id": "slus/w_800463EC",
+          "source": "src/w_800463EC.c",
+          "functions": [
+            "func_800463EC"
+          ]
+        }
+      ],
+      "headers": [
+        "include/engine/graphics.h",
+        "include/engine/graphics/lit_mesh.h",
+        "include/shared/gpu_packets.h",
+        "include/shared/entity.h",
+        "include/shared/vector.h",
+        "include/common.h",
+        "include/shared/game_work.h",
+        "include/sdk/libgpu.h",
+        "include/sdk/libgte.h",
+        "include/shared/object_node.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "load_indexed_sprite_bundle",
+      "source": "src/load_indexed_sprite_bundle_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80048C3C",
+          "source": "src/w_80048C3C.c",
+          "functions": [
+            "func_80048C3C"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/cd.h",
+        "include/engine/graphics.h",
+        "include/engine/texture.h",
+        "include/sdk/libgpu.h",
+        "include/slus.h",
+        "include/slus/data.h",
+        "include/engine/cd_commands.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "load_variant_texture_set",
+      "source": "src/load_variant_texture_set_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80051228",
+          "source": "src/w_80051228.c",
+          "functions": [
+            "func_80051228"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/shared/game_state.h",
+        "include/engine/cd.h",
+        "include/engine/graphics.h",
+        "include/engine/scene.h",
+        "include/sdk/libgpu.h",
+        "include/slus/data.h",
+        "include/slus.h",
+        "include/engine/graphics/image_scratch.h",
+        "include/town/map/variant_data.h",
+        "include/engine/cd_commands.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "select_sprite_entry",
+      "source": "src/select_sprite_entry_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80047784",
+          "source": "src/w_80047784.c",
+          "functions": [
+            "func_80047784"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/shared/sprite_frame_state.h",
+        "include/shared/animation_views.h",
+        "include/engine/graphics.h",
+        "include/engine/texture.h",
+        "include/slus/animation_tick_data.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "upload_vram_row_and_cache",
+      "source": "src/upload_vram_row_and_cache_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8003F80C",
+          "source": "src/w_8003F80C.c",
+          "functions": [
+            "func_8003F80C"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/graphics.h",
+        "include/sdk/libgpu.h",
+        "include/slus/data.h",
+        "include/sdk/libgpu_types.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "calc_item_value",
+      "source": "src/calc_item_value_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8004A574",
+          "source": "src/w_8004A574.c",
+          "functions": [
+            "func_8004A574"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/shared/dungeon_item_entries.h",
+        "include/engine/item.h",
+        "include/slus/data.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "create_item_view_for_entry",
+      "source": "src/create_item_view_for_entry_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8004B854",
+          "source": "src/w_8004B854.c",
+          "functions": [
+            "func_8004B854"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/cd.h",
+        "include/engine/item.h",
+        "include/slus.h",
+        "include/dungeon/system.h",
+        "include/shared/dungeon_item_entries.h",
+        "include/shared/item_ids.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "free_item_data_slot",
+      "source": "src/free_item_data_slot_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8004A7D8",
+          "source": "src/w_8004A7D8.c",
+          "functions": [
+            "func_8004A7D8"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/shared/resident_resources.h",
+        "include/engine/item.h",
+        "include/sdk/libc.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "submit_item_description_or_fallback",
+      "source": "src/get_item_name_text_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80049374",
+          "source": "src/w_80049374.c",
+          "functions": [
+            "func_80049374"
+          ]
+        }
+      ],
+      "headers": [
+        "include/slus.h",
+        "include/common.h",
+        "include/shared/item_ids.h",
+        "include/engine/item.h",
+        "include/sdk/libc.h",
+        "include/slus/data.h",
+        "include/shared/dungeon_item_entries.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "item_view_read",
+      "source": "src/item_view_read_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8004B7D0",
+          "source": "src/w_8004B7D0.c",
+          "functions": [
+            "func_8004B7D0"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/slus.h",
+        "include/slus/data.h",
+        "include/engine/cd_commands.h",
+        "include/dungeon/system.h",
+        "include/engine/scene/cd_owner_item_data.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "resolve_familiar_slot_value",
+      "source": "src/resolve_familiar_slot_value_owned.c",
+      "members": [
+        {
+          "id": "slus/w_800492B0",
+          "source": "src/w_800492B0.c",
+          "functions": [
+            "func_800492B0"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/shared/record_ptrs.h",
+        "include/shared/entity.h",
+        "include/engine/item.h",
+        "include/slus.h",
+        "include/dungeon/player/familiar_record.h",
+        "include/dungeon/menu_cache.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "get_item_label_and_text_style",
+      "source": "src/select_item_data_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8004AC3C",
+          "source": "src/w_8004AC3C.c",
+          "functions": [
+            "func_8004AC3C"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/slus/runtime_directory.h",
+        "include/shared/item_ids.h",
+        "include/shared/dungeon_item_entries.h",
+        "include/shared/entity.h",
+        "include/shared/game_state.h",
+        "include/engine/item.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "actor_selection_menu",
+      "source": "src/actor_selection_menu_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8004F884",
+          "source": "src/w_8004F884.c",
+          "functions": [
+            "func_8004F884"
+          ]
+        },
+        {
+          "id": "slus/w_8004FC98",
+          "source": "src/w_8004FC98.c",
+          "functions": [
+            "func_8004FC98"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/slus.h",
+        "include/engine/menu.h",
+        "include/dungeon/menu_cache.h",
+        "include/engine/effect.h",
+        "include/slus/data.h",
+        "include/engine/runtime.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "advance_index_with_directional_clamp",
+      "source": "src/advance_index_with_directional_clamp_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80049E1C",
+          "source": "src/w_80049E1C.c",
+          "functions": [
+            "func_80049E1C"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/menu.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "count_tagged_records",
+      "source": "src/count_tagged_records_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8004A10C",
+          "source": "src/w_8004A10C.c",
+          "functions": [
+            "func_8004A10C"
+          ]
+        }
+      ],
+      "headers": [
+        "include/slus.h",
+        "include/common.h",
+        "include/shared/sprite_part_command.h",
+        "include/engine/menu.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "display_icons",
+      "source": "src/display_icons_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80049E88",
+          "source": "src/w_80049E88.c",
+          "functions": [
+            "func_80049E88"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/entity.h",
+        "include/slus/data.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "gauge_selection_menu",
+      "source": "src/gauge_selection_menu_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80050BA4",
+          "source": "src/w_80050BA4.c",
+          "functions": [
+            "func_80050BA4"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/graphics.h",
+        "include/slus.h",
+        "include/engine/menu.h",
+        "include/dungeon/menu_cache.h",
+        "include/engine/scene.h",
+        "include/engine/sprite.h",
+        "include/engine/item.h",
+        "include/engine/texture.h",
+        "include/engine/effect.h",
+        "include/slus/data.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "init_paired_packet_records",
+      "source": "src/init_paired_packet_records_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80049CF4",
+          "source": "src/w_80049CF4.c",
+          "functions": [
+            "func_80049CF4"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/menu.h",
+        "include/slus/display_commands.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "reset_six_object_leaf_records_second",
+      "source": "src/reset_six_object_leaf_records_second_owned.c",
+      "members": [
+        {
+          "id": "slus/w_800506BC",
+          "source": "src/w_800506BC.c",
+          "functions": [
+            "func_800506BC"
+          ]
+        }
+      ],
+      "headers": [
+        "include/dungeon/player/held_item_kind_data.h",
+        "include/common.h",
+        "include/engine/menu.h",
+        "include/slus.h",
+        "include/slus/data.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "node_lists",
+      "source": "src/node_lists_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8003FFF0",
+          "source": "src/w_8003FFF0.c",
+          "functions": [
+            "func_8003FFF0"
+          ]
+        },
+        {
+          "id": "slus/w_80040454",
+          "source": "src/w_80040454.c",
+          "functions": [
+            "func_80040454"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/node.h",
+        "include/slus.h",
+        "include/engine/resource.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "advance_timed_entity_motion",
+      "source": "src/advance_timed_entity_motion_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80041900",
+          "source": "src/w_80041900.c",
+          "functions": [
+            "func_80041900"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/shared/game_work.h",
+        "include/shared/vector.h",
+        "include/slus/data.h",
+        "include/engine/resource/camera_shake.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "load_scene_resource_and_clear_views",
+      "source": "src/load_scene_resource_and_clear_views_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80040BB4",
+          "source": "src/w_80040BB4.c",
+          "functions": [
+            "func_80040BB4"
+          ]
+        }
+      ],
+      "headers": [
+        "include/shared/runtime_dispatch.h",
+        "include/common.h",
+        "include/shared/game_work.h",
+        "include/engine/resource.h",
+        "include/engine/scene.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "optional_map_resource",
+      "source": "src/optional_map_resource_owned.c",
+      "members": [],
+      "headers": [
+        "include/common.h",
+        "include/engine/entity.h",
+        "include/slus.h",
+        "include/slus/data.h",
+        "include/engine/cd_commands.h",
+        "include/slus/map_state.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md",
+      "partition_only": true
+    },
+    {
+      "name": "run_dispatch_entry_callbacks",
+      "source": "src/run_dispatch_entry_callbacks_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80040F2C",
+          "source": "src/w_80040F2C.c",
+          "functions": [
+            "func_80040F2C"
+          ]
+        }
+      ],
+      "headers": [
+        "include/shared/runtime_dispatch.h",
+        "include/common.h",
+        "include/engine/resource.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "build_entity_slot_snapshot",
+      "source": "src/build_entity_slot_snapshot_owned.c",
+      "members": [
+        {
+          "id": "slus/w_800422DC",
+          "source": "src/w_800422DC.c",
+          "functions": [
+            "func_800422DC"
+          ]
+        }
+      ],
+      "headers": [
+        "include/shared/actor_status_ids.h",
+        "include/common.h",
+        "include/shared/entity.h",
+        "include/town/shop/item_lookup.h",
+        "include/engine/scene.h",
+        "include/slus.h",
+        "include/engine/entity.h",
+        "include/engine/util.h",
+        "include/shared/actor_status_flags.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "create_node_with_optional_removal_counter",
+      "source": "src/create_node_with_record_pair_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8004B364",
+          "source": "src/w_8004B364.c",
+          "functions": [
+            "func_8004B364"
+          ]
+        }
+      ],
+      "headers": [
+        "include/shared/object_node.h",
+        "include/common.h",
+        "include/engine/item.h",
+        "include/engine/scene.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "initialize_hardware_and_game_state",
+      "source": "src/initialize_hardware_and_game_state_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8003D5A4",
+          "source": "src/w_8003D5A4.c",
+          "functions": [
+            "func_8003D5A4"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/shared/game_state.h",
+        "include/shared/game_work.h",
+        "include/shared/dungeon_floor.h",
+        "include/shared/runtime_dispatch.h",
+        "include/shared/object_flags.h",
+        "include/engine/audio.h",
+        "include/engine/entity.h",
+        "include/engine/input.h",
+        "include/engine/scene.h",
+        "include/sdk/libc.h",
+        "include/sdk/libcd.h",
+        "include/sdk/libetc.h",
+        "include/sdk/libgpu.h",
+        "include/sdk/libgte.h",
+        "include/slus/data.h",
+        "include/slus/saved_volume_scales_data.h",
+        "include/slus/runtime_saved_state_data.h",
+        "include/slus.h",
+        "include/sdk/libapi.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "load_and_open_monster_status_display",
+      "source": "src/load_and_open_monster_status_display_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8004B8DC",
+          "source": "src/w_8004B8DC.c",
+          "functions": [
+            "func_8004B8DC"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/cd.h",
+        "include/engine/scene.h",
+        "include/slus.h",
+        "include/town/shop/object.h",
+        "include/slus/display_resource_cache_keys_data.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "load_resource_and_mirror_palette",
+      "source": "src/load_resource_and_mirror_palette_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80048500",
+          "source": "src/w_80048500.c",
+          "functions": [
+            "func_80048500"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/cd.h",
+        "include/engine/scene.h",
+        "include/engine/graphics.h",
+        "include/sdk/libgpu.h",
+        "include/engine/scene/palette_resource.h",
+        "include/engine/graphics/image_commands.h",
+        "include/slus/gpu_scratch_data.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "run_town_callbacks",
+      "source": "src/run_town_callbacks_owned.c",
+      "members": [],
+      "headers": [
+        "include/common.h",
+        "include/slus.h",
+        "include/engine/scene.h",
+        "include/slus/data.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md",
+      "partition_only": true
+    },
+    {
+      "name": "upload_image_tiles",
+      "source": "src/upload_image_tiles_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80047AB0",
+          "source": "src/w_80047AB0.c",
+          "functions": [
+            "func_80047AB0"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/graphics.h",
+        "include/engine/scene.h",
+        "include/engine/texture.h",
+        "include/sdk/libgpu.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "advance_sprite_frame_sequence",
+      "source": "src/advance_actor_step_sequence_owned.c",
+      "members": [
+        {
+          "id": "slus/w_800477F4",
+          "source": "src/w_800477F4.c",
+          "functions": [
+            "func_800477F4"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/sprite.h",
+        "include/shared/animation_views.h",
+        "include/shared/sprite_frame_state.h",
+        "include/slus/animation_tick_data.h",
+        "include/engine/graphics.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "count_nonzero_word_prefix",
+      "source": "src/count_nonzero_word_prefix_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80048FBC",
+          "source": "src/w_80048FBC.c",
+          "functions": [
+            "func_80048FBC"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/sprite.h",
+        "include/slus.h",
+        "include/engine/resource.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "build_positioned_text_glyphs",
+      "source": "src/build_positioned_text_glyphs_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8004E298",
+          "source": "src/w_8004E298.c",
+          "functions": [
+            "func_8004E298"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/text.h",
+        "include/slus.h",
+        "include/shared/sprite_part_command.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "format_reversed_unsigned_decimal",
+      "source": "src/format_reversed_unsigned_decimal_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8004E4C0",
+          "source": "src/w_8004E4C0.c",
+          "functions": [
+            "func_8004E4C0"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/text.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "get_glyph_vram_rectangle",
+      "source": "src/get_glyph_vram_rectangle_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8004D91C",
+          "source": "src/w_8004D91C.c",
+          "functions": [
+            "func_8004D91C"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/text.h",
+        "include/slus.h",
+        "include/sdk/libgpu_types.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "initialize_styled_glyph_rectangle",
+      "source": "src/initialize_styled_glyph_rectangle_owned.c",
+      "members": [
+        {
+          "id": "slus/w_8004D98C",
+          "source": "src/w_8004D98C.c",
+          "functions": [
+            "func_8004D98C"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/text.h",
+        "include/slus.h",
+        "include/shared/sprite_part_command.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "text_display_lifetime",
+      "source": "src/text_display_lifetime_owned.c",
+      "members": [],
+      "headers": [
+        "include/common.h",
+        "include/shared/sprite_part_command.h",
+        "include/slus.h",
+        "include/engine/resource.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md",
+      "partition_only": true
+    },
+    {
+      "name": "build_reverse_indexed_chain",
+      "source": "src/build_reverse_indexed_chain_owned.c",
+      "members": [
+        {
+          "id": "slus/w_800491F4",
+          "source": "src/w_800491F4.c",
+          "functions": [
+            "func_800491F4"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/engine/texture.h",
+        "include/shared/item_menu.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "sprite_resource_slots",
+      "source": "src/sprite_resource_slots_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80047B80",
+          "source": "src/w_80047B80.c",
+          "functions": [
+            "func_80047B80"
+          ]
+        },
+        {
+          "id": "slus/w_80047BC0",
+          "source": "src/w_80047BC0.c",
+          "functions": [
+            "func_80047BC0"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h",
+        "include/shared/object_node.h",
+        "include/slus.h",
+        "include/engine/texture.h",
+        "include/sdk/libc.h",
+        "include/engine/texture/sprite_resource_buffers_data.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md"
+    },
+    {
+      "name": "sort_signed_words",
+      "source": "src/sort_signed_words_owned.c",
+      "members": [],
+      "headers": [
+        "include/common.h",
+        "include/engine/entity.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md",
+      "partition_only": true
+    },
+    {
+      "name": "trace_stub",
+      "source": "src/trace_stub_owned.c",
+      "members": [],
+      "headers": [
+        "include/common.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md",
+      "partition_only": true
+    },
+    {
+      "name": "word_operations",
+      "source": "src/word_operations_owned.c",
+      "members": [],
+      "headers": [
+        "include/common.h",
+        "include/slus.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [],
+      "evidence": "docs/evidence/executable_file_division.md",
+      "partition_only": true
     }
   ],
   "version": 1

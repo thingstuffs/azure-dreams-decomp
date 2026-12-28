@@ -8,8 +8,8 @@
 
 
 // Assigns the state's data table and invokes the shared handlers.
-void initialize_object_state_from_selector(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+void init_object_sprite_collider_without_handlers(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     sprite->source = selector_object_sprite_source;
-    init_scene_node_mode_3(&object->collider.head, position, &town_object_resource_table);
+    init_scene_node_mode_3(&object->collider.head, position, &town_object_collision_bounds);
     initialize_optional_object_state(object, position, sprite, 0);
 }

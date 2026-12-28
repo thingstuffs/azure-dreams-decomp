@@ -7,10 +7,10 @@
 
 /* Initializes two child entries with data addresses and coordinate offsets. */
 void initialize_storage_menu_parts(StorageMenuObject *owner) {
-    owner->parts[30]->handler = &owner->data->long_list;
+    owner->parts[30]->handler = &owner->strips->long_list;
     owner->parts[30]->position->x = -0x20;
     owner->parts[30]->position->y = -0x18;
-    owner->parts[31]->handler = owner->data->part_31;
+    owner->parts[31]->handler = owner->strips->part_31;
     owner->parts[31]->position->x = -0x70;
     owner->parts[31]->position->y = -0x18;
 }
@@ -21,9 +21,9 @@ void load_entity_display_data(StorageMenuObject *object) {
     s32 entry_index;
 
     entry_index = 0;
-    copy_contiguous_display_blocks(&object->data->short_list);
-    copy_display_template_blocks(&object->data->long_list);
-    func_800B426C(object->data->part_31);
+    copy_contiguous_display_blocks(&object->strips->short_list);
+    copy_display_template_blocks(&object->strips->long_list);
+    func_800B426C(object->strips->part_31);
     upload_three_color_gradient_palette(0x10, entity_display_gradient_color, entity_display_gradient_color, entity_display_gradient_color, 0, 0xA);
     entry_data = storage_menu_command_layouts;
     do {
@@ -34,18 +34,15 @@ void load_entity_display_data(StorageMenuObject *object) {
     initialize_storage_menu_parts(object);
 }
 
-/* Sets the record's base value, offset value, and data pointer. */
+/* Binds the storage menu to its owner and sets fade_entry_to_neutral as its update. */
 void bind_storage_menu_object_color_update(StorageMenuObject *object, ObjectNodeHeader *owner) {
-    object->destination_owner = owner;
+    object->command_menu_owner = owner;
     object->owner_body = NODE_BODY(owner);
     NODE_HEADER(object)->update_callback = fade_entry_to_neutral;
 }
 
-/*
- * Sets the record base and data pointer, binds three embedded display parts, and initializes the
- * owner data blocks and entries.
- */
-void initialize_entity_display_owner(StorageMenuObject *object, ObjectNodeHeader *owner) {
+/* Sets up a storage item menu: its owner and first update, its display parts, and its display data and palette. */
+void initialize_storage_item_menu_display(StorageMenuObject *object, ObjectNodeHeader *owner) {
     bind_storage_menu_object_color_update(object, owner);
     initialize_entity_display_parts(&object->links, &object->display, &object->position);
     load_entity_display_data(object);

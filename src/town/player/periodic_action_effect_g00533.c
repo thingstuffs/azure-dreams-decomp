@@ -19,11 +19,11 @@ void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *
     step_perpendicular_to_input(position);
     surface_height = query_capped_surface_height(position, &position_query_scratch);
     if ((surface_height - position->z.w.i) >= 4) {
-        if (town_actor_control.collider.pending_flags[1] == 0) {
+        if (town_actor_control.collider.contact_counts[1] == 0) {
             initialize_action_object(actor, position, sprite);
             return;
         }
-    } else if (town_actor_control.collider.pending_flags[1] == 0) {
+    } else if (town_actor_control.collider.contact_counts[1] == 0) {
         set_height_and_slope_velocity(position, surface_height, &position_query_scratch);
     }
     effect_timer = actor->timer - 1;
@@ -49,7 +49,7 @@ void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *
 }
 
 /* Resets the handler when state flags are set, then invokes the base handler. */
-void reset_action_handler_on_flag(TownPlayerRecord *handler_slot, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void update_player_periodic_effect_and_check_anim_done(TownPlayerRecord *handler_slot, ObjectPosition *position, struct SpriteFrameState *sprite) {
     if (sprite->flags & SPRITE_ANIM_DONE) {
         dispatch_selected_entry_if_nonzero(periodic_action_direction_frames, handler_slot, sprite);
         handler_slot->action_callback = &update_actor_with_periodic_effect;

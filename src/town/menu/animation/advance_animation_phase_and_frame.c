@@ -17,7 +17,7 @@ void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPos
 
     switch (anim->transition) {
     case 0:
-        if (anim->state == 0) {
+        if (anim->resource_index == 0) {
             phase = (s16)(anim->offset + 0x1BC0);
             anim->phase += 2;
             phase %= 0x1C00;
@@ -46,16 +46,16 @@ void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPos
                 town_display_offset = -0x2000;
             }
         }
-        if (anim->target < 0x200) {
-            anim->target += 0x20;
+        if (anim->strip_scroll_step < 0x200) {
+            anim->strip_scroll_step += 0x20;
         }
-        if (anim->state == 0) {
-            phase = (s16)(anim->offset + 0x1C00 - anim->target);
+        if (anim->resource_index == 0) {
+            phase = (s16)(anim->offset + 0x1C00 - anim->strip_scroll_step);
             anim->phase += 2;
             phase %= 0x1C00;
             anim->offset = phase;
         } else {
-            phase = (s16)(anim->offset + 0x1C00 - anim->target * 2);
+            phase = (s16)(anim->offset + 0x1C00 - anim->strip_scroll_step * 2);
             anim->phase += 1;
             phase %= 0x1C00;
             anim->offset = phase;
@@ -65,5 +65,5 @@ void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPos
     }
 
 finish:
-    anim->value = (s16)anim->offset / 0x200 + 0x10;
+    anim->base_shade = (s16)anim->offset / 0x200 + 0x10;
 }

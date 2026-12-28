@@ -5,7 +5,7 @@
 #include "town/scene/flags.h"
 
 
-/* Sets the referenced object's flag at offset 0x114 to 1. */
-void set_referenced_object_active_flag(void) {
+/* Sets the state of the town's progress total entry to 1. */
+void set_total_progress_state(void) {
     town_scene_root->event_data[TOWN_PROGRESS_TOTAL_ENTRY].progress.state = 1;
 }

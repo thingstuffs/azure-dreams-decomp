@@ -6,29 +6,29 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 
-void install_stored_value_handler(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
-void initialize_object_assigns_state_data(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
-void wait_then_choose_direction(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
-void update_person_view_and_record(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
+void reload_actor_animation_and_setup_path(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void start_random_wait_before_moving(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void wait_then_choose_roaming_action(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_kewne_follower(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 
 void dispatch_status_triggered_update(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 void dispatch_object_state(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-void clear_record_indexed_flag(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
+void schedule_person_reset_after_animation(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 void clear_record_indexed_byte(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-void initialize_actor_primary_handler(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void start_nico_leaving_screen(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
-void initialize_reaction_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
+void start_bounded_roaming(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 
 struct ObjectPosition;
 struct SpriteFrameState;
 struct TownObjectRecord;
 
-/* Linked copy of initialize_reaction_object. */
+/* Linked copy of start_bounded_roaming. */
 void func_800CE04C(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
 #endif

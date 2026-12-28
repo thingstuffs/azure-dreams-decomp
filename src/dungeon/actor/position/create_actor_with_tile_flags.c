@@ -25,7 +25,7 @@ struct ObjectNodeHeader;
 #include "dungeon/level/tile.h"
 
 /* Creates an object at the given tile and height, initializing its sprite and tile flags. */
-ActorRecord *create_actor_with_tile_flags(s16 variant, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *create_rock_actor(s16 variant, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ObjectPosition *position;
     ActorRecord *entity = NULL;
@@ -41,10 +41,10 @@ ActorRecord *create_actor_with_tile_flags(s16 variant, s16 tile_x, s16 tile_y, s
     object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != NULL) {
         entity = NODE_BODY(object);
-        entity->species = MONSTER_WALL_OF_ICE;
+        entity->creature.species = MONSTER_WALL_OF_ICE;
         if (variant == 1) {
-            entity->flags14 |= ACTOR_CLASS_ENABLED;
-            entity->flags1C |= ACTOR_PLAYER_SIDE;
+            entity->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
+            entity->creature.state_flags |= ACTOR_PLAYER_SIDE;
         }
         register_node(object, project_sprite_chain);
         position = object->position;
@@ -56,16 +56,16 @@ ActorRecord *create_actor_with_tile_flags(s16 variant, s16 tile_x, s16 tile_y, s
         sprite->tile_y = saved_tile_y;
         sprite->clut = CLUT_ID(0, 505);
         sprite->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(sprite, &wall_of_ice_sprite_sources, 0);
+        select_record_entry_and_value(sprite, &volcano_rock_sprite_sources, 0);
         object->update_callback = &update_actor_motion_and_brightness;
-        entity->action_callback.handler = resolve_actor_turn_status;
+        entity->action_callback.handler = update_actor_turn_with_hp_decay;
         sprite->room_index =
             find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
         set_record_integer_tile_center(position, sprite->tile_x,
                      sprite->tile_y);
         ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                position->z.w.i);
-        entity->ground_height = ground_height;
+        entity->creature.ground_height = ground_height;
         entity->height_offset.value = 0;
         entity->height_offset.parts.high = spawn_height - ground_height;
         sprite->color.word = GPU_COLOR_WORD(GPU_POLY_FT4, 0x808080);
@@ -74,13 +74,13 @@ ActorRecord *create_actor_with_tile_flags(s16 variant, s16 tile_x, s16 tile_y, s
         sprite_tile_x = sprite->tile_x;
         sprite_tile_y = sprite->tile_y;
         tile_flags = TILE_OTHER_SIDE_COUNT_MASK;
-        if (entity->flags1C & ACTOR_PLAYER_SIDE) {
+        if (entity->creature.state_flags & ACTOR_PLAYER_SIDE) {
             tile_flags = TILE_PLAYER_SIDE_COUNT_MASK;
         }
-        cycle_map_cell_flags(sprite_tile_x, sprite_tile_y, tile_flags);
+        set_tile_flags_or_count_occupant(sprite_tile_x, sprite_tile_y, tile_flags);
         entity->action_id = ACTOR_STATE_NO_OP;
         entity->route_room = -1;
-        entity->flags1C |= (ACTOR_REFRESH_GROUND | ACTOR_ASLEEP);
+        entity->creature.state_flags |= (ACTOR_REFRESH_GROUND | ACTOR_ASLEEP);
     }
     return entity;
 }

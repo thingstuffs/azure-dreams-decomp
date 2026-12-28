@@ -5,7 +5,7 @@
 #include "main/data.h"
 #include "frontend/libcard.h"
 
-/* Update the record using the two shared data addresses. */
+/* Lay out the chooser's two card choices: their labels, positions and starting animations. */
 void card_boot_initialize_paired_choice_layout(CardChoiceOwner *choice) {
     card_boot_layout_left_right_labels(choice);
     position_paired_choice_items(choice);

@@ -13,7 +13,6 @@ struct TownObjectRecord;
 #include "town/person/object_setup.h"
 extern void *brighten_object_heading_entries[];
 
-/* Functions defined in this file. */
 void create_object_and_brighten(struct TownObjectRecord *object, struct ObjectPosition *position, SpriteFrameState *sprite);
 void reset_object_entry_and_brighten(struct TownObjectRecord *object, struct ObjectPosition *position, SpriteFrameState *sprite);
 

@@ -6,10 +6,10 @@
 #include "town/person/state.h"
 #include "town/person/object.h"
 
-/* Process the object when either of its 0x6000 flag bits is set. */
-void reset_object_entries_on_flag_bits(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Once the animation is done, start flag_bits_reset_heading_entries and call clear_record_indexed_byte. */
+void play_follow_up_animation_when_done(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        initialize_object_entries(object, sprite, flag_bits_reset_heading_entries);
+        set_direction_animations(object, sprite, flag_bits_reset_heading_entries);
         clear_record_indexed_byte(object, position, sprite);
     }
 }

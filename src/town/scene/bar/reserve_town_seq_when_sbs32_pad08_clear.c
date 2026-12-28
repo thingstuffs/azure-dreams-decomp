@@ -8,7 +8,8 @@
 #include "town/scene/service.h"
 
 
-/* Scene step: while message 0x932 is up report busy, else close it and post event 0xE. */
+/* Scene step: set F_sbs32_pad34; return 1 if F_sbs32_pad08 is set, else reserve a town sound and stream 14 and return
+ * 0. */
 s32 reserve_town_seq_when_sbs32_pad08_clear(void) {
     s32 result;
 

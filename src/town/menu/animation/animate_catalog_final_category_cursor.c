@@ -5,8 +5,9 @@
 #include "town/menu/animation.h"
 #include "town/menu/catalog_cursor_data.h"
 
-/* Updates the object's number display and paired fields for its current state. */
-void animate_catalog_final_category_cursor(CatalogDisplay *obj)
+/* Catalog cursor step, by transition frame: shows the cursor and the number of an available entry, hides the cursor,
+ * or moves it to the top row. */
+void animate_catalog_two_entry_cursor(CatalogDisplay *obj)
 {
     s32 side_offset;
     s32 entry_index;
@@ -43,7 +44,7 @@ void animate_catalog_final_category_cursor(CatalogDisplay *obj)
     case CATALOG_CURSOR_HIDE:
     {
         ItemMenuPartPosition *first_pair = obj->parts[CATALOG_CURSOR_PART]->position;
-        first_pair->scale_x = first_pair->ramp = 0;
+        first_pair->scale_x = first_pair->scale_y = 0;
         return;
     }
 
@@ -63,5 +64,5 @@ void animate_catalog_final_category_cursor(CatalogDisplay *obj)
     secondary = obj->parts[CATALOG_CURSOR_PART]->vector;
     secondary->position.offset_y = primary->y;
     primary = obj->parts[CATALOG_CURSOR_PART]->position;
-    primary->scale_x = primary->ramp = ONE / 2;
+    primary->scale_x = primary->scale_y = ONE / 2;
 }

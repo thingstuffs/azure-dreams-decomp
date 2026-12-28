@@ -4,8 +4,9 @@
 
 #include "town/data.h"
 
-/* Assign the object data pointers and link the shared data entry. */
-void set_object_data_tables_with_link(TownObjectRecord *object) {
+/* Give the object Mia's state, script action and animation tables and descriptor, filling in the descriptor's second
+ * entry. */
+void set_mia_data_tables(TownObjectRecord *object) {
     object->state_handlers = mia_state_handlers;
     object->indexed_handlers = mia_script_action_handlers;
     object->animation_tables.lists = mia_animation_lists;

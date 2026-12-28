@@ -32,6 +32,6 @@ void create_random_jitter_child( ObjectNodeHeader *parent, s16 field_34, s32 fie
 void tick_wave_effect_countdown(struct CountdownRecord *countdown);
 void update_expanding_wave_impact_effect(struct ParticleState *effect, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void advance_grayscale_fade(struct ParticleState *particle, s32 unused, struct SpriteFrameState *sprite);
-void update_timed(struct ParticleState *wave, struct ObjectPosition *position_out, struct SpriteFrameState *sprite);
+void animate_target_wave_distortion(struct ParticleState *wave, struct ObjectPosition *position_out, struct SpriteFrameState *sprite);
 void update_losleep_spell(struct ProjectileSelf *self, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 #endif

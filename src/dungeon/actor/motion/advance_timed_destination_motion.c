@@ -12,8 +12,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "shared/audio_commands.h"
 
-/* Advances timed movement toward a destination and handles completion. */
-void advance_timed_destination_motion(PlayerRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Carries out the player's hop to the next tile, then springs a trap there or gives back control. */
+void update_player_hop_to_tile(PlayerRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 state;
     s32 vertical_speed;
     state = action->actor.action_phase;
@@ -34,8 +34,8 @@ void advance_timed_destination_motion(PlayerRecord *action, ObjectPosition *moti
             vertical_speed = -0x140000;
         }
         motion->velocity_z.v = vertical_speed;
-        process_unflagged_linked_entries_alt(actor->next_actor_header);
-        process_unflagged_linked_entries(actor->next_actor_header);
+        advance_party_turn_fractions(actor->creature.next_actor_header);
+        advance_non_party_turn_fractions(actor->creature.next_actor_header);
         g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
         action->actor.action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
         action->actor.action_phase++;

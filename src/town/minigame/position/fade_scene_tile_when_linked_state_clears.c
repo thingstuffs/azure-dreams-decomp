@@ -4,13 +4,15 @@
 #include "town/minigame/position.h"
 #include "town/minigame/gym.h"
 
-/* Wait for the linked object to clear, then reduce the level and set completion flags. */
+/* Once the gym controller's state is 0, darken the tile's color each update and mark the tile for removal once it is
+ * nearly black. */
 void fade_scene_tile_when_linked_state_clears(MenuLineBody *tile) {
     GymState *controller;
     s32 state;
     u16 prev_state;
 
     controller = tile->owner;
+    /* The state is read twice, into state and prev_state, because the simpler form does not match. */
     state = tile->state;
     prev_state = tile->state;
 
@@ -31,6 +33,4 @@ void fade_scene_tile_when_linked_state_clears(MenuLineBody *tile) {
     default:
         break;
     }
-
-             /* The state is read twice, into state and prev_state, because the simpler form does not match. */
 }

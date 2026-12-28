@@ -20,8 +20,9 @@
 
 
 
-/* Creates parent and child display objects and uploads their graphics data. */
-void create_minigame_display_objects(void)
+/* Creates the slot machine, its three reels, its gauge and its five indicators, and saves the palette and the image
+ * row that its animation changes in video memory. */
+void create_slot_machine_objects(void)
 {
     RECT upload_rect;
     s32 child_index;
@@ -54,7 +55,7 @@ void create_minigame_display_objects(void)
     }
 
     child_index = 2;
-    child_script = update_minigame_scroll;
+    child_script = update_slot_reel;
     do {
         node = allocate_flagged_object_node(NODE_SPRITE);
         /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null parent pointer
@@ -73,7 +74,7 @@ void create_minigame_display_objects(void)
     if (node != NULL) {
         gauge = NODE_BODY(node);
         register_node(node, draw_linked_lit_meshes);
-        node->update_callback = update_minigame_rise_decay;
+        node->update_callback = animate_slot_lever;
         prim = node->position;
         mesh = (LitMeshSprite *)node->sprite;
         gauge->machine = parent_state;
@@ -104,8 +105,8 @@ void create_minigame_display_objects(void)
             indicator = NODE_BODY(node);
             register_node(node, draw_depth_sorted_line_nodes);
             indicator->owner = parent_state;
-            node->update_callback = update_minigame_child_positions;
-            indicator->kind = child_index;
+            node->update_callback = update_slot_pay_line_indicators;
+            indicator->pay_line = child_index;
             switch (child_index) {
             case 0:
                 indicator->threshold = 1;

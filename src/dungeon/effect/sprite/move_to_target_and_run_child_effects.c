@@ -27,7 +27,8 @@ enum SpiralSpellPhase {
     SPIRAL_SPELL_WAIT_PARTS = 5, /* wait until no part is left, then remove */
 };
 
-/* Moves to a target cell, runs child effects, and retires the controller. */
+/* Runs a spiral spell: it flies to the target or up to 8 tiles ahead, opens eight spirals and tries a status on foes
+ * around that tile. */
 void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     ActorRecord *root;
@@ -56,7 +57,7 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
     case SPIRAL_SPELL_BEGIN:
         ctrl->timer = 0;
         ctrl->spell.phase++;
-        ctrl->angle = FACING_DIRECTION(root->facing);
+        ctrl->direction = FACING_DIRECTION(root->creature.facing);
         for (index = 7; index >= 0; index--) {
             ctrl->children[index] = 0;
         }
@@ -65,7 +66,7 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
     /* fallthrough */
     case SPIRAL_SPELL_AT_CASTER:
         root_node = NODE_HEADER(root);
-        if (resolve_record_orientation_or_fallback(root_node->sprite->source, root_node->sprite, &delta, 0) == 0) {
+        if (get_sprite_attachment_offset(root_node->sprite->source, root_node->sprite, &delta, 0) == 0) {
             if (!(root_node->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
@@ -88,7 +89,7 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
         }
 
         ctrl->saved = *motion;
-        linked_root = root->target;
+        linked_root = root->creature.target;
         if (linked_root != 0) {
             ObjectPosition *target_motion;
 
@@ -100,19 +101,19 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
 
             delta.vy = __builtin_abs(target_motion->y.w.i - motion->y.w.i);
 
-            linked_root = root->target;
+            linked_root = root->creature.target;
             origin_coord = motion->z.w.i;
-            delta.vz = __builtin_abs(linked_root->ground_height - origin_coord);
+            delta.vz = __builtin_abs(linked_root->creature.ground_height - origin_coord);
 
-            linked_root = root->target;
+            linked_root = root->creature.target;
             target_sprite = NODE_HEADER(linked_root)->sprite;
             ctrl->cell_x = target_sprite->tile_x;
             ctrl->cell_y = target_sprite->tile_y;
 
             ctrl->target[0].v = target_motion->x.v;
             ctrl->target[1].v = target_motion->y.v;
-            linked_root = root->target;
-            diff = (u16)linked_root->ground_height;
+            linked_root = root->creature.target;
+            diff = (u16)linked_root->creature.ground_height;
             ctrl->target[2].w.frac = 0;
             ctrl->target[2].w.i = diff;
 
@@ -133,24 +134,24 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
                 s32 direction;
                 s32 direction_2;
 
-                if (check_layer_offset_height(tile_origin(cell_x), tile_origin(cell_y),
-                                       root->ground_height,
-                                       ctrl->angle << 9) != 0) {
+                if (is_next_tile_blocked_or_without_floor(tile_origin(cell_x), tile_origin(cell_y),
+                                       root->creature.ground_height,
+                                       ctrl->direction << 9) != 0) {
                     break;
                 }
 
-                direction = ctrl->angle;
+                direction = ctrl->direction;
                 floor_height = sample_terrain_surface_height(tile_center(cell_x + dir_step_x[direction]),
                     tile_center(cell_y + dir_step_y[direction]),
-                                             root->ground_height - HEIGHT_STEP);
+                                             root->creature.ground_height - HEIGHT_STEP);
                 if (floor_height > TERRAIN_NO_FLOOR) {
                     break;
                 }
-                if ((s16)(floor_height - root->ground_height) < -63) {
+                if ((s16)(floor_height - root->creature.ground_height) < -63) {
                     break;
                 }
 
-                direction_2 = ctrl->angle;
+                direction_2 = ctrl->direction;
                 index++;
                 cell_x += dir_step_x[direction_2];
                 cell_y += dir_step_y[direction_2];
@@ -217,7 +218,7 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
         if (ctrl->timer < 17) {
             break;
         }
-        apply_randomized_effect_near_center(ctrl->cell_x, ctrl->cell_y, root, ctrl->spell.variant);
+        try_poison_nearby_actors(ctrl->cell_x, ctrl->cell_y, root, ctrl->spell.variant);
         ctrl->timer = 0;
         ctrl->spell.phase++;
 
@@ -233,7 +234,7 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
         break;
 
     case SPIRAL_SPELL_WAIT_PARTS:
-        if (ctrl->active == 0) {
+        if (ctrl->child_updates == 0) {
             g_dungeon_status.active_actor = 0;
             NODE_MARK_REMOVE(ctrl);
         }
@@ -243,5 +244,5 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
         break;
     }
 
-    ctrl->active = 0;
+    ctrl->child_updates = 0;
 }

@@ -23,7 +23,7 @@ void (*const dungeon_1864800_entry)(FadingProjectileSpellBody *, ObjectPosition 
  * Returns the signed 16-bit difference between the target grid coordinate scaled by 64 and the
  * start adjusted by 32.
  */
-static __inline__ s16 delta_axis(s8 target_coord, u16 start) {
+static __inline__ s16 get_axis_delta_to_tile_center(s8 target_coord, u16 start) {
     s32 t = target_coord;
     t <<= TILE_SHIFT;
     start -= TILE_SIZE / 2;
@@ -110,32 +110,32 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
             owner,
             owner_sprite->tile_x,
             owner_sprite->tile_y,
-            owner->facing,
+            owner->creature.facing,
             get_spell_range(SPELL_NOABRID));
-        owner->target = target;
+        owner->creature.target = target;
         if (target == 0) {
-            owner->target_tile_x = owner_sprite->tile_x;
-            owner->target_tile_y = owner_sprite->tile_y;
+            owner->creature.target_tile_x = owner_sprite->tile_x;
+            owner->creature.target_tile_y = owner_sprite->tile_y;
         } else {
             sprite = NODE_HEADER(target)->sprite;
             if ((sprite->flags & SPRITE_OFFSCREEN) != 0) {
                 if ((source_render->flags & SPRITE_OFFSCREEN) != 0) {
                     apply_attack_power_and_element_effects(
-                        owner->target,
+                        owner->creature.target,
                         10,
                         effect->spell.variant,
                         ACTOR_ELEMENT_WIND,
-                        owner->facing,
+                        owner->creature.facing,
                         owner,
                         2);
                     effect->spell.phase = COLOR_FLASH_SPELL_WAIT_PARTS;
                     return;
                 }
             }
-            owner->target_tile_x = sprite->tile_x;
-            owner->target_tile_y = sprite->tile_y;
+            owner->creature.target_tile_x = sprite->tile_x;
+            owner->creature.target_tile_y = sprite->tile_y;
         }
-        if (resolve_record_orientation_or_fallback(
+        if (get_sprite_attachment_offset(
             owner_start->sprite->source,
             owner_start->sprite, &delta, 0) == 0) {
             delta.vx = delta.vy = delta.vz = 0;
@@ -147,13 +147,13 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
         motion->z.w.i =
             owner_start->position->z.w.i + delta.vz;
         effect->wait_ticks = 8;
-        target_x = owner->target_tile_x;
+        target_x = owner->creature.target_tile_x;
         motion->velocity_x.w.i =
-            delta_axis(target_x, motion->x.w.i);
+            get_axis_delta_to_tile_center(target_x, motion->x.w.i);
         motion->velocity_x.v /= effect->wait_ticks;
-        target_x = owner->target_tile_y;
+        target_x = owner->creature.target_tile_y;
         motion->velocity_y.w.i =
-            delta_axis(target_x, motion->y.w.i);
+            get_axis_delta_to_tile_center(target_x, motion->y.w.i);
         motion->velocity_y.v /= effect->wait_ticks;
         motion->velocity_z.w.i = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
             owner_start->position->z.w.i - 48) -
@@ -182,7 +182,7 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
         if (effect->wait_ticks > 0) {
             return;
         }
-        if (owner->target == 0) {
+        if (owner->creature.target == 0) {
             effect->wait_ticks = 8;
             effect->spell.phase = COLOR_FLASH_SPELL_WAIT_PARTS;
             return;
@@ -209,13 +209,13 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
             }
         }
         if (effect->wait_ticks == 7 &&
-            owner->target != 0) {
+            owner->creature.target != 0) {
             apply_attack_power_and_element_effects(
-                owner->target,
+                owner->creature.target,
                 10,
                 effect->spell.variant,
                 ACTOR_ELEMENT_WIND,
-                owner->facing,
+                owner->creature.facing,
                 owner,
                 2);
         }
@@ -324,7 +324,7 @@ void update_staged_color_flash_effect(StagedColorFlashBody *effect) {
 
 
 /* Draw textured quads with randomized texture and horizontal jitter for each linked effect node. */
-s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node)
+s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node, ObjectPosition *unused_position, SpriteFrameState *unused_sprite)
 {
     GameWork *work = &g_game_work;
     u32 u_choices[2] = {0xA0, 0x80};

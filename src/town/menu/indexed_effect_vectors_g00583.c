@@ -41,10 +41,11 @@ void create_item_category_effect(s32 index, s32 kind) {
     }
 }
 
-/* Copy the adjusted vector when state references match; otherwise process and flag the object. */
+/* Keeps the object at the player's position plus a height offset while both player callbacks are the state ones; else
+ * removes it. */
 void follow_view_reference_or_retire(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
-    TownPlayerRecord *player = &scene_object_payload_alias;
+    TownPlayerRecord *player = &town_player_record;
 
     if ((player->action_callback != invoke_object_state_callback) ||
         (player->sub_callback != forward_state_callback_dispatch)) {

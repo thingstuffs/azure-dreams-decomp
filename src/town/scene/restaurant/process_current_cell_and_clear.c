@@ -17,7 +17,7 @@ s32 process_current_cell_and_clear(SceneObjectSet *set, s32 entry_index) {
     s32 result;
 
     scene_cell_dispatch_code = town_scene_root->event_data[town_scene_root->entry_index].progress.state;
-    result = apply_selected_entry_values(set, entry_index);
+    result = apply_choice_flag_if_unblocked(set, entry_index);
 
     if (result != 0) {
         if (get_script_flag_mask(F_sbs14_pad14) == 0) {

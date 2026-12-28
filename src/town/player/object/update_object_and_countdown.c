@@ -7,15 +7,16 @@
 #include "town/person/position.h"
 
 
-/* Update the object and its countdown, dispatching expiry handling when it runs out. */
-void update_object_and_countdown(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Move the player 2 units toward smaller Y each update, following the height, until the timer runs out, then returns
+ * to standing. */
+void step_actor_minus_y_for_timer(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 ticks_left;
 
-    position->z.w.i = query_lowered_transform_position(position);
+    position->z.w.i = query_ground_height(position);
     ticks_left = player->timer - 1;
     player->timer = ticks_left;
     if (ticks_left < 0) {
-        initialize_record_with_handler_table(player, (position), sprite);
+        stand_player_and_schedule_mode_dispatch(player, (position), sprite);
         return;
     }
     position->y.v += WORLD_UNITS(-2);

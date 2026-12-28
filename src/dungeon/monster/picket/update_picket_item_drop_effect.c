@@ -12,7 +12,8 @@ enum PicketDropPhase {
     PICKET_DROP_PLACE = 2, /* put the item on the floor and remove the effect */
 };
 
-/* Updates a timed movement animation and marks its completion. */
+/* Flies Picket's dropped held item to its tile over 12 frames, then places the item on the floor; off screen it is
+ * placed at once. */
 void update_carried_item_drop_effect(ActorRecord *drop, ObjectPosition *motion, SpriteFrameState *visual) {
     s32 z_step;
     s32 speed_or_z;
@@ -60,7 +61,7 @@ void update_carried_item_drop_effect(ActorRecord *drop, ObjectPosition *motion, 
         place_item_at_valid_floor_position(drop->tail.scratch.picket_drop.tile_x,
                       drop->tail.scratch.picket_drop.tile_y,
                       motion->z.w.i - 0x20,
-                      visual->source, &drop->carried_item);
+                      visual->source, &drop->creature.carried_item);
         NODE_MARK_REMOVE(drop);
 
         return;

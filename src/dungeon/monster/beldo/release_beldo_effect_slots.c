@@ -9,18 +9,18 @@ struct ObjectNodeHeader;
 #include "shared/actor_action_flags.h"
 
 
-/* Clear the state flag, run the shared update, and process both occupied object slots. */
-void release_beldo_effect_slots(void)
+/* Clear Beldo's pending action and put the player's familiars back into the actor ring. */
+void relink_familiars_and_clear_beldo_action(void)
 {
     s16 slot;
     void *object;
     ActorRecord *state;
 
     state = NODE_BODY(beldo_active_entity);
-    state->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    state->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     func_80173A48();
     for (slot = 0; slot < 2; slot++) {
-        object = dungeon_actor_ring_anchor->tail.player.familiars[slot];
+        object = dungeon_player_actor->tail.player.familiars[slot];
         if (object != 0) {
             insert_node_before_primary_actor(NODE_HEADER(object));
         }

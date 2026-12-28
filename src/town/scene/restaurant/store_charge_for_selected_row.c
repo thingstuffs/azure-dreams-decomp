@@ -5,21 +5,22 @@
 #include "town/scene.h"
 #include "shared/town_root.h"
 #include "town/data.h"
+#include "shared/dungeon_item_entries.h"
 
 
-/* Call the handler with the current kind and store its result in the current slot and global. */
-s32 store_charge_for_selected_row(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
-    u8 request[2];
+/* Prices the selected dish, stores the charge and dish row in the current progress entry and returns the charge. */
+s32 store_charge_for_selected_row(void) {
+    DungeonItemEntry meal;
     TownProgressEntry *slot; /* this scene's charge entry: the charge in value, the row in event_index */
     s32 handler_result;
     u8 kind;
 
     slot = town_scene_root->event_data + town_scene_root->entry_index;
     kind = selected_dish_index;
-    request[1] = ITEM_KIND_MEAL;
-    request[0] = kind;
+    meal.kind = ITEM_KIND_MEAL;
+    meal.subtype = kind;
     slot->progress.event_index = kind;
-    handler_result = town_scene_root->services->get_item_buy_money(request);
+    handler_result = town_scene_root->services->get_item_buy_money(&meal);
     scene_charge = handler_result;
     slot->progress.value = handler_result;
     return handler_result;

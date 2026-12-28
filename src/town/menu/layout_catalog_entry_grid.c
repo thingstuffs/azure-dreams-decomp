@@ -4,7 +4,7 @@
 #include "town/menu.h"
 #include "town/menu/catalog_cursor_data.h"
 
-/* Initialize town object data, grid positions, and display dimensions. */
+/* Lay out the catalog grid: its five fixed parts, sixteen entries in two columns of eight and the cursor. */
 void layout_catalog_entry_grid(void)
 {
     ItemMenuPart **node_slots;
@@ -38,7 +38,7 @@ void layout_catalog_entry_grid(void)
     initial_slot = &node_slots[0x1C];
     initial_pos = catalog_grid_layout;
 initial_loop:
-    (*initial_slot)->handler = initial_pos->data;
+    (*initial_slot)->handler = initial_pos->draw_commands;
     object = *initial_slot;
     initial_index += 1;
     object->position->x = initial_pos->x;
@@ -56,7 +56,7 @@ initial_loop:
     group_data = catalog_grid_packets;
     object_base_4 = catalog_display_node_slots;
     group_slot = &object_base_4[object_index];
-    while (initial_index < 0x10) {
+    while (initial_index < CATALOG_PAGE_ENTRIES) {
         object = *group_slot;
         column_offset = initial_index >> 3;
         object->handler = group_data;
@@ -84,7 +84,7 @@ initial_loop:
     object_base_3 = catalog_display_node_slots;
     entry_slot = &object_base_3[object_index];
     entry_data = catalog_grid_packets;
-    while (initial_index < 0x10) {
+    while (initial_index < CATALOG_PAGE_ENTRIES) {
         column = initial_index >> 3;
         row = initial_index & 7;
         initial_index += 1;

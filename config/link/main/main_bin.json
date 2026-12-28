@@ -8161,8 +8161,8 @@
    "kind": "code_region",
    "foff": "0x271684",
    "size": 56,
-   "evidence": "ledger/splits/main.jsonl:func_80021684 MATCH",
-   "census_label": "proven_code"
+   "evidence": "docs/evidence/card_library_code.md: library object",
+   "census_label": "library_code"
   },
   {
    "kind": "unresolved",
@@ -8174,22 +8174,22 @@
    "kind": "code_region",
    "foff": "0x2716dc",
    "size": 84,
-   "evidence": "ledger/splits/main.jsonl:func_800216DC MATCH",
-   "census_label": "proven_code"
+   "evidence": "docs/evidence/card_library_code.md: library object",
+   "census_label": "library_code"
   },
   {
    "kind": "code_region",
    "foff": "0x271730",
    "size": 56,
-   "evidence": "ledger/splits/main.jsonl:func_80021730 MATCH",
-   "census_label": "proven_code"
+   "evidence": "docs/evidence/card_library_code.md: library object",
+   "census_label": "library_code"
   },
   {
    "kind": "code_region",
    "foff": "0x271768",
    "size": 48,
-   "evidence": "ledger/splits/main.jsonl:func_80021768 MATCH",
-   "census_label": "proven_code"
+   "evidence": "docs/evidence/card_library_code.md: library object",
+   "census_label": "library_code"
   },
   {
    "kind": "code_region",
@@ -8361,8 +8361,8 @@
   }
  ],
  "census": {
-  "proven_code": 71624,
-  "library_code": 140,
+  "proven_code": 71380,
+  "library_code": 384,
   "strongly_code": 0,
   "proven_data": 0,
   "noncode_typing_pending": 0,

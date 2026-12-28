@@ -14,9 +14,8 @@
 
 
 
-/* Spawn an offset effect with randomized motion opposite to the source. */
-void spawn_opposite_offset_effect(void *source_data, u32 direction_bits) {
-    ObjectPosition *source;
+/* Spawns a sprite behind the source with its X and Y velocities reversed and enlarged, and a random Z velocity. */
+void spawn_opposite_offset_effect(ObjectPosition *source, u32 direction_bits) {
     s16 *y_offset;
     s16 *x_offsets;
     u32 direction;
@@ -25,7 +24,6 @@ void spawn_opposite_offset_effect(void *source_data, u32 direction_bits) {
     OppositeOffsetEffectBody *effect_params;
     ObjectNodeHeader *effect;
 
-    source = source_data;
     direction_bits >>= 9;
     direction = direction_bits & 7;
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
@@ -33,7 +31,7 @@ void spawn_opposite_offset_effect(void *source_data, u32 direction_bits) {
         motion = effect->position;
         sprite = effect->sprite;
         effect_params = NODE_BODY(effect);
-        effect->update_callback = advance_effect_fade_and_flag;
+        effect->update_callback = update_accelerating_fading_sprite;
         register_node(effect, project_sprite_chain);
         x_offsets = dir_step_x;
         y_offset = &dir_step_y[direction];

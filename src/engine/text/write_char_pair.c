@@ -2,7 +2,7 @@
 #include "engine/text.h"
 #include "sdk/libc.h"
 
-/* Writes a two-character code to a slot, terminates it if needed, and returns the slot. */
+/* Writes a two-byte character code to a slot, terminates it if needed, and returns the slot. */
 char *write_char_pair(char *buffer, char *code, s32 slot_index) {
     s32 needs_terminator;
     char *slot;

@@ -32,10 +32,10 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     state = body->action_phase;
     switch (state) {
     case ACTOR_RECOIL_RETURN_HIT:
-        apply_clamped_actor_value_delta(actor);
+        apply_actor_hp_delta(actor);
         body->action_timer = 12;
         body->action_phase++;
-        if (actor->hp == 0) {
+        if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             if (body->tail.scratch.ghosh.progress.parts.mode != 0) {
                 body->action_phase = 0;
@@ -43,7 +43,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 return;
             }
             body->action_phase = 0;
-            begin_actor_display_action(body, motion, sprite, ghosh_defeat_direction_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, ghosh_defeat_direction_frames);
             return;
         }
         final_state = ACTOR_RECOIL_RETURN_SETTLE;
@@ -59,9 +59,9 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         timer = timer_bits;
         if (timer >= 11) {
             motion->velocity_x.v =
-            dir_step_x[FACING_DIRECTION(actor->movement_facing)] << 20;
+            dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 20;
             motion->velocity_y.v =
-            dir_step_y[FACING_DIRECTION(actor->movement_facing)] << 20;
+            dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 20;
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
@@ -105,11 +105,11 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     case ACTOR_RECOIL_RETURN_SETTLE:
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if (actor->hp == 0) {
+        if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             if (body->tail.scratch.ghosh.progress.parts.mode == 0) {
                 body->action_phase = 0;
-                begin_actor_display_action(body, motion, sprite, ghosh_defeat_direction_frames);
+                begin_actor_defeat_with_frames(body, motion, sprite, ghosh_defeat_direction_frames);
                 return;
             } else {
                 ActorActionHandler resume = update_main_actor_action_and_facing;
@@ -118,19 +118,19 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 return;
             }
         }
-        if (sprite->frameTable == ghosh_ready_action_frames) {
+        if (sprite->frameTable == ghosh_hurt_direction_frames) {
             if (body->tail.scratch.ghosh.phase == 0) {
-                if (sprite->frameTable != ghosh_frame_set_3) {
-                    SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_3, actor->facing);
+                if (sprite->frameTable != ghosh_idle_direction_frames) {
+                    SELECT_VIEW_FRAMES(sprite, ghosh_idle_direction_frames, actor->creature.facing);
                 }
             } else {
-                if (sprite->frameTable != ghosh_frame_set_4) {
-                    SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_4, actor->facing);
+                if (sprite->frameTable != ghosh_post_scene_idle_direction_frames) {
+                    SELECT_VIEW_FRAMES(sprite, ghosh_post_scene_idle_direction_frames, actor->creature.facing);
                 }
             }
         }
         if ((g_dungeon_status.pending_display_owner) == NODE_HEADER(actor)) {
-            *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
         }
         body->action_callback.handler = update_main_actor_action_and_facing;
         return;

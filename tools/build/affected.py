@@ -141,7 +141,7 @@ class Graph:
 
         Groups are grouped rules (`a b &: inputs`) that render generated SLUS sources (partition bodies):
         a SLUS partition recipe compiles build_slus/build/partition_sources/<x>.c, whose real inputs
-        (src/slus/code.c, ...) appear only on the render rule, not in the recipe's dependencies.
+        (the parents' files) appear only on the render rule, not in the recipe's dependencies.
         Targets are the `build/obj/<id>.o` rules: build/.state/recipes also keeps files from older
         configures (deleted or merged sources) that the current graph no longer builds."""
         groups, targets = {}, set()

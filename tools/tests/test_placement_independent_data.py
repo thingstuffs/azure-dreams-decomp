@@ -132,3 +132,7 @@ class RegistryAndLevels(unittest.TestCase):
     def test_retired_composite_ignored_in_historical_census_and_levels(self):
         records = [{'id': 'town/func_old'}, {'id': 'town/D_test'}]
         self.assertEqual(S.current_row_records(records, {'town/D_test'}), [records[1]])
+
+
+if __name__ == '__main__':
+    unittest.main()

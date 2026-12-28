@@ -10,7 +10,7 @@
 
 
 /* Flag blocked records or advance their state, damping motion and fading color when enabled. */
-void advance_or_block_fading_record(RadialParticleBurstBody *body, ObjectPosition *motion, SpriteFrameState *sprite)
+void update_radial_burst_particle(RadialParticleBurstBody *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     u8 red;
     u8 blue;

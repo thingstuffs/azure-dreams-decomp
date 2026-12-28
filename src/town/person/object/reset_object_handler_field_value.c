@@ -10,7 +10,7 @@
 
 
 void reset_person_heading_half_turn(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    initialize_object_entries(object, sprite, object->descriptor->entries[5]);
+    set_direction_animations(object, sprite, object->descriptor->entries[5]);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = apply_object_setup_update;
     object->heading = ANGLE_HALF_TURN;

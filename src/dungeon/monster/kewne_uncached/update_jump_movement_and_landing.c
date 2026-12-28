@@ -23,7 +23,7 @@
 /* Updates jump movement, animation, and landing across five states. */
 /* Animates Kewne's backward windup and arcing strike, applies damage at tick 10, then returns to its tile
  * and spends MP. */
-void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+void advance_kewne_uncached_trail_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     u32 step_x;
     s32 step_y;
@@ -48,14 +48,14 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = KEWNE_TRAIL_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
             return;
         }
 
         motion->velocity_x.v -=
-            dir_step_x[FACING_DIRECTION(actor->facing)] << 14;
+            dir_step_x[FACING_DIRECTION(actor->creature.facing)] << 14;
         motion->velocity_y.v -=
-            dir_step_y[FACING_DIRECTION(actor->facing)] << 14;
+            dir_step_y[FACING_DIRECTION(actor->creature.facing)] << 14;
         body->action_work.height += 0x60000;
         if (body->action_work.parts.high >= 0x31) {
             body->action_work.parts.high = 0x30;
@@ -67,14 +67,14 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
         if (body->action_work.parts.high < 0x30) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, kewne_uncached_trail_attack_leap_direction_frames, actor->facing);
-        func_801753DC(NODE_HEADER(body), &actor->facing);
+        SELECT_VIEW_FRAMES(sprite, kewne_uncached_trail_attack_leap_direction_frames, actor->creature.facing);
+        func_801753DC(NODE_HEADER(body), &actor->creature.facing);
         body->action_timer = 0; body->action_phase++;
         return;
 
     case KEWNE_TRAIL_ATTACK_LEAP:
-        step_x = dir_step_x[FACING_DIRECTION(actor->facing)] << 16;
-        step_y = dir_step_y[FACING_DIRECTION(actor->facing)] << 16;
+        step_x = dir_step_x[FACING_DIRECTION(actor->creature.facing)] << 16;
+        step_y = dir_step_y[FACING_DIRECTION(actor->creature.facing)] << 16;
         motion->velocity_x.v += step_x;
         motion->velocity_y.v += step_y;
         x_step_or_arc = -rsin(body->action_timer * (ANGLE_HALF_TURN / 12));
@@ -83,17 +83,17 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
         if (body->action_timer < 9) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, kewne_uncached_trail_attack_strike_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, kewne_uncached_trail_attack_strike_direction_frames, actor->creature.facing);
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         body->action_phase++;
         return;
 
     case KEWNE_TRAIL_ATTACK_STRIKE:
         if (body->action_timer == 10) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
         }
         x_table_2 = dir_step_x;
-        direction = FACING_DIRECTION(actor->facing);
+        direction = FACING_DIRECTION(actor->creature.facing);
         x_entry_2 = &x_table_2[direction];
         y_table_2 = dir_step_y;
         y_entry_2 = &y_table_2[direction];
@@ -109,13 +109,13 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
         if (body->action_timer < 13) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, kewne_uncached_trail_attack_recover_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, kewne_uncached_trail_attack_recover_direction_frames, actor->creature.facing);
 
-        velocity_x = -x_table_2[FACING_DIRECTION(actor->facing)] << 18;
+        velocity_x = -x_table_2[FACING_DIRECTION(actor->creature.facing)] << 18;
         velocity_x += velocity_x >> 2;
         motion->velocity_x.v = velocity_x;
 
-        velocity_y = -y_table_2[FACING_DIRECTION(actor->facing)] << 18;
+        velocity_y = -y_table_2[FACING_DIRECTION(actor->creature.facing)] << 18;
         velocity_y += velocity_y >> 2;
         motion->velocity_y.v = velocity_y;
         body->tail.scratch.kewne_uncached.velocity_step_x = motion->velocity_x.v / 24;
@@ -143,6 +143,6 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
         body->action_callback.handler = dispatch_kewne_uncached_actions;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }
 }

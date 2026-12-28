@@ -23,7 +23,8 @@ struct DroppedObjectMotionBody;
 #include "dungeon/player/state.h"
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
-/* Dispatch an action by type and target, updating the shared action state. */
+/* Uses the elevator revealing item: sets the floor's elevator flag. A monster eats it instead, and thrown it
+ * attacks. */
 s32 use_item_to_reveal_elevator(ActorRecord *target, DungeonItemEntry *action_id, s16 action_type,
     struct DroppedObjectMotionBody *action_param)
 {
@@ -31,7 +32,7 @@ s32 use_item_to_reveal_elevator(ActorRecord *target, DungeonItemEntry *action_id
         return resolve_item_attack(action_id, action_param);
     }
 
-    if (target == dungeon_actor_ring_anchor) {
+    if (target == dungeon_player_actor) {
         ((PlayerRecord *)target)->pending_item_action = action_id;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
@@ -40,7 +41,7 @@ s32 use_item_to_reveal_elevator(ActorRecord *target, DungeonItemEntry *action_id
     if ((u32)target < KSEG1_BASE) {
         display_actor_item_status_message(target, action_id);
         if (feed_actor_restore_mp(target,
-                          entity_action_selectors[target->species] & FEED_GAIN_MASK,
+                          species_feed_gains[target->creature.species] & FEED_GAIN_MASK,
                           action_id) == 0) {
             place_actor_item(target, action_id);
             return 1;

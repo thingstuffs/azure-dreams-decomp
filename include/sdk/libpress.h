@@ -5,12 +5,18 @@
 #include "common.h"
 
 /* Decoder environment: the luma and chroma quantisation tables in zig-zag order and the IDCT coefficients
- * (256 bytes; copy_decoder_tables_to_buffer reads the three out of the decoder tables, copy_decoder_blocks_to_globals
- * writes the two quantisation tables back). */
+ * (256 bytes; DecDCTGetEnv reads the three out of the decoder tables, DecDCTPutEnv writes the two quantisation
+ * tables back). */
 typedef struct DECDCTENV {
     u8 iq_y[64];
     u8 iq_c[64];
     s16 dct[64];
 } DECDCTENV;
+
+void DecDCTReset(s32 mode);
+void DecDCTin(u32 *run_lengths, s32 mode);
+void DecDCTout(u32 *pixels, s32 words);
+s32 DecDCToutCallback(void (*callback)(void));
+s32 DecDCTvlc(u32 *frame, u32 *run_lengths);
 
 #endif

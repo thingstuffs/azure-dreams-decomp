@@ -14,7 +14,7 @@
 #include "dungeon/effect.h"
 
 
-/* Resets object state, runs object setup, and updates property and status flags. */
+/* Starts an actor's fade in: clears its color, blends it additively and counts a pending action. */
 void begin_actor_fade_draw(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *sprite, ActorRecord *actor) {
     void *object;
 
@@ -26,12 +26,12 @@ void begin_actor_fade_draw(ActorRecord *body, ObjectPosition *unused_position, s
     object = NODE_HEADER(body);
     g_dungeon_status.activity_counts.parts.pending_action_count++;
     unlink_node(object);
-    register_node(object, process_linked_states_mode_zero);
+    register_node(object, draw_linked_sprites_with_zero_depth_adjustment);
     sprite->color.c.code = 0;
     sprite->color.c.b = 0;
     sprite->color.c.g = 0;
     sprite->color.c.r = 0;
     sprite->tpage_abr = BLEND_ADD;
     sprite->clut -= CLUT_ROWS(2);
-    actor->flags1C |= ACTOR_NO_STATUS_TINT;
+    actor->creature.state_flags |= ACTOR_NO_STATUS_TINT;
 }

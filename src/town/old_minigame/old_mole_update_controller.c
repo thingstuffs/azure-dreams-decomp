@@ -27,7 +27,7 @@ void old_mole_update_controller(FallingSceneController *self) {
     TextGlyphBody *label;
     MenuLineBody *panel;
 
-    level_period = 42 - self->level / 6;
+    level_period = 42 - self->moles_surfaced / 6;
     spawn_period = level_period;
     result_data = timed_round_finish_label;
     if (level_period < 16) {
@@ -41,14 +41,14 @@ void old_mole_update_controller(FallingSceneController *self) {
     case MOLE_GAME_ROUND:
     case MOLE_GAME_SURVIVAL:
         if (self->timer % spawn_period == 0) {
-            if (self->count > 0 ||
+            if (self->spawns_left > 0 ||
                 (self->state == MOLE_GAME_SURVIVAL && (self->flags & MOLE_GAME_NONE_MISSED))) {
-                self->phase = (self->phase + 1) & 3;
+                self->path_index = (self->path_index + 1) & 3;
                 self->timer = 0;
                 if (self->state == MOLE_GAME_ROUND) {
-                    self->count--;
+                    self->spawns_left--;
                 }
-                obj = allocate_list_node_800374FC(0x136, &scene_object_factory_data);
+                obj = allocate_list_node_800374FC(0x136, &old_minigame_node_list);
                 if (obj != 0) {
                     obj->update_callback = old_mole_update_mole;
                     register_node_8003BC18(obj, project_sprite_chain_8003C558);
@@ -57,7 +57,7 @@ void old_mole_update_controller(FallingSceneController *self) {
                     obj->position->x.v = WORLD_UNITS(0x320);
                     obj->position->y.v = WORLD_UNITS(0x2E0);
                     obj->position->z.v = WORLD_UNITS(-4);
-                    actor->tail.falling.path = self->phase;
+                    actor->tail.falling.path = self->path_index;
                     actor->tail.falling.owner = self;
                     part->scale_x = part->scale_y = ONE;
                     part->depth_bias = -0x100;
@@ -71,15 +71,14 @@ void old_mole_update_controller(FallingSceneController *self) {
         if (self->flags & MOLE_GAME_MOLE_ALIVE) {
             break;
         }
-        if (self->count > 0) {
+        if (self->spawns_left > 0) {
             break;
         }
         if (self->flags & MOLE_GAME_NONE_MISSED) {
             self->state = MOLE_GAME_BEGIN_SURVIVAL;
             break;
         }
-                        /* fall through */
-        obj = allocate_list_node_800374FC(1, &scene_object_factory_data);
+        obj = allocate_list_node_800374FC(1, &old_minigame_node_list);
         if (obj != 0) {
             label = NODE_BODY(obj);
             obj->update_callback = old_mole_retire_on_countdown;
@@ -91,7 +90,7 @@ void old_mole_update_controller(FallingSceneController *self) {
             label->text = result_data;
             label->timer = 0x96;
         }
-        obj = allocate_list_node_800374FC(1, &scene_object_factory_data);
+        obj = allocate_list_node_800374FC(1, &old_minigame_node_list);
         if (obj != 0) {
             panel = NODE_BODY(obj);
             obj->update_callback = D_8052BC80;
@@ -109,7 +108,7 @@ void old_mole_update_controller(FallingSceneController *self) {
         break;
 
     case MOLE_GAME_BEGIN_SURVIVAL:
-        obj = allocate_list_node_800374FC(1, &scene_object_factory_data);
+        obj = allocate_list_node_800374FC(1, &old_minigame_node_list);
         if (obj != 0) {
             label = NODE_BODY(obj);
             obj->update_callback = old_mole_retire_on_countdown;
@@ -117,11 +116,11 @@ void old_mole_update_controller(FallingSceneController *self) {
             label->x = 0x80;
             label->y = 0x78;
             label->clut = CLUT_ID(0, 498);
-            label->text = gym_survival_label;
+            label->text = old_mole_second_round_label;
             label->color = COLOR_NEUTRAL;
             label->timer = 0x96;
         }
-        obj = allocate_list_node_800374FC(1, &scene_object_factory_data);
+        obj = allocate_list_node_800374FC(1, &old_minigame_node_list);
         if (obj != 0) {
             panel = NODE_BODY(obj);
             obj->update_callback = D_8052BC80;
@@ -152,8 +151,8 @@ void old_mole_update_controller(FallingSceneController *self) {
         if (self->timer >= 0) {
             break;
         }
-        if (GAME_STATE->old_mole_best_score < self->value) {
-            GAME_STATE->old_mole_best_score = self->value;
+        if (GAME_STATE->old_mole_best_score < self->score) {
+            GAME_STATE->old_mole_best_score = self->score;
             set_resident_bit_80050BFC(F_sbs09_pad06); /* a new best score */
         } else {
             clear_resident_bit_80050BD8(F_sbs09_pad06);

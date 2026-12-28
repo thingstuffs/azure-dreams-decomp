@@ -8,12 +8,12 @@
  * ObjectNodeHeader preceding this body, not to any of these members. */
 typedef struct CardSaveMenuBody {
     void *backdrop;
-    struct ObjectNodeHeader *surface;
+    struct ObjectNodeHeader *slot_details;
     struct ObjectNodeHeader *heading;
     struct ObjectNodeHeader *slots[5];
     struct ObjectNodeHeader *request;
     s32 mode;
-    s32 state;
+    s32 window_index;
     s32 selection;
     s32 repeat_ticks;
     void (*saved_callback)(struct CardSaveMenuBody *menu);
@@ -21,8 +21,5 @@ typedef struct CardSaveMenuBody {
     s32 countdown;
     s32 progress_dialog_active;
 } CardSaveMenuBody;
-
-/* Common saved-callback projection for generic card-menu restoration.
- * Only this field is shared; the rest of each body keeps its own type. */
 
 #endif

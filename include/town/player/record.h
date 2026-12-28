@@ -9,12 +9,12 @@ struct KeimaState;
 /* initialize_scene_for_mode clears a 0x88-byte node buffer: its 0x20-byte
  * ObjectNodeHeader precedes this 0x68-byte body. Position and sprite storage
  * are supplied separately through the header. The same body sits in the scene
- * object anchor (scene_object_payload_alias) and, in the course minigame, in the
- * node init_view_reference_entity makes, where the course minigame keeps its
+ * object anchor (town_player_record) and, in the course minigame, in the
+ * node spawn_minigame_player makes, where the course minigame keeps its
  * speed, impulse and lap progress in the tail (update_player_minigame_motion).
- * action_callback runs once per frame from rebuild_menu_node_list; the
+ * action_callback runs once per frame from update_town_player, or from update_player_on_bicycle; the
  * invoke_object_state_callback action runs sub_callback. Both are called with
- * (body, position, sprite); the installed routines take two to four parameters,
+ * (body, position, sprite); the installed routines take none to four parameters,
  * so the slots are declared without a parameter list. */
 typedef struct TownPlayerRecord {
     /* 0x00 */ void (*action_callback)();
@@ -38,13 +38,13 @@ typedef struct TownPlayerRecord {
     /* 0x36 */ s16 target_x;
     /* 0x38 */ s16 target_y;
     /* 0x3A */ u8 pad_3A[4];
-    /* 0x3E */ u16 step_sound_timer; /* counts down to the next footstep sound while walking */
+    /* 0x3E */ u16 step_sound_timer; /* counted down while a direction is held; a footstep sounds at multiples of 12 or 8 when overlay_height_in_range is set */
     /* 0x40 */ s32 slot;
     /* 0x44 */ u8 ***direction_frame_sets;
     /* 0x48 */ s32 speed;
     /* 0x4C */ s32 flags;
     /* 0x50 */ MinigameProgressPair16 progress; /* completed laps and current course rectangle */
-    /* 0x54 */ struct KeimaState *course; /* the race-track owner (initialize_race_track_interface stores it) */
+    /* 0x54 */ struct KeimaState *course; /* the race-track owner (start_race_track_minigame stores it) */
     /* 0x58 */ s32 impulse_x;
     /* 0x5C */ s32 impulse_y;
     /* 0x60 */ u8 pad_60[8];

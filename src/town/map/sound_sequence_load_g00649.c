@@ -5,7 +5,7 @@
 /* tw_sd_sq_ld_call_sub: load a nonzero sequence and submit the flagged load ID. */
 s32 tw_sd_sq_ld_call_sub(s32 sequence_id, s32 load_id, s32 load_flags) {
     if (sequence_id != 0) {
-        select_sound_stream(sequence_id, 0);
+        load_sound_stream_and_sound_set(sequence_id, 0);
     }
     if (load_id != 0) {
         SD_Call((load_id | load_flags) & 0xFFFF);
@@ -13,7 +13,7 @@ s32 tw_sd_sq_ld_call_sub(s32 sequence_id, s32 load_id, s32 load_flags) {
     return 1;
 }
 
-/* tw_sd_sq_ld_call: apply town sequence effects without additional flags. */
-void tw_sd_sq_ld_call(s32 effect_id, s32 effect_flags) {
-    tw_sd_sq_ld_call_sub(effect_id, effect_flags, 0);
+/* tw_sd_sq_ld_call: apply town sequence effects without additional flags. A scene script branches on the result, always 1. */
+s32 tw_sd_sq_ld_call(s32 effect_id, s32 effect_flags) {
+    return tw_sd_sq_ld_call_sub(effect_id, effect_flags, 0);
 }

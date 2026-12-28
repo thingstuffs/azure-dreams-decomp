@@ -10,7 +10,7 @@
 
 /* Toggle the selected entry flag 0x20 when flag 0x80 is clear. */
 
-/* Toggles bit 0x20 in the selected four-byte entry unless its byte-3 flags include 0x80. */
+/* Toggles the selected mark on the chosen item entry, unless that entry is unavailable. */
 void toggle_selected_entry_flag(GridMenuObject *grid) {
     DungeonItemEntry *entries = grid->entry_base;
     s32 index = grid->selected_index;
@@ -21,7 +21,8 @@ void toggle_selected_entry_flag(GridMenuObject *grid) {
 }
 
 
-/* Sum results for flagged entries using the selected mode. */
+/* Sum the prices of the selected entries, buy prices in mode 0 and sell prices otherwise, up to the first empty
+ * entry. */
 s32 sum_flagged_entry_prices(DungeonItemEntry *item, s32 mode) {
     s32 total;
 

@@ -28,7 +28,7 @@ typedef struct TimedPanelMotionBody {
     s16 heading;
 } TimedPanelMotionBody;
 
-void advance_timed_panel_motion(TimedPanelMotionBody *animation, ObjectPosition *motion);
+void animate_floor_exit_platform(TimedPanelMotionBody *animation, ObjectPosition *motion);
 
 /* Countdown initialized by create_sprite_chain_effect. */
 typedef struct SpriteChainEffectBody {
@@ -42,24 +42,20 @@ void update_sprite_chain_countdown(SpriteChainEffectBody *counter, ObjectPositio
 
 #include "engine/scene.h"
 
-/* UNION: The label builders fill one buffer with twelve-byte display commands of several kinds: glyph parts, a
- * shaded box with the slot of its other corner colors, and the draw mode that ends the list. */
-typedef union TextCommandSlot {
-    SpritePartTexture part;
-    ColorCommand box;
-    PacketColorWords corner_colors;
-    DrawModeCommand draw_mode;
-} TextCommandSlot;
+/* Top bit of an address in FloatingNumberWidget.slots. build_item_icon_and_name_widget stores its two lists of glyphs
+ * without it: when the widget has faded out, update_floating_number_widget_fade calls noop_release_notification for the entries
+ * that lack it, an empty routine in this game. The drawer puts the bit on its own copy of the address, never in the slot. */
+#define WIDGET_SLOT_NOT_RELEASED 0x80000000
 
-/* Body of the floating number / icon widget (allocate_list_node flags 0x12): build_floating_number_widget and
- * build_owned_floating_number_widget create it, install update_fading_effect_scale and register
+/* Body of the floating number / icon widget (allocate_list_node flags 0x12): build_hud_button_label_widget and
+ * build_item_icon_and_name_widget create it, install update_floating_number_widget_fade and register
  * transform_linked_quad_batches, which reads the first three members as its batch head. */
 typedef struct FloatingNumberWidget {
-    void **command_list;
+    CommandSlot **command_list;
     u32 *tint_list;
     u16 projection_mode;
-    s16 field0A;
-    s16 field0C;
+    s16 x;
+    s16 y;
     u8 pad0E[2];
     u32 box_color0;
     u32 box_color1;
@@ -69,9 +65,9 @@ typedef struct FloatingNumberWidget {
     s16 fade_steps; /* frames left in the current fade; the updater divides the remaining scale and brightness by it */
     s16 dismiss_predicate_id; /* index into hud_widget_fade_predicates */
     u16 fade_in_delay; /* frames before the fade-in starts */
-    void *text_buffers[4]; /* text records of the widget (the first from allocate_text_record_buffer); the updater marks each nonzero one for removal */
+    CommandSlot *text_buffers[4]; /* text records of the widget (the first from allocate_text_record_buffer); the updater marks each nonzero one for removal */
     u32 tints[6]; /* One tint per slot, starting with the icon when present. */
-    void *slots[6]; /* Up to five linked entries and the cleared terminating slot. */
+    CommandSlot *slots[6]; /* Up to five linked entries and the cleared terminating slot. */
 } FloatingNumberWidget;
 
 typedef struct FloatingNumberWidgetNode {
@@ -79,13 +75,13 @@ typedef struct FloatingNumberWidgetNode {
     FloatingNumberWidget body;
 } FloatingNumberWidgetNode;
 
-void update_fading_effect_scale(FloatingNumberWidget *effect, ObjectPosition *unused_position, struct SpriteFrameState *render_arg);
+void update_floating_number_widget_fade(FloatingNumberWidget *effect, ObjectPosition *unused_position, struct SpriteFrameState *render_arg);
 
 /* Frame commands of the actor status panel: create_actor_status_panel stores them as the first entry of the
- * command list that transform_linked_quad_batches walks (QuadBatch.commands is DisplayCommand **). */
-extern DisplayCommand actor_status_panel_frame_records[];
+ * command list that transform_linked_quad_batches walks (QuadBatch.commands points to lists of CommandSlot). */
+extern CommandSlot actor_status_panel_frame_records[];
 
-TextCommandSlot *allocate_text_record_buffer(void);
+CommandSlot *allocate_text_record_buffer(void);
 void cycle_dungeon_palette_row(EntityPanelObjectBody *body);
 
 #endif

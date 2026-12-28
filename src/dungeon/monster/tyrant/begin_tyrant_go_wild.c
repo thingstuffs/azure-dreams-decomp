@@ -24,10 +24,10 @@ void begin_tyrant_go_wild(ActorRecord *body, ObjectPosition *unused_position, Sp
     void *work_arg;
     SpriteFrameState *part_b;
 
-    flags71 = actor->movement_queue_state;
+    flags71 = actor->creature.movement_queue_state;
     work_arg = body;
     work = work_arg;
-    actor->movement_queue_state = flags71 & PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state = flags71 & PATH_LENGTH_MASK;
     part_b = sprite;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (has_pending_dungeon_activity(actor) == 0)) {
         work->action_callback.handler = 0;
@@ -36,11 +36,11 @@ void begin_tyrant_go_wild(ActorRecord *body, ObjectPosition *unused_position, Sp
         work->action_timer = 0;
         if (!(work->action_state_flags & TYRANT_WILD)) {
             work->action_data.halves.high = part_b->clut;
-            work->tail.scratch.tyrant.element = actor->flags14 & ACTOR_ELEMENT_MASK;
+            work->tail.scratch.tyrant.element = actor->creature.property_flags & ACTOR_ELEMENT_MASK;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
-        actor->pending_turn_updates--;
-        call_flags = actor->flags1C & ACTOR_PLAYER_SIDE;
+        actor->creature.pending_turn_updates--;
+        call_flags = actor->creature.state_flags & ACTOR_PLAYER_SIDE;
         call_a0 = part_b->tile_x;
         call_a1 = part_b->tile_y;
         burst = TILE_OTHER_SIDE_COUNT_MASK;
@@ -48,9 +48,9 @@ void begin_tyrant_go_wild(ActorRecord *body, ObjectPosition *unused_position, Sp
             burst = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(call_a0, call_a1, burst);
-        actor->flags1C &= ~ACTOR_PLAYER_SIDE;
-        cycle_map_cell_flags(part_b->tile_x, part_b->tile_y, TILE_OTHER_SIDE_COUNT_MASK);
-        SELECT_VIEW_FRAMES(part_b, tyrant_frame_set_1, actor->facing);
+        actor->creature.state_flags &= ~ACTOR_PLAYER_SIDE;
+        set_tile_flags_or_count_occupant(part_b->tile_x, part_b->tile_y, TILE_OTHER_SIDE_COUNT_MASK);
+        SELECT_VIEW_FRAMES(part_b, tyrant_go_wild_direction_frames, actor->creature.facing);
         msg = get_unused_text_buffer();
         msg_actor = actor;
         msg_handle = msg;

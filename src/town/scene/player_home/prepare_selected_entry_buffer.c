@@ -12,8 +12,8 @@
 TownSpawnEntry *prepare_selected_entry_buffer(s32 entryIndex) {
     TownSpawnEntry *sharedBuffer = home_selected_entry_spawn_entries;
 
-    sharedBuffer[1].callback_id = town_selection_records[entryIndex].value;
-    copy_callback_value_to_destination(sharedBuffer, home_leading_component_values);
-    copy_callback_value_to_destination(sharedBuffer + 1, scene_first_component_values);
+    sharedBuffer[1].callback.word = town_selection_records[entryIndex].callback_id;
+    copy_spawn_offsets_by_callback_index(sharedBuffer, home_leading_component_values);
+    copy_spawn_offsets_by_callback_index(sharedBuffer + 1, middle_spawn_offsets);
     return sharedBuffer;
 }

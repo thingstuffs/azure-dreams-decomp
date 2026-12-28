@@ -3,8 +3,8 @@
 #include "town/shop.h"
 
 
-void set_alternate_menu_node_coordinates(ObjectNodeHeader *node) {
+void position_storage_menu_cursors(ObjectNodeHeader *node) {
     StorageMenuObject *menu = NODE_BODY(node);
 
-    set_alternate_menu_entry_coordinates(menu);
+    position_storage_menu_cursor_pair(menu);
 }

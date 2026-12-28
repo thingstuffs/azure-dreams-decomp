@@ -2,15 +2,16 @@
 #include "dungeon/monster/ghosh.h"
 #include "dungeon/item/effect.h"
 
-/* Store the object query result and set an active flag and countdown when nonzero. */
+/* Create the linked fade effect on Ghosh and start a countdown of 60. Return 1, or 0 if the effect cannot be
+ * created. */
 s32 start_actor_fade_effect(void) {
-    void *result;
+    ObjectNodeHeader *result;
     ObjectNodeHeader *source = ghosh_actor_node;
     ActorRecord *status;
 
     status = NODE_BODY(source);
-    result = create_linked_actor_fade_effect(source);
-    status->action_data.address = result;
+    result = create_return_magic_ascent_effect(source);
+    status->action_data.nodes[0] = result;
     if (result == 0) {
         return 0;
     }

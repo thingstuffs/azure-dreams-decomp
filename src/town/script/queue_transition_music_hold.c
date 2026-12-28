@@ -9,9 +9,10 @@
 
 #include "town/data.h"
 
-/* Appends the transition node to town_transition_callback_list, sets scene_music_hold and queues the transition sound. */
-void queue_transition_music_hold(void) {
-    append_list_tail(&town_transition_callback_list, &town_transition_music_hold_node);
+/* Appends play_movie_and_reload_town_files_callback to the transition list, sets scene_music_hold and quickly fades out the
+ * music. */
+void queue_movie_and_town_reload(void) {
+    append_list_tail(&town_callbacks_after_sound, &play_movie_and_reload_town_files_callback);
     scene_music_hold = 1;
     SD_Call(AUDIO_FADE_ALL_FAST);
     drain_audio_commands_and_service_channels();

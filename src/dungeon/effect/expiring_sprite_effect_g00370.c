@@ -25,7 +25,7 @@ void create_offset_sprite_effect(ObjectNodeHeader *parent, s32 state_value, s16 
 
     object = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (object != 0) {
-        object->update_callback = advance_decaying_effect_state;
+        object->update_callback = damp_rise_and_fade_point;
         object->position->x.w.i =
             parent->position->x.w.i;
         object->position->y.w.i =
@@ -46,14 +46,14 @@ void create_offset_sprite_effect(ObjectNodeHeader *parent, s32 state_value, s16 
             (-0x60000 - scaled_motion);
         object_state->life = 0x14;
         object_state->initial_life = 0x14;
-        register_node(object, queue_projected_mesh_points_and_texture_packets);
+        register_node(object, queue_projected_points_with_additive_blend);
         object_state->initial.word = state_value;
         object_state->display.word = state_value;
     }
 }
 
 /* Updates effect size and offsets, emits a sequence, and flags expiration. */
-void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, ObjectPosition *position) {
+void update_radial_effect_segment(RadialEffectSegmentBody *effect, ObjectPosition *position) {
     s16 display_size;
     s32 index;
     s32 emit_offset;

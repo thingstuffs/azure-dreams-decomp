@@ -23,11 +23,11 @@ s32 card_advance_selected_operation(void)
                 if (*completion_flag != 0) {
                     result = CARD_STATUS_READY;
                     card_operation_state[0] = CARD_OPERATION_NONE;
-                } else if ((func_80069C18(0) & 1) != 0 ||
-                           (func_80069C18(1) & 1) != 0) {
+                } else if ((_card_status(0) & 1) != 0 ||
+                           (_card_status(1) & 1) != 0) {
                     card_boot_drain_software_events();
                     do {
-                        state = func_80069C08(card_selected_channel_alias[0]);
+                        state = _card_load(card_selected_channel_alias[0]);
                     } while (state == 0);
                     card_event_backend_mode[0] = CARD_EVENTS_SOFTWARE;
                     card_operation_state[0] = CARD_OPERATION_LOAD;

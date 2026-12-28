@@ -33,61 +33,61 @@
 /* Updates item use, its visual effect, and the actor's return to idle. */
 /* Starts a targeted spell with two effect rows, keeps its child at the actor's position, and releases it
  * on completion. */
-void update_item_use(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data)
+void update_killer_spell_cast(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data)
 {
     s16 use_player = 0;
     SentinelSpriteNode *effect = 0;
     ActorRecord *target;
-    u8 *item_slot;
+    ActorAbility *ability;
     SpriteFrameState *effect_sprite;
     SVECTOR sound_pos;
 
     switch (actor->action_phase) {
     case 0:
-        if (actor_data->flags1C & ACTOR_PLAYER_SIDE) {
-            switch (actor_data->action_flags & ACTOR_ACTION_CODE_MASK) {
+        if (actor_data->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            switch (actor_data->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
                 use_player = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_3:
-                item_slot = &actor_data->abilities[2].id;
+                ability = &actor_data->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
                 use_player = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_2:
-                item_slot = &actor_data->abilities[1].id;
+                ability = &actor_data->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
                 use_player = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_1:
-                item_slot = &actor_data->abilities[0].id;
+                ability = &actor_data->creature.abilities[0];
                 break;
             case TURN_ACTION_UNUSED:
             default:
-                item_slot = 0;
+                ability = 0;
                 break;
             }
         } else {
-            s32 action_kind = actor_data->action_flags & ACTOR_ACTION_CODE_MASK;
+            s32 action_kind = actor_data->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (action_kind) {
             case TURN_ACTION_ABILITY_3:
-                item_slot = &actor_data->abilities[2].id;
+                ability = &actor_data->creature.abilities[2];
                 break;
             case TURN_ACTION_ABILITY_2:
-                item_slot = &actor_data->abilities[1].id;
+                ability = &actor_data->creature.abilities[1];
                 break;
             case TURN_ACTION_ABILITY_1:
-                item_slot = &actor_data->abilities[0].id;
+                ability = &actor_data->creature.abilities[0];
                 break;
             default:
-                item_slot = 0;
+                ability = 0;
                 break;
             }
         }
 
-        if (*item_slot != 0) {
+        if (ability->id != 0) {
             u8 *animations;
             s32 direction;
             SpriteFrameState *target_sprite;
@@ -96,29 +96,29 @@ void update_item_use(ActorRecord *actor, ObjectPosition *motion, SpriteFrameStat
 
             if (use_player != 0) {
                 target = primary_actor_record;
-                actor_data->target = target;
+                actor_data->creature.target = target;
 
                 target_sprite = NODE_HEADER(target)->sprite;
-                actor_data->target_tile_x = target_sprite->tile_x;
-                actor_data->target_tile_y = target_sprite->tile_y;
+                actor_data->creature.target_tile_x = target_sprite->tile_x;
+                actor_data->creature.target_tile_y = target_sprite->tile_y;
             } else {
-                if (spell_definitions[*item_slot].kind == SPELL_AIM_TARGET) {
-                    target = actor_data->target;
+                if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
+                    target = actor_data->creature.target;
                     if (target != 0) {
                         target_sprite = NODE_HEADER(target)->sprite;
-                        actor_data->target_tile_x = target_sprite->tile_x;
-                        actor_data->target_tile_y = target_sprite->tile_y;
+                        actor_data->creature.target_tile_x = target_sprite->tile_x;
+                        actor_data->creature.target_tile_y = target_sprite->tile_y;
                     }
                 } else {
                     target = scan_actor_along_heading(
                         actor_data,
                         sprite->tile_x,
                         sprite->tile_y,
-                        actor_data->facing,
+                        actor_data->creature.facing,
                         SPELL_CAST_SCAN_TILES);
-                    actor_data->target = target;
-                    actor_data->target_tile_x = abs(actor_data->target_tile_x);
-                    actor_data->target_tile_y = abs(actor_data->target_tile_y);
+                    actor_data->creature.target = target;
+                    actor_data->creature.target_tile_x = abs(actor_data->creature.target_tile_x);
+                    actor_data->creature.target_tile_y = abs(actor_data->creature.target_tile_y);
                 }
             }
 
@@ -139,7 +139,7 @@ void update_item_use(ActorRecord *actor, ObjectPosition *motion, SpriteFrameStat
                     effect_motion = effect->header.position;
                     *effect_motion = *motion;
                     effect->body.removal_sentinel = 0;
-                    effect->body.facing = actor_data->facing;
+                    effect->body.facing = actor_data->creature.facing;
                     sprite_flags = sprite->animation_resource;
                     effect_sprite = effect->header.sprite;
 
@@ -148,7 +148,7 @@ void update_item_use(ActorRecord *actor, ObjectPosition *motion, SpriteFrameStat
                     effect_sprite->flags = sprite->flags;
                     effect_sprite->clut = sprite->clut;
                     sprite_link = sprite->color.word;
-                    effect_sprite->frameTable = killer_item_use_direction_frames;
+                    effect_sprite->frameTable = killer_spell_effect_direction_frames;
                     effect_sprite->color.word = sprite_link;
                 }
                 actor->action_state_flags |= KILLER_AFTERIMAGE_MADE;
@@ -158,16 +158,16 @@ void update_item_use(ActorRecord *actor, ObjectPosition *motion, SpriteFrameStat
              * here; the low 64 KB is mapped on the console, so the load does not fault. */
             effect_sprite = actor->tail.scratch.killer.effect->header.sprite;
             animations = effect_sprite->frameTable;
-            direction = VIEW_DIRECTION(actor_data->facing);
+            direction = VIEW_DIRECTION(actor_data->creature.facing);
             select_sprite_entry(effect_sprite, animations[direction], 0);
-            if (create_actor_spell_effect(actor_data, item_slot, use_player,
+            if (create_actor_spell_effect(actor_data, ability, use_player,
                               &actor->action_state_flags) == 0) {
                 return;
             }
             actor->action_state_flags &= ~KILLER_AFTERIMAGE_MADE;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(AUDIO_SPELL_CAST);
-            create_two_row_object_group(&sound_pos, (*item_slot - 1) % 3);
+            create_two_row_object_group(&sound_pos, (ability->id - 1) % 3);
             actor->action_phase++;
             return;
         }
@@ -176,10 +176,10 @@ void update_item_use(ActorRecord *actor, ObjectPosition *motion, SpriteFrameStat
         g_dungeon_status.active_actor = 0;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor_data);
-        actor_data->pending_turn_updates--;
+        actor_data->creature.pending_turn_updates--;
         actor->action_callback.handler = update_killer_behavior;
-        actor_data->target_tile_x = actor_data->target_tile_y = 0;
-        actor_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor_data->creature.target_tile_x = actor_data->creature.target_tile_y = 0;
+        actor_data->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case 1:
@@ -209,7 +209,7 @@ void update_item_use(ActorRecord *actor, ObjectPosition *motion, SpriteFrameStat
             effect->body.removal_sentinel = 0xFF;
             actor->tail.scratch.killer.effect = 0;
         }
-        SELECT_VIEW_FRAMES(sprite, killer_direction_frames, actor_data->facing);
+        SELECT_VIEW_FRAMES(sprite, killer_direction_frames, actor_data->creature.facing);
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (g_dungeon_status.active_actor != 0) {
@@ -219,11 +219,11 @@ void update_item_use(ActorRecord *actor, ObjectPosition *motion, SpriteFrameStat
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         actor->action_callback.handler = update_killer_behavior;
         advance_status_timers(actor_data);
-        if (actor_data->pending_turn_updates > 0) {
-            actor_data->pending_turn_updates--;
+        if (actor_data->creature.pending_turn_updates > 0) {
+            actor_data->creature.pending_turn_updates--;
         }
-        actor_data->target_tile_x = actor_data->target_tile_y = 0;
-        actor_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor_data->creature.target_tile_x = actor_data->creature.target_tile_y = 0;
+        actor_data->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;
 

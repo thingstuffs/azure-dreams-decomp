@@ -1,7 +1,7 @@
 #ifndef DUNGEON_MENU_STATE_H
 #define DUNGEON_MENU_STATE_H
 
-/* Prototypes of the functions defined in src/dungeon/menu/state/. */
+/* Declarations of the menu action, the player's choice in a menu the item view and the menu flag routines. */
 #include "common.h"
 struct DungeonItemEntry;
 
@@ -26,7 +26,7 @@ enum DungeonMenuRequest {
     MENU_REQUEST_RETURN = 8, /* the familiar is called or sent back */
     MENU_REQUEST_FREE = 9, /* as MENU_REQUEST_RETURN */
     MENU_REQUEST_FUSE = 10,
-    MENU_REQUEST_COMMAND = 12, /* item holds the place of the familiar, not an item */
+    MENU_REQUEST_COMMAND = 12, /* subject holds familiar_slot, the place of the familiar, not an item */
     MENU_REQUEST_EAT = 14, /* nothing asks for it */
     MENU_REQUEST_HEAT_UP = 16, /* an egg is hatched */
     MENU_REQUEST_PICK_UP = 17,
@@ -66,7 +66,7 @@ typedef enum ItemViewChild {
 typedef struct ItemViewBody {
     struct ObjectNodeHeader *owner; /* node the view was opened for, or null */
     char *item_text;
-    char *fallback_text;
+    char *original_text;
     s32 child_index;
     s32 callback_context;
     s32 item_category;
@@ -81,7 +81,7 @@ void release_entity_children(ItemViewBody *view);
 void release_entity_and_flag_removal(ItemViewBody *view);
 
 void clear_dungeon_menu_flag(void);
-void set_dungeon_menu_flag_if_idle(void);
+void set_menu_display_flag_unless_switched_off(void);
 
 
 extern u8 menu_cursor_marker_widget_resource[9];

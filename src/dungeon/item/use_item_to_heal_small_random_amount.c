@@ -25,23 +25,24 @@
 #include "shared/dungeon_floor.h"
 
 
-/* Applies a capped random stat gain to the target and displays its effect message. */
+/* Uses a healing item: queues 7 to 10 HP up to what is missing, with a message for party members. The player's use is
+ * deferred. */
 s32 use_item_to_heal_small_random_amount(ActorRecord *target, DungeonItemEntry *item, s16 effect_mode) {
     s16 stat_gap;
     s16 feed_result;
     s32 stat_gain;
     void *effect_text;
 
-    if (target == dungeon_actor_ring_anchor) {
+    if (target == dungeon_player_actor) {
         ((PlayerRecord *)target)->pending_item_action = item;
-        begin_deferred_item_action(target, &view_reference_entity, &reference_tile_object, target);
+        begin_player_eating(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
 
     if ((u32)target < KSEG1_BASE) {
-        display_item_status_message(target, item, effect_mode);
+        show_item_feeding_or_hit_message(target, item, effect_mode);
         feed_result = feed_actor_restore_mp(target,
-                          (entity_action_selectors[target->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
+                          (species_feed_gains[target->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
                           item);
         if (feed_result == 0) {
             place_actor_item(target, item);
@@ -54,13 +55,13 @@ s32 use_item_to_heal_small_random_amount(ActorRecord *target, DungeonItemEntry *
         stat_gain = 0xFF;
     }
 
-    stat_gap = target->max_hp - target->hp;
+    stat_gap = target->creature.max_hp - target->creature.hp;
     if (stat_gap < stat_gain) {
         stat_gain = stat_gap;
     }
-    target->hp_delta = stat_gain;
+    target->creature.hp_delta = stat_gain;
 
-    if (target->flags14 & ACTOR_PARTY_MEMBER) {
+    if (target->creature.property_flags & ACTOR_PARTY_MEMBER) {
         void *message_target;
         void *context_arg;
 
@@ -71,7 +72,7 @@ s32 use_item_to_heal_small_random_amount(ActorRecord *target, DungeonItemEntry *
         effect_text = append_entity_display_text(message_target, context_arg);
         clear_byte_and_advance(expand_text_control_codes(
             small_heal_period,
-            format_fullwidth_decimal(target->hp_delta,
+            format_fullwidth_decimal(target->creature.hp_delta,
                           expand_text_control_codes(small_heal_recovery_lead_text, effect_text))));
         display_text_with_fullwidth_adjustment(context_arg);
     }

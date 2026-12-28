@@ -9,7 +9,8 @@
 #include "town/scene/motion.h"
 
 
-/* Spawn a 0x136 effect scattered +-20 around the seed, with a randomised vertical kick. */
+/* Spawn a short-lived semi-transparent particle scattered within 20 units of the source on each axis, with a random
+ * vertical speed. */
 void old_tako_create_brief_particle(ObjectPosition *source_motion) {
     SpriteFrameState *sprite;
     ObjectPosition *motion;
@@ -34,7 +35,7 @@ void old_tako_create_brief_particle(ObjectPosition *source_motion) {
         effect = NODE_BODY(slot);
         effect->ticks = 3;
         sprite->scale_x = sprite->scale_y = ONE;
-        sprite->source = rising_score_sprite_source;
+        sprite->source = old_tako_projectile_sprite_source;
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;
         sprite->color.word = COLOR_NEUTRAL;

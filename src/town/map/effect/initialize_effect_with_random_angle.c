@@ -67,7 +67,7 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
             particle_y = origin->y.v;
             child_pos->z.v = 0;
             child_pos->y.v = particle_y;
-            init_scene_node_mode_3(&child_core->collider.head, child_pos, map_particle_part_parameters[child_index]);
+            init_scene_node_mode_3(&child_core->collider.head, child_pos, map_particle_part_bounds[child_index]);
         }
     }
 

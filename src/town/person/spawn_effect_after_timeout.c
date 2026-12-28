@@ -9,13 +9,13 @@
 #include "dungeon/actor/object.h"
 
 
-/* Decrement the object's countdown and advance its state when it expires. */
+/* Count down, then create a bouncing effect, load the timeout animations and start the next 21-tick countdown. */
 void spawn_effect_after_timeout(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     object->timer--;
     if (object->timer <= 0) {
         create_bouncing_effect_object(position);
-        initialize_object_entries((object), sprite, timeout_effect_heading_entries);
-        object->handler = advance_object_countdown_and_invoke_handlers;
+        set_direction_animations((object), sprite, timeout_effect_heading_entries);
+        object->handler = install_object_handler_after_countdown;
         object->timer = 0x15;
     }
 }

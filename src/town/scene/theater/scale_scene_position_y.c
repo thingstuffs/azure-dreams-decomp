@@ -4,7 +4,7 @@
 #include "shared/resident_resources.h"
 
 /* Scale the linked object's value at offset 8 by 64 and add 0x220. */
-int scale_scene_position_y(int unused_0, int unused_1, int unused_2, int unused_3)
+int scale_scene_position_y(void)
 {
     TownPositionState *object_data;
     object_data = town_scene_root->position;

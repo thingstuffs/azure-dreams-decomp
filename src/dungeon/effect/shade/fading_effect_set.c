@@ -22,22 +22,22 @@ void (*const dungeon_ovl_188898c_entry)(LinkedPathEffectBody *input_ctrl, Object
 
 /* Attempts a status effect on compatible, eligible actors within two tiles of the supplied center. */
 void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 flags) {
-    ActorRecord *actor = dungeon_actor_ring_anchor;
+    ActorRecord *actor = dungeon_player_actor;
     x = (s16)x;
     y = (s16)y;
     flags = ((u8)flags >> 2) + 0x10;
     do {
         if (check_entity_interaction_compatibility(caster, actor) != 0) {
             SpriteFrameState *sprite = NODE_HEADER(actor)->sprite;
-            if (abs(sprite->tile_x - x) < 3 && abs(sprite->tile_y - y) < 3 && check_entity_eligibility(actor) != 0) {
+            if (abs(sprite->tile_x - x) < 3 && abs(sprite->tile_y - y) < 3 && check_actor_targetable(actor) != 0) {
                 s32 amount = flags + (generate_random_value() & 3);
                 s32 mode = 0x10;
                 if (current_spell_effect_variant == 0xFF) mode = 0xFF;
-                try_apply_status_effect(actor, mode, amount);
+                try_apply_poison_effect(actor, mode, amount);
             }
         }
-        actor = NODE_BODY(actor->next_actor_header);
-    } while (actor != dungeon_actor_ring_anchor);
+        actor = NODE_BODY(actor->creature.next_actor_header);
+    } while (actor != dungeon_player_actor);
 }
 
 /* Expands and fades a sprite while stepping its height by -8, removing it at zero intensity or
@@ -47,7 +47,7 @@ void advance_fading_effect(GrayscaleFadeSpriteBody *effect, ObjectPosition *posi
     u16 coordinate;
     u8 intensity;
 
-    effect->owner->active++;
+    effect->owner->child_updates++;
     coordinate = sprite->scale_y;
     intensity = sprite->color.c.b;
     coordinate += 0x400;
@@ -104,7 +104,7 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
     u16 angular_speed;
     ObjectFlagBlock *global_flags;
 
-    effect->owner->active++;
+    effect->owner->child_updates++;
     effect->phase_ticks++;
     switch (effect->phase) {
     case SPIRAL_TRAIL_RISE:
@@ -132,7 +132,7 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
                 >> 4) * effect->radius;
             position->y.w.i =
                 (position->velocity_y.w.i + (radial_product >> 8));
-            if (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
+            if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
                 position->z.w.i) == 0) {
                 create_randomized_grayscale_effect(effect->owner, position, effect->brightness);
             }
@@ -159,7 +159,7 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
                 >> 4) * effect->radius;
             position->y.w.i =
                 (position->velocity_y.w.i + (radial_product >> 8));
-            if (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
+            if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
                 position->z.w.i) == 0) {
                 create_randomized_grayscale_effect(effect->owner, position, effect->brightness);
             }
@@ -186,7 +186,7 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
 
 /* Creates a controller for three expanding particle spirals, saving the owner and a copy of the origin
    coordinates. */
-void create_coordinate_sprite_object(LinkedPathEffectBody *owner, ObjectPosition *coords) {
+void create_grayscale_spiral_effect(LinkedPathEffectBody *owner, ObjectPosition *coords) {
     u32 owner_value;
     u16 x;
     u16 y;
@@ -226,7 +226,7 @@ void shrink_and_brighten_effect(DelayAndFadeParticleBody *state_ref, ObjectPosit
     u16 scale;
     u8 brightness;
 
-    state_ref->owner->active++;
+    state_ref->owner->child_updates++;
     scale = sprite->scale_y - 0x400;
     brightness = sprite->color.c.b + 4;
     sprite->scale_x = sprite->scale_y = scale;
@@ -458,7 +458,7 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
 
 /* spell.phase of the spell. */
 enum LinkedPathSpellPhase {
-    LINKED_PATH_SPELL_BEGIN = 0, /* set up */
+    LINKED_PATH_SPELL_BEGIN = 0,
     LINKED_PATH_SPELL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
     LINKED_PATH_SPELL_FLY = 2, /* fly to the target for 15 ticks */
     LINKED_PATH_SPELL_BRIGHTEN = 3, /* wait until the first sprite is done, then create the second */
@@ -498,14 +498,14 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *in
     case LINKED_PATH_SPELL_BEGIN:
         input_ctrl->timer = 0;
         input_ctrl->spell.phase++;
-        input_ctrl->angle = FACING_DIRECTION(root->facing);
+        input_ctrl->direction = FACING_DIRECTION(root->creature.facing);
         input_ctrl->ready = 0;
         sprite->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
     case LINKED_PATH_SPELL_AT_CASTER:
         root_prefix = NODE_HEADER(root);
-        if (resolve_record_orientation_or_fallback(root_prefix->sprite->source, root_prefix->sprite, &offsets, 0) == 0) {
+        if (get_sprite_attachment_offset(root_prefix->sprite->source, root_prefix->sprite, &offsets, 0) == 0) {
             if (!(root_prefix->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
@@ -528,7 +528,7 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *in
         }
 
         input_ctrl->saved = *input_motion;
-        linked_root = root->target;
+        linked_root = root->creature.target;
         if (linked_root != 0) {
             ObjectPosition *linked_motion;
 
@@ -540,11 +540,11 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *in
 
             offsets.vy = abs(linked_motion->y.w.i - input_motion->y.w.i);
 
-            linked_root = root->target;
+            linked_root = root->creature.target;
             origin_coord = input_motion->z.w.i;
-            offsets.vz = abs(linked_root->ground_height - origin_coord);
+            offsets.vz = abs(linked_root->creature.ground_height - origin_coord);
 
-            linked_root_3 = root->target;
+            linked_root_3 = root->creature.target;
             lookup = NODE_HEADER(linked_root_3)->sprite;
             target_sprite = lookup;
             input_ctrl->cell_x = target_sprite->tile_x;
@@ -552,8 +552,8 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *in
 
             input_ctrl->target[0].v = linked_motion->x.v;
             input_ctrl->target[1].v = linked_motion->y.v;
-            linked_root = root->target;
-            coord_diff = (u16)linked_root->ground_height;
+            linked_root = root->creature.target;
+            coord_diff = (u16)linked_root->creature.ground_height;
             input_ctrl->target[2].w.frac = 0;
             input_ctrl->target[2].w.i = coord_diff;
 
@@ -579,14 +579,14 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *in
             u16 root_z;
             s32 direction_2;
 
-            if (check_layer_offset_height(tile_origin(cell_x), tile_origin(cell_y),
-                root->ground_height,
-                input_ctrl->angle << 9) != 0) {
+            if (is_next_tile_blocked_or_without_floor(tile_origin(cell_x), tile_origin(cell_y),
+                root->creature.ground_height,
+                input_ctrl->direction << 9) != 0) {
                 break;
             }
 
-            direction = input_ctrl->angle;
-            root_z = root->ground_height;
+            direction = input_ctrl->direction;
+            root_z = root->creature.ground_height;
             lookup = &dir_step_x[direction];
             step_x = lookup;
             height = root_z - 32;
@@ -596,11 +596,11 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *in
             if (floor_height > TERRAIN_NO_FLOOR) {
                 break;
             }
-            if ((s16)(floor_height - root->ground_height) < -63) {
+            if ((s16)(floor_height - root->creature.ground_height) < -63) {
                 break;
             }
 
-            direction_2 = input_ctrl->angle;
+            direction_2 = input_ctrl->direction;
             steps++;
             cell_x += dir_step_x[direction_2];
             cell_y += dir_step_y[direction_2];
@@ -649,7 +649,7 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *in
         input_ctrl->timer = 0;
         input_ctrl->ready = 0;
         input_ctrl->spell.phase++;
-        create_coordinate_sprite_object(input_ctrl, input_motion);
+        create_grayscale_spiral_effect(input_ctrl, input_motion);
         break;
 
     case LINKED_PATH_SPELL_SPREAD:
@@ -664,7 +664,7 @@ advance:
         break;
 
     case LINKED_PATH_SPELL_WAIT_PARTS:
-        if (input_ctrl->active == 0) {
+        if (input_ctrl->child_updates == 0) {
             g_dungeon_status.active_actor = 0;
             NODE_MARK_REMOVE(input_ctrl);
         }
@@ -674,5 +674,5 @@ advance:
         break;
     }
 
-    input_ctrl->active = 0;
+    input_ctrl->child_updates = 0;
 }

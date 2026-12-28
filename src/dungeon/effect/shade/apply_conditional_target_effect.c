@@ -7,10 +7,11 @@
 #include "dungeon/item.h"
 #include "shared/actor_property_flags.h"
 
-/* Conditionally apply D_800E1D28 to the target after checking a scaled low-byte value. */
-void apply_conditional_target_effect(ActorRecord *target, s32 packedValue, ActorRecord *source) {
+/* Unless a mirror or shield of the target catches the spell, tries to give the target a Wind Mirror for 2 plus a
+ * quarter of the low byte of the value. */
+void try_apply_wind_mirror_status(ActorRecord *target, s32 packedValue, ActorRecord *source) {
     u8 savedPackedValue = packedValue;
-    if (try_trigger_target_record_effect(target, ACTOR_ELEMENT_WIND, source) == 0) {
+    if (try_reflect_spell_with_mirror(target, ACTOR_ELEMENT_WIND, source) == 0) {
         u32 lowByteQuarter = savedPackedValue;
         lowByteQuarter >>= 2;
         /*
@@ -20,7 +21,7 @@ void apply_conditional_target_effect(ActorRecord *target, s32 packedValue, Actor
          * try_apply_confusion_status uses the nonnegative success test.
          */
         if ((set_or_clear_actor_status_slot(target, STATUS_WIND_MIRROR, lowByteQuarter + 2) << 16) != 0) {
-            adjust_source_value_and_finalize(target, conditional_status_message);
+            display_message_after_actor_name(target, wind_mirror_status_message);
         }
     }
 }

@@ -6,7 +6,7 @@
 #include "town/person/action_heading_tables.h"
 
 /* Initializes entries from primary_reaction_entries and installs advance_nico_reaction as the actor handler. */
-void initialize_actor_primary_handler(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    initialize_object_entries(actor, sprite, primary_reaction_entries);
+void start_nico_leaving_screen(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+    set_direction_animations(actor, sprite, primary_reaction_entries);
     actor->handler = advance_nico_reaction;
 }

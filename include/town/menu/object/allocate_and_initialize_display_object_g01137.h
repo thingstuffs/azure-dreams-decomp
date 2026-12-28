@@ -17,7 +17,5 @@ struct TownObjectRecord;
 struct ObjectNodeHeader;
 
 
-/* Shared import declarations; data casts preserve each measured view. */
-
 
 #endif

@@ -12,7 +12,9 @@
 s32 check_required_building_slots(void)
 {
     TownFiveWords slot_indices = building_pair_indices;
-    s32 required_values[4] = { 6, 8, 11, 12 };
+    s32 required_values[4] = {
+        TOWN_BUILDING_CASINO, TOWN_BUILDING_GYM, TOWN_BUILDING_THEATER, TOWN_BUILDING_BOWLING_ALLEY
+    };
     s32 i;
     s32 j;
 
@@ -30,8 +32,8 @@ s32 check_required_building_slots(void)
     }
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 5; j++) {
-            if (GAME_STATE->building_slots[slot_indices.value[j]][0] == required_values[i] ||
-                GAME_STATE->building_slots[slot_indices.value[j]][1] == required_values[i]) {
+            if (GAME_STATE->building_slots[slot_indices.lot_indices[j]][0] == required_values[i] ||
+                GAME_STATE->building_slots[slot_indices.lot_indices[j]][1] == required_values[i]) {
                 break;
             }
         }

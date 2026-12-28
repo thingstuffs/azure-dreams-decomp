@@ -21,7 +21,7 @@ void card_boot_open_events(void) {
     int hw_timeout_event;
     int hw_new_event;
 
-    func_8006A084();
+    EnterCriticalSection();
     card_done_event = OpenEvent(SwCARD, EvSpIOE, EvMdNOINTR, 0);
     card_sw_done_event[0] = card_done_event;
     if (card_done_event == -1) {
@@ -70,7 +70,7 @@ void card_boot_open_events(void) {
         printf(card_event_error_format, card_server_filename, 0xC8);
         exit(1);
     }
-    func_8006A094();
+    ExitCriticalSection();
     if (EnableEvent(card_sw_done_event[0]) == 0) {
         printf(card_event_error_format, card_server_filename, 0xD4);
         exit(1);
@@ -124,7 +124,7 @@ void card_boot_init_server(void) {
 /* Closes memory card events, exiting if any close fails. */
 void card_boot_close_events(void)
 {
-    func_8006A084();
+    EnterCriticalSection();
     if (CloseEvent(card_sw_done_event[0]) == 0) {
         printf(card_event_error_format, card_server_filename, 0x107);
         exit(1);
@@ -157,5 +157,5 @@ void card_boot_close_events(void)
         printf(card_event_error_format, card_server_filename, 0x115);
         exit(1);
     }
-    func_8006A094();
+    ExitCriticalSection();
 }

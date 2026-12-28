@@ -9,8 +9,9 @@
 #include "shared/entity.h"
 #include "shared/pad_state.h"
 
-/* Updates the record, then handles a flagged action or countdown if its state is unchanged. */
-void update_entity_and_handle_flagged_action(TownPlayerRecord *record_arg, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Standing player: unless another action starts, Square tries to open the item menu, else the timer runs down to
+ * init_button_transition_action. */
+void update_standing_player_and_item_menu(TownPlayerRecord *record_arg, ObjectPosition *position, SpriteFrameState *sprite) {
     void *previous_action;
     GameWork *global_state;
 
@@ -22,7 +23,7 @@ void update_entity_and_handle_flagged_action(TownPlayerRecord *record_arg, Objec
             clear_object_velocity(position);
             sync_collision_motion_xyz(position);
             if (create_item_menu_unless_minigame(&NODE_HEADER(record_arg)->next) != 0) {
-                initialize_shared_scene_data(record_arg, position, sprite);
+                suspend_player_action(record_arg, position, sprite);
                 return;
             }
         } else {

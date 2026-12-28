@@ -18,7 +18,8 @@
 
 typedef void (*TownCallback)(TownObjectRecord *, struct MovingCollider *, ObjectPosition *, SpriteFrameState *);
 
-/* Update town movement and height, then copy the actor value into the context. */
+/* Update a movable town object: while the player in input control presses one of its faces, shift both alike; then
+ * let it fall or settle on the surface. */
 void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingCollider *subject, ObjectPosition *motion,
                    SpriteFrameState *sprite)
 {
@@ -33,11 +34,11 @@ void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingC
     s32 control_index;
     HeightBandValues *actor_value;
 
-    if ((control->head.selected != &subject->head) || ((control_index = control->selected_face), control->pending_flags[control_index] != 1)
+    if ((control->head.selected != &subject->head) || ((control_index = control->selected_face), control->contact_counts[control_index] != 1)
         || ((player = NODE_BODY(&scene_object_list_anchor)),
             (town_callback = &player->action_callback),
             (*town_callback != update_actor_input_actions))) {
-        select_object_value_by_height_band(actor, subject, motion, sprite);
+        set_actor_motion_and_height_sprite(actor, subject, motion, sprite);
     } else {
         scene_node = &scene_object_list_anchor;
         x_deltas = selected_face_motion_x_deltas;
@@ -50,7 +51,7 @@ void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingC
     surface_height = get_min_surface_probe_capped(motion, &position_query_scratch);
     apply_bound_adjustments(subject, motion);
     resolve_collider_overlaps(subject, motion);
-    if (subject->pending_flags[1] == 0) {
+    if (subject->contact_counts[1] == 0) {
         if (surface_height - motion->z.w.i >= 4) {
             set_actor_drop_state(actor, subject, motion, sprite);
         } else {
@@ -60,7 +61,7 @@ void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingC
 
     actor_callback = actor->state_callback;
     if ((actor_callback != update_actor_surface_motion) &&
-        (actor_callback != update_actor_slots_and_output) &&
+        (actor_callback != handle_stopped_actor_collisions) &&
         (actor_callback != update_actor_with_controlled_motion)) {
         actor_value = actor->animation_tables.bands;
         if (actor_value != 0) {

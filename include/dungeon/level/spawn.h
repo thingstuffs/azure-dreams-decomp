@@ -17,21 +17,21 @@
 #include "dungeon/item.h"
 struct ObjectNodeHeader;
 typedef MonsterFactory SpawnFunc;
-extern u16 spawn_category_weight_totals[];
+extern u16 spawn_cumulative_weights[];
 #include "modules/town_ovl_3fe0d0_p00.h"
 #include "engine/entity/experience_data.h"
 #include "dungeon/level/floor_object_positions.h"
 #include "dungeon/level/floor_object_sprite_sources.h"
 #include "dungeon/system.h"
 extern void func_80042640(void *, s32);
-extern void *floor_digit_sprite_sources[];
-extern u8 floor_label_sprite_source[];
-extern u8 special_floor_label_sprite_source[];
+extern struct SpritePartCommand *floor_digit_sprite_sources[];
+extern struct SpritePartCommand floor_label_sprite_source[2];
+extern struct SpritePartCommand special_floor_label_sprite_source[4];
 s32 is_floor_item_tile_occupied(s32 excluded_slot, s16 x, s16 y);
 void populate_floor_item_records(void);
 void build_cumulative_item_weights(void);
 s32 select_weighted_floor_item(s8 *category_out, s8 *item_out);
-void generate_random_dungeon_item_drops(void);
+void scatter_random_coins_on_floor(void);
 void restore_spawns_and_place_floor_traps(void);
 extern u8 floor_special_item_selected[];
 #endif

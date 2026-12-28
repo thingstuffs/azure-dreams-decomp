@@ -9,7 +9,8 @@
 #include "dungeon/monster/saber.h"
 #include "dungeon/actor/spell_resource_ids_g01008.h"
 
-/* Updates the actor and resets the entity state when the checks succeed. */
+/* Walks Saber to its tile; on arrival spends the step's MP, ticks its statuses and, after the floor trap check,
+ * returns it to its behavior. */
 void walk_monster_to_tile_and_reset_height(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_arg) {
     void *check_value = sprite;
     void *actor = actor_arg;

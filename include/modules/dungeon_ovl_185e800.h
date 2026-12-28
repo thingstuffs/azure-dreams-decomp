@@ -11,10 +11,10 @@
 #include "shared/slus_callbacks.h"
 #include "sdk/rand.h"
 #include "dungeon/effect/sprite/landing_entries.h"
-struct SpriteFrameState;
-struct ObjectNodeHeader *allocate_list_node(s32, void *);
-#include "engine/scene.h"
+#include "engine/node/allocation.h"
 #include "engine/node/registration.h"
+struct SpriteFrameState;
+#include "engine/scene.h"
 void update_neabrid_spell(TimedSpellBody *, ObjectPosition *);
 void advance_delayed_fading_sprite(DelayParticle *, ObjectPosition *, SpriteFrameState *);
 void brighten_accelerate_and_fade_effect(DelayParticle *, ObjectPosition *, SpriteFrameState *);

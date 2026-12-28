@@ -10,12 +10,7 @@
 /* Body of the 0x211 node created by create_parent_return_effect. */
 typedef struct ParentReturnEffectBody {
     s32 base_color; /* the packed colour word; the fade reads its red, green and blue bytes */
-    /* UNION: advance_effect_toward_target writes the red, green and blue bytes of color on its node body and
-     * then copies the same word to output_color. */
-    union {
-        s32 packed;
-        struct { s8 red, green, blue; u8 unk_07; } channels;
-    } color;
+    SpriteColor color; /* the faded colour; the fourth byte is not written */
     s32 output_color;
     u8 unk_0C[0x8];
     s16 unk_14;
@@ -37,8 +32,8 @@ typedef struct ParentReturnEffectBody {
 
 extern SpritePartTexture death_spell_effect_sprite_source;
 
-/* Body of the 0x212 node cast_death_targeted_spell creates; update_shrinking_fading_death_effect
- * scales its base colour by the ticks left over the duration while the sprite shrinks. */
+/* Body of the 0x212 node cast_death_targeted_spell creates; update_shrinking_fading_death_effect scales its base colour
+ * by the ticks gone over the duration (the colour grows from 0 to the base) while the sprite shrinks. */
 typedef struct DeathShrinkFadeBody {
     u8 pad_00[0x2];
     u8 base_red;
@@ -51,9 +46,6 @@ typedef struct DeathShrinkFadeBody {
     SpritePartTexture sprite_source;
 } DeathShrinkFadeBody;
 
-void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition *motion,
-                                            SpriteFrameState *sprite);
-void update_entity_movement_animation_and_ground(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 
 
 
@@ -63,16 +55,19 @@ void update_entity_movement_animation_and_ground(ActorRecord *body, ObjectPositi
 
 
 void advance_effect_toward_target(ParentReturnEffectBody *effect, ObjectPosition *position);
-void finish_staged_jump_at_tile_center(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_death_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 
 void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *entity);
 
-void initialize_object_and_clear_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_death_hop_and_shrink(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Directional frame entries; the full allocation extent is not inferred. */
-extern u8 death_frame_set[];
+extern u8 death_defeat_direction_frames[];
+
+struct PointRecord;
+s32 build_projected_tile_packets(struct PointRecord *item_data, ObjectPosition *coords, SpriteFrameState *unused_sprite);
 
 /* Functions and data declared for other files. */
 struct ObjectNodeHeader;
@@ -85,52 +80,10 @@ s16 try_death_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
 void dispatch_death_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 extern u8 death_leap_windup_direction_frames[8];
-extern u8 death_slot_a_defeat_direction_frames[8];
-extern u8 death_slot_a_direction_frames[8];
-extern u8 death_slot_a_hurt_direction_frames[8];
-extern u8 death_slot_a_leap_land_direction_frames[8];
-extern u8 death_slot_a_leap_launch_direction_frames[8];
-extern u8 death_slot_a_leap_recover_direction_frames[8];
-extern u8 death_slot_b_defeat_direction_frames[8];
-extern u8 death_slot_b_direction_frames[8];
-extern u8 death_slot_b_hurt_direction_frames[8];
-extern u8 death_slot_b_leap_land_direction_frames[8];
-extern u8 death_slot_b_leap_launch_direction_frames[8];
-extern u8 death_slot_b_leap_recover_direction_frames[8];
-extern u8 death_slot_c_defeat_direction_frames[8];
-extern u8 death_slot_c_direction_frames[8];
-extern u8 death_slot_c_hurt_direction_frames[8];
-extern u8 death_slot_c_leap_land_direction_frames[8];
-extern u8 death_slot_c_leap_launch_direction_frames[8];
-extern u8 death_slot_c_leap_recover_direction_frames[8];
-extern u8 death_slot_d_defeat_direction_frames[8];
-extern u8 death_slot_d_direction_frames[8];
-extern u8 death_slot_d_hurt_direction_frames[8];
-extern u8 death_slot_d_leap_land_direction_frames[8];
-extern u8 death_slot_d_leap_launch_direction_frames[8];
-extern u8 death_slot_d_leap_recover_direction_frames[8];
-extern u8 death_slot_e_defeat_direction_frames[8];
-extern u8 death_slot_e_direction_frames[8];
-extern u8 death_slot_e_hurt_direction_frames[8];
-extern u8 death_slot_e_leap_land_direction_frames[8];
-extern u8 death_slot_e_leap_launch_direction_frames[8];
-extern u8 death_slot_e_leap_recover_direction_frames[8];
-extern u8 death_slot_f_defeat_direction_frames[8];
-extern u8 death_slot_f_direction_frames[8];
-extern u8 death_slot_f_hurt_direction_frames[8];
-extern u8 death_slot_f_leap_land_direction_frames[8];
-extern u8 death_slot_f_leap_launch_direction_frames[8];
-extern u8 death_slot_f_leap_recover_direction_frames[8];
-/* Shrinking particle update and its entry in the item use image. */
+/* The update of the shrinking particle of Death's spell, and Death's motion and facing update. */
 void update_shrinking_fading_death_effect(DeathShrinkFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern ActorActionHandler death_callbacks[];
-extern ActorActionHandler death_slot_a_callbacks[];
-extern ActorActionHandler death_slot_b_callbacks[];
-extern ActorActionHandler death_slot_c_callbacks[];
-extern ActorActionHandler death_slot_d_callbacks[];
-extern ActorActionHandler death_slot_e_callbacks[];
-extern ActorActionHandler death_slot_f_callbacks[];
 
 #endif

@@ -9,7 +9,8 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/tile.h"
 
-/* Move the position one step in the actor's direction and update movement state. */
+/* Start a push: move the pushed actor's place on the map one tile along its movement_facing and set it to the pushed
+ * state. */
 void begin_pushed_actor_move(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 direction_index;
     s32 move_mask;
@@ -18,15 +19,15 @@ void begin_pushed_actor_move(ActorRecord *body, ObjectPosition *unused_position,
     body->action_phase = 0;
     body->action_callback.handler = 0;
     move_mask = TILE_OTHER_SIDE_COUNT_MASK;
-    if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+    if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
         move_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, move_mask);
-    direction_index = FACING_DIRECTION(actor->movement_facing);
+    direction_index = FACING_DIRECTION(actor->creature.movement_facing);
     sprite->tile_x += dir_step_x[direction_index];
     sprite->tile_y += dir_step_y[direction_index];
-    cycle_map_cell_flags(sprite->tile_x, sprite->tile_y, move_mask);
-    actor->flags1C &= ~ACTOR_PUSH_PENDING;
+    set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, move_mask);
+    actor->creature.state_flags &= ~ACTOR_PUSH_PENDING;
     body->action_timer = 0x21;
     body->action_state_flags |= ACTION_NO_GRAVITY;
     g_dungeon_status.activity_counts.parts.pending_action_count++;

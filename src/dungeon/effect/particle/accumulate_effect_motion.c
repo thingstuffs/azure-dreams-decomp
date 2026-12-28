@@ -7,7 +7,7 @@
 
 #include "dungeon/effect/motion.h"
 
-/* Accumulate motion, process the update mode, and mark expired or flagged state. */
+/* Moves an accelerating spark and animates it by its mode; removes it when its time is up or it leaves the screen. */
 void accumulate_effect_motion(SparkMotionBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 update_count;
     s32 more_updates;

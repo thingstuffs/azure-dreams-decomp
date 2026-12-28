@@ -7,9 +7,10 @@
 
 void D_800CB21C(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* Initialize the object's state, clear its slot flag, and set its counter to seven. */
+/* Starts a town object's 7-tick step: sets the animation for its heading, clears its slot's motion id and installs
+ * the next handler. */
 void initialize_object_with_seven_tick_counter(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    initialize_object_entries(object, sprite, short_countdown_heading_entries);
+    set_direction_animations(object, sprite, short_countdown_heading_entries);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = &D_800CB21C;
     object->timer = 7;

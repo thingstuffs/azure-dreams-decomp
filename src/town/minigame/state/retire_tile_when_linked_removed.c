@@ -6,7 +6,7 @@
 #include "town/minigame/keima.h"
 
 /* Propagate bit 15 from the linked record to the record and global flags. */
-void retire_tile_when_linked_removed(MenuLineBody *tile) {
+void remove_race_track_menu_tile_on_close(MenuLineBody *tile) {
     KeimaSelectionMenu *menu = tile->owner;
 
     if (menu->flags & 0x8000) {

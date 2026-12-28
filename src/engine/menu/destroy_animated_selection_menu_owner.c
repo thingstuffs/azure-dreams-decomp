@@ -10,7 +10,7 @@ void destroy_animated_selection_menu_owner(AnimatedSelectionMenuOwnerBody *menu_
 {
     unsigned short *flags = &NODE_HEADER(menu_owner)->flags;
 
-    destroy_animated_selection_menu(menu_owner->result);
+    destroy_animated_selection_menu(menu_owner->menu_node);
     *flags |= NODE_REMOVE;
     object_removal_flags |= OBJECT_REMOVE_PENDING;
 }

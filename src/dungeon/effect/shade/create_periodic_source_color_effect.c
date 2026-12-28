@@ -38,6 +38,6 @@ void create_periodic_source_color_effect(ObjectNodeHeader *source, u32 color)
         render->clut = CLUT_ID(224, 503);
         render->flags |= SPRITE_OWN_CLUT;
         func_8003A7C4(render, positioned_effect_source, 0);
-        emitted_effect_counter[0]++;
+        active_particle_emitter_count[0]++;
     }
 }

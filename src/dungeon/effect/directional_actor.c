@@ -20,7 +20,7 @@
 #include "slus.h"
 #include "shared/spell_ids.h"
 
-/* SpellEffectHeader.phase of update_spiraling_paralysis_spell. */
+/* SpellEffectHeader.phase of update_lebind_spell. */
 enum SpiralParalysisPhase {
     SPIRAL_PARALYSIS_WAIT_RELEASE = 0, /* wait until the caster lets the spell go, then aim at the first actor ahead */
     SPIRAL_PARALYSIS_FLY = 1, /* eight ticks to the target tile */
@@ -58,7 +58,7 @@ void update_lebind_spell(TimedSpellBody *effect_arg, ObjectPosition *motion, Spr
     actor_base = NODE_HEADER(actor);
 
     if (initial_state == SPIRAL_PARALYSIS_SPIRAL) {
-        target = actor->target;
+        target = actor->creature.target;
         if (target == 0) {
             motion->x.v =
                 actor_base->position->x.v;
@@ -115,12 +115,12 @@ void update_lebind_spell(TimedSpellBody *effect_arg, ObjectPosition *motion, Spr
         }
         found_target = scan_actor_along_heading(
             actor, actor_data->tile_x, actor_data->tile_y,
-            actor->facing,
+            actor->creature.facing,
             get_spell_range(SPELL_LEBIND));
-        actor->target = found_target;
+        actor->creature.target = found_target;
         if (found_target == 0) {
-            actor->target_tile_x = actor_data->tile_x;
-            actor->target_tile_y = actor_data->tile_y;
+            actor->creature.target_tile_x = actor_data->tile_x;
+            actor->creature.target_tile_y = actor_data->tile_y;
         } else {
             render_state = NODE_HEADER(found_target)->sprite;
             if (render_state->flags & SPRITE_OFFSCREEN) {
@@ -129,8 +129,8 @@ void update_lebind_spell(TimedSpellBody *effect_arg, ObjectPosition *motion, Spr
                     return;
                 }
             }
-            actor->target_tile_x = render_state->tile_x;
-            actor->target_tile_y = render_state->tile_y;
+            actor->creature.target_tile_x = render_state->tile_x;
+            actor->creature.target_tile_y = render_state->tile_y;
         }
         motion->x.w.i =
             actor_base->position->x.w.i;
@@ -140,14 +140,14 @@ void update_lebind_spell(TimedSpellBody *effect_arg, ObjectPosition *motion, Spr
             actor_base->position->z.w.i;
         effect_arg->ticks_left = 8;
 
-        delta_x = actor->target_tile_x;
+        delta_x = actor->creature.target_tile_x;
         origin_x = (u16)motion->x.w.i;
         delta_x <<= TILE_SHIFT;
         origin_x -= TILE_SIZE / 2;
         delta_x -= origin_x;
         motion->velocity_x.w.i = delta_x;
         motion->velocity_x.v /= effect_arg->ticks_left;
-        delta_y = actor->target_tile_y;
+        delta_y = actor->creature.target_tile_y;
         origin_y = (u16)motion->y.w.i - TILE_SIZE / 2;
         delta_y <<= TILE_SHIFT;
         delta_y -= origin_y;
@@ -169,7 +169,7 @@ void update_lebind_spell(TimedSpellBody *effect_arg, ObjectPosition *motion, Spr
         if (effect_arg->ticks_left > 0) {
             return;
         }
-        if (actor->target != 0) {
+        if (actor->creature.target != 0) {
             next_timer = 24;
         } else {
             next_timer = 10;
@@ -185,26 +185,26 @@ void update_lebind_spell(TimedSpellBody *effect_arg, ObjectPosition *motion, Spr
         if (effect_arg->ticks_left > 0) {
             return;
         }
-        active_target = actor->target;
+        active_target = actor->creature.target;
         sound_id = 8;
         if (active_target == 0) {
             effect_arg->ticks_left = 10;
             effect_arg->effect.phase = SPIRAL_PARALYSIS_WAIT_PARTS;
             return;
         }
-        initialize_timed_motion_step(sound_id, 0x10);
+        start_camera_shake(sound_id, 0x10);
         effect_arg->ticks_left = 6;
         effect_arg->effect.phase = SPIRAL_PARALYSIS_HIT;
         return;
     }
     case SPIRAL_PARALYSIS_HIT:
-        select_target_sprite_scale(actor->target, effect_arg->ticks_left);
+        select_target_sprite_scale(actor->creature.target, effect_arg->ticks_left);
         if (effect_arg->ticks_left == 2 &&
-            !try_trigger_target_record_effect(actor->target, ACTOR_ELEMENT_WATER, actor)) {
-            if (actor->target->flags14 & ACTOR_ELEMENT_FIRE) {
-                if (actor->target != 0) {
+            !try_reflect_spell_with_mirror(actor->creature.target, ACTOR_ELEMENT_WATER, actor)) {
+            if (actor->creature.target->creature.property_flags & ACTOR_ELEMENT_FIRE) {
+                if (actor->creature.target != 0) {
                     hit_effect = (current_spell_effect_variant == 0xFF) ? 0xFF : 0x10;
-                    try_apply_paralysis_effect(actor->target, hit_effect, 2);
+                    try_apply_paralysis_effect(actor->creature.target, hit_effect, 2);
                 }
             }
         }

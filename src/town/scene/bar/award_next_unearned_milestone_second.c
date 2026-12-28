@@ -6,8 +6,9 @@
 
 #include "shared/object_node.h"
 
-/* Award the first unearned 5/10/20 milestone for one of the three counters and return its reward. */
-void *award_next_unearned_milestone(s32 counter_id)
+/* Return a hunter's line for the first 5, 10 or 20 floor tier not yet seen or reached; the tier is picked once and
+ * cached. */
+void *get_bar_milestone_reward(s32 counter_id)
 {
     s32 index;
     s32 count;

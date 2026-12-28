@@ -21,8 +21,9 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Updates the actor state and selects its directional effect. */
-void update_actor_state_and_directional_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Keeps Nyuel resting while its MP is zero, handling damage, pushes, lifts and turns; then clears its sleep flag and
+ * returns to its behavior. */
+void wait_nyuel_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 *effect_table;
     s32 direction;
 
@@ -35,22 +36,22 @@ void update_actor_state_and_directional_effect(ActorRecord *body, ObjectPosition
             return;
         }
 
-        initial_effects = nyuel_frame_set_1;
+        initial_effects = nyuel_sleep_direction_frames;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->frameTable = initial_effects;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
         select_sprite_entry(sprite, initial_effects[direction & DIRECTION_MASK], 0);
         body->action_phase++;
         return;
     }
     case ACTOR_REST_WAIT:
-        if (actor->mp == 0) {
+        if (actor->creature.mp == 0) {
             if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
                 return;
             }
 
-            if ((actor->hp_delta != 0) &&
-                begin_ready_actor_directional_action(body, position, sprite, 0)) {
+            if ((actor->creature.hp_delta != 0) &&
+                apply_healing_or_begin_recoil(body, position, sprite, 0)) {
                 return;
             }
 
@@ -58,18 +59,18 @@ void update_actor_state_and_directional_effect(ActorRecord *body, ObjectPosition
                 return;
             }
 
-            if (actor->flags1C & ACTOR_PUSH_PENDING) {
+            if (actor->creature.state_flags & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(body, position, sprite, actor);
                 return;
             }
 
-            if (actor->flags1C & ACTOR_LIFTED) {
-                begin_actor_move_to_target_facing(body, position, sprite, actor);
+            if (actor->creature.state_flags & ACTOR_LIFTED) {
+                begin_carried_actor_state(body, position, sprite, actor);
                 func_801737C4(body, position, sprite, actor);
                 return;
             }
 
-            if (actor->pending_turn_updates == 0) {
+            if (actor->creature.pending_turn_updates == 0) {
                 return;
             }
 
@@ -78,23 +79,23 @@ void update_actor_state_and_directional_effect(ActorRecord *body, ObjectPosition
 
                 owner = primary_actor_record;
 
-                if (check_entity_relation(actor, NODE_BODY(owner->previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(actor, NODE_BODY(owner->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
 
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
-            if (actor->mp == 0) {
+            if (actor->creature.mp == 0) {
                 return;
             }
         }
 
-        effect_table = nyuel_frame_set_2;
+        effect_table = nyuel_idle_direction_frames;
         sprite->frameTable = effect_table;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
         select_sprite_entry(sprite, effect_table[direction & DIRECTION_MASK], 0);
-        actor->flags1C &= ~ACTOR_ASLEEP;
+        actor->creature.state_flags &= ~ACTOR_ASLEEP;
         body->action_callback.handler = update_nyuel_behavior;
         break;
     default:

@@ -13,7 +13,7 @@ void *select_dialogue_with_flag_override(struct SceneObjectSet *set, s32 check_v
 
         return &scene_result_fallback;
     }
-    dialogue = apply_entry_position(&fur_shop_dialogue_override_entries, scene_response_context, set, selector);
+    dialogue = update_entry_flags_and_get_response(&fur_shop_dialogue_override_entries, fur_shop_response_required_flags, set, selector);
     if (resolve_entry_flag(&fur_shop_dialogue_override_entries, set, selector) != 0) {
         if (get_script_flag_mask(F_sbs22_pad29) != 0) {
 

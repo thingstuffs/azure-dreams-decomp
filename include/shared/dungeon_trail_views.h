@@ -16,8 +16,7 @@ typedef struct GroundTrailSpell {
 } GroundTrailSpell;
 
 
-/* One transformed point inside caller-owned trail child work.
- * update_flickering_effect_vertices moves these integer coordinates during the final fade. */
+/* A point of integer coordinates, used for points of effects, trail histories and the corners of town map tiles. */
 typedef struct {
     u16 x; /* integer world X bits of the transformed point */
     u16 y; /* integer world Y bits of the transformed point */
@@ -46,10 +45,10 @@ struct GroundTrailParticle {
      * draw_jittered_triangle_trails copies the same child's packed color word. */
     SpriteColor color;
     u16 angle; /* vertex rotation angle, masked to 0..0xFFF each update */
-    s16 angle2; /* orbit angle for the sine/cosine position offset; advanced by 0x100 per rising update */
+    s16 orbit_angle; /* orbit angle for the sine/cosine position offset; advanced by 0x100 per rising update */
     u16 height; /* terrain height reference resampled beneath the child, in integer world units */
     s16 timer; /* phase countdown in updates; a negative prior value advances the phase */
-    s16 aux; /* target/blend control: negative skips the hit pause; positive selects render blend mode 1 */
+    s16 hit_state; /* target/blend control: negative skips the hit pause; positive selects render blend mode 1 */
     s16 state; /* child phase; 0 drifts, phases below 2 rise/transform, 2 fades, 3 retires */
 };
 

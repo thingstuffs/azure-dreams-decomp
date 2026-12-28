@@ -42,7 +42,7 @@
 #include "shared/object_links.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-extern void ratan2(s32, s32);
+extern s32 ratan2(s32, s32);
 
 /* The module entry occupies the
  * first read-only word. The aligned switch
@@ -90,7 +90,7 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, S
         radial_emitter_ring_ready_flag = 0;
         radial_glow_quad_count = 0;
         radial_effect_colors.word = 0;
-        owner_flags = owner->facing;
+        owner_flags = owner->creature.facing;
         radial_effect_secondary_color.word = 0;
         effect->direction = FACING_DIRECTION(owner_flags);
         effect->spell.phase++;
@@ -126,7 +126,7 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, S
             effect->draw_flags |= 4;
         }
 
-        if (owner->target != 0) {
+        if (owner->creature.target != 0) {
             u8 target_kind;
             u8 *height_offsets;
             s16 x_step_direction;
@@ -138,13 +138,13 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, S
             ObjectPosition *target_position;
             SpriteFrameState *owner_sprite;
 
-            target_position = NODE_HEADER(owner->target)->position;
+            target_position = NODE_HEADER(owner->creature.target)->position;
             effect->target_x = target_position->x.w.i;
             effect->target_y = target_position->y.w.i;
 
             height_offsets = entity_height_offsets;
-            target_actor = owner->target;
-            target_kind = target_actor->species;
+            target_actor = owner->creature.target;
+            target_kind = target_actor->creature.species;
             effect->target_z =
                 target_position->z.w.i - height_offsets[target_kind];
             x_step_direction = effect->direction;
@@ -158,10 +158,10 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, S
                     dir_step_y[direction_3];
             effect->tile_y = tile_y;
             effect->last_tile_y = tile_y;
-            owner_tile = owner->target_tile_x;
+            owner_tile = owner->creature.target_tile_x;
             state = owner_sprite->tile_x;
             if (owner_tile == state) {
-                owner_tile = owner->target_tile_y;
+                owner_tile = owner->creature.target_tile_y;
                 state = owner_sprite->tile_y;
                 tile_distance = owner_tile - state;
             } else {
@@ -173,7 +173,7 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, S
             effect->tiles_left = 8;
             effect->target_x = motion->x.w.i;
             effect->target_y = motion->y.w.i;
-            effect->target_z = owner->ground_height - 80;
+            effect->target_z = owner->creature.ground_height - 80;
         }
         direction_2 = effect->direction;
         motion->velocity_x.w.i =
@@ -218,13 +218,13 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, S
         if (effect->last_tile_x == effect->tile_x && effect->last_tile_y == effect->tile_y) {
             break;
         }
-        if (owner->target != 0) {
+        if (owner->creature.target != 0) {
             if (effect->near_cue_played == 0) {
                 s32 target_distance = get_byte_coordinate_chebyshev_distance(
                     (u8)effect->tile_x,
                     (u8)effect->tile_y,
-                    (u8)owner->target_tile_x,
-                    (u8)owner->target_tile_y);
+                    (u8)owner->creature.target_tile_x,
+                    (u8)owner->creature.target_tile_y);
                 target_distance = (s16)target_distance;
                 if (target_distance < 5) {
                     effect->near_cue_played = 1;
@@ -232,22 +232,22 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, S
                 }
             }
         }
-        if (owner->target != 0) {
-            if (owner->target_tile_x == effect->tile_x && owner->target_tile_y == effect->tile_y) {
+        if (owner->creature.target != 0) {
+            if (owner->creature.target_tile_x == effect->tile_x && owner->creature.target_tile_y == effect->tile_y) {
                 s32 target_tile_x;
                 s32 target_tile_y;
                 s16 target_height;
                 ObjectPosition *snapped_motion;
 
                 snapped_motion = motion;
-                target_tile_x = owner->target_tile_x;
+                target_tile_x = owner->creature.target_tile_x;
                 motion->x.w.i = tile_center(target_tile_x);
-                target_tile_y = owner->target_tile_y;
+                target_tile_y = owner->creature.target_tile_y;
                 motion->y.w.i = tile_center(target_tile_y);
                 motion->z.w.i = effect->target_z;
                 create_mesh_fade_effect(snapped_motion, sprite);
-                target_actor = owner->target;
-                target_height = target_actor->ground_height; effect->spell.phase++;
+                target_actor = owner->creature.target;
+                target_height = target_actor->creature.ground_height; effect->spell.phase++;
                 radial_emitter_target_height = target_height;
                 break;
             }
@@ -261,7 +261,7 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, S
         if (timer != 0) {
             s32 world_x = tile_center(effect->tile_x) & 0xFFE0;
             s32 world_y = tile_center(effect->tile_y) & 0xFFE0;
-            collision = check_left_tile_and_center_height(world_x, world_y, effect->height.w.i);
+            collision = is_position_blocked_or_without_floor(world_x, world_y, effect->height.w.i);
             if (collision == 0) {
                 break;
             }
@@ -271,9 +271,9 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, S
 
     case BLOCKABLE_SPELL_IMPACT:
         ratan2(motion->velocity_x.w.i, motion->velocity_y.w.i);
-        target_object = owner->target;
+        target_object = owner->creature.target;
         effect->ring = create_object_ring_effect(
-            effect, motion, target_object->ground_height, target_object);
+            effect, motion, target_object->creature.ground_height, target_object);
         if (effect->ring == 0) {
             break;
         }
@@ -287,8 +287,8 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, S
         if ((effect->ring->flags & NODE_REMOVE) == 0) {
             break;
         }
-        if (owner->target != 0) {
-            apply_timed_status_to_target(owner->target,
+        if (owner->creature.target != 0) {
+            apply_timed_status_to_target(owner->creature.target,
                           effect->spell.variant, owner);
         }
         effect->spell.phase = BLOCKABLE_SPELL_END;
@@ -345,7 +345,7 @@ void update_radial_color_effect(RadialColorEffectBody *effect, ObjectPosition *p
     switch (effect->state) {
     case 0:
         object = effect->target;
-        object->flags1C |= ACTOR_NO_STATUS_TINT;
+        object->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         effect->state++;
 
     /* fallthrough */
@@ -432,11 +432,11 @@ void update_radial_color_effect(RadialColorEffectBody *effect, ObjectPosition *p
             color->color.c.b = neutral_level;
             fade_object = effect->target;
             effect_count = radial_ring_active_effect_count[0];
-            flags = fade_object->flags1C;
+            flags = fade_object->creature.state_flags;
             effect_count--;
             radial_ring_active_effect_count[0] = effect_count;
             flags &= clear_effect_mask;
-            fade_object->flags1C = flags;
+            fade_object->creature.state_flags = flags;
             NODE_MARK_REMOVE(effect);
         }
         break;
@@ -540,14 +540,12 @@ extern u32 RotTransPers4(
  * two edge colors by row. Projects each quad and queues it with its draw mode when its biased
  * depth is below 0x1E0, then saves the primitive cursor.
  */
-s32 queue_glow_grid_quads(void)
+s32 queue_glow_grid_quads(RadialColorEffectBody *unused_effect, ObjectPosition *unused_position, SpriteFrameState *unused_sprite)
 {
     s32 quad_index = 0;
     PackedShadedQuadScratch *scratch = PACKED_SHADED_QUAD_SCRATCH;
     GpuContext *state = g_game_work.draw_buffer;
     void *primitive_start = state->packetCursor;
-    RotatingQuadVertex *vertices;
-    RotatingQuadVertex *vertex_record;
 
     scratch->ordering_table = &state->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->packet_cursor = primitive_start;
@@ -557,13 +555,9 @@ s32 queue_glow_grid_quads(void)
         GpuContext **state_slot = &g_game_work.draw_buffer;
 
         if (radial_glow_quad_count > 0) {
-            vertices = radial_glow_vertices;
-            vertex_record = vertices;
-
             do {
                 POLY_G4 *quad;
                 RotatingQuadVertex *next_row;
-                RotatingQuadVertex *far_next_ptr;
                 u32 far_next_xy;
                 s32 row_start;
                 s32 far_index;
@@ -575,30 +569,27 @@ s32 queue_glow_grid_quads(void)
                 row_start = quad_index & ~0xF;
                 quad = scratch->packet_cursor;
                 scratch->packet_cursor = quad + 1;
-                scratch->vertices[0].xy = vertex_record->xy.word;
-                scratch->vertices[1].xy = vertices[
-                    row_start + ((quad_index + 1) & 0xF)].xy.word;
-                next_row = vertices + 16;
-                /* BYTES: indexing next_row adds the index to the base in the other order. */
-                far_next_ptr = (RotatingQuadVertex *)((row_start + ((quad_index + 1) & 0xF)) * 8 + (unsigned long)next_row);
-                scratch->vertices[2].xy = next_row[quad_index].xy.word;
-                far_next_xy = far_next_ptr->xy.word;
-                near_z = vertex_record->z;
-                scratch->vertices[0].z = near_z;
-                scratch->vertices[1].z = near_z;
+                scratch->vertices[0].packed.xy = radial_glow_vertices[quad_index].xy.word;
+                scratch->vertices[1].packed.xy = radial_glow_vertices[row_start + ((quad_index + 1) & 0xF)].xy.word;
+                next_row = &radial_glow_vertices[16];
+                scratch->vertices[2].packed.xy = next_row[quad_index].xy.word;
+                far_next_xy = next_row[row_start + ((quad_index + 1) & 0xF)].xy.word;
+                near_z = radial_glow_vertices[quad_index].z;
+                scratch->vertices[0].packed.z = near_z;
+                scratch->vertices[1].packed.z = near_z;
                 far_index = quad_index + 16;
-                far_z = vertices[far_index].z;
+                far_z = radial_glow_vertices[far_index].z;
 
-                last_corner = &scratch->vertices[3].xy;
+                last_corner = &scratch->vertices[3].packed.xy;
                 /* BYTES: The trailing argument keeps the final corner stores after the output addresses. */
                 scratch->ot_index = RotTransPers4(
-                    &scratch->vertices[0].xy, &scratch->vertices[1].xy, &scratch->vertices[2].xy, last_corner,
+                    &scratch->vertices[0].packed.xy, &scratch->vertices[1].packed.xy, &scratch->vertices[2].packed.xy, last_corner,
                     &quad->x0, &quad->x1,
                     &quad->x2, &quad->x3,
                     &scratch->depth_cue, &scratch->gte_flag,
-                    (scratch->vertices[3].xy = far_next_xy,
-                     scratch->vertices[2].z = far_z,
-                     scratch->vertices[3].z = far_z,
+                    (scratch->vertices[3].packed.xy = far_next_xy,
+                     scratch->vertices[2].packed.z = far_z,
+                     scratch->vertices[3].packed.z = far_z,
                      late_stores));
                 scratch->ot_index -= 8;
 
@@ -629,7 +620,6 @@ s32 queue_glow_grid_quads(void)
                                   draw_mode);
                 }
 
-                vertex_record++;
                 quad_index++;
             } while (quad_index < radial_glow_quad_count);
         }
@@ -931,7 +921,7 @@ void create_falling_fading_sprite(s16 x, s16 y, s16 z) {
     }
 }
 
-extern void PushMatrix(s32);
+extern void PushMatrix(void);
 extern void SetRotMatrix(void *);
 extern void SetTransMatrix(void *);
 extern void RotMatrix(void *, void *);
@@ -968,7 +958,7 @@ void update_rotating_quad_effect(RadialQuadBody *effect, ObjectPosition *motion_
     radial_sequence_frame_activity_count = update_count;
     scratch->vertices[2].vz = relative_z;
     scratch->vertices[3].vz = effect->vertices[3].z - motion_data->z.w.i;
-    PushMatrix(origin_z);
+    PushMatrix();
 
     angles[0] = sprite->angle_x;
     angles[1] = sprite->angle_y;
@@ -1021,7 +1011,7 @@ void update_rotating_quad_effect(RadialQuadBody *effect, ObjectPosition *motion_
  * Projects each linked quad with a depth bias of -8 and queues its translucent shaded packet and
  * draw-mode packet for depths below 0x1E0, then saves the packet cursor.
  */
-s32 queue_linked_shaded_quads(RadialQuadBody *quad) {
+s32 queue_linked_shaded_quads(RadialQuadBody *quad, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     GpuContext **render_states = &g_game_work.draw_buffer;
     PackedShadedQuadScratch *scratch = PACKED_SHADED_QUAD_SCRATCH;
     POLY_G4 *packet;
@@ -1042,17 +1032,17 @@ s32 queue_linked_shaded_quads(RadialQuadBody *quad) {
         packet = scratch->packet_cursor;
         scratch->packet_cursor = packet + 1;
         /* Copy each XY pair as a word and Z as a halfword. */
-        scratch->vertices[0].xy = quad->vertices[0].xy.word;
-        scratch->vertices[1].xy = quad->vertices[1].xy.word;
-        scratch->vertices[2].xy = quad->vertices[2].xy.word;
+        scratch->vertices[0].packed.xy = quad->vertices[0].xy.word;
+        scratch->vertices[1].packed.xy = quad->vertices[1].xy.word;
+        scratch->vertices[2].packed.xy = quad->vertices[2].xy.word;
         vertex3_xy = quad->vertices[3].xy.word;
-        scratch->vertices[0].z = quad->vertices[0].z;
-        scratch->vertices[1].z = quad->vertices[1].z;
-        scratch->vertices[2].z = quad->vertices[2].z;
-        scratch->vertices[3].xy = vertex3_xy;
-        scratch->vertices[3].z = quad->vertices[3].z;
-        depth_bucket = RotTransPers4(&scratch->vertices[0], &scratch->vertices[1],
-                              &scratch->vertices[2], &scratch->vertices[3],
+        scratch->vertices[0].packed.z = quad->vertices[0].z;
+        scratch->vertices[1].packed.z = quad->vertices[1].z;
+        scratch->vertices[2].packed.z = quad->vertices[2].z;
+        scratch->vertices[3].packed.xy = vertex3_xy;
+        scratch->vertices[3].packed.z = quad->vertices[3].z;
+        depth_bucket = RotTransPers4(&scratch->vertices[0].vector, &scratch->vertices[1].vector,
+                              &scratch->vertices[2].vector, &scratch->vertices[3].vector,
                               &packet->x0, &packet->x1,
                               &packet->x2, &packet->x3,
                               &scratch->depth_cue, &scratch->gte_flag) - 8;
@@ -1161,14 +1151,11 @@ void create_quad_fragment_effects(void) {
     radial_glow_quad_count = 0;
 }
 
-/*
- * BUG: Unless the initial target effect succeeds, requests status 0x16 for the low input byte divided
- * by four plus four. Applies dungeon_magic_reflect_gained_tail_message when the returned slot is nonzero, including the existing
- * -1/slot-zero success-test bug.
- */
+/* Unless a mirror or shield of the target catches the spell, tries to give the target a Water Mirror for 4 plus a
+ * quarter of the low byte of the value. */
 void apply_timed_status_to_target(ActorRecord *target, s32 value, ActorRecord *source) {
     u8 pinnedValue = value;
-    if (try_trigger_target_record_effect(target, ACTOR_ELEMENT_WATER, source) == 0) {
+    if (try_reflect_spell_with_mirror(target, ACTOR_ELEMENT_WATER, source) == 0) {
         u32 scaledLowByte = pinnedValue;
         scaledLowByte >>= 2;
         /*
@@ -1178,7 +1165,7 @@ void apply_timed_status_to_target(ActorRecord *target, s32 value, ActorRecord *s
          * try_apply_confusion_status uses the nonnegative success test.
          */
         if ((set_or_clear_actor_status_slot(target, STATUS_WATER_MIRROR, scaledLowByte + 4) << 16) != 0) {
-            adjust_source_value_and_finalize(target, dungeon_magic_reflect_gained_tail_message);
+            display_message_after_actor_name(target, dungeon_magic_reflect_gained_tail_message);
         }
     }
 }

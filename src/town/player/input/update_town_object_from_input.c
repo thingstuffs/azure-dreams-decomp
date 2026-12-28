@@ -9,16 +9,17 @@
 #include "town/scene/collision.h"
 #include "shared/pad_state.h"
 
-/* Updates the town object and dispatches its action based on input and state. */
-void update_town_object_from_input(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite)
+/* Steers the player with gravity: Cross starts begin_airborne_player_action; without it, when not rising,
+ * begin_town_player_fall follows. */
+void steer_rising_player_and_check_throw(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     GameWork *input = &g_game_work;
 
     resolve_collision_axis_order(motion);
     store_input_angle(player);
-    accelerate_toward_input_keep_speed(motion);
+    accelerate_toward_input_with_speed_cap(motion);
 
-    if (town_actor_control.collider.pending_flags[0] != 0) {
+    if (town_actor_control.collider.contact_counts[0] != 0) {
         motion->velocity_z.v = 0;
         copy_z_to_collision_motion(motion);
     } else {
@@ -26,11 +27,11 @@ void update_town_object_from_input(TownPlayerRecord *player, ObjectPosition *mot
     }
 
     if (input->pressed_buttons & PAD_CROSS) {
-        init_sound_threshold_action(player, motion, sprite);
+        begin_airborne_player_action(player, motion, sprite);
         return;
     }
 
     if (motion->velocity_z.v >= 0) {
-        initialize_threshold_interaction_object(player, motion, sprite);
+        begin_town_player_fall(player, motion, sprite);
     }
 }

@@ -5,7 +5,8 @@
 #include "town/minigame/position.h"
 #include "town/minigame.h"
 
-/* Waits for the linked object flag, then fades the stored value and marks completion. */
+/* After the tako game is over, darkens the panel's color each update and marks it for removal once it is nearly
+ * black. */
 void fade_scene_tile_after_linked_flag(MenuLineBody *effect) {
     TakoMinigameState *linked_object;
 

@@ -6,7 +6,7 @@
 #include "slus/data.h"
 
 /* Create the fade manager node in its static storage, install its step runner, and clear its step. */
-void create_marked_callback_node(void) {
+void create_fade_manager_node(void) {
     ObjectNodeHeader *node;
     FadeManagerBody *manager;
 

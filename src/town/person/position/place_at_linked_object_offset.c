@@ -15,7 +15,7 @@ void place_at_linked_object_offset(TownObjectRecord *object, ObjectPosition *out
     TownObjectRecord *linked_object = object->parent;
     ObjectPosition *base_pos = NODE_HEADER(linked_object)->position;
 
-    if (check_actor_data_references_match(linked_object) == 0) {
+    if (check_actor_uses_owner_followed_headings(linked_object) == 0) {
         unlink_node_if_registered(object);
         NODE_MARK_REMOVE(object);
         return;

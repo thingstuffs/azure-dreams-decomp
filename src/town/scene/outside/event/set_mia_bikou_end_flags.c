@@ -4,7 +4,7 @@
 #include "town/scene/event.h"
 
 
-/* Process IDs 0x1462, 0x1474, and 0xD89 in sequence. */
+/* Set Ft_s07_mia_bikou_end, Ft_mia_love and Ftt_pad88. */
 void set_mia_bikou_end_flags(void) {
     set_script_flag_bit(Ft_s07_mia_bikou_end);
     set_script_flag_bit(Ft_mia_love);

@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-extern u16 scene_sprite_fade_ticks;
+extern u16 scene_sprite_red_flash_ticks;
 extern SpritePartTexture *scene_sprite_list_base;
 extern s16 scene_sprite_list_initialized;
 extern s16 scene_sprite_wave_tick;

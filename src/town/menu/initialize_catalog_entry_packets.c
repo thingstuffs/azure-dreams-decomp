@@ -12,20 +12,20 @@ void initialize_catalog_entry_packets(void)
 
     entry = &catalog_grid_packets[0];
     entry_index = 0;
-    while (entry_index < 0x10) {
-        entry->f0 = 0xC0;
-        entry->f1 = 0x2C;
-        entry->f2 = 0;
-        entry->f3 = 0;
-        entry->f4 = 6;
-        entry->f6 = 0x7C81;
+    while (entry_index < CATALOG_PAGE_ENTRIES) {
+        entry->flags = 0xC0;
+        entry->code = 0x2C;
+        entry->offset_x = 0;
+        entry->offset_y = 0;
+        entry->tpage = 6;
+        entry->clut = 0x7C81;
         grid_row = entry_index / 3;
         grid_col = entry_index % 3;
         entry_index += 1;
-        entry->f8 = grid_col * 0x48;
-        entry->f9 = (grid_row * 0x10) - 0x80;
-        entry->f10 = 0x48;
-        entry->f11 = 0x10;
+        entry->u0 = grid_col * 0x48;
+        entry->v0 = (grid_row * 0x10) - 0x80;
+        entry->width = 0x48;
+        entry->height = 0x10;
         entry += 1;
     }
 }

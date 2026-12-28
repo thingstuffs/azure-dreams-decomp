@@ -16,14 +16,15 @@
 
 
 
-/* Advance the timed actor animation sequence and restore actor state on completion. */
-void advance_metal_attack_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Run Metal's attack: wind up, swing and strike (at once off screen), then spend 1 MP and return to its action
+ * dispatch. */
+void update_metal_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     switch (body->action_phase) {
     case ACTOR_TIMED_ATTACK_BEGIN:
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_TIMED_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
             return;
         }
         motion->velocity_z.v = 0;
@@ -36,7 +37,7 @@ void advance_metal_attack_animation(ActorRecord *body, ObjectPosition *motion, S
     case ACTOR_TIMED_ATTACK_WIND_UP:
         if (++body->action_timer == 4 ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
-            SELECT_VIEW_FRAMES(sprite, metal_attack_direction_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, metal_attack_direction_frames, actor->creature.facing);
             sprite->flags |= SPRITE_ANIM_PAUSED;
         }
         if (body->action_timer == 7 ||
@@ -64,7 +65,7 @@ void advance_metal_attack_animation(ActorRecord *body, ObjectPosition *motion, S
 
     case ACTOR_TIMED_ATTACK_STRIKE:
         if (++body->action_timer == 2) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
             body->action_phase++;
         }
 
@@ -75,7 +76,7 @@ void advance_metal_attack_animation(ActorRecord *body, ObjectPosition *motion, S
             body->action_callback.handler = dispatch_monster_actions_without_special;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
     }
 }

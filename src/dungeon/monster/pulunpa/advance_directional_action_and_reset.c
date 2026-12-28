@@ -16,21 +16,22 @@
 
 
 
-/* Advances the actor's directional animation and resets its action state on completion. */
-void advance_directional_action_and_reset(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *anim, ActorRecord *actor) {
+/* Runs Pulunpa's attack: strikes at animation frame 6 (at once off screen), then spends 1 MP and returns to its
+ * action dispatch. */
+void update_pulunpa_quick_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *anim, ActorRecord *actor) {
     u8 *direction_table;
     switch (body->action_phase) {
     case ACTOR_QUICK_ATTACK_WIND_UP:
         if (anim->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_QUICK_ATTACK_FINISH;
             anim->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, anim, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, anim, actor->creature.facing, 1);
             return;
         }
 
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         direction_table = pulunpa_attack_frames;
-        SELECT_VIEW_FRAMES(anim, direction_table, actor->facing);
+        SELECT_VIEW_FRAMES(anim, direction_table, actor->creature.facing);
         body->action_phase++;
         return;
 
@@ -42,7 +43,7 @@ void advance_directional_action_and_reset(ActorRecord *body, ObjectPosition *mot
               (anim->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))) {
             return;
         }
-        resolve_attack_damage_and_effects(actor, anim, actor->facing, 1);
+        resolve_attack_damage_and_effects(actor, anim, actor->creature.facing, 1);
         body->action_phase++;
                         /* fallthrough */
     case ACTOR_QUICK_ATTACK_FINISH:
@@ -52,7 +53,7 @@ void advance_directional_action_and_reset(ActorRecord *body, ObjectPosition *mot
         spend_actor_mp(actor, MP_POINTS(1));
         body->action_callback.handler = dispatch_monster_actions_without_special;
         g_dungeon_status.active_actor = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         advance_status_timers(actor);
         return;
     }

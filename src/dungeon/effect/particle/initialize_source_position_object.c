@@ -5,8 +5,9 @@
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/effect/emission_data.h"
 
-/* Initialize the object from its source and position, then configure its display state. */
-void initialize_source_position_object(EmitterParticleNode *node, TimedParticleEmitter *emitter,
+/* Sets up an emitter's particle: links it to the emitter and gives it the position, the emitter's color and a half
+ * size additive sprite. */
+void initialize_emitter_colored_particle(EmitterParticleNode *node, TimedParticleEmitter *emitter,
                                        ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
     SpriteFrameState *display_flags;

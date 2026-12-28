@@ -5,7 +5,6 @@
 
 
 
-/* Subtracts an amount from the record's value at offset 0x2D5C. */
 void subtract_money(s32 amount) {
     GameState *record;
 

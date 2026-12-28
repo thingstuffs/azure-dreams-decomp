@@ -9,6 +9,15 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7F715800: native_resource_04_slot_6; symbol map: r121 obj_screen bindings of the placements in this image (rule 5)",
   "entries": [
     {
+      "row": "dungeon/func_80A170DC",
+      "tu": "src/dungeon/monster/kid/create_kid_actor_with_animation.c",
+      "home": "dungeon/func_809F30DC",
+      "foff": "0xA370DC",
+      "vma": "0x8014C8DC",
+      "size": 796,
+      "evidence": "placement: every monster is one program linked once for each slot; the words here equal those of the home or are moved by the distance of the slots"
+    },
+    {
       "row": "dungeon/func_80A173F8",
       "home": "dungeon/func_809F33F8",
       "tu": "src/dungeon/monster/kid/update_actor_callbacks_and_terrain.c",
@@ -160,20 +169,12 @@
     },
     {
       "row": "dungeon/func_80A18F2C",
-      "tu": "src/dungeon/actor/install_actor_action_handler.c",
-      "home": "dungeon/func_800CEE70",
+      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "home": "dungeon/func_80F88C30",
       "foff": "0xA38F2C",
       "vma": "0x8014E72C",
       "size": 100,
-      "bindings": {
-        "0x80170BF8": "0x80170BF8",
-        "0x80171400": "0x80171400",
-        "0x800D491C": "0x800D491C",
-        "0x80174800": "0x80174800",
-        "0x80174B20": "0x80174B20",
-        "0x80172790": "0x80172790"
-      },
-      "evidence": "; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding"
+      "evidence": "placement: its instructions are those of dungeon/func_80F88C30 on the disc, and the addresses reached at each instruction give the bindings"
     },
     {
       "row": "dungeon/func_80A18F90",
@@ -494,37 +495,27 @@
     },
     {
       "row": "dungeon/func_80A1B8D0",
-      "home": "dungeon/func_800CF1BC",
-      "tu": "src/dungeon/actor/set_default_action_after_floor_trap.c",
+      "home": "dungeon/func_80C18C24",
+      "tu": "src/dungeon/monster/univern/create_anchored_directional_object.c",
       "foff": "0x00A3B8D0",
       "vma": "0x801510D0",
       "size": 56,
       "bindings": {
-        "0x800AB464": "0x800AB464",
-        "0x800D4494": "0x8014D400",
-        "0x800D491C": "0x801510D0",
-        "0x80174800": "0x80174800",
-        "0x80174B20": "0x80174B20",
-        "0x80172790": "0x80172790"
+        "0x801713A8": "0x8014D400"
       },
-      "evidence": "LL3a attestation sha256:22f7f98b6f9c7172eb6b4051ea3cd7ef23d10679c4ff510bc631a211052fc63a; current-TU paired HI16/LO16 relocation screen; scoped window gate"
+      "evidence": "placement: its instructions are those of dungeon/func_80C18C24 on the disc, and the addresses reached at each instruction give the bindings"
     },
     {
       "row": "dungeon/func_80A1B908",
-      "home": "dungeon/func_800CF1BC",
-      "tu": "src/dungeon/actor/set_default_action_after_floor_trap.c",
+      "home": "dungeon/func_80C18C5C",
+      "tu": "src/dungeon/monster/univern/create_anchored_directional_object.c",
       "foff": "0x00A3B908",
       "vma": "0x80151108",
       "size": 56,
       "bindings": {
-        "0x800AB464": "0x800AC7EC",
-        "0x800D4494": "0x8014D400",
-        "0x800D491C": "0x80151108",
-        "0x80174800": "0x80174800",
-        "0x80174B20": "0x80174B20",
-        "0x80172790": "0x80172790"
+        "0x801713A8": "0x8014D400"
       },
-      "evidence": "LL3a attestation sha256:d940c575b89fa098070a8e19f19f62cb55e9873c82cef61f8321892c83c5e370; current-TU paired HI16/LO16 relocation screen; scoped window gate"
+      "evidence": "placement: its instructions are those of dungeon/func_80C18C5C on the disc, and the addresses reached at each instruction give the bindings"
     }
   ],
   "symbols": {

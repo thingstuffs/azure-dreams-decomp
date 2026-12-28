@@ -7,7 +7,7 @@
  * made by replay_actor_status_slots. This is not an ObjectIndexSlot. */
 typedef struct ActorStatusSlot {
     signed char type;
-    signed char value;
+    signed char timer;
 } ActorStatusSlot;
 
 #endif

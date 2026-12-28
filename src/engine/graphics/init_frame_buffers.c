@@ -11,7 +11,7 @@
 #include "engine/graphics/image_scratch.h"
 
 /* Initializes frame data and ordering tables, then enables display output. */
-void init_frame_buffers(void)
+void reset_scene_and_begin_resource_loading(void)
 {
     GpuContext *frame_data;
 

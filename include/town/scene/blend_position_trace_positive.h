@@ -7,6 +7,6 @@
 #include "town/scene/motion.h"
 void blend_position_trace_positive(void);
 void blend_position_trace_negative(void);
-void set_player_position_to_tile(void);
+void set_scene_xy_to_fixed_spot(void);
 
 #endif

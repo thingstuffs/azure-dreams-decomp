@@ -16,13 +16,13 @@ typedef struct MilestoneResponses {
 extern MilestoneFlags milestone_flag_ids[3];
 extern MilestoneResponses milestone_response_table[3];
 
-void *award_next_unearned_milestone(s32 counter_id);
+void *get_bar_milestone_reward(s32 counter_id);
 s32 get_cycled_four_entry_value(void);
 void *select_response_and_set_sbs32_flags(void);
-void get_local_global_table(void);
+void request_home_bath_rescan(void);
 extern void *scene_event_results[];
 struct SceneObjectSet;
-char *select_response_selector_status_flags(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id);
+char *select_bar_text_by_person_and_flag_casino(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id);
 
 extern char bar_okami_talk_fallback_message[];
 extern char bar_pad14_clear_selector_18_message[];

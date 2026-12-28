@@ -9,10 +9,9 @@
 #include "shared/sprite_frame_state.h"
 
 /* Monster-owned imports; preserve their registered declaration contracts. */
-/* Eight interleaved particle velocity adjustments selected by facing. */
 
 extern u8 blume_direction_frames[];
-extern u8 blume_direction_frames_2[];
+extern u8 blume_sleep_direction_frames[];
 
 
 
@@ -48,19 +47,19 @@ typedef struct GrowingCollidingEffectBody {
     s32 acceleration_z;
 } GrowingCollidingEffectBody;
 
-void update_damped_height_effect(DirectionalParticlesAndResetActorBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+void update_blume_brainwash_particle(DirectionalParticlesAndResetActorBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Callback entry points. */
 struct BlumeFadingMotionBody;
 void update_fading_motion_effect(struct BlumeFadingMotionBody *effect, ObjectPosition *transform, SpriteFrameState *sprite);
 
-void advance_actor_staged_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor);
+void update_blume_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor);
 
 void project_sprite_entries_to_quads(struct BlumeFadingMotionBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
 
 void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *action_sprite, ActorRecord *actor_body);
-void begin_actor_directional_target_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_blume_brainwash(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 struct ActorRecord *spawn_blume(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #include "dungeon/monster/turn_dispatch.h"
 

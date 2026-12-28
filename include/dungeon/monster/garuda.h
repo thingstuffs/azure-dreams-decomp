@@ -13,21 +13,22 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
 void wait_garuda_mp_and_animate(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_creature_animation_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite_arg, ActorRecord *creature);
+void dispatch_garuda_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_arg, ActorRecord *actor);
 
 void begin_garuda_abduct(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *part, ActorRecord *actor);
+struct ActorRecord *spawn_garuda(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 struct ActorRecord *spawn_garuda_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-struct ActorRecord *spawn_garuda_slot_f(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_garuda_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
-extern u8 garuda_frame_set[];
+extern u8 garuda_spell_direction_frames[];
 
 
 extern ActorActionHandler garuda_callbacks[];
 
-struct ActorRecord *spawn_garuda_slot_c(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-struct ActorRecord *spawn_garuda_slot_d(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_garuda_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_garuda_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 struct ActorRecord;
 struct ObjectPosition;
@@ -35,8 +36,7 @@ struct SpriteFrameState;
 
 /* Linked copy of update_garuda_actor. */
 
-/* update_creature_animation_action at 0x8014D058. */
-void update_creature_animation_and_action(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+/* dispatch_garuda_actions at 0x8014D058. */
 
 extern u8 garuda_walk_direction_frames[9];
 extern u8 garuda_took_text[16];

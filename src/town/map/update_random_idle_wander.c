@@ -38,7 +38,7 @@ void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, 
     s32 walk_ticks;
 
     anim_script = 0;
-    if (service_script_controller() != 0 &&
+    if (is_runtime_script_or_map_change_pending() != 0 &&
         check_town_target_and_callback(actor) != 0) {
         if (!(actor->tail.wander.sound_played & 1)) {
             SD_Call(0x601);

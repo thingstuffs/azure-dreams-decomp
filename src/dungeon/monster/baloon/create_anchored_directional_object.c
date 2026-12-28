@@ -37,7 +37,7 @@ void create_anchored_directional_object(ActorRecord *unused_actor, ObjectPositio
         object_work = NODE_BODY(object);
         object_work->remaining = initial_value;
         object_work->duration = initial_value;
-        object->update_callback = update_effect_countdown;
+        object->update_callback = follow_source_and_animate_timed_effect;
         object_work->source_position = source_motion;
         object_data = object->sprite;
         *object_data = *source_sprite;
@@ -52,7 +52,7 @@ void create_anchored_directional_object(ActorRecord *unused_actor, ObjectPositio
 
         direction_table = baloon_anchored_frames;
 
-        SELECT_VIEW_FRAMES(object_data, direction_table, facing_source->facing);
+        SELECT_VIEW_FRAMES(object_data, direction_table, facing_source->creature.facing);
 
         position = object->position;
         position->x.w.i = source_motion->x.w.i;

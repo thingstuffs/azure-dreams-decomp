@@ -11,7 +11,7 @@
 
 #include "town/scene/history.h"
 
-/* Apply the fixed operation codes and clear the event counter. */
+/* Set F_sbs11_pad02, clear F_sbs11_pad31, pad28 and pad29 and zero the theater event counter. */
 void reset_sbs11_flags_and_counter(void) {
     set_script_flag_bit(F_sbs11_pad02);
     clear_script_flag_bit(F_sbs11_pad31);
@@ -21,7 +21,7 @@ void reset_sbs11_flags_and_counter(void) {
 }
 
 /* Increment the counter and report whether it has reached three. */
-s32 bump_event_counter_to_three(void) {
+s32 count_event_and_check_three_reached(void) {
     s32 count;
 
     count = theater_sbs11_event_counter[0] + 1;

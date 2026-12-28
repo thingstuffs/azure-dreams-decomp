@@ -16,21 +16,21 @@
 
 /* actor_render_callbacks[7] receives the same actor in both body slots. */
 /* Initializes and slows entity motion, then stops it or moves it to the target tile. */
-void update_decaying_backward_slide(ActorRecord *motion_state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_actor_hit_recoil_and_removal(ActorRecord *motion_state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s16 initial_delay;
     s16 frames_left;
 
     switch (motion_state->action_phase) {
     case ACTOR_RECOIL_HIT:
-        apply_clamped_actor_value_delta(entity);
-        motion->velocity_x.v = (-dir_step_x[FACING_DIRECTION(entity->movement_facing)]) << 0xf;
-        motion->velocity_y.v = (-dir_step_y[FACING_DIRECTION(entity->movement_facing)]) << 0xf;
+        apply_actor_hp_delta(entity);
+        motion->velocity_x.v = (-dir_step_x[FACING_DIRECTION(entity->creature.movement_facing)]) << 0xf;
+        motion->velocity_y.v = (-dir_step_y[FACING_DIRECTION(entity->creature.movement_facing)]) << 0xf;
         motion_state->action_phase++;
         if (sprite->flags & SPRITE_OFFSCREEN) {
             void *body;
             DungeonGlobalStatus *shared_state;
 
-            if (entity->hp != 0) {
+            if (entity->creature.hp != 0) {
                 motion_state->action_phase = ACTOR_RECOIL_SETTLE;
                 return;
             }
@@ -38,7 +38,7 @@ void update_decaying_backward_slide(ActorRecord *motion_state, ObjectPosition *m
             shared_state = &g_dungeon_status;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             if (shared_state->pending_display_owner == NODE_HEADER(body)) {
-                *(s32 *)&shared_state->pending_display_owner &= ~DISPLAY_OWNER_BUSY;
+                shared_state->pending_display_owner = DISPLAY_OWNER_DONE(shared_state->pending_display_owner);
             }
             shared_state->activity_counts.parts.pending_action_count++;
             unlink_entity_node(body);
@@ -46,7 +46,7 @@ void update_decaying_backward_slide(ActorRecord *motion_state, ObjectPosition *m
             return;
         }
         initial_delay = -1;
-        if (entity->flags1C & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY)) {
+        if (entity->creature.state_flags & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY)) {
             initial_delay = 8;
         }
         motion_state->action_timer = initial_delay;
@@ -63,12 +63,12 @@ void update_decaying_backward_slide(ActorRecord *motion_state, ObjectPosition *m
         if (motion_state->action_timer != 0) {
             return;
         }
-        if (entity->hp == 0) {
+        if (entity->creature.hp == 0) {
             void *body = entity;
             DungeonGlobalStatus *shared_state = &g_dungeon_status;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             if (shared_state->pending_display_owner == NODE_HEADER(body)) {
-                *(s32 *)&shared_state->pending_display_owner &= ~DISPLAY_OWNER_BUSY;
+                shared_state->pending_display_owner = DISPLAY_OWNER_DONE(shared_state->pending_display_owner);
             }
             shared_state->activity_counts.parts.pending_action_count++;
             unlink_entity_node(body);
@@ -93,9 +93,9 @@ void update_decaying_backward_slide(ActorRecord *motion_state, ObjectPosition *m
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
-            *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
         }
-        motion_state->action_callback.handler = dispatch_target_action;
+        motion_state->action_callback.handler = update_manoeva_item_disguise_and_fade;
         return;
     default:
         return;

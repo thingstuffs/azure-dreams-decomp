@@ -25,10 +25,9 @@ extern TownSpawnEntry home_four_record_output[5];
 extern TownSpawnEntry town_callback_output[3];
 extern TownSpawnEntry home_three_record_output[4];
 
-/* Functions defined in this file. */
 #include "town/scene.h"
-TownSpawnEntry *build_four_record_value_block(void);
-TownSpawnEntry *build_two_record_value_block(void);
-TownSpawnEntry *build_three_record_value_block(void);
+TownSpawnEntry *build_four_home_spawn_offsets(void);
+TownSpawnEntry *build_two_home_spawn_offsets(void);
+TownSpawnEntry *build_three_home_spawn_offsets(void);
 
 #endif

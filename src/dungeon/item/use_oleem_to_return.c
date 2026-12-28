@@ -25,19 +25,20 @@
 #include "script_symbols.h"
 
 
-/* Handles an item's effect on an entity and updates the pending action count. */
+/* Uses an Oleem: deferred for the player; a monster of the species Dragon to Maximum starts return magic (barred to
+ * party ones on floor 40 of the story dungeon before the ending). */
 s32 use_oleem_to_return(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
-    if (entity == dungeon_actor_ring_anchor) {
+    if (entity == dungeon_player_actor) {
         ((PlayerRecord *)entity)->pending_item_action = item;
-        begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
+        begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
-    if (entity->flags14 & ACTOR_PARTY_MEMBER) {
+    if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
         void *original_value;
         void *current_value;
         void *adjusted_value;
 
-        if (entity->species >= MONSTER_DRAGON && entity->species <= MONSTER_MAXIMUM) {
+        if (entity->creature.species >= MONSTER_DRAGON && entity->creature.species <= MONSTER_MAXIMUM) {
             if (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_STORY && current_dungeon_floor == DUNGEON_TOP_FLOOR && test_resident_bit(F_end_ending) == 0) {
                 DungeonGlobalStatus *counter;
                 display_formatted_context_message(familiar_return_magic_floor_restriction_message);
@@ -64,7 +65,7 @@ s32 use_oleem_to_return(ActorRecord *entity, DungeonItemEntry *item, s16 action_
         place_actor_item(entity, item);
         return 1;
     }
-    if (entity->species >= MONSTER_DRAGON && entity->species <= MONSTER_MAXIMUM) {
+    if (entity->creature.species >= MONSTER_DRAGON && entity->creature.species <= MONSTER_MAXIMUM) {
         if (create_return_magic_effect(entity) != 0) {
             DungeonGlobalStatus *counter = &g_dungeon_status;
             counter->activity_counts.parts.pending_action_count--;
@@ -72,7 +73,7 @@ s32 use_oleem_to_return(ActorRecord *entity, DungeonItemEntry *item, s16 action_
         }
         return 0;
     }
-    display_item_status_message(entity, item, action_type);
+    show_item_feeding_or_hit_message(entity, item, action_type);
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }

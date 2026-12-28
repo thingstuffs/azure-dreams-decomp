@@ -4,18 +4,19 @@
 #include "shared/record_ptrs.h"
 #include "dungeon/actor.h"
 
-/* Tests the flag on this entity, or on either linked entity for aggregate records. */
+/* Returns 1 if paralysis is blocked: for a party member by either of the player's familiars, else by the actor's own
+ * talent. */
 s32 has_paralysis_protection(ActorRecord *entity)
 {
-    if (entity->flags14 & ACTOR_PARTY_MEMBER) {
+    if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
         s32 index;
         for (index = 1; index >= 0; index--) {
-            ActorRecord *linked = dungeon_actor_ring_anchor->tail.player.familiars[index];
-            if (linked != 0 && (linked->status_flags & TALENT_PARALYSIS_PROOF)) {
+            ActorRecord *linked = dungeon_player_actor->tail.player.familiars[index];
+            if (linked != 0 && (linked->creature.talent_flags & TALENT_PARALYSIS_PROOF)) {
                 return 1;
             }
         }
-    } else if (entity->status_flags & TALENT_PARALYSIS_PROOF) {
+    } else if (entity->creature.talent_flags & TALENT_PARALYSIS_PROOF) {
         return 1;
     }
     return 0;

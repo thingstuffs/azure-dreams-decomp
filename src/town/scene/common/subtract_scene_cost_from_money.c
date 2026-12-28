@@ -8,7 +8,7 @@
 
 
 /* Take the scene cost total from the money and return what is left. */
-s32 subtract_scene_cost_from_money(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
+s32 subtract_scene_cost_from_money(void) {
     GameState *counter_state;
 
     counter_state = town_scene_root->town_state;

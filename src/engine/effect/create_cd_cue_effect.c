@@ -13,7 +13,7 @@
 
 /* The controller body follows the standard object-node header. */
 
-/* Allocates and initializes a node, then attaches up to five slots. */
+/* Starts the credits cue from the CD and creates the controller of up to five visual effects that go with it. */
 void create_cd_cue_effect(void)
 {
     ObjectNodeHeader *node;
@@ -27,24 +27,24 @@ void create_cd_cue_effect(void)
     node = allocate_flagged_object_node(0);
     if (node != 0) {
         slots = NODE_BODY(node);
-        node->update_callback = update_scene_effect_controller;
+        node->update_callback = run_cd_effects_and_enter_town;
         slots->state = 0;
         slots->timer = 0;
         slots->attached = 0;
         slots->finished = 0;
         slots->script = &cd_cue_effect_visual_data;
-        slots->child0 = 0;
+        slots->staged_motion_node = 0;
         slots->child1 = 0;
-        slots->child2 = 0;
+        slots->fade_in_out_node = 0;
         slots->child3 = 0;
-        slots->group = 0;
+        slots->cue_sequence_node = 0;
         sound_set_cd_cue_parameters(0, DISC_CREDITS_SOUND, CREDITS_SOUND_FROM, CREDITS_SOUND_TO);
         SD_Call(AUDIO_PLAY_CD_CUE);
 
         slot0 = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &node->next);
         if (slot0 != 0) {
             init_arc_motion_sprite(slot0, slots);
-            slots->child0 = slot0;
+            slots->staged_motion_node = slot0;
             slots->attached++;
         }
         if (test_resident_bitmap_bit(F_qyun_misuteta) == 0) {
@@ -58,7 +58,7 @@ void create_cd_cue_effect(void)
         slot2 = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &node->next);
         if (slot2 != 0) {
             init_fade_in_out_effect(slot2, slots);
-            slots->child2 = slot2;
+            slots->fade_in_out_node = slot2;
             slots->attached++;
         }
         slot3 = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &node->next);
@@ -70,7 +70,7 @@ void create_cd_cue_effect(void)
         slot4 = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &node->next);
         if (slot4 != 0) {
             init_shaded_line_effect_sequence(slot4, slots);
-            slots->group = slot4;
+            slots->cue_sequence_node = slot4;
             slots->attached++;
         }
     }

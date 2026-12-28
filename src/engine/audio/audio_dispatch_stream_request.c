@@ -3,7 +3,16 @@
 #include "engine/audio.h"
 #include "slus.h"
 
-/* Loads pending CD cue fields from the current record or dispatches a countdown message. */
+/* Return 0x5F for mode one and 0x7F otherwise. */
+int select_audio_mode_attenuation(int mode)
+{
+    if (mode == 1) {
+        return 0x5F;
+    }
+    return 0x7F;
+}
+
+/* Starts the CD stream of the current cue, or stops, pauses or resumes the stream, as the message's type asks. */
 void audio_dispatch_stream_request(s32 message)
 {
     s32 message_type = message & 0xF000;
@@ -36,7 +45,7 @@ void audio_dispatch_stream_request(s32 message)
         flags = status->flags00;
         if (flags & SOUND_STREAM_PLAYING) {
             status->flags00 = flags | SOUND_STREAM_PAUSED;
-            sound_stream_task_word[0] = SOUND_FADE_DOWN;
+            sound_stream_ramp_mode[0] = SOUND_FADE_DOWN;
             break;
         }
         if (status->flags04 & SOUND_STREAM_STARTING) {

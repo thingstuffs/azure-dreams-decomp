@@ -6,11 +6,11 @@
 #include "shared/town_root.h"
 
 
-/* Deducts the computed cost from the available balance if sufficient funds remain. */
+/* Pays for the square's sale item from the town money; returns 1, or 0 if the money is short. */
 s32 deduct_cost_if_affordable(void) {
     TownResourceContext *context;
     TownServiceTable *costProvider;
-    int (*getCost)();
+    int (*getCost)(struct DungeonItemEntry *);
     u32 requiredAmount;
     TownResourceContext *updatedContext;
     GameState *balanceOwner;

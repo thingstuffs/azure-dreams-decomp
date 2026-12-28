@@ -13,14 +13,14 @@ struct CardMessageDialogBody;
 
 /* One callback per card event: index zero is null, indices 1 to 4 return the next operation status. */
 typedef struct CallbackSet {
-    card_event_callback_fn value[5];
+    card_event_callback_fn handlers[5];
 } CallbackSet;
 
 /* Stack copies of the two callback tables of the card event dispatcher. */
 typedef struct CallbackWork {
-    CallbackSet first;
+    CallbackSet software;
     s32 pad;
-    CallbackSet second;
+    CallbackSet hardware;
 } CallbackWork;
 
 /* Directory entry the BIOS firstfile and nextfile calls fill (DIRENTRY): name with attribute, size, then the link,

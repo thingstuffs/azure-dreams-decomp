@@ -3,7 +3,7 @@
 #include "dungeon/item.h"
 
 
-/* Clears the value at 0x80013718 and increments the counter at 0x8001371A. */
-void initialize_monster_script_counter(void) {
+/* Moves the action log to its next entry and clears the repeat count. */
+void advance_action_log_cursor(void) {
     GAME_STATE->log.head.repeat = 0; GAME_STATE->log.head.cursor++;
 }

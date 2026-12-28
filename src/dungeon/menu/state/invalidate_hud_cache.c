@@ -16,11 +16,11 @@ void invalidate_hud_cache(ObjectNodeHeader *node) {
     state = NODE_BODY(node);
     state->cached_floor = ~global_value;
     state->cached_money = ~((PlayerRecord *)source_data)->dungeon_money;
-    state->cached_hp = ~source_data->hp;
-    state->cached_max_hp = ~source_data->max_hp;
-    state->cached_level = ~source_data->level;
-    update_state_activity_flags(state);
+    state->cached_hp = ~source_data->creature.hp;
+    state->cached_max_hp = ~source_data->creature.max_hp;
+    state->cached_level = ~source_data->creature.level;
+    set_menu_display_flags_from_cycle_index(state);
     do {
-        slide_menu_cursor_to_index(state);
+        slide_hud_to_display_position(state);
     } while (state->moving != 0);
 }

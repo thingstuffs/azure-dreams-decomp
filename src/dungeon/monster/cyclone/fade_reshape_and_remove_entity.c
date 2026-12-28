@@ -21,7 +21,7 @@
 
 
 /* Fades and reshapes the sprite, then removes the entity when the effect ends. */
-void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
+void update_cyclone_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
 {
     u8 fade_phase;
 
@@ -36,7 +36,7 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
         sprite->tpage_abr = BLEND_ADD;
         sprite->clut -= CLUT_ROWS(2);
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        entity->flags1C |= ACTOR_NO_STATUS_TINT;
+        entity->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         play_sound_if_enabled(AUDIO_DEFEAT);
         sprite->color.word = COLOR_NEUTRAL;
         body->action_timer = 0xC;
@@ -63,23 +63,23 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
         }
     }
 
-    if ((entity->flags14 & ACTOR_STAND_IN) == 0) {
+    if ((entity->creature.property_flags & ACTOR_STAND_IN) == 0) {
         DungeonGlobalStatus *entity_tracker = &g_dungeon_status;
         if (entity_tracker->pending_display_owner == NODE_HEADER(entity)) {
-            (*(u32 *)&entity_tracker->pending_display_owner) &= ~DISPLAY_OWNER_BUSY;
+            entity_tracker->pending_display_owner = DISPLAY_OWNER_DONE(entity_tracker->pending_display_owner);
         }
     }
 
-    if ((entity->flags14 & ACTOR_PARTY_MEMBER) == 0) {
+    if ((entity->creature.property_flags & ACTOR_PARTY_MEMBER) == 0) {
         distribute_experience_and_report_gains(entity);
         detach_record_and_update_slot_state(entity);
-        if (entity->carried_item.kind != 0 &&
-            (entity->carried_item.flags & ITEM_IN_USE) == 0) {
+        if (entity->creature.carried_item.kind != 0 &&
+            (entity->creature.carried_item.flags & ITEM_IN_USE) == 0) {
             create_item_drop_effect(position->x.w.i, position->y.w.i,
-                          entity->ground_height, &entity->carried_item);
+                          entity->creature.ground_height, &entity->creature.carried_item);
         }
-        if (get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
-            s32 entity_flags = entity->flags1C;
+        if (get_entity_effect_value(&entity->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
+            s32 entity_flags = entity->creature.state_flags;
             s32 effect_color_0 = sprite->tile_x;
             s32 effect_color_1 = sprite->tile_y;
             s32 effect_mask = TILE_OTHER_SIDE_COUNT_MASK;
@@ -93,13 +93,13 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
         return;
     }
 
-    if ((entity->flags14 & ACTOR_STAND_IN) == 0) {
+    if ((entity->creature.property_flags & ACTOR_STAND_IN) == 0) {
         announce_familiar_defeat(entity);
     }
     distribute_experience_and_report_gains(entity);
     detach_record_and_update_slot_state(entity);
-    if (get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
-        s32 entity_flags = entity->flags1C;
+    if (get_entity_effect_value(&entity->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
+        s32 entity_flags = entity->creature.state_flags;
         s32 effect_color_0 = sprite->tile_x;
         s32 effect_color_1 = sprite->tile_y;
         s32 effect_mask = TILE_OTHER_SIDE_COUNT_MASK;

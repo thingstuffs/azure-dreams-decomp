@@ -24,7 +24,7 @@ import textwrap
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 from tools import coverage as C
-from tools import decoded_images, diagnostic_code, scene_read_spans, sprite_read_spans
+from tools import decoded_images, diagnostic_code, library_signatures, scene_read_spans, sprite_read_spans
 from tools.build import name_inputs
 from tools.build.retail_spans import hash_extent
 from tools.byte_map import RETAIL, load_maps
@@ -119,11 +119,11 @@ DEVKIT_SCENE_ROW_SIZE = 20
 DEVKIT_SCENE_ROW_END = 0x80
 DEVKIT_SCENE_READERS = {
     'dev_report_kind_mode_sno_alt': (144, '93cfff5543bc731933415088ed7afe7297cf6ef0d804c839b0c8080a4d73ae9d'),
-    'redraw_busy_entry_list': (236, 'e200dd978f867976c2f5cbbb18282c578fa8a8b24ed91e04d1c116e665aa08ac'),
-    'setup_data_and_resolve_record_indices': (236, '68d109d4513462ec2fe9d0fcf609e08af8114a7881bd691002a896f14115676b'),
+    'mark_devkit_list_busy_and_remap_callbacks': (236, 'e200dd978f867976c2f5cbbb18282c578fa8a8b24ed91e04d1c116e665aa08ac'),
+    'bind_setup_scene_rows_and_remap_ids': (236, '68d109d4513462ec2fe9d0fcf609e08af8114a7881bd691002a896f14115676b'),
     'load_fixed_record_list': (236, 'bcc7474bd0f4f959da93a5ed2892ef05242204350b2b5c5371b57929d894abd6'),
     'invoke_indexed_runtime_operation': (80, '156616e5687f5babac5d938130e92922ca3f6171cb6903f2c23756eb1396ab01'),
-    'initialize_flag_selection': (148, '33e1920b7c157debc22b91b374fd40e12f9a1a6e52b9c545f2166224befbe55b'),
+    'select_flag_row_and_load_scene_data': (148, '33e1920b7c157debc22b91b374fd40e12f9a1a6e52b9c545f2166224befbe55b'),
     'load_scene_data_block': (304, '572c5b191332c52c278f00d33fe50967f6cae7d856878b3d2130044c6ec8b8b1'),
     'redraw_devkit_list_and_rekey_rows': (236, 'c6fa5600e0bc3347ad180ef175c9b3ef52c1f5c42c27ee6f79dff778f2198b26'),
 }
@@ -1120,7 +1120,7 @@ def palette_list_spans(retail):
     """Read standalone command-6 lists. Each source must be a full, contiguous 256-color strip.
 
     src/engine/graphics/run_image_load_commands.c:25-30,47-54,83-90,108-112 ORs in flag 2.
-    src/engine/graphics/upload_vram_row_and_cache.c:17-28 still tests flag 1 before LoadImage.
+    src/engine/graphics/upload_vram_row_and_cache.c:17-29 still tests flag 1 before LoadImage.
     """
     spans = []
     step = IMAGE_COMMAND.size
@@ -1247,7 +1247,7 @@ def sprite_record_spans(retail, sector, base, table, end, page, palette, colors,
 def image_sprite_spans(retail, lists, *, control=False, structural=None):
     """Match three animation groups to complete 12-byte chains and their two adjacent image rectangles.
 
-    See src/engine/texture/offset_sprite_part_chains.c:26-57 (kind 2, chain end) and
+    See src/engine/texture/offset_sprite_part_chains.c (kind 2, chain end) and
     src/dungeon/effect/dispatch.c:1044-1075,1195-1200,1243-1245 (part fields and stride).
     This checks the file structure. The command 9 loop itself updates just the first pointer.
     """
@@ -1404,7 +1404,7 @@ def sprite_pixel_input(data, width, height):
     """Bytes consumed for these part dimensions, or zero on an inconsistent stream.
 
     src/engine/graphics/pack_texture_into_vram_wide.c:20-23,54 sets the upload size.
-    src/engine/resource/decode_or_copy_resource_pixels.c:27-163 counts nibbles. Column
+    src/engine/resource/decode_or_copy_resource_pixels.c counts nibbles. Column
     order can finish inside a packet or between packets with one high nibble left.
     """
     stride = 2 * ((width + 3) // 4)
@@ -1466,7 +1466,7 @@ def sprite_part_block(data, start, end, count, palettes):
                     return None
                 rectangles.add((u, v, w, h))
                 continue
-            # src/engine/graphics/upload_entry_textures_wide.c:14-19 decrements before use.
+            # src/engine/graphics/upload_entry_textures_wide.c:15-20 decrements before use.
             cursor -= 2
             offset = u | (v << 8)
             if (cursor < start or struct.unpack_from('<H', data, cursor)[0] != offset
@@ -1606,7 +1606,7 @@ def familiar_spell_banks(items, handlers, alternate, stats):
             continue
         scene.item_action_flags(item, items, handlers, scene.MAGIC_BALL_HANDLER)
         selectors.update(range(3 * item - 2, 3 * item + 1))
-    # src/engine/entity/init_monster_from_stats.c:21-45 copies the first 20 bytes.
+    # src/engine/entity/init_monster_from_stats.c copies the first 20 bytes.
     # src/dungeon/monster/hikewne/advance_item_use_and_cleanup.c:46-90,129-144 uses the
     # same ability with alternate_table 0 and 1. It treats 46..48 specially after loading.
     if len(stats) != 24 or not 46 <= stats[8] <= 48 or not stats[9] or not stats[10]:
@@ -1800,8 +1800,8 @@ def empty_floor_spawn_spans(retail, ordinary, fill, *, control=False):
     start = first-block
     if start < 0 or first % block or end-first != 39*block or end > len(retail):
         return []
-    # src/dungeon/level/generate.c:1172-1183 copies 32 bytes, 32 more, then the track byte.
-    # src/dungeon/item/spawn_floor_monster_from_table.c:82-98 returns on a zero species.
+    # src/dungeon/level/generate.c:1174-1185 copies 32 bytes, 32 more, then the track byte.
+    # src/dungeon/item/spawn_floor_monster_from_table.c:83-99 returns on a zero species.
     pool = retail[first+32:first+64]
     if (len(set(pool)) != 8 or any(not 1 <= species < 58 for species in pool)
             or C.subtract([[start+65, first]], fill)):
@@ -2026,7 +2026,7 @@ def ability_label_spans(root, retail, code, rows):
         return a, int(symbol.removeprefix('func_'), 16), retail[a:b]
 
     # src/dungeon/actor/state/build_status_effect_name_list.c:16-144
-    start, address, text = reader('build_status_effect_name_list', 1452,
+    start, address, text = reader('build_actor_talent_name_list', 1452,
                                   'ddc3dbe93a8d57d7209bda267a662feb0dfe74850db8aac7ef8b28cf27d5ae49')
     _, expand, _ = reader('expand_text_control_codes', 192,
                           'cdebb2ef0a15004e2c9dec4f926ac5ec2c9d807c425b86c15985c3e3244b91f4')
@@ -2396,7 +2396,7 @@ def checked_familiar_spells(root, retail, executable, classes, registry):
     for name, at, size, digest in (
             ('dispatch_selected_item_use', 0xafdd8, 384,
              '95b60465f8b7ac541e4cc4531c805d2b13b15e641437aa2651f2c28a4de02685'),
-            ('advance_item_interaction_and_save_creature', 0xd1364, 3248,
+            ('update_player_egg_hatching', 0xd1364, 3248,
              'c6ceeec4d83b992aba2e033e5b3fd668ce27980df49f4b1be96adc20a04d36ac')):
         scene.check_reader(retail[at:at + size], size, digest, name)
 
@@ -2469,7 +2469,7 @@ def status_portrait_spans(retail, first_lba, boundary, codes, textures):
         spans.append([start, start + pixels])
 
     # The species catalog is a physical sequence, independent of which actors are present.
-    # Values 0..2 select the three rows (src/slus/code.c:435-458, priority 3 maps to 0).
+    # Values 0..2 select the three rows (src/engine/menu/display_icons.c:18-30,33-42, priority 3 maps to 0).
     for start in range(species_base + sector, boundary, sector):
         species = (start - species_base) // sector
         if species not in sprite_read_spans.NORMAL_SPECIES or not any(retail[start:start + pixels]):
@@ -2502,11 +2502,11 @@ def checked_status_portraits(root, disc_root, retail, executable, lists):
             *scene_read_spans.CD_TRANSFER_READERS,
             ('select_mapped_object_status_code', 0x80049e88, 164,
              '8f16f0b868fbbcfc6d7441204296197bd259ced0b4395087c4bd900299ce81f0'),
-            ('get_low_flag_priority and get_enabled_record_flag_priority', 0x80049944, 120,
+            ('get_low_flag_priority and get_actor_element_priority', 0x80049944, 120,
              'b7329ba95d0c0fdc590678d7468f5c58b77ed3bfd6f81c85320fbf3d98348dbd')):
         scene_read_spans.check_reader(read(address, size), size, digest, name)
     textures = [read(address, SPRITE_PART.size) for address in struct.unpack_from('<4I', image, table)]
-    # src/slus/w_80049E88.c:15-32 searches downward and splits the duplicate query by sign.
+    # src/engine/menu/display_icons.c:45-61 searches downward and splits the duplicate query by sign.
     queries = read(0x800712e4, 12)
     if queries[7:9] != bytes((7, 7)) or len(set(queries)) != 11:
         raise ValueError('invalid player portrait query mapping')
@@ -2610,7 +2610,7 @@ class CardStrings:
 def card_file_spans(card, *, opaque=None, structural=None):
     """Bound the device paths, numbered suffixes and diagnostic formats."""
     strings = CardStrings(card)
-    # src/frontend/card/card_dev_build_slot_path.c:11-17 and
+    # src/frontend/card/card_dev_build_slot_path.c:12-18 and
     # src/frontend/card/service/count_dev_card_entries_matching_search_path.c:16-22
     build = card.reader('card_dev_build_slot_path', 124,
                         '4db2b1d3e935890b1b2164d79766481646aebf49db0693d23969a8f9bd58e261')
@@ -2622,7 +2622,7 @@ def card_file_spans(card, *, opaque=None, structural=None):
         raise ValueError('conflicting card devices')
     devices = [card.offset(v, 6) for v in struct.unpack_from('<2I', card.data, paths)]
     wildcard = card.source(search, 0x40, 2, 'dev_card_directory_wildcard')
-    # src/frontend/card/card_dev_write_save_via_temporary_path.c:12-17 uses index 5.
+    # src/frontend/card/card_dev_write_save_via_temporary_path.c:13-18 uses index 5.
     temp = card.reader('card_dev_write_save_via_temporary_path', 208,
                        'fee0afa69b9a69b35b2a4884dd5ea68f4ae486e36f3e7ec37e032a5c18cd52fa')
     count = 1 + struct.unpack_from('<H', temp, 0x38)[0]
@@ -2632,10 +2632,10 @@ def card_file_spans(card, *, opaque=None, structural=None):
         raise ValueError('invalid card path suffix table')
     slots = [card.offset(v, 3) for v in struct.unpack_from('<6I', card.data, table)]
 
-    # src/frontend/card/service/card_dev_run_selected_operation.c:19-32
+    # src/frontend/card/service/card_dev_run_selected_operation.c:20-33
     # src/frontend/card/card_dev_print_status.c:10-13
     # src/frontend/card/card_dev_store_save_xor_checksum.c:21-24
-    operation = card.reader('card_dev_run_selected_operation', 196,
+    operation = card.reader('card_dev_format_card_and_wait', 196,
                             'd2f5b78c83da51bd3bb110399bebca8cfbf6ff4b5e1abc762608a3784b2ce5e7')
     status = card.reader('card_dev_print_status', 168,
                          'e4354850fee028b2674cbb3dc41edaceae7e7d5671644f865c9368cb7ba0f714')
@@ -2685,7 +2685,7 @@ def card_layout_rows(rows, values):
             return False
         for i, value in enumerate(lines):
             if choices and i == height-1:
-                # src/frontend/card/find_text_word_bounds.c:18-48 skips spaces, then takes pairs.
+                # src/frontend/card/find_text_word_bounds.c skips spaces, then takes pairs.
                 words = value.split()
                 if len(words) != choices or (common is not None and common != words):
                     return False
@@ -2697,19 +2697,19 @@ def card_layout_rows(rows, values):
 
 def card_dialogue_spans(card, *, control=False, opaque=None, structural=None):
     """Relate the dialog layouts to the parallel table of four strings per row."""
-    # src/frontend/card/message/card_boot_build_four_layout_command_groups.c:33-48,58-78
+    # src/frontend/card/message/card_boot_build_four_layout_command_groups.c
     draw = card.reader('card_boot_build_four_layout_command_groups', 412,
                        'c0b321fd0eee2f548dc0e03a09657fdc0a300065d5c8fb606bf0486c874b9ff1')
-    ids = card.source(draw, 8, 4, 'card_frame_pair_record_values')
+    ids = card.source(draw, 8, 4, 'card_dialog_frame_flags')
     quad = card.source(draw, 0xe0, 24)
     layout = indexed_card_load(card, draw, 0x40, 36, 4)
     if layout != card.named('card_dev_dialog_layouts') or indexed_card_load(card, draw, 0x68, 36, 1) != layout+1:
         raise ValueError('displaced card layout dimensions')
-    # src/frontend/card/message/card_boot_position_four_display_items.c:15-33
+    # src/frontend/card/message/card_boot_position_four_display_items.c
     display = card.reader('card_boot_position_four_display_items', 244,
                           'a32cbbffdb099f85262445da71c601a9eeb85b1c7c7ed0277b6e58b8af1cb30c')
     items = card.source(display, 0x18, 16, 'card_layout_text_items')
-    # src/frontend/card/layout_last_row_item.c:12-17 and src/frontend/card/init_menu_object.c:15-19
+    # src/frontend/card/layout_last_row_item.c:12-17 and src/frontend/card/init_menu_object.c:16-20
     last = card.reader('layout_last_row_item', 172, '8e3663024c790b00df0a4ea275213241b14d7c480c7479e93347a9bab6d8b613')
     init = card.reader('func_80402F04', 128, '5b0363195901c77cff29b4b6188a1fdd5b09f92c5dac0352c99f4235079ba105')
     if (card.source(last, 0x50, 16) != items or indexed_card_load(card, last, 0x20, 36, 1) != layout+1
@@ -2792,7 +2792,7 @@ def card_label_spans(card, *, control=False, structural=None, opaque=None):
     title = card.reader('card_dev_layout_title_entries', 200,
                         'bcd413cbe9967f5f966186314279f3604adc0bc9605af0ab542d0414a6ba50bf')
     titles = indexed_card_load(card, title, 0x30, 35, 8)
-    selected = card.reader('card_dev_layout_selected_slot_entries', 332,
+    selected = card.reader('card_dev_layout_occupied_slot_entries', 332,
                            '904b938d4040f9e52975ee60a7d188fa3d3100354dc4ce4b7dabe0a0d56d5d57')
     option = card.reader('card_dev_layout_option_entries', 176,
                          '56b1526bd2163201a6d61493cf49f3d38b0123e107726b015dabbf40b573b34a')
@@ -2802,7 +2802,7 @@ def card_label_spans(card, *, control=False, structural=None, opaque=None):
     # src/frontend/card/card_build_selected_slot_details.c:44-64,83-88,108-115
     info = card.reader('card_build_selected_slot_details', 1280,
                        '9a1a19453978de75de8145a91b2c8231840cdad46ca27b3ed61678192c34abe3')
-    count = card.reader('build_memory_task_text', 328,
+    count = card.reader('card_dev_build_remaining_saves_text', 328,
                         '833ccd6375044d1ddbb96b92f63e9e57d7cca8dd092f5beabe57a88313d40597')
     a = card.source(info, 0x34, 1, 'card_slot_title_separator_text')
     b = card.source(info, 0x78, 42)
@@ -2927,7 +2927,7 @@ def card_entry_spans(card):
         target = int(card.names[name].removeprefix('func_'), 16)
         return (3 << 26) | (target >> 2 & 0x3ffffff)
 
-    calls = (call('card_dev_init'), call('create_card_dev_slot_screen_effect'))
+    calls = (call('card_dev_init'), call('create_card_dev_chooser'))
     adapters = []
     for at, row in sorted(card.rows.items()):
         if row['size'] != 64:
@@ -2944,8 +2944,9 @@ def card_entry_spans(card):
         raise ValueError('bad card mode selectors')
     # The display modes are one, two and the default. Only the delay slots differ.
     entry = adapters[0][0]
-    for i, label in enumerate(('first', 'second', 'default')):
-        symbol = card.names[f'card_dev_enter_mode_{label}_effect']
+    for i, name in enumerate((
+            'card_dev_open_normal_save_chooser', 'card_dev_open_dungeon_save_chooser', 'card_dev_open_file_management_chooser')):
+        symbol = card.names[name]
         pos = entry+64*i
         if (adapters[i][0] != pos or card.rows[pos].get('true_name') != symbol
                 or int(symbol.removeprefix('func_'), 16) != pos+card.delta):
@@ -2957,8 +2958,8 @@ def card_entry_spans(card):
 
 def card_cursor_spans(card, *, control=False):
     """Check the paired cursor streams and all their linked texture parts."""
-    # src/frontend/card/card_dev_update_slot_pair_rows.c:20-41 indexes these three pairs.
-    code = card.reader('card_dev_update_slot_pair_rows', 312,
+    # src/frontend/card/card_dev_update_slot_pair_rows.c:21-42 indexes these three pairs.
+    code = card.reader('card_dev_refresh_slot_pair_display', 312,
                        'ff3a6395741781a4b43b7ade2402428ef120eb92067ea873da1b48e66031be4c')
     layout = card.source(code, 0x18, 4, 'card_dev_slot_pair_row_mapping')
     table = card.source(code, 0x24, 16, 'card_dev_paired_choice_data')
@@ -2970,12 +2971,12 @@ def card_cursor_spans(card, *, control=False):
         raise ValueError('bad choice display settings')
     # src/frontend/card/card_dev_init_slot_rows.c:10-13 passes these two pairs to
     # src/frontend/card/card_boot_update_slot_outputs.c:14-28. Both slots test selected then enabled.
-    setup = card.reader('card_dev_init_slot_rows', 80,
+    setup = card.reader('card_dev_init_slot_pair', 80,
                         '9312f6245154c81231964e6594fb70c746c459f0c04d2e31654e225eafd33f5a')
     card.reader('card_boot_update_slot_outputs', 228,
                 '02358654d7fa726f8e20572c6f202ec6cabbfec3b999dec48913897c15786fbe')
     enabled = card.source(setup, 0x1c, 8, 'card_dev_initial_slot_enabled_flags')
-    selected = card.source(setup, 0x24, 8, 'card_dev_initial_slot_selected_flags')
+    selected = card.source(setup, 0x24, 8, 'card_dev_initial_slot_update_flags')
     if (enabled != table+16 or selected != enabled+8
             or struct.unpack_from('<4I', data, enabled) != (0, 0, 1, 1)):
         raise ValueError('bad initial card cursor flags')
@@ -3133,7 +3134,7 @@ def state_snapshot_links(data, carried, stored):
     active = [(i, value) for i, value in enumerate(species) if value]
     if active != sorted((slot, v) for _, slot, v in carried) and active != [(i, v) for i, _, v in carried]:
         return False
-    # src/town/shop/state_entry_processing_g00562.c:23-28 indexes the separate 64-slot roster.
+    # src/town/shop/state_entry_processing_g00562.c:24-29 indexes the separate 64-slot roster.
     return all(data[0xa80 + slot * 84 + 19] == value for slot, value in stored)
 
 
@@ -3199,7 +3200,7 @@ def state_image(data, *, control=None):
 def town_carry_fields(data, *, structural=None):
     """Check the earlier carry layout by its index lists and species links.
 
-    Compare src/dungeon/player/item/snapshot_inventory_and_familiars.c:64-76.
+    Compare src/dungeon/player/item/snapshot_inventory_and_familiars.c.
     Here the player occupies 80 bytes and the twenty familiars 136 each.
     """
     if structural is not None and data[0x20c:0x21c] == data[0x21c8:0x21d8]:
@@ -3334,7 +3335,7 @@ def state_image_spans(retail, *, dungeon_lba=None, control=False, structural=Non
               if retail.startswith(STATE_MAP_RECT, j + 0x3630)
               and state_image(retail[j:j+STATE_SIZE], control=randomizer)}
     if dungeon_lba is not None:
-        # src/dungeon/level/setup.c:203-212 reads 12 sectors per preset.
+        # src/dungeon/level/setup.c:197-206 reads 12 sectors per preset.
         presets = [(0x399d + 12*i - dungeon_lba) * stride for i in range(4)]
         return [[a, a + STATE_FIELDS_END] for a in presets if a in images
                 and (a + STATE_SIZE in images or a - STATE_SIZE in images)]
@@ -3775,7 +3776,7 @@ def town_hut_spans(retail, first_lba, read_records, slots):
     start = 0x800b28a0 - scene.TOWN_ENGINE_DELTA
     scene.check_reader(retail[start:start+120], 120,
                        '5e60db1d10ea72ca1560bf66b65f50e8b39bf1a231da2a6a9afca4a3b849b696',
-                       'find_target_index_in_list')
+                       'get_monster_hut_size_index')
     pos = scene.TOWN_HOME_VALUES + 4 - scene.TOWN_ENGINE_DELTA
     ranks = retail[pos:pos+5]
     if retail[pos+5] or list(ranks) != list(range(37, 42)) or set(ranks) != {active for active, _ in slots[33]}:
@@ -6156,7 +6157,7 @@ def jump_directory_copies(retail, directory, verified, *, control=False, structu
 def devkit_program(root, retail, rows, drafts):
     """The scene-index reader, caller and row loader share one registered draft."""
     names = name_inputs.table(root / 'config/names.tsv')
-    callers = ('initialize_flag_selection', 'load_scene_data_block', 'invoke_indexed_runtime_operation')
+    callers = ('select_flag_row_and_load_scene_data', 'load_scene_data_block', 'invoke_indexed_runtime_operation')
     ends = [devkit_scene_reader(retail, rows, names, k) for k in callers]
     delta = ends[0][1]
     images = [(a, b) for a, b in drafts if a == DRAFT_LINK_BASE+delta]
@@ -6213,7 +6214,7 @@ def scene_entry_files(data, table, indices, count):
 
 def devkit_scene_files(program, *, control=False):
     a, data, address = program
-    # src/town/devkit/invoke_indexed_runtime_operation.c:6-15 uses LBU
+    # src/town/devkit/invoke_indexed_runtime_operation.c uses LBU
     # and scales by eight. Bound its indices by the parallel row pointers.
     table, indices = address('devkit_runtime_scene_entries'), address('devkit_runtime_scene_entry_indices')
     reader = address('invoke_indexed_runtime_operation')
@@ -6438,8 +6439,8 @@ def numbered_script_spans(retail, program, peer_base, *, control=False):
     peer = retail[peer_base:peer_base+65536]
     # Locate the parallel 32-byte records by their flag links. Keep
     # all candidate addresses for the matching buffer in the same row.
-    steps = address('devkit_shop_entry_step_flags')
-    flags = data[address('devkit_shop_flag_links'):steps]
+    steps = address('row_entry_step_bits')
+    flags = data[address('row_flag_and_list_links'):steps]
     if len(flags) < count*4 or peer.count(flags) != 1:
         raise ValueError('ambiguous scene flag links')
     relative = peer.index(flags)+len(flags)
@@ -6532,8 +6533,8 @@ def local_scene_spans(retail, program, peer_base, first, *, control=False):
     end = data.find(start, first)
     if end < 0 or data.count(start) != 2:
         raise ValueError('missing duplicate scene initializer')
-    slots = address('devkit_shop_entry_step_flags')
-    flags = data[address('devkit_shop_flag_links'):slots]
+    slots = address('row_entry_step_bits')
+    flags = data[address('row_flag_and_list_links'):slots]
     relative = peer.index(flags)+len(flags)
     moved = struct.unpack_from('<I', peer, relative+4)[0]
     target = struct.unpack_from('<I', data, slots+4)[0]-DRAFT_LINK_BASE
@@ -6673,7 +6674,7 @@ def fixed_scene_spans(root, retail, rows, *, control=False):
         return base, data, positions, row
 
     spans = PairedSpans()
-    for linked, relative in (('redraw_busy_entry_list', 'setup_data_and_resolve_record_indices'),
+    for linked, relative in (('mark_devkit_list_busy_and_remap_callbacks', 'bind_setup_scene_rows_and_remap_ids'),
                              ('redraw_devkit_list_and_rekey_rows', 'load_fixed_record_list')):
         a, left, calls, row = view(linked, DRAFT_LINK_BASE)
         b, right, other, peer = view(relative, 0)
@@ -7585,6 +7586,25 @@ def short_padding_gap_copies(container, retail, unknown, padding, copies):
     return matches
 
 
+def library_data_spans(container, records, retail, owned):
+    """Extents of the sdk_data records: the strings, tables and variables of a Sony library object that an overlay holds.
+
+    The executable's own are library data by their linker input (slus_spans); an overlay has none, so each record is held against
+    the disc by its digest and says in words how the data was known.  owned: what C text or a library routine takes."""
+    spans = []
+    for record in records:
+        start, end = span = C.extent(record)
+        where = f'{container} +0x{start:X}: library data'
+        if not (str(record.get('evidence') or '').strip() and str(record.get('basis') or '').strip()):
+            raise ValueError(f'{where} has no evidence')
+        if not 0 <= start < end <= len(retail) or hashlib.sha256(retail[start:end]).hexdigest() != record.get('retail_sha256'):
+            raise ValueError(f'{where} has another digest than the disc')
+        if C.intersection([span], owned + spans):
+            raise ValueError(f'{where} overlaps another owner')
+        spans.append(span)
+    return spans
+
+
 def partition(size, classes):
     """Classify in specificity order and require each byte to contribute once."""
     occupied, classes_out = [], {}
@@ -7855,6 +7875,9 @@ def census(root, slus_map, slus_image, disc_root=None, derive=None, control=Fals
                                                   classes['verified_zero_padding'])
             classes.update(slus_classes)
             imports.extend(slus_assets)
+            against = library_signatures.findings(root, container, retail)
+            if against:
+                raise ValueError('library code: ' + '; '.join(against[:4]))
         else:
             text, data, alignment = C.overlay_c_ranges(rows, container, native)
             if C.intersection(classes[diagnostic_code.CLASS], text + data + alignment):
@@ -7878,6 +7901,13 @@ def census(root, slus_map, slus_image, disc_root=None, derive=None, control=Fals
             for record in latest_regions.values():
                 if record['container'] == container and record['category'] == 'sdk_asm':
                     classes['sdk_asm'].append(C.extent(record))
+            against = library_signatures.findings(root, container, retail)
+            if against:
+                raise ValueError('library code: ' + '; '.join(against[:4]))
+            classes['sdk_asm'].extend(library_data_spans(
+                container, [record for record in latest_regions.values()
+                            if record['container'] == container and record['category'] == 'sdk_data'],
+                retail, classes['c_text'] + classes['c_data'] + classes['sdk_asm']))
 
         classes.update(read_ranges.get(container, {}))
         classes[scene_read_spans.DISPATCH_FILE_LIST] = dispatch_reads.get(container, [])
@@ -8245,7 +8275,7 @@ RECORD_CHECKS = {
         'after the palette. Three groups of timed frames must end in links to their own first records. '
         'Each kind-2 reference must land on a chain start, as determined independently by the end flags '
         'in the 12-byte parts. The check bounds every texture rectangle and palette index to the uploads. '
-        'See `src/engine/texture/offset_sprite_part_chains.c:26-57` and '
+        'See `src/engine/texture/offset_sprite_part_chains.c` and '
         '`src/dungeon/effect/dispatch.c:1044-1075,1195-1200,1243-1245`. '
         'Within referenced chains count the command and page, plus palette and rectangle bytes '
         'only where the other fields leave a single value. The flip bit leaves the flag byte '
@@ -8267,8 +8297,8 @@ RECORD_CHECKS = {
         'repeats alternate group positions as frame numbers and byte offsets. At a unique group '
         'boundary the remaining frame links, part count and reverse texture offsets agree on a '
         'single displacement. The check follows the offset lists '
-        '(`src/engine/graphics/upload_entry_textures_wide.c:14-19`) and parses nibble packets '
-        '(`src/engine/resource/decode_or_copy_resource_pixels.c:27-163`) to each next offset. '
+        '(`src/engine/graphics/upload_entry_textures_wide.c:15-20`) and parses nibble packets '
+        '(`src/engine/resource/decode_or_copy_resource_pixels.c`) to each next offset. '
         'The same displacement splits the four-block page across transfers. Each distinct '
         'rectangle has color, none overlap and all pixels outside them are zero. '
         '`--check` rejects all 512 byte shifts of the page. The word after the second index '
@@ -8281,17 +8311,17 @@ RECORD_CHECKS = {
     FAMILIAR_SPELL: (
         'For each usable ball below subtype 16 the three elements select three abilities '
         '(`src/dungeon/item/use_magic_ball.c:69-95`). Hikewne gets a separate initial ability '
-        'from the resident stat table (`src/engine/entity/init_monster_from_stats.c:21-45`). '
+        'from the resident stat table (`src/engine/entity/init_monster_from_stats.c`). '
         'Its action handler uses the first slot for both normal and coordinated casting '
         '(`src/dungeon/monster/hikewne/advance_item_use_and_cleanup.c:46-90,129-144`). '
         'The census checks the normal and equipped alternate mappings, the 12-sector extent and '
-        'the entry word returned by `src/dungeon/actor/spell_resource_ids_g01008.c:17-34,199-247`. '
+        'the entry word returned by `src/dungeon/actor/spell_resource_ids_g01008.c:17-34,200-248`. '
         'The entry must point at compiled C. Where the first unit owns the entry and switch tables, '
         'its registered body offset must agree and every case must point into compiled text in the bank. '
         'This checks additional transfer extents. It leaves individual payload field meanings open.'),
     STATE_IMAGE: (
         'Only the four Dungeon presets at LBA 0x399D + 12 times the index have a reader '
-        'for the whole body through +0x5C83 (`src/dungeon/level/setup.c:203-212`). '
+        'for the whole body through +0x5C83 (`src/dungeon/level/setup.c:197-206`). '
         'Town images have no such reader. Count fixed header words, active inventory pointers, '
         'the carry index permutation and consecutive indices, the map rectangle and the ordered '
         'item keys that continue across two headerless tables. Stop at the first null pointer '
@@ -8316,7 +8346,7 @@ RECORD_CHECKS = {
         'The distinct 512-byte strips must fill the area immediately after the terminator '
         'without holes or overlap. Flag 2 skips caching and leaves the upload enabled '
         '(`src/engine/graphics/run_image_load_commands.c:47-54,83-90`, '
-        '`src/engine/graphics/upload_vram_row_and_cache.c:17-30`).'),
+        '`src/engine/graphics/upload_vram_row_and_cache.c:17-31`).'),
     REPRODUCED_STREAM: (
         'An earlier parse can hide a second stream by taking a few bytes at its boundary. '
         'The census tries Town sector starts and the aligned space between two checked streams '
@@ -8326,7 +8356,7 @@ RECORD_CHECKS = {
         'These round trips lack an independent digest of the decoded output. They locate '
         'possible streams without establishing ownership. Alignment bytes are omitted.'),
     RELINKED_SCRIPT: (
-        'The table passed in `src/town/script/flgtst.c:36-48` bounds a set of Town draft scenes. '
+        'The table passed in `src/town/script/flgtst.c` bounds a set of Town draft scenes. '
         'For scripts beginning with two absolute jumps (`src/engine/script/vm/vm_op_jump_absolute.c:5-9`), '
         'the check seeks a unique separate sector with the same target pair linked at zero. '
         'Every 32-bit address on page 0x8070, including unaligned words, must point inside the '
@@ -8354,8 +8384,8 @@ RECORD_CHECKS = {
         'Each of 34 pairs at +0x33A4 must be an initial pair from the Town slot table '
         '(`src/town/map/load_building_slot_states.c:15-19`), a reciprocal upgrade or a '
         'dimension-compatible replacement on an eligible plot '
-        '(`src/town/map/check_build_building_land.c:41-70,77-101`). The pending ID can become '
-        'the current one (`src/town/map/apply_building_pending_updates.c:21-26`). '
+        '(`src/town/map/check_build_building_land.c`, `CheckBuildBuildingLand`). The pending ID can become '
+        'the current one (`src/town/map/apply_building_pending_updates.c`). '
         '`--check` shuffles the 34 pairs 512 times per image. The word at +0x22C predicts '
         'both pairs of empty indices inside the cleared carry area. Both Town layouts '
         'compare the 80 bytes starting at +0x2D0C and +0x2D60, the preceding words '
@@ -8364,7 +8394,7 @@ RECORD_CHECKS = {
         'palette update, require equal palette pairs. With one, require its ID followed '
         'by the previous ID '
         '(`src/town/map/build_land_building.c:10-37`, '
-        '`src/town/map/apply_building_pending_updates.c:28-34`). '
+        '`src/town/map/apply_building_pending_updates.c`). '
         'A building byte counts only if the slot tables and all the other slot bytes determine '
         'it uniquely. Also count active pointers and fixed viewport fields. The name padding, '
         'vacant slots, cleared areas, indicators, sentinels and all internal repetitions are '
@@ -8388,13 +8418,12 @@ RECORD_CHECKS = {
         'It calls `src/town/shop/get_player_homerank.c:9-23` using the building in '
         'slot 11. Both tables agree on a direct spawn list for each rank. Each has a '
         'single variant-0 interior door with a constant true bitmap entry. '
-        '`src/town/map/door.c:231-269` passes its map record directly to the same '
+        '`src/town/map/door.c:235-274` passes its map record directly to the same '
         'scene loader as the hut. Check all three transfers, plus the '
         'short cache at rank 1 through the object-set reader. Two empty choice lists '
         'provide no such cache evidence.'),
     RELATIVE_SECTOR: (
-        'The optional selectors in `src/slus/code2.c:264-269,309-315` and '
-        '`src/engine/entity/is_frame_packet_arena_overflowed.c:65-70` each '
+        'The optional selectors in `src/engine/resource/optional_map_resource.c:17-24,27-31,34-38` each '
         'name one sector through a CD descriptor. Require an identical '
         'sector elsewhere, a numeric tag, at least two entries, '
         '128 script instructions or glyphs, four distinct direct destinations '
@@ -8483,7 +8512,7 @@ RECORD_CHECKS = {
         'the length must fit the two adjacent choice arms and their '
         'terminators. None of 443 body rotations passed. The spawn list '
         'contains only a terminator. '
-        '`src/town/scene/library_of_scenes/build_object_set_and_select_lists.c:89-95` '
+        '`src/town/scene/library_of_scenes/build_object_set_and_select_lists.c` '
         'skips installation for that count. This checks stored structure.'),
     SCENE_DIAGNOSTICS: (
         'Resolve the six diagnostic strings used under '
@@ -8632,9 +8661,9 @@ RECORD_CHECKS = {
     EMPTY_FLOOR: (
         'Step back one sector from the 39 checked floor reads. The two '
         '32-byte tables and track byte follow '
-        '`src/dungeon/level/generate.c:1172-1183`. All sixteen species '
+        '`src/dungeon/level/generate.c:1174-1185`. All sixteen species '
         'are zero with level one. A zero species stops the spawn in '
-        '`src/dungeon/item/spawn_floor_monster_from_table.c:82-98`. '
+        '`src/dungeon/item/spawn_floor_monster_from_table.c:83-99`. '
         'Reproduce the other 33 bytes from floor one, check the shared '
         'species pool on floors one through five and require generated '
         'fill immediately afterward. None of 512 shuffles of the first '
@@ -8717,7 +8746,7 @@ RECORD_CHECKS = {
         'resource. None of 2,560 shuffles passed with transparency, '
         'brightest and darkest entries held fixed.'),
     CARD_CURSOR: (
-        '`src/frontend/card/card_dev_update_slot_pair_rows.c:20-41` '
+        '`src/frontend/card/card_dev_update_slot_pair_rows.c:21-42` '
         'loads two row mappings, brightness values and frame pointers. '
         'Check both permutations, the two levels and the stationary and '
         'animated lists. Each closes at its own start by the tag rules in '
@@ -8889,7 +8918,7 @@ RECORD_CHECKS = {
         '(`src/engine/object/dispatch_town_transition.c:45-55` and '
         '`src/engine/scene/change_map_by_home_rank_secondary.c:11-12`). '
         'The three map records share the checked transition scene. '
-        '`src/town/menu/window.c:413-440` copies the one-based map index '
+        '`src/town/menu/window.c:417-444` copies the one-based map index '
         'and invokes its initializer. `src/town/scene/player_home/process_history_and_copy_entry_value.c:11-15` '
         'uses that index to select an object-set table. Check three distinct, '
         'terminated tables with matching keys and require the same cache '
@@ -8900,12 +8929,12 @@ RECORD_CHECKS = {
         'the corresponding result field as a candidate cache address. Parse '
         'both sides of branches, subroutine '
         'calls and inline choice tables (`include/engine/script.h:16-108`, '
-        '`src/slus/konami_runtime_w_80038AB8.c:121-151` and '
+        '`src/engine/script/vm/script_interpreter.c:121-172` and '
         '`src/engine/message/render_message_glyphs.c:18-40`). '
         'Require at least two distinct direct destinations, a choice table, no '
         'overlapping instructions and complete coverage from entry to native call. '
         'Opcode 0x4C reads the function address '
-        '(`src/engine/script/vm/vm_op_call_absolute_function.c:7-21`). Each '
+        '(`src/engine/script/vm/vm_op_call_absolute_function.c`, `script_call_native`). Each '
         'linked wrapper calls service 0x218 with a local map record '
         '(`src/town/scene/common/service/run_scene_service_218_g.c:6`). Check its area, '
         'descriptor, load window and any supported child cache as for the home '
@@ -8915,16 +8944,16 @@ RECORD_CHECKS = {
         'nonzero shifts of the three payloads.'),
     HUT_SCENE: (
         'From the verified room 1 image, both direct home object sets have a variant-1 '
-        'door (`src/town/menu/window.c:353-369,607-638`). '
-        '`src/town/map/door.c:251-269` indexes the destination table using the '
+        'door (`src/town/menu/window.c:356-372,611-643`). '
+        '`src/town/map/door.c:256-274` indexes the destination table using the '
         'capacity-building ID in slot 33 (`src/town/shop/find_target_index_in_list.c:7-31`). '
         'The five IDs match the possible upgrades. All five maps name the same sector '
         'transfer to the scene base, via `src/engine/object/change_map.c:50-68`, '
-        '`src/slus/code2.c:309-315` and `src/slus/code.c:900-904`. '
+        '`src/engine/resource/optional_map_resource.c:10-14,17-24`. '
         'The five hut tables selected by `src/town/scene/monster_hut/select_scene_data_table_by_entry_index.c:11-26` '
         'also agree on a short cache record. Check its sector count against the '
         'installed length and count just that length, following the same masked-key '
-        'installer as for the other object sets (`src/town/menu/window.c:435-440` and '
+        'installer as for the other object sets (`src/town/menu/window.c:439-444` and '
         '`src/dungeon/system/resource.c:205-219`).'),
     OBJECT_CACHE: (
         'Starting from the checked Town Square and door modules, the census follows each '
@@ -8932,24 +8961,24 @@ RECORD_CHECKS = {
         '(`src/town/scene/library_of_scenes/init_object_set_runtime_pointers.c:18-25`). It checks the '
         'linked instruction patterns and the agreement of separately bound pointers. In '
         'the 28-byte table it follows choices to a nonempty spawn list ending in flag 0x80 '
-        '(`src/town/scene/library_of_scenes/build_object_set_and_select_lists.c:68-107`, '
-        '`src/town/scene/library_of_scenes/populate_and_dispatch_entry_records.c:32-54`). '
-        '`src/town/scene/library_of_scenes/find_masked_record_and_initialize.c:19-25` installs the byte '
+        '(`src/town/scene/library_of_scenes/build_object_set_and_select_lists.c`, '
+        '`src/town/scene/library_of_scenes/populate_and_dispatch_entry_records.c`). '
+        '`src/town/scene/library_of_scenes/find_masked_record_and_initialize.c` installs the byte '
         'count from the end pointer and buffer origin. The sector address comes from the '
         'second descriptor word. The first payload word must match the descriptor ordinal '
         'starting at eight. The check follows the cache allocation '
         '(`src/dungeon/system/resource.c:105-148`) up to the installed '
         'byte count, excluding extra bytes transferred by `src/engine/cd/start_cd_read.c:19-25`. '
-        'Reject choices blocked by flag 1 (`src/town/player/state/get_script_flag_mask.c:14-29`). '
+        'Reject choices blocked by flag 1 (`src/town/player/state/get_script_flag_mask.c`). '
         'Which other choice is active depends on game state.'),
     STATUS_PORTRAITS: (
         'The decoded menu selects a player status code or a species for each status slot. '
         '`src/town/shop/monster_status_resource_cache_g00636.c:11-41,65-90` supplies the two sector '
         'formulas and queues the transfer. The census follows the player mapping '
-        '(`src/slus/w_80049E88.c:15-32`) and four texture pointers from the reproduced menu. '
+        '(`src/engine/menu/display_icons.c:45-61`) and four texture pointers from the reproduced menu. '
         'Each slot uploads 32 by 32 four-bit pixels. Nonzero slots can also upload one of three '
         '16-color palettes at byte 512 (`src/town/shop/stat_panel.c:21-54`, '
-        '`src/slus/code.c:435-458`). Each palette must start with a zero entry and contain color data. '
+        '`src/engine/menu/display_icons.c:18-30,33-42`). Each palette must start with a zero entry and contain color data. '
         'The species records fill the consecutive sectors up to the next checked image list. '
         'The check covers the possible upload sources only and leaves individual selections open.'),
 }

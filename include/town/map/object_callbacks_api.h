@@ -3,6 +3,6 @@
 
 /* Functions and data declared for other files. */
 struct MapSecondaryCallbackState;
-void select_title_object_handler(struct MapSecondaryCallbackState *state);
+void choose_view_offset_for_player_state(struct MapSecondaryCallbackState *state);
 
 #endif

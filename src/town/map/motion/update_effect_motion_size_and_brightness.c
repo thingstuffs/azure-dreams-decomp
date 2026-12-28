@@ -7,7 +7,8 @@
 #include "slus.h"
 #include "town/map/motion.h"
 
-/* Update effect motion, size and brightness, then mark it finished. */
+/* Burst particle update: in phase 0 it grows and brightens as it nears its target, in phase 1 it flies, slows and
+ * fades; after either it is removed. */
 void update_effect_motion_size_and_brightness(TownBurstParticleBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 fade_end_state;
     s32 grow_end_state;

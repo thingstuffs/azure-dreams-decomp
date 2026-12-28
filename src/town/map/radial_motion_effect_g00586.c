@@ -31,8 +31,8 @@ ObjectNodeHeader *create_reverse_motion_effect(ReverseMotionSource *source_motio
         register_node(effect, project_sprite_chain);
         direction_index = direction;
         motion->x.w.i = source_motion->x - (dir_step_x[direction_index] * 0x10);
-        motion->y.w.i = source_motion->z - (*(&dir_step_y[direction_index]) * 0x10);
-        motion->z.w.i = source_motion->y;
+        motion->y.w.i = source_motion->y - (*(&dir_step_y[direction_index]) * 0x10);
+        motion->z.w.i = source_motion->z;
         velocity_x = 0 - (source_motion->velocity_x * ((rand() & 1) + 2));
         launch = NODE_BODY(effect);
         motion->velocity_x.v = (velocity_x / 16);
@@ -71,20 +71,20 @@ void spawn_radial_effect_objects(ObjectPosition *center, IntVector3 *spread, s32
         angle = rand();
         initial_y = center->z.w.i;
         record.field16 = -4;
-        record.y = initial_y;
+        record.z = initial_y;
         for (spawn_index = 0; spawn_index < count; spawn_index++) {
             ReverseMotionSource *record_ptr;
 
             record.x = (center->x.w.i +
                         scale_random_by_limit(spread->x)) -
                        (spread->x / 2);
-            record.z = (center->y.w.i +
+            record.y = (center->y.w.i +
                         scale_random_by_limit(spread->y)) -
                        (spread->y / 2);
             y = ((u16)center->z.w.i +
                  scale_random_by_limit(spread->z)) -
                 (spread->z / 2);
-            record.y = y;
+            record.z = y;
             record.velocity_x = rcos(angle) << 5;
             first_trig_value = rsin(angle);
             record_ptr = &record;

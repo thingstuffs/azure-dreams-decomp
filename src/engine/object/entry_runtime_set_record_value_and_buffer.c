@@ -2,7 +2,8 @@
 #include "engine/object.h"
 #include "engine/script.h"
 
-/* Updates the runtime selector, clearing active objects when needed, and resets its state. */
+/* Sets the script of the message window. The window is built anew when it is not open, when a reset is requested or
+ * when the mode changes. */
 void reset_script_message_window(ScriptController *controller, u8 *script, s32 requested_selector)
 {
     s32 selector;
@@ -13,7 +14,7 @@ void reset_script_message_window(ScriptController *controller, u8 *script, s32 r
             init_message_window(controller, requested_selector);
         } else {
             selector = requested_selector & 0xFF;
-            if (controller->mode != selector) {
+            if (controller->window_mode != selector) {
                 remove_all_controller_nodes(controller);
                 init_message_window(controller, selector);
             }

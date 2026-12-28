@@ -4,8 +4,8 @@
 
 #include "common.h"
 
-extern u8 garuda_frame_set_2[];
-extern u8 garuda_frame_set_3[ ];
-extern u8 garuda_frame_set_4[];
+extern u8 garuda_sleep_direction_frames[];
+extern u8 garuda_action_recover_direction_frames[ ];
+extern u8 garuda_tile_move_landing_frames[];
 
 #endif

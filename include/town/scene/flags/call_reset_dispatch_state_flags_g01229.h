@@ -23,15 +23,13 @@ void func_8001E578(s32);
 
 extern void *home_event_opcode_results[0x10];
 
-/* Shared import declarations; data casts preserve each measured view. */
 extern void func_8001E5F0(s32 event_flag_id);
 
-/* Functions defined in this file. */
 void *advance_event_state_after_reset(void);
-void *tick_shop_event_state(void);
-void *query_event_state_or_reset(void);
+void *advance_home_event_after_sekkyo(void);
+void *get_home_response_or_reset_event(void);
 void *get_callback_selected_table_value(void);
-void run_event_opcode_script(s32 setup_arg0, s32 setup_arg1, s32 setup_arg2, s32 setup_arg3);
+void run_event_opcode_script(void);
 void reset_dispatch_state_and_flags(void);
 
 #endif

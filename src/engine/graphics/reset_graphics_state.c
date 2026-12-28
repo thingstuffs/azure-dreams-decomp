@@ -7,9 +7,9 @@
 #include "slus/data.h"
 
 /* Reset graphics state and clear both image regions to black. */
-void reset_graphics_state(void) {
+void reset_resources_scripts_and_images(void) {
     initialize_runtime_resource_directory();
-    clear_graphics_record(&runtime_script_state);
+    clear_script_controller_requests(&runtime_script_state);
     initialize_script_controller(&runtime_script_state);
     ClearImage(&graphics_clear_rectangle_0, 0, 0, 0);
     ClearImage(&graphics_clear_rectangle_1, 0, 0, 0);

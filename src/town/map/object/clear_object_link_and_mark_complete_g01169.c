@@ -7,9 +7,10 @@
 #include "town/scene/object.h"
 #include "shared/sprite_frame_state.h"
 
-/* On a successful object check, clear its linked byte and set object and global flags. */
+/* Retires the object when the bounds check says so: unlinks it, clears its spawn entry's active byte and marks it for
+ * removal. */
 void retire_object_when_out_of_bounds(TownObjectRecord *object, ObjectPosition *position) {
-    if (classify_object_against_bounds(object, position) != 0) {
+    if (classify_object_by_spawn_flags_and_window(object, position) != 0) {
         unlink_scene_list_node(object);
         if (object->spawn_entry != 0) {
             object->spawn_entry->active = 0;
@@ -43,7 +44,7 @@ void init_lit_mesh_object(TownObjectRecord *object, ObjectPosition *position, Li
     init_scene_node_mode_3(&object->collider.head, position, town_lit_mesh_collision_bounds);
 }
 
-/* Update the object and advance its state angle by 0x20 modulo 0x1000. */
+/* Turn the object's sprite a little about Z each call and retire the object when it is out of bounds. */
 void update_spinning_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     u16 *angle = &sprite->angle_z;
     s32 t;
@@ -54,7 +55,7 @@ void update_spinning_object(TownObjectRecord *object, ObjectPosition *position, 
 }
 
 /* Install the update handler and select mesh 30. */
-void init_spinning_object_long_delay(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+void init_spinning_lit_mesh_30(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     LitMeshSprite *state = (LitMeshSprite *)sprite;
 
     NODE_HEADER(object)->update_callback = update_spinning_object;
@@ -68,14 +69,14 @@ void update_static_object(TownObjectRecord *object, ObjectPosition *position) {
 }
 
 /* Install the update handler and select mesh 30. */
-void init_static_object_long_delay(TownObjectRecord *object, ObjectPosition *position, LitMeshSprite *mesh_sprite) {
+void init_static_lit_mesh_30(TownObjectRecord *object, ObjectPosition *position, LitMeshSprite *mesh_sprite) {
     NODE_HEADER(object)->update_callback = update_static_object;
     init_lit_mesh_object(object, position, mesh_sprite);
     mesh_sprite->mesh_index = 30;
 }
 
 /* Install the update handler and select mesh 14. */
-void init_spinning_object_short_delay(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+void init_spinning_lit_mesh_14(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     LitMeshSprite *state = (LitMeshSprite *)sprite;
 
     NODE_HEADER(object)->update_callback = update_spinning_object;
@@ -84,7 +85,7 @@ void init_spinning_object_short_delay(TownObjectRecord *object, ObjectPosition *
 }
 
 /* Install the update handler and select mesh 14. */
-void init_static_object_short_delay(TownObjectRecord *object, ObjectPosition *position, LitMeshSprite *mesh_sprite) {
+void init_static_lit_mesh_14(TownObjectRecord *object, ObjectPosition *position, LitMeshSprite *mesh_sprite) {
     NODE_HEADER(object)->update_callback = update_static_object;
     init_lit_mesh_object(object, position, mesh_sprite);
     mesh_sprite->mesh_index = 14;

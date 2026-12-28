@@ -6,7 +6,7 @@
 #include "town/scene.h"
 
 
-/* Select one of two data pointers based on the query for 0xD83. */
+/* Returns one response while script flag Ftt_pad82 is set and another while it is clear. */
 void *select_data_for_pad82_flag(struct SceneObjectSet *unused_set, s32 entry_index, s32 code) {
     void *dispatch_result;
 

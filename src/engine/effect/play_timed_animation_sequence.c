@@ -5,8 +5,20 @@
 #include "engine/effect.h"
 #include "engine/graphics.h"
 #include "slus/data.h"
+#include "slus/jtbl_80052144.h"
 
-/* Plays timed entity animations, then flags the sequence and its entities for cleanup. */
+/* Trigger the cue sequence only while its callback owns this node. */
+void trigger_timed_animation_sequence(ObjectNodeHeader *node)
+{
+    if (node->update_callback == play_timed_animation_sequence) {
+        CdCueSequenceBody *sequence = NODE_BODY(node);
+
+        sequence->trigger = 1;
+    }
+}
+
+/* Once triggered, shows pairs of text lines on their cue ticks; 400 ticks after the last cue, marks its 16 line
+ * effects and itself for removal. */
 void play_timed_animation_sequence(CdCueSequenceBody *sequence)
 {
     s16 *state_ptr;
@@ -60,7 +72,7 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence)
 
     case 2:
         if (elapsed_ticks >= 0x190) {
-            sequence->owner->group = 0;
+            sequence->owner->cue_sequence_node = 0;
             sequence->owner->finished++;
             for (entity_index = 0; entity_index < 0x10; entity_index++) {
                 entity = sequence->children[entity_index];

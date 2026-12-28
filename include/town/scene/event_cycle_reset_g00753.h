@@ -1,4 +1,4 @@
-/* Reset the event buffer and advance the eight step counter. */
+/* Puts the event cycle back to its start (object sets, index and script flags) and steps its index modulo eight. */
 #ifndef TOWN_SCENE_EVENT_CYCLE_RESET_G00753_H
 #define TOWN_SCENE_EVENT_CYCLE_RESET_G00753_H
 
@@ -13,7 +13,6 @@ extern void func_80018548(s32);
 extern void func_800185C0(s32);
 extern s32 func_80018640(s32);
 
-/* Functions defined in this file. */
-void reset_buffer_and_event_flags(void);
+void reset_event_cycle_and_roll_sbs35_flags(void);
 
 #endif

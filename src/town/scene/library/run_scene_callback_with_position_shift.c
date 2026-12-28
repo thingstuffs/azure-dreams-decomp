@@ -7,7 +7,8 @@
 typedef void (*Callback)(s32);
 
 
-/* Invoke both town callbacks with 1 and shift the position by (+32, -16). */
+/* Puts the player's facing and position into the script variables, the position 0x20 more in X and 0x10 less in
+ * Y. */
 void run_scene_callback_with_position_shift(void)
 {
     town_scene_root->services->player_now_pos_get(1);

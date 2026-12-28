@@ -18,7 +18,7 @@
 #include "town/player/position.h"
 #include "shared/pad_state.h"
 
-/* Resolves actor movement, handles button 0x40, and starts an action with radial effects at a surface. */
+/* Moves the player in the air, steered by the pad; on landing or contact starts the next action, else adds gravity. */
 void update_actor_movement_with_radial_effects(TownPlayerRecord *object_id, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 update_threshold;
     GameWork *town_state;
@@ -26,21 +26,21 @@ void update_actor_movement_with_radial_effects(TownPlayerRecord *object_id, Obje
     town_state = &g_game_work;
     resolve_collision_axis_order(motion);
     store_input_angle(object_id);
-    accelerate_toward_input_keep_speed(motion);
+    accelerate_toward_input_with_speed_cap(motion);
     if (town_state->pressed_buttons & PAD_CROSS) {
-        init_sound_threshold_action(object_id, motion, sprite);
+        begin_airborne_player_action(object_id, motion, sprite);
     }
     update_threshold = query_capped_surface_height(motion, &position_query_scratch);
     if (motion->z.w.i >= update_threshold) {
         play_overlay_height_sound();
         set_height_and_slope_velocity((motion), update_threshold, &position_query_scratch);
         spawn_person_radial_effects(motion);
-        initialize_actor_movement_interaction_action(object_id, motion, sprite);
-    } else if (town_actor_control.collider.pending_flags[1] != 0) {
+        begin_town_player_carry(object_id, motion, sprite);
+    } else if (town_actor_control.collider.contact_counts[1] != 0) {
         play_overlay_height_sound();
         motion->velocity_z.v = 0;
         copy_z_to_collision_motion((motion));
-        initialize_actor_movement_interaction_action(object_id, motion, sprite);
+        begin_town_player_carry(object_id, motion, sprite);
     } else {
         add_vertical_gravity(motion);
     }

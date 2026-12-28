@@ -7,7 +7,8 @@
 
 #include "dungeon/actor/spend_actor_mp_api.h"
 
-/* Runs actor callbacks, updates entity state on success, and applies the global flag adjustment. */
+/* Moves Beldo to its tile; on arrival advances status timers and, unless a floor trap goes off, returns to its turn
+ * routine. Fast turns keep it at hover height. */
 void finish_beldo_tile_move(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     if (update_actor_movement_to_tile(entity, motion, sprite, actor) != 0) {

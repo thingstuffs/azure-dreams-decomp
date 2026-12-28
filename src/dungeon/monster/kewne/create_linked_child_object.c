@@ -9,7 +9,8 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/item.h"
 
-/* Creates and initializes a child object linked to its parent state. */
+/* Creates a sprite attached to Kewne that stays for 48 ticks and then fades, draws its ellipse texture, and keeps
+ * Kewne's facing. */
 void create_linked_child_object(ActorRecord *parent_state) {
     void *allocation_head_address;
     ObjectNodeHeader **allocation_head;
@@ -34,7 +35,7 @@ void create_linked_child_object(ActorRecord *parent_state) {
         visual->scale_y = ONE / 2;
         child_state = NODE_BODY(child);
         child_state->owner = parent_state;
-        child_state->owner_facing = parent_state->facing;
+        child_state->owner_facing = parent_state->creature.facing;
         child_state->ticks_left = 0x30;
         ellipse_rect.words[1] = pair_second;
         ellipse_rect.words[0] = pair_first;

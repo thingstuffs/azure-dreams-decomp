@@ -14,7 +14,7 @@ char *resolve_scene_entry_text(SceneObjectSet *set, s32 unused, s32 person_id)
     char *result;
     ScenePositionEntry *entries = gym_entry_response_entries;
 
-    result = apply_entry_position(entries, gym_required_entry_flags, set, person_id);
+    result = update_entry_flags_and_get_response(entries, gym_required_entry_flags, set, person_id);
     if (resolve_entry_flag(entries, set, person_id)) {
         switch (person_id) {
         case TOWN_PERSON_HUNTER_52:

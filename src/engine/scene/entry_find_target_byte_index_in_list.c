@@ -5,8 +5,8 @@
 #include "town/shop.h"
 
 /* Every familiar of the present hut is at home again. */
-void reset_town_record_slots(void) {
-    s32 table_index = find_target_index_in_list();
+void clear_town_monster_taken_from_hut_flags(void) {
+    s32 table_index = get_monster_hut_size_index();
     s32 entry_count = town_record_capacities[table_index];
     s32 entry_index;
 

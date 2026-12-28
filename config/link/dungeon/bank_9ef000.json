@@ -10,11 +10,12 @@
   "entries": [
     {
       "row": "dungeon/func_809CF054",
-      "tu": "src/dungeon/monster/dragon/create_mode_configured_actor.c",
-      "home": "dungeon/func_809CF054",
+      "tu": "src/dungeon/monster/dragon/spawn_mode_dependent_object.c",
+      "home": "dungeon/func_809C9054",
       "foff": "0x9EF054",
       "vma": "0x8016A854",
-      "size": 468
+      "size": 468,
+      "evidence": "placement: every monster is one program linked once for each slot; the words here equal those of the home or are moved by the distance of the slots"
     },
     {
       "row": "dungeon/func_809CF228",
@@ -124,15 +125,12 @@
     },
     {
       "row": "dungeon/func_809D0DBC",
-      "tu": "src/dungeon/actor/install_actor_action_handler.c",
-      "home": "dungeon/func_800CEE70",
+      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "home": "dungeon/func_80F88C30",
       "foff": "0x9F0DBC",
       "vma": "0x8016C5BC",
       "size": 100,
-      "bindings": {
-        "0x80172620": "0x80172620",
-        "0x80173C3C": "0x80173C3C"
-      }
+      "evidence": "placement: its instructions are those of dungeon/func_80F88C30 on the disc, and the addresses reached at each instruction give the bindings"
     },
     {
       "row": "dungeon/func_809D0E20",
@@ -182,11 +180,12 @@
     },
     {
       "row": "dungeon/func_809D1AC0",
-      "tu": "src/dungeon/actor/forward_actor_defeat_removal_second.c",
-      "home": "dungeon/func_809D1AC0",
+      "tu": "src/dungeon/actor/forward_actor_defeat_removal.c",
+      "home": "dungeon/func_8097DD68",
       "foff": "0x9F1AC0",
       "vma": "0x8016D2C0",
-      "size": 32
+      "size": 32,
+      "evidence": "placement: every monster is one program linked once for each slot; the words here equal those of the home or are moved by the distance of the slots"
     },
     {
       "row": "dungeon/func_809D1AE0",
@@ -294,15 +293,15 @@
     },
     {
       "row": "dungeon/func_809D2404",
-      "tu": "src/dungeon/actor/set_default_action_after_floor_trap.c",
-      "home": "dungeon/func_800CF1BC",
+      "tu": "src/dungeon/monster/univern/create_anchored_directional_object.c",
+      "home": "dungeon/func_80C18C24",
       "foff": "0x9F2404",
       "vma": "0x8016DC04",
       "size": 56,
       "bindings": {
-        "0x80172620": "0x80172620",
-        "0x80173C3C": "0x80173C3C"
-      }
+        "0x801713A8": "0x8016AE54"
+      },
+      "evidence": "placement: its instructions are those of dungeon/func_80C18C24 on the disc, and the addresses reached at each instruction give the bindings"
     },
     {
       "row": "dungeon/func_809D243C",

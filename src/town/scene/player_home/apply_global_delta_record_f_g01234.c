@@ -4,7 +4,7 @@
 
 /* Four ways to move the position record of the scene by the third step of the home. */
 void apply_global_delta_record_f(void) {
-    apply_signed_stat_deltas(&home_step_deltas[2]);
+    get_player_xy_plus_deltas(&home_step_deltas[2]);
 }
 
 /* The short step, through the second copy of the same routine. */

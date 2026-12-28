@@ -24,7 +24,6 @@
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/effect/sprite/rotating_entries.h"
 
-extern RECT D_8017086C;
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 
@@ -48,8 +47,8 @@ enum MandaraSpinPhase {
  * spends MP. */
 void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    RECT clip_rect = D_8017086C;
-    ScreenPoint16 center;
+    RECT clip_rect = mandara_texture_rect;
+    SignedPair16 center;
     ActorRecord *spawned_object;
     ActorRecord *rotating_object;
     ObjectPosition *particle_pos;
@@ -67,10 +66,10 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     switch (body->action_phase) {
     case MANDARA_SPIN_BEGIN:
         spawned_object = scan_actor_along_heading(actor, sprite->tile_x,
-            sprite->tile_y, actor->facing, 0x10);
-        actor->target = spawned_object;
+            sprite->tile_y, actor->creature.facing, 0x10);
+        actor->creature.target = spawned_object;
         direction_table = mandara_direction_frames;
-        SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, direction_table, actor->creature.facing);
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = MANDARA_SPIN_FINISH;
             return;
@@ -78,7 +77,7 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
         body->action_phase = MANDARA_SPIN_SPIN;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        if (actor->target == 0) {
+        if (actor->creature.target == 0) {
             return;
         }
 
@@ -90,11 +89,11 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         display_text_with_fullwidth_adjustment(start);
         play_sound_if_enabled(0x60A);
 
-        tile = NODE_HEADER(actor->target)->sprite;
-        actor->target_tile_x = tile->tile_x;
-        actor->target_tile_y = tile->tile_y;
-        center.vx = clip_rect.x + (clip_rect.w >> 1);
-        center.vy = clip_rect.y + (clip_rect.h >> 1);
+        tile = NODE_HEADER(actor->creature.target)->sprite;
+        actor->creature.target_tile_x = tile->tile_x;
+        actor->creature.target_tile_y = tile->tile_y;
+        center.x = clip_rect.x + (clip_rect.w >> 1);
+        center.y = clip_rect.y + (clip_rect.h >> 1);
         draw_transformed_sprite_with_clip_rect(body, &clip_rect, &center, 1, 0);
 
         effect_alloc = allocate_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
@@ -122,10 +121,10 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
 
     case MANDARA_SPIN_SPIN:
-        rotating_object = actor->target;
+        rotating_object = actor->creature.target;
         if ((rotating_object != 0) && (body->action_timer < 0x34)) {
-            rotating_object->facing =
-                (rotating_object->facing + ANGLE_STEP) & 0x3FFF;
+            rotating_object->creature.facing =
+                (rotating_object->creature.facing + ANGLE_STEP) & 0x3FFF;
             effect_alloc = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (effect_alloc != 0) {
                 s32 tile_x;
@@ -140,11 +139,11 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 effect_alloc->update_callback = retire_finished_sprite_effect;
 
                 random = rand();
-                tile_x = actor->target_tile_x;
+                tile_x = actor->creature.target_tile_x;
                 effect_alloc->position->x.w.i =
                     (tile_x << TILE_SHIFT) + (random % 64);
                 random = rand();
-                tile_y = actor->target_tile_y;
+                tile_y = actor->creature.target_tile_y;
                 effect_alloc->position->y.w.i =
                     (tile_y << TILE_SHIFT) + (random % 64);
                 particle_pos = effect_alloc->position;
@@ -178,19 +177,19 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        actor->target_tile_x = actor->target_tile_y = 0;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
         spend_actor_mp(actor, MP_POINTS(8));
         actor_to_reset = actor;
         body->action_callback.handler = update_mandara_behavior;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor_to_reset);
-        if (actor->pending_turn_updates == 0) {
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        if (actor->creature.pending_turn_updates == 0) {
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         } else {
             actor_update_node_cursor = NODE_HEADER(actor);
         }
 
-        spawned_object = actor->target;
+        spawned_object = actor->creature.target;
         if (spawned_object != 0) {
             try_apply_confusion_status(spawned_object, 0x28, 0x10);
         }

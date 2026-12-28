@@ -25,9 +25,8 @@ struct DroppedObjectMotionBody;
 #include "dungeon/item.h"
 
 /*
- * Routes type 0xD actions to linked-state processing and player actions to the pending item
- * handler. Other targets receive item messages and feeding or placement handling before the
- * pending action is cleared.
+ * Uses an identifying item: thrown it attacks, a monster eats it, and on a selected item it identifies it. 0 while
+ * deferred for the player.
  */
 s32 identify_selected_item(ActorRecord *entity, DungeonItemEntry *action_id, s16 action_type,
     struct DroppedObjectMotionBody *action_arg) {
@@ -39,7 +38,7 @@ s32 identify_selected_item(ActorRecord *entity, DungeonItemEntry *action_id, s16
         return resolve_item_attack(action_id, action_arg);
     }
 
-    if (entity == dungeon_actor_ring_anchor) {
+    if (entity == dungeon_player_actor) {
         ((PlayerRecord *)entity)->pending_item_action = action_id;
         begin_mode_selected_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
@@ -47,7 +46,7 @@ s32 identify_selected_item(ActorRecord *entity, DungeonItemEntry *action_id, s16
 
     if ((u32)entity < KSEG1_BASE) {
         display_actor_item_status_message(entity, action_id);
-        if (feed_actor_restore_mp(entity, entity_action_selectors[entity->species] & FEED_GAIN_MASK, action_id) == 0) {
+        if (feed_actor_restore_mp(entity, species_feed_gains[entity->creature.species] & FEED_GAIN_MASK, action_id) == 0) {
             place_actor_item(entity, action_id);
             return 1;
         }

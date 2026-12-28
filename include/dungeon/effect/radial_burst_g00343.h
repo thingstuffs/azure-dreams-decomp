@@ -12,23 +12,8 @@
 #include "sdk/rand.h"
 
 
-typedef struct DungeonEffect {
-    u8 pad0[2];
-    s16 x;
-    u8 pad4[2];
-    s16 y;
-    u8 pad8[2];
-    u16 z;
-    s32 velocity_x;
-    s32 velocity_y;
-    u8 pad14[2];
-    s16 field_16;
-    u16 flags;
-} DungeonEffect;
-
 #include "dungeon/effect/sprite/directional_entries.h"
 
-/* Functions defined in this file. */
 void spawn_randomized_radial_burst(ObjectPosition *origin);
 
 #endif

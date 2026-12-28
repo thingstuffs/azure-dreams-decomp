@@ -11,6 +11,6 @@
 #include "dungeon/monster/troll_frames.h"
 
 
-void advance_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor);
+void update_troll_recoil(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor);
 #include "dungeon/monster/troll.h"
 #endif

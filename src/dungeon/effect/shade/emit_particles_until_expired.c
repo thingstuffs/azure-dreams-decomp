@@ -17,7 +17,7 @@ struct ObjectNodeHeader;
 
 
 /* Emit particles around the parent position and retire the emitter when its lifetime expires. */
-void emit_particles_until_expired(TimedParticleEmitter *emitter, ObjectPosition *position, s32 init_param) {
+void emit_particles_then_expire(TimedParticleEmitter *emitter, ObjectPosition *position, s32 init_param) {
     s32 particle_index;
     ObjectNodeHeader *parent;
     ObjectPosition *particle_motion;
@@ -51,7 +51,7 @@ void emit_particles_until_expired(TimedParticleEmitter *emitter, ObjectPosition 
                     ((rand() & 0x7FFF) - 0x4000) << 7;
                 particle_motion->velocity_z.v =
                     ((rand() & 0x7FFF) - 0x4000) << 7;
-                particle_motion->z.w.i -= entity_height_offsets[emitter->source->species] >> 1;
+                particle_motion->z.w.i -= entity_height_offsets[emitter->source->creature.species] >> 1;
             }
         }
     }

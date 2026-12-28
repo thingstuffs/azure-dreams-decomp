@@ -13,7 +13,8 @@ typedef struct CallbackTables {
     CallbackTable hardware;
 } CallbackTables;
 
-/* Dispatches a nonzero selection through the callback table for the current state. */
+/* Polls the event set of the running card request and, when an event arrived, runs its callback and returns the
+ * result; else returns 0. */
 s32 card_devkit_dispatch_polled_event(void)
 {
     CallbackTables callbacks;

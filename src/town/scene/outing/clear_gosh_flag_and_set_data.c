@@ -8,8 +8,8 @@
 #include "town/scene/cherrl_outing_scene_data.h"
 
 
-/* Run operation 0xFE5 and attach the outing default script to the state object. */
-s32 clear_ghosh_flag_and_set_data(void) {
+/* Clear F_gosh0000 and make cherrl_outing_ghosh_default_script the scene's default script. */
+s32 clear_ghosh_flag_and_set_cherrl_outing_script(void) {
     TownResourceContext *root;
 
     clear_script_flag_bit(F_gosh0000);

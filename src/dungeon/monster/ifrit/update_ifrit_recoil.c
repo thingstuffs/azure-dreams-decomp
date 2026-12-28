@@ -18,21 +18,21 @@ void update_monster_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
 {
     s16 timer;
     s32 direction;
-    s32 tracked_addr;
+    ObjectNodeHeader *owner_node;
 
-    direction = FACING_DIRECTION(actor->movement_facing);
+    direction = FACING_DIRECTION(actor->creature.movement_facing);
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
-        apply_clamped_actor_value_delta(actor);
+        apply_actor_hp_delta(actor);
         motion->velocity_x.v =
             dir_step_x[direction] << 18;
         motion->velocity_y.v =
             dir_step_y[direction] << 18;
         body->action_phase++;
 
-        if (actor->hp == 0) {
+        if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, ifrit_defeat_direction_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, ifrit_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -40,7 +40,7 @@ void update_monster_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
-        if (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             timer = 8;
         } else {
             timer = -1;
@@ -63,9 +63,9 @@ void update_monster_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
         if (body->action_timer != 0) {
             return;
         }
-        if (actor->hp == 0) {
+        if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, ifrit_defeat_direction_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, ifrit_defeat_direction_frames);
             return;
         } else {
             body->action_timer = 8;
@@ -96,9 +96,9 @@ void update_monster_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
-        tracked_addr = (s32)g_dungeon_status.pending_display_owner;
-        if (tracked_addr == (s32)NODE_HEADER(actor)) {
-            g_dungeon_status.pending_display_owner = tracked_addr & ~DISPLAY_OWNER_BUSY;
+        owner_node = g_dungeon_status.pending_display_owner;
+        if (owner_node == NODE_HEADER(actor)) {
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
         body->action_callback.handler = dispatch_monster_actions_without_special;
         return;

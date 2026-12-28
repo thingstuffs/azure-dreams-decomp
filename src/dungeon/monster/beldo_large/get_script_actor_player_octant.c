@@ -7,7 +7,7 @@
 
 /* Return the direction from the reference position to the node position. */
 s32 get_script_actor_player_octant(void) {
-    ObjectPosition *node_pos = beldo_actor_nodes->position;
+    ObjectPosition *node_pos = beldo_actor_node->position;
     s16 ref_x = view_reference_entity.x.w.i;
     s16 node_x = node_pos->x.w.i;
 

@@ -10,7 +10,7 @@ struct SpriteBundle;
 extern s32 town_resource_request;
 
 /* The first entry receives the bundle slot the CD resource load returns. */
-extern struct SpriteBundle **loaded_town_resource_attributes[];
+extern struct SpriteBundle **loaded_town_sprite_bundle_slots[];
 extern CdReadCommand town_scene_resource_descriptor;
 
 void town_movie3_call(void);

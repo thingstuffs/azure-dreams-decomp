@@ -35,6 +35,15 @@
         "0x80175EB8": "0x80169EB8",
         "0x801710EC": "0x801650EC"
       }
+    },
+    {
+      "row": "dungeon/func_809AE5AC",
+      "tu": "src/dungeon/actor/forward_actor_defeat_removal.c",
+      "home": "dungeon/func_8097DD68",
+      "foff": "0x9CE5AC",
+      "vma": "0x80167DAC",
+      "size": 32,
+      "evidence": "placement: every monster is one program linked once for each slot; the words here equal those of the home or are moved by the distance of the slots"
     }
   ]
 }

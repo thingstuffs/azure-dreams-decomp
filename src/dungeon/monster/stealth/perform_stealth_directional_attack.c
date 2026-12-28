@@ -18,8 +18,8 @@
 #include "shared/audio_commands.h"
 
 /*
- * Starts Stealth's directional attack, resolves damage after two ticks, then recenters, spends MP,
- * and updates status.
+ * Runs Stealth's directional attack: the strike comes two ticks after the wind-up, or at once off screen. Then it
+ * recenters, spends MP and updates its status.
  */
 void perform_stealth_directional_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *animation,
     ActorRecord *actor) {
@@ -31,11 +31,11 @@ void perform_stealth_directional_attack(ActorRecord *body, ObjectPosition *motio
         if (animation->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_ATTACK_FINISH;
             animation->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, 1);
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        SELECT_VIEW_FRAMES(animation, stealth_attack_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(animation, stealth_attack_direction_frames, actor->creature.facing);
         body->action_timer = 0;
         body->action_phase++;
         return;
@@ -45,7 +45,7 @@ void perform_stealth_directional_attack(ActorRecord *body, ObjectPosition *motio
             return;
         }
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
-        resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
+        resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, 1);
         body->action_phase++;
         return;
     case ACTOR_ATTACK_FINISH:
@@ -57,8 +57,8 @@ void perform_stealth_directional_attack(ActorRecord *body, ObjectPosition *motio
         body->action_callback.handler = dispatch_monster_actions_with_special;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
-        if (actor->pending_turn_updates == 0) {
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        if (actor->creature.pending_turn_updates == 0) {
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
         }
         actor_update_node_cursor = NODE_HEADER(actor);

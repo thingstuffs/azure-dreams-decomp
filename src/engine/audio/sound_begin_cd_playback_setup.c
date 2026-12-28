@@ -4,7 +4,8 @@
 #include "slus.h"
 #include "engine/cd_commands.h"
 
-/* Enters mode 2, activates pending status fields, resets subsystems, and registers status callbacks. */
+/* Begins CD stream playback: fades the sequence down, mutes the CD input, marks the stream starting and queues the CD
+ * mode and filter. */
 void sound_begin_cd_playback_setup(void) {
     SoundPlaybackState *status;
     u8 pending_2c;

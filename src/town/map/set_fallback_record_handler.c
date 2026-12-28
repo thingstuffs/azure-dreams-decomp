@@ -6,16 +6,17 @@
 
 #include "town/player/effect.h"
 
-/* Set the record parameters and handler when the global handlers do not match. */
-void set_fallback_record_handler(MapSecondaryCallbackState *state) {
+/* Once the player leaves the close view actions, put the view offset targets back and hand over to
+ * choose_view_offset_for_player_state. */
+void restore_view_offset_after_player_action(MapSecondaryCallbackState *state) {
     ObjectNodeHeader *base = &scene_object_list_anchor;
     TownPlayerRecord *player = NODE_BODY(base);
 
-    if ((base->update_callback != update_effect_record_and_dispatch) ||
-        ((player->action_callback != update_actor_movement_and_actions) &&
+    if ((base->update_callback != update_player_on_bicycle) ||
+        ((player->action_callback != update_camera_steered_bicycle) &&
          (player->action_callback != update_object_view_transition))) {
-        state->current_y = 0x20;
-        state->current_z = 0x400;
-        state->select_title = select_title_object_handler;
+        state->target_y = 0x20;
+        state->target_z = 0x400;
+        state->update_view_target = choose_view_offset_for_player_state;
     }
 }

@@ -10,7 +10,7 @@
 
 
 /* Updates vertical animation and triggers an effect upon reaching the resting height. */
-void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_hikewne_egg_and_place_on_landing(LinkedObjectPositionBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
     DungeonItemEntry effect_args;
     s16 world_y;
     s16 world_x;
@@ -23,7 +23,7 @@ void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectP
 
     switch (motion->phase) {
     case 0:
-        frame = motion->elapsed_frames++;
+        frame = motion->bob_counter++;
         phase = (u32)frame << 0x10;
         phase >>= 4;
         motion->height_offset = (0 - rsin(phase / 80)) << 7;
@@ -32,19 +32,19 @@ void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectP
 
         return;
     case 1:
-        frame = motion->elapsed_frames++;
+        frame = motion->bob_counter++;
         phase = (u32)frame << 0x10;
         phase >>= 4;
         motion->height_offset = (0 - rsin(phase / 80)) << 7;
         height_offset = motion->height_offset - 0x200000;
         position->z.v = position->velocity_z.v + height_offset;
 
-        elapsed = motion->elapsed_frames++;
+        elapsed = motion->bob_counter++;
         if (elapsed < 0x14) {
             return;
         }
 
-        motion->elapsed_frames = 0; motion->phase++;
+        motion->bob_counter = 0; motion->phase++;
         return;
     case 2:
         position->z.v += WORLD_UNITS(2);

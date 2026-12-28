@@ -7,7 +7,8 @@
 
 s16 transition_runtime_slot_index = 0;
 
-/* Refreshes controller input and runs the current entry's handlers, starting a state transition if none signals completion. */
+/* Loads the current entry's images and files and runs its callbacks; then ends the scene if they ask for it, else
+ * fades in. */
 void load_scene_dispatch_resources(void)
 {
     struct SlotTransitionState *state;
@@ -20,7 +21,7 @@ void load_scene_dispatch_resources(void)
     upload_dispatch_entry_vram_rows(state->current_entry);
     load_dispatch_entry_files(state->current_entry);
     if (run_dispatch_entry_callbacks(state->current_entry)) {
-        scene_save_previous_mode_and_reset_callbacks();
+        save_previous_scene_and_load_next();
     } else {
         runtime_dispatch_state.status_flags &= ~SCENE_IS_LOADING;
         transition_runtime_slot_index = reserve_transition_slot(SCREEN_FADE_IN, 8);
@@ -33,12 +34,12 @@ void render_scene_until_slot_idle(void)
 {
     render_scene_frame_with_timing();
     if (runtime_transition_slots[transition_runtime_slot_index].type == SCREEN_FADE_FREE) {
-        set_scene_phase_callback(await_scene_confirmation);
+        set_scene_phase_callback(render_scene_until_fade_out_requested);
     }
 }
 
-/* Runs the state update, then allocates a slot and advances the callback if enabled, or invokes the fallback. */
-void await_scene_confirmation(void)
+/* Draws the scene until a transition is requested, then starts a fade out if the slot is free and waits for it. */
+void render_scene_until_fade_out_requested(void)
 {
     render_scene_frame_with_timing();
     if (runtime_dispatch_state.transition_requested != 0) {
@@ -47,16 +48,16 @@ void await_scene_confirmation(void)
         }
         set_scene_phase_callback(finish_scene_when_slot_idle);
     } else {
-        update_reset_button_hold();
+        reset_to_title_on_select_start_hold();
     }
 }
 
-/* Runs the state update, then marks the scene as loading and invokes scene_save_previous_mode_and_reset_callbacks when the current slot is inactive. */
+/* Runs the state update, then marks the scene as loading and invokes save_previous_scene_and_load_next when the current slot is inactive. */
 void finish_scene_when_slot_idle(void)
 {
     render_scene_frame_with_timing();
     if (runtime_transition_slots[transition_runtime_slot_index].type == SCREEN_FADE_FREE) {
         runtime_dispatch_state.status_flags |= SCENE_IS_LOADING;
-        scene_save_previous_mode_and_reset_callbacks();
+        save_previous_scene_and_load_next();
     }
 }

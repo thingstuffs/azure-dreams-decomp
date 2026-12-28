@@ -23,23 +23,23 @@ void initialize_familiar_cursor_shape(CachedFamiliarCursorShape *shape)
     *shape = cached_familiar_cursor_shape;
 }
 
-void set_familiar_previous_page(ItemMenuPart **parts, s32 show)
+void set_familiar_previous_page_indicator(ItemMenuPart **parts, s32 show)
 {
     ItemMenuPart *indicator = parts[19];
 
     if (show) {
-        indicator->handler = item_menu_primary_page_data;
+        indicator->handler = menu_left_marker_commands;
     } else {
         indicator->handler = 0;
     }
 }
 
-void set_familiar_next_page(ItemMenuPart **parts, s32 show)
+void set_familiar_next_page_indicator(ItemMenuPart **parts, s32 show)
 {
     ItemMenuPart *indicator = parts[20];
 
     if (show) {
-        indicator->handler = card_selection_display_data;
+        indicator->handler = menu_right_marker_commands;
     } else {
         indicator->handler = 0;
     }
@@ -57,8 +57,8 @@ void position_familiar_prompt_cursors(ItemMenuPart **parts, s32 index)
 
 void update_familiar_prompt_page(ItemMenuPart **parts, CachedFamiliarPrompt *prompt)
 {
-    set_familiar_previous_page(parts, prompt->current_page != 0);
-    set_familiar_next_page(parts, prompt->current_page < prompt->last_page);
+    set_familiar_previous_page_indicator(parts, prompt->current_page != 0);
+    set_familiar_next_page_indicator(parts, prompt->current_page < prompt->last_page);
     position_familiar_prompt_cursors(parts, prompt->selected_actor_index);
     populate_familiar_page_labels(parts, prompt);
     refresh_familiar_slot_markers(parts, prompt);
@@ -67,9 +67,9 @@ void update_familiar_prompt_page(ItemMenuPart **parts, CachedFamiliarPrompt *pro
 void update_familiar_prompt_description(CachedFamiliarPrompt *prompt)
 {
     if (prompt->actor_count != 0) {
-        submit_script_with_registered_context(monster_species_table[0][prompt->selected_actor->species].text_08);
+        submit_script_with_registered_context(monster_species_table[0][prompt->selected_actor->creature.species].description);
     } else {
-        build_object_registration_script(cached_familiar_empty_description);
+        show_message_and_wait_button(cached_familiar_empty_description);
     }
 }
 
@@ -81,15 +81,15 @@ void run_familiar_prompt_input(CachedFamiliarPrompt *prompt)
 void advance_familiar_prompt_opening(CachedFamiliarPrompt *prompt)
 {
     if (prompt->opening_step < 5) {
-        s32 entry = select_display_spacing_table_entry(prompt->opening_step, 5);
+        s32 entry = select_opening_icon_frame(prompt->opening_step, 5);
         s32 width;
 
-        prompt->parts[0]->handler = read_display_spacing_word(entry);
-        width = read_display_spacing_byte(entry);
+        prompt->parts[0]->handler = get_opening_icon_handler(entry);
+        width = get_opening_icon_height(entry);
         set_item_panel_height(prompt->packets, width == 16 ? 0 : width - 8);
         prompt->opening_step++;
     } else {
-        prompt->draw_chain = link_cached_action_parts(prompt->parts);
+        prompt->draw_chain = link_open_familiar_prompt_parts(prompt->parts);
         update_familiar_prompt_page(prompt->parts, prompt);
         update_familiar_prompt_description(prompt);
         NODE_HEADER(prompt)->update_callback = run_familiar_prompt_input;
@@ -126,9 +126,9 @@ void populate_familiar_page_labels(ItemMenuPart **parts, CachedFamiliarPrompt *p
         }
         row = index - first;
         parts[row + 4]->handler = lookup_item_category_mapped_value(ITEM_KIND_FAMILIAR,
-                                                                    prompt->actors[index]->species);
-        parts[row + 9]->handler = create_label_glyph_entries(prompt->actors[index]->name, 0);
-        parts[row + 14]->handler = prompt->actors[index]->hp == 0 ? prompt->packets->fainted_marker : 0;
+                                                                    prompt->actors[index]->creature.species);
+        parts[row + 9]->handler = create_label_glyph_entries(prompt->actors[index]->creature.name, 0);
+        parts[row + 14]->handler = prompt->actors[index]->creature.hp == 0 ? prompt->packets->fainted_marker : 0;
     }
     for (; index < first + 5; index++) {
         s32 row = index - first;
@@ -185,7 +185,7 @@ void populate_familiar_prompt_parts(CachedFamiliarPrompt *prompt, ItemMenuPart *
     if (prompt->actor_count != 0) {
         s32 index;
 
-        parts[2]->handler = cached_fixed_storage_cursor;
+        parts[2]->handler = cached_fixed_cursor;
         parts[3]->handler = &prompt->packets->cursor;
         position_familiar_prompt_cursors(parts, 0);
         for (index = 4; index < 9; index++) {

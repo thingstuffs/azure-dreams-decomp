@@ -1,17 +1,18 @@
 #ifndef DUNGEON_SYSTEM_H
 #define DUNGEON_SYSTEM_H
 
+struct SpriteFrameState;
 /* Prototypes of the functions defined in src/dungeon/system/. */
 #include "common.h"
-s32 check_action_available_without_nearby_actor(void);
-void clear_pending_action_event(void);
+s32 check_fast_turn_allowed(void);
+void restore_actor_script_when_unblocked(void);
 /* Body of the node create_expanding_screen_rectangle allocates and registers with
  * draw_expanding_screen_rectangle: the floor exit covers the screen with one quad whose right
  * edge moves to 320; configure_shared_fade_primitive sets its color, texture page and depth. */
 typedef struct ExpandingScreenRectangleBody {
     /* 0x00 */ s32 color; /* the quad's color word, stored whole before the packet's command byte is set */
     /* 0x04 */ s32 tpage; /* texture page value passed to SetDrawMode (blend mode bits) */
-    /* 0x08 */ u16 frames_left; /* frames until the right edge reaches 320 */
+    /* 0x08 */ u16 frames_left; /* counts the frames down; the right edge reaches 320 when it gets to 1 */
     /* 0x0A */ s16 right_x; /* the quad's right edge */
     /* 0x0C */ s16 order_index; /* ordering table index of the quad and its draw mode */
 } ExpandingScreenRectangleBody;
@@ -20,7 +21,7 @@ void * create_expanding_screen_rectangle(void);
  * the gray level to 255 over the remaining ticks and draw_fullscreen_grayscale_quad draws it. */
 typedef struct GrayscaleRampBody {
     /* 0x00 */ u8 pad_00[8];
-    /* 0x08 */ u16 ticks_left; /* ticks until the level reaches 255 */
+    /* 0x08 */ u16 ticks_left; /* counts the ticks down; the level reaches 255 when it gets to 1, and at 0 the scene is marked covered, unless the map backdrop is off */
     /* 0x0A */ s16 intensity; /* gray level of the full-screen quad (all three color channels) */
     /* 0x0C */ s16 order_index; /* ordering table index above GPU_ORDER_DEPTH_BASE, from the creator's argument */
 } GrayscaleRampBody;
@@ -30,7 +31,7 @@ void display_trap_did_not_work_message(void);
 struct ActorRecord;
 struct DungeonItemEntry;
 struct ObjectNodeHeader;
-void display_item_status_message(struct ActorRecord *entity, struct DungeonItemEntry *item, s32 message_kind);
+void show_item_feeding_or_hit_message(struct ActorRecord *entity, struct DungeonItemEntry *item, s32 message_kind);
 void display_actor_item_status_message(struct ActorRecord *actor, struct DungeonItemEntry *item);
 s16 increment_bounded_counter(void);
 void restore_dungeon_random_seed(s32 saved_seed);
@@ -52,16 +53,16 @@ s32 check_four_vector_half_turn_gaps(s16 x_a, s16 y_a, s16 x_b, s16 y_b, s16 x_c
 /* Functions and data declared for other files. */
 s32 display_text_with_fullwidth_adjustment(s8 *text);
 
-s32 find_and_clear_empty_item_slot(void);
+s32 find_free_item_slot_and_end_list(void);
 s32 find_last_zero_entry_run_start(void);
 
 void *allocate_item_without_data_override(struct ObjectNodeHeader *owner, s32 context, s32 mode, struct DungeonItemEntry *item);
-void *allocate_item_object(struct ObjectNodeHeader *owner, s32 callback_context, s32 view_mode, struct DungeonItemEntry *item, char *item_text);
-s32 check_action_boundary_and_set_flag(void);
+void *create_item_view_with_panels(struct ObjectNodeHeader *owner, s32 callback_context, s32 view_mode, struct DungeonItemEntry *item, char *item_text);
+s32 set_music_hold_for_floor_change(void);
 void *create_item_view(struct ObjectNodeHeader *owner, s32 related_context, s32 mode, struct DungeonItemEntry *item, char *item_text);
 s32 find_table_value_index(struct DungeonItemEntry *target_entry);
 s16 player_has_item(s32 item_kind, s32 item_id);
-s32 release_entity_slot_and_update_flags(struct DungeonItemEntry *handle, s32 extra_cleanup);
+s32 release_familiar_and_clear_item(struct DungeonItemEntry *handle, s32 extra_cleanup);
 void load_indexed_item_module(s32 entry_index);
 
 #include "shared/entity.h"
@@ -72,7 +73,7 @@ void call_indexed_handler_and_clear(struct ItemViewBody *view);
 extern void (*indexed_record_clear_callbacks[])(struct ObjectNodeHeader *child); /* per child index: notified before the parent callback is cleared */
 extern s32 (*release_entity_mode_callbacks[])(struct ObjectNodeHeader *owner, s32 callback_context); /* per view mode: nonzero lets the entity be flagged for removal */
 s16 count_floor_items_at_tile(s16 first_key, s16 second_key);
-s16 find_slot_by_item_group(struct ActorRecord *actor, s16 ability_id);
+s16 find_ability_slot_by_group(struct ActorRecord *actor, s16 ability_id);
 s32 get_random_scaled_value(s16 input_value);
 
 char *select_status_text(struct ActorRecord *actor);
@@ -86,7 +87,7 @@ extern u8 dungeon_trap_did_not_work_message[];
 void clear_fixed_item_mark_flag(void);
 
 struct TimedStatusObjectBody;
-/* These name single elements of the table above. The individual status handlers use these separate names. */
+/* Elements of actor_status_label_table under names of their own, which the individual status handlers use. */
 extern char *sleep_status_label;
 extern char *confusion_status_label[];
 extern char *blind_status_label;
@@ -101,8 +102,8 @@ s16 count_carried_items(s32 item_kind, s32 item_id);
 
 void save_or_restore_random_seed(s32 save_seed);
 
-s32 draw_expanding_screen_rectangle(ExpandingScreenRectangleBody *body);
-s32 draw_fullscreen_grayscale_quad(GrayscaleRampBody *ramp);
+s32 draw_expanding_screen_rectangle(ExpandingScreenRectangleBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+s32 draw_fullscreen_grayscale_quad(GrayscaleRampBody *ramp, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void restore_actor_blind_flag(void);
 void spawn_initial_floor_monsters(void);
 

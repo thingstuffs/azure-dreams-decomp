@@ -14,8 +14,8 @@
 
 /* Initialize the object's resources, animation state, and callback table. */
 void initialize_person_resources(TownObjectRecord *object, ObjectPosition *transform, SpriteFrameState *anim_state) {
-    init_scene_node_mode_2(&object->collider.head, transform, &town_object_resource_table);
+    init_scene_node_mode_2(&object->collider.head, transform, &town_object_collision_bounds);
     initialize_optional_object_state(object, transform, anim_state, person_resource_state_handlers);
-    initialize_object_entries(object, anim_state, person_resource_heading_entries);
+    set_direction_animations(object, anim_state, person_resource_heading_entries);
     NODE_HEADER(object)->update_callback = update_person_object;
 }

@@ -83,8 +83,8 @@ void initialize_settings_screen(void) {
         register_node(screen_object, build_settings_sprite_tiles);
         settings = NODE_BODY(screen_object);
         screen_object->position->y.w.i = 0xF0;
-        settings->fade.param = 0x20;
-        settings->shade = GAME_STATE->options.draw_mode >> 5;
+        settings->fade.duration = 0x20;
+        settings->blend_mode = GAME_STATE->options.draw_mode >> 5;
         index = 2;
         settings->color_channels[0] = GAME_STATE->options.option_color & 0xFF;
         settings->color_channels[1] = (GAME_STATE->options.option_color >> 8) & 0xFF;
@@ -111,11 +111,11 @@ void initialize_settings_screen(void) {
     heading_y = 0x44;
     frame.position.x.w.i = heading_x;
     frame.position.y.w.i = heading_y;
-    create_settings_sprite_object(&frame.position, set_value_output_position, card_selection_display_data, settings);
+    create_settings_sprite_object(&frame.position, set_value_output_position, menu_right_marker_commands, settings);
     frame.label.y = 0xD0;
-    frame.label.style = 1;
+    frame.label.blend_mode = 1;
     frame.label.flags = 0;
-    frame.label.font = 0x7C80;
+    frame.label.clut = 0x7C80;
     frame.label.color = COLOR_NEUTRAL;
     frame.label.owner = settings;
     frame.label.state = 0;
@@ -140,7 +140,7 @@ void initialize_settings_screen(void) {
     frame.label.y -= 6;
     for (item_index = 0; item_index < 2; item_index++) {
         frame.label.selector = 0;
-        frame.label.active = item_index;
+        frame.label.choice_index = item_index;
         frame.label.x = item_index * 0x40 + 0xBE;
         choice_text = (&settings_top_choice_label_pointers)[item_index];
         frame.label.text = choice_text;

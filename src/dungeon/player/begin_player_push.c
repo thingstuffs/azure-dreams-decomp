@@ -36,25 +36,25 @@ void begin_player_push(PlayerRecord *player, ObjectPosition *position, SpriteFra
     player->actor.action_callback.handler = 0;
 
     if (move_state != STEP_BLOCKED) {
-        direction_index = FACING_DIRECTION(actor->facing);
+        direction_index = FACING_DIRECTION(actor->creature.facing);
         x_step = &dir_step_x[direction_index];
         next_x = sprite->tile_x + (u16)*x_step;
         y_step = &dir_step_y[direction_index];
         next_y = sprite->tile_y + (u16)*y_step;
         target = find_eligible_actor_at_tile_and_height(actor, next_x & 0xFFFF, next_y & 0xFFFF,
-                               actor->ground_height);
+                               actor->creature.ground_height);
         if (target != 0) {
             if (can_push_adjacent_actor(actor, target, next_x, next_y,
-                               actor->ground_height) != 0) {
+                               actor->creature.ground_height) != 0) {
                 player->carried_or_pushed_object = target;
                 update_map_cell_flags_with_item_limit(sprite->tile_x,
                               sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
                 sprite->tile_x += *x_step;
                 sprite->tile_y += *y_step;
-                cycle_map_cell_flags(sprite->tile_x,
+                set_tile_flags_or_count_occupant(sprite->tile_x,
                               sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
 
-                actor->flags1C |= ACTOR_REFRESH_GROUND;
+                actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
                 g_dungeon_status.movement_frames_left = 0x20;
                 g_dungeon_status.flags |= TURN_PLAYER_STEP;
                 player->actor.action_phase = PLAYER_PUSH_LEAN;
@@ -71,6 +71,6 @@ void begin_player_push(PlayerRecord *player, ObjectPosition *position, SpriteFra
     set_sprite_animation_frame(
         sprite,
         frames
-            [VIEW_DIRECTION(actor->facing)],
+            [VIEW_DIRECTION(actor->creature.facing)],
         0, 1);
 }

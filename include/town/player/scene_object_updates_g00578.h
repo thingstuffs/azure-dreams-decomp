@@ -38,8 +38,7 @@ extern SpritePartCommand *bicycle_flagged_entry_lists[];
 extern void **bicycle_update_entries;
 extern void **bicycle_start_entries[1];
 
-/* Functions defined in this file. */
-void initialize_enabled_scene_object(void);
+void create_owned_bicycle(void);
 void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite);
 void start_bicycle_at_view_reference(TownObjectRecord *object, TownObjectRecord *state, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_bicycle_position_and_heading(TownObjectRecord *object, TownObjectRecord *update_context, ObjectPosition *position, SpriteFrameState *sprite);

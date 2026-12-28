@@ -6,6 +6,8 @@
 #include "town/shop/item_lookup.h"
 #include "town/person/position.h"
 #include "town/map/building_grid_g00638.h"
+#include "engine/node/registration.h"
+#include "engine/node/allocation.h"
 
 
 struct SpriteFrameState;
@@ -29,7 +31,7 @@ struct SpriteFrameState;
 
 typedef struct TownScriptBuffer {
     TownResourceContext *state;
-    u8 payload[1];
+    u8 script_text[1];
 } TownScriptBuffer;
 
 
@@ -46,25 +48,25 @@ typedef struct TownWindowRectangle {
 /* The loaded town scene image: its first word receives the root pointer, its script text follows. */
 #define LOADED_SCENE_IMAGE ((TownScriptBuffer *)LOADED_IMAGE_BASE)
 
-void update_entry_builder(void);
-void update_script_entry_lists(void);
-void build_entry_list_and_process_items(void);
-s32 spawn_town_entry_object(s32 callback_id, s32 angle_index, s32 state_94, u8 state_95, u8 state_96, u8 height_mode, s32 state_48, s16 coord_x, s16 coord_z, TownSpawnEntry *entry);
+void update_town_spawns_and_camera(void);
+void reset_town_spawn_lists(void);
+void spawn_town_objects_in_view_rectangles(void);
+s32 spawn_town_entry_object(TownSpawnCallback callback, s32 angle_index, s32 state_94, u8 state_95, u8 state_96, u8 height_mode, s32 state_48, s16 coord_x, s16 coord_z, TownSpawnEntry *entry);
 void initialize_town_resource_context(TownRectangle **entries);
 void clear_script_entry_statuses(TownRectangle **entries);
-void clear_record_status_bytes(TownSpawnEntry *records);
+void clear_spawn_entry_active_flags(TownSpawnEntry *records);
 void compute_four_point_coordinate_bounds(u16 *points, SignedPair16 *max_point, SignedPair16 *min_point);
 void collect_overlapping_rectangles(SignedPair16 *query_max, SignedPair16 *query_min, TownRectangle **entries, TownRectangle **matches);
 void rectangle_to_four_corners(TownWindowRectangle *rectangle, SignedPair16 *vertices);
-void process_eligible_entries(TownSpawnEntry *entries, const u16 *bounds, s32 origin_x, s32 origin_y);
+void spawn_eligible_town_objects(TownSpawnEntry *entries, const u16 *bounds, s32 origin_x, s32 origin_y);
 void retire_or_run_record_callback(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void invoke_entity_callback_and_follow_up(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite);
-void dispatch_object_or_switch_alternate_state(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
+void update_item_or_suspend_offscreen_collider(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void install_state_dispatch_callback(TownObjectRecord *object, ObjectPosition *position);
-s32 store_target_record_script_state(void);
+s32 store_target_item_amount_subtype_word_and_name(void);
 s32 open_monster_status_window(void);
 s32 close_monster_status_window(void);
-s32 create_selected_record_view(void);
+s32 open_target_monster_item_view(void);
 s32 get_current_high_bit_flag(void);
 s32 kewn_namewin_open(void);
 s32 kewn_namewin_close_check(void);
@@ -74,10 +76,8 @@ void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *po
 void update_object_pulse_brightness(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 void init_pulsing_item_entity(TownObjectRecord *entity, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-#include "engine/node/registration.h"
 #include "town/map.h"
 #include "engine/object.h"
-extern ObjectNodeHeader *allocate_list_node(s32 size, ObjectNodeHeader **list_head);
 
 #include "town/player/state.h"
 struct MovingCollider;
@@ -98,7 +98,7 @@ extern TownObjectCallback town_object_callbacks[172];
 extern TownBuildingRecord *town_scene_bucket_banks[2];
 extern TownServiceTable town_scene_service_callbacks;
 extern TownResourceLinks town_resource_links;
-extern void *window_sprites[];
+extern void *town_familiar_sprite_entries[];
 extern s16 shared_animation_sprite_table_index;
 struct CollisionBounds;
 extern struct CollisionBounds item_object_bounds;
@@ -113,11 +113,11 @@ extern void *monster_status_window;
 extern ObjectNodeHeader *active_item_view;
 extern ObjectNodeHeader *storage_window_handle;
 
-void func_800C65C8(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void init_fur_sweeping_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 void init_vivian_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 void select_object_state_by_mode_2(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 
-void func_800C60DC(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void init_cherrl_with_chappie_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 void init_cherrl_nurse_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 void init_selfi_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 void init_child_koh_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);

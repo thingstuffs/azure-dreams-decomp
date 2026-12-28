@@ -5,7 +5,7 @@
 #include "dungeon/effect/orbit_burst_spell.h"
 
 /* Draw two concentric effect layers with phase-scaled height and radii. */
-s32 draw_concentric_effect_layers(OrbitBurstSpell *spell, s32 position, s32 render_param) {
+s32 draw_concentric_effect_layers(OrbitBurstSpell *spell, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 inner_radius;
     s32 outer_radius;
     s16 height;
@@ -18,9 +18,9 @@ s32 draw_concentric_effect_layers(OrbitBurstSpell *spell, s32 position, s32 rend
     height = ((rsin(spell->timer << 6) >> 4) * 0x140) >> 8;
     inner_radius = (rsin(spell->timer << 6) * 2) >> 8;
     outer_radius = ((rsin(spell->timer << 6) >> 4) * 0x18) >> 8;
-    draw_shaded_textured_cylinder(spell, position, render_param, spell->age << 5, height,
+    draw_shaded_textured_cylinder(spell, position, sprite, spell->age << 5, height,
                   inner_radius, 3, 0x40);
-    draw_shaded_textured_cylinder(spell, position, render_param, (-( spell->age << 0x16)) >> 0x10,
+    draw_shaded_textured_cylinder(spell, position, sprite, (-( spell->age << 0x16)) >> 0x10,
                   height, outer_radius, 1, outer_brightness & 0xFF);
     return 0;
 }

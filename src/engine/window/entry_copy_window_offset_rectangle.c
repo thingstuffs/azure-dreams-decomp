@@ -20,7 +20,7 @@ void select_menu_initializer_from_message_handler(WindowOverlayBody *overlay) {
     } else if (source_handler == &advance_message_on_ready_flag) {
         overlay->handler = &init_menu_choice_wide;
     } else if (source_handler == &noop_runtime_record_idle) {
-        overlay->handler = &mark_menu_slot_used;
+        overlay->handler = &signal_window_close_to_parent;
     }
     copy_window_offset_rectangle(&overlay->head.draw.textured, overlay->message);
     overlay->message->active = 1;

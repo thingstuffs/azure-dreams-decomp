@@ -33,11 +33,11 @@ void render_object_scene_frame(void)
         next_buffer++;
     }
     g_game_work.draw_buffer = next_buffer;
-    ClearOTagR(next_buffer->orderTag, 0x218);
+    ClearOTagR(next_buffer->orderTag, GPU_ORDER_COUNT);
     frame = g_game_work.draw_buffer;
     frame->packetCursor = frame->packets;
     tick_screen_fade_slots();
-    update_active_nodes();
+    update_nodes_and_render_frame();
     flush_sprite_resource_slots();
     DrawSync(0);
     if (!scene_skip_vsync) {

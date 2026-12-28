@@ -22,5 +22,5 @@ void refresh_catalog_secondary_detail(CatalogDisplay *town_obj)
     }
 
     catalog_display_node_slots[22]->position->x =
-        (((5 - catalog_glyphs[town_obj->previous_entry].detail_value) * 6) + 0xD2);
+        (((5 - catalog_glyphs[town_obj->previous_entry].detail_x_steps) * 6) + 0xD2);
 }

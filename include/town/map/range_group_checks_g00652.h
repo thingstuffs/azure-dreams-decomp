@@ -8,7 +8,6 @@ extern s16 *default_terrain_height_range_groups[];
 extern s16 *town_map_13_height_range_groups[];
 extern s16 *town_map_42_height_range_groups[];
 
-/* Functions defined in this file. */
 #include "town/map.h"
 
 #endif

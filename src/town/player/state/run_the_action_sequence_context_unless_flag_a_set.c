@@ -8,8 +8,8 @@
 #include "town/shop.h"
 
 /*
- * Returns zero while F_minigame_tyu is set; otherwise plays sound 0x514, clears the two action
- * globals, and returns the created item-menu object, linked at list_head.
+ * Returns zero while F_minigame_tyu is set; else plays the accept sound, clears the action globals and returns a new
+ * item menu.
  */
 ObjectNodeHeader *create_item_menu_unless_minigame(ObjectNodeHeader **list_head) {
     if (test_resident_bitmap_bit(F_minigame_tyu) != 0) {

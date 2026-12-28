@@ -20,7 +20,6 @@ struct Elem;
 
 #include "town/data.h"
 
-/* Functions defined in this file. */
 ObjectNodeHeader *create_randomized_offset_effect(ReverseMotionSource *source, u32 angle);
 
 #endif

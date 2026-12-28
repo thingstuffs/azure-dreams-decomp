@@ -18,7 +18,8 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Advance actor states, select directional animations, and process entity actions. */
+/* Lets Hikewne rest without MP: its turns go by until MP comes back, then it hovers again and returns to its
+ * behavior. */
 void wait_for_hovering_monster_mp(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *entity) {
 
     switch (actor->action_phase) {
@@ -31,8 +32,8 @@ void wait_for_hovering_monster_mp(ActorRecord *actor, ObjectPosition *position, 
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        direction_anims = hikewne_frame_set_2;
-        SELECT_VIEW_FRAMES(animation, direction_anims, entity->facing);
+        direction_anims = hikewne_sleep_direction_frames;
+        SELECT_VIEW_FRAMES(animation, direction_anims, entity->creature.facing);
         actor->action_phase++;
         return;
     }
@@ -40,10 +41,10 @@ void wait_for_hovering_monster_mp(ActorRecord *actor, ObjectPosition *position, 
     {
         u32 entity_flags;
 
-        if (entity->mp != 0) {
+        if (entity->creature.mp != 0) {
 
-            SELECT_VIEW_FRAMES(animation, hikewne_frame_set_3, entity->facing);
-            entity->flags1C |= ACTOR_HOVERING;
+            SELECT_VIEW_FRAMES(animation, hikewne_wake_direction_frames, entity->creature.facing);
+            entity->creature.state_flags |= ACTOR_HOVERING;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
             actor->action_phase++;
             return;
@@ -53,8 +54,8 @@ void wait_for_hovering_monster_mp(ActorRecord *actor, ObjectPosition *position, 
             return;
         }
 
-        if (entity->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor, position, animation, 0) != 0) {
+        if (entity->creature.hp_delta != 0) {
+            if (apply_healing_or_begin_recoil(actor, position, animation, 0) != 0) {
                 return;
             }
         }
@@ -63,7 +64,7 @@ void wait_for_hovering_monster_mp(ActorRecord *actor, ObjectPosition *position, 
             return;
         }
 
-        entity_flags = entity->flags1C;
+        entity_flags = entity->creature.state_flags;
         if (entity_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, position, animation, entity);
             return;
@@ -73,34 +74,34 @@ void wait_for_hovering_monster_mp(ActorRecord *actor, ObjectPosition *position, 
             u16 stored_value;
             u16 pending_decrement;
 
-            begin_actor_move_to_target_facing(actor, position, animation, entity);
+            begin_carried_actor_state(actor, position, animation, entity);
             stored_value = actor->height_offset.parts.high;
             pending_decrement = actor->action_work.parts.high;
             actor->action_work.parts.high = 0;
             actor->action_count = 0;
             actor->height_offset.parts.high = stored_value - pending_decrement;
-            update_directional_sprite_state_and_signals(actor, position, animation, entity);
+            update_hikewne_parent_motion(actor, position, animation, entity);
             return;
         }
 
-        if (entity->pending_turn_updates == 0) {
+        if (entity->creature.pending_turn_updates == 0) {
             return;
         }
         if (has_pending_actor_or_turn_action(entity) != 0) {
-            if (check_entity_relation(entity,
-                    NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+            if (move_actor_after_in_turn_order(entity,
+                    NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
 
         update_actor_status_and_mp(entity);
         on_actor_status_updated(entity);
-        if (entity->mp == 0) {
+        if (entity->creature.mp == 0) {
             return;
         }
 
-        SELECT_VIEW_FRAMES(animation, hikewne_frame_set_3, entity->facing);
-        entity->flags1C |= ACTOR_HOVERING;
+        SELECT_VIEW_FRAMES(animation, hikewne_wake_direction_frames, entity->creature.facing);
+        entity->creature.state_flags |= ACTOR_HOVERING;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         actor->action_phase++;
     }
@@ -109,7 +110,7 @@ void wait_for_hovering_monster_mp(ActorRecord *actor, ObjectPosition *position, 
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            entity->flags1C &= ~ACTOR_MP_EMPTY;
+            entity->creature.state_flags &= ~ACTOR_MP_EMPTY;
             actor->action_callback.handler = update_hikewne_actor_behavior;
         }
 

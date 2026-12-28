@@ -25,11 +25,11 @@ void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect)
         NODE_MARK_REMOVE(effect);
         return;
     }
-    StoreImage(&effect->source_rect, palette.colors);
+    StoreImage(&effect->source_rect, (u32 *)palette.colors);
     palette.rect.x = 0x340;
     palette.rect.w = 0x80;
     palette.rect.h = 2;
-    if (effect->mode == 0) {
+    if (effect->reverse_blend == 0) {
         palette.rect.y = 0x100;
         blend_frame = effect->frame;
     } else {
@@ -52,6 +52,6 @@ void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect)
             palette.colors[row * 16 + column] += palette.red[0] + ((palette.blue[0] << 10) + (palette.green[0] << 5));
         }
     }
-    LoadImage(&palette.rect, palette.colors);
+    LoadImage(&palette.rect, (u32 *)palette.colors);
     DrawSync(0);
 }

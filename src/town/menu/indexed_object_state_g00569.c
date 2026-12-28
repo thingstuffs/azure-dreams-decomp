@@ -22,7 +22,8 @@ void spawn_randomized_motion_burst(ObjectPosition *origin) {
     }
 }
 
-/* Creates an object with copied input data, preset references, and an initial value. */
+/* Creates an object at the origin that will set up scattered motion for the given variant; returns it, or 0 if none
+ * could be allocated. */
 void *create_scattered_motion_object(ObjectPosition *origin, s32 initial_value)
 {
     ObjectNodeHeader *object;
@@ -37,9 +38,9 @@ void *create_scattered_motion_object(ObjectPosition *origin, s32 initial_value)
     object_data->x.v = origin->x.v;
     object_data->y.v = origin->y.v;
     object_data->z.v = origin->z.v;
-    object->update_callback = dispatch_menu_state_callback;
+    object->update_callback = invoke_motion_burst_callback;
     body = NODE_BODY(object);
-    body->callback = initialize_randomized_motion_vector;
+    body->callback = initialize_scattered_effect_sprite;
     body->variant = initial_value;
     return object;
 }

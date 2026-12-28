@@ -159,7 +159,7 @@ def not_yet_c(root):
         excluded = [ext(r) for r in residue if r["container"] == c]
         text, drow, alignment = cv.overlay_c_ranges(rows_, c, native)
         C = subtract(text, excluded)
-        data = merge(cats["data_excluded"] + drow + alignment + excluded)
+        data = merge(cats["data_excluded"] + cats["sdk_data"] + drow + alignment + excluded)
         cop = subtract([ext(r) for r in proven if r["container"] == c], C + data)
         ss, dseg = [], []
         for key in [c] + (["dungeon_engine"] if c == "dungeon" else []):
@@ -357,7 +357,7 @@ def _recipe_tracker(rs):
            "The game is one `2.7.2-cdk -G0 -O2` build plus a town -O1 debug family and stock Sony/devkit/minigame objects. "
            "A row is listed when its recipe differs from the one its module's pin-free rows use. Module recipe = "
            "ledger/module_recipe_census.jsonl `best_recipe`; per row see src/<container>/INDEX.md.\n",
-           (f"**{tot} rows** differ from their module's recipe." if tot else "**Compilers are aligned: 0 rows differ from their module's recipe.**")
+           (f"**{tot} rows** differ from their module's recipe." if tot else "**No row differs from its module's recipe without a recorded reason.**")
            + f" {len(rev)} rows sit at a registered recipe backed by per-row compiler evidence; {len(unconf)} attributions are unconfirmed; "
            f"{len(sdk)} are Sony SDK library objects (not the game build); {len(tied)} rows sit at a recipe the module census cannot separate from the best one.\n"]
     body = ["| class | rows | slus / ovmovie / dungeon / town / main |", "|---|---:|---|"]
@@ -399,7 +399,7 @@ def at_a_glance(denom, containers, slus_groups, ov_groups, cov, pins_now, pins_n
            "| | |", "|---|---|",
            f"| **Matched** | {denom['rows']:,} functions and data rows, {denom['bytes']:,} bytes, in {len(containers)} containers "
            f"({container_legend(containers)}) |",
-           f"| **Compared with retail** | every row: `make check` compares each one inside its image and stops when a row lies outside "
+           f"| **Compared with retail** | every row: `make check` compares the whole images and stops when an overlay row lies outside "
            f"the images. {denom['exact']:,} rows also have a first score of their own; {denom['unverified']:,} were registered later without one |"]
     if cov:
         out.append(f"| **Code that is C** | {cov['c_pct']:.1f}% as C; {cov['copy_pct']:.1f}% counting byte-identical copies of C functions proven elsewhere "
@@ -466,7 +466,7 @@ def main():
     sec = collections.OrderedDict((k, []) for k in SECTIONS)
     out = sec["head"]
     out.append(f"# azure-dreams-decomp status\n\n**Azure Dreams (PlayStation, NTSC-U `SLUS-006.14`) rebuilt as readable C that compiles to the retail game's exact bytes.** "
-               f"This page is generated from the ledger by `tools/status.py`; every figure is computed, none is typed in.\n\n"
+               f"This page is generated from the ledger by `tools/status.py`; the counts are computed, none is typed in.\n\n"
                f"Generated {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}. Baseline: first-pass text frozen {str(pin['extracted_at'])[:10]}.\n")
     out = sec["progress"]
     out.append("## Progress by container\n\n| container | rows | bytes | first score exact | their bytes | registered later |\n|---|---:|---:|---:|---:|---:|")
@@ -481,11 +481,11 @@ def main():
         if c == "ALL":
             denom = dict(rows=len(sel), bytes=sum(r['size'] for r in sel), exact=len(ex), exact_bytes=sum(r['size'] for r in ex), unverified=len(nb))
     out.append("\nThe last three columns come from `ledger/baseline.jsonl`, the score a row got by itself when it was first registered. "
-               "A row registered later has none; that says nothing about its bytes. `make check` compares every registered row inside its image.\n")
+               "A row registered later has none; that says nothing about its bytes. `make check` compares the whole images that hold the rows.\n")
     out.append(placement_unproven_status(rs))
     bad = [r for r in rs if r["stock"] and r["id"] in base and base[r["id"]].get("exact") is False]
     parked = (", ".join(sorted(PARKED_CONTAINERS)) + " parked (listed, excluded from ALL).") if PARKED_CONTAINERS else "No container is parked (ovmovie unparked 2026-10-14)."
-    sec["proof"].append(f"{parked} Ordinary SLUS rows use pinned-TU object verification; grouped module candidates use the full SLUS image gate, including sibling functions and owned data. Historical raw baselines stay per row. Overlay rows use retail-slice comparison through the per-row scorer, with complete make image proof as the landing check. Non-stock rows (bridge cells, per-row assembler dials, platform asm) would be excluded; there are {nonstock} at the pin.\n")
+    sec["proof"].append(f"{parked} Ordinary SLUS rows use pinned-TU object verification; grouped module candidates use the full SLUS image gate, including sibling functions and owned data. Historical raw baselines stay per row. Overlay rows use retail-slice comparison through the per-row scorer, with complete make image proof as the landing check. Non-stock rows (bridge cells, per-row assembler dials, platform asm) would be excluded; there are {nonstock} today.\n")
     out.append(f"\nBaseline NOT exact: {len(bad)} rows" + (": " + ", ".join(r["id"] for r in bad[:20]) if bad else "") + "\n")
     out = sec["modules"]
     slus_groups, ov_groups = {}, {}
@@ -628,7 +628,7 @@ def main():
     now = collections.Counter()
     for c in live.values():
         now.update(c["pins_by"])
-    out.append("## Code shape: what is left to clean in the C\n\nDefects still present in the current tree (files = source files, bytes = image bytes of the functions in them; "
+    out.append("## Code shape: what is left to clean in the C\n\nDefects still present in the current tree (files = source texts, one for each row that has a text of its own, even when rows share a file, bytes = image bytes of these rows and of their placed copies; "
                "the last row is the positive one). The comparison with the frozen first-pass text is collapsed below.\n")
     out.extend(shape_now)
     out.extend(_details("pinned first-pass text vs current tree, every defect", shape_full[:2], shape_full[2:]))
@@ -818,7 +818,7 @@ def main():
             out.extend(_details("Naming and module evidence carried per row (docs/EVIDENCE.md, ledger/evidence/rows.jsonl)", [], ev))
         else:
             out.extend(_details("Naming and module evidence carried per row (docs/EVIDENCE.md, ledger/evidence/rows.jsonl)", ev[i0:i0 + 2], ev[i0 + 2:]))
-        out.append("\n`tools/evidence.py show <row>` prints a row's block; L4 module placement must agree with the assertion source map.")
+        out.append("\n`tools/evidence.py show <row>` prints a row's block.")
     except Exception as e:
         out.append(f"\n(evidence census unavailable: {type(e).__name__})")
     whole_coverage = coverage_summary(ROOT)

@@ -11,7 +11,7 @@ typedef struct SalamParticleBody {
     u8 pad_00[0x96];
     s16 lifetime;
     u8 pad_98[0x18];
-    s16 effect_param;
+    s16 source_facing;
 } SalamParticleBody;
 
 void spawn_salam_particles(ObjectNodeHeader *parent, s16 effect_param, s32 render_param);

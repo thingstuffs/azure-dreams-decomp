@@ -9,14 +9,14 @@
 
 #include "modules/town_ovl_3fe0d0_p00.h"
 
-/* Returns a fixed address or a state-indexed value, marking the first table lookup. */
-s32 select_indexed_event_value(struct SceneObjectSet *unused_0, s32 unused_1, s32 person_id)
+/* Selects the event data of a person, or the response of the selected entry; the first response comes from its own table. */
+u8 *select_indexed_event_value(struct SceneObjectSet *unused_0, s32 unused_1, s32 person_id)
 {
     if (person_id == TOWN_PERSON_WEEDY) {
         return scene_mode_event_data;
     }
     if (person_id == TOWN_PERSON_WREATH) {
-        return scene_event_data;
+        return scene_default_script;
     }
     if (person_id == TOWN_PERSON_PLAYER) {
         return town_indexed_event_values[town_event_state->selected_entry];

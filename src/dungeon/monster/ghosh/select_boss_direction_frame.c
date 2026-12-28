@@ -15,7 +15,7 @@
 
 /* At frame 2 of the player's animation: selects the frames for the player's direction as seen by the camera and ends
  * this task. */
-void select_boss_direction_frame(void *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+void select_player_frame_for_facing(void *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     ActorRecord *active_object = primary_actor_record;
     SpriteFrameState *state_data = &reference_tile_object;
 
@@ -23,7 +23,7 @@ void select_boss_direction_frame(void *body, ObjectPosition *unused_position, Sp
     if (state_data->frame_index == 2) {
         u8 *facing_frames = state_data->frameTable;
         u8 direction_entry = facing_frames[
-                 VIEW_DIRECTION(active_object->facing)];
+                 VIEW_DIRECTION(active_object->creature.facing)];
         texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(state_data, direction_entry,
             4, 1);
         NODE_MARK_REMOVE(body);

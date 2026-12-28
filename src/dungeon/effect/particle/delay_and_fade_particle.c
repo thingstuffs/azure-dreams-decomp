@@ -70,7 +70,7 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
     ObjectNodeHeader *obj;
     ActorRecord *target;
     ParticleEffect *effect_data;
-    /* Shared by the target sprite lookup and the two position copies. */
+    /* The position of each new trail sprite. */
     void *binding;
     SpriteFrameState *target_sprite;
     ObjectNodeHeader *spawn_cb;
@@ -80,7 +80,7 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
     u8 origin_x;
     s32 pix_y;
     caster_data = owner->effect.caster;
-    facing_shift = FACING_DIRECTION(caster_data->facing);
+    facing_shift = FACING_DIRECTION(caster_data->creature.facing);
     caster_sprite = NODE_HEADER(caster_data)->sprite;
     step_x = dir_step_x[facing_shift];
     step_y = dir_step_y[facing_shift];
@@ -94,7 +94,7 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
         if ((owner->effect.context[0] & ACTION_SPELL_RELEASED) == 0) {
             return;
         }
-        target = caster_data->target;
+        target = caster_data->creature.target;
         tiles_ahead = 0;
         if (target == 0) {
             s32 probe_x;
@@ -108,8 +108,8 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
                 probe_x = (u16)dx;
                 probe_y = (u16)facing_shift;
                 ground_height = sample_terrain_surface_height(probe_x, probe_y, TERRAIN_FROM_TOP);
-                if (check_enabled_neighbor_height(probe_x, probe_y, ground_height, caster_data->facing,
-                                       caster_data->target) != 0) {
+                if (check_enabled_neighbor_height(probe_x, probe_y, ground_height, caster_data->creature.facing,
+                                       caster_data->creature.target) != 0) {
                     break;
                 }
                 tiles_ahead++;
@@ -149,7 +149,7 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
             dx = 0;
             facing_shift = 3;
             state = facing_shift;
-            if (caster_data->target != 0) {
+            if (caster_data->creature.target != 0) {
                 state = 1;
             }
             owner->ticks_left = state;
@@ -189,7 +189,7 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
             motion->z.w.i = caster_node->position->z.w.i;
         }
         spawn_cb = &scene_object_list_anchor;
-        obj = allocate_list_node(NODE_WITH_ANIMATION, spawn_cb);
+        obj = allocate_list_node(NODE_WITH_ANIMATION, &spawn_cb->next);
         if (obj != 0) {
             ObjectPosition *spawn_position;
             SpriteFrameState *work;
@@ -221,20 +221,20 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
             work->source = commands;
             effect_data->owner = owner;
             effect_data->delay = rand() & 3;
-            effect_data->lifetime = (rand() & 3) + 8;
+            effect_data->ticks_until_fade = (rand() & 3) + 8;
             effect_data->fade_step = (rand() & 7) + 0xC;
             effect_data->state = 0;
         }
         if (owner->ticks_left <= 0) {
-            if (caster_data->target != 0) {
+            if (caster_data->creature.target != 0) {
                 owner->ticks_left = 4;
                 owner->effect.phase++;
-                tile_x = caster_data->target_tile_x;
+                tile_x = caster_data->creature.target_tile_x;
                 motion->x.w.i = tile_center(tile_x);
-                tile_y = caster_data->target_tile_y;
+                tile_y = caster_data->creature.target_tile_y;
                 motion->velocity_x.v = motion->velocity_y.v = 0;
                 motion->y.w.i = tile_center(tile_y);
-                obj = allocate_list_node(NODE_WITH_ANIMATION, spawn_cb);
+                obj = allocate_list_node(NODE_WITH_ANIMATION, &spawn_cb->next);
                 if (obj != 0) {
                     ObjectPosition *spawn_position;
                     SpriteFrameState *work;
@@ -267,7 +267,7 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
                     work->source = commands;
                     effect_data->owner = owner;
                     timer = owner->ticks_left;
-                    effect_data->lifetime = 8;
+                    effect_data->ticks_until_fade = 8;
                     effect_data->fade_step = 8;
                     effect_data->state = 0;
                     effect_data->delay = timer;
@@ -308,7 +308,7 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
                             -0x80001 - rand();
                         effect_data->owner = owner;
                         effect_data->delay = 2;
-                        effect_data->lifetime = (rand() & 7) + 8;
+                        effect_data->ticks_until_fade = (rand() & 7) + 8;
                         effect_data->fade_step = 0x10;
                         effect_data->state = 0;
                     }
@@ -327,10 +327,10 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
         if (timer > 0) {
             return;
         }
-        if (caster_data->target != 0) {
-            apply_attack_power_and_element_effects(caster_data->target, 0x13,
+        if (caster_data->creature.target != 0) {
+            apply_attack_power_and_element_effects(caster_data->creature.target, 0x13,
                           owner->effect.variant, ACTOR_ELEMENT_WATER,
-                          caster_data->facing, caster_data, mode);
+                          caster_data->creature.facing, caster_data, mode);
         }
         owner->ticks_left = 0x10;
         owner->effect.phase++;
@@ -355,9 +355,8 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
 
 struct SpriteFrameState;
 
-/* Delay a spawned particle, then integrate its motion and fade until deletion.
- * Retail: [file 0x1870FDC,0x1871178), [RAM 0x800247DC,0x80024978).
- */
+/* Shows a spell particle after a delay, moves it with a random pull downward if it has vertical speed, and after its
+ * lifetime darkens it until it is removed. */
 void delay_and_fade_particle(ParticleEffect *p, ObjectPosition *motion, SpriteFrameState *sprite)
 {
 
@@ -381,7 +380,7 @@ void delay_and_fade_particle(ParticleEffect *p, ObjectPosition *motion, SpriteFr
             motion->z.v += motion->velocity_z.v;
             motion->velocity_z.v += 0x8000 + (rand() & 0xFFF);
         }
-        if (--p->lifetime <= 0) {
+        if (--p->ticks_until_fade <= 0) {
             if (sprite->color.c.r >= p->fade_step) {
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b -= p->fade_step;
             } else {

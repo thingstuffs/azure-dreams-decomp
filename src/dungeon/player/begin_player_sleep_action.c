@@ -22,7 +22,7 @@ void begin_player_sleep_action(void *record_arg, ObjectPosition *unused_position
     mask = ~ACTOR_PARALYZED;
     /* mask is set before data is loaded because the original does it in this order. */
     data = &player_sleep_direction_frames;
-    entity->flags1C &= mask;
+    entity->creature.state_flags &= mask;
     sprite->frameTable = data;
-    set_sprite_animation_frame(sprite, data[VIEW_DIRECTION(entity->facing)], 0, 1);
+    set_sprite_animation_frame(sprite, data[VIEW_DIRECTION(entity->creature.facing)], 0, 1);
 }

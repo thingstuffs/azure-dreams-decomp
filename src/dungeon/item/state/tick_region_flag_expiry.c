@@ -8,8 +8,9 @@
 #include "dungeon/item/message.h"
 #include "dungeon/item/state.h"
 #include "dungeon/data.h"
-/* Counts active dungeon ticks, optionally reports expiry and clears room flag 2, then removes the timer. */
-void tick_region_flag_expiry(RegionFlagExpiryBody *body)
+/* Counts down on each player action; at the end it reports and ends a Holy Bell's beam in its room, then removes
+ * itself. */
+void tick_holy_bell_room_timer(RegionFlagExpiryBody *body)
 {
     s32 entry_index;
     if (dungeon_status_flags_alias & TURN_PLAYER_ACTED) {

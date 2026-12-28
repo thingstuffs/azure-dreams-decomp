@@ -13,7 +13,7 @@ s32 store_entry_buffer_in_mode_two(SceneObjectSet *set, s32 entryIndex) {
     if (town_event_state->selection_mode == 2) {
         entryValue = prepare_selected_entry_buffer(town_event_state->selected_entry);
         entriesBase = set->choices.rows;
-        entriesBase[entryIndex].value = entryValue;
+        entriesBase[entryIndex].spawn_entries = entryValue;
         set_script_flag_bit(F_sbs01_pad13);
         return 0;
     }

@@ -33,11 +33,11 @@ void create_radial_effect_segments(ActorRecord *unused_body, ObjectPosition *ori
             body->origin_position = origin;
             body->segment_index = segment;
             sprite = effect->sprite;
-            effect->update_callback = update_expiring_sprite_effect;
+            effect->update_callback = update_radial_effect_segment;
             *sprite = *source_sprite;
             sprite->tpage_abr = BLEND_ADD;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            register_node(effect, draw_linked_depth_sliced_quads);
+            register_node(effect, draw_linked_effect_quads);
             position = effect->position;
             position->x.w.i = origin->x.w.i;
             position->y.w.i = origin->y.w.i;
@@ -50,7 +50,7 @@ void create_radial_effect_segments(ActorRecord *unused_body, ObjectPosition *ori
             body->y[1] = body->y[3] = (radius * rsin((segment + 1) << 9)) >> 12;
             body->z[0] = body->z[1] = body->z[2] = body->z[3] = 0;
             position->velocity_z.w.i = 0;
-            SELECT_VIEW_FRAMES(sprite, radial_effect_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, radial_effect_frames, actor->creature.facing);
         }
     }
 }

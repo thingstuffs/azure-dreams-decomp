@@ -44,7 +44,7 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
     scratch->position.vz = position->z.w.i;
     packet = state->packetCursor;
     scratch->sort_depth = RotTransPers(
-        &scratch->position, (s32 *)&scratch->screen_origin, &scratch->depth_cue, &scratch->gte_flag);
+        &scratch->position, &scratch->screen_origin.word, &scratch->depth_cue, &scratch->gte_flag);
 
     sprite->flags |= SPRITE_OFFSCREEN;
     depth = scratch->sort_depth;
@@ -55,8 +55,8 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
 
     if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
         PushMatrix();
-        scratch->screen_origin.x -= 0xA0;
-        scratch->screen_origin.y -= 0x78;
+        scratch->screen_origin.point.x -= 0xA0;
+        scratch->screen_origin.point.y -= 0x78;
         scratch->input.vx = render_globals->view.camera_rotation.parts.camera_rotation_x;
         scratch->input.vy = render_globals->view.camera_rotation.parts.camera_rotation_y;
         scratch->input.vz = render_globals->view.camera_rotation.parts.viewAngle;
@@ -107,11 +107,11 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
             scratch->vertices[2].vx = scaled_coord >> 12;
             scaled_coord = (scratch->vertices[0].vx +
                      scratch->uv_u_extent) *
-                    effect->corner1_scale_y;
+                    effect->corner1_scale_xy;
             scratch->vertices[1].vx = scaled_coord >> 12;
             scaled_coord = (scratch->vertices[0].vx +
                      scratch->uv_u_extent) *
-                    effect->corner3_scale_y;
+                    effect->corner3_scale_xy;
             scratch->vertices[3].vx = scaled_coord >> 12;
 
             scaled_coord = (texture->offset_y -
@@ -120,7 +120,7 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
             scratch->vertices[0].vy = scaled_coord >> 12;
             scaled_coord = (texture->offset_y -
                      (s16)scratch->extent_y) *
-                    effect->corner1_scale_y;
+                    effect->corner1_scale_xy;
             scratch->vertices[1].vy = scaled_coord >> 12;
             scaled_coord = (scratch->vertices[0].vy +
                      scratch->uv_v_extent) *
@@ -132,30 +132,30 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
 
             bottom_y = scratch->vertices[0].vy +
                             scratch->uv_v_extent;
-            scratch->vertices[3].vy = (bottom_y * effect->corner3_scale_y) >> 12;
+            scratch->vertices[3].vy = (bottom_y * effect->corner3_scale_xy) >> 12;
 
             RotTransPers4(&scratch->vertices[0], vertex_1,
                           vertex_2, vertex_3,
-                          (s32 *)&scratch->projected_vertices[0], (s32 *)&scratch->projected_vertices[1],
-                          (s32 *)&scratch->projected_vertices[2], (s32 *)&scratch->projected_vertices[3],
+                          &scratch->projected_vertices[0].word, &scratch->projected_vertices[1].word,
+                          &scratch->projected_vertices[2].word, &scratch->projected_vertices[3].word,
                           &scratch->depth_cue, &scratch->gte_flag);
 
             packet->x0 =
-                scratch->projected_vertices[0].x + scratch->screen_origin.x;
+                scratch->projected_vertices[0].point.x + scratch->screen_origin.point.x;
             packet->y0 =
-                scratch->projected_vertices[0].y + scratch->screen_origin.y;
+                scratch->projected_vertices[0].point.y + scratch->screen_origin.point.y;
             packet->x1 =
-                scratch->projected_vertices[1].x + scratch->screen_origin.x;
+                scratch->projected_vertices[1].point.x + scratch->screen_origin.point.x;
             packet->y1 =
-                scratch->projected_vertices[1].y + scratch->screen_origin.y;
+                scratch->projected_vertices[1].point.y + scratch->screen_origin.point.y;
             packet->x2 =
-                scratch->projected_vertices[2].x + scratch->screen_origin.x;
+                scratch->projected_vertices[2].point.x + scratch->screen_origin.point.x;
             packet->y2 =
-                scratch->projected_vertices[2].y + scratch->screen_origin.y;
+                scratch->projected_vertices[2].point.y + scratch->screen_origin.point.y;
             packet->x3 =
-                scratch->projected_vertices[3].x + scratch->screen_origin.x;
+                scratch->projected_vertices[3].point.x + scratch->screen_origin.point.x;
             packet->y3 =
-                scratch->projected_vertices[3].y + scratch->screen_origin.y;
+                scratch->projected_vertices[3].point.y + scratch->screen_origin.point.y;
 
             if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
                 SPRITE_ON_SCREEN(packet->x1, packet->y1) |
@@ -176,7 +176,7 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
                 if (sprite->tpage_abr != 0) {
                     packet->tpage =
                         sprite->tpage_abr +
-                        (texture->tpage & 0xFF9F);
+                        (texture->tpage & (0xFFFF & ~BLEND_MASK));
                 } else {
                     packet->tpage = texture->tpage;
                 }

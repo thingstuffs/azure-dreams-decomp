@@ -15,7 +15,7 @@ void set_shop_slot_colors(ShopWindow *window, s32 index)
         window->widgets->rows[2][slot]->position->color.word = 0x40C020;
         window->widgets->rows[3][slot]->position->color.word = 0x40C020;
         window->widgets->rows[4][slot]->position->color.word = 0x40C020;
-        window->widgets->rows[1][slot]->handler = shop_selected_slot_end_colors[window->price_mode];
+        window->widgets->rows[1][slot]->handler = shop_selected_slot_handlers[window->price_mode];
         return;
     }
 

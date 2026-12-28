@@ -9,11 +9,11 @@
 #include "town/data.h"
 
 /* Builds a string from fixed fragments and selected text, then passes it to set_display_entry_text_and_position. */
-void build_display_entry_string(struct ActorRecord *actor, ItemMenuPart **parts) {
+void show_player_name_title_and_status(struct ActorRecord *actor, ItemMenuPart **parts) {
     char text[64];
 
     memcpy(text, status_name_line_prefix_text, 5);
-    strcat(text, primary_actor_record->name);
+    strcat(text, primary_actor_record->creature.name);
     strcat(text, player_name_title_separator);
     strcat(text, town_monster_tamer_title_label_message);
     strcat(text, stat_text_newline);

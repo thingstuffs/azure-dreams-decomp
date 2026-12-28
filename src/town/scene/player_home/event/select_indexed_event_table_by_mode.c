@@ -9,7 +9,7 @@
 
 
 /* Return the indexed value from the mode-selected table, signaling mode 1. */
-s32 select_indexed_event_table_by_mode(struct SceneObjectSet *unused_0, s32 unused_1, s32 person_id)
+s32 get_saved_entry_value_by_person(struct SceneObjectSet *unused_0, s32 unused_1, s32 person_id)
 {
     if (person_id == TOWN_PERSON_PLAYER) {
         set_script_flag_bit(F_sbs01_pad11);

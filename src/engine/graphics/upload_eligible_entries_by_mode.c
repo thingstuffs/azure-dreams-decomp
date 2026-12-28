@@ -4,10 +4,9 @@
 #include "engine/graphics.h"
 #include "shared/sprite_part_command.h"
 
-/* Packs the parts of a list whose flags hold neither 0x20 nor 0x40 into video memory, narrow in mode 1 and wide in
- * the others. The data offset of the first of them stands directly before the list, the next one before that, and so
- * on; the part with flag 0x80 ends the list. */
-void upload_eligible_entries_by_mode(SpritePartCommand *entries, SpriteBundle **bundle_slot)
+/* Packs a part list into video memory, narrow in the town and wide elsewhere, skipping callback and other-page parts;
+ * data offsets stand before the list, backwards. */
+void pack_sprite_textures_for_scene(SpritePartCommand *entries, SpriteBundle **bundle_slot)
 {
     SpritePartCommand *entry = entries;
     SpriteBundle **value_ptr = bundle_slot;

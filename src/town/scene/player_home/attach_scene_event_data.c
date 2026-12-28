@@ -9,7 +9,7 @@
 #include "town/scene/event_buffer_data.h"
 void attach_scene_event_data(void) {
     scene_event_script_active_sets = &scene_event_script_set_data;
-    town_scene_root->position->default_script = scene_event_data;
+    town_scene_root->position->default_script = scene_default_script;
 }
 /* One complete terminal choice; the next scene object begins at +0x84. */
 TownTerminalChoice scene_terminal_choices[1] = {

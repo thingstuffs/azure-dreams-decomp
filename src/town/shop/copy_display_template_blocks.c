@@ -7,5 +7,5 @@
 void copy_display_template_blocks(ShopDisplayLongList *list)
 {
     list->strip = shop_long_strip_sprite_commands;
-    list->end = shop_second_display_template;
+    list->end = shop_strip_end_template;
 }

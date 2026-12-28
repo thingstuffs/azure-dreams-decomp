@@ -3,8 +3,7 @@
 
 #include "shared/sprite_source.h"
 
-/* func_8003DB94 indexes entries at eight-byte stride. One caller selects
- * index two; the allocation extent beyond those entries is unproved. */
+/* Sprite source table of eight-byte entries; select_record_entry_and_value picks one by its index. */
 extern SpriteSourceEntry effect_sprite_sources[];
 /* The same selector uses entry zero here; no table extent is claimed. */
 extern SpriteSourceEntry secondary_sprite;

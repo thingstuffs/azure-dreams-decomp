@@ -3,7 +3,7 @@
 #include "town/player/record.h"
 #include "town/person.h"
 
-/* Fill eight records with the selected values from the two global arrays. */
+/* Fill all eight history entries with the position of view_reference_entity and the player's facing. */
 void fill_position_history(void) {
     s32 record_index;
     ObjectPosition *primary_values;
@@ -11,7 +11,7 @@ void fill_position_history(void) {
 
     record_index = 0;
     primary_values = &view_reference_entity;
-    player = &scene_object_payload_alias;
+    player = &town_player_record;
     for (; record_index < 8; record_index++) {
         town_position_history[record_index].x = primary_values->x.w.i;
         town_position_history[record_index].y = primary_values->y.w.i;
@@ -39,7 +39,7 @@ void push_position_history(void)
     newest_record->x = view_reference_entity.x.w.i;
     newest_record->y = view_reference_entity.y.w.i;
     newest_record->z = view_reference_entity.z.w.i;
-    newest_record->heading = scene_object_payload_alias.facing;
+    newest_record->heading = town_player_record.facing;
 }
 
 /* Copies three halfwords from the selected table entry into the destination. */

@@ -26,8 +26,9 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Updates actor behavior and directional animation through three states, then sets its next callback. */
-void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Runs Cyclone's sleep: gets a 1 in 8 chance to wake on turns taken near the player, then hovers again and returns to
+ * its actions. */
+void update_sleeping_cyclone(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
 
     s32 actor_flags;
     u16 current_value;
@@ -43,14 +44,14 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
             create_randomized_motion_object(body, position);
             break;
         }
-        SELECT_VIEW_FRAMES(sprite, cyclone_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, cyclone_sleep_direction_frames, actor->creature.facing);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->action_phase++;
         break;
     case ACTOR_REST_WAIT:
-        if (get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
-            SELECT_VIEW_FRAMES(sprite, cyclone_frame_set_1, actor->facing);
-            actor->flags1C |= ACTOR_HOVERING;
+        if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) == 0) {
+            SELECT_VIEW_FRAMES(sprite, cyclone_wake_direction_frames, actor->creature.facing);
+            actor->creature.state_flags |= ACTOR_HOVERING;
             if (sprite->flags & SPRITE_OFFSCREEN) {
                 body->action_callback.handler = dispatch_cyclone_actions;
                 break;
@@ -63,28 +64,28 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
             if (global_base->flags & TURN_ACTORS_MOVE) {
                 break;
             }
-            if (actor->hp_delta != 0) {
-                if (begin_ready_actor_directional_action(body, position, sprite, 0) != 0) {
+            if (actor->creature.hp_delta != 0) {
+                if (apply_healing_or_begin_recoil(body, position, sprite, 0) != 0) {
                     break;
                 }
             }
-            if (actor->mp == 0) {
+            if (actor->creature.mp == 0) {
                 if (global_base->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                     break;
                 }
-                advance_actor_pending_action(body, position, sprite, actor);
+                begin_actor_out_of_mp(body, position, sprite, actor);
                 break;
             }
             if (has_pending_actor_or_turn_action(actor) != 0) {
                 break;
             }
-            actor_flags = actor->flags1C;
+            actor_flags = actor->creature.state_flags;
             if (actor_flags & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(body, position, sprite, actor);
                 break;
             }
             if (actor_flags & ACTOR_LIFTED) {
-                begin_actor_move_to_target_facing(body, position, sprite, actor);
+                begin_carried_actor_state(body, position, sprite, actor);
                 current_value = body->height_offset.parts.high;
                 value_adjustment = body->action_data.halves.high;
                 body->action_data.halves.high = 0;
@@ -93,36 +94,36 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
                 func_80174520(body, position, sprite, actor);
                 break;
             }
-            if (actor->pending_turn_updates == 0) {
+            if (actor->creature.pending_turn_updates == 0) {
                 break;
             }
             if (has_pending_actor_or_turn_action(actor) != 0) {
                 ActorRecord *owner = primary_actor_record;
 
-                if (check_entity_relation(actor,
-                        NODE_BODY(owner->previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(actor,
+                        NODE_BODY(owner->creature.previous_actor_header)) != 0) {
                     break;
                 }
             }
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
-            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
                 SpriteFrameState *origin = &reference_tile_object;
                 s8 tile = sprite->room_index;
 
                 if (((tile == origin->room_index) && (tile >= 0)) ||
                     (get_tile_chebyshev_distance(origin, sprite) < 2)) {
                     if (!(generate_random_value() & 7)) {
-                        clear_slots_of_type(actor, STATUS_SLEEP);
+                        end_actor_status_effects(actor, STATUS_SLEEP);
                     }
                 }
             }
-            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
                 break;
             }
         }
-        SELECT_VIEW_FRAMES(sprite, cyclone_frame_set_1, actor->facing);
-        actor->flags1C |= ACTOR_HOVERING;
+        SELECT_VIEW_FRAMES(sprite, cyclone_wake_direction_frames, actor->creature.facing);
+        actor->creature.state_flags |= ACTOR_HOVERING;
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_callback.handler = dispatch_cyclone_actions;
             break;

@@ -29,9 +29,9 @@ void old_tako_update_controller(TownScoreCounterBody *town_state)
     s32 y;
 
     if (devkit_game_work.pressed_buttons & PAD_CIRCLE) {
-        town_state->counter = 0;
+        town_state->press_ticks = 0;
     }
-    town_state->counter++;
+    town_state->press_ticks++;
 
     switch (town_state->state) {
     case TAKO_GAME_BEGIN:
@@ -46,9 +46,9 @@ void old_tako_update_controller(TownScoreCounterBody *town_state)
         town_state->state = TAKO_GAME_WAIT_TARGETS;
         /* fallthrough */
     case TAKO_GAME_WAIT_TARGETS:
-        if (town_state->panels[0]->panel.mode == TAKO_TARGET_READY) {
-            town_state->counter = 0;
-            town_state->timer = town_display_timing_table[town_state->area][town_state->index].delay;
+        if (town_state->targets[0]->panel.mode == TAKO_TARGET_READY) {
+            town_state->press_ticks = 0;
+            town_state->timer = old_tako_timing_table[town_state->timing_pattern][town_state->round].delay;
             town_state->state = TAKO_GAME_ROUNDS;
         }
         break;
@@ -60,13 +60,13 @@ void old_tako_update_controller(TownScoreCounterBody *town_state)
         devkit_player_record.facing = ANGLE_QUARTER_TURN;
         if (*controller_flags & TAKO_GAME_THROW) {
             town_state->flags &= ~TAKO_GAME_THROW;
-            town_state->index++;
-            if (town_state->index >= 10) {
+            town_state->round++;
+            if (town_state->round >= 10) {
                 town_state->state = TAKO_GAME_END;
                 town_state->timer = 30;
                 return;
             }
-            town_state->timer = town_display_timing_table[town_state->area][town_state->index].delay;
+            town_state->timer = old_tako_timing_table[town_state->timing_pattern][town_state->round].delay;
             return;
         }
 
@@ -76,11 +76,11 @@ void old_tako_update_controller(TownScoreCounterBody *town_state)
             do {
                 i = 2;
                 for (; i >= 0; i--) {
-                    town_state->panels[i]->panel.column = rand_80071494() % 3;
+                    town_state->targets[i]->panel.column = rand_80071494() % 3;
                 }
-            } while (town_state->panels[0]->panel.column == town_state->panels[1]->panel.column ||
-                     town_state->panels[1]->panel.column == town_state->panels[2]->panel.column ||
-                     town_state->panels[2]->panel.column == town_state->panels[0]->panel.column);
+            } while (town_state->targets[0]->panel.column == town_state->targets[1]->panel.column ||
+                     town_state->targets[1]->panel.column == town_state->targets[2]->panel.column ||
+                     town_state->targets[2]->panel.column == town_state->targets[0]->panel.column);
         }
         break;
 
@@ -96,7 +96,7 @@ void old_tako_update_controller(TownScoreCounterBody *town_state)
         }
         value = 2;
         for (i = 2; i >= 0; i--) {
-            actor = town_state->panels[i];
+            actor = town_state->targets[i];
             actor->panel.timer = 0;
             actor->panel.mode = value;
         }

@@ -40,28 +40,28 @@ ActorRecord *spawn_pulunpa(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
     part = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (part != 0) {
         work = NODE_BODY(part);
-        work->species = MONSTER_PULUNPA;
+        work->creature.species = MONSTER_PULUNPA;
         register_node(part, project_sprite_chain);
         coord = part->position;
-        kind = flags & 3;
+        kind = flags & MONSTER_SPAWN_SIDE_MASK;
         coord->z.w.i = spawn_height;
         state = part->sprite;
         state->tile_y = tile_y;
         actor = work;
         state->tile_x = tile_x;
 
-        if (kind == 1) {
+        if (kind == MONSTER_SPAWN_FAMILIAR) {
             work->action_callback.handler = dispatch_monster_actions_without_special;
-            work->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            work->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            work->creature.property_flags |= (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            work->creature.state_flags |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
             state->frameTable = pulunpa_frame_set_1;
-        } else if (kind >= 2) {
+        } else if (kind >= MONSTER_SPAWN_HELPER) {
             work->action_callback.handler = dispatch_monster_actions_without_special;
-            work->flags14 |= ACTOR_CLASS_ENABLED;
-            work->flags1C |= ACTOR_PLAYER_SIDE;
+            work->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
+            work->creature.state_flags |= ACTOR_PLAYER_SIDE;
             state->frameTable = pulunpa_frame_set_1;
         } else if ((flags & -4) == 0) {
-            if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
+            if (!(work->creature.property_flags & ACTOR_RESIST_SLEEP)) {
                 random = generate_random_value();
                 if (random & 1) {
                     random = generate_random_value();

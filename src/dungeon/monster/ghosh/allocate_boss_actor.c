@@ -18,10 +18,9 @@
 
 
 
-/* Allocate an actor, initialize its parts and mode flags, and return its work area. */
-/* Creates the Ghosh boss node with frames at ghosh_direction_frames, applies spawn flags, and initializes its hidden
- * sprite. */
-ActorRecord *allocate_boss_actor(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height)
+/* Creates the Selfi that comes with Ghosh, hidden at first, on the side the spawn flags give. Returns it, or 0 if no
+ * node. */
+ActorRecord *create_selfi_actor(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s16 mode_kind;
     ObjectNodeHeader *obj;
@@ -40,32 +39,32 @@ ActorRecord *allocate_boss_actor(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_hei
     if (obj != 0) {
         work = NODE_BODY(obj);
         ghosh_boss_node = obj;
-        obj->update_callback = update_boss_actor_movement;
-        work->species = MONSTER_SELFI;
+        obj->update_callback = update_selfi_motion_and_facing;
+        work->creature.species = MONSTER_SELFI;
         register_node(obj, project_sprite_chain);
 
         part_a = obj->position;
         part_a->z.w.i = spawn_height;
         part_b = obj->sprite;
-        mode_kind = mode & 3;
-        part_b->frameTable = ghosh_direction_frames;
+        mode_kind = mode & MONSTER_SPAWN_SIDE_MASK;
+        part_b->frameTable = ghosh_selfi_direction_frames;
         part_b->tile_y = saved_tile_y;
         actor = work;
         part_b->tile_x = saved_tile_x;
 
-        if (mode_kind == 1) {
-            work->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            work->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-        } else if (mode_kind >= 2) {
-            work->flags14 |= ACTOR_CLASS_ENABLED;
-            work->flags1C |= ACTOR_PLAYER_SIDE;
+        if (mode_kind == MONSTER_SPAWN_FAMILIAR) {
+            work->creature.property_flags |= (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            work->creature.state_flags |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+        } else if (mode_kind >= MONSTER_SPAWN_HELPER) {
+            work->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
+            work->creature.state_flags |= ACTOR_PLAYER_SIDE;
         }
 
         initialize_actor_sprite_and_animation(obj, part_a, part_b, mode);
         actor_state = actor;
         actor_state->action_id = ACTOR_STATE_NONE;
         actor_state->route_room = -1;
-        actor_state->action_callback.handler = update_boss_actor_action;
+        actor_state->action_callback.handler = dispatch_selfi_actions;
         actor_state->action_phase = 0;
         actor_state->tail.scratch.ghosh_boss.boss_active = 0;
         part_b->flags |= SPRITE_HIDDEN;

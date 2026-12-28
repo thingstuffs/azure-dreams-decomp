@@ -16,7 +16,7 @@
  */
 void update_encounter_camera_focus(EncounterCameraBody *camera) {
     BeldoCameraYawSteps yaw_steps = beldo_camera_octant_yaw_steps;
-    ObjectPosition *actor = beldo_actor_nodes->position;
+    ObjectPosition *actor = beldo_actor_node->position;
     s16 phase_slot;
     s16 octant;
     s32 state = camera->state;
@@ -32,7 +32,7 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         GameWork *globals;
 
         camera->timer = 0;
-        camera->phase = 2;
+        camera->octant_offset = 2;
         camera->state++;
         beldo_camera_rotation.x = dungeon_camera_targets.rotation.x;
         beldo_camera_rotation.y = dungeon_camera_targets.rotation.y;
@@ -88,7 +88,7 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         if (octant >= 8) {
             octant = phase_slot - 5;
         }
-        beldo_camera_rotation.z = yaw_steps.values[octant] * 0x200;
+        beldo_camera_rotation.z = yaw_steps.by_octant[octant] * 0x200;
         beldo_camera_position[0] = (actor->x.w.i + view_reference_entity.x.w.i) / 2;
         y_sum = actor->y.w.i + view_reference_entity.y.w.i;
         beldo_camera_position[1] = y_sum / 2;
@@ -115,7 +115,7 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         if (octant >= 8) {
             octant = phase_slot - 6;
         }
-        beldo_camera_rotation.z = yaw_steps.values[octant] * 0x200;
+        beldo_camera_rotation.z = yaw_steps.by_octant[octant] * 0x200;
         beldo_camera_position[0] = (actor->x.w.i + view_reference_entity.x.w.i) / 2;
         y_sum = actor->y.w.i + view_reference_entity.y.w.i;
         beldo_camera_position[1] = y_sum / 2;
@@ -133,12 +133,12 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
             octant = get_player_relative_point_octant(actor);
             beldo_camera_rotation.x = dungeon_camera_targets.rotation.x;
             beldo_camera_rotation.y = dungeon_camera_targets.rotation.y;
-            camera->phase++;
-            octant += camera->phase;
+            camera->octant_offset++;
+            octant += camera->octant_offset;
             if (octant >= 8) {
                 octant -= 8;
             }
-            beldo_camera_rotation.z = yaw_steps.values[octant] * 0x200;
+            beldo_camera_rotation.z = yaw_steps.by_octant[octant] * 0x200;
             beldo_camera_position[0] = (actor->x.w.i + view_reference_entity.x.w.i) / 2;
             y_sum_2 = actor->y.w.i + view_reference_entity.y.w.i;
             beldo_camera_position[1] = y_sum_2 / 2;
@@ -153,7 +153,7 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         camera->timer++;
         if (camera->timer >= 0x79) {
             camera->timer = 0;
-            camera->phase = 0;
+            camera->octant_offset = 0;
             camera->state++;
         }
 

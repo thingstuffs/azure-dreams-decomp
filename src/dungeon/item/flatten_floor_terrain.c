@@ -51,35 +51,35 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16
     if (effect_code == 13) {
         return resolve_item_attack(effect_arg, thrown);
     }
-    if (target == dungeon_actor_ring_anchor) {
+    if (target == dungeon_player_actor) {
         ((PlayerRecord *)target)->pending_item_action = effect_arg;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
     if ((u32)target < KSEG1_BASE) {
         display_actor_item_status_message(target, effect_arg);
-        if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & FEED_GAIN_MASK, effect_arg) == 0) {
+        if (feed_actor_restore_mp(target, species_feed_gains[target->creature.species] & FEED_GAIN_MASK, effect_arg) == 0) {
             place_actor_item(target, effect_arg);
             return 1;
         }
     } else if (dungeon_floor_flags & FLOOR_CAN_FLATTEN) {
         create_fullscreen_fade(1, 8);
         play_sound_if_enabled(0x80F);
-        entity = dungeon_actor_ring_anchor;
+        entity = dungeon_player_actor;
         first_entity = entity;
         do {
-            entity->ground_height = 0;
-            entity->flags1C |= ACTOR_REFRESH_GROUND;
-            entity = NODE_BODY(entity->next_actor_header);
+            entity->creature.ground_height = 0;
+            entity->creature.state_flags |= ACTOR_REFRESH_GROUND;
+            entity = NODE_BODY(entity->creature.next_actor_header);
         } while (entity != first_entity);
-        for (effect_counter = 0; effect_counter < 0x40; effect_counter++) {
+        for (effect_counter = 0; effect_counter < GROUND_ITEM_COUNT; effect_counter++) {
             if (dungeon_ground_items[effect_counter].kind != 0) {
                 dungeon_ground_item_positions[effect_counter].ground_height = 0;
             }
         }
         entry_data = dungeon_floor_object_positions;
         entry_flags = floor_objects;
-        for (effect_counter = 0; effect_counter < 0x20; effect_counter++) {
+        for (effect_counter = 0; effect_counter < FLOOR_OBJECT_COUNT; effect_counter++) {
             if (entry_flags[effect_counter].kind != 0) {
                 entry_data[effect_counter].ground_height = 0;
             }

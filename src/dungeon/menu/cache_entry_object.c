@@ -60,7 +60,7 @@ ObjectNodeHeader *allocate_menu_pair_default(ObjectNodeHeader *owner, s32 positi
     return allocate_menu_pair(owner, position, 0);
 }
 
-void update_menu_panel_colors(MenuPanelState *panel)
+void update_item_panel_and_poll_input(MenuPanelState *panel)
 {
     advance_timed_tagged_stream(&panel->cursor);
     fade_color_to_gray(panel->parts[38], 0);
@@ -70,10 +70,10 @@ void update_menu_panel_colors(MenuPanelState *panel)
 
 void advance_menu_panel_scale(MenuPanelState *panel)
 {
-    panel->links.display->ramp = (panel->step << 12) / 5;
-    panel->step++;
-    if (panel->step >= 6) {
-        NODE_HEADER(panel)->update_callback = update_menu_panel_colors;
+    panel->links.display->scale_y = (panel->opening_step << 12) / 5;
+    panel->opening_step++;
+    if (panel->opening_step >= 6) {
+        NODE_HEADER(panel)->update_callback = update_item_panel_and_poll_input;
     }
     poll_item_display_input(panel);
 }

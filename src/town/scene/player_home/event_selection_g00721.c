@@ -23,7 +23,9 @@ void initialize_event_selection_state(s32 unused, s32 unused_second)
     }
 }
 
-/* Applies flag-dependent setup or forwards the arguments to the fallback handler. */
+/* Once F_end_ending_step0 is set, sets the dispatch state to 1 or 2. In state 0 starts the rain, reserves town
+ * stream 39, makes home_default_script the default script and returns 1; else prepares the event selection and
+ * returns 0. */
 s32 start_event_or_init_selection(s32 fallback_first, s32 fallback_second) {
     s16 indexed_values[4] = { 944, 1296, 1296, 0 };
 

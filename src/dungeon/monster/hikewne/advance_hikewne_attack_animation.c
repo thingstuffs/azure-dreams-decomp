@@ -23,8 +23,9 @@ enum HikewneAttackPhase {
     HIKEWNE_ATTACK_FINISH = 4, /* end the animation, spend MP, give control back */
 };
 
-/* Advances a timed action through animation setup, execution, and cleanup. */
-void advance_hikewne_attack_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data)
+/* Runs Hikewne's attack: after a short pause and landing, resolves the strike (at once off screen), then spends 1 MP
+ * and returns to its behavior. */
+void update_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data)
 {
     u8 state;
     s16 timer;
@@ -47,7 +48,7 @@ void advance_hikewne_attack_animation(ActorRecord *body, ObjectPosition *positio
             !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, hikewne_frame_set_16, actor_data->facing);
+        SELECT_VIEW_FRAMES(sprite, hikewne_attack_direction_frames, actor_data->creature.facing);
         state = body->action_phase;
         body->action_timer = 0;
         body->action_work.parts.high = 0;
@@ -58,7 +59,7 @@ void advance_hikewne_attack_animation(ActorRecord *body, ObjectPosition *positio
     case HIKEWNE_ATTACK_STRIKE:
         body->action_timer++;
         if (body->action_timer == 9 || (sprite->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor_data, sprite, actor_data->facing, 1);
+            resolve_attack_damage_and_effects(actor_data, sprite, actor_data->creature.facing, 1);
             body->action_timer = 0;
             body->action_phase++;
         }
@@ -79,7 +80,7 @@ void advance_hikewne_attack_animation(ActorRecord *body, ObjectPosition *positio
         body->action_callback.handler = update_hikewne_actor_behavior;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor_data);
-        actor_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor_data->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 
         return;
     }

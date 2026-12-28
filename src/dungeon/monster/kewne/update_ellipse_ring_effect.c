@@ -33,7 +33,7 @@ void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *posit
     u8 decay_level;
     u8 rise_level;
 
-    initial_page = DUNGEON_INITIAL;
+    initial_page = g_game_work.draw_buffer;
     base_page = upper_draw_context;
     state = actor->state;
     alternate_page = initial_page != base_page;
@@ -42,7 +42,7 @@ void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *posit
     if (state == 0) {
         page_packet = initial_page->packetCursor;
         initial_page->packetCursor = page_packet + 1;
-        SetDrawArea(page_packet, &DUNGEON_FROM_PAGE->draw.clip);
+        SetDrawArea(page_packet, &g_game_work.draw_buffer->draw.clip);
         AddPrim(packet_list, page_packet);
 
         draw_y = 0x110;
@@ -51,22 +51,22 @@ void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *posit
         draw_region.area.w = 0x20;
         draw_region.area.h = 0x20;
         texture_u = 0x350;
-        draw_region.texture_u = texture_u;
+        draw_region.center_x = texture_u;
         adjust_y = alternate_page;
         if (adjust_y != 0) {
             draw_y = 0x30;
         }
-        draw_region.texture_v = draw_y;
+        draw_region.center_y = draw_y;
 
-        emit_concentric_ellipse_quads(0x10, 0x10, 0, 0, texture_u, draw_region.texture_v,
-                      &actor->outer_color, &actor->inner_color, packet_list, 0, 0x20);
+        emit_concentric_ellipse_quads(0x10, 0x10, 0, 0, texture_u, draw_region.center_y,
+                      &actor->center_color, &actor->rim_color, packet_list, 0, 0x20);
 
-        rect_page = DUNGEON_FROM_PAGE;
+        rect_page = g_game_work.draw_buffer;
         rect_packet = rect_page->packetCursor;
         rect_page->packetCursor = rect_packet + 1;
         /* BYTES: Separate channel and command stores change the rectangle setup. */
         *(u32 *)&rect_packet->r0 = GPU_COLOR_WORD(GPU_TILE, 0);
-        setlen(rect_packet, 3);
+        setlen(rect_packet, GPU_TILE_LENGTH);
         rect_packet->x0 = draw_region.area.x;
         draw_y = draw_region.area.y;
         if (adjust_y != 0) {
@@ -79,7 +79,7 @@ void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *posit
         *(s32 *)&rect_packet->w = packed_size;
         AddPrim(packet_list, rect_packet);
 
-        region_page = DUNGEON_FROM_PAGE;
+        region_page = g_game_work.draw_buffer;
         region_packet = region_page->packetCursor;
         region_page->packetCursor = region_packet + 1;
         SetDrawArea(region_packet, &draw_region.area);
@@ -160,13 +160,13 @@ void create_ellipse_ring_effect(ObjectNodeHeader *parent, s16 *source_facing, u8
         state->source_phase = source_phase;
         state->source_position = parent_position;
         state->phase_at_spawn = *source_phase;
-        state->outer_color = 0x40;
-        state->inner_color = 0;
+        state->center_color = 0x40;
+        state->rim_color = 0;
     }
 }
 
-/* Moves the effect along its direction while below the terrain height, reduces speed, and removes it when
- * stopped. */
+/* Moves the sprite against its stored direction while it is above the ground, slows it down, and removes it when it
+ * stops. */
 void advance_directional_effect_motion(KewneMotionSprite *state, ObjectPosition *position)
 {
     s16 height;
@@ -182,7 +182,7 @@ void advance_directional_effect_motion(KewneMotionSprite *state, ObjectPosition 
     }
 }
 
-/* Creates a sprite near its parent with randomized position and speed along the supplied direction. */
+/* Creates a sprite near its parent, with a random offset and speed, that moves against the supplied direction. */
 void spawn_randomized_motion_sprite(ObjectNodeHeader *parent, s16 direction, s32 color)
 {
     ObjectNodeHeader *object;

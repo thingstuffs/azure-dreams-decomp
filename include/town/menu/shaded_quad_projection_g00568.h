@@ -13,15 +13,14 @@ struct ObjectPosition;
 typedef POLY_G4 ShadedQuadPacket;
 
 typedef struct OutputPair {
-    u16 first;
-    u16 second;
+    u16 screen_x;
+    u16 screen_y;
     u32 pad;
 } OutputPair;
 
 
 
 
-/* Functions defined in this file. */
 void project_and_enqueue_shaded_quad(SVECTOR vertex_0, SVECTOR vertex_1, SVECTOR vertex_2, SVECTOR vertex_3, s32 shade);
 
 #endif

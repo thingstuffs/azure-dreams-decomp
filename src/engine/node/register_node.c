@@ -17,7 +17,7 @@ s32 register_node(ObjectNodeHeader *node, s32 (*draw_callback)())
     slot = last_free;
     no_slot = first_free;
 
-    for (; slot < 0x20; slot++) {
+    for (; slot < DRAW_CALLBACK_COUNT; slot++) {
         if (registered_draw_callbacks[slot] == draw_callback) {
             head = registered_draw_objects[slot];
             node->chain_next = head;
@@ -42,10 +42,10 @@ s32 register_node(ObjectNodeHeader *node, s32 (*draw_callback)())
 
     if (first_free >= 0) {
         node->chain_next = 0;
-        if (node_registration_ids[0] != 0) {
+        if (preferred_draw_callbacks[0] != 0) {
             s32 preferred_index;
-            for (preferred_index = 0; node_registration_ids[preferred_index] != 0; preferred_index++) {
-                if (node_registration_ids[preferred_index] == draw_callback) {
+            for (preferred_index = 0; preferred_draw_callbacks[preferred_index] != 0; preferred_index++) {
+                if (preferred_draw_callbacks[preferred_index] == draw_callback) {
                     registered_draw_callbacks[first_free] = draw_callback;
                     registered_draw_objects[first_free] = node;
                     success = 1;

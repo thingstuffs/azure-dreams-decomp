@@ -7,7 +7,7 @@
 s32 get_clamped_transform_coordinate(ObjectPosition *position) {
     s16 result;
 
-    result = query_lowered_transform_position(position);
+    result = query_ground_height(position);
     if (result > 0) {
         result = 0;
     }

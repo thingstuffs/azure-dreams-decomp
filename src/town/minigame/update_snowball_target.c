@@ -17,7 +17,7 @@ void update_snowball_target(SnowballTargetBody *target, ObjectPosition *motion, 
 {
     void *next_sprite = 0;
     TownCollectionSequence *root = target->sequence;
-    ObjectPosition *motion_source = root->owner->position;
+    ObjectPosition *motion_source = root->actor_node->position;
     void *sprite_choices[3] = {
         snowball_target_finish_frames_a, snowball_target_finish_frames_b, snowball_target_terminal_hit_frames
     };
@@ -68,7 +68,7 @@ void update_snowball_target(SnowballTargetBody *target, ObjectPosition *motion, 
         s32 floor_y;
 
         motion->velocity_z.v += WORLD_UNITS(4);
-        floor_y = query_lowered_transform_position(motion);
+        floor_y = query_ground_height(motion);
         if (floor_y < motion->z.v) {
             motion->z.v = floor_y;
             motion->velocity_z.v = (-motion->velocity_z.v) >> 3;
@@ -99,7 +99,7 @@ void update_snowball_target(SnowballTargetBody *target, ObjectPosition *motion, 
         u16 sprite_flags;
 
         motion->velocity_z.v += WORLD_UNITS(4);
-        floor_y = query_lowered_transform_position(motion);
+        floor_y = query_ground_height(motion);
         if (floor_y < motion->z.v) {
             motion->z.v = floor_y;
             motion->velocity_z.v = (-motion->velocity_z.v) >> 3;

@@ -7,8 +7,9 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 
-/* Selects IDs 0x9AF-0x9B6 from two entry codes and returns the match count. */
-s32 set_event_flags_for_entry_codes(void)
+/* Flags in F_sbs35_pad04 to pad10 the listed kinds among two recent buildings, pad11 if neither is one; returns how
+ * many are. */
+s32 set_sbs35_flags_by_recent_buildings(void)
 {
     s32 match_count;
     s32 entry_index;

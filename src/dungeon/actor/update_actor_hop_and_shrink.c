@@ -25,13 +25,13 @@ s32 update_actor_hop_and_shrink(ActorRecord *body, ObjectPosition *motion, Sprit
     switch (body->action_phase) {
     case ACTOR_SCALED_HOP_BEGIN:
         body->action_timer = 0x10;
-        actor->flags1C &= ~ACTOR_HOVERING;
+        actor->creature.state_flags &= ~ACTOR_HOVERING;
         body->action_state_flags |= ACTION_NO_GRAVITY;
         if (GAME_STATE->log.head.flags & LOG_RESTORE) {
             body->action_phase = ACTOR_SCALED_HOP_DONE;
             break;
         }
-        actor->action_param = 0x800 / body->action_timer;
+        actor->creature.action_param = 0x800 / body->action_timer;
         body->action_phase++;
         break;
     case ACTOR_SCALED_HOP_MOVE:
@@ -64,7 +64,7 @@ s32 update_actor_hop_and_shrink(ActorRecord *body, ObjectPosition *motion, Sprit
             }
         }
 
-        scale_value = sprite->scale_x - actor->action_param;
+        scale_value = sprite->scale_x - actor->creature.action_param;
         sprite->scale_x = scale_value;
         sprite->scale_y = scale_value;
 
@@ -73,7 +73,7 @@ s32 update_actor_hop_and_shrink(ActorRecord *body, ObjectPosition *motion, Sprit
             s32 *velocity = &motion->velocity_z.v;
 
             *velocity = 0;
-            actor->ground_height = actor_hop_target_height;
+            actor->creature.ground_height = actor_hop_target_height;
             motion->z.w.i = actor_hop_target_height;
             body->height_offset.parts.high = 0;
             body->action_phase++;
@@ -83,10 +83,10 @@ s32 update_actor_hop_and_shrink(ActorRecord *body, ObjectPosition *motion, Sprit
     case ACTOR_SCALED_HOP_DONE:
         sprite->scale_x = sprite->scale_y = 0;
 
-        actor_flags = actor->flags1C;
+        actor_flags = actor->creature.state_flags;
 
         actor_flags |= ACTOR_SHRINK_DONE;
-        actor->flags1C = actor_flags;
+        actor->creature.state_flags = actor_flags;
         break;
     }
     return 0;

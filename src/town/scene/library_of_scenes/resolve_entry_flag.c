@@ -5,11 +5,11 @@
 #include "town/scene/flags.h"
 #include "town/scene.h"
 
-/* Resolve a table entry to its referenced flag and query that flag. */
+/* Return the state of the clear flag in the dependency row that the keyed entry selects. */
 s32 resolve_entry_flag(void *entry_table, SceneObjectSet *set, s32 entry_key) {
     ScenePositionEntry *entries = entry_table;
     s32 flag_index;
 
     flag_index = entries[find_eight_byte_entry_or_assert(entries, entry_key)].selector;
-    return get_script_flag_mask(set->flag_dependencies[flag_index].clear_flag);
+    return get_script_flag_mask(set->flag_dependencies[flag_index].repeat_flag);
 }

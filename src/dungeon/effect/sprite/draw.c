@@ -182,26 +182,25 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                             layout->vertices[2].vy = layout->vertices[3].vy = edge_y;
                         }
                     }
-                    /* BYTES: Projection returns the four coordinates as packed words. */
                     layout->sort_depth = (RotAverage4(&layout->vertices[0], &layout->vertices[1], &layout->vertices[2], &layout->vertices[3],
-                                                  (s32 *)&packet->x0, (s32 *)&packet->x1, (s32 *)&packet->x2, (s32 *)&packet->x3,
+                                                  &packet->xy0.word, &packet->xy1.word, &packet->xy2.word, &packet->xy3.word,
                                                   &layout->depth_cue, &layout->gte_flag)
                                     - depth_bias) - 6;
                     if (top_x[half] != 0x7D00) {
-                        packet->x0 = top_x[half];
-                        packet->y0 = top_y[half];
-                        packet->x2 = bottom_x[half];
-                        packet->y2 = bottom_y[half];
+                        packet->xy0.parts.x = top_x[half];
+                        packet->xy0.parts.y = top_y[half];
+                        packet->xy2.parts.x = bottom_x[half];
+                        packet->xy2.parts.y = bottom_y[half];
                     }
-                    top_x[half] = packet->x1;
-                    bottom_x[half] = packet->x3;
-                    top_y[half] = packet->y1;
-                    bottom_y[half] = packet->y3;
+                    top_x[half] = packet->xy1.parts.x;
+                    bottom_x[half] = packet->xy3.parts.x;
+                    top_y[half] = packet->xy1.parts.y;
+                    bottom_y[half] = packet->xy3.parts.y;
                     if (layout->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
-                        if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
-                            SPRITE_ON_SCREEN(packet->x1, packet->y1) |
-                            SPRITE_ON_SCREEN(packet->x2, packet->y2) |
-                            SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
+                        if (SPRITE_ON_SCREEN(packet->xy0.parts.x, packet->xy0.parts.y) |
+                            SPRITE_ON_SCREEN(packet->xy1.parts.x, packet->xy1.parts.y) |
+                            SPRITE_ON_SCREEN(packet->xy2.parts.x, packet->xy2.parts.y) |
+                            SPRITE_ON_SCREEN(packet->xy3.parts.x, packet->xy3.parts.y)) {
                             s32 render_flags;
 
                             /* Only the packet length byte changes here. */
@@ -234,14 +233,14 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                             packet->tex2.halves.uv = packed_uv;
                             packed_uv = (u16)layout->uv_v_extent;
                             texture_value = (u16)layout->uv_u_extent;
-                            column_or_x = packet->x0;
+                            column_or_x = packet->xy0.parts.x;
                             packed_uv = packed_uv + texture_value;
                             packet->tex3.halves.uv = packed_uv;
-                            if (packet->x3 < column_or_x) {
+                            if (packet->xy3.parts.x < column_or_x) {
                                 packet->tex1.bytes.u--;
                                 packet->tex3.bytes.u--;
                             }
-                            if (packet->y0 > packet->y3) {
+                            if (packet->xy0.parts.y > packet->xy3.parts.y) {
                                 packet->tex2.bytes.v--;
                                 packet->tex3.bytes.v--;
                             }
@@ -286,7 +285,7 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
 
 /* Draws textured parts for every linked effect node using each node's position, appearance, and depth
    bias. */
-s32 draw_linked_gap_effects(BoltBurst *body, ObjectPosition *position, SpriteFrameState *sprite) {
+s32 draw_linked_bolt_bursts(BoltBurst *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *node;
     for (;;) {
         render_textured_effect_parts(body, position, sprite, sprite->depth_bias);
@@ -302,7 +301,7 @@ s32 draw_linked_gap_effects(BoltBurst *body, ObjectPosition *position, SpriteFra
 }
 
 /* Projects linked points and queues visible square particles with color scaled by each point's intensity. */
-s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectPosition *first_position)
+s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite)
 {
     JitteredCountdownParticleBody *point = first_point;
     ObjectPosition *position = first_position;

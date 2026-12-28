@@ -9,12 +9,13 @@
 #include "town/scene/library_scene_data.h"
 
 
-/* Prepare request state and select a result buffer based on status checks. */
+/* Return the first-time library response, setting F_sbs07_pad21, until that flag is set or while the entry's flags
+ * are clear; else the shared one. */
 const u8 *select_response_marking_sbs07_pad21(SceneObjectSet *request_id, s32 unused, s32 request_value)
 {
     ScenePositionEntry *request_state = library_request_flag_response_entries;
 
-    apply_entry_keyed_values(request_state, request_id, request_value);
+    update_script_flags_by_key(request_state, request_id, request_value);
     if (((get_script_flag_mask(scene_request_flag_id) == 0) &&
          (resolve_entry_flag(request_state, request_id, request_value) == 0)) ||
         (get_script_flag_mask(F_sbs07_pad21) == 0)) {

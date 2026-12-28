@@ -9,7 +9,7 @@
 /* Unknown field access, like `*(type_ptr) &expr->unk_offset` */
 
 /* Chooses the next menu callback and, when needed, initializes its message and active-state flags. */
-void card_boot_init_chooser_callback(CardChooserBody *chooser) {
+void card_dev_handle_format_answer(CardChooserBody *chooser) {
     if (chooser->format_answer != 0) {
         NODE_HEADER(chooser)->update_callback = card_boot_handle_menu_selection_input;
         return;

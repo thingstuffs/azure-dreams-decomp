@@ -13,8 +13,7 @@ extern DispatchFunc item_menu_page_change_handlers[];
 extern DispatchFunc item_menu_entry_change_handlers[];
 #include "engine/menu.h"
 
-/* Functions defined in this file. */
-void dispatch_indexed_handler(struct ObjectNodeHeader *node, s32 handler_index);
+void dispatch_page_change_handler(struct ObjectNodeHeader *node, s32 handler_index);
 void dispatch_entry_change_handler(struct ObjectNodeHeader *node, s32 handler_index);
 struct ItemMenuInputObject;
 

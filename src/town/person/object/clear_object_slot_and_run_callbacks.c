@@ -8,10 +8,10 @@
 #include "town/person/object_setup.h"
 
 
-/* Clear the indexed table flag and run the object callbacks in sequence. */
-void clear_object_slot_and_run_callbacks(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Clear the motion ID, apply the normal setup, then take the person out of the scene and mark it for removal. */
+void update_then_remove_town_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     object_index_slots[object->slot].motion_id = 0;
-    apply_object_setup_and_update(object, position, sprite);
+    reset_person_animation_and_script_handler(object, position, sprite);
     unlink_scene_list_node(object);
     unlink_node_if_registered(object);
     clear_object_slot_and_mark_removed(object);

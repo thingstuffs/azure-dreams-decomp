@@ -45,17 +45,17 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         callback = body->action_callback.handler;
-        if (callback == update_creature_animation_action) {
+        if (callback == dispatch_garuda_actions) {
             void *entry_obj = body;
             callback(entry_obj, motion, sprite, entry_obj);
             return;
         } else {
-            body->movement_queue_state &= PATH_LENGTH_MASK;
+            body->creature.movement_queue_state &= PATH_LENGTH_MASK;
             return;
         }
     }
 
-    saved_mode = body->pending_turn_updates;
+    saved_mode = body->creature.pending_turn_updates;
     if (refresh_actor_facing_and_lifecycle(body, motion, sprite, body) != 0) {
         return;
     }
@@ -65,7 +65,7 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         update_callback(body, motion, sprite, body);
     }
     garuda_callbacks[body->action_id](body, motion, sprite, body);
-    if (saved_mode != body->pending_turn_updates) {
+    if (saved_mode != body->creature.pending_turn_updates) {
         try_move_actor_to_valid_position(body, motion, sprite, body);
     }
 
@@ -76,7 +76,7 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     motion->x.v = old_x + velocity_x;
     motion->y.v = old_y + velocity_y;
 
-    if (!(body->flags1C & ACTOR_HOVERING) &&
+    if (!(body->creature.state_flags & ACTOR_HOVERING) &&
         !(body->action_state_flags & ACTION_NO_GRAVITY)) {
         motion->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
         body->fall_ticks += 1;
@@ -88,13 +88,13 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     part_flags = sprite->flags;
     if (!(part_flags & SPRITE_OFFSCREEN)) {
         value_bits = g_game_work.view.camera_rotation.parts.viewAngle +
-            state->facing + ANGLE_STEP / 2;
+            state->creature.facing + ANGLE_STEP / 2;
         direction = ((s32)value_bits >> DIRECTION_SHIFT) & DIRECTION_MASK;
         mode_or_dir = direction;
         mode_or_dir = (s16)mode_or_dir;
         if (body->sprite_direction != mode_or_dir) {
             u8 *facing_frames = sprite->frameTable;
-            select_indirect_table_entry(sprite,
+            set_sprite_group_frame(sprite,
                 facing_frames[mode_or_dir],
                 sprite->frame_index);
             body->sprite_direction = direction;
@@ -108,16 +108,16 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
         sprite->flags = value_bits;
 
-        apply_monster_koyaw_data(state->flags1C, &sprite->color);
-        if (!(state->flags1C & ACTOR_PARALYZED)) {
+        apply_actor_status_tint(state->creature.state_flags, &sprite->color);
+        if (!(state->creature.state_flags & ACTOR_PARALYZED)) {
             if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
             sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
-            state->flags1C &= ~ACTOR_HOVERING;
+            state->creature.state_flags &= ~ACTOR_HOVERING;
         }
-        mode_or_dir = state->flags1C &= ~ACTOR_GROUNDED;
+        mode_or_dir = state->creature.state_flags &= ~ACTOR_GROUNDED;
         if (!(mode_or_dir & ACTOR_HOVERING)) {
             s16 landing_delta;
             s32 landing_offset;
@@ -127,13 +127,13 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             body->height_offset.value -= landing_offset;
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                 landing_delta = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                            state->ground_height - HEIGHT_STEP) -
-                        state->ground_height;
+                            state->creature.ground_height - HEIGHT_STEP) -
+                        state->creature.ground_height;
                 if (landing_delta < body->height_offset.parts.high) {
                     body->height_offset.parts.high = landing_delta;
                     body->fall_ticks = 0;
                     motion->velocity_z.v = 0;
-                    state->flags1C |= ACTOR_GROUNDED;
+                    state->creature.state_flags |= ACTOR_GROUNDED;
                 }
             }
         } else {
@@ -145,8 +145,8 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             }
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                 floor_delta = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                            state->ground_height - HEIGHT_STEP) -
-                        state->ground_height;
+                            state->creature.ground_height - HEIGHT_STEP) -
+                        state->creature.ground_height;
                 height_offset = body->height_offset.parts.high;
                 if (height_offset > floor_delta - 0x18) {
                     body->height_offset.parts.high -= HOVER_STEP;
@@ -162,7 +162,7 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             sprite->flags = part_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
         }
         state_mask_b = ~ACTOR_GROUNDED;
-        mode_or_dir = (state->flags1C &= state_mask_b);
+        mode_or_dir = (state->creature.state_flags &= state_mask_b);
         if (!(mode_or_dir & ACTOR_HOVERING)) {
             bob_offset = body->action_data.height;
             body->tail.scratch.garuda.bob_phase = 0;
@@ -170,13 +170,13 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             body->height_offset.value -= bob_offset;
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                 floor_delta = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                            state->ground_height - HEIGHT_STEP) -
-                        state->ground_height;
+                            state->creature.ground_height - HEIGHT_STEP) -
+                        state->creature.ground_height;
                 if (floor_delta < body->height_offset.parts.high) {
                     body->height_offset.parts.high = floor_delta;
                     body->fall_ticks = 0;
                     motion->velocity_z.v = 0;
-                    state->flags1C |= ACTOR_GROUNDED;
+                    state->creature.state_flags |= ACTOR_GROUNDED;
                 }
             }
         } else {
@@ -188,8 +188,8 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             }
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                 floor_delta = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                            state->ground_height - HEIGHT_STEP) -
-                        state->ground_height;
+                            state->creature.ground_height - HEIGHT_STEP) -
+                        state->creature.ground_height;
                 height_offset = body->height_offset.parts.high;
                 if (height_offset > floor_delta - 0x18) {
                     body->height_offset.parts.high -= HOVER_STEP;
@@ -200,16 +200,16 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
 
     }
-    if (state->flags1C & ACTOR_REFRESH_GROUND) {
-        state->flags1C &= ~ACTOR_REFRESH_GROUND;
+    if (state->creature.state_flags & ACTOR_REFRESH_GROUND) {
+        state->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
         floor_delta = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-            state->ground_height - HEIGHT_STEP);
+            state->creature.ground_height - HEIGHT_STEP);
         if (floor_delta < TERRAIN_NO_FLOOR) {
-            body->height_offset.parts.high += state->ground_height - floor_delta;
-            state->ground_height = floor_delta;
+            body->height_offset.parts.high += state->creature.ground_height - floor_delta;
+            state->creature.ground_height = floor_delta;
         }
     }
-    motion->z.w.i = state->ground_height +
+    motion->z.w.i = state->creature.ground_height +
         body->height_offset.parts.high
             - body->action_data.halves.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;

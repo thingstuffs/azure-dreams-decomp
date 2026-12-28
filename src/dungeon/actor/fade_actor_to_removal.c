@@ -25,7 +25,7 @@ s32 fade_actor_to_removal(ActorRecord *body, ObjectPosition *unused_position, Sp
 
     s16 fade_frames;
     s32 tile_flags;
-    s32 entity_ref;
+    ObjectNodeHeader *owner;
     u8 blue;
     u8 red;
     u8 green;
@@ -40,7 +40,7 @@ s32 fade_actor_to_removal(ActorRecord *body, ObjectPosition *unused_position, Sp
         visual->tpage_abr = BLEND_ADD;
         visual->clut -= CLUT_ROWS(2);
         visual->flags = visual->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        entity->flags1C |= ACTOR_NO_STATUS_TINT;
+        entity->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         play_sound_if_enabled(AUDIO_DEFEAT);
         visual->color.word = COLOR_NEUTRAL;
         body->action_timer = 0x10;
@@ -61,16 +61,16 @@ s32 fade_actor_to_removal(ActorRecord *body, ObjectPosition *unused_position, Sp
     visual->color.c.b = blue + ((0x20 - blue) / body->action_timer);
     body->action_timer--;
     if (!((body->action_timer > 0) && ((visual->flags & SPRITE_OFFSCREEN) == 0))) {
-        entity_ref = (s32)g_dungeon_status.pending_display_owner;
-        if (entity_ref == NODE_HEADER(entity)) {
-            g_dungeon_status.pending_display_owner = entity_ref & ~DISPLAY_OWNER_BUSY;
+        owner = g_dungeon_status.pending_display_owner;
+        if (owner == NODE_HEADER(entity)) {
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner);
         }
         detach_record_and_update_slot_state(entity);
-        if (get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
+        if (get_entity_effect_value(&entity->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
             tile_x = visual->tile_x;
             tile_y = visual->tile_y;
             tile_flags = TILE_OTHER_SIDE_COUNT_MASK;
-            if (entity->flags1C & ACTOR_PLAYER_SIDE) {
+            if (entity->creature.state_flags & ACTOR_PLAYER_SIDE) {
                 tile_flags = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_flags);

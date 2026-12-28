@@ -1,5 +1,7 @@
 #ifndef DUNGEON_OVL_18B2800_H
 #define DUNGEON_OVL_18B2800_H
+struct ObjectPosition;
+struct SpriteFrameState;
 #include "common.h"
 #include "sdk/libgte_matrix.h"
 #include "dungeon/effect/spell_effect.h"
@@ -20,20 +22,20 @@
 #include "engine/scene.h"
 #include "dungeon/actor/position.h"
 
-/* Body of the launched projectile spell (the module entry update_dearock_spell): the spell header,
- * its direction, the updates counted in a phase and the phase's length, the child sprites alive (each child's
- * update raises it every tick), the target point and a status byte. */
+/* Body of the launched projectile spell (the module entry update_dearock_spell): the spell header, its
+ * direction, the updates counted in a phase and the phase's length, the child sprite updates since the last pass of the
+ * spell (each child's update adds one; 0: no child is left), the target point and a status byte. */
 typedef struct LaunchedProjectileSpellBody {
     SpellEffectHeader spell;
     u16 unk_0C;
     s16 direction;
     s16 timer;
     s16 duration;
-    s16 active_children;
+    s16 child_updates;
     s16 x;
     s16 y;
     s16 z;
-    u8 status;
+    u8 spawn_kind;
 } LaunchedProjectileSpellBody;
 
 typedef struct AnimatedSpriteBurstBody {
@@ -42,7 +44,7 @@ typedef struct AnimatedSpriteBurstBody {
     s16 update_limit;
 } AnimatedSpriteBurstBody;
 typedef struct VerticalAccelerationSpriteBody {
-    LaunchedProjectileSpellBody *target;
+    LaunchedProjectileSpellBody *owner;
     s16 update_count;
     s16 update_limit;
 } VerticalAccelerationSpriteBody;
@@ -61,25 +63,24 @@ typedef struct ThreePointLinePacket {
     u32 terminator;
 } ThreePointLinePacket;
 /* Body of the spinning sprite create_randomly_rotated_sprite_object makes: the spell whose update count it
- * advances, and the updates counted against the limit at which it is removed. */
+ * advances, and the updates counted against the limit past which it is removed. */
 typedef struct AcceleratingSpinSpriteBody {
     u8 pad_00[0xC];
     LaunchedProjectileSpellBody *spell;
     s16 timer;
     s16 limit;
 } AcceleratingSpinSpriteBody;
-void advance_accelerating_spin_effect(AcceleratingSpinSpriteBody *spin, ObjectPosition *motion, SpriteFrameState *sprite);
+void spin_sprite_and_accelerate_upward(AcceleratingSpinSpriteBody *spin, ObjectPosition *motion, SpriteFrameState *sprite);
 void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *spell, ObjectPosition *origin, s16 state_value);
 void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_state, ObjectPosition *motion, SpriteFrameState *sprite);
 void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, ObjectPosition *source_transform, s16 variant);
 void expire_counted_child_effect(TimedTransformCopyEffectBody *counter_state);
-s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *center);
-void *create_timed_transform_copy_effect(LaunchedProjectileSpellBody *object_arg, ObjectPosition *origin, s16 initial_value, s16 field_delta);
-void emit_animated_transform_copies(AnimatedSpriteBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+s32 draw_expanding_red_ring(TimedTransformCopyEffectBody *effect, struct ObjectPosition *center, struct SpriteFrameState *unused_sprite);
+void *create_timed_red_ring(LaunchedProjectileSpellBody *object_arg, ObjectPosition *origin, s16 initial_value, s16 field_delta);
+void animate_sprite_and_emit_red_rings(AnimatedSpriteBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void step_sprite_height_and_animation(AnimatedSpriteBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPosition *origin, s16 status_param);
 void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosition *effect_motion, SpriteFrameState *color_part);
-extern s32 func_80065530(void *, void *, void *, void *, void *, void *, void *, void *);
 extern void func_80042640(void *, s32);
 extern s32 animated_sprite_burst_frames;
 #endif

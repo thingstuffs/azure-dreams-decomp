@@ -14,9 +14,8 @@
 
 
 /*
- * Allocates a type-0x212 sprite with a random 12-bit angle, radius 0x20, and nonpositive random Z
- * offset modulo 32 around effect_position_source. Selects update_expanding_fade_effect and registers sprite
- * projection.
+ * Creates a small additive sprite at a random angle around effect_position_source, at or just above it, animated by
+ * update_expanding_fade_effect.
  */
 void create_expand_fade_sprite_effect(void)
 {

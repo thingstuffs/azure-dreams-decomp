@@ -4,6 +4,6 @@
 
 #include "common.h"
 
-extern u8 battnel_frame_set[];
+extern u8 battnel_reset_direction_frames[];
 
 #endif

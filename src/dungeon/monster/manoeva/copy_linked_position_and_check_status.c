@@ -6,8 +6,8 @@
 #include "slus.h"
 #include "dungeon/monster/manoeva.h"
 
-/* Copy three object fields and set object and global flags from the processed status. */
-void copy_linked_position_and_check_status(ActionSpriteEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Keep the effect sprite on the position it follows, animate it and mark it for removal when the animation ends. */
+void update_manoeva_attack_effect(ActionSpriteEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     position->x.w.i = body->linked_position->x.w.i;
     position->y.w.i = body->linked_position->y.w.i;
     position->z.w.i = body->linked_position->z.w.i;

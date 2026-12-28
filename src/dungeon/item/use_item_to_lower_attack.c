@@ -23,26 +23,26 @@
 /* Apply the level-down item effect to an entity and finish item use. */
 s32 use_item_to_lower_attack(ActorRecord *entity, DungeonItemEntry *item, s16 action)
 {
-    if (entity == dungeon_actor_ring_anchor) {
+    if (entity == dungeon_player_actor) {
         ((PlayerRecord *)entity)->pending_item_action = item;
-        begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
+        begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
 
     if ((u32)entity < KSEG1_BASE) {
-        display_item_status_message(entity, item, action);
-        if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+        show_item_feeding_or_hit_message(entity, item, action);
+        if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(entity, item);
             return 1;
         }
     }
 
-    if (entity->current_attack >= 2) {
+    if (entity->creature.current_attack >= 2) {
         play_sound_if_enabled(AUDIO_HARM);
-        entity->current_attack--;
-        apply_entity_effects(entity);
-        if (entity->flags14 & ACTOR_PARTY_MEMBER) {
-            adjust_source_value_and_finalize(entity, attack_decrease_message);
+        entity->creature.current_attack--;
+        apply_entity_effects(&entity->creature);
+        if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
+            display_message_after_actor_name(entity, attack_decrease_message);
         }
     }
 

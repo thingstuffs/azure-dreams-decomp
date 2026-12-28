@@ -18,7 +18,7 @@ extern u32 RotTransPers4(
     EmptyCallArg);
 
 /* Builds shaded quads from adjacent vertex rows and adds them to the ordering table. */
-s32 draw_adjacent_row_quads(void)
+s32 draw_adjacent_row_quads(struct RadialColorEffectBody *unused_effect, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
 {
     s32 quad_index = 0;
     PackedShadedQuadScratch *scratch = PACKED_SHADED_QUAD_SCRATCH;
@@ -53,29 +53,29 @@ s32 draw_adjacent_row_quads(void)
                 row_start = quad_index & ~0xF;
                 quad = scratch->packet_cursor;
                 scratch->packet_cursor = quad + 1;
-                scratch->vertices[0].xy = vertex_record->xy.word;
-                scratch->vertices[1].xy = vertices[row_start + ((quad_index + 1) & 0xF)].xy.word;
+                scratch->vertices[0].packed.xy = vertex_record->xy.word;
+                scratch->vertices[1].packed.xy = vertices[row_start + ((quad_index + 1) & 0xF)].xy.word;
                 next_row = vertices + 16;
                 /* BYTES: indexing next_row adds the index to the base in the other order. */
                 next_right_ptr = (RotatingQuadVertex *)((row_start + ((quad_index + 1) & 0xF)) * 8 + (unsigned long)next_row);
-                scratch->vertices[2].xy = next_row[quad_index].xy.word;
+                scratch->vertices[2].packed.xy = next_row[quad_index].xy.word;
                 next_right_xy = next_right_ptr->xy.word;
                 row_z = vertex_record->z;
-                scratch->vertices[0].z = row_z;
-                scratch->vertices[1].z = row_z;
+                scratch->vertices[0].packed.z = row_z;
+                scratch->vertices[1].packed.z = row_z;
                 next_row_index = quad_index + 16;
                 next_row_z = vertices[next_row_index].z;
 
-                last_corner = &scratch->vertices[3].xy;
+                last_corner = &scratch->vertices[3].packed.xy;
                 /* BYTES: The trailing argument keeps the final corner stores after the output addresses. */
                 scratch->ot_index = RotTransPers4(
-                    &scratch->vertices[0].xy, &scratch->vertices[1].xy, &scratch->vertices[2].xy, last_corner,
+                    &scratch->vertices[0].packed.xy, &scratch->vertices[1].packed.xy, &scratch->vertices[2].packed.xy, last_corner,
                     (u32 *)&quad->x0, (u32 *)&quad->x1,
                     (u32 *)&quad->x2, (u32 *)&quad->x3,
                     (u32 *)&scratch->depth_cue, (u32 *)&scratch->gte_flag,
-                    (scratch->vertices[3].xy = next_right_xy,
-                     scratch->vertices[2].z = next_row_z,
-                     scratch->vertices[3].z = next_row_z,
+                    (scratch->vertices[3].packed.xy = next_right_xy,
+                     scratch->vertices[2].packed.z = next_row_z,
+                     scratch->vertices[3].packed.z = next_row_z,
                      late_stores));
                 scratch->ot_index -= 8;
 
@@ -84,14 +84,14 @@ s32 draw_adjacent_row_quads(void)
 
                     if ((quad_index % 32) < 16) {
                         /* BYTES: Each color and its command byte share one word store. */
-                        *(u32 *)&quad->red0 = *(u32 *)&quad->red1 = row_quad_top_color.word;
+                        *(u32 *)&quad->red0 = *(u32 *)&quad->red1 = row_quad_even_color.word;
                         /* BYTES: Each color and its command byte share one word store. */
-                        *(u32 *)&quad->red2 = *(u32 *)&quad->red3 = row_quad_bottom_color.word;
+                        *(u32 *)&quad->red2 = *(u32 *)&quad->red3 = row_quad_odd_color.word;
                     } else {
                         /* BYTES: Each color and its command byte share one word store. */
-                        *(u32 *)&quad->red2 = *(u32 *)&quad->red3 = row_quad_top_color.word;
+                        *(u32 *)&quad->red2 = *(u32 *)&quad->red3 = row_quad_even_color.word;
                         /* BYTES: Each color and its command byte share one word store. */
-                        *(u32 *)&quad->red0 = *(u32 *)&quad->red1 = row_quad_bottom_color.word;
+                        *(u32 *)&quad->red0 = *(u32 *)&quad->red1 = row_quad_odd_color.word;
                     }
 
                     SetPolyG4(quad);

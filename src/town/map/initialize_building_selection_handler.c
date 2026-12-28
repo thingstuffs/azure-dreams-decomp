@@ -5,7 +5,7 @@
 #include "town/map/variant_data.h"
 
 /* Initialize the object's selection and assign a handler based on the selected entry's kind. */
-void initialize_building_selection_handler(void) {
+void init_building_animation_for_map_variant(void) {
     ObjectNodeHeader *obj;
     BuildingSelectionHandlerBody *body;
     TownBuildingRecord *entry_table;

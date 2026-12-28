@@ -10,7 +10,8 @@
 #include "engine/graphics.h"
 
 
-/* Spawns an effect near the source with randomized position and sprite scale. */
+/* Creates a reddish spark falling from 256 units above and about six tiles toward smaller Y from the source, at a
+ * random spot around that point. */
 void create_jittered_landing_spark(ObjectNodeHeader *source)
 {
     s32 base_x;

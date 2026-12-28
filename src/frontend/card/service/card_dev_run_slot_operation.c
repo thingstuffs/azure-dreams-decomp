@@ -7,7 +7,8 @@
 #include "frontend/card/server_imports.h"
 #include "frontend/card.h"
 
-/* Run the slot operation to completion and update its counters. */
+/* Delete a slot's save file and wait for the card; for slots below 5 it also clears the cached marker and adds 3 free
+ * blocks. Return 1 on success. */
 s32 card_dev_run_slot_operation(s32 slot_index)
 {
     char path[32];
@@ -18,7 +19,7 @@ s32 card_dev_run_slot_operation(s32 slot_index)
     card_dev_build_slot_path(path, slot_index);
     _card_wait_80408654(0);
     _card_wait_80408654(1);
-    card_dev_drain_sw_events();
+    card_dev_drain_hardware_events();
     erase_8007CAE8(path);
     do {
         result = card_devkit_poll_hardware_status_8040153C();

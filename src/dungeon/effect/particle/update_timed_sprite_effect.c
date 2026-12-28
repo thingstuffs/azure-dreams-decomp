@@ -59,7 +59,7 @@ void update_brid_spell(TimedSpriteSpellBody *effect, ObjectPosition *motion, Spr
 
     s32 direction_index;
     caster = effect->spell.caster;
-    facing_or_tile = (u16)caster->facing;
+    facing_or_tile = (u16)caster->creature.facing;
     caster_obj = NODE_HEADER(caster);
     sprite = NODE_HEADER(caster)->sprite;
     caster_sprite = sprite;
@@ -72,7 +72,7 @@ void update_brid_spell(TimedSpriteSpellBody *effect, ObjectPosition *motion, Spr
             child = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (child != 0) {
                 sprite = child->sprite;
-                child->update_callback = update_timed_sprite_effect;
+                child->update_callback = move_and_fade_projectile_particle;
                 child->position->x.v =
                     motion->x.v + (((rand() & 0x3FF) - 511) << 9);
                 child->position->y.v =
@@ -110,8 +110,8 @@ void update_brid_spell(TimedSpriteSpellBody *effect, ObjectPosition *motion, Spr
                 particle_data->phase = 0;
                 particle_data->timer = rand() & 3;
                 particle_data->fade_step = index_or_x + 40;
-                particle_data->target_tile_x = caster->target_tile_x;
-                particle_data->target_tile_y = caster->target_tile_y;
+                particle_data->target_tile_x = caster->creature.target_tile_x;
+                particle_data->target_tile_y = caster->creature.target_tile_y;
             }
         }
     }
@@ -122,7 +122,7 @@ void update_brid_spell(TimedSpriteSpellBody *effect, ObjectPosition *motion, Spr
         if ((*effect->spell.context & ACTION_SPELL_RELEASED) == 0) {
             return;
         }
-        if (resolve_record_orientation_or_fallback(caster_obj->sprite->source,
+        if (get_sprite_attachment_offset(caster_obj->sprite->source,
                           caster_obj->sprite, &launch_offset, 0) == 0) {
             launch_offset.vx = launch_offset.vy = 0;
             launch_offset.vz = (caster_sprite->flags & SPRITE_OFFSCREEN) ? -48 : 0;
@@ -135,31 +135,31 @@ void update_brid_spell(TimedSpriteSpellBody *effect, ObjectPosition *motion, Spr
         offset_y = caster_sprite->tile_x;
         target = scan_actor_along_heading(caster, offset_y,
                                        caster_sprite->tile_y,
-                                       caster->facing, range);
-        caster->target = target;
+                                       caster->creature.facing, range);
+        caster->creature.target = target;
         if (target == 0) {
             for (distance = 0; distance < get_spell_range(SPELL_BRID); distance++) {
                 index_or_x = (caster_sprite->tile_x + step_x * distance) * TILE_SIZE + TILE_SIZE / 2;
                 offset_y = (caster_sprite->tile_y + step_y * distance) * TILE_SIZE + TILE_SIZE / 2;
                 if (check_enabled_neighbor_height((u16)index_or_x, (u16)offset_y, sample_terrain_surface_height((u16)index_or_x, (u16)offset_y, caster_obj->position->z.w.i - 128),
-                    caster->facing, (s32)caster->target) != 0) {
+                    caster->creature.facing, caster->creature.target) != 0) {
                     break;
                 }
             }
-            caster->target_tile_x = caster_sprite->tile_x + step_x * distance;
-            caster->target_tile_y = caster_sprite->tile_y + step_y * distance;
+            caster->creature.target_tile_x = caster_sprite->tile_x + step_x * distance;
+            caster->creature.target_tile_y = caster_sprite->tile_y + step_y * distance;
         } else {
             sprite = NODE_HEADER(target)->sprite;
             if ((sprite->flags & SPRITE_OFFSCREEN) && (effect_sprite->flags & SPRITE_OFFSCREEN)) {
                 effect->spell.phase = TIMED_PROJECTILE_HIT;
                 return;
             }
-            caster->target_tile_x = sprite->tile_x;
-            caster->target_tile_y = sprite->tile_y;
+            caster->creature.target_tile_x = sprite->tile_x;
+            caster->creature.target_tile_y = sprite->tile_y;
         }
-        facing_or_tile = caster->target_tile_x;
+        facing_or_tile = caster->creature.target_tile_x;
         target_pos.x.w.i = tile_center(facing_or_tile);
-        facing_or_tile = caster->target_tile_y;
+        facing_or_tile = caster->creature.target_tile_y;
         target_pos.y.w.i = tile_center(facing_or_tile);
         target_pos.z.w.i = sample_terrain_surface_height(target_pos.x.w.i, target_pos.y.w.i,
                                            caster_obj->position->z.w.i - 48);
@@ -203,7 +203,7 @@ void update_brid_spell(TimedSpriteSpellBody *effect, ObjectPosition *motion, Spr
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
-        if (motion->x.w.i / TILE_SIZE == caster->target_tile_x && motion->y.w.i / TILE_SIZE == caster->target_tile_y) {
+        if (motion->x.w.i / TILE_SIZE == caster->creature.target_tile_x && motion->y.w.i / TILE_SIZE == caster->creature.target_tile_y) {
             effect->travel_ticks = 0;
         }
         if (effect->travel_ticks > 0) {
@@ -218,9 +218,9 @@ void update_brid_spell(TimedSpriteSpellBody *effect, ObjectPosition *motion, Spr
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
-        if (caster->target != 0) {
-            apply_attack_power_and_element_effects(caster->target, 10, effect->spell.variant, ACTOR_ELEMENT_FIRE,
-                          caster->facing, caster, 2);
+        if (caster->creature.target != 0) {
+            apply_attack_power_and_element_effects(caster->creature.target, 10, effect->spell.variant, ACTOR_ELEMENT_FIRE,
+                          caster->creature.facing, caster, 2);
         }
         effect->travel_ticks = 16;
         effect->spell.phase++;
@@ -247,12 +247,12 @@ void update_brid_spell(TimedSpriteSpellBody *effect, ObjectPosition *motion, Spr
 }
 
 /* Advance the animation and enqueue a textured quad at the projected position. */
-s32 draw_animated_projectile_quads(TimedSpriteSpellBody *render_record, ObjectPosition *position)
+s32 draw_animated_projectile_quads(TimedSpriteSpellBody *render_record, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
     SVECTOR world_point;
-    ScreenPoint16 screen[2];
+    DVECTOR screen[2];
     GameWork *render_state = &g_game_work;
-    ScreenPoint16 *screen_base = screen;
+    DVECTOR *screen_base = screen;
     s32 half_width;
     s32 *projection_out = &half_width;
     TimedSpriteSpellBody *frame_record;
@@ -319,7 +319,7 @@ next_record:
  * directly, to match the original. */
 
 /* Updates effect motion and advances its timed sprite animation. */
-void update_timed_sprite_effect(ProjectileParticle *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void move_and_fade_projectile_particle(ProjectileParticle *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 state;
     s32 rounded_x;
     s32 rounded_y;

@@ -7,14 +7,15 @@
 #include "sdk/libc.h"
 
 
-/* Build text from a one-based index, global state, and a trailing value. */
+/* Writes the save's card title: its number (index + 1), the player's name, a dungeon or town mark and the tower entry
+ * count. */
 void card_boot_build_save_description(CardSaveImage *save, s32 index) {
     u8 number_buffer[16];
-    s32 *text_fragments;
+    char **text_fragments;
     char *output_text_target;
     char *suffix_text_target;
     char *append_target;
-    s32 selected_text;
+    char *selected_text;
     s32 trailing_value;
 
     output_text_target = save->title_and_reserved;

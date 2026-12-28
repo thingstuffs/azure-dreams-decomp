@@ -16,9 +16,9 @@ struct TownRangeEntry {
     s16 inner_range_y;
     s16 outer_range_x;
     s16 outer_range_y;
-    s16 effect_a;
-    s16 effect_b;
-    s16 check_id;
+    s16 stream_index;
+    s16 sequence_command;
+    s16 required_flag;
     u8 pad_16[2];
 };
 
@@ -26,12 +26,10 @@ struct ObjectPosition;
 extern TownRangeEntry map_active_callbacks[];
 
 s32 trigger_effect_when_in_range(TownRangeEntry *entry);
-s32 switch_callback_beyond_distance_limit(TownRangeEntry *entry);
+s32 replay_map_sequence_on_leaving_range(TownRangeEntry *entry);
 
 #include "town/map/town_map_calls.h"
 
-
-/* Registered code-address alias for run_callbacks_unless_suppressed. */
 
 
 #endif

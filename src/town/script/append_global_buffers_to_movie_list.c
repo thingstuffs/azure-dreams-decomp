@@ -6,7 +6,7 @@
 #include "town/scene/movie_callback_data.h"
 
 /* Append the first town movie callback node. */
-void append_global_buffers_to_movie_list(struct MapRuntimeState *unused_0, struct CdReadCommand *unused_1)
+void queue_movie_and_town_load(struct MapRuntimeState *unused_0, struct CdReadCommand *unused_1)
 {
-    append_list_tail(&town_movie_callback_list, &town_movie_buffer_callback_node);
+    append_list_tail(&town_callbacks_before_sound, &play_movie_and_load_town_callback);
 }

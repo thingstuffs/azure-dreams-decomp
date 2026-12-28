@@ -27,7 +27,8 @@ struct DroppedObjectMotionBody;
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 #include "script_symbols.h"
 
-/* Apply an event to the target and update the event count on completion. */
+/* Uses a Wind Crystal: casts return magic (barred on floor 40 of the story dungeon before the ending), or a monster
+ * eats it, or thrown it attacks. */
 s32 use_wind_crystal_to_return(ActorRecord *entity, DungeonItemEntry *event, s16 target_type,
     struct DroppedObjectMotionBody *target_record) {
     SpriteFrameState *entity_info;
@@ -35,14 +36,14 @@ s32 use_wind_crystal_to_return(ActorRecord *entity, DungeonItemEntry *event, s16
     if (target_type == 0xD) {
         return resolve_item_attack(event, target_record);
     }
-    if (entity == dungeon_actor_ring_anchor) {
+    if (entity == dungeon_player_actor) {
         ((PlayerRecord *)entity)->pending_item_action = event;
         begin_mode_selected_item_action(entity, &view_reference_entity, &reference_tile_object, 0);
         return 0;
     }
     if ((u32)entity < KSEG1_BASE) {
         display_actor_item_status_message(entity, event);
-        if (feed_actor_restore_mp(entity, entity_action_selectors[entity->species] & FEED_GAIN_MASK, event) == 0) {
+        if (feed_actor_restore_mp(entity, species_feed_gains[entity->creature.species] & FEED_GAIN_MASK, event) == 0) {
             place_actor_item(entity, event);
             return 1;
         }
@@ -56,7 +57,7 @@ s32 use_wind_crystal_to_return(ActorRecord *entity, DungeonItemEntry *event, s16
         }
         entity_info = NODE_HEADER(entity)->sprite;
         if (create_five_point_effect(entity_info->tile_x, entity_info->tile_y,
-                          entity->ground_height, return_effect_sprite_source,
+                          entity->creature.ground_height, return_effect_sprite_source,
                           0x2800, 0x208020, begin_return_magic_for_player_and_familiars) == 0) {
             return 0;
         }

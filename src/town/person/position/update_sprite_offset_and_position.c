@@ -8,8 +8,9 @@
 #include "town/person/state.h"
 
 
-/* Update the sprite position using frame offsets, save the object position, and apply the update. */
-void update_sprite_offset_and_position(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite)
+/* Make the target the person's new origin and save it in the spawn entry, relative to the tagged building or map
+ * variant, then resume normal dispatch. */
+void save_person_target_as_spawn_position(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite)
 {
     TownSpawnEntry *spawn_entry;
     TownSpawnEntry *written_entry;
@@ -19,7 +20,7 @@ void update_sprite_offset_and_position(TownObjectRecord *object, ObjectPosition 
 
     object_index_slots[object->slot].motion_id = 0;
     spawn_entry = object->spawn_entry;
-    if (spawn_entry != NULL && ((flags = spawn_entry->creation_argument.value) & 0xC0000000) == 0xC0000000) {
+    if (spawn_entry != NULL && SPAWN_WORD_IS_KEY(flags = spawn_entry->creation_argument.value)) {
         u32 table_select = (flags >> 23) & 1;
         u32 frame_index = (flags >> 24) & 0x3F;
 

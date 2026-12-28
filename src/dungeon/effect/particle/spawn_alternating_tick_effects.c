@@ -11,7 +11,7 @@
 void D_8010CEE0(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Spawn effects on alternating early ticks and expire the source when its lifetime ends. */
-void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition *origin, s32 init_param_2) {
+void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition *origin, SpriteFrameState *sprite) {
     EmitterParticleNode *spawned_effect;
     SpriteFrameState *part;
     ObjectPosition *position;
@@ -19,13 +19,13 @@ void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition
     if (++effect->age < 23 && (effect->age & 1)) {
         spawned_effect = func_7003CF18(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (spawned_effect != NULL) {
-            func_7010D230(spawned_effect, effect, origin, init_param_2);
+            func_7010D230(spawned_effect, effect, origin, sprite);
             spawned_effect->body.remaining_ticks = 0x1E;
             spawned_effect->body.initial_ticks = 0x1E;
             spawned_effect->header.update_callback = D_8010CEE0;
 
             position = spawned_effect->header.position;
-            position->z.w.i -= emitter_height_offsets[effect->source->species] >> 1;
+            position->z.w.i -= emitter_height_offsets[effect->source->creature.species] >> 1;
 
             part = spawned_effect->header.sprite;
             spawned_effect->body.command = alternating_tick_effect_sprite_command;
@@ -42,6 +42,6 @@ void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition
 
         *flag_word |= NODE_REMOVE;
         particle_object_flags |= OBJECT_REMOVE_PENDING;
-        emitted_effect_counter[0]--;
+        active_particle_emitter_count[0]--;
     }
 }

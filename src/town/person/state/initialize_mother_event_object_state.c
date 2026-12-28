@@ -10,8 +10,8 @@
 // Initializes the object with mother_event_object_state_heading_entries, clears its status, and starts the countdown of 98 ticks that raises it.
 void initialize_mother_event_object_state(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     object->tail.mother.unk_A0 = 0;
-    initialize_object_entries(object, sprite, mother_event_object_state_heading_entries);
+    set_direction_animations(object, sprite, mother_event_object_state_heading_entries);
     object_index_slots[object->slot].motion_id = 0;
-    object->handler = raise_object_while_counter_runs;
+    object->handler = hover_person_and_drift_while_timed;
     object->timer = 0x62;
 }

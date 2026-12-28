@@ -5,12 +5,13 @@
 #include "town/menu.h"
 #include "town/player/object.h"
 
-/* Clears and marks a handled object, or dispatches to its callback. */
+/* If the bounds check fails, deactivates the object's spawn entry, unlinks the object and marks it for removal; else
+ * runs its state callback. */
 void retire_object_on_check_or_call_handler(TownObjectRecord *object, ObjectPosition *position, s32 callback_data) {
     TownSpawnEntry *spawn_entry;
     TownStateHandler callback;
 
-    if (classify_object_against_bounds(object, position) != 0) {
+    if (classify_object_by_spawn_flags_and_window(object, position) != 0) {
         spawn_entry = object->spawn_entry;
         if (spawn_entry != 0) {
             spawn_entry->active = 0;

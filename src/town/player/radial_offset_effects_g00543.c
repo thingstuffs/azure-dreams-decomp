@@ -26,8 +26,8 @@ ObjectNodeHeader *create_randomized_offset_effect(ReverseMotionSource *source, u
         effect->update_callback = update_person_effect_fade;
         register_node(effect, project_sprite_chain);
         motion->x.w.i = source->x - dir_step_x[direction] * 0x10;
-        motion->y.w.i = source->z - dir_step_y[direction] * 0x10;
-        motion->z.w.i = source->y;
+        motion->y.w.i = source->y - dir_step_y[direction] * 0x10;
+        motion->z.w.i = source->z;
         motion->velocity_x.v = -(source->velocity_x * ((rand() & 1) + 2)) / 16;
         motion->velocity_y.v = -(source->velocity_y * ((rand() & 1) + 2)) / 16;
         motion->velocity_z.v = (~rand() & 1) << 0xF;
@@ -58,20 +58,20 @@ void spawn_radial_objects(ObjectPosition *origin, IntVector3 *spread, s32 count)
         angle = rand();
         initial_y = origin->z.w.i;
         record.field16 = -4;
-        record.y = initial_y;
+        record.z = initial_y;
         for (object_index = 0; object_index < count; object_index++) {
             ReverseMotionSource *record_ptr;
 
             record.x = (origin->x.w.i +
                         scale_random_by_limit(spread->x)) -
                        (spread->x / 2);
-            record.z = (origin->y.w.i +
+            record.y = (origin->y.w.i +
                         scale_random_by_limit(spread->y)) -
                        (spread->y / 2);
             y = ((u16)origin->z.w.i -
                  scale_random_by_limit(spread->z)) -
                 (spread->z / 2);
-            record.y = y;
+            record.z = y;
             record.velocity_x = rcos(angle) << 5;
             first_trig_value = rsin(angle);
             record_ptr = &record;

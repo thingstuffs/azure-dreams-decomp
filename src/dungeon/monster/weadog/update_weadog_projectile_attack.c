@@ -30,7 +30,8 @@ enum WeadogThrowPhase {
     WEADOG_THROW_WAIT_LANDING = 3, /* wait until the projectile lands and clears its mark, spend MP, give control back */
 };
 
-/* Spawns a moving actor and advances the action through animation and recovery. */
+/* Runs Weadog's throw: winds up, throws a projectile in an arc and, once it has landed, spends 32 MP and returns to
+ * its action dispatch. */
 void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     SignedPair16 direction_vectors[8];
     s32 state;
@@ -52,7 +53,7 @@ void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position
             return;
         }
         animations = weadog_projectile_attack_direction_frames;
-        SELECT_VIEW_FRAMES(sprite, animations, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, animations, actor->creature.facing);
         body->action_timer = 0x14;
         body->action_phase++;
     /* fallthrough */
@@ -73,17 +74,17 @@ void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position
                 spawned_pos->x.w.i = position->x.w.i;
                 spawned_pos->y.w.i = position->y.w.i;
                 spawned_pos->z.w.i = position->z.w.i - 0x20;
-                spawned_work->velocity_x = direction_vectors[FACING_DIRECTION(actor->facing)].x << 0x13;
-                spawned_work->velocity_y = direction_vectors[FACING_DIRECTION(actor->facing)].y << 0x13;
+                spawned_work->velocity_x = direction_vectors[FACING_DIRECTION(actor->creature.facing)].x << 0x13;
+                spawned_work->velocity_y = direction_vectors[FACING_DIRECTION(actor->creature.facing)].y << 0x13;
                 spawned_work->velocity_z = -0xE0000;
                 spawned_work->gravity = 0x14900;
-                spawned_work->direction = FACING_DIRECTION(actor->facing);
+                spawned_work->direction = FACING_DIRECTION(actor->creature.facing);
                 spawned_sprite = spawned_actor->sprite;
                 spawned_sprite->scale_x = spawned_sprite->scale_y = ONE;
-                spawned_sprite->depth_bias = direction_vectors[FACING_DIRECTION(actor->facing)].y * 6;
+                spawned_sprite->depth_bias = direction_vectors[FACING_DIRECTION(actor->creature.facing)].y * 6;
                 body->action_data.halves.low = 0x4D;
-                spawned_work->spawner_tile_x = position->x.w.i / TILE_SIZE;
-                spawned_work->spawner_tile_y = position->y.w.i / TILE_SIZE;
+                spawned_work->tile_x = position->x.w.i / TILE_SIZE;
+                spawned_work->tile_y = position->y.w.i / TILE_SIZE;
                 spawned_sprite->color.c.r = spawned_sprite->color.c.g = spawned_sprite->color.c.b =
                     COLOR_NEUTRAL_LEVEL;
                 spawned_sprite->source = weadog_projectile_sprite_source;
@@ -115,12 +116,12 @@ void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position
         }
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        if (sprite->frameTable == weadog_frame_set_3) {
+        if (sprite->frameTable == weadog_idle_direction_frames) {
             return;
         }
-        sprite->frameTable = weadog_frame_set_3;
+        sprite->frameTable = weadog_idle_direction_frames;
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        direction_index = VIEW_DIRECTION(actor->facing);
+        direction_index = VIEW_DIRECTION(actor->creature.facing);
         facing_frames = sprite->frameTable;
         select_sprite_entry(sprite, facing_frames[direction_index], 0);
         body->action_phase++;
@@ -130,7 +131,7 @@ void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position
             spend_actor_mp(actor, MP_POINTS(32));
             body->action_callback.handler = dispatch_monster_actions_with_special;
             g_dungeon_status.active_actor = 0;
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
     }
 }

@@ -27,25 +27,24 @@ void expire_effect_at_unit_scale(ParticleCleanupEffectBody *body, ObjectPosition
 
 /* Marks the effect for removal and signals that particle state needs updating. */
 
-void finish_timed_visual_effect(MirroredSpriteBody *body) {
+void remove_mirrored_sprite(MirroredSpriteBody *body) {
     u16 *flags = &NODE_HEADER(body)->flags;
 
     particle_update_flag = 1;
-    /* BYTES: The node's flag halfword is updated through the two bytes before the body pointer. The node header member form changes the generated code. */
     *flags |= NODE_REMOVE;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }
 
 /* Bobs and pulses a substitute sprite while hiding the linked sprite, restoring the linked sprite when
    time expires. */
-void advance_timed_visual_effect(ParticleCleanupEffectBody *body, ObjectPosition *position, SpriteFrameState *visual) {
+void bob_substitute_sprite_over_target(ParticleCleanupEffectBody *body, ObjectPosition *position, SpriteFrameState *visual) {
     ActorRecord *object;
     SpriteFrameState *linked_visual;
     s16 ticks_left;
 
     object = body->target;
     particle_update_flag = 1;
-    if (object->species >= MONSTER_WALL_OF_FIRE && object->species <= MONSTER_ROCK) {
+    if (object->creature.species >= MONSTER_WALL_OF_FIRE && object->creature.species <= MONSTER_ROCK) {
         NODE_MARK_REMOVE(body);
         return;
     }
@@ -84,7 +83,8 @@ void advance_timed_visual_effect(ParticleCleanupEffectBody *body, ObjectPosition
     }
 }
 
-/* Inverts a tiled texture mask, draws clipped moving sprites, and fades them in and out before completion. */
+/* Inverts a texture mask, then keeps drawing its two child sprites into texture memory while this sprite fades in,
+ * holds and fades out. */
 void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition *position, SpriteFrameState *render_state) {
     RECT moving_rect;
     RECT tile_rect;
@@ -115,11 +115,11 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
                 tile_rect.y = tile_row * 0x15 + 0x154;
                 tile_rect.w = 0x18;
                 tile_rect.h = 0x15;
-                StoreImage(&tile_rect, tiled_fade_pixels);
+                StoreImage(&tile_rect, (u32 *)tiled_fade_pixels);
                 while (DrawSync(1) != 0) {
                 }
 
-                pixel = (u16 *)tiled_fade_pixels;
+                pixel = tiled_fade_pixels;
                 for (pixel_index = 0; pixel_index < 0x1F8; pixel_index++) {
                     if (*pixel == 0) {
                         *pixel = -0x1;
@@ -129,7 +129,7 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
                     pixel++;
                 }
 
-                LoadImage(&tile_rect, tiled_fade_pixels);
+                LoadImage(&tile_rect, (u32 *)tiled_fade_pixels);
             }
 
             tile_col++;
@@ -173,7 +173,7 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
         break;
     }
 
-    if (effect->target->species >= MONSTER_WALL_OF_FIRE && effect->target->species <= MONSTER_ROCK) {
+    if (effect->target->creature.species >= MONSTER_WALL_OF_FIRE && effect->target->creature.species <= MONSTER_ROCK) {
         render_state->flags |= SPRITE_HIDDEN;
     }
 }
@@ -191,9 +191,9 @@ void create_owner_linked_mirrored_sprite(SpellEffectHeader *spell, ObjectPositio
     if (node != 0) {
         body = NODE_BODY(node);
         body->actor = spell->caster;
-        body->target = spell->caster->target;
+        body->target = spell->caster->creature.target;
         body->spell = spell;
-        node->update_callback = &finish_timed_visual_effect;
+        node->update_callback = &remove_mirrored_sprite;
         register_node(node, project_sprite_chain);
         sprite = node->sprite;
         sprite->tpage_abr = BLEND_ADD;

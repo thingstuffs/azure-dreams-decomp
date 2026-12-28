@@ -7,10 +7,10 @@
 typedef struct SceneLoadBody {
     ObjectNodeHeader *parent;
     ObjectNodeHeader *task;
-    void *result;
+    void *catalog_display_node;
     s8 load_status; /* cleared by the creator; load_scene_texture_and_data takes its address as the CD status byte */
     u8 pad_0D[3];
 } SceneLoadBody;
-void propagate_task_flag_to_parent(SceneLoadBody *body);
+void reload_variant_textures_and_finish_task(SceneLoadBody *body);
 void load_indexed_resource_package(short table_index);
 #endif

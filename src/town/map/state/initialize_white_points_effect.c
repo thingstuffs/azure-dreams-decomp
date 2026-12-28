@@ -7,7 +7,8 @@
 #include "town/map.h"
 #include "town/map/state.h"
 
-/* Initializes an object's header and state, including its associated state value. */
+/* Sets up the white points effect: its four-phase update, random point drawing, starting values and a Z of -96
+ * units. */
 void initialize_white_points_effect(TownObjectRecord *objectState, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
     ObjectNodeHeader *objectHeader;
 

@@ -41,7 +41,7 @@ typedef struct TimedActorVisualEffectBody {
 u32 try_apply_magic_bind_scaled(ActorRecord *source, ActorRecord *target);
 #include "modules/dungeon_ovl_7f43f800_p01.h"
 #include "dungeon/monster/noise_frames.h"
-extern u8 noise_frame_set_2[];
+extern u8 noise_flute_effect_frames[];
 void begin_noise_play_flute(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state_arg, ObjectPosition *position, SpriteFrameState *sprite);

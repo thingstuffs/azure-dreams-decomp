@@ -17,17 +17,17 @@ void set_item_data_from_lookup(ItemViewBody *result, DungeonItemEntry *descripto
     }
 
     if (descriptor->kind == ITEM_KIND_FAMILIAR) {
-        item_data = resolve_item_record_slot_value(descriptor)->name;
+        item_data = get_familiar_item_actor(descriptor)->creature.name;
     } else {
         ItemDataSlotRecord *slot = get_item_data_record(descriptor->kind, descriptor->subtype);
 
         item_data = slot != 0 ? slot->bytes : 0;
         if (slot == 0) {
             ItemRecord *records = itemCategoryTable[descriptor->kind].records.full;
-            result->fallback_text = records[descriptor->subtype].data;
+            result->original_text = records[descriptor->subtype].unidentified_name;
             item_data = get_or_create_item_data(descriptor->kind, descriptor->subtype);
             result->item_text = item_data;
-            strncpy(item_data, result->fallback_text, 12);
+            strncpy(item_data, result->original_text, 12);
             return;
         }
     }

@@ -4,10 +4,10 @@
 
 
 
-/* Decrement the countdown and call initialize_object_transform_and_handler when it reaches zero. */
+/* Decrement the countdown and call launch_player_with_fixed_velocity when it reaches zero. */
 void tick_countdown_and_initialize_object(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
     player->timer--;
     if (player->timer <= 0) {
-        initialize_object_transform_and_handler(player, position, sprite);
+        launch_player_with_fixed_velocity(player, position, sprite);
     }
 }

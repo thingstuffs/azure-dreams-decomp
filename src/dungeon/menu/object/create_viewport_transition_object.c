@@ -13,7 +13,8 @@
 
 
 
-/* Create and initialize the type 0x12 object if it is not already active. */
+/* Unless FLOOR_MAP_VIEW_CREATED is set, create the map view node, at size zero with the saved scale and place as its
+ * targets, and set that flag. */
 void create_viewport_transition_object(void) {
     ObjectNodeHeader *object;
 

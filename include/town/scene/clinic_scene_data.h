@@ -7,7 +7,7 @@
 extern ScenePositionEntry hospital_default_entries[];
 extern ScenePositionEntry hospital_event_override_entries[];
 extern ScenePositionEntry hospital_built_entries[];
-extern s16 hospital_entry_context[];
+extern s16 hospital_required_entry_flags[];
 extern u8 clinic_shared_buffer_data[];
 extern void *clinic_shared_buffer_pointer;
 

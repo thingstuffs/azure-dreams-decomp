@@ -10,8 +10,9 @@
 
 #include "town/player/object/entity_record_fields.h"
 
-/* Initialize the object and its transform with fixed placement and settings. */
-void initialize_object_transform_and_handler(TownPlayerRecord *player, ObjectPosition *transform, struct SpriteFrameState *sprite) {
+/* Launch the player with a fixed velocity and facing, to fall until update_actor_and_select_ground_handler finds the
+ * ground. */
+void launch_player_with_fixed_velocity(TownPlayerRecord *player, ObjectPosition *transform, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(target_countdown_direction_frames, player, sprite);
     player->sub_callback = &update_actor_and_select_ground_handler;
     clear_object_velocity(transform);

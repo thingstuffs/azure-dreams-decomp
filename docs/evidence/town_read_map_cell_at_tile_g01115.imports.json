@@ -17,7 +17,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_read_map_cell_at_tile_g01115.imports.json",
-      "declaration": "include/town/map/town_map_entry_processor_g00524.h"
+      "declaration": "include/shared/object_flags.h"
     },
     "D_80083160": {
       "symbol": "D_80083160",
@@ -45,7 +45,7 @@
   },
   "address_only_anchors": {
     "D_800814A0": {
-      "declaration": "include/town/map/town_map_entry_processor_g00524.h",
+      "declaration": "include/shared/object_flags.h",
       "view_bytes": 4,
       "basis": "Reviewed runtime view retained from absorbed module town_town_map_entry_processor_g00524",
       "review_inputs": [

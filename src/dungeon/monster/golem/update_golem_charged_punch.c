@@ -42,7 +42,7 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
         if (timer > 0) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, golem_frame_set_4, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, golem_charged_punch_direction_frames, actor->creature.facing);
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
@@ -57,7 +57,7 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
             if (body->tail.scratch.golem.action.parts.effect_state != 2) {
                 return;
             }
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
             return;
         }
         if (sprite->frame_index != 2) {
@@ -67,7 +67,7 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
             return;
         }
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
-        body->tail.scratch.golem.child = create_randomized_offset_object(body, motion, sprite);
+        body->tail.scratch.golem.child = create_golem_punch_line_effect(body, motion, sprite);
         body->action_phase++;
         return;
 
@@ -75,7 +75,7 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, golem_frame_set_1, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, golem_charged_punch_hold_direction_frames, actor->creature.facing);
         sprite->flags |= SPRITE_ANIM_PAUSED;
         body->action_phase++;
         return;
@@ -83,22 +83,22 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
     case GOLEM_CHARGED_PUNCH_HOLD:
         flags3 = sprite->flags;
         if (flags3 & SPRITE_OFFSCREEN) {
-            SELECT_VIEW_FRAMES(sprite, golem_frame_set_1, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, golem_charged_punch_hold_direction_frames, actor->creature.facing);
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
         if (!(flags3 & SPRITE_ANIM_DONE)) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, golem_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, golem_direction_frames, actor->creature.facing);
         body->tail.scratch.golem.action.parts.effect_state = 0;
-        actor->flags14 &= ~ACTOR_CHARGED;
+        actor->creature.property_flags &= ~ACTOR_CHARGED;
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, MP_POINTS(8));
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         body->action_callback.handler = update_golem_actor_behavior;
         g_dungeon_status.active_actor = 0;
         break;
@@ -107,15 +107,15 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, golem_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, golem_direction_frames, actor->creature.facing);
         body->tail.scratch.golem.action.parts.effect_state = 0;
-        actor->flags14 &= ~ACTOR_CHARGED;
+        actor->creature.property_flags &= ~ACTOR_CHARGED;
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, MP_POINTS(8));
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         body->action_callback.handler = update_golem_actor_behavior;
         g_dungeon_status.active_actor = 0;
         break;

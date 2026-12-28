@@ -8,7 +8,7 @@
 
 
 /* Process ITEM_KIND_FAMILIAR entries with nonnegative codes in their indexed records. */
-void refresh_monster_items_from_creature_records(void) {
+void store_familiar_items_to_town_monsters(void) {
     s32 repeat;
     DungeonItemEntry **cursor;
     DungeonItemEntry *entry;

@@ -4,6 +4,6 @@
 #include "common.h"
 
 struct TownObj;
-struct TownVec;
+struct SVECTOR;
 
 #endif

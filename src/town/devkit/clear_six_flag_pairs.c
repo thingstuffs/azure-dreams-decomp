@@ -7,7 +7,7 @@ void clear_six_flag_pairs(void) {
     s32 pair;
 
     for (pair = 1; pair < 7; pair++) {
-        clear_indexed_flag(devkit_flag_id_pairs[pair][0]);
-        clear_indexed_flag(devkit_flag_id_pairs[pair][1]);
+        clear_indexed_flag(devkit_flag_id_pairs[pair].source);
+        clear_indexed_flag(devkit_flag_id_pairs[pair].target);
     }
 }

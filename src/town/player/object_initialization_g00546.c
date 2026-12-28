@@ -5,21 +5,21 @@
 #include "shared/direction.h"
 
 /* Initialize the object and pass the setup value to the next initialization step. */
-void begin_target_init_countdown(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void start_facing_zero_four_tick_player_wait(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(target_action_direction_frames, player, sprite);
     town_action_reset_byte[0] = 0;
-    player->sub_callback = &tick_countdown_and_initialize_target;
+    player->sub_callback = &resume_player_dispatch_on_timeout;
     player->facing = 0;
     player->timer = 4;
     clear_object_velocity((position));
 }
 
-/* Initialize the object's state and run the follow-up setup. */
-void begin_target_action_update(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
+/* Select the target action's frames, face the player at half a turn, stop them, and wait four ticks. */
+void start_half_turn_four_tick_player_wait(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(target_action_direction_frames, player, sprite);
     town_action_reset_byte[0] = 0;
     player->facing = ANGLE_HALF_TURN;
-    player->sub_callback = &tick_countdown_and_initialize_target;
+    player->sub_callback = &resume_player_dispatch_on_timeout;
     player->timer = 4;
     clear_object_velocity((position));
 }

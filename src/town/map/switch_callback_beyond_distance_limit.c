@@ -5,7 +5,7 @@
 #include "town/map/object_callback.h"
 
 /* Switches the object callback when its distance from the global position exceeds either limit. */
-s32 switch_callback_beyond_distance_limit(TownRangeEntry *entry) {
+s32 replay_map_sequence_on_leaving_range(TownRangeEntry *entry) {
     s16 y_distance;
     s32 x_distance;
     x_distance = abs(entry->x - view_reference_entity.x.w.i);

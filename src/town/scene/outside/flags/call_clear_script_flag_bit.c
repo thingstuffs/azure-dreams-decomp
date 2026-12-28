@@ -3,7 +3,7 @@
 #include "common.h"
 #include "town/player/script_flags.h"
 
-/* Calls clear_script_flag_bit with the value 0xDAF. */
+/* Clears flag Ftt_pad127. */
 void call_clear_script_flag_bit(void) {
     clear_script_flag_bit(Ftt_pad127);
 }

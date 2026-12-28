@@ -24,7 +24,7 @@ typedef struct HeldItemAttachment {
     s16 approach_ticks;
     u8 pad_A6[2];
     s16 lifetime;
-    s16 visibility;
+    s16 attachment_mode;
     s16 expiry_mode;
     s16 pulse;
     u8 pad_B0[4];
@@ -34,9 +34,9 @@ typedef struct HeldItemAttachment {
 void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *position,
                                  struct SpriteFrameState *visual);
 
-void begin_deferred_item_action(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *unused_actor);
+void begin_player_eating(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *unused_actor);
 ObjectNodeHeader *begin_holding_item(PlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite, struct DungeonItemEntry *item);
-void copy_item_category_damage(struct ActorRecord *actor, struct DungeonItemEntry *item);
+void set_thrown_item_attack_and_luck(struct ActorRecord *actor, struct DungeonItemEntry *item);
 void snapshot_inventory_familiar_records(void);
 void begin_deferred_player_item_effect(void *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *actor);
 

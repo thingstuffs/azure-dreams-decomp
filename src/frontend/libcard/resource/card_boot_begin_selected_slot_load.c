@@ -6,7 +6,8 @@
 #include "frontend/libcard/resource.h"
 
 
-/* Selects the parent handler and initializes state based on the indexed table value. */
+/* If the selected slot holds a save, shows the loading progress and loads after a short wait; else shows the no saved
+ * game notice. */
 void card_boot_begin_selected_slot_load(CardSlotMenuState *menu)
 {
     ObjectNodeHeader *parent;

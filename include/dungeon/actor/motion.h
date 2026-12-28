@@ -30,25 +30,25 @@ typedef struct RisingLandingEffectBody {
 
 
 void begin_pushed_actor_move(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor_in);
-s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
-void begin_actor_move_to_target_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void resolve_actor_turn_status(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+s32 apply_healing_or_begin_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
+void begin_carried_actor_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_actor_turn_with_hp_decay(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_airborne_actor_motion(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_player_frog_attack(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct ActorHopState;
 struct ActorHopMotion;
 struct ActorHopParams;
 struct ActorHopExtra;
 
-void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *part);
+void update_salaman_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *part);
 void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void run_terrain_tile_interpolation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct CallbackOwner;
-s32 update_actor_transform_from_parent(struct ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
+s32 update_carried_actor(struct ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
 
 
 
@@ -63,7 +63,7 @@ typedef struct ActorTrailWork {
     /* 0x04 */ ActorRecord *owner;
     /* 0x08 */ ObjectNodeHeader *follow;
     /* 0x0C */ FixedVector3 position;
-    /* 0x18 */ FixedVector3 previous;
+    /* 0x18 */ FixedVector3 destination;
     /* 0x24 */ DungeonVertex history[8];
     /* 0x64 */ s16 state, timer;
     /* 0x68 */ u16 ticks;

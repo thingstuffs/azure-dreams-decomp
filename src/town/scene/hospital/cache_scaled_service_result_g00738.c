@@ -3,18 +3,19 @@
 #include "town/scene/service.h"
 #include "shared/item_ids.h"
 #include "town/shop/object.h"
+#include "shared/dungeon_item_entries.h"
 
-/* Call the callback with fixed arguments and cache three quarters of its result. */
-u32 invoke_state_callback(void) {
-    s8 callback_args[4];
+/* Returns three quarters of the Medicinal Herb's buy price and keeps it in scene_item_price. */
+u32 cache_three_quarters_medicinal_herb_price(void) {
+    DungeonItemEntry herb;
     u32 scaled_result;
 
-    callback_args[1] = ITEM_KIND_HERB;
-    callback_args[0] = ITEM_MEDICINAL_HERB;
-    callback_args[2] = 0;
-    callback_args[3] = 0;
-    scaled_result = (u32) (town_scene_root->services->get_item_buy_money(callback_args) * 3) >> 2;
-    scene_item_price_threshold[0] = scaled_result;
+    herb.kind = ITEM_KIND_HERB;
+    herb.subtype = ITEM_MEDICINAL_HERB;
+    herb.amount = 0;
+    herb.flags = 0;
+    scaled_result = (u32) (town_scene_root->services->get_item_buy_money(&herb) * 3) >> 2;
+    scene_item_price[0] = scaled_result;
     return scaled_result;
 }
 

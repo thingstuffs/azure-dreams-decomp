@@ -48,7 +48,7 @@ void (*const dungeon_19c6800_entry)(AttackSequenceController *, ObjectPosition *
 enum JitteredPointsPhase {
     JITTERED_POINTS_BEGIN = 0, /* aim at the target */
     JITTERED_POINTS_WAIT_RELEASE = 1, /* wait until the caster lets the spell go */
-    JITTERED_POINTS_CHASE = 2, /* let the particles run at the target for ten ticks */
+    JITTERED_POINTS_CHASE = 2, /* let the particles run toward the player for ten ticks */
     JITTERED_POINTS_HIT = 3, /* wait 11 ticks: with seven left create the points if there is a target, with four left do the damage; with the player off screen go on at once, even before the points and the damage */
     JITTERED_POINTS_HOLD = 4, /* wait 20 ticks */
     JITTERED_POINTS_WAIT_PARTS = 5, /* wait until no part is left, then remove */
@@ -87,16 +87,16 @@ void update_thunder_wave_spell(AttackSequenceController *sequence, ObjectPositio
         target_body = scan_actor_along_heading(primary_actor_record,
                                    reference_tile_object.tile_x,
                                    reference_tile_object.tile_y,
-                                   primary_actor_record->facing,
+                                   primary_actor_record->creature.facing,
                                    7);
-        owner->target = target_body;
+        owner->creature.target = target_body;
         if (target_body == 0) {
-            owner->target_tile_x = owner_sprite->tile_x;
-            owner->target_tile_y = owner_sprite->tile_y;
+            owner->creature.target_tile_x = owner_sprite->tile_x;
+            owner->creature.target_tile_y = owner_sprite->tile_y;
         } else {
             sprite = NODE_HEADER(target_body)->sprite;
-            owner->target_tile_x = sprite->tile_x;
-            owner->target_tile_y = sprite->tile_y;
+            owner->creature.target_tile_x = sprite->tile_x;
+            owner->creature.target_tile_y = sprite->tile_y;
         }
 
         sequence->spell.phase++;
@@ -112,11 +112,11 @@ void update_thunder_wave_spell(AttackSequenceController *sequence, ObjectPositio
         counter_object->tail.player.attack_spell_id = sequence->spell.spell_id;
         record = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (record != 0) {
-            if (resolve_record_orientation_or_fallback(owner_object->sprite->source,
+            if (get_sprite_attachment_offset(owner_object->sprite->source,
                               owner_object->sprite, &position_offset, 0) == 0) {
                 position_offset.vx = position_offset.vy = position_offset.vz = 0;
             }
-            record->update_callback = advance_target_chasing_emitter;
+            record->update_callback = advance_player_attachment_emitter;
             register_node(record, project_sprite_chain);
             sprite = record->sprite;
 
@@ -164,14 +164,14 @@ void update_thunder_wave_spell(AttackSequenceController *sequence, ObjectPositio
     case JITTERED_POINTS_HIT:
         timer_left = sequence->phase_timer;
         if (timer_left == 7) {
-            if (owner->target != 0) {
+            if (owner->creature.target != 0) {
                 record = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (record != 0) {
                     SpriteTrailBody *child_data = NODE_BODY(record);
                     ActorRecord *target_object;
                     record->update_callback = update_jittered_effect_points;
                     register_node(record, draw_chained_trail_quads);
-                    target_object = owner->target;
+                    target_object = owner->creature.target;
                     child_data->phase = 0;
                     child_data->anim_frame = 0;
                     child_data->tex_width = child_data->tex_height = 0x1F;
@@ -184,11 +184,11 @@ void update_thunder_wave_spell(AttackSequenceController *sequence, ObjectPositio
             }
         }
         if (sequence->phase_timer == 4) {
-            apply_attack_power_and_element_effects(owner->target,
+            apply_attack_power_and_element_effects(owner->creature.target,
                           10,
                           sequence->spell.variant,
                           ACTOR_ELEMENT_WIND | HIT_NOT_REFLECTED,
-                          primary_actor_record->facing,
+                          primary_actor_record->creature.facing,
                           owner,
                           2);
         }
@@ -234,8 +234,9 @@ void update_thunder_wave_spell(AttackSequenceController *sequence, ObjectPositio
 
 
 
-/* Move toward the target while spawning effects, then mark the sequence complete. */
-void advance_target_chasing_emitter(JitteredPointSequenceBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Flies an emitter to the player, trailing streaks on the way, then removes it; keeps the spell marked as having live
+ * parts. */
+void advance_player_attachment_emitter(JitteredPointSequenceBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR target_pos;
     s16 phase;
     s32 effects_left;
@@ -253,7 +254,7 @@ void advance_target_chasing_emitter(JitteredPointSequenceBody *body, ObjectPosit
         body->stage++;
                         /* fall through */
     case 1:
-        if (resolve_record_orientation_or_fallback(reference_tile_object.source, &reference_tile_object, &target_pos, 0) != 0) {
+        if (get_sprite_attachment_offset(reference_tile_object.source, &reference_tile_object, &target_pos, 0) != 0) {
             advance_sprite_animation_and_textures(sprite);
             position->x.v +=
                 ((target_pos.vx + view_reference_entity.x.w.i) - position->x.w.i) << 0xE;
@@ -292,7 +293,7 @@ void advance_target_chasing_emitter(JitteredPointSequenceBody *body, ObjectPosit
         }
         break;
     case 2:
-        if (resolve_record_orientation_or_fallback(reference_tile_object.source, &reference_tile_object, &target_pos, 0) != 0) {
+        if (get_sprite_attachment_offset(reference_tile_object.source, &reference_tile_object, &target_pos, 0) != 0) {
             advance_sprite_animation_and_textures(sprite);
             position->x.v +=
                 ((target_pos.vx + view_reference_entity.x.w.i) - position->x.w.i) << 0xF;
@@ -330,7 +331,7 @@ void update_jittered_effect_points(SpriteTrailBody *effect) {
     effect->points[0].vx = view_reference_entity.x.w.i;
     effect->points[0].vy = view_reference_entity.y.w.i;
     effect->points[0].vz = view_reference_entity.z.w.i;
-    if (resolve_record_orientation_or_fallback(reference_tile_object.source, &reference_tile_object, &coord_delta, 0) != 0) {
+    if (get_sprite_attachment_offset(reference_tile_object.source, &reference_tile_object, &coord_delta, 0) != 0) {
         effect->points[0].vx += coord_delta.vx;
         effect->points[0].vy += coord_delta.vy;
         effect->points[0].vz += coord_delta.vz;
@@ -377,11 +378,11 @@ void update_jittered_effect_points(SpriteTrailBody *effect) {
 
 
 /* Emit each chain node's four trail quads into the display list, depth-sorted into the OT. */
-s32 draw_chained_trail_quads(SpriteTrailBody *body)
+s32 draw_chained_trail_quads(SpriteTrailBody *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite)
 {
     SVECTOR scratch;
     s32 otz[6];
-    ScreenPoint16 sxy[6] __attribute__((aligned(4))); /* RotTransPers writes whole words. */
+    DVECTOR sxy[6] __attribute__((aligned(4))); /* RotTransPers writes whole words. */
     VertexTransformRequest transform;
     s32 p;
     s32 i;
@@ -470,7 +471,7 @@ s32 draw_chained_trail_quads(SpriteTrailBody *body)
 
 
 
-/* Update randomized intermediate points and advance the effect state. */
+/* Jitters a trail's inner points, dims it and changes its frame and palette, then removes it on the third update. */
 void update_randomized_intermediate_points(SpriteTrailBody *self)
 {
     s16 point_step[3];

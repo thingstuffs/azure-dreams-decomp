@@ -13,7 +13,7 @@
  * Selects extended_record_action_direction_frames, clears town_action_reset_byte and entity motion fields, and installs
  * tick_countdown_and_initialize_object with count 16.
  */
-void init_sixteen_tick_record_action(TownPlayerRecord *player, ObjectPosition *motion_context, struct SpriteFrameState *sprite) {
+void init_sixteen_tick_diagonal_jump_countdown(TownPlayerRecord *player, ObjectPosition *motion_context, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(extended_record_action_direction_frames, player, sprite);
     town_action_reset_byte[0] = 0;
     player->sub_callback = &tick_countdown_and_initialize_object;

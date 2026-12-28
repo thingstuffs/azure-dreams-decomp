@@ -12,16 +12,14 @@ struct TownObjectRecord;
 #include "shared/entity.h"
 
 
-/* advance_bounded_motion.c */
-
 /* advance_mother_event_bounded_motion.c */
-void advance_mother_event_bounded_motion(struct TownObjectRecord *entity, ObjectPosition *motion_state, struct SpriteFrameState *sprite);
+void advance_bounded_roaming_motion(struct TownObjectRecord *entity, ObjectPosition *motion_state, struct SpriteFrameState *sprite);
 
 /* advance_motion_and_clamp_limit.c */
-void advance_motion_and_clamp_limit(TownObjectRecord *entity, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void update_bouncing_fall(TownObjectRecord *entity, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 /* advance_motion_and_switch_handler.c */
-void advance_motion_and_switch_handler(TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void rise_person_until_jump_apex(TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 /* advance_reaction_motion_to_limit.c */
 void advance_reaction_motion_to_limit(struct TownObjectRecord *object, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
@@ -30,7 +28,7 @@ void advance_reaction_motion_to_limit(struct TownObjectRecord *object, struct Ob
 void advance_vertical_motion_and_bounce(TownObjectRecord *actor, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 /* expire_motion_timer.c */
-void expire_motion_timer(struct TownObjectRecord *object, ObjectPosition *motion);
+void start_jump_after_delay(struct TownObjectRecord *object, ObjectPosition *motion);
 
 /* get_facing_sector.c */
 u32 get_facing_sector(s32 angle);
@@ -47,7 +45,7 @@ void move_coordinates_halfway_toward_target(struct TownObjectRecord *object, Obj
 void move_mother_event_output_to_target(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* move_motion_value_halfway_toward.c */
-void move_motion_value_halfway_toward(TownObjectRecord *actor, ObjectPosition *motion);
+void move_person_z_halfway_to_offset_from_player(TownObjectRecord *actor, ObjectPosition *motion);
 
 void approach_person_sample(TownObjectRecord *object, ObjectPosition *coords);
 
@@ -55,7 +53,7 @@ void approach_person_sample(TownObjectRecord *object, ObjectPosition *coords);
 void move_person_toward_sample(TownObjectRecord *object, ObjectPosition *position);
 
 /* set_initial_jump_velocity.c */
-void set_initial_jump_velocity(TownObjectRecord *jump_state, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_person_jump_at_speed_10(TownObjectRecord *jump_state, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* update_jump_motion.c */
 void update_jump_motion(TownObjectRecord *actor, struct ObjectPosition *motion, struct SpriteFrameState *sprite, s16 jump_velocity);
@@ -70,10 +68,12 @@ void update_turning_motion_and_timer(struct TownObjectRecord *actor, ObjectPosit
 extern void *halfway_motion_heading_entries[];
 extern s32 bounce_launch_z_velocities[];
 
-/* update_jump_motion at 0x800CD158. */
+/* Linked copy of update_jump_motion. */
 void func_800CD158(TownObjectRecord *actor, struct ObjectPosition *motion, struct SpriteFrameState *sprite, s16 jump_velocity);
 
 /* Linked copy of advance_bounded_motion. */
 void advance_bounded_motion(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
+/* advance_reaction_rise.c */
+void advance_reaction_rise(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 #endif

@@ -48,13 +48,13 @@ void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *position, s
             u8 *entry_pos;
             cursor = get_unused_text_buffer();
             buffer_start = cursor;
-            cursor = append_value_seven_suffix(expand_text_control_codes(dungeon_trap_stepped_on_lead_message, write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, cursor)));
+            cursor = append_article_a_and_two_sevens(expand_text_control_codes(dungeon_trap_stepped_on_lead_message, write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, cursor)));
             patch_pos = cursor - 2;
             cursor = expand_text_control_codes(dungeon_trap_stepped_on_mid_text, cursor);
             entry_pos = cursor;
             cursor = append_item_name_with_value(&floor_objects[actor->trap_index], entry_pos);
-            copy_fullwidth_vowel_bytes(patch_pos, entry_pos);
-            clear_byte_and_advance(write_status_prefix_bytes(expand_text_control_codes(dungeon_trap_stepped_on_tail_message, write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, cursor))));
+            append_article_n_before_fullwidth_vowel(patch_pos, entry_pos);
+            clear_byte_and_advance(append_sixteen_frame_wait(expand_text_control_codes(dungeon_trap_stepped_on_tail_message, write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, cursor))));
             display_text_with_fullwidth_adjustment(buffer_start);
         }
         actor->actor.action_phase++;
@@ -67,7 +67,7 @@ void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *position, s
         g_dungeon_status.flags &= ~TURN_PLAYER_STEP;
         return;
     } else {
-        s16 result = call_slot_handler_and_update_status(floor_objects[actor->trap_index].subtype, target, actor->trap_index, 0);
+        s16 result = run_floor_trap_effect(floor_objects[actor->trap_index].subtype, target, actor->trap_index, 0);
         if (result != 0) {
             g_dungeon_status.active_actor = 0;
             g_dungeon_status.trap_counts.pending_trap_count--;

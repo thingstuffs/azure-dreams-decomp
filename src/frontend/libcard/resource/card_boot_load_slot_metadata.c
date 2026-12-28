@@ -6,7 +6,7 @@
 
 
 
-/* Looks up a slot's record and processes it when present. */
+/* Notes whether the slot's save file is on the card and, if so, reads its header. Returns 0 only if that read fails. */
 s32 card_boot_load_slot_metadata(s32 slot) {
     char record_data[32];
     s32 *source_id;

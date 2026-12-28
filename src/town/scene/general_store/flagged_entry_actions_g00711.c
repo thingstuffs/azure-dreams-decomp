@@ -7,7 +7,7 @@
 #include "shared/item_ids.h"
 #include "town/shop.h"
 
-/* Pass the two context regions to func_80018824 with their sizes. */
+/* Empty the goods history: clear the history itself and its head indices. */
 void clear_state_history_and_head_indices(void) {
     GameState *context_base;
 
@@ -16,7 +16,8 @@ void clear_state_history_and_head_indices(void) {
     clear_bytes(context_base->goods_history_heads, 0x10);
 }
 
-/* Process flagged type 0x18 entries, displaying messages and invoking their handlers. */
+/* Apply the furniture marked for purchase: set each one's save flag and any bike flag, or empty the goods history for
+ * Remove All Furniture. */
 void process_flagged_goods_entries(void) {
     DungeonItemEntry *entry;
     u8 entry_code;

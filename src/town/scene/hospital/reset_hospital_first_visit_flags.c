@@ -8,7 +8,8 @@
 
 
 
-/* Clears the two first-visit flags, points the scene state at hospital_cherrl_first_visit_default_script unless F_cheril_orei is set, and reserves sequence 0x10 through service slot 0x2F8 (town_seq_reserve). */
+/* Clears the two first-visit flags, restores Cherrl's first-visit script unless F_cheril_orei is set, and reserves
+ * town stream 0x10. */
 s32 reset_hospital_first_visit_flags(void) {
     clear_script_flag_bit(F_hos_first_cheriru);
     clear_script_flag_bit(F_hos_first_hush);

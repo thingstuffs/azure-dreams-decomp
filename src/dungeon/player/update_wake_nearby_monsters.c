@@ -29,7 +29,8 @@ enum PlayerWakeMonstersPhase {
     PLAYER_WAKE_MONSTERS_SHOUT = 1, /* wait for the end of the next ones, wake the monsters, give control back */
 };
 
-/* Move toward the target tile, process matching list entries, and advance the effect state. */
+/* Run the player's shout: outside scripted scenes wake the sleepers in the player's room (in a corridor, those in all
+ * corridors) and say whether anyone woke, then give back control. */
 void update_wake_nearby_monsters(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 found_match;
@@ -61,11 +62,11 @@ void update_wake_nearby_monsters(ActorRecord *body, ObjectPosition *motion, Spri
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        initialize_timed_motion_step(0x10, 8);
+        start_camera_shake(0x10, 8);
         sprite->frameTable = player_wake_monsters_action_direction_frames;
         set_sprite_animation_frame(
             sprite,
-            player_wake_monsters_action_direction_frames[VIEW_DIRECTION(actor->facing)],
+            player_wake_monsters_action_direction_frames[VIEW_DIRECTION(actor->creature.facing)],
             0,
             1);
         body->action_phase++;
@@ -80,15 +81,15 @@ void update_wake_nearby_monsters(ActorRecord *body, ObjectPosition *motion, Spri
         if (!(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) {
             void *message;
 
-            node = NODE_BODY(actor->next_actor_header);
+            node = NODE_BODY(actor->creature.next_actor_header);
             do {
                 if ((reference_tile_object.room_index ==
                      (NODE_HEADER(node)->sprite->room_index)) &&
-                    (get_entity_effect_value(node, STATUS_SLEEP) != 0)) {
-                    clear_slots_of_type(node, STATUS_SLEEP);
+                    (get_entity_effect_value(&node->creature, STATUS_SLEEP) != 0)) {
+                    end_actor_status_effects(node, STATUS_SLEEP);
                     found_match = 1;
                 }
-                node = NODE_BODY(node->next_actor_header);
+                node = NODE_BODY(node->creature.next_actor_header);
             } while (node != actor);
 
             match_result = found_match;

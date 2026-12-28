@@ -5,7 +5,8 @@
 #include "town/data.h"
 #include "town/player/state.h"
 
-/* Select the next entry whose value passes func_8001E670, wrapping at the terminator. */
+/* Goes to the next entry of town_enabled_entry_order whose script flag is set, wrapping at the end, and returns its
+ * ID. */
 s32 advance_to_next_enabled_entry(void) {
     s32 start_index;
     s32 next_index;

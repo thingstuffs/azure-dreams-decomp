@@ -34,7 +34,7 @@ void surface_u_boat(ActorRecord *body, ObjectPosition *motion, SpriteFrameState 
         case 0:
             body->tail.scratch.u_boat.step++;
             body->action_timer = 4U;
-            SELECT_VIEW_FRAMES(sprite, uboat_surface_frames, entity->facing);
+            SELECT_VIEW_FRAMES(sprite, uboat_surface_frames, entity->creature.facing);
             if (!((sprite->flags & SPRITE_OFFSCREEN)
                   || (play_sound_if_enabled(AUDIO_SURFACE), ((sprite->flags & SPRITE_OFFSCREEN) != 0)))) {
                 return;
@@ -45,10 +45,10 @@ void surface_u_boat(ActorRecord *body, ObjectPosition *motion, SpriteFrameState 
             if ((start_ticks <= 0) || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
                 motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
                 set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-                entity->flags1C |= ACTOR_HOVERING;
+                entity->creature.state_flags |= ACTOR_HOVERING;
                 body->tail.scratch.u_boat.submerged = 0;
                 body->action_state_flags |= ACTION_NO_GRAVITY;
-                SELECT_VIEW_FRAMES(sprite, uboat_default_frames, entity->facing);
+                SELECT_VIEW_FRAMES(sprite, uboat_default_frames, entity->creature.facing);
                 body->action_timer = 5;
                 body->action_phase++;
                 body->tail.scratch.u_boat.step++;
@@ -66,11 +66,11 @@ void surface_u_boat(ActorRecord *body, ObjectPosition *motion, SpriteFrameState 
         if ((finish_ticks <= 0) || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->depth_bias = 0;
             body->action_callback.handler = update_actor_turn_and_action;
-            clear_slots_of_type(entity, STATUS_NO_TILE_OCCUPANCY);
+            end_actor_status_effects(entity, STATUS_NO_TILE_OCCUPANCY);
             if (body->tail.scratch.u_boat.mode == 0) {
                 g_dungeon_status.active_actor = 0;
                 g_dungeon_status.activity_counts.parts.pending_action_count--;
-                entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+                entity->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
             try_move_actor_to_valid_position(body, motion, sprite, entity);
         }

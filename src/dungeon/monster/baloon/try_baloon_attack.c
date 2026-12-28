@@ -28,7 +28,7 @@ s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
     s32 action_flags;
     u8 *anim_table;
 
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     action_ready = 0;
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
@@ -36,7 +36,7 @@ s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
 
     neighbor = probe_directional_neighbor(actor, sprite->tile_x,
                          sprite->tile_y,
-                         actor->facing);
+                         actor->creature.facing);
     result = 0;
     if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
         return 0;
@@ -47,7 +47,7 @@ s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
     if (action_flags & TURN_ACTORS_CHOOSE) {
         return result;
     }
-    if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
+    if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
         if (action_flags & TURN_PLAYER_STEP) {
             return result;
         }
@@ -58,7 +58,7 @@ s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
     }
 
     action_ready = 1;
-    if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
+    if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
         if (g_dungeon_status.flags & TURN_PLAYER_STEP) {
             return -1;
         }
@@ -77,14 +77,14 @@ s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
     if (result != 0) {
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_callback.handler = 0;
-        actor->accuracy = ACCURACY_NORMAL;
-        actor->attack_bonus = 0;
+        actor->creature.accuracy = ACCURACY_NORMAL;
+        actor->creature.attack_bonus = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
-        actor->flags1C &= ~ACTOR_HOVERING;
+        actor->creature.state_flags &= ~ACTOR_HOVERING;
         anim_table = baloon_attack_frames;
-        SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
-        actor->pending_turn_updates--;
-        prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
+        SELECT_VIEW_FRAMES(sprite, anim_table, actor->creature.facing);
+        actor->creature.pending_turn_updates--;
+        prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
     }
     return result;
 }

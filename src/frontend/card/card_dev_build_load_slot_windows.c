@@ -5,10 +5,11 @@
 #include "frontend/card/server_aliases.h"
 
 /*
- * Devkit-server load-screen build of card_devkit_build_save_slot_windows: builds one of five slot windows per
- * call; a failed lookup shows message 0xB and switches the callbacks, the fifth call installs the highlight.
+ * Devkit-server build for the screen that saves; compare card_devkit_build_save_slot_windows. Builds one of five slot
+ * windows per call; a failed lookup shows a failure notice and switches the callbacks, the call after the fifth
+ * window installs the highlight.
  */
-void card_dev_build_load_slot_windows(CardDevLoadSlotScreen *screen)
+void card_dev_build_save_destination_windows(CardDevLoadSlotScreen *screen)
 {
     s32 index;
 
@@ -20,12 +21,12 @@ void card_dev_build_load_slot_windows(CardDevLoadSlotScreen *screen)
             screen->windows[index] = init_card_window_slot_object(object, index);
             screen->window_count++;
         } else {
-            screen->state_callback = card_dev_update_load_slot_highlight;
+            screen->state_callback = card_dev_update_save_destination_highlight;
             card_dev_show_load_failure_notice(NODE_HEADER(screen));
             NODE_HEADER(screen)->update_callback = install_pending_load_completion_callback;
         }
     }
     if (index == 5) {
-        NODE_HEADER(screen)->update_callback = card_dev_update_load_slot_highlight;
+        NODE_HEADER(screen)->update_callback = card_dev_update_save_destination_highlight;
     }
 }

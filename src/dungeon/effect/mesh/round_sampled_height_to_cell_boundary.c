@@ -24,14 +24,14 @@ s16 round_sampled_height_to_cell_boundary(s32 grid_x, s32 grid_y)
     cell_table = generation_cells;
     grid_y = (s16)grid_y;
     grid_x = (s16)grid_x;
-    cell_height = cell_table[(grid_y << grid_info->shiftX) + grid_x].value;
+    cell_height = cell_table[(grid_y << grid_info->shiftX) + grid_x].height;
     height = sample_terrain_surface_height(view->camera_position.vx,
         view->camera_position.vy,
         view->camera_position.vz - 0x20);
     if (height <= TERRAIN_NO_FLOOR) {
         biased_height = height + 0x3F;
     } else {
-        height = primary_actor_record->ground_height;
+        height = primary_actor_record->creature.ground_height;
         biased_height = height + 0x3F;
     }
     return (((cell_height + biased_height) & -0x40) - cell_height);

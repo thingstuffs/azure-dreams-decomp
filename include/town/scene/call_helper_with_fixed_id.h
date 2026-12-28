@@ -6,5 +6,5 @@
 struct SceneObjectSet;
 extern struct SceneObjectSet scene_callback_28c_set_data;
 extern struct SceneObjectSet *scene_callback_28c_active_sets;
-void set_d_80017b3c_and_invoke_callback_28c(void);
+void install_sets_and_set_camera_two(void);
 #endif

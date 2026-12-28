@@ -48,67 +48,67 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
         return;
     }
 
-    if (entity->mp == 0) {
-        advance_actor_pending_action(actor, position, sprite, entity);
-        if (sprite->frameTable != picket_frame_set_6) {
-            u8 *next_anim_table = picket_frame_set_3;
+    if (entity->creature.mp == 0) {
+        begin_actor_out_of_mp(actor, position, sprite, entity);
+        if (sprite->frameTable != picket_sleep_direction_frames) {
+            u8 *next_anim_table = picket_reset_direction_frames;
 
-            SELECT_VIEW_FRAMES(sprite, next_anim_table, entity->facing);
+            SELECT_VIEW_FRAMES(sprite, next_anim_table, entity->creature.facing);
         }
         return;
     }
 
-    if (entity->flags1C & ACTOR_ASLEEP) {
-        if (sprite->frameTable == picket_frame_set_6) {
+    if (entity->creature.state_flags & ACTOR_ASLEEP) {
+        if (sprite->frameTable == picket_sleep_direction_frames) {
             actor->action_id = ACTOR_STATE_ASLEEP;
             actor->action_phase = PICKET_SLEEP_WAIT;
             actor->action_callback.handler = 0;
-            entity->flags1C &= ~ACTOR_HOVERING;
+            entity->creature.state_flags &= ~ACTOR_HOVERING;
             return;
         }
-        if (reset_actor_action_state(actor, position, sprite, picket_frame_set_3) != 0) {
+        if (try_begin_actor_sleep(actor, position, sprite, picket_reset_direction_frames) != 0) {
             return;
         }
     }
 
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
-        if (entity->flags1C & ACTOR_PUSH_PENDING) {
+        if (entity->creature.state_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, position, sprite, entity);
             return;
         }
 
         if (actor->action_id != ACTOR_STATE_NO_OP) {
 
-            anim_table = picket_frame_set_1;
+            anim_table = picket_direction_frames;
             if (sprite->frameTable != anim_table) {
-                SELECT_VIEW_FRAMES(sprite, anim_table, entity->facing);
+                SELECT_VIEW_FRAMES(sprite, anim_table, entity->creature.facing);
             }
             actor->action_id = ACTOR_STATE_NO_OP;
         }
 
         actor->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
-        if (entity->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor, position, sprite, picket_frame_set_4) != 0) {
+        if (entity->creature.hp_delta != 0) {
+            if (apply_healing_or_begin_recoil(actor, position, sprite, picket_frame_set_4) != 0) {
                 return;
             }
         }
 
-        if (entity->flags1C & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(actor, position, sprite, entity);
+        if (entity->creature.state_flags & ACTOR_LIFTED) {
+            begin_carried_actor_state(actor, position, sprite, entity);
             func_80174060(actor, position, sprite, entity);
             return;
         }
 
         if (can_entity_gain_level(entity) != 0) {
-            process_selected_actor_record(actor, position, sprite, entity);
+            apply_pending_actor_level_up(actor, position, sprite, entity);
         }
     }
 
     room_id = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
     sprite->room_index = room_id;
 
-    if (entity->pending_turn_updates > 0) {
-        if (entity->flags1C & ACTOR_PARALYZED) {
+    if (entity->creature.pending_turn_updates > 0) {
+        if (entity->creature.state_flags & ACTOR_PARALYZED) {
             update_actor_status_and_mp(entity);
             return;
         }
@@ -116,26 +116,26 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
             choose_monster_move(actor, position, sprite, entity);
             return;
         }
-        if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
+        if (!(entity->creature.action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
 
-                if (check_entity_relation(entity,
-                        NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(entity,
+                        NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
             if (resolve_monster_turn_choice(actor, position, sprite, 0) == 0) {
                 return;
             }
-            action_state = entity->action_flags | ACTOR_ACTION_AUTOMATIC;
-            entity->action_flags = action_state;
+            action_state = entity->creature.action_flags | ACTOR_ACTION_AUTOMATIC;
+            entity->creature.action_flags = action_state;
             if (!(action_state & ACTOR_ACTION_PENDING)) {
                 choose_monster_move(actor, position, sprite, entity);
                 return;
             }
         }
 
-        action_state = entity->action_flags & ACTOR_ACTION_CODE_MASK;
+        action_state = entity->creature.action_flags & ACTOR_ACTION_CODE_MASK;
         switch (action_state) {
         case TURN_ACTION_ATTACK:
             if (try_monster_attack(actor, position, sprite, entity) == 0) {
@@ -166,9 +166,9 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
                 reference_tile_object.tile_x, reference_tile_object.tile_y,
                 &distance);
             player = primary_actor_record;
-            entity->facing = facing_angle;
+            entity->creature.facing = facing_angle;
             if (player->action_id == ACTOR_STATE_ATTACK) {
-                begin_actor_spell_action(actor, position, sprite, picket_frame_set_9, update_picket_behavior);
+                begin_actor_spell_action(actor, position, sprite, picket_spell_direction_frames, update_picket_behavior);
                 return;
             }
         }
@@ -181,7 +181,7 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
         case TURN_ACTION_ABILITY_1:
         case TURN_ACTION_ABILITY_2:
         case TURN_ACTION_ABILITY_3:
-            begin_actor_spell_action(actor, position, sprite, picket_frame_set_9, update_picket_behavior);
+            begin_actor_spell_action(actor, position, sprite, picket_spell_direction_frames, update_picket_behavior);
             return;
 
         case TURN_ACTION_MOVE:
@@ -193,17 +193,17 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
         return;
     }
 
-    if (!(entity->flags1C & ACTOR_PLAYER_SIDE)) {
+    if (!(entity->creature.state_flags & ACTOR_PLAYER_SIDE)) {
         s32 room_index = room_id;
 
         if ((room_index < 0) ||
             !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
-            if (!(entity->flags1C & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
+            if (!(entity->creature.state_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
-                if (test_neighbor_position_relation(
+                if (are_tiles_adjacent_no_cross_room_diagonal(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
-                    entity->facing = get_rounded_facing_and_rounding_flag(
+                    entity->creature.facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &distance);
@@ -218,10 +218,10 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *position, Sprite
     if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {
         return;
     }
-    anim_table = picket_frame_set_1;
+    anim_table = picket_direction_frames;
     if (sprite->frameTable == anim_table) {
         return;
     }
 
-    SELECT_VIEW_FRAMES(sprite, anim_table, entity->facing);
+    SELECT_VIEW_FRAMES(sprite, anim_table, entity->creature.facing);
 }

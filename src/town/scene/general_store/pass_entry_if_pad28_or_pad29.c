@@ -4,8 +4,8 @@
 #include "town/player/state.h"
 
 /*
- * When either F_sbs22_pad28 or F_sbs22_pad29 is set, processes Fp_far_kenkatyu, applies the signed
- * entry value, and returns one; otherwise calls func_80019928.
+ * If F_sbs22_pad28 or F_sbs22_pad29 is set, clears Fp_far_kenkatyu, sets the row's script flag and returns 1; else
+ * returns what apply_choice_flag_if_entry_flagged does.
  */
 s32 pass_entry_if_pad28_or_pad29(struct SceneObjectSet *set, s32 entry_index) {
     if ((get_script_flag_mask(F_sbs22_pad28) != 0) || (get_script_flag_mask(F_sbs22_pad29) != 0)) {
@@ -13,5 +13,5 @@ s32 pass_entry_if_pad28_or_pad29(struct SceneObjectSet *set, s32 entry_index) {
         set_flag_from_indexed_entry(set, entry_index);
         return 1;
     }
-    return process_checked_entry(set, entry_index);
+    return apply_choice_flag_if_entry_flagged(set, entry_index);
 }

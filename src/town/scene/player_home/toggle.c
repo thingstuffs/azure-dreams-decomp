@@ -10,7 +10,8 @@
 #include "town/scene/event_buffer_data.h"
 
 
-/* Flip the current slot's toggle byte, point the dispatcher at the matching handler and raise two events. */
+/* Pick the bath or the other default script by the entry's toggle byte, flip the toggle and clear flags 0x7E and
+ * F_act_sun. */
 void toggle_active_scene_event(void) {
     u8 *toggle;
     TownResourceContext *state;
@@ -21,7 +22,7 @@ void toggle_active_scene_event(void) {
     if (*toggle != 0) {
         state->position->default_script = home_bath_alt_default_script;
     } else {
-        state->position->default_script = scene_event_data;
+        state->position->default_script = scene_default_script;
     }
     *toggle = (*toggle + 1) & 1;
     clear_script_flag_bit(0x7E);

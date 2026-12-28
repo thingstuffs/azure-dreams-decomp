@@ -46,9 +46,9 @@ void advance_dreamin_hypnosis(ActorRecord *body, ObjectPosition *motion, SpriteF
         clear_byte_and_advance(cursor);
         display_text_with_fullwidth_adjustment(message);
         object = scan_actor_along_heading(actor, part_b->tile_x, part_b->tile_y,
-                               actor->facing, 0x10);
-        actor->target = object;
-        SELECT_VIEW_FRAMES(part_b, dreamin_hypnosis_direction_frames, actor->facing);
+                               actor->creature.facing, 0x10);
+        actor->creature.target = object;
+        SELECT_VIEW_FRAMES(part_b, dreamin_hypnosis_direction_frames, actor->creature.facing);
         play_sound_if_enabled(AUDIO_DREAMIN_HYPNOSIS);
         body->action_phase++;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
@@ -61,12 +61,12 @@ void advance_dreamin_hypnosis(ActorRecord *body, ObjectPosition *motion, SpriteF
         body->action_callback.handler = dispatch_dreamin_actions;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
-        if (actor->pending_turn_updates == 0) {
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        if (actor->creature.pending_turn_updates == 0) {
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         } else {
             actor_update_node_cursor = NODE_HEADER(actor);
         }
-        object = actor->target;
+        object = actor->creature.target;
         if (object != 0) {
             try_apply_sleep_effect(object, 0x10, 0x10);
         }

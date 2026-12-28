@@ -27,13 +27,13 @@ void check_door_entry_and_open(TownObjectRecord *entity, TownObjectRecord *colli
 #include "town/menu/object.h"
 #include "town/player/object.h"
 s32 count_used_item_slots(void);
-void set_player_block_value(s32 heading);
+void face_player_heading_and_run_script(s32 heading);
 extern void clear_resident_bit_patterns(void);
 #include "engine/object.h"
 extern void sync_resident_flag_pairs(void);
 
 extern CollisionBounds town_door_collision_bounds;
-extern s32 dungeon_entrance_door_key;
+extern struct InputRecord dungeon_entrance_map_change;
 extern DoorTransitionEffect door_transition_state;
 #include "shared/dungeon_floor.h"
 #include "slus.h"

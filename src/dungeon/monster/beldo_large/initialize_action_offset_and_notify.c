@@ -8,8 +8,9 @@
 #include "shared/direction.h"
 
 
-/* Initializes an offset position and sends a message at action phase three. */
-void initialize_action_offset_and_notify(ActionOffsetObjectBody *action, ObjectPosition *position)
+/* In phase 0 keeps the effect just ahead of the Kewne of Beldo's scene; in phase 3 equips the player with the
+ * script's sword and removes the effect. */
+void update_scripted_sword_and_equip_player(ActionOffsetObjectBody *action, ObjectPosition *position)
 {
     ObjectNodeHeader *object = beldo_script_node;
     ObjectPosition *object_position = object->position;
@@ -22,9 +23,9 @@ void initialize_action_offset_and_notify(ActionOffsetObjectBody *action, ObjectP
         position->y.v = object_position->y.v;
         position->z.v = object_position->z.v;
         position->x.w.i +=
-            direction_offsets[FACING_DIRECTION(actor->facing) * 2] * 6;
+            direction_offsets[FACING_DIRECTION(actor->creature.facing) * 2] * 6;
         position->y.w.i +=
-            direction_offsets[FACING_DIRECTION(actor->facing) * 2 + 1] * 6;
+            direction_offsets[FACING_DIRECTION(actor->creature.facing) * 2 + 1] * 6;
     }
 
     if (action->phase == 3) {
@@ -35,7 +36,7 @@ void initialize_action_offset_and_notify(ActionOffsetObjectBody *action, ObjectP
         message[1] = 15;
         message[2] = 0;
         message[3] = 0;
-        equip_item_and_update_status((dungeon_actor_ring_anchor), message);
+        equip_or_remove_weapon((dungeon_player_actor), message);
         NODE_MARK_REMOVE(action);
     }
 }

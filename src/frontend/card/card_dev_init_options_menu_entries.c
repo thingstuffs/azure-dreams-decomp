@@ -2,8 +2,8 @@
 #include "frontend/card/menu_defaults.h"
 #include "frontend/card/command_panel.h"
 
-/* Devkit-server build of init_menu_entry_pointers: link each entry to its block and primitive words, copy the
- * primitive and settings defaults. */
+/* Link each card options menu entry to its block, primitive words and the panel's shared settings, and load the
+ * default primitive words and settings. */
 void card_dev_init_options_menu_entries(CardDevCommandPanel *panel, s32 entry_count)
 {
     s32 i;

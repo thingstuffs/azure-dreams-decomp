@@ -14,7 +14,6 @@ extern CVECTOR poisoned_status_tint_color;
 extern CVECTOR blind_status_tint_color;
 extern CVECTOR paralyzed_status_tint_color;
 
-/* Functions defined in this file. */
 void compute_pulsing_tint_offsets(const CVECTOR *src, SpriteColor *color);
 
 #endif

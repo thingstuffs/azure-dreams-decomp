@@ -57,7 +57,7 @@ DOCS_SECONDS = 600
 # The landing's default unit modules (tools/build/land_make.py) run whenever a tool changes.
 LANDING_TESTS = ('tools.tests.test_mkbuild', 'tools.tests.test_land_make', 'tools.tests.test_make_negative',
                  'tools.tests.test_compile_inputs', 'tools.build.tests.test_object_cache',
-                 'tools.tests.test_recipe_cache', 'tools.lint.test_closure_detect', 'tools.lint.test_closure',
+                 'tools.tests.test_recipe_cache', 'tools.tests.test_configure_reads', 'tools.lint.test_closure_detect', 'tools.lint.test_closure',
                  'tools.lint.test_closure_bootstrap', 'tools.lint.test_closure_v5', 'tools.lint.test_closure_v6',
                  'tools.lint.test_closure_asm', 'tools.lint.test_debt_check', 'tools.lint.test_proto_check')
 # Added-line tokens that never belong in public text (rule R12); prepublish_scan covers src/include/docs, this
@@ -591,6 +591,9 @@ class Preflight:
     def step_slot_names(self):
         return self.checked('slot-names', ['tools/lint/slot_names.py', '--root', str(self.root)])
 
+    def step_slot_copies(self):
+        return self.checked('slot-copies', ['tools/lint/slot_copies.py', '--root', str(self.root)])
+
     def step_bare_ids(self):
         return self.checked('bare-ids', ['tools/lint/bare_ids.py', '--root', str(self.root)])
 
@@ -800,6 +803,20 @@ class Preflight:
         head = next((l for l in report.read_text().splitlines() if l.startswith('HEADLINE')), line)
         return head[:200]
 
+    def step_copy_links(self):
+        """Asked of the whole tree: a change that moves or splits the home of a routine can make a record wrong, or needed,
+        whose own files it leaves alone."""
+        if not (self.root/'config/link/copy_links.json').is_file():
+            return 'no copy links'
+        try:
+            return self.checked('copy-links', ['tools/link/check_copy_links.py', '--root', str(self.root)],
+                                ok=lambda out, err: 'all agree' in out)
+        except StepFailure as exc:
+            log = (self.tmp/'copy-links.log').read_text()
+            if 'copy links NOT CHECKED' in log:
+                raise StepSkip(last_line(log)) from None
+            raise StepFailure('first: %s; %s' % (first_row_problem(log), exc)) from None
+
     # Cheapest first (seconds measured on a 1,334-file batch): regeneration 3-41 s each, then the gates by cost; the
     # row database check (about 4 minutes) and the unit tests come last.
     STEPS = (('git', 'pre'), ('clean', 'pre'), ('build-file', 'pre'),
@@ -808,8 +825,8 @@ class Preflight:
              ('scrub', 'gate'), ('new-ledgers', 'gate'), ('added-tokens', 'gate'), ('bridges', 'gate'),
              ('evidence-values', 'gate'), ('source-layout', 'gate'), ('debt-scan', 'gate'), ('unions', 'gate'),
              ('ledger-public', 'gate'), ('debt', 'gate'), ('publish-scan', 'gate'), ('retail-text', 'gate'),
-             ('slot-names', 'gate'), ('bare-ids', 'gate'),
-             ('decl-agreement', 'gate'), ('decl-coverage', 'gate'), ('header-declarations', 'gate'), ('docs', 'gate'), ('prototypes', 'gate'), ('integrity', 'gate'), ('extra-gates', 'gate'),
+             ('slot-names', 'gate'), ('slot-copies', 'gate'), ('bare-ids', 'gate'),
+             ('decl-agreement', 'gate'), ('decl-coverage', 'gate'), ('header-declarations', 'gate'), ('copy-links', 'gate'), ('docs', 'gate'), ('prototypes', 'gate'), ('integrity', 'gate'), ('extra-gates', 'gate'),
              ('row-db', 'gate'), ('unit', 'tests'),
              ('census', 'build'), ('ownership', 'build'))
 

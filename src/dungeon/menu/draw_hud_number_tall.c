@@ -19,10 +19,10 @@ void draw_hud_number_tall(s32 first_number, s32 second_number, u16 width, s16 y,
         u8 character;
 
         if (mode != 0 &&
-            (numeric_character_flags[character = *char_ptr] & 4) == 0) {
+            (numeric_character_flags[character = *char_ptr] & CHARACTER_IS_DIGIT) == 0) {
             record.x = 0x1C0;
         } else if (mode != 0 ||
-                   (numeric_character_flags[character = *char_ptr] & 4) != 0) {
+                   (numeric_character_flags[character = *char_ptr] & CHARACTER_IS_DIGIT) != 0) {
             record.x = (character << 2) + 0x100;
         } else {
             record.x = 0x1EC;

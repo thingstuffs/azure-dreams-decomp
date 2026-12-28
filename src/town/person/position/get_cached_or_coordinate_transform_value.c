@@ -9,14 +9,14 @@
 #include "town/person/position.h"
 
 /* Return the current object's cached value or look it up at the town coordinates. */
-s16 get_cached_or_coordinate_transform_value(TownObjectRecord *object, ObjectPosition *position)
+s16 get_heading_from_face_or_player(TownObjectRecord *object, ObjectPosition *position)
 {
     MovingCollider *state = &town_actor_control.collider;
 
     if (&object->collider.head == state->head.selected &&
-        object == object_index_slots[object->slot].object + 0x20) {
+        object == object_index_slots[object->slot].node + 0x20) {
         return selected_face_facing_angles[state->selected_face];
     }
 
-    return clamp_transform_coordinate_deltas(view_reference_entity.x.w.i, view_reference_entity.y.w.i, position);
+    return get_heading_to_point(view_reference_entity.x.w.i, view_reference_entity.y.w.i, position);
 }

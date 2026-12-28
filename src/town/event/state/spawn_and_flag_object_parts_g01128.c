@@ -13,7 +13,7 @@
 #include "engine/node.h"
 
 /* Breaks the object into parts, asks for its removal and creates the queued item in its place. */
-void spawn_and_flag_object_parts(TownObjectRecord *object, s32 unused, ObjectPosition *position)
+void break_object_into_queued_item(TownObjectRecord *object, s32 unused, ObjectPosition *position)
 {
     SD_Call(0x600);
     spawn_randomized_effect_parts(object, position);
@@ -28,7 +28,7 @@ void spawn_and_flag_object_parts(TownObjectRecord *object, s32 unused, ObjectPos
     spawn_queued_item_object(position);
 }
 
-/* Update the object and set the high bit in its header and the global flags. */
+/* Unlink the object from the scene and from drawing, and mark it for removal. */
 void unlink_and_remove_scene_object(TownObjectRecord *object, struct MovingCollider *unused_owner, ObjectPosition *unused_position, s32 unused_dispatch_param) {
     unlink_scene_list_node(object);
     unlink_node_if_registered(object);
@@ -40,7 +40,8 @@ void unlink_and_remove_scene_object(TownObjectRecord *object, struct MovingColli
     }
 }
 
-/* Creates a type 0x116 object with an optional parent and position, and initializes its rendering. */
+/* Creates a sprite object with the given update and state routines and optional parent and position; returns its
+ * node, or NULL. */
 ObjectNodeHeader *create_town_effect_object(ObjectNodeHeader *parent, ObjectPosition *position, void (*update_callback)(), TownStateHandler state_callback) {
     TownObjectRecord *state;
     ObjectPosition *object_position;
@@ -79,7 +80,7 @@ void run_object_secondary_callback(TownObjectRecord *object, ObjectPosition *mot
     object->state_callback(object, motion, sprite);
 }
 
-/* Clear state, initialize the context resource, and set a 30-tick countdown and handler. */
+/* Draw the object's sprite and start a 30-tick countdown, during which update_timed_object_to_height_limit moves it. */
 void initialize_timed_fade_object(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     sprite->frame_entry = 0;
     sprite->frame_index = 0;
@@ -102,7 +103,7 @@ void update_timed_object_to_height_limit(TownObjectRecord *object, ObjectPositio
 
     add_vertical_gravity(motion);
     add_motion_deltas_to_position(motion);
-    height_limit = query_lowered_transform_position(motion);
+    height_limit = query_ground_height(motion);
     if (motion->z.w.i > height_limit) {
         motion->z.w.i = height_limit;
         motion->velocity_x.v = 0;

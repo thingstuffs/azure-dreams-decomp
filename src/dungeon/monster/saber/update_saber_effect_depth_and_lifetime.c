@@ -13,7 +13,7 @@
 
 /* Adjusts a spell effect's draw depth relative to its stored origin and facing, advances animation, and
  * expires its timer. */
-void update_timed_effect_depth_against_owner(SelectedItemActionEffectBody *body, MovingPosition *position, SpriteFrameState *sprite)
+void update_timed_effect_depth_against_owner(SelectedItemActionEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
     DepthProjectionWork work;
     s32 position_value;
@@ -21,9 +21,9 @@ void update_timed_effect_depth_against_owner(SelectedItemActionEffectBody *body,
     s8 *angle_bias;
     ObjectPosition *reference_pos;
 
-    work.position.vx = position->x;
-    work.position.vy = position->y;
-    work.position.vz = position->z;
+    work.position.vx = position->x.w.i;
+    work.position.vy = position->y.w.i;
+    work.position.vz = position->z.w.i;
     position_value = RotTransPers(&work.position, &work.screen_xy, &work.depth_cue, &work.gte_flag);
 
     reference_pos = body->reference_position;

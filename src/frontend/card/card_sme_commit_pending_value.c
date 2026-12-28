@@ -5,7 +5,7 @@
 #include "shared/object_node_flags.h"
 
 /* Resume chooser input when its notice sets the completion flag. */
-void card_sme_commit_pending_value(CardChooserBody *menu) {
+void card_sme_resume_input_when_task_done(CardChooserBody *menu) {
     ObjectNodeHeader *node = NODE_HEADER(menu);
     u16 flags;
 

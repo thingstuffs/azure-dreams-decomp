@@ -11,8 +11,7 @@ typedef s32 (*Callback)(s8 *);
 
 #include "town/scene/service/price_threshold_data.h"
 
-/* Functions defined in this file. */
-u32 invoke_state_callback(void);
+u32 cache_three_quarters_medicinal_herb_price(void);
 void give_herb_item(void);
 
 #endif

@@ -37,10 +37,10 @@ struct ObjectPosition;
 #include "shared/dir_step.h"
 #include "shared/entity.h"
 #include "sdk/rand.h"
+#include "sdk/memory.h"
 extern FloorMonsterSpawn monster_spawn_records[];
 #include "engine/audio/data.h"
 #include "dungeon/level/generation_cell.h"
-void *bzero(void *, s32);
 extern s32 deepest_floor_alias;
 struct CdReadCommand;
 extern struct CdReadCommand dungeon_setup_file_entry_0;
@@ -74,17 +74,17 @@ struct SpriteFrameState;
 struct GameView;
 static __inline__ void set_light_vectors(struct GameView *view_state, s16 x, s16 y);
 void init_dungeon_view(void);
-void initialize_floor_generation_state(void);
+void initialize_map_and_build_dungeon_floor(void);
 void reset_dungeon_runtime_state(void);
 void initialize_dungeon_floor_state(void);
-void initialize_dungeon_actor(void);
+void initialize_dungeon_player_and_camera(void);
 void apply_tile_flags_to_rectangle(s16 start_x, s16 start_y, s16 width, s16 height);
-void initialize_dungeon_record_kinds(void);
-void initialize_dungeon_region_records(void);
-void clear_dungeon_state_bytes(void);
-void clear_shared_state_values(void);
+void initialize_monster_resource_cache_slots(void);
+void reset_monster_resource_slots(void);
+void clear_monster_resource_cache_ids(void);
+void clear_saved_view_vectors(void);
 void init_koh_properties_and_entry_tables(void);
-void clear_dungeon_progress_state(void);
-void initialize_random_effect_position(struct ObjectPosition *target_position, s16 base_offset);
+void disable_random_monster_pickups(void);
+void start_camera_approach_from_random_angle(struct ObjectPosition *target_position, s16 base_offset);
 #include "dungeon/effect.h"
 #endif

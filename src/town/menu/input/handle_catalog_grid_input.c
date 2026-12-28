@@ -35,7 +35,7 @@ void handle_catalog_grid_input(CatalogDisplay *display)
         SD_Call(0x702);
         slot_index = display->active_detail_slot;
         target_value = display->selected_entry;
-        active_value = display->choices[slot_index];
+        active_value = display->loaded_detail_entries[slot_index];
         if (active_value == target_value) {
             display->phase = CATALOG_OPEN_DETAIL;
             display->transition_frame = 1;
@@ -43,10 +43,10 @@ void handle_catalog_grid_input(CatalogDisplay *display)
             return;
         }
         slot_index ^= 1;
-        alternate_value = display->choices[slot_index];
+        alternate_value = display->loaded_detail_entries[slot_index];
         if (alternate_value == target_value) {
             display->active_detail_slot = slot_index;
-            select_paired_value_tables(display);
+            select_active_and_alternate_catalog_values(display);
             display->phase = CATALOG_OPEN_DETAIL;
             display->transition_frame = 1;
             display->transition_duration = 0x19;
@@ -54,7 +54,7 @@ void handle_catalog_grid_input(CatalogDisplay *display)
         }
         if (active_value != 0xFF && alternate_value == 0xFF) {
             display->active_detail_slot = slot_index;
-            select_paired_value_tables(display);
+            select_active_and_alternate_catalog_values(display);
             display->phase = CATALOG_LOAD_DETAIL;
             display->texture_load_phase = 0;
             return;
@@ -66,10 +66,10 @@ void handle_catalog_grid_input(CatalogDisplay *display)
 
     if (input_flags & PAD_CIRCLE) {
         SD_Call(0x700);
-        if (scene_mode_code == SCENE_PLACE_RUN) {
+        if (current_scene == SCENE_PLACE_RUN) {
             create_deferred_resource_transition_task(0, 0, 0, 0);
             reset_entries = catalog_display_node_slots;
-            for (entry_index = 0; entry_index < 98; entry_index++) {
+            for (entry_index = 0; entry_index < CATALOG_PART_COUNT; entry_index++) {
                 reset_entries[entry_index]->handler = 0;
             }
             display->owner->flags |= NODE_TASK_DONE;

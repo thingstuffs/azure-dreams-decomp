@@ -22,7 +22,7 @@ void *alloc_gpu_scratch_ring(s32 size);
 void *allocate_node_body(int value);
 struct SpriteBundle **queue_cd_resource(s32 id);
 
-/* unflag_all_active_nodes.c */
+/* node_lists.c */
 void unflag_all_active_nodes(void);
 
 /* decode_and_upload_image.c */
@@ -50,18 +50,17 @@ void request_scene_dispatch_state(s32 requested_state);
 void begin_scene_dispatch_resource_loading(void);
 
 /* find_sentinel_table_value.c */
-struct SpeakerResourceEntry *lookup_resource_value(s32 lookup_key);
+struct SpeakerResourceEntry *find_speaker_resource_entries(s32 lookup_key);
 
-/* has_table_entry.c */
-s32 has_table_entry(s32 unused, s32 entry_index);
+/* resource_directory.c */
+s32 has_speaker_resource_data(s32 unused, s32 entry_index);
 
-/* konami_runtime_gp_count.c */
 void load_indexed_resource_record(struct CdReadCommand *key, s32 entry_index);
 
 /* load_dispatch_entry_files.c */
 void load_dispatch_entry_files(u16 entry_index);
 
-/* move_entry_to_front.c */
+/* resource_directory.c */
 s32 activate_resource_and_upload(s32 entry_group, s32 entry_index);
 
 /* reserve_gpu_scratch_tail.c */
@@ -86,12 +85,12 @@ s32 estimate_vector_length(s32 x, s32 y);
 u32 find_resource_key_index(s32 key);
 
 /* get_mode_table_entry.c */
-char *get_mode_table_entry(s32 index);
+char *get_default_creature_name(s32 index);
 
 /* Bytes copied from a default name into the name of a stored creature record. */
 #define CREATURE_DEFAULT_NAME_SIZE 10
 
-/* move_directory_entry_to_front.c */
+/* resource_directory.c */
 void move_directory_entry_to_front(s32 index);
 
 /* scale_quad_points_about_center.c */

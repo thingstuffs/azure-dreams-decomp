@@ -1,18 +1,18 @@
 # azure-dreams-decomp status
 
-**Azure Dreams (PlayStation, NTSC-U `SLUS-006.14`) rebuilt as readable C that compiles to the retail game's exact bytes.** This page is generated from the ledger by `tools/status.py`; every figure is computed, none is typed in.
+**Azure Dreams (PlayStation, NTSC-U `SLUS-006.14`) rebuilt as readable C that compiles to the retail game's exact bytes.** This page is generated from the ledger by `tools/status.py`; the counts are computed, none is typed in.
 
-Generated 2026-12-26T13:40:39Z. Baseline: first-pass text frozen 2026-09-07.
+Generated 2026-12-28T10:38:19Z. Baseline: first-pass text frozen 2026-09-07.
 
 
 ## At a glance
 
 | | |
 |---|---|
-| **Matched** | 21,645 functions and data rows, 8,266,836 bytes, in 5 containers (`slus` = SLUS_006.14 executable, `main` = MAIN.BIN, `town` = TOWN overlays, `dungeon` = DUNGEON overlays, `ovmovie` = OVMOVIE overlay) |
-| **Compared with retail** | every row: `make check` compares each one inside its image and stops when a row lies outside the images. 21,048 rows also have a first score of their own; 597 were registered later without one |
-| **Code that is C** | 100.0% as C; 100.0% counting byte-identical copies of C functions proven elsewhere (of 7,781,108 bytes of classified or estimated code in `dungeon`, `main`, `ovmovie`, `town`; `slus` is accounted by its own rows; breakdown under Not yet C) |
-| **Assembler scaffolding left** | 0 pin sites in 0 rows (from 25,858 at the first pass) |
+| **Matched** | 21,620 functions and data rows, 8,264,460 bytes, in 5 containers (`slus` = SLUS_006.14 executable, `main` = MAIN.BIN, `town` = TOWN overlays, `dungeon` = DUNGEON overlays, `ovmovie` = OVMOVIE overlay) |
+| **Compared with retail** | every row: `make check` compares the whole images and stops when an overlay row lies outside the images. 21,023 rows also have a first score of their own; 597 were registered later without one |
+| **Code that is C** | 99.9% as C; 99.9% counting byte-identical copies of C functions proven elsewhere (of 7,781,148 bytes of classified or estimated code in `dungeon`, `main`, `ovmovie`, `town`; `slus` is accounted by its own rows; breakdown under Not yet C) |
+| **Assembler scaffolding left** | 0 pin sites in 0 rows (from 25,850 at the first pass) |
 | **Readability** | L3 87.8% of bytes (levels below) |
 
 
@@ -22,19 +22,19 @@ Code bytes per binary: `slus` = SLUS_006.14 executable, `main` = MAIN.BIN, `town
 
 | container | code bytes | in C | C % | byte-identical copies of C | undecompiled split segments | SDK library asm | other hand asm / unported | heuristic only | not yet C (excl. library) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `slus` (SLUS_006.14) | 225,000 | 170,172 | 75.6% | 0 | 0 | 54,804 | 24 | 0 | 24 |
-| `main` (MAIN.BIN) | 73,100 | 72,512 | 99.2% | 0 | 0 | 588 | 0 | 0 | 0 |
-| `town` (TOWN overlays) | 835,472 | 835,340 | 100.0% | 0 | 0 | 132 | 0 | 0 | 0 |
+| `slus` (SLUS_006.14) | 225,000 | 170,140 | 75.6% | 0 | 0 | 54,852 | 8 | 0 | 8 |
+| `main` (MAIN.BIN) | 73,100 | 72,268 | 98.9% | 0 | 0 | 832 | 0 | 0 | 0 |
+| `town` (TOWN overlays) | 835,472 | 835,096 | 100.0% | 0 | 0 | 376 | 0 | 0 | 0 |
 | `dungeon` (DUNGEON overlays) | 6,866,140 | 6,866,140 | 100.0% | 0 | 0 | 0 | 0 | 0 | 0 |
-| `ovmovie` (OVMOVIE overlay) | 6,396 | 5,516 | 86.2% | 0 | 0 | 880 | 0 | 0 | 0 |
-| **total** | 8,006,108 | 7,949,680 | 99.3% | 0 | 0 | 56,404 | 24 | 0 | 24 |
+| `ovmovie` (OVMOVIE overlay) | 6,436 | 3,628 | 56.4% | 0 | 0 | 2,808 | 0 | 0 | 0 |
+| **total** | 8,006,148 | 7,947,272 | 99.3% | 0 | 0 | 58,868 | 8 | 0 | 8 |
 
 Older DUNGEON head-bank program: 12,156 bytes of separately reproduced code, outside the game-code totals.
 
 - **in C**: code whose C is compiled and compared byte for byte with retail.
 - **byte-identical copies of C**: a span proven identical to a C function elsewhere in the images; it becomes a link-list placement of that function's source, not new C.
 - **undecompiled split segments**: code the split tables carve out inside an overlay window that has no C row yet.
-- **SDK library asm**: PsyQ / Sony library code kept as assembler of the retail bytes (library code, decision 55); in `slus` the PsyQ objects linked into the text, in the overlays the regions recorded as `sdk_asm` (33 whole Sony SDK objects are also listed in `ledger/sdk_objects.jsonl`).
+- **SDK library asm**: PsyQ / Sony library code kept as assembler of the retail bytes (library code, decision 55); in `slus` the PsyQ objects linked into the text, in the overlays the regions recorded as `sdk_asm` (40 whole Sony SDK objects are also listed in `ledger/sdk_objects.jsonl`).
 - **other hand asm / unported**: hand-written assembler of the original program (`slus`: `main.s` and retail data blobs inside the text range) or regions recorded as deliberately unported.
 - **heuristic only**: spans that look like functions (`jr ra` shape) with no row, split or proven copy; an estimate.
 - **`slus`** is measured from the linked image: text range, SDK objects and hand asm by linker-script ownership, the rest is C (row sizes are stale pre-partition sizes and are not used).
@@ -51,13 +51,13 @@ Older DUNGEON head-bank program: 12,156 bytes of separately reproduced code, out
 | container | rows | bytes | first score exact | their bytes | registered later |
 |---|---:|---:|---:|---:|---:|
 | slus | 851 | 455,984 | 850 | 455,780 | 1 |
-| main | 515 | 72,512 | 462 | 66,196 | 53 |
-| town | 6,114 | 839,116 | 5,862 | 812,168 | 252 |
+| main | 511 | 72,268 | 458 | 65,952 | 53 |
+| town | 6,110 | 838,872 | 5,858 | 811,924 | 252 |
 | dungeon | 14,137 | 6,893,708 | 13,846 | 6,659,776 | 291 |
-| ovmovie | 28 | 5,516 | 28 | 5,516 | 0 |
-| ALL | 21,645 | 8,266,836 | 21,048 | 7,999,436 | 597 |
+| ovmovie | 11 | 3,628 | 11 | 3,628 | 0 |
+| ALL | 21,620 | 8,264,460 | 21,023 | 7,997,060 | 597 |
 
-The last three columns come from `ledger/baseline.jsonl`, the score a row got by itself when it was first registered. A row registered later has none; that says nothing about its bytes. `make check` compares every registered row inside its image.
+The last three columns come from `ledger/baseline.jsonl`, the score a row got by itself when it was first registered. A row registered later has none; that says nothing about its bytes. `make check` compares the whole images that hold the rows.
 
 
 Data rows: 131 (5,488 B); stale-image residue DATA: 0 (0 B).
@@ -72,61 +72,61 @@ Baseline NOT exact: 0 rows
 
 | level | bytes | % |
 |---|---:|---:|
-| L0 | 7,999,436 | 96.8% |
-| L1 | 7,999,436 | 96.8% |
-| L2 | 7,999,436 | 96.8% |
-| L3 | 7,255,360 | 87.8% |
-| L4 | 1,120,220 | 13.6% |
-| L5 | 818,924 | 9.9% |
+| L0 | 7,997,060 | 96.8% |
+| L1 | 7,997,060 | 96.8% |
+| L2 | 7,997,060 | 96.8% |
+| L3 | 7,252,984 | 87.8% |
+| L4 | 1,207,512 | 14.6% |
+| L5 | 827,968 | 10.0% |
 
 L0 byte-exact, L1 no fidelity blockers, L2 typed field access, L3 readable body landed in `src/`, L4 zero pins and placed in a registered module (a modern grouping, so L4 and L5 do not measure readability) with a shared header and current make image proof, L5 nothing left (no fidelity site, goto table, inline asm or `NON_MATCHING`). Full definitions: docs/PLAN.md.
 
 On shared record headers (T7, `include/records/`): 0 rows, 0 bytes (0.0%); records used: 0.
 
-L4 residue (rows below L4, by blocker; a row can carry more than one; parked containers excluded): pins 0 rows (0 B), tail_jump 0 rows (0 B), not_in_module 18,430 rows (6,873,452 B).
+L4 residue (rows below L4, by blocker; a row can carry more than one; parked containers excluded): pins 0 rows (0 B), tail_jump 0 rows (0 B), not_in_module 18,242 rows (6,783,700 B).
 
 ## Code shape: what is left to clean in the C
 
-Defects still present in the current tree (files = source files, bytes = image bytes of the functions in them; the last row is the positive one). The comparison with the frozen first-pass text is collapsed below.
+Defects still present in the current tree (files = source texts, one for each row that has a text of its own, even when rows share a file, bytes = image bytes of these rows and of their placed copies; the last row is the positive one). The comparison with the frozen first-pass text is collapsed below.
 
 | defect still in the clean tree | files | bytes | % of bytes |
 |---|---:|---:|---:|
-| goto | 77 | 285,808 | 3.5% |
+| goto | 74 | 282,568 | 3.4% |
 | inline asm outside macros | 2 | 5,228 | 0.1% |
 | any fidelity site | 1 | 84 | 0.0% |
-| any live audit site, unnarrowed | 1,573 | 2,668,036 | 32.3% |
+| any live audit site, unnarrowed | 1,488 | 2,659,000 | 32.2% |
 | do{}while(0) scheduling barrier | 10 | 11,524 | 0.1% |
-| local address-named struct | 14 | 16,800 | 0.2% |
-| clean shape | 7,727 | 7,981,028 | 96.5% |
+| local address-named struct | 9 | 12,984 | 0.2% |
+| clean shape | 7,560 | 7,981,892 | 96.6% |
 
 <details><summary>pinned first-pass text vs current tree, every defect</summary>
 
 | defect | files (pin) | bytes (pin) | % bytes | files (clean) | bytes (clean) | % bytes |
 |---|---:|---:|---:|---:|---:|---:|
-| m2c boilerplate block | 2330 | 509,344 | 6.2% | 0 | 0 | 0.0% |
-| M2C_FIELD raw offsets | 2948 | 1,447,432 | 17.5% | 0 | 0 | 0.0% |
-| m2c local names | 5171 | 2,154,284 | 26.1% | 0 | 0 | 0.0% |
-| ASM_ pins | 2127 | 1,452,448 | 17.6% | 0 | 0 | 0.0% |
-| goto | 1539 | 1,307,276 | 15.8% | 77 | 285,808 | 3.5% |
+| m2c boilerplate block | 2319 | 508,584 | 6.2% | 0 | 0 | 0.0% |
+| M2C_FIELD raw offsets | 2946 | 1,447,136 | 17.5% | 0 | 0 | 0.0% |
+| m2c local names | 5156 | 2,152,716 | 26.0% | 0 | 0 | 0.0% |
+| ASM_ pins | 2124 | 1,452,016 | 17.6% | 0 | 0 | 0.0% |
+| goto | 1539 | 1,307,276 | 15.8% | 74 | 282,568 | 3.4% |
 | computed-goto jump table | 315 | 435,572 | 5.3% | 0 | 0 | 0.0% |
-| inline asm outside macros (clean: minus the composite-row carve debt, counted on its own line below) | 359 | 241,428 | 2.9% | 2 | 5,228 | 0.1% |
+| inline asm outside macros (clean: minus the composite-row carve debt, counted on its own line below) | 357 | 241,152 | 2.9% | 2 | 5,228 | 0.1% |
 | fidelity blocking site, LABEL_AS_CALL/PASSTHRU_NO_ARGS (pin: baseline audit of the frozen text; clean: live, L5 predicate) | 1489 | 676,096 | 8.2% | 0 | 0 | 0.0% |
 | any fidelity site (pin: any baseline audit class; clean: live L5 `fidelity_site` predicate, = levels.py) | 2648 | 1,273,908 | 15.4% | 1 | 84 | 0.0% |
-| any live audit site, unnarrowed (clean column only; pin column repeats the row above) | 2648 | 1,273,908 | 15.4% | 1573 | 2,668,036 | 32.3% |
+| any live audit site, unnarrowed (clean column only; pin column repeats the row above) | 2648 | 1,273,908 | 15.4% | 1488 | 2,659,000 | 32.2% |
 | noreturn tail-call spelling (scaffolding, docs/FIDELITY.md) | 667 | 488,496 | 5.9% | 0 | 0 | 0.0% |
 | do{}while(0) scheduling barrier (scaffolding, pure C) | 226 | 155,656 | 1.9% | 10 | 11,524 | 0.1% |
 | fake dependency x=(e)+a;x-=a / arg+v-v (scaffolding, pure C) | 1 | 408 | 0.0% | 0 | 0 | 0.0% |
-| local address-named struct | 617 | 336,268 | 4.1% | 14 | 16,800 | 0.2% |
-| clean shape (none of boiler/M2C_FIELD/pins/goto/m2c names) | 610 | 144,940 | 1.8% | 7727 | 7,981,028 | 96.5% |
+| local address-named struct | 617 | 336,268 | 4.1% | 9 | 12,984 | 0.2% |
+| clean shape (none of boiler/M2C_FIELD/pins/goto/m2c names) | 610 | 144,940 | 1.8% | 7560 | 7,981,892 | 96.6% |
 
 </details>
 
-Pin sites now: 0 in 0 rows; none left.  At the pin: 25,858; REG 12,786, KEEP 6,921, KEEP_NV 2,496, SCHED_BARRIER 1,352, TAILSLOT_PIN 505, USE 294, USE_NV 260, KEEP_DEP_NV 190.
+Pin sites now: 0 in 0 rows; none left.  At the pin: 25,850; REG 12,778, KEEP 6,921, KEEP_NV 2,496, SCHED_BARRIER 1,352, TAILSLOT_PIN 505, USE 294, USE_NV 260, KEEP_DEP_NV 190.
 
 
 ## Image proof
 
-`make check`: 1493/1493 images exact; 8244 overlay recipes checked. L4/L5 use current image proof and registered module shared headers. Module certificates are retired from this rule.
+`make check`: 1489/1489 images exact; 9815 overlay recipes checked. L4/L5 use current image proof and registered module shared headers. Module certificates are retired from this rule.
 
 
 
@@ -134,7 +134,7 @@ Pin sites now: 0 in 0 rows; none left.  At the pin: 25,858; REG 12,786, KEEP 6,9
 
 The game is one `2.7.2-cdk -G0 -O2` build plus a town -O1 debug family and stock Sony/devkit/minigame objects. A row is listed when its recipe differs from the one its module's pin-free rows use. Module recipe = ledger/module_recipe_census.jsonl `best_recipe`; per row see src/<container>/INDEX.md.
 
-**2 rows** differ from their module's recipe. 65 rows sit at a registered recipe backed by per-row compiler evidence; 621 attributions are unconfirmed; 33 are Sony SDK library objects (not the game build); 226 rows sit at a recipe the module census cannot separate from the best one.
+**2 rows** differ from their module's recipe. 65 rows sit at a registered recipe backed by per-row compiler evidence; 621 attributions are unconfirmed; 40 are Sony SDK library objects (not the game build); 226 rows sit at a recipe the module census cannot separate from the best one.
 
 | class | rows | slus / ovmovie / dungeon / town / main |
 |---|---:|---|
@@ -164,9 +164,9 @@ dungeon/func_7FFEDB5C 2.7.2-cdk-G0, dungeon/func_7FFEDB64 2.7.2-cdk-G0, dungeon/
 
 </details>
 
-<details><summary>Sony SDK library objects (ledger/sdk_objects.jsonl, whole-object byte match): 33</summary>
+<details><summary>Sony SDK library objects (ledger/sdk_objects.jsonl, whole-object byte match): 40</summary>
 
-main/func_80021644, main/func_80021654, main/func_80021664, main/func_80021674, main/func_800216BC, main/func_800216CC, main/func_80021798, main/func_800217A8, main/func_800217B8, main/func_800217C8, main/func_800218A0, main/func_80021958, main/func_800219C4, main/psyq_A78_2716BC, main/psyq_A80_2716CC, main/psyq_A92_271644, main/psyq_A93_271654, main/psyq_C171_271664, main/psyq_C172_271674, main/psyq_PATCH_271848, main/psyq_PATCH_27185C, main/psyq_PATCH_271928, ovmovie/func_80041638, ovmovie/func_8004166C, town/func_802F1644, town/func_802F1654, town/func_802F1664, town/func_802F1674, town/func_802F16BC, town/func_802F16CC, town/psyq_A74_271798, town/psyq_A75_2717A8, town/psyq_A76_2717B8.
+main/func_80021644, main/func_80021654, main/func_80021664, main/func_80021674, main/func_800216BC, main/func_800216CC, main/func_80021798, main/func_800217A8, main/func_800217B8, main/func_800217C8, main/func_800218A0, main/func_80021958, main/func_800219C4, main/psyq_A78_2716BC, main/psyq_A80_2716CC, main/psyq_A92_271644, main/psyq_A93_271654, main/psyq_C171_271664, main/psyq_C172_271674, main/psyq_CARD_271684, main/psyq_INIT_2716DC, main/psyq_PATCH_271848, main/psyq_PATCH_27185C, main/psyq_PATCH_271928, ovmovie/func_80041638, ovmovie/func_8004166C, ovmovie/psyq_LIBPRESS_ED8, ovmovie/psyq_TABLE_1B88, ovmovie/psyq_VLC_1638, town/func_802F1644, town/func_802F1654, town/func_802F1664, town/func_802F1674, town/func_802F16BC, town/func_802F16CC, town/psyq_A74_271798, town/psyq_A75_2717A8, town/psyq_A76_2717B8, town/psyq_CARD_271684, town/psyq_INIT_2716DC.
 
 </details>
 
@@ -188,7 +188,7 @@ Choices the tree keeps on purpose and tracks; none is an assembler pin. The comp
 | per-row optimization flags | 2,150 rows with one, 0 with two or more | `ledger/rows.jsonl` |
 | site-for-pin trades | 27 | `ledger/recipe_trades.jsonl` |
 | dead-initializer trades | 24 | `ledger/recipe_trades.jsonl` |
-| union trades (tracked, plausibility unproven) | 41 open of 52 sites | `ledger/union_trades.jsonl` |
+| union trades (tracked, plausibility unproven) | 39 open of 52 sites | `ledger/union_trades.jsonl` |
 | dead-branch trades (decision 45) | 4 rows | `ledger/recipe_trades.jsonl` |
 | dead-arm trades (decision 46) | 1 rows | `ledger/recipe_trades.jsonl` |
 | void callees (tier A in-tree / tier B explicit) | 30 + 1 symbols; 0 rows rest on tier B | `config/void_callees.txt` |
@@ -207,7 +207,7 @@ Site-for-pin trades (`ledger/recipe_trades.jsonl` records shaped `{"kind":"site_
 
 Dead-initializer trades (`ledger/recipe_trades.jsonl` records shaped `{"kind":"dead_init","id":row,"site":pins,"init":decl,"at":iso,"note":str}` -- a never-read `= 0` at a declaration makes the variable multi-set; ordinary C by the ruling of 2026-09-23, tracked as a spelling trade, informational, the pin count is unchanged; appended by tools/apply_candidates.py at landing): 24.
 
-Union trades (`ledger/union_trades.jsonl`, decision 2026-10-13: kept as nicer-than-a-pin but TRACKED - their plausibility as original 1997 code is unproven): zero-init one-member idiom (accepted trade): 30 sites in 6 rows (3 rows still carry a union; most: func_8180B064 16, func_80098378 9, func_808119EC 2, func_809A38E4 1); host-merge levers (int/pointer share one union variable; ruling pending): 11 sites in 10 rows (0 rows still carry a union; most: func_81983138 2, func_800C7F80 1, func_80EF3FB0 1, func_80EF9FB0 1). Resolved by re-spells (original-C shapes, byte-exact): 11 of 52 recorded sites. Refused union levers (float launders, dead-value keepers) are recorded in the hard basket.
+Union trades (`ledger/union_trades.jsonl`, decision 2026-10-13: kept as nicer-than-a-pin but TRACKED - their plausibility as original 1997 code is unproven): zero-init one-member idiom (accepted trade): 28 sites in 5 rows (2 rows still carry a union; most: func_8180B064 16, func_80098378 9, func_809A38E4 1, func_81844F2C 1); host-merge levers (int/pointer share one union variable; ruling pending): 11 sites in 10 rows (1 rows still carry a union; most: func_81983138 2, func_800C7F80 1, func_80EF3FB0 1, func_80EF9FB0 1). Resolved by re-spells (original-C shapes, byte-exact): 13 of 52 recorded sites. Refused union levers (float launders, dead-value keepers) are recorded in the hard basket.
 
 Dead-branch trades (decision 45, 2026-10-13; `ledger/recipe_trades.jsonl` kind dead_branch - a one-arm `if (value) { local = 0; }` over a retail-evidenced value whose arm sets a never-read local, reconstructing a set-but-unused leftover that jump2 deletes while delete_computation keeps the load): 4 rows (func_800A3D40, func_80B467DC, func_8105A724, func_81339F68).
 
@@ -230,7 +230,7 @@ Void callees (`config/void_callees.txt`, tiers read from its section-header comm
 
 </details>
 
-`tools/evidence.py show <row>` prints a row's block; L4 module placement must agree with the assertion source map.
+`tools/evidence.py show <row>` prints a row's block.
 
 ## How a match is proven
 
@@ -239,7 +239,7 @@ Landing proof: `make check` compares all generated images with the disc, includi
 
 <details><summary>How rows are verified</summary>
 
-No container is parked (ovmovie unparked 2026-10-14). Ordinary SLUS rows use pinned-TU object verification; grouped module candidates use the full SLUS image gate, including sibling functions and owned data. Historical raw baselines stay per row. Overlay rows use retail-slice comparison through the per-row scorer, with complete make image proof as the landing check. Non-stock rows (bridge cells, per-row assembler dials, platform asm) would be excluded; there are 0 at the pin.
+No container is parked (ovmovie unparked 2026-10-14). Ordinary SLUS rows use pinned-TU object verification; grouped module candidates use the full SLUS image gate, including sibling functions and owned data. Historical raw baselines stay per row. Overlay rows use retail-slice comparison through the per-row scorer, with complete make image proof as the landing check. Non-stock rows (bridge cells, per-row assembler dials, platform asm) would be excluded; there are 0 today.
 
 Current landing proof: `make -j8 && make check`; extra layouts cover recipes outside load images.
 

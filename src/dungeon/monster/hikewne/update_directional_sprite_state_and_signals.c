@@ -11,30 +11,30 @@
 #include "dungeon/monster/hikewne.h"
 
 /*
- * Alternates Hikewne's idle frames, updates its parent-relative motion, and restores its callback
- * after a floor trap.
+ * Alternates Hikewne's idle frames and moves it with its parent; when that motion ends and no floor trap goes off,
+ * restores its behavior.
  */
-void update_directional_sprite_state_and_signals(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
+void update_hikewne_parent_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     u8 *direction_table;
 
     direction_table = sprite->frameTable;
     if (direction_table == hikewne_direction_frames) {
         if (sprite->frame_index == 3 && sprite->frame_ticks == 1) {
-            SELECT_VIEW_FRAMES(sprite, hikewne_alt_direction_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, hikewne_alt_direction_frames, actor->creature.facing);
         }
     } else if (direction_table == hikewne_alt_direction_frames) {
         if (sprite->frame_index == 3 && sprite->frame_ticks == 1) {
-            SELECT_VIEW_FRAMES(sprite, hikewne_direction_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, hikewne_direction_frames, actor->creature.facing);
         }
     }
 
-    if (update_actor_transform_from_parent(body, position, sprite, actor) != 0) {
+    if (update_carried_actor(body, position, sprite, actor) != 0) {
         if (check_actor_floor_trap(sprite, actor) > 0) {
             body->action_callback.handler = update_hikewne_actor_behavior;
         }
-    } else if ((sprite->frameTable == hikewne_frame_set_2) &&
-               !(actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP))) {
-        SELECT_VIEW_FRAMES(sprite, hikewne_direction_frames, actor->facing);
+    } else if ((sprite->frameTable == hikewne_sleep_direction_frames) &&
+               !(actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_ASLEEP))) {
+        SELECT_VIEW_FRAMES(sprite, hikewne_direction_frames, actor->creature.facing);
     }
 }

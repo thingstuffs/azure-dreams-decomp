@@ -4,7 +4,7 @@
 #include "town/menu/alternate_page_records_g00619.h"
 
 /* Shows or hides the previous/next page indicators (parts 38 and 39) and updates the page flags. */
-void update_item_menu_page_bounds(ItemMenuObject *obj)
+void update_item_menu_page_indicators(ItemMenuObject *obj)
 {
     ItemMenuState *state;
     s32 clear_mask;
@@ -12,7 +12,7 @@ void update_item_menu_page_bounds(ItemMenuObject *obj)
     if (obj->menu->page > 0) {
         u32 flags;
 
-        obj->parts[38]->handler = item_menu_primary_page_data;
+        obj->parts[38]->handler = menu_left_marker_commands;
         flags = obj->page_flags;
         flags &= ~2;
         obj->page_flags = flags;
@@ -24,7 +24,7 @@ void update_item_menu_page_bounds(ItemMenuObject *obj)
     if (state->page < state->last_page) {
         clear_mask = -2;
         obj->page_flags &= clear_mask;
-        obj->parts[39]->handler = card_selection_display_data;
+        obj->parts[39]->handler = menu_right_marker_commands;
         return;
     }
 

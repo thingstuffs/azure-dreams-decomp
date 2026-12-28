@@ -10,8 +10,9 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/actor/awareness.h"
 
-/* Update the actor's action delay, dispatch movement, and clear completed action flags. */
-s16 resolve_actor_movement_action(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move)
+/* Take Beldo's turn choice after its delay: wait or move here and return 0; return 1 when the chosen action is to go
+ * ahead. */
+s16 resolve_beldo_turn_choice(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move)
 {
     ActorRecord *actor = entity;
     s16 action_result;
@@ -21,7 +22,7 @@ s16 resolve_actor_movement_action(ActorRecord *entity, ObjectPosition *position,
     delay = actor->tail.scratch.beldo_large.action_delay;
     action_result = 0;
     if (delay == 0) {
-        action_result = relink_entity_and_clear_high_flag(position, sprite, actor, NOTICE_RANGE_TILES, FORGET_RANGE_TILES,
+        action_result = choose_creature_action_unless_blocked(position, sprite, actor, NOTICE_RANGE_TILES, FORGET_RANGE_TILES,
                                       &actor->route_room);
         if (action_result < 0) {
             return 0;
@@ -44,20 +45,20 @@ s16 resolve_actor_movement_action(ActorRecord *entity, ObjectPosition *position,
         advance_actor_movement_step(entity, position, sprite, actor);
         return 0;
     case TURN_CHOICE_ACT:
-        actor->movement_queue_state &= PATH_LENGTH_MASK;
+        actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
         if (has_pending_dungeon_activity(actor) != 0) {
             result = 0;
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return result;
         }
         break;
     }
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     result = 1;
     if (!(g_dungeon_status.flags & TURN_PLAYER_STEP)) {
         return result;
     }
     result = 0;
-    actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     return result;
 }

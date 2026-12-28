@@ -5,10 +5,10 @@
 #include "town/player/pending_record_values_g00577.h"
 
 /*
- * Part callback: stores the command in pending_record_value and returns the sprite-source offset minus 12 with its
+ * Part callback: stores the command in pending_sprite_part_commands and returns the sprite-source offset minus 12 with its
  * sign bit cleared.
  */
 void *store_pending_value_and_get_source(void *unused_0, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, SpritePartCommand *part) {
-    pending_record_value[0] = part;
+    pending_sprite_part_commands[0] = part;
     return (void *)(((u32)reference_tile_object.source - sizeof(SpritePartCommand)) & 0x7FFFFFFF);
 }

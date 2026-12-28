@@ -5,9 +5,11 @@
 #include "shared/game_state.h"
 
 
-/* Returns the target byte's index in the copied list, or the terminator's index. */
-s32 find_target_index_in_list(void) {
-    u8 entries[6] = { 0x25, 0x26, 0x27, 0x28, 0x29, 0 };
+/* The size of the monster hut that stands, 0 to 4; 5 when there is none. */
+s32 get_monster_hut_size_index(void) {
+    u8 entries[6] = {
+        TOWN_BUILDING_MONSTER_HUT, TOWN_BUILDING_HUT, TOWN_BUILDING_HUT_2, TOWN_BUILDING_HUT_3, TOWN_BUILDING_HUT_4, 0
+    };
     s32 index;
     s32 first_entry;
     s32 target;

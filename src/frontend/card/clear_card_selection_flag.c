@@ -4,7 +4,7 @@
 #include "frontend/card/service/operation_state_data.h"
 
 /* Clears the card UI operation state and drains pending events. */
-void clear_card_selection_flag(void) {
+void card_dev_reset_operation_and_drain_events(void) {
     card_ui_operation_state = CARD_OPERATION_NONE;
-    card_dev_drain_hw_events();
+    card_dev_drain_software_events();
 }

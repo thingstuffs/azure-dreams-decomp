@@ -19,12 +19,12 @@ void step_falling_object(TownObjectRecord *object, ObjectPosition *motion, Sprit
     motion->x.v += velocity[0];
     motion->y.v += velocity[1];
     motion->z.v += motion->velocity_z.v;
-    if (query_lowered_transform_position(motion) < motion->z.w.i) {
-        motion->z.w.i = query_lowered_transform_position(motion);
+    if (query_ground_height(motion) < motion->z.w.i) {
+        motion->z.w.i = query_ground_height(motion);
         object->unk_90--;
         if (object->unk_90 < 0) {
             unlink_node_if_registered(object);
-            initialize_falling_object_sprite(object, motion, sprite);
+            init_eye_glasses_town_item(object, motion, sprite);
             return;
         }
         set_bounce_velocity(object, motion, sprite);

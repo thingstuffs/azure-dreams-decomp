@@ -19,15 +19,21 @@
 #include "slus.h"
 #include "sdk/libapi.h"
 
+/* Initialize memory card services and disable automatic pad interrupt clearing. */
+void initialize_memory_card_services(s32 enable_pad) {
+    InitCARD(enable_pad);
+    StartCARD();
+    _bu_init();
+    ChangeClearPAD(0);
+}
 
 /*
  * Initialize video, CD, pads, graphics, configuration defaults, and stream state.
- * runtime_saved_state_word, runtime_saved_state_byte_04_alias and runtime_saved_state_byte_06 keep copies of
+ * saved_option_color, saved_option_draw_mode and saved_option_toggle_flags keep copies of
  * the option_color, draw_mode and toggle_flags values.
  */
 void initialize_hardware_and_game_state(void)
 {
-    u32 *buffer_ptrs;
     GpuContext **stream_slot = &g_game_work.draw_buffer;
     s32 pad_byte;
     GpuContext *stream_state;
@@ -63,13 +69,13 @@ void initialize_hardware_and_game_state(void)
         u8 config_byte4, config_byte6;
 
         GAME_STATE->options.option_color = config_word; /* D_80013180 */
-        runtime_saved_state_word = config_word;
+        saved_option_color = config_word;
         config_byte4 = 0x20;
         GAME_STATE->options.draw_mode = config_byte4; /* D_80013184 */
-        runtime_saved_state_byte_04_alias = config_byte4;
+        saved_option_draw_mode = config_byte4;
         config_byte6 = 3;
         GAME_STATE->options.toggle_flags = config_byte6; /* D_80013186 */
-        runtime_saved_state_byte_06 = config_byte6;
+        saved_option_toggle_flags = config_byte6;
         GAME_STATE->familiar_direction[0] = 5;   /* D_80012094 */
         GAME_STATE->message_speed = 0;    /* D_80012D6E */
         GAME_STATE->familiar_ai_mode[0] = FAMILIAR_SUPPORTS;   /* D_80012098 */
@@ -85,7 +91,6 @@ void initialize_hardware_and_game_state(void)
     default_textured_quad_color[0] = GPU_COLOR_WORD(GPU_POLY_FT4, 0x808080);
     reset_scene_sprite_history();
 
-    buffer_ptrs = frame_packet_limit_pointers;
-    *buffer_ptrs = (u32)upper_frame_packet_limit;
-    buffer_ptrs[1] = (u32)lower_frame_packet_limit;
+    frame_packet_limit_pointers[0] = upper_frame_packet_limit;
+    frame_packet_limit_pointers[1] = lower_frame_packet_limit;
 }

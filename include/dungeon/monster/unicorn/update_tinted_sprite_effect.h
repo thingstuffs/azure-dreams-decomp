@@ -8,7 +8,7 @@
 #include "sdk/libgte.h"
 #include "engine/node.h"
 
-/* Color and position retained by the rising tinted sprite. */
+/* Color and position retained by the sinking tinted sprite. */
 typedef struct TintedSpriteEffectBody {
     /* PAD: Bytes 0x03-0x19, 0x1C-0x3F keep the body layout. Nothing uses them after the node is cleared. */
     u8 red;

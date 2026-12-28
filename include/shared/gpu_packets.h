@@ -41,13 +41,8 @@ enum { GPU_ORDER_COUNT = 0x218, GPU_ORDER_DEPTH_BASE = 16, GPU_ORDER_DEPTH_COUNT
 
 /* One of the two frame draw contexts (0x108D4 bytes each, back to back in upper_draw_context), reached through
  * GameWork.draw_buffer. init_double_buffered_gpu_environments fills both environments; each frame
- * render_scene_frame_with_timing applies the current one, draws its ordering table, swaps to the other context,
- * clears that context's ordering table and resets its packet cursor to the start of its packet storage.
- *
- * BUG: The town scene packet builders advance packetCursor with a bounds mask, so once a frame's packets would pass
- * the end of the storage the cursor becomes null. The next builder then takes that null cursor as its packet and
- * writes through it. Retail never checks for this; the low 64 KB is mapped on the console, so the writes do not
- * fault. */
+ * render_scene_frame_with_timing applies the current one, draws its ordering table, swaps to the other context, clears
+ * that context's ordering table and resets its packet cursor to the start of its packet storage. */
 typedef struct GpuContext {
     /* 0x000 */ DRAWENV draw; /* drawing environment, applied by PutDrawEnv */
     /* 0x05C */ DISPENV disp; /* display environment, applied by PutDispEnv */
@@ -68,7 +63,7 @@ typedef struct PacketColorWords {
 } PacketColorWords;
 
 /* Turn and offset of a menu part as three words, each a pair of halfwords, the first one low; display_vector_defaults
- * holds the start values, which initialize_text_entity_templates and initialize_menu_backdrop_display_nodes copy;
+ * holds the start values, which init_menu_display_node_from_defaults and initialize_menu_backdrop_display_nodes copy;
  * draw_tinted_node_sprites adds the offsets to the place of the part's block and copies the angles into its rotation. */
 typedef struct DisplayPositionWords {
     int rotation_xy;

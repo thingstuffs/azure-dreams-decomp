@@ -38,7 +38,7 @@ typedef struct TransformArcSpriteBody {
     TransformSpellState *owner;
 } TransformArcSpriteBody;
 
-/* Body of the sprite create_randomized_transform_effect makes: the stage of its brightening growth, the updates
+/* Body of the sprite create_growing_wall_sprite makes: the stage of its brightening growth, the updates
  * counted in that stage and the stage length, and the owner whose update count it advances. */
 typedef struct TransformGrowthSpriteBody {
     s16 stage;
@@ -48,11 +48,11 @@ typedef struct TransformGrowthSpriteBody {
     TransformSpellState *owner;
 } TransformGrowthSpriteBody;
 
-extern SpritePartCommand transform_effect_sprite_source[];
+extern SpritePartCommand wall_of_storm_arc_sprite_source[];
 s32 transform_effect_tag(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-extern SpriteSourceEntry ice_wall_sprite_source[];
-ObjectNodeHeader *allocate_display_object_and_copy_state(TransformSpellState *owner, ObjectPosition *origin, s16 duration);
+extern SpriteSourceEntry wall_of_storm_sprite_sources[];
+ObjectNodeHeader *create_wall_of_storm_arc_sprite(TransformSpellState *owner, ObjectPosition *origin, s16 duration);
 void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
-ObjectNodeHeader *create_randomized_transform_effect(TransformSpellState *owner, ObjectPosition *transform);
+ObjectNodeHeader *create_growing_wall_sprite(TransformSpellState *owner, ObjectPosition *transform);
 void update_deorock_spell(TransformSpellState *spell, ObjectPosition *motion, struct SpriteFrameState *sprite);
 #endif

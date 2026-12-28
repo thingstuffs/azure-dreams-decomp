@@ -8,7 +8,8 @@
 #include "town/player/state.h"
 #include "town/scene/cherrl_outing_scene_data.h"
 
-/* Ask the scene object for its mode and raise the matching 0xBE9 event, then arm the next handler. */
+/* Set F_sbs48_pad15, or clear it when event_fountain_chk gives 5, then switch sbs48_active_object_sets to the next
+ * data. */
 void update_sbs48_pad15_flag(void) {
     if (town_scene_root->services->event_fountain_chk(0) != 5) {
         set_script_flag_bit(F_sbs48_pad15);

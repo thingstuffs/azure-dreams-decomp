@@ -16,7 +16,7 @@ enum DisplayTurnStage {
 };
 
 /* Updates a display transition, synchronizes rotation and shading, and refreshes its counters. */
-void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode *node) {
+void update_hud_turn_label_and_hp(DungeonMenuSetupBody *transition, MenuDisplayNode *node) {
     s32 phase_offset;
     s32 flag_or_delay;
     s32 stage;
@@ -129,11 +129,11 @@ void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode
         }
     }
     if (transition->label_shown == 0) {
-        first_counter = primary_actor_record->hp;
+        first_counter = primary_actor_record->creature.hp;
         if (first_counter != transition->cached_hp) {
             draw_hud_number_tall(first_counter, transition->cached_hp, 3, 0x1CA, 0x19C, 1);
         }
-        second_counter = primary_actor_record->max_hp;
+        second_counter = primary_actor_record->creature.max_hp;
         if (second_counter != transition->cached_max_hp) {
             draw_hud_number_short(second_counter, transition->cached_max_hp, 3, 0x1DA, 0x1A4, 1);
         }

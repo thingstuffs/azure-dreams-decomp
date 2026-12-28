@@ -3,14 +3,14 @@
 #include "shared/record_ptrs.h"
 #include "dungeon/item.h"
 
-/* Finds the first matching value in the four slots at offset 0xAC, or returns -1. */
-s16 find_linked_object_slot_index(ActorRecord *target_value) {
+/* Returns the slot (0 to 3) that holds the actor among the player's familiars, or -1 if none does. */
+s16 find_player_familiar_slot(ActorRecord *target_value) {
     s32 slot;
     s16 match_index;
 
     slot = 0;
     do {
-        if (dungeon_actor_ring_anchor->tail.player.familiars[slot] != target_value) {
+        if (dungeon_player_actor->tail.player.familiars[slot] != target_value) {
             slot++;
             continue;
         }

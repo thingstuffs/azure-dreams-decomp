@@ -9,23 +9,25 @@ struct TownPlayerRecord;
 #include "town/player/object.h"
 #include "town/player/action_initializers.h"
 #include "town/map/door.h"
+#include "shared/direction.h"
 
 
 
-/* Set the block's 12-bit value and apply its header parameters. */
-void set_player_block_value(s32 heading)
+/* Stop the player, turn them to the heading in standing frames, set up the motion action callback and call
+ * player_block_value_script. */
+void face_player_heading_and_run_script(s32 heading)
 {
     TownPlayerRecord *block;
     ObjectNodeHeader *header;
     struct SpriteFrameState *sprite;
     ObjectPosition *position;
 
-    block = &scene_object_payload_alias;
+    block = &town_player_record;
     header = NODE_HEADER(block);
     position = header->position;
     sprite = header->sprite;
     clear_object_velocity(position);
-    block->facing = heading & 0xFFF;
+    block->facing = heading & ANGLE_MASK;
     dispatch_selected_entry_if_nonzero(standing_direction_frames, block, sprite);
     init_motion_action_callback(block, position, sprite);
     call_script(player_block_value_script);

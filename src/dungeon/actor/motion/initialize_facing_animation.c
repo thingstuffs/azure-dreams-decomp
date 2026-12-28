@@ -10,14 +10,14 @@ struct Dst;
 struct Elem;
 
 /* Initializes actor state and selects an animation from the adjusted facing angle. */
-void initialize_facing_animation(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *anim,
+void begin_player_frog_jump(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *anim,
                                  ActorRecord *actor) {
     body->action_id = PLAYER_STATE_FROG_JUMP;
     body->action_phase = 0;
     body->action_callback.handler = 0;
     anim->frameTable = actor_alternate_frames;
     select_record_entry_and_value(anim,
-        actor_alternate_frames[VIEW_DIRECTION(actor->facing)], 0);
+        actor_alternate_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
     play_sound_if_enabled(AUDIO_JUMP);
     body->action_timer = 2;
     body->action_work.player.input_flags &= ~PLAYER_ON_GROUND;

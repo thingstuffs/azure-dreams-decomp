@@ -322,7 +322,7 @@
         "src/dungeon/func_81893244.c"
       ]
     },
-    "func_80065530": {
+    "RotAverage3": {
       "vma": 2147898672,
       "foff": 232752,
       "map": "slus_load",
@@ -339,7 +339,7 @@
         "src/dungeon/func_81892C5C.c"
       ]
     },
-    "func_80066460": {
+    "GetTPage": {
       "vma": 2147902560,
       "foff": 236640,
       "map": "slus_load",

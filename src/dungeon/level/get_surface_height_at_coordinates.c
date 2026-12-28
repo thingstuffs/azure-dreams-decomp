@@ -5,7 +5,7 @@
 
 
 // Return the negated value of an occupied grid entry at the coordinates, or 0x400.
-s32 get_surface_height_at_coordinates(u16 x, u16 y) {
+s32 get_tile_base_height_at_coordinates(u16 x, u16 y) {
     GameWork *gridState = &g_game_work;
     u32 cellIndex;
     TerrainMapCell *cells = gridState->map.cells;

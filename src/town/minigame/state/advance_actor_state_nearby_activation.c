@@ -18,7 +18,7 @@ void advance_actor_state_nearby_activation(TownObjectRecord *actor, ObjectPositi
     case 0:
     case 2:
         if (distance_exceeds(0x3FFFFF, view_reference_entity.x.v - position->x.v) != 0 ||
-            service_script_controller() == 0 || check_town_target_and_callback(actor) == 0) {
+            is_runtime_script_or_map_change_pending() == 0 || check_town_target_and_callback(actor) == 0) {
             return;
         }
         SD_Call(0x50B);
@@ -27,7 +27,7 @@ void advance_actor_state_nearby_activation(TownObjectRecord *actor, ObjectPositi
         break;
     case 1:
     case 3:
-        if (service_script_controller() != 0 && check_town_target_and_callback(actor) != 0) {
+        if (is_runtime_script_or_map_change_pending() != 0 && check_town_target_and_callback(actor) != 0) {
             return;
         }
         actor->phase = (actor->phase + 1) & 3;

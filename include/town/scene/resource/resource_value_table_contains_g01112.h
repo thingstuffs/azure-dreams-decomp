@@ -6,7 +6,6 @@
 #include "town/scene/resource_queue_data.h"
 
 
-/* Functions defined in this file. */
 s32 resource_value_table_contains(CdReadCommand *command);
 
 #endif

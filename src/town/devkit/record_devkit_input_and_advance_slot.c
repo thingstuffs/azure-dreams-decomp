@@ -4,7 +4,8 @@
 #include "town/data.h"
 #include "town.h"
 
-/* Record the pressed input, or toggle the 0x40000000 state flag from the callback's answer and advance the slot. */
+/* If find_devkit_callback_value_index returns above 0, set the slot's flag bit and dispatch; else update an input
+ * flag and return the next slot to use. */
 s32 record_devkit_input_and_advance_slot(s32 slot) {
     if (find_devkit_callback_value_index() > 0) {
         s16 value;
@@ -12,7 +13,7 @@ s32 record_devkit_input_and_advance_slot(s32 slot) {
         s32 old_value;
 
         value = devkit_flag_ids[4 + slot];
-        word = &devkit_flag_state->words[value / 32];
+        word = &devkit_flag_state->flag_words[value / 32];
         old_value = *word;
         *word = (1 << (value % 32)) | old_value;
         return dispatch_devkit_callback_by_run_length();

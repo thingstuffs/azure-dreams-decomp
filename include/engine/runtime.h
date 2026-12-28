@@ -8,21 +8,21 @@
 struct ObjectNodeHeader;
 
 /* refresh_items_and_add_counter.c */
-void refresh_items_and_add_counter(void);
+void refresh_items_and_bank_dungeon_money(void);
 
-/* cd_inc_retry_counters.c */
+/* cd_command_queue.c */
 void cd_inc_retry_counters(void);
 
 /* clear_resident_bit.c */
 void clear_resident_bit(s16 bit_id);
 
-/* create_animated_selection_menu_entries.c */
+/* actor_selection_menu.c */
 s32 create_animated_selection_menu_entries(AnimatedSelectionMenuBody *menu);
 
 /* destroy_animated_selection_menu.c */
 void destroy_animated_selection_menu(struct ObjectNodeHeader *entity);
 
-/* poll_window_switch_flags.c */
+/* message_commands.c */
 int poll_window_switch_flags(void);
 
 /* set_resident_bit.c */

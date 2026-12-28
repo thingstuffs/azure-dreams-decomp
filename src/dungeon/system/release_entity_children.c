@@ -9,7 +9,7 @@
 #include "dungeon/menu/selection.h"
 #include "shared/monster_ids.h"
 
-/* Processes entity fields and copies its string for selected type and state values. */
+/* Closes an item view and releases its children and panels; a text entered for Kewne is saved as Kewne's name. */
 void release_entity_children(ItemViewBody *entity) {
     s32 state;
 
@@ -20,7 +20,7 @@ void release_entity_children(ItemViewBody *entity) {
     flag_object_and_release_inner(entity->panels[1], 0);
     flag_object_and_release_inner(entity->panels[2], 0);
     if (runtime_dispatch_state.mode != SCENE_CATEGORY_TOWN) {
-        set_dungeon_menu_flag_if_idle();
+        set_menu_display_flag_unless_switched_off();
     }
     if (entity->item_category == 0x13) {
         state = entity->item_index;

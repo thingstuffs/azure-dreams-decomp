@@ -36,15 +36,6 @@
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_face_target_and_start_action_g00250.imports.json",
       "declaration": "include/dungeon/monster/cyclone/face_target_and_start_action_g00250.h"
-    },
-    "D_8014A000": {
-      "symbol": "D_8014A000",
-      "kind": "runtime_data",
-      "vma": 2148835328,
-      "view_bytes": 1,
-      "owner": "resident_runtime:slus",
-      "evidence": "docs/evidence/dungeon_face_target_and_start_action_g00250.imports.json",
-      "declaration": "include/shared/dungeon_image_buffer.h"
     }
   },
   "views": {},
@@ -58,18 +49,6 @@
     "D_8006CCE8": "word_default",
     "D_80083160": "word_default",
     "D_80083460": "word_default",
-    "D_8014A000": "address_only_runtime_anchor",
     "D_801764A0": "retail_string"
-  },
-  "address_only_anchors": {
-    "D_8014A000": {
-      "declaration": "include/shared/dungeon_image_buffer.h",
-      "view_bytes": 1,
-      "basis": "Existing resident runtime image scratch area, not a retail allocation; resident upload caller constructs 0x8014A000 and forwards it to the tile uploader. Existing reviewed runtime evidence is reused without any extent or initialization claim.",
-      "review_inputs": [
-        "docs/evidence/dungeon_runtime_image_buffer.json",
-        "include/shared/dungeon_image_buffer.h"
-      ]
-    }
   }
 }

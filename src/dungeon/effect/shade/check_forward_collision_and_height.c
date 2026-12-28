@@ -7,7 +7,7 @@
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
 
-/* Checks whether the position ahead passes the collision and height tests. */
+/* Returns 1 if the tile ahead is blocked, has no floor or lies 64 or more units higher, else 0. */
 s16 check_forward_collision_and_height(ObjectPosition *position, ActorRecord *actor) {
     s16 surface_height;
     s32 probe_y;
@@ -20,10 +20,10 @@ s16 check_forward_collision_and_height(ObjectPosition *position, ActorRecord *ac
     height = position->z.w.i;
     probe_height = height - 0x20;
     offset_table = actor_direction_step_pairs;
-    offset = &offset_table[FACING_DIRECTION(actor->facing)];
+    offset = &offset_table[FACING_DIRECTION(actor->creature.facing)];
     probe_x = (position->x.w.i + (offset->x << TILE_SHIFT)) & 0xFFFF;
     probe_y = (position->y.w.i + (offset->y << TILE_SHIFT)) & 0xFFFF;
-    if (check_left_tile_and_center_height(probe_x, probe_y, probe_height) == 0) {
+    if (is_position_blocked_or_without_floor(probe_x, probe_y, probe_height) == 0) {
         surface_height = sample_terrain_surface_height(probe_x, probe_y, probe_height);
         if (!(surface_height < TERRAIN_NO_FLOOR &&
               (position->z.w.i - 0x40) < surface_height)) {

@@ -31,7 +31,7 @@ s16 render_screen_fade_increasing_intensity(TransitionSlot *fade)
     }
     SetDrawMode(tpage, 0, 0, GetTPage(TEXTURE_4BIT, blend_mode, 0, 0) & 0xFFFF, 0);
     elapsed = fade->elapsed_frames;
-    duration = fade->param;
+    duration = fade->duration;
     if (elapsed > duration) {
         done = 1;
     }

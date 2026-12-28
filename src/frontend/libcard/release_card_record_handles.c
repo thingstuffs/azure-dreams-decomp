@@ -2,13 +2,13 @@
 #include "shared/object_flags.h"
 #include "engine/menu.h"
 
-void release_card_record_handles(ObjectNodeHeader *object) {
+void card_boot_remove_save_menu(ObjectNodeHeader *object) {
     CardSaveMenuBody *menu;
     s32 index;
     menu = NODE_BODY(object);
     if (object != 0) {
         set_object_cleanup_flag(menu->backdrop);
-        func_80024EEC(menu->surface);
+        func_80024EEC(menu->slot_details);
         func_80027458(menu->heading);
         for (index = 0; index < 5; index++) {
             ObjectNodeHeader *handle = menu->slots[index];

@@ -2,7 +2,7 @@
 #include "town/menu/motion.h"
 #include "town/menu.h"
 
-/* Decrease the value with a floor of four, advance the cyclic counter, and update the record. */
+/* Dims the door transition effect by 4, not below 4, scrolls its texture by one row and draws it. */
 void step_door_transition_sprite(struct DoorTransitionEffect *effect, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
     effect->brightness -= 4;
     if (effect->brightness < 4) {

@@ -7,14 +7,14 @@
 #include "town/player/state.h"
 
 
-/* Return the player's table value, calling func_8001E578 if its town record value is zero. */
+/* Returns the player's value for the selected entry, first setting F_sbs01_pad12 if that entry's condition is zero. */
 s32 get_player_entry_value(void) {
     TownEventState *updated_player;
     TownEventState **player_ptr = &town_event_state;
     TownEventState *player = *player_ptr;
     u8 player_index = player->selected_entry;
 
-    if (town_selection_records[player_index].condition == 0) {
+    if (town_selection_records[player_index].always_mark == 0) {
         set_script_flag_bit(F_sbs01_pad12);
     }
 

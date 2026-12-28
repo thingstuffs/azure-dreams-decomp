@@ -29,15 +29,15 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
             return;
         }
         sprite->frameTable = player_hop_frames;
-        set_sprite_animation_frame(sprite, player_hop_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
+        set_sprite_animation_frame(sprite, player_hop_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
         player->actor.action_state_flags |= ACTION_NO_GRAVITY | ACTION_NO_LANDING;
         player->actor.action_phase++;
         play_sound_if_enabled(0x701);
         return;
     case HOP_RETURN_OUT:
         if (player->actor.action_timer != 0) {
-            position->x.v += rcos(actor->facing + ANGLE_QUARTER_TURN) << 6;
-            position->y.v += rsin(actor->facing + ANGLE_QUARTER_TURN) << 6;
+            position->x.v += rcos(actor->creature.facing + ANGLE_QUARTER_TURN) << 6;
+            position->y.v += rsin(actor->creature.facing + ANGLE_QUARTER_TURN) << 6;
             player->actor.height_offset.parts.high = (0 - rsin(player->actor.action_timer
                 << 8)) >> 8;
         }
@@ -46,7 +46,7 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
             return;
         }
         sprite->frameTable = player_landing_frame_set;
-        set_sprite_animation_frame(sprite, player_landing_frame_set[VIEW_DIRECTION(actor->facing)], 0, 1);
+        set_sprite_animation_frame(sprite, player_landing_frame_set[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
         player->actor.height_offset.parts.high = 0;
         player->actor.action_phase++;
         return;
@@ -55,7 +55,7 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
             return;
         }
         sprite->frameTable = player_hop_frames;
-        set_sprite_animation_frame(sprite, player_hop_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
+        set_sprite_animation_frame(sprite, player_hop_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
         return_duration = 8;
         player->actor.action_timer = return_duration;
         player->actor.action_phase++;
@@ -76,18 +76,18 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
         player->actor.height_offset.parts.high = 0;
         player->actor.action_phase++;
         sprite->frameTable = player_landing_frame_set;
-        set_sprite_animation_frame(sprite, player_landing_frame_set[VIEW_DIRECTION(actor->facing)], 0, 1);
+        set_sprite_animation_frame(sprite, player_landing_frame_set[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
         return;
     case HOP_RETURN_FINISH:
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        actor->facing = player->saved_facing;
-        if (actor->flags1C & ACTOR_CARRYING) {
+        actor->creature.facing = player->saved_facing;
+        if (actor->creature.state_flags & ACTOR_CARRYING) {
             next_behavior = &handle_carrying_player_input;
         } else {
             next_behavior = handle_player_input;
         }
         player->actor.action_callback.player_handler = next_behavior;
-        actor->flags14 &= ~ACTOR_ATTACK_DODGED;
+        actor->creature.property_flags &= ~ACTOR_ATTACK_DODGED;
         player->actor.action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
         player->actor.action_work.player.input_flags |= PLAYER_ON_GROUND;
         return;

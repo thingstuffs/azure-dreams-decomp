@@ -6,7 +6,8 @@
 #include "engine/window/choice_info.h"
 #include "slus.h"
 
-/* Save the selected choice in the linked message window, install state 0x11 and its handler, and set flag 0x80. */
+/* Confirm the highlighted choice: store it in the message window, mark the cursor confirmed, play the sound and start
+ * the countdown. */
 void confirm_list_menu_choice(WindowOverlayBody *overlay, ObjectPosition *position, SpriteFrameState *sprite) {
     overlay->message->choice_selection = overlay->head.child_state[WINDOW_CHOICE_CURSOR];
     overlay->countdown = 0x11;

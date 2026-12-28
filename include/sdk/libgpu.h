@@ -52,7 +52,6 @@ void SetSprt(void *);
 void SetTile(void *);
 s32 StoreImage(struct RECT *, u32 *);
 u16 LoadTPage(u32 *, s32, s32, s32, s32, s32, s32);
-u16 func_80066460(s32, s32, s32, s32);
 void SetShadeTex(void *, s32);
 void SetPolyF3(void *);
 void SetPolyG3(struct POLY_G3 *);

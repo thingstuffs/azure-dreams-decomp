@@ -32,5 +32,5 @@ void initialize_positioned_display_templates(ItemMenuPart *owner, StorageDisplay
     owner->position->x = x;
     owner->position->y = y;
     owner->position->depth = z;
-    owner->position->mode = 4;
+    owner->position->order = 4;
 }

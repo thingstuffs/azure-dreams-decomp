@@ -15,8 +15,9 @@
 #include "dungeon/data.h"
 
 
-/* Advance a timed action sequence with directional animation and sound effects. */
-void advance_timed_directional_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
+/* Run Troll's attack by its weapon: a sword or hammer strike, or a Bow Gun shot with its effects, then spend 1 MP and
+ * return to its behavior. */
+void update_troll_weapon_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
 
     switch (body->action_phase) {
 
@@ -38,17 +39,17 @@ void advance_timed_directional_action(ActorRecord *body, ObjectPosition *motion,
         }
         body->action_timer = 0;
         body->action_phase++;
-        switch (entity->carried_item.subtype) {
+        switch (entity->creature.carried_item.subtype) {
         case ITEM_TROLL_SWORD:
-            SELECT_VIEW_FRAMES(sprite, troll_form_13_attack_direction_frames, entity->facing);
+            SELECT_VIEW_FRAMES(sprite, troll_form_13_attack_direction_frames, entity->creature.facing);
             return;
         case ITEM_HAMMER:
-            SELECT_VIEW_FRAMES(sprite, troll_form_14_attack_direction_frames, entity->facing);
+            SELECT_VIEW_FRAMES(sprite, troll_form_14_attack_direction_frames, entity->creature.facing);
             return;
         case ITEM_BOW_GUN:
-            SELECT_VIEW_FRAMES(sprite, troll_ranged_form_attack_direction_frames, entity->facing);
+            SELECT_VIEW_FRAMES(sprite, troll_ranged_form_attack_direction_frames, entity->creature.facing);
             body->action_phase = TROLL_ATTACK_SHOOT;
-            play_sound_if_enabled(0x60C);
+            play_sound_if_enabled(AUDIO_TROLL_SHOOT);
             return;
         default:
             return;
@@ -57,7 +58,7 @@ void advance_timed_directional_action(ActorRecord *body, ObjectPosition *motion,
     case TROLL_ATTACK_STRIKE:
         body->action_timer++;
         if ((body->action_timer == 5) || (sprite->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(entity, sprite, entity->facing, 1);
+            resolve_attack_damage_and_effects(entity, sprite, entity->creature.facing, 1);
             body->action_timer = 0;
             body->action_phase++;
         }
@@ -73,7 +74,7 @@ void advance_timed_directional_action(ActorRecord *body, ObjectPosition *motion,
             body->action_callback.handler = update_troll_behavior;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(entity);
-            entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            entity->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
         return;
 
@@ -83,11 +84,11 @@ void advance_timed_directional_action(ActorRecord *body, ObjectPosition *motion,
             sprite->flags |= SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
             create_targeted_motion_effect(body, motion, sprite, entity);
-            create_actor_action_effect(body, motion, sprite, entity);
+            create_troll_ranged_target_effect(body, motion, sprite, entity);
         }
         if ((body->action_timer == 12) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(entity, sprite, entity->facing,
+            resolve_attack_damage_and_effects(entity, sprite, entity->creature.facing,
                 body->tail.scratch.troll.travel_steps);
         }
         if ((body->action_timer == 20) ||

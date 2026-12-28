@@ -9,12 +9,12 @@
 /* init_okami_give_cape_state.c */
 void init_okami_give_cape_state(void);
 
-/* The deferred list passes the four words stored with each callback. */
-void initialize_resources(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void reserve_movie_resources_for_ids_6_and_3(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void load_global_movie_resources(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void reserve_movie_resource_id_3(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
-void reserve_movie_resources_mode_2(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
+/* The deferred list passes the four words stored with each callback; a callback lists those that it reads. */
+void play_movie_and_load_town(void);
+void reserve_town_characters_6_and_3(void);
+void reload_town_files_and_reserve_character_3(void);
+void reserve_town_character_3(void);
+void load_nametwin_and_queue_character_two(void);
 
 void reset_resource_entry(s32 index);
 

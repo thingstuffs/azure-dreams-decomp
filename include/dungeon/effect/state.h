@@ -23,17 +23,17 @@ typedef struct {
 
 
 void advance_linked_actor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void dispatch_actor_state_handler(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void check_player_damage_and_sleep(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 
-void spawn_opposite_offset_effect(void *source_data, u32 direction_bits);
-void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void spawn_opposite_offset_effect(struct ObjectPosition *source, u32 direction_bits);
+void update_accelerating_fading_sprite(OppositeOffsetEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 s32 update_hop_and_shrink_callback(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Functions and data declared for other files. */
-s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecord *caster);
+s32 apply_weapon_hit_effects(s16 tile_index, ActorRecord *target, ActorRecord *caster);
 
 extern u8 attached_effect_period[];
 extern u8 dungeon_attached_effect_magic_blind_lead_message[];

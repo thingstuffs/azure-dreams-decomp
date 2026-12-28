@@ -4,7 +4,7 @@
 #include "slus/tile_key_pair_count_data.h"
 #include "slus/owned_800448BC.h"
 
-/* Creates an object, attaches its data, and clears the shared state. */
+/* Creates the object that draws the visible tile quads, points the tile records at its body and empties them. */
 void create_mesh_effect_object(void)
 {
     ObjectNodeHeader *object;

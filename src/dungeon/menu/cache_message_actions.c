@@ -11,7 +11,7 @@ void queue_menu_message(ObjectNodeHeader *node)
 {
     if (node != 0) {
         enqueue_script_message_command();
-        node->update_callback = complete_cached_message_transition;
+        node->update_callback = remove_familiar_behavior_panel;
     }
 }
 
@@ -25,7 +25,7 @@ void queue_menu_restore_message(ObjectNodeHeader *node)
 }
 
 /* Run the message mode handler and defer showing the result. */
-void start_menu_message_mode(ObjectNodeHeader *node)
+void schedule_party_behavior_panel(ObjectNodeHeader *node)
 {
     if (node != 0) {
         call_message_mode_handler();

@@ -38,10 +38,9 @@ void clear_marked_slot_entries(void);
 /* flush_sprite_resource_slots.c */
 void flush_sprite_resource_slots(void);
 
-/* find_free_sprite_resource_slot.c */
+/* sprite_resource_slots.c */
 s32 find_free_sprite_resource_slot(void);
 
-/* find_sprite_resource_slot_by_id.c */
 s32 find_sprite_resource_slot_by_id(s32 slot_id);
 
 /* set_palette_stp_bits.c */
@@ -65,12 +64,10 @@ s32 queue_sprite_resource_in_free_slot(s32 value);
 /* queue_sprite_resource_slot_reads.c */
 void queue_sprite_resource_slot_reads(int slot_index, int value);
 
-/* register_and_upload_sprite_resource.c */
-
-/* register_sprite_resource.c */
+/* lookup_masked_byte_table.c */
 
 struct ActorRecord;
-s32 lookup_masked_byte_table(struct ActorRecord *actor);
+s32 get_actor_element_index(struct ActorRecord *actor);
 
 /* relocate_sprite_metadata_pointers.c */
 s32 relocate_sprite_metadata_pointers(SpriteBundle *bundle);
@@ -84,7 +81,7 @@ void upload_resource_queue_tiles(u32 unused_state);
 void prepare_resource_queue_sprites(void);
 
 /* select_indirect_table_entry.c */
-void select_indirect_table_entry(SpriteFrameState *state_data, s16 table_index, s16 entry_index);
+void set_sprite_group_frame(SpriteFrameState *state_data, s16 table_index, s16 entry_index);
 
 /* texture_build_a_byte_two_color_swapped_pattern_blocks_returns_base.c */
 struct RECT;
@@ -97,12 +94,12 @@ void expand_six_bit_runs(u8 *source, u8 *output);
 void texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(SpriteFrameState *sprite, s16 animation_index, s16 frame_index, s32 unused_context);
 
 /* texture_mark_unprocessed_type_node_sequences_set_low_six_bits.c */
-void stamp_sprite_part_chain_values(struct SpritePartList *entries);
+void set_sprite_parts_texture_page(struct SpritePartList *entries);
 
 /* init_slot_end_record.c */
 struct AnimationFrameEntry *init_slot_end_record(struct SpriteFrameState *sprite, s16 slot_index, s16 base_index, s16 entry_index);
 
 /* texture_set_the_active_entries_matching_id_in_type_table_slots.c */
-void set_animation_child_source(SpriteFrameState *sprite, SpritePartCallback callback, s32 entry_id);
+void set_animation_part_draw_callback_by_id(SpriteFrameState *sprite, SpritePartCallback callback, s32 entry_id);
 
 #endif

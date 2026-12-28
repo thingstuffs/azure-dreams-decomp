@@ -5,7 +5,7 @@
 #include "town/player/state.h"
 #include "town/scene/cycled_scripts_data.h"
 
-/* Select a value from the table using the result of query 0x990. */
+/* Return one of three script addresses, picked by the two-bit value at F_sbs34_pad16. */
 s32 get_cycled_table_value(void) {
     WordBlock12 table = cycled_script_addresses;
 

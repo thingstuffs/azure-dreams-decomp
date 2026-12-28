@@ -86,3 +86,7 @@ class CallTests(unittest.TestCase):
         self.addCleanup(td.cleanup)
         rows=[r for r in analyze(root) if r['name']=='f']
         self.assertEqual(rows[0]['proposed'],'void f(int unused_arg0)')
+
+
+if __name__ == '__main__':
+    unittest.main()

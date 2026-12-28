@@ -17,8 +17,9 @@ static __inline__ s16 distance_exceeds(s32 limit, s32 distance) {
 static s32 state;
 
 
-/* Updates the object state, position, and timed target adjustments. */
-void update_proximity_triggered_object(ObjectStatePositionObject *object, ObjectPosition *position, LitMeshSprite *mesh_sprite) {
+/* When the player interacts with the object and a script or map change is pending, turns its mesh and moves the
+ * player toward a Y limit; next time turns it back. */
+void update_turning_mesh_and_move_player(ObjectStatePositionObject *object, ObjectPosition *position, LitMeshSprite *mesh_sprite) {
     s32 y_limit;
 
     y_limit = position->y.v + 0x800000;
@@ -27,7 +28,7 @@ void update_proximity_triggered_object(ObjectStatePositionObject *object, Object
     case 0:
     case 3:
         if (distance_exceeds(0x3FFFFF, view_reference_entity.x.v - position->x.v) != 0 ||
-            service_script_controller() == 0 || check_town_target_and_callback(object) == 0) {
+            is_runtime_script_or_map_change_pending() == 0 || check_town_target_and_callback(object) == 0) {
             return;
         }
         SD_Call(0x50B);
@@ -42,7 +43,7 @@ void update_proximity_triggered_object(ObjectStatePositionObject *object, Object
         break;
     case 2:
     case 5:
-        if (service_script_controller() != 0 && check_town_target_and_callback(object) != 0) {
+        if (is_runtime_script_or_map_change_pending() != 0 && check_town_target_and_callback(object) != 0) {
             return;
         }
         object->phase = (object->phase + 1) % 6;

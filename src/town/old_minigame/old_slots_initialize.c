@@ -5,14 +5,7 @@
 #include "town/scene/object.h"
 #include "town/data.h"
 #include "town/scene/dialogue.h"
-#define AZ_FOREIGN_LOCAL_FUNC_8023FA58
 #include "town/devkit/old_minigame_imports.h"
-#undef AZ_FOREIGN_LOCAL_FUNC_8023FA58
-
-
-extern void func_8023FA58(); /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
-
-
 
 /* The indicator pair in an object node's body. */
 static inline PairedIndicators *paired_indicators(ObjectNodeHeader *node) {
@@ -28,6 +21,7 @@ void old_slots_initialize(void) {
     SlotReelBody *reel;
     ObjectPosition *position;
     PairedIndicators *indicator;
+    LitMeshSprite *mesh;
     s32 i;
     RECT rect;
     const u8 *interaction_script;
@@ -65,41 +59,31 @@ void old_slots_initialize(void) {
 
     object = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object != NULL) {
-        /* rgb is initialized from i only to match the original; the value is overwritten below. */
-        /* UNION: The initialized rgb local receives the color copied to the new display state. */
-        union { s32 v; } rgb = { i };
-
         register_node_8003BC18(object, draw_linked_lit_meshes_8003D588);
         position = object->position;
-        {
-            /* UNION: The state initializer takes the new object's sprite pointer for the stores below. */
-            union { LitMeshSprite *v; } state = { (LitMeshSprite *)object->sprite };
-            LitMeshSprite *mesh = state.v;
-
-            object->update_callback = old_slots_update_start_lever;
-            gauge = NODE_BODY(object);
-            gauge->machine = parent;
-            mesh->scale[0] = ONE;
-            mesh->scale[1] = ONE;
-            mesh->scale[2] = ONE;
-            mesh->mesh_index = 0x2B;
-            mesh->clut = 0;
-            mesh->flags = 0;
-            mesh->tpage_abr = 0;
-            mesh->rotation[0] = 0;
-            mesh->rotation[1] = 0;
-            mesh->rotation[2] = 0;
-            mesh->frame_entry = 0;
-            mesh->frame_index = 0;
-            mesh->frame_ticks = 0;
-            rgb.v = COLOR_NEUTRAL;
-            mesh->color.word = rgb.v;
-            position->x.v = WORLD_UNITS(0x440);
-            position->y.v = WORLD_UNITS(0x2C0);
-            position->z.v = 0;
-            gauge->interaction_script = interaction_script;
-            func_8023FA58(gauge->mode_record, object->position, town_hud_gauge_collision_bounds, position);
-        }
+        mesh = (LitMeshSprite *)object->sprite;
+        object->update_callback = old_slots_update_start_lever;
+        gauge = NODE_BODY(object);
+        gauge->machine = parent;
+        mesh->clut = 0;
+        mesh->flags = 0;
+        mesh->tpage_abr = 0;
+        mesh->rotation[0] = 0;
+        mesh->rotation[1] = 0;
+        mesh->rotation[2] = 0;
+        mesh->frame_entry = 0;
+        mesh->frame_index = 0;
+        mesh->frame_ticks = 0;
+        mesh->scale[0] = ONE;
+        mesh->scale[1] = ONE;
+        mesh->scale[2] = ONE;
+        mesh->mesh_index = 0x2B;
+        mesh->color.word = COLOR_NEUTRAL;
+        position->x.v = WORLD_UNITS(0x440);
+        position->y.v = WORLD_UNITS(0x2C0);
+        position->z.v = 0;
+        gauge->interaction_script = interaction_script;
+        func_8023FA58(gauge->scene, object->position, town_hud_gauge_collision_bounds);
     }
 
     for (i = 4; i >= 0; i--) {
@@ -109,7 +93,7 @@ void old_slots_initialize(void) {
             register_node_8003BC18(object, old_slots_draw_pay_lines);
             indicator->owner = parent;
             object->update_callback = old_slots_update_pay_line;
-            indicator->kind = i;
+            indicator->pay_line = i;
             switch (i) {
             case 0:
                 indicator->threshold = 1;
@@ -129,10 +113,10 @@ void old_slots_initialize(void) {
     rect.y = 0x1D0;
     rect.w = 0x20;
     rect.h = 1;
-    StoreImage_8006E8B8(&rect, town_hud_two_phase_strip_backup);
+    StoreImage_8006E8B8(&rect, old_slots_two_phase_strip_backup);
     rect.x = 0xC0;
     rect.y = 0x1F8;
     rect.w = 0x30;
     rect.h = 1;
-    StoreImage_8006E8B8(&rect, town_hud_image_data);
+    StoreImage_8006E8B8(&rect, old_slots_three_phase_strip_backup);
 }

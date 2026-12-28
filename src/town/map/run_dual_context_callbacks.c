@@ -6,7 +6,7 @@
 
 
 /* Run both contexts' callbacks, then update the flag from the current mode and threshold. */
-void run_dual_context_callbacks(void)
+void update_town_camera_and_view(void)
 {
     TownCameraState *primary_context;
     MapSecondaryCallbackState *secondary_context;
@@ -19,8 +19,8 @@ void run_dual_context_callbacks(void)
     if (callback != NULL) {
         callback(primary_context);
     }
-    if (secondary_context->select_title != NULL) {
-        secondary_context->select_title(secondary_context);
+    if (secondary_context->update_view_target != NULL) {
+        secondary_context->update_view_target(secondary_context);
     }
     if (primary_context->track_target != NULL) {
         primary_context->track_target(primary_context);

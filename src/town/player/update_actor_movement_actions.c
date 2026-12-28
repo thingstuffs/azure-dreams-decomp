@@ -24,9 +24,8 @@ struct TownObjectRecord; struct ObjectPosition;
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 #include "shared/pad_state.h"
 
-   /* &D_800CFCEF in update_actor_movement_actions */
-
-/* Update the actor and select an action from the reference value, state flags, and timer. */
+/* Short movement action: fall, let Triangle and Cross interrupt it, and end it on timeout or when
+ * select_entry_by_input_direction gives no positive result. */
 void update_actor_movement_actions(TownPlayerRecord *action, ObjectPosition *position, struct SpriteFrameState *sprite) {
     GameWork *state = &g_game_work;
     s16 reference_value;
@@ -38,31 +37,31 @@ void update_actor_movement_actions(TownPlayerRecord *action, ObjectPosition *pos
     apply_velocity_friction(position);
     reference_value = query_capped_surface_height(position, &position_query_scratch);
     if ((reference_value - position->z.w.i) >= 4) {
-        if (town_actor_control.collider.pending_flags[1] == 0) {
+        if (town_actor_control.collider.contact_counts[1] == 0) {
             initialize_action_object(action, position, sprite);
             return;
         }
-    } else if (town_actor_control.collider.pending_flags[1] == 0) {
+    } else if (town_actor_control.collider.contact_counts[1] == 0) {
         set_height_and_slope_velocity((position), reference_value, &position_query_scratch);
     }
     if (state->pressed_buttons & PAD_TRIANGLE) {
-        initialize_actor_action_state(action, (position), sprite);
+        begin_town_player_jump(action, (position), sprite);
         return;
     }
     ticks_left = action->timer - 1;
     action->timer = ticks_left;
     if (ticks_left < 0) {
-        initialize_action_object_and_play_sound(action, (position), sprite);
+        begin_town_player_input_action(action, (position), sprite);
         return;
     }
     if (state->pressed_buttons & PAD_CROSS) {
         action_result = select_adjacent_source_entry(action, &town_actor_control.collider);
         if (action_result != 0) {
             if (action_result == 2) {
-                initialize_actor_movement_interaction_action(action, position, sprite);
+                begin_town_player_carry(action, position, sprite);
                 return;
             }
-            initialize_action_object_with_counter(action, position, sprite);
+            begin_town_player_pickup(action, position, sprite);
             return;
         }
         if (test_resident_bitmap_bit(F_t_attack_enable) != 0) {

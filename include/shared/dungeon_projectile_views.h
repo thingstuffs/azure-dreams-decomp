@@ -6,8 +6,8 @@
 #include "shared/sprite_source.h"
 /* Partial game-object views jointly observed by projectile producers and callbacks.
  * Offsets and signed/unsigned access forms are retail constraints; sizes are views. */
-/* Object-header slice used by actor and projectile producers; allocate_list_node sets the part pointers.
- * Actor/effect constructors install the update callback at +0x10; work begins at node +0x20. */
+/* A view of an object header: spawn_minigame_player gives the player's object in town its position, sprite and
+ * update callback through it. */
 typedef struct ProjectileObject {
     u8 pad_00[8];
     void *position; /* position/motion part pointer, set when the node is allocated */
@@ -15,8 +15,8 @@ typedef struct ProjectileObject {
     void (*update_callback)(); /* object update callback installed by the actor or effect constructor */
 } ProjectileObject;
 
-/* Particle work at node +0x20, initialized by func_80024020 after allocate_list_node.
- * update_timed_sprite_effect handles its registration delay, fade and final animation. */
+/* Particle work at node +0x20, initialized by update_brid_spell after allocate_list_node.
+ * move_and_fade_projectile_particle handles its registration delay, fade and final animation. */
 typedef struct ProjectileParticle {
     /* PAD: Bytes 0x08-0x47, 0x4E-0x4F keep the body layout. Nothing uses them after the node is cleared. */
     struct TimedSpriteSpellBody *parent; /* parent projectile work; the child sets bit 0x8000 of its child flag word */
@@ -31,7 +31,7 @@ typedef struct ProjectileParticle {
 /* Completion-flag view of an object header initialized by allocate_list_node.
  * Projectile cleanup sets bit 0x8000 at node +0x1E. */
 
-/* Stack target-position scratch in func_80024020; filled from the selected tile and terrain height. */
+/* Stack target-position scratch in update_brid_spell; filled from the selected tile and terrain height. */
 typedef struct {
     Fixed1616 x; /* target X in 16.16 units; integer part is tile column * 64 + 32 */
     Fixed1616 y; /* target Y in 16.16 units; integer part is tile row * 64 + 32 */
@@ -42,6 +42,4 @@ typedef struct {
 } ProjectileTargetTransform;
 
 
-/* Two-byte flags immediately before particle work, initialized by allocate_list_node.
- * update_timed_sprite_effect addresses this prefix with [-1] on completion. */
 #endif

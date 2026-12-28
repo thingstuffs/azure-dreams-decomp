@@ -6,7 +6,7 @@
 #include "slus.h"
 #include "slus/gp_shared_8099c.h"
 
-/* Routes state processing according to the global gate and state flag. */
+/* Draws and animates the fade's sprite while the fade has a source and drawing is not cancelled, else unlinks it. */
 void update_fade_draw_registration(FadeManagerBody *fade, SpriteFrameState *sprite) {
     if (object_render_cancel_switch == 0) {
         if (fade->has_source != 0) {

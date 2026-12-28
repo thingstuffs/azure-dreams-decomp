@@ -4,7 +4,7 @@
 #include "town/player/state.h"
 
 /* Sets entry flags from record state and selection, then prepares the output buffer. */
-TownSpawnEntry *build_selected_entry_output(s32 selected_index) {
+TownSpawnEntry *build_home_spawn_list_by_flags(s32 selected_index) {
     s32 entry_index;
     s32 first_marked;
     TownSpawnEntry *output_base;
@@ -18,7 +18,7 @@ TownSpawnEntry *build_selected_entry_output(s32 selected_index) {
             record = &town_selection_records[entry_index];
             entry = &output_base[entry_index];
             if (get_script_flag_mask(record->flag) != 0) {
-                if (record->condition != 0) {
+                if (record->always_mark != 0) {
                     entry->bitmap_bit = 0x400;
                     if (entry_index == 1) {
                         first_marked = 1;
@@ -31,21 +31,21 @@ TownSpawnEntry *build_selected_entry_output(s32 selected_index) {
     }
 
     fill_records_from_selection_kinds(output_base, home_entry_list_kind_entries);
-    copy_callback_value_to_destination(output_base, home_entry_list_mode_spawn_offsets);
+    copy_spawn_offsets_by_callback_index(output_base, home_entry_list_mode_spawn_offsets);
     if (first_marked != 0) {
         output_base[8].bitmap_bit = 0x400;
-        copy_callback_value_to_destination(&output_base[8], home_entry_one_marked_spawn_offsets);
+        copy_spawn_offsets_by_callback_index(&output_base[8], home_entry_one_marked_spawn_offsets);
     } else {
         output_base[9].bitmap_bit = 0x400;
-        copy_callback_value_to_destination(&output_base[9], home_alternate_mode_spawn_offsets);
+        copy_spawn_offsets_by_callback_index(&output_base[9], home_alternate_mode_spawn_offsets);
     }
-    copy_callback_value_to_destination(&output_base[11], home_large_block_mode_spawn_offsets);
-    copy_callback_value_to_destination(&output_base[10], home_shared_mode_spawn_offsets);
+    copy_spawn_offsets_by_callback_index(&output_base[11], home_large_block_mode_spawn_offsets);
+    copy_spawn_offsets_by_callback_index(&output_base[10], home_shared_mode_spawn_offsets);
     return output_base;
 }
 
 /* Builds the entry list and flags entries according to the selected index. */
-TownSpawnEntry *build_entry_list(s32 entry_index) {
+TownSpawnEntry *build_home_spawn_list_for_selection(s32 entry_index) {
     TownSpawnEntry *entries = town_selected_entry_output;
 
     if (entry_index != 0) {
@@ -53,52 +53,54 @@ TownSpawnEntry *build_entry_list(s32 entry_index) {
     }
 
     fill_records_from_selection_kinds(entries, home_entry_list_kind_entries);
-    copy_callback_value_to_destination(entries, home_entry_list_mode_spawn_offsets);
+    copy_spawn_offsets_by_callback_index(entries, home_entry_list_mode_spawn_offsets);
 
     if (entry_index == 1) {
         entries[8].bitmap_bit = 0x400;
-        copy_callback_value_to_destination(&entries[8], home_entry_one_marked_spawn_offsets);
+        copy_spawn_offsets_by_callback_index(&entries[8], home_entry_one_marked_spawn_offsets);
     } else {
         entries[9].bitmap_bit = 0x400;
-        copy_callback_value_to_destination(&entries[9], home_alternate_mode_spawn_offsets);
+        copy_spawn_offsets_by_callback_index(&entries[9], home_alternate_mode_spawn_offsets);
     }
 
-    copy_callback_value_to_destination(&entries[11], home_large_block_mode_spawn_offsets);
-    copy_callback_value_to_destination(&entries[10], home_shared_mode_spawn_offsets);
+    copy_spawn_offsets_by_callback_index(&entries[11], home_large_block_mode_spawn_offsets);
+    copy_spawn_offsets_by_callback_index(&entries[10], home_shared_mode_spawn_offsets);
     return entries;
 }
 
-/* Initialize the shared buffer using the selected table entry and return it. */
-TownSpawnEntry *build_selected_record_buffer(s32 entry_index) {
+/* Builds the home spawn list for the selected entry: sets the first spawn's callback ID from it, places the spawns
+ * and returns the list. */
+TownSpawnEntry *build_home_selected_callback_spawns(s32 entry_index) {
     TownSpawnEntry *buffer = home_selected_record_output;
 
-    buffer->callback_id = town_selection_records[entry_index].value;
+    buffer->callback.word = town_selection_records[entry_index].callback_id;
     fill_records_from_selection_kinds(buffer, home_selected_record_kind_entries);
-    copy_callback_value_to_destination(&buffer[1], home_alternate_mode_spawn_offsets);
-    copy_callback_value_to_destination(&buffer[2], home_shared_mode_spawn_offsets);
+    copy_spawn_offsets_by_callback_index(&buffer[1], home_alternate_mode_spawn_offsets);
+    copy_spawn_offsets_by_callback_index(&buffer[2], home_shared_mode_spawn_offsets);
     return buffer;
 }
 
 /* Initializes four consecutive entries in home_four_record_output and returns their base address. */
-TownSpawnEntry *build_four_record_value_block(void) {
-    copy_callback_value_to_destination(home_four_record_output, home_large_block_mode_spawn_offsets);
-    copy_callback_value_to_destination(&home_four_record_output[1], home_four_record_mode_spawn_offsets);
-    copy_callback_value_to_destination(&home_four_record_output[2], home_alternate_mode_spawn_offsets);
-    copy_callback_value_to_destination(&home_four_record_output[3], home_shared_mode_spawn_offsets);
+TownSpawnEntry *build_four_home_spawn_offsets(void) {
+    copy_spawn_offsets_by_callback_index(home_four_record_output, home_large_block_mode_spawn_offsets);
+    copy_spawn_offsets_by_callback_index(&home_four_record_output[1], home_four_record_mode_spawn_offsets);
+    copy_spawn_offsets_by_callback_index(&home_four_record_output[2], home_alternate_mode_spawn_offsets);
+    copy_spawn_offsets_by_callback_index(&home_four_record_output[3], home_shared_mode_spawn_offsets);
     return home_four_record_output;
 }
 
 /* Process two locations in the data block and return its base address. */
-TownSpawnEntry *build_two_record_value_block(void) {
-    copy_callback_value_to_destination(town_callback_output, home_alternate_mode_spawn_offsets);
-    copy_callback_value_to_destination(&town_callback_output[1], home_shared_mode_spawn_offsets);
+TownSpawnEntry *build_two_home_spawn_offsets(void) {
+    copy_spawn_offsets_by_callback_index(town_callback_output, home_alternate_mode_spawn_offsets);
+    copy_spawn_offsets_by_callback_index(&town_callback_output[1], home_shared_mode_spawn_offsets);
     return town_callback_output;
 }
 
-/* Apply three value tables to consecutive global destinations and return their base. */
-TownSpawnEntry *build_three_record_value_block(void) {
-    copy_callback_value_to_destination(home_three_record_output, home_large_block_mode_spawn_offsets);
-    copy_callback_value_to_destination(&home_three_record_output[1], home_alternate_mode_spawn_offsets);
-    copy_callback_value_to_destination(&home_three_record_output[2], home_shared_mode_spawn_offsets);
+/* Places the three home spawn entries from the large block, alternate and shared offset tables for the current mode,
+ * and returns them. */
+TownSpawnEntry *build_three_home_spawn_offsets(void) {
+    copy_spawn_offsets_by_callback_index(home_three_record_output, home_large_block_mode_spawn_offsets);
+    copy_spawn_offsets_by_callback_index(&home_three_record_output[1], home_alternate_mode_spawn_offsets);
+    copy_spawn_offsets_by_callback_index(&home_three_record_output[2], home_shared_mode_spawn_offsets);
     return home_three_record_output;
 }

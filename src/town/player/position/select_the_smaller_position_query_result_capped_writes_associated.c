@@ -6,11 +6,11 @@
 #include "town/scene/motion/offset_queries.h"
 
 /* Selects the smaller position query result, capped at 64, and writes its associated value. */
-s16 query_capped_surface_height(ObjectPosition *position, struct TownVec **out_value) {
+s16 query_capped_surface_height(ObjectPosition *position, struct SVECTOR **out_value) {
     TownPositionQueryScratch local_pos;
-    struct TownVec *query_value;
+    struct SVECTOR *query_value;
     ObjectPosition *motion;
-    struct TownVec **query_value_ptr;
+    struct SVECTOR **query_value_ptr;
     s32 result;
     s16 min_result;
     s16 candidate_result;
@@ -25,7 +25,7 @@ s16 query_capped_surface_height(ObjectPosition *position, struct TownVec **out_v
     local_pos.position.x = position->x.v;
     local_pos.position.y = position->y.v;
     local_pos.position.z = position->z.v - motion->velocity_z.v;
-    candidate_result = select_lowest_corrected_probe(&local_pos.position, town_corrected_probe_samples, 4, query_value_ptr, min_result,
+    candidate_result = find_smallest_corrected_probe_z(&local_pos.position, town_corrected_probe_samples, 4, query_value_ptr, min_result,
                                                      *out_value);
     if (candidate_result < min_result) {
         min_result = candidate_result;

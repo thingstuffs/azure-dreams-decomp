@@ -10,9 +10,8 @@
  * nonmatching elsewhere; only the arg setup here needs to match). */
 
 /* Initialize a monster object from its initial-stats record and run the post-init fixup. */
-/* Detail: copies the first 0x14 bytes of the record, ORs the record's flag word into the
- * object's existing flags, tags the object with its monster id, seeds a few fixed/derived
- * byte fields and the per-id word from monster_native_trait_masks at obj+0x54, then runs apply_entity_effects. */
+/* Detail: copies the first 20 bytes of the initial stats, ORs in the record's flags, sets species, HP, MP, attack,
+ * defense and native talents, then applies effects. */
 void init_monster_from_stats(ActorRecord *actor, s16 monsterId)
 {
     EntityInitialStats *rec = &initialStatsTable[monsterId];
@@ -21,19 +20,19 @@ void init_monster_from_stats(ActorRecord *actor, s16 monsterId)
 
     memcpy(actor, rec, 20);
 
-    oldFlags = actor->flags14;
+    oldFlags = actor->creature.property_flags;
     recFlags = rec->flags;
-    actor->species = monsterId;
-    actor->flags14 = oldFlags | recFlags;
+    actor->creature.species = monsterId;
+    actor->creature.property_flags = oldFlags | recFlags;
 
-    actor->hp = rec->hp;
-    actor->mp = rec->mp;
-    actor->mp_fraction = 0xFF;
-    actor->current_attack = rec->attack;
-    actor->current_defense = rec->defense;
-    actor->approach_direction = 6;
-    actor->pending_experience_low = 0;
-    actor->pending_experience_high = 0;
-    actor->status_flags = *trait_mask;
-    apply_entity_effects(actor);
+    actor->creature.hp = rec->hp;
+    actor->creature.mp = rec->mp;
+    actor->creature.mp_fraction = 0xFF;
+    actor->creature.current_attack = rec->attack;
+    actor->creature.current_defense = rec->defense;
+    actor->creature.approach_direction = 6;
+    actor->creature.pending_experience_low = 0;
+    actor->creature.pending_experience_high = 0;
+    actor->creature.talent_flags = *trait_mask;
+    apply_entity_effects(&actor->creature);
 }

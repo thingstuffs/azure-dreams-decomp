@@ -6,10 +6,10 @@
 #include "dungeon/effect/sprite/flash_entries.h"
 
 
-/* Update state counters and cycle the primitive color for up to three flagged updates. */
+/* Restarts the flash in the next of red, green and blue each time its animation ends; removes it after the third. */
 void update_triple_flash_effect(ChannelTintedFlashBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
-    body->owner->active_child_count++;
+    body->owner->child_updates++;
     body->ticks++;
     advance_sprite_animation_and_textures(sprite);
 

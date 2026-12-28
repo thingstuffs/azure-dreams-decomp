@@ -4,7 +4,7 @@
 #include "engine/entity.h"
 
 /* Reset global state and initialize default parameters. */
-void reset_state_defaults(void)
+void reset_money_and_view_defaults(void)
 {
     GameState *globals_base = GAME_STATE;
 
@@ -13,7 +13,7 @@ void reset_state_defaults(void)
     GAME_STATE->unk_2D68 = 0;
     GAME_STATE->carry.dungeon_money = 0;
     GAME_STATE->tower_entry_count = 0;
-    reset_entry_flags();
+    reset_story_mode_and_item_flags();
     GAME_STATE->map_view.corner.parts.x = 0xD5;
     globals_base->map_view.corner.parts.y = 0x38;
     globals_base->map_view.size.parts.x = 0x6B;

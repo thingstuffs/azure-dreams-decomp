@@ -1,5 +1,7 @@
 #ifndef ENGINE_MENU_H
 #define ENGINE_MENU_H
+struct SpriteFrameState;
+struct ObjectPosition;
 #include "engine/menu/animated_selection_body.h"
 struct DungeonItemEntry;
 struct ObjectNodeHeader;
@@ -47,7 +49,7 @@ typedef struct MenuLineBody {
 /* Callback payload stored immediately after the animated selection owner node header. */
 typedef struct AnimatedSelectionMenuOwnerBody {
     /* 0x00 */ u8 pad_00[4];
-    /* 0x04 */ struct ObjectNodeHeader *result;
+    /* 0x04 */ struct ObjectNodeHeader *menu_node;
 } AnimatedSelectionMenuOwnerBody;
 
 /* Shared 0x31C-byte body installed on the seven-entry menu backdrop node. */
@@ -55,8 +57,8 @@ typedef struct SevenEntryMenuBackdropBody {
     /* 0x00 */ struct ObjectNodeHeader *owner;
     /* 0x04 */ s32 *selection;
     /* 0x008 */ CommandSlot ellipse_glow[BACKDROP_COMMAND_SLOTS]; /* a fan, its colours and a draw mode, as the next two */
-    /* 0x080 */ CommandSlot upper_glow[BACKDROP_COMMAND_SLOTS];
-    /* 0x0F8 */ CommandSlot lower_glow[BACKDROP_COMMAND_SLOTS];
+    /* 0x080 */ CommandSlot left_glow[BACKDROP_COMMAND_SLOTS];
+    /* 0x0F8 */ CommandSlot right_glow[BACKDROP_COMMAND_SLOTS];
     /* 0x170 */ Prim12 tile_page_commands[BACKDROP_COMMAND_SLOTS];
     /* 0x1E8 */ MenuDisplayBlock template_block;
     /* 0x1F8 */ StorageVector template_vector;
@@ -83,7 +85,7 @@ s32 apply_item_value_modifier(s32 base_value, struct DungeonItemEntry *modifier)
 void begin_selection_menu_index_change(AnimatedSelectionMenuBody *menu, int index_delta);
 
 /* build_menu_line_tile_packets.c */
-s32 build_menu_line_tile_packets(MenuLineBody *first_node);
+s32 build_menu_line_tile_packets(MenuLineBody *first_node, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 /* call_menu_state_callback.c */
 s32 call_menu_state_callback(MenuSelectionBody *obj);
@@ -131,7 +133,7 @@ void initialize_menu_backdrop_layout(SevenEntryMenuBackdropBody *backdrop, struc
 /* layout_menu_backdrop_display_entries.c */
 void layout_menu_backdrop_display_entries(SevenEntryMenuBackdropBody *body);
 
-/* allocate_selection_menu_entry_buffers.c */
+/* assign_menu_object_data_pointers.c */
 void assign_menu_object_data_pointers(MenuSelectionWidgets *widgets, StorageVector **group_bases);
 
 /* interpolate_selection_menu_entry_coordinates.c */
@@ -141,7 +143,7 @@ void interpolate_selection_menu_entry_coordinates(AnimatedSelectionMenuBody *men
 void interpolate_selection_menu_entry_shade(AnimatedSelectionMenuBody *menu);
 
 /* lookup_menu_value_for_flags.c */
-struct SpritePartTexture *lookup_menu_value_for_flags(s32 flags);
+struct SpritePartTexture *find_panel_style_commands(s32 flags);
 s16 read_terminal_tagged_entry_value(struct SpritePartTexture *entries);
 
 /* lookup_item_category_mapped_value.c */
@@ -151,10 +153,10 @@ void *lookup_item_category_mapped_value(s32 category_index, s32 record_index);
 extern SpritePartCommand item_effect_descriptor[];
 
 /* reset_menu_slot_leaf_records.c */
-void reset_menu_slot_leaf_records(MenuSelectionWidgets *widgets);
+void reset_menu_row_positions_and_colors(MenuSelectionWidgets *widgets);
 
 /* reset_six_object_leaf_records_second.c */
-void initialize_gauge_menu_display_rows(MenuSelectionWidgets *widgets, MenuSelectionBody *body, s32 unused_selection);
+void initialize_selection_menu_display_rows(MenuSelectionWidgets *widgets, MenuSelectionBody *body, s32 unused_selection);
 
 /* run_state_callback_and_restore.c */
 s32 run_state_callback_and_restore(MenuSelectionBody *menu);

@@ -109,7 +109,7 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
                                        scratch->uv_u_extent;
 
             if (render_state->tpage_abr) {
-                packet->tex1.halves.attr = render_state->tpage_abr + (texture->tpage & 0xFF9F);
+                packet->tex1.halves.attr = render_state->tpage_abr + (texture->tpage & (0xFFFF & ~BLEND_MASK));
             } else {
                 packet->tex1.halves.attr = texture->tpage;
             }

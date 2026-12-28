@@ -41,6 +41,14 @@
       "size": 1864
     },
     {
+      "row": "dungeon/func_80AF1454",
+      "tu": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+      "home": "dungeon/func_80AF1454",
+      "foff": "0xB11454",
+      "vma": "0x80172C54",
+      "size": 968
+    },
+    {
       "row": "dungeon/func_80AF1880",
       "tu": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
       "home": "dungeon/func_80AF1880",

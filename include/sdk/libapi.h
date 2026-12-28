@@ -37,7 +37,7 @@ s32 StartPAD(void);
 s32 StartRCnt(u32);
 s32 StopRCnt(u32);
 s32 TestEvent(s32);
-void EnterCriticalSection(void);
+s32 EnterCriticalSection(void);
 void ExitCriticalSection(void);
 void InitCARD(s32);
 s32 StartCARD(void);
@@ -48,13 +48,8 @@ s32 DisableEvent(s32 event);
 
 s32 erase(char *);
 
-/* _card_load */
-s32 func_80069C08(s32 channel);
-
-/* _card_status */
-s32 func_80069C18(s32 channel);
-
-/* _card_clear */
-s32 func_80069C38(s32 channel);
+s32 _card_load(s32 channel);
+s32 _card_status(s32 port);
+s32 _card_clear(s32 channel);
 
 #endif

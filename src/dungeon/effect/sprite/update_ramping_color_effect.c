@@ -15,7 +15,7 @@ void update_ramping_color_effect(OffsetColorEffectBody *effect, ObjectPosition *
     u32 scaled_value;
     u32 product;
 
-    effect->owner->active_child_count++;
+    effect->owner->child_updates++;
     tick = ++effect->elapsed_ticks;
     ticks = tick;
     scaled_step = effect->max_extent << 0xB;

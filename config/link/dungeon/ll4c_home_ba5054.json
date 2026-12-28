@@ -4,16 +4,23 @@
   "container": "dungeon",
   "foff": "0xba5054",
   "size": 476,
-  "vma": "0x80b85054",
-  "evidence": "ledger/splits/dungeon.jsonl: func_80B85054 matched home source coordinates; baseline window config/overlays/dungeon_deep_t8b_ba5000_truebase_80158854.overlay.yaml; no destination load claim",
+  "vma": "0x80158854",
+  "evidence": "ledger/splits/dungeon.jsonl: func_80B85054 matched home source coordinates; baseline window config/overlays/dungeon_deep_t8b_ba5000_truebase_80158854.overlay.yaml; the jumps of the routine to itself are for 0x80158854",
   "entries": [
     {
       "row": "dungeon/func_80B85054",
-      "tu": "src/dungeon/monster/battnel/battnel.c",
-      "home": "dungeon/func_80B85054",
-      "foff": "0xba5054",
-      "vma": "0x80b85054",
-      "size": 476
+      "tu": "src/dungeon/monster/battnel/create_dungeon_actor_from_spawn_flags.c",
+      "home": "dungeon/func_80B73054",
+      "foff": "0xBA5054",
+      "vma": "0x80158854",
+      "size": 476,
+      "evidence": "placement: every monster is one program linked once for each slot; the words here equal those of the home or are moved by the distance of the slots",
+      "bindings": {
+        "0x8016DD0C": "0x8015BD0C",
+        "0x8016DD4C": "0x8015BD4C",
+        "0x80170A28": "0x80158A30",
+        "0x80170E5C": "0x80158E5C"
+      }
     }
   ]
 }

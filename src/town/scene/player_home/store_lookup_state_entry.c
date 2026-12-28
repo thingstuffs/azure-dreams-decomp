@@ -6,7 +6,7 @@
 /* Store the queried value in the selected entry when the current state is 9. */
 s32 store_lookup_in_state_9_entry(SceneObjectSet *set, s32 entry_index) {
     if (town_event_state->selection_mode == 9) {
-        set->choices.rows[entry_index].value = func_8001A7E8();
+        set->choices.rows[entry_index].spawn_entries = func_8001A7E8();
         return 0;
     }
     return 1;

@@ -45,9 +45,9 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
     effect = NULL;
     actor = NULL;
     world = &g_game_work;
-    player = &scene_object_payload_alias;
+    player = &town_player_record;
 
-    ground_height = query_lowered_transform_position(motion);
+    ground_height = query_ground_height(motion);
     if (object->state < SNOWBALL_ACTOR_END) {
         s32 actor_state;
 
@@ -69,7 +69,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
     case SNOWBALL_ACTOR_PLACE:
         motion->x.v = WORLD_UNITS(0x3A0);
         motion->y.v = WORLD_UNITS(0x1E0);
-        motion->z.w.i = query_lowered_transform_position(motion);
+        motion->z.w.i = query_ground_height(motion);
         object->scene.active = 0;
         object->timer = 0x40;
         object->state = SNOWBALL_ACTOR_WALK_DOWN;
@@ -261,7 +261,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
                 SD_Call(0x505);
                 index = 1;
                 scale = ONE;
-                particle_data = copy_scene_effect_until_timer_expires;
+                particle_data = follow_source_position_until_timer_expires;
                 object->flags |= 1;
                 while (index >= 0) {
                     ObjectNodeHeader *particle;

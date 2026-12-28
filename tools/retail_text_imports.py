@@ -21,6 +21,9 @@ from tools.gate import linklist, overlay_native_rodata
 
 CATEGORY = 'imported_retail_text'
 TYPE_SIZES = {'u8': 1, 'u32': 4}
+# A range may begin with one record that has a declaration of its own; the text behind it is not named.  Such a row states no `elements`,
+# and its header may be any header of the container.
+RECORD_SIZES = {'RECT': 8}
 
 
 def check_native(root, disc_root, ranges):
@@ -112,15 +115,22 @@ def check(root, disc_root=None):
             problems.append(f'{where}: link import or name binding differs from coverage record')
         header = f'include/{container}/data.h'
         ctype, elements = row.get('c_type'), row.get('elements')
-        if (container not in RETAIL or header != row.get('header') or ctype not in TYPE_SIZES
-                or type(elements) is not int or TYPE_SIZES[ctype] * elements != size
+        record = ctype in RECORD_SIZES and 'elements' not in row
+        if record:
+            header = str(row.get('header'))
+            fits = RECORD_SIZES[ctype] <= size and re.fullmatch(rf'include/{container}/(?:\w+/)*\w+\.h', header)
+        else:
+            fits = (header == row.get('header') and ctype in TYPE_SIZES
+                    and type(elements) is int and TYPE_SIZES[ctype] * elements == size)
+        if (container not in RETAIL or not fits
                 or not re.fullmatch(r'[A-Za-z_]\w*', symbol)):
             problems.append(f'{where}: invalid typed extern record')
             continue
         if header not in headers:
             candidate = root / header
             headers[header] = candidate.read_text() if candidate.is_file() else ''
-        declaration = rf'^\s*extern\s+const\s+{ctype}\s+{symbol}\s*\[\s*{elements}\s*\]\s*;'
+        count = '' if record else rf'\[\s*{elements}\s*\]\s*'
+        declaration = rf'^\s*extern\s+const\s+{ctype}\s+{symbol}\s*{count};'
         if len(re.findall(declaration, headers[header], re.M)) != 1:
             problems.append(f'{where}: missing or repeated extern declaration for {symbol}')
         disc = disc_root / RETAIL[container]

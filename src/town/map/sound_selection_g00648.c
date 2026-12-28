@@ -11,7 +11,7 @@ void copy_selected_sound_pair(s16 *output) {
     u16 *pair_table;
     u16 *pair;
 
-    pair_index = find_target_index_in_list();
+    pair_index = get_monster_hut_size_index();
     pair_table = fallback_sound_pairs;
     pair = pair_table + (pair_index * 2);
     output[2] = pair[0];
@@ -146,7 +146,7 @@ void apply_town_sound_selection(void)
         if (previous[2] != selection) {
             SD_Call(AUDIO_STOP_SEQUENCE);
             drain_audio_commands_and_service_channels();
-            select_sound_stream(active[2], 0);
+            load_sound_stream_and_sound_set(active[2], 0);
             if (active[3] != unset) {
                 selection = (u16)active[3];
                 SD_Call(selection);

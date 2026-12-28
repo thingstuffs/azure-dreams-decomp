@@ -4,11 +4,11 @@
 
 #include "common.h"
 
-extern u8 golem_alt_direction_frames[];
-extern u8 golem_frame_set_3[];
+extern u8 golem_sleep_direction_frames[];
+extern u8 golem_charged_direction_frames[];
 
-extern u8 golem_ready_action_frames;
-extern u8 golem_spell_direction_frames;
+extern u8 golem_hurt_direction_frames[];
+extern u8 golem_spell_direction_frames[];
 extern u8 golem_direction_frames[8];
 
 #endif

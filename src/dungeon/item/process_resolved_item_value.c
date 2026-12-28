@@ -34,8 +34,8 @@ enum ResolvedEffectPhase {
     RESOLVED_EFFECT_WAIT_SPRITES = 4,
 };
 
-/* Creates and follows a directional sprite copy, sets target status slot 29, and displays its
-   completion message. */
+/* Runs the Dark Wave spell: shoots a copy of the user's sprite, gives the target damage guard as the shot starts and
+ * shows a message when it ends. */
 void update_dark_wave_spell(ResolvedItemEffect *effect_state, ObjectPosition *motion, SpriteFrameState *sprite) {
     ActorRecord *owner = effect_state->spell.caster;
     EffectDirectionOffsets directions = resolved_item_direction_table;
@@ -54,9 +54,9 @@ void update_dark_wave_spell(ResolvedItemEffect *effect_state, ObjectPosition *mo
     case RESOLVED_EFFECT_INIT:
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = ONE;
-        select_record_entry_and_value(sprite, (u32)directional_sprite_entries, 0);
+        select_record_entry_and_value(sprite, directional_sprite_entries, 0);
         shaded_effect_update_flag = 1;
-        effect_state->direction = FACING_DIRECTION(owner->facing);
+        effect_state->direction = FACING_DIRECTION(owner->creature.facing);
         effect_state->spell.phase++;
         /* fallthrough */
     case RESOLVED_EFFECT_FOLLOW_OWNER:
@@ -76,21 +76,21 @@ void update_dark_wave_spell(ResolvedItemEffect *effect_state, ObjectPosition *mo
             projectile->velocity_y = directions.entries[effect_state->direction].y << 16;
             projectile->phase = ITEM_PROJECTILE_BEGIN;
             projectile->owner = owner;
-            projectile->target = owner->target;
+            projectile->target = owner->creature.target;
             projectile->controller = effect_state;
             projectile->kind = effect_state->spell.variant;
             projectile->direction = effect_state->direction;
             tile_sprite = NODE_HEADER(owner)->sprite;
             effect_state->tile_x = tile_sprite->tile_x + dir_step_x[effect_state->direction];
             effect_state->tile_y = tile_sprite->tile_y + dir_step_y[effect_state->direction];
-            if (owner->target != NULL) {
-                projectile->target_x = owner->target_tile_x;
-                projectile->target_y = owner->target_tile_y;
+            if (owner->creature.target != NULL) {
+                projectile->target_x = owner->creature.target_tile_x;
+                projectile->target_y = owner->creature.target_tile_y;
                 projectile->origin_x = tile_sprite->tile_x;
                 projectile->origin_y = tile_sprite->tile_y;
                 projectile->has_target = 1;
                 projectile->phase_timer = 0;
-                set_or_clear_actor_status_slot(owner->target, STATUS_DAMAGE_GUARD,
+                set_or_clear_actor_status_slot(owner->creature.target, STATUS_DAMAGE_GUARD,
                                                (effect_state->spell.variant >> 2) + 3 + (generate_random_value() & 3));
             } else {
                 projectile->range = 0x20;
@@ -104,25 +104,25 @@ void update_dark_wave_spell(ResolvedItemEffect *effect_state, ObjectPosition *mo
             *node_sprite = *owner_sprite;
             node_sprite->tpage_abr = BLEND_ADD;
             node_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            node->update_callback = update_effect_cycle_and_bursts;
+            node->update_callback = update_item_projectile_and_bursts;
             register_node(node, project_sprite_chain);
-            SELECT_VIEW_FRAMES(node_sprite, directional_projectile_frame_indices, owner->facing);
+            SELECT_VIEW_FRAMES(node_sprite, directional_projectile_frame_indices, owner->creature.facing);
             node_position = node->position;
             node_position->x.v = motion->x.v;
             node_position->y.v = motion->y.v;
             node_position->z.v = motion->z.v;
             effect_state->spawned = node;
             effect_state->motion = node_position;
-            effect_state->value = 0x63;
+            effect_state->follow_spawned = 0x63;
         }
         effect_state->spell.phase++;
         break;
     case RESOLVED_EFFECT_FOLLOW_COPY:
-        if (effect_state->value == 0x63) {
+        if (effect_state->follow_spawned == 0x63) {
             node = effect_state->spawned;
             node_position = effect_state->motion;
             if (node->flags & NODE_REMOVE) {
-                effect_state->value = 0;
+                effect_state->follow_spawned = 0;
             } else {
                 motion->x.v = node_position->x.v;
                 motion->y.v = node_position->y.v;
@@ -132,10 +132,10 @@ void update_dark_wave_spell(ResolvedItemEffect *effect_state, ObjectPosition *mo
         if (effect_state->complete != 0) {
             effect_state->frame = 0;
             effect_state->spell.phase++;
-            if (owner->target != NULL) {
+            if (owner->creature.target != NULL) {
                 cursor = get_unused_text_buffer();
                 message = cursor;
-                cursor = append_entity_display_text(owner->target, cursor);
+                cursor = append_entity_display_text(owner->creature.target, cursor);
                 cursor = expand_text_control_codes(resolved_item_effect_message, cursor);
                 clear_byte_and_advance(cursor);
                 display_text_with_fullwidth_adjustment(message);

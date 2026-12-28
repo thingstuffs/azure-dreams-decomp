@@ -116,16 +116,16 @@ void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosit
         position->y.v += effect->velocity_y;
         position->z.v += effect->velocity_z;
 
-        effect->fade_color.at00.v =
+        effect->fade_color.c.r =
             ((u8)effect->color * effect->timer) /
             effect->fade_length;
-        effect->fade_color.at01.v =
+        effect->fade_color.c.g =
             ((u8)(effect->color >> 8) * effect->timer) /
             effect->fade_length;
-        effect->fade_color.at02.v =
+        effect->fade_color.c.b =
             ((u8)(effect->color >> 16) * effect->timer) /
             effect->fade_length;
-        effect->draw_color = effect->fade_color.at00u.v;
+        effect->draw_color = effect->fade_color.word;
 
         if (effect->timer <= 0) {
             NODE_MARK_REMOVE(effect);
@@ -159,7 +159,7 @@ void create_random_color_offset_effect(
             parent->position->z.w.i + offset_z;
 
         source_data = parent->sprite;
-        if (resolve_record_orientation_or_fallback(source_data->source, source_data, &source_offset, 0) != 0) {
+        if (get_sprite_attachment_offset(source_data->source, source_data, &source_offset, 0) != 0) {
             effect->position->x.w.i += source_offset.vx;
             effect->position->y.w.i += source_offset.vy;
             effect->position->z.w.i += source_offset.vz;
@@ -171,7 +171,7 @@ void create_random_color_offset_effect(
         effect_data->target_z.w.i = parent->position->z.w.i;
 
         source_data = parent->sprite;
-        if (resolve_record_orientation_or_fallback(source_data->source, source_data, &source_offset, 0) != 0) {
+        if (get_sprite_attachment_offset(source_data->source, source_data, &source_offset, 0) != 0) {
             effect_data->target_x.w.i += source_offset.vx;
             effect_data->target_y.w.i += source_offset.vy;
             effect_data->target_z.w.i += source_offset.vz;
@@ -187,7 +187,7 @@ void create_random_color_offset_effect(
 
         effect_data->param_14 = initial_14;
         effect_data->timer = initial_32;
-        register_node(effect, queue_projected_mesh_points_and_texture_packets);
+        register_node(effect, queue_projected_points_with_additive_blend);
 
         color_high = rand();
         color_mid = rand();

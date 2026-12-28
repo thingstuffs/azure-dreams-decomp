@@ -27,22 +27,22 @@ s16 begin_front_tile_attack(PlayerRecord *player, ObjectPosition *unused_positio
     s32 direction;
     ActorRecord *target;
 
-    direction = FACING_DIRECTION(actor->facing);
+    direction = FACING_DIRECTION(actor->creature.facing);
     if (check_diagonal_side_height(direction, sprite->tile_x, sprite->tile_y,
-        actor->ground_height - HEIGHT_STEP) != 0) {
+        actor->creature.ground_height - HEIGHT_STEP) != 0) {
         target = find_eligible_actor_at_tile_and_height(actor, (sprite->tile_x
             + (u16)dir_step_x[direction]) & 0xFFFF, (sprite->tile_y
-            + (u16)dir_step_y[direction]) & 0xFFFF, actor->ground_height);
-        actor->target = target;
+            + (u16)dir_step_y[direction]) & 0xFFFF, actor->creature.ground_height);
+        actor->creature.target = target;
         if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK) && (target != 0)
-            && (target->flags14 & ACTOR_PARTY_MEMBER)
-            && (GAME_STATE->options.toggle_flags & 1) && !(actor->flags1C & (ACTOR_BLIND | ACTOR_CONFUSED))) {
-            actor->target = NULL;
+            && (target->creature.property_flags & ACTOR_PARTY_MEMBER)
+            && (GAME_STATE->options.toggle_flags & 1) && !(actor->creature.state_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+            actor->creature.target = NULL;
             return 0;
         }
-        prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
+        prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
     } else {
-        actor->target = NULL;
+        actor->creature.target = NULL;
     }
     player->actor.action_id = ACTOR_STATE_ATTACK;
     player->actor.action_phase = 0;
@@ -51,9 +51,9 @@ s16 begin_front_tile_attack(PlayerRecord *player, ObjectPosition *unused_positio
     player->actor.action_data.halves.high = 0;
     player->actor.action_state_flags = (player->actor.action_state_flags | PLAYER_ATTACK_JOINABLE) & ~PLAYER_ATTACK_JOINED;
     g_dungeon_status.flags |= TURN_PLAYER_ATTACK;
-    process_unflagged_linked_entries_alt(actor->next_actor_header);
+    advance_party_turn_fractions(actor->creature.next_actor_header);
     append_packed_action_record(actor, LOG_ACTION_ATTACK, 0, 0);
-    if (check_action_available_without_nearby_actor() != 0) {
+    if (check_fast_turn_allowed() != 0) {
         g_dungeon_status.flags |= TURN_FAST;
     }
     player->actor.action_timer = 6;

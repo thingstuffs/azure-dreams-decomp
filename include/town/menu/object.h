@@ -21,7 +21,7 @@ struct TownObjectRecord;
 
 typedef void (*DoorDisplayCallback)(struct DoorDisplayBody *, struct ObjectPosition *, struct LitMeshSprite *);
 
-/* The door creates this child and stores its own body, position and active flag.
+/* The door creates this child and stores its own body, position and spawn entry, and the number of the part.
  * The initializer replaces callback with the rotation update for this part. */
 typedef struct DoorDisplayBody {
     DoorDisplayCallback callback;
@@ -38,9 +38,9 @@ typedef struct DoorDisplayBody {
 struct ObjectNodeHeader *allocate_and_initialize_display_object(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin, s32 part_index, DoorDisplayCallback update,
     DoorDisplayCallback initialize);
 s32 create_display_object_series(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin, s32 count);
-void run_callback_until_state_clears(DoorDisplayBody *door, ObjectPosition *position, struct LitMeshSprite *mesh);
-void initialize_directional_object_state(DoorDisplayBody *door, ObjectPosition *position, struct LitMeshSprite *mesh_sprite);
-void copy_directional_value(DoorDisplayBody *door, ObjectPosition *unused_position, struct LitMeshSprite *mesh);
+void run_door_part_while_spawn_active(DoorDisplayBody *door, ObjectPosition *position, struct LitMeshSprite *mesh);
+void initialize_mirrored_door_mesh_part(DoorDisplayBody *door, ObjectPosition *position, struct LitMeshSprite *mesh_sprite);
+void turn_door_part_by_signed_owner_heading(DoorDisplayBody *door, ObjectPosition *unused_position, struct LitMeshSprite *mesh);
 struct ObjectNodeHeader *create_default_display_object(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin, s32 part_index);
 
 struct DoorTransitionEffect;
@@ -71,15 +71,15 @@ void retire_object_on_check_or_timeout(struct TownObjectRecord *object, ObjectPo
 void initialize_effect_object(struct TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
 /* initialize_object_items_in_reverse.c */
-s32 initialize_object_items_in_reverse(struct DoorTransitionEffect *effect, struct ObjectPosition *origin, s32 item_count);
+s32 initialize_door_transition_parts(struct DoorTransitionEffect *effect, struct ObjectPosition *origin, s32 item_count);
 
 /* initialize_timed_scale_object.c */
 void initialize_timed_scale_object(struct TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* render_shaded_object_primitive.c */
-void render_shaded_object_primitive(struct DoorProjectionChild *object, ObjectPosition *coords, struct SpriteFrameState *sprite);
+void update_door_projection_sprite(struct DoorProjectionChild *object, ObjectPosition *coords, struct SpriteFrameState *sprite);
 
-/* swap_catalog_paired_entries.c */
+/* fukidasi_set.c */
 
 /* Functions and data declared for other files. */
 #include "shared/sprite_frame_state.h"

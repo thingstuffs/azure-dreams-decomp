@@ -15,7 +15,7 @@
  * Selects expiring_movement_direction_frames, installs update_movement_and_expire_state, and sets the
  * action count to 3.
  */
-void initialize_action_object_type_three(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void begin_player_movement_for_three_ticks(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(expiring_movement_direction_frames, player, sprite);
     player->action_callback = update_movement_and_expire_state;
     player->timer = 3;
@@ -23,26 +23,26 @@ void initialize_action_object_type_three(TownPlayerRecord *player, ObjectPositio
 
 /*
  * Dispatches the mode-selected sound, sets the position's height step to 17 units upward, selects action_state_direction_frames, and installs
- * update_actor_and_dispatch_state with count zero.
+ * steer_player_jump_to_apex with count zero.
  */
-void initialize_actor_action_state(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+void begin_town_player_jump(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     play_sound_by_height_range();
     position->velocity_z.v = WORLD_UNITS(-17);
     dispatch_selected_entry_if_nonzero(action_state_direction_frames, player, sprite);
-    player->action_callback = update_actor_and_dispatch_state;
+    player->action_callback = steer_player_jump_to_apex;
     player->timer = 0;
 }
 
-/* Installs update_airborne_object_with_land_timer and clears the action counter. */
-void initialize_threshold_interaction_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
-    player->action_callback = update_airborne_object_with_land_timer;
+/* Installs update_player_fall_until_landing and clears the action counter. */
+void begin_player_fall_after_jump(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+    player->action_callback = update_player_fall_until_landing;
     player->timer = 0;
 }
 
-/* Selects landing_direction_frames, installs update_countdown_and_fallback, and sets the action count to 6. */
-void initialize_action_object_type_six(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+/* Selects landing_direction_frames, installs handle_interactions_until_idle_timeout, and sets the action count to 6. */
+void begin_six_tick_player_landing(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(landing_direction_frames, player, sprite);
-    player->action_callback = update_countdown_and_fallback;
+    player->action_callback = handle_interactions_until_idle_timeout;
     player->timer = 6;
 }
 
@@ -70,7 +70,7 @@ void initialize_movement_actions(TownPlayerRecord *player, s32 setup_arg, Sprite
  * Plays sound 0x50B, stores the shared angle, selects input_action_direction_frames, and installs
  * update_actor_input_actions.
  */
-void initialize_action_object_and_play_sound(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void begin_town_player_input_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     SD_Call(0x50B);
     store_input_angle(player);
     dispatch_selected_entry_if_nonzero(input_action_direction_frames, player, sprite);
@@ -85,10 +85,10 @@ void initialize_interaction_fallback_action(TownPlayerRecord *player, ObjectPosi
 }
 
 /*
- * Plays sound 0x511, selects pick_up_direction_frames, and installs
- * update_actor_with_interaction_state with count 6.
+ * Starts the town player's pick-up: plays the pick-up sound, shows the pick-up frames and hands over to
+ * update_actor_with_interaction_state.
  */
-void initialize_action_object_with_counter(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void begin_town_player_pickup(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     SD_Call(AUDIO_PICK_UP);
     dispatch_selected_entry_if_nonzero(pick_up_direction_frames, player, sprite);
     player->action_callback = update_actor_with_interaction_state;
@@ -96,7 +96,7 @@ void initialize_action_object_with_counter(TownPlayerRecord *player, ObjectPosit
 }
 
 /* Selects movement_interaction_direction_frames and installs update_actor_movement_and_interaction. */
-void initialize_actor_movement_interaction_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void begin_town_player_carry(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(movement_interaction_direction_frames, player, sprite);
     player->action_callback = update_actor_movement_and_interaction;
 }
@@ -114,17 +114,17 @@ void initialize_actor_position_interaction_action(TownPlayerRecord *player, Obje
 
 /*
  * Dispatches the mode-selected sound, sets the position's height step to 17 units upward, selects input_object_direction_frames, and installs
- * update_town_object_from_input.
+ * steer_rising_player_and_check_throw.
  */
-void initialize_input_driven_scene_object(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+void begin_town_jump_while_carrying(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     play_sound_by_height_range();
     position->velocity_z.v = WORLD_UNITS(-17);
     dispatch_selected_entry_if_nonzero(input_object_direction_frames, player, sprite);
-    player->action_callback = update_town_object_from_input;
+    player->action_callback = steer_rising_player_and_check_throw;
 }
 
 /* Selects threshold_interaction_direction_frames and installs update_threshold_object_with_interaction. */
-void initialize_threshold_interaction_object(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void begin_town_player_fall(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(threshold_interaction_direction_frames, player, sprite);
     player->action_callback = update_threshold_object_with_interaction;
 }
@@ -137,12 +137,12 @@ void init_radial_effects_action(TownPlayerRecord *player, ObjectPosition *unused
 
 /*
  * Stores the shared angle, selects throw_direction_frames, and installs
- * update_ground_countdown_unless_busy with count 6.
+ * update_player_slide_until_actions_resume with count 6.
  */
-void initialize_busy_checked_countdown_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void begin_town_player_throw(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     store_input_angle(player);
     dispatch_selected_entry_if_nonzero(throw_direction_frames, player, sprite);
-    player->action_callback = update_ground_countdown_unless_busy;
+    player->action_callback = update_player_slide_until_actions_resume;
     player->timer = 6;
 }
 

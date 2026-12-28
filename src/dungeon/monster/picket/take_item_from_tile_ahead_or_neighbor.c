@@ -20,28 +20,28 @@
  */
 s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord *actor)
 {
-    s32 direction = FACING_DIRECTION(actor->facing);
+    s32 direction = FACING_DIRECTION(actor->creature.facing);
     s16 ground_index;
     ActorRecord *target;
     DungeonItemEntry *item;
     s32 count;
     s32 i;
 
-    ground_index = find_floor_item_at_world_position(sprite->tile_x + dir_step_x[direction],
+    ground_index = find_floor_item_at_tile_and_height(sprite->tile_x + dir_step_x[direction],
                                                      sprite->tile_y + dir_step_y[direction],
-                                                     actor->ground_height);
+                                                     actor->creature.ground_height);
     if (ground_index >= 0) {
-        picket_slot_f_item_result[0] = *(s32 *)&dungeon_ground_items[ground_index];
-        *(s32 *)&dungeon_ground_items[ground_index] = 0;
-        return picket_slot_f_item_result;
+        picket_item_result[0] = *(s32 *)&dungeon_ground_items[ground_index];
+        CLEAR_ITEM_ENTRY(&dungeon_ground_items[ground_index]);
+        return picket_item_result;
     }
-    target = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->facing);
+    target = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing);
     if (target != NULL) {
-        if (target == dungeon_actor_ring_anchor) {
+        if (target == dungeon_player_actor) {
             if (has_item_theft_protection(target, target) != 0) {
                 return 0;
             }
-            for (i = 0, count = 0; i < 20; i++) {
+            for (i = 0, count = 0; i < CARRIED_ITEM_COUNT; i++) {
                 if (GAME_STATE->item_list[i] != NULL) {
                     count++;
                 }
@@ -57,19 +57,19 @@ s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord
                 return 0;
             }
             item = &GAME_STATE->items[count];
-            picket_slot_f_item_result[0] = *(s32 *)item;
+            picket_item_result[0] = *(s32 *)item;
             clear_item_slot(item);
-            return picket_slot_f_item_result;
+            return picket_item_result;
         }
-        if (target->carried_item.kind == 0) {
+        if (target->creature.carried_item.kind == 0) {
             return 0;
         }
-        if (target->carried_item.flags & ITEM_IN_USE) {
+        if (target->creature.carried_item.flags & ITEM_IN_USE) {
             return 0;
         }
-        picket_slot_f_item_result[0] = *(s32 *)&target->carried_item;
-        *(s32 *)&target->carried_item = 0;
-        return picket_slot_f_item_result;
+        picket_item_result[0] = *(s32 *)&target->creature.carried_item;
+        CLEAR_ITEM_ENTRY(&target->creature.carried_item);
+        return picket_item_result;
     }
     return 0;
 }

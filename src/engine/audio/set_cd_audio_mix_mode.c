@@ -3,6 +3,7 @@
 #include "engine/audio.h"
 #include "slus.h"
 #include "sdk/libcd.h"
+#include "slus/data.h"
 
 /* CD attenuator-volume struct, matches libcd.h CdlATV. */
 typedef struct CdlATV {
@@ -29,4 +30,17 @@ void set_cd_audio_mix_mode(s32 mix_mode) {
     }
 
     CdMix(&cd_volume);
+}
+
+/* Clear the global byte flag. */
+void audio_disable_mono_mix(void) {
+    audio_force_center_pan[0] = 0;
+}
+
+/* Enables audio_force_center_pan and returns one. */
+int audio_enable_mono_mix(void) {
+    unsigned char *flag = &audio_force_center_pan[0];
+    int enabled = 1;
+    *flag = enabled;
+    return enabled;
 }

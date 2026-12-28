@@ -82,10 +82,10 @@ void handle_grid_menu_input(GridMenuObject *menu) {
         return;
     SD_Call(AUDIO_CURSOR_MOVE);
     menu->selected_index = selection;
-    if (row != menu->selected_row) {
-        menu->selected_row = row;
-        set_shop_page_and_selection(menu->subrecord, row, selection);
+    if (row != menu->page) {
+        menu->page = row;
+        set_shop_page_and_selection(menu->window_node, row, selection);
     }
-    set_shop_selected_entry(menu->subrecord, selection);
+    set_shop_selected_entry(menu->window_node, selection);
     refresh_selected_item_name_with_fallback(menu);
 }

@@ -10,7 +10,7 @@ void draw_trap_map_markers(void) {
     s32 i;
 
     begin_map_marker_draw();
-    for (i = 0; i < 0x20; i++) {
+    for (i = 0; i < FLOOR_OBJECT_COUNT; i++) {
         if ((floor_objects[i].kind != 0) && (floor_objects[i].subtype != 0) &&
             !(floor_objects[i].flags & TRAP_STAYS_HIDDEN)) {
             create_map_marker(dungeon_floor_object_positions[i].x, dungeon_floor_object_positions[i].y,

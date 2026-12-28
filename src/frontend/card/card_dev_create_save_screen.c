@@ -7,12 +7,13 @@
 #include "frontend/card/server_imports.h"
 
 
-/* Creates and initializes state and installs its update callback. */
-CardSaveScreenState *card_dev_create_save_screen(ObjectNodeHeader *request) {
+/* Creates the screen that loads, copies or deletes saves, with its background, options and information, and sets it
+ * to build its slot windows next. */
+CardSaveScreenState *card_dev_create_load_and_manage_screen(ObjectNodeHeader *request) {
     CardSaveOperationBody *body;
     CardSaveScreenState *state;
 
-    state = initialize_scene_object_in_buffer_8003C714(0, card_save_screen_initial_data, 0x1C);
+    state = initialize_scene_object_in_buffer_8003C714(0, card_save_screen_storage, 0x1C);
     body = &state->body;
     card_dev_run_init_hook(body, request);
     run_slot_operation_code_five();

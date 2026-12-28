@@ -19,7 +19,7 @@ static inline struct ViewSlot *camera_slot_of_body(struct CameraInterpolationBod
 void initialize_three_component_interpolation(struct CameraInterpolationBody *state, s16 *target, s32 duration, s16 *current_values);
 
 /* copy_camera_rotation.c */
-void copy_camera_rotation(void);
+void move_camera_to_reference_entity(void);
 
 /* lookup_byte_by_key.c */
 u8 map_fullwidth_character_to_glyph_byte(s32 char_code);
@@ -43,21 +43,21 @@ void run_view_slot_callback(struct ViewSlot *active, struct ViewSlot *queued, s3
 void set_camera_targets(s16 *target_position, struct Vec3s *target_rotation, u16 transition_param);
 
 /* set_camera_targets_packed.c */
-void set_camera_targets_packed(struct FixedPosition3D *position, struct Vec3s *forwarded_ptr, u32 value, s32 forwarded_value);
+void set_camera_targets_packed(struct FixedPosition3D *position, struct Vec3s *forwarded_ptr, u32 value);
 
 /* state_defaults.c */
-void reset_camera_transition_fields(void);
+void reset_camera_to_default_view(void);
 
 /* update_reset_button_hold.c */
-int update_reset_button_hold(void);
+int reset_to_title_on_select_start_hold(void);
 
 /* Data declarations. */
 extern s32 camera_default_origin_tail;
 extern s32 camera_default_origin_xy;
 extern s32 camera_default_rotation_tail;
 extern s32 camera_default_rotation_xy;
-extern short camera_shoulder_hold_ticks;
-extern short camera_shoulder_repeat_latch;
+extern short reset_combo_hold_ticks;
+extern short reset_combo_armed;
 
 #include "shared/vec3s.h"
 void project_vector_by_view_angle(Vec3s *input, Vec3s *output);

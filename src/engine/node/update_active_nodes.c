@@ -13,7 +13,7 @@
 #include "town/map.h"
 
 /* Runs node callbacks, removes flagged nodes, and updates movement and drawing state. */
-void update_active_nodes(void)
+void update_nodes_and_render_frame(void)
 {
     GameWork *state = &g_game_work;
     s32 mode;
@@ -31,7 +31,7 @@ void update_active_nodes(void)
         integrate_active_node_vectors();
         run_view_callbacks();
         if (state->map.cells != 0) {
-            scan_flagged_tiles_from_camera();
+            refresh_see_through_tiles_from_camera();
             render_shaded_map_tiles();
         }
     }

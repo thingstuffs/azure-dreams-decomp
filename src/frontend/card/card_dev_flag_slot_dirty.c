@@ -11,8 +11,8 @@
 
 
 
-/* Asserts a valid card slot and sets its local and global status flags. */
-void card_dev_flag_slot_dirty(ObjectNodeHeader *slot) {
+/* Marks the given node for removal and sets OBJECT_REMOVE_PENDING; asserts that the node is not null. */
+void card_dev_mark_required_node_for_removal(ObjectNodeHeader *slot) {
     if (slot == 0) {
         printf_8007C040(card_slot_assert_format, card_slot_filename, 0x14B);
         exit_8007BEF0(1);

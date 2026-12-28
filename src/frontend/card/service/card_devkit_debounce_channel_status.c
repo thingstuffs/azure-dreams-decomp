@@ -11,7 +11,7 @@ s32 *card_devkit_debounce_channel_status(void)
 
     current_state = card_devkit_poll_first_software_event();
     if (current_state != CARD_EVENT_NONE) {
-        slot_index = card_dev_has_selected_channel();
+        slot_index = card_dev_get_selected_channel_index();
         if (card_last_polled_channel_event[slot_index] == current_state) {
             card_channel_state_repeat_count[slot_index]++;
         } else {

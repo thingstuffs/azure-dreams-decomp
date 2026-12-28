@@ -75,8 +75,8 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
     change = g_game_work.draw_buffer->packetCursor;
     scratch->ordering_table = ordering_table;
     scratch->sort_depth = 0;
-    scratch->screen_origin.x = screen_pos->x - 0xA0;
-    scratch->screen_origin.y = screen_pos->y - 0x78;
+    scratch->screen_origin.point.x = screen_pos->x - 0xA0;
+    scratch->screen_origin.point.y = screen_pos->y - 0x78;
     saved_draw_control = draw_control;
     if (saved_draw_control != 0) {
         SetPriority(&change->priority, 0, 0);
@@ -125,18 +125,18 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
                 scratch->vertices[2].vy = scratch->vertices[3].vy = scratch->vertices[0].vy + scratch->uv_v_extent;
             }
             RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
-                (s32 *) &scratch->projected_vertices[0], (s32 *) &scratch->projected_vertices[1],
-                (s32 *) &scratch->projected_vertices[2], (s32 *) &scratch->projected_vertices[3],
+                &scratch->projected_vertices[0].word, &scratch->projected_vertices[1].word,
+                &scratch->projected_vertices[2].word, &scratch->projected_vertices[3].word,
                 &scratch->depth_cue, &scratch->gte_flag);
-            packet->x0 = scratch->projected_vertices[0].x + scratch->screen_origin.x;
-            packet->y0 = scratch->projected_vertices[0].y + scratch->screen_origin.y;
-            packet->x1 = scratch->projected_vertices[1].x + scratch->screen_origin.x;
-            packet->y1 = scratch->projected_vertices[1].y + scratch->screen_origin.y;
-            packet->x2 = scratch->projected_vertices[2].x + scratch->screen_origin.x;
-            packet->y2 = scratch->projected_vertices[2].y + scratch->screen_origin.y;
-            packet->x3 = scratch->projected_vertices[3].x + scratch->screen_origin.x;
-            packet->y3 = scratch->projected_vertices[3].y + scratch->screen_origin.y;
-            setlen(packet, 9);
+            packet->x0 = scratch->projected_vertices[0].point.x + scratch->screen_origin.point.x;
+            packet->y0 = scratch->projected_vertices[0].point.y + scratch->screen_origin.point.y;
+            packet->x1 = scratch->projected_vertices[1].point.x + scratch->screen_origin.point.x;
+            packet->y1 = scratch->projected_vertices[1].point.y + scratch->screen_origin.point.y;
+            packet->x2 = scratch->projected_vertices[2].point.x + scratch->screen_origin.point.x;
+            packet->y2 = scratch->projected_vertices[2].point.y + scratch->screen_origin.point.y;
+            packet->x3 = scratch->projected_vertices[3].point.x + scratch->screen_origin.point.x;
+            packet->y3 = scratch->projected_vertices[3].point.y + scratch->screen_origin.point.y;
+            setlen(packet, GPU_POLY_FT4_LENGTH);
             scratch->uv_u_extent += scratch->uv_u_start - 1;
             if (scratch->uv_u_extent & 0x100) {
                 scratch->uv_u_extent--;
@@ -194,7 +194,7 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
             wave_index = 0;
             if (wave->wave_axis == 0) {
                 do {
-                    setlen(packet, 9);
+                    setlen(packet, GPU_POLY_FT4_LENGTH);
                     *packet = base_quad;
                     packet->x0 += ((rsin(phase) * wave->levels[wave_index]) >> 0x10);
                     packet->x1 += ((rsin(phase) * wave->levels[wave_index]) >> 0x10);
@@ -228,7 +228,7 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
             }
             else {
                 do {
-                    setlen(packet, 9);
+                    setlen(packet, GPU_POLY_FT4_LENGTH);
                     *packet = base_quad;
                     packet->y0 += ((rsin(phase) * wave->levels[wave_index]) >> 0x10);
                     packet->y2 += ((rsin(phase) * wave->levels[wave_index]) >> 0x10);
@@ -335,12 +335,12 @@ void draw_wave_sprite_in_draw_area(ParticleState *wave, void *context, GpuRectBu
         alloc_state->packetCursor = clear_packet + 1;
         clear_packet->command = GPU_COLOR_WORD(GPU_TILE, 0);
         clear_packet->tag.len = GPU_TILE_LENGTH;
-        clear_packet->x = restore_area->rect.x;
+        clear_packet->xy.parts.x = restore_area->rect.x;
         y = restore_area->rect.y;
         if (offset_y) {
             y -= 0xE0;
         }
-        clear_packet->y = y;
+        clear_packet->xy.parts.y = y;
         clear_packet->size = restore_area->words[1];
         addPrim(&state->orderTag[528], clear_packet);
     }
@@ -355,7 +355,7 @@ void draw_wave_sprite_in_draw_area(ParticleState *wave, void *context, GpuRectBu
 
 /* Projects each linked point and queues a brightness-scaled shaded point
  * followed by a draw-mode packet for it. */
-s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *first_position)
+s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite)
 {
     PointRecord *point = first_point;
     ObjectPosition *position = first_position;
@@ -431,8 +431,8 @@ s32 choose_random_sign(void) {
 }
 
 
-/* Raise the entity toward the queried ground height and set flags when the countdown expires. */
-void raise_entity_to_ground(PointRecord *point, ObjectPosition *position)
+/* Let the point sink while it is above the ground, dim it and remove it when its brightness runs out. */
+void lower_and_fade_effect_point(PointRecord *point, ObjectPosition *position)
 {
     wave_effect_update_flag = 1;
     if (position->z.w.i <
@@ -471,7 +471,7 @@ void create_random_jitter_child(ObjectNodeHeader *parent, s16 field_34, s32 fiel
     /* the parent's next slot is the list head the new node links behind */
     spawned = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (spawned != 0) {
-        spawned->update_callback = raise_entity_to_ground;
+        spawned->update_callback = lower_and_fade_effect_point;
         jitter_x = rand() & 0x1F;
         position_x = parent->position->x.w.i;
         dest_x = spawned->position;
@@ -509,8 +509,8 @@ void create_random_jitter_child(ObjectNodeHeader *parent, s16 field_34, s32 fiel
 void tick_wave_effect_countdown(CountdownRecord *countdown)
 {
     wave_effect_update_flag = 1;
-    countdown->counter--;
-    if (countdown->counter <= 0) {
+    countdown->ticks_left--;
+    if (countdown->ticks_left <= 0) {
         NODE_MARK_REMOVE(countdown);
     }
 }
@@ -625,7 +625,7 @@ void advance_grayscale_fade(ParticleState *particle, s32 unused, SpriteFrameStat
 }
 
 /* Update a timed visual effect using its owner's appearance and position. */
-void update_timed(ParticleState *wave, ObjectPosition *position_out, SpriteFrameState *sprite) {
+void animate_target_wave_distortion(ParticleState *wave, ObjectPosition *position_out, SpriteFrameState *sprite) {
     GpuRectBuffer origin;
     SignedPair16 anchor;
     s32 level_index;
@@ -721,7 +721,7 @@ typedef struct OutPair {
 
 
 
-/* SpellEffectHeader.phase of update_wave_projectile_effect. */
+/* SpellEffectHeader.phase of update_losleep_spell. */
 enum WaveProjectilePhase {
     WAVE_PROJECTILE_BEGIN = 0,
     WAVE_PROJECTILE_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
@@ -767,11 +767,11 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
         s32 phase;
         sprite->color.word = COLOR_NEUTRAL;
         packed_pos = 0x1400340;
-        self->copy12 = wave_projectile_sprite_source;
+        self->sprite_part = wave_projectile_sprite_source;
         packed_size = 0x400040;
         colors = &wave_projectile_ellipse_parameters;
-        sprite->source = &self->copy12;
-        self->direction = FACING_DIRECTION(parent->facing);
+        sprite->source = &self->sprite_part;
+        self->direction = FACING_DIRECTION(parent->creature.facing);
         colors->center_color.c.r = COLOR_NEUTRAL_LEVEL;
         colors->center_color.c.g = COLOR_NEUTRAL_LEVEL;
         colors->center_color.c.b = COLOR_NEUTRAL_LEVEL;
@@ -797,9 +797,8 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
         s32 tile_distance;
         s32 tile;
 
-        step_result = get_sprite_attachment_vector(parent_base->sprite->source,
-            parent_base->sprite, &out_pair.attachment, 0);
-        if (step_result == 0 && !(parent_base->sprite->flags & SPRITE_OFFSCREEN)) {
+        if (get_sprite_attachment_vector(parent_base->sprite->source,
+                parent_base->sprite, &out_pair.attachment, 0) == NULL && !(parent_base->sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         position->x.w.i = origin->x.w.i;
@@ -826,36 +825,36 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
             sprite->scale_x = sprite->scale_y = 2000;
             sprite->flags &= (~(SPRITE_FLIP_X | SPRITE_FLIP_Y));
             self->flags |= 4;
-            target = parent->target;
+            target = parent->creature.target;
         } else {
-            target = parent->target;
+            target = parent->creature.target;
         }
         if (target != 0) {
             target_pos = NODE_HEADER(target)->position;
-            self->target_y = target_pos->z.w.i - (entity_height_offsets[target->species] >> 1);
+            self->target_z = target_pos->z.w.i - (entity_height_offsets[target->creature.species] >> 1);
             parent_data = NODE_HEADER(parent)->sprite;
             self->tile_x = parent_data->tile_x
             + dir_step_x[self->direction];
             self->tile_y = parent_data->tile_y
             + dir_step_y[self->direction];
-            flags = parent->target_tile_x;
+            flags = parent->creature.target_tile_x;
             tile = parent_data->tile_x;
             if (flags != tile) {
                 flags -= tile;
             } else {
-                flags = parent->target_tile_y;
+                flags = parent->creature.target_tile_y;
                 tile = parent_data->tile_y;
                 flags -= tile;
             }
             tile_distance = abs(flags);
             self->frames_left = tile_distance * 2 - 1;
         } else {
-            self->target_y = parent->ground_height - 0x50;
+            self->target_z = parent->creature.ground_height - 0x50;
             self->frames_left = 0x20;
         }
         position->velocity_x.v = velocities.entries[self->direction].x << 16;
         position->velocity_y.v = velocities.entries[self->direction].y << 16;
-        position->velocity_z.v = ((self->target_y << 16)
+        position->velocity_z.v = ((self->target_z << 16)
             - position->z.v)
         / self->frames_left;
         self->timer = 0;
@@ -893,8 +892,8 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
             intensity = (random_bits & 0xFF) | 0x80;
             create_random_jitter_child(emitter, self->direction, color, intensity, 0, 0, 0);
         }
-        hit_result = check_adjacent_tile_height_clearance(position->x.w.i, position->y.w.i,
-            position->z.w.i, parent->target);
+        hit_result = is_over_floor_gap_without_target(position->x.w.i, position->y.w.i,
+            position->z.w.i, parent->creature.target);
         if (hit_result << 16) {
             self->effect.phase = WAVE_PROJECTILE_WAIT_PARTS;
             self->timer = 0;
@@ -921,19 +920,19 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
         }
         self->frames_left--;
         if (self->frames_left <= 0) {
-            if (parent->target != 0) {
+            if (parent->creature.target != 0) {
                 self->effect.phase = WAVE_PROJECTILE_ARRIVE;
                 self->timer = 0;
-                target_pos = NODE_HEADER(parent->target)->position;
+                target_pos = NODE_HEADER(parent->creature.target)->position;
                 position->x.w.i = target_pos->x.w.i;
                 position->y.w.i = target_pos->y.w.i;
                 position->z.w.i = target_pos->z.w.i
-                - entity_height_offsets[parent->target->species];
+                - entity_height_offsets[parent->creature.target->creature.species];
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 flash = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                 if (flash != 0) {
                     CountdownRecord *countdown = NODE_BODY(flash);
-                    countdown->counter = 120;
+                    countdown->ticks_left = 120;
                     flash->update_callback = tick_wave_effect_countdown;
                     register_node(flash, project_sprite_chain);
                     flash_data = flash->sprite;
@@ -941,7 +940,7 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
                     flash_data->tpage_abr = 0;
                     flash_data->depth_bias = 0;
                     flash_data->flags |= SPRITE_HIDDEN;
-                    target_pos = NODE_HEADER(parent->target)->position;
+                    target_pos = NODE_HEADER(parent->creature.target)->position;
                     flash_pos = flash->position;
                     flash_pos->x.v = target_pos->x.v;
                     flash_pos->y.v = target_pos->y.v;
@@ -960,7 +959,7 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
                     particle_state->peak_frame = 0x14;
                     particle_state->frame = 0;
                     particle_state->parent = parent;
-                    particle_state->target = parent->target;
+                    particle_state->target = parent->creature.target;
                     particle_state->source = self;
                     flash_state = NODE_BODY(flash);
                     particle_state->flash_state = flash_state;
@@ -1018,20 +1017,20 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
         if (impact != 0) {
             particle_state = NODE_BODY(impact);
             particle_state->parent = parent;
-            particle_state->target = parent->target;
+            particle_state->target = parent->creature.target;
             particle_state->source = self;
             for (index = 0; index < 96; index++) {
                 particle_state->levels[index] = 0;
             }
             particle_state->phase_step = 0;
-            impact->update_callback = update_timed;
+            impact->update_callback = animate_target_wave_distortion;
             register_node(impact, project_sprite_chain);
             flash_data = impact->sprite;
             render_flags = flash_data->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             flash_data->flags = render_flags;
             flash_data->tpage_abr = BLEND_ADD;
             flash_data->flags = render_flags | SPRITE_HIDDEN;
-            target_pos = NODE_HEADER(parent->target)->position;
+            target_pos = NODE_HEADER(parent->creature.target)->position;
             flash_pos = impact->position;
             flash_pos->x.v = target_pos->x.v;
             flash_pos->y.v = target_pos->y.v;
@@ -1077,7 +1076,7 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
                 particle_data = impact->sprite;
                 particle_data->tpage_abr = BLEND_ADD;
                 particle_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                target_pos = NODE_HEADER(parent->target)->position;
+                target_pos = NODE_HEADER(parent->creature.target)->position;
                 flash_pos = impact->position;
                 offset_radius = rand();
                 offset_sign = choose_random_sign();
@@ -1095,10 +1094,10 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
                 flash_pos->y.v = target_pos->y.v + angle;
                 height_random = rand();
                 flash_pos->z.v = target_pos->z.v
-                - (entity_height_offsets[parent->target->species] << 15)
+                - (entity_height_offsets[parent->creature.target->creature.species] << 15)
                 - ((height_random & 0x1F) << 16);
                 particle_data = impact->sprite;
-                target_data = NODE_HEADER(parent->target)->sprite;
+                target_data = NODE_HEADER(parent->creature.target)->sprite;
                 particle_data->scale_x = target_data->scale_x >> 1;
                 particle_data->scale_y = target_data->scale_y >> 1;
                 particle_data->color.c.r = particle_data->color.c.g = particle_data->color.c.b = 0;
@@ -1107,7 +1106,7 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
             }
         }
         if (self->timer == 80) {
-            if (try_trigger_target_record_effect(parent->target, ACTOR_ELEMENT_WIND, parent) == 0) {
+            if (try_reflect_spell_with_mirror(parent->creature.target, ACTOR_ELEMENT_WIND, parent) == 0) {
                 random_bonus = generate_random_value();
                 power_bonus = self->effect.variant >> 2;
                 random_bonus = (random_bonus & 3) + 4;
@@ -1117,7 +1116,7 @@ void update_losleep_spell(ProjectileSelf *self, ObjectPosition *position, Sprite
                 } else {
                     effect_kind = 16;
                 }
-                try_apply_sleep_effect(parent->target, effect_kind, amount);
+                try_apply_sleep_effect(parent->creature.target, effect_kind, amount);
             }
         }
         if (self->timer < 120) {

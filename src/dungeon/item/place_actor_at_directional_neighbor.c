@@ -14,5 +14,5 @@ ActorRecord *probe_directional_neighbor(ActorRecord *entity, s32 x, s32 y, u32 d
         entity,
         ((u16)dir_step_x[direction_index] + x) & 0xFFFF,
         ((u16)dir_step_y[direction_index] + y) & 0xFFFF,
-        entity->ground_height);
+        entity->creature.ground_height);
 }

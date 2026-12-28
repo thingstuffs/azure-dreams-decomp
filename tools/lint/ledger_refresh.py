@@ -866,11 +866,12 @@ class Files:
 
 # ---------------------------------------------------------------- ledgers
 
-def refresh_jsonl(r, files, rel, ledger, row_fn):
+def refresh_jsonl(r, files, rel, ledger, row_fn, once=False):
+    """once: a row that the refresh has just changed goes when it equals another row: its source is gone and the twin has the same row."""
     text = files.read(rel)
     if text is None:
         return
-    out, dirty = [], False
+    out, dirty, moved = [], False, []
     for number, line in enumerate(text.splitlines(), 1):
         if not line.strip():
             out.append(line)
@@ -885,9 +886,14 @@ def refresh_jsonl(r, files, rel, ledger, row_fn):
             r.fail(ledger, f'{rel}:{number}', '(row)', 'row format not reproducible; not rewritten')
             out.append(line)
             continue
+        moved.append((len(out), number))
         out.append(json.dumps(new, **kwargs))
         dirty = True
         r.note(ledger, f'{rel}:{number}', diff_summary(row, new), '', 'row')
+    for at, number in reversed(moved) if once else ():
+        if out.count(out[at]) > 1:
+            del out[at]
+            r.note(ledger, f'{rel}:{number}', 'the row of a source that is gone', 'the same row of its twin', 'row dropped')
     if dirty:
         files.set(rel, '\n'.join(out) + ('\n' if text.endswith('\n') else ''))
 
@@ -1782,7 +1788,7 @@ def run(root, base=None, only=None, history=True, write=False, refresh_contract=
             contracts = ContractRefresh(root)
             refresh_jsonl(r, files, IDENTITIES, 'identities', lambda row, where: contracts.row(r, row, where))
     if 'bridges' in want:
-        refresh_jsonl(r, files, BRIDGES, 'bridges', lambda row, where: bridge_row(r, row, where))
+        refresh_jsonl(r, files, BRIDGES, 'bridges', lambda row, where: bridge_row(r, row, where), once=True)
     renamed_ids = union_rows(r, files) if 'unions' in want else {}
     if 'unions' in want:
         union_baseline(r, files, renamed_ids)

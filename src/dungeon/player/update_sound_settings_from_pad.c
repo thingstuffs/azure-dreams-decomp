@@ -22,7 +22,8 @@
 #include "dungeon/level/floor_flags.h"
 #include "shared/action_log_codes.h"
 #include "script_symbols.h"
-/* Config-screen input step: apply the pad's sound-setting changes and report whether input is still accepted. */
+/* Apply the pad's camera controls unless the camera is locked, a script or menu runs or the game is busy; return 1
+ * when they were read. */
 s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_motion,
     SpriteFrameState *unused_sprite, ActorRecord *unused_actor)
 {

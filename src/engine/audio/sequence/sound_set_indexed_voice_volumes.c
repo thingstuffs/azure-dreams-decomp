@@ -5,7 +5,7 @@
 
 /* Apply the left and right volumes with both volume modes cleared. */
 void sound_set_indexed_voice_volumes(s32 table_index, s32 left_volume, s32 right_volume) {
-    SpuVoiceAttr_ *record = &audio_voice_request;
+    SpuVoiceAttr *record = &audio_voice_request;
     s32 table_value;
 
     record->mask = SPU_VOICE_VOLL | SPU_VOICE_VOLR | SPU_VOICE_VOLMODEL | SPU_VOICE_VOLMODER;
@@ -15,5 +15,5 @@ void sound_set_indexed_voice_volumes(s32 table_index, s32 left_volume, s32 right
     record->volmode.left = SPU_VOICE_DIRECT;
     record->volmode.right = SPU_VOICE_DIRECT;
     record->voice = table_value;
-    apply_spu_voice_attributes(record);
+    SpuSetVoiceAttr(record);
 }

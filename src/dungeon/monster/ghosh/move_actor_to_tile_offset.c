@@ -30,7 +30,7 @@ void move_actor_to_tile_offset(s32 offset_index) {
     object->flags &= ~SPRITE_HIDDEN;
     x = object->tile_x;
     y = object->tile_y;
-    if (status->flags1C & ACTOR_PLAYER_SIDE) {
+    if (status->creature.state_flags & ACTOR_PLAYER_SIDE) {
         old_tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     update_map_cell_flags_with_item_limit(x, y, old_tile_mask);
@@ -39,12 +39,12 @@ void move_actor_to_tile_offset(s32 offset_index) {
     object->tile_x = origin->tile_x + xy_offset[0];
     object->tile_y = origin->tile_y + xy_offset[1];
     set_record_integer_tile_center(position, object->tile_x, object->tile_y);
-    status_flags = status->flags1C;
+    status_flags = status->creature.state_flags;
     x = object->tile_x;
     updated_y = object->tile_y;
     if (status_flags & ACTOR_PLAYER_SIDE) {
-        cycle_map_cell_flags(x, updated_y, TILE_PLAYER_SIDE_COUNT_MASK);
+        set_tile_flags_or_count_occupant(x, updated_y, TILE_PLAYER_SIDE_COUNT_MASK);
     } else {
-        cycle_map_cell_flags(x, updated_y, TILE_OTHER_SIDE_COUNT_MASK);
+        set_tile_flags_or_count_occupant(x, updated_y, TILE_OTHER_SIDE_COUNT_MASK);
     }
 }

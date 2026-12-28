@@ -9,8 +9,6 @@
 #include "engine/node.h"
 
 
-   /* (void *)temp in create_timed_paired_particle_emitter */
-
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/screen/menu.h"
 #include "dungeon/data.h"
@@ -42,7 +40,7 @@ void create_timed_paired_particle_emitter(ObjectPosition *origin, s32 effect_par
     draw_textured_ellipse(&dungeon_ellipse_parameters, &effect_init, 1, 0);
 
     state = NODE_BODY(object);
-    state->count = 0x40;
+    state->ticks_left = 0x40;
     object->update_callback = tick_paired_particle_emitter;
     components = object->position;
     component_x = origin->x.w.i;
@@ -54,8 +52,8 @@ void create_timed_paired_particle_emitter(ObjectPosition *origin, s32 effect_par
     component_z = origin->z.w.i;
     components->z.w.i = component_z;
     state->source_z = component_z;
-    state->data = origin;
-    state->meta = actor;
+    state->origin = origin;
+    state->source_actor = actor;
     play_sound_if_enabled(0x702);
     (&g_dungeon_status)->activity_counts.parts.pending_action_count++;
 }

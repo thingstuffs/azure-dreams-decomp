@@ -9,7 +9,7 @@
 
 
 /* Selects the object's next callback based on whether its indexed entry is active. */
-void select_slot_menu_callback(CardSaveOperationBody *object_state)
+void card_dev_select_copy_source(CardSaveOperationBody *object_state)
 {
     void (*next_callback)(CardSaveOperationBody *menu);
     ObjectNodeHeader *object_base;
@@ -23,7 +23,7 @@ void select_slot_menu_callback(CardSaveOperationBody *object_state)
         next_callback = card_dev_update_menu_input;
         object_state->saved_entry_index = entry_index;
     } else {
-        object_state->completion_callback = handle_object_menu_input;
+        object_state->completion_callback = card_dev_handle_load_and_manage_input;
         card_dev_show_no_saved_game_notice(object_base);
         next_callback = card_dev_poll_save_result_and_resume_menu_input;
     }

@@ -11,10 +11,7 @@
 #include "shared/direction.h"
 
 
-/*
- * Clears velocity, selects walk_direction_frames, installs step_x_toward_fixed_target and
- * sets facing to 0x400.
- */
+/* Stops the player, selects the walking frames, faces a quarter turn and sets step_x_toward_fixed_target. */
 s32 init_record_target_approach(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 result;
 

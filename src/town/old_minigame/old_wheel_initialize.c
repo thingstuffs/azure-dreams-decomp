@@ -9,7 +9,8 @@
 #include "town/devkit/old_minigame_imports.h"
 
 
-/* Starts the older casino wheel: loads its pictures, creates the wheel, its controller and the choice panels. */
+/* Starts the older casino wheel: creates its controller, the wheel and three choice panels, and backs up a strip of
+ * video memory. */
 void old_wheel_initialize(void)
 {
     BettingGame *game = 0;
@@ -35,20 +36,20 @@ void old_wheel_initialize(void)
     if (object != 0) {
         void *setup_target;
         ObjectPosition *saved_state;
-        CollectionCenterControlBody *center;
+        BettingWheel *center;
         void *setup_table;
         s32 color;
 
         register_node_8003BC18(object, draw_linked_lit_meshes_8003D588);
         color = COLOR_NEUTRAL;
         center = NODE_BODY(object);
-        setup_target = center->motion_work;
-        saved_state = &center->saved_position;
-        setup_table = collection_center_collision_bounds;
+        setup_target = &center->scene;
+        saved_state = &center->target;
+        setup_table = old_wheel_center_bounds;
         object_state = object->position;
         render_part = (LitMeshSprite *)object->sprite;
         object->update_callback = old_wheel_update_spin;
-        center->work = game;
+        center->game = game;
         render_part->scale[0] = ONE;
         render_part->scale[1] = ONE;
         render_part->scale[2] = ONE;
@@ -83,7 +84,7 @@ void old_wheel_initialize(void)
             void *setup_table;
 
             panel = NODE_BODY(object);
-            setup_target = panel->motion_work;
+            setup_target = &panel->scene;
             register_node_8003BC18(object, draw_linked_lit_meshes_8003D588);
             object_state = object->position;
             render_part = (LitMeshSprite *)object->sprite;
@@ -104,7 +105,7 @@ void old_wheel_initialize(void)
             render_part->scale[1] = unit_scale;
             render_part->scale[2] = unit_scale;
             render_part->color.word = COLOR_NEUTRAL;
-            render_part->mesh_index = item_panel_state_sprite_sources[panel->index + 6];
+            render_part->mesh_index = old_wheel_panel_mesh_indices[panel->index + 6];
             object_state->x.v = (child_index << 23) + 0x04600000;
             object_state->y.v = WORLD_UNITS(0x360);
             object_state->z.v = 0;
@@ -118,6 +119,6 @@ void old_wheel_initialize(void)
     upload_rect.y = 0x1C1;
     upload_rect.w = 0x30;
     upload_rect.h = 1;
-    StoreImage_8006E8B8(&upload_rect, collection_center_image_data);
+    StoreImage_8006E8B8(&upload_rect, old_wheel_palette_row_backup);
     func_8006E590(0);
 }

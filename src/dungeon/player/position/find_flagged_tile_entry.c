@@ -5,7 +5,8 @@
 
 
 
-/* Store the looked-up dungeon entry index if flag 0x80 is set, or report failure. */
+/* Note in trap_index the hidden trap at the player's tile and return 0; if there is none, return 1 and leave
+ * trap_index negative. */
 s16 find_flagged_tile_entry(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 entry_index;
     s32 failed;
@@ -13,7 +14,7 @@ s16 find_flagged_tile_entry(PlayerRecord *player, ObjectPosition *unused_positio
     entry_index = find_entry_at_tile_coordinates(
         sprite->tile_x,
         sprite->tile_y,
-        actor->ground_height);
+        actor->creature.ground_height);
     player->trap_index = entry_index;
 
     if (entry_index < 0) {

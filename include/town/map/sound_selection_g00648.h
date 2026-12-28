@@ -25,6 +25,5 @@ extern s16 town_sound_selection[];
 extern s16 town_sound_command[];
 extern s16 town_stream_index[];
 extern s16 town_sequence_command[];
-/* Functions defined in this file. */
 
 #endif

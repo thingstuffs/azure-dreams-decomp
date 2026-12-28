@@ -5,32 +5,32 @@
 #include "shared/item_ids.h"
 #include "town/shop_callbacks_api.h"
 
-/* Resets object state and passes the selected result to set_shop_target_to_entry. */
-void retarget_entity_to_nearest_entry(TownObjectRecord *object, struct MovingCollider *status, ObjectPosition *position, s32 unused_finish_ctx) {
+/* Resets object state and passes the selected result to set_hut_slot_target. */
+void start_item_move_into_hut_slot(TownObjectRecord *object, struct MovingCollider *status, ObjectPosition *position, s32 unused_finish_ctx) {
     s32 result;
     status->head.active = 0;
     position->velocity_x.v = 0;
     position->velocity_y.v = 0;
     position->velocity_z.v = 0;
-    object->state_callback = move_item_to_shop_target_and_store;
+    object->state_callback = move_item_into_hut_slot;
     object->timer = 0xA;
     if (object->item.kind == ITEM_KIND_FAMILIAR) {
         result = shop_kind_19_target_entry;
     } else {
-        result = find_nearest_unflagged_record_result(find_target_index_in_list(), position);
+        result = find_nearest_empty_monster_spot(get_monster_hut_size_index(), position);
     }
-    set_shop_target_to_entry(result);
+    set_hut_slot_target(result);
 }
 
 /*
  * Runs both context updates and resolves collider overlap, then decrements the 16-bit countdown
  * and resets object state when the signed result is zero or negative.
  */
-void update_entity_until_countdown_ends(TownObjectRecord *object, struct MovingCollider *update_ctx, ObjectPosition *position, s32 finish_ctx) {
+void collide_until_timeout_then_retarget(TownObjectRecord *object, struct MovingCollider *update_ctx, ObjectPosition *position, s32 finish_ctx) {
     apply_bound_adjustments(update_ctx, position);
     resolve_collider_overlaps(update_ctx, position);
     object->timer--;
     if (object->timer <= 0) {
-        retarget_entity_to_nearest_entry(object, update_ctx, position, finish_ctx);
+        start_item_move_into_hut_slot(object, update_ctx, position, finish_ctx);
     }
 }

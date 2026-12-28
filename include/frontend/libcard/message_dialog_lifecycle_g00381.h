@@ -9,8 +9,8 @@
 #include "frontend/libcard/message_dialog.h"
 
 #include "engine/node/registration.h"
-extern void *bzero(void *ptr, s32 size);
 #include "engine/menu/backdrop_node_data.h"
+#include "sdk/memory.h"
 extern u8 card_boot_message_dialog_node[];
 
 

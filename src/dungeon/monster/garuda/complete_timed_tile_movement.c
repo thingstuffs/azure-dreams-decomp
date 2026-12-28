@@ -52,10 +52,10 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
             break;
         }
         sprite->frameTable = garuda_tile_move_start_frames;
-        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
         select_sprite_entry(sprite, garuda_tile_move_start_frames[facing_index & DIRECTION_MASK], 0);
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        entity->flags1C &= ~ACTOR_GROUNDED;
+        entity->creature.state_flags &= ~ACTOR_GROUNDED;
         body->tail.scratch.garuda.move_ticks = HOP_FRAMES;
         body->action_work.height = 0;
         body->action_phase++;
@@ -66,10 +66,10 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
             break;
         }
         sprite->frameTable = garuda_tile_move_raised_frames;
-        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
         select_sprite_entry(sprite, garuda_tile_move_raised_frames[facing_index & DIRECTION_MASK], 0);
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        entity->flags1C &= ~ACTOR_GROUNDED;
+        entity->creature.state_flags &= ~ACTOR_GROUNDED;
         body->tail.scratch.garuda.move_ticks = HOP_FRAMES;
         body->action_work.height = 0;
         body->height_offset.value -= 0x400000;
@@ -104,23 +104,23 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
 
             body->height_offset.value = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            entity->flags1C |= ACTOR_GROUNDED;
-            sprite->frameTable = garuda_frame_set_4;
-            facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
-            select_sprite_entry(sprite, garuda_frame_set_4[facing_index & DIRECTION_MASK], 0);
+            entity->creature.state_flags |= ACTOR_GROUNDED;
+            sprite->frameTable = garuda_tile_move_landing_frames;
+            facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            select_sprite_entry(sprite, garuda_tile_move_landing_frames[facing_index & DIRECTION_MASK], 0);
             body->action_phase++;
         }
                         /* fall through */
     case GARUDA_TILE_FLIGHT_LAND:
-        if (!(entity->flags1C & ACTOR_GROUNDED)) {
+        if (!(entity->creature.state_flags & ACTOR_GROUNDED)) {
             break;
         }
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        sprite->frameTable = garuda_frame_set_4;
-        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
-        select_sprite_entry(sprite, garuda_frame_set_4[facing_index & DIRECTION_MASK], 0);
+        sprite->frameTable = garuda_tile_move_landing_frames;
+        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, garuda_tile_move_landing_frames[facing_index & DIRECTION_MASK], 0);
         body->action_phase++;
 
         break;
@@ -143,18 +143,18 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
         global_base->activity_counts.parts.pending_movement_count--;
     }
 
-    entity_flags = entity->flags1C;
+    entity_flags = entity->creature.state_flags;
     if (entity_flags & ACTOR_PLAYER_SIDE) {
-        if (entity->action_flags & ACTOR_ACTION_PENDING) {
-            entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        if (entity->creature.action_flags & ACTOR_ACTION_PENDING) {
+            entity->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
     } else if (!(entity_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
         if (entity_flags & ACTOR_PLAYER_AWARE) {
-            entity->facing = get_rounded_facing_and_rounding_flag(
+            entity->creature.facing = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y, direction_work);
         }
     }
-    body->action_callback.handler = update_creature_animation_action;
+    body->action_callback.handler = dispatch_garuda_actions;
     on_actor_status_updated(entity);
 }

@@ -12,7 +12,7 @@
 
 /* Installs the object sets of scene 42, raises the best takoyaki score to at least 40 and resets the scene's event
  * counter and flags. */
-void init_town_event_counter(void)
+void init_sbs42_scene_and_tako_score_floor(void)
 {
     s32 best_score;
     GameState *town = town_scene_root->town_state;

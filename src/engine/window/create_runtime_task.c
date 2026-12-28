@@ -10,7 +10,8 @@
 #include "sdk/libc.h"
 #include "slus/window_node_list_data.h"
 
-/* Create the runtime task and initialize its shared state and blocks. */
+/* Sets up the message window task: clears object slots and script variables, sets the text speed and leaves the
+ * window inactive. */
 void initialize_message_window_runtime_task(void)
 {
     ObjectNodeHeader *task;
@@ -37,7 +38,7 @@ void initialize_message_window_runtime_task(void)
     do {
         controller = &runtime_script_state;
     } while (0);
-    state_data = message_window_state_data;
+    state_data = message_window_default_script;
     controller->default_script = state_data;
     controller->script_start = 0;
     linked_controller = links->controller;
@@ -45,5 +46,5 @@ void initialize_message_window_runtime_task(void)
     init_message_window(links->controller, 3);
     links->window->skip_disabled = 0;
     links->window->active = 0;
-    links->window->field86 = links->window->active;
+    links->window->previous_active = links->window->active;
 }

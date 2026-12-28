@@ -12,7 +12,7 @@ struct SpriteFrameState;
 struct KeimaState;
 
 /* create_paletted_position_object.c */
-void create_paletted_position_object(s32 signed_position, s32 palette_index, struct KeimaState *settings, s32 field_28_value);
+void create_keima_result_sprite(s32 signed_position, s32 palette_index, struct KeimaState *settings, s32 field_28_value);
 
 /* The creator stores its argument at +4. The installed update is a no-op. */
 typedef struct TownUserDataBody {
@@ -21,28 +21,27 @@ typedef struct TownUserDataBody {
 } TownUserDataBody;
 
 /* create_user_data_object.c */
-void create_user_data_object(s32 user_data);
+void create_fixed_translucent_sprite(s32 user_data);
 
 /* flag_test_conditions.c */
-struct SceneObjectSet;
-s32 apply_flag_test_entry(struct SceneObjectSet *set, s32 choice_index);
+struct FlagPairObjectSet;
+s32 set_choice_flag_if_flag_test_passes(struct FlagPairObjectSet *set, s32 choice_index);
 s32 check_all_flags_set(s16 *flag_ids);
 
 /* flag_test_pair_actions.c */
 struct ScenePositionEntry;
-struct SceneObjectSet;
-void *process_flag_test_record(struct ScenePositionEntry *records, s16 *condition_ids, struct SceneObjectSet *set, s32 record_selector);
+void *copy_flag_pair_and_get_record_result(struct ScenePositionEntry *records, s16 *condition_ids, struct FlagPairObjectSet *set, s32 record_selector);
 void clear_listed_flag_pairs(const FlagTestTargetPair16 *pairs, s32 pair_count);
 
 /* person_idle_dispatch.c */
-void advance_object_animation_when_idle(TownObjectRecord *object, struct SpriteFrameState *sprite, s32 unused_a, s32 unused_b);
-void clear_object_status_and_dispatch_target(TownObjectRecord *object, struct SpriteFrameState *sprite, void *source, s16 frame_index);
+void advance_sprite_unless_held(TownObjectRecord *object, struct SpriteFrameState *sprite, s32 unused_a, s32 unused_b);
+void clear_animation_hold_and_select_sprite_frame(TownObjectRecord *object, struct SpriteFrameState *sprite, void *source, s16 frame_index);
 
 /* person_timers.c */
 void run_setup_on_timer_expiry(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void install_handler_on_timer_expiry(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
-/* randomize_race_track_payout_factors.c */
+/* randomize_keima_payout_factors.c */
 s32 randomize_race_track_payout_factors(void);
 
 /* play_overlay_height_sound.c */
@@ -59,7 +58,7 @@ void sell_flagged_entries(struct DungeonItemEntry *entries);
 
 void D_80023FA8(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
-/* Linked copy of create_paletted_position_object. */
+/* Linked copy of create_keima_result_sprite. */
 void func_80023E6C(s32, s32, struct KeimaState *, s32);
 
 #endif

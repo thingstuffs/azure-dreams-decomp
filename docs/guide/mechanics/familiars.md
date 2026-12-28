@@ -6,11 +6,14 @@
 
 Verified by reading
 [`init_random_floor_item_parameters`, `populate_floor_item_records`](../../../src/dungeon/level/spawn.c)
-and [`advance_item_interaction_and_save_creature`](../../../src/dungeon/effect/advance_item_interaction_and_save_creature.c).
+and [`update_player_egg_hatching`](../../../src/dungeon/effect/advance_item_interaction_and_save_creature.c).
 Eggs are kind `0x12`; carried familiar entries are kind `0x13`.
 Ordinary newly parameterized floor eggs start with byte[2] in 60..99,
 computed as `(random16 % 40) + 60`. A pending egg override samples one of
 32 entries in `floor_species_pool`; repeated species entries therefore matter.
+The routine then adds 1 to an ID from 2 up when the egg record has flag `0x10`
+and the familiar record has flag `0x80`. No ID in the disc's
+tables of floors 1 to 39 meets this.
 The ordinary item selector is described in [Items](items.md#floor-rarity).
 
 Each accepted heating input subtracts `(random() & 3) + 1` from the egg's
@@ -34,7 +37,7 @@ level, are what this callback establishes.
 
 Egg feeding is a separate action:
 [`feed_egg_to_monster`](../../../src/dungeon/item/feed_egg_to_monster.c)
-selects the species preference from bits 2..3 of `entity_action_selectors`
+selects the species preference from bits 2..3 of `species_feed_gains`
 and calls the MP feeding helper. It does not hatch an egg inside the target.
 
 ## Deployment and storage
@@ -56,10 +59,35 @@ significant. Known recall, frog reversion, lifting, egg reversion and release
 exceptions are collected under
 [B015 and related entries](../../BUGS.md#lifted-familiar-clears-the-player-tile).
 
+## Kewne's last choice
+
+After the battle on floor 40 Kewne admits something, and Koh answers. There are
+two answers. Both set `F_veld_kill`; the unforgiving one also sets
+`F_qyun_misuteta`. Both were watched up to the end of the credits in a PC build made
+from this source, not on a console or in an emulator:
+
+| | Koh forgives | Koh does not |
+| --- | --- | --- |
+| On the floor | Kewne comes along | Kewne says good-bye and fades away |
+| In the monster hut | Kewne is there | Kewne is gone |
+| In the credits | Kewne flies ahead of the running Koh | Koh runs alone |
+
+The ending at home looked the same both times.
+
+Taking Kewne along does not get round the choice. When the scene on floor 40 begins,
+before any answer, its script calls
+[a routine](../../../src/dungeon/effect/sprite/apply_special_item_slot_action.c) that
+goes through the 20 carried items and sends a Kewne it finds back to the hut, also a
+Kewne that walks beside Koh. The unforgiving answer calls
+[another](../../../src/dungeon/effect/sprite/clear_matching_special_item_markers.c),
+which goes through the 64 places of the hut and deletes every Kewne. This was watched
+too: Kewne had walked beside Koh in the tower, was gone from the floor and from the
+bag when the scene began, and after the unforgiving answer was gone from the hut.
+
 ## Choosing the fusion body and element
 
 Verified by reading
-[`select_object_by_flags_and_keys`](../../../src/dungeon/actor/object/select_object_by_flags_and_keys.c)
+[`choose_fusion_form_and_element`](../../../src/dungeon/actor/object/select_object_by_flags_and_keys.c)
 and [`merge_creature_abilities_and_state`](../../../src/dungeon/actor/state/merge_creature_abilities_and_state.c).
 Fusion chooses one existing participant as the result body, optionally copying
 it into a supplied destination for a preview. It does not generally average
@@ -78,7 +106,7 @@ The selection rules, in source order, use the talent/state word at +0x54:
 The body choice and element choice are separate. For ordinary single-element
 masks, equal elements stay equal; fire + water becomes water, water + wind
 becomes wind, and wind + fire becomes fire. The exact multi-bit case follows
-the ordered bit tests in `select_object_by_flags_and_keys`; the simple cycle
+the ordered bit tests in `choose_fusion_form_and_element`; the simple cycle
 should not be extended to arbitrary combined masks.
 
 [`fix_monster_fusion_appearance`](../../../src/dungeon/item/fix_monster_fusion_appearance.c)
@@ -91,17 +119,17 @@ unverified native flag to every species.
 ## Inheriting spells and talents
 
 Verified by reading `merge_creature_abilities_and_state`,
-[`find_matching_initial_stat_slot`](../../../src/dungeon/actor/find_matching_initial_stat_slot.c)
+[`find_actor_slot_by_initial_ability_group`](../../../src/dungeon/actor/find_matching_initial_stat_slot.c)
 and [`apply_entity_effects`](../../../src/engine/entity/apply_entity_effects.c).
 Spell IDs are grouped by `(id - 1) / 3`. Fusion first considers the survivor's
 initial-stat spell group, then the donor's, matching by group and keeping the
 higher stored level when both have that group. It then alternates survivor
-and donor slots in slot order, skipping groups already visited, until the
-limit is reached. The ordinary limit is two abilities; an occupied third
+and donor slots in slot order, skipping slots already used on either side,
+until the limit is reached. The ordinary limit is two abilities; an occupied third
 ability slot on either participant raises it to three.
 
-In the later fill pass, ID `0x2e` is cleared. If no ability was selected, a
-species-indexed default is installed at level 1. Chosen spell IDs are converted
+In the later fill pass, ID `0x2e` is cleared, but its slot still counts. Only
+if nothing at all was selected is a species-indexed default installed at level 1. Chosen spell IDs are converted
 within their groups to the result's element where their definition does not
 match it. Effective spell levels are then recomputed by `apply_entity_effects`.
 This is a prioritized merge, not random selection from all parental spells.
@@ -140,12 +168,12 @@ that live removal. Frogged donor cleanup can leak its native resource slot:
 ## Evolution after leveling
 
 Verified by reading
-[`process_selected_actor_record`](../../../src/dungeon/actor/process_selected_actor_record.c),
+[`apply_pending_actor_level_up`](../../../src/dungeon/actor/process_selected_actor_record.c),
 [`Kid's level-up caller`](../../../src/dungeon/monster/kid/update_kid_behavior.c),
 [`advance_actor_replacement_sequence`](../../../src/dungeon/monster/kid/advance_actor_replacement_sequence.c)
-and [`advance_staged_entity_load`](../../../src/dungeon/actor/entity_spawn_load.c).
-After a level gain, the processor reports evolution eligibility when all these
-tests pass:
+and [`load_and_replace_actor`](../../../src/dungeon/actor/entity_spawn_load.c).
+After a level gain, the processor reports evolution eligibility when no further
+level is ready and all these tests pass:
 
 - The actor belongs to the party and lacks appearance-fix bit `0x800000`.
 - Its species record has flag `0x80`, its species ID is at least 2, and its

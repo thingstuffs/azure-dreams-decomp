@@ -26,7 +26,7 @@ void update_player_spun_object(TownObjectRecord *object, ObjectPosition *origin,
     s32 angle_step;
     s32 t;
 
-    if (classify_object_against_bounds(object, origin) != 0) {
+    if (classify_object_by_spawn_flags_and_window(object, origin) != 0) {
         spawn_entry = object->spawn_entry;
         if (spawn_entry != 0) {
             spawn_entry->active = 0;

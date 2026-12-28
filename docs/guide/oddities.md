@@ -3,9 +3,10 @@
 [Guide index](README.md) · [Save data](save-data.md) · [Unused content](unused-content.md) · [Known bugs](../BUGS.md)
 
 Surprising but true facts about how Azure Dreams works and how it was built.
-Every entry links to the code. "In play" says what the code means for a player.
-These facts were **read in the code, not tested in the game**, and "inferred"
-marks a conclusion. Bugs with a number, such as B011, are explained in
+Every entry has a link, most of them to the code. "In play" says what the code means for a player.
+Most of these facts were **read in the code, not tested in the game**. Where an
+entry says that something was watched, that was in a PC build made from this
+source, not on a console or in an emulator. "Inferred" marks a conclusion. Bugs with a number, such as B011, are explained in
 [Known bugs](../BUGS.md) and are not repeated here. Oddities of the script
 language are in the [script guide](script.md#9-original-game-quirks).
 
@@ -14,7 +15,7 @@ language are in the [script guide](script.md#9-original-game-quirks).
 Whether the printed manual explains some of these was not checked.
 
 **1. After the ending, a second controller changes the speed.** In the tower,
-when the flag `F_end_ending` is set, L1 or R1 on controller 2 selects 60 updates
+when the flag `F_end_ending` is set and the camera can be moved, L1 or R1 on controller 2 selects 60 updates
 per second and L2 or R2 goes back to the normal 30.
 In play: the tower should move more smoothly, and things that count updates
 instead of time may run faster (inferred).
@@ -26,8 +27,8 @@ adjust the picture (inferred).
 [Source](../../src/dungeon/level/townmap.c)
 
 **3. A building selector for developers.** A routine reads the direction buttons
-of controller 2, goes through the 67 building records, and enters the chosen
-one with Triangle + Cross. It looks like a test tool (inferred). What
+of controller 2, counts through 67 numbers, and enters the place with the chosen
+number with Triangle + Cross. It looks like a test tool (inferred). What
 starts it is not known: no C code does.
 [Source](../../src/town/map/map_cursor_input_g00641.c),
 [its start](../../src/town/map/object/create_map_cursor_input_object.c)
@@ -43,8 +44,10 @@ screen display. All three choices are saved.
 [Source](../../src/dungeon/player/update_sound_settings_from_pad.c),
 [display style](../../src/dungeon/menu/callback_position_updates_g00373.c)
 
-**6. Reset without the reset button.** Hold Select and Start together for
-about one second. The game stops the sound and returns to the start.
+**6. Reset without the reset button.** Hold Select first, then Start too, for
+about one second, or about two on the settings screen. If
+Start was down first, let go of Start and press it again. While a memory card
+screen is open the game does not listen. The game stops the sound and returns to the start.
 [Source](../../src/engine/camera/update_reset_button_hold.c)
 
 **7. The window shade has no row in the options menu.** There, hold L2 + R1 and
@@ -66,18 +69,22 @@ not kept.
 [Writer](../../src/frontend/card/save_file_updates_g00378.c),
 [deletion](../../src/frontend/libcard/card_boot_erase_temporary_file.c)
 
-**10. A floor is saved as a random seed.** The game does not store the map. It
-builds the floor again from the saved seed.
+**10. A tower save holds no floor.** You can only save at the elevator, after the
+ride, when the next floor does not exist yet. Loading builds it from the seed of
+the floor below, so the same save always gives the same next floor. If you do
+not save, that floor depends on the moment. (Watched in a PC build made
+from this source, not on a console, and only in the first tower.)
 [Source](../../src/dungeon/level/generate.c)
 
-**11. The save holds a recording of the player's actions.** Each action on the
-current floor is written as two bytes; equal actions in a row share one entry. Recording
+**11. The save holds a recording of the player's actions.** Most actions on the
+current floor take one entry of two bytes. Equal steps, waits, blows and lifts in a
+row share one entry, up to 127; using an item takes two. Recording
 stops after about 3,840 entries.
 [Source](../../src/dungeon/item/append_packed_action_record.c)
 
 **12. The demos are save states with such a recording.** When the title screen
 waits, it starts four different tower demos between other scenes. Each demo is
-a complete `GameState` image of 24,576 bytes that is read over the real one;
+an image of 24,576 bytes that is read over the real game state;
 then the recorded actions are played. In play: the demo is the real game that
 plays itself.
 [Loading](../../src/dungeon/level/setup.c),
@@ -90,7 +97,8 @@ makes every later game faster, also when you play badly.
 
 **14. Records start above zero.** The game raises low records to a minimum: mole
 game 20, tako 40, snowball 30, gym 20. The race starts at 20 seconds. You must
-beat these to get a "new record".
+beat these to get a "new record"; in the gym an equal
+number already gets the sound of a record, and in the snowball game a full 64 always counts as one.
 [Mole](../../src/town/scene/monster_bash/init_sbs09_scene.c),
 [tako](../../src/town/scene/monster_bash/init_town_event_counter.c),
 [snowball](../../src/town/scene/bowling/invoke_callback_and_set_shared_pointer_second.c),
@@ -136,14 +144,16 @@ header, the game's own list leaves out these talents: protection from a Zu's bar
 from a Picket that steals, and two that decide which body a fusion keeps.
 [Source](../../include/shared/actor_property_flags.h)
 
-**20. A talent without an owner.** One more talent bit doubles the experience for
-defeating a monster. The header
+**20. A talent without an owner.** One more talent bit doubles the experience that
+Koh's party gets for defeating its holder. A monster that defeats the holder gets
+the plain amount. The header
 states that no named species has it.
 [Source](../../include/shared/actor_property_flags.h),
 [use](../../src/dungeon/player/object/can_entity_gain_level.c)
 
-**21. Tyrant forgets its friends.** After its two hops, Tyrant attacks anyone near
-it for 8 to 15 turns, its own side too.
+**21. Tyrant forgets its friends.** After its two hops, Tyrant attacks anyone in front of
+it for 8 to 15 turns, its own side too. It ends early when its MP runs out.
+Off the screen Tyrant leaves the hops out.
 [Source](../../src/dungeon/monster/tyrant/update_tyrant_go_wild.c)
 
 **22. A talk about money that probably never happens.** The home dialogue
@@ -161,10 +171,10 @@ tutorial.
 whatever the save says. Tables use them for "never" and "always".
 [Source](../../src/engine/object/test_resident_bitmap_bit.c)
 
-**25. A floor can have up to four elevators.** It is chance and nothing else.
+**25. A floor can have up to four elevators.** On a floor that the game draws itself it is chance and nothing else.
 After each elevator the game draws a number from 0 to 63, and a 0 places
-another one. Four is the limit. The code tests nothing else: not the floor, your
-familiars or your items. Measured by running the game's own floor builder for
+another one. Four is the limit. Floor 40 of the first tower gets none. The code
+tests nothing else: not your familiars and not what you carry. Measured by running the game's own floor builder for
 16,777,216 seeds, on floor 10 of the normal tower:
 
 | Elevators on a floor | Chance |
@@ -185,7 +195,23 @@ The rule holds for floors that the game generates, normally floors 3 to 39 and t
 second tower. Prepared floors bring their elevators from the disc.
 [Source](../../src/dungeon/level/generate.c)
 
-**26. One giant room is a special case, and also a fallback.** Two different
+**26. The Wind Crystal that comes back.** After the ending, floor 40 does not run
+out of Wind Crystals. At each step of the game one routine looks for one in your
+bag, on the floor and in Koh's hands. If there is none, a count of 64 steps
+begins, about two seconds, and at its end a Wind Crystal falls on a free tile,
+as long as the floor has room for one more thing.
+Two gaps make it generous. The count does not stop when a crystal turns up in
+the meantime, and a crystal in the air is in none of the three places. So it is
+enough to throw your only one: it lands, and a new one comes as well. When you
+arrive with none, two fall, because the second count begins while the first
+crystal is still in the air. While another one lies on the floor or is in the
+bag, a throw brings nothing. That it is floor 40 is read from the tables on the
+disc; the rest was watched in a PC build made from this source.
+[Count](../../src/dungeon/actor/animation/animate_and_schedule_dungeon_spawn.c),
+[throw](../../src/dungeon/player/object/update_throw_carried_object.c),
+[known bug](../BUGS.md#b032-two-wind-crystals-replace-one-on-floor-40)
+
+**27. One giant room is a special case, and also a fallback.** Two different
 things in the floor generator lead to it:
 
 * A draw made for this purpose. By the code its chance is exactly 1 in 256 for
@@ -203,8 +229,8 @@ a floor also has its own numbers of items and traps.
 
 The Flat scroll (kind 5, type 6) does not make a giant room. It levels a
 generated floor and turns walls into floor that one can walk on, but only the
-rim, one tile wide, round rooms and corridors. The empty space between them
-stays closed.
+rim, one tile wide, round the rooms; holes are filled as well. The empty space
+beside the corridors and between the rooms stays closed.
 [Source](../../src/dungeon/item/flatten_floor_terrain.c)
 
 ## Odd code in the original
@@ -212,7 +238,7 @@ stays closed.
 The entries below are mistakes or left-overs. The C keeps them, because it must
 give the same program.
 
-**27. "Or" written for "and".** Several effect routines test a mark with `|` in
+**28. "Or" written for "and".** Several effect routines test a mark with `|` in
 place of `&`. The result is always true, or in two files always false, so the
 mark is never really tested. In play: some effects always use the direction of
 Koh, even when they were meant to use their own.
@@ -221,89 +247,113 @@ Koh, even when they were meant to use their own.
 [particles](../../src/dungeon/effect/particle/create_randomly_rotated_sprite_object.c),
 [Cyclone](../../src/dungeon/monster/cyclone/advance_source_adjusted_motion_action.c)
 
-**28. X used for Y.** When a certain directional spell has no target, its end
-point is calculated from the X position for both axes. In play: the end point
-can be wrong when the caster's X and Y differ.
+**29. X used for Y.** When the spell `SPELL_SLED` has no target, its end point
+is calculated from the X position for both axes. In play: nothing. Without a
+target the wrong value goes only into a height that is not used again. The trail
+of sparks and its length come from the right tile.
 [Source](../../src/dungeon/effect/update_directional_spell_sprites.c)
 
-**29. A step back that is too long.** When some flying effects hit a wall, the
-code takes back more than the last move. The effect ends one small step from
-where it was.
+**30. A step back of the wrong length.** When some flying effects hit a wall, the
+code takes back the next step and not the last one. In most of them, as in the
+first two sources, nothing changes the sideways speed between the step and its taking back, so both
+steps are equal and nobody sees it. At least two monsters have puffs that do slow
+down, and there the step back is too short. The puff ends a little nearer the wall
+than where it stood: Baloon's by less than one unit, Blume's by less than six. A tile
+has 64.
 [Source](../../src/dungeon/effect/particle/propagate_target_flags_effect.c),
-[second place](../../src/dungeon/effect/sprite/route.c)
+[second place](../../src/dungeon/effect/sprite/route.c),
+[Baloon](../../src/dungeon/monster/baloon/update_effect_collision_and_lifetime.c),
+[Blume](../../src/dungeon/monster/blume/update_growing_colliding_effect.c)
 
-**30. A missing "else" removes an idle movement.** Some townspeople choose one of
+**31. A missing "else" removes an idle movement.** Some townspeople choose one of
 several idle actions at random. A choice for one action is replaced at once by
 the next test, so that action is never started there. In a second routine the
 random number is 0 to 3 but the code has a case for 4.
 [First](../../src/town/map/update_random_idle_wander.c),
 [second](../../src/town/map/paired_actor_motion_g00645.c)
 
-**31. Kewne's lost sound.** The code has a CD sound for a spell of two casters. It
+**32. Kewne's lost sound.** The code has a CD sound for a spell of two casters. It
 is played only if a mark is **not** set, but the mark is set a few lines
 earlier. In play: the sound is never heard.
 [Source](../../src/dungeon/monster/kewne/advance_item_action_and_cleanup.c)
 
-**32. The width that stays the same.** The movie player multiplies a width by
+**33. The width that stays the same.** The movie player multiplies a width by
 `3 / 2`. In whole numbers that is 1, so nothing changes.
 [Source](../../src/ovmovie/game_movie_playback_g01063.c)
 
-**33. Reading and writing at address 0.** Some routines use an empty pointer. The
-end of the Ghosh fight, for example, clears a bit near address 0. On the
+**34. Reading and writing at address 0.** Some routines use an empty pointer. The
+end of the scene with Selfi and Ghosh, for example, clears a bit near address 0. On the
 console this does no harm, because low memory exists. It matters for a port to
-another system.
-[Ghosh](../../src/dungeon/monster/ghosh/teardown_boss_secondary_state.c),
+another system. The places are listed in
+[Known bugs](../BUGS.md#b058-reads-and-one-write-through-empty-pointers).
+[Selfi and Ghosh](../../src/dungeon/monster/ghosh/teardown_boss_secondary_state.c),
 [item sorting](../../src/engine/menu/category_sort.c)
 
-**34. A mark that nobody reads.** The programs of the monster Kid set and clear a
+**35. A mark that nobody reads.** The programs of the monster Kid set and clear a
 bit that no code tests.
-[Source](../../src/dungeon/monster/kid/allocate_kind_object_with_children.c)
+[Source](../../src/dungeon/monster/kid/create_kid_actor_with_animation.c)
+
+**36. A call number that can be negative.** The script opcode `0x25` keeps the
+number of the routine that it calls in a signed byte. A number from 128 up
+would be read as negative, and the game would take an address from in front of
+its table. No script on the disc does this. Only Japanese drafts that the game never
+loads use the opcode, with numbers from 0 to 7.
+[Source](../../src/engine/script/opcode_37_read_handler_arg.c)
 
 ## How it was built
 
-**35. Three compilers.** Most of the game was built with one version of the
+**37. Three compilers.** Most of the game was built with one version of the
 compiler, parts of the main program with an older one, and the card program and
 town games mostly with a third. The first two are confirmed against Sony's own
 programs; the third is the best candidate.
 [Details](../FIDELITY.md#compiler-and-assembler-evidence)
 
-**36. Many programs in one address.** Memory is small, so town scenes and
+**38. Many programs in one address.** Memory is small, so town scenes and
 monsters are separate programs that replace each other. The same address
 therefore means different things at different times, and many scenes have their
 own copy of the same small routine.
 [An example that exists twice](../../src/town/devkit/load_record_list_by_index.c),
 [loading](engine.md)
 
-**37. Dialogue calls program routines by number.** The story is not in the
+**39. Dialogue calls program routines by number.** The story is not in the
 compiled code alone. Scripts use a table of numbered routines and can also
 contain the address of a routine.
 [Script guide](script.md#5-call-numbers-system-variables-and-flags)
 
-**38. The developers' names are on the disc.** A list of 3,587 script names was
+**40. The developers' names are on the disc.** A list of 3,587 script names was
 left in `TOWN.BIN`. Many are Japanese words in Latin letters. The translations
 are inferred: `mogura` mole, `tako` octopus, `funsui` fountain, `huusya` windmill,
 `otera` temple, `koya` hut, `zukan` picture book, `akichi` free lot.
 [Names](../../include/script_symbols.h)
 
-**39. Error checks for developers stayed in the game.** The code still has checks
+**41. Error checks for developers stayed in the game.** The code still has checks
 that print a source file name and a line number. They show, for example, that a
 scene program came from a file called `main.c`.
 [Example](../../src/town/scene/draft/find_entry_28_index_or_assert_rev_b.c),
 [full list](../evidence/konami_assertion_sites.md)
 
-**40. The same memory under a second address.** The console shows its memory again
+**42. The same memory under a second address.** The console shows its memory again
 at `0xA0000000`. The tower uses this second address of Koh as a secret mark: an
 item routine called with it knows that this is the second call and applies the
 effect.
 [Explanation](../../include/dungeon/item.h),
 [call](../../src/dungeon/player/advance_category_action_callback.c)
 
-**41. The stack moves for one drawing routine.** The routine puts its stack into the
+**43. The stack moves for one drawing routine.** The routine puts its stack into the
 console's small fast memory. The macro comes from a Sony example and was
 changed a little.
 [Macro](../../include/slus/spadstk.h),
 [use](../../src/engine/graphics/draw_tinted_node_sprites_scratch.c)
 
-**42. Almost 16 MB of the disc files are random numbers.** They are filler and
+**44. Almost 16 MB of the disc files are random numbers.** They are filler and
 can be calculated from a short formula.
 [Details](unused-content.md#filler)
+
+**45. Messages of the tower are packed.** A letter in this game takes two bytes. In
+many messages of the tower a mark byte switches to a short form: from there on each byte
+is a number in a table of 53 letters and signs, until a zero byte ends it. Ten letters
+take 12 bytes in place of 20. The table begins with the space, e, a, t, n, s, o and i.
+That is nearly the order of how often they occur in English, so it was probably made by
+counting (inferred).
+[Unpacking](../../src/dungeon/item/message/expand_text_control_codes.c),
+[choice of the table](../../src/dungeon/level/setup.c)

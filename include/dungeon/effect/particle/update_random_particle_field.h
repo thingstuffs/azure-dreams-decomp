@@ -1,5 +1,7 @@
 #ifndef DUNGEON_OVL_1954800_H
 #define DUNGEON_OVL_1954800_H
+struct ObjectPosition;
+struct SpriteFrameState;
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "common.h"
 #include "dungeon/effect/screen.h"
@@ -29,9 +31,7 @@ typedef struct FallingParticleFieldSpellBody {
 } FallingParticleFieldSpellBody;
 
 struct FallingParticleEffectBody;
-s32 draw_gradient_line_chain(struct FallingParticleEffectBody *body);
-
-/* Spawns a timed particle effect, processes its midpoint target, and marks completion. */
+s32 draw_gradient_line_chain(struct FallingParticleEffectBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 
 /* FallingParticleEffectBody.phase */
@@ -48,8 +48,8 @@ typedef struct FallingParticleEffectBody {
     u8 pad_04[0x8];
     SVECTOR tail; /* far end of the streak draw_gradient_line_chain projects */
     u8 pad_14[0x8];
-    UFixed1616 pos_x;
-    UFixed1616 pos_y;
+    Fixed1616 pos_x;
+    Fixed1616 pos_y;
     Fixed1616 pos_z;
     Fixed1616 velocity_x;
     u8 pad_2C[0x4];
@@ -76,7 +76,7 @@ typedef struct FallingParticleImpactBody {
 
 #include "engine/node/allocation.h"
 #include "engine/node/registration.h"
-s32 decrement_flagged_item_parameters(ActorRecord *actor);
+s32 rust_metal_weapon_and_shield(ActorRecord *actor);
 void update_acid_rain_spell(FallingParticleFieldSpellBody *self, ObjectPosition *position);
 void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect);
 #endif

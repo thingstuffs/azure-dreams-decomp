@@ -10,7 +10,7 @@
 DungeonItemEntry *build_shop_goods_entries(DungeonItemEntry *entries) {
     s32 index;
 
-    entries[0] = monster_shop_goods_list_header;
+    entries[0] = furniture_shop_list_header;
     for (index = 1; index < 0x21; index++) {
         entries[index].kind = ITEM_KIND_FURNITURE;
         entries[index].subtype = index;

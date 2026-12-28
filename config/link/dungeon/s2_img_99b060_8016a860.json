@@ -9,19 +9,27 @@
   "entries": [
     {
       "row": "dungeon/func_8097B0E8",
-      "tu": "src/dungeon/monster/hikewne/update_lifetime_output_components.c",
-      "home": "dungeon/func_8097B0E8",
+      "tu": "src/dungeon/monster/hikewne/apply_countdown_scaled_effect_intensity.c",
+      "home": "dungeon/func_809750E8",
       "foff": "0x99B0E8",
-      "vma": "0x8016a8e8",
-      "size": 136
+      "vma": "0x8016A8E8",
+      "size": 136,
+      "evidence": "placement: every monster is one program linked once for each slot; the words here equal those of the home or are moved by the distance of the slots"
     },
     {
       "row": "dungeon/func_8097B5A8",
-      "tu": "src/dungeon/monster/hikewne/update_entity_behavior_movement_and_height.c",
-      "home": "dungeon/func_8097B5A8",
+      "tu": "src/dungeon/monster/hikewne/update_entity_movement_and_ground.c",
+      "home": "dungeon/func_809755A8",
       "foff": "0x99B5A8",
-      "vma": "0x8016ada8",
-      "size": 1836
+      "vma": "0x8016ADA8",
+      "size": 1836,
+      "bindings": {
+        "0x801714D4": "0x8016B4D4",
+        "0x801740E0": "0x8016E0E0",
+        "0x801740E8": "0x8016E0E8",
+        "0x80174168": "0x8016E168"
+      },
+      "evidence": "placement: every monster is one program linked once for each slot; the words here equal those of the home or are moved by the distance of the slots"
     },
     {
       "row": "dungeon/func_8097DD68",

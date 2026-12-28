@@ -75,12 +75,12 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
     ActorRecord *donor;
 
     ability_limit = 2;
-    result = select_object_by_flags_and_keys(first, second, &merged_element);
+    result = choose_fusion_form_and_element(first, second, &merged_element);
     if (result == 0) {
         return 0;
     }
     if (destination != 0) {
-        copy_entity_record(destination, result);
+        copy_entity_record(destination, &result->creature);
         if (first == result) {
             first = destination;
             result = first;
@@ -97,11 +97,11 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
     clear_abilities = merged;
     clear_result_seen = used[0].seen;
     clear_donor_seen = used[1].seen;
-    clear_shifted = result->flags14 & ~ACTOR_ELEMENT_MASK;
-    result->flags14 = clear_shifted;
+    clear_shifted = result->creature.property_flags & ~ACTOR_ELEMENT_MASK;
+    result->creature.property_flags = clear_shifted;
     element_mask = merged_element;
     clear_shifted |= element_mask;
-    result->flags14 = clear_shifted;
+    result->creature.property_flags = clear_shifted;
     do {
         clear_shifted = ability_count << 0x10;
         next_clear = ability_count - 1;
@@ -114,44 +114,44 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
         clear_result_seen[clear_slot] = 0;
     } while (next_clear >= 0);
     ability_count = 0;
-    result_primary = find_matching_initial_stat_slot(result);
+    result_primary = find_actor_slot_by_initial_ability_group(result);
     if (result_primary >= 0) {
         used[0].seen[result_primary] = 1;
-        element_mask = find_slot_by_item_group(donor, result->abilities[result_primary].id);
+        element_mask = find_ability_slot_by_group(donor, result->creature.abilities[result_primary].id);
         if (element_mask >= 0) {
             used[1].seen[element_mask] = 1;
         }
         if (element_mask >= 0 &&
-            result->abilities[result_primary].stored_level < donor->abilities[element_mask].stored_level) {
-            merged[ability_count].id = donor->abilities[element_mask].id;
-            merged[ability_count].stored_level = donor->abilities[element_mask].stored_level;
+            result->creature.abilities[result_primary].stored_level < donor->creature.abilities[element_mask].stored_level) {
+            merged[ability_count].id = donor->creature.abilities[element_mask].id;
+            merged[ability_count].stored_level = donor->creature.abilities[element_mask].stored_level;
         } else {
-            merged[ability_count].id = result->abilities[result_primary].id;
-            merged[ability_count].stored_level = result->abilities[result_primary].stored_level;
+            merged[ability_count].id = result->creature.abilities[result_primary].id;
+            merged[ability_count].stored_level = result->creature.abilities[result_primary].stored_level;
         }
         ability_count += 1;
     }
-    donor_primary = find_matching_initial_stat_slot(donor);
+    donor_primary = find_actor_slot_by_initial_ability_group(donor);
     if (donor_primary >= 0) {
         if (used[1].seen[donor_primary] == 0) {
-            result_match = find_slot_by_item_group(result, donor->abilities[donor_primary].id);
+            result_match = find_ability_slot_by_group(result, donor->creature.abilities[donor_primary].id);
             if (result_match >= 0) {
                 used[0].seen[result_match] = 1;
             }
             used[1].seen[donor_primary] = 1;
             if (result_match >= 0 &&
-                donor->abilities[donor_primary].stored_level
-                    < result->abilities[result_match].stored_level) {
-                merged[ability_count].id = result->abilities[result_match].id;
-                merged[ability_count].stored_level = result->abilities[result_match].stored_level;
+                donor->creature.abilities[donor_primary].stored_level
+                    < result->creature.abilities[result_match].stored_level) {
+                merged[ability_count].id = result->creature.abilities[result_match].id;
+                merged[ability_count].stored_level = result->creature.abilities[result_match].stored_level;
             } else {
-                merged[ability_count].id = donor->abilities[donor_primary].id;
-                merged[ability_count].stored_level = donor->abilities[donor_primary].stored_level;
+                merged[ability_count].id = donor->creature.abilities[donor_primary].id;
+                merged[ability_count].stored_level = donor->creature.abilities[donor_primary].stored_level;
             }
             ability_count += 1;
         }
     }
-    if (result->abilities[2].id != 0 || donor->abilities[2].id != 0) {
+    if (result->creature.abilities[2].id != 0 || donor->creature.abilities[2].id != 0) {
         ability_limit = 3;
     }
     source_side = 0;
@@ -164,24 +164,24 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
         }
         source = source_side == 0 ? result : donor;
         ability_index = scan_index >> 1;
-        if (source->abilities[ability_index].id != 0
+        if (source->creature.abilities[ability_index].id != 0
             && seen_rows[source_side].seen[ability_index] == 0) {
             other = source_side != 0 ? result : donor;
-            other_match = find_slot_by_item_group(other,
-                (source_side == 0 ? result : donor)->abilities[ability_index].id);
+            other_match = find_ability_slot_by_group(other,
+                (source_side == 0 ? result : donor)->creature.abilities[ability_index].id);
             if (other_match >= 0) {
                 seen = source_side == 0 ? used[1].seen : seen_rows[0].seen;
                 seen[other_match] = 1;
             }
-            if (other_match >= 0 && (source_side == 0 ? result : donor)->abilities[scan_index >> 1].stored_level
-                    < (source_side != 0 ? result : donor)->abilities[other_match].stored_level) {
+            if (other_match >= 0 && (source_side == 0 ? result : donor)->creature.abilities[scan_index >> 1].stored_level
+                    < (source_side != 0 ? result : donor)->creature.abilities[other_match].stored_level) {
                 matched_output = &merge_out[ability_count];
-                matched_output->id = (source_side != 0 ? result : donor)->abilities[other_match].id;
-                matched_output->stored_level = (source_side != 0 ? result : donor)->abilities[other_match].stored_level;
+                matched_output->id = (source_side != 0 ? result : donor)->creature.abilities[other_match].id;
+                matched_output->stored_level = (source_side != 0 ? result : donor)->creature.abilities[other_match].stored_level;
             } else {
                 fallback_output = &merge_out[ability_count];
-                fallback_output->id = (source_side == 0 ? result : donor)->abilities[scan_index >> 1].id;
-                fallback_output->stored_level = (source_side == 0 ? result : donor)->abilities[scan_index >> 1].stored_level;
+                fallback_output->id = (source_side == 0 ? result : donor)->creature.abilities[scan_index >> 1].id;
+                fallback_output->stored_level = (source_side == 0 ? result : donor)->creature.abilities[scan_index >> 1].stored_level;
             }
             merged_entry = &merge_out[ability_count];
             if (merged_entry->id == 0x2E) {
@@ -194,89 +194,89 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
         source_side ^= 1;
     }
     if (ability_count == 0) {
-        merged[0].id = species_default_ability[result->species];
+        merged[0].id = species_default_ability[result->creature.species];
         merged[0].stored_level = 1;
     }
     abilities = merged;
     for (scan_index = 2; scan_index >= 0; scan_index--) {
         if (abilities[scan_index].id != 0) {
-            if (!(spell_definitions[abilities[scan_index].id].element_flags & 7 & result->flags14)) {
-                if (result->flags14 & ACTOR_ELEMENT_FIRE) {
+            if (!(spell_definitions[abilities[scan_index].id].element_flags & 7 & result->creature.property_flags)) {
+                if (result->creature.property_flags & ACTOR_ELEMENT_FIRE) {
                     abilities[scan_index].id = (abilities[scan_index].id - 1) / 3 * 3 + 1;
-                } else if (result->flags14 & ACTOR_ELEMENT_WATER) {
+                } else if (result->creature.property_flags & ACTOR_ELEMENT_WATER) {
                     abilities[scan_index].id = (abilities[scan_index].id - 1) / 3 * 3 + 2;
-                } else if (result->flags14 & ACTOR_ELEMENT_WIND) {
+                } else if (result->creature.property_flags & ACTOR_ELEMENT_WIND) {
                     abilities[scan_index].id = (abilities[scan_index].id - 1) / 3 * 3 + 3;
                 }
             }
         }
-        result->abilities[scan_index].id = abilities[scan_index].id;
-        result->abilities[scan_index].stored_level = abilities[scan_index].stored_level;
+        result->creature.abilities[scan_index].id = abilities[scan_index].id;
+        result->creature.abilities[scan_index].stored_level = abilities[scan_index].stored_level;
     }
     /*
      * BUG: frogged participants still carry their original talents, but both masks use frog species
      * 0x2E, whose native talents are zero. Fusion erases those talents; use the saved original species.
      */
-    donor_traits = monster_native_trait_masks[donor->species] & donor->status_flags;
-    result->status_flags = (result->status_flags & monster_native_trait_masks[result->species]) | donor_traits;
-    apply_entity_effects(result);
+    donor_traits = monster_native_trait_masks[donor->creature.species] & donor->creature.talent_flags;
+    result->creature.talent_flags = (result->creature.talent_flags & monster_native_trait_masks[result->creature.species]) | donor_traits;
+    apply_entity_effects(&result->creature);
     /*
      * BUG: the MP sum is truncated to 16 bits before halving. A sum of 256 MP or more loses 128 MP from
      * the average; the sum should be halved before narrowing.
      */
     /* BYTES: The 8.8 MP value is read and written as one halfword; the two byte members change the code. */
-    *(u16 *)&result->mp_fraction = (u16)(*(u16 *)&result->mp_fraction + *(u16 *)&donor->mp_fraction) >> 1;
-    if (result->max_mp < result->mp) {
-        result->mp = result->max_mp;
+    *(u16 *)&result->creature.mp_fraction = (u16)(*(u16 *)&result->creature.mp_fraction + *(u16 *)&donor->creature.mp_fraction) >> 1;
+    if (result->creature.max_mp < result->creature.mp) {
+        result->creature.mp = result->creature.max_mp;
     }
-    result->mp_fraction = 0xFF;
-    if (result->mp != 0) {
-        result->flags1C &= ~ACTOR_MP_EMPTY;
+    result->creature.mp_fraction = 0xFF;
+    if (result->creature.mp != 0) {
+        result->creature.state_flags &= ~ACTOR_MP_EMPTY;
     }
     if (destination == 0) {
-        update_owner_class_bits(result);
+        set_monster_sprite_clut_by_class(result);
     }
-    if ((result->carried_item.kind != 0) && !(result->carried_item.flags & ITEM_IN_USE)) {
-        *(s32 *)&result->carried_item = 0;
+    if ((result->creature.carried_item.kind != 0) && !(result->creature.carried_item.flags & ITEM_IN_USE)) {
+        CLEAR_ITEM_ENTRY(&result->creature.carried_item);
     }
     owner_action = 0;
-    if (result->town_monster_slot < 0x40U) {
-        owner_action = (donor->town_monster_slot < 0x40U) * 2;
+    if (result->creature.town_monster_slot < TOWN_MONSTER_COUNT) {
+        owner_action = (donor->creature.town_monster_slot < TOWN_MONSTER_COUNT) * 2;
     } else {
-        if (donor->town_monster_slot < 0x40U) {
-            result->town_monster_slot = donor->town_monster_slot;
-            result->taken_from_hut = 1;
+        if (donor->creature.town_monster_slot < TOWN_MONSTER_COUNT) {
+            result->creature.town_monster_slot = donor->creature.town_monster_slot;
+            result->creature.taken_from_hut = 1;
             owner_action = 1;
         }
     }
     if (destination == 0) {
-        mark_owned_linked_actor_actions(donor);
+        mark_linked_manoevas_to_leave(donor);
         /*
          * BUG: A frogged donor has species 0x2E, but its familiar sprite slot is keyed by its saved native
          * species. Releasing 0x2E leaks that slot and can prevent deployment of another species.
          * Found and documented by the Azure Dreams community
          * (adrando.com/guide/bugs.html).
          */
-        decrement_monster_entry_count(donor->species, 3);
-        slot_index = find_linked_object_slot_index(donor);
+        decrement_monster_entry_count(donor->creature.species, MONSTER_SLOT_FAMILIAR);
+        slot_index = find_player_familiar_slot(donor);
         donor_runtime = ((PlayerRecord *)primary_actor_record)->familiar_items[slot_index];
         donor_position = NODE_HEADER(donor)->sprite;
         update_map_cell_flags_with_item_limit(donor_position->tile_x, donor_position->tile_y,
-                                              donor->flags1C & ACTOR_PLAYER_SIDE ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                              donor->creature.state_flags & ACTOR_PLAYER_SIDE ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         unlink_entity_node(donor);
         if (owner_action == 1) {
-            GAME_STATE->town_monster_entries[donor->town_monster_slot].subtype = result->species;
-            donor->town_monster_slot = 0xFF;
+            GAME_STATE->town_monster_entries[donor->creature.town_monster_slot].subtype = result->creature.species;
+            donor->creature.town_monster_slot = 0xFF;
         } else if (owner_action == 2) {
-            *(s32 *)&GAME_STATE->town_monster_entries[donor->town_monster_slot] = 0;
+            CLEAR_ITEM_ENTRY(&GAME_STATE->town_monster_entries[donor->creature.town_monster_slot]);
         }
-        slot_index = find_linked_object_slot_index(donor);
+        slot_index = find_player_familiar_slot(donor);
         ((PlayerRecord *)primary_actor_record)->familiar_items[slot_index] = 0;
         zero_words(&familiar_record_storage[donor_runtime->flags & FAMILIAR_RECORD_MASK], 0x23);
         familiar_record_slots[donor_runtime->flags & FAMILIAR_RECORD_MASK] = 0;
         clear_item_slot(donor_runtime);
-        if ((result->status_flags & TALENT_KEEPS_APPEARANCE) && result->species != MONSTER_KEWNE && result->species != MONSTER_KEWNE_FIRST_VISIT) {
-            result->status_flags &= ~TALENT_KEEPS_APPEARANCE;
+        if ((result->creature.talent_flags & TALENT_KEEPS_APPEARANCE) && result->creature.species != MONSTER_KEWNE && result->creature.species != MONSTER_KEWNE_FIRST_VISIT) {
+            result->creature.talent_flags &= ~TALENT_KEEPS_APPEARANCE;
         }
         NODE_MARK_REMOVE(donor);
     }

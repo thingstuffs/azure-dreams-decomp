@@ -32,7 +32,7 @@ s32 test_selected_resident_flag(s32 table_index) {
 }
 
 /* Returns the selected query result, testing for zero for check type 3. */
-s32 get_query_result_for_check_type(s32 check_type)
+s32 test_person_item_response_flag(s32 check_type)
 {
     switch (check_type) {
     case 0:
@@ -47,11 +47,11 @@ s32 get_query_result_for_check_type(s32 check_type)
 }
 
 /* Checks whether a slot's indexed value is at least three or slot three passes the helper check. */
-s32 check_slot_threshold_or_fallback(s32 slot) {
+s32 check_person_query_count_or_flag(s32 slot) {
     s16 *entry_indices;
 
     entry_indices = town_query_group_ids;
-    if (GAME_STATE->speaker_sounds[entry_indices[slot]].query_count >= 3U) {
+    if (GAME_STATE->speaker_resource_states[entry_indices[slot]].query_count >= 3U) {
         return 1;
     }
     if (slot == 3) {
@@ -61,21 +61,21 @@ s32 check_slot_threshold_or_fallback(s32 slot) {
 }
 
 /* Returns 3 for the selected flag, 0 for the query check, otherwise 2 or 1 from the slot check. */
-s32 classify_item_check_result(s32 input) {
+s32 select_item_response_row_by_resident_state(s32 input) {
     if (test_selected_resident_flag(input) != 0) {
         return 3;
     }
-    if (get_query_result_for_check_type(input) != 0) {
+    if (test_person_item_response_flag(input) != 0) {
         return 0;
     }
-    if (check_slot_threshold_or_fallback(input) != 0) {
+    if (check_person_query_count_or_flag(input) != 0) {
         return 2;
     }
     return 1;
 }
 
 /* Classifies listed entry types by two value thresholds, returning 3 for unlisted types. */
-s32 classify_listed_entry_type(DungeonItemEntry *item) {
+s32 get_listed_item_price_band(DungeonItemEntry *item) {
     s32 type_index;
     s32 entry_value;
 
@@ -97,7 +97,8 @@ s32 classify_listed_entry_type(DungeonItemEntry *item) {
     return 3;
 }
 
-/* Check whether the entry passes its kind-specific value filter. */
+/* Return 0 for a Healing Herb and for town items other than the Music Box and Octopus Dumplings, and 1 for anything
+ * else. */
 s32 filter_entry_by_kind(s32 unused, DungeonItemEntry *item) {
     s32 k = item->kind;
 
@@ -116,8 +117,9 @@ s32 filter_entry_by_kind(s32 unused, DungeonItemEntry *item) {
     return 1;
 }
 
-/* Returns the table entry for a group and record, with a special-case override. */
-u8 *get_group_record_table_entry(s32 person_id, DungeonItemEntry *item) {
+/* Returns the person's response to the item, or 0 if none. For Fur and octopus dumplings there is one only if
+ * F_takoyaki_morau is set. */
+u8 *get_person_item_response_text(s32 person_id, DungeonItemEntry *item) {
     s32 table_index;
     u8 ***table_slot;
     u8 ***tables;
@@ -139,9 +141,9 @@ u8 *get_group_record_table_entry(s32 person_id, DungeonItemEntry *item) {
                 column = 3;
             }
         } else {
-            column = classify_listed_entry_type(item);
+            column = get_listed_item_price_band(item);
         }
-        row_index = classify_item_check_result(table_index);
+        row_index = select_item_response_row_by_resident_state(table_index);
         tables = item_query_group_response_tables;
         table_slot = table_index + tables;
         return (table_slot[0] + (row_index * 4))[column];
@@ -149,33 +151,33 @@ u8 *get_group_record_table_entry(s32 person_id, DungeonItemEntry *item) {
     return 0;
 }
 
-/* Increments the query group's count byte (0x800135C4 + group * 4) and caps it at three. */
+/* Adds one to the speaker's query count, which stops at three. */
 void increment_query_group_count_capped_at_three(s32 entry_index) {
     GameState *state = GAME_STATE;
 
-    state->speaker_sounds[entry_index].query_count++;
-    if ((u32) (state->speaker_sounds[entry_index].query_count & 0xFF) >= 4U) {
-        state->speaker_sounds[entry_index].query_count = 3;
+    state->speaker_resource_states[entry_index].query_count++;
+    if ((u32) (state->speaker_resource_states[entry_index].query_count & 0xFF) >= 4U) {
+        state->speaker_resource_states[entry_index].query_count = 3;
     }
 }
 
-/* Returns whether the current location is SCENE_PLACE, map 13. */
 s32 is_expected_movie_state(void) {
     return map_runtime_state.scene_selector == SCENE_PLACE && map_runtime_state.map_index == 13;
 }
 
-/* Passes 0x11FA to test_resident_bitmap_bit. */
+/* Returns nonzero when flag Fp_niko_kenkatyu is set. */
 s32 test_nico_kenkatyu(void) {
     return test_resident_bitmap_bit(Fp_niko_kenkatyu);
 }
 
-/* Calls test_resident_bitmap_bit with 0x11FB. */
+/* Returns nonzero when flag Fp_far_kenkatyu is set. */
 s32 test_fur_kenkatyu(void) {
     return test_resident_bitmap_bit(Fp_far_kenkatyu);
 }
 
-/* Returns the first active node that runs the given update routine, or NULL. Suspended nodes and nodes with flag 0x400 are passed over. */
-void *find_unflagged_node_by_key(void (*update_callback)())
+/* Returns the first active-list node that runs the given update routine, or NULL. Nodes flagged NODE_SKIP_CALLBACK
+ * are passed over. */
+void *find_active_node_by_update_callback(void (*update_callback)())
 {
     ObjectNodeHeader *node;
     ObjectNodeHeader *next;
@@ -194,13 +196,13 @@ void *find_unflagged_node_by_key(void (*update_callback)())
     return result;
 }
 
-/* Invokes retry_sound_sequence_when_ready for an eligible linked object with code 0xD04, then calls plt_carry_item_del_ext. */
+/* Deletes the carried item; if it is the music box, first calls retry_sound_sequence_when_ready. */
 void delete_carry_item_and_retry_sound(void) {
     TownPlayerRecord *state_base;
     ObjectNodeHeader *node;
     TownObjectRecord *carried;
 
-    state_base = &scene_object_payload_alias;
+    state_base = &town_player_record;
     node = NODE_HEADER(state_base);
     if ((get_linked_carry_item_data(state_base, node->position,
                        node->sprite) != 0) &&
@@ -222,8 +224,8 @@ void *select_response_text(struct SceneCollider *person_collider, TownObjectReco
              (object->item.kind != 0)) &&
             ((update = NODE_HEADER(person_collider)->update_callback,
               (update == update_object_position_or_cleanup)) ||
-             (update == update_object_motion_and_flags) ||
-             ((update == finalize_transform_object_or_callback) &&
+             (update == update_person_state_and_facing_sprite) ||
+             ((update == retire_person_or_run_state_callback) &&
               (person->slot != 0)))) {
             person_id = person->slot;
             if (person_id == TOWN_PERSON_WREATH) {
@@ -237,7 +239,7 @@ void *select_response_text(struct SceneCollider *person_collider, TownObjectReco
                 }
                 return carried_object_response_script;
             }
-            group_response_text_slot[0] = get_group_record_table_entry(person_id, &object->item);
+            group_response_text_slot[0] = get_person_item_response_text(person_id, &object->item);
             if (group_response_text_slot[0] == 0) {
                 return 0;
             }

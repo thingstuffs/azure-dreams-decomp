@@ -14,7 +14,7 @@ void blend_position_trace_negative(void) {
 }
 
 /* Set the current record's linked state fields to 0x15 and 0x12. */
-void set_player_position_to_tile(void) {
+void set_scene_xy_to_fixed_spot(void) {
     town_scene_root->position->x = 0x15;
     town_scene_root->position->y = 0x12;
 }

@@ -6,8 +6,8 @@
  * Sets card_dev_effect_mode to one, runs card_dev_init, and creates or reuses the effect with
  * selector 1.
  */
-void card_dev_enter_mode_first_effect(struct ObjectNodeHeader *request) {
+void card_dev_open_normal_save_chooser(struct ObjectNodeHeader *request) {
     card_dev_effect_mode = 1;
     card_dev_init();
-    create_card_dev_slot_screen_effect(request, 1);
+    create_card_dev_chooser(request, 1);
 }

@@ -7,7 +7,7 @@
 #include "shared/dungeon_item_entries.h"
 #include "shared/item_ids.h"
 
-/* Builds an item entry of kind 0x13 from the entry byte; returns the item view it opens. */
+/* Opens an item view for a familiar item with the given subtype and text, and returns the view. */
 void *create_item_view_for_entry(struct ObjectNodeHeader *owner, char *item_text, int entry_value)
 {
     DungeonItemEntry item;
@@ -17,4 +17,10 @@ void *create_item_view_for_entry(struct ObjectNodeHeader *owner, char *item_text
     item.kind = ITEM_KIND_FAMILIAR;
     drain_cd_command_queue();
     return create_item_view(owner, 0, 0, &item, item_text);
+}
+
+/* Opens the item view of entry zero with the given text; returns the view. */
+void *create_item_view_without_event(struct ObjectNodeHeader *owner, char *item_text)
+{
+    return create_item_view_for_entry(owner, item_text, 0);
 }

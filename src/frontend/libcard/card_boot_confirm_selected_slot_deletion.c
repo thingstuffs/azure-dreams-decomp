@@ -6,7 +6,8 @@
 #include "main/data.h"
 
 
-/* Sets up the object from its indexed table entry and assigns its state data. */
+/* Asks to confirm deleting the selected save, or shows the no saved game notice for an empty slot, then waits for the
+ * dialog. */
 void card_boot_confirm_selected_slot_deletion(CardSlotMenuState *menu) {
     ObjectNodeHeader *object = NODE_HEADER(menu);
     s32 table_index = menu->selected_slot;

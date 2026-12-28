@@ -8,8 +8,8 @@
    as raw pointers here, never called, so bind them as absolute symbols
    (established .set idiom) rather than declaring undefined func_ externs. */
 
-/* Initializes two child objects and assigns their callbacks. */
-void card_dev_layout_two_rows_callbacks(CardDevSlotMenu *menu) {
+/* Places the first two entries of the slot menu side by side and gives each its draw commands. */
+void card_dev_layout_choice_pair_sprites(CardDevSlotMenu *menu) {
     CardMenuDisplayNode *firstChild;
 
     firstChild = &menu->entry_table[0]->display;

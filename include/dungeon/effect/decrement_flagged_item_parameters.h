@@ -10,7 +10,6 @@
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
 #include "engine/scene.h"
-/* The module owns a typed entry pointer before this complete code member. */
 
 /* Advance a timed action, spawn its effect, and update completion flags. */
 #include "engine/node/allocation.h"

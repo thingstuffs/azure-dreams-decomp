@@ -20,9 +20,9 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
     QuadBatchScratch *scratch;
     GpuContext *manager;
     POLY_FT4 *packet;
-    DisplayCommand **primitive_list;
+    CommandSlot **primitive_list;
     SpriteColor *tint;
-    DisplayCommand *primitive;
+    CommandSlot *primitive;
     u32 depth;
     u32 global_value;
     s32 reverse_winding;
@@ -45,8 +45,8 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
 
         if (depth < GPU_ORDER_DEPTH_LIMIT) {
             scratch->order.word = depth * 4 + (u32)scratch->ordering_table;
-            scratch->screen_origin.x -= 0xA0;
-            scratch->screen_origin.y -= 0x78;
+            scratch->screen_origin.point.x -= 0xA0;
+            scratch->screen_origin.point.y -= 0x78;
             PushMatrix();
 
             scratch->rotation.vx = params->angle_x;
@@ -68,29 +68,29 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
                 scratch->vertices[0].vz = scratch->vertices[1].vz = scratch->vertices[2].vz =
                     scratch->vertices[3].vz = 0;
 
-                primitive = (DisplayCommand *)((u32)primitive | 0x80000000U);
+                primitive = (CommandSlot *)((u32)primitive | 0x80000000U);
 
-                if ((primitive->flags ^ params->flags) & DISPLAY_MIRROR_X) {
-                    vertex_x = -primitive->x - params->offset_x;
+                if ((primitive->common.flags ^ params->flags) & DISPLAY_MIRROR_X) {
+                    vertex_x = -primitive->common.x - params->offset_x;
                     scratch->vertices[0].vx = scratch->vertices[2].vx = vertex_x;
-                    vertex_x -= primitive->width;
+                    vertex_x -= primitive->common.width;
                     scratch->vertices[1].vx = scratch->vertices[3].vx = vertex_x;
                 } else {
-                    vertex_x = primitive->x - params->offset_x;
+                    vertex_x = primitive->common.x - params->offset_x;
                     scratch->vertices[0].vx = scratch->vertices[2].vx = vertex_x;
-                    vertex_x += primitive->width;
+                    vertex_x += primitive->common.width;
                     scratch->vertices[1].vx = scratch->vertices[3].vx = vertex_x;
                 }
 
-                if ((primitive->flags ^ params->flags) & DISPLAY_MIRROR_Y) {
-                    vertex_y = -primitive->y - params->offset_y;
+                if ((primitive->common.flags ^ params->flags) & DISPLAY_MIRROR_Y) {
+                    vertex_y = -primitive->common.y - params->offset_y;
                     scratch->vertices[0].vy = scratch->vertices[1].vy = vertex_y;
-                    vertex_y -= primitive->height;
+                    vertex_y -= primitive->common.height;
                     scratch->vertices[2].vy = scratch->vertices[3].vy = vertex_y;
                 } else {
-                    vertex_y = primitive->y - params->offset_y;
+                    vertex_y = primitive->common.y - params->offset_y;
                     scratch->vertices[0].vy = scratch->vertices[1].vy = vertex_y;
-                    vertex_y += primitive->height;
+                    vertex_y += primitive->common.height;
                     scratch->vertices[2].vy = scratch->vertices[3].vy = vertex_y;
                 }
 
@@ -101,15 +101,15 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
                     &scratch->projected_vertices[2].word, &scratch->projected_vertices[3].word,
                     &scratch->depth_cue, &scratch->gte_flag);
 
-                if ((s8)primitive->flags >= 0 && (primitive->flags & DISPLAY_FACING_TEST)) {
-                    reverse_winding = primitive->flags & DISPLAY_REVERSE_WINDING;
+                if ((s8)primitive->common.flags >= 0 && (primitive->common.flags & DISPLAY_FACING_TEST)) {
+                    reverse_winding = primitive->common.flags & DISPLAY_REVERSE_WINDING;
                     /* BYTES: Packing the three screen points from their components changes the facing test. */
                     if (NormalClip(
                             scratch->projected_vertices[0].word,
                             scratch->projected_vertices[1].word,
                             scratch->projected_vertices[2].word) <= 0
                                 ? reverse_winding == 0 : reverse_winding != 0) {
-                        if (primitive->code == GPU_POLY_FT4) {
+                        if (primitive->common.code == GPU_POLY_FT4) {
                             tint++;
                         }
                         primitive_list++;
@@ -118,27 +118,27 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
                     }
                 }
 
-                if (primitive->flags & DISPLAY_REVERSE_WINDING) {
+                if (primitive->common.flags & DISPLAY_REVERSE_WINDING) {
                     swap_int_values(&scratch->projected_vertices[0].word, &scratch->projected_vertices[1].word);
                     swap_int_values(&scratch->projected_vertices[2].word, &scratch->projected_vertices[3].word);
                 }
 
                 packet->x0 = scratch->projected_vertices[0].point.x
-                    + scratch->screen_origin.x;
+                    + scratch->screen_origin.point.x;
                 packet->y0 = scratch->projected_vertices[0].point.y
-                    + scratch->screen_origin.y;
+                    + scratch->screen_origin.point.y;
                 packet->x1 = scratch->projected_vertices[1].point.x
-                    + scratch->screen_origin.x;
+                    + scratch->screen_origin.point.x;
                 packet->y1 = scratch->projected_vertices[1].point.y
-                    + scratch->screen_origin.y;
+                    + scratch->screen_origin.point.y;
                 packet->x2 = scratch->projected_vertices[2].point.x
-                    + scratch->screen_origin.x;
+                    + scratch->screen_origin.point.x;
                 packet->y2 = scratch->projected_vertices[2].point.y
-                    + scratch->screen_origin.y;
-                packet->x3 = scratch->projected_vertices[3].point.x + scratch->screen_origin.x;
-                packet->y3 = scratch->projected_vertices[3].point.y + scratch->screen_origin.y;
+                    + scratch->screen_origin.point.y;
+                packet->x3 = scratch->projected_vertices[3].point.x + scratch->screen_origin.point.x;
+                packet->y3 = scratch->projected_vertices[3].point.y + scratch->screen_origin.point.y;
 
-                if ((primitive->code & 0xFC) == GPU_POLY_FT4) {
+                if ((primitive->common.code & 0xFC) == GPU_POLY_FT4) {
                     packet = submit_textured_quad(scratch->order.bucket, params,
                                                   &primitive, packet);
                     multiply_rgb_tint_saturated(&packet[-1].r0, tint);
@@ -170,36 +170,36 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
 }
 
 /* Fill and submit a textured quad, then advance the primitive and texture cursors. */
-void *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *sprite,
-                           DisplayCommand **command_cursor, POLY_FT4 *packet) {
+POLY_FT4 *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *sprite,
+                           CommandSlot **command_cursor, POLY_FT4 *packet) {
     s8 u_end;
     s8 v_end;
     u8 u_start;
     u8 v_start;
     const DisplayCommand *bounds;
-    DisplayCommand *command;
+    CommandSlot *command;
 
     /* BYTES: Copy the color word before setting the packet command. */
     *(u32 *)&packet->r0 = sprite->color.word;
     SetPolyFT4(packet);
-    packet->clut = (*command_cursor)->texture.clut;
+    packet->clut = (*command_cursor)->common.texture.clut;
     packet->tpage = sprite->tpage_abr ?
-        sprite->tpage_abr + ((*command_cursor)->texture.tpage & 0xFF9F) : (*command_cursor)->texture.tpage;
-    u_start = (*command_cursor)->texture.u0;
+        sprite->tpage_abr + ((*command_cursor)->common.texture.tpage & (0xFFFF & ~BLEND_MASK)) : (*command_cursor)->common.texture.tpage;
+    u_start = (*command_cursor)->common.texture.u0;
     packet->u0 = packet->u2 = u_start;
-    bounds = *command_cursor;
+    bounds = &(*command_cursor)->common;
     u_end = (bounds->texture.u0 + bounds->width) - 1;
     packet->u1 = packet->u3 = u_end;
-    v_start = (*command_cursor)->texture.v0;
+    v_start = (*command_cursor)->common.texture.v0;
     packet->v0 = packet->v1 = v_start;
-    bounds = *command_cursor;
+    bounds = &(*command_cursor)->common;
 
     v_end = (bounds->texture.v0 + bounds->height) - 1;
     packet->v2 = packet->v3 = v_end;
     AddPrim(ordering_bucket, packet);
     command = *command_cursor;
     packet++;
-    if ((s8)command->flags < 0) {
+    if ((s8)command->common.flags < 0) {
         *command_cursor = 0;
     } else {
         *command_cursor = command + 1;

@@ -13,9 +13,8 @@
 extern CollisionBounds transform_collision_bounds[];
 extern s16 transform_reference_angle;
 
-/* Functions defined in this file. */
 CollisionBounds *get_transform_entry_by_index(s32 entry_index);
-void update_transform_motion_page(TownObjectRecord *object_data, ObjectPosition *motion);
-void update_transform_state_value(TownObjectRecord *object);
+void set_map_height_and_init_reversed_collider(TownObjectRecord *object_data, ObjectPosition *motion);
+void select_collision_bounds_by_angle(TownObjectRecord *object);
 
 #endif

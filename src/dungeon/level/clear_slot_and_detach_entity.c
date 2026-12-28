@@ -18,7 +18,7 @@ void clear_slot_and_detach_entity(s32 slot_index) {
     s32 global_flags;
 
     slot_base = dungeon_floor_object_positions;
-    ((int *)floor_objects)[slot_index] = 0;
+    CLEAR_ITEM_ENTRY(&floor_objects[slot_index]);
     slot = &slot_base[slot_index];
     update_map_cell_flags_with_item_limit(slot->x, slot->y, TILE_HAS_OBJECT);
     entity = slot->attached_node;

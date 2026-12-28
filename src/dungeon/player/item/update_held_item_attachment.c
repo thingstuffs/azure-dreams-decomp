@@ -18,7 +18,7 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
     s32 expiry_mode;
     s16 brightness;
     s16 update_result;
-    ObjectNodeHeader *spawn_handle;
+    DroppedItemNode *spawn_handle;
     s32 position_updated;
     s16 steps_left;
     u8 intensity;
@@ -36,7 +36,7 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
     case 1:
         /* The orientation helper reads the resident tile sprite's display prefix. */
         source_sprite = effect->source_sprite;
-        if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &offsets, 0) != 0 && ((PlayerRecord *)dungeon_actor_ring_anchor)->carried_or_pushed_object != 0) {
+        if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &offsets, 0) != 0 && ((PlayerRecord *)dungeon_player_actor)->carried_or_pushed_object != 0) {
             visual->scale_x = ONE;
             steps_left = --effect->approach_ticks;
             if (steps_left > 0) {
@@ -61,12 +61,12 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
                 position->z.w.i = effect->target_position->z.w.i
                     + offsets.vz;
             }
-            if (effect->visibility == 0) {
-                effect->visibility = 1;
+            if (effect->attachment_mode == 0) {
+                effect->attachment_mode = 1;
             }
             position_updated = 1;
         } else {
-            state = effect->visibility;
+            state = effect->attachment_mode;
             if (state == 0) {
                 visual->scale_x = 0;
             } else if (state == 1) {
@@ -92,16 +92,16 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
         expiry_mode = effect->expiry_mode;
         effect->lifetime = 0;
         if (expiry_mode == 1) {
-            spawn_handle = create_dropped_item_object(effect, position, visual, primary_actor_record, effect->item,
+            spawn_handle = create_carryable_item_object(effect, position, visual, primary_actor_record, effect->item,
                 -1);
             if (spawn_handle != 0) {
-                entity = NODE_BODY(spawn_handle);
-                target = (PlayerRecord *)dungeon_actor_ring_anchor;
-                target->carried_or_pushed_object = (ActorRecord *)entity; /* a dropped-item body: the carry code tells the two by their flags */
+                entity = &spawn_handle->body;
+                target = (PlayerRecord *)dungeon_player_actor;
+                target->carried_or_pushed_object = (ActorRecord *)entity; /* a dropped-item body: the carry code tells the two by the species, -1 for an item */
                 entity->item = &held_item_record;
-                entity->state_flags |= 0x80000;
-                target->carried_or_pushed_object->target = &target->actor; /* the carrier backlink of a lifted record */
-                target->actor.flags1C |= ACTOR_CARRYING;
+                entity->state_flags |= ACTOR_LIFTED;
+                target->carried_or_pushed_object->creature.target = &target->actor; /* the carrier backlink of a lifted record */
+                target->actor.creature.state_flags |= ACTOR_CARRYING;
                 NODE_MARK_REMOVE(effect);
             }
         } else if (expiry_mode == 2) {

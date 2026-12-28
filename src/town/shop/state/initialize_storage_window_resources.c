@@ -6,7 +6,7 @@
 #include "town/shop/state.h"
 #include "town/shop/storage_menu.h"
 
-/* Initializes state data, applies defaults, and reports initialization success. */
+/* Builds the storage menu's parts with the default vector and allocates its data block. Returns 1 if both succeed. */
 s32 initialize_storage_window_resources(StorageMenuObject *menu, s32 entry_count)
 {
     DisplayPositionWords *defaults;
@@ -27,7 +27,7 @@ s32 initialize_storage_window_resources(StorageMenuObject *menu, s32 entry_count
         set_menu_part_vectors(menu->parts, &menu->vector, 0x21);
         init_result = append_allocated_node_body(state_data, 0xC);
         success = init_result != 0;
-        menu->data = init_result;
+        menu->strips = init_result;
     }
     return success;
 }

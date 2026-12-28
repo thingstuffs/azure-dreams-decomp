@@ -4,7 +4,7 @@
 
 
 /* Highlights one of five load-slot windows and updates the object displaying its index. */
-void card_devkit_highlight_selected_load_slot(CardDevLoadSlotScreen *screen) {
+void card_devkit_highlight_save_destination(CardDevLoadSlotScreen *screen) {
     s32 i;
 
     i = 0;

@@ -19,7 +19,7 @@ void append_valid_key_pair(s32 first_value, s32 second_value, u32 unused_cell) {
 }
 
 /* Visit and count flagged grid cells along two opposite directions for up to ten steps. */
-s16 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y) {
+s16 mark_see_through_cells_both_ways(s32 dir, s16 start_x, s16 start_y) {
     MapGrid *grid = &scene_geometry;
     u16 *cells;
     u16 reverse_dir;
@@ -105,7 +105,7 @@ s16 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y
 }
 
 /* Counts flagged tiles along a direction for up to ten in-bounds positions. */
-s32 count_flagged_tiles_along_direction(s16 direction, s16 start_x, s16 start_y) {
+s32 mark_see_through_rows_along_direction(s16 direction, s16 start_x, s16 start_y) {
     s16 x = start_x;
     s16 y = start_y;
     s32 steps_left = 10;
@@ -121,7 +121,7 @@ s32 count_flagged_tiles_along_direction(s16 direction, s16 start_x, s16 start_y)
         cell = &cells[x + (y << map->shiftX)];
         if (*cell & TOWN_CELL_CAN_FADE) {
             flagged_count++;
-            if (count_flagged_cells_in_opposite_directions(direction, x, y) >= 2) {
+            if (mark_see_through_cells_both_ways(direction, x, y) >= 2) {
                 break;
             }
         }
@@ -139,7 +139,7 @@ s32 count_flagged_tiles_along_direction(s16 direction, s16 start_x, s16 start_y)
 }
 
 /* Clears TOWN_CELL_SEE_THROUGH on every listed map cell and empties the coordinate list. */
-void clear_flagged_cells_and_reset_list(void) {
+void clear_see_through_cells_and_list(void) {
     TileCoordinateRecord *coordinateEntry;
     u16 *cell;
     MapGrid *gridDescriptor;
@@ -157,18 +157,18 @@ void clear_flagged_cells_and_reset_list(void) {
 }
 
 /* Clears visited tile flags, then scans from the camera's tile in a direction selected by the view angle. */
-void scan_flagged_tiles_from_camera(void) {
+void refresh_see_through_tiles_from_camera(void) {
     GameView *state = &g_game_work.view;
     u32 firstScaledAngle;
     u32 secondScaledAngle;
     u32 controlAngle;
 
-    clear_flagged_cells_and_reset_list();
+    clear_see_through_cells_and_list();
     firstScaledAngle = (u16)state->camera_position.vx >> 6;
     secondScaledAngle = (u16)state->camera_position.vy >> 6;
     controlAngle = (u16)state->camera_rotation.parts.viewAngle;
     if (controlAngle & 0x3FF) {
-        count_flagged_tiles_along_direction(
+        mark_see_through_rows_along_direction(
             (((ANGLE_QUARTER_TURN - controlAngle) & ANGLE_MASK) - ANGLE_QUARTER_TURN <= ANGLE_HALF_TURN) * 4,
             firstScaledAngle,
             secondScaledAngle);

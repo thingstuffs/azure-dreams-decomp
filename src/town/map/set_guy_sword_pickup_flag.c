@@ -6,7 +6,7 @@
 #include "town/map.h"
 #include "town/shop/item.h"
 
-/* Trigger action 0xAB and mark the record finished when the condition check succeeds. */
+/* If the player has the Seraphim Sword, at home or carried, set F_guy_sword_pickup and mark the object for removal. */
 void set_guy_sword_pickup_flag(u16 *record) {
     if (serch_item_plown(ITEM_SERAPHIM_SWORD, ITEM_KIND_SWORD) != 0) {
         set_resident_bitmap_bit(F_guy_sword_pickup);

@@ -2,7 +2,7 @@
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
 
-/* Raise the trail by two units and remove it when its color fade ends. */
+/* Lowers the trail by two units and removes it when its color fade ends. */
 void advance_ghosh_trail_fade(GhoshTrailFade *fade, ObjectPosition *position) {
     s16 steps_left;
 

@@ -19,14 +19,14 @@ s32 *select_response_by_selector_and_flags(SceneObjectSet *set, s32 check_value,
                 return &scene_result_fallback;
             }
         }
-        response = apply_entry_position(fur_shop_selector_nine_response_entries, scene_response_context, set, person_id);
+        response = update_entry_flags_and_get_response(fur_shop_selector_nine_response_entries, fur_shop_response_required_flags, set, person_id);
         if (resolve_entry_flag(fur_shop_selector_nine_response_entries, set, person_id) != 0) {
             response = &fur_shop_flagged_selector_response;
         }
     } else if (person_id == TOWN_PERSON_PLAYER) {
         response = &fur_shop_selector_one_response;
     } else {
-        invoke_alternate_handler_with_code_7_a_1();
+        clear_sbs22_pad37_flag();
         response = &fur_shop_other_selector_response;
     }
     return response;

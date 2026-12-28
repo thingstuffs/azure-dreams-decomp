@@ -8,5 +8,5 @@ s32 apply_entry_values_marking_request(SceneObjectSet *row, s32 entry_index) {
     if (get_script_flag_mask(scene_request_flag_id) == 0) {
         set_script_flag_bit(F_sbs07_pad26);
     }
-    return apply_selected_entry_values(row, entry_index);
+    return apply_choice_flag_if_unblocked(row, entry_index);
 }

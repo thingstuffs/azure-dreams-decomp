@@ -22,13 +22,13 @@ void update_battnel_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
     s16 *x_steps;
     s16 *y_step;
     s32 direction;
-    s32 actor_ref;
+    ObjectNodeHeader *owner_node;
 
-    direction = FACING_DIRECTION(actor->movement_facing);
+    direction = FACING_DIRECTION(actor->creature.movement_facing);
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
-        apply_clamped_actor_value_delta(actor);
+        apply_actor_hp_delta(actor);
         x_steps = dir_step_x;
         motion->velocity_x.v =
             x_steps[direction] << 0x12;
@@ -36,9 +36,9 @@ void update_battnel_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             dir_step_y[direction] << 0x12;
         body->action_phase++;
 
-        if (actor->hp == 0) {
+        if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, battnel_defeat_direction_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, battnel_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -48,7 +48,7 @@ void update_battnel_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
         }
 
         timer = -1;
-        if (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             timer = 8;
         }
         body->action_timer = timer;
@@ -72,9 +72,9 @@ void update_battnel_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
         if (body->action_timer != 0) {
             return;
         }
-        if (actor->hp == 0) {
+        if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, battnel_defeat_direction_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, battnel_defeat_direction_frames);
             return;
         }
         body->action_timer = 4;
@@ -95,11 +95,11 @@ void update_battnel_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
-        SELECT_VIEW_FRAMES(sprite, battnel_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, battnel_direction_frames, actor->creature.facing);
 
-        actor_ref = (s32)g_dungeon_status.pending_display_owner;
-        if (actor_ref == (s32)NODE_HEADER(actor)) {
-            g_dungeon_status.pending_display_owner = actor_ref & ~DISPLAY_OWNER_BUSY;
+        owner_node = g_dungeon_status.pending_display_owner;
+        if (owner_node == NODE_HEADER(actor)) {
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
         body->action_callback.handler = update_battnel_turn_action;
         return;

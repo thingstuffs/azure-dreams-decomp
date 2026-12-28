@@ -5,7 +5,7 @@
 
 
 
-/* Sets the removal flag (0x8000) on every active node whose update callback is the given routine, and the global flags' removal-pending bit. */
+/* Marks for removal every active node whose update callback is the given routine. */
 void flag_nodes_with_callback_for_removal(void (*update_callback)())
 {
     ObjectNodeHeader *node = active_node_list_head;

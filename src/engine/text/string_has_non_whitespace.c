@@ -2,7 +2,7 @@
 #include "engine/text.h"
 
 /* Returns whether the string contains a character other than a space or newline. */
-s32 string_has_non_whitespace(u8 *text)
+s32 has_byte_other_than_space_or_newline(u8 *text)
 {
     s32 has_content = 0;
     s32 character;

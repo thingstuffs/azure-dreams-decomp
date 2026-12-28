@@ -8,12 +8,9 @@
 #include "engine/script.h"
 #include "town/menu.h"
 
-#include "shared/object_node.h"/* present_flower_set: create a flower gift object and initialize its state and callback data. */
+#include "shared/object_node.h"
 #include "shared/direction.h"
-/*
- * Creates a town effect with update_linked_part_position, saves the supplied state value, selects
- * category 0xB/index two sprite data, and registers and invokes its part update.
- */
+/* Creates a sprite of roses that follows the object in the given slot, and draws and places it at once. */
 void present_flower_set(s32 initial_value) {
     ObjectPosition *position;
     TownObjectRecord *state;
@@ -32,7 +29,8 @@ void present_flower_set(s32 initial_value) {
     }
 }
 
-/* Place the part's follow coordinates: when the mode query is off, detach it and raise its busy flags; otherwise offset the output from the anchor object's position by the anchor's angle. */
+/* Keep the part just off its anchor object along the anchor's heading, 46 units above it; mark it for removal once no
+ * script or map change is pending. */
 void update_linked_part_position(TownObjectRecord *part, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
     u8 index = part->slot;
@@ -40,14 +38,14 @@ void update_linked_part_position(TownObjectRecord *part, ObjectPosition *positio
     TownObjectRecord *anchor_body;
     ObjectPosition *anchor_position;
 
-    if (service_script_controller() == 0) {
+    if (is_runtime_script_or_map_change_pending() == 0) {
         unlink_node_if_registered(part);
         NODE_MARK_REMOVE(part);
         return;
     }
 
     if (index != 0) {
-        anchor = object_index_slots[index].object;
+        anchor = object_index_slots[index].node;
         if (anchor != 0) {
             anchor_body = NODE_BODY(anchor);
             anchor_position = anchor->position;

@@ -5,8 +5,9 @@
 #include "frontend/card/server_imports.h"
 
 
-/* Updates two object slots using the selected slot mapping and values. */
-void card_dev_update_slot_pair_rows(CardDevSlotMenu *panel) {
+/* Refreshes both rows for the current selection: copies the values mapped to them into the display entries and
+ * updates their cursors. */
+void card_dev_refresh_slot_pair_display(CardDevSlotMenu *panel) {
     s32 slot;
     u8 (*slot_map)[2];
     s32 *values;
@@ -18,7 +19,7 @@ void card_dev_update_slot_pair_rows(CardDevSlotMenu *panel) {
 
     slot = 0;
     slot_map = card_dev_slot_pair_row_mapping;
-    values = card_dev_paired_choice_data.values;
+    values = card_dev_paired_choice_data.tints;
     while (slot < 2) {
         mapped_slot = slot_map[panel->selection][slot];
         entry = panel->entry_table[mapped_slot + 2];

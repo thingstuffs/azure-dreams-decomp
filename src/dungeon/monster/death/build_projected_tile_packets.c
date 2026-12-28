@@ -9,7 +9,7 @@
 #include "shared/sprite_frame_state.h"
 
 /* Projects linked effect positions and queues their colored pixel and drawing-mode packets by depth. */
-s32 build_projected_tile_packets(PointRecord *item_data, ObjectPosition *coords)
+s32 build_projected_tile_packets(PointRecord *item_data, ObjectPosition *coords, struct SpriteFrameState *unused_sprite)
 {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GameWork *globals = &g_game_work;
@@ -93,14 +93,14 @@ void advance_effect_toward_target(ParentReturnEffectBody *effect, ObjectPosition
         }
     }
     scaled_red = (u8)effect->base_color * effect->fade_level;
-    effect->color.channels.red = scaled_red / 256;
+    effect->color.c.r = scaled_red / 256;
     scaled_green = (u8)(effect->base_color >> 8) * effect->fade_level;
-    effect->color.channels.green = scaled_green / 256;
+    effect->color.c.g = scaled_green / 256;
     scaled_blue = (u8)(effect->base_color >> 16) * effect->fade_level;
-    effect->color.channels.blue = scaled_blue / 256;
+    effect->color.c.b = scaled_blue / 256;
     fade_level = effect->fade_level - 8;
     effect->fade_level = fade_level;
-    effect->output_color = effect->color.packed;
+    effect->output_color = effect->color.word;
     if (fade_level <= 0) {
         NODE_MARK_REMOVE(effect);
     }
@@ -118,13 +118,13 @@ void advance_damped_motion_and_fade_effect(DampedFadeBody *effect, ObjectPositio
     motion->velocity_y.v /= 2;
     motion->velocity_z.v /= 2;
     red = effect->base_color.c.r * effect->remaining;
-    effect->current.color.red = red / effect->total;
+    effect->current.c.r = red / effect->total;
     green = effect->base_color.c.g * effect->remaining;
-    effect->current.color.green = green / effect->total;
+    effect->current.c.g = green / effect->total;
     blue = effect->base_color.c.b *effect->remaining;
-    effect->current.color.blue = blue / effect->total;
+    effect->current.c.b = blue / effect->total;
     remaining = --effect->remaining;
-    effect->output = effect->current.packed;
+    effect->color = effect->current.word;
     if (remaining <= 0) {
         NODE_MARK_REMOVE(effect);
     }
@@ -139,7 +139,7 @@ void create_parent_return_effect(
     ObjectNodeHeader *effect;
     ParentReturnEffectBody *effect_data;
 
-    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, parent_obj);
+    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent_obj->next);
     if (effect != 0) {
         effect->update_callback = advance_effect_toward_target;
 
@@ -179,7 +179,7 @@ void spawn_parent_offset_random_motion_effect(ObjectNodeHeader *parent, register
     ObjectNodeHeader *effect;
     u16 parent_x;
 
-    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, parent);
+    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (effect != NULL) {
         effect->update_callback = advance_damped_motion_and_fade_effect;
         /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
@@ -201,7 +201,7 @@ void spawn_parent_offset_random_motion_effect(ObjectNodeHeader *parent, register
         effect_data->total = 5;
         register_node(effect, build_projected_tile_packets);
         effect_data->base_color.word = state_value;
-        effect_data->output = state_value;
+        effect_data->color = state_value;
     }
 }
 

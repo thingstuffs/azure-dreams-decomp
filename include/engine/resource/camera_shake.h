@@ -4,14 +4,14 @@
 #include "shared/entity.h"
 #include "shared/vector.h"
 
-/* initialize_timed_motion_step sets the high half of the amplitude.
- * Each camera update subtracts the step from the full accumulator. */
+/* start_camera_shake sets the high half of the amplitude. While ticks run, each camera update subtracts the
+ * step from the full amplitude, not below zero; the last tick clears it. */
 typedef struct CameraShakeState {
     s32 step;
     Fixed1616 amplitude;
     u16 ticks;
 } CameraShakeState;
 
-extern CameraShakeState timed_entity_motion_state;
+extern CameraShakeState camera_shake_state;
 void apply_camera_shake(MATRIX *matrix);
 #endif

@@ -3,8 +3,8 @@
 #include "frontend/libcard/slot_list.h"
 #include "slus/item_menu_primary_page_data.h"
 
-/* Set the slot window colour, its optional marker table and the marker size (0x66 x 0x18):
- * the copy-source marker of card_boot_refresh_copy_slot_markers. */
+/* Set the slot window colour, its optional marker table and the marker position (0x66, 0x18): the copy-source marker
+ * of card_boot_refresh_copy_slot_markers. */
 void card_boot_set_copy_source_marker(ObjectNodeHeader *object_addr, s32 enable_table) {
     CardSlotWindow *window;
     CardChoiceDisplayNode *marker;
@@ -14,7 +14,7 @@ void card_boot_set_copy_source_marker(ObjectNodeHeader *object_addr, s32 enable_
         marker = window->pointers[9];
         window->frame_block.fields.tint = 0x808080;
         if (enable_table != 0) {
-            marker->draw_commands = item_menu_primary_page_data;
+            marker->draw_commands = menu_left_marker_commands;
         } else {
             marker->draw_commands = 0;
         }

@@ -5,10 +5,7 @@
 #include "town/map/state.h"
 #include "shared/object_node.h"
 
-/*
- * Advances sprite animation and reduces the packed color by adding 0xFFEFEFF0, then flags removal
- * when animation flags 0x6000 are set.
- */
+/* Animates the sprite while darkening it each call, and marks the object for removal once the animation is done. */
 void fade_sprite_until_animation_ends(void *flags_end, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     advance_sprite_animation_and_textures(sprite);
     sprite->color.word += 0xFFEFEFF0;

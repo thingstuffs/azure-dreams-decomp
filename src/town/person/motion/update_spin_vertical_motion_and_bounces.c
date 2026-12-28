@@ -10,12 +10,13 @@
 #include "town/person/object.h"
 #include "shared/direction.h"
 
-/* Update spin and vertical motion, then handle ground contact and remaining bounces. */
+/* Spin the person a quarter turn per call while it bounces; after the last bounce, stop it and restore its original
+ * heading. */
 void update_spin_vertical_motion_and_bounces(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
     entity->heading += ANGLE_QUARTER_TURN;
     motion->z.v += motion->velocity_z.v;
-    if (query_lowered_transform_position(motion) < motion->z.w.i) {
-        motion->z.w.i = query_lowered_transform_position(motion);
+    if (query_ground_height(motion) < motion->z.w.i) {
+        motion->z.w.i = query_ground_height(motion);
         entity->unk_90--;
         if (entity->unk_90 <= 0) {
             motion->velocity_z.v = 0;

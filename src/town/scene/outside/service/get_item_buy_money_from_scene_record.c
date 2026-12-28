@@ -3,7 +3,7 @@
 #include "shared/town_root.h"
 #include "town/scene/service.h"
 
-/* Pass the square scene record to service slot 0x50. */
+/* Return the town service's buy price for square_scene_sale_item. */
 s32 get_item_buy_money_from_scene_record(void) {
     return town_scene_root->services->get_item_buy_money(&square_scene_sale_item);
 }

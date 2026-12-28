@@ -15,12 +15,11 @@ extern u8 *interaction_fallback_direction_frames[];
 extern void dispatch_actor_interaction_with_fallback(void);
 #include "town/player/interaction_updates.h"
 extern u8 *threshold_interaction_direction_frames[];
-extern void update_threshold_object_with_interaction(void);
-void initialize_action_object_type_three(struct TownPlayerRecord *player, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
-void initialize_actor_action_state(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
-void initialize_action_object_type_six(struct TownPlayerRecord *player, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void begin_player_movement_for_three_ticks(struct TownPlayerRecord *player, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void begin_town_player_jump(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
+void begin_six_tick_player_landing(struct TownPlayerRecord *player, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 #include "town/player/action_object.h"
 void initialize_movement_actions(struct TownPlayerRecord *player, s32 setup_arg, struct SpriteFrameState *sprite, s32 setup_extra);
 void initialize_actor_position_interaction_action(struct TownPlayerRecord *player, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
-void initialize_input_driven_scene_object(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
+void begin_town_jump_while_carrying(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 #endif

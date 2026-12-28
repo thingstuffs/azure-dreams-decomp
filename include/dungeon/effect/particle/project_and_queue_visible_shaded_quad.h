@@ -24,7 +24,7 @@ typedef struct FadingSpriteSequenceBody {
 
 #include "modules/dungeon_native_abi.h"
 
-/* Timer, origin, and local offset stored by follow_origin_and_fade_sprite. */
+/* Timer, origin, and local offset that create_origin_following_fade_sprite stores for follow_origin_and_fade_sprite. */
 typedef struct OriginFollowingFadeSpriteBody {
     /* PAD: The 118 padding bytes preserve body offsets. Source and traces show no use after the node clear. */
     u8 pad_00[0x38];

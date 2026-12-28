@@ -8,8 +8,9 @@
 #include "shared/audio_commands.h"
 
 
-/* Lowers the entity in two timed stages, then flags completion and clears the active pointer. */
-void lower_entity_in_timed_stages(GhoshSideSpriteBody *entity, ObjectPosition *pos, SpriteFrameState *unused_sprite)
+/* Once Ghosh's action script 17 is chosen, raises this sprite fast, plays the coin sound, raises it slowly and
+ * removes it. */
+void raise_ghosh_side_sprite_in_stages(GhoshSideSpriteBody *entity, ObjectPosition *pos, SpriteFrameState *unused_sprite)
 {
     ObjectNodeHeader *context_base = ghosh_actor_node;
     s32 state = entity->stage;

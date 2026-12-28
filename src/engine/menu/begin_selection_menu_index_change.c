@@ -3,7 +3,8 @@
 #include "engine/menu.h"
 #include "slus.h"
 
-/* Resets the object's transition state, switches callbacks, and advances its saved value. */
+/* Moves the menu selection by the given step, with wrapping, and starts the animation from the old entry to the new
+ * one. */
 void begin_selection_menu_index_change(AnimatedSelectionMenuBody *menu, int index_delta)
 {
     menu->transition_tick = 0;

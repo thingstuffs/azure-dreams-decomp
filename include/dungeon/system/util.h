@@ -41,11 +41,11 @@ typedef struct TimedStatusObjectBody {
     s16 tick_count;
 } TimedStatusObjectBody;
 
-void advance_timed_object_and_retire(TimedStatusObjectBody *counter);
+void finish_pending_action_after_delay(TimedStatusObjectBody *counter);
 
 /* Text glyphs and the two lists read by transform_linked_quad_batches. */
 typedef struct SinePulseBody {
-    DisplayCommand **commands;
+    CommandSlot **commands;
     u32 *colors;
     u16 draw_flags;
     u8 pad_0A[2];
@@ -53,8 +53,13 @@ typedef struct SinePulseBody {
     SpritePartTexture glyphs[12];
     u32 glyph_color;
     u8 pad_A4[0x2C];
-    DisplayCommand *command_list[2];
+    CommandSlot *command_list[2];
 } SinePulseBody;
+
+typedef struct SinePulseNode {
+    ObjectNodeHeader header;
+    SinePulseBody body;
+} SinePulseNode;
 
 void update_sine_pulse_color(SinePulseBody *, s32, SpriteFrameState *);
 

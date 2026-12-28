@@ -4,6 +4,6 @@
 #include "common.h"
 #include "engine/movie.h"
 
-extern MovieListNode town_movie_buffer_callback_node;
+extern MovieListNode play_movie_and_load_town_callback;
 
 #endif

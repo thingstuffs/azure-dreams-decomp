@@ -9,7 +9,7 @@
 
 
 
-/* Pass shared_town_service_record and 0x14 to the object callback. */
+/* Opens the door whose map change is shared_town_service_record and keeps it open for 20 steps. */
 void send_shared_town_record(void) {
     town_scene_root->services->door_open_demo_set_sub(&shared_town_service_record, 0x14);
 }

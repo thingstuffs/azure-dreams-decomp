@@ -4,7 +4,7 @@
 #include "engine/text.h"
 
 /* Copy two templates into entity buffers, link them to the header, and apply defaults. */
-void initialize_text_entity_templates(MenuDisplayNode *entity, MenuDisplayBlock *main_data, StorageVector *aux_data) {
+void init_menu_display_node_from_defaults(MenuDisplayNode *entity, MenuDisplayBlock *main_data, StorageVector *aux_data) {
     MenuDisplayBlock *main_template = &display_block_defaults;
     DisplayPositionWords *aux_template = &display_vector_defaults;
     s32 *aux_first_word;
@@ -26,5 +26,5 @@ void initialize_text_entity_templates(MenuDisplayNode *entity, MenuDisplayBlock 
     entity->block->fields.x = -0xA0;
     entity->block->fields.y = -0x78;
     entity->block->fields.depth = 0x200;
-    entity->block->fields.mode = 4;
+    entity->block->fields.order = 4;
 }

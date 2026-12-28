@@ -5,6 +5,15 @@
 #include "engine/audio/data.h"
 #include "slus.h"
 
+/* Initialize the state record's values and two counters. */
+void initialize_audio_ramp_defaults(SoundTask *task) {
+    task->ramp_level = 0x80;
+    task->ramp_mode = SOUND_FADE_DONE;
+    task->fade_mode = SOUND_FADE_NONE;
+    task->fade_in_step = 0xA;
+    task->fade_out_step = 0xA;
+}
+
 /* Clears the playback status, sets the volume scales to full and gives the sequence and the CD stream task
  * their defaults, volume callback, levels and steps. */
 void reset_audio_status(void) {
@@ -30,7 +39,7 @@ void reset_audio_status(void) {
     g_volume_scale[1] = 0x7FFF;
     g_volume_scale[2] = 0x7FFF;
 
-    audio_stream_request_count[0] = 0;
+    audio_queue_drain_count[0] = 0;
     initialize_audio_ramp_defaults(&sound_sequence_task);
 
     initialize_audio_ramp_defaults(&sound_stream_task);

@@ -12,8 +12,9 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Waits for status slot 1 to clear, processes linked actors, and updates pending-action and dungeon flags. */
-void update_timed_actor_action(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
+/* Runs the player's sleep: lets the other actors take their turns until the sleep status ends, then gives control
+ * back. */
+void update_player_frog_sleep(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
     s32 state;
         /* guard holds each test result in a local to match the original. */
     s32 guard;
@@ -25,7 +26,7 @@ void update_timed_actor_action(ActorRecord *body, ObjectPosition *unused_positio
     work = &g_game_work;
     switch (state) {
     case PLAYER_SLEEP_BEGIN:
-        body->action_callback.player_handler = apply_pending_actor_updates;
+        body->action_callback.player_handler = handle_sleeping_frog_input;
         body->action_phase += 1;
         break;
     case PLAYER_SLEEP_WAIT:
@@ -34,27 +35,27 @@ void update_timed_actor_action(ActorRecord *body, ObjectPosition *unused_positio
             guard = work->buttons & PAD_CIRCLE;
             callResource = actor;
             if (guard != 0) {
-                guard = check_action_available_without_nearby_actor();
+                guard = check_fast_turn_allowed();
                 callResource = actor;
                 if (guard != 0) {
                     (&g_dungeon_status)->flags |= TURN_FAST;
                 }
             }
-            if (get_entity_effect_value(callResource, STATUS_SLEEP) == 0) {
+            if (get_entity_effect_value(&callResource->creature, STATUS_SLEEP) == 0) {
                 body->action_callback.handler = 0;
                 g_dungeon_status.activity_counts.parts.pending_action_count += 1;
                 body->action_phase += 1;
             } else {
-                process_unflagged_linked_entries_alt(actor->next_actor_header);
-                process_unflagged_linked_entries(actor->next_actor_header);
+                advance_party_turn_fractions(actor->creature.next_actor_header);
+                advance_non_party_turn_fractions(actor->creature.next_actor_header);
                 g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
             }
         }
         break;
     case PLAYER_SLEEP_WAKE:
-        actor->flags1C &= ~ACTOR_ASLEEP;
-        process_unflagged_linked_entries_alt(actor->next_actor_header);
-        process_unflagged_linked_entries(actor->next_actor_header);
+        actor->creature.state_flags &= ~ACTOR_ASLEEP;
+        advance_party_turn_fractions(actor->creature.next_actor_header);
+        advance_non_party_turn_fractions(actor->creature.next_actor_header);
         g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
         body->action_callback.player_handler = update_actor_commands_and_facing;
         g_dungeon_status.activity_counts.parts.pending_action_count -= 1;

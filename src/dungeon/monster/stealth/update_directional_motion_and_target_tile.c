@@ -14,7 +14,7 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates directional movement and returns the entity to its target tile. */
-void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
+void update_stealth_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
     s16 return_timer;
     s16 initial_timer;
@@ -28,20 +28,20 @@ void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition
     u8 state;
 
     state = body->action_phase;
-    direction = FACING_DIRECTION(entity->movement_facing);
+    direction = FACING_DIRECTION(entity->creature.movement_facing);
 
     switch (state) {
     case ACTOR_RECOIL_HIT:
-        apply_clamped_actor_value_delta(entity);
+        apply_actor_hp_delta(entity);
         motion->velocity_x.v =
             dir_step_x[direction] << 16;
         motion->velocity_y.v =
             dir_step_y[direction] << 16;
         body->action_phase++;
 
-        if (entity->hp == 0) {
+        if (entity->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, stealth_defeat_direction_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, stealth_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -51,7 +51,7 @@ void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition
         }
 
         initial_timer = -1;
-        if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             initial_timer = 8;
         }
         body->action_timer = initial_timer;
@@ -78,9 +78,9 @@ void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition
         if (body->action_timer != 0) {
             return;
         }
-        if (entity->hp == 0) {
+        if (entity->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, stealth_defeat_direction_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, stealth_defeat_direction_frames);
         } else {
             body->action_timer = 8;
             body->action_phase++;
@@ -110,7 +110,7 @@ void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
-            *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
         }
         body->action_callback.handler = dispatch_monster_actions_with_special;
 

@@ -21,7 +21,7 @@ struct ObjectPosition;
 #include "dungeon/effect/camera_follow.h"
 
 /* Prepares an entity action, updates its directional animation, and advances the counter. */
-void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *action_sprite, u8 *frame_table, ActorActionHandler fallback_handler)
+void begin_u_boat_spell_or_join_attack(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *action_sprite, u8 *frame_table, ActorActionHandler fallback_handler)
 {
     ActorRecord *self;
     ActorRecord *player;
@@ -36,15 +36,15 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *posit
 
     special_action = 0;
     self = entity;
-    self->movement_queue_state &= PATH_LENGTH_MASK;
+    self->creature.movement_queue_state &= PATH_LENGTH_MASK;
 
-    if ((self->flags1C & ACTOR_PLAYER_SIDE) && (((s16)self->action_flags & ACTOR_ACTION_CODE_MASK) >= 5)) {
+    if ((self->creature.state_flags & ACTOR_PLAYER_SIDE) && (((s16)self->creature.action_flags & ACTOR_ACTION_CODE_MASK) >= 5)) {
         special_action = 1;
-        if ((unsigned short)dungeon_actor_ring_anchor->action_data.halves.high == 2) {
+        if ((unsigned short)dungeon_player_actor->action_data.halves.high == 2) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
 
-        player = dungeon_actor_ring_anchor;
+        player = dungeon_player_actor;
         if ((player->action_state_flags & PLAYER_ATTACK_JOINABLE) && !(player->action_state_flags & PLAYER_ATTACK_JOINED) &&
             (u16)player->action_data.halves.high != special_action) {
             player->action_data.halves.high = special_action;
@@ -52,7 +52,7 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *posit
             g_dungeon_status.activity_counts.parts.pending_action_count++;
         } else {
             advance_status_timers(self);
-            self->pending_turn_updates--;
+            self->creature.pending_turn_updates--;
             entity->action_callback.handler = fallback_handler;
             return;
         }
@@ -64,35 +64,35 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *posit
             return;
         }
 
-        select_nearby_target_and_initialize_slot(NODE_HEADER(self), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
+        start_camera_tracking_if_near(NODE_HEADER(self), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if ((try_claim_dungeon_action_slot(self) << 16) != 0) {
             return;
         }
     }
     if (special_action == 0) {
-        if (self->flags1C & ACTOR_CONFUSED) {
-            state_flags = self->flags14;
+        if (self->creature.state_flags & ACTOR_CONFUSED) {
+            state_flags = self->creature.property_flags;
             if (!(state_flags & ACTOR_CONFUSION_ROLLED)) {
                 state_flags |= ACTOR_CONFUSION_ROLLED;
-                self->flags14 = state_flags;
-                self->facing += (generate_random_value() & 7) << 9;
+                self->creature.property_flags = state_flags;
+                self->creature.facing += (generate_random_value() & 7) << 9;
             }
         }
 
-        action_flags = &self->action_flags;
+        action_flags = &self->creature.action_flags;
         if (!(*action_flags & ACTOR_ACTION_AUTOMATIC)) {
             action_word = *action_flags;
             selection_index = action_word & 0x3FFF;
             entry_index = selection_index - 1;
             action_table = spell_definitions;
-            entry_index = self->abilities[entry_index].id;
+            entry_index = self->creature.abilities[entry_index].id;
             action_entry = &action_table[entry_index];
-            if (action_entry->kind == SPELL_AIM_TARGET) {
-                self->target =
+            if (action_entry->aim == SPELL_AIM_TARGET) {
+                self->creature.target =
                     scan_actor_along_heading(self,
                                   action_sprite->tile_x,
                                   action_sprite->tile_y,
-                                  self->facing,
+                                  self->creature.facing,
                                   action_entry->range);
             }
         }
@@ -106,7 +106,7 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *posit
 
     if (frame_table != 0) {
         action_sprite->frameTable = frame_table;
-        selection_index = (g_game_work.view.camera_rotation.parts.viewAngle + self->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        selection_index = (g_game_work.view.camera_rotation.parts.viewAngle + self->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
         select_sprite_entry(action_sprite, frame_table[selection_index & DIRECTION_MASK], 0);
     }
 

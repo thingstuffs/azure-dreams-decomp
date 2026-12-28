@@ -34,5 +34,5 @@ void update_blinking_cursor_with_bright_idle(WindowCursorBody *cursor, ObjectPos
         sprite->color.word = 0xC0C0C0;
     }
 
-    sprite->source = texture_descriptor_variant_values[(flags & WINDOW_CURSOR_SELECTION_MASK) + cursor->variant_offset];
+    sprite->source = blinking_cursor_sprite_sources[(flags & WINDOW_CURSOR_SELECTION_MASK) + cursor->variant_offset];
 }

@@ -6,7 +6,7 @@
 /* When the gate and the counter both pass, set the stage flag and return the stage handler's result. */
 s32 set_stage_flag_two_if_ready(s32 fallback_result) {
 
-    if ((check_devkit_secondary_condition(1) != 0) && (*devkit_stage_value_owner[0]->value >= 2)) {
+    if ((test_page_flag_with_targets_clear(1) != 0) && (*devkit_stage_value_owner[0]->finished_stages >= 2)) {
         clear_devkit_flag_for_index(1);
         devkit_flag_state->stage_flags |= 2;
         return call_page_1_callback_at_first_clear_flag();

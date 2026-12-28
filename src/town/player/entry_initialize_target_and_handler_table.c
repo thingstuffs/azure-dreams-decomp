@@ -7,17 +7,18 @@
 #include "town/player.h"
 #include "shared/sprite_frame_state.h"
 
-/* Check the record, tick its countdown, and dispatch the appropriate handler. */
-void advance_timed_script_controller(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, s32 check_arg) {
-    if (service_script_controller() == 0) {
+/* After the timer, start the flagged action if its frames are selected, else set up the target; set it up at once if
+ * a script or map change is pending. */
+void dispatch_player_setup_on_script_or_timeout(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, s32 check_arg) {
+    if (is_runtime_script_or_map_change_pending() == 0) {
         player->timer--;
         if (player->timer > 0) {
             return;
         }
         if (player->direction_frames == flagged_action_direction_frames) {
-            init_flagged_entity_action(player, position, sprite);
+            start_player_short_standing(player, position, sprite);
             return;
         }
     }
-    initialize_target_and_handler_table(player, position, sprite);
+    stop_player_and_schedule_mode_dispatch(player, position, sprite);
 }

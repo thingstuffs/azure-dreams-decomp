@@ -1,0 +1,95 @@
+/* The selection menu of an actor: its entries, their order and the entry chosen. */
+#include "common.h"
+#include "slus.h"
+#include "engine/menu.h"
+#include "dungeon/menu_cache.h"
+#include "engine/effect.h"
+#include "slus/data.h"
+#include "engine/runtime.h"
+
+/* Return without performing any work. */
+void noop_selection_menu_animation_idle(AnimatedSelectionMenuBody *unused) {
+}
+
+/* Sort operands are addresses of entry-pointer slots. The caller supplies the slot width. */
+s32 compare_selection_menu_entry_order(void *left, void *right)
+{
+    AnimatedSelectionEntry *const *left_entry = left;
+    AnimatedSelectionEntry *const *right_entry = right;
+
+    return (*left_entry)->display->block->fields.depth
+         - (*right_entry)->display->block->fields.depth;
+}
+
+/* Sorts and relinks the list entries, then runs the list update hooks. */
+void reorder_selection_menu_entries(AnimatedSelectionMenuBody *list) {
+    AnimatedSelectionEntry *sorted[4];
+    s32 index;
+
+    index = 0;
+    if (list->count > 0) {
+        do {
+            AnimatedSelectionEntry *entry = list->entries[index];
+            sorted[index] = entry;
+            index++;
+        } while (index < list->count);
+    }
+
+    sort_with_comparator(sorted, list->count, sizeof(sorted[0]),
+                         compare_selection_menu_entry_order);
+
+    index = 0;
+    if (list->count - 1 > 0) {
+        do {
+            void *current = sorted[index];
+            void *next = sorted[index + 1];
+            link_typed_list_node(current, next);
+            index++;
+        } while (index < list->count - 1);
+    }
+
+    interpolate_selection_menu_entry_coordinates(list);
+    interpolate_selection_menu_entry_shade(list);
+}
+
+/* Lists the primary actor and its familiars in the menu and keeps their count. */
+void initialize_menu_record_value(AnimatedSelectionMenuBody *menu) {
+    menu->count = list_menu_actor_records_with_primary(menu->actors);
+}
+
+/* Initializes items using the selected table row, then activates and updates the state. */
+s32 create_animated_selection_menu_entries(AnimatedSelectionMenuBody *menu) {
+    AnimatedSelectionEntry *entry;
+    s32 item_index;
+    u8 position;
+
+    for (item_index = 0; item_index < menu->count; item_index++) {
+        position = selection_menu_animation_keys[menu->selected_index][item_index];
+        entry = allocate_menu_entry_object(menu->actors[item_index], item_index, 0x18,
+                               position * 0xC - 0x40,
+                               position * 0x1E + 0x200);
+        menu->entries[item_index] = entry;
+        if (entry == 0) {
+            return 0;
+        }
+    }
+
+    menu->transition_tick = 1;
+    menu->transition_frames = 1;
+    reorder_selection_menu_entries(menu);
+    return 1;
+}
+
+/* Return the actor of the selected menu entry. */
+ActorRecord *read_selected_menu_entry_word(ObjectNodeHeader *object)
+{
+    AnimatedSelectionMenuBody *menu = NODE_BODY(object);
+    int index = menu->selected_index;
+    return menu->actors[index];
+}
+
+/* Return the familiar slot of the selected actor, or two for the primary actor. */
+s32 resolve_selected_menu_entry(ObjectNodeHeader *object)
+{
+    return get_menu_actor_index(read_selected_menu_entry_word(object));
+}

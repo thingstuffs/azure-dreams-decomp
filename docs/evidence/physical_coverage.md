@@ -388,7 +388,7 @@ and the first stream or start immediately after the palette. Three groups of tim
 frames must end in links to their own first records. Each kind-2 reference must land on
 a chain start, as determined independently by the end flags in the 12-byte parts. The
 check bounds every texture rectangle and palette index to the uploads. See
-`src/engine/texture/offset_sprite_part_chains.c:26-57` and
+`src/engine/texture/offset_sprite_part_chains.c` and
 `src/dungeon/effect/dispatch.c:1044-1075,1195-1200,1243-1245`. Within referenced chains
 count the command and page, plus palette and rectangle bytes only where the other fields
 leave a single value. The flip bit leaves the flag byte variable. Both signed
@@ -411,11 +411,11 @@ unclassed.
 positions as frame numbers and byte offsets. At a unique group boundary the remaining
 frame links, part count and reverse texture offsets agree on a single displacement. The
 check follows the offset lists
-(`src/engine/graphics/upload_entry_textures_wide.c:14-19`) and parses nibble packets
-(`src/engine/resource/decode_or_copy_resource_pixels.c:27-163`) to each next offset. The
-same displacement splits the four-block page across transfers. Each distinct rectangle
-has color, none overlap and all pixels outside them are zero. `--check` rejects all 512
-byte shifts of the page. The word after the second index is omitted. The two descriptor
+(`src/engine/graphics/upload_entry_textures_wide.c:15-20`) and parses nibble packets
+(`src/engine/resource/decode_or_copy_resource_pixels.c`) to each next offset. The same
+displacement splits the four-block page across transfers. Each distinct rectangle has
+color, none overlap and all pixels outside them are zero. `--check` rejects all 512 byte
+shifts of the page. The word after the second index is omitted. The two descriptor
 formulas in `src/engine/graphics/` (`build_sprite_metadata_read_descriptor.c:17-24` and
 `build_sprite_image_read_descriptor.c:15-21`) give separate 26- and 17-sector reads.
 Both are compared with the disc. The proposed split is structural evidence only. The
@@ -426,11 +426,11 @@ correction.
 **`familiar_spell_module_read` (23,786 bytes checked).** For each usable ball below
 subtype 16 the three elements select three abilities
 (`src/dungeon/item/use_magic_ball.c:69-95`). Hikewne gets a separate initial ability
-from the resident stat table (`src/engine/entity/init_monster_from_stats.c:21-45`). Its
-action handler uses the first slot for both normal and coordinated casting
+from the resident stat table (`src/engine/entity/init_monster_from_stats.c`). Its action
+handler uses the first slot for both normal and coordinated casting
 (`src/dungeon/monster/hikewne/advance_item_use_and_cleanup.c:46-90,129-144`). The census
 checks the normal and equipped alternate mappings, the 12-sector extent and the entry
-word returned by `src/dungeon/actor/spell_resource_ids_g01008.c:17-34,199-247`. The
+word returned by `src/dungeon/actor/spell_resource_ids_g01008.c:17-34,200-248`. The
 entry must point at compiled C. Where the first unit owns the entry and switch tables,
 its registered body offset must agree and every case must point into compiled text in
 the bank. This checks additional transfer extents. It leaves individual payload field
@@ -438,7 +438,7 @@ meanings open.
 
 **`game_state_image` (5,055 bytes checked including 4,555 opaque, 19,957 structural
 only).** Only the four Dungeon presets at LBA 0x399D + 12 times the index have a reader
-for the whole body through +0x5C83 (`src/dungeon/level/setup.c:203-212`). Town images
+for the whole body through +0x5C83 (`src/dungeon/level/setup.c:197-206`). Town images
 have no such reader. Count fixed header words, active inventory pointers, the carry
 index permutation and consecutive indices, the map rectangle and the ordered item keys
 that continue across two headerless tables. Stop at the first null pointer or vacant
@@ -462,7 +462,7 @@ colors to a distinct aligned slot. The source offsets may be out of order and on
 can supply multiple destinations. The distinct 512-byte strips must fill the area
 immediately after the terminator without holes or overlap. Flag 2 skips caching and
 leaves the upload enabled (`src/engine/graphics/run_image_load_commands.c:47-54,83-90`,
-`src/engine/graphics/upload_vram_row_and_cache.c:17-30`).
+`src/engine/graphics/upload_vram_row_and_cache.c:17-31`).
 
 **`reproduced_compressed_stream` (0 bytes checked, 15,277 structural only).** An earlier
 parse can hide a second stream by taking a few bytes at its boundary. The census tries
@@ -474,13 +474,13 @@ trips lack an independent digest of the decoded output. They locate possible str
 without establishing ownership. Alignment bytes are omitted.
 
 **`relinked_scene_script` (0 bytes checked, 23,246 structural only).** The table passed
-in `src/town/script/flgtst.c:36-48` bounds a set of Town draft scenes. For scripts
-beginning with two absolute jumps (`src/engine/script/vm/vm_op_jump_absolute.c:5-9`),
-the check seeks a unique separate sector with the same target pair linked at zero. Every
-32-bit address on page 0x8070, including unaligned words, must point inside the image
-and equal the corresponding offset after rebasing. At least eight different targets are
-required. Through the last such word, at least 97% of bytes must agree after rebasing
-and a marker substitution (0xF9 to 5 with the same index below 64). These matches locate
+in `src/town/script/flgtst.c` bounds a set of Town draft scenes. For scripts beginning
+with two absolute jumps (`src/engine/script/vm/vm_op_jump_absolute.c:5-9`), the check
+seeks a unique separate sector with the same target pair linked at zero. Every 32-bit
+address on page 0x8070, including unaligned words, must point inside the image and equal
+the corresponding offset after rebasing. At least eight different targets are required.
+Through the last such word, at least 97% of bytes must agree after rebasing and a marker
+substitution (0xF9 to 5 with the same index below 64). These matches locate
 corresponding fields. The remaining edits and suffix are excluded. `--check` shifts each
 counterpart by 1 to 512 bytes after the initial jumps and rejects any surviving pair.
 This proves correspondence between builds. Execution remains open.
@@ -504,16 +504,17 @@ and the map rectangle. Every occupied building ID must be unique. Each of 34 pai
 +0x33A4 must be an initial pair from the Town slot table
 (`src/town/map/load_building_slot_states.c:15-19`), a reciprocal upgrade or a
 dimension-compatible replacement on an eligible plot
-(`src/town/map/check_build_building_land.c:41-70,77-101`). The pending ID can become the
-current one (`src/town/map/apply_building_pending_updates.c:21-26`). `--check` shuffles
-the 34 pairs 512 times per image. The word at +0x22C predicts both pairs of empty
-indices inside the cleared carry area. Both Town layouts compare the 80 bytes starting
-at +0x2D0C and +0x2D60, the preceding words separately and the last two bytes of each of
-17 speaker records (`src/engine/script/vm/vm_op_set_entry_byte_pair.c:13-19`). With no
-pending palette update, require equal palette pairs. With one, require its ID followed
-by the previous ID (`src/town/map/build_land_building.c:10-37`,
-`src/town/map/apply_building_pending_updates.c:28-34`). A building byte counts only if
-the slot tables and all the other slot bytes determine it uniquely. Also count active
+(`src/town/map/check_build_building_land.c`, `CheckBuildBuildingLand`). The pending ID
+can become the current one (`src/town/map/apply_building_pending_updates.c`). `--check`
+shuffles the 34 pairs 512 times per image. The word at +0x22C predicts both pairs of
+empty indices inside the cleared carry area. Both Town layouts compare the 80 bytes
+starting at +0x2D0C and +0x2D60, the preceding words separately and the last two bytes
+of each of 17 speaker records
+(`src/engine/script/vm/vm_op_set_entry_byte_pair.c:13-19`). With no pending palette
+update, require equal palette pairs. With one, require its ID followed by the previous
+ID (`src/town/map/build_land_building.c:10-37`,
+`src/town/map/apply_building_pending_updates.c`). A building byte counts only if the
+slot tables and all the other slot bytes determine it uniquely. Also count active
 pointers and fixed viewport fields. The name padding, vacant slots, cleared areas,
 indicators, sentinels and all internal repetitions are structural only. Neither an
 internal mirror nor an equal neighbor proves a byte.
@@ -536,14 +537,14 @@ two tables through service 0x2D4
 (`src/town/scene/player_home/flags/call_reset_dispatch_state_flags_g01229.c:29-47,83-90`).
 It calls `src/town/shop/get_player_homerank.c:9-23` using the building in slot 11. Both
 tables agree on a direct spawn list for each rank. Each has a single variant-0 interior
-door with a constant true bitmap entry. `src/town/map/door.c:231-269` passes its map
+door with a constant true bitmap entry. `src/town/map/door.c:235-274` passes its map
 record directly to the same scene loader as the hut. Check all three transfers, plus the
 short cache at rank 1 through the object-set reader. Two empty choice lists provide no
 such cache evidence.
 
 **`relative_script_sector` (1,394 bytes checked including 928 opaque, 231 structural
-only).** The optional selectors in `src/slus/code2.c:264-269,309-315` and
-`src/engine/entity/is_frame_packet_arena_overflowed.c:65-70` each name one sector
+only).** The optional selectors in
+`src/engine/resource/optional_map_resource.c:17-24,27-31,34-38` each name one sector
 through a CD descriptor. Require an identical sector elsewhere, a numeric tag, at least
 two entries, 128 script instructions or glyphs, four distinct direct destinations and an
 inline choice. Check all relative offsets and walk every instruction after the tag
@@ -621,7 +622,7 @@ object-set table and `src/town/scene/common/dispatch_first.c:7-9` to a second se
 position key 21. Both addresses, the cache key and the length must fit the two adjacent
 choice arms and their terminators. None of 443 body rotations passed. The spawn list
 contains only a terminator.
-`src/town/scene/library_of_scenes/build_object_set_and_select_lists.c:89-95` skips
+`src/town/scene/library_of_scenes/build_object_set_and_select_lists.c` skips
 installation for that count. This checks stored structure.
 
 **`scene_reporter_copy` (36 bytes checked).** Resolve the six diagnostic strings used
@@ -749,9 +750,9 @@ prefix unclaimed. No shifted page reproduced in 5,120 trials.
 
 **`empty_floor_spawn_record` (65 bytes checked).** Step back one sector from the 39
 checked floor reads. The two 32-byte tables and track byte follow
-`src/dungeon/level/generate.c:1172-1183`. All sixteen species are zero with level one. A
+`src/dungeon/level/generate.c:1174-1185`. All sixteen species are zero with level one. A
 zero species stops the spawn in
-`src/dungeon/item/spawn_floor_monster_from_table.c:82-98`. Reproduce the other 33 bytes
+`src/dungeon/item/spawn_floor_monster_from_table.c:83-99`. Reproduce the other 33 bytes
 from floor one, check the shared species pool on floors one through five and require
 generated fill immediately afterward. None of 512 shuffles of the first table preserved
 all slot pairs. This does not claim selection of floor zero.
@@ -821,7 +822,7 @@ in an independently read sprite resource. None of 2,560 shuffles passed with
 transparency, brightest and darkest entries held fixed.
 
 **`paired_card_cursors` (112 bytes checked).**
-`src/frontend/card/card_dev_update_slot_pair_rows.c:20-41` loads two row mappings,
+`src/frontend/card/card_dev_update_slot_pair_rows.c:21-42` loads two row mappings,
 brightness values and frame pointers. Check both permutations, the two levels and the
 stationary and animated lists. Each closes at its own start by the tag rules in
 `src/engine/graphics/advance_timed_tagged_stream.c:20-42`. The eight moving frames
@@ -972,7 +973,7 @@ inside each complete declaration preserved 0 of 512 series.
 **`exit_home_cache_read` (279 bytes checked).** The Dungeon exit selects the secondary
 home map by rank (`src/engine/object/dispatch_town_transition.c:45-55` and
 `src/engine/scene/change_map_by_home_rank_secondary.c:11-12`). The three map records
-share the checked transition scene. `src/town/menu/window.c:413-440` copies the
+share the checked transition scene. `src/town/menu/window.c:417-444` copies the
 one-based map index and invokes its initializer.
 `src/town/scene/player_home/process_history_and_copy_entry_value.c:11-15` uses that
 index to select an object-set table. Check three distinct, terminated tables with
@@ -984,12 +985,12 @@ eight-byte position records. The lookup in
 `src/town/scene/library_of_scenes/find_eight_byte_entry_or_assert.c:14-34` returns an
 index. Use the corresponding result field as a candidate cache address. Parse both sides
 of branches, subroutine calls and inline choice tables
-(`include/engine/script.h:16-108`, `src/slus/konami_runtime_w_80038AB8.c:121-151` and
-`src/engine/message/render_message_glyphs.c:18-40`). Require at least two distinct
+(`include/engine/script.h:16-108`, `src/engine/script/vm/script_interpreter.c:121-172`
+and `src/engine/message/render_message_glyphs.c:18-40`). Require at least two distinct
 direct destinations, a choice table, no overlapping instructions and complete coverage
 from entry to native call. Opcode 0x4C reads the function address
-(`src/engine/script/vm/vm_op_call_absolute_function.c:7-21`). Each linked wrapper calls
-service 0x218 with a local map record
+(`src/engine/script/vm/vm_op_call_absolute_function.c`, `script_call_native`). Each
+linked wrapper calls service 0x218 with a local map record
 (`src/town/scene/common/service/run_scene_service_218_g.c:6`). Check its area,
 descriptor, load window and any supported child cache as for the home doors. Replay only
 the descriptor reads and installed bytes. Event reachability depends on the selector and
@@ -998,16 +999,16 @@ matches over all 58,537 nonzero shifts of the three payloads.
 
 **`town_hut_scene_read` (4,353 bytes checked).** From the verified room 1 image, both
 direct home object sets have a variant-1 door
-(`src/town/menu/window.c:353-369,607-638`). `src/town/map/door.c:251-269` indexes the
+(`src/town/menu/window.c:356-372,611-643`). `src/town/map/door.c:256-274` indexes the
 destination table using the capacity-building ID in slot 33
 (`src/town/shop/find_target_index_in_list.c:7-31`). The five IDs match the possible
 upgrades. All five maps name the same sector transfer to the scene base, via
-`src/engine/object/change_map.c:50-68`, `src/slus/code2.c:309-315` and
-`src/slus/code.c:900-904`. The five hut tables selected by
-`src/town/scene/monster_hut/select_scene_data_table_by_entry_index.c:11-26` also agree
-on a short cache record. Check its sector count against the installed length and count
-just that length, following the same masked-key installer as for the other object sets
-(`src/town/menu/window.c:435-440` and `src/dungeon/system/resource.c:205-219`).
+`src/engine/object/change_map.c:50-68`,
+`src/engine/resource/optional_map_resource.c:10-14,17-24`. The five hut tables selected
+by `src/town/scene/monster_hut/select_scene_data_table_by_entry_index.c:11-26` also
+agree on a short cache record. Check its sector count against the installed length and
+count just that length, following the same masked-key installer as for the other object
+sets (`src/town/menu/window.c:439-444` and `src/dungeon/system/resource.c:205-219`).
 
 **`object_set_cache_payload` (5,671 bytes checked).** Starting from the checked Town
 Square and door modules, the census follows each supported initializer to the object-set
@@ -1015,28 +1016,28 @@ table and cache buffer
 (`src/town/scene/library_of_scenes/init_object_set_runtime_pointers.c:18-25`). It checks
 the linked instruction patterns and the agreement of separately bound pointers. In the
 28-byte table it follows choices to a nonempty spawn list ending in flag 0x80
-(`src/town/scene/library_of_scenes/build_object_set_and_select_lists.c:68-107`,
-`src/town/scene/library_of_scenes/populate_and_dispatch_entry_records.c:32-54`).
-`src/town/scene/library_of_scenes/find_masked_record_and_initialize.c:19-25` installs
-the byte count from the end pointer and buffer origin. The sector address comes from the
-second descriptor word. The first payload word must match the descriptor ordinal
-starting at eight. The check follows the cache allocation
-(`src/dungeon/system/resource.c:105-148`) up to the installed byte count, excluding
-extra bytes transferred by `src/engine/cd/start_cd_read.c:19-25`. Reject choices blocked
-by flag 1 (`src/town/player/state/get_script_flag_mask.c:14-29`). Which other choice is
-active depends on game state.
+(`src/town/scene/library_of_scenes/build_object_set_and_select_lists.c`,
+`src/town/scene/library_of_scenes/populate_and_dispatch_entry_records.c`).
+`src/town/scene/library_of_scenes/find_masked_record_and_initialize.c` installs the byte
+count from the end pointer and buffer origin. The sector address comes from the second
+descriptor word. The first payload word must match the descriptor ordinal starting at
+eight. The check follows the cache allocation (`src/dungeon/system/resource.c:105-148`)
+up to the installed byte count, excluding extra bytes transferred by
+`src/engine/cd/start_cd_read.c:19-25`. Reject choices blocked by flag 1
+(`src/town/player/state/get_script_flag_mask.c`). Which other choice is active depends
+on game state.
 
 **`status_portrait_payload` (31,452 bytes checked).** The decoded menu selects a player
 status code or a species for each status slot.
 `src/town/shop/monster_status_resource_cache_g00636.c:11-41,65-90` supplies the two
 sector formulas and queues the transfer. The census follows the player mapping
-(`src/slus/w_80049E88.c:15-32`) and four texture pointers from the reproduced menu. Each
-slot uploads 32 by 32 four-bit pixels. Nonzero slots can also upload one of three
-16-color palettes at byte 512 (`src/town/shop/stat_panel.c:21-54`,
-`src/slus/code.c:435-458`). Each palette must start with a zero entry and contain color
-data. The species records fill the consecutive sectors up to the next checked image
-list. The check covers the possible upload sources only and leaves individual selections
-open.
+(`src/engine/menu/display_icons.c:45-61`) and four texture pointers from the reproduced
+menu. Each slot uploads 32 by 32 four-bit pixels. Nonzero slots can also upload one of
+three 16-color palettes at byte 512 (`src/town/shop/stat_panel.c:21-54`,
+`src/engine/menu/display_icons.c:18-30,33-42`). Each palette must start with a zero
+entry and contain color data. The species records fill the consecutive sectors up to the
+next checked image list. The check covers the possible upload sources only and leaves
+individual selections open.
 
 After all checks, 14,418 first-instance bytes of repeated blocks remain unclassed.
 <!-- physical-census:end -->
@@ -1068,7 +1069,7 @@ fields, or 13,412 checked bytes.
 selects the override list directly. The census locates the reader using its
 ledger placement and name binding, checks its code witness, and uses the same
 file-to-link relation for the table and override symbols.
-The second copy of `redraw_busy_entry_list` reads a list directly from a different
+The second copy of `mark_devkit_list_busy_and_remap_callbacks` reads a list directly from a different
 linked module, with its own file-to-link relation.
 
 The populated table slots resolve to lists ending before the table. Each
@@ -1423,14 +1424,27 @@ run only where the disc is present.
   exclusion. The byte-exact compile is recorded in each instance's source hash
   and receipt and is not repeated here. The headline counts the class as
   declared, not checked.
-- **`sdk_asm`.** Extent: in SLUS, linker map inputs under `build/asm/psyq/`;
+- **`sdk_asm`.** Extent: in SLUS, linker map inputs under `build/asm/psyq/` and `build/asm/data/psyq/`;
   in the overlays, active `sdk_asm` records of
-  `ledger/coverage_regions.jsonl` (21 records in MAIN, OVMOVIE and TOWN, citing
-  `docs/evidence/r121_remnants.sdk.json`). Checked: for SLUS, the whole image
-  equals the disc executable and the map bounds match its load header. For the
-  overlay records the census reads the extent only and does not compare the
-  disc against the digest they carry. The headline counts the class as
-  declared, not checked.
+  `ledger/coverage_regions.jsonl` (21 records in MAIN, OVMOVIE and TOWN; each
+  names its evidence file), and active `sdk_data` records of the same ledger:
+  the strings, tables and variables of a library object. Checked: for SLUS, the
+  whole image equals the disc executable and the map bounds match its load
+  header. The `sdk_asm` records of the overlays are held against the
+  signatures of the library objects by `tools/library_signatures.py`: every
+  byte outside the address fields, the size of the object and the place that
+  each address field leads to; and every byte of the range by a digest of the
+  disc. Eight calls in the card library objects of MAIN
+  lead to a program that is not on the disc: `END.OBJ` calls 0x8007C938,
+  0x8007CA38 and 0x8007CA48, `PATCH.OBJ` the first two of them, `INIT.OBJ` the last two and 0x8007CB08. By the library
+  they are `FlushCache`, `EnterCriticalSection`, `ExitCriticalSection` and `ChangeClearPAD`, which
+  the main program on the disc has elsewhere: the trace of another build of
+  it. For the `sdk_data` records the census compares the digest,
+  and it refuses a record that names no evidence, that no library object names,
+  or that overlaps C or library code. The library segments of the executable are
+  held against the signatures in the same way, as 163 whole objects; see
+  [the library code of the executable](slus_library_code.md). The headline
+  counts the class as declared, not checked.
 - **`hand_asm`.** Extent: SLUS linker map inputs under `build/asm/` other
   than `build/asm/psyq/`. Checked: the same image equality and load-bound
   check as for `sdk_asm`. Limit: the class is assigned by input path, and the

@@ -1,5 +1,7 @@
 #ifndef TOWN_MINIGAME_H
 #define TOWN_MINIGAME_H
+struct SpriteFrameState;
+struct ObjectPosition;
 #include "town/minigame/object.h"
 #include "shared/sprite_part_command.h"
 
@@ -14,19 +16,19 @@
 #include "town/minigame/pickup_data.h"
 #include "town/minigame/effect.h"
 #include "town/minigame/state.h"
-struct SpinPhaseWork;
+struct BettingWheel;
 
 /* BouncingPickupAfterHitObject.state: a coin that the slot machine pays out. The player takes it from SLOT_COIN_SETTLES on. */
 enum SlotCoinState {
     SLOT_COIN_FALLS = 0,
-    SLOT_COIN_ROLLS = 1, /* away from the machine, jumping */
+    SLOT_COIN_BOUNCES_AWAY = 1, /* away from the machine, jumping */
     SLOT_COIN_SETTLES = 2, /* on the spot */
     SLOT_COIN_LIES = 3,
     SLOT_COIN_BLINKS = 4,
     SLOT_COIN_GONE = 255, /* taken or lost */
 };
 
-/* Slot-payout pickup body received by update_bouncing_pickup_after_hit. */
+/* Slot-payout pickup body received by update_slot_payout_coin. */
 typedef struct BouncingPickupAfterHitObject {
     /* 0x00 */ SlotMachineBody *slot_state;
     /* 0x04 */ s16 state;
@@ -68,22 +70,22 @@ struct TakoChildNode;
 /* Owner state of the three-target tako shuffle minigame (the body of the node initialize_tako_minigame
  * allocates and gives update_tako_minigame). */
 typedef struct TakoMinigameState {
-    /* 0x00 */ struct TakoChildNode *objects[3]; /* the three target nodes */
+    /* 0x00 */ struct TakoChildNode *targets[3]; /* the three target nodes */
     /* 0x0C */ s16 state; /* enum TakoGameState */
     /* 0x0E */ s16 timer;
-    /* 0x10 */ s16 table_x;
-    /* 0x12 */ s16 field_12;
-    /* 0x14 */ s16 threshold;
-    /* 0x16 */ u16 counter;
-    /* 0x18 */ s16 table_y;
+    /* 0x10 */ s16 round;
+    /* 0x12 */ s16 shots_launched;
+    /* 0x14 */ s16 score;
+    /* 0x16 */ u16 press_ticks;
+    /* 0x18 */ s16 timing_pattern;
     /* 0x1A */ u16 flags; /* enum TakoGameFlag */
 } TakoMinigameState;
 
-/* Body of a tako projectile. update_tako_target fills one from the target's timing table while the minigame
- * state's TAKO_GAME_THROW is set, and create_tako_projectile copies it into a new node, the only one that installs
- * update_object_movement_proximity_reactions: phase 1 accelerates it along X; close to the player the minigame
- * counter decides between a deflection (3 to 5, two points) and a one-point hit (6 to 9), and a projectile that
- * gets past (X at or below 0x427FFFF) bursts instead. */
+/* Body of a tako projectile. update_tako_target fills one from the target's timing table while the minigame state's
+ * TAKO_GAME_THROW is set, and create_tako_projectile copies it into a new node, the only one that installs
+ * update_tako_shot: phase 1 accelerates it along X; close to the player the minigame press_ticks
+ * decides between a deflection (3 to 5: two points, and ten more on the tenth deflection for that target) and a
+ * one-point hit (6 to 9), and a projectile that gets past (X at or below 0x427FFFF) bursts instead. */
 typedef struct TakoProjectileBody {
     /* 0x00 */ struct TakoChildBody *target; /* the target that threw it; the updater sets and clears the target's flags */
     /* 0x04 */ s32 velocity_x; /* added to the position's X in the flight phases (1 and 3); a deflection sets it to
@@ -94,7 +96,7 @@ typedef struct TakoProjectileBody {
     /* 0x10 */ u16 flags; /* TAKO_SHOT_ANSWERED */
 } TakoProjectileBody;
 
-/* Body of the two shrinking sprites a one-point hit leaves: update_object_movement_proximity_reactions creates them
+/* Body of the two shrinking sprites a one-point hit leaves: update_tako_shot creates them
  * and installs drift_and_shrink_reaction_effect, the only one to do so, which moves them by drift_x and keeps the
  * target's live-projectile flag set until they have shrunk away. */
 typedef struct TakoHitSparkBody {
@@ -104,10 +106,10 @@ typedef struct TakoHitSparkBody {
 
 struct KeimaState;
 
-/* Body of the race-track grid and marker sprites: initialize_race_track_interface allocates twelve
- * (allocate_flagged_object_node(0x136)), stores the race-track owner and installs run_timed_value_decrease,
- * which raises the sprite for 24 ticks once the owner's stage reaches 3 and puts it back when the stage is
- * below 3 again. */
+/* Body of the race-track grid and marker sprites: start_race_track_minigame allocates twelve
+ * (allocate_flagged_object_node(0x136)), stores the race-track owner and installs run_timed_value_decrease, which, once
+ * the owner's stage is KEIMA_RACE_GALLOP, moves the sprite by -16 along Y on each of 24 updates and adds 320 to Y when
+ * the stage is below that again. */
 typedef struct TimedValueDecreaseObject {
     /* 0x00 */ struct KeimaState *owner;
     /* 0x04 */ u8 pad_04[0x14];
@@ -115,32 +117,22 @@ typedef struct TimedValueDecreaseObject {
     /* 0x1A */ s16 timer;
 } TimedValueDecreaseObject;
 
-/* Body of a betting-column object: update_betting_effect allocates the node (allocate_list_node(0x112, ...)),
- * stores the betting effect in `owner`, installs update_minigame_approach_motion and draws it with
- * project_sprite_chain.  The callback drops the column in, bobs it while `state` is 1/2 (0xF0 sways it by
- * `phase`) and withdraws it once the owner's +0x18 state reaches 2. */
-typedef struct ApproachMotionObject {
-    /* 0x00 */ s16 state;
-    /* 0x02 */ u16 phase; /* sway phase for state 0xF0, 0..0x7F */
-    /* 0x04 */ TownEffect *owner; /* betting effect that spawned the column */
-} ApproachMotionObject;
-
 /* initialize_minigame_display.c */
 void initialize_minigame_display(SpritePartTexture *glyphs);
 
 /* Object-pool callbacks: motion is the separate node +8 position record. */
-void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *motion, SpriteFrameState *sprite);
-void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *pickup, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_bouncing_pickup(BettingCoin *pickup, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_slot_payout_coin(BouncingPickupAfterHitObject *pickup, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition *motion, SpriteFrameState *sprite);
-void update_minigame_approach_motion(ApproachMotionObject *motion_state, ObjectPosition *motion);
+void animate_wheel_sign(BettingSign *sign, ObjectPosition *motion);
 
-void update_collection_cutscene_step(TownCollectionSequence *scene);
+void update_snowball_minigame(TownCollectionSequence *scene);
 
-void create_minigame_display_objects(void);
+void create_slot_machine_objects(void);
 
 /* Callback entry points. */
 struct PairedIndicators;
-s32 draw_depth_sorted_line_nodes(struct PairedIndicators *indicators);
+s32 draw_depth_sorted_line_nodes(struct PairedIndicators *indicators, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void fade_falling_particle_until_done(void *effect, ObjectPosition *motion, SpriteFrameState *visual);
 struct GymMeshWork;
 struct LitMeshSprite;
@@ -151,15 +143,15 @@ void tick_summed_scene_value_text(TextGlyphBody *text);
 void tick_timed_sound(TimedSoundObject *object);
 struct TextGlyphBody;
 void update_linked_four_column_number(struct TextGlyphBody *sprite_object);
-void update_minigame_image_animation(MinigameImageAnimationObject *anim);
-void update_minigame_scroll(SlotReelBody *reel);
+void cycle_slot_jackpot_palettes(MinigameImageAnimationObject *anim);
+void update_slot_reel(SlotReelBody *reel);
 void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition *position);
 
 /* initialize_casino_minigame.c: the casino image (town +0x79D800) loads at 0x80020000. */
 s32 initialize_casino_minigame(void);
-/* Update callbacks it installs; their definitions take file-local views. */
-void update_betting_effect(TownEffect *effect);
-void update_minigame_transition(MinigameTransitionObject *digit, ObjectPosition *position, LitMeshSprite *display);
+/* Update callbacks that it installs. */
+void update_wheel_betting_round(BettingGame *game);
+void update_wheel_bet_field(BettingPanel *panel, ObjectPosition *position, LitMeshSprite *display);
 /* Mode-three record setup (town/scene/configure_set_mode_n_d.c) as the minigame constructors call it. */
 #include "town/data.h"
 extern SpritePartTexture casino_banner_glyph_buffer[];
@@ -169,7 +161,7 @@ extern s32 casino_digit_source_ids[];            /* payout digit mesh ids */
 struct KeimaPathActor;
 
 struct KeimaPathActor;
-void update_directional_record(struct KeimaPathActor *orientation, struct KeimaPathActor *state_ptr, SpriteFrameState *sprite);
+void update_racer_sprite_direction(struct KeimaPathActor *orientation, struct KeimaPathActor *state_ptr, SpriteFrameState *sprite);
 
 /* Functions and data declared for other files. */
 void create_timed_sound(s16 timer);
@@ -177,18 +169,18 @@ void draw_scrolling_column(s16 column, s16 tile_index, s16 scroll_y);
 
 
 struct ObjectStatePositionObject;
-void update_proximity_triggered_object(struct ObjectStatePositionObject *self, ObjectPosition *position, struct LitMeshSprite *mesh_sprite);
+void update_turning_mesh_and_move_player(struct ObjectStatePositionObject *self, ObjectPosition *position, struct LitMeshSprite *mesh_sprite);
 
 void create_tako_projectile(TakoProjectileBody *init_data, s32 pos_y, s32 unused_effect_arg);
 s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
 
 struct EffectPhaseTimer16;
-void create_eight_linked_scene_sprites(struct TownCollectionSequence *owner);
+void create_snowball_targets(struct TownCollectionSequence *owner);
 void create_rotating_layered_line_cage(struct TownCollectionSequence *effect);
 void load_race_track_resource(void);
-void load_town_resource(void);
+void load_casino_module(void);
 void load_minigame_module(void);
-void update_motion_spawn_particles(struct EffectPhaseTimer16 *effect, ObjectPosition *motion, SpriteFrameState *sprite_data);
+void update_pool_cleaning_effect(struct EffectPhaseTimer16 *effect, ObjectPosition *motion, SpriteFrameState *sprite_data);
 
 /* The callers pass four arguments to each of these, but none is used. */
 s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
@@ -213,13 +205,13 @@ struct KeimaSelectionMenu;
 struct TextGlyphBody;
 struct ObjectPosition;
 struct SpriteFrameState;
-void update_minigame_text_value(struct TextGlyphBody *text_value, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void format_pickup_reward_total(struct TextGlyphBody *text_value, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void update_snowball_target(struct SnowballTargetBody *, ObjectPosition *, SpriteFrameState *);
 struct KeimaExitState;
-void format_inactive_entry_value(struct KeimaExitState *);
+void format_race_track_time_text(struct KeimaExitState *);
 void update_keima_view_actor_facing_and_frames(struct KeimaPathActor *, ObjectPosition *, SpriteFrameState *);
-void update_minigame_rise_decay(MinigameGaugeBody *, ObjectPosition *, struct LitMeshSprite *);
-void update_minigame_child_positions(struct PairedIndicators *indicators, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void animate_slot_lever(MinigameGaugeBody *, ObjectPosition *, struct LitMeshSprite *);
+void update_slot_pay_line_indicators(struct PairedIndicators *indicators, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 struct TakoChildBody;
 void update_tako_target(struct TakoChildBody *, ObjectPosition *, SpriteFrameState *);
 void update_tako_minigame(TakoMinigameState *);
@@ -236,7 +228,7 @@ extern u8 snowball_target_finish_frames_b[0x28];
 struct TownCollectionLine;
 
 /* Linked copy of draw_translucent_gradient_line_list. */
-s32 draw_translucent_gradient_line_list(struct TownCollectionLine *);
+s32 draw_translucent_gradient_line_list(struct TownCollectionLine *, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 extern const u8 slot_machine_empty_interaction_script[];
 

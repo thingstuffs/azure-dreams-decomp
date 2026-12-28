@@ -9,8 +9,9 @@
 
 
 
-/* Selects a record update based on its table entry and status and assigns data pointers. */
-void card_boot_prepare_copy_destination_message(CardSlotMenuState *menu)
+/* Starts the copy if the destination slot is empty and at least three blocks remain; else shows the no space or
+ * overwrite protected notice. */
+void card_boot_check_copy_destination(CardSlotMenuState *menu)
 {
     void *header_context;
     s32 table_index;
@@ -27,7 +28,7 @@ void card_boot_prepare_copy_destination_message(CardSlotMenuState *menu)
             menu->saved_callback = card_boot_resume_menu_after_slot_refresh;
             card_boot_show_no_space_card_notice(header_context);
         } else {
-            card_boot_enter_copying_progress(menu);
+            enter_card_write_progress(menu);
             return;
         }
     } else {

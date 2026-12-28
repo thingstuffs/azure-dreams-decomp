@@ -14,11 +14,11 @@ s32 *select_request_data_and_cycle(SceneObjectSet *entry_id, s32 unused, s32 per
     s32 *result;
     s32 cursor;
 
-    result = get_special_data_by_id(person_id);
+    result = get_nico_house_script_for_high_anchor(person_id);
     if (result != NULL) {
         return result;
     }
-    result = apply_entry_position(nico_house_cycled_response_entries, scene_event_lookup_context, entry_id, person_id);
+    result = update_entry_flags_and_get_response(nico_house_cycled_response_entries, scene_event_required_flags, entry_id, person_id);
     cursor = read_script_flag_range(F_sbs34_pad16, 2);
     if (get_script_flag_mask(F_sbs34_pad23) == 0) {
         cursor++;

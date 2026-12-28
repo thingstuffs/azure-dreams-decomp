@@ -13,7 +13,7 @@
 #include "town/data.h"
 
 /* Selects a response from the selector and status flags, updating flags for special cases. */
-char *select_response_selector_status_flags(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
+char *select_bar_text_by_person_and_flag_casino(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
 {
     switch (person_id) {
     case TOWN_PERSON_BARTEN:
@@ -21,10 +21,10 @@ char *select_response_selector_status_flags(struct SceneObjectSet *unused_set, s
     case TOWN_PERSON_OKAMI:
         return bar_status_flags_selector_18_message;
     case TOWN_PERSON_VIVIAN:
-        if (town_pair_table_has_first(6) != 0) {
+        if (is_building_in_slot_first_byte(6) != 0) {
             set_script_flag_bit(F_sbs32_pad16);
         }
-        if (town_pair_table_has_first(0xB) != 0) {
+        if (is_building_in_slot_first_byte(0xB) != 0) {
             set_script_flag_bit(F_sbs32_pad17);
         }
         if (get_script_flag_mask(F_sbs32_pad16) == 0) {
@@ -69,7 +69,7 @@ char *select_response_selector_status_flags(struct SceneObjectSet *unused_set, s
     case TOWN_PERSON_HUNTER_52:
     case TOWN_PERSON_HUNTER_53:
     case TOWN_PERSON_HUNTER_54:
-        return award_next_unearned_milestone(person_id);
+        return get_bar_milestone_reward(person_id);
     default:
         return scene_string_fallback;
     }

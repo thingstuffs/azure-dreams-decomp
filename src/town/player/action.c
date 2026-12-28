@@ -8,7 +8,8 @@
 
 #include "shared/sprite_frame_state.h"
 
-/* Reset and initialize the record with its handler and a count of six. */
+/* Start a movement action: store the input angle, select the action's frames and set update_actor_movement_actions
+ * with a timer of 6. */
 void init_movement_action(TownPlayerRecord *player, struct ObjectPosition *unused_position, SpriteFrameState *sprite) {
     store_input_angle(player);
     dispatch_selected_entry_if_nonzero(movement_action_direction_frames, player, sprite);

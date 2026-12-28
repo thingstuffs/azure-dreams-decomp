@@ -23,15 +23,11 @@ void card_boot_position_four_display_items(struct CardDevDialogDisplay *dialog);
 
 /* card_dev_show_no_saved_game_notice.c */
 void card_dev_show_no_saved_game_notice(struct ObjectNodeHeader *owner);
-/* True-address alias for the MAIN card server placement at 0x804032FC. */
 
 /* init_card_message_object.c */
 struct ObjectNodeHeader *init_card_message_object(struct ObjectNodeHeader *owner, s32 message_param_2, s32 message_param_3, s32 *result_slot);
 
-/* layout_last_row_item at the server address 0x8040274C. */
-
 /* store_first_coord.c */
 void configure_card_grid_entry(struct CardDevDialogDisplay *dialog, s32 column, s32 mode, s32 row, s32 value);
-/* True-address alias for the MAIN card server placement at 0x80402670. */
 
 #endif

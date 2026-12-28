@@ -35,21 +35,21 @@ ActorRecord *spawn_beldo_at_tile(s16 entity_id, s16 tile_x, s16 tile_y, s16 spaw
     if (entity != NULL) {
         entity_state = NODE_BODY(entity);
         beldo_active_entity = entity;
-        entity->update_callback = &update_actor_movement_and_height;
-        entity_state->species = MONSTER_BELDO;
+        entity->update_callback = &update_beldo_motion_and_facing;
+        entity_state->creature.species = MONSTER_BELDO;
         register_node(entity, project_sprite_chain);
         position = entity->position;
         position->z.w.i = saved_height;
         tile_state = entity->sprite;
         tile_state->tile_x = saved_tile_x;
         tile_state->tile_y = tile_y;
-        tile_state->frameTable = beldo_frame_set_1;
+        tile_state->frameTable = beldo_direction_frames;
         entity_state->action_count = 0;
         initialize_actor_sprite_and_animation(entity, position, tile_state, entity_id);
         entity_state->action_id = ACTOR_STATE_NONE;
         entity_state->route_room = -1;
         entity_state->action_callback.handler = &update_beldo_turn_action;
-        entity_state->flags1C |= ACTOR_HOVERING;
+        entity_state->creature.state_flags |= ACTOR_HOVERING;
         tile_state->tpage_abr = BLEND_ADD;
         tile_state->flags = tile_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         try_move_actor_to_valid_position(entity_state, position, tile_state, entity_state);

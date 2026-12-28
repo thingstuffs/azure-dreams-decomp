@@ -328,7 +328,7 @@
       "entry_sha256": "5ed8b1e3aa5976dc28627d2b9c270d5e667f681bfc289095cf3cb6b034e82a2c",
       "basis": "Named external retail code-entry view at the established resident load address."
     },
-    "func_80066460": {
+    "GetTPage": {
       "vma": 2147902560,
       "foff": 236640,
       "map": "slus_load",
@@ -358,22 +358,6 @@
         "format": "hex"
       },
       "entry_sha256": "72c09695d62d432399c0316c2277eaa0498b25eeb1baba0d9d58f536b1362cc8",
-      "basis": "Named external retail code-entry view at the established resident load address."
-    },
-    "func_80069EF8": {
-      "vma": 2147917560,
-      "foff": 251640,
-      "map": "slus_load",
-      "entry_bytes": {
-        "$retail": {
-          "file": "SLUS_006.14",
-          "offset": 251640,
-          "length": 16,
-          "sha256": "018c824df1097cceaaa4001d02b61faaafe1e13c197a60f3e5428fe7befa50de"
-        },
-        "format": "hex"
-      },
-      "entry_sha256": "018c824df1097cceaaa4001d02b61faaafe1e13c197a60f3e5428fe7befa50de",
       "basis": "Named external retail code-entry view at the established resident load address."
     },
     "func_800A45D8": {

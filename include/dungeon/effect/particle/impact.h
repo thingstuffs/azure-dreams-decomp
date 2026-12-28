@@ -31,8 +31,8 @@ typedef struct ImpactFadeSpell {
     u16 unk_2A;
 } ImpactFadeSpell;
 
-Primitive *find_impact_surface_polygon(s32, s32, s16);
-void create_shrinking_entry_particle_effect(struct ObjectNodeHeader *target, ObjectPosition *position);
+struct LitMeshFace *find_impact_surface_polygon(s32, s32, s16);
+void create_shrink_and_defeat_effect(struct ObjectNodeHeader *target, ObjectPosition *position);
 void project_visible_textured_quad(struct ImpactParticleWork *quad, struct ObjectPosition *position, struct SpriteFrameState *render_state, s16 depth_bias);
 /* The leading transform receives the expanded sprite entry for the owner-following effect. */
 typedef struct OwnerFollowingWork {
@@ -48,14 +48,14 @@ typedef struct OwnerFollowingWork {
     s16 max_index;
     s16 min_index;
     u8 pad_3C[0x14];
-    s32 rise_speed;
+    s32 velocity_z;
     u8 pad_54[8];
-    s32 rise_accel;
+    s32 accel_z;
 } OwnerFollowingWork;
 
 void spawn_randomized_textured_particles(struct OwnerFollowingWork *source, s32 center_x, s16 center_y, s16 center_z);
 /* Retail callers pass promoted scalar words; the callee reads their low halves. */
-ObjectNodeHeader *func_80025CE8(s32, s32, s32, s32);
+ObjectNodeHeader *func_80025CE8(s16 x, s16 y, s16 z, s16 angle);
 void copy_effect_transform(MATRIX *dst, AnimEntry *src);
 void step_entry_index_clamped(SpriteFrameState *sprite, s16 *index_step, s32 min_index, s32 max_index);
 void select_mesh_entry(SpriteFrameState *sprite, s16 entry_index);
@@ -65,14 +65,29 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect);
 extern s16 impact_effect_update_flag;
 extern ObjectPosition *impact_chain_head_position;
 
-/* The nine adjacent tiles checked by the first link of the impact chain. */
+/* The offsets of the nine tiles checked by the first link of the impact chain: its own and the eight around it. */
 typedef struct ImpactGrid {
     SignedPair16 points[9];
 } ImpactGrid;
 
-/* Pooled particle callback work shared by the shrinking and rotating variants.
- * The constructors seed accelerations at +0x88..+0x90; each update integrates
- * them into velocity, advances sprite animation and decrements the lifetime. */
+/* A particle's own copy of a map face, at offset 0x32 of its work. A LitMeshFace needs a word address, so in its place
+ * it would move the copy and every member behind it. */
+typedef struct ImpactFaceCopy {
+    u16 vertex_indices[4];
+    u8 u0, v0;
+    u16 clut;
+    u8 u1, v1;
+    u16 tpage;
+    u16 normal_index;
+    u8 u2, v2;
+    u8 u3, v3;
+    u8 group_counts;
+    s8 flags;
+} ImpactFaceCopy;
+
+/* Pooled particle work of the shrinking and rotating variants. Each update moves the particle by its velocity and adds
+ * the acceleration to it (the rotating variant only along Z), steps the animation every second time and counts
+ * ticks_left down to removal. */
 typedef struct ImpactParticleWork {
     u8 pad_00[0xC];
     SpriteColor colors[4];
@@ -82,7 +97,7 @@ typedef struct ImpactParticleWork {
     s16 axis_or_base_x; /* rotating particles select X or Z, fast shrinking particles store the origin */
     s16 base_y;
     s16 base_z;
-    Primitive face; /* rotating particles copy the map face and adjust its texture coordinates */
+    ImpactFaceCopy face; /* rotating particles copy the map face and adjust its texture coordinates */
     Vec3s corners[4];
     u8 pad_62[0x1A];
     s32 velocity_x;
@@ -93,7 +108,7 @@ typedef struct ImpactParticleWork {
     s32 accel_z;
 } ImpactParticleWork;
 
-/* Countdown and scale target written by create_scaling_impact_sprite. */
+/* Countdown and scale target written by create_target_scale_pulse. */
 typedef struct ScalingImpactBody {
     /* PAD: Bytes 0x00-0x1F, 0x24-0x27 keep the body layout.
      * Nothing uses them after the node is cleared. Observed from creation to removal, made by a direct call. */
@@ -106,7 +121,7 @@ typedef struct ScalingImpactBody {
 
 void scale_effect_by_phase(struct ScalingImpactBody *effect);
 void update_impact_particle_slow_shrink(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
-/* Countdown and target written by create_shrinking_entry_particle_effect. */
+/* Countdown and target written by create_shrink_and_defeat_effect. */
 typedef struct ShrinkingEntryEffectBody {
     /* PAD: Bytes 0x00-0x1F, 0x24-0x27 keep the body layout.
      * Nothing uses them after the node is cleared. Observed from creation to removal. */
@@ -117,10 +132,10 @@ typedef struct ShrinkingEntryEffectBody {
     s16 initial_ticks; /* written, never read */
 } ShrinkingEntryEffectBody;
 
-void shrink_effect_and_spawn_particles(struct ShrinkingEntryEffectBody *, ObjectPosition *);
+void update_shrink_and_defeat_effect(struct ShrinkingEntryEffectBody *, ObjectPosition *);
 s32 draw_linked_meshes(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
 void advance_rotating_ballistic_particle_and_expire(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
-void update_owner_following_effect(struct OwnerFollowingWork *, struct ObjectPosition *, struct SpriteFrameState *);
+void update_falling_area_defeat_effect(struct OwnerFollowingWork *, struct ObjectPosition *, struct SpriteFrameState *);
 void update_impact_particle_fast_shrink(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
 /* One model slot per impact link (include/dungeon/effect/screen/transform_shade_and_queue_model_quads.h). */
 extern LauncherAnimationSlot owner_following_chain_sources[];

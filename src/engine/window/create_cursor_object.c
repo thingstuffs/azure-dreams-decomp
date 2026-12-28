@@ -13,7 +13,7 @@
 #include "engine/window.h"
 #include "engine/object.h"
 
-/* Initializes and links a task, then sets up its source record, state, and rendering data. */
+/* Creates a window's cursor sprite, placed by the message controller's mode. */
 void create_cursor_object(ObjectNodeHeader *task_buffer, WindowModel *model, WindowOverlayBody *window, s16 state_value, struct ScriptController *owner) {
     WindowCursorBody *state;
     SpriteFrameState *render_data;
@@ -30,9 +30,9 @@ void create_cursor_object(ObjectNodeHeader *task_buffer, WindowModel *model, Win
     init_unit_scale_record(model, window->head.draw.render.model);
     state->head.draw.render.model = model;
     model->ordering_depth = 6;
-    state->head.draw.render.model->offset_x = 0x10C;
-    state->head.draw.render.model->offset_y =
-        cursor_variant_values[window->message->controller->mode];
+    state->head.draw.render.model->offset.vx = 0x10C;
+    state->head.draw.render.model->offset.vy =
+        cursor_mode_y_offsets[window->message->controller->window_mode];
     state->head.draw.render.image = 0;
     state->head.draw.render.draw_callback = 0;
     prepend_embedded_object_node(owner, &state->head);

@@ -9,6 +9,16 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7F565800: native_resource_16_slot_0",
   "entries": [
     {
+      "row": "dungeon/func_80BEB078",
+      "home": "dungeon/func_80BEB078",
+      "tu": "src/dungeon/monster/clown/update_clown_actor.c",
+      "foff": "0xC0B000",
+      "vma": "0x80170800",
+      "size": 600,
+      "body_offset": 120,
+      "evidence": "the member of the module begins with the entry pointers and the switch tables of its bank (120 bytes); a copy places the routine alone"
+    },
+    {
       "row": "dungeon/func_80BEC6CC",
       "tu": "src/dungeon/monster/clown/update_clown_actor.c",
       "home": "dungeon/func_80BEC6CC",

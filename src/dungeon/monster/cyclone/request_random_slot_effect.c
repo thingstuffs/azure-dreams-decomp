@@ -10,21 +10,21 @@
 
 
 /*
- * For a non-player actor, rolls against its byte at +3 to request status 0x19; returns 1 only if
- * the request succeeds.
+ * Tries to give STATUS_ANOREXIA to an actor other than the player, less often the higher its luck. Returns 1 if it
+ * took, else 0.
  */
-s32 request_random_slot_effect(ActorRecord *actor) {
+s32 try_inflict_anorexia(ActorRecord *actor) {
     s32 seed;
     s32 divisor;
     s32 remainder;
     s16 slot;
 
-    if (actor == dungeon_actor_ring_anchor) {
+    if (actor == dungeon_player_actor) {
         return 0;
     }
     seed = generate_random_value() & 0xFFFF;
-    if (actor->luck != 0) {
-        divisor = actor->luck;
+    if (actor->creature.luck != 0) {
+        divisor = actor->creature.luck;
         remainder = seed % divisor;
         slot = remainder;
     } else {
@@ -32,7 +32,7 @@ s32 request_random_slot_effect(ActorRecord *actor) {
     }
     if (slot < 16) {
         if (set_or_clear_actor_status_slot(actor, STATUS_ANOREXIA,
-                (actor->level >> 2) + 0x20 + (generate_random_value() & 3)) >= 0) {
+                (actor->creature.level >> 2) + 0x20 + (generate_random_value() & 3)) >= 0) {
             return 1;
         }
     }

@@ -23,7 +23,7 @@ void initialize_item_menu_linked_blocks(ItemMenuDisplayLinks *links, StorageDisp
     links->display->x = -60;
     links->display->y = -60;
     links->display->depth = 0x200;
-    links->display->ramp = 0;
+    links->display->scale_y = 0;
     links->position->position.offset_y = 0x30;
-    links->display->mode = 4;
+    links->display->order = 4;
 }

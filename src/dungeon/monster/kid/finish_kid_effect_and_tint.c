@@ -10,7 +10,8 @@
 
 #include "dungeon/data.h"
 
-/* Processes input, then blends three state channels toward 0x80 and marks completion. */
+/* Plays the replacement effect's animation, then eases the view tint back to neutral over 16 frames and marks the
+ * task for removal. */
 void play_replacement_effect_and_restore_tint(MonsterTintTransition *task, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     GameWork *fade_state = &g_game_work;

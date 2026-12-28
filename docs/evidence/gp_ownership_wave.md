@@ -40,10 +40,10 @@ artificial source dependency supplies storage.
 
 The two four-function groups have direct callback transitions and a shared slot
 index within each group. Their existing common layouts and declarations now live
-once in `include/slus/slot_transition.h`; the header is shared by both groups.
+once in shared headers, which `include/engine/scene/slot_transition.h` includes for both groups.
 `func_8003F794`'s two `s16` parameters follow its current definition, replacing
 conflicting per-row prototypes. Its backward scan from slot 7 supports the
-existing eight-element slot-table bound. `D_80082E6E` becomes an incomplete byte
+existing eight-element slot-table bound. `D_80082E6E` (today the member `transition_requested` of `runtime_dispatch_state`) becomes an incomplete byte
 array, replacing declarations explicitly padded to force an addressing mode.
 The shared state declaration preserves the existing larger observed prefix in
 place of one row's short artificial padding. Unproved field meanings remain

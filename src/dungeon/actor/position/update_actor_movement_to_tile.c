@@ -38,19 +38,19 @@ s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
             g_dungeon_status.activity_counts.parts.pending_movement_count--;
         }
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
         if (g_dungeon_status.flags & TURN_FAST) {
-            actor->flags1C &= ~ACTOR_REFRESH_GROUND;
+            actor->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
             new_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
                 tile_center(sprite->tile_y),
-                actor->ground_height - HEIGHT_STEP);
+                actor->creature.ground_height - HEIGHT_STEP);
             move_state->height_offset.parts.high =
                 move_state->height_offset.parts.high +
-                      (actor->ground_height - new_height);
-            actor->ground_height = new_height;
-            if (!(actor->flags1C & ACTOR_HOVERING)) {
+                      (actor->creature.ground_height - new_height);
+            actor->creature.ground_height = new_height;
+            if (!(actor->creature.state_flags & ACTOR_HOVERING)) {
                 move_state->height_offset.value = 0;
             }
         }

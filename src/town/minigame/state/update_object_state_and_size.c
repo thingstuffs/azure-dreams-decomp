@@ -5,8 +5,9 @@
 #include "town/minigame/state.h"
 #include "shared/object_node.h"
 
-/* Advances object state, updates coordinates and size, or sets status flags. */
-void update_object_state_and_size(MenuLineBody *tile) {
+/* Race map marker: places a square from its runner's X and Y, grows it with the runner's height, and marks it for
+ * removal in state 2. */
+void update_race_track_marker(MenuLineBody *tile) {
     s32 state;
     s32 size;
     u16 state_bits;

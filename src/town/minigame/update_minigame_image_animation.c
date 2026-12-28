@@ -13,7 +13,7 @@
 
 
 /* Updates image-strip animation and sets completion flags when its timer expires. */
-void update_minigame_image_animation(MinigameImageAnimationObject *anim)
+void cycle_slot_jackpot_palettes(MinigameImageAnimationObject *anim)
 {
     RECT rect;
     s16 phase;

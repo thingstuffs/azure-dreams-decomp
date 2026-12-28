@@ -15,8 +15,6 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 
-/* Advance the effect through target selection, movement, impact, and cleanup. */
-
 
 /* Queues a textured quad at the supplied world position. */
 #include "engine/node/registration.h"

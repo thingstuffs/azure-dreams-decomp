@@ -4,10 +4,10 @@ struct TownPlayerRecord;
 #include "shared/position_views.h"
 #include "town/player.h"
 
-/* Decrement the countdown and call initialize_target_and_handler_table when it reaches zero. */
-void tick_countdown_and_initialize_target(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Decrement the countdown and call stop_player_and_schedule_mode_dispatch when it reaches zero. */
+void resume_player_dispatch_on_timeout(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     player->timer--;
     if (player->timer <= 0) {
-        initialize_target_and_handler_table(player, position, sprite);
+        stop_player_and_schedule_mode_dispatch(player, position, sprite);
     }
 }

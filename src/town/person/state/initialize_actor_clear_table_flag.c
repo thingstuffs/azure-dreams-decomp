@@ -10,8 +10,8 @@
 
 
 /* Initialize the actor, clear its table flag, and install its handler. */
-void initialize_actor_clear_table_flag(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    initialize_object_entries(actor, sprite, person_clear_table_flag_entries);
+void start_two_part_person_animation(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+    set_direction_animations(actor, sprite, person_clear_table_flag_entries);
     object_index_slots[actor->slot].motion_id = 0;
-    actor->handler = &reset_object_entries_on_flag_bits;
+    actor->handler = &play_follow_up_animation_when_done;
 }

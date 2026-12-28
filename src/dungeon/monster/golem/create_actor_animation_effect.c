@@ -13,7 +13,8 @@
 
 #include "dungeon/data.h"
 
-/* Creates and initializes an object, copies its data, and applies queried offsets. */
+/* Creates an additive effect sprite at the actor's position plus its sprite's attachment offset. Returns the node, or
+ * 0 if none. */
 void * create_actor_animation_effect(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *sprite)
 {
     SVECTOR offsets;
@@ -39,7 +40,7 @@ void * create_actor_animation_effect(ActorRecord *unused_actor, ObjectPosition *
         *object_data = *position;
 
         offsets.vx = offsets.vy = offsets.vz = 0;
-        if (resolve_record_orientation_or_fallback(sprite->source, sprite, &offsets, 0) != 0) {
+        if (get_sprite_attachment_offset(sprite->source, sprite, &offsets, 0) != 0) {
             object_data->x.w.i += offsets.vx;
             object_data->y.w.i += offsets.vy;
             object_data->z.w.i += offsets.vz;

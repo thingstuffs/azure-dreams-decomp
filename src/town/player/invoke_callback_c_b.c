@@ -6,7 +6,7 @@
 
 
 
-/* Invoke the callback at offset 0x30C with value 0x9000. */
-s32 invoke_callback_30_c_9000(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
+/* Call the town service town_sd_sq_callagain_sub with 0x9000 and return its result. */
+s32 invoke_callback_30_c_9000(void) {
     return town_scene_root->services->town_sd_sq_callagain_sub(0x9000);
 }

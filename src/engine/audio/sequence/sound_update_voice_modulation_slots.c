@@ -12,7 +12,7 @@ void sound_update_voice_modulation_slots(void) {
     AudioChannelControl *entity;
     s32 slot;
 
-    for (slot = 0, entity = audio_channel_controls; slot < 0x10; slot++, entity++) {
+    for (slot = 0, entity = audio_channel_controls; slot < AUDIO_CHANNEL_COUNT; slot++, entity++) {
         sound_step_bipolar_oscillation(entity);
         sound_step_clamped_signed_ramp(entity);
     }

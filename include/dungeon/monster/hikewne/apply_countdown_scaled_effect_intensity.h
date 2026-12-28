@@ -32,7 +32,6 @@ typedef struct HikewneExpandingFadeBody {
 
 
 
-/* Copy the source transform, advance and fade the effect, and flag completion when its timer expires. */
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"

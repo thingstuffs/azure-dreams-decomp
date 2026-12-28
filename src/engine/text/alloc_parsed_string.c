@@ -6,19 +6,14 @@
  * space (0x20) or newline (0x0A) before its terminator, else 0. */
 
 /* Only the size 0x100 is passed to allocate_node_body, and the pointer it passes on from
- * create_node_with_record_pair is used. */
+ * create_node_with_optional_removal_counter is used. */
 
-/*
- * Parses nonblank text into a new 0x100-byte buffer, returning NULL if blank or allocation fails.
- *
- * Parses/tokenizes string a1 into buffer a0, using a2 as an auxiliary argument (still unmatched,
- * INCLUDE_ASM'd in code.c).
- */
+/* Builds the glyphs of a text in a new buffer. Returns NULL if the text is blank or allocation fails. */
 void *alloc_parsed_string(char *text, int parse_arg)
 {
     void *buffer = 0;
 
-    if (string_has_non_whitespace(text) != 0) {
+    if (has_byte_other_than_space_or_newline(text) != 0) {
         buffer = allocate_node_body(0x100);
         if (buffer != 0)
             build_positioned_text_glyphs(buffer, text, parse_arg);

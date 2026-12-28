@@ -6,7 +6,7 @@
 
 typedef struct {
     u8 flags[4];
-    s32 next;
+    s32 script_var_4;
 } HomeFlagPattern;
 
 extern HomeFlagPattern home_flag_pattern_records[];

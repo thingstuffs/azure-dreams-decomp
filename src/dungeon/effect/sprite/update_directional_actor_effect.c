@@ -26,6 +26,7 @@
 #include "shared/slus_callbacks.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/audio_commands.h"
+#include "shared/sound_volume.h"
 #include "dungeon/effect/sprite/directional_entries.h"
 #include "dungeon/effect/sprite/render_rotated_grid_surface.h"
 #include "dungeon/level/terrain_surface_height_api.h"
@@ -40,7 +41,7 @@ void (*const dungeon_19a8800_entry)(TimedTargetHitSpellBody *, ObjectPosition *)
 
 /* spell.phase of the spell. */
 enum FragmentGridSpellPhase {
-    FRAGMENT_GRID_SPELL_BEGIN = 0, /* set up */
+    FRAGMENT_GRID_SPELL_BEGIN = 0,
     FRAGMENT_GRID_SPELL_WAIT_RELEASE = 1, /* wait until the caster lets the spell go */
     FRAGMENT_GRID_SPELL_GATHER = 2, /* wait ten ticks */
     FRAGMENT_GRID_SPELL_FRAGMENTS = 3, /* wait 13 ticks, then create the grid */
@@ -52,14 +53,11 @@ void update_aqua_wheel_spell(TimedTargetHitSpellBody *state_data, ObjectPosition
 {
     SVECTOR offset;
     ObjectNodeHeader *object;
-    DirectionalGridEffectBody *grid_or_sprite;
     ObjectNodeHeader *caster_node;
     ActorRecord *source;
-    ActorRecord *actor;
-    void *actor_or_sprite;
-    SpriteFrameState *tile;
 
-    source = state_data->spell.caster; state_data->ticks_left--;
+    source = state_data->spell.caster;
+    state_data->ticks_left--;
     caster_node = NODE_HEADER(source);
 
     switch (state_data->spell.phase) {
@@ -68,23 +66,21 @@ void update_aqua_wheel_spell(TimedTargetHitSpellBody *state_data, ObjectPosition
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
         position_data->x.v = caster_node->position->x.v;
         position_data->y.v = caster_node->position->y.v;
-        position_data->z.v =
-            caster_node->position->z.v;
+        position_data->z.v = caster_node->position->z.v;
         state_data->spell.phase++;
     /* fallthrough */
     case FRAGMENT_GRID_SPELL_WAIT_RELEASE:
     {
         TargetFragmentEmitterBody *spawn_data;
-        if (*state_data->spell.context & 0x80) {
-            actor_or_sprite = primary_actor_record;
-            actor = actor_or_sprite;
+        if (*state_data->spell.context & ACTION_SPELL_RELEASED) {
+            ActorRecord *actor = primary_actor_record;
             state_data->ticks_left = 10;
             actor->action_data.halves.high--;
             actor->tail.player.attack_spell_id = state_data->spell.spell_id;
 
             object = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (object != 0) {
-                if (resolve_record_orientation_or_fallback(caster_node->sprite->source,
+                if (get_sprite_attachment_offset(caster_node->sprite->source,
                                   caster_node->sprite, &offset, 0) == 0) {
                     offset.vx = offset.vy = offset.vz = 0;
                 }
@@ -93,17 +89,11 @@ void update_aqua_wheel_spell(TimedTargetHitSpellBody *state_data, ObjectPosition
                 spawn_data = NODE_BODY(object);
                 spawn_data->spell = state_data;
 
-                position_data->x.v =
-                    caster_node->position->x.v +
-                                      (offset.vx << 16);
+                position_data->x.v = caster_node->position->x.v + (offset.vx << 16);
                 spawn_data->x.v = position_data->x.v;
-                position_data->y.v =
-                    caster_node->position->y.v +
-                                      (offset.vy << 16);
+                position_data->y.v = caster_node->position->y.v + (offset.vy << 16);
                 spawn_data->y.v = position_data->y.v;
-                position_data->z.v =
-                    caster_node->position->z.v +
-                                      (offset.vz << 16);
+                position_data->z.v = caster_node->position->z.v + (offset.vz << 16);
                 spawn_data->z.v = position_data->z.v;
             }
             state_data->spell.phase++;
@@ -114,11 +104,11 @@ void update_aqua_wheel_spell(TimedTargetHitSpellBody *state_data, ObjectPosition
     case FRAGMENT_GRID_SPELL_GATHER:
     {
         s32 effect_id;
-        s32 variant;
+        s32 sound_status;
         if (state_data->ticks_left <= 0) {
-            variant = read_sound_mode_blocking_status(4);
+            sound_status = read_sound_mode_blocking_status(SOUND_KIND_STREAM);
             effect_id = AUDIO_RESUME_CD;
-            if (variant != 2) {
+            if (sound_status != SOUND_STATUS_PAUSED) {
                 effect_id = AUDIO_PLAY_CD_CUE;
             }
             play_sound_if_enabled(effect_id);
@@ -130,25 +120,24 @@ void update_aqua_wheel_spell(TimedTargetHitSpellBody *state_data, ObjectPosition
 
     case FRAGMENT_GRID_SPELL_FRAGMENTS:
     {
+        DirectionalGridEffectBody *grid;
         s32 entry_index;
         if (state_data->ticks_left <= 0) {
             object = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (object != 0) {
+                grid = NODE_BODY(object);
                 object->update_callback = update_directional_grid_segments;
                 register_node(object, render_rotated_grid_surface);
-                actor_or_sprite = &reference_tile_object;
-                tile = actor_or_sprite;
-                offset.vx = FACING_DIRECTION(primary_actor_record->facing);
-                grid_or_sprite = NODE_BODY(object);
-                grid_or_sprite->origin.vx = tile_center(tile->tile_x);
-                grid_or_sprite->origin.vy = tile_center(tile->tile_y);
-                grid_or_sprite->origin.vz = position_data->z.w.i;
+                offset.vx = FACING_DIRECTION(primary_actor_record->creature.facing);
+                grid->origin.vx = tile_center(reference_tile_object.tile_x);
+                grid->origin.vy = tile_center(reference_tile_object.tile_y);
+                grid->origin.vz = position_data->z.w.i;
                 for (entry_index = 7; entry_index >= 0; entry_index--) {
-                    grid_or_sprite->entries[entry_index].angle = 0;
-                    grid_or_sprite->entries[entry_index].height = 0;
+                    grid->entries[entry_index].angle = 0;
+                    grid->entries[entry_index].height = 0;
                 }
-                grid_or_sprite->spell = state_data;
-                grid_or_sprite->stage = 0;
+                grid->spell = state_data;
+                grid->stage = 0;
             }
             state_data->ticks_left = 0x3D;
             state_data->spell.phase++;
@@ -157,29 +146,24 @@ void update_aqua_wheel_spell(TimedTargetHitSpellBody *state_data, ObjectPosition
     }
 
     case FRAGMENT_GRID_SPELL_STRIKE:
-    {
         if (state_data->ticks_left == 8) {
             ActorRecord *target = primary_actor_record;
-            if (target != 0) {
-
+            if (target != NULL) {
                 ActorRecord *list_head = target;
-                grid_or_sprite = (DirectionalGridEffectBody *)&reference_tile_object;
-loop:
-                target = find_eligible_nearby_entry(((SpriteFrameState *)grid_or_sprite)->tile_x,
-                    ((SpriteFrameState *)grid_or_sprite)->tile_y, list_head, target);
-                if (target != 0) {
-                    if (!(target->flags1C & ACTOR_PLAYER_SIDE)) {
-                        apply_attack_power_and_element_effects(target, 0x10, state_data->spell.variant, 10,
-                                      source->facing, source, 2);
+                while ((target = find_next_actor_in_room_or_adjacent(reference_tile_object.tile_x, reference_tile_object.tile_y,
+                                                      list_head, target)) != NULL) {
+                    if (!(target->creature.state_flags & ACTOR_PLAYER_SIDE)) {
+                        apply_attack_power_and_element_effects(target, 0x10, state_data->spell.variant,
+                                                              ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
+                                                              source->creature.facing, source, 2);
                     }
-                    goto loop;
                 }
             }
         }
 
         if ((reference_tile_object.flags & SPRITE_OFFSCREEN) || state_data->ticks_left < 0) {
-            if (state_data->child_active_flags & 0x8000) {
-                state_data->child_active_flags &= 0x7FFF;
+            if (state_data->child_active_flags & SPELL_PART_ALIVE) {
+                state_data->child_active_flags &= ~SPELL_PART_ALIVE;
             } else {
                 g_dungeon_status.active_actor = 0;
                 g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -188,15 +172,14 @@ loop:
         }
         break;
     }
-    }
 }
 
 
 /* Projects each linked sprite effect and queues a textured quad centred on its screen position into
  * the ordering table.  The chain runs through each header's chain_next link. */
-s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *node) {
+s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *node, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     SVECTOR world_pos;
-    ScreenPoint16 screen_points[2];
+    DVECTOR screen_points[2];
     s32 projection_scratch;
     GameWork *render_state = &g_game_work;
     ObjectNodeHeader *next_node;
@@ -221,7 +204,7 @@ s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *node) {
         }
 
         half_width = (screen_points[0].vy - screen_points[1].vy) >> 1;
-        if (depth < 0x1E0) {
+        if (depth < GPU_ORDER_DEPTH_COUNT) {
             packet = render_state->draw_buffer->packetCursor;
             /* The cursor reserves a full textured slot for this quad. */
             reservation = render_state->draw_buffer->packetCursor;
@@ -269,55 +252,55 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
     SpriteFrameState *child;
     void *callback;
     SpriteSourceEntry *resource;
-    obj->age++;
+    obj->frame++;
     obj->spell->child_active_flags |= 0x8000;
     state_count = -1;
 
     switch (obj->phase) {
     case 0:
-        obj->tpage = GetTPage(0, 1, 0x2C0, 0x100);
+        obj->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x2C0, 0x100);
         obj->clut = GetClut(0x80, 0x1F7);
         obj->tex_height = 0x1F;
         obj->tex_width = 0x1F;
-        obj->age = 0;
+        obj->frame = 0;
         obj->size = 0x30;
         obj->phase++;
     /* fallthrough */
     case 1:
         state_count = 14;
-        if (resolve_record_orientation_or_fallback(reference_tile_object.source, &reference_tile_object, &hit, 0)) {
+        if (get_sprite_attachment_offset(reference_tile_object.source, &reference_tile_object, &hit, 0)) {
             obj->x.v += (hit.vx + view_reference_entity.x.w.i - obj->x.w.i) << 14;
             obj->y.v += (hit.vy + view_reference_entity.y.w.i - obj->y.w.i) << 14;
             obj->z.v += (hit.vz + view_reference_entity.z.w.i - obj->z.w.i) << 14;
-            obj->z.v -= rsin((obj->age << 11) / 10) << 9;
+            obj->z.v -= rsin((obj->frame << 11) / 10) << 9;
         }
-        if (obj->age >= 10) {
+        if (obj->frame >= 10) {
             obj->timer = 0x10;
             obj->phase++;
         }
         break;
     case 2:
         state_count = 9;
-        if (obj->age >= 11) {
+        if (obj->frame >= 11) {
             state_count = 4;
         }
         obj->size += 2;
-        if (resolve_record_orientation_or_fallback(reference_tile_object.source, &reference_tile_object, &hit, 0)) {
+        if (get_sprite_attachment_offset(reference_tile_object.source, &reference_tile_object, &hit, 0)) {
             obj->x.v += (hit.vx + view_reference_entity.x.w.i - obj->x.w.i) << 15;
             obj->y.v += (hit.vy + view_reference_entity.y.w.i - obj->y.w.i) << 15;
             obj->z.v += (hit.vz + view_reference_entity.z.w.i - obj->z.w.i) << 15;
         }
-        if (obj->age >= 13) {
-            obj->age = 8;
+        if (obj->frame >= 13) {
+            obj->frame = 8;
         }
         obj->timer--;
-        if (obj->timer <= 0 && obj->age == 12) {
+        if (obj->timer <= 0 && obj->frame == 12) {
             obj->phase++;
         }
         break;
     case 3:
         state_count = 5;
-        if (obj->age == 15) {
+        if (obj->frame == 15) {
             NODE_MARK_REMOVE(obj);
         }
         break;
@@ -325,14 +308,14 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
 
     count = state_count;
 
-    obj->tex_u = (obj->age & 3) << 5;
-    obj->tex_v = (obj->age >> 2) * 32 + 0x80;
+    obj->tex_u = (obj->frame & 3) << 5;
+    obj->tex_v = (obj->frame >> 2) * 32 + 0x80;
 
     if (count < 0) {
         return;
     }
 
-    callback = mark_referenced_object_and_update_flags;
+    callback = animate_sprite_once_marking_spell_alive;
     resource = directional_sprite_entries;
     do {
         effect = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
@@ -363,8 +346,9 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
     } while (--count >= 0);
 }
 
-/* Marks the referenced object and updates entry and global flags based on target status. */
-void mark_referenced_object_and_update_flags(FragmentSpawningEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+/* Animates a spell fragment, keeps the spell marked as having live parts and removes the fragment when its animation
+ * ends. */
+void animate_sprite_once_marking_spell_alive(FragmentSpawningEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     TimedTargetHitSpellBody *object;
 
     object = body->spell;

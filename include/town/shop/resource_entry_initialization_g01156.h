@@ -14,8 +14,8 @@
 
 enum {
     ITEM_MOVE_MENU_ITEMS,
-    ITEM_MOVE_MENU_SOURCE,
-    ITEM_MOVE_MENU_DESTINATION,
+    ITEM_MOVE_MENU_STORAGE,
+    ITEM_MOVE_MENU_COMMANDS,
     ITEM_MOVE_MENU_COUNT
 };
 
@@ -27,7 +27,7 @@ typedef struct ItemMenuInputObject {
     s32 destination_index;
     TownGroupIndex groups[2];
     DungeonItemEntry **lists[2]; /* carried slots followed by the storage pointer list */
-    s32 count;
+    s32 storage_capacity;
     s32 option;
 } ItemMenuInputObject;
 
@@ -43,8 +43,7 @@ extern void release_storage_owner_menu(ObjectNodeHeader *object);
 #include "slus/gp_shared_8099c.h"
 #include "town/map.h"
 
-/* Functions defined in this file. */
-void collect_enabled_entry_pointers(DungeonItemEntry **entries, s32 entry_count);
+void collect_storage_item_pointers(DungeonItemEntry **entries, s32 entry_count);
 DungeonItemEntry **allocate_item_pointer_list(ItemMenuInputObject *menu);
 void write_back_item_table(ItemMenuInputObject *menu);
 void init_item_list_group(ItemMenuInputObject *menu);

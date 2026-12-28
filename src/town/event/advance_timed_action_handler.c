@@ -9,6 +9,6 @@ void advance_timed_action_handler(TownPlayerRecord *player) {
     player->timer--;
     if (player->timer <= 0) {
         player->timer = 3;
-        player->sub_callback = &advance_player_state_table;
+        player->sub_callback = &return_player_to_standing_on_timeout;
     }
 }

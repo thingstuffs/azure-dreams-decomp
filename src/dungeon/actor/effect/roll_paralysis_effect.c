@@ -14,8 +14,8 @@ s32 roll_paralysis_effect(ActorRecord *actor, s16 chance_limit, s16 flag) {
         return 0;
     }
     roll = generate_random_value() & 0xFFFF;
-    if (actor->luck != 0) {
-        chance = roll % actor->luck;
+    if (actor->creature.luck != 0) {
+        chance = roll % actor->creature.luck;
     } else {
         chance = 0;
     }

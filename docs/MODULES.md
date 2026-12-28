@@ -18,7 +18,7 @@ and `make check`. Certificates of single modules are no longer asked for.
 
 ## Modules of the executable
 
-`slus` is the executable, `SLUS_006.14`. Its sources are in `src/slus/` and `src/engine/`.
+`slus` is the executable, `SLUS_006.14`. Its sources are in `src/engine/` and `src/sdk/`.
 
 `config/slus_modules.json` gives each module its source, its members in order, its headers, its recipe and the
 evidence for the grouping. One recipe holds for the whole file, so a trial of another recipe takes all members.
@@ -47,6 +47,9 @@ and so do the row identities; the parts are written below the build folder.
 - Every function must be compiled exactly once over all parts. The check reads the finished objects, because a
   macro can create a function that a reading of the source misses.
 - After an edit, check the moved functions and all that stayed behind.
+- A file that has given away every function can retire. Delete it and add `"retired": "slus/<row>"` to its entry; without
+  that the table is refused. The row stays in the ledger with its old extent, and every function it held must still
+  have exactly one owner. Its path in `ledger/layout.jsonl` then names one of the files that took its functions.
 - An owner made only of such parts has `partition_only: true`. It may own data, or it may serve only a recipe
   ([an example](evidence/sound_tu_code_partition.md)). It does not count as a module for the
   [quality levels](PLAN.md).
@@ -56,8 +59,9 @@ The [first partition](evidence/gp_e0_partition.md) and the
 
 ## Complete modules at a second place
 
-A descriptor in `config/overlays/module_placements.json` (`azure-clean.module-placements.v1`) has exactly these
-fields:
+A descriptor in `config/overlays/module_placements.json` (`azure-clean.module-placements.v1`) has these
+fields. When the literals lie apart it also has `allocations`, the full list of the pieces at
+the second place.
 
 | Field | Meaning |
 | --- | --- |
@@ -73,15 +77,16 @@ It accepts whole modules of one container and one recipe, whose members lie next
 apart are accepted when each one moves by the same distance (`separated-literal-allocations-v1`). It refuses
 zeroed storage, switch tables that lie apart, copies into another container and incomplete modules.
 
-Imported data needs a stated size and an image map that contains it. A map that fits does not prove what the data
+Imported data needs a stated size and an image map that contains it; storage that exists
+only at run time must keep its address. A map that fits does not prove what the data
 is. The linked module must equal the disc in full, with nothing masked.
 
 ## Tables of callbacks
 
 Use the model `separated-symbolic-allocations-v1` when a module's code and its table of function pointers lie
 apart. Define the table in the C file that owns it and declare it in that feature's header. A `const` table goes to
-`.rodata`, a writable one to `.data`. Each table is registered as a `function_table` row whose owner is a member of
-the same module.
+`.rodata`, a writable one to `.data`. A table of pointers alone is registered as a `function_table` row, a table of
+records as a `descriptor_table` row. Its owner is a member of the same module.
 
 - `function_pointers` slots hold plain tables: every word must be a full 32-bit reference to a registered function.
 - `typed_records` slots hold records that mix callbacks with numbers. The header has the C structure; the table

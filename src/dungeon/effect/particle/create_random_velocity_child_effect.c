@@ -13,7 +13,8 @@
 #include "dungeon/data.h"
 #include "dungeon/effect/shade.h"
 
-/* Creates an effect relative to its parent with randomized motion and initial state values. */
+/* Creates a particle at an offset from the parent with a random velocity on all three axes and the given lifetime and
+ * color. */
 void create_random_velocity_child_effect(ObjectNodeHeader *parent, s32 state_value, s16 pair_value, s16 offset_x, s16 offset_y, s16 offset_z)
 {
     DampedFadeBody *effect_data;
@@ -37,6 +38,6 @@ void create_random_velocity_child_effect(ObjectNodeHeader *parent, s32 state_val
         effect_data->total = pair_value;
         register_node(effect, child_particle_draw_address);
         effect_data->base_color.word = state_value;
-        effect_data->output = state_value;
+        effect_data->color = state_value;
     }
 }

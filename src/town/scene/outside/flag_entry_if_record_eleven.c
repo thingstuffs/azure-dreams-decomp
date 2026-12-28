@@ -9,7 +9,7 @@
 
 s32 flag_entry_if_record_eleven(SceneObjectSet *set, s32 entry_index) {
     s32 result;
-    if (town_pair_table_has_first(11) == 0) {
+    if (is_building_in_slot_first_byte(11) == 0) {
         result = 0;
     } else {
         set_indexed_entry_flag(set, entry_index);
@@ -21,7 +21,7 @@ s32 flag_entry_if_record_eleven(SceneObjectSet *set, s32 entry_index) {
 /* Complete choice array, including its terminal fallback record. */
 SceneChoice square_record_choices[4] = {
     { func_8001822C, get_event_data_pointer, town_map_square_record_spawn_entries, 3473, 0 },
-    { forward_data_and_value, select_context_data_with_flag_override, town_map_square_record_spawn_entries, 3474, 0 },
+    { forward_data_and_value, select_town_map_theater_build_response, town_map_square_record_spawn_entries, 3474, 0 },
     { flag_entry_if_record_eleven, forward_values_to_fixed_data_handler, town_map_square_record_spawn_entries, 3475, 0 },
     { return_zero_fn, get_shared_entry_buffer, town_map_default_spawn_entries, 0, 0 },
 };

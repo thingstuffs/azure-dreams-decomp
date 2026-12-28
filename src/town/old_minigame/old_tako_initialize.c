@@ -31,18 +31,18 @@ s32 old_tako_initialize(void)
     u8 value;
 
     base = 0;
-    roots[0] = shop_display_label_text_pair;
-    roots[1] = shop_display_counter_buffer_pair;
+    roots[0] = old_tako_score_labels;
+    roots[1] = old_tako_counter_buffers;
     old_tako_create_timed_sound(0x5A);
     func_800351A8(0x3B, 0);
 
     obj = allocate_flagged_object_node_800373DC(NODE_SPRITE);
-    copy_src = shop_display_counter_text_template;
+    copy_src = old_tako_counter_text_template;
     i = 2;
     if (obj != 0) {
         base = NODE_BODY(obj);
         obj->update_callback = old_tako_update_controller;
-        base->area = rand_80071494() & 1;
+        base->timing_pattern = rand_80071494() & 1;
     }
 
     scale = ONE;
@@ -50,7 +50,7 @@ s32 old_tako_initialize(void)
         obj = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
         /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null counter pointer
          * here; the low 64 KB is mapped on the console, so the store does not fault. */
-        base->panels[i] = (RisingScorePanelNode *)obj;
+        base->targets[i] = (RisingScorePanelNode *)obj;
         if (obj != 0) {
             SpriteFrameState *part;
             ObjectPosition *position;
@@ -64,14 +64,14 @@ s32 old_tako_initialize(void)
             position->y.v = (i << 22) + 0x03E00000;
             position->z.v = WORLD_UNITS(128);
             position->velocity_z.v = WORLD_UNITS(-4);
-            panel->score = base;
+            panel->parent = base;
             panel->column = i;
             part->scale_y = scale;
             part->scale_x = scale;
-            select_record_entry_and_value_80034A1C(part, shop_panel_sprite_entries, 0);
+            select_record_entry_and_value_80034A1C(part, old_tako_idle_sprite_entries, 0);
             part->color.word = COLOR_NEUTRAL;
-            panel->interaction_script = devkit_shop_panel_empty_interaction_script;
-            func_8023FA58(panel->work, obj->position, shop_display_panel_collision_bounds);
+            panel->interaction_script = old_tako_empty_interaction_script;
+            func_8023FA58(panel->scene, obj->position, old_tako_target_bounds);
         }
         i--;
     } while (i >= 0);
@@ -79,7 +79,7 @@ s32 old_tako_initialize(void)
     i = 1;
     y = 0x2C;
     while (i >= 0) {
-        obj = allocate_list_node_800374FC(1, &scene_object_factory_data);
+        obj = allocate_list_node_800374FC(1, &old_minigame_node_list);
         if (obj != 0) {
             label = NODE_BODY(obj);
             obj->update_callback = old_tako_retire_label_on_exit;
@@ -115,7 +115,7 @@ s32 old_tako_initialize(void)
     i = 1;
     label_y = 0x2C;
     while (i >= 0) {
-        obj = allocate_list_node_800374FC(1, &scene_object_factory_data);
+        obj = allocate_list_node_800374FC(1, &old_minigame_node_list);
         if (obj != 0) {
             label = NODE_BODY(obj);
             obj->update_callback = old_tako_update_value_text;
@@ -128,10 +128,10 @@ s32 old_tako_initialize(void)
             label->text = roots[1].entries[i];
             switch (i) {
             case 0:
-                label->value = &base->completed;
+                label->number = &base->shots_launched;
                 break;
             case 1:
-                label->value = &base->score;
+                label->number = &base->score;
                 break;
             }
             label->owner = base;
@@ -140,7 +140,7 @@ s32 old_tako_initialize(void)
         label_y -= 0xC;
     }
 
-    obj = allocate_list_node_800374FC(1, &scene_object_factory_data);
+    obj = allocate_list_node_800374FC(1, &old_minigame_node_list);
     if (obj != 0) {
         s32 final_dim;
         u32 final_color;

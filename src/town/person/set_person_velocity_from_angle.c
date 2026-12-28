@@ -2,7 +2,7 @@
 #include "sdk/libgte.h"
 #include "town/person.h"
 
-/* Initialize a vector from the object's angle and assign its data pointer. */
+/* Set the person's level velocity from its heading and let apply_town_motion_step move it from then on. */
 void set_person_velocity_from_angle(TownObjectRecord *object, TownObjectRecord *unused_object, ObjectPosition *motion) {
     motion->velocity_x.v = (rcos(object->heading) << 8);
     motion->velocity_y.v = ((0 - rsin(object->heading)) << 8);

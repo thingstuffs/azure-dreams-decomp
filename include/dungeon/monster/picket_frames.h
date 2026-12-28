@@ -4,14 +4,14 @@
 
 #include "common.h"
 
-extern u8 picket_frame_set_1[ ];
+extern u8 picket_direction_frames[ ];
 extern u8 picket_frame_set_4[ ];
 
-extern u8 picket_frame_set_6[];
-extern u8 picket_frame_set_7[];
-extern u8 picket_frame_set_9[];
+extern u8 picket_sleep_direction_frames[];
+extern u8 picket_attack_direction_frames[];
+extern u8 picket_spell_direction_frames[];
 
-extern u8 picket_frame_set_5[];
-extern u8 picket_frame_set[];
+extern u8 picket_landing_direction_frames[];
+extern u8 picket_defeat_direction_frames[];
 
 #endif

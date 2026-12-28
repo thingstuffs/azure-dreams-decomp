@@ -12,7 +12,7 @@ void select_building_and_request_scene(s32 building_index)
     town_map_selection_state[6] = building_index;
     request_scene_state_with_parameters(SCENE_PLACE, ((town_map_selection_state[0] + 1) << 6) | 0x20,
                   ((town_map_selection_state[1] + 1) << 6) | 0x20, -0x100,
-                  runtime_dispatch_state.flags16);
+                  runtime_dispatch_state.entry_flags);
 }
 
 /* Updates two wrapping indices from input flags and calls select_building_and_request_scene on a button combination. */

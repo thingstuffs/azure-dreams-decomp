@@ -7,7 +7,9 @@
 
 /* get_player_homerank: Return the index of the player home value or the first zero in the four-byte table. */
 s32 get_player_homerank(void) {
-    u8 home_values[4] = { 1, 2, 3, 0 };
+    u8 home_values[4] = {
+        TOWN_BUILDING_PLAYER_HOME, TOWN_BUILDING_PLAYER_HOME_EXPANDED, TOWN_BUILDING_PLAYER_HOME_EXPANDED_2, 0
+    };
     s32 home_rank;
     s32 home_value;
 

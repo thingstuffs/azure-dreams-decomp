@@ -20,13 +20,13 @@ struct map_trigger_record {
     s16 reset_limit_x; /* X distance threshold; exceeding either reset limit re-arms the trigger */
     s16 reset_limit_y; /* Y distance threshold; exceeding either reset limit re-arms the trigger */
     u16 argument; /* SD_Call argument for entry; the reset action ORs it with 0x1000 */
-    s16 predicate_arg; /* resident bitmap flag id tested before entering the trigger */
-    s16 mode; /* predicate polarity: zero requires the flag set, nonzero requires it clear */
+    s16 flag_id; /* resident bitmap flag id tested before entering the trigger */
+    s16 require_clear_flag; /* predicate polarity: zero requires the flag set, nonzero requires it clear */
     u8 pad_16[2];
 };
 
 extern map_trigger_record town_map_callback_entries[];
-void trigger_entity_action_when_allowed(map_trigger_record *record);
+void play_trigger_sound_when_player_near(map_trigger_record *record);
 void rearm_trigger_when_player_leaves(map_trigger_record *trigger);
 
 #endif

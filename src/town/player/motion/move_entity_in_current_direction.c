@@ -10,10 +10,10 @@
 void move_entity_in_current_direction(TownPlayerRecord *move_state, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 direction;
 
-    position->z.w.i = query_lowered_transform_position(position);
+    position->z.w.i = query_ground_height(position);
     move_state->timer--;
     if (move_state->timer < 0) {
-        initialize_target_and_handler_table(move_state, position, sprite);
+        stop_player_and_schedule_mode_dispatch(move_state, position, sprite);
         return;
     }
     direction = move_state->facing;

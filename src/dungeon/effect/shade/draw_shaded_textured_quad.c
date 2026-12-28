@@ -11,7 +11,7 @@
 #include "dungeon/effect/projected_quad_scratch.h"
 
 /* Builds and queues a shaded textured quad with texture-window commands. */
-s32 draw_shaded_textured_quad(MotionCopyQuadBody *sprite, ObjectPosition *position)
+s32 draw_shaded_textured_quad(MotionCopyQuadBody *sprite, ObjectPosition *position, struct SpriteFrameState *unused_sprite)
 {
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     s32 angle;

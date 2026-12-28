@@ -5,7 +5,7 @@
 #include "town/menu/state.h"
 #include "engine/node.h"
 
-/* Creates a display object with callbacks and the supplied payload values. */
+/* Creates one child of the door transition effect, set up by initialize_door_projection_sprite; returns it, or 0. */
 ObjectNodeHeader *create_shaded_primitive_object(struct DoorTransitionEffect *parent, s32 index, struct ObjectPosition *unused_origin)
 {
     ObjectNodeHeader *object;
@@ -17,10 +17,10 @@ ObjectNodeHeader *create_shaded_primitive_object(struct DoorTransitionEffect *pa
         return 0;
     }
 
-    object->update_callback = render_shaded_object_primitive;
+    object->update_callback = update_door_projection_sprite;
     display = object->sprite;
     payload = NODE_BODY(object);
-    payload->update = initialize_indexed_render_state;
+    payload->update = initialize_door_projection_sprite;
     payload->parent = parent;
     payload->index = index;
 

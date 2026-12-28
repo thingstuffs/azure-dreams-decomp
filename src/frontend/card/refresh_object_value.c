@@ -11,7 +11,7 @@ void refresh_object_value(ObjectNodeHeader *node)
     if (node != 0) {
         CardDevLinkedValue *body = NODE_BODY(node);
 
-        *body->value = func_800484A4(body->index + 6, body->value);
+        *body->result_slot = func_800484A4(body->operation_index + 6, body->result_slot);
         node->flags |= NODE_REMOVE;
         card_ui_dirty_flags |= OBJECT_REMOVE_PENDING;
     }

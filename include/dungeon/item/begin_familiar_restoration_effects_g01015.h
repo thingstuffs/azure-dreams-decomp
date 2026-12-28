@@ -28,8 +28,8 @@ typedef struct FamiliarRestorationBody {
      * Nothing uses them after the node is cleared. Observed from creation to removal. */
     u8 pad_00[0x48];
     s16 orbit_radius_shift;
-    s16 mode;
-    s16 count;
+    s16 phase;
+    s16 ticks_left;
     u16 orbit_angle;
     s16 particle_height;
     u8 pad_52[6];
@@ -43,10 +43,7 @@ struct DroppedObjectMotionBody;
 
 
 
-/* Shared import declarations; data casts preserve each measured view. */
 
-
-/* Functions defined in this file. */
 s32 begin_familiar_restoration_effects(void);
 s32 use_item_to_restore_familiars(ActorRecord *target, struct DungeonItemEntry *action_id, s16 action_type,
     struct DroppedObjectMotionBody *action_arg);

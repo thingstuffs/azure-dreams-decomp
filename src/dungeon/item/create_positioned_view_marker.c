@@ -62,6 +62,7 @@
 #include "engine/cd_commands.h"
 #include "shared/action_log_codes.h"
 #include "shared/disc_layout.h"
+#include "dungeon/monster/kewne_uncached.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/level/tile.h"
 #include "dungeon/level/terrain_surface_height_api.h"
@@ -103,7 +104,7 @@ void create_positioned_view_marker(s16 x, s16 y) {
 
 
 /* Step the marker's turn state machine with its CD cues and shake its height; when it rests off its rest angle, restart the turn and flag a map cell. */
-void update_view_marker_rotation(SlotViewMarkerBody *body, ObjectPosition *position, LitMeshSprite *mesh) {
+void update_view_marker_turn_and_block_cell(SlotViewMarkerBody *body, ObjectPosition *position, LitMeshSprite *mesh) {
     GameWork *work = &g_game_work;
     MapGrid *map = &work->map;
     TerrainMapCell *cells = map->cells;
@@ -138,18 +139,18 @@ void update_view_marker_rotation(SlotViewMarkerBody *body, ObjectPosition *posit
             }
             break;
         }
-        if (game->dungeon_mode_state == 1) {
+        if (game->dungeon_mode_state == DUNGEON_MODE_FIRST_VISIT) {
             g_dungeon_status.activity_counts.parts.pending_action_count = 1;
         }
         if (body->turn_steps > 0) {
             break;
         }
-        if (game->dungeon_mode_state == 1) {
-            if (read_sound_mode_blocking_status(4) != 0) {
+        if (game->dungeon_mode_state == DUNGEON_MODE_FIRST_VISIT) {
+            if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) != 0) {
                 body->turn_steps = 0;
                 break;
             }
-            if (game->dungeon_mode_state == 1) {
+            if (game->dungeon_mode_state == DUNGEON_MODE_FIRST_VISIT) {
                 g_dungeon_status.activity_counts.parts.pending_action_count = 0;
             }
         }
@@ -159,7 +160,7 @@ void update_view_marker_rotation(SlotViewMarkerBody *body, ObjectPosition *posit
     case 4:
         if (body->slot == 0) {
             sound_set_cd_cue_parameters(0, cd_cue_base, TOWER_SOUND_DOOR_FROM, TOWER_SOUND_DOOR_TO);
-            Control_CD(CdlSeekL, read_stream_cue_start_offset(), 0);
+            Control_CD(CdlSeekL, (void *)get_stream_cue_seek_sector(), 0);
         }
         body->turn_steps = 0x60;
         body->shake_timer = 0x60;
@@ -211,7 +212,7 @@ void create_slot_positioned_effect(s32 x, s32 y, s32 slot) {
 
     object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_SPRITE_4);
     if (object != NULL) {
-        object->update_callback = update_view_marker_rotation;
+        object->update_callback = update_view_marker_turn_and_block_cell;
         register_node(object, draw_linked_lit_meshes);
         color = default_textured_quad_color[0];
         mesh = (LitMeshSprite *)object->sprite;
@@ -294,7 +295,7 @@ void start_view_marker_transition(void) {
     effect_state = &runtime_dispatch_state;
     effect_state->spawn_x = 0x1F;
     effect_state->spawn_y = 0x3E;
-    effect_state->flags16 |= 1;
+    effect_state->entry_flags |= 1;
     do {
         state_value = *state_slot;
         if (state_value != 0) {
@@ -315,7 +316,7 @@ void start_view_marker_transition(void) {
             __builtin_memcpy(status->log.entries, view_marker_transition_log_script, 10);
             status->log.head.cursor = 0;
             status->log.head.repeat = 0;
-            status->log.head.length = 4;
+            status->log.head.write_index = 4;
             status->log.head.flags |= LOG_PLAYBACK;
         }
     }
@@ -330,13 +331,13 @@ void mark_selfi_actors(void) {
     void *first_entity;
     ActorRecord *entity;
 
-    entity = dungeon_actor_ring_anchor;
+    entity = dungeon_player_actor;
     first_entity = entity;
     do {
-        if (entity->species == MONSTER_SELFI) {
-            entity->flags14 |= ACTOR_EVENT_PENDING;
+        if (entity->creature.species == MONSTER_SELFI) {
+            entity->creature.property_flags |= ACTOR_EVENT_PENDING;
         }
-        entity = NODE_BODY(entity->next_actor_header);
+        entity = NODE_BODY(entity->creature.next_actor_header);
     } while (entity != first_entity);
     reference_tile_object.tile_x = 0x1F;
 }
@@ -355,7 +356,7 @@ void lift_scripted_map_boundary(void *owner) {
     if (!(g_dungeon_status.flags & TURN_COUNT_DUE)) {
         return;
     }
-    if (dungeon_actor_ring_anchor->flags14 & ACTOR_MOTION_HELD) {
+    if (dungeon_player_actor->creature.property_flags & ACTOR_MOTION_HELD) {
         return;
     }
     if (reference_tile_object.tile_y != 0x24) {
@@ -375,7 +376,7 @@ void lift_scripted_map_boundary(void *owner) {
     game = GAME_STATE;
     game->log.head.cursor = mode - 1;
     game->log.head.repeat = 0;
-    game->log.head.length = 0;
+    game->log.head.write_index = 0;
     game->log.head.flags |= LOG_PLAYBACK;
 
     cells[(0x23 << map->shiftX) + 0x1F].flags &= ~TILE_BLOCKED;
@@ -405,7 +406,7 @@ void lift_scripted_map_boundary(void *owner) {
     for (i = 0; i < 2; i++) {
         familiar = player->tail.player.familiars[i];
         if (familiar != 0) {
-            familiar->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            familiar->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
     }
     scripted_boundary_active = 0;
@@ -455,12 +456,12 @@ void mark_scripted_map_boundary(void)
     global_state->spawn_x = 0x1F;
     global_state->spawn_y = 0x39;
     scripted_boundary_active = 1;
-    global_state->flags16 |= 1;
+    global_state->entry_flags |= 1;
     dungeon_floor_flags |= FLOOR_NO_SPAWNS;
 }
 
 /* Returns the direction to the target position, or 9 for a coincident position. */
-s32 get_direction_toward_target_position(ObjectPosition *target)
+s32 get_direction_to_player(ObjectPosition *target)
 {
     if (view_reference_entity.x.w.i == target->x.w.i && view_reference_entity.y.w.i == target->y.w.i) {
         return 9;
@@ -494,27 +495,24 @@ void *find_pulunpa_in_ring(ActorRecord *entity)
     ObjectNodeHeader *entity_base;
     ActorRecord *first_entity;
     ObjectNodeHeader *next_base;
-    next_base = entity->next_actor_header;
+    next_base = entity->creature.next_actor_header;
     first_entity = entity;
     entity = NODE_BODY(next_base);
     if (entity != first_entity) {
         s32 target_type = MONSTER_PULUNPA;
         do {
             entity_base = NODE_HEADER(entity);
-            if (entity->species == target_type) {
+            if (entity->creature.species == target_type) {
                 return entity_base;
             }
-            entity = NODE_BODY(entity->next_actor_header);
+            entity = NODE_BODY(entity->creature.next_actor_header);
         } while (entity != first_entity);
     }
     return 0;
 }
 
-extern s16 func_80069EF8(void);
-
-
 /* Advances particle levels and queues colored quads in the dungeon ordering table. */
-s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, u16 *origin) {
+s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, ObjectPosition *origin, SpriteFrameState *unused_sprite) {
     GpuContext *dungeon = g_game_work.draw_buffer;
     void *packet_cursor = dungeon->packetCursor;
     POLY_G4 *quad;
@@ -527,11 +525,12 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, u16 *
     body->drawn_count = 0;
     scratch = SPRITE_SCRATCH;
     scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->position.vx = origin[1];
-    scratch->position.vy = origin[3];
+    scratch->position.vx = origin->x.w.i;
+    scratch->position.vy = origin->y.w.i;
     projection_flags = &PACKED_SHADED_QUAD_SCRATCH->gte_flag;
-    scratch->position.vz = origin[5];
+    scratch->position.vz = origin->z.w.i;
     for (; particle_index < 32; particle_index++) {
+        s16 random;
         s16 intensity;
         s8 level;
         s32 particle_offset;
@@ -559,19 +558,21 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, u16 *
             body->levels[particle_offset] * 2;
         scratch->vertices[1].vz = scratch->vertices[0].vz + 64;
 
-        intensity = func_80069EF8();
+        random = rand();
         level = body->levels[particle_offset];
         if (level >= 33) {
-            intensity = intensity / (level - 32);
+            intensity = random / (level - 32);
         } else if (level < 16) {
-            intensity = intensity / (16 - level);
+            intensity = random / (16 - level);
+        } else {
+            intensity = random;
         }
         quad = packet_cursor;
-        quad->red2 = (body->owner->flags14 & ACTOR_ELEMENT_FIRE) ? intensity : 0;
+        quad->red2 = (body->owner->creature.property_flags & ACTOR_ELEMENT_FIRE) ? intensity : 0;
         quad->red3 = quad->red2;
-        quad->green2 = (body->owner->flags14 & ACTOR_ELEMENT_WIND) ? intensity : 0;
+        quad->green2 = (body->owner->creature.property_flags & ACTOR_ELEMENT_WIND) ? intensity : 0;
         quad->green3 = quad->green2;
-        quad->blue2 = (body->owner->flags14 & ACTOR_ELEMENT_WATER) ? intensity : 0;
+        quad->blue2 = (body->owner->creature.property_flags & ACTOR_ELEMENT_WATER) ? intensity : 0;
         quad->blue3 = quad->blue2;
 
         scratch->sort_depth = RotTransPers(&scratch->vertices[0], (s32 *)&quad->x0,
@@ -588,8 +589,8 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, u16 *
         quad->x3 += 2;
         scratch->sort_depth >>= 1;
         quad = packet_cursor;
-        setlen(quad, 8);
-        quad->code = 58;
+        setlen(quad, GPU_POLY_G4_LENGTH);
+        quad->code = GPU_POLY_G4 | GPU_CODE_SEMI_TRANS;
         AddPrim(scratch->ordering_table + scratch->sort_depth,
             packet_cursor);
         packet_cursor += sizeof(POLY_G4);
@@ -652,7 +653,7 @@ void create_linked_particle_controller(ActorRecord *source_actor) {
         body = NODE_BODY(linkedObject);
         body->owner = source_actor;
         linkedObject->position = NODE_HEADER(source_actor)->position;
-        body->owner_halfword = source_actor->facing;
+        body->owner_facing = source_actor->creature.facing;
         play_sound_if_enabled(0x703);
     }
 }
@@ -672,13 +673,13 @@ void converge_particle_position_and_color(ConvergingColorParticleBody *transitio
         (transition->target_position->z.w.i - position->z.w.i) / transition->steps_left;
     color_bits = sprite->color.c.b | (sprite->color.c.r | sprite->color.c.g);
     next_level = color_bits + ((0xC0 - color_bits) / transition->steps_left);
-    if (transition->color_actor->flags14 & ACTOR_ELEMENT_FIRE) {
+    if (transition->color_actor->creature.property_flags & ACTOR_ELEMENT_FIRE) {
         sprite->color.c.r = next_level;
     }
-    if (transition->color_actor->flags14 & ACTOR_ELEMENT_WATER) {
+    if (transition->color_actor->creature.property_flags & ACTOR_ELEMENT_WATER) {
         sprite->color.c.b = next_level;
     }
-    if (transition->color_actor->flags14 & ACTOR_ELEMENT_WIND) {
+    if (transition->color_actor->creature.property_flags & ACTOR_ELEMENT_WIND) {
         sprite->color.c.g = next_level;
     }
     transition->steps_left--;
@@ -698,7 +699,7 @@ void create_converging_color_particle(ObjectNodeHeader *spawn_arg, ObjectPositio
     ObjectNodeHeader *effect;
     ConvergingColorParticleBody *effect_state;
 
-    effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, spawn_arg);
+    effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &spawn_arg->next);
     if (effect != NULL) {
         effect->update_callback = converge_particle_position_and_color;
         register_node(effect, project_sprite_chain);
@@ -708,13 +709,13 @@ void create_converging_color_particle(ObjectNodeHeader *spawn_arg, ObjectPositio
         position->z.w.i = (origin->z.w.i + (rand() & 0x3F)) - 0x20;
         sprite = effect->sprite;
         sprite->source = view_marker_sprite_data;
-        if (actor->flags14 & ACTOR_ELEMENT_FIRE) {
+        if (actor->creature.property_flags & ACTOR_ELEMENT_FIRE) {
             sprite->color.c.r = 0x20;
         }
-        if (actor->flags14 & ACTOR_ELEMENT_WATER) {
+        if (actor->creature.property_flags & ACTOR_ELEMENT_WATER) {
             sprite->color.c.b = 0x20;
         }
-        if (actor->flags14 & ACTOR_ELEMENT_WIND) {
+        if (actor->creature.property_flags & ACTOR_ELEMENT_WIND) {
             sprite->color.c.g = 0x20;
         }
         sprite->scale_x = sprite->scale_y = ONE;
@@ -748,13 +749,13 @@ void update_owner_attached_color_effect(OwnerAttachedColorBody *effect, ObjectPo
         intensity = sprite->color.c.b | (sprite->color.c.r | sprite->color.c.g);
         intensity += (0xC0 - intensity) / effect->ticks_left;
 
-        if (effect->owner->flags14 & ACTOR_ELEMENT_FIRE) {
+        if (effect->owner->creature.property_flags & ACTOR_ELEMENT_FIRE) {
             sprite->color.c.r = intensity;
         }
-        if (effect->owner->flags14 & ACTOR_ELEMENT_WIND) {
+        if (effect->owner->creature.property_flags & ACTOR_ELEMENT_WIND) {
             sprite->color.c.g = intensity;
         }
-        if (effect->owner->flags14 & ACTOR_ELEMENT_WATER) {
+        if (effect->owner->creature.property_flags & ACTOR_ELEMENT_WATER) {
             sprite->color.c.b = intensity;
         }
 
@@ -775,13 +776,13 @@ void update_owner_attached_color_effect(OwnerAttachedColorBody *effect, ObjectPo
         intensity = sprite->color.c.b | (sprite->color.c.r | sprite->color.c.g);
         intensity += -intensity / effect->ticks_left;
 
-        if (effect->owner->flags14 & ACTOR_ELEMENT_FIRE) {
+        if (effect->owner->creature.property_flags & ACTOR_ELEMENT_FIRE) {
             sprite->color.c.r = intensity;
         }
-        if (effect->owner->flags14 & ACTOR_ELEMENT_WIND) {
+        if (effect->owner->creature.property_flags & ACTOR_ELEMENT_WIND) {
             sprite->color.c.g = intensity;
         }
-        if (effect->owner->flags14 & ACTOR_ELEMENT_WATER) {
+        if (effect->owner->creature.property_flags & ACTOR_ELEMENT_WATER) {
             sprite->color.c.b = intensity;
         }
 
@@ -814,7 +815,7 @@ void create_owner_attached_color_effect(ActorRecord *owner) {
         render_state->scale_y = ONE / 2;
         child_data = NODE_BODY(child);
         child_data->owner = owner;
-        child_data->owner_facing = owner->facing;
+        child_data->owner_facing = owner->creature.facing;
         child_data->ticks_left = 0x30;
         texture_rect.words[1] = RECT_WORD(0x20, 0x20);
         texture_rect.words[0] = rect_origin;
@@ -845,7 +846,7 @@ void create_reverse_direction_particle(ObjectNodeHeader *source, s16 state_value
     ObjectNodeHeader *effect;
     SpriteFrameState *render_data;
 
-    effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, source);
+    effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &source->next);
     if (effect != NULL) {
         effect->update_callback = advance_reverse_direction_particle;
         register_node(effect, project_sprite_chain);
@@ -868,28 +869,27 @@ void create_reverse_direction_particle(ObjectNodeHeader *source, s16 state_value
 
 
 /* Set the current entity state to one, reset the global status, increment the counter, and set flag 8. */
-void begin_active_object_action(void) {
+void begin_kewne_scripted_event(void) {
     ActorRecord *actor = NODE_BODY(active_action_object);
 
-    actor->tail.scratch.kewne_uncached.event_state = 1;
+    actor->tail.scratch.kewne_uncached.event_state = KEWNE_TALK_RUNS;
     spell_effect_selector_cache = -1;
     g_dungeon_status.activity_counts.parts.pending_action_count++;
     GAME_STATE->log.head.flags |= LOG_SCRIPTED_SCENE;
 }
 
-/* Calls play_sound_if_enabled with the fixed argument 0xB4. */
 void fade_cd_audio_fast(void) {
     play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 }
 
 /* Set the current entity state to three, decrement the counter, and clear the global and entity flags. */
-void finish_active_object_action(void) {
+void finish_kewne_scripted_event(void) {
     ActorRecord *entity = NODE_BODY(active_action_object);
 
-    entity->tail.scratch.kewne_uncached.event_state = 3;
+    entity->tail.scratch.kewne_uncached.event_state = KEWNE_TALK_ENDS;
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     system_update_flags &= ~LOG_SCRIPTED_SCENE;
-    entity->movement_queue_state &= PATH_LENGTH_MASK;
+    entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
 }
 
 
@@ -921,15 +921,15 @@ s32 move_actor_beside_player(void) {
         if (abs(reference_tile_object.tile_x - sprite->tile_x) < 3
             && abs(reference_tile_object.tile_y - sprite->tile_y) < 3) {
             actor->action_phase = ACTOR_JOIN_PLAYER_SKIP;
-            actor->tail.scratch.kewne_uncached.event_state = 2;
+            actor->tail.scratch.kewne_uncached.event_state = KEWNE_TALK_FACES_PLAYER;
             return 1;
         }
 
         actor->action_phase++;
-        direction = get_direction_toward_target_position(position);
-        direction += 4;
-        if (direction >= 8) {
-            direction -= 8;
+        direction = get_direction_to_player(position);
+        direction += DIRECTION_COUNT / 2;
+        if (direction >= DIRECTION_COUNT) {
+            direction -= DIRECTION_COUNT;
         }
         while (1) {
             get_offset_map_cell_value_and_flags(reference_tile_object.tile_x, reference_tile_object.tile_y,
@@ -937,14 +937,14 @@ s32 move_actor_beside_player(void) {
             if (!(collision_flags & (TILE_OTHER_SIDE_COUNT_MASK | TILE_BLOCKED | TILE_HOVER_ONLY))) {
                 actor->tail.scratch.common.unk_AA = reference_tile_object.tile_x + offsets.pair[direction].x;
                 actor->tail.scratch.common.unk_AC.halves.high = reference_tile_object.tile_y + offsets.pair[direction].y;
-                if (check_left_tile_and_center_height(tile_center(actor->tail.scratch.common.unk_AA),
+                if (is_position_blocked_or_without_floor(tile_center(actor->tail.scratch.common.unk_AA),
                         tile_center(actor->tail.scratch.common.unk_AC.halves.high),
                         view_reference_entity.z.w.i) == 0) {
                     break;
                 }
             }
             direction++;
-            if (direction >= 8) {
+            if (direction >= DIRECTION_COUNT) {
                 direction = 0;
             }
         }
@@ -953,7 +953,7 @@ s32 move_actor_beside_player(void) {
         y = abs(actor->tail.scratch.common.unk_AC.halves.high - sprite->tile_y);
         actor->action_timer = x < y ? y * 4 : x * 4;
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-            (entity->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+            (entity->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         /* fall through */
     case ACTOR_JOIN_PLAYER_WALK:
         x = tile_center(actor->tail.scratch.common.unk_AA);
@@ -963,8 +963,8 @@ s32 move_actor_beside_player(void) {
             actor->action_timer;
         position->velocity_y.v = ((tile_center(actor->tail.scratch.common.unk_AC.halves.high) << 16) - position->y.v) /
             actor->action_timer;
-        position->velocity_z.v = ((ground_height - entity->ground_height) << 16) / actor->action_timer;
-        entity->ground_height += position->velocity_z.w.i;
+        position->velocity_z.v = ((ground_height - entity->creature.ground_height) << 16) / actor->action_timer;
+        entity->creature.ground_height += position->velocity_z.w.i;
         position->velocity_z.v = 0;
         if (position->velocity_x.v == 0) {
             direction = position->velocity_y.v > 0 ? 2 : 6;
@@ -975,7 +975,7 @@ s32 move_actor_beside_player(void) {
         } else {
             direction = position->velocity_y.v > 0 ? 3 : 5;
         }
-        entity->facing = direction << DIRECTION_SHIFT;
+        entity->creature.facing = direction << DIRECTION_SHIFT;
         actor->action_timer--;
         if (actor->action_timer > 0) {
             return 0;
@@ -989,18 +989,18 @@ s32 move_actor_beside_player(void) {
         position->x.v = tile_center(sprite->tile_x) << 16;
         position->y.v = tile_center(sprite->tile_y) << 16;
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
-        actor->ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, TERRAIN_FROM_TOP);
+        actor->creature.ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, TERRAIN_FROM_TOP);
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
-            (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
-        actor->tail.scratch.kewne_uncached.event_state = 2;
+        set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
+            (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+        actor->tail.scratch.kewne_uncached.event_state = KEWNE_TALK_FACES_PLAYER;
         return 1;
     }
     return 0;
 }
 
 
-/* Clears the state block's fields at offsets 0x96 and 0x9B. */
+/* Clears the action timer and action phase of the actor of active_action_object. */
 void reset_active_object_action(void) {
     ActorRecord *state;
 
@@ -1017,7 +1017,7 @@ void create_terrain_particle_emitter(s16 tile_x, s16 tile_y, s16 initial_value) 
     object = allocate_flagged_object_node(NODE_SPRITE);
     if (object != NULL) {
         object->update_callback = emit_scattered_animated_particles;
-        register_node(object, render_particle_effect_object);
+        register_node(object, draw_particle_emitter_quads);
         state = NODE_BODY(object);
         state->origin_x = tile_center(tile_x);
         state->origin_y = tile_center(tile_y);
@@ -1063,7 +1063,7 @@ void emit_scattered_animated_particles(TerrainParticleEmitterBody *emitter) {
 
 
 /* Builds and queues textured and shaded quads for an effect and advances to the next object. */
-s32 render_particle_effect_object(TerrainParticleEmitterBody *body, s32 caller_a1, SpriteFrameState *unused_sprite) {
+s32 draw_particle_emitter_quads(TerrainParticleEmitterBody *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     ParticleFlameScratch *scratch = (ParticleFlameScratch *)0x1F800000;
     SVECTOR *corners = scratch->corners;
     SpriteColor *colors = scratch->colors;
@@ -1138,8 +1138,8 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *body, s32 caller_a
         flame->color1.word = flame->color3.word = 0xA0A0A0;
         SetPolyGT4(flame);
         SetSemiTrans(flame, 1);
-        flame->uv1.h.attr = GetTPage(0, 1, 0x280, 0x100);
-        flame->uv0.h.attr = GetClut(0x90, 0x1F7);
+        flame->uv1.halves.attr = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x280, 0x100);
+        flame->uv0.halves.attr = GetClut(0x90, 0x1F7);
         left = screen_xy[0];
         flame->xy0.word = left;
         flame->xy1.word = screen_xy[1];
@@ -1153,14 +1153,14 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *body, s32 caller_a
         u -= 0x61;
         value >>= 2;
         value *= 32;
-        flame->uv2.b.texel_u = flame->uv3.b.texel_u = u;
+        flame->uv2.bytes.u = flame->uv3.bytes.u = u;
         u = value - 0x40;
         value -= 0x21;
-        flame->uv1.b.texel_v = flame->uv3.b.texel_v = u;
-        flame->uv0.b.texel_u = flame->uv1.b.texel_u = left;
-        flame->uv0.b.texel_v = flame->uv2.b.texel_v = value;
+        flame->uv1.bytes.v = flame->uv3.bytes.v = u;
+        flame->uv0.bytes.u = flame->uv1.bytes.u = left;
+        flame->uv0.bytes.v = flame->uv2.bytes.v = value;
 
-        if ((u32)depth < 0x1E0) {
+        if ((u32)depth < GPU_ORDER_DEPTH_COUNT) {
             addPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], flame);
         }
 
@@ -1203,7 +1203,7 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *body, s32 caller_a
             RotTransPers(&corners[i], &screen_xy[i], &projection_flag, &projection_flag);
         }
 
-        if ((u32)depth < 0x1E0) {
+        if ((u32)depth < GPU_ORDER_DEPTH_COUNT) {
             glow = work->draw_buffer->packetCursor;
             value = colors[0].word;
             work->draw_buffer->packetCursor = glow + 1;
@@ -1221,7 +1221,7 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *body, s32 caller_a
 
             draw_mode = work->draw_buffer->packetCursor;
             work->draw_buffer->packetCursor = draw_mode + 1;
-            SetDrawMode(draw_mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+            SetDrawMode(draw_mode, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
             addPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], draw_mode);
         }
 

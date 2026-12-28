@@ -15,7 +15,7 @@
 /* Initialize an object and its packet, then set the caller and global flags. */
 #include "town/minigame/object_setup.h"
 
-void spawn_state_position_object(TownObjectRecord *caller_data, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
+void spawn_turning_mesh_with_player_push(TownObjectRecord *caller_data, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     ObjectNodeHeader *obj;
     LitMeshSprite *part;
     ObjectStatePositionObject *setup;
@@ -24,7 +24,7 @@ void spawn_state_position_object(TownObjectRecord *caller_data, ObjectPosition *
     obj = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (obj != NULL) {
         register_node(obj, draw_linked_lit_meshes);
-        obj->update_callback = update_proximity_triggered_object;
+        obj->update_callback = update_turning_mesh_and_move_player;
         part = (LitMeshSprite *)obj->sprite;
         part->scale[0] = ONE;
         part->scale[1] = ONE;

@@ -2,10 +2,26 @@
 #include "engine/text.h"
 #include "slus.h"
 #include "shared/sprite_part_command.h"
+#include "slus/display_commands.h"
+
+/* Sets a glyph entry's palette (its part command's clut) from the low five style bits: one of sixteen in
+ * row 498, or in row 500 for style bit 0x10. */
+void set_glyph_style_index(SpritePartTexture *glyph, int index)
+{
+    short packed = (index & 0xF) + CLUT_ID(0, 498);
+    packed = packed + ((index & 0x10) << 3);
+    glyph->clut = packed;
+}
+
+/* Decode one decimal character and advance the text pointer. */
+char *read_decimal_digit_value(char *text, int *digit) {
+    *digit = *text - '0';
+    return text + 1;
+}
 
 /* Builds positioned glyph records from text and embedded formatting commands: \n next line, \tN skips N characters, \tsN sets
  * the space between characters, \bN the style, \fN skips N pixels. */
-void *build_positioned_text_glyphs(SpritePartTexture *glyphs, char *text, s32 style)
+CommandSlot *build_positioned_text_glyphs(SpritePartTexture *glyphs, char *text, s32 style)
 {
     SpritePartTexture *first_glyph;
     s32 x;
@@ -84,5 +100,6 @@ void *build_positioned_text_glyphs(SpritePartTexture *glyphs, char *text, s32 st
     else {
         first_glyph = 0;
     }
-    return first_glyph;
+    /* The glyphs are textured parts, one kind of the commands that a list may hold. */
+    return (CommandSlot *)first_glyph;
 }

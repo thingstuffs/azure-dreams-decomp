@@ -6,7 +6,7 @@
 
 /* Advance the rising sprite until its animation finishes. */
 void update_vertical_drift_effect(VerticalDriftBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
-    body->owner->active_child_count++;
+    body->owner->child_updates++;
     body->age++;
     motion->z.v += WORLD_UNITS(-10);
     advance_sprite_animation_and_textures(sprite);

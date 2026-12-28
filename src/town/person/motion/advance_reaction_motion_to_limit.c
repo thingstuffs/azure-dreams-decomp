@@ -7,11 +7,12 @@
 
 
 
-/* Advance motion and handle reaching the position limit. */
+/* Let the person fall; on the ground start the next reaction countdown, or, after the last one, choose a new
+ * reaction. */
 void advance_reaction_motion_to_limit(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
     motion->z.v += motion->velocity_z.v;
-    if (query_lowered_transform_position(motion) < motion->z.w.i) {
-        motion->z.w.i = query_lowered_transform_position(motion);
+    if (query_ground_height(motion) < motion->z.w.i) {
+        motion->z.w.i = query_ground_height(motion);
         object->unk_90--;
         if (object->unk_90 <= 0) {
             motion->velocity_z.v = 0;

@@ -12,8 +12,9 @@
 #include "dungeon/monster/cyclone_frames.h"
 #include "shared/actor_action_flags.h"
 
-/* Advances the timed target interaction and updates the directional animation. */
-void advance_target_interaction(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Runs Cyclone's appetite spell: a familiar Cyclone cures the target's anorexia, any other tries to inflict it; then
+ * spends 4 MP and returns to dispatch. */
+void update_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 sprite_flags;
     u16 timer;
     ActorRecord *target;
@@ -23,23 +24,23 @@ void advance_target_interaction(ActorRecord *body, ObjectPosition *position, Spr
         sprite_flags = sprite->flags;
         if (sprite_flags & SPRITE_OFFSCREEN) {
             sprite->flags = sprite_flags | SPRITE_ANIM_DONE;
-            if (actor->flags14 & ACTOR_PARTY_MEMBER) {
-                target = actor->target;
+            if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
+                target = actor->creature.target;
                 if (clear_anorexia_if_present(target)) {
-                    func_801763CC(1, actor->target);
+                    func_801763CC(1, actor->creature.target);
                 } else {
-                    func_801763CC(0, actor->target);
+                    func_801763CC(0, actor->creature.target);
                 }
             } else {
-                target = actor->target;
-                if (target->flags14 & ACTOR_PARTY_MEMBER) {
-                    if (request_random_slot_effect(target)) {
-                        show_entity_message_with_prefix(1, actor->target);
+                target = actor->creature.target;
+                if (target->creature.property_flags & ACTOR_PARTY_MEMBER) {
+                    if (try_inflict_anorexia(target)) {
+                        show_anorexia_result_message(1, actor->creature.target);
                     } else {
-                        show_entity_message_with_prefix(0, actor->target);
+                        show_anorexia_result_message(0, actor->creature.target);
                     }
                 } else {
-                    request_random_slot_effect(target);
+                    try_inflict_anorexia(target);
                 }
             }
             body->action_phase = CYCLONE_EFFECT_FINISH;
@@ -51,10 +52,10 @@ void advance_target_interaction(ActorRecord *body, ObjectPosition *position, Spr
             break;
         }
 
-        create_source_to_owner_sprite(body, position, sprite);
-        if (actor->flags14 & ACTOR_PARTY_MEMBER) {
+        create_cyclone_sprite_traveling_to_target(body, position, sprite);
+        if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
             show_entity_message(1, actor);
-        } else if (actor->target->flags14 & ACTOR_PARTY_MEMBER) {
+        } else if (actor->creature.target->creature.property_flags & ACTOR_PARTY_MEMBER) {
             show_entity_message(0, actor);
         }
         play_sound_if_enabled(0x708);
@@ -66,23 +67,23 @@ void advance_target_interaction(ActorRecord *body, ObjectPosition *position, Spr
     case CYCLONE_EFFECT_WAIT:
         body->action_timer--;
         if (body->action_timer == 0 || (sprite->flags & SPRITE_OFFSCREEN)) {
-            if (actor->flags14 & ACTOR_PARTY_MEMBER) {
-                target = actor->target;
+            if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
+                target = actor->creature.target;
                 if (clear_anorexia_if_present(target)) {
-                    func_801763CC(1, actor->target);
+                    func_801763CC(1, actor->creature.target);
                 } else {
-                    func_801763CC(0, actor->target);
+                    func_801763CC(0, actor->creature.target);
                 }
             } else {
-                target = actor->target;
-                if (target->flags14 & ACTOR_PARTY_MEMBER) {
-                    if (request_random_slot_effect(target)) {
-                        show_entity_message_with_prefix(1, actor->target);
+                target = actor->creature.target;
+                if (target->creature.property_flags & ACTOR_PARTY_MEMBER) {
+                    if (try_inflict_anorexia(target)) {
+                        show_anorexia_result_message(1, actor->creature.target);
                     } else {
-                        show_entity_message_with_prefix(0, actor->target);
+                        show_anorexia_result_message(0, actor->creature.target);
                     }
                 } else {
-                    request_random_slot_effect(target);
+                    try_inflict_anorexia(target);
                 }
             }
             body->action_timer = 4;
@@ -97,7 +98,7 @@ void advance_target_interaction(ActorRecord *body, ObjectPosition *position, Spr
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             body->action_callback.handler = dispatch_cyclone_actions;
             g_dungeon_status.active_actor = 0;
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
         break;
     }
@@ -106,7 +107,7 @@ void advance_target_interaction(ActorRecord *body, ObjectPosition *position, Spr
         s32 direction;
 
         sprite->frameTable = cyclone_move_direction_frames;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
         select_sprite_entry(sprite, cyclone_move_direction_frames[direction & DIRECTION_MASK], 0);
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
     }

@@ -22,7 +22,7 @@ except ImportError:  # run as a script from tools/headers
     import cscan
 
 CONTAINER_OF_TOP = {'dungeon': 'dungeon', 'town': 'town', 'frontend': 'main', 'main': 'main',
-                    'engine': 'slus', 'slus': 'slus', 'ovmovie': 'ovmovie', 'movie': 'ovmovie'}
+                    'engine': 'slus', 'slus': 'slus', 'sdk': 'slus', 'ovmovie': 'ovmovie', 'movie': 'ovmovie'}
 RESIDENT = 'slus'
 
 # canonical spellings of builtin integer/float types

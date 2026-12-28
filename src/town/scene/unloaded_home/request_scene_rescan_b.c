@@ -3,7 +3,7 @@
 #include "town.h"
 #include "town/data.h"
 
-/* Set D_80019BC4 to 1. */
+/* Sets scene_handler_ready. */
 void request_scene_rescan_b(void) {
     scene_handler_ready = 1;
 }

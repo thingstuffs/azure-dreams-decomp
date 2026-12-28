@@ -40,7 +40,7 @@ void update_item_target_selection(PlayerRecord *player, ObjectPosition *unused_p
         break;
     case ITEM_TARGET_RESTORE_INPUT:
         selected_item_record_alias.request = 0;
-        if (actor->flags1C & ACTOR_CARRYING) {
+        if (actor->creature.state_flags & ACTOR_CARRYING) {
             player->actor.action_callback.player_handler = handle_carrying_player_input;
         } else {
             player->actor.action_callback.player_handler = handle_player_input;

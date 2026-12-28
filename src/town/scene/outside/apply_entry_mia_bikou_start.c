@@ -11,13 +11,13 @@ s32 apply_entry_mia_bikou_start(SceneObjectSet *set, s32 entry_index) {
     if (get_script_flag_mask(5217) != 0) {
         set_current_entry_script_flag();
     }
-    return apply_selected_entry_values(set, entry_index);
+    return apply_choice_flag_if_unblocked(set, entry_index);
 }
 
 /* Complete choice array, including its terminal fallback record. */
 SceneChoice square_gate_choices[4] = {
     { apply_entry_mia_bikou_start, get_shared_entry_buffer, town_map_default_spawn_entries, 3463, 0 },
     { advance_mia_bikou_counter, get_shared_entry_buffer, town_map_default_spawn_entries, 3464, 0 },
-    { return_zero_fn, select_record_by_mode, town_map_square_gate_spawn_entries, 3465, 0 },
+    { return_zero_fn, select_response_for_player_or_other, town_map_square_gate_spawn_entries, 3465, 0 },
     { return_zero_fn, get_shared_entry_buffer, town_map_default_spawn_entries, 0, 0 },
 };

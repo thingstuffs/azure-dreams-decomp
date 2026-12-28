@@ -1,15 +1,16 @@
 #include "common.h"
 #include "engine/menu.h"
 
-/* Selects one of two embedded subobjects according to the linked state, when present. */
+/* Shows right_glow when the linked selection is nonzero and left_glow when it is zero; does nothing without a
+ * selection. */
 void update_menu_backdrop_variant(SevenEntryMenuBackdropBody *backdrop)
 {
     if (backdrop->selection != 0) {
         if (*backdrop->selection != 0) {
             backdrop->nodes[5].draw_commands = 0;
-            backdrop->nodes[6].draw_commands = backdrop->lower_glow;
+            backdrop->nodes[6].draw_commands = backdrop->right_glow;
         } else {
-            backdrop->nodes[5].draw_commands = backdrop->upper_glow;
+            backdrop->nodes[5].draw_commands = backdrop->left_glow;
             backdrop->nodes[6].draw_commands = 0;
         }
     }

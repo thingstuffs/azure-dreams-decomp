@@ -4,6 +4,7 @@
 #include "engine/scene.h"
 #include "shared/game_state.h"
 #include "dungeon/player/familiar_record.h"
+#include "shared/item_ids.h"
 
 /* A slot points to either the live actor or its saved 0x8C prefix. */
 
@@ -19,13 +20,13 @@ void snapshot_inventory_familiar_records(void)
     u32 slot_index;
 
     slot = GAME_STATE->item_monsters;
-    for (count = 0x13; count >= 0; count--) {
+    for (count = FAMILIAR_RECORD_COUNT - 1; count >= 0; count--) {
         slot->species = 0;
         slot++;
     }
 
     count = 0;
-    record_type = 0x13;
+    record_type = ITEM_KIND_FAMILIAR;
     slot_table = familiar_record_slots;
     record = &GAME_STATE->items[0].flags;
 loop_1:
@@ -38,6 +39,6 @@ loop_1:
     }
     count++;
     record += 4;
-    if (count < 0x14)
+    if (count < CARRIED_ITEM_COUNT)
         goto loop_1;
 }

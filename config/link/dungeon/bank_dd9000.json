@@ -351,16 +351,15 @@
     },
     {
       "row": "dungeon/func_80DBD264",
-      "tu": "src/dungeon/actor/set_default_action_after_floor_trap.c",
-      "home": "dungeon/func_800CF1BC",
+      "tu": "src/dungeon/monster/univern/create_anchored_directional_object.c",
+      "home": "dungeon/func_80C18C24",
       "foff": "0xDDD264",
       "vma": "0x80174A64",
       "size": 56,
       "bindings": {
-        "0x8016D568": "0x8016D568",
-        "0x8014D810": "0x8014D810",
-        "0x801739E8": "0x801739E8"
-      }
+        "0x801713A8": "0x80171E20"
+      },
+      "evidence": "placement: its instructions are those of dungeon/func_80C18C24 on the disc, and the addresses reached at each instruction give the bindings"
     },
     {
       "row": "dungeon/func_80DBD29C",

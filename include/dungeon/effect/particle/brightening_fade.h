@@ -18,7 +18,7 @@ typedef struct BrighteningFadeBody {
 } BrighteningFadeBody;
 
 
-/* A tile fragment carries its texture part and the time left before it fades. */
+/* A tile fragment carries its texture part and the ticks left in which it fades out. */
 typedef struct BallisticTileFragmentBody {
     /* PAD: Bytes 0x0C-0x4B keep the body layout. Nothing uses them after the node is cleared. */
     SpritePartTexture part;
@@ -28,12 +28,12 @@ typedef struct BallisticTileFragmentBody {
 
 struct ObjectPosition;
 struct SpriteFrameState;
-s32 draw_linked_object_chain(BallisticTileFragmentBody *payload, struct ObjectPosition *position,
+s32 draw_chained_tile_fragments(BallisticTileFragmentBody *payload, struct ObjectPosition *position,
                             struct SpriteFrameState *sprite);
 
 extern u8 terrain_effect_height_steps[][8];
 
 /* Texture command of the brightening terrain quads; the grid updater animates its U and V each frame. */
-extern SpritePartTexture bright_effect_palette_work;
+extern SpritePartTexture bright_terrain_sprite_part;
 
 #endif

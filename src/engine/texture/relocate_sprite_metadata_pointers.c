@@ -21,9 +21,9 @@ s32 relocate_sprite_metadata_pointers(SpriteBundle *bundle)
         bundle->parts.listEnd.offset += delta;
         bundle->image_data += delta;
         bundle->word_14 += delta;
-        bundle->payload_offset += delta;
+        bundle->palette_offset += delta;
         group = bundle->parts.list.groups;
-        for (entry_index = 0; entry_index < bundle->parts.index; entry_index++) {
+        for (entry_index = 0; entry_index < bundle->parts.group_count; entry_index++) {
             (group++)->offset += delta;
         }
         for (entry = (AnimationFrameEntry *)group; entry < bundle->parts.listEnd.entry; entry++) {

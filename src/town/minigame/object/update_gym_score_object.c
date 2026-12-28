@@ -76,7 +76,7 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
         } else {
             obj->timer = 4;
         }
-        apply_global_scene_value(throw_direction_frames);
+        set_player_direction_frames(throw_direction_frames);
         motion->velocity_y.v = 0;
         motion->velocity_z.v = 0;
         motion->velocity_x.v = 0;

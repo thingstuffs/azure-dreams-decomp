@@ -8,7 +8,6 @@
 
 #include "town/shop/object.h"
 
-/* Functions defined in this file. */
 void set_water_medal_sold_flag(DungeonItemEntry *item);
 #include "town/shop/state.h"
 #include "town/system.h"

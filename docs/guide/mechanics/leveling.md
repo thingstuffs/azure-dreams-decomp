@@ -6,7 +6,7 @@
 
 Verified by reading
 [`build_cubic_cumulative_table`](../../../src/engine/entity/build_cubic_cumulative_table.c),
-[`lookup_level_experience_threshold`](../../../src/engine/entity/is_frame_packet_arena_overflowed.c)
+[`lookup_level_experience_threshold`](../../../src/engine/entity/lookup_level_experience_threshold.c)
 and [`can_entity_gain_level`](../../../src/dungeon/player/object/can_entity_gain_level.c).
 The threshold array `T = entity_level_thresholds` is generated at runtime:
 
@@ -19,8 +19,8 @@ for i = 1 through 99:
 At level `L < 99`, eligibility compares **accumulated** EXP with `T[L]`.
 EXP is not subtracted on level-up. For example `T[1]=8`, `T[2]=23`,
 `T[3]=50`, and `T[4]=92`. The quadratic correction first contributes at
-index 21. A level-up item sets EXP to `T[L]` and clears the pending award,
-rather than directly increasing a stat.
+index 21. Below level 99 a level-up item sets EXP to `T[L]`, clears the pending
+award and asks for the level check. It does not raise a stat itself.
 Verified by reading [`use_level_gain_item`](../../../src/dungeon/item/use_level_gain_item.c).
 
 Eligibility also rejects negative species codes, frog status, lifted actors,
@@ -37,7 +37,7 @@ Verified by reading `distribute_experience_awards` and
 The defeated source has a 16-bit EXP reward at +6 and a credited actor pointer
 at +0x60. A null credit pointer or negative credited species gives no award.
 
-For a party credit (`flags14 & 0x4000`), let `E` be the source reward. The
+For a party credit (`property_flags & 0x4000`), let `E` be the source reward. The
 credited actor's talent bit `0x20` doubles `E`; source talent bit `0x40` doubles
 it again. Count one player plus each of the two nonnull familiar slots whose
 HP is nonzero. The share is `ceil(E / count)`, implemented as

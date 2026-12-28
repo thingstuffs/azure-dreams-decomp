@@ -15,7 +15,7 @@ extern u8 pulunpa_direction_frames[];
 
 
 
-void advance_directional_action_and_reset(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *anim, ActorRecord *actor);
+void update_pulunpa_quick_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *anim, ActorRecord *actor);
 
 
 
@@ -24,13 +24,13 @@ void animate_hop_to_actor_tile(ActorRecord *body, ObjectPosition *motion, Sprite
 void finish_pulunpa_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_pulunpa_floor_trap_check(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void display_record_name_message(ActorRecord *actor);
-void display_actor_message(ActorRecord *source);
+void show_pulunpa_collar_takeover_message(ActorRecord *actor);
+void show_collar_jack_attack_message(ActorRecord *source);
 
 void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_pulunpa_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_pulunpa_parent_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *creature);
+void update_pulunpa_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct ActorRecord *spawn_pulunpa(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
@@ -42,7 +42,7 @@ void update_monster_facing_and_ground(ActorRecord *body, ObjectPosition *positio
 #include "dungeon/monster/turn_dispatch.h"
 
 
-s32 select_nearby_target_and_start_action(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+s32 try_begin_pulunpa_familiar_replacement(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 s16 select_pulunpa_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 action_override);
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum PulunpaState {

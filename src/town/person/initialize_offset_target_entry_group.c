@@ -9,13 +9,10 @@
 
 
 
-/*
- * Initializes offset_target_motion_heading_entries, clears the indexed object slot and installs
- * move_toward_offset_target with count 120.
- */
+/* Loads the animations, clears the motion ID and moves the person toward the offset target for 120 ticks. */
 void initialize_offset_target_entry_group(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
-    initialize_object_entries(object, sprite, offset_target_motion_heading_entries);
+    set_direction_animations(object, sprite, offset_target_motion_heading_entries);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = move_toward_offset_target;
     object->timer = 120;

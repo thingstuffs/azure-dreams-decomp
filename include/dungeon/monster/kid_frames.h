@@ -5,11 +5,11 @@
 #include "common.h"
 
 extern u8 kid_alt_direction_frames[];
-extern u8 kid_alt_spawn_direction_frames[];
+extern u8 kid_sleep_direction_frames[];
 extern u8 kid_direction_frames[];
-extern u8 kid_frame_set_1[];
-extern u8 kid_frame_set_2[12];
-extern u8 kid_frame_set_3[];
-extern u8 kid_frame_set_4[];
+extern u8 kid_spell_direction_frames[];
+extern u8 kid_alt_spell_direction_frames[12];
+extern u8 kid_reset_direction_frames[];
+extern u8 kid_wake_direction_frames[];
 
 #endif

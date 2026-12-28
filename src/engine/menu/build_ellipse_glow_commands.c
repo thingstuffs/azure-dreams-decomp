@@ -12,9 +12,9 @@ CommandSlot *build_ellipse_glow_commands(CommandSlot *slot)
 
     /* The full ellipse preset stores centre colour, extent and edge colour in three adjacent words. */
     slot->fan.opcode = DISPLAY_SHADED_ELLIPSE;
-    slot->fan.extent = object_header_a_default_word_08[0];
-    center_color = object_header_a_default_word_04[0];
-    edge_color = object_header_a_default_word_0c[0];
+    slot->fan.extent = ellipse_glow_extent[0];
+    center_color = ellipse_glow_center_color[0];
+    edge_color = ellipse_glow_edge_color[0];
     slot->fan.opcode |= GPU_CODE_SEMI_TRANS;
     slot->fan.center_color = center_color;
     slot[1].colors.vertex1_color = edge_color;

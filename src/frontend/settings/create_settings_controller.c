@@ -38,7 +38,7 @@ void create_title_menu(void) {
         parent_state->counter = 0x708;
         object->position->y.w.i = 0xF0;
         parent_state->fade.elapsed_frames = 0;
-        parent_state->fade.param = 0x40;
+        parent_state->fade.duration = 0x40;
     }
     child_index = 2;
     start_delay = 0x3C;

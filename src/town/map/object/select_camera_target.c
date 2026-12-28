@@ -14,9 +14,9 @@ void select_camera_target(TownCameraState *camera) {
     ObjectPosition *value;
     u8 state_index;
 
-    if (service_script_controller() != 0) {
+    if (is_runtime_script_or_map_change_pending() != 0) {
         controller = &runtime_script_state;
-        if (controller->camera_target_slot != 0) {
+        if (controller->speaker_id != 0) {
             camera->idle_calls = 0;
         }
         value = camera->override_target;
@@ -24,9 +24,9 @@ void select_camera_target(TownCameraState *camera) {
             camera->target = value;
             return;
         }
-        state_index = controller->camera_target_slot;
+        state_index = controller->speaker_id;
         if (state_index >= 2 && state_index <= 0x54) {
-            selected = object_index_slots[controller->camera_target_slot].object;
+            selected = object_index_slots[controller->speaker_id].node;
             if (selected != 0) {
                 camera->target = selected->position;
                 return;

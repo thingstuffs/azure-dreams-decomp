@@ -4,6 +4,4 @@
 #include "common.h"
 #include "shared/entity.h"
 
-/* Clear the entity record fields used by the town object lifecycle. */
-
 #endif

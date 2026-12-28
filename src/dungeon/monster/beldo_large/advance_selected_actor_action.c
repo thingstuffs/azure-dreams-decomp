@@ -25,9 +25,9 @@
 /* Advances the selected actor action through targeting, animation, and cleanup. */
 /* Starts Beldo's targeted spell with an eight-tick casting wait, then restores the current form's idle
  * frames and status. */
-void advance_selected_actor_action(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_large_beldo_spell_cast(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 action_state;
-    u8 *action_slot;
+    ActorAbility *ability;
     u8 *direction_table;
     SpriteFrameState *target_sprite;
     DungeonGlobalStatus *status_block;
@@ -45,83 +45,83 @@ void advance_selected_actor_action(ActorRecord *body, ObjectPosition *transform,
 
     switch (action_state) {
     case ACTOR_HELD_SPELL_CAST:
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            flagged_action = actor->action_flags & ACTOR_ACTION_CODE_MASK;
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            flagged_action = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (flagged_action) {
             case TURN_ACTION_COMBINED_3:
                 target_mode = 1;
                 /* fall through */
             case TURN_ACTION_ABILITY_3:
-                action_slot = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
                 target_mode = 1;
                 /* fall through */
             case TURN_ACTION_ABILITY_2:
-                action_slot = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
                 target_mode = 1;
                 /* fall through */
             case TURN_ACTION_ABILITY_1:
-                action_slot = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                action_slot = 0;
+                ability = 0;
                 break;
             }
         } else {
-            action_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
+            action_kind = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (action_kind) {
             case TURN_ACTION_ABILITY_3:
-                action_slot = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_ABILITY_2:
-                action_slot = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_ABILITY_1:
-                action_slot = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                action_slot = 0;
+                ability = 0;
                 break;
             }
         }
-        if (*action_slot != 0) {
+        if (ability->id != 0) {
             s32 action_flags = body->action_state_flags & ~ACTION_SPELL_RELEASED;
             body->action_state_flags = action_flags;
             mode_copy = target_mode;
             if (mode_copy != 0) {
                 target = primary_actor_record;
-                actor->target = target;
+                actor->creature.target = target;
                 target_sprite = NODE_HEADER(target)->sprite;
-                actor->target_tile_x = target_sprite->tile_x;
-                actor->target_tile_y = target_sprite->tile_y;
+                actor->creature.target_tile_x = target_sprite->tile_x;
+                actor->creature.target_tile_y = target_sprite->tile_y;
             } else {
                 u8 *action_defs = spell_definitions;
-                u8 *definition = action_defs + *action_slot * 20;
+                u8 *definition = action_defs + ability->id * 20;
                 if (definition[0x12] == 2) {
-                    target = actor->target;
+                    target = actor->creature.target;
                     if (target != 0) {
                         target_sprite = NODE_HEADER(target)->sprite;
-                        actor->target_tile_x = target_sprite->tile_x;
-                        actor->target_tile_y = target_sprite->tile_y;
+                        actor->creature.target_tile_x = target_sprite->tile_x;
+                        actor->creature.target_tile_y = target_sprite->tile_y;
                     }
                 } else {
-                    actor->target = scan_actor_along_heading(
+                    actor->creature.target = scan_actor_along_heading(
                         actor,
                         sprite->tile_x,
                         sprite->tile_y,
-                        actor->facing,
+                        actor->creature.facing,
                         SPELL_CAST_SCAN_TILES);
-                    magnitude_x = abs(actor->target_tile_x);
-                    target_y = abs(actor->target_tile_y);
-                    actor->target_tile_x = magnitude_x;
-                    actor->target_tile_y = target_y;
+                    magnitude_x = abs(actor->creature.target_tile_x);
+                    target_y = abs(actor->creature.target_tile_y);
+                    actor->creature.target_tile_x = magnitude_x;
+                    actor->creature.target_tile_y = target_y;
                 }
             }
 
-            if (create_actor_spell_effect(actor, action_slot, target_mode,
+            if (create_actor_spell_effect(actor, ability, target_mode,
                               &body->action_state_flags) != 0) {
                 body->action_timer = 8;
                 body->action_phase++;
@@ -134,10 +134,10 @@ void advance_selected_actor_action(ActorRecord *body, ObjectPosition *transform,
         g_dungeon_status.active_actor = 0;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
-        actor->pending_turn_updates--;
+        actor->creature.pending_turn_updates--;
         body->action_callback.handler = update_multi_form_actor_control;
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case ACTOR_HELD_SPELL_WAIT_CD:
@@ -174,30 +174,30 @@ void advance_selected_actor_action(ActorRecord *body, ObjectPosition *transform,
         switch (body->tail.scratch.beldo_large.pose) {
         case BELDO_FORM_FIRST:
             current_table = sprite->frameTable;
-            direction_table = beldo_large_frame_set_2;
+            direction_table = beldo_initial_form_direction_frames;
             if (current_table != direction_table) {
-                SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
+                SELECT_VIEW_FRAMES(sprite, direction_table, actor->creature.facing);
             }
             break;
         case BELDO_FORM_UNUSED:
             current_table = sprite->frameTable;
-            direction_table = beldo_large_frame_set_5;
+            direction_table = beldo_variant_form_direction_frames;
             if (current_table != direction_table) {
-                SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
+                SELECT_VIEW_FRAMES(sprite, direction_table, actor->creature.facing);
             }
             break;
         case BELDO_FORM_SECOND:
             current_table = sprite->frameTable;
-            direction_table = beldo_large_frame_set_1;
+            direction_table = beldo_mid_form_direction_frames;
             if (current_table != direction_table) {
-                SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
+                SELECT_VIEW_FRAMES(sprite, direction_table, actor->creature.facing);
             }
             break;
         case BELDO_FORM_THIRD:
             current_table = sprite->frameTable;
-            direction_table = beldo_large_frame_set_3;
+            direction_table = beldo_final_form_direction_frames;
             if (current_table != direction_table) {
-                SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
+                SELECT_VIEW_FRAMES(sprite, direction_table, actor->creature.facing);
             }
             break;
         default:
@@ -211,9 +211,9 @@ void advance_selected_actor_action(ActorRecord *body, ObjectPosition *transform,
         status_block->activity_counts.parts.pending_action_count--;
         body->action_callback.handler = update_multi_form_actor_control;
         advance_status_timers(actor);
-        actor->pending_turn_updates--;
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.pending_turn_updates--;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;
 

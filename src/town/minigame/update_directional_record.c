@@ -9,7 +9,7 @@
 
 
 /* Update the record for its current direction and set its direction flag. */
-void update_directional_record(KeimaPathActor *orientation, KeimaPathActor *state_ptr, SpriteFrameState *sprite) {
+void update_racer_sprite_direction(KeimaPathActor *orientation, KeimaPathActor *state_ptr, SpriteFrameState *sprite) {
     s32 direction;
     u8 *direction_data;
     s32 angle_sector;
@@ -30,7 +30,7 @@ void update_directional_record(KeimaPathActor *orientation, KeimaPathActor *stat
     } else {
         direction_data = sprite->frameTable;
         if (direction_data != 0) {
-            select_indirect_table_entry(sprite, direction_data[direction], sprite->frame_index);
+            set_sprite_group_frame(sprite, direction_data[direction], sprite->frame_index);
         }
         state_ptr->sprite_direction = direction;
     }

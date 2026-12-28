@@ -19,7 +19,7 @@
 #include "shared/audio_commands.h"
 #include "shared/direction.h"
 
-/* SpellEffectHeader.phase of update_orbit_ring_spell. */
+/* SpellEffectHeader.phase of update_deaheal_spell. */
 enum OrbitRingPhase {
     ORBIT_RING_BEGIN = 0,
     ORBIT_RING_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
@@ -52,7 +52,7 @@ void update_deaheal_spell(OrbitRingSpell *spell, ObjectPosition *motion, SpriteF
     case ORBIT_RING_BEGIN:
         spell->timer = 0;
         spell->effect.phase++;
-        spell->direction = FACING_DIRECTION(caster->facing);
+        spell->direction = FACING_DIRECTION(caster->creature.facing);
         spell->ring = 0;
         for (i = 0; i < 10; i++) {
             spell->orbs[i] = 0;
@@ -61,7 +61,7 @@ void update_deaheal_spell(OrbitRingSpell *spell, ObjectPosition *motion, SpriteF
         /* fall through */
     case ORBIT_RING_AT_CASTER:
         caster_node = NODE_HEADER(caster);
-        if (!resolve_record_orientation_or_fallback(caster_node->sprite->source, caster_node->sprite, &delta, 0) &&
+        if (!get_sprite_attachment_offset(caster_node->sprite->source, caster_node->sprite, &delta, 0) &&
             !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
@@ -80,11 +80,11 @@ void update_deaheal_spell(OrbitRingSpell *spell, ObjectPosition *motion, SpriteF
         if (!(*spell->effect.context & ACTION_SPELL_RELEASED)) {
             break;
         }
-        if (caster->target) {
-            target_position = NODE_HEADER(caster->target)->position;
+        if (caster->creature.target) {
+            target_position = NODE_HEADER(caster->creature.target)->position;
             delta.vx = abs(target_position->x.w.i - motion->x.w.i);
             delta.vy = abs(target_position->y.w.i - motion->y.w.i);
-            delta.vz = abs(target_position->z.w.i - (entity_height_offsets[caster->target->species] >> 1) - motion->z.w.i);
+            delta.vz = abs(target_position->z.w.i - (entity_height_offsets[caster->creature.target->creature.species] >> 1) - motion->z.w.i);
             spell->duration = delta.vx;
             for (i = 1; i < 3; i++) {
                 if ((&delta.vx)[i] > spell->duration) {
@@ -97,7 +97,7 @@ void update_deaheal_spell(OrbitRingSpell *spell, ObjectPosition *motion, SpriteF
             }
             motion->velocity_x.w.i = (target_position->x.w.i - motion->x.w.i) / spell->duration;
             motion->velocity_y.w.i = (target_position->y.w.i - motion->y.w.i) / spell->duration;
-            motion->velocity_z.w.i = (target_position->z.w.i - (entity_height_offsets[caster->target->species] >> 1) -
+            motion->velocity_z.w.i = (target_position->z.w.i - (entity_height_offsets[caster->creature.target->creature.species] >> 1) -
                                   motion->z.w.i) / spell->duration;
             spell->effect.phase++;
         } else {
@@ -106,17 +106,17 @@ void update_deaheal_spell(OrbitRingSpell *spell, ObjectPosition *motion, SpriteF
             tile_y = caster_node->sprite->tile_y;
             end_tile_x = tile_x;
             end_tile_y = tile_y;
-            while (i < 8) {
+            while (i < 8) { /* it flies eight tiles at most */
                 grid_x = tile_x;
                 grid_y = tile_y;
-                if (check_layer_offset_height(tile_origin(grid_x), tile_origin(grid_y), caster->ground_height,
+                if (is_next_tile_blocked_or_without_floor(tile_origin(grid_x), tile_origin(grid_y), caster->creature.ground_height,
                                                    spell->direction << DIRECTION_SHIFT)) {
                     break;
                 }
                 height = sample_terrain_surface_height(tile_center(grid_x + dir_step_x[spell->direction]),
                     tile_center(grid_y + dir_step_y[spell->direction]),
-                                                       caster->ground_height - HEIGHT_STEP);
-                if (height > TERRAIN_NO_FLOOR || (s16)(height - caster->ground_height) < -63) {
+                                                       caster->creature.ground_height - HEIGHT_STEP);
+                if (height > TERRAIN_NO_FLOOR || (s16)(height - caster->creature.ground_height) < -63) {
                     break;
                 }
                 i++;
@@ -149,7 +149,7 @@ void update_deaheal_spell(OrbitRingSpell *spell, ObjectPosition *motion, SpriteF
             motion->velocity_z.v = (target_position->z.v - motion->z.v) / spell->duration;
             spell->effect.phase = ORBIT_RING_FLY_ASTRAY;
         }
-        spell->trail = create_coordinate_sprite_effect(spell, motion);
+        spell->trail = create_randomly_rotated_sprite(spell, motion);
         spell->timer = 0;
         break;
     case ORBIT_RING_FLY:
@@ -164,10 +164,10 @@ void update_deaheal_spell(OrbitRingSpell *spell, ObjectPosition *motion, SpriteF
             spell->spin = 0;
             spell->orbit = 0x800;
             spell->effect.phase++;
-            target_position = NODE_HEADER(caster->target)->position;
+            target_position = NODE_HEADER(caster->creature.target)->position;
             motion->x.w.i = target_position->x.w.i;
             motion->y.w.i = target_position->y.w.i;
-            motion->z.w.i = target_position->z.w.i - (entity_height_offsets[caster->target->species] >> 1);
+            motion->z.w.i = target_position->z.w.i - (entity_height_offsets[caster->creature.target->creature.species] >> 1);
             spell->ring = create_randomly_rotated_effect(spell, motion);
             for (i = 9; i >= 0; i--) {
                 spell->orbs[i] = create_random_radial_effect(spell, motion, i * -25, i);
@@ -195,7 +195,7 @@ void update_deaheal_spell(OrbitRingSpell *spell, ObjectPosition *motion, SpriteF
         spell->ring->sprite->scale_x -= 0x80;
         spell->ring->sprite->scale_y -= 0x80;
         if (spell->timer >= 32) {
-            apply_small_random_value_gain(caster->target, spell->effect.variant, caster);
+            apply_small_random_fire_hp_gain(caster->creature.target, spell->effect.variant, caster);
             spell->timer = 0;
             spell->effect.phase++;
             if (spell->ring) {

@@ -10,7 +10,7 @@
 /* Allocates and configures voices for program tones matching the requested note. */
 void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 left_gain, u16 right_gain, s32 force_effect)
 {
-    SpuVoiceAttr_ voice_req;
+    SpuVoiceAttr voice_req;
     s32 note;
     s32 used_programs;
     SoundBankData *bank_data;

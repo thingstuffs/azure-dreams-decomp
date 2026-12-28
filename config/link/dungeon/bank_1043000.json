@@ -176,19 +176,12 @@
     },
     {
       "row": "dungeon/func_81024DEC",
-      "tu": "src/dungeon/actor/install_actor_action_handler.c",
-      "home": "dungeon/func_800CEE70",
+      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "home": "dungeon/func_80F88C30",
       "foff": "0x1044DEC",
       "vma": "0x801545EC",
       "size": 100,
-      "bindings": {
-        "0x80170A78": "0x80170A78",
-        "0x80173A08": "0x80173A08",
-        "0x80172CE0": "0x80172CE0",
-        "0x80173010": "0x80173010",
-        "0x8014D810": "0x8014D810"
-      },
-      "evidence": "; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding"
+      "evidence": "placement: its instructions are those of dungeon/func_80F88C30 on the disc, and the addresses reached at each instruction give the bindings"
     },
     {
       "row": "dungeon/func_81024E50",
@@ -276,19 +269,12 @@
     },
     {
       "row": "dungeon/func_8102587C",
-      "tu": "src/dungeon/effect/advance_actor_hop_and_dispatch.c",
-      "home": "dungeon/func_800AD94C",
+      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "home": "dungeon/func_80F89D44",
       "foff": "0x104587C",
       "vma": "0x8015507C",
       "size": 56,
-      "bindings": {
-        "0x80170A78": "0x80170A78",
-        "0x80173A08": "0x80173A08",
-        "0x80172CE0": "0x80172CE0",
-        "0x80173010": "0x80173010",
-        "0x8014D810": "0x8014D810"
-      },
-      "evidence": "; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding"
+      "evidence": "placement: its instructions are those of dungeon/func_80F89D44 on the disc, and the addresses reached at each instruction give the bindings"
     },
     {
       "row": "dungeon/func_810258B4",
@@ -336,42 +322,30 @@
     },
     {
       "row": "dungeon/func_81026160",
-      "tu": "src/dungeon/effect/advance_actor_hop_and_dispatch.c",
-      "home": "dungeon/func_800AD94C",
+      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "home": "dungeon/func_80F8A664",
       "foff": "0x1046160",
       "vma": "0x80155960",
       "size": 56,
-      "bindings": {
-        "0x800ABDBC": "0x800AC480",
-        "0x800B2A60": "0x80153058"
-      },
-      "evidence": "placement: re-homed from relinked copy dungeon/func_800ADA84 onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: its instructions are those of dungeon/func_80F8A664 on the disc, and the addresses reached at each instruction give the bindings"
     },
     {
       "row": "dungeon/func_81026198",
-      "tu": "src/dungeon/effect/advance_actor_hop_and_dispatch.c",
-      "home": "dungeon/func_800AD94C",
+      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "home": "dungeon/func_80F8A69C",
       "foff": "0x1046198",
       "vma": "0x80155998",
       "size": 56,
-      "bindings": {
-        "0x800ABDBC": "0x800AC5C8",
-        "0x800B2A60": "0x80153058"
-      },
-      "evidence": "placement: re-homed from relinked copy dungeon/func_800ADABC onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: its instructions are those of dungeon/func_80F8A69C on the disc, and the addresses reached at each instruction give the bindings"
     },
     {
       "row": "dungeon/func_810261D0",
-      "tu": "src/dungeon/effect/advance_actor_hop_and_dispatch.c",
-      "home": "dungeon/func_800AD94C",
+      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "home": "dungeon/func_80F8A6D4",
       "foff": "0x10461D0",
       "vma": "0x801559D0",
       "size": 56,
-      "bindings": {
-        "0x800ABDBC": "0x800ACE34",
-        "0x800B2A60": "0x80153058"
-      },
-      "evidence": "placement: re-homed from relinked copy dungeon/func_800ADAF4 onto dungeon/func_800AD94C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+      "evidence": "placement: its instructions are those of dungeon/func_80F8A6D4 on the disc, and the addresses reached at each instruction give the bindings"
     },
     {
       "row": "dungeon/func_81026208",
@@ -402,35 +376,15 @@
     },
     {
       "row": "dungeon/func_81026664",
-      "tu": "src/dungeon/monster/garuda/update_garuda_abduct_slot_f.c",
-      "home": "dungeon/func_8100E664",
+      "tu": "src/dungeon/monster/garuda/update_garuda_abduct.c",
+      "home": "dungeon/func_81008664",
       "foff": "0x1046664",
       "vma": "0x80155E64",
       "size": 2476,
+      "evidence": "placement: re-homed from relinked copy dungeon/func_8100E664 onto dungeon/func_81008664; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)",
       "bindings": {
-        "0x8009A3D0": "0x8009A3D0",
-        "0x8006CCD8": "0x8006CCD8",
-        "0x8006CCE8": "0x8006CCE8",
-        "0x8016E8F0": "0x801568F0",
-        "0x80083160": "0x80083160",
-        "0x80047784": "0x80047784",
-        "0x800DDC40": "0x800DDC40",
-        "0x800A56E0": "0x800A56E0",
-        "0x8016E8F8": "0x801568F8",
-        "0x800A4E2C": "0x800A4E2C",
-        "0x80082E80": "0x80082E80",
-        "0x8008146E": "0x8008146E",
-        "0x8009A2B8": "0x8009A2B8",
-        "0x800BCB04": "0x800BCB04",
-        "0x800AA53C": "0x800AA53C",
-        "0x800AD594": "0x800AD594",
-        "0x8016B058": "0x80153058",
-        "0x80083460": "0x80083460",
-        "0x800A4ACC": "0x800A4ACC",
-        "0x8009A21C": "0x8009A21C",
-        "0x8016E888": "0x80156888"
-      },
-      "evidence": "placement: re-homed from relinked copy dungeon/func_8102C664 onto dungeon/func_8100E664; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+        "0x81008664": "0x80155E64"
+      }
     }
   ],
   "symbols": {

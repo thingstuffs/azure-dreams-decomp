@@ -3,6 +3,9 @@
 #include "common.h"
 #include "shared/object_node.h"
 #include "dungeon/effect/sprite/directional_entries.h"
+#include "engine/node/allocation.h"
+#include "engine/node/registration.h"
+#include "engine/graphics/sprite_animation.h"
 /* The overlays copy their eight-direction step tables whole, with unaligned word transfers. */
 typedef SpriteDirectionSteps UnalignedDirectionSteps __attribute__((aligned(1)));
 /* Links through *head and returns the allocated 0x20-byte node header.
@@ -10,10 +13,7 @@ typedef SpriteDirectionSteps UnalignedDirectionSteps __attribute__((aligned(1)))
  * Retail 800478B8: updates the supplied render entry in place; callers discard no value.
  * The registration key may carry a callback's address (project_sprite_chain).
  */
-ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **head);
 #include "dungeon/level.h"
 #include "shared/dungeon_height_query.h"
-#include "engine/node/registration.h"
-#include "engine/graphics/sprite_animation.h"
 #include "dungeon/system.h"
 #endif

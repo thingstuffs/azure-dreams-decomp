@@ -15,10 +15,10 @@
 /* ActorRecord.action_phase of the fade-out. */
 enum ActorFadeOutPhase {
     ACTOR_FADE_OUT_BEGIN = 0, /* draw it semi-transparent */
-    ACTOR_FADE_OUT_FADE = 1, /* fade in eight steps, then remove */
+    ACTOR_FADE_OUT_FADE = 1, /* draw it black for eight ticks, then remove */
 };
 
-/* Fades the actor to black, then triggers an effect and marks it for removal. */
+/* Fades the actor to black, frees its place on the tile and marks it for removal. */
 void fade_out_and_remove_actor(ActorRecord *actor_data, s32 unused, SpriteFrameState *visual, ActorRecord *current_actor)
 {
     s32 actor_status;
@@ -35,7 +35,7 @@ void fade_out_and_remove_actor(ActorRecord *actor_data, s32 unused, SpriteFrameS
         unlink_node(draw_node);
         visual->clut -= CLUT_ROWS(2);
         visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        register_node(draw_node, process_linked_states_mode_zero);
+        register_node(draw_node, draw_linked_sprites_with_zero_depth_adjustment);
         visual->color.c.code = 0;
         actor_data->action_phase++;
         return;
@@ -53,10 +53,10 @@ void fade_out_and_remove_actor(ActorRecord *actor_data, s32 unused, SpriteFrameS
     }
 
     if (g_dungeon_status.pending_display_owner == NODE_HEADER(current_actor)) {
-        g_dungeon_status.pending_display_owner = (ObjectNodeHeader *)((unsigned long)g_dungeon_status.pending_display_owner & ~0x80000000UL);
+        g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
     }
     detach_record_and_update_slot_state(current_actor);
-    actor_status = current_actor->flags1C;
+    actor_status = current_actor->creature.state_flags;
     effect_x = visual->tile_x;
     effect_y = visual->tile_y;
     effect_size = TILE_OTHER_SIDE_COUNT_MASK;
@@ -64,10 +64,10 @@ void fade_out_and_remove_actor(ActorRecord *actor_data, s32 unused, SpriteFrameS
         effect_size = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     update_map_cell_flags_with_item_limit(effect_x, effect_y, effect_size);
-    actor_flags = current_actor->flags14;
+    actor_flags = current_actor->creature.property_flags;
     if (actor_flags & ACTOR_LEAVE_AFTER_FADE) {
-        current_actor->flags14 = actor_flags & ~ACTOR_LEAVE_AFTER_FADE;
-        current_actor->flags1C |= ACTOR_LEAVE_PENDING;
+        current_actor->creature.property_flags = actor_flags & ~ACTOR_LEAVE_AFTER_FADE;
+        current_actor->creature.state_flags |= ACTOR_LEAVE_PENDING;
     }
     unlink_entity_node(current_actor);
     NODE_MARK_REMOVE(current_actor);

@@ -67,8 +67,6 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
     u32 sort_depth;
     void *callback_result;
     s32 rotation_y;
-    u8 uv_start;
-    u8 uv_extent;
 
     scratch->matrix_D0.t[2] = 0;
     scratch->vertices[3].vz = 0;
@@ -83,7 +81,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
     scratch->position.vz = position->z.w.i;
     packet = draw_context->packetCursor;
 
-    scratch->sort_depth = RotTransPers(&scratch->position, (s32 *)&scratch->screen_origin, &scratch->depth_cue,
+    scratch->sort_depth = RotTransPers(&scratch->position, &scratch->screen_origin.word, &scratch->depth_cue,
                                        &scratch->gte_flag);
     sprite->flags |= SPRITE_OFFSCREEN;
     sprite_projection_matrix.t[2] = scratch->sort_depth * 4;
@@ -93,8 +91,8 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
     if (sort_depth < 0x1D6U) {
         PushMatrix();
 
-        scratch->screen_origin.x -= 0xA0;
-        scratch->screen_origin.y -= 0x78;
+        scratch->screen_origin.point.x -= 0xA0;
+        scratch->screen_origin.point.y -= 0x78;
         scratch->input.vx = render_state->view.camera_rotation.parts.camera_rotation_x;
         scratch->input.vy = render_state->view.camera_rotation.parts.camera_rotation_y;
         scratch->input.vz = render_state->view.camera_rotation.parts.viewAngle;
@@ -121,20 +119,16 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
 
         do {
             if (!(command->flags & SPRITE_PART_CALLBACK)) {
-                uv_start = command->data.texture.u0;
-                scratch->uv_u_start = uv_start;
-                uv_extent = command->data.texture.width;
-                scratch->uv_u_extent = uv_extent;
-                if ((uv_start + uv_extent >= 0x100) || sprite->angle_z != 0) {
-                    scratch->uv_u_extent = uv_extent - 1;
+                scratch->uv_u_start = command->data.texture.u0;
+                scratch->uv_u_extent = command->data.texture.width;
+                if (scratch->uv_u_start + scratch->uv_u_extent >= 0x100 || sprite->angle_z != 0) {
+                    scratch->uv_u_extent--;
                 }
 
-                uv_start = command->data.texture.v0;
-                scratch->uv_v_start = uv_start;
-                uv_extent = command->data.texture.height;
-                scratch->uv_v_extent = uv_extent;
-                if ((uv_start + uv_extent >= 0x100) || sprite->angle_z != 0) {
-                    scratch->uv_v_extent = uv_extent - 1;
+                scratch->uv_v_start = command->data.texture.v0;
+                scratch->uv_v_extent = command->data.texture.height;
+                if (scratch->uv_v_start + scratch->uv_v_extent >= 0x100 || sprite->angle_z != 0) {
+                    scratch->uv_v_extent--;
                 }
 
                 if ((command->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_X) {
@@ -155,22 +149,22 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
 
                 RotTransPers4(&scratch->vertices[0], &scratch->vertices[1],
                     &scratch->vertices[2], &scratch->vertices[3],
-                    (s32 *)&scratch->projected_vertices[0], (s32 *)&scratch->projected_vertices[1],
-                    (s32 *)&scratch->projected_vertices[2], (s32 *)&scratch->projected_vertices[3],
+                    &scratch->projected_vertices[0].word, &scratch->projected_vertices[1].word,
+                    &scratch->projected_vertices[2].word, &scratch->projected_vertices[3].word,
                     &scratch->depth_cue, &scratch->gte_flag);
 
-                packet->x0 = scratch->projected_vertices[0].x + scratch->screen_origin.x;
-                packet->y0 = scratch->projected_vertices[0].y + scratch->screen_origin.y;
-                packet->x1 = scratch->projected_vertices[1].x + scratch->screen_origin.x;
-                packet->y1 = scratch->projected_vertices[1].y + scratch->screen_origin.y;
-                packet->x2 = scratch->projected_vertices[2].x + scratch->screen_origin.x;
-                packet->y2 = scratch->projected_vertices[2].y + scratch->screen_origin.y;
-                packet->x3 = scratch->projected_vertices[3].x + scratch->screen_origin.x;
-                packet->y3 = scratch->projected_vertices[3].y + scratch->screen_origin.y;
-                if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
-                    SPRITE_ON_SCREEN(packet->x1, packet->y1) |
-                    SPRITE_ON_SCREEN(packet->x2, packet->y2) |
-                    SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
+                packet->xy0.parts.x = scratch->projected_vertices[0].point.x + scratch->screen_origin.point.x;
+                packet->xy0.parts.y = scratch->projected_vertices[0].point.y + scratch->screen_origin.point.y;
+                packet->xy1.parts.x = scratch->projected_vertices[1].point.x + scratch->screen_origin.point.x;
+                packet->xy1.parts.y = scratch->projected_vertices[1].point.y + scratch->screen_origin.point.y;
+                packet->xy2.parts.x = scratch->projected_vertices[2].point.x + scratch->screen_origin.point.x;
+                packet->xy2.parts.y = scratch->projected_vertices[2].point.y + scratch->screen_origin.point.y;
+                packet->xy3.parts.x = scratch->projected_vertices[3].point.x + scratch->screen_origin.point.x;
+                packet->xy3.parts.y = scratch->projected_vertices[3].point.y + scratch->screen_origin.point.y;
+                if (SPRITE_ON_SCREEN(packet->xy0.parts.x, packet->xy0.parts.y) |
+                    SPRITE_ON_SCREEN(packet->xy1.parts.x, packet->xy1.parts.y) |
+                    SPRITE_ON_SCREEN(packet->xy2.parts.x, packet->xy2.parts.y) |
+                    SPRITE_ON_SCREEN(packet->xy3.parts.x, packet->xy3.parts.y)) {
                     packet->tag.len = GPU_POLY_FT4_LENGTH;
                     sprite->flags &= ~SPRITE_OFFSCREEN;
 
@@ -200,10 +194,10 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                     if (scratch->matrix_50.m[1][1] >= 0x1800) {
                         packet->tex2.bytes.v = packet->tex3.bytes.v--;
                     }
-                    if (packet->x0 > packet->x3) {
+                    if (packet->xy0.parts.x > packet->xy3.parts.x) {
                         packet->tex1.bytes.u = packet->tex3.bytes.u--;
                     }
-                    if (packet->y0 > packet->y3) {
+                    if (packet->xy0.parts.y > packet->xy3.parts.y) {
                         packet->tex2.bytes.v = packet->tex3.bytes.v--;
                     }
 

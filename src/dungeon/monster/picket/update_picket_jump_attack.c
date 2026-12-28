@@ -30,7 +30,8 @@ enum PicketAttackPhase {
     PICKET_ATTACK_RETURN = 0xFF, /* glide back to the tile centre, spend MP, give control back */
 };
 
-/* Updates movement animation and settles the actor at its target tile. */
+/* Runs Picket's leaping attack: it leaps forward, strikes, glides back to its own tile and spends 1 MP. Off screen it
+ * strikes at once. */
 void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 state;
@@ -42,7 +43,7 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
     s32 target_y;
     s32 current_y;
 
-    direction = FACING_DIRECTION(actor->facing);
+    direction = FACING_DIRECTION(actor->creature.facing);
     direction_x = dir_step_x[direction];
     direction_y = dir_step_y[direction];
     state = body->action_phase;
@@ -51,14 +52,14 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = PICKET_ATTACK_RETURN;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
             return;
         }
 
-        sprite->frameTable = picket_frame_set_7;
+        sprite->frameTable = picket_attack_direction_frames;
         select_sprite_entry(sprite,
-            *(picket_frame_set_7 +
-              VIEW_DIRECTION(actor->facing)),
+            *(picket_attack_direction_frames +
+              VIEW_DIRECTION(actor->creature.facing)),
             0);
         body->action_phase++;
         return;
@@ -79,7 +80,7 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
     case PICKET_ATTACK_STRIKE:
         body->action_timer--;
         if (body->action_timer == 3) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
         }
 
         motion->velocity_z.v += (5 - body->action_timer) << 16;
@@ -113,8 +114,8 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
         body->action_callback.handler = update_picket_behavior;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
-        if (actor->pending_turn_updates == 0) {
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        if (actor->creature.pending_turn_updates == 0) {
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         } else {
             actor_update_node_cursor = NODE_HEADER(actor);
         }

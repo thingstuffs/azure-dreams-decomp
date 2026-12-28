@@ -23,61 +23,61 @@ void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, Spri
     s32 x;
     s32 y;
 
-    if (((s8)actor->movement_queue_state > 0) &&
-        (actor->movement_queue_state > actor->action_param)) {
+    if (((s8)actor->creature.movement_queue_state > 0) &&
+        (actor->creature.movement_queue_state > actor->creature.action_param)) {
         s32 next_x;
         s32 next_y;
 
         if (sprite->frameTable != baloon_default_frames) {
-            SELECT_VIEW_FRAMES(sprite, baloon_default_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, baloon_default_frames, actor->creature.facing);
             body->action_count = 0;
         }
 
         x = sprite->tile_x;
         y = sprite->tile_y;
-        tile_mask = (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK;
+        tile_mask = (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK;
         update_map_cell_flags_with_item_limit(x, y, tile_mask);
 
         heading = get_rounded_facing_and_rounding_flag(
             x,
             y,
-            actor->path_x[actor->action_param],
-            actor->path_y[actor->action_param],
+            actor->creature.path_x[actor->creature.action_param],
+            actor->creature.path_y[actor->creature.action_param],
             &body->action_state_flags);
         x = check_movement_clearance_and_height(heading, sprite, actor, HEIGHT_STEP);
 
         sprite->tile_x =
-            actor->path_x[actor->action_param];
+            actor->creature.path_x[actor->creature.action_param];
         tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
         sprite->tile_y =
-            actor->path_y[actor->action_param];
-        actor->action_param++;
+            actor->creature.path_y[actor->creature.action_param];
+        actor->creature.action_param++;
 
         next_x = sprite->tile_x;
         next_y = sprite->tile_y;
 
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
-        cycle_map_cell_flags(next_x, next_y, tile_mask);
+        set_tile_flags_or_count_occupant(next_x, next_y, tile_mask);
 
-        actor->facing = heading;
+        actor->creature.facing = heading;
         if (x == MOVE_UP && !(g_dungeon_status.flags & TURN_FAST) && !(sprite->flags & SPRITE_OFFSCREEN)) {
-            start_baloon_facing_pose(body, position, sprite, actor);
+            begin_baloon_hop_to_tile(body, position, sprite, actor);
             body->action_callback.handler = 0;
         } else {
             body->action_id = ACTOR_STATE_WALK;
             body->action_callback.handler = 0;
         }
 
-        actor->flags1C |= ACTOR_REFRESH_GROUND;
+        actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
         if (g_dungeon_status.flags & TURN_FAST) {
             body->action_timer = 0;
             return;
         }
 
         body->action_timer = 8;
-        x = actor->movement_queue_state;
+        x = actor->creature.movement_queue_state;
         if (x > 0) {
             body->action_timer = 8 / x;
         }

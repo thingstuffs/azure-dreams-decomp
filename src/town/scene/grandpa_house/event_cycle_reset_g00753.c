@@ -1,11 +1,12 @@
 #include "town/data.h"
-/* Reset the event buffer and advance the eight step counter. */
+/* Puts the event cycle back to its start (object sets, index and script flags) and steps its index modulo eight. */
 #include "town/scene/event_cycle_reset_g00753.h"
 #include "town/scene.h"
 #include "town/player/state.h"
 
-/* Resets the town buffer and updates callback-dependent and default flags. */
-void reset_buffer_and_event_flags(void) {
+/* Restarts the event cycle and rolls its flags: F_sbs35_pad01 and pad02 are each set one time in four, pad03 when
+ * both are. */
+void reset_event_cycle_and_roll_sbs35_flags(void) {
     event_cycle_active_object_sets = event_cycle_initial_object_sets;
     town_event_cycle_index = 0;
 

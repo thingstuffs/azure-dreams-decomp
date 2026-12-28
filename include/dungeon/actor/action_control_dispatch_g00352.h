@@ -12,7 +12,6 @@ extern u8 level_module_read_descriptor_a[];
 #include "engine/cd.h"
 extern char level_module_read_descriptor_b[];
 
-/* Functions defined in this file. */
 void request_scene_or_reload_level_module_a(void);
 void request_ending_scene_or_load_floor_module_b(void);
 

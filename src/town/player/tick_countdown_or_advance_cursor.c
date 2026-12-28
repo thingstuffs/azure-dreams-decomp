@@ -4,8 +4,9 @@
 #include "shared/sprite_frame_state.h"
 
 
-/* Decrement the countdown, invoking its handler when exhausted or advancing the cursor by four. */
-void tick_countdown_or_advance_cursor(TownPlayerRecord *countdown_state, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Add 4 to the player's X each update until the timer goes negative, then start the approach with
+ * init_approach_record. */
+void step_player_x_then_start_y_approach(TownPlayerRecord *countdown_state, ObjectPosition *position, SpriteFrameState *sprite) {
     countdown_state->timer--;
     if (countdown_state->timer < 0) {
         init_approach_record(countdown_state, position, sprite);

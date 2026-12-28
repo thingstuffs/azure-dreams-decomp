@@ -11,7 +11,8 @@
 
 
 
-/* Invokes the town callback for an enabled entry using its mode and adjusted position. */
+/* If the slot has an enabled entry, calls mia_storker_set with the entry's variant, at the entry's offset from the
+ * scene anchor. */
 void invoke_enabled_entry_callback(s32 slot_id)
 {
     s16 position[2];

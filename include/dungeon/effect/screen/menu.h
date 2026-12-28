@@ -17,7 +17,7 @@
 #include "shared/record_ptrs.h"
 #include "shared/slus_callbacks.h"
 
-/* Allocated by create_timed_model_effect; update_arcing_effect advances its phase and arc. */
+/* Allocated by create_arcing_sprite_with_trail; update_arcing_effect advances its phase and arc. */
 typedef struct ArcingEffectBody {
     struct ObjectNodeHeader *source_node;
     struct ObjectNodeHeader *target_node;
@@ -75,8 +75,8 @@ typedef struct ItemTargetMarkerBody {
     Fixed1616 height;
     s16 state;
     s16 timer;
-    s16 counter;
-    s16 mode;
+    s16 ticks;
+    s16 part_index;
     Fixed1616 target_x;
     Fixed1616 target_y;
     s16 radius;
@@ -92,15 +92,15 @@ typedef struct ItemTargetMarkerBody {
 /* Texture bounds, segment count and vertex colors for draw_textured_ellipse. */
 typedef struct DungeonParameters {
     u8 pad0[4];
-    u16 flags;
-    u16 texture;
-    u8 x0;
-    u8 y0;
-    u8 x1;
-    u8 y1;
-    u8 x2;
-    u8 y2;
-    u16 count;
+    u16 tpage;
+    u16 clut;
+    u8 tex_u;
+    u8 tex_v;
+    u8 tex_width;
+    u8 tex_height;
+    u8 radius_x;
+    u8 radius_y;
+    u16 segment_count;
     SpriteColor center_color;
     SpriteColor outer_color;
 } DungeonParameters;
@@ -122,14 +122,14 @@ typedef struct ScreenLinePacket {
 /* Growing five-point effect and the state it uses to emit orbiting particles. */
 typedef struct FivePointEffectBody {
     u8 pad_00[0xC];
-    /* The sprite that the effect draws begins here and ends at the radii: 0x24 bytes, without the members after them. */
+    /* The sprite that the effect draws: 0x24 bytes from here to the points, without the members after them. */
     u8 animation_header[0xC];
     SpriteColor initial_color;
     u8 pad_1C[0xC];
     s16 scale_x;
     s16 scale_y;
     u8 pad_2C[4];
-    s16 point_radii[5];
+    s16 point_progress[5];
     u8 pad_3A[2];
     s16 point_angles[5];
     u8 pad_46[4];
@@ -154,8 +154,8 @@ typedef struct OrbitingColorParticleBody {
     s16 origin_z;
     u8 pad0a[0x3E];
     s16 shift;
-    s16 mode;
-    s16 count;
+    s16 phase;
+    s16 ticks_left;
     s16 angle;
     u16 vertical_extent;
     u8 pad52[6];
@@ -165,16 +165,16 @@ typedef struct OrbitingColorParticleBody {
 void update_familiar_selection_marker(FamiliarMarkerWork *state, ObjectPosition *position, SpriteFrameState *sprite);
 void update_wrapped_texture_scroll(WrappedTextureScrollBody *scroll_state);
 s32 is_selectable_menu_target(ActorRecord *actor);
-void create_timed_model_effect(ObjectNodeHeader *owner, u16 *launch_flags, SpritePartCommand *child, SpritePartCommand *tail);
+void create_arcing_sprite_with_trail(ObjectNodeHeader *owner, u16 *launch_flags, SpritePartCommand *child, SpritePartCommand *tail);
 
 extern void *screen_effect_target[];
-s32 draw_linked_menu_sprites(struct FivePointEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+s32 draw_linked_five_point_sprites(struct FivePointEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 s32 draw_linked_quad_chain(PulsingTileSpriteBody *node_payload, ObjectPosition *position, SpriteFrameState *sprite);
 void draw_projected_quad_with_depth_bias(PulsingTileSpriteBody *unused, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 s32 draw_shaded_quad_chain(OrbitingColorParticleBody *initial_state, ObjectPosition *position, SpriteFrameState *sprite);
 
 struct StripScreenPoint;
-void draw_textured_ellipse_segments(struct StripScreenPoint *position, DungeonParameters *parameters, s32 draw_order, s32 blend_mode);
+void draw_textured_ellipse_segments(struct StripScreenPoint *position, DungeonParameters *parameters, u32 *draw_order, s32 blend_mode);
 void update_blinking_sprite_flash(BlinkingFlashBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void draw_shaded_vertical_quad(OrbitingColorParticleBody *body, ObjectPosition *position, SpriteFrameState *sprite, s32 unused_draw_value);

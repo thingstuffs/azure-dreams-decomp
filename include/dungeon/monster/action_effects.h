@@ -7,12 +7,12 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-void advance_actor_state_with_child(struct ActorRecord *actor, struct ObjectPosition *position,
+void update_volcano_rock_summon(struct ActorRecord *actor, struct ObjectPosition *position,
                                     struct SpriteFrameState *sprite, struct ActorRecord *state);
 void create_tracked_attachment_sprite(struct ActorRecord *actor, struct ObjectPosition *position,
                                       struct SpriteFrameState *unused_sprite);
 
 /* Entry zero supplies both the growing preview and the tile actor it creates. */
-extern s32 wall_of_ice_sprite_sources;
+extern s32 volcano_rock_sprite_sources;
 
 #endif

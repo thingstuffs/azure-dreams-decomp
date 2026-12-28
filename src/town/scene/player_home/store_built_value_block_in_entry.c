@@ -7,9 +7,9 @@
 
 
 
-/* Store the data block in the indexed entry and invoke func_8001E5F0 for 0x402. */
+/* Gives the row the two built spawn entries, clears F_sbs01_pad13 and returns 0. */
 s32 store_built_value_block_in_entry(SceneObjectSet *set, s32 entry_index) {
-    set->choices.rows[entry_index].value = build_two_record_value_block();
+    set->choices.rows[entry_index].spawn_entries = build_two_home_spawn_offsets();
     clear_script_flag_bit(F_sbs01_pad13);
     return 0;
 }

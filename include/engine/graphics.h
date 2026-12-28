@@ -33,6 +33,7 @@ struct MenuDisplayNode;
 struct DispatchVramRow;
 struct SpritePartCommand;
 struct SpriteBundle;
+struct SpriteSheetImage;
 struct POLY_FT4;
 struct POLY_GT4;
 struct MenuSelectionBody;
@@ -46,17 +47,6 @@ s32 advance_timed_tagged_stream(struct FrameState *stream);
 
 /* apply_block_template_to_nodes.c */
 void apply_display_block_defaults(void *table, s32 node_count);
-
-/* The 0x80 display command encodes the texture window size minus one. */
-typedef struct TextureWindowCommand {
-    u8 flags;
-    u8 code;
-    u8 pad_02[6];
-    u8 x;
-    u8 y;
-    u8 width_minus_one;
-    u8 height_minus_one;
-} TextureWindowCommand;
 
 /* The projected corners already occupy the XY slots of a shaded quad.
  * Flat quads and three-point lines compact them in the same buffer. */
@@ -84,14 +74,14 @@ typedef struct DisplayFlatPacket {
 } DisplayFlatPacket;
 
 /* apply_command_colors.c */
-void *apply_command_colors(SpriteColor *tint0, SpriteColor *tint1, void *packet, void *record, void *command, s32 *count);
+union CommandSlot *build_tinted_command_packet(SpriteColor *tint0, SpriteColor *tint1, void *packet, union CommandSlot *record, union CommandSlot *command, s32 *count);
 
 /* begin_sprite_resource_load.c */
 struct SpriteBundle *begin_sprite_resource_load(s32 packed_code, s32 *callback_state);
 
 /* build_gouraud_quad_packet.c */
-void *build_gouraud_quad_packet(SpriteColor *tint_a, SpriteColor *tint_b, struct POLY_GT4 *packet,
-                                void *record, SpritePartTexture *command);
+union CommandSlot *build_gouraud_quad_packet(SpriteColor *tint_a, SpriteColor *tint_b, struct POLY_GT4 *packet,
+                                union CommandSlot *record, SpritePartTexture *command);
 
 /* build_screen_outline.c */
 void build_screen_outline(struct GameView *view, SVECTOR *points, s32 depth);
@@ -101,7 +91,7 @@ void world_to_local_position(SVECTOR *position, SVECTOR *local_position);
 
 struct CdReadCommand;
 /* build_sprite_image_read_descriptor.c */
-struct CdReadCommand *build_sprite_image_read_descriptor(s16 entry_id, u8 *destination);
+struct CdReadCommand *build_sprite_image_read_descriptor(s16 entry_id, struct SpriteSheetImage *destination);
 
 /* build_sprite_metadata_read_descriptor.c */
 struct CdReadCommand *build_sprite_metadata_read_descriptor(s16 record_id, struct SpriteBundle *destination);
@@ -118,7 +108,7 @@ void clear_alternate_texture_regions(s16 use_alt_rect);
 void load_town_sprite_bundle_and_clear_alternates(void);
 
 /* clear_graphics_record.c */
-void clear_graphics_record(struct ScriptController *controller);
+void clear_script_controller_requests(struct ScriptController *controller);
 
 /* convert_hsv_to_rgb.c */
 SpriteColor *convert_hsv_to_rgb(u32 hue, s32 saturation, s32 value, SpriteColor *out);
@@ -158,12 +148,12 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth);
 void draw_tinted_node_sprites(void *parent, struct MenuDisplayNode *node);
 
 /* draw_tinted_node_sprites_scratch.c */
-int draw_tinted_node_sprites_scratch(void *forwarded_ptr, int unused_arg, struct MenuDisplayNode *node);
+s32 draw_tinted_node_sprites_scratch(void *body, struct ObjectPosition *unused_position, struct MenuDisplayNode *node);
 int func_8004CAA0(void *forwarded_ptr, int unused_arg, void *second_ptr);
 
 /* emit_gpu_packets.c */
 struct DisplayCommand;
-void *emit_gpu_packets(u32 *ot, SpriteFrameState *sprite, struct DisplayCommand **anchor, GpuLinkTag *packet);
+void *emit_gpu_packets(u32 *ot, SpriteFrameState *sprite, union CommandSlot **anchor, GpuLinkTag *packet);
 
 /* fill_primitive_pair.c */
 void *fill_primitive_pair(struct ColorCommand *line, const struct RECT *rect);
@@ -182,25 +172,25 @@ struct SpritePartCommand *func_8003DF74(struct SpritePartCommand *table, struct 
 struct SpritePartCommand *get_sprite_attachment_vector(struct SpritePartCommand *table, struct SpriteFrameState *sprite, SVECTOR *out_vec, s16 entry_id);
 
 /* init_frame_buffers.c */
-void init_frame_buffers(void);
+void reset_scene_and_begin_resource_loading(void);
 
 /* init_frame_buffers_for_scene.c */
-void init_frame_buffers_for_scene(void);
+void reset_scene_and_begin_object_loading(void);
 
 /* init_graphics_state_fields.c */
-void init_graphics_state_fields(struct ScriptController *controller, s32 mode);
+void reset_script_controller_for_mode(struct ScriptController *controller, s32 mode);
 
 /* init_panel_prims.c */
 void init_panel_prims(struct OutlinedGradientCommands *commands);
 
 /* init_sixteen_packed_templates.c */
-void init_sixteen_packed_templates(void);
+void init_shaded_line_sprite_templates(void);
 
 /* load_and_upload_sprite_resource.c */
 void load_and_upload_sprite_resource(s16 entity_type);
 
 /* load_three_slot_sprite_resource.c */
-void load_three_slot_sprite_resource(s16 entity_id);
+void load_and_register_sprite_resource(s16 entity_id);
 
 /* move_vram_rect.c */
 void move_vram_rect(s16 x, s16 y, s16 width, s16 height, s32 move_x, s32 move_y);
@@ -239,14 +229,14 @@ typedef union FanPacket {
 } FanPacket;
 
 struct PacketColorWords;
-struct PacketColorWords *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tint_b, FanPacket *primitives,
-                                    struct PacketColorWords *color_data, struct EllipseFanCommand *style, s32 *out_count, s32 shaded);
+union CommandSlot *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tint_b, FanPacket *primitives,
+                                    union CommandSlot *record, struct EllipseFanCommand *style, s32 *out_count, s32 shaded);
 
 /* read_vram_blocks_to_buffer.c */
-void read_vram_blocks_to_buffer(void);
+void decompress_image_from_vram_blocks(void);
 
 /* refresh_vram_blocks_on_flag.c */
-void refresh_vram_blocks_on_flag(struct CachedActorMessage *message);
+void read_vram_blocks_when_task_done(struct CachedActorMessage *message);
 
 /* register_sprite_slot.c */
 void register_sprite_slot(struct SpriteFrameState *sprite, s32 index);
@@ -255,12 +245,10 @@ void register_sprite_slot(struct SpriteFrameState *sprite, s32 index);
 void reset_callbacks_and_clear_vram(void);
 
 /* reset_graphics_state.c */
-void reset_graphics_state(void);
+void reset_resources_scripts_and_images(void);
 
 /* load_indexed_sprite_bundle.c */
 struct SpriteBundle **load_indexed_sprite_bundle(s32 resource_id);
-
-/* run_cd_image_commands.c */
 
 /* transform_sprite_attachment_point.c */
 void transform_sprite_attachment_point(struct SpriteFrameState *sprite, SpritePartCommand *point, struct SVECTOR *result);
@@ -283,17 +271,17 @@ void load_scene_texture_and_data(s8 *status);
 void load_variant_texture_set(void);
 
 /* set_gauge_color_ratio.c */
-void set_gauge_color_ratio(struct MenuDisplayNode *outputs, s32 numerator, s32 denominator);
+void set_selection_menu_opening_ratio(struct MenuDisplayNode *outputs, s32 numerator, s32 denominator);
 
 /* set_color_components_and_scaled_fields_second.c */
-void advance_gauge_ramp_and_decay(struct MenuSelectionBody *menu, struct ObjectPosition *position, struct MenuDisplayNode *gauge);
+void advance_selection_menu_opening(struct MenuSelectionBody *menu, struct ObjectPosition *position, struct MenuDisplayNode *gauge);
 
 /* sprite_projection.c */
 void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
 
 /* update_tagged_record_flag.c */
 struct DisplayCommand;
-void update_record_chain_status_bit(struct DisplayCommand *record, s32 set_status_bit);
+void set_display_chain_semi_transparency(struct DisplayCommand *record, s32 set_status_bit);
 
 /* service_sound_on_vsync_elapsed_change.c */
 s32 service_sound_on_vsync_elapsed_change(s32 id_mode);
@@ -302,7 +290,7 @@ s32 service_sound_on_vsync_elapsed_change(s32 id_mode);
 void upload_dispatch_entry_vram_rows(u16 entry_index);
 
 /* upload_eligible_entries_by_mode.c */
-void upload_eligible_entries_by_mode(struct SpritePartCommand *entries, struct SpriteBundle **bundle_slot);
+void pack_sprite_textures_for_scene(struct SpritePartCommand *entries, struct SpriteBundle **bundle_slot);
 
 /* upload_entry_textures_narrow.c */
 void upload_entry_textures_narrow(struct SpritePartCommand *entries, struct SpriteBundle **bundle_slot);

@@ -22,7 +22,7 @@ void initialize_minigame_display(SpritePartTexture *glyphs)
     void *image_resource;
 
     create_positioned_callback_object(&setup_words.text, noop_minigame_display_callback,
-                  decode_fullwidth_text(glyphs, minigame_display_banner_message_address, 0));
+                  &decode_fullwidth_text(glyphs, minigame_display_banner_message_address, 0)->part);
     create_positioned_callback_object(&setup_words.sprite, noop_minigame_display_callback, banner_sprite_commands);
 
     rect_obj = allocate_flagged_object_node(NODE_PLAIN_SPRITE);
@@ -41,7 +41,7 @@ void initialize_minigame_display(SpritePartTexture *glyphs)
     image_obj = allocate_flagged_object_node(NODE_PLAIN_SPRITE);
     if (image_obj != NULL) {
         label = NODE_BODY(image_obj);
-        image_obj->update_callback = update_minigame_text_value;
+        image_obj->update_callback = format_pickup_reward_total;
         register_node(image_obj, build_text_glyph_sprites);
         label->x = 0xF0;
         label->y = 0x20;

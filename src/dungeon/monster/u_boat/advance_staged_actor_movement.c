@@ -34,7 +34,7 @@ enum UBoatAttackPhase {
 /* Updates a staged movement animation and returns the entity to its tile center. */
 /* Animates U-Boat's backward windup and forward strike, emits directional particles, applies damage, and
  * spends MP after returning. */
-void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
 
     switch (body->action_phase) {
 
@@ -45,10 +45,10 @@ void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Sp
             body->action_phase = U_BOAT_ATTACK_RETURN;
             body->action_timer = 0;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
 
             animation_ids = uboat_default_frames;
-            SELECT_VIEW_FRAMES(sprite, animation_ids, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, animation_ids, actor->creature.facing);
             if (body->tail.scratch.u_boat.state != 0) {
                 return;
             }
@@ -78,9 +78,9 @@ void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Sp
         body->action_phase++;
         direction_y = dir_step_y;
         motion->velocity_x.v =
-            -direction_x[FACING_DIRECTION(actor->facing)] << 18;
+            -direction_x[FACING_DIRECTION(actor->creature.facing)] << 18;
         motion->velocity_y.v =
-            -direction_y[FACING_DIRECTION(actor->facing)] << 18;
+            -direction_y[FACING_DIRECTION(actor->creature.facing)] << 18;
         return;
     }
 
@@ -99,18 +99,18 @@ void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Sp
         if (body->action_timer == 8) {
             u8 *animation_ids;
 
-            animation_ids = u_boat_frame_set_1;
+            animation_ids = uboat_attack_charge_frames;
             sprite->frameTable = animation_ids;
             select_sprite_entry(sprite,
-                animation_ids[VIEW_DIRECTION(actor->facing)],
+                animation_ids[VIEW_DIRECTION(actor->creature.facing)],
                 1);
 
             direction_x = dir_step_x;
             direction_y = dir_step_y;
             motion->velocity_x.v =
-                direction_x[FACING_DIRECTION(actor->facing)] << 19;
+                direction_x[FACING_DIRECTION(actor->creature.facing)] << 19;
             motion->velocity_y.v =
-                direction_y[FACING_DIRECTION(actor->facing)] << 19;
+                direction_y[FACING_DIRECTION(actor->creature.facing)] << 19;
         }
 
         entity_kind = sprite->frame_index;
@@ -123,7 +123,7 @@ void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Sp
 
                 particle_random = rand();
                 spawn_randomized_directional_effect(NODE_HEADER(body),
-                    actor->facing, 0x8080FF,
+                    actor->creature.facing, 0x8080FF,
                     (particle_random & 0xFF) | 0x80);
             }
         }
@@ -134,7 +134,7 @@ void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Sp
             body->action_phase++;
         }
 
-        if (sprite->frameTable != u_boat_frame_set_1) {
+        if (sprite->frameTable != uboat_attack_charge_frames) {
             return;
         }
         sprite->frame_ticks = 0;
@@ -150,10 +150,10 @@ void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Sp
             u8 *animation_ids;
 
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
 
             animation_ids = uboat_default_frames;
-            SELECT_VIEW_FRAMES(sprite, animation_ids, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, animation_ids, actor->creature.facing);
             body->height_offset.parts.high = HOVER_HEIGHT;
             if (body->tail.scratch.u_boat.state == 0) {
                 create_owner_linked_directional_object(body, motion, sprite);
@@ -218,7 +218,7 @@ void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Sp
         motion->velocity_y.v = 0;
         motion->x.w.i = tile_center(sprite->tile_x);
         motion->y.w.i = tile_center(sprite->tile_y);
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }
     }
 }

@@ -4,6 +4,6 @@
 
 #include "common.h"
 
-extern u8 dreamin_frame_set_1[];
+extern u8 dreamin_hurt_direction_frames[];
 
 #endif

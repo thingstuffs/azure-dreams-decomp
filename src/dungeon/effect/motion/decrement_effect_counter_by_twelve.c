@@ -9,8 +9,8 @@
 
 
 /*
- * Sets pulsing_bolt_effect_updated, subtracts twelve from the signed 16-bit counter at offset 0x32, and flags
- * removal at zero or below.
+ * Dims the particle by 12 and marks it for removal when its brightness runs out; also sets
+ * pulsing_bolt_effect_updated.
  */
 void fade_jittered_particle(JitteredCountdownParticleBody *body)
 {

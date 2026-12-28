@@ -9,11 +9,11 @@ struct ObjectNodeHeader;
 
 
 
-extern void mark_staged_motion_effect_complete(struct ObjectNodeHeader *);
-extern void mark_sine_motion_effect_complete(struct ObjectNodeHeader *node);
-extern void mark_timed_animation_sequence_complete(struct ObjectNodeHeader *node);
-extern void mark_fade_in_out_effect_complete(struct ObjectNodeHeader *);
-extern void mark_color_fade_effect_complete(struct ObjectNodeHeader *);
+extern void trigger_staged_motion_effect(struct ObjectNodeHeader *);
+extern void trigger_sine_motion_effect(struct ObjectNodeHeader *node);
+extern void trigger_timed_animation_sequence(struct ObjectNodeHeader *node);
+extern void trigger_fade_in_out_effect(struct ObjectNodeHeader *);
+extern void trigger_color_fade_effect(struct ObjectNodeHeader *);
 
 /* Advances the timed child sequence and retires the controller when all children finish. */
 

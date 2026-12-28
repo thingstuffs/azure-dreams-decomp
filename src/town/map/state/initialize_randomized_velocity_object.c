@@ -6,10 +6,11 @@
 #include "town/map/state.h"
 #include "town/map.h"
 
-/* Initialize object tables, settings, and randomized state. */
-void initialize_randomized_velocity_object(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
+/* Set up a ring effect object: its update and draw callbacks, sprite scale, random velocity and four map squares
+ * around it. */
+void init_shaded_ring_prop_and_map_tiles(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
     NODE_HEADER(object)->update_callback = run_prop_callback_or_retire;
-    object->state_callback = adjust_record_fields;
+    object->state_callback = advance_ring_color_phases;
     sprite->scale_x = 0x37;
     sprite->scale_y = 0x37;
     sprite->offset_x = -0x100;

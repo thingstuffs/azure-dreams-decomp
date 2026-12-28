@@ -4,13 +4,15 @@
 #include "shared/item_ids.h"
 #include "shared/entity.h"
 #include "shared/sprite_part_command.h"
+#include "slus/display_commands.h"
 #include "engine/item.h"
 #include "engine/text.h"
 #include "engine/util.h"
 #include "sdk/libc.h"
 
-/* Formats and displays item modifiers and status markers. */
-s32 format_item_name(SpritePartTexture *glyphs, DungeonItemEntry *item)
+/* Builds the text glyphs for an item's amount, percent, gold, plus or minus and status marks. Returns 0 for items
+ * that get none. */
+CommandSlot *format_item_amount_and_marks(SpritePartTexture *glyphs, DungeonItemEntry *item)
 {
     u8 text[0x20];
     s32 category;
@@ -19,7 +21,7 @@ s32 format_item_name(SpritePartTexture *glyphs, DungeonItemEntry *item)
     memset(text, ' ', 0x20);
     text[0x1F] = 0;
 
-    if ((runtime_dispatch_mode_alias[0] == SCENE_CATEGORY_DUNGEON) && (get_item_category_flags(item) != 0)) {
+    if ((runtime_dispatch_mode_alias[0] == SCENE_CATEGORY_DUNGEON) && (get_dungeon_item_identification_flags(item) != 0)) {
         return 0;
     }
 
@@ -33,7 +35,7 @@ s32 format_item_name(SpritePartTexture *glyphs, DungeonItemEntry *item)
         s32 subtype = item->flags & FAMILIAR_RECORD_MASK;
         if ((subtype < 0x14) && (runtime_dispatch_mode_alias[0] != SCENE_CATEGORY_TOWN)) {
             ActorRecord *entry = resolve_familiar_slot_value(subtype);
-            if (entry->hp == 0) {
+            if (entry->creature.hp == 0) {
                 text[0] = GLYPH_BAD_MARK;
             }
         }
@@ -42,7 +44,7 @@ s32 format_item_name(SpritePartTexture *glyphs, DungeonItemEntry *item)
         if (item->kind == ITEM_KIND_EGG) {
             if (runtime_dispatch_mode_alias[0] != SCENE_CATEGORY_TOWN) {
                 format_int_space_padded(0x64 - item->amount, 3, &text[9]);
-                remap_flagged_string_bytes(&text[9]);
+                convert_string_digits_to_small_glyphs(&text[9]);
                 text[0xC] = '\n';
                 text[0xD] = '\t';
                 text[0xE] = '9';
@@ -51,11 +53,11 @@ s32 format_item_name(SpritePartTexture *glyphs, DungeonItemEntry *item)
         }
         else if (item->kind == ITEM_KIND_BALL) {
             format_int_space_padded(item->amount, 2, &text[0xB]);
-            remap_flagged_string_bytes(&text[0xB]);
+            convert_string_digits_to_small_glyphs(&text[0xB]);
         }
         else if (item->kind == ITEM_KIND_COIN) {
-            format_int_space_padded(get_scaled_byte_value(item), 5, &text[6]);
-            remap_flagged_string_bytes(&text[6]);
+            format_int_space_padded(get_coin_value(item), 5, &text[6]);
+            convert_string_digits_to_small_glyphs(&text[6]);
             text[0xB] = '\n';
             text[0xC] = '\t';
             text[0xD] = '9';
@@ -66,7 +68,7 @@ s32 format_item_name(SpritePartTexture *glyphs, DungeonItemEntry *item)
             if (modifier != 0) {
                 text[0xA] = (modifier > 0) ? GLYPH_SMALL_PLUS : GLYPH_SMALL_MINUS;
                 format_int_space_padded((item->amount >= 0) ? item->amount : (-item->amount), 2, &text[0xB]);
-                remap_flagged_string_bytes(&text[0xB]);
+                convert_string_digits_to_small_glyphs(&text[0xB]);
             }
         }
 

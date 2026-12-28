@@ -66,7 +66,7 @@ enum AudioCommand {
     AUDIO_FADE_ALL = 0xCF,
     AUDIO_PLAY_SEQUENCE = 0x200, /* starts the music sequence of the loaded bank whose number is in the low byte, here the first */
     AUDIO_LEVEL_UP = 0x201, /* the second sequence of the dungeon's bank */
-    AUDIO_MESSAGE_END = 0xC4, /* end of a message */
+    AUDIO_FADE_CD = 0xC4, /* end of a message */
     AUDIO_FADE_CD_FAST = 0xB4, /* fades the CD stream fast (0xB0 ramp, mask 0x4: the stream task, parameter 0xF); also sent when a message goes on */
     AUDIO_PLAY_CD_CUE = 0x300, /* reads the current sound-stream cue and installs its pending sector range before playback setup */
     AUDIO_RESUME_CD = 0x4300, /* 0x300 cue-control group with mode 0x4000; dispatches AUDIO_RESUME_STREAM */

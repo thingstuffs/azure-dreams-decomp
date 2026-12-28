@@ -44,8 +44,8 @@ struct PulsingEffectWork;
 
 /* Increment the counter up to 32 and report whether it advanced. */
 s16 increment_bounded_counter(void) {
-    if (bounded_runtime_counter < 0x20) {
-        bounded_runtime_counter++;
+    if (temporary_actor_count < 0x20) {
+        temporary_actor_count++;
         return 1;
     }
     return 0;
@@ -53,14 +53,15 @@ s16 increment_bounded_counter(void) {
 
 /* Decrement the counter if it is nonzero. */
 void decrement_bounded_counter(void) {
-    if (bounded_runtime_counter != 0) {
-        bounded_runtime_counter--;
+    if (temporary_actor_count != 0) {
+        temporary_actor_count--;
     }
 }
 #include "shared/sys_flags.h"
 #include "shared/game_state.h"
 
-/* Query the low 16 bits of the input unless flag bit 1 disables the call. */
+/* Send the low 16 bits of the value to SD_Call as a sound command and return its result; while a log is restored do
+ * nothing and return 0. */
 s32 play_sound_if_enabled(s32 query_value) {
     s32 result;
 
@@ -96,11 +97,11 @@ s32 display_text_with_fullwidth_adjustment(s8 *text) {
 }
 
 /* Return the first of three entries matching the target's group, or -1. */
-s16 find_slot_by_item_group(ActorRecord *actor, s16 ability_id) {
+s16 find_ability_slot_by_group(ActorRecord *actor, s16 ability_id) {
     s32 index;
 
     for (index = 0; index < 3; index++) {
-        u8 value = actor->abilities[index].id;
+        u8 value = actor->creature.abilities[index].id;
 
         if (value != 0 && (ability_id - 1) / 3 == (value - 1) / 3) {
             return index;
@@ -182,7 +183,8 @@ void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition 
 #include "engine/node/registration.h"
 #include "dungeon/effect/screen.h"
 
-/* Creates an object and initializes its attached data and resources. */
+/* Creates a pulsing ellipse sprite for the given actor on the given position and plays its sound. Returns the node,
+ * or 0 if none. */
 void *create_textured_ellipse_effect(ObjectPosition *position, ActorRecord *state_value) {
     GpuRectBuffer resource_params;
     ObjectNodeHeader *object;
@@ -253,8 +255,9 @@ void update_effect_position_and_scale_transition(FloorLabelTransitionBody *trans
 #include "shared/tile_object.h"
 #include "shared/record_ptrs.h"
 
-/* Checks buttons and state, rejecting eligible entries within four tiles on both axes. */
-s32 check_action_available_without_nearby_actor(void) {
+/* Returns 0 in scripts, playback, with the menu blocked or with an awake enemy that has MP within 4 tiles of the
+ * player; else 1. Always 1 on a restore. */
+s32 check_fast_turn_allowed(void) {
     u16 buttons;
     SpriteFrameState *origin_coords;
     ActorRecord **entry_addr;
@@ -262,7 +265,7 @@ s32 check_action_available_without_nearby_actor(void) {
     ActorRecord *first_entry;
     SpriteFrameState *entry_coords;
 
-    entry_addr = &dungeon_actor_ring_anchor;
+    entry_addr = &dungeon_player_actor;
     buttons = GAME_STATE->log.head.flags;
     entry = *entry_addr;
     if (buttons & LOG_RESTORE) {
@@ -278,7 +281,7 @@ s32 check_action_available_without_nearby_actor(void) {
     origin_coords = &reference_tile_object;
     first_entry = entry;
     do {
-        if (!(entry->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP | ACTOR_PLAYER_SIDE))) {
+        if (!(entry->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_ASLEEP | ACTOR_PLAYER_SIDE))) {
             s32 x_distance;
             s32 y_distance;
 
@@ -291,7 +294,7 @@ s32 check_action_available_without_nearby_actor(void) {
                 }
             }
         }
-        entry = NODE_BODY(entry->next_actor_header);
+        entry = NODE_BODY(entry->creature.next_actor_header);
     } while (entry != first_entry);
 
     return 1;
@@ -305,7 +308,7 @@ void store_dungeon_turn_counter(void) {
 }
 
 /* Advance the counter and mark completion at 16 ticks, decrementing the global count. */
-void advance_timed_object_and_retire(TimedStatusObjectBody *counter) {
+void finish_pending_action_after_delay(TimedStatusObjectBody *counter) {
     counter->tick_count++;
     if (counter->tick_count >= 0x10) {
         g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -314,10 +317,10 @@ void advance_timed_object_and_retire(TimedStatusObjectBody *counter) {
 }
 
 
-/* Set the object data pointer and increment the global state counter. */
-void create_timed_status_object(void) {
+/* Creates a timer object and counts it as a pending action; finish_pending_action_after_delay ends both. */
+void create_pending_action_delay(void) {
 
-    allocate_flagged_object_node(0)->update_callback = &advance_timed_object_and_retire;
+    allocate_flagged_object_node(0)->update_callback = &finish_pending_action_after_delay;
     g_dungeon_status.activity_counts.parts.pending_action_count += 1;
 }
 #include "shared/entity.h"
@@ -331,35 +334,36 @@ void apply_poison_damage(ActorRecord *entity, ObjectPosition *effect_pos) {
     s32 damage;
     u8 max_hp;
 
-    if ((entity->flags1C & ACTOR_POISONED) && ((entity->hp + entity->hp_delta) >= 2)) {
-        max_hp = entity->max_hp;
+    if ((entity->creature.state_flags & ACTOR_POISONED) && ((entity->creature.hp + entity->creature.hp_delta) >= 2)) {
+        max_hp = entity->creature.max_hp;
         rounded_hp = max_hp + 0xF;
-        entity->movement_facing = entity->facing + ANGLE_HALF_TURN;
+        entity->creature.movement_facing = entity->creature.facing + ANGLE_HALF_TURN;
         if (rounded_hp < 0) {
             rounded_hp = max_hp + 0x1E;
         }
         damage = rounded_hp >> 4;
-        current_hp = entity->hp + entity->hp_delta;
+        current_hp = entity->creature.hp + entity->creature.hp_delta;
         if ((current_hp - damage) <= 0) {
             damage = current_hp - 1;
         }
         if (damage != 0) {
-            entity->flags1C &= ~ACTOR_HURT_BY_EFFECT;
+            entity->creature.state_flags &= ~ACTOR_HURT_BY_EFFECT;
             if (!(NODE_HEADER(entity)->sprite->flags & SPRITE_OFFSCREEN)) {
                 create_actor_value_popup(POPUP_NUMBER | 3, entity, damage, 0);
-                entity->hp_delta -= damage;
-                spawn_randomized_particle_burst(effect_pos->x.w.i, effect_pos->y.w.i, effect_pos->z.w.i - 8, 0x802080, 0x20,
+                entity->creature.hp_delta -= damage;
+                spawn_randomized_particle_burst(effect_pos->x.w.i, effect_pos->y.w.i, effect_pos->z.w.i - 8, 0x802080, BLEND_ADD,
                     1);
                 return;
             }
-            entity->hp -= damage;
+            entity->creature.hp -= damage;
         }
     }
 }
 
 #include "shared/dungeon_item_entries.h"
 
-/* Processes a target using the linked object's position, then decrements the shared count. */
+/* Puts the item on the floor at or near the actor's tile, or loses it when there is no room, clears its item slot and
+ * ends one pending action. */
 void place_actor_item(ActorRecord *actor, struct DungeonItemEntry *item) {
     ObjectPosition *object;
 
@@ -368,14 +372,14 @@ void place_actor_item(ActorRecord *actor, struct DungeonItemEntry *item) {
                   (u16)object->y.w.i >> TILE_SHIFT,
                   object->z.w.i,
                   lookup_item_category_mapped_value(item->kind, item->subtype), item);
-    play_sound_if_enabled(0x50C);
+    play_sound_if_enabled(AUDIO_PUT_DOWN);
     clear_item_slot(item);
     g_dungeon_status.activity_counts.parts.pending_action_count--;
 }
 
 
 /* Advance a rectangle's right edge toward 320 and queue it for rendering. */
-s32 draw_expanding_screen_rectangle(ExpandingScreenRectangleBody *body) {
+s32 draw_expanding_screen_rectangle(ExpandingScreenRectangleBody *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     s16 frames_left;
     DisplayFlatPacket *quad;
     DR_MODE *draw_mode;
@@ -413,7 +417,7 @@ s32 draw_expanding_screen_rectangle(ExpandingScreenRectangleBody *body) {
 }
 
 
-/* Initialize the optional object settings to their default values. */
+/* If the floor exit's screen rectangle exists, sets it to full white with subtractive blending and order index 1. */
 void configure_shared_fade_primitive(void) {
     ExpandingScreenRectangleBody *settings;
 
@@ -426,7 +430,8 @@ void configure_shared_fade_primitive(void) {
 }
 
 
-/* Create an object, attach its descriptor, and initialize its data fields. */
+/* Create the expanding screen rectangle, drawn by draw_expanding_screen_rectangle, with six frames to run. Return it,
+ * or 0 if no node. */
 void * create_expanding_screen_rectangle(void) {
     ObjectNodeHeader *object;
     ExpandingScreenRectangleBody *object_data;
@@ -464,7 +469,7 @@ void advance_timed_intensity_ramp(GrayscaleRampBody *ramp) {
 #include "shared/gpu_packets.h"
 
 /* Queue a full-screen grayscale quad with its draw mode at the input ordering index. */
-s32 draw_fullscreen_grayscale_quad(GrayscaleRampBody *ramp) {
+s32 draw_fullscreen_grayscale_quad(GrayscaleRampBody *ramp, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     GpuContext *arena;
     DR_MODE *draw_mode;
     DisplayFlatPacket *quad;
@@ -496,7 +501,8 @@ s32 draw_fullscreen_grayscale_quad(GrayscaleRampBody *ramp) {
 
 
 
-/* Allocates an object and initializes its state with the supplied value. */
+/* Creates a full-screen grayscale quad that ramps over 8 ticks, drawn at the given order index. Returns the node, or
+ * 0 if none. */
 void *create_fullscreen_grayscale_ramp(s16 initialValue) {
     ObjectNodeHeader *object;
     GrayscaleRampBody *objectState;
@@ -515,16 +521,16 @@ void *create_fullscreen_grayscale_ramp(s16 initialValue) {
 
 
 /* Builds and displays an item message with the selected phrase and entity name. */
-void display_item_status_message(struct ActorRecord *entity, struct DungeonItemEntry *item, s32 message_kind) {
+void show_item_feeding_or_hit_message(struct ActorRecord *entity, struct DungeonItemEntry *item, s32 message_kind) {
     void *message;
 
     message = get_unused_text_buffer();
     if ((s16)message_kind == 0x15) {
-        clear_byte_and_advance(write_status_prefix_bytes(expand_text_control_codes(fullwidth_period,
+        clear_byte_and_advance(append_sixteen_frame_wait(expand_text_control_codes(fullwidth_period,
             append_entity_display_text(entity, expand_text_control_codes(dungeon_item_fed_first_infix_message,
                 append_item_name_with_value(item, message))))));
     } else {
-        clear_byte_and_advance(write_status_prefix_bytes(expand_text_control_codes(fullwidth_period,
+        clear_byte_and_advance(append_sixteen_frame_wait(expand_text_control_codes(fullwidth_period,
             append_entity_display_text(entity, expand_text_control_codes(dungeon_item_hits_infix_message,
                 append_item_name_with_value(item, message))))));
     }
@@ -542,7 +548,7 @@ void display_actor_item_status_message(struct ActorRecord *actor, struct Dungeon
     adjusted_value = append_item_name_with_value(item, current_value = get_unused_text_buffer());
     original_value = current_value;
     current_value = adjusted_value;
-    clear_byte_and_advance(write_status_prefix_bytes(expand_text_control_codes(fullwidth_period,
+    clear_byte_and_advance(append_sixteen_frame_wait(expand_text_control_codes(fullwidth_period,
         append_entity_display_text(actor, expand_text_control_codes(dungeon_item_fed_second_infix_message, current_value)))));
     display_text_with_fullwidth_adjustment(original_value);
 }
@@ -558,19 +564,20 @@ void display_trap_did_not_work_message(void) {
 
 
 
-/* Selects a value from object flags and the highest matching state index. */
+/* Returns an actor's status label: for monsters, empty MP and then unawareness of the player come first, otherwise
+ * the active status with the highest ID up to 14. */
 char *select_status_text(ActorRecord *actor) {
     s32 state_result;
     s32 state_index;
     s32 special_index;
     char *selected_value;
 
-    if (actor->species != 0) {
-        if (actor->mp == 0) {
+    if (actor->creature.species != 0) {
+        if (actor->creature.mp == 0) {
             selected_value = empty_mp_actor_status_label;
             return selected_value;
         }
-        if (!(actor->flags1C & ACTOR_PLAYER_AWARE)) {
+        if (!(actor->creature.state_flags & ACTOR_PLAYER_AWARE)) {
             selected_value = unaware_actor_status_label;
             return selected_value;
         }
@@ -578,7 +585,7 @@ char *select_status_text(ActorRecord *actor) {
     state_index = 14;
     special_index = 7;
     for (; state_index >= 0; state_index--) {
-        state_result = get_entity_effect_value(actor, (s8)state_index);
+        state_result = get_entity_effect_value(&actor->creature, (s8)state_index);
         if (state_result > 0) {
             if (state_index == special_index) {
                 selected_value = positive_status_7_label;
@@ -601,8 +608,9 @@ char *select_status_text(ActorRecord *actor) {
 
 
 
-/* Removes the object from its slot, performs flagged cleanup, and releases its handle. */
-s32 release_entity_slot_and_update_flags(DungeonItemEntry *handle, s32 extra_cleanup)
+/* Gives up an item's familiar: updates its town record, takes it off the floor if out and clears the item. Returns
+ * its town or familiar slot. */
+s32 release_familiar_and_clear_item(DungeonItemEntry *handle, s32 extra_cleanup)
 {
     s32 sound_mode;
     s32 index;
@@ -618,26 +626,26 @@ s32 release_entity_slot_and_update_flags(DungeonItemEntry *handle, s32 extra_cle
     object_slot = &object_table[index];
     object = *object_slot;
     *object_slot = 0;
-    index = object->town_monster_slot;
+    index = object->creature.town_monster_slot;
 
-    if (index < 0x40) {
-        object->taken_from_hut = 0;
+    if (index < TOWN_MONSTER_COUNT) {
+        object->creature.taken_from_hut = 0;
         build_entity_slot_snapshot(&GAME_STATE->town_monsters[index], object);
     }
 
     if (handle->flags & ITEM_IN_USE) {
-        index = find_linked_object_slot_index(object);
+        index = find_player_familiar_slot(object);
         if (index >= 0) {
-            dungeon_actor_ring_anchor->tail.player.familiars[index] = 0;
-            ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_items[index] = 0;
+            dungeon_player_actor->tail.player.familiars[index] = 0;
+            ((PlayerRecord *)dungeon_player_actor)->familiar_items[index] = 0;
         }
 
-        if (get_entity_effect_value(object, STATUS_NO_TILE_OCCUPANCY) == 0) {
+        if (get_entity_effect_value(&object->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
             owner = NODE_HEADER(object)->sprite;
             sound_x = owner->tile_x;
             sound_y = owner->tile_y;
             sound_mode = TILE_OTHER_SIDE_COUNT_MASK;
-            if (object->flags1C & ACTOR_PLAYER_SIDE) {
+            if (object->creature.state_flags & ACTOR_PLAYER_SIDE) {
                 sound_mode = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             update_map_cell_flags_with_item_limit(sound_x, sound_y, sound_mode);
@@ -655,7 +663,7 @@ s32 release_entity_slot_and_update_flags(DungeonItemEntry *handle, s32 extra_cle
 }
 
 /* Preserve the sound sequence for tutorial mode or within a normal floor group. */
-s32 check_action_boundary_and_set_flag(void) {
+s32 set_music_hold_for_floor_change(void) {
     GameState *state = GAME_STATE;
     s32 mode;
     s32 boundaryValue;
@@ -674,7 +682,7 @@ s32 check_action_boundary_and_set_flag(void) {
 
 
 /* When unblocked, clears a set flag and decrements its counter before running updates. */
-void clear_pending_action_event(void) {
+void restore_actor_script_when_unblocked(void) {
     if (!(dungeon_floor_flags & FLOOR_MENU_BLOCKED) && !(system_update_flags & LOG_SCRIPTED_SCENE)) {
         if (dungeon_event_pending_flag != 0) {
             dungeon_event_pending_flag = 0;
@@ -699,14 +707,14 @@ s32 get_random_scaled_value(s16 input_value) {
 
 /* Save and clear bit 4 of the current record flags. */
 void save_and_clear_actor_blind_flag(void) {
-    saved_actor_blind_flag = (dungeon_actor_ring_anchor->flags1C >> 4) & 1;
-    dungeon_actor_ring_anchor->flags1C &= ~ACTOR_BLIND;
+    saved_actor_blind_flag = (dungeon_player_actor->creature.state_flags >> 4) & 1;
+    dungeon_player_actor->creature.state_flags &= ~ACTOR_BLIND;
 }
 
 /* Restore bit 4 of the current record flags when it was saved as set. */
 void restore_actor_blind_flag(void) {
     if (saved_actor_blind_flag != 0) {
-        dungeon_actor_ring_anchor->flags1C |= ACTOR_BLIND;
+        dungeon_player_actor->creature.state_flags |= ACTOR_BLIND;
     }
 }
 
@@ -757,7 +765,8 @@ s16 player_has_item(s32 item_kind, s32 item_id) {
 
 #include "dungeon/system/random_range.h"
 
-/* Initializes monster spawn rates with values 2 through 17 and a random number of value 1 entries. */
+/* Stocks a floor with monsters: tries one spawn for each of the 16 entries of the spawn table, then four to eight
+ * from random entries. */
 void spawn_initial_floor_monsters(void) {
     s32 repeat_count;
     s32 call_index;
@@ -777,7 +786,7 @@ void spawn_initial_floor_monsters(void) {
     }
 }
 
-/* Sends the two-byte command 1, 0x12. */
+/* Clears the item mark of the egg with subtype 1. */
 void clear_fixed_item_mark_flag(void) {
     s8 command[2];
 
@@ -797,13 +806,13 @@ void restore_marked_item_flags(void)
     s32 clear_mask;
 
     group_index = 0;
-    clear_mask = ~0x400;
+    clear_mask = ~ITEM_NAME_UNKNOWN;
     for (; group_index < 0x13; group_index++) {
         group = &item_category_groups[group_index];
         for (item_index = 0; item_index < group->count; item_index++) {
             group->records.full[item_index].flags &= clear_mask;
             if ((GAME_STATE->item_mark_bits[0][group_index * 8 + item_index / 8] >> (item_index & 7)) & 1) {
-                group->records.full[item_index].flags |= 0x400;
+                group->records.full[item_index].flags |= ITEM_NAME_UNKNOWN;
             }
         }
     }
@@ -821,24 +830,19 @@ void update_sine_pulse_color(SinePulseBody *phase_state, s32 unused, SpriteFrame
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
 }
 
-/* Adds successive multiples of the step to record values through the terminal record. */
-void stagger_record_values_by_step(SpritePartTexture *command, s16 step)
+/* Adds 0, step, 2 * step and so on to the X offsets of a sprite's parts, up to and including the last part, marked by
+ * negative flags. */
+void stagger_sprite_x_offsets_by_step(SpritePartTexture *command, s16 step)
 {
-    s8 *value;
-    s32 offset;
-    s32 wide_step;
+    s32 index;
 
-    wide_step = step;
-    value = &command->offset_x;
-    offset = 0;
-
+    index = 0;
     for (;;) {
-        *value += offset;
+        command->offset_x += index * step;
         if (command->flags < 0) {
             return;
         }
-        offset += wide_step;
-        value += sizeof(*command);
+        index++;
         command++;
     }
 }
@@ -847,41 +851,38 @@ void stagger_record_values_by_step(SpritePartTexture *command, s16 step)
 
 /* Allocate an object and initialize its sprite, position, scale, and render state. */
 void *create_pulsing_effect_object(void) {
-    SpriteFrameState *transform;
-    SpritePartTexture *sprite;
-    SinePulseBody *render_state;
-    ObjectNodeHeader *object;
+    SpriteFrameState *sprite_state;
+    SpritePartTexture *glyphs;
+    SinePulseBody *label;
+    SinePulseNode *node;
     ObjectPosition *position;
-    SpritePartTexture *glyph_start;
+    CommandSlot *glyph_start;
 
-    object = allocate_flagged_object_node(NODE_WITH_SPRITE);
-    if (object != 0) {
-        position = object->position;
-        transform = object->sprite;
-        render_state = NODE_BODY(object);
+    node = (SinePulseNode *)allocate_flagged_object_node(NODE_WITH_SPRITE);
+    if (node != NULL) {
+        position = node->header.position;
+        sprite_state = node->header.sprite;
+        label = &node->body;
         position->x.w.i = 0x3C;
         position->y.w.i = 0x40;
-        render_state->draw_flags = 1;
-        transform->scale_x = transform->scale_y = ONE * 3 / 2;
-        object->update_callback = &update_sine_pulse_color;
-        register_node(object, &transform_linked_quad_batches);
-        sprite = render_state->glyphs;
-        render_state->commands = render_state->command_list;
-        render_state->colors = &render_state->glyph_color;
-        glyph_start = decode_fullwidth_text(sprite, pulsing_effect_text, 0);
-        /* BYTES: This store goes through the node base. A pointer to the body used here changes the generated code. */
-        ((SinePulseBody *)NODE_BODY(object))->command_list[0] = (DisplayCommand *)((unsigned long)glyph_start & 0x7FFFFFFF);
-        offset_record_coordinates(sprite, 0xA8, (s16)((0 - sprite->offset_y) + 8));
-        stagger_record_values_by_step(sprite, 4);
-        set_record_flags_and_negate_x(sprite, 8);
-        or_record_list_halfword_flags(sprite, 0x20);
-        or_flags_into_record_list(sprite, 2);
-        /* BYTES: This store goes through the node base. A pointer to the body used here changes the generated code. */
-        ((SinePulseBody *)NODE_BODY(object))->glyph_color = COLOR_NEUTRAL;
-        /* BYTES: This store goes through the node base. A pointer to the body used here changes the generated code. */
-        ((SinePulseBody *)NODE_BODY(object))->command_list[1] = 0;
+        label->draw_flags = 1;
+        sprite_state->scale_x = sprite_state->scale_y = ONE * 3 / 2;
+        node->header.update_callback = update_sine_pulse_color;
+        register_node(&node->header, transform_linked_quad_batches);
+        glyphs = label->glyphs;
+        label->commands = label->command_list;
+        label->colors = &label->glyph_color;
+        glyph_start = decode_fullwidth_text(glyphs, pulsing_effect_text, 0);
+        node->body.command_list[0] = (CommandSlot *)((unsigned long)glyph_start & 0x7FFFFFFF);
+        offset_record_coordinates(glyphs, 0xA8, (s16)((0 - glyphs->offset_y) + 8));
+        stagger_sprite_x_offsets_by_step(glyphs, 4);
+        set_record_flags_and_negate_x(glyphs, 8);
+        or_record_list_halfword_flags(glyphs, 0x20);
+        or_flags_into_record_list(glyphs, 2);
+        node->body.glyph_color = COLOR_NEUTRAL;
+        node->body.command_list[1] = 0;
     }
-    return object;
+    return node;
 }
 
 /* Advances the random seed and returns a 15-bit random value. */
@@ -905,8 +906,7 @@ void save_or_restore_random_seed(s32 save_seed) {
     rng_state->randSeed = saved_random_seed[0];
 }
 
-/* Restore the saved dungeon RNG seed before the SLUS category shuffle.
- * randSeed is the resident 32-bit RNG state at g_game_work + 0x1FC. */
+/* Set the dungeon random seed, g_game_work.randSeed, to a saved value. */
 void restore_dungeon_random_seed(s32 saved_seed) {
     g_game_work.randSeed = saved_seed;
 }
@@ -955,6 +955,6 @@ s16 count_floor_items_at_tile(s16 first_key, s16 second_key) {
         key_entry++;
         entry_index += 1;
         status_entry += 1;
-    } while (entry_index < 0x40);
+    } while (entry_index < GROUND_ITEM_COUNT);
     return match_count;
 }

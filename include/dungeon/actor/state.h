@@ -12,12 +12,12 @@ void update_actor_status_and_mp(ActorRecord *entity);
 struct SpriteFrameState;
 struct ActorRecord;
 void create_circular_segment_object(s16 new_state);
-void set_actor_action_state_eight(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void begin_actor_defeat(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 struct ObjectPosition;
 void set_default_action_after_floor_trap(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
 
-s32 propagate_actor_action_flag(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite, struct ActorRecord *actor);
+s32 check_grounded_and_enable_hover(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite, struct ActorRecord *actor);
 
 
 void roll_actor_flag_once(ActorRecord *body, s32 divisor);
@@ -35,15 +35,15 @@ void refresh_actor_proximity_state(struct ActorRecord *actor);
 s32 try_apply_confusion_status(struct ActorRecord *actor, s32 threshold_input, s32 kind_input);
 
 struct ActorRecord *merge_creature_abilities_and_state(struct ActorRecord *first, struct ActorRecord *second, struct ActorRecord *destination);
-s32 try_apply_status_effect(struct ActorRecord *target, s16 chance, s16 duration);
+s32 try_apply_poison_effect(struct ActorRecord *target, s16 chance, s16 duration);
 
 s32 is_actor_abduct_proof(ActorRecord *actor);
 
 #include "shared/sprite_frame_state.h"
-s16 relink_entity_and_clear_high_flag(ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity, s16 near_range, s16 far_range, s8 *state_out_addr);
-s32 reset_actor_action_state(ActorRecord *actor, struct ObjectPosition *unused_position, SpriteFrameState *sprite, u8 *direction_frames);
+s16 choose_creature_action_unless_blocked(ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity, s16 near_range, s16 far_range, s8 *state_out_addr);
+s32 try_begin_actor_sleep(ActorRecord *actor, struct ObjectPosition *unused_position, SpriteFrameState *sprite, u8 *direction_frames);
 
-s32 render_actor_part_chain(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite);
+s32 render_visible_sprite_chain(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target);
 
@@ -51,23 +51,23 @@ u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target);
 typedef struct StatusLinkedRenderBody {
     u8 *status; /* byte whose nonzero value retires the effect */
     u8 pad_04[4];
-    s16 initial_state;
+    s16 vertex_y_offset;
 } StatusLinkedRenderBody;
 
 void retire_effect_when_status_set(StatusLinkedRenderBody *body);
 
-extern s32 brainwash_applied_message[];
-extern s32 brainwash_blocked_message[];
-extern s32 brainwash_period[];
-extern s32 brainwash_player_side_prefix_text[];
-extern s32 brainwash_protected_message[];
+extern const u8 brainwash_applied_message[];
+extern const u8 brainwash_blocked_message[];
+extern const u8 brainwash_period[];
+extern const u8 brainwash_player_side_prefix_text[];
+extern const u8 brainwash_protected_message[];
 extern u8 confused_message[];
 extern u8 poison_failed_message[];
 extern u8 poisoned_message[];
 extern u8 species_default_ability[];
 extern s8 loaded_resource_package_index;
 
-void *build_status_effect_name_list(struct ActorRecord *actor, u8 *fallback);
+void *build_actor_talent_name_list(struct ActorRecord *actor, u8 *fallback);
 
 extern s8 loaded_resource_package_index;
 

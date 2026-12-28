@@ -6,7 +6,7 @@
 #include "town/minigame/keima.h"
 
 /* Format an inactive entry's value in units of 30 and propagate its status flag. */
-void format_inactive_entry_value(KeimaExitState *exit_state)
+void format_race_track_time_text(KeimaExitState *exit_state)
 {
     s16 raw_value;
     s16 whole_units;
@@ -15,7 +15,7 @@ void format_inactive_entry_value(KeimaExitState *exit_state)
     KeimaState *status;
 
     status = exit_state->owner;
-    raw_value = *exit_state->value;
+    raw_value = *exit_state->time;
     if (exit_state->phase != 0) {
         return;
     }

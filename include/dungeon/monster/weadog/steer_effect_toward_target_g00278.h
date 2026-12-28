@@ -7,22 +7,17 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/object_flags.h"
+#include "shared/sprite_frame_state.h"
 #include "shared/vector.h"
 #include "shared/object_node.h"
 #include "sdk/libc.h"
+#include "engine/node/allocation.h"
 struct ObjectNodeHeader;
 
 
 typedef struct SteeringEffectWork {
     s32 color; /* the packed colour word; the fade reads its red, green and blue bytes */
-    /* UNION: update_weadog_steered_fading_effect writes the three color bytes of fade_color on its
-     * SteeringEffectWork body and then copies the same word to draw_color. */
-    union {
-        struct { s8 v; } at00;
-        struct { s32 v; } at00u;
-        struct { u8 pad[0x1]; s8 v; } at01;
-        struct { u8 pad[0x2]; s8 v; } at02;
-    } fade_color;   /* overlapping accesses */
+    SpriteColor fade_color; /* the faded colour; the fourth byte is not written */
     s32 draw_color;
     u8 pad_0C[8];
     s16 param_14;
@@ -36,16 +31,14 @@ typedef struct SteeringEffectWork {
     s32 velocity_x;
     s32 velocity_y;
     s32 velocity_z;
-    /* Acceleration is selected toward the target integer halves, then added
-     * to velocity before each coordinate update. The spawner seeds target
-     * coordinates from its parent's position and advances this same work. */
+    /* Each steering step moves by the velocity, adds this acceleration to it, clamps it and then picks a new
+     * acceleration toward the integer halves of the target. The spawner seeds target coordinates from its parent's
+     * position and advances this same work. */
     s32 accel_x, accel_y, accel_z;
     Fixed1616 target_x, target_y, target_z;
 } SteeringEffectWork;
 
-ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 
-/* Functions defined in this file. */
 void steer_effect_toward_target(SteeringEffectWork *motion, ObjectPosition *position, struct SpriteFrameState *sprite);
 void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 

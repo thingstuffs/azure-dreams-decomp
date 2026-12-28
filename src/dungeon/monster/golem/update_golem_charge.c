@@ -35,7 +35,7 @@ void update_golem_charge(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     }
     if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
         body->tail.scratch.golem.action.parts.effect_state = 1;
-        actor->flags14 |= ACTOR_CHARGED;
+        actor->creature.property_flags |= ACTOR_CHARGED;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         body->action_callback.handler = update_golem_actor_behavior;

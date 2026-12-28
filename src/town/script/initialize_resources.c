@@ -3,6 +3,7 @@
 #include "common.h"
 #include "slus.h"
 #include "engine/movie.h"
+#include "ovmovie.h"
 #include "engine/scene.h"
 #include "sdk/libgpu.h"
 #include "town/map/resource.h"
@@ -14,10 +15,10 @@
 #include "shared/timed_stream.h"
 #include "town/data.h"
 /* Initialize town resources and configure the scene. */
-void initialize_resources(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
+void play_movie_and_load_town(void)
 {
     CdReadCommand *resource_data;
-    play_movie_with_fixed_display_flag(1, 0x73);
+    play_movie_with_fixed_display_flag(MOVIE_FILE_JO001, 115);
     SetDispMask(1);
     file_load_com(&town_scene_resource_descriptor);
     resource_data = &town_map_kind_5_default_resource;

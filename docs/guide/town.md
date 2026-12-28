@@ -13,16 +13,16 @@ starting points for connecting town interactions to the data they inspect.
 
 | Folder under `src/town/` | Feature and implementation to follow |
 | --- | --- |
-| `map/` | Building/map state: [`CheckBuildBuildingLand`](../../src/town/map/check_build_building_land.c) and [`BuildLandBuilding`](../../src/town/map/build_land_building.c), which records selected palettes |
+| `map/` | Building/map state: [`CheckBuildBuildingLand`](../../src/town/map/check_build_building_land.c) and [`BuildLandBuilding`](../../src/town/map/build_land_building.c), which records the building ordered for a lot |
 | `scene/` | Routines of the scene programs, in one folder for each place ([list below](#the-folders-of-the-scenes)): [`select_next_dialogue_line`](../../src/town/scene/player_home/dialogue/select_next_dialogue_line.c), [`has_money_at_least`](../../src/town/scene/pool/has_money_at_least.c) |
 | `person/` | Actor lookup and behavior: [`anyone_now_pos_get`](../../src/town/person/anyone_now_pos_get.c) reads an indexed object's position into script variables |
 | `player/` | Input and interaction: [`update_actor_input_and_interaction`](../../src/town/player/input/update_actor_input_and_interaction.c) combines motion/collision work with action dispatch |
 | `shop/` | Shop-entry and display helpers: [`release_lshop_entry` and `compact_lshop_entry_list`](../../src/town/shop/object/lshop_g00008.c) clear one entry slot, then compact the list |
 | `menu/` | Catalog UI: [`handle_catalog_grid_input`](../../src/town/menu/input/handle_catalog_grid_input.c) handles selection and exit actions |
 | `minigame/` | Separate game controllers; [`initialize_mole_minigame`](../../src/town/minigame/initialize_mogura_minigame.c) initializes state and linked display objects |
-| `event/` | Action/object helpers, such as [`resolve_owner_position_and_dispatch`](../../src/town/event/resolve_owner_position_and_dispatch.c) |
+| `event/` | Action/object helpers, such as [`position_carried_object_and_dispatch`](../../src/town/event/resolve_owner_position_and_dispatch.c) |
 | `system/` | Shared town support; [`create_item_menu_child_object`](../../src/town/system/actor_display_resource.c) allocates a child object and attaches display resources |
-| `devkit/` | Retained diagnostic paths; [`dev_report_kind_mode_sno`](../../src/town/devkit/dev_report_kind_mode_sno.c) prints kind, mode and scene/sequence values |
+| `devkit/` | Retained diagnostic paths; [`dev_report_kind_mode_sno`](../../src/town/devkit/dev_report_kind_mode_sno.c) prints the kind, the shop selection and the selected shop row |
 
 The `animation`, `motion`, `object`, `position`, `state` and other feature
 subfolders narrow these groups. Use the owning
@@ -89,7 +89,7 @@ body, as described by [the shared record types](../../include/shared/entity.h).
 
 The shared scene loader
 [`load_scene_resource_group`](../../src/engine/scene/load_scene_resource_group.c)
-queues the selected group read. A town-specific reservation layer lives in
+reads the files of the selected group when the group changes, and waits until they are read. A town-specific reservation layer lives in
 [`dungeon/level/townload.c`](../../src/dungeon/level/townload.c):
 `reserve_twch_load` selects entries in `town_resource_queue`, and
 `load_reserved_slot_resources` walks 15 slots, calling `file_load_com` for

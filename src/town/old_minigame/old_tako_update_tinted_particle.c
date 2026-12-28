@@ -8,7 +8,8 @@
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
 
-/* Updates motion and brightness, processes the visual, and marks flagged objects. */
+/* Moves a falling particle along Z under gravity while darkening it, and marks it for removal when its animation
+ * ends. */
 void old_tako_update_tinted_particle(void *object, ObjectPosition *motion, SpriteFrameState *visual) {
     s32 velocity;
     u8 brightness;

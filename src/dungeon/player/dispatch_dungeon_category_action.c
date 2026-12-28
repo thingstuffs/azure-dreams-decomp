@@ -35,11 +35,11 @@ s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *actio
     if (action->kind == ITEM_KIND_TRAP) {
         linked_entity = NODE_HEADER(actor)->sprite;
         result = find_entry_at_tile_coordinates(linked_entity->tile_x, linked_entity->tile_y,
-            actor->ground_height);
+            actor->creature.ground_height);
         if (result < 0) {
             return -1;
         }
-        return call_slot_handler_and_update_status(floor_objects[result].subtype, actor, result, 1);
+        return run_floor_trap_effect(floor_objects[result].subtype, actor, result, 1);
     }
     g_dungeon_status.activity_counts.parts.pending_action_count += 1;
     handler_entry = dungeon_category_action_handlers[type_index][action_index];
@@ -54,7 +54,7 @@ s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *actio
             result = get_item_slot_number(action);
             if (result != 0x15) {
                 if (result == 0x16) {
-                    *(s32 *)((PlayerRecord *)dungeon_actor_ring_anchor)->selected_floor_entry = 0;
+                    CLEAR_ITEM_ENTRY(((PlayerRecord *)dungeon_player_actor)->selected_floor_entry);
                 } else {
                     clear_player_linked_action_flags();
                 }
@@ -62,8 +62,8 @@ s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *actio
         }
     }
     if (dispatch_mode == 0x15) {
-        process_unflagged_linked_entries_alt(dungeon_actor_ring_anchor->next_actor_header);
-        process_unflagged_linked_entries(dungeon_actor_ring_anchor->next_actor_header);
+        advance_party_turn_fractions(dungeon_player_actor->creature.next_actor_header);
+        advance_non_party_turn_fractions(dungeon_player_actor->creature.next_actor_header);
         g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
     }
     return handler(actor, action, dispatch_mode, handler_param);

@@ -19,12 +19,7 @@
 #include "dungeon/effect/spell_effect.h"
 #include "sdk/libgte_matrix.h"
 #include "dungeon/system/random.h"
-
-typedef struct ScreenRect {
-    u16 x;
-    s16 y;
-    s32 size;
-} ScreenRect;
+#include "sdk/libgte.h"
 
 #include "dungeon/item/message/buffer.h"
 #include "dungeon/item.h"
@@ -32,16 +27,8 @@ typedef struct ScreenRect {
 #include "shared/entity.h"
 #include "sdk/libgpu.h"
 #include "sdk/rand.h"
-extern u8 counter_halved_message[];
-extern u8 counter_halve_failed_message[];
-extern struct MATRIX *CompMatrix(void *, void *, void *);
-extern void PushMatrix(void);
-extern struct MATRIX *ScaleMatrix(void *, void *);
-extern void SetRotMatrix(void *);
-extern void SetTransMatrix(void *);
-extern void RotTransPers4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
-extern void RotMatrix(void *, void *);
-extern s32 RotTransPers(void *, void *, void *, void *);
+extern u8 defense_halved_message[];
+extern u8 defense_halve_failed_message[];
 extern s16 traveling_strip_effect_updated[5];
 extern u16 strip_mask_pixels[0x18 * 0x15]; /* one block of the image read back by update_inverted_mask_strip_effect */
 extern SpritePartTexture traveling_strip_control_command;
@@ -49,12 +36,12 @@ extern SpritePartTexture traveling_strip_mask_command;
 extern SpritePartTexture traveling_strip_pulse_command;
 extern SpritePartTexture traveling_strip_animation_slot_commands[2];
 extern SpritePartTexture traveling_strip_main_command;
-void try_halve_actor_counter(ActorRecord *entity, s32 chance, ActorRecord *caster);
+void try_halve_actor_defense(ActorRecord *entity, s32 chance, ActorRecord *caster);
 void build_textured_sprite_strips(u16 screen_pos[2], struct TravelingSpriteEffectBody *sprite, u32 *ordering_table, s32 draw_mode);
-void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, ScreenRect *clip_rect, StripScreenPoint *screen_pos, u16 clear_rect, s16 draw_param);
-void raise_effect_to_height_limit(PointRecord *point, ObjectPosition *position);
-void spawn_jittered_rising_tile_effect(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
-void update_effect_animation_slots(TravelingSpriteEffectBody *anim_state);
+void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, RECT *clip_rect, StripScreenPoint *screen_pos, u16 clear_rect, s16 draw_param);
+void fall_and_fade_strip_point(PointRecord *point, ObjectPosition *position);
+void spawn_falling_strip_point(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
+void wobble_sprite_strip_offsets(TravelingSpriteEffectBody *anim_state);
 void tick_strip_effect_countdown(TravelingSpriteEffectBody *strip);
 void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);

@@ -15,7 +15,7 @@ typedef struct DungeonActivitySnapshot {
 } DungeonActivitySnapshot;
 
 extern DungeonActivitySnapshot previous_dungeon_activity_snapshot;
-extern s32 familiar_turn_counters_alias[2];
+extern s32 familiar_hp_regen_accumulators[2];
 
 
 
@@ -39,9 +39,10 @@ void handle_sleeping_player_input(PlayerRecord *controller, ObjectPosition *moti
 PlayerActionHandler refresh_actor_lists_and_select_controller(
     ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 
-void begin_targeted_player_action(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void begin_player_familiar_fusion(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 
-/* The command code of the action in progress, 0 when there is none. */
+/* The action code (the LOG_ACTION_CODE_MASK bits) of the action log entry last played back, 0 while the player gives
+ * the input. */
 extern u8 active_actor_command_code;
 
 #endif

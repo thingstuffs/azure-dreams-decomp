@@ -17,7 +17,7 @@ void dispatch_object_event_or_retire(TownObjectRecord *object, ObjectPosition *p
     void (*update)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
     TownSpawnEntry *spawn_entry;
 
-    if (classify_object_against_bounds(object, position) != 0) {
+    if (classify_object_by_spawn_flags_and_window(object, position) != 0) {
         unlink_scene_list_node(object);
         spawn_entry = object->spawn_entry;
         if (spawn_entry != 0) {
@@ -30,6 +30,6 @@ void dispatch_object_event_or_retire(TownObjectRecord *object, ObjectPosition *p
     update = object->state_callback;
     update(object, object, position, sprite);
     if (!(NODE_HEADER(object)->flags & NODE_REMOVE)) {
-        set_state_bytes_from_flags(update_object_and_clear_status_fields(position), object);
+        set_collider_flags_from_hit_sides(clamp_xy_and_stop_blocked_motion(position), object);
     }
 }

@@ -62,7 +62,7 @@ class Rendering(unittest.TestCase):
 
     def test_the_summary_says_what_a_missing_first_score_means_and_shows_no_module_level(self):
         text = S.at_a_glance(dict(DENOM, exact=7, unverified=3), ['slus'], {}, {}, COV, 0, 0, 25918, LEVELS)
-        self.assertIn('every row: `make check` compares each one', text)
+        self.assertIn('every row: `make check` compares the whole images', text)
         self.assertIn('7 rows also have a first score of their own; 3 were registered later without one', text)
         self.assertNotIn('unverified', text)
         self.assertIn('| L3 99.1% of bytes', text)

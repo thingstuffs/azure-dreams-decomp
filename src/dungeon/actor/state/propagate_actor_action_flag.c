@@ -5,12 +5,12 @@
 #include "dungeon/actor/state.h"
 
 /* Returns whether the actor is on the ground; one that can hover then gets its hovering bit. */
-s32 propagate_actor_action_flag(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 flags = actor->flags1C;
+s32 check_grounded_and_enable_hover(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    s32 flags = actor->creature.state_flags;
 
     if (flags & ACTOR_GROUNDED) {
-        if (actor->flags14 & ACTOR_CAN_HOVER) {
-            actor->flags1C = flags | ACTOR_HOVERING;
+        if (actor->creature.property_flags & ACTOR_CAN_HOVER) {
+            actor->creature.state_flags = flags | ACTOR_HOVERING;
         }
         return 1;
     }

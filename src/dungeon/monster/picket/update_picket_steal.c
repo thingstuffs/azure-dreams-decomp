@@ -58,14 +58,14 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     s32 attempts_left;
     SpriteFrameState *world;
     DungeonFloorGenerationState *level;
-    value = FACING_DIRECTION(actor->facing);
+    value = FACING_DIRECTION(actor->creature.facing);
     x_step = dir_step_x[value];
     y_step = dir_step_y[value];
     switch (body->action_phase) {
     case PICKET_STEAL_BEGIN:
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-            (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
-        SELECT_VIEW_FRAMES(sprite, picket_frame_set_2, actor->facing);
+            (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+        SELECT_VIEW_FRAMES(sprite, picket_dash_direction_frames, actor->creature.facing);
         motion->velocity_x.v = (x_step << 19) + (x_step << 18);
         motion->velocity_y.v = (y_step << 19) + (y_step << 18);
         body->action_timer = 4;
@@ -81,9 +81,9 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
         motion->velocity_x.v = motion->velocity_y.v = 0;
         frame_slot = &sprite->frameTable;
-        *frame_slot = picket_frame_set_8;
+        *frame_slot = picket_steal_direction_frames;
         select_sprite_entry(sprite,
-            picket_frame_set_8[VIEW_DIRECTION(actor->facing)], 0);
+            picket_steal_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
         body->action_timer = 0;
         motion->velocity_x.v = (-x_step) << 18;
         motion->velocity_y.v = (-y_step) << 18;
@@ -95,30 +95,30 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = 0;
-        SELECT_VIEW_FRAMES(sprite, picket_frame_set_1, actor->facing);
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+        SELECT_VIEW_FRAMES(sprite, picket_direction_frames, actor->creature.facing);
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             body->action_timer = 7;
             body->action_phase = PICKET_STEAL_APPEAR;
             return;
         }
-        actor->facing &= ANGLE_MASK;
+        actor->creature.facing &= ANGLE_MASK;
         body->action_phase++;
         return;
 
     case PICKET_STEAL_TURN:
         {
-            u16 angle = actor->facing;
-            if ((actor->facing == ANGLE_QUARTER_TURN) ||
+            u16 angle = actor->creature.facing;
+            if ((actor->creature.facing == ANGLE_QUARTER_TURN) ||
                 (sprite->flags & SPRITE_OFFSCREEN)) {
                 select_sprite_entry(sprite, 0x37, 0);
                 body->action_phase++;
                 return;
             }
             if (angle > ANGLE_QUARTER_TURN && angle <= 3 * ANGLE_QUARTER_TURN) {
-                actor->facing = angle - 0x80;
+                actor->creature.facing = angle - 0x80;
                 return;
             }
-            actor->facing = (angle + 0x80) & ANGLE_MASK;
+            actor->creature.facing = (angle + 0x80) & ANGLE_MASK;
             return;
         }
 
@@ -177,20 +177,20 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             refresh_actor_proximity_state(actor);
             height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                 motion->z.w.i - 0x80);
-            actor->ground_height = height;
-            sprite->frameTable = picket_frame_set_1;
+            actor->creature.ground_height = height;
+            sprite->frameTable = picket_direction_frames;
             spend_actor_mp(actor, MP_POINTS(2));
             facing_frames = sprite->frameTable;
             select_sprite_entry(sprite,
-                facing_frames[VIEW_DIRECTION(actor->facing)], 0);
-            cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
-                (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                facing_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
+            set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
+                (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->scale_x = sprite->scale_y = ONE;
             body->action_callback.handler = update_picket_behavior;
             advance_status_timers(actor);
-            actor->pending_turn_updates = 0;
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->creature.pending_turn_updates = 0;
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
         }
     }

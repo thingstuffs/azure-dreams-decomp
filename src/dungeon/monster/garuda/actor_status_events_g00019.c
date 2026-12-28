@@ -14,8 +14,9 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/actor/state.h"
 
-/* Updates actor state, animation, and callback according to entity status flags. */
-void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Keeps Garuda asleep on the ground, handling damage, pushes, lifts and turns; once it wakes, it hovers again and
+ * returns to its actions. */
+void update_sleeping_garuda(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     void *context = position;
     s32 status_flags;
     u16 current_value;
@@ -27,52 +28,52 @@ void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position,
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, garuda_frame_set_2, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, garuda_sleep_direction_frames, actor->creature.facing);
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->action_phase++;
         return;
 
     case ACTOR_REST_WAIT:
-        if (get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
-            SELECT_VIEW_FRAMES(sprite, garuda_frame_set_1, actor->facing);
-            actor->flags1C |= ACTOR_HOVERING;
+        if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) == 0) {
+            SELECT_VIEW_FRAMES(sprite, garuda_wake_direction_frames, actor->creature.facing);
+            actor->creature.state_flags |= ACTOR_HOVERING;
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
 
                 g_dungeon_status.activity_counts.parts.pending_action_count++;
                 body->action_phase++;
                 return;
             }
-            actor->flags1C &= ~ACTOR_ASLEEP;
-            body->action_callback.handler = update_creature_animation_action;
+            actor->creature.state_flags &= ~ACTOR_ASLEEP;
+            body->action_callback.handler = dispatch_garuda_actions;
             return;
         }
         if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
             return;
         }
-        if (actor->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(body, context, sprite, 0) != 0) {
+        if (actor->creature.hp_delta != 0) {
+            if (apply_healing_or_begin_recoil(body, context, sprite, 0) != 0) {
                 return;
             }
         }
-        if (actor->mp == 0) {
+        if (actor->creature.mp == 0) {
             if (g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                 return;
             }
-            advance_actor_pending_action(body, context, sprite, actor);
+            begin_actor_out_of_mp(body, context, sprite, actor);
             return;
         }
         if (has_pending_actor_or_turn_action(actor) != 0) {
             return;
         }
-        status_flags = actor->flags1C;
+        status_flags = actor->creature.state_flags;
         if (status_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(body, context, sprite, actor);
             return;
         }
         if (status_flags & ACTOR_LIFTED) {
 
-            begin_actor_move_to_target_facing(body, context, sprite, actor);
+            begin_carried_actor_state(body, context, sprite, actor);
             current_value = body->height_offset.parts.high;
             value_adjustment = body->action_data.halves.high;
             body->action_data.halves.high = 0;
@@ -81,41 +82,41 @@ void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position,
             func_80173834(body, context, sprite, actor);
             return;
         }
-        if (actor->pending_turn_updates == 0) {
+        if (actor->creature.pending_turn_updates == 0) {
             return;
         }
         if (has_pending_actor_or_turn_action(actor) != 0) {
             ActorRecord *owner = primary_actor_record;
 
-            if (check_entity_relation(actor,
-                    NODE_BODY(owner->previous_actor_header)) != 0) {
+            if (move_actor_after_in_turn_order(actor,
+                    NODE_BODY(owner->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
         update_actor_status_and_mp(actor);
         on_actor_status_updated(actor);
-        if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
             SpriteFrameState *origin = &reference_tile_object;
             s8 tile = sprite->room_index;
 
             if (((tile == origin->room_index) && (tile >= 0)) ||
                 (get_tile_chebyshev_distance(origin, sprite) < 2)) {
                 if (!(generate_random_value() & 7)) {
-                    clear_slots_of_type(actor, STATUS_SLEEP);
+                    end_actor_status_effects(actor, STATUS_SLEEP);
                 }
             }
         }
-        if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, garuda_frame_set_1, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, garuda_wake_direction_frames, actor->creature.facing);
 
-        updated_flags = actor->flags1C;
+        updated_flags = actor->creature.state_flags;
         updated_flags |= ACTOR_HOVERING;
-        actor->flags1C = updated_flags;
+        actor->creature.state_flags = updated_flags;
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            actor->flags1C &= ~ACTOR_ASLEEP;
-            body->action_callback.handler = update_creature_animation_action;
+            actor->creature.state_flags &= ~ACTOR_ASLEEP;
+            body->action_callback.handler = dispatch_garuda_actions;
             return;
         }
 
@@ -130,9 +131,9 @@ void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position,
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        actor->flags1C &= ~ACTOR_ASLEEP;
+        actor->creature.state_flags &= ~ACTOR_ASLEEP;
 
-        body->action_callback.handler = update_creature_animation_action;
+        body->action_callback.handler = dispatch_garuda_actions;
 
         return;
 
@@ -141,7 +142,8 @@ void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position,
     }
 }
 
-/* Advance the entity state, updating directional sprites and handling actor events. */
+/* Keep Garuda down while its MP is zero, handling damage, pushes, lifts and turns, then let it hover and clear its
+ * MP-empty and sleep flags. */
 void wait_garuda_mp_and_animate(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u32 actor_flags;
 
@@ -155,17 +157,17 @@ void wait_garuda_mp_and_animate(ActorRecord *entity, ObjectPosition *position, S
         }
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        direction_table = garuda_frame_set_2;
-        SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
+        direction_table = garuda_sleep_direction_frames;
+        SELECT_VIEW_FRAMES(sprite, direction_table, actor->creature.facing);
         entity->action_phase++;
         return;
     }
 
     case ACTOR_REST_WAIT:
-        if (actor->mp != 0) {
+        if (actor->creature.mp != 0) {
 
-            SELECT_VIEW_FRAMES(sprite, garuda_frame_set_1, actor->facing);
-            actor->flags1C |= ACTOR_HOVERING;
+            SELECT_VIEW_FRAMES(sprite, garuda_wake_direction_frames, actor->creature.facing);
+            actor->creature.state_flags |= ACTOR_HOVERING;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
             entity->action_phase++;
             return;
@@ -175,8 +177,8 @@ void wait_garuda_mp_and_animate(ActorRecord *entity, ObjectPosition *position, S
             return;
         }
 
-        if (actor->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(entity, position, sprite, 0) != 0) {
+        if (actor->creature.hp_delta != 0) {
+            if (apply_healing_or_begin_recoil(entity, position, sprite, 0) != 0) {
                 return;
             }
         }
@@ -185,7 +187,7 @@ void wait_garuda_mp_and_animate(ActorRecord *entity, ObjectPosition *position, S
             return;
         }
 
-        actor_flags = actor->flags1C;
+        actor_flags = actor->creature.state_flags;
         if (actor_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(entity, position, sprite, actor);
             return;
@@ -195,7 +197,7 @@ void wait_garuda_mp_and_animate(ActorRecord *entity, ObjectPosition *position, S
             u16 previous_total;
             u16 pending_decrease;
 
-            begin_actor_move_to_target_facing(entity, position, sprite, actor);
+            begin_carried_actor_state(entity, position, sprite, actor);
             previous_total = entity->height_offset.parts.high;
             pending_decrease = entity->action_data.halves.high;
             entity->action_data.halves.high = 0;
@@ -205,25 +207,25 @@ void wait_garuda_mp_and_animate(ActorRecord *entity, ObjectPosition *position, S
             return;
         }
 
-        if (actor->pending_turn_updates == 0) {
+        if (actor->creature.pending_turn_updates == 0) {
             return;
         }
         if (has_pending_actor_or_turn_action(actor) != 0) {
 
-            if (check_entity_relation(actor,
-                    NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+            if (move_actor_after_in_turn_order(actor,
+                    NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
 
         update_actor_status_and_mp(actor);
         on_actor_status_updated(actor);
-        if (actor->mp == 0) {
+        if (actor->creature.mp == 0) {
             return;
         }
 
-        SELECT_VIEW_FRAMES(sprite, garuda_frame_set_1, actor->facing);
-        actor->flags1C |= ACTOR_HOVERING;
+        SELECT_VIEW_FRAMES(sprite, garuda_wake_direction_frames, actor->creature.facing);
+        actor->creature.state_flags |= ACTOR_HOVERING;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
 
         entity->action_phase++;
@@ -232,8 +234,8 @@ void wait_garuda_mp_and_animate(ActorRecord *entity, ObjectPosition *position, S
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            actor->flags1C &= ~(ACTOR_MP_EMPTY | ACTOR_ASLEEP);
-            entity->action_callback.handler = update_creature_animation_action;
+            actor->creature.state_flags &= ~(ACTOR_MP_EMPTY | ACTOR_ASLEEP);
+            entity->action_callback.handler = dispatch_garuda_actions;
         }
 
         return;

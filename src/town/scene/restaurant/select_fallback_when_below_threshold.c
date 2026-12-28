@@ -3,13 +3,13 @@
 #include "town/scene/restaurant_mode_responses.h"
 #include "town/scene.h"
 
-/* Return the fallback pointer when the input check is below -47. */
-s32 *select_fallback_when_below_threshold(s32 *input) {
-    s32 *selected_ptr;
+/* Gives the script of the fallback response when the input check is below -47, else the one that was asked for. */
+u8 *select_fallback_when_below_threshold(u8 *script) {
+    u8 *selected_ptr;
 
-    selected_ptr = input;
-    if (get_current_nested_record_value() < -0x2F) {
-        selected_ptr = &restaurant_below_threshold_fallback_response;
+    selected_ptr = script;
+    if (get_scene_anchor_z() < -0x2F) {
+        selected_ptr = restaurant_below_threshold_fallback_response;
     }
     return selected_ptr;
 }

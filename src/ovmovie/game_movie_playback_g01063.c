@@ -1,17 +1,25 @@
+/* The movie player: plays the selected stream file and gives the screen back to the game. */
+#include "ovmovie/movie_player.h"
+#include "ovmovie.h"
 #include "engine/audio.h"
 #include "engine/cd.h"
-#include "engine/audio/data.h"
-/* Plays the selected movie and restores the display. */
 #include "engine/cd_commands.h"
-#include "ovmovie/game_movie_playback_g01063.h"
-#include "shared/runtime_dispatch.h"
+#include "engine/scene.h"
+#include "modules/control_cd.h"
+#include "sdk/libetc.h"
+#include "sdk/libgpu.h"
+#include "sdk/libpress.h"
 #include "shared/audio_commands.h"
+#include "shared/game_work.h"
+#include "shared/gpu_packets.h"
+#include "shared/pad_state.h"
+#include "shared/runtime_dispatch.h"
+#include "slus.h"
+#include "slus/data.h"
+#include "slus/gp_d92c_owned.h"
 
-/* Plays the selected movie and resets both frame buffers afterward. */
+/* Plays the movie of movie_start_sector and movie_frame_control, then restores both frame buffers. */
 void play_selected_movie_and_restore_display(void) {
-    GpuContext *context;
-    GpuContext *next_buffer;
-    GpuContext *next_buffer_2;
     GpuContext *frame_buffers;
     GameWork *work = &g_game_work;
 
@@ -25,7 +33,7 @@ void play_selected_movie_and_restore_display(void) {
     movie_volume = 0x7F;
     set_spu_cd_or_ext_volume(0, movie_volume, movie_volume);
 
-    movie_uses_full_height = (u32)movie_frame_control >> 31;
+    movie_uses_full_height = (movie_frame_control & MOVIE_FULL_HEIGHT) != 0;
     clear_movie_display_area(movie_uses_full_height);
     SetDispMask(0);
 
@@ -33,339 +41,289 @@ void play_selected_movie_and_restore_display(void) {
     frame_buffers[1].disp.isrgb24 = frame_buffers[0].disp.isrgb24 = 1;
     clear_movie_display_area(movie_uses_full_height);
 
-    movie_rgb24_mode = 1;
-    set_movie_strip_offsets(0, ((movie_frame_control & 0x40000000) == 0) * 0x10);
-    play_movie_frames_with_skip_fade(0, movie_frame_control & 0x3FFFFFFF, movie_start_sector, movie_uses_full_height);
+    movie_rgb24_mode = MOVIE_RGB24;
+    set_movie_offset(0, (movie_frame_control & MOVIE_FROM_TOP) ? 0 : 16);
+    play_movie_stream(0, movie_frame_control & MOVIE_LAST_FRAME, movie_start_sector, movie_uses_full_height);
     SetDispMask(0);
 
-    context = work->draw_buffer;
     frame_buffers[1].disp.isrgb24 = frame_buffers[0].disp.isrgb24 = 0;
-    func_800678E0(&context->disp);
+    PutDispEnv(&work->draw_buffer->disp);
     DrawSync(0);
     VSync(2);
-    func_80060DE8(0);
+    CdReadyCallback(0);
     Control_CD(CdlPause, 0, 0);
     drain_cd_command_queue();
-    register_mode_one_callback(0);
-    func_80061208(0);
+    DecDCToutCallback(0);
+    CdDataCallback(0);
     DrawSync(0);
     clear_movie_display_area(movie_uses_full_height);
 
-    next_buffer = frame_buffers;
     frame_buffers[1].disp.isrgb24 = frame_buffers[0].disp.isrgb24 = 0;
-    if (work->draw_buffer == frame_buffers) {
-        next_buffer = frame_buffers + 1;
-    }
-    work->draw_buffer = next_buffer;
-    func_8006751C(next_buffer->orderTag, 0x218);
-    func_80067688(work->draw_buffer);
+    work->draw_buffer = work->draw_buffer == frame_buffers ? frame_buffers + 1 : frame_buffers;
+    ClearOTagR(work->draw_buffer->orderTag, 0x218);
+    PutDrawEnv(&work->draw_buffer->draw);
     VSync(0);
 
-    next_buffer_2 = frame_buffers;
-    if (work->draw_buffer == frame_buffers) {
-        next_buffer_2 = frame_buffers + 1;
-    }
-    work->draw_buffer = next_buffer_2;
-    func_8006751C(next_buffer_2->orderTag, 0x218);
-    func_80067688(work->draw_buffer);
+    work->draw_buffer = work->draw_buffer == frame_buffers ? frame_buffers + 1 : frame_buffers;
+    ClearOTagR(work->draw_buffer->orderTag, 0x218);
+    PutDrawEnv(&work->draw_buffer->draw);
     VSync(0);
     clear_movie_display_area(movie_uses_full_height);
 }
 
-/* Clears a 480-pixel-wide movie display area to black, using a height of 480 or 448. */
-void clear_movie_display_area(s32 useFullHeight) {
-    s16 clearRect[4];
-    s16 extent;
-    s32 blackComponent;
+/* Clears both pictures of the movie in video memory to black. */
+void clear_movie_display_area(s32 full_height) {
+    RECT area;
 
     DrawSync(0);
-    extent = 0x1E0;
-    clearRect[0] = 0;
-    clearRect[1] = 0;
-    clearRect[2] = extent;
-    if (useFullHeight == 0) {
-        extent = 0x1C0;
-    }
-    blackComponent = 0;
-    clearRect[3] = extent;
-    ClearImage(clearRect, blackComponent, blackComponent, blackComponent);
+    area.x = 0;
+    area.y = 0;
+    area.w = VRAM_WIDTH_RGB24(MOVIE_WIDTH);
+    area.h = full_height ? 2 * 240 : 2 * 224;
+    ClearImage(&area, 0, 0, 0);
     DrawSync(0);
 }
 
-/* Stores two signed values in the movie state globals. */
-void set_movie_strip_offsets(s16 value_d8, s16 value_dc) {
-    movie_strip_x_offset = value_d8;
-    movie_strip_y_offset = value_dc;
+/* Moves the movie away from the corner of its buffer. */
+void set_movie_offset(s16 x, s16 y) {
+    movie_x_offset = x;
+    movie_y_offset = y;
 }
 
-/* Reset movie state and apply the requested playback settings. */
-void initialize_movie_decoder_and_start_stream(MovieState *movie, void (*playback_option)(void)) {
-    set_movie_decode_mode(0);
-    active_movie->done = 0;
-    register_mode_one_callback(playback_option);
-    func_80060B04(active_movie->stream_ring, 0x20);
-    func_800636AC(movie_rgb24_mode & 1, 1, -1, 0, 0);
-    start_movie_cd_stream_and_wait_ready(movie);
+/* Resets the picture decoder, sets up the streaming library and starts the disc. */
+void start_movie_stream(MovieState *movie, void (*slice_callback)(void)) {
+    DecDCTReset(0);
+    active_movie->last_frame_reached = 0;
+    DecDCToutCallback(slice_callback);
+    StSetRing(active_movie->stream_ring[0], MOVIE_RING_SECTORS);
+    StSetStream(movie_rgb24_mode & MOVIE_RGB24, 1, 0xFFFFFFFF, 0, 0);
+    start_movie_cd_read(movie);
 }
 
-/* Initializes movie buffer pointers and frame rectangles for the current mode. */
-void initialize_movie_frame_buffers(MovieBuffer *movie, s32 frame_x, s32 frame_y, s32 next_frame_x, s32 next_frame_y) {
-    MovieState *state = active_movie;
-    s32 movie_flags = movie_rgb24_mode;
+/* Sets the buffers of the decoder and the places of the two pictures in video memory. */
+void init_movie_decoder(MovieDecoder *decoder, s32 x0, s32 y0, s32 x1, s32 y1) {
+    MovieState *movie = active_movie;
+    s32 mode = movie_rgb24_mode;
 
-    movie->frame_buffer_index = 0;
-    movie->screen_index = 0;
-    movie->ready = 0;
-    movie->mdec_input_buffers[0] = state->coded_frames[0];
-    movie->mdec_input_buffers[1] = state->coded_frames[1];
-    movie->output = state->strip_pixels;
-    if (movie_flags & 1) {
-        movie->screen[0].w = 0x1E0;
-        movie->screen[1].w = 0x1E0;
-        movie->screen[0].x = frame_x;
-        movie->screen[0].y = frame_y;
-        movie->screen[0].h = 0xF0;
-        movie->screen[1].x = next_frame_x;
-        movie->screen[1].y = next_frame_y;
-        movie->screen[1].h = 0xF0;
-        movie->strip.x = frame_x;
-        movie->strip.y = frame_y;
-        movie->strip.w = 0x18;
-        movie->strip.h = 0xF0;
+    decoder->vlc_index = 0;
+    decoder->rect_index = 0;
+    decoder->frame_done = 0;
+    decoder->vlc_buffers[0] = movie->vlc_buffers[0];
+    decoder->vlc_buffers[1] = movie->vlc_buffers[1];
+    decoder->slice_pixels = movie->slice_pixels;
+    if (mode & MOVIE_RGB24) {
+        decoder->rect[0].w = VRAM_WIDTH_RGB24(MOVIE_WIDTH);
+        decoder->rect[1].w = VRAM_WIDTH_RGB24(MOVIE_WIDTH);
+        decoder->rect[0].x = x0;
+        decoder->rect[0].y = y0;
+        decoder->rect[0].h = MOVIE_HEIGHT;
+        decoder->rect[1].x = x1;
+        decoder->rect[1].y = y1;
+        decoder->rect[1].h = MOVIE_HEIGHT;
+        decoder->slice.x = x0;
+        decoder->slice.y = y0;
+        decoder->slice.w = VRAM_WIDTH_RGB24(MOVIE_SLICE_WIDTH);
+        decoder->slice.h = MOVIE_HEIGHT;
     } else {
-        movie->screen[0].w = 0x140;
-        movie->screen[1].w = 0x140;
-        movie->screen[0].x = frame_x;
-        movie->screen[0].y = frame_y;
-        movie->screen[0].h = 0xF0;
-        movie->screen[1].x = next_frame_x;
-        movie->screen[1].y = next_frame_y;
-        movie->screen[1].h = 0xF0;
-        movie->strip.x = frame_x;
-        movie->strip.y = frame_y;
-        movie->strip.w = 0x10;
-        movie->strip.h = 0xF0;
+        decoder->rect[0].w = MOVIE_WIDTH;
+        decoder->rect[1].w = MOVIE_WIDTH;
+        decoder->rect[0].x = x0;
+        decoder->rect[0].y = y0;
+        decoder->rect[0].h = MOVIE_HEIGHT;
+        decoder->rect[1].x = x1;
+        decoder->rect[1].y = y1;
+        decoder->rect[1].h = MOVIE_HEIGHT;
+        decoder->slice.x = x0;
+        decoder->slice.y = y0;
+        decoder->slice.w = MOVIE_SLICE_WIDTH;
+        decoder->slice.h = MOVIE_HEIGHT;
     }
 }
 
-/* Uploads a decoded movie strip, then requests the next strip or marks the frame ready and swaps screens. */
-void upload_movie_strip_and_advance_buffer(void) {
-    RECT rectangle;
+/* Callback of the decoder: uploads the slice that is ready and asks for the next one, or ends the frame. */
+void upload_movie_slice(void) {
+    RECT area;
     MovieState *movie;
-    if (movie_rgb24_mode & 1) {
-        if (movie_rgb24_one_shot_pending) {
-            func_8006390C();
-            movie_rgb24_one_shot_pending = 0;
+
+    if (movie_rgb24_mode & MOVIE_RGB24) {
+        /* In 24-bit mode the streaming library leaves its disc interrupt to be served here. */
+        if (StCdIntrFlag) {
+            StCdInterrupt();
+            StCdIntrFlag = 0;
         }
     }
-    rectangle = active_movie->buffers.strip;
-    if (movie_rgb24_mode & 1) {
-        rectangle.x += (movie_strip_x_offset / 3) * 3;
-        rectangle.y += (movie_strip_y_offset / 3) * 3;
+    area = active_movie->decoder.slice;
+    if (movie_rgb24_mode & MOVIE_RGB24) {
+        area.x += movie_x_offset / 3 * 3;
+        area.y += movie_y_offset / 3 * 3;
     } else {
-        rectangle.x += movie_strip_x_offset;
-        rectangle.y += movie_strip_y_offset;
+        area.x += movie_x_offset;
+        area.y += movie_y_offset;
     }
-    LoadImage(&rectangle, active_movie->buffers.output);
+    LoadImage(&area, active_movie->decoder.slice_pixels);
     DrawSync(0);
     movie = active_movie;
-    movie->buffers.strip.x += movie->buffers.strip.w;
-    if (movie->buffers.strip.x < movie->buffers.screen[movie->buffers.screen_index].x + movie->buffers.screen[movie->buffers.screen_index].w) {
-        request_decoder_output_dma((s32)movie->buffers.output, (movie->buffers.strip.w * movie->buffers.strip.h) / 2);
+    movie->decoder.slice.x += movie->decoder.slice.w;
+    if (movie->decoder.slice.x < movie->decoder.rect[movie->decoder.rect_index].x + movie->decoder.rect[movie->decoder.rect_index].w) {
+        DecDCTout(movie->decoder.slice_pixels, movie->decoder.slice.w * movie->decoder.slice.h / 2);
     } else {
-        movie->buffers.ready = 1;
-        movie->buffers.screen_index = !movie->buffers.screen_index;
-        movie->buffers.strip.x = movie->buffers.screen[movie->buffers.screen_index].x;
-        movie->buffers.strip.y = movie->buffers.screen[movie->buffers.screen_index].y;
+        movie->decoder.frame_done = 1;
+        movie->decoder.rect_index = !movie->decoder.rect_index;
+        movie->decoder.slice.x = movie->decoder.rect[movie->decoder.rect_index].x;
+        movie->decoder.slice.y = movie->decoder.rect[movie->decoder.rect_index].y;
     }
 }
 
-/* Polls for a result and switches buffers when the result is negative. */
-s32 decode_next_movie_frame(MovieBuffer *buffer_state) {
-    s32 result;
-    s32 buffer_index;
-    s32 polls_left;
+/* Unpacks the next frame of the stream into the other run-length buffer. Returns 0 when no frame came. */
+s32 decode_next_movie_frame(MovieDecoder *decoder) {
+    u32 *frame;
+    s32 polls_left = MOVIE_POLL_LIMIT;
 
-    polls_left = 0x800000;
-    while (1) {
-        result = poll_movie_frame_and_update_dimensions(buffer_state);
-        if (result != 0) {
-            break;
-        }
-        if (--polls_left == 0) {
-            return 0;
-        }
+    while ((frame = get_next_movie_frame(decoder)) == 0) {
+        if (--polls_left == 0) return 0;
     }
-    if (result > 0) {
+    /* BYTES: addresses are negative as signed words; comparing with MOVIE_LID_OPENED loads that constant and tests for equality. */
+    if ((s32)frame > 0) {
         return 0;
     }
-    buffer_index = buffer_state->frame_buffer_index == 0;
-    buffer_state->frame_buffer_index = buffer_index;
-    func_80177E6C(result, buffer_state->mdec_input_buffers[buffer_index]);
-    func_80063734(result);
+    decoder->vlc_index = !decoder->vlc_index;
+    DecDCTvlc(frame, decoder->vlc_buffers[decoder->vlc_index]);
+    StFreeRing(frame);
     return 1;
 }
 
-/* Polls the next movie frame, records its number and stop flag, and updates display dimensions. */
-s32 poll_movie_frame_and_update_dimensions(MovieBuffer *display) {
-    s16 *width_slot;
-    s32 data;
-    FrameInfo *info;
-    s32 polls_left = 0x800000;
-    s32 width;
-    s32 rounded;
-    MovieState *movie;
-    MovieState *dimensions;
-    while (func_80063828(&data, &info)) {
-        func_80060D90(1, movie_cd_status);
-        if (movie_cd_status[0] & 0x10) return 1;
+/* Waits for a frame of the stream, notes its number and takes over its size. Returns its data, 0 when none came,
+ * MOVIE_LID_OPENED when the lid of the drive was opened. */
+u32 *get_next_movie_frame(MovieDecoder *decoder) {
+    u32 *data;
+    StHEADER *header;
+    s32 polls_left = MOVIE_POLL_LIMIT;
+
+    while (StGetNext(&data, &header)) {
+        CdSync(1, movie_cd_status);
+        if (movie_cd_status[0] & CdlStatShellOpen) return MOVIE_LID_OPENED;
         if (--polls_left == 0) return 0;
     }
-    if (info->frame >= (u32)movie_stop_frame) active_movie->done = 1;
-    movie = active_movie;
-    movie_frame_number = info->frame;
-    if (movie->width != info->width || movie->height != info->height) {
-        movie->width = info->width;
-        movie->height = info->height;
+    if (header->frameCount >= movie_stop_frame) active_movie->last_frame_reached = 1;
+    movie_frame_number = header->frameCount;
+    if (active_movie->width != header->width || active_movie->height != header->height) {
+        active_movie->width = header->width;
+        active_movie->height = header->height;
     }
-    if (movie_rgb24_mode & 1) width = (active_movie->width * 3) / 2;
-    else width = (u16)active_movie->width;
-    width_slot = &display->screen[1].w;
-    *width_slot = width;
-    width_slot = &display->screen[0].w;
-    *width_slot = width;
-    dimensions = active_movie;
-    display->screen[0].h = display->screen[1].h = dimensions->height;
-    rounded = dimensions->height + 15;
-    if (rounded < 0) rounded = dimensions->height + 30;
-    display->strip.h = rounded & 0xFFF0;
+    if (movie_rgb24_mode & MOVIE_RGB24) decoder->rect[0].w = decoder->rect[1].w = VRAM_WIDTH_RGB24(active_movie->width);
+    else decoder->rect[0].w = decoder->rect[1].w = active_movie->width;
+    decoder->rect[0].h = decoder->rect[1].h = active_movie->height;
+    decoder->slice.h = (active_movie->height + 15) / 16 * 16;
     return data;
 }
 
-/* Waits for readiness, switching entries and copying the selected pair on timeout. */
-void wait_for_movie_strip_completion(MovieBuffer *entity, s32 unused) {
-    volatile s32 timeout;
-    s32 entry_index;
+/* Waits until the last slice of the frame is uploaded; after too long a wait it goes on to the other picture. */
+void wait_for_movie_frame(MovieDecoder *decoder, s32 unused) {
+    volatile s32 polls_left = MOVIE_POLL_LIMIT;
 
-    timeout = 0x800000;
-    if (entity->ready == 0) {
-        do {
-            timeout--;
-            if (0 == timeout) {
-                entity->ready = 1;
-                entry_index = entity->screen_index == 0;
-                entity->screen_index = entry_index;
-                entity->strip.x = entity->screen[entry_index].x;
-                entity->strip.y = entity->screen[entity->screen_index].y;
-            }
-        } while (entity->ready == 0);
+    while (decoder->frame_done == 0) {
+        if (--polls_left == 0) {
+            decoder->frame_done = 1;
+            decoder->rect_index = !decoder->rect_index;
+            decoder->slice.x = decoder->rect[decoder->rect_index].x;
+            decoder->slice.y = decoder->rect[decoder->rect_index].y;
+        }
     }
-    entity->ready = 0;
+    decoder->frame_done = 0;
 }
 
-/* Start operation 0x15 and wait for the 0x1C0 completion check. */
-void start_movie_cd_stream_and_wait_ready(MovieState *movie) {
-    Control_CD(CdlSeekL, (void *)func_80061350(&movie->cd_position), 0);
+/* Moves the drive to the start of the movie and starts the stream. */
+void start_movie_cd_read(MovieState *movie) {
+    Control_CD(CdlSeekL, (void *)CdPosToInt(&movie->start), 0);
     drain_cd_command_queue();
-    do {
-
-    } while (func_80063424(0x1C0) == 0);
+    while (CdRead2(CdlModeStream | CdlModeSpeed | CdlModeRT) == 0) {
+    }
 }
 
-/*
- * Accepts any held button in SCENE_ATTRACT_MOVIE_1, SCENE_ATTRACT_MOVIE_2 and SCENE_BOOT_MOVIE; other scenes require a newly pressed button
- * in mask 0x9F0.
- */
+/* The movies outside the story end at any button that is held; the others at a newly pressed one of six. */
 static inline s32 movie_skip_requested(s32 buttons, s32 previous) {
     s32 requested = 0;
-    if (scene_mode_code == SCENE_ATTRACT_MOVIE_1 || scene_mode_code == SCENE_ATTRACT_MOVIE_2 || scene_mode_code == SCENE_BOOT_MOVIE) {
+    if (current_scene == SCENE_ATTRACT_MOVIE_1 || current_scene == SCENE_ATTRACT_MOVIE_2 || current_scene == SCENE_BOOT_MOVIE) {
         if (buttons) requested = 1;
-    } else if (~previous & buttons & 0x9F0) requested = 1;
+    } else if (~previous & buttons & (PAD_START | PAD_SELECT | PAD_SQUARE | PAD_CROSS | PAD_CIRCLE | PAD_TRIANGLE)) requested = 1;
     return requested;
 }
 
-/* Streams and displays movie frames, fading the audio when skipped or near the frame limit. */
-s32 play_movie_frames_with_skip_fade(s32 unused, s32 frame_limit, s32 stream, s32 mode) {
+/* Shows the frames of the stream. A button or the coming end starts a fade of the sound; the movie stops when the sound is
+ * gone or eight frames before last_frame. */
+s32 play_movie_stream(s32 unused, s32 last_frame, s32 start_sector, s32 full_height) {
     DISPENV display;
     DRAWENV draw;
     s32 fade_started = 0;
     s16 fade_step = 1;
     s32 frames = 0;
     s32 previous_buttons;
-    GpuContext **screen_slot = &g_game_work.draw_buffer;
+    GpuContext **draw_buffer = &g_game_work.draw_buffer;
 
-    movie_stop_frame = frame_limit - 8;
+    movie_stop_frame = last_frame - 8;
     movie_frame_number = 0;
     active_movie = movie_work_buffer;
-    func_8006124C(stream, movie_work_buffer);
-    if (mode) initialize_movie_frame_buffers(&active_movie->buffers, 0, 0, 0, 240);
-    else initialize_movie_frame_buffers(&active_movie->buffers, 0, 0, 0, 224);
-    initialize_movie_decoder_and_start_stream(active_movie, upload_movie_strip_and_advance_buffer);
-    if (decode_next_movie_frame(&active_movie->buffers)) {
+    CdIntToPos(start_sector, &active_movie->start);
+    if (full_height) init_movie_decoder(&active_movie->decoder, 0, 0, 0, 240);
+    else init_movie_decoder(&active_movie->decoder, 0, 0, 0, 224);
+    start_movie_stream(active_movie, upload_movie_slice);
+    if (decode_next_movie_frame(&active_movie->decoder)) {
         SetDispMask(1);
-        if (active_movie->height >= 225) {
-            func_80066424(&display, active_movie->buffers.screen[1].x, active_movie->buffers.screen[1].y, active_movie->buffers.screen[1].w, active_movie->buffers.screen[1].h);
-            func_8006636C(&draw, active_movie->buffers.screen[1].x, active_movie->buffers.screen[1].y, active_movie->buffers.screen[1].w, active_movie->buffers.screen[1].h);
+        if (active_movie->height >= MOVIE_TALL_PICTURE) {
+            SetDefDispEnv(&display, active_movie->decoder.rect[1].x, active_movie->decoder.rect[1].y, active_movie->decoder.rect[1].w, active_movie->decoder.rect[1].h);
+            SetDefDrawEnv(&draw, active_movie->decoder.rect[1].x, active_movie->decoder.rect[1].y, active_movie->decoder.rect[1].w, active_movie->decoder.rect[1].h);
         }
-        if (movie_rgb24_mode & 1) {
+        if (movie_rgb24_mode & MOVIE_RGB24) {
             display.isrgb24 = 1;
-            display.disp.w = (display.disp.w * 2) / 3;
+            display.disp.w = display.disp.w * 2 / 3;
         }
-        if (active_movie->height >= 225) {
-            func_800678E0(&display);
-            func_80067688(&draw);
+        if (active_movie->height >= MOVIE_TALL_PICTURE) {
+            PutDispEnv(&display);
+            PutDrawEnv(&draw);
         } else {
-            func_800678E0(&(*screen_slot)->disp);
-            func_80067688(*screen_slot);
+            PutDispEnv(&(*draw_buffer)->disp);
+            PutDrawEnv(&(*draw_buffer)->draw);
         }
         previous_buttons = 0;
         while (1) {
-            configure_decoder_command_flags(active_movie->buffers.mdec_input_buffers[active_movie->buffers.frame_buffer_index], (movie_rgb24_mode & 1) | 2);
-            request_decoder_output_dma((s32)active_movie->buffers.output, (active_movie->buffers.strip.w * active_movie->buffers.strip.h) / 2);
-            if (!decode_next_movie_frame(&active_movie->buffers)) break;
-            wait_for_movie_strip_completion(&active_movie->buffers, 0);
+            DecDCTin(active_movie->decoder.vlc_buffers[active_movie->decoder.vlc_index], (movie_rgb24_mode & MOVIE_RGB24) | MOVIE_SET_STP);
+            DecDCTout(active_movie->decoder.slice_pixels, active_movie->decoder.slice.w * active_movie->decoder.slice.h / 2);
+            if (!decode_next_movie_frame(&active_movie->decoder)) break;
+            wait_for_movie_frame(&active_movie->decoder, 0);
             VSync(2);
-            if (active_movie->height >= 225) {
-                s32 index = !active_movie->buffers.screen_index;
-                func_80066424(&display, active_movie->buffers.screen[index].x, active_movie->buffers.screen[index].y, active_movie->buffers.screen[index].w, active_movie->buffers.screen[index].h);
-                func_8006636C(&draw, active_movie->buffers.screen[index].x, active_movie->buffers.screen[index].y, active_movie->buffers.screen[index].w, active_movie->buffers.screen[index].h);
+            if (active_movie->height >= MOVIE_TALL_PICTURE) {
+                s32 index = !active_movie->decoder.rect_index;
+                SetDefDispEnv(&display, active_movie->decoder.rect[index].x, active_movie->decoder.rect[index].y, active_movie->decoder.rect[index].w, active_movie->decoder.rect[index].h);
+                SetDefDrawEnv(&draw, active_movie->decoder.rect[index].x, active_movie->decoder.rect[index].y, active_movie->decoder.rect[index].w, active_movie->decoder.rect[index].h);
             } else {
-                GpuContext *buffer = upper_draw_context;
-                if (active_movie->buffers.screen_index) buffer++;
-                *screen_slot = buffer;
+                *draw_buffer = active_movie->decoder.rect_index ? upper_draw_context + 1 : upper_draw_context;
             }
-            if (movie_rgb24_mode & 1) {
+            if (movie_rgb24_mode & MOVIE_RGB24) {
                 display.isrgb24 = 1;
-                display.disp.w = (display.disp.w * 2) / 3;
+                display.disp.w = display.disp.w * 2 / 3;
             }
-            if (active_movie->height >= 225) {
-                func_800678E0(&display);
-                func_80067688(&draw);
+            if (active_movie->height >= MOVIE_TALL_PICTURE) {
+                PutDispEnv(&display);
+                PutDrawEnv(&draw);
             } else {
-                func_800678E0(&(*screen_slot)->disp);
-                func_80067688(*screen_slot);
+                PutDispEnv(&(*draw_buffer)->disp);
+                PutDrawEnv(&(*draw_buffer)->draw);
             }
-            if (movie_frame_number >= frame_limit - 8 || frames >= frame_limit - 3) break;
+            if (movie_frame_number >= last_frame - 8 || frames >= last_frame - 3) break;
             ++frames;
-            if (active_movie->done == 1) break;
+            if (active_movie->last_frame_reached == 1) break;
             if (!fade_started) {
                 s32 old_buttons = previous_buttons;
-                s32 skip;
+                s32 skip = 0;
+
                 previous_buttons = read_combined_controller_buttons(1);
-                skip = 0;
                 skip = movie_skip_requested(previous_buttons, old_buttons);
                 if (skip) {
                     fade_started = 1;
                     fade_step = (movie_volume + 9) / 10;
-                } else if (movie_frame_number >= frame_limit - 20) {
-                    s32 brightness;
-                    s32 rounded;
-
+                } else if (movie_frame_number >= last_frame - 20) {
                     fade_started = 1;
-                    brightness = movie_volume;
-                    rounded = brightness + 7;
-                    if (rounded < 0) rounded = brightness + 14;
-                    fade_step = (u32)rounded >> 3;
+                    fade_step = (movie_volume + 7) / 8;
                 }
                 if (!fade_started) continue;
             }
@@ -384,8 +342,8 @@ s32 play_movie_frames_with_skip_fade(s32 unused, s32 frame_limit, s32 stream, s3
     /* 3 / 2 is 1 in integers, so the width does not change. The statement is kept because the original still
      * reads the width here. */
     display.disp.w *= 3 / 2;
-    if (active_movie->height >= 225) func_800678E0(&display);
-    else func_800678E0(&(*screen_slot)->disp);
-    func_80063538();
+    if (active_movie->height >= MOVIE_TALL_PICTURE) PutDispEnv(&display);
+    else PutDispEnv(&(*draw_buffer)->disp);
+    StUnSetRing();
     return 0;
 }

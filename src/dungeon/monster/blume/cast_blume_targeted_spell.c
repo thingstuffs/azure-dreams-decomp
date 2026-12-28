@@ -35,7 +35,7 @@
  * and status. */
 void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *action_sprite, ActorRecord *actor_body)
 {
-    u8 *item_slot;
+    ActorAbility *ability;
     s16 use_player;
     ActorRecord *target_actor;
     s16 effect_count;
@@ -44,48 +44,48 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
     use_player = 0;
     switch (body->action_phase) {
     case ACTOR_HELD_SPELL_CAST:
-        if (actor_body->flags1C & ACTOR_PLAYER_SIDE) {
-            switch (actor_body->action_flags & ACTOR_ACTION_CODE_MASK) {
+        if (actor_body->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            switch (actor_body->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
                 use_player = 1;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_3:
-                item_slot = &actor_body->abilities[2].id;
+                ability = &actor_body->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
                 use_player = 1;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_2:
-                item_slot = &actor_body->abilities[1].id;
+                ability = &actor_body->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
                 use_player = 1;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_1:
-                item_slot = &actor_body->abilities[0].id;
+                ability = &actor_body->creature.abilities[0];
                 break;
             default:
-                item_slot = 0;
+                ability = 0;
                 break;
             }
         } else {
-            switch (actor_body->action_flags & ACTOR_ACTION_CODE_MASK) {
+            switch (actor_body->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_ABILITY_3:
-                item_slot = &actor_body->abilities[2].id;
+                ability = &actor_body->creature.abilities[2];
                 break;
             case TURN_ACTION_ABILITY_2:
-                item_slot = &actor_body->abilities[1].id;
+                ability = &actor_body->creature.abilities[1];
                 break;
             case TURN_ACTION_ABILITY_1:
-                item_slot = &actor_body->abilities[0].id;
+                ability = &actor_body->creature.abilities[0];
                 break;
             default:
-                item_slot = 0;
+                ability = 0;
                 break;
             }
         }
 
-        if (*item_slot != 0) {
+        if (ability->id != 0) {
             SpriteFrameState *target_sprite;
             s32 target_player;
 
@@ -94,36 +94,36 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             target_player = use_player;
             if (target_player != 0) {
                 target_actor = primary_actor_record;
-                actor_body->target = target_actor;
+                actor_body->creature.target = target_actor;
                 target_sprite = NODE_HEADER(target_actor)->sprite;
-                actor_body->target_tile_x = target_sprite->tile_x;
-                actor_body->target_tile_y = target_sprite->tile_y;
+                actor_body->creature.target_tile_x = target_sprite->tile_x;
+                actor_body->creature.target_tile_y = target_sprite->tile_y;
             } else {
                 u8 item_id;
 
-                item_id = *item_slot;
-                if (spell_definitions[item_id].kind == SPELL_AIM_TARGET) {
-                    target_actor = actor_body->target;
+                item_id = ability->id;
+                if (spell_definitions[item_id].aim == SPELL_AIM_TARGET) {
+                    target_actor = actor_body->creature.target;
                     if (target_actor != 0) {
                         target_sprite = NODE_HEADER(target_actor)->sprite;
-                        actor_body->target_tile_x = target_sprite->tile_x;
-                        actor_body->target_tile_y = target_sprite->tile_y;
+                        actor_body->creature.target_tile_x = target_sprite->tile_x;
+                        actor_body->creature.target_tile_y = target_sprite->tile_y;
                     }
                 } else {
                     s32 dx;
                     s32 dy;
 
-                    actor_body->target = scan_actor_along_heading(
+                    actor_body->creature.target = scan_actor_along_heading(
                         actor_body, action_sprite->tile_x, action_sprite->tile_y,
-                        actor_body->facing, SPELL_CAST_SCAN_TILES);
-                    dx = abs(actor_body->target_tile_x);
-                    dy = abs(actor_body->target_tile_y);
-                    actor_body->target_tile_x = dx;
-                    actor_body->target_tile_y = dy;
+                        actor_body->creature.facing, SPELL_CAST_SCAN_TILES);
+                    dx = abs(actor_body->creature.target_tile_x);
+                    dy = abs(actor_body->creature.target_tile_y);
+                    actor_body->creature.target_tile_x = dx;
+                    actor_body->creature.target_tile_y = dy;
                 }
             }
 
-            if (create_actor_spell_effect(actor_body, item_slot, use_player, &body->action_state_flags) == 0) {
+            if (create_actor_spell_effect(actor_body, ability, use_player, &body->action_state_flags) == 0) {
                 return;
             }
             body->action_phase++;
@@ -135,10 +135,10 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         g_dungeon_status.active_actor = 0;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor_body);
-        actor_body->pending_turn_updates--;
+        actor_body->creature.pending_turn_updates--;
         body->action_callback.handler = dispatch_monster_actions_with_special;
-        actor_body->target_tile_x = actor_body->target_tile_y = 0;
-        actor_body->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor_body->creature.target_tile_x = actor_body->creature.target_tile_y = 0;
+        actor_body->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case ACTOR_HELD_SPELL_WAIT_CD:
@@ -170,7 +170,7 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
                 effect_data->ticks_left = 0x13;
                 effect_data->unk_00 = 0;
                 effect_node->update_callback = update_fading_motion_effect;
-                register_node(effect_node, render_actor_part_chain);
+                register_node(effect_node, render_visible_sprite_chain);
 
                 sprite = effect_node->sprite;
                 sprite->tpage_abr = dim_channel;
@@ -248,7 +248,7 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             u8 *facing_frames;
 
             facing_frames = blume_direction_frames;
-            SELECT_VIEW_FRAMES(action_sprite, facing_frames, actor_body->facing);
+            SELECT_VIEW_FRAMES(action_sprite, facing_frames, actor_body->creature.facing);
             action_sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         if (g_dungeon_status.active_actor != 0) {
@@ -257,9 +257,9 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->action_callback.handler = dispatch_monster_actions_with_special;
         advance_status_timers(actor_body);
-        actor_body->target_tile_x = actor_body->target_tile_y = 0;
-        actor_body->pending_turn_updates--;
-        actor_body->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor_body->creature.target_tile_x = actor_body->creature.target_tile_y = 0;
+        actor_body->creature.pending_turn_updates--;
+        actor_body->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 
         return;

@@ -4,8 +4,9 @@
 #include "town/player/state.h"
 #include "town/data.h"
 
-/* Initializes the state tables with an extra entry for mode 10. */
-void initialize_mode_state_tables(void) {
+/* Sets the player's movement bounds and blocking rectangles, adding one more rectangle when the Circuit stands on its
+ * lot. */
+void init_default_town_motion_bounds(void) {
 
     player_motion_bounds[0] = 0x025FFFFF;
     player_motion_bounds[2] = 0x01000000;

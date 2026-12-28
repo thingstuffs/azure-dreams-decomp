@@ -11,7 +11,7 @@
  * Copy the first word without assuming alignment, then point the log
  * at the original byte stream for subsequent reads.
  */
-void initialize_ghosh_boss_script(void)
+void start_selfi_scene_and_unlink_familiars(void)
 {
     GameState *state_page;
     s32 entry_index;
@@ -31,17 +31,17 @@ void initialize_ghosh_boss_script(void)
     dungeon_floor_flags |= FLOOR_PLAYER_SURVIVES;
     state_page->log.head.cursor = 0;
     state_page->log.head.repeat = 0;
-    state_page->log.head.length = 0;
+    state_page->log.head.write_index = 0;
     state_page->log.data = ghosh_boss_script_log_data;
     state_page->log.head.flags = (state_page->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
 
     for (entry_index = 0; entry_index < 2; entry_index++) {
-        ActorRecord *entry = dungeon_actor_ring_anchor->tail.player.familiars[entry_index];
+        ActorRecord *entry = dungeon_player_actor->tail.player.familiars[entry_index];
 
         if (entry != 0) {
             clear_actor_pending_update_markers(entry);
-            unlink_entity_node(dungeon_actor_ring_anchor->tail.player.familiars[entry_index]);
-            entry_header = NODE_HEADER(dungeon_actor_ring_anchor->tail.player.familiars[entry_index]);
+            unlink_entity_node(dungeon_player_actor->tail.player.familiars[entry_index]);
+            entry_header = NODE_HEADER(dungeon_player_actor->tail.player.familiars[entry_index]);
             *(u32 *)&entry_header->update_callback |= NODE_CALLBACK_RUNS;
         }
     }

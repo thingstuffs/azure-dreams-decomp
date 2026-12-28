@@ -19,19 +19,20 @@
 #include "shared/dungeon_floor.h"
 #include "shared/audio_commands.h"
 
-/* Applies the item's status effect to the target and consumes the handled item. */
+/* Uses a slowing item: the player's use is deferred (returns 0). A monster that eats it may be slowed; one that
+ * refuses it drops it. */
 s32 use_item_to_apply_slow(ActorRecord *target, DungeonItemEntry *item, s16 use_kind)
 {
-    if (target == dungeon_actor_ring_anchor) {
+    if (target == dungeon_player_actor) {
         ((PlayerRecord *)target)->pending_item_action = item;
-        begin_deferred_item_action(target, &view_reference_entity, &reference_tile_object, target);
+        begin_player_eating(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
 
     if ((u32)target < KSEG1_BASE) {
-        display_item_status_message(target, item, use_kind);
+        show_item_feeding_or_hit_message(target, item, use_kind);
         if (feed_actor_restore_mp(
-                target, (entity_action_selectors[target->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+                target, (species_feed_gains[target->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(target, item);
             return 1;
         }
@@ -45,8 +46,8 @@ s32 use_item_to_apply_slow(ActorRecord *target, DungeonItemEntry *item, s16 use_
      */
     if ((set_or_clear_actor_status_slot(target, STATUS_SPEED, -10) << 16) != 0) {
         play_sound_if_enabled(AUDIO_HARM);
-        if (target->flags14 & ACTOR_PARTY_MEMBER) {
-            adjust_source_value_and_finalize(target, slow_applied_message);
+        if (target->creature.property_flags & ACTOR_PARTY_MEMBER) {
+            display_message_after_actor_name(target, slow_applied_message);
         }
     }
 

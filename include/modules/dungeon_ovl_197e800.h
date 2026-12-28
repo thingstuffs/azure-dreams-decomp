@@ -28,6 +28,7 @@ struct SpriteFrameState;
 #include "engine/graphics/lit_mesh.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/item/position.h"
+#include "sdk/libgte.h"
 /* Body of one of the nine flashes that fly to the actor: the target point, the smoothed position and one
  * countdown per phase. The flash with trail index 0 creates the tile grid. */
 typedef struct FlashTransitionBody {
@@ -83,7 +84,7 @@ void update_brightening_fading_effect(struct BrighteningFadeBody *effect, Object
 void *create_brightening_fading_effect(ObjectPosition *origin, ActorRecord *source_body);
 void update_shaking_tile_mesh(SettlingTileMeshBody *body, ObjectPosition *motion);
 void *create_settling_tile_object(s16 world_x, s16 world_y, s16 world_z, s16 coord_60);
-void animate_tile_heights_and_transition(TileGridBody *body, ObjectPosition *origin);
+void animate_tile_heights_and_attack_actors(TileGridBody *body, ObjectPosition *origin);
 void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosition *origin, struct SpriteFrameState *sprite, s16 tile_x, s16 tile_y);
 s32 draw_seven_by_seven_tile_grid(TileGridBody *body, ObjectPosition *position, struct SpriteFrameState *sprite);
 void create_animated_tile_grid(s16 x, s16 y, s16 z);
@@ -91,16 +92,16 @@ struct BallisticTileFragmentBody;
 void advance_ballistic_fading_effect(struct BallisticTileFragmentBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void draw_depth_biased_textured_quad(s32 unused, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 void spawn_ballistic_tile_fragment_particle(s16 x, s16 y, s16 z, s16 tile_col, s16 tile_row);
-void flag_nearby_seven_by_seven_tiles(s32 input_x, s32 center_y);
+void save_tile_surfaces_and_hold_actors(s32 input_x, s32 center_y);
 void restore_saved_map_tile_region(void);
-void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height);
+struct LitMeshFace *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height);
 void draw_buffered_textured_quad_pair(struct RECT *cell_rect, LitMeshFace *face);
 void build_shaded_textured_quad(s32 y_offset, struct RECT *cell_rect, LitMeshFace *source_face, u32 *ordering_table);
 void update_rotating_fading_tile_quad(TerrainTileQuadBody *quad, ObjectPosition *motion, SpriteFrameState *sprite);
 s32 project_and_queue_semitransparent_quad(TerrainTileQuadBody *quad, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void create_terrain_tile_quad(s16 tile_x, s16 tile_y, ObjectPosition *origin);
-void interpolate_target_and_finish_transition(FlashTransitionBody *body, ObjectPosition *position, SpriteFrameState *sprite);
-void *allocate_nine_position_objects(ObjectPosition *position);
+void update_flash_trail_and_start_tile_grid(FlashTransitionBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+void *create_flash_trail_sprites(ObjectPosition *position);
 extern s16 terrain_effect_update_count;
 extern void *bright_effect_source_actor;
 extern void *bright_effect_attacker_actor;
@@ -108,25 +109,14 @@ extern struct DungeonParameters brightening_effect_ellipse_data;
 extern s16 terrain_effect_height_grid[8][8];
 extern LitMeshFace *terrain_effect_cell_surfaces[7][8];
 extern s32 brightening_effect_fade_tick;
-extern s16 brightening_effect_update_count;
-extern u8 bright_effect_config_byte;
+extern s16 brightening_effect_quad_refs;
+extern u8 bright_effect_power_bonus;
 extern s32 bright_effect_sprite_source;
 extern u16 bright_effect_height_samples[];
 extern u8 bright_effect_center_column[9];
 extern u8 bright_effect_center_row[9];
 struct ObjectPosition;
-struct MATRIX *CompMatrix(void *, void *, void *);
-void PushMatrix();
 #include "sdk/libgte_matrix.h"
-void ReadRotMatrix(struct MATRIX *);
-struct MATRIX *ScaleMatrix(void *, void *);
-void SetRotMatrix(void *);
-void SetTransMatrix(void *);
-s32 RotAverage4(struct SVECTOR *, struct SVECTOR *, struct SVECTOR *, struct SVECTOR *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *);
-s32 RotTransPers4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
-void RotMatrix(void *, void *);
-s32 rcos(s32);
 #include "dungeon/level/tile_flags.h"
-s32 func_80069EF8(void);
 #include "sdk/libgpu.h"
 #endif

@@ -5,7 +5,7 @@
 
 
 /* Gives a thrown item's body the player's luck and the attack value of the item's kind. */
-void copy_item_category_damage(ActorRecord *actor, DungeonItemEntry *item) {
-    actor->luck = primary_actor_record->luck;
-    actor->current_attack = item_kind_damage_values[item->kind];
+void set_thrown_item_attack_and_luck(ActorRecord *actor, DungeonItemEntry *item) {
+    actor->creature.luck = primary_actor_record->creature.luck;
+    actor->creature.current_attack = item_kind_damage_values[item->kind];
 }

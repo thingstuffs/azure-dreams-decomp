@@ -14,10 +14,10 @@
  * Selects the supplied direction frame table and its eight-way entry from the actor facing
  * relative to the camera.
  */
-static __inline__ void dispatch_table(SpriteFrameState *sprite, ActorRecord *actor, u8 *direction_table) {
+static __inline__ void select_view_direction_frame(SpriteFrameState *sprite, ActorRecord *actor, u8 *direction_table) {
     u32 direction_entry;
     sprite->frameTable = direction_table;
-    direction_entry = VIEW_DIRECTION(actor->facing);
+    direction_entry = VIEW_DIRECTION(actor->creature.facing);
     select_sprite_entry(sprite, direction_table[direction_entry], 0);
 }
 
@@ -25,28 +25,28 @@ static __inline__ void dispatch_table(SpriteFrameState *sprite, ActorRecord *act
  * Starts the directional action for Beldo's current form, selects its sprite table, and advances
  * status and turn counts.
  */
-void start_actor_directional_action(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_large_beldo_ribbon_knockback(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 table_kind;
 
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     table_kind = body->tail.scratch.beldo_large.pose;
     body->action_id = BELDO_LARGE_STATE_RIBBON_KNOCK_BACK;
     body->action_callback.handler = 0;
     body->action_phase = 0;
     switch (table_kind) {
     case BELDO_FORM_FIRST:
-        dispatch_table(sprite, actor, beldo_large_frame_set_6 + 0);
+        select_view_direction_frame(sprite, actor, beldo_initial_form_spell_direction_frames + 0);
         break;
     case BELDO_FORM_UNUSED:
-        dispatch_table(sprite, actor, beldo_large_frame_set_6 + 8);
+        select_view_direction_frame(sprite, actor, beldo_initial_form_spell_direction_frames + 8);
         break;
     case BELDO_FORM_SECOND:
-        dispatch_table(sprite, actor, beldo_large_frame_set_6 + 16);
+        select_view_direction_frame(sprite, actor, beldo_initial_form_spell_direction_frames + 16);
         break;
     case BELDO_FORM_THIRD:
-        dispatch_table(sprite, actor, beldo_large_frame_set_6 + 24);
+        select_view_direction_frame(sprite, actor, beldo_initial_form_spell_direction_frames + 24);
         break;
     }
     advance_status_timers(actor);
-    actor->pending_turn_updates--;
+    actor->creature.pending_turn_updates--;
 }

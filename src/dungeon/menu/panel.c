@@ -47,8 +47,8 @@ void *create_actor_status_panel(ActorRecord *actor)
     ObjectPosition *actor_position;
     SpriteFrameState *sprite;
     ActorStatusPanel *panel;
-    TextCommandSlot *record;
-    TextCommandSlot *quad;
+    CommandSlot *record;
+    CommandSlot *quad;
     DrawModeCommand *draw_mode;
     s32 count;
     SpriteColor *tint;
@@ -66,8 +66,8 @@ void *create_actor_status_panel(ActorRecord *actor)
         actor_position = NODE_HEADER(actor)->position;
         position->x.w.i = actor_position->x.w.i;
         position->y.w.i = actor_position->y.w.i;
-        position->z.w.i = actor_position->z.w.i - (entity_height_offsets[actor->species] + 0x50);
-        node->header.update_callback = update_attached_effect_position;
+        position->z.w.i = actor_position->z.w.i - (entity_height_offsets[actor->creature.species] + 0x50);
+        node->header.update_callback = update_familiar_status_panel;
         register_node(&node->header, transform_linked_quad_batches);
         panel = &node->body;
         panel->actor = actor;
@@ -80,23 +80,23 @@ void *create_actor_status_panel(ActorRecord *actor)
         if (record != NULL) {
             text[0] = text[2] = 9;
             text[1] = text[3] = 0x38;
-            format_int_space_padded(actor->hp, 3, &text[4]);
+            format_int_space_padded(actor->creature.hp, 3, &text[4]);
             node->body.commands[1] = build_positioned_text_glyphs(&record->part, text, 0);
             offset_record_coordinates(&record->part, 8, (s16)-record->part.offset_y);
             set_record_flags_and_negate_x(&record->part, 8);
             record += 3;
             node->body.tints[1].word = COLOR_NEUTRAL;
-            format_int_space_padded(actor->mp, 3, &text[4]);
+            format_int_space_padded(actor->creature.mp, 3, &text[4]);
             node->body.commands[2] = build_positioned_text_glyphs(&record->part, text, 0);
             offset_record_coordinates(&record->part, 8, (s16)(-record->part.offset_y + 8));
             set_record_flags_and_negate_x(&record->part, 8);
             record += 3;
             node->body.tints[2].word = COLOR_NEUTRAL;
             tint = &panel->tints[3];
-            if (actor->action_flags & ACTOR_ACTION_PENDING) {
-                node->body.commands[3] = decode_fullwidth_text(&record->part, dungeon_menu_text_entries[actor->action_flags & ACTOR_ACTION_CODE_MASK] + 1, 0);
+            if (actor->creature.action_flags & ACTOR_ACTION_PENDING) {
+                node->body.commands[3] = decode_fullwidth_text(&record->part, dungeon_menu_text_entries[actor->creature.action_flags & ACTOR_ACTION_CODE_MASK] + 1, 0);
                 count = 4;
-                width = strlen(dungeon_menu_text_entries[actor->action_flags & ACTOR_ACTION_CODE_MASK] + 1);
+                width = strlen(dungeon_menu_text_entries[actor->creature.action_flags & ACTOR_ACTION_CODE_MASK] + 1);
             } else {
                 node->body.commands[3] = decode_fullwidth_text(&record->part, dungeon_menu_text_entries[4] + 1, 0);
                 count = 4;
@@ -110,40 +110,37 @@ void *create_actor_status_panel(ActorRecord *actor)
             panel->commands[count++] = record;
 
             quad = record;
-            quad->box.code = GPU_POLY_G4;
-            quad->box.x = -2;
-            quad->box.y = -2;
-            quad->box.pad_08[0] = quad->box.pad_08[1] = 0;
-            quad->box.width = quad->box.height = 0x24;
-            quad->box.flags = 0xC0;
+            quad->color.code = GPU_POLY_G4;
+            quad->color.x = -2;
+            quad->color.y = -2;
+            quad->color.pad_08[0] = quad->color.pad_08[1] = 0;
+            quad->color.width = quad->color.height = 0x24;
+            quad->color.flags = DISPLAY_LAST | 0x40; /* 0x40 counts only in an ellipse */
             panel->box_colors[0] = 0x202020;
             panel->box_colors[1] = 0x402020;
             panel->box_colors[2] = 0x204020;
             panel->box_colors[3] = 0x202040;
-            quad->box.color = panel->box_colors[0];
-            quad[1].corner_colors.vertex1_color = panel->box_colors[1];
-            quad[1].corner_colors.vertex2_color = panel->box_colors[2];
-            quad[1].corner_colors.vertex3_color = panel->box_colors[3];
-            quad->box.code |= GPU_CODE_SEMI_TRANS;
+            quad->color.color = panel->box_colors[0];
+            quad[1].colors.vertex1_color = panel->box_colors[1];
+            quad[1].colors.vertex2_color = panel->box_colors[2];
+            quad[1].colors.vertex3_color = panel->box_colors[3];
+            quad->color.code |= GPU_CODE_SEMI_TRANS;
             record += 2;
-            draw_mode = &record->draw_mode;
-            panel->commands[count] = draw_mode;
+            draw_mode = &record->mode;
+            panel->commands[count] = record;
             draw_mode->opcode = DISPLAY_DRAW_MODE;
             draw_mode->tpage = 0x40;
             draw_mode->dither = 0;
-            draw_mode->flags = 0xC0;
+            draw_mode->flags = DISPLAY_LAST | 0x40; /* 0x40 counts only in an ellipse */
         }
     }
     return node;
 }
 
-/*
- * Allocates an unflagged object node and returns its data address at offset 0x20, or zero if
- * allocation fails.
- */
-TextCommandSlot *allocate_text_record_buffer(void) {
+/* Allocates an object node without sprite or animation and returns its body as a text command buffer, or NULL. */
+CommandSlot *allocate_text_record_buffer(void) {
     ObjectNodeHeader *node = allocate_flagged_object_node(0);
-    TextCommandSlot *records = NULL;
+    CommandSlot *records = NULL;
 
     if (node != NULL) {
         records = NODE_BODY(node);
@@ -184,7 +181,7 @@ void set_record_flags_and_negate_x(SpritePartTexture *record, s32 flags) {
  * Writes the palette (clut) of each sprite part record, including the last one, whose flags are
  * negative as a signed byte.
  */
-void set_record_list_value(SpritePartTexture *record, s16 clut) {
+void set_record_list_clut(SpritePartTexture *record, s16 clut) {
     while (1) {
         record->clut = clut;
         if (record->flags < 0) {
@@ -217,16 +214,16 @@ void or_flags_into_record_list(SpritePartTexture *record, s32 flags) {
 }
 
 /* Copies the records through the end marker and returns the next free slot. */
-void *copy_record_list(void *dest, const SpritePartTexture *src) {
-    s32 *output = dest;
+CommandSlot *copy_record_list(CommandSlot *dest, const SpritePartTexture *src) {
+    CommandSlot *output = dest;
 
     do {
         /* BYTES: The records are copied as words; a record assignment uses unaligned loads and stores. */
-        const s32 *input = (const s32 *)src;
-        output[0] = input[0];
-        output[1] = input[1];
-        output[2] = input[2];
-        output += 3;
+        const u32 *input = (const u32 *)src;
+        output->words[0] = input[0];
+        output->words[1] = input[1];
+        output->words[2] = input[2];
+        output++;
         if (src->flags < 0) {
             return output;
         }
@@ -244,7 +241,7 @@ SpritePartTexture *find_record_list_end(SpritePartTexture *record) {
 
 /* Returns whether the player record's selected_familiar is zero. */
 s32 check_global_record_field_zero(void) {
-    return ((PlayerRecord *)dungeon_actor_ring_anchor)->selected_familiar == 0;
+    return ((PlayerRecord *)dungeon_player_actor)->selected_familiar == 0;
 }
 
 /* Returns whether held_item_kind_alias is zero. */
@@ -252,9 +249,9 @@ s32 is_no_item_held(void) {
     return held_item_kind_alias == 0;
 }
 
-/* Return whether the player record's action_id differs from 0x29. */
+/* Return 0 while the player's action is PLAYER_STATE_ITEM_TARGET, else 1. */
 s32 check_current_record_value_not_29(void) {
-    return dungeon_actor_ring_anchor->action_id != PLAYER_STATE_ITEM_TARGET;
+    return dungeon_player_actor->action_id != PLAYER_STATE_ITEM_TARGET;
 }
 
 enum HudFadeState {
@@ -265,11 +262,11 @@ enum HudFadeState {
 
 
 /* Updates effect scale and brightness, then releases its objects when fading out ends. */
-void update_fading_effect_scale(FloatingNumberWidget *widget, ObjectPosition *unused_position, SpriteFrameState *sprite_arg)
+void update_floating_number_widget_fade(FloatingNumberWidget *widget, ObjectPosition *unused_position, SpriteFrameState *sprite_arg)
 {
     /* BYTES: As a plain pointer the sprite gets its register saved later in the entry code. */
     struct { SpriteFrameState *sprite; } view = {sprite_arg};
-    void *record;
+    CommandSlot *record;
     s32 i;
     u8 shade;
 
@@ -307,7 +304,7 @@ void update_fading_effect_scale(FloatingNumberWidget *widget, ObjectPosition *un
             for (i = 0;; i++) {
                 record = widget->slots[i];
                 if ((s32)record > 0) {
-                    noop_release_notification(record);
+                    noop_release_notification(&record->part);
                 } else if (record == NULL) {
                     break;
                 }
@@ -324,7 +321,7 @@ void update_fading_effect_scale(FloatingNumberWidget *widget, ObjectPosition *un
 }
 
 /* Build the floating label widget with an optional icon, label text, its shadow, and a shaded box. */
-void build_floating_number_widget(s16 icon, s32 x, s32 y, s32 style, s16 compact, u16 delay) {
+void build_hud_button_label_widget(s16 icon, s32 x, s32 y, s32 style, s16 compact, u16 delay) {
     s16 width;
     s32 icons;
     s32 text_x;
@@ -343,8 +340,8 @@ void build_floating_number_widget(s16 icon, s32 x, s32 y, s32 style, s16 compact
     FloatingNumberWidget *widget;
     char **label;
     char **labels;
-    TextCommandSlot *record;
-    TextCommandSlot *text;
+    CommandSlot *record;
+    CommandSlot *text;
     u32 box_color;
 
     /* BYTES: The fields are addressed from the node, not from the body; through a body pointer the addresses move. */
@@ -357,14 +354,14 @@ void build_floating_number_widget(s16 icon, s32 x, s32 y, s32 style, s16 compact
             sprite->flags |= SPRITE_FLIP_X;
         }
         position->x.w.i = x;
-        widget->field0A = x;
+        widget->x = x;
         position->y.w.i = y;
-        widget->field0C = y;
+        widget->y = y;
         position->z.w.i = 0;
         widget->projection_mode = 1;
         sprite->scale_x = ONE;
         sprite->color.word = 0;
-        node->header.update_callback = update_fading_effect_scale;
+        node->header.update_callback = update_floating_number_widget_fade;
         tints = widget->tints;
         register_node(&node->header, transform_linked_quad_batches);
         label_index = style & 0xFF;
@@ -380,7 +377,7 @@ void build_floating_number_widget(s16 icon, s32 x, s32 y, s32 style, s16 compact
                 tint = &node->body.tints[1];
                 /* BYTES: The start of the icon records and the box width share this integer; a record pointer here moves the box width to another register. */
                 value = (s32)record;
-                node->body.slots[0] = (void *)value;
+                node->body.slots[0] = (CommandSlot *)value;
                 icons = count;
                 record = hud_icon_record_lists[icon];
                 record = copy_record_list(node->body.slots[0], &record->part);
@@ -414,7 +411,7 @@ void build_floating_number_widget(s16 icon, s32 x, s32 y, s32 style, s16 compact
             *tint = 0x80808;
             widget->slots[count++] = record;
             base_left = -0xA;
-            record->box.code = GPU_POLY_G4;
+            record->color.code = GPU_POLY_G4;
             if (icons == 0) {
                 base_left = -2;
             }
@@ -424,9 +421,9 @@ void build_floating_number_widget(s16 icon, s32 x, s32 y, s32 style, s16 compact
             }
             width = icons * 24;
             value = style + width;
-            record->box.x = left;
-            record->part.offset_y = -0xE;
-            record->box.pad_08[0] = record->box.pad_08[1] = 0;
+            record->color.x = left;
+            record->color.y = -0xE;
+            record->color.pad_08[0] = record->color.pad_08[1] = 0;
             if (icons == 0) {
                 value += 4;
             }
@@ -438,27 +435,27 @@ void build_floating_number_widget(s16 icon, s32 x, s32 y, s32 style, s16 compact
             } else {
                 box_color = 0x80000;
             }
-            record->box.width = box_width;
+            record->color.width = box_width;
             box_width = 0x10;
-            value = 0xC0;
-            record->box.height = box_width;
-            record->box.flags = value;
+            value = DISPLAY_LAST | 0x40; /* 0x40 counts only in an ellipse */
+            record->color.height = box_width;
+            record->color.flags = value;
             widget->box_color0 = 0;
             widget->box_color1 = 0;
             box_color |= 0x4008;
             widget->box_color2 = box_color;
             widget->box_color3 = box_color;
-            record->box.color = widget->box_color0;
-            record[1].corner_colors.vertex1_color = widget->box_color1;
-            record[1].corner_colors.vertex2_color = widget->box_color2;
-            record[1].corner_colors.vertex3_color = widget->box_color3;
-            record->box.code |= GPU_CODE_SEMI_TRANS;
+            record->color.color = widget->box_color0;
+            record[1].colors.vertex1_color = widget->box_color1;
+            record[1].colors.vertex2_color = widget->box_color2;
+            record[1].colors.vertex3_color = widget->box_color3;
+            record->color.code |= GPU_CODE_SEMI_TRANS;
             record += 2;
             widget->slots[count] = record;
-            record->draw_mode.opcode = DISPLAY_DRAW_MODE;
-            record->draw_mode.tpage = 0x20;
-            record->draw_mode.dither = 0;
-            record->draw_mode.flags = value;
+            record->mode.opcode = DISPLAY_DRAW_MODE;
+            record->mode.tpage = 0x20;
+            record->mode.dither = 0;
+            record->mode.flags = value;
         }
         widget->fade_steps = 4;
         widget->fade_in_delay = delay;
@@ -466,13 +463,13 @@ void build_floating_number_widget(s16 icon, s32 x, s32 y, s32 style, s16 compact
 }
 
 /* Build the floating item widget for the owner item: allocate it and lay out its icon, name text, shadow and box. */
-void build_owned_floating_number_widget(struct DungeonItemEntry *item, s32 x, s32 y, s32 style, s16 compact, u16 delay) {
+void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y, s32 style, s16 compact, u16 delay) {
     FloatingNumberWidgetNode *node;
     ObjectPosition *position;
     SpriteFrameState *sprite;
     FloatingNumberWidget *widget;
-    TextCommandSlot *record;
-    SpritePartTexture *shadow;
+    CommandSlot *record;
+    CommandSlot *shadow;
     char *name;
     u32 *tint;
     s32 count;
@@ -490,16 +487,16 @@ void build_owned_floating_number_widget(struct DungeonItemEntry *item, s32 x, s3
         widget->projection_mode = 1;
         sprite->scale_x = ONE;
         sprite->color.word = 0;
-        node->header.update_callback = update_fading_effect_scale;
+        node->header.update_callback = update_floating_number_widget_fade;
         register_node(&node->header, transform_linked_quad_batches);
         widget->dismiss_predicate_id = (s16)style >> 8;
-        widget->field0A = x;
-        widget->field0C = y;
+        widget->x = x;
+        widget->y = y;
         widget->command_list = widget->slots;
         widget->tint_list = widget->tints;
         if (has_enough_available_nodes(3) != 0) {
-            TextCommandSlot *icon;
-            void *source;
+            CommandSlot *icon;
+            const SpritePartTexture *source;
 
             icon = allocate_text_record_buffer();
             tint = &widget->tints[1];
@@ -515,7 +512,7 @@ void build_owned_floating_number_widget(struct DungeonItemEntry *item, s32 x, s3
             name = get_unused_text_buffer();
             *append_item_name_with_value(item, name) = 0;
             shadow = decode_fullwidth_text(&record->part, name, 0);
-            node->body.slots[1] = (void *)((unsigned long)shadow & ~0x80000000UL);
+            node->body.slots[1] = (CommandSlot *)((unsigned long)shadow & ~WIDGET_SLOT_NOT_RELEASED);
             width = strlen(name) * 4;
             if ((compact << 0x10) != 0) {
                 offset = (s16)(0x89 - width);
@@ -531,36 +528,36 @@ void build_owned_floating_number_widget(struct DungeonItemEntry *item, s32 x, s3
             strlen(name);
             record = allocate_text_record_buffer();
             widget->text_buffers[1] = record;
-            widget->slots[count++] = (void *)((unsigned long)record & ~0x80000000UL);
-            copy_record_list(record, shadow);
-            offset_record_coordinates(shadow, 1, 1);
+            widget->slots[count++] = (CommandSlot *)((unsigned long)record & ~WIDGET_SLOT_NOT_RELEASED);
+            copy_record_list(record, &shadow->part);
+            offset_record_coordinates(&shadow->part, 1, 1);
 
             record = allocate_text_record_buffer();
             widget->text_buffers[2] = record;
             *tint = 0x80808;
             widget->slots[count++] = record;
-            record->box.code = GPU_POLY_G4;
-            record->box.x = -0xA;
-            record->part.offset_y = -0x10;
-            record->box.width = width + 0x18;
-            record->box.pad_08[0] = record->box.pad_08[1] = 0;
-            record->box.height = 0x14;
-            record->box.flags = 0xC0;
+            record->color.code = GPU_POLY_G4;
+            record->color.x = -0xA;
+            record->color.y = -0x10;
+            record->color.width = width + 0x18;
+            record->color.pad_08[0] = record->color.pad_08[1] = 0;
+            record->color.height = 0x14;
+            record->color.flags = DISPLAY_LAST | 0x40; /* 0x40 counts only in an ellipse */
             widget->box_color0 = 0;
             widget->box_color1 = 0;
             widget->box_color2 = 0x84008;
             widget->box_color3 = 0x84008;
-            record->box.color = widget->box_color0;
-            record[1].corner_colors.vertex1_color = widget->box_color1;
-            record[1].corner_colors.vertex2_color = widget->box_color2;
-            record[1].corner_colors.vertex3_color = widget->box_color3;
-            record->box.code |= GPU_CODE_SEMI_TRANS;
+            record->color.color = widget->box_color0;
+            record[1].colors.vertex1_color = widget->box_color1;
+            record[1].colors.vertex2_color = widget->box_color2;
+            record[1].colors.vertex3_color = widget->box_color3;
+            record->color.code |= GPU_CODE_SEMI_TRANS;
             record += 2;
             widget->slots[count] = record;
-            record->draw_mode.opcode = DISPLAY_DRAW_MODE;
-            record->draw_mode.tpage = 0x20;
-            record->draw_mode.dither = 0;
-            record->draw_mode.flags = 0xC0;
+            record->mode.opcode = DISPLAY_DRAW_MODE;
+            record->mode.tpage = 0x20;
+            record->mode.dither = 0;
+            record->mode.flags = DISPLAY_LAST | 0x40; /* 0x40 counts only in an ellipse */
         }
         widget->fade_steps = 4;
         widget->fade_in_delay = delay;
@@ -592,13 +589,13 @@ void create_palette_cycle_object(void) {
 
 enum PanelMotionState {
     PANEL_MOTION_INIT = 0,
-    PANEL_MOTION_ACCELERATE = 1,
-    PANEL_MOTION_REVERSE = 2,
-    PANEL_MOTION_WAIT = 3,
+    PANEL_MOTION_SLOW_DOWN = 1,
+    PANEL_MOTION_SPEED_UP = 2,
+    PANEL_MOTION_COAST = 3,
 };
 
 /* Advances timed motion phases, updates the output offset, and sets the global update flag. */
-void advance_timed_panel_motion(TimedPanelMotionBody *animation, ObjectPosition *motion)
+void animate_floor_exit_platform(TimedPanelMotionBody *animation, ObjectPosition *motion)
 {
     ActorRecord *update_state;
 
@@ -607,7 +604,7 @@ void advance_timed_panel_motion(TimedPanelMotionBody *animation, ObjectPosition 
         animation->ticks_left = 0x10;
         animation->phase++;
     /* fallthrough */
-    case PANEL_MOTION_ACCELERATE:
+    case PANEL_MOTION_SLOW_DOWN:
         motion->velocity_z.v -= WORLD_UNITS(1) / 4;
         animation->ticks_left--;
         if (animation->ticks_left < 0) {
@@ -615,7 +612,7 @@ void advance_timed_panel_motion(TimedPanelMotionBody *animation, ObjectPosition 
             animation->phase++;
         }
         break;
-    case PANEL_MOTION_REVERSE:
+    case PANEL_MOTION_SPEED_UP:
         motion->velocity_z.v += 0x6000;
         animation->ticks_left--;
         if (animation->ticks_left < 0) {
@@ -623,7 +620,7 @@ void advance_timed_panel_motion(TimedPanelMotionBody *animation, ObjectPosition 
             animation->phase++;
         }
     /* fallthrough */
-    case PANEL_MOTION_WAIT:
+    case PANEL_MOTION_COAST:
         animation->ticks_left--;
         if (animation->ticks_left < 0) {
             motion->velocity_z.v = 0;
@@ -634,12 +631,12 @@ void advance_timed_panel_motion(TimedPanelMotionBody *animation, ObjectPosition 
     }
     update_state = primary_actor_record;
     motion->z.v -= motion->velocity_z.v;
-    update_state->flags1C |= ACTOR_REFRESH_GROUND;
+    update_state->creature.state_flags |= ACTOR_REFRESH_GROUND;
     *animation->tile_height = 0x20 - motion->z.w.i;
 }
 
 /* Creates an object at the given map position and updates its tile record. */
-void create_map_position_object(s32 world_x, s32 world_y) {
+void create_floor_exit_platform(s32 world_x, s32 world_y) {
     DungeonGenerationCell *cell = g_game_work.map.cells;
     ObjectNodeHeader *node;
     TimedPanelMotionBody *body;
@@ -648,7 +645,7 @@ void create_map_position_object(s32 world_x, s32 world_y) {
 
     node = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (node != NULL) {
-        node->update_callback = advance_timed_panel_motion;
+        node->update_callback = animate_floor_exit_platform;
         register_node(node, draw_linked_lit_meshes);
         mesh = (LitMeshSprite *)node->sprite;
         mesh->scale[0] = mesh->scale[1] = mesh->scale[2] = ONE;
@@ -660,18 +657,19 @@ void create_map_position_object(s32 world_x, s32 world_y) {
         position->y.w.i = world_y;
         cell += ((world_x << 0xA) >> 0x10) + (((world_y << 0xA) >> 0x10) << g_game_work.map.shiftX);
         body = NODE_BODY(node);
-        body->tile_height = &cell->value;
+        body->tile_height = &cell->height;
         cell->kind = CELL_KIND_BLOCK;
         position->z.w.i = -*body->tile_height;
-        cell->value += FLOOR_STEP_HEIGHT;
+        cell->height += FLOOR_STEP_HEIGHT;
         cell->flags |= TILE_SHOWS_NEIGHBOR_SIDES;
         play_sound_if_enabled(0x603);
-        body->heading = primary_actor_record->facing;
+        body->heading = primary_actor_record->creature.facing;
     }
 }
 
 
-/* Advances the accumulator and decrements the counter, setting flags on underflow. */
+/* Each frame moves the sprite half a unit down and animates it, then marks the node for removal once its countdown
+ * runs out. */
 void update_sprite_chain_countdown(SpriteChainEffectBody *counter, ObjectPosition *position, SpriteFrameState *sprite) {
     position->z.v += WORLD_UNITS(1) / 2;
     advance_sprite_animation_and_textures(sprite);
@@ -682,7 +680,7 @@ void update_sprite_chain_countdown(SpriteChainEffectBody *counter, ObjectPositio
     }
 }
 
-/* Creates an object from the source block and initializes its render part. */
+/* Creates a sprite effect that starts with the position and velocity of the origin and lasts for a countdown of 32. */
 void create_sprite_chain_effect(ObjectPosition *origin)
 {
     ObjectNodeHeader *object;

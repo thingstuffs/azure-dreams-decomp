@@ -5,7 +5,7 @@
 
 /* Draw callback: draws the sprite parts of every unflagged sprite on this callback's registration chain,
  * starting at the body the dispatcher passes and following each node header's chain_next. */
-s32 render_actor_part_chain(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite)
+s32 render_visible_sprite_chain(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ActorRecord *state = body;
     ObjectNodeHeader *node;

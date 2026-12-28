@@ -4,7 +4,7 @@
 #include "shared/town_pointees.h"
 #include "town/scene/motion.h"
 
-/* Invoke town services 0x248 and 0x244 with 1; when the position state is 3, advance X by 0x30 and report it. */
+/* Get the player's position and angle; when script_var_0 is 3, add 0x30 to X and return 1, else 0. */
 s32 shift_scene_position_in_state_three(void) {
     TownPositionState *position;
 

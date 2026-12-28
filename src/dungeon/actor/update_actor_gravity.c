@@ -14,7 +14,7 @@
 
 
 /* Runs object callbacks, applies movement and gravity, and updates ground height. */
-void update_actor_gravity(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_wall_of_ice(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
     ActorRecord *update_obj = actor;
     ActorActionHandler callback;
     s32 x;
@@ -29,7 +29,7 @@ void update_actor_gravity(ActorRecord *actor, ObjectPosition *motion, SpriteFram
     s32 base_height_u;
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        update_obj->movement_queue_state &= PATH_LENGTH_MASK;
+        update_obj->creature.movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
@@ -59,9 +59,9 @@ void update_actor_gravity(ActorRecord *actor, ObjectPosition *motion, SpriteFram
     actor->height_offset.value = fall_offset + fall_speed;
 
     if (!(fall_flags & ACTION_NO_LANDING) && (ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-            (update_obj->ground_height) - HEIGHT_STEP)) < TERRAIN_NO_FLOOR) {
-        base_height_u = (u16)update_obj->ground_height;
-        base_height = update_obj->ground_height;
+            (update_obj->creature.ground_height) - HEIGHT_STEP)) < TERRAIN_NO_FLOOR) {
+        base_height_u = (u16)update_obj->creature.ground_height;
+        base_height = update_obj->creature.ground_height;
         if (actor->height_offset.parts.high + base_height < ground_height) {
             /* Clears the bit in the 16-bit word action_state_flags, where it is not kept; no effect. */
             actor->action_state_flags &= ~ACTOR_GROUNDED;
@@ -72,24 +72,24 @@ void update_actor_gravity(ActorRecord *actor, ObjectPosition *motion, SpriteFram
                 actor->height_offset.parts.high = ground_height - base_height_u;
             }
             motion->velocity_z.v = 0;
-            update_obj->flags1C |= ACTOR_GROUNDED;
+            update_obj->creature.state_flags |= ACTOR_GROUNDED;
             actor->fall_ticks = 0;
         }
 
-        if ((update_obj->flags1C) & ACTOR_REFRESH_GROUND) {
+        if ((update_obj->creature.state_flags) & ACTOR_REFRESH_GROUND) {
             s32 tile_x;
-            update_obj->flags1C &= ~ACTOR_REFRESH_GROUND;
+            update_obj->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
             tile_x = tile_origin(sprite->tile_x) | TILE_SIZE / 2;
-            ground_height = sample_terrain_surface_height(tile_x, tile_origin(sprite->tile_y) | TILE_SIZE / 2, (update_obj->ground_height) - HEIGHT_STEP);
-            actor->height_offset.parts.high += (update_obj->ground_height) - ground_height;
-            update_obj->ground_height = ground_height;
+            ground_height = sample_terrain_surface_height(tile_x, tile_origin(sprite->tile_y) | TILE_SIZE / 2, (update_obj->creature.ground_height) - HEIGHT_STEP);
+            actor->height_offset.parts.high += (update_obj->creature.ground_height) - ground_height;
+            update_obj->creature.ground_height = ground_height;
         }
     } else {
-        update_obj->flags1C &= ~ACTOR_GROUNDED;
+        update_obj->creature.state_flags &= ~ACTOR_GROUNDED;
     }
 
 
-    motion->z.w.i = (update_obj->ground_height) + actor->height_offset.parts.high;
+    motion->z.w.i = (update_obj->creature.ground_height) + actor->height_offset.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
-    update_obj->flags1C |= ACTOR_ASLEEP;
+    update_obj->creature.state_flags |= ACTOR_ASLEEP;
 }

@@ -16,20 +16,21 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 
-/* Updates directional hop motion and returns the actor to its tile on landing. */
+/* Runs Kid's hit reaction: applies the damage, knocks it back and returns it to hovering on its tile, or starts its
+ * defeat at 0 HP. */
 void update_hovering_monster_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s16 flight_timer;
     s32 direction;
 
-    direction = FACING_DIRECTION(actor->movement_facing);
+    direction = FACING_DIRECTION(actor->creature.movement_facing);
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
-        apply_clamped_actor_value_delta(actor);
-        if (actor->hp == 0) {
+        apply_actor_hp_delta(actor);
+        if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, kid_defeat_direction_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, kid_defeat_direction_frames);
             return;
         }
 
@@ -41,14 +42,14 @@ void update_hovering_monster_recoil(ActorRecord *body, ObjectPosition *motion, S
 
         motion->velocity_x.v = dir_step_x[direction] << 18;
         motion->velocity_y.v = dir_step_y[direction] << 18;
-        motion->velocity_z.v = 0x40000;
+        motion->velocity_z.v = WORLD_UNITS(4);
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        actor->flags1C &= ~ACTOR_GROUNDED;
-        actor->flags1C &= ~ACTOR_HOVERING;
+        actor->creature.state_flags &= ~ACTOR_GROUNDED;
+        actor->creature.state_flags &= ~ACTOR_HOVERING;
         body->action_phase++;
 
         flight_timer = -1;
-        if (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             flight_timer = 8;
         }
         body->action_timer = flight_timer;
@@ -69,12 +70,12 @@ void update_hovering_monster_recoil(ActorRecord *body, ObjectPosition *motion, S
         if (body->action_timer != 0) {
             return;
         }
-        if (actor->hp == 0) {
+        if (actor->creature.hp == 0) {
             body->action_phase = 0;
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(body, motion, sprite, kid_defeat_direction_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, kid_defeat_direction_frames);
             return;
         }
         body->action_timer = 8;
@@ -82,7 +83,7 @@ void update_hovering_monster_recoil(ActorRecord *body, ObjectPosition *motion, S
         return;
 
     case ACTOR_RECOIL_SETTLE:
-        motion->velocity_z.v = -0x20000;
+        motion->velocity_z.v = WORLD_UNITS(-2);
         if (body->action_timer != 0) {
             s32 tile_delta;
             s32 position;
@@ -113,12 +114,12 @@ void update_hovering_monster_recoil(ActorRecord *body, ObjectPosition *motion, S
 
         body->height_offset.value = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
-        actor->flags1C |= ACTOR_GROUNDED;
-        actor->flags1C |= ACTOR_HOVERING;
-        SELECT_VIEW_FRAMES(sprite, kid_alt_direction_frames, actor->facing);
+        actor->creature.state_flags |= ACTOR_GROUNDED;
+        actor->creature.state_flags |= ACTOR_HOVERING;
+        SELECT_VIEW_FRAMES(sprite, kid_alt_direction_frames, actor->creature.facing);
 
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
-            (*(u32 *)&g_dungeon_status.pending_display_owner) &= ~DISPLAY_OWNER_BUSY;
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
         }
         body->action_callback.handler = update_kid_behavior;
         return;

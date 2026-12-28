@@ -3,7 +3,8 @@
 
 #include "town/shop/shop_window_layout_g00610.h"
 
-/* Initialize and attach both town parts, then set the owner and part defaults. */
+/* Copy the default display block and position into the shop parts, link them to the owner and set its starting
+ * place, depth and drawing order. */
 void initialize_shop_parts(ItemMenuDisplayLinks *owner, StorageDisplayBlock *display, ItemMenuDisplayPosition *position) {
     MenuDisplayBlock *display_defaults = &display_block_defaults;
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
@@ -23,7 +24,7 @@ void initialize_shop_parts(ItemMenuDisplayLinks *owner, StorageDisplayBlock *dis
     owner->display->x = 0;
     owner->display->y = -0x6C;
     owner->display->depth = 0x200;
-    owner->display->mode = 4;
-    owner->display->ramp = 0;
+    owner->display->order = 4;
+    owner->display->scale_y = 0;
     owner->position->position.offset_y = 0x30;
 }

@@ -3,12 +3,12 @@
 #include "dungeon/actor.h"
 
 /* Return the adjusted value clamped to the range 0 through 99. */
-s16 get_shield_defense_bonus(ActorRecord *entity) {
+s16 get_clamped_defense_bonus(ActorRecord *entity) {
     s16 adjusted_value;
 
-    adjusted_value = entity->defense_bonus;
-    if (entity->shield != 0) {
-        adjusted_value += entity->shield->amount;
+    adjusted_value = entity->creature.defense_bonus;
+    if (entity->creature.shield != 0) {
+        adjusted_value += entity->creature.shield->amount;
     }
     if (adjusted_value < 0) {
         adjusted_value = 0;

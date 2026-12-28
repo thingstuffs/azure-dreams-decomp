@@ -1,5 +1,7 @@
 #ifndef DUNGEON_MONSTER_MANOEVA_H
 #define DUNGEON_MONSTER_MANOEVA_H
+struct ObjectPosition;
+struct SpriteFrameState;
 struct ActorRecord;
 
 /* Prototypes of the functions defined in src/dungeon/monster/manoeva/. */
@@ -11,7 +13,7 @@ struct ActorRecord;
 #include "shared/object_node.h"
 
 /* Body allocated by create_terrain_scaled_actor_effect with flags 0x100.
- * Its update and depth-sliced draw callbacks share these scale and phase slots. */
+ * Its update sets the corner scales from the wobble phase; its depth-sliced draw callback reads the scales. */
 typedef struct ManoevaTerrainEffectBody {
     s16 *owner_facing;
     u8 *owner_action;
@@ -26,11 +28,11 @@ typedef struct ManoevaTerrainEffectBody {
     s16 corner0_scale_x;
     s16 corner0_scale_y;
     s16 corner1_scale_x;
-    s16 corner1_scale_y;
+    s16 corner1_scale_xy;
     s16 corner2_scale_x;
     s16 corner2_scale_y;
     s16 corner3_scale_x;
-    s16 corner3_scale_y;
+    s16 corner3_scale_xy;
 } ManoevaTerrainEffectBody;
 
 /* Actor state dispatch. Callers pass the last argument, but it is unused. */
@@ -58,29 +60,29 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
 
 
 
-void advance_actor_sprite_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_manoeva_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 ActorRecord *spawn_manoeva(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 /* Callback entry points. */
-void transfer_linked_object_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_manoeva_stand_in_and_restore(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_manoeva_particle_burst(ManoevaParticleBurstBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 void create_terrain_scaled_actor_effect(ObjectNodeHeader *source, s16 *facing, u8 *action, u16 *flags);
-void create_knockback_travel_object(ActorRecord *body, ObjectPosition *origin, SpriteFrameState *source_sprite, ActorRecord *actor);
+void try_launch_manoeva_split(ActorRecord *body, ObjectPosition *origin, SpriteFrameState *source_sprite, ActorRecord *actor);
 
 /* Functions and data declared for other files. */
 void spawn_manoeva_particle_burst(ObjectPosition *origin, SpriteFrameState *source_sprite);
 
 
-void update_actor_item_use_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_manoeva_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-ObjectNodeHeader *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+ObjectNodeHeader *spawn_manoeva_transform_stand_in(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_manoeva_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
-void update_terrain_scaled_actor_effect(struct ManoevaTerrainEffectBody *effect, MovingPosition *out_position, SpriteFrameState *sprite);
+void update_terrain_scaled_actor_effect(struct ManoevaTerrainEffectBody *effect, struct ObjectPosition *out_position, struct SpriteFrameState *sprite);
 
 
 extern u8 dungeon_manoeva_transform_refused_period_message[];
@@ -92,7 +94,7 @@ void begin_manoeva_transform(ActorRecord *body, ObjectPosition *unused_position,
 
 
 
-void initialize_directional_state_sprite(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_manoeva_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum ManoevaState {

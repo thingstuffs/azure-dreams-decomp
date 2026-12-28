@@ -1,17 +1,12 @@
 #ifndef SHARED_OBJECT_NODE_H
 #define SHARED_OBJECT_NODE_H
 
-/* ObjectNodeHeader: the 0x20-byte object-list node header that precedes an object's record.
- * allocate_list_node(flags, head) takes a free node, clears it (0x49 words), links it at *head (node->next =
- * *head; *head = node; node->pprev = head; next->pprev = node), sets +0x1E = flags | 0x4000 and points +0x0C
- * and +0x08 into the node's payload.
- * D_80083498 (scene_object_list_anchor) is a statically allocated node (dungeon, town), mostly passed as
- * `head` (a node's `next` slot is the head of the list linked behind it).
- * reset_object_entries_from_descriptor clears flag 0x2000 at +0x1E before handing it to
- * create_resource_transition_card (object task). Its record half, D_800834B8 (= +0x20), keeps its own
- * declaration: town code forms its base at that address and reaches this header at -0x18, -0x14 and -0x10.
- * Script variable slot 26 is V_pobj and points at 0x80083498, which fits an object-list head. Other fields
- * stay unk_. */
+/* ObjectNodeHeader: the 0x20-byte object-list node header that precedes an object's record. allocate_list_node(flags,
+ * head) takes a free node, clears it (0x49 words), links it at *head (node->next =
+ * *head; *head = node; node->pprev = head; next->pprev = node), sets +0x1E = flags | 0x4000 and, for the flags that ask
+ * for a sprite or a position, points +0x0C or +0x08 into the node's payload. scene_object_list_anchor is a statically
+ * allocated node (dungeon, town), mostly passed as `head` (a node's `next` slot is the head of the list linked behind
+ * it). Town code reaches the record behind it as town_player_record. */
 /* Object-list header preceding a callback-specific body.
  * reset_node_pool seeds free nodes; allocate_list_node clears and links each allocated node. */
 #include "shared/object_node_flags.h"
@@ -45,9 +40,14 @@ extern ObjectNodeHeader *free_node_list_head;
 
 /* Draw-callback registry (SLUS .bss, 32 slots): register_node files a node under its draw callback's slot and
  * registered_draw_objects[slot] heads that callback's chain (draw_prev / chain_next / draw_slot above);
- * dispatch_registered_draw_callbacks calls each callback with the chain's body, position and sprite. */
-extern int (*registered_draw_callbacks[0x20])();
-extern ObjectNodeHeader *registered_draw_objects[0x20];
+ * dispatch_registered_draw_callbacks calls each callback with the chain's body, position and sprite. Every draw
+ * routine declares these three, named or not: a C caller that passes a fixed set of typed values to every routine of
+ * a family (this dispatcher, a callback table) gives the family its signature; a script or the deferred list, which
+ * hands the same raw words to everybody, does not. The array is written without a parameter list, because the body is
+ * a different record for each kind of node. */
+#define DRAW_CALLBACK_COUNT 32
+extern int (*registered_draw_callbacks[DRAW_CALLBACK_COUNT])();
+extern ObjectNodeHeader *registered_draw_objects[DRAW_CALLBACK_COUNT];
 /* What a node carries beside its body, asked for with the flags given to the allocators (engine/node/allocate_list_node.c).
  * The sprite record comes in three lengths, and the longest one asked for counts; every request but none at all and
  * NODE_EVICTABLE alone brings a position record too. */

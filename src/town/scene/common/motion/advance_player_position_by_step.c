@@ -6,7 +6,7 @@
 
 
 
-/* Advance the two position components by their corresponding increments. */
+/* Move the scene position by the X and Y steps held in script_var_4 and script_var_5. */
 void advance_player_position_by_step(void) {
     TownPositionState *x_state;
     TownPositionState *y_state;

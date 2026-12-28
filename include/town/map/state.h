@@ -19,7 +19,7 @@ void fill_wrapped_tile_pair(s16 start_x, s16 start_y, s16 mode, s16 pair_index);
 void cycle_prop_animation_until_done(struct TownObjectRecord *self, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* flag_nodes_by_id.c */
-void flag_nodes_by_id(void (*update_callback)());
+void remove_nodes_by_update_callback(void (*update_callback)());
 
 /* initialize_white_points_effect.c */
 void initialize_white_points_effect(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
@@ -31,7 +31,7 @@ void initialize_town_camera_states(void);
 void initialize_secondary_view_state(struct MapSecondaryCallbackState *state);
 
 /* initialize_randomized_velocity_object.c */
-void initialize_randomized_velocity_object(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite);
+void init_shaded_ring_prop_and_map_tiles(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite);
 
 /* cycle_prop_animation.c */
 void cycle_prop_animation(struct TownObjectRecord *prop, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
@@ -47,7 +47,7 @@ void retire_record_when_status_clear(TownObjectRecord *record);
 
 
 /* store_state_and_update_grid_center.c */
-void store_state_and_update_grid_center(s8 state);
+void select_building_and_toggle_scene_flag(s8 state);
 
 /* spin_object_until_outside_bounds.c */
 void spin_object_until_outside_bounds(TownObjectRecord *object, ObjectPosition *position);

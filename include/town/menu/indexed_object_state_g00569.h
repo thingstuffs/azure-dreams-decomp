@@ -5,7 +5,7 @@
 #include "shared/object_node.h"
 #include "shared/dungeon_effect_views.h"
 
-extern ObjectNodeHeader *allocate_list_node(s32, ObjectNodeHeader **);
+#include "engine/node/allocation.h"
 
 void *create_scattered_motion_object(ObjectPosition *origin, s32 initial_value);
 

@@ -51,18 +51,18 @@ void move_directory_entry_to_front(s32 index)
     RuntimeResourceEntry selected;
 
     selected.key = runtime_resource_directory.entries[index].key;
-    selected.data = runtime_resource_directory.entries[index].data;
+    selected.images = runtime_resource_directory.entries[index].images;
 
     if (index > 0) {
         do {
             runtime_resource_directory.entries[index].key = runtime_resource_directory.entries[index - 1].key;
-            runtime_resource_directory.entries[index].data = runtime_resource_directory.entries[index - 1].data;
+            runtime_resource_directory.entries[index].images = runtime_resource_directory.entries[index - 1].images;
             index--;
         } while (index > 0);
     }
 
     runtime_resource_directory.entries[0].key = selected.key;
-    runtime_resource_directory.entries[0].data = selected.data;
+    runtime_resource_directory.entries[0].images = selected.images;
 }
 
 /* Binds data and its paired pointer from the resource directory, then loads the indexed record. */
@@ -74,7 +74,7 @@ void load_indexed_resource_record(struct CdReadCommand *key, s32 entry_index)
 
     entries = runtime_resource_directory.entries;
     entry = &entries[entry_index];
-    paired_data = entry->data;
+    paired_data = entry->images;
     entry->key = key;
     runtime_resource_load_target = key;
     image_load_data_base = paired_data;
@@ -112,17 +112,17 @@ s32 activate_resource_and_upload(s32 entry_group, s32 entry_index) {
     s32 result;
 
     if (entry_index >= 0) {
-        entries = lookup_resource_value(entry_group);
+        entries = find_speaker_resource_entries(entry_group);
         if (entries != 0) {
-            entry_data = entries[entry_index].data;
+            entry_data = entries[entry_index].read_command;
             if (entry_data != 0) {
                 state->source = entries[entry_index].source;
                 result = find_or_load_runtime_resource_key(entry_data);
                 move_directory_entry_to_front(result);
 
-                LoadImage(resource_directory_upload_rectangles, runtime_resource_directory.entries[0].data);
+                LoadImage(resource_directory_upload_rectangles, runtime_resource_directory.entries[0].images);
                 LoadImage(&resource_directory_upload_rectangles[1],
-                          runtime_resource_directory.entries[0].data + 0x2000 / sizeof(u32));
+                          runtime_resource_directory.entries[0].images + 0x2000 / sizeof(u32));
 
                 return result;
             }
@@ -133,24 +133,24 @@ s32 activate_resource_and_upload(s32 entry_group, s32 entry_index) {
 }
 
 /* Checks whether the indexed table entry has a nonzero first word. */
-s32 has_table_entry(s32 speaker_id, s32 entry_index) {
+s32 has_speaker_resource_data(s32 speaker_id, s32 entry_index) {
     SpeakerResourceEntry *entry_table;
 
     if (entry_index < 0 ||
-        (entry_table = lookup_resource_value(speaker_id), entry_table == 0)) {
+        (entry_table = find_speaker_resource_entries(speaker_id), entry_table == 0)) {
         return 0;
     }
-    return entry_table[entry_index].data != 0;
+    return entry_table[entry_index].read_command != 0;
 }
 
-/* Returns the table entry for a sound ID, or null if it is absent. */
-SpeakerSoundEntry *find_sound_table_entry(s32 sound_id)
+/* Returns the speaker's sound entry, or NULL if the speaker has none. */
+SpeakerSoundEntry *find_speaker_resource_state(s32 sound_id)
 {
     s32 index;
 
     index = find_resource_key_index(sound_id);
     if (index >= 0) {
-        return &GAME_STATE->speaker_sounds[index];
+        return &GAME_STATE->speaker_resource_states[index];
     }
     return 0;
 }
@@ -166,7 +166,7 @@ void initialize_runtime_resource_directory(void)
         runtime_directory_entry_count = 4;
     } else {
         runtime_resource_directory.entries[0].key = 0;
-        runtime_resource_directory.entries[0].data = runtime_single_resource_data;
+        runtime_resource_directory.entries[0].images = runtime_single_resource_data;
         runtime_directory_entry_count = 1;
     }
 }

@@ -13,10 +13,9 @@
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 #include "shared/pad_state.h"
 
-   /* &D_800CFCEF in update_actor_interaction_actions */
 
-
-/* Updates the target and dispatches actions based on its value, a countdown, and state flags. */
+/* Timed player action: may start a fall where the ground drops away; while the timer runs, a direction starts walking
+ * and Triangle another action. On the special maps it only waits. */
 void update_actor_interaction_actions(TownPlayerRecord *self_arg, ObjectPosition *position, SpriteFrameState *sprite) {
     TownPlayerRecord *self;
     SpriteFrameState *context;
@@ -32,14 +31,14 @@ void update_actor_interaction_actions(TownPlayerRecord *self_arg, ObjectPosition
     self = self_arg;
 
     apply_velocity_friction(position);
-    if (is_map_state_in_special_range() == 0) {
+    if (is_in_monster_hut_map() == 0) {
         target_value = query_capped_surface_height(position, &position_query_scratch);
         if ((target_value - position->z.w.i) >= 4) {
-            if (town_actor_control.collider.pending_flags[1] == 0) {
+            if (town_actor_control.collider.contact_counts[1] == 0) {
                 initialize_action_object(self, position, context);
                 return;
             }
-        } else if (town_actor_control.collider.pending_flags[1] == 0) {
+        } else if (town_actor_control.collider.contact_counts[1] == 0) {
             set_height_and_slope_velocity(position, target_value, &position_query_scratch);
         }
         countdown = self->timer - 1;
@@ -50,7 +49,7 @@ void update_actor_interaction_actions(TownPlayerRecord *self_arg, ObjectPosition
                 return;
             }
             if (state->pressed_buttons & PAD_TRIANGLE) {
-                initialize_actor_action_state(self, position, context);
+                begin_town_player_jump(self, position, context);
                 return;
             }
             return;
@@ -62,5 +61,5 @@ void update_actor_interaction_actions(TownPlayerRecord *self_arg, ObjectPosition
             return;
         }
     }
-    initialize_scene_action_record(self, position, context);
+    start_player_standing(self, position, context);
 }

@@ -77,3 +77,7 @@ const PixelCode symbols[] = {'p','l','u','m'};
             problems = retail_text.check(root)
             self.assertEqual(len(problems), 2)
             self.assertNotIn('green drum', '\n'.join(problems))
+
+
+if __name__ == '__main__':
+    unittest.main()

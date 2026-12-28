@@ -6,7 +6,7 @@
 #include "dungeon/data.h"
 #include "dungeon/effect/particle/converging_fade.h"
 
-extern ObjectNodeHeader *allocate_list_node(s32, void *);
+#include "engine/node/allocation.h"
 
 /* Creates an offset object and initializes its source position and motion parameters. */
 void create_converging_fading_particle(
@@ -21,7 +21,7 @@ void create_converging_fading_particle(
     s32 quotient_z;
     s32 rounded_x;
 
-    object = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, source);
+    object = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &source->next);
     if (object != 0) {
         object->update_callback = update_converging_fading_particle;
 

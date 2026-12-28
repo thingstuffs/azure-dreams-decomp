@@ -11,11 +11,10 @@
 
 
 /*
- * Copies the source position, offset by the render object's orientation, and cycles the 0x80 flag
- * of the target sprite on a timer; removes itself once the render data no longer uses the third
- * golem frame set.
+ * Keeps an effect sprite at its source, offset by the followed frame's attachment point, while that frame is from
+ * golem_charged_direction_frames, playing it, hiding it for a while and replaying it; else removes it.
  */
-void update_copied_render_object(CopiedRenderObjectBody *body, ObjectPosition *position, SpriteFrameState *sprite)
+void update_golem_charge_sprite(CopiedRenderObjectBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
     SVECTOR offsets;
     SpriteFrameState *object;
@@ -27,7 +26,7 @@ void update_copied_render_object(CopiedRenderObjectBody *body, ObjectPosition *p
     s32 signed_ticks;
     u16 target_flags;
 
-    if (body->render_data->frameTable != golem_frame_set_3) {
+    if (body->render_data->frameTable != golem_charged_direction_frames) {
         NODE_MARK_REMOVE(body);
         return;
     }
@@ -37,7 +36,7 @@ void update_copied_render_object(CopiedRenderObjectBody *body, ObjectPosition *p
     object = body->render_data;
     offset_mode = 0;
     object_id = object->source;
-    if (resolve_record_orientation_or_fallback(object_id, object,
+    if (get_sprite_attachment_offset(object_id, object,
                       &offsets, offset_mode) != 0) {
         position->x.w.i += offsets.vx;
         position->y.w.i += offsets.vy;

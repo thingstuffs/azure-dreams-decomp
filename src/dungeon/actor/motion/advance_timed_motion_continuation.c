@@ -7,7 +7,7 @@
 #include "dungeon/player/action_handlers_data.h"
 
 /* Advance the timed motion sequence and select its continuation when status flags allow. */
-void advance_timed_motion_continuation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+void update_player_frog_jump(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 owner_flags;
     s16 state_ticks;
@@ -39,12 +39,12 @@ void advance_timed_motion_continuation(ActorRecord *body, ObjectPosition *motion
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
-        owner_flags = actor->flags1C;
+        owner_flags = actor->creature.state_flags;
         if (owner_flags & ACTOR_THROW_ACTIVE) {
-            actor->flags1C = owner_flags & ~ACTOR_THROW_ACTIVE;
+            actor->creature.state_flags = owner_flags & ~ACTOR_THROW_ACTIVE;
             g_dungeon_status.flags |= TURN_PLAYER_ATTACK | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
-            process_unflagged_linked_entries_alt(actor->next_actor_header);
-            process_unflagged_linked_entries(actor->next_actor_header);
+            advance_party_turn_fractions(actor->creature.next_actor_header);
+            advance_non_party_turn_fractions(actor->creature.next_actor_header);
         }
         body->action_callback.player_handler = update_actor_commands_and_facing;
         return;

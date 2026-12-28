@@ -16,10 +16,10 @@ u8 *copy_selected_text_without_terminator(DungeonItemEntry *item, u8 *dest) {
     const char *text;
     s32 length;
 
-    if (dungeon_actor_ring_anchor->flags1C & ACTOR_BLIND) {
+    if (dungeon_player_actor->creature.state_flags & ACTOR_BLIND) {
         text = blind_item_name_text[0];
     } else {
-        text = select_item_data(item, &text_info);
+        text = get_item_label_and_text_style(item, &text_info);
     }
     length = strlen(text);
     memcpy(dest, text, length);

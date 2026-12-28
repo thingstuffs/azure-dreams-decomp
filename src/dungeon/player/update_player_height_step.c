@@ -38,12 +38,12 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
                 }
                 motion->velocity_z.v = motion_value;
             }
-            process_unflagged_linked_entries_alt(stats_actor->next_actor_header);
-            process_unflagged_linked_entries(stats_actor->next_actor_header);
+            advance_party_turn_fractions(stats_actor->creature.next_actor_header);
+            advance_non_party_turn_fractions(stats_actor->creature.next_actor_header);
             g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
             actor->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
             sprite->frameTable = player_height_step_frames;
-            set_sprite_animation_frame(sprite, player_height_step_frames[VIEW_DIRECTION(stats_actor->facing)], 0, 1);
+            set_sprite_animation_frame(sprite, player_height_step_frames[VIEW_DIRECTION(stats_actor->creature.facing)], 0, 1);
             actor->action_phase++;
             play_sound_if_enabled(AUDIO_JUMP);
             return;
@@ -66,7 +66,7 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             if (actor->action_phase >= PLAYER_HOP_HIGH_BEGIN) {
                 sprite->frameTable = player_landing_frame_set;
-                set_sprite_animation_frame(sprite, player_landing_frame_set[VIEW_DIRECTION(stats_actor->facing)],
+                set_sprite_animation_frame(sprite, player_landing_frame_set[VIEW_DIRECTION(stats_actor->creature.facing)],
                     0, 1);
                 actor->action_phase++;
                 g_dungeon_status.movement_frames_left = 1;

@@ -22,17 +22,17 @@ void update_fading_motion_effect(BlumeFadingMotionBody *effect, ObjectPosition *
     }
 
     if (effect->ticks_left < 10) {
-        next_value = effect->late_step + 1;
+        next_value = effect->height_step + 1;
         next_total = effect->height + next_value;
-        effect->late_step = next_value;
+        effect->height_step = next_value;
         effect->height = next_total;
     } else {
         effect->height++;
     }
 
     if (effect->ticks_left < 11) {
-        next_value = effect->vertical_drop_step + 2;
-        effect->vertical_drop_step = next_value;
+        next_value = effect->rise_step + 2;
+        effect->rise_step = next_value;
         transform->z.w.i -= next_value;
     }
 

@@ -3,8 +3,8 @@
 #include "town/player/item.h"
 #include "town/player.h"
 
-/* Installs initialize_returned_item_action as the deferred player action and returns zero. */
-s32 set_return_item_callback(void) {
-    town_player_action_callback = initialize_returned_item_action;
+/* Installs start_player_approach_to_selected_object as the deferred player action and returns zero. */
+s32 set_player_approach_callback(void) {
+    town_player_action_callback = start_player_approach_to_selected_object;
     return 0;
 }

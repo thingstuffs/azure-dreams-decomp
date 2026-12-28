@@ -8,9 +8,9 @@
 #include "shared/object_node.h"
 #include "town/scene/restaurant_mode_responses.h"
 
-/* Selects mode-specific data for selectors 1 and 3, or runs the selector-8 check and event. */
-void *select_data_by_mode_and_index(struct SceneObjectSet *unused_set, s32 unused_index, s32 person_id) {
-    void *result = 0;
+/* Returns a restaurant response for the player, Patty or Guy, else 0; talking to Patty also sets Ft_paty_love. */
+u8 *select_data_by_mode_and_index(struct SceneObjectSet *unused_set, s32 unused_index, s32 person_id) {
+    u8 *result = 0;
 
     if (person_id == TOWN_PERSON_PATTY) {
         result = select_fallback_when_below_threshold(restaurant_patty_love_mode_response_pointers[scene_dispatch_mode_index]);

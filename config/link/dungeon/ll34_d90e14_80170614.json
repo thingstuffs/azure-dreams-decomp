@@ -9,17 +9,15 @@
   "entries": [
     {
       "row": "dungeon/func_80D70E14",
-      "tu": "src/dungeon/effect/state/advance_linked_actor_motion.c",
-      "home": "dungeon/func_800AD508",
+      "tu": "src/dungeon/monster/volcano/volcano_actions.c",
+      "home": "dungeon/func_80DE61E8",
       "foff": "0xD90E14",
       "vma": "0x80170614",
       "size": 56,
       "bindings": {
-        "0x800AB378": "0x800AC7EC",
-        "0x800B2A60": "0x8016BF1C",
-        "0x800B2C68": "0x80170614"
+        "0x80170E5C": "0x8016BF1C"
       },
-      "evidence": "fresh current-home native object, all relocation fields evaluated and exact retail bytes"
+      "evidence": "placement: its instructions are those of dungeon/func_80DE61E8 on the disc, and the addresses reached at each instruction give the bindings"
     }
   ],
   "load_evidence": {

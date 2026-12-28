@@ -5,7 +5,8 @@
 #include "engine/text.h"
 #include "town/minigame.h"
 
-/* Advances a text entry's delay, processes its string, and propagates the linked object's flag. */
+/* Snowball total score text: shows after its delay the sum of the eight round scores, and is marked for removal when
+ * the game is finished. */
 void tick_summed_scene_value_text(TextGlyphBody *text) {
     s32 value_index;
     s32 value_sum;

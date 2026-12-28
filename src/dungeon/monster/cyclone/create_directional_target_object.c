@@ -23,7 +23,7 @@ void *create_directional_target_object(ActorRecord *actor, ObjectPosition *posit
     ObjectPosition *transform;
     SpriteFrameState *render;
     void *result;
-    direction_flags = actor->facing;
+    direction_flags = actor->creature.facing;
     target_position = *position;
     direction_index = FACING_DIRECTION(direction_flags);
     target_position.x.w.i += (dir_step_x[direction_index]
@@ -44,7 +44,7 @@ void *create_directional_target_object(ActorRecord *actor, ObjectPosition *posit
         motion_data = NODE_BODY(object);
         motion_data->path = *position;
         position_offset.vx = position_offset.vy = position_offset.vz = 0;
-        if (resolve_record_orientation_or_fallback(sprite->source, sprite, &position_offset, 1) != 0) {
+        if (get_sprite_attachment_offset(sprite->source, sprite, &position_offset, 1) != 0) {
             motion_data->path.x.w.i += position_offset.vx;
             transform->x.w.i = motion_data->path.x.w.i;
             motion_data->path.y.w.i += position_offset.vy;

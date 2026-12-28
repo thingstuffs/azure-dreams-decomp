@@ -20,23 +20,23 @@ struct DungeonMenuSetupBody;
 
 typedef void (*FinalFunc)(void *);
 
-/* Tables of the setup menu: the ring angle of each cursor row, then the update of node slots 1 to 7. */
+/* Tables of the setup menu: the two rotation angles of the display, picked by bit 0x02 of display_flags, then the
+ * update of node slots 1 to 7. */
 typedef struct MenuSlotTables {
-    s16 row_rotations[2];
+    s16 display_rotations[2];
     Func slot_updates[7];
 } MenuSlotTables;
 extern MenuSlotTables dungeon_menu_slot_callbacks;
 struct MenuTableSetup;
-void set_object_value_and_negation(struct MenuTableSetup *table, s32 rotation);
+void set_menu_part_rotations(struct MenuTableSetup *table, s32 rotation);
 #include "shared/audio_commands.h"
-extern UnsignedPair16 menu_cursor_target_positions[];
+extern UnsignedPair16 menu_display_target_positions[];
 
 #include "dungeon/data.h"
 
-/* Functions defined in this file. */
-void move_value_toward_target(struct DungeonMenuSetupBody *menu, s32 unused_coord, s32 unused_y);
-void slide_menu_cursor_to_index(struct DungeonMenuSetupBody *menu);
-void update_state_activity_flags(struct DungeonMenuSetupBody *menu);
+void step_menu_row_rotation(struct DungeonMenuSetupBody *menu, s32 unused_coord, s32 unused_y);
+void slide_hud_to_display_position(struct DungeonMenuSetupBody *menu);
+void set_menu_display_flags_from_cycle_index(struct DungeonMenuSetupBody *menu);
 void update_dungeon_menu_object(struct DungeonMenuSetupBody *menu);
 
 #endif

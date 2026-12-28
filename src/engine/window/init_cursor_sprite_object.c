@@ -33,8 +33,8 @@ void init_cursor_sprite_object(MenuChoiceCursorStorage *storage, WindowModel *tr
     init_unit_scale_record(transform, overlay->head.draw.render.model);
     state->head.draw.render.model = transform;
     transform->ordering_depth = 6;
-    state->head.draw.render.model->offset_x = 0x47;
-    state->head.draw.render.model->offset_y = 2;
+    state->head.draw.render.model->offset.vx = 0x47;
+    state->head.draw.render.model->offset.vy = 2;
     state->head.draw.render.image = 0;
     state->head.draw.render.draw_callback = 0;
     prepend_embedded_object_node(owner, &state->head);

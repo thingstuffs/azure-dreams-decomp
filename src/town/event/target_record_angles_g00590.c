@@ -3,7 +3,7 @@
 #include "town/event.h"
 
 /* Initialize and apply the two town records to the target. */
-void queue_two_mesh_quad_sets(Fixed1616 target[3], ObjectPosition *position)
+void queue_half_and_full_scale_line_meshes(Fixed1616 target[3], ObjectPosition *position)
 {
     s32 half_scale;
     s32 full_scale;
@@ -15,14 +15,14 @@ void queue_two_mesh_quad_sets(Fixed1616 target[3], ObjectPosition *position)
     town_event_half_scale_mesh.scale.vy = half_scale;
     town_event_half_scale_mesh.scale.vz = half_scale;
     town_event_half_scale_mesh.rotation.vy = -town_motion_x_phase;
-    transform_and_queue_mesh_quads(&town_event_half_scale_mesh, target);
+    queue_random_colored_mesh_lines(&town_event_half_scale_mesh, target);
 
     full_scale = town_mesh_scale;
     town_event_full_scale_mesh.scale.vx = full_scale;
     town_event_full_scale_mesh.scale.vy = full_scale;
     town_event_full_scale_mesh.scale.vz = full_scale;
     town_event_full_scale_mesh.rotation.vx = town_motion_y_phase;
-    transform_and_queue_mesh_quads(&town_event_full_scale_mesh, target);
+    queue_random_colored_mesh_lines(&town_event_full_scale_mesh, target);
 }
 
 /* Adds the supplied offset to position X and returns the previously read rotation angle. */
@@ -34,21 +34,21 @@ static inline s32 add_x_and_get_angle(Fixed1616 position[3], s32 x_offset, Fixed
 }
 
 /* Update global positions using angle-based and fixed offsets from the origin. */
-void update_positions_from_origin(ObjectPosition *origin)
+void update_orbit_and_draw_effects(ObjectPosition *origin)
 {
     s32 angle;
 
     town_motion_x_phase += town_motion_x_step;
-    angle = town_event_motion_pair.w.i;
+    angle = town_motion_orbit_angle.w.i;
     town_motion_orbit_position[0].v = origin->x.v;
     town_motion_orbit_position[1].v = origin->y.v;
     town_motion_orbit_position[2].v = origin->z.v;
     town_motion_y_phase += town_motion_y_step;
     town_motion_orbit_position[1].v += rcos(add_x_and_get_angle(
-        town_motion_orbit_position, rsin(angle) * town_orbit_radius, &town_event_motion_pair)) * town_orbit_radius;
+        town_motion_orbit_position, rsin(angle) * town_orbit_radius, &town_motion_orbit_angle)) * town_orbit_radius;
     draw_random_colored_line(town_motion_orbit_position, &origin->x);
     town_motion_offset_position[0].v = origin->x.v + town_orbit_radius * 0x1800;
     town_motion_offset_position[1].v = origin->y.v;
     town_motion_offset_position[2].v = origin->z.v;
-    queue_two_mesh_quad_sets(town_motion_offset_position, origin);
+    queue_half_and_full_scale_line_meshes(town_motion_offset_position, origin);
 }

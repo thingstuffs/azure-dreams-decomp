@@ -17,7 +17,7 @@ enum ScriptOpcode {
     SCRIPT_OP_WAIT_VOICE_THEN_ADVANCE = 0x06, /* script_wait_voice_then_advance */
     SCRIPT_OP_NOP_07 = 0x07,                /* script_nop */
     SCRIPT_OP_CLEAR_TEXT_WINDOW = 0x08,     /* script_clear_text_window */
-    SCRIPT_OP_SET_TEXT_SPEED = 0x09,        /* script_set_text_speed: u8 glyph delay */
+    SCRIPT_OP_SET_TEXT_SPEED = 0x09,        /* script_set_text_speed: s8 text speed: the delay for a glyph, negative to show several at once */
     SCRIPT_OP_NEW_LINE = 0x0A,              /* script_new_line */
     SCRIPT_OP_INSTANT_TEXT = 0x0B,          /* script_instant_text */
     SCRIPT_OP_SET_FLAG = 0x0C,              /* script_set_flag: flag16 */
@@ -34,9 +34,9 @@ enum ScriptOpcode {
     SCRIPT_OP_JUMP = 0x17,                  /* script_jump: addr32 */
     SCRIPT_OP_JUMP_IF_FLAG_SET = 0x18,      /* script_jump_if_flag_set: flag16, addr32 */
     SCRIPT_OP_CHOICE_MENU = 0x19,           /* script_choice_menu: u8 option count; answer at +0x27 */
-    SCRIPT_OP_JUMP_BY_CHOICE = 0x1A,        /* script_jump_by_choice: one inline addr32 per option */
+    SCRIPT_OP_JUMP_BY_CHOICE = 0x1A,        /* script_jump_by_choice: one inline addr32 per option, and one more for a timed menu that runs out */
     SCRIPT_OP_NOP_1B = 0x1B,                /* script_nop_1b */
-    SCRIPT_OP_SET_SOUND_ENTRY_BYTE = 0x1C,  /* script_set_sound_entry_byte: u8 key, u8 value */
+    SCRIPT_OP_SET_SOUND_ENTRY_BYTE = 0x1C,  /* script_set_speaker_resource: u8 key, u8 value */
     SCRIPT_OP_PLAY_VOICE_CUE = 0x1D,        /* script_play_voice_cue: imm32, imm32 */
     SCRIPT_OP_SOUND_COMMAND = 0x1E,         /* script_sound_command: u16 SD_Call command */
     SCRIPT_OP_NOP_1F = 0x1F,                /* script_nop_1f */
@@ -91,16 +91,23 @@ enum ScriptOpcode {
     SCRIPT_OP_STORE_INDIRECT_BY_VARIABLE = 0x50, /* script_store_indirect_by_variable: as 0x4F, one byte (see source) */
     SCRIPT_OP_NOP_51 = 0x51,                /* script_nop */
     SCRIPT_OP_NOP_52 = 0x52,                /* script_nop */
-    SCRIPT_OP_SET_SOUND_ENTRY_BYTES = 0x53, /* script_set_sound_entry_bytes: u8 key, u8 value */
+    SCRIPT_OP_SET_SOUND_ENTRY_BYTES = 0x53, /* script_set_speaker_resource_and_fallback: u8 key, u8 value */
     SCRIPT_OP_SET_LOOP_COUNTER = 0x54,      /* script_set_loop_counter: u8 */
     SCRIPT_OP_WAIT_LOOP_COUNTER = 0x55,     /* script_wait_loop_counter */
     SCRIPT_OP_WAIT_SOUND_IDLE = 0x56,       /* script_wait_sound_idle */
-    SCRIPT_OP_PAGE_BREAK = 0x57,            /* script_page_break: u8 wait mode, read after the button */
+    SCRIPT_OP_PAGE_BREAK = 0x57,            /* script_page_break: u8 wait mode, which picks the wait handler */
     SCRIPT_OP_TOWN_TRANSITION = 0x58,       /* dispatch_town_transition: also called directly; likely the word after the real table */
     SCRIPT_OP_COUNT                         /* 89 table slots */
 };
 
 /* Four bytes of a script in one word. */
 #define SCRIPT_BYTES(a, b, c, d) ((a) | (b) << 8 | (c) << 16 | (d) << 24)
+
+/* Bytes of a text below zero, read as signed (process_message_control_bytes); the text goes on behind the operand. */
+enum MessageControlByte {
+    MESSAGE_SHOW_VARIABLE = -3, /* var: the variable as a decimal number */
+    MESSAGE_SHOW_STRING = -2,   /* index: an entry of message_control_string_table */
+    MESSAGE_SHOW_TEXT_AT = -1   /* addr32: the text whose address stands there */
+};
 
 #endif

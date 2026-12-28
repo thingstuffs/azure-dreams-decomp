@@ -9,8 +9,9 @@
 #include "modules/town_ovl_3fe0d0_p00.h"
 
 
-/* Selects a data pointer based on queried conditions and the current state index. */
-void select_data_pointer_by_conditions(void **out_data) {
+/* Stores the function that gives the object sets, chosen by F_veld_kill, sn_open_sekkyo_end and a flag that depends
+ * on the scene entry. */
+void select_object_set_callback_by_flags(void **out_data) {
     u16 condition_ids[4] = { 0, 1013, 1056, 1099 };
     void *selected_data;
 
@@ -23,7 +24,7 @@ void select_data_pointer_by_conditions(void **out_data) {
             selected_data = &get_data_pointer_16_a_0_c;
         }
     } else {
-        selected_data = select_alternate_data_for_conditions;
+        selected_data = select_first_paired_sets_by_pad00_and_sekkyo_end;
     }
     *out_data = selected_data;
 }

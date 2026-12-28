@@ -3,7 +3,7 @@
 #include "town/player.h"
 
 /* Move toward an angle-offset target and advance state when the timer expires. */
-void approach_player_angle_target(TownPlayerRecord *player, ObjectPosition *position) {
+void walk_player_to_offset_point(TownPlayerRecord *player, ObjectPosition *position) {
     s16 target_x;
     s16 target_z;
     s16 frames_left;
@@ -15,12 +15,12 @@ void approach_player_angle_target(TownPlayerRecord *player, ObjectPosition *posi
     position->y.w.i = approach_scalar_target(player->timer, position->y.w.i, target_z);
     if (player->timer <= 0) {
         player->timer = 0x10;
-        player->sub_callback = &update_player_countdown_values;
+        player->sub_callback = &walk_player_to_target_point;
     }
 }
 
-/* Updates two values using a countdown and switches state when it expires. */
-void update_player_countdown_values(TownPlayerRecord *player, ObjectPosition *position) {
+/* Moves the player toward the target X and Y as the timer runs out, then sets player_no_op with a timer of 32. */
+void walk_player_to_target_point(TownPlayerRecord *player, ObjectPosition *position) {
     s16 ticks_left;
 
     ticks_left = --player->timer;

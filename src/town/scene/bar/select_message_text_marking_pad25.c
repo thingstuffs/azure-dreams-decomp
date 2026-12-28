@@ -19,7 +19,7 @@ void *select_message_text_marking_pad25(struct SceneObjectSet *handler_arg_a, s3
     case TOWN_PERSON_BARTEN:
         /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
         do {
-            result = select_address_based_input(handler_arg_a, handler_arg_b);
+            result = get_bar_message_if_sbs32_pad06(handler_arg_a, handler_arg_b);
         } while (0);
         scene_event_results[0] = result;
         if (result != 0) {
@@ -37,7 +37,7 @@ void *select_message_text_marking_pad25(struct SceneObjectSet *handler_arg_a, s3
     case TOWN_PERSON_HUNTER_52:
     case TOWN_PERSON_HUNTER_53:
     case TOWN_PERSON_HUNTER_54:
-        return award_next_unearned_milestone(person_id);
+        return get_bar_milestone_reward(person_id);
     case TOWN_PERSON_VIVIAN:
         return event_string_fallback;
     default:

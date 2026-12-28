@@ -15,7 +15,8 @@
 
 #include "dungeon/effect/sprite/shared_entries.h"
 
-/* Creates an effect node with phase-based color, random rotation, and offset coordinates. */
+/* Creates a sprite colored by phase, with random rotation, and stores the center it orbits, offset on Z from the
+ * source. */
 void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPosition *source_coords, s16 phase_index, s32 effect_param)
 {
     s32 color_level;
@@ -37,7 +38,7 @@ void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPositio
         base->elapsed_ticks = 0;
         base->lifetime = 0x10;
 
-        color_level = entity_height_offsets[owner->target->species] * 3 / 4;
+        color_level = entity_height_offsets[owner->target->creature.species] * 3 / 4;
         phase = (s16)(phase_index + 1);
         base->orbit_scale = color_level;
         base->wave_offset = color_level;

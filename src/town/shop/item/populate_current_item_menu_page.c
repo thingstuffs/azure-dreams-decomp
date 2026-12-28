@@ -17,7 +17,7 @@ void populate_current_item_menu_page(ItemMenuObject *menu) {
     clear_item_menu_entry_groups(menu->parts);
     entry_index = menu->menu->page * 0xA;
     while (slot_index < 0x1A && entry_index < menu->menu->count) {
-        item_data = select_item_data(menu->menu->entries[entry_index], &conversion_aux);
+        item_data = get_item_label_and_text_style(menu->menu->entries[entry_index], &conversion_aux);
         entry_index += 1;
         label = create_label_glyph_entries(item_data, conversion_aux);
         output_slot = menu->parts[slot_index];

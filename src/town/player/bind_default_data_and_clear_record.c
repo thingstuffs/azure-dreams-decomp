@@ -7,8 +7,8 @@
 #include "town/player/object/entity_record_fields.h"
 
 
-/* Sets the object's data pointer and forwards the argument to clear_object_velocity. */
-void bind_default_data_and_clear_record(TownPlayerRecord *player, ObjectPosition *position) {
-    player->sub_callback = tick_countdown_and_initialize_target;
+/* Stops the player and sets resume_player_dispatch_on_timeout as the sub-callback. */
+void stop_player_before_mode_dispatch(TownPlayerRecord *player, ObjectPosition *position) {
+    player->sub_callback = resume_player_dispatch_on_timeout;
     clear_object_velocity((position));
 }

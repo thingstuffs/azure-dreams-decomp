@@ -4,6 +4,6 @@
 #include "common.h"
 
 /* Scene progress step stored at 0x8001C368. */
-extern s32 scene_progress_step;
+extern s32 fountain_payment;
 
 #endif

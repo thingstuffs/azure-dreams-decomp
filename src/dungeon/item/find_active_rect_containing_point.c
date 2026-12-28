@@ -5,7 +5,7 @@
 
 #include "dungeon/level/room_count_data.h"
 
-/* Returns the first active rectangle containing the point, or -1 if none does. */
+/* Returns the index of the first active room that contains the tile, or -1 if none does. */
 s32 find_active_rect_containing_point(s32 point_x, s32 point_y) {
     s32 index;
 

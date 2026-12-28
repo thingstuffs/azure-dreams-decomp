@@ -7,7 +7,7 @@
 #include "slus/data.h"
 #include "engine/cd_commands.h"
 
-/* Loads and initializes a resource, registers its payload in two VRAM cache slots, and returns its table slot. */
+/* Loads a sprite bundle from disc, uploads its palettes without caching them and returns its table slot. */
 SpriteBundle **load_indexed_sprite_bundle(s32 resource_id) {
     void *payload;
     IndexedSpriteBundleEntry *entry;
@@ -15,17 +15,35 @@ SpriteBundle **load_indexed_sprite_bundle(s32 resource_id) {
     SpriteBundle *resource;
 
     entry = &indexed_sprite_bundle_records[resource_id];
-    Control_CD(CdlReadN, entry->descriptor, 0);
+    Control_CD(CdlReadN, entry->command, 0);
     drain_cd_command_queue();
     resource = entry->resource;
-    payload = (u8 *)resource + resource->payload_offset;
+    payload = (u8 *)resource + resource->palette_offset;
     upload_vram_row_and_cache(payload, CLUT_ID(0, 488), resource->width_blocks, PALETTES_NOT_KEPT);
     DrawSync(0);
     set_palette_stp_bits(payload, 1, 1);
     upload_vram_row_and_cache(payload, CLUT_ID(0, 486), resource->width_blocks, PALETTES_NOT_KEPT);
     relocate_sprite_metadata_pointers(resource);
     resource_slot = &entry->resource;
-    stamp_sprite_part_chain_values(&resource->parts);
+    set_sprite_parts_texture_page(&resource->parts);
     movie_overlay_loaded = 0;
     return resource_slot;
+}
+
+/* Return the result of query zero. */
+SpriteBundle **load_dungeon_sprite_bundle(void)
+{
+    return load_indexed_sprite_bundle(0);
+}
+
+/* Return the result of query one. */
+SpriteBundle **load_town_sprite_bundle(void)
+{
+    return load_indexed_sprite_bundle(1);
+}
+
+/* Return the result of query two. */
+SpriteBundle **load_alternate_town_sprite_bundle(void)
+{
+    return load_indexed_sprite_bundle(2);
 }

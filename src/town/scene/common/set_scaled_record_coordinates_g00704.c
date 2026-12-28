@@ -11,8 +11,8 @@ void set_scaled_record_coordinates(s32 unused, s32 x, s32 y) {
     root->position->y = (y << 6) + 0x220;
 }
 
-/* Stores (value + 1) * 16 through the global object's pointer at offset 0x1C. */
-void set_scaled_pointer_value(s32 value)
+/* Stores (value + 1) * 16 in the scene position's script_var_0. */
+void set_scene_var_zero_from_step(s32 value)
 {
     TownPositionState *value_ptr = town_scene_root->position;
     value_ptr->script_var_0 = (value + 1) * 0x10;
@@ -45,7 +45,7 @@ void set_position_from_half_tiles(s32 unused, s32 value_04, s32 value_08) {
 }
 
 /* Set position coordinates to the selected entry's offsets plus scaled x and y. */
-void set_selected_entry_position(s32 unused, s32 x, s32 y)
+void set_scene_xy_from_building_origin(s32 unused, s32 x, s32 y)
 {
     TownResourceContext *root = town_scene_root;
     TownBuildingRecord **banks = root->banks;
@@ -80,7 +80,7 @@ void set_tile_center_destination(s32 unused, s32 x_offset, s32 y_offset) {
     y_dest->y = y_offset + tile_center_y;
 }
 
-/* Scale and offset the two coordinates stored in the global destination. */
+/* Sets the town position's X and Y to the two arguments times 64/10, plus 544. */
 void set_scaled_destination_coordinates(s32 unused, s32 x, s32 y)
 {
     TownResourceContext *base = town_scene_root;

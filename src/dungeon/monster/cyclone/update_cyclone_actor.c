@@ -43,11 +43,11 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
             special_callback((input_actor), input_motion, sprite, (input_actor));
             return;
         }
-        input_actor->movement_queue_state &= PATH_LENGTH_MASK;
+        input_actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
-    old_type = input_actor->pending_turn_updates;
+    old_type = input_actor->creature.pending_turn_updates;
     if (refresh_actor_facing_and_lifecycle(input_actor, input_motion, sprite, input_actor) != 0) {
         return;
     }
@@ -56,12 +56,12 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
     if (!(entity_flags & SPRITE_OFFSCREEN)) {
         u16 updated_flags;
 
-        direction = VIEW_DIRECTION(input_actor->facing);
+        direction = VIEW_DIRECTION(input_actor->creature.facing);
 
         if (input_actor->sprite_direction != direction) {
             if (sprite->frameTable != 0) {
                 u8 *facing_frames = sprite->frameTable;
-                select_indirect_table_entry(sprite, facing_frames[direction], sprite->frame_index);
+                set_sprite_group_frame(sprite, facing_frames[direction], sprite->frame_index);
             }
             input_actor->sprite_direction = direction;
         }
@@ -72,14 +72,14 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
             updated_flags = sprite->flags & ~SPRITE_FLIP_X;
         }
         sprite->flags = updated_flags;
-        apply_monster_koyaw_data(subject->flags1C, &sprite->color);
-        if (!(subject->flags1C & ACTOR_PARALYZED)) {
+        apply_actor_status_tint(subject->creature.state_flags, &sprite->color);
+        if (!(subject->creature.state_flags & ACTOR_PARALYZED)) {
             if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
             sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
-            subject->flags1C &= ~ACTOR_HOVERING;
+            subject->creature.state_flags &= ~ACTOR_HOVERING;
         }
     } else {
         if (entity_flags & SPRITE_ANIM_PAUSED) {
@@ -95,14 +95,14 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
     }
     cyclone_callbacks[input_actor->action_id](input_actor, input_motion, sprite, subject);
 
-    if (old_type != subject->pending_turn_updates) {
+    if (old_type != subject->creature.pending_turn_updates) {
         try_move_actor_to_valid_position(input_actor, input_motion, sprite, subject);
     }
 
     input_motion->x.v += input_motion->velocity_x.v;
     input_motion->y.v += input_motion->velocity_y.v;
 
-    if (!(subject->flags1C & ACTOR_HOVERING) && !(input_actor->action_state_flags & ACTION_NO_GRAVITY)) {
+    if (!(subject->creature.state_flags & ACTOR_HOVERING) && !(input_actor->action_state_flags & ACTION_NO_GRAVITY)) {
         input_motion->velocity_z.v += input_actor->fall_ticks * FALL_SPEED_PER_TICK;
         input_actor->fall_ticks++;
     } else {
@@ -111,9 +111,9 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
     input_actor->height_offset.value += input_motion->velocity_z.v;
 
     if (!(sprite->flags & SPRITE_OFFSCREEN)) {
-        actor_flags = subject->flags1C;
+        actor_flags = subject->creature.state_flags;
         actor_flags &= ~ACTOR_GROUNDED;
-        subject->flags1C = actor_flags;
+        subject->creature.state_flags = actor_flags;
         actor_flags &= ACTOR_HOVERING;
         if (actor_flags) {
             if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME) && sprite->frameTable == cyclone_move_direction_frames) {
@@ -144,19 +144,19 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
             input_actor->height_offset.value -= reset_correction;
             if (!(input_actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 ground = sample_terrain_surface_height(input_motion->x.w.i, input_motion->y.w.i,
-                    subject->ground_height - HEIGHT_STEP) - subject->ground_height;
+                    subject->creature.ground_height - HEIGHT_STEP) - subject->creature.ground_height;
                 if (ground < input_actor->height_offset.parts.high) {
                     input_actor->height_offset.parts.high = ground;
                     input_actor->fall_ticks = 0;
                     input_motion->velocity_z.v = 0;
-                    subject->flags1C |= ACTOR_GROUNDED;
+                    subject->creature.state_flags |= ACTOR_GROUNDED;
                 }
             }
         }
     } else {
-        actor_flags = subject->flags1C;
+        actor_flags = subject->creature.state_flags;
         actor_flags &= ~ACTOR_GROUNDED;
-        subject->flags1C = actor_flags;
+        subject->creature.state_flags = actor_flags;
         actor_flags &= ACTOR_HOVERING;
         if (!actor_flags) {
             correction = input_actor->action_data.height;
@@ -165,12 +165,12 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
             input_actor->height_offset.value -= correction;
             if (!(input_actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 ground = sample_terrain_surface_height(input_motion->x.w.i, input_motion->y.w.i,
-                    subject->ground_height - HEIGHT_STEP) - subject->ground_height;
+                    subject->creature.ground_height - HEIGHT_STEP) - subject->creature.ground_height;
                 if (ground < input_actor->height_offset.parts.high) {
                     input_actor->height_offset.parts.high = ground;
                     input_actor->fall_ticks = 0;
                     input_motion->velocity_z.v = 0;
-                    subject->flags1C |= ACTOR_GROUNDED;
+                    subject->creature.state_flags |= ACTOR_GROUNDED;
                 }
             }
         } else {
@@ -196,18 +196,18 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
         }
     }
 
-    actor_flags = subject->flags1C;
+    actor_flags = subject->creature.state_flags;
     if (actor_flags & ACTOR_REFRESH_GROUND) {
-        subject->flags1C = actor_flags & ~ACTOR_REFRESH_GROUND;
+        subject->creature.state_flags = actor_flags & ~ACTOR_REFRESH_GROUND;
         ground = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                               subject->ground_height - HEIGHT_STEP);
+                               subject->creature.ground_height - HEIGHT_STEP);
         if (ground < TERRAIN_NO_FLOOR) {
-            input_actor->height_offset.parts.high += subject->ground_height - ground;
-            subject->ground_height = ground;
+            input_actor->height_offset.parts.high += subject->creature.ground_height - ground;
+            subject->creature.ground_height = ground;
         }
     }
 
-    input_motion->z.w.i = subject->ground_height +
+    input_motion->z.w.i = subject->creature.ground_height +
                        input_actor->height_offset.parts.high -
                        input_actor->action_data.halves.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;

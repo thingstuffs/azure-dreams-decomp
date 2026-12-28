@@ -30,12 +30,12 @@ void init_fade_in_out_effect(ObjectNodeHeader *object, struct Controller *owner)
     sub_state->owner = owner;
     sub_state->state = 0;
     sub_state->timer = 0;
-    sub_state->index = 0;
-    sub_state->completion = 0;
+    sub_state->visual_index = 0;
+    sub_state->trigger = 0;
 
     render_state = object->sprite;
     render_state->color.word = 0;
-    kind_value = fade_effect_visual_table[sub_state->index];
+    kind_value = fade_effect_visual_table[sub_state->visual_index];
     render_state->scale_x = render_state->scale_y = ONE;
     render_state->source = kind_value;
 

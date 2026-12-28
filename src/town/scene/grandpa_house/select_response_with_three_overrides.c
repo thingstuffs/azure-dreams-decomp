@@ -14,7 +14,7 @@ void *select_response_with_three_overrides(SceneObjectSet *lookup_key, s32 unuse
 {
     void *result;
 
-    result = apply_entry_position(grandpa_house_three_override_response_entries, grandpa_house_required_entry_flags, lookup_key, person_id);
+    result = update_entry_flags_and_get_response(grandpa_house_three_override_response_entries, grandpa_house_required_entry_flags, lookup_key, person_id);
 
     if (person_id == TOWN_PERSON_AUNT && resolve_entry_flag(grandpa_house_three_override_response_entries, lookup_key, TOWN_PERSON_AUNT)) {
         return grandpa_variant_45_override_response;

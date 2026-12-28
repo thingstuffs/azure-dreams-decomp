@@ -18,27 +18,27 @@
 #include "shared/dungeon_floor.h"
 
 
-/* Process an entity event, increment its counter, and finish the event with a visual effect. */
+/* Uses a luck item: raises luck by 1 up to 255. The player's use is deferred (returns 0); a refused item is dropped. */
 s32 use_item_to_increase_luck(ActorRecord *entity, DungeonItemEntry *event, s16 event_type) {
     u8 entity_count;
 
-    if (entity == dungeon_actor_ring_anchor) {
+    if (entity == dungeon_player_actor) {
         ((PlayerRecord *)entity)->pending_item_action = event;
-        begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
+        begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
     if ((u32)entity < KSEG1_BASE) {
-        display_item_status_message(entity, event, event_type);
-        if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+        show_item_feeding_or_hit_message(entity, event, event_type);
+        if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(entity, event);
             return 1;
         }
     }
-    entity_count = entity->luck;
+    entity_count = entity->creature.luck;
     if (entity_count < 0xFFU) {
-        entity->luck = entity_count + 1;
-        if (entity->flags14 & ACTOR_PARTY_MEMBER) {
-            adjust_source_value_and_finalize(entity, luck_increase_message);
+        entity->creature.luck = entity_count + 1;
+        if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
+            display_message_after_actor_name(entity, luck_increase_message);
         }
     }
     create_colored_effect_with_sound(NODE_HEADER(entity), 0x202020, 0x616);

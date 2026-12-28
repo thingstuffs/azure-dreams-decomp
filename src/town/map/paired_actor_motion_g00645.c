@@ -31,7 +31,7 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
     s32 home_dx;
 
     sequence = 0;
-    if ((service_script_controller() != 0) && (check_town_target_and_callback(actor) != 0)) {
+    if ((is_runtime_script_or_map_change_pending() != 0) && (check_town_target_and_callback(actor) != 0)) {
         if (!(actor->tail.bird.sound_played & 1)) {
             SD_Call(0x60B);
             actor->tail.bird.sound_played |= 1;
@@ -43,13 +43,13 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
     switch (actor->phase) {
     case TORI_CHOOSE:
     {
-        motion->z.w.i = query_lowered_transform_position(motion);
+        motion->z.w.i = query_ground_height(motion);
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
         switch (rand() % 4) {
         case 0:
-            sequence = paired_actor_sprite_entries;
+            sequence = tori_standing_sprite_entries;
             actor->phase = TORI_STAND;
             actor->timer = (rand() % 2) + 2;
             break;
@@ -114,7 +114,7 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
             if (actor->timer <= 0) {
                 actor->phase = TORI_CHOOSE;
             }
-            sequence = paired_actor_sprite_entries;
+            sequence = tori_standing_sprite_entries;
         }
         break;
     }
@@ -124,7 +124,7 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
         motion->x.v += motion->velocity_x.v;
         motion->z.v += motion->velocity_z.v;
         motion->velocity_z.v += WORLD_UNITS(1);
-        home_dx = query_lowered_transform_position(motion);
+        home_dx = query_ground_height(motion);
         if (home_dx < motion->z.w.i) {
             motion->z.w.i = home_dx;
             actor->timer--;
@@ -145,7 +145,7 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
         motion->z.v += motion->velocity_z.v;
         motion->velocity_z.v -= WORLD_UNITS(1) / 4;
         if (sprite->flags & SPRITE_ANIM_DONE) {
-            sequence = tori_descend_sprite_entries;
+            sequence = tori_climb_sprite_entries;
             actor->phase = TORI_CLIMB;
             actor->timer = 3;
         }
@@ -159,7 +159,7 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
         if (sprite->flags & SPRITE_ANIM_DONE) {
             actor->timer--;
             if (actor->timer <= 0) {
-                sequence = tori_descend_sprite_entries;
+                sequence = tori_climb_sprite_entries;
                 motion->velocity_z.v = WORLD_UNITS(-1);
                 motion->velocity_x.v >>= 1;
                 actor->phase = TORI_CLIMB_SLOWLY;
@@ -187,13 +187,13 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
                 } else {
                     sprite->flags &= ~SPRITE_FLIP_X;
                 }
-                floor = query_lowered_transform_position(motion);
+                floor = query_ground_height(motion);
                 floor_fixed = floor << 16;
                 height = motion->z.v + 0x100000;
                 motion->velocity_z.v =
                     (floor_fixed - height) /
                     actor->timer;
-                sequence = tori_ascend_sprite_entries;
+                sequence = tori_downward_sprite_entries;
                 actor->phase = TORI_DESCEND;
             }
         }
@@ -205,7 +205,7 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
         motion->x.v += motion->velocity_x.v;
         motion->z.v += motion->velocity_z.v;
         if (sprite->flags & SPRITE_ANIM_DONE) {
-            sequence = tori_ascend_sprite_entries;
+            sequence = tori_downward_sprite_entries;
         }
         actor->timer--;
         if (actor->timer <= 0) {
@@ -220,9 +220,9 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
     {
 
         motion->x.v += motion->velocity_x.v;
-        motion->z.w.i += (query_lowered_transform_position(motion) - motion->z.w.i) >> 1;
+        motion->z.w.i += (query_ground_height(motion) - motion->z.w.i) >> 1;
         if (sprite->flags & SPRITE_ANIM_DONE) {
-            sequence = paired_actor_sprite_entries;
+            sequence = tori_standing_sprite_entries;
             actor->phase = TORI_CHOOSE;
         }
         break;
@@ -253,7 +253,7 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
 }
 
 /* Initialize the object and dispatch setup according to its state. */
-void init_paired_actor_motion(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+void init_wandering_tori(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     NODE_HEADER(object)->update_callback = update_randomized_actor_movement;
     object->state_callback = 0;
     register_node(NODE_HEADER(object), project_sprite_chain);
@@ -266,14 +266,14 @@ void init_paired_actor_motion(TownObjectRecord *object, ObjectPosition *position
         return;
 
     case 0:
-        init_scene_node_mode_1(&object->collider.head, position, town_map_motion_defaults);
-        select_record_entry_and_value((sprite), (paired_actor_sprite_entries), 0);
+        init_scene_node_mode_1(&object->collider.head, position, town_map_actor_bounds);
+        select_record_entry_and_value((sprite), (tori_standing_sprite_entries), 0);
         object->phase = TORI_CHOOSE;
         object->creation_argument.script = paired_actor_interaction_script_pointer;
         return;
 
     case 1:
-        select_record_entry_and_value((sprite), (paired_actor_sprite_entries), 0);
+        select_record_entry_and_value((sprite), (tori_standing_sprite_entries), 0);
         object->phase = TORI_CHOOSE;
         break;
     }
@@ -357,7 +357,8 @@ void update_tori_pair_motion(EventToriInBody *pair) {
     }
 }
 
-/* Advance motion, update every eighth tick, and flag zero horizontal velocity. */
+/* Animate and move the tori child sprite, pick its frames by vertical direction every eighth update, and mark it for
+ * removal once its X velocity is zero. */
 void update_tori_child_sprite(EventToriChildBody *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
     u16 tick;
 
@@ -366,13 +367,13 @@ void update_tori_child_sprite(EventToriChildBody *actor, ObjectPosition *motion,
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
 
-    tick = (actor->counter + 1) & 7;
-    actor->counter = tick;
+    tick = (actor->ticks + 1) & 7;
+    actor->ticks = tick;
     if (tick == 0) {
         if (motion->velocity_z.v < 0) {
-            select_record_entry_and_value(sprite, (tori_descend_sprite_entries), 0);
+            select_record_entry_and_value(sprite, (tori_climb_sprite_entries), 0);
         } else {
-            select_record_entry_and_value(sprite, (tori_ascend_sprite_entries), 0);
+            select_record_entry_and_value(sprite, (tori_downward_sprite_entries), 0);
         }
     }
     if (motion->velocity_x.v == 0) {
@@ -424,8 +425,9 @@ s32 event_tori_in(MotionSource *source) {
             transform = object->position;
             color |= 0x8080;
             object->update_callback = child_handler;
-            /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null pair pointer
-             * here; the low 64 KB is mapped on the console, so the store does not fault. */
+            /* BUG: Nothing asks here whether the pair above was allocated. If that failed and this child's allocation
+             * succeeds, retail stores through the null pair pointer; the low 64 KB is mapped on the console, so the
+             * store does not fault. */
             child_slot[child_index] = transform;
             render_state = object->sprite;
             source_x_hi = source_data->position.x.w.i;
@@ -443,7 +445,7 @@ s32 event_tori_in(MotionSource *source) {
             transform->velocity_x.v = (motion_base - (child_index << 0x10));
             render_state->scale_x = render_state->scale_y = ONE;
             render_state->color.word = color;
-            select_record_entry_and_value(render_state, tori_ascend_sprite_entries, 0);
+            select_record_entry_and_value(render_state, tori_downward_sprite_entries, 0);
         }
         x_step += -0x300000;
         child_index -= 1;

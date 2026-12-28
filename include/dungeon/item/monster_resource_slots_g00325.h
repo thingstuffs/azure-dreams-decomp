@@ -8,11 +8,11 @@
 
 extern s8 monster_resource_cache_ids[];
 
-/* The bank's first word is a spawn entry; the slot caches that same address at +4. */
+/* The bank's first word is a spawn entry; a load that waits for the read also stores it in the slot (factory). */
 struct ActorRecord;
 typedef struct ActorRecord *(*MonsterFactory)(s16 flags, s16 tile_x, s16 tile_y, s16 height);
-/* A monster module as it is read from the disc into its slot of 0x6000 bytes: the address of its spawn routine, then
- * the program. */
+/* A monster module as it is read from the disc into a slot of 0x6000 bytes (the modules 0x31 and 0x38 are two and three
+ * slots long): the address of its spawn routine, then the program. */
 typedef struct MonsterModule {
     MonsterFactory spawn;
     u8 program[0x6000 - 4];
@@ -21,7 +21,7 @@ typedef struct MonsterModule {
 typedef struct MonsterResourceSlot {
     u8 type; /* enum MonsterSlotType */
     u8 resource_id;
-    u8 count;
+    u8 ref_count;
     u8 cache_index;
     MonsterFactory factory;
 } MonsterResourceSlot;
@@ -37,7 +37,6 @@ extern MonsterModule monster_slot_g_module_base[];
 
 MonsterFactory load_monster_code_module(s32 resource_id, MonsterResourceSlot *entry, s32 wait_for_read);
 
-/* Functions defined in this file. */
-s16 has_matching_six_slot_entry(s32 entry_id_word);
+s16 is_monster_bank_cached(s32 entry_id_word);
 
 #endif

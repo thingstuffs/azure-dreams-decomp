@@ -2,7 +2,7 @@
 #define SHARED_ENTITY_ACTION_SELECTORS_H
 
 /* What a monster gains when an item is fed to it: two bits for each group of items, in one halfword for each species
- * (D_800DDE84, indexed by ActorRecord.species). The routine that dungeon_category_action_handlers names for the item
+ * (D_800DDE84, indexed by FamiliarRecord.species). The routine that dungeon_category_action_handlers names for the item
  * takes the two bits of its group and hands them to feed_actor_restore_mp. */
 enum FeedGain {
     FEED_GAIN_NONE = 0,   /* no MP; the monster drops the item on the floor */
@@ -18,6 +18,6 @@ enum {
     FEED_FOOD_SHIFT = 8       /* the two fruits and the meat that are food */
 };
 typedef unsigned short EntityActionSelectors;
-extern EntityActionSelectors entity_action_selectors[];
+extern EntityActionSelectors species_feed_gains[];
 
 #endif

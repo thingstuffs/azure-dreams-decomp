@@ -22,7 +22,7 @@ void handle_selection_menu_input(MenuSelectionBody *obj)
             begin_selection_menu_teardown_and_fade(NODE_HEADER(obj));
         } else if (action_flags & PAD_CROSS) {
             SD_Call(AUDIO_ACCEPT);
-            obj->result = resolve_selected_menu_entry(obj->attachment);
+            obj->selected_actor_slot = resolve_selected_menu_entry(obj->attachment);
             if (call_menu_state_callback(obj) == 0) {
                 void (*prev_callback)() = NODE_HEADER(obj)->update_callback;
 

@@ -6,7 +6,7 @@
 
 
 /* Initialize the target, assign the state table, and clear the global flag. */
-void initialize_target_and_handler_table(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *unused_sprite) {
+void stop_player_and_schedule_mode_dispatch(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     clear_object_velocity(position);
     player->sub_callback = dispatch_state_callback_by_mode;
     player_handler_reset_byte = 0;

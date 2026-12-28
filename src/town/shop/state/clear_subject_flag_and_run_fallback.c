@@ -5,11 +5,11 @@
 #include "town/shop/state.h"
 
 // Clear the subject flag and run the fallback actor handler if the check fails.
-void clear_subject_flag_and_run_fallback(TownObjectRecord *actor, MovingCollider *subject, ObjectPosition *motion, SpriteFrameState *sprite) {
+void stop_collider_and_try_item_pickup(TownObjectRecord *actor, MovingCollider *subject, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 scratch[6];
 
     subject->head.active = 0;
-    if (remove_object_if_item_found(actor, subject, motion, sprite, scratch) == 0) {
-        select_object_value_by_height_band(actor, subject, motion, sprite);
+    if (pick_up_item_if_inventory_has_room(actor, subject, motion, sprite, scratch) == 0) {
+        set_actor_motion_and_height_sprite(actor, subject, motion, sprite);
     }
 }

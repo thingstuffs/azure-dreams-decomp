@@ -53,7 +53,7 @@ typedef struct TownResourceLinks {
 typedef struct TownProgressRecord {
     int value; /* a choice, a total or a charge */
     unsigned char state;
-    unsigned char shop_value; /* entry 1: the shop entry fill_shop_slot_and_redraw shows; its position is in state */
+    unsigned char shop_value; /* entry 1: the shop entry fill_shop_slot_and_set_choice_flag shows; its position is in state */
     unsigned char event_index; /* selector modulo seven at entry 13 */
     unsigned char event_countdown;
 } TownProgressRecord;
@@ -61,7 +61,7 @@ typedef struct TownProgressRecord {
 /* The library and theater scenes count in single bytes. */
 typedef struct TownEntryStatus {
     unsigned char ready_count; /* Library answers counted for the entry; at two the entry is consumed and cleared. */
-    unsigned char countdown; /* theater */
+    unsigned char countdown; /* theater countdown; in the library the index of the response */
     unsigned char counter; /* Library action sets two and clears its script flag at zero. */
     unsigned char pad_03[5];
 } TownEntryStatus;

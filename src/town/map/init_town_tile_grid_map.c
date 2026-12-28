@@ -3,7 +3,7 @@
 #include "town/map/building_grid_g00638.h"
 #include "town/map.h"
 
-/* Initialize the shared buffer pointer and paired parameters, then process the buffer. */
+/* Set up the town map grid as 128 by 128 cells with its cells in town_tile_grid. */
 void init_town_tile_grid_map(void)
 {
     GameWork *base = &g_game_work;

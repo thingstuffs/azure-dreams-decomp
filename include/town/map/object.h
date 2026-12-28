@@ -28,11 +28,11 @@ s32 check_building_entity_compatibility(s32 record_id, s32 entity_id);
 /* clear_object_link_and_mark_complete_g01169.c */
 void retire_object_when_out_of_bounds(TownObjectRecord *object, ObjectPosition *position);
 void update_spinning_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
-void init_spinning_object_long_delay(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *state);
+void init_spinning_lit_mesh_30(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *state);
 void update_static_object(TownObjectRecord *object, ObjectPosition *position);
-void init_static_object_long_delay(TownObjectRecord *object, ObjectPosition *position, struct LitMeshSprite *mesh_sprite);
-void init_spinning_object_short_delay(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *state);
-void init_static_object_short_delay(TownObjectRecord *object, ObjectPosition *position, struct LitMeshSprite *mesh_sprite);
+void init_static_lit_mesh_30(TownObjectRecord *object, ObjectPosition *position, struct LitMeshSprite *mesh_sprite);
+void init_spinning_lit_mesh_14(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *state);
+void init_static_lit_mesh_14(TownObjectRecord *object, ObjectPosition *position, struct LitMeshSprite *mesh_sprite);
 
 /* copy_object_position_and_velocity.c */
 void copy_object_position_and_velocity(ObjectPosition *destination, ObjectPosition *source);
@@ -55,8 +55,6 @@ void update_player_spun_object(struct TownObjectRecord *object, ObjectPosition *
 /* init_minigame_player_actor.c */
 void init_minigame_player_actor(struct TownPlayerRecord *object_data, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
 
-/* select_title_handler_when_script_idle.c */
-
 /* init_default_sprite_object.c */
 void init_default_sprite_object(struct TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 
@@ -67,7 +65,7 @@ void select_camera_target(struct TownCameraState *camera);
 void enable_camera_target_selection(struct TownCameraState *camera);
 
 
-void select_title_handler_when_script_idle(struct MapSecondaryCallbackState *);
+void reset_view_depth_when_script_idle(struct MapSecondaryCallbackState *);
 
 void init_player_spun_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 #endif

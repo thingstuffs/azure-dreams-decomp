@@ -19,7 +19,7 @@ ObjectNodeHeader *allocate_effect_at_coordinates(struct OrbitBurstSpell *owner, 
 
     object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
-        object->update_callback = advance_linked_object_counter;
+        object->update_callback = animate_sprite_once_marking_owner_busy;
         sprite = object->sprite;
         body = NODE_BODY(object);
         body->owner = owner;

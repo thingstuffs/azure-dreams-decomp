@@ -17,14 +17,14 @@ void begin_u_boat_surface(ActorRecord *entity, ObjectPosition *unused_position, 
     s32 mode;
     s32 state_or_flags;
     ActorRecord *saved_entity = entity;
-    u8 flags_71 = entity->movement_queue_state;
+    u8 flags_71 = entity->creature.movement_queue_state;
     s32 initial_mode = requested_mode;
     s16 raw_mode;
 
     flags_71 &= PATH_LENGTH_MASK;
     raw_mode = initial_mode;
     initial_mode = (s16)initial_mode;
-    entity->movement_queue_state = flags_71;
+    entity->creature.movement_queue_state = flags_71;
     if (initial_mode != 2) {
         DungeonGlobalStatus *state = &g_dungeon_status;
 
@@ -66,7 +66,7 @@ void begin_u_boat_surface(ActorRecord *entity, ObjectPosition *unused_position, 
     entity->tail.scratch.u_boat.mode = raw_mode;
     if (mode == 0) {
         advance_status_timers(saved_entity);
-        saved_entity->pending_turn_updates = saved_entity->pending_turn_updates - 1;
+        saved_entity->creature.pending_turn_updates = saved_entity->creature.pending_turn_updates - 1;
     }
 
 }

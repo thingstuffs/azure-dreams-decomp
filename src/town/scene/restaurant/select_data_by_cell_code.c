@@ -3,10 +3,10 @@
 #include "town/scene.h"
 
 /*
- * Uses lookup overrides for scene_cell_dispatch_code zero and kind/index selection for code two;
- * returns zero for all other codes.
+ * Returns the restaurant reply to the person for dispatch code 0 or 2, else 0; code 0 also sets Ft_paty_new for
+ * Patty.
  */
-void *select_data_by_cell_code(s32 input_a, s32 input_b, s32 input_c, s32 input_d) {
+void *select_data_by_cell_code(s32 input_a, s32 input_b, s32 input_c) {
     s32 state = scene_cell_dispatch_code;
 
     if (state == 0) {

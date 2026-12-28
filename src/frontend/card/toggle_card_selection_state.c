@@ -5,11 +5,12 @@
 #include "main/data.h"
 
 
-/* Run setup for both indices and replace the stored value with 16 minus itself. */
+/* Switches the selected card channel to the other memory card slot, waiting on both cards first and on the new one
+ * after. */
 void toggle_card_selection_state(void) {
-    card_dev_drain_hw_events();
+    card_dev_drain_software_events();
     _card_wait_80408654(0);
     _card_wait_80408654(1);
     card_selected_channel = 0x10 - card_selected_channel;
-    card_dev_wait_poll_ready(card_selected_channel);
+    card_dev_start_info_request(card_selected_channel);
 }

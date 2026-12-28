@@ -3,7 +3,7 @@
 
 #include "town/scene/secondary_probe_samples_data.h"
 
-/* Call evaluate_summed_vector_minus_base with the input, town_primary_probe_samples, and parameter. */
+/* Call find_smallest_surface_x_at_probe with the input, town_primary_probe_samples, and parameter. */
 s16 evaluate_primary_probe_samples(IntVector3 *position, s32 index) {
-    return evaluate_summed_vector_minus_base(position, town_primary_probe_samples, index);
+    return find_smallest_surface_x_at_probe(position, town_primary_probe_samples, index);
 }

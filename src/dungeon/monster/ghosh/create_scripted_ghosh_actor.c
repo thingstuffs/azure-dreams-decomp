@@ -21,7 +21,7 @@
 
 
 /* Create and initialize an object with offset coordinates and directional animation. */
-void create_scripted_ghosh_actor(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
+void create_scripted_u_boat_actor(void) {
     SpriteFrameState *sprite;
     ActorRecord *object_state;
     ObjectPosition *model;
@@ -33,7 +33,7 @@ void create_scripted_ghosh_actor(s32 unused_0, s32 unused_1, s32 unused_2, s32 u
         u8 *facing_frames;
 
         object_state = NODE_BODY(object);
-        object_state->species = MONSTER_U_BOAT;
+        object_state->creature.species = MONSTER_U_BOAT;
         object_state->action_id = 0;
         object_state->action_timer = 0;
         object->update_callback = &advance_scripted_actor_motion;
@@ -43,21 +43,21 @@ void create_scripted_ghosh_actor(s32 unused_0, s32 unused_1, s32 unused_2, s32 u
         sprite = object->sprite;
         sprite->tile_x = reference_tile_object.tile_x + 9;
         sprite->tile_y = reference_tile_object.tile_y - 9;
-        sprite->frameTable = ghosh_frame_set_1;
+        sprite->frameTable = ghosh_uboat_submerged_direction_frames;
         initialize_actor_sprite_and_animation(object, model, sprite, 0);
         object_state->tail.scratch.ghosh.progress.parts.unk_B6 = 1;
-        object_state->facing = ANGLE_HALF_TURN;
+        object_state->creature.facing = ANGLE_HALF_TURN;
         facing_frames = sprite->frameTable;
         select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(ANGLE_HALF_TURN)], 0);
         sprite->scale_x = sprite->scale_y = ONE;
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-                      (object_state->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                      (object_state->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         unlink_entity_node(object_state);
-        *(u32 *)&object->update_callback |= 0x80000000;
+        *(u32 *)&object->update_callback |= NODE_CALLBACK_RUNS;
         create_tracked_fade_sprite(NODE_BODY(object), model, sprite);
         sprite_flags = sprite->flags;
         ghosh_scripted_actor = object;
         sprite->flags = sprite_flags | SPRITE_HIDDEN;
-        retain_spawn_resource(MONSTER_U_BOAT, 1);
+        retain_spawn_resource(MONSTER_U_BOAT, MONSTER_SLOT_FLOOR);
     }
 }

@@ -5,18 +5,11 @@
 #include "town/scene/motion.h"
 #include "town/data.h"
 
-/* Builds a record with two 16.16 values and a zero third value, then invokes the context callbacks. */
+/* Turns the camera to the place where the player stands, on the ground. */
 void set_player_position_record(void) {
-    TownResourceContext *context;
-    IntVector3 *output;
-    s32 position_y;
-
-    context = town_scene_root;
-    town_player_fixed_position.x = context->position->x << 16;
-    position_y = context->position->y;
-    output = &town_player_fixed_position;
-    output->z = 0;
-    output->y = position_y << 16;
-    context->services->tcame_chase_set(0);
-    town_scene_root->services->tcame_chase_fix(output);
+    town_player_fixed_position.x.v = town_scene_root->position->x << 16;
+    town_player_fixed_position.y.v = town_scene_root->position->y << 16;
+    town_player_fixed_position.z.v = 0;
+    town_scene_root->services->tcame_chase_set(0);
+    town_scene_root->services->tcame_chase_fix(&town_player_fixed_position);
 }

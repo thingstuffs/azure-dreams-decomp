@@ -14,8 +14,8 @@
 void *select_response_by_object_active_flag(SceneObjectSet *lookupValue, s32 unused, s32 lookupOption) {
     void *lookupResult;
 
-    lookupResult = apply_entry_position(&town_map_object_active_response_entries, scene_dispatch_context, lookupValue, lookupOption);
-    if (get_referenced_object_active_flag() != 0) {
+    lookupResult = update_entry_flags_and_get_response(&town_map_object_active_response_entries, scene_dispatch_required_flags, lookupValue, lookupOption);
+    if (get_total_progress_state() != 0) {
         if (get_script_flag_mask(Ftt_pad34) == 0) {
             return &town_object_active_pad34_clear_response;
         }

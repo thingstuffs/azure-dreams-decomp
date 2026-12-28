@@ -26,7 +26,7 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Advance the actor action through animation setup, status handling, and completion. */
+/* Keep Ifrit asleep, handling damage, pushes, lifts and its turns, until it wakes, then return to its actions. */
 void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     switch (body->action_phase) {
     case ACTOR_REST_BEGIN:
@@ -34,8 +34,8 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
             u8 *direction_anims;
             DungeonGlobalStatus *system_base;
 
-            direction_anims = ifrit_frame_set;
-            SELECT_VIEW_FRAMES(sprite, direction_anims, actor->facing);
+            direction_anims = ifrit_sleep_direction_frames;
+            SELECT_VIEW_FRAMES(sprite, direction_anims, actor->creature.facing);
             system_base = &g_dungeon_status;
             system_base->activity_counts.parts.pending_action_count--;
             body->action_phase++;
@@ -43,7 +43,7 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
         return;
 
     case ACTOR_REST_WAIT:
-        if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+        if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
             s32 actor_flags;
             DungeonGlobalStatus *system_base;
 
@@ -52,16 +52,16 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
                 return;
             }
 
-            if ((actor->hp_delta != 0) &&
-                (begin_ready_actor_directional_action(body, position, sprite, 0) != 0)) {
+            if ((actor->creature.hp_delta != 0) &&
+                (apply_healing_or_begin_recoil(body, position, sprite, 0) != 0)) {
                 return;
             }
 
-            if (actor->mp == 0) {
+            if (actor->creature.mp == 0) {
                 if (system_base->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                     return;
                 }
-                advance_actor_pending_action(body, position, sprite, actor);
+                begin_actor_out_of_mp(body, position, sprite, actor);
                 return;
             }
 
@@ -69,25 +69,25 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
                 return;
             }
 
-            actor_flags = actor->flags1C;
+            actor_flags = actor->creature.state_flags;
             if (actor_flags & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(body, position, sprite, actor);
                 return;
             }
 
             if (actor_flags & ACTOR_LIFTED) {
-                begin_actor_move_to_target_facing(body, position, sprite, actor);
+                begin_carried_actor_state(body, position, sprite, actor);
                 func_80173F28(body, position, sprite, actor);
                 return;
             }
 
-            if (actor->pending_turn_updates == 0) {
+            if (actor->creature.pending_turn_updates == 0) {
                 return;
             }
 
             if (has_pending_actor_or_turn_action(actor) != 0) {
-                if (check_entity_relation(actor,
-                    NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(actor,
+                    NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
@@ -95,7 +95,7 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
 
-            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
                 SpriteFrameState *origin;
                 s8 coordinate;
 
@@ -105,15 +105,15 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
                     (coordinate >= 0)) ||
                     (get_tile_chebyshev_distance(origin, sprite) < 2)) &&
                     ((generate_random_value() & 7) == 0)) {
-                    clear_slots_of_type(actor, STATUS_SLEEP);
+                    end_actor_status_effects(actor, STATUS_SLEEP);
                 }
             }
 
-            if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
                 return;
             }
             if (sprite->flags & SPRITE_OFFSCREEN) {
-                actor->flags1C &= ~ACTOR_ASLEEP;
+                actor->creature.state_flags &= ~ACTOR_ASLEEP;
                 body->action_callback.handler = dispatch_monster_actions_without_special;
                 return;
             }
@@ -123,7 +123,7 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
         }
 
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            actor->flags1C &= ~ACTOR_ASLEEP;
+            actor->creature.state_flags &= ~ACTOR_ASLEEP;
             body->action_callback.handler = dispatch_monster_actions_without_special;
             return;
         }
@@ -136,7 +136,7 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        actor->flags1C &= ~ACTOR_ASLEEP;
+        actor->creature.state_flags &= ~ACTOR_ASLEEP;
         body->action_callback.handler = dispatch_monster_actions_without_special;
         return;
     }

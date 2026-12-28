@@ -5,7 +5,8 @@
 #include "town/scene/flags.h"
 #include "town/scene.h"
 
-/* Raise event 0x5BC and, when check 0x9A passes, forward the pair to the handler. */
+/* Clears F_sbs11_pad25; if F_viv_engei_ok is set, applies set_indexed_entry_flag to the choice and returns 1, else
+ * 0. */
 s32 set_entry_flag_if_viv_theater_ok(SceneObjectSet *set, s32 entry_index) {
     s32 result;
 

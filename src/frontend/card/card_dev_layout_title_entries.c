@@ -5,7 +5,8 @@
 #include "frontend/card/server_imports.h"
 #include "frontend/card/service.h"
 
-/* Initializes data pointers and layout values for three child entries. */
+/* Lays out three entries of the card window: a line of text chosen by whether at least 3 blocks are free, the fixed
+ * title parts and the slot packets. */
 void card_dev_layout_title_entries(CardDevMenu10 *window) {
     CardDevMenuEntry *child;
     s32 resource_index;

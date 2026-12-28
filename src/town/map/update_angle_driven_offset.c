@@ -9,7 +9,8 @@
 #include "town/scene/object.h"
 
 
-/* Updates an angle-driven offset and handles inactive objects. */
+/* Bounces the object up while the parent's angle is in its sector, then in shrinking hops; removes it once its spawn
+ * entry is inactive. */
 void update_angle_driven_offset(TownObjectRecord *object, ObjectPosition *position)
 {
     s16 angle;

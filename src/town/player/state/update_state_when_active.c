@@ -6,9 +6,9 @@
 
 
 /* Process the state when either trailing field is nonzero, otherwise return zero. */
-s32 update_state_when_active(ObjectPosition *motion) {
+s32 clamp_moving_object_to_bounds(ObjectPosition *motion) {
     if (motion->velocity_x.v != 0 || motion->velocity_y.v != 0) {
-        return update_object_and_clear_status_fields(motion);
+        return clamp_xy_and_stop_blocked_motion(motion);
     }
     return 0;
 }

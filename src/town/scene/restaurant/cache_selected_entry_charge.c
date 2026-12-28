@@ -6,7 +6,8 @@
 #include "town/data.h"
 
 
-/* Cache the selected record's index and value, then return its value. */
+/* Stores the current progress entry's dish row and charge as the selected dish and scene charge, and returns the
+ * charge. */
 s32 cache_selected_entry_charge(void) {
     TownProgressEntry *selected_record; /* this scene's charge entry: the charge in value, the row in event_index */
 

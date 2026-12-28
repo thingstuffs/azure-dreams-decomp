@@ -14,12 +14,13 @@ struct TownPlayerRecord;
 #include "shared/pad_state.h"
 
 struct TownObj;
-struct TownVec;
+struct SVECTOR;
 
 
 
-/* Update the object and dispatch actions based on its value, timer, and state flags. */
-void update_object_and_dispatch_actions(TownPlayerRecord *timer_obj, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Update the player in a timed ground action: fall off a drop or follow the slope, and leave it on time-out, a
+ * direction input or Triangle. */
+void update_player_slide_until_timer_or_input(TownPlayerRecord *timer_obj, ObjectPosition *position, SpriteFrameState *sprite) {
     GameWork *state = &g_game_work;
     s16 next_value;
 
@@ -28,17 +29,17 @@ void update_object_and_dispatch_actions(TownPlayerRecord *timer_obj, ObjectPosit
     next_value = query_capped_surface_height(position, &position_query_scratch);
 
     if ((next_value - position->z.w.i) >= 4) {
-        if (town_actor_control.collider.pending_flags[1] == 0) {
+        if (town_actor_control.collider.contact_counts[1] == 0) {
             initialize_action_object(timer_obj, position, sprite);
             return;
         }
-    } else if (town_actor_control.collider.pending_flags[1] == 0) {
+    } else if (town_actor_control.collider.contact_counts[1] == 0) {
         set_height_and_slope_velocity(position, next_value, &position_query_scratch);
     }
 
     timer_obj->timer--;
     if (timer_obj->timer < 0) {
-        initialize_scene_action_record(timer_obj, position, sprite);
+        start_player_standing(timer_obj, position, sprite);
         return;
     }
 
@@ -48,9 +49,9 @@ void update_object_and_dispatch_actions(TownPlayerRecord *timer_obj, ObjectPosit
     }
 
     if (state->pressed_buttons & PAD_TRIANGLE) {
-        initialize_actor_action_state(timer_obj, position, sprite);
+        begin_town_player_jump(timer_obj, position, sprite);
         return;
     }
 
-    update_positions_from_origin(position);
+    update_orbit_and_draw_effects(position);
 }

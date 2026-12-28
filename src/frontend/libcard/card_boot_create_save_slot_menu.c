@@ -11,7 +11,8 @@
 #include "main.h"
 
 
-/* Allocate an object and initialize its state and dispatch table. */
+/* Creates the save slot menu for a request: erases the temporary file, reads the directory again and builds the
+ * backdrop, the slot details and the heading. */
 void *card_boot_create_save_slot_menu(ObjectNodeHeader *init_value, s32 state_value)
 {
     ObjectNodeHeader *object;
@@ -25,9 +26,9 @@ void *card_boot_create_save_slot_menu(ObjectNodeHeader *init_value, s32 state_va
         card_boot_erase_temporary_file();
         card_boot_refresh_directory_summary();
         state->backdrop = create_menu_backdrop(object, 0);
-        state->surface = card_boot_create_or_reset_slot_details(object, state->selection, 3);
+        state->slot_details = card_boot_create_or_reset_slot_details(object, state->selection, 3);
         state->heading = create_save_heading(object);
-        state->state = 0;
+        state->window_index = 0;
         object->update_callback = create_next_save_slot_window;
     }
     return object;

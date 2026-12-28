@@ -572,7 +572,7 @@
       },
       "basis": "Actual code entry through this proven map; retained ordinary undefined-function relocation."
     },
-    "func_80065320": {
+    "RotTransSV": {
       "vma": 2147898144,
       "foff": 232224,
       "map": "slus_load",
@@ -672,21 +672,6 @@
           "offset": 243244,
           "length": 4,
           "sha256": "5e067553088773a6d3c0a2a14a0e3d5830c13c2b4375daf4d09da4e02c62e8c5"
-        },
-        "format": "hex"
-      },
-      "basis": "Actual code entry through this proven map; retained ordinary undefined-function relocation."
-    },
-    "func_80069EF8": {
-      "vma": 2147917560,
-      "foff": 251640,
-      "map": "slus_load",
-      "first_word": {
-        "$retail": {
-          "file": "SLUS_006.14",
-          "offset": 251640,
-          "length": 4,
-          "sha256": "7962bb34a1bbcfa9a3ebd9ef606cb94a8feeb535f9eb466fb657aae1d4adbae2"
         },
         "format": "hex"
       },

@@ -3,13 +3,14 @@
 #include "town/scene.h"
 #include "town/scene/hooks.h"
 
-/* When gate 2 and the counter both pass, refresh the status byte and return the stage handler's result. */
-s32 refresh_status_when_gate_passes(s32 entry)
+/* If devkit check 2 passes and the stage counter is above 0, clear devkit flag 2 and run the page 2 callback; else
+ * set that flag and return the input. */
+s32 run_devkit_page_two_callback_by_stage(s32 entry)
 {
     DevkitPageState *state;
 
-    if ((check_devkit_secondary_condition(2) != 0) &&
-        (*devkit_overlay_page.selection_work.stage_counter->value > 0)) {
+    if ((test_page_flag_with_targets_clear(2) != 0) &&
+        (*devkit_overlay_page.selection_work.stage_counter->finished_stages > 0)) {
         clear_devkit_flag_for_index(2);
         state = devkit_state_block_pointer;
         state->status = state->status;

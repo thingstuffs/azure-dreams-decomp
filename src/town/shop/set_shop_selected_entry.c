@@ -6,7 +6,7 @@
 
 
 
-/* Store a value in the embedded record and process the record. */
+/* Select a shop entry and move the cursor and row highlight to its row on a page of five. */
 void set_shop_selected_entry(ObjectNodeHeader *node, s32 selected_entry) {
     ShopWindow *record;
 

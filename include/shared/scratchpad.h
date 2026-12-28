@@ -24,8 +24,9 @@ typedef struct TerrainQueryFields {
 
 /* Packed pair of tile-local corner coordinates in terrain-query scratch storage.
  * sample_terrain_surface_height fills it from a vertex and subtracts the query position. */
-/* UNION: sample_terrain_surface_height copies each vertex word into its scratchpad pair and subtracts the
- * query coordinates from the two halves. */
+/* UNION: sample_terrain_surface_height copies each vertex word into its scratchpad pair and subtracts the query
+ * coordinates from the two halves. is_point_in_quad tests the whole word for zero and takes the angle of a corner from
+ * the halves. */
 typedef union {
     u32 word; /* packed X/Y halfwords copied from the vertex */
     struct {
@@ -47,7 +48,7 @@ typedef struct TerrainQueryScratch {
     ScratchQuadTurnOutput turn;
 } TerrainQueryScratch;
 
-/* Work of render_particle_effect_object, the flame drawer: the corners, their colors and the projected points. */
+/* Work of draw_particle_emitter_quads, the flame drawer: the corners, their colors and the projected points. */
 typedef struct ParticleFlameScratch {
     SVECTOR corners[4];
     u8 pad_20[0x20];

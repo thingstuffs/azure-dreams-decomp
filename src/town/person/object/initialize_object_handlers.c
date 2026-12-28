@@ -11,7 +11,7 @@
 void initialize_object_handlers(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     object->state_callback = call_object_callback;
     object->animation_hold = 1;
-    object->handler = dispatch_record_handler;
+    object->handler = run_person_script_motion;
     object->collider.head.active = 0;
     object_index_slots[object->slot].active = 0;
 }

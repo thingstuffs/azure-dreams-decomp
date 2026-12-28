@@ -15,8 +15,8 @@ void release_fusion_children(CachedFusionMenu *menu)
 {
     release_actor_choice(menu->actor_choice);
     release_menu_entry_object(menu->confirmation_panel);
-    set_object_and_global_removal_flag(menu->result_node);
-    set_dungeon_menu_flag_if_idle();
+    set_object_and_global_removal_flag(menu->indicator_node);
+    set_menu_display_flag_unless_switched_off();
     enqueue_script_message_command();
 }
 
@@ -53,8 +53,8 @@ ObjectNodeHeader *create_cached_fusion_menu(ObjectNodeHeader *owner, s32 index)
                                                                        3, 82, -116, 512);
                 if (menu->confirmation_panel != 0) {
                     node->update_callback = poll_fusion_confirmation;
-                    menu->result_node = create_fusion_result();
-                    if (menu->result_node != 0) {
+                    menu->indicator_node = create_fusion_indicator();
+                    if (menu->indicator_node != 0) {
                         show_fusion_confirmation();
                         break;
                     }

@@ -25,7 +25,7 @@ void populate_shop_item_rows(ShopWindow *ctx) {
     item_index = ctx->page * 5;
     while (row < 5 && item_index < ctx->entry_count) {
         ctx->widgets->rows[0][row]->handler = lookup_item_category_mapped_value(ctx->items[item_index].kind, ctx->items[item_index].subtype);
-        widget_data = create_label_glyph_entries(select_item_data(&ctx->items[item_index], &item_info), item_info);
+        widget_data = create_label_glyph_entries(get_item_label_and_text_style(&ctx->items[item_index], &item_info), item_info);
         ctx->widgets->rows[2][row]->handler = widget_data;
         if (check_shop_entry_type_and_flags(&ctx->items[item_index]) != 0) {
             if (ctx->price_mode == 0) {
@@ -34,7 +34,7 @@ void populate_shop_item_rows(ShopWindow *ctx) {
                 item_value = get_item_sell_money(&ctx->items[item_index]);
             }
             format_int_space_padded(item_value, 8, price_text);
-            remap_flagged_string_bytes(price_text);
+            convert_string_digits_to_small_glyphs(price_text);
             strcat(price_text, shop_price_suffix_text);
             widget_data = alloc_parsed_string(price_text, 0);
             ctx->widgets->rows[3][row]->handler = widget_data;

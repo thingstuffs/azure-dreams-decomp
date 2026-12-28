@@ -12,13 +12,12 @@
 #include "dungeon/monster/pulunpa_frame_set_3.h"
 #include "shared/actor_status_flags.h"
 
-/* Updates object state or selects a source table entry from the target direction. */
-/* Updates Pulunpa's parent-relative motion and floor traps, then restores the idle frames for its normal
- * or alternate form. */
+/* Moves a lifted Pulunpa with its carrier in its movement frames; when it has been put down on a tile and no floor
+ * trap goes off, restores its behavior. */
 void update_pulunpa_parent_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     void *state_table;
 
-    if (update_actor_transform_from_parent(body, position, sprite, actor) != 0) {
+    if (update_carried_actor(body, position, sprite, actor) != 0) {
         if (check_actor_floor_trap(sprite, actor) > 0) {
             if (body->action_data.bytes[3] != 0) {
                 body->action_callback.handler = update_pulunpa_behavior;
@@ -31,15 +30,15 @@ void update_pulunpa_parent_motion(ActorRecord *body, ObjectPosition *position, S
 
     state_table = sprite->frameTable;
     if (state_table == pulunpa_direction_frames) {
-        if (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) {
+        if (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, pulunpa_move_direction_frames, actor->facing);
-    } else if (state_table == pulunpa_frame_set_3) {
-        if (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) {
+        SELECT_VIEW_FRAMES(sprite, pulunpa_move_direction_frames, actor->creature.facing);
+    } else if (state_table == pulunpa_alternate_sleep_direction_frames) {
+        if (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, pulunpa_alternate_move_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, pulunpa_alternate_move_direction_frames, actor->creature.facing);
     } else {
         return;
     }

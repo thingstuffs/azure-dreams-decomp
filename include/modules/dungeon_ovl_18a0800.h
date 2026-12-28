@@ -14,10 +14,10 @@ struct ActorRecord;
 
 
 extern u16 tint_effect_update_count[];
-extern s16 tint_effect_phase_counts;
+extern s16 tint_effect_live_count;
 extern u8 tinted_travel_sprite_data[];
-void tint_effect_and_advance_motion(BrighteningFollowerEffectBody *,ObjectPosition *);
-void *create_brightening_follower(TrackingEffect *,ObjectPosition *,s16,ActorRecord *);
+void tint_target_red_and_emit_sparks(BrighteningFollowerEffectBody *,ObjectPosition *);
+void *create_target_tint_and_spark_emitter(TrackingEffect *,ObjectPosition *,s16,ActorRecord *);
 void advance_sprite_every_other_tick(SparkBurstEffectBody *,struct ObjectPosition *,SpriteFrameState *);
 void *create_spark_burst_effect(ObjectPosition *);
 
@@ -29,7 +29,7 @@ void update_spark_effect(struct JitteredSparkEffectBody *,ObjectPosition *,Sprit
 s32 queue_projected_point_primitives(struct JitteredSparkEffectBody *,ObjectPosition *,SpriteFrameState *);
 void create_spark_effect(struct ObjectPosition *,s16,s16,s16);
 void fade_effect_color_below_eight(void *,struct ObjectPosition *,SpriteFrameState *);
-void apply_indexed_effect_condition(struct ActorRecord *,u8,struct ActorRecord *);
+void try_apply_fire_mirror_status(struct ActorRecord *,u8,struct ActorRecord *);
 #include "shared/sprite_source.h"
 #include "engine/graphics.h"
 #endif

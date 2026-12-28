@@ -3,8 +3,8 @@
 #include "engine/audio/sequence.h"
 #include "engine/entity.h"
 
-/* Optionally lowers the note by 0x18, clamps it, and stores it in both note fields. */
-void set_playback_note(s32 note) {
+/* Sets the sequence volume and its fade target, 24 lower in mono and kept within 7 bits. */
+void set_sequence_volume_and_target(s32 note) {
     s32 clamped_note;
 
     sound_sequence_task.fade_target = note;

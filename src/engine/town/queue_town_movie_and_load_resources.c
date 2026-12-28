@@ -9,8 +9,8 @@
 
 
 /* Append the runtime entry, copy two VRAM strips, and run the associated updates. */
-void queue_town_movie_and_load_resources(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
-    append_list_tail(&town_movie_callback_list, &town_movie_resource_descriptor);
+void load_town_start_resources(void) {
+    append_list_tail(&town_callbacks_before_sound, &move_town_vram_strip_callback);
     move_vram_rect(0, 0x1F2, 0x10, 1, 0x90, 0x1F2);
     move_vram_rect(0x80, 0x1F2, 0x10, 1, 0, 0x1F2);
     file_load_com(&town_movie_primary_resource);

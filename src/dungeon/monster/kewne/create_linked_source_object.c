@@ -19,7 +19,7 @@ void create_linked_source_object(ActorRecord *source_actor) {
         body = NODE_BODY(controller);
         body->owner = source_actor;
         controller->position = NODE_HEADER(source_actor)->position;
-        body->owner_halfword = source_actor->facing;
+        body->owner_facing = source_actor->creature.facing;
         play_sound_if_enabled(0x703);
     }
 }

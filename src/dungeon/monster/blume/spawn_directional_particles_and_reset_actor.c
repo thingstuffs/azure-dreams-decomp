@@ -32,10 +32,9 @@ enum BlumeBrainwashPhase {
     BLUME_BRAINWASH_FINISH = 3, /* wait 21 ticks or for the end of the frames, spend MP, give control back */
 };
 
-/* Spawns directional particles, advances the actor animation, and resets its state after a delay. */
-/* Emits two directional particle bursts, toggles the target's paired status, and spends MP before
- * restoring movement. */
-void spawn_directional_particles_and_reset_actor(ActorRecord *body, ObjectPosition *source_pos, SpriteFrameState *sprite, ActorRecord *actor)
+/* Runs Blume's brainwash: sprays particles, tries to toggle the target's brainwashing, then spends 16 MP and returns
+ * to its action dispatch. */
+void update_blume_brainwash(ActorRecord *body, ObjectPosition *source_pos, SpriteFrameState *sprite, ActorRecord *actor)
 {
     SVECTOR map_offset;
     SignedPair16 velocity_table[8] = {
@@ -83,7 +82,7 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *body, ObjectPositi
                 motion->lifetime = 0x28 - body->action_timer;
                 motion->spawn_state = 0;
                 render = particle->sprite;
-                particle->update_callback = update_damped_height_effect;
+                particle->update_callback = update_blume_brainwash_particle;
 
                 *render = *sprite;
 
@@ -113,8 +112,8 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *body, ObjectPositi
                 motion->velocity_x = offset_x * 0x1000;
                 motion->velocity_y = offset_y * 0x1000;
 
-                motion->velocity_x += velocity_table[FACING_DIRECTION(actor->facing)].x << 19;
-                motion->velocity_y += velocity_table[FACING_DIRECTION(actor->facing)].y << 19;
+                motion->velocity_x += velocity_table[FACING_DIRECTION(actor->creature.facing)].x << 19;
+                motion->velocity_y += velocity_table[FACING_DIRECTION(actor->creature.facing)].y << 19;
                 motion->velocity_z = -((rand() & 0x7FFF) * 2);
                 motion->acceleration_z = 0x1000;
                 render->scale_y = ONE;
@@ -154,7 +153,7 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *body, ObjectPositi
                     position->z.w.i = source_pos->z.w.i;
 
                     map = NODE_HEADER(body)->sprite;
-                    if (resolve_record_orientation_or_fallback(map->source, map, &map_offset, 1)) {
+                    if (get_sprite_attachment_offset(map->source, map, &map_offset, 1)) {
                         position->x.w.i += map_offset.vx;
                         position->y.w.i += map_offset.vy;
                         position->z.w.i += map_offset.vz;
@@ -168,8 +167,8 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *body, ObjectPositi
                     motion->velocity_x = offset_x * 0x1000;
                     motion->velocity_y = offset_y * 0x1000;
 
-                    motion->velocity_x += velocity_table[FACING_DIRECTION(actor->facing)].x << 19;
-                    motion->velocity_y += velocity_table[FACING_DIRECTION(actor->facing)].y << 19;
+                    motion->velocity_x += velocity_table[FACING_DIRECTION(actor->creature.facing)].x << 19;
+                    motion->velocity_y += velocity_table[FACING_DIRECTION(actor->creature.facing)].y << 19;
                     motion->velocity_z = -((rand() & 0x7FFF) * 2);
                     motion->acceleration_z = 0x400;
                     render->scale_x = ONE / 2;
@@ -188,7 +187,7 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *body, ObjectPositi
             void *active_object;
 
             body->action_phase++;
-            active_object = actor->target;
+            active_object = actor->creature.target;
             if (active_object != 0) {
                 try_toggle_brainwash_status(actor, active_object);
             }
@@ -206,7 +205,7 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *body, ObjectPositi
 
                 sprite->frameTable = blume_direction_frames;
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
-                direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+                direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
                 facing_frames = sprite->frameTable;
                 select_sprite_entry(sprite, facing_frames[direction_index & DIRECTION_MASK], 0);
                 body->action_timer = 0x14;
@@ -221,7 +220,7 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *body, ObjectPositi
             spend_actor_mp(actor, MP_POINTS(16));
             body->action_callback.handler = dispatch_monster_actions_with_special;
             g_dungeon_status.active_actor = 0;
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
 
         return;

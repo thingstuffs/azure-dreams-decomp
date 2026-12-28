@@ -18,7 +18,7 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Update airborne movement toward a map tile and finish the landing transition. */
-void update_actor_landing(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_actor_hop(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 direction_aux[2];
     SpriteSourceEntry **animation_table;
     s32 frames_left;
@@ -33,7 +33,7 @@ void update_actor_landing(ActorRecord *body, ObjectPosition *transform, SpriteFr
     case ACTOR_HOP_TAKE_OFF:
         body->action_state_flags |= ACTION_NO_GRAVITY;
         transform->velocity_z.v = WORLD_UNITS(-16);
-        actor->flags1C &= ~ACTOR_GROUNDED;
+        actor->creature.state_flags &= ~ACTOR_GROUNDED;
         body->action_data.height = 0;
         body->action_phase++;
     /* fallthrough */
@@ -56,18 +56,18 @@ void update_actor_landing(ActorRecord *body, ObjectPosition *transform, SpriteFr
         if (body->action_timer < 2) {
             body->height_offset.value = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
-            actor->flags1C |= ACTOR_GROUNDED;
+            actor->creature.state_flags |= ACTOR_GROUNDED;
             body->action_phase++;
         }
     /* fallthrough */
     case ACTOR_HOP_LAND:
-        if (actor->flags1C & ACTOR_GROUNDED) {
+        if (actor->creature.state_flags & ACTOR_GROUNDED) {
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
             set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
             animation_table = actor_action_frames;
             sprite->frameTable = animation_table;
-            select_record_entry_and_value(sprite, animation_table[VIEW_DIRECTION(actor->facing)], 0);
+            select_record_entry_and_value(sprite, animation_table[VIEW_DIRECTION(actor->creature.facing)], 0);
             body->action_phase++;
         }
     /* fallthrough */
@@ -81,17 +81,17 @@ void update_actor_landing(ActorRecord *body, ObjectPosition *transform, SpriteFr
             if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
                 g_dungeon_status.activity_counts.parts.pending_movement_count--;
             }
-            actor_flags = actor->flags1C;
+            actor_flags = actor->creature.state_flags;
             if (!(actor_flags & ACTOR_PLAYER_SIDE)) {
                 if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
                     if (actor_flags & ACTOR_PLAYER_AWARE) {
-                        actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
+                        actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
                             sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux[0]);
                     }
                 }
             }
             if (check_actor_floor_trap(sprite, actor) > 0) {
-                body->action_callback.handler = update_actor_facing_animation;
+                body->action_callback.handler = update_idle_actor_turn;
                 on_actor_status_updated(actor);
             }
         }

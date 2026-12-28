@@ -21,19 +21,19 @@ typedef struct Ent Ent;
 /* Check movement conditions and initialize the actor action and directional animation. */
 /* Starts Nyuel's attack against a compatible neighbor within 63 height units; returns 1, 0 if unsuitable,
  * or -1 if busy. */
-s16 check_movement_and_initialize_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s16 try_begin_monster_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
     u8 *direction_table;
     ActorRecord *nearby_actor;
     s16 relative_height;
     u16 flags;
 
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
     nearby_actor = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y,
-        actor->facing);
+        actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, nearby_actor) == 0) {
         return 0;
     }
@@ -41,7 +41,7 @@ s16 check_movement_and_initialize_action(ActorRecord *body, ObjectPosition *posi
     if (flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
-    if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
+    if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
         if (flags & TURN_PLAYER_STEP) {
             return -1;
         }
@@ -58,12 +58,12 @@ s16 check_movement_and_initialize_action(ActorRecord *body, ObjectPosition *posi
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_phase = 0;
         body->action_callback.handler = 0;
-        actor->accuracy = ACCURACY_NORMAL;
-        actor->attack_bonus = 0;
-        direction_table = nyuel_frame_set_8;
-        SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
-        actor->pending_turn_updates--;
-        prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
+        actor->creature.accuracy = ACCURACY_NORMAL;
+        actor->creature.attack_bonus = 0;
+        direction_table = nyuel_attack_direction_frames;
+        SELECT_VIEW_FRAMES(sprite, direction_table, actor->creature.facing);
+        actor->creature.pending_turn_updates--;
+        prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
         return 1;
     }
     return -1;

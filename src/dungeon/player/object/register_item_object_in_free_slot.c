@@ -31,7 +31,7 @@ DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_recor
         item_record == &temporary_item_record ||
         item_record == ((PlayerRecord *)primary_actor_record)->selected_floor_entry) {
         first = find_last_zero_entry_run_start();
-        second = find_and_clear_empty_item_slot();
+        second = find_free_item_slot_and_end_list();
         index = (s16)first;
 
         if (index < 0 || (s16)second < 0) {
@@ -54,12 +54,12 @@ DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_recor
         if (item_record == &held_item_record) {
             slot = &GAME_STATE->items[index];
             *(u32 *)slot = *(u32 *)&held_item_record;
-            *(u32 *)&held_item_record = 0;
+            CLEAR_ITEM_ENTRY(&held_item_record);
             ((PlayerRecord *)primary_actor_record)->carried_or_pushed_object = 0;
-            primary_actor_record->flags1C &= ~ACTOR_CARRYING;
+            primary_actor_record->creature.state_flags &= ~ACTOR_CARRYING;
         } else {
 
-            found = get_bounded_stride_index((unsigned long)((PlayerRecord *)dungeon_actor_ring_anchor)->selected_floor_entry,
+            found = get_bounded_stride_index((unsigned long)((PlayerRecord *)dungeon_player_actor)->selected_floor_entry,
                                              (unsigned long)dungeon_ground_items, 4, 0x40);
             if (found >= 0) {
                 positions = dungeon_ground_item_positions;
@@ -67,10 +67,10 @@ DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_recor
                 update_map_cell_flags_with_item_limit(entry->x, entry->y, TILE_HAS_ITEM);
             }
             *(u32 *)&GAME_STATE->items[index] = *(u32 *)&temporary_item_record;
-            *(s32 *)((PlayerRecord *)primary_actor_record)->selected_floor_entry = 0;
+            CLEAR_ITEM_ENTRY(((PlayerRecord *)primary_actor_record)->selected_floor_entry);
         }
         slot = &GAME_STATE->items[(s16)first];
-        *(s32 *)item_record = 0;
+        CLEAR_ITEM_ENTRY(item_record);
         GAME_STATE->item_list[(s16)second] = slot;
         item_record = slot;
     }

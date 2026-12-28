@@ -33,11 +33,11 @@ typedef struct CompletionCountdownBody {
  * advance_linked_particle_effect_state as its update callback, which registers draw_linked_particle_effect_primitives
  * as the same node's draw callback. */
 typedef struct LinkedParticleEffectBody {
-    ActorRecord *owner;     /* 0x00: the actor the controller was created for; its flags14 bits 1/4/2 select the red/green/blue channels */
+    ActorRecord *owner;     /* 0x00: the actor the controller was created for; its property_flags bits 1/4/2 select the red/green/blue channels */
     u8 pad_04[4];
     s16 state;              /* 0x08 */
-    u16 owner_halfword;     /* 0x0A: copied from the owner's halfword at +0x2A */
-    s16 cycle;              /* 0x0C: advanced each update, wraps after 0x10; the draw turns the ring by it */
+    u16 owner_facing;     /* 0x0A: copied from the owner's halfword at +0x2A */
+    s16 cycle;              /* 0x0C: advanced each update, wraps after 0x10; the draw adds it to the angle of each particle as two whole turns a count, so the ring does not turn */
     u8 hold_levels;         /* 0x0E: set when the progress count passes 0x40; full levels then stay full */
     u8 drawn_count;         /* 0x0F: the draw counts its quads here; an update that finds it zero removes the node */
     s8 levels[0x40];        /* 0x10: particle levels (the draw walks the first 32); [0x20] is the progress count */
@@ -66,15 +66,15 @@ u8 *append_item_name_with_affixes(struct DungeonItemEntry *item, u8 *text);
 void create_view_color_flash(s32 payload, s16 trigger_event);
 void *find_pulunpa_in_ring(ActorRecord *entity);
 s16 find_padded_rectangle(s32 pos_x, s32 pos_y);
-s32 get_direction_toward_target_position(ObjectPosition *target);
-void initialize_monster_script_counter(void);
+s32 get_direction_to_player(ObjectPosition *target);
+void advance_action_log_cursor(void);
 struct ActionLogEntry;
-struct ActionLogEntry *advance_monster_timed_sequence(void);
-struct ActionLogEntry *read_monster_script_entry(void);
+struct ActionLogEntry *read_next_action_log_entry(void);
+struct ActionLogEntry *step_back_action_log(void);
 void disable_item_window(struct ObjectNodeHeader *node);
 void close_item_window(struct ObjectNodeHeader *object);
 void select_item_window_final_action(struct ObjectNodeHeader *node);
-void reset_timed_sequence_data(void);
+void restore_action_log_data_pointer(void);
 void tick_monster_spawn_timer(void);
 
 
@@ -89,7 +89,7 @@ void create_terrain_particle_emitter(s16 tile_x, s16 tile_y, s16 initial_value);
 #include "dungeon/item/position.h"
 #include "dungeon/item/monster_slot_types.h"
 
-void adjust_source_value_and_finalize(ActorRecord *actor, const void *message);
+void display_message_after_actor_name(ActorRecord *actor, const u8 *message);
 
 /* Callback entry points. */
 s32 begin_return_magic_for_player_and_familiars(void);
@@ -102,13 +102,13 @@ typedef struct ReturnMagicEffectBody {
 void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 
-u8 *copy_fullwidth_vowel_bytes(u8 *dst, const u8 *character);
+u8 *append_article_n_before_fullwidth_vowel(u8 *dst, const u8 *character);
 /* Functions and data declared for other files. */
 ActorRecord *scan_actor_along_heading(ActorRecord *actor, s32 start_x, s32 start_y, s16 heading, s16 max_steps);
 
 void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payload, s16 extra_byte);
 
-struct ActionLogEntry *find_matching_action_record(s32 wanted_kind, s32 wanted_flag);
+struct ActionLogEntry *find_familiar_action_log_slot(s32 wanted_kind, s32 wanted_flag);
 struct MonsterResourceSlot *find_or_retain_sprite_resource_slot(s32 requested_id, s32 requested_type);
 
 s32 retain_spawn_resource(s32 entry_type, s16 entry_key);
@@ -122,7 +122,7 @@ s32 retain_spawn_resource(s32 entry_type, s16 entry_key);
 
 s32 use_item_to_restore_eyesight(ActorRecord *actor, DungeonItemEntry *item, s16 effect);
 
-void apply_monster_koyaw_data(s32 flags, SpriteColor *color);
+void apply_actor_status_tint(s32 flags, SpriteColor *color);
 
 s16 can_reach_adjacent_tile_at_height(s16 x0, s16 y0, s16 check_param, s16 x1, s16 y1, s16 unused);
 ActorRecord *find_adjacent_actor(ActorRecord *entity, u16 x, u16 y);
@@ -131,12 +131,12 @@ struct DungeonRoomEntry;
 struct DungeonRoomEntry *get_active_room_entries(s16 entry_index);
 struct ObjectNodeHeader *create_item_window(struct ObjectNodeHeader *parent, s32 initial_value, char *text);
 ActorRecord *probe_directional_neighbor(ActorRecord *entity, s32 x, s32 y, u32 direction);
-u8 *append_item_reveal_text(struct DungeonItemEntry *item, u8 *input_value);
+u8 *identify_item_and_append_reveal_text(struct DungeonItemEntry *item, u8 *input_value);
 void store_random_nibble(void);
 void *teleport_familiar_near_player(ActorRecord *actor, s16 action_arg);
-s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);
+s16 are_tiles_adjacent_no_cross_room_diagonal(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);
 
-u8 *append_value_seven_suffix(u8 *dst);
+u8 *append_article_a_and_two_sevens(u8 *dst);
 void spawn_floor_monster_from_table(s32 spawn_mode);
 void tick_view_color_flash(ViewColorFlashState *state);
 
@@ -209,7 +209,7 @@ extern u8 monster_equipment_space_text[];
 extern u8 monster_location_reveal_message[];
 extern u8 owner_attached_color_effect_ellipse_parameters[12];
 extern SpritePartCommand owner_attached_color_effect_sprite_source[1];
-extern u8 party_level_up_message[];
+extern u8 enemy_level_up_message[];
 extern u8 poison_applied_message[17];
 extern u8 return_magic_cast_message[];
 extern u8 return_magic_floor_restriction_message[];
@@ -245,7 +245,7 @@ extern u8 weapon_upgrade_wrong_item_message[];
 extern u8 resolved_item_effect_message[];
 
 void *find_compatible_adjacent_actor(ActorRecord *entity, u16 x, u16 y);
-void update_all_actor_proximity_flags(s16 near_limit, s16 far_limit);
+void update_actors_player_awareness(s16 near_limit, s16 far_limit);
 
 extern u8 resolved_item_effect_message[];
 

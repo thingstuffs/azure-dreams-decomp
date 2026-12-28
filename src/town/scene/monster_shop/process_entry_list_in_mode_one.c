@@ -8,5 +8,5 @@
 
 /* Process the entries registered for the shop scene. */
 void process_entry_list_in_mode_one(void) {
-    process_flagged_entries_after_header(shop_scene_entry_bytes);
+    process_flagged_entries_after_header(shop_scene_goods_entries);
 }

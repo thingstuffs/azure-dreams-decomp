@@ -14,7 +14,7 @@ s16 query_offset_position_minus_z(LocalVec *position, TownProbeSample *offsets, 
     query_position.position.x.v = position->x + offset->x;
     query_position.position.y.v = position->y + offset->y;
     query_position.position.z.v = position->z + offset->z;
-    result = find_highest_surface_within_range_at(&query_position.position);
+    result = find_lowest_surface_within_range_at(&query_position.position);
 
     if (result == (s16)0x8001) {
         return 0x8001;

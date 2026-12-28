@@ -4,10 +4,10 @@
 #include "town/person/motion.h"
 
 /* Decrements the timer and changes the handler and motion value when it becomes negative. */
-void expire_motion_timer(TownObjectRecord *object, ObjectPosition *motion) {
+void start_jump_after_delay(TownObjectRecord *object, ObjectPosition *motion) {
     object->timer--;
     if (object->timer < 0) {
-        object->handler = &advance_motion_and_switch_handler;
+        object->handler = &rise_person_until_jump_apex;
         motion->velocity_z.v = WORLD_UNITS(-10);
     }
 }

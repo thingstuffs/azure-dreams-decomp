@@ -72,7 +72,7 @@ void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_d
             }
         }
         if (event_data == MIDI_CONTROL_DATA) {
-            if (audio_channel_controls[channel & 0xFF].tone_parameter == SEQUENCE_LOOP_START) {
+            if (audio_channel_controls[channel & 0xFF].nrpn_high == SEQUENCE_LOOP_START) {
                 if (audio_sequence_multitrack_mode != 0) {
                     if (audio_sequence_track_count != 0) {
                         s32 repeat_count;

@@ -8,12 +8,13 @@
 
 struct SpriteFrameState;
 
-/* Initialize actor state and select the sprite frame for its facing angle. */
-void initialize_actor_facing_sprite(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Start Saber's hop to a tile: show its hop start frames for its facing and clear its height offset, vertical speed
+ * and fall ticks. */
+void begin_monster_hop_to_tile_from_ground(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
     body->action_phase = 0;
     sprite->frameTable = &saber_hop_start_frames;
-    select_sprite_entry(sprite, *(VIEW_DIRECTION(actor->facing) + &saber_hop_start_frames), 0);
+    select_sprite_entry(sprite, *(VIEW_DIRECTION(actor->creature.facing) + &saber_hop_start_frames), 0);
     body->height_offset.value = 0;
     position->velocity_z.v = 0;
     body->fall_ticks = 0;

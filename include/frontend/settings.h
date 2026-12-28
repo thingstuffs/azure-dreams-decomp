@@ -1,5 +1,7 @@
 #ifndef FRONTEND_SETTINGS_H
 #define FRONTEND_SETTINGS_H
+struct ObjectPosition;
+struct SpriteFrameState;
 /* Prototypes of the functions defined in src/frontend/settings/. */
 
 #include "common.h"
@@ -34,7 +36,7 @@ typedef struct Menu {
     /* 0x0A */ s16 timer;
     /* 0x0C */ s16 row;
     /* 0x0E */ s16 color_channels[3];
-    /* 0x14 */ s16 shade;
+    /* 0x14 */ s16 blend_mode;
     /* 0x16 */ u16 flags;
 } SettingsScreenBody;
 
@@ -48,17 +50,17 @@ typedef struct ColorEffect {
     s32 color;
     s16 x;
     u16 y;
-    s16 style;
-    s16 font;
+    s16 blend_mode;
+    s16 clut;
     u16 flags;
     u8 pad_1E[2];
     s32 selector;
-    u32 active;
+    u32 choice_index;
     u8 pad_28[8];
 } ColorEffect;
 
 /* Display entry body shared by the settings table callbacks. Creating one copies a 40-byte body; the
- * callbacks use its source, packed value, result and index. */
+ * callbacks use its owner, panel and index. */
 typedef struct MainTitleValueEntry {
     s16 flags;
     u8 pad_02[2];
@@ -73,7 +75,7 @@ struct TitleMenuBody;
 struct SettingsPositionPair;
 
 /* build_settings_sprite_tiles.c */
-s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *position);
+s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 /* create_settings_controller.c */
 void create_title_menu(void);
@@ -110,7 +112,7 @@ void update_packed_color_entry(MainTitleValueEntry *dest);
 void remove_value_entry_with_marked_source(MainTitleValueEntry *value_entry);
 
 /* queue_settings_sprite_grid.c */
-s32 draw_title_background(struct TitleMenuBody *menu, ObjectPosition *position);
+s32 draw_title_background(struct TitleMenuBody *menu, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 /* update_settings_effect.c */
 void update_title_lens_flare(TitleLensFlareBody *effect);

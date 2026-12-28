@@ -10,7 +10,7 @@
 
 /* Starts Weadog's throw once the action slot is free: selects a target and counts one turn down. */
 void begin_weadog_throw(ActorRecord *body, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *entity) {
-    entity->movement_queue_state &= PATH_LENGTH_MASK;
+    entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(entity) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(entity), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(entity) == 0) {
@@ -18,7 +18,7 @@ void begin_weadog_throw(ActorRecord *body, ObjectPosition *position, SpriteFrame
             body->action_id = WEADOG_STATE_THROW_MEAT;
             body->action_phase = 0;
             advance_status_timers(entity);
-            entity->pending_turn_updates--;
+            entity->creature.pending_turn_updates--;
             body->action_timer = 0;
         }
     }

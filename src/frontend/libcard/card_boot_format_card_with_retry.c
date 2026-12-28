@@ -9,7 +9,8 @@
 #include "main/data.h"
 #include "frontend/card.h"
 
-/* Polls status with bounded retries and dispatches the corresponding context update. */
+/* Formats the selected card, trying up to seven times while it fails, then shows the success, no card or format
+ * failure notice. */
 void card_boot_format_card_with_retry(CardFormatOperationBody *operation) {
     s32 retry_status;
     s32 status;
@@ -36,7 +37,7 @@ void card_boot_format_card_with_retry(CardFormatOperationBody *operation) {
         context = NODE_HEADER(operation);
         operation->resume_input = card_boot_update_card_chooser_input;
         card_boot_show_no_memory_card_notice(context);
-        NODE_HEADER(operation)->update_callback = card_boot_restore_chooser_mode;
+        NODE_HEADER(operation)->update_callback = card_boot_resume_input_when_task_done;
     } else {
         context = NODE_HEADER(operation);
         operation->resume_input = card_boot_update_card_chooser_input;

@@ -14,6 +14,7 @@
 #include "shared/object_node_flags.h"
 #include "script_symbols.h"
 #include "shared/object_flags.h"
+#include "shared/pad_buttons.h"
 
 /* Advances the object's motion sequence, switches animations, spawns effects, and handles its exit. */
 void old_snowball_update_actor(TownCollectionActor *in0, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -50,7 +51,6 @@ void old_snowball_update_actor(TownCollectionActor *in0, ObjectPosition *motion,
     SpriteFrameState *spawned_primitive;
     DevkitGameWork *work;
     TownPlayerRecord *player;
-    s32 scale;
 
     animation_descriptor = 0;
     sequence = NULL;
@@ -159,7 +159,7 @@ void old_snowball_update_actor(TownCollectionActor *in0, ObjectPosition *motion,
         motion->x.v = town_motion_state.x.v;
         motion->y.v = town_motion_state.y.v;
         motion->z.v = town_motion_state.z.v + collection_actor_target_z_offset[0] + (-0x80000);
-        if (work->pressed_buttons & 0x20) {
+        if (work->pressed_buttons & PAD_CIRCLE) {
             if (town_motion_state.z.w.i == 0) {
                 if (in0->state == SNOWBALL_ACTOR_CARRY_CURVE) {
                     tmpx = 0x100000;
@@ -219,16 +219,15 @@ void old_snowball_update_actor(TownCollectionActor *in0, ObjectPosition *motion,
             SD_Call_80058F88(0x1701);
             if (collection_round_item_counts[sequence->round_index] == 8) {
                 loop_index = 1;
-                scale = ONE;
                 in0->flags |= 1;
                 do {
-                    spawned_object = allocate_list_node_800374FC(0x136, &scene_object_factory_data);
+                    spawned_object = allocate_list_node_800374FC(0x136, &old_minigame_node_list);
                     if (spawned_object != NULL) {
                         spawned_primitive = spawned_object->sprite;
                         register_node_8003BC18(spawned_object, project_sprite_chain_8003C558);
                         spawned_primitive->color.word = COLOR_NEUTRAL;
-                        spawned_primitive->scale_y = scale;
-                        spawned_primitive->scale_x = scale;
+                        spawned_primitive->scale_y = ONE;
+                        spawned_primitive->scale_x = ONE;
                         follower = NODE_BODY(spawned_object);
                         follower->remaining = 0x78;
                         follower->motion = motion;

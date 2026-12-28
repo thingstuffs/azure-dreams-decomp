@@ -4,7 +4,7 @@
 
 
 
-/* Stores two object values and runs the associated update routines. */
+/* Stores the selected slot and mode in the slot details and shows them anew. */
 void card_boot_set_slot_details_selection(ObjectNodeHeader *object, s32 value_7c, s32 value_80) {
     CardBootSlotDetails *object_data;
 

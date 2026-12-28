@@ -11,13 +11,13 @@ typedef struct SpellDefinition {
     /* 0x0C */ const char *alternate_description;
     /* 0x10 */ unsigned char element_flags;
     /* 0x11 */ unsigned char status_effect_id;
-    /* 0x12 */ unsigned char kind;
+    /* 0x12 */ unsigned char aim;
     /* 0x13 */ unsigned char range;
 } SpellDefinition;
 
 extern SpellDefinition spell_definitions[];
 
-/* SpellDefinition.kind: how the spell finds its target. */
+/* SpellDefinition.aim: how the spell finds its target. */
 enum SpellAim {
     SPELL_AIM_LINE = 1, /* flies along the heading of the caster */
     SPELL_AIM_TARGET = 2, /* needs one chosen target */

@@ -39,31 +39,31 @@ ActorRecord *spawn_unicorn(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
         body = obj + 1;
         work = body;
         obj->update_callback = update_monster_motion_and_facing;
-        work->species = MONSTER_UNICORN;
+        work->creature.species = MONSTER_UNICORN;
         register_node(obj, project_sprite_chain);
         position = obj->position;
         position->z.w.i = spawn_height;
         sprite = obj->sprite;
-        kind = spawn_flags & 3;
+        kind = spawn_flags & MONSTER_SPAWN_SIDE_MASK;
         sprite->tile_y = saved_tile_y;
         actor = work;
         sprite->frameTable = unicorn_frame_set;
         sprite->tile_x = saved_tile_x;
-        if (kind == 1) {
-            left = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            right = work->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-            work->flags14 = left;
-            work->flags1C = right;
-        } else if (kind >= 2) {
-            left = work->flags14 | ACTOR_CLASS_ENABLED;
-            right = work->flags1C | ACTOR_PLAYER_SIDE;
-            work->flags14 = left;
-            work->flags1C = right;
+        if (kind == MONSTER_SPAWN_FAMILIAR) {
+            left = work->creature.property_flags | (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            right = work->creature.state_flags | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            work->creature.property_flags = left;
+            work->creature.state_flags = right;
+        } else if (kind >= MONSTER_SPAWN_HELPER) {
+            left = work->creature.property_flags | ACTOR_BASE_PLAYER_SIDE;
+            right = work->creature.state_flags | ACTOR_PLAYER_SIDE;
+            work->creature.property_flags = left;
+            work->creature.state_flags = right;
         } else {
-            if ((spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
+            if ((spawn_flags & ~MONSTER_SPAWN_SIDE_MASK) == 0 && !(work->creature.property_flags & ACTOR_RESIST_SLEEP)) {
                 left = generate_random_value();
                 if (left & 1) {
-                    work->flags1C |= ACTOR_ASLEEP;
+                    work->creature.state_flags |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                     sprite->frameTable = unicorn_sleep_direction_frames;
                 }

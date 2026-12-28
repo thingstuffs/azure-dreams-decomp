@@ -4,7 +4,8 @@
 #include "town/scene/motion/offset_queries.h"
 #include "town/scene/motion.h"
 
-/* Apply upper and lower boundary adjustments to a fixed-point value. */
+/* Keeps Y within the sampled bounds: on reaching one, sets Y to it, stops the Y motion and flags that side on the
+ * collider. */
 void clamp_position_y_to_bounds(struct MovingCollider *collider, ObjectPosition *position) {
     s32 upper_bound;
     s32 lower_bound;

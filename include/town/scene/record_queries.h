@@ -7,7 +7,7 @@
 
 s32 test_town_counter_threshold(void);
 
-s32 get_current_nested_record_value(void);
+s32 get_scene_anchor_z(void);
 s32 func_8001A220(void);
 
 extern s32 scene_table_query_selected_index;
@@ -28,11 +28,11 @@ extern u8 grandpa_variant_45_override_response[];
 extern Lookup grandpa_house_event_cell_group_slots[][3];
 extern ScenePositionEntry grandpa_house_three_override_response_entries[];
 extern s32 grandpa_house_two_override_response_entries;
-extern u8 main_assert_format[16];
-extern u8 main_source_file_name[16];
+extern char main_assert_format[16];
+extern char main_source_file_name[16];
 extern u8 status_flag_clear_response[];
 extern u8 status_flag_set_response[];
-extern s16 status_override_context[];
+extern s16 status_override_required_flags[];
 extern u8 status_override_response_entries[];
 extern u8 theater_position_flag_clear_response[];
 extern u8 theater_position_flag_set_response[];

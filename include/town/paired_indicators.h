@@ -3,28 +3,25 @@
 
 #include "common.h"
 #include "shared/object_node.h"
+#include "sdk/libgte_matrix.h"
 
 struct SlotMachineBody;
+
+#define INDICATORS_HIDDEN 1 /* PairedIndicators.flags */
 
 /* Both town indicator initializers fill two position triples. Their child
  * callbacks copy one triple into ObjectPosition and mirror the hidden bit. */
 typedef struct PairedIndicators {
     struct SlotMachineBody *owner; /* its win flags blink the indicator, its bet reveals it */
-    s16 first_x;
-    s16 first_y;
-    s16 first_z;
-    u8 pad_0A[2];
-    s16 second_x;
-    s16 second_y;
-    s16 second_z;
-    u8 pad_12[2];
+    SVECTOR first;
+    SVECTOR second;
     s32 blink_color;
     s16 state;
     s16 blink_ticks;
     s16 first_target_z;
     s16 second_target_z;
     u16 threshold;
-    s16 kind;
+    s16 pay_line;
     u16 flags;
 } PairedIndicators;
 

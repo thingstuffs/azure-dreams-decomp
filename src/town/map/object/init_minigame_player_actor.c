@@ -10,7 +10,8 @@
 
 
 
-/* Initializes object and rendering data and registers its resources. */
+/* Sets up the player for the minigame: its motion handler, facing and direction frames, and callbacks hooked into two
+ * sets of flagged sprite commands. */
 void init_minigame_player_actor(TownPlayerRecord *object_data, struct ObjectPosition *unused_position, SpriteFrameState *sprite) {
     NODE_HEADER(object_data)->update_callback = &update_player_minigame_motion;
     object_data->facing_sector = -1;
@@ -21,6 +22,6 @@ void init_minigame_player_actor(TownPlayerRecord *object_data, struct ObjectPosi
     sprite->frameTable = minigame_player_direction_frames;
     store_entry_and_set_frame(minigame_player_direction_frames, object_data, sprite);
     unlink_node_if_registered(object_data);
-    apply_pending_table_entry(0x24, store_pending_value_and_get_source);
-    apply_pending_indexed_value(0xE4, read_and_clear_stored_value);
+    set_town_sprite_group_callback(0x24, store_pending_value_and_get_source);
+    set_player_sprite_group_callback(0xE4, take_pending_sprite_command);
 }

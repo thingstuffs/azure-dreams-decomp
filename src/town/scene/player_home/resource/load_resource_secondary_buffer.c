@@ -6,7 +6,7 @@
 
 
 /* Sets F_sbs01_pad11 and returns the address of sbs01_pad11_second_script. */
-u8 *load_resource_400_secondary_buffer(void) {
+u8 *set_sbs01_pad11_and_get_second_script(void) {
     set_script_flag_bit(F_sbs01_pad11);
     return sbs01_pad11_second_script;
 }

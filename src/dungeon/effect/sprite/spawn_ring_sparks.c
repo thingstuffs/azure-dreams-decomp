@@ -9,8 +9,8 @@
 #include "sdk/libgte.h"
 
 
-/* Spawn a ring of 32 spark objects around (x, y, z), each with the velocity of its angle step. */
-void *spawn_ring_sparks(s16 x, s16 y, s16 z) {
+/* Spawn 32 sparks at (x, y, z), each moving upward and off by its own angle step. */
+void *spawn_screen_copy_ring(s16 x, s16 y, s16 z) {
     ObjectPosition *part;
     ObjectNodeHeader *obj;
     s32 i;

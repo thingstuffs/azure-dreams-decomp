@@ -5,10 +5,10 @@
 #include "shared/object_index_slots.h"
 #include "town/scene.h"
 
-void initialize_countdown_expiry_entry_group(TownObjectRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite)
+void start_owner_dumpling_spawn_countdown(TownObjectRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite)
 {
-    initialize_object_entries(object, sprite, countdown_expiry_entry_group);
+    set_direction_animations(object, sprite, countdown_expiry_entry_group);
     object_index_slots[object->slot].motion_id = 0;
-    object->handler = run_record_countdown_expiry;
+    object->handler = add_following_sprite_on_timeout;
     object->timer = 5;
 }

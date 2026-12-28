@@ -12,17 +12,12 @@
 
 
 
-typedef struct {
-    u16 x0;
-    u16 x1;
-    u16 x2;
-} Stack3;
-
 #include "modules/dungeon_ovl_7f43f800_p01.h"
 
-/* Apply a relative projected depth with a direction bias and propagate output status flags. */
+/* Show and animate the effect, sorting it by its depth against its reference position and facing; mark it for removal
+ * when the animation ends. */
 void apply_relative_projected_depth(GlacierProjectedDepthBody *entity, ObjectPosition *position, SpriteFrameState *sprite) {
-    Stack3 coords;
+    SVECTOR coords;
     s32 projection_flags;
     s32 depth_cue;
     s32 screen_xy[2];
@@ -30,15 +25,15 @@ void apply_relative_projected_depth(GlacierProjectedDepthBody *entity, ObjectPos
     s32 depth_bias;
     ObjectPosition *base_position;
 
-    coords.x0 = position->x.w.i;
-    coords.x1 = position->y.w.i;
-    coords.x2 = position->z.w.i;
-    depth_delta = RotTransPers(&coords.x0, screen_xy, &depth_cue, &projection_flags);
+    coords.vx = position->x.w.i;
+    coords.vy = position->y.w.i;
+    coords.vz = position->z.w.i;
+    depth_delta = RotTransPers(&coords, screen_xy, &depth_cue, &projection_flags);
     base_position = entity->reference_position;
-    coords.x0 = base_position->x.w.i;
-    coords.x1 = base_position->y.w.i;
-    coords.x2 = base_position->z.w.i;
-    depth_delta = depth_delta - RotTransPers(&coords.x0, screen_xy, &depth_cue, &projection_flags);
+    coords.vx = base_position->x.w.i;
+    coords.vy = base_position->y.w.i;
+    coords.vz = base_position->z.w.i;
+    depth_delta = depth_delta - RotTransPers(&coords, screen_xy, &depth_cue, &projection_flags);
     depth_bias = view_direction_depth_biases[VIEW_DIRECTION(entity->facing)] * 2;
     depth_delta += depth_bias;
     sprite->flags &= ~SPRITE_HIDDEN;

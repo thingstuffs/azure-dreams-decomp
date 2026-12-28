@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-/* Body of the waving segment effect: create_positioned_linked_mesh_effect fills it and installs
+/* Body of the waving segment effect: create_waving_warp_trail_segment fills it and installs
  * animate_waving_point_pair_and_fade, which swings a pair of segment endpoints around the origin while the
  * green intensity fades over ticks_left. */
 typedef struct WavingSegmentEffectBody {

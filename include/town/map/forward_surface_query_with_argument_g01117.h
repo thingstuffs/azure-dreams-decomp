@@ -10,26 +10,22 @@
 #include "town/map.h"
 #include "shared/game_work.h"
 
-/* The height query walks these twelve-byte faces backwards immediately
- * before the indexed face. Bit 7 in edge_flags marks the last one. */
-typedef struct TownHeightFace {
-    u16 v0;
-    u16 v2;
-    u16 v4;
-    u16 v6;
-    u16 plane;
+/* A ceiling of the map: a face seen from below (its normal has z > 0, and z grows downwards). The ceilings of a cell stand
+ * back to back before its first LitMeshFace, and find_lowest_surface_within_range walks them backwards for the nearest one
+ * above the point. Bit 0 of flags: not tested; bit 7: the farthest one. */
+typedef struct TownCeilingFace {
+    u16 vertex_indices[4];
+    u16 normal_index;
     u8 pad_0A;
-    u8 edge_flags;
-} TownHeightFace;
+    s8 flags;
+} TownCeilingFace;
 
-extern TownMapVector town_default_surface_plane;
+extern SVECTOR town_default_surface_plane;
 
-/* Shared import declarations; data casts preserve each measured view. */
 extern s32 town_map_column_extent;
 extern s32 town_map_row_extent;
 
-/* Functions defined in this file. */
 s16 find_greatest_cell_intersection(s32, s32, s32);
-s16 find_lowest_surface_height(s32, s32, s32);
+s16 find_smallest_surface_y_across_tiles(s32, s32, s32);
 
 #endif

@@ -1,14 +1,11 @@
-/* Append flagged entries and follow four linked entries. */
+/* Wrappers that buy the selected entries of a list, or sell those after its header entry; furniture is left out. */
 #ifndef TOWN_SCENE_FLAGGED_ENTRY_FOLLOWUP_G00725_H
 #define TOWN_SCENE_FLAGGED_ENTRY_FOLLOWUP_G00725_H
 
 #include "common.h"
 
-/* This code exists twice: it is a copy of the module that holds buy_flagged_entries
- * (src/town/system/shop_value_dispatch.c), the same apart from addresses. The function here mirrors
- * buy_flagged_entries. */
+/* The wrappers here repeat buy_flagged_entries and sell_flagged_entries. */
 
-/* Functions defined in this file. */
 #include "town/scene.h"
 
 #endif

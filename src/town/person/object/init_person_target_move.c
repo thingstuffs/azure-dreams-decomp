@@ -2,8 +2,8 @@
 #include "town/person/object.h"
 
 
-/* Select descriptor list +0x24, then forward all three callback inputs. */
+/* Start descriptor entry list 9, then start the person's move to its target. */
 void init_person_target_move(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    initialize_object_entries(object, sprite, object->descriptor->entries[9]);
+    set_direction_animations(object, sprite, object->descriptor->entries[9]);
     start_person_target_move(object, position, sprite);
 }

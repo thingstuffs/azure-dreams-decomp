@@ -3,7 +3,8 @@
 #include "town/scene/event.h"
 #include "town/player/state.h"
 
-/* Runs the town event prerequisite checks and returns 1 when they trigger 0x7D4. */
+/* Clears F_cheriru_first_cheriru and F_cheriru_first_nadia; if the scene 08 conditions hold, sets F_sbs24_pad02 and
+ * returns 1, else 0. */
 s32 check_cherrl_scene08_prerequisites(void) {
     clear_script_flag_bit(F_cheriru_first_cheriru);
     clear_script_flag_bit(F_cheriru_first_nadia);

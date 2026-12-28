@@ -39,19 +39,19 @@ void draw_catalog_primary_detail(CatalogDisplay *entry_state)
     ClearImage(&clear_rect, 0, 0, 0);
 
     entry_index = entry_state->selected_entry;
-    draw_cached_catalog_text(catalog_glyphs[entry_index].image, 0x1C0, 0x80);
+    draw_cached_catalog_text(catalog_glyphs[entry_index].label_text, 0x1C0, 0x80);
     draw_vram_glyph_text(catalog_habitat_label, 0x1C7, 0xA0);
 
     entry_index = entry_state->selected_entry;
-    draw_vram_glyph_text(*catalog_glyphs[entry_index].image_ref,
+    draw_vram_glyph_text(*catalog_glyphs[entry_index].habitat_text_ref,
                   0x1CF - catalog_glyphs[entry_index].label_width, 0xB0);
 
     entry_index = entry_state->selected_entry;
     pos = 0;
-    if (catalog_detail_images[entry_index].count != 0) {
-        image_lists = catalog_detail_images;
+    if (catalog_detail_texts[entry_index].count != 0) {
+        image_lists = catalog_detail_texts;
         do {
-            draw_vram_glyph_text(image_lists[entry_index].images[pos], 0x340, pos * 0x10);
+            draw_vram_glyph_text(image_lists[entry_index].text_lines[pos], 0x340, pos * 0x10);
             if ((pos & 1) || (pos < (image_lists[entry_state->selected_entry].count - 1))) {
                 DrawSync(0);
             }

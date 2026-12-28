@@ -26,12 +26,12 @@
 /* Updates an actor's action state, target coordinates, animation, and completion. */
 /* Starts a targeted Troll spell, emits ten particles per casting tick and a flash, then restores the
  * current item's idle frames. */
-void advance_actor_targeted_action(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_troll_spell_cast(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor) {
     SpriteFrameState *target_sprite;
     s32 state;
     s32 use_player_target;
     s32 kind;
-    u8 *move;
+    ActorAbility *ability;
     ActorRecord *target;
     s16 *flash_ticks;
     s32 step;
@@ -43,78 +43,78 @@ void advance_actor_targeted_action(ActorRecord *body, ObjectPosition *transform,
     use_player_target = 0;
     switch (state) {
     case ACTOR_HELD_SPELL_CAST:
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
                 use_player_target = 1;
                 /* fall through */
             case TURN_ACTION_ABILITY_3:
-                move = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
                 use_player_target = 1;
                 /* fall through */
             case TURN_ACTION_ABILITY_2:
-                move = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
                 use_player_target = 1;
                 /* fall through */
             case TURN_ACTION_ABILITY_1:
-                move = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                move = 0;
+                ability = 0;
                 break;
             }
         } else {
-            kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
+            kind = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (kind) {
             case TURN_ACTION_ABILITY_3:
-                move = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_ABILITY_2:
-                move = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_ABILITY_1:
-                move = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                move = 0;
+                ability = 0;
                 break;
             }
         }
-        if (*move != 0) {
+        if (ability->id != 0) {
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             if (use_player_target != 0) {
                 target = primary_actor_record;
-                actor->target = target;
+                actor->creature.target = target;
                 target_sprite = NODE_HEADER(target)->sprite;
-                actor->target_tile_x = target_sprite->tile_x;
-                actor->target_tile_y = target_sprite->tile_y;
-            } else if (spell_definitions[*move].kind == SPELL_AIM_TARGET) {
-                target = actor->target;
+                actor->creature.target_tile_x = target_sprite->tile_x;
+                actor->creature.target_tile_y = target_sprite->tile_y;
+            } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
+                target = actor->creature.target;
                 if (target != 0) {
                     target_sprite = NODE_HEADER(target)->sprite;
-                    actor->target_tile_x = target_sprite->tile_x;
-                    actor->target_tile_y = target_sprite->tile_y;
+                    actor->creature.target_tile_x = target_sprite->tile_x;
+                    actor->creature.target_tile_y = target_sprite->tile_y;
                 }
             } else {
                 target = scan_actor_along_heading(
                     actor,
                     sprite->tile_x,
                     sprite->tile_y,
-                    actor->facing,
+                    actor->creature.facing,
                     SPELL_CAST_SCAN_TILES);
-                actor->target = target;
-                actor->target_tile_x =
-                abs(actor->target_tile_x);
-                actor->target_tile_y =
-                abs(actor->target_tile_y);
+                actor->creature.target = target;
+                actor->creature.target_tile_x =
+                abs(actor->creature.target_tile_x);
+                actor->creature.target_tile_y =
+                abs(actor->creature.target_tile_y);
 
             }
 
-            if (create_actor_spell_effect(actor, move, use_player_target,
+            if (create_actor_spell_effect(actor, ability, use_player_target,
                 &body->action_state_flags) == 0) {
                 return;
             }
@@ -132,10 +132,10 @@ void advance_actor_targeted_action(ActorRecord *body, ObjectPosition *transform,
             (*counter)--;
         }
         advance_status_timers(actor);
-        actor->pending_turn_updates--;
+        actor->creature.pending_turn_updates--;
         body->action_callback.handler = update_troll_behavior;
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case ACTOR_HELD_SPELL_WAIT_CD:
@@ -181,31 +181,31 @@ void advance_actor_targeted_action(ActorRecord *body, ObjectPosition *transform,
         transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
         set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
 
-        kind = actor->carried_item.subtype;
+        kind = actor->creature.carried_item.subtype;
         switch (kind) {
         case ITEM_TROLL_SWORD:
             current_anim = sprite->frameTable;
-            anim_table = troll_frame_set_1;
+            anim_table = troll_form_13_idle_direction_frames;
             if (current_anim != anim_table) {
-                SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
+                SELECT_VIEW_FRAMES(sprite, anim_table, actor->creature.facing);
             }
 
             control = &g_dungeon_status;
             break;
         case ITEM_HAMMER:
             current_anim = sprite->frameTable;
-            anim_table = troll_frame_set_2;
+            anim_table = troll_form_14_idle_direction_frames;
             if (current_anim != anim_table) {
-                SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
+                SELECT_VIEW_FRAMES(sprite, anim_table, actor->creature.facing);
             }
 
             control = &g_dungeon_status;
             break;
         case ITEM_BOW_GUN:
             current_anim = sprite->frameTable;
-            anim_table = troll_frame_set_3;
+            anim_table = troll_ranged_form_idle_direction_frames;
             if (current_anim != anim_table) {
-                SELECT_VIEW_FRAMES(sprite, anim_table, actor->facing);
+                SELECT_VIEW_FRAMES(sprite, anim_table, actor->creature.facing);
             }
 
             control = &g_dungeon_status;
@@ -220,9 +220,9 @@ void advance_actor_targeted_action(ActorRecord *body, ObjectPosition *transform,
         control->activity_counts.parts.pending_action_count--;
         body->action_callback.handler = update_troll_behavior;
         advance_status_timers(actor);
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->pending_turn_updates--;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.pending_turn_updates--;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         break;
     default:

@@ -4,7 +4,7 @@
 #include "engine/node/scene_slot.h"
 #include "engine/text.h"
 
-/* Sets bit 0x8000 in the object and global flags when the object exists. */
+/* Marks the node for removal, if there is one, and sets the same flag in object_removal_flags. */
 void set_object_and_global_removal_flag(struct ObjectNodeHeader *node)
 {
     if (node != 0) {

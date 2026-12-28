@@ -8,7 +8,7 @@
 struct ObjectPosition;
 struct SpriteFrameState;
 
-/* The start of every menu body that invoke_menu_motion_handler updates. */
+/* The start of every menu body that invoke_body_update updates. */
 typedef struct MenuMotionBody {
     void (*update)(); /* called with the body, position and sprite; the handlers declare what they use */
 } MenuMotionBody;
@@ -52,21 +52,21 @@ typedef struct MenuAnimationPhaseObject {
     /* 0x06 */ u16 phase;
     /* 0x08 */ u16 offset;
     /* 0x0A */ u8 pad_0A[2];
-    /* 0x0C */ s16 state;
+    /* 0x0C */ s16 resource_index;
     /* 0x0E */ u8 pad_0E[4];
     /* 0x12 */ u16 step;
-    /* 0x14 */ s16 target;
-    /* 0x16 */ s16 value;
+    /* 0x14 */ s16 strip_scroll_step;
+    /* 0x16 */ s16 base_shade;
 } MenuAnimationPhaseObject;
 
-void invoke_menu_motion_handler(MenuMotionBody *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void tick_menu_motion_fade(MenuRingAnimationState *obj, struct ObjectPosition *center);
+void invoke_body_update(MenuMotionBody *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_fading_ring(MenuRingAnimationState *obj, struct ObjectPosition *center);
 void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, struct ObjectPosition *unused_position);
 
 void draw_textured_sprite_quad(struct DoorTransitionEffect *effect, struct ObjectPosition *position);
 void step_door_transition_sprite(struct DoorTransitionEffect *effect, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 /* Animated menu ring callback installed by its object creator. */
-void initialize_animated_menu_ring(MenuRingAnimationState *ring, struct ObjectPosition *unused_position);
+void initialize_fading_ring(MenuRingAnimationState *ring, struct ObjectPosition *unused_position);
 
 #endif

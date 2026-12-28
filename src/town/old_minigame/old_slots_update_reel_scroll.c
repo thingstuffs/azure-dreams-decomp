@@ -9,13 +9,13 @@ void old_slots_update_reel_scroll(SlotReelBody *reel)
 
     switch (state) {
     case SLOT_REEL_DRAW:
-        reel->step = reel->angle = 0;
-        old_slots_draw_reel(reel->index, reel->symbol, reel->angle);
+        reel->step = reel->scroll_y = 0;
+        old_slots_draw_reel(reel->index, reel->strip_position, reel->scroll_y);
         reel->state = SLOT_REEL_STANDS;
         return;
 
     case SLOT_REEL_SPEEDS_UP:
-        if (reel->counter++ & 1) {
+        if (reel->spin_up_ticks++ & 1) {
             if (reel->step < 12) {
                 reel->step++;
             } else {
@@ -25,22 +25,22 @@ void old_slots_update_reel_scroll(SlotReelBody *reel)
 
     /* fallthrough */
     case SLOT_REEL_SPINS:
-        reel->angle -= reel->step;
-        while (reel->angle < 0) {
-            reel->angle += 32;
-            reel->symbol = (reel->symbol + 1) % 12;
+        reel->scroll_y -= reel->step;
+        while (reel->scroll_y < 0) {
+            reel->scroll_y += 32;
+            reel->strip_position = (reel->strip_position + 1) % 12;
         }
-        old_slots_draw_reel(reel->index, reel->symbol, reel->angle);
+        old_slots_draw_reel(reel->index, reel->strip_position, reel->scroll_y);
         break;
 
     case SLOT_REEL_STOPS:
-        reel->angle -= reel->angle >> 2;
-        if (reel->angle < 4) {
-            reel->angle = 0;
+        reel->scroll_y -= reel->scroll_y >> 2;
+        if (reel->scroll_y < 4) {
+            reel->scroll_y = 0;
             reel->state = SLOT_REEL_DRAW;
         }
 
-        old_slots_draw_reel(reel->index, reel->symbol, reel->angle);
+        old_slots_draw_reel(reel->index, reel->strip_position, reel->scroll_y);
 
     /* fallthrough */
     case SLOT_REEL_STANDS:

@@ -1,3 +1,0 @@
-#ifndef REC_FUNC_80090C68_ARG0_H
-#define REC_FUNC_80090C68_ARG0_H
-#endif

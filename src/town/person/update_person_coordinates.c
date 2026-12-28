@@ -5,7 +5,7 @@
 #include "town/person/state_callbacks_api.h"
 
 /* Updates coordinates and selects the state handler based on the threshold and timer. */
-void update_person_coordinates(TownObjectRecord *object, ObjectPosition *coords) {
+void hover_kewne_follower_in_place(TownObjectRecord *object, ObjectPosition *coords) {
     if (object->unk_90 < 100) {
         object->state_callback = move_person_toward_sample;
     }
@@ -14,7 +14,7 @@ void update_person_coordinates(TownObjectRecord *object, ObjectPosition *coords)
     coords->z.w.i = ((u32)coords->velocity_z.v >> 16) + advance_person_sine_offset(object);
     object->timer--;
     if (object->timer < 0) {
-        object->state_callback = advance_person_state_value;
+        object->state_callback = turn_kewne_follower_by_steps;
         object->timer = 10;
     }
 }

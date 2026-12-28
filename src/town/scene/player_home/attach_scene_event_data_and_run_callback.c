@@ -4,12 +4,12 @@
 #include "town/scene/hooks.h"
 #include "town/scene/terminal_choice_hook.h"
 
-/* Attach the global data pointers and invoke the state callback with mode 2. */
+/* Sets up the home bath scene: its default script, its object sets and p_came_set(2). */
 void attach_scene_event_data_and_run_callback(void)
 {
     TownResourceContext *state = town_scene_root;
 
-    state->position->default_script = scene_event_data;
+    state->position->default_script = scene_default_script;
     home_bath_active_sets = &home_bath_object_set_data;
     state->services->p_came_set(2);
 }

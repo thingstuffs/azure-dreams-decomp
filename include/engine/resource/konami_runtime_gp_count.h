@@ -8,8 +8,6 @@
 #include "slus/runtime_directory.h"
 
 
-/* Stores data in the selected entry, activates its pointers, and applies a mode-specific flag. */
-
 #include "engine/resource.h"
 
 #endif

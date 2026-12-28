@@ -1,8 +1,7 @@
 #include "slus/jtbl_80057D20.h"
 #include "common.h"
 #include "slus.h"
-
-
+#include "engine/entity.h"
 
 /*
  * Applies channel controls to sequence state, refreshing voice pitch, volume, sustain or tone parameters.
@@ -23,7 +22,7 @@ void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 val
     switch (control) {
     case MIDI_CONTROL_MODULATION:
         if ((u32) settings->vibrato_mode < 0x40) {
-            settings->vibrato_rate = control_value & 0xFF;
+            settings->modulation = control_value & 0xFF;
             settings->vibrato_limit = (u8) control_value << 1;
             if ((settings->vibrato_divisor != 0) && (settings->vibrato_limit != 0)) {
                 settings->vibrato_step = ((u32) settings->vibrato_limit << 2) / settings->vibrato_divisor;
@@ -46,7 +45,7 @@ void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 val
             }
         }
         else {
-            settings->vibrato_rate = control_value & 0xFF;
+            settings->modulation = control_value & 0xFF;
             settings->vibrato_divisor = control_value & 0xFF;
             if (((control_value & 0xFF) != 0) && (settings->vibrato_limit != 0)) {
                 settings->vibrato_step = (settings->vibrato_limit / (control_value & 0xFF)) << 1;
@@ -68,7 +67,7 @@ void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 val
                 }
             }
         }
-        noop_channel_control_notification(4, channel, settings->vibrato_rate);
+        noop_channel_control_notification(4, channel, settings->modulation);
         break;
 
     case MIDI_CONTROL_VIBRATO_TIME:
@@ -225,7 +224,7 @@ void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 val
 
     case MIDI_CONTROL_DATA:
         settings->tone_value = control_value;
-        if ((settings->tone_parameter != SEQUENCE_LOOP_START) && (settings->tone_parameter != SEQUENCE_LOOP_END)) {
+        if ((settings->nrpn_high != SEQUENCE_LOOP_START) && (settings->nrpn_high != SEQUENCE_LOOP_END)) {
             apply_tone_parameter_command(settings);
         }
         break;
@@ -235,7 +234,7 @@ void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 val
         break;
 
     case MIDI_CONTROL_NRPN_HIGH:
-        settings->tone_parameter = control_value;
+        settings->nrpn_high = control_value;
         break;
 
     case MIDI_CONTROL_ALL_SOUND_OFF:
@@ -260,10 +259,42 @@ void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 val
     if (refresh_notes) {
         for (entry_idx = 0; entry_idx < audio_voice_count; entry_idx++) {
             if ((channel == audio_voice_records[entry_idx].channel) && (audio_voice_records[entry_idx].active != 0)) {
-                /* The channel table is still declared through its older view here (include/slus/jtbl_80057D20.h). */
                 audio_compute_voice_stereo_volumes(&audio_voice_records[entry_idx], &audio_channel_controls[channel]);
                 sound_set_indexed_voice_volumes(entry_idx, audio_voice_records[entry_idx].left_volume, audio_voice_records[entry_idx].right_volume);
             }
         }
     }
+}
+
+/* Return the word at offset 0xC in the selected table entry. */
+int read_audio_channel_control(int unused_0, short entry_index)
+{
+    return audio_channel_controls[entry_index].volume;
+}
+
+/* Send command seven for the indexed entity with a seven-bit value. */
+void set_audio_channel_volume_control(int unused, short index, int value)
+{
+    audio_apply_channel_control(index, 7, value & 0x7F);
+}
+
+/* Returns the indexed audio_channel_controls word at offset 4. */
+int audio_get_channel_pan(int unused, short index)
+{
+    return audio_channel_controls[index].pan;
+}
+
+/* Send command ten for the indexed entity with a seven-bit value. */
+void set_audio_channel_pan_control(int unused, short index, int value)
+{
+    audio_apply_channel_control(index, 10, value & 0x7F);
+}
+
+int audio_get_channel_pitch_bend(int unused, short index) {
+    return audio_channel_controls[index].pitch_bend;
+}
+
+/* Sets the channel's pitch bend to the low seven bits of value. */
+void audio_set_channel_pitch_bend_value(s32 unused, s16 index, s32 value) {
+    audio_channel_controls[index].pitch_bend = value & 0x7F;
 }

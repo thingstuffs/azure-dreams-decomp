@@ -10,7 +10,7 @@
 #include "dungeon/system.h"
 
 /* Copies part state, smooths position offsets, and applies phase-dependent brightness. */
-void update_actor_part_brightness(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_out, SpriteFrameState *part_out)
+void sync_beldo_part_to_owner_copy_b(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_out, SpriteFrameState *part_out)
 {
     SVECTOR offset;
     SpriteFrameState *source_part;
@@ -33,7 +33,7 @@ void update_actor_part_brightness(AttachedSpriteWithOffsetBody *root_data, Objec
     position_out->z.w.i = owner_position->z.w.i;
 
     motion_part = owner->sprite;
-    if (resolve_record_orientation_or_fallback(motion_part->source, motion_part, &offset,
+    if (get_sprite_attachment_offset(motion_part->source, motion_part, &offset,
                       root_data->offset_id) != 0) {
         position_out->x.w.i +=
             (offset.vx + root_data->previous_offset_x) / 2;

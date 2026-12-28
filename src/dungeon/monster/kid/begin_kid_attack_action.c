@@ -14,9 +14,10 @@
 
 typedef struct Ent Ent;
 
-/* Initialize action state and directional animation when the entity status permits. */
+/* Start a directional attack in the current frames with gravity off, once the actor gets the action slot; a pending
+ * turn is used up. */
 void begin_monster_attack_without_gravity_in_current_frames(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
-    entity->movement_queue_state &= PATH_LENGTH_MASK;
+    entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(entity) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(entity), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(entity) == 0) {
@@ -27,13 +28,13 @@ void begin_monster_attack_without_gravity_in_current_frames(ActorRecord *body, O
             body->action_phase = 0;
             facing_frames = sprite->frameTable;
             select_sprite_entry(sprite,
-                          facing_frames[VIEW_DIRECTION(entity->facing)],
+                          facing_frames[VIEW_DIRECTION(entity->creature.facing)],
                           0);
-            entity->pending_turn_updates--;
-            prepare_directional_attack(entity, sprite, entity->facing, 1, 0);
+            entity->creature.pending_turn_updates--;
+            prepare_directional_attack(entity, sprite, entity->creature.facing, 1, 0);
             body->action_state_flags |= ACTION_NO_GRAVITY;
-            entity->accuracy = ACCURACY_NORMAL;
-            entity->attack_bonus = 0;
+            entity->creature.accuracy = ACCURACY_NORMAL;
+            entity->creature.attack_bonus = 0;
         }
     }
 }

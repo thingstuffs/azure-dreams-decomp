@@ -7,5 +7,5 @@ void register_object_and_apply_setup(TownObjectRecord *object, ObjectPosition *p
 {
     register_node_if_unregistered(object, project_sprite_chain);
     object_index_slots[object->slot].motion_id = 0;
-    apply_object_setup_and_update(object, position, sprite);
+    reset_person_animation_and_script_handler(object, position, sprite);
 }

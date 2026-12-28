@@ -3,6 +3,7 @@
 /* Oriented mesh quads shared declarations. */
 
 #include "common.h"
+#include "dungeon/effect/projected_quad_scratch.h"
 #include "slus/data.h"
 #include "shared/game_work.h"
 #include "sdk/libgpu.h"
@@ -10,14 +11,12 @@
 #include "shared/gpu_packets.h"
 #include "sdk/libgte_matrix.h"
 #include "shared/entity.h"
+#include "sdk/libgte.h"
 
 
-/* (s32 *)end_depth in draw_mesh_quads_with_orientation_mode */
+/* Scratchpad work of draw_mesh_quads_with_orientation_mode */
 typedef struct OrientedMeshScratch {
-    u16 endpoint_x;
-    u16 endpoint_y;
-    u16 endpoint_z;
-    u8 pad_006[0x2];
+    SVECTOR endpoint;
     s32 texture_u;
     s32 texture_v;
     s32 texture_width;
@@ -34,16 +33,14 @@ typedef struct OrientedMeshScratch {
     s32 depth_cue;
     s32 gte_flag;
     u8 pad_098[0x20];
-    u16 start_screen_x;
-    u16 start_screen_y;
+    ScratchPair start_screen; /* RotTransPers output of the first end */
     u8 pad_0BC[0x4];
     s32 sort_depth;
     u8 pad_0C4[0x20];
     s32 translate_x;
     s32 translate_y;
     s32 translate_z;
-    u16 end_screen_x;
-    u16 end_screen_y;
+    ScratchPair end_screen; /* RotTransPers output of the second end */
     u8 pad_0F4[0xC];
     u16 rotation_x;
     u16 rotation_y;
@@ -55,17 +52,6 @@ typedef struct OrientedMeshScratch {
     s16 segment_angle;
 } OrientedMeshScratch;
 
-struct MATRIX *CompMatrix(void *, void *, void *);
-s32 PushMatrix(void);
-struct MATRIX *ScaleMatrix(void *, void *);
-void SetRotMatrix(void *);
-void SetTransMatrix(void *);
-s32 RotTransPers(void *, s32 *, s32 *, s32 *);
-s32 RotTransPers4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
-s32 RotMatrix(void *, void *);
-s32 ratan2(s32, s32);
-
-/* Functions defined in this file. */
 struct ObjectPosition;
 s32 draw_linked_oriented_mesh_quads(void *initial_state, struct ObjectPosition *position, SpriteFrameState *sprite);
 void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoints, SpriteFrameState *sprite, s16 depth_bias, s16 orient_mode);

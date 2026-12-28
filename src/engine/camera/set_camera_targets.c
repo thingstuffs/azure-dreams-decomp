@@ -1,5 +1,6 @@
 #include "engine/camera/interpolation.h"
 #include "common.h"
+#include "sdk/abs.h"
 #include "shared/game_work.h"
 
 #include "engine/camera.h"
@@ -8,99 +9,36 @@
 void set_camera_targets(s16 *target_position, Vec3s *target_rotation, u16 transition_param)
 {
     GameView *state = &g_game_work.view;
-    u16 angle_bits;
-    s16 target_angle;
-    s16 current_angle;
-    s32 angle_delta;
-    s32 within_half_turn;
+    u16 heading;
+
     if (target_position != 0) {
         initialize_three_component_interpolation(&state->slot[0].work.interpolation, target_position, transition_param, &state->camera_position.vx);
     }
     if (target_rotation != 0) {
-        s32 current_angle_wide_m;
-        angle_bits = target_rotation->x;
-        if (angle_bits & 0x800) {
-            target_angle = angle_bits | 0xF800;
+        /* Both angles are taken to -0x800..0x7FF; if they lie more than half a turn apart, the target goes to the turn of the present angle. */
+        target_rotation->x = target_rotation->x & ANGLE_HALF_TURN ? target_rotation->x | 0xF800 : target_rotation->x & 0x7FF;
+        heading = state->camera_rotation.parts.camera_rotation_x & ANGLE_HALF_TURN
+            ? state->camera_rotation.parts.camera_rotation_x | 0xF800
+            : state->camera_rotation.parts.camera_rotation_x & 0x7FF;
+        state->camera_rotation.parts.camera_rotation_x = heading;
+        if (abs(target_rotation->x - state->camera_rotation.parts.camera_rotation_x) > ANGLE_HALF_TURN) {
+            target_rotation->x = (heading & 0xF000) | (target_rotation->x & ANGLE_MASK);
         }
-        else {
-            target_angle = angle_bits & 0x7FF;
+        target_rotation->y = target_rotation->y & ANGLE_HALF_TURN ? target_rotation->y | 0xF800 : target_rotation->y & 0x7FF;
+        heading = state->camera_rotation.parts.camera_rotation_y & ANGLE_HALF_TURN
+            ? state->camera_rotation.parts.camera_rotation_y | 0xF800
+            : state->camera_rotation.parts.camera_rotation_y & 0x7FF;
+        state->camera_rotation.parts.camera_rotation_y = heading;
+        if (abs(target_rotation->y - state->camera_rotation.parts.camera_rotation_y) > ANGLE_HALF_TURN) {
+            target_rotation->y = (heading & 0xF000) | (target_rotation->y & ANGLE_MASK);
         }
-        target_rotation->x = target_angle;
-        angle_bits = state->camera_rotation.parts.camera_rotation_x;
-        if (angle_bits & ANGLE_HALF_TURN) {
-            current_angle = angle_bits | 0xF800;
-        }
-        else {
-            current_angle = angle_bits & 0x7FF;
-        }
-        state->camera_rotation.parts.camera_rotation_x = current_angle;
-        current_angle_wide_m = current_angle << 16;
-        current_angle_wide_m >>= 16;
-        angle_delta = target_rotation->x - current_angle_wide_m;
-        if (angle_delta < 0) {
-            within_half_turn = (-angle_delta < 0x801);
-        } else {
-            within_half_turn = (angle_delta < 0x801);
-        }
-        angle_bits = target_rotation->x;
-        if (!within_half_turn) {
-            target_rotation->x = (current_angle & 0xF000) | (angle_bits & ANGLE_MASK);
-        }
-        angle_bits = target_rotation->y;
-        if (angle_bits & 0x800) {
-            target_angle = angle_bits | 0xF800;
-        }
-        else {
-            target_angle = angle_bits & 0x7FF;
-        }
-        target_rotation->y = target_angle;
-        angle_bits = state->camera_rotation.parts.camera_rotation_y;
-        if (angle_bits & ANGLE_HALF_TURN) {
-            current_angle = angle_bits | 0xF800;
-        }
-        else {
-            current_angle = angle_bits & 0x7FF;
-        }
-        state->camera_rotation.parts.camera_rotation_y = current_angle;
-        current_angle_wide_m = current_angle << 16;
-        current_angle_wide_m >>= 16;
-        angle_delta = target_rotation->y - current_angle_wide_m;
-        if (angle_delta < 0) {
-            within_half_turn = (-angle_delta < 0x801);
-        } else {
-            within_half_turn = (angle_delta < 0x801);
-        }
-        angle_bits = target_rotation->y;
-        if (!within_half_turn) {
-            target_rotation->y = (current_angle & 0xF000) | (angle_bits & ANGLE_MASK);
-        }
-        angle_bits = target_rotation->z;
-        if (angle_bits & 0x800) {
-            target_angle = angle_bits | 0xF800;
-        }
-        else {
-            target_angle = angle_bits & 0x7FF;
-        }
-        target_rotation->z = target_angle;
-        angle_bits = state->camera_rotation.parts.viewAngle;
-        if (angle_bits & ANGLE_HALF_TURN) {
-            current_angle = angle_bits | 0xF800;
-        }
-        else {
-            current_angle = angle_bits & 0x7FF;
-        }
-        state->camera_rotation.parts.viewAngle = current_angle;
-        current_angle_wide_m = current_angle << 16;
-        current_angle_wide_m >>= 16;
-        angle_delta = target_rotation->z - current_angle_wide_m;
-        if (angle_delta < 0) {
-            within_half_turn = (-angle_delta < 0x801);
-        } else {
-            within_half_turn = (angle_delta < 0x801);
-        }
-        angle_bits = target_rotation->z;
-        if (!within_half_turn) {
-            target_rotation->z = (current_angle & 0xF000) | (angle_bits & ANGLE_MASK);
+        target_rotation->z = target_rotation->z & ANGLE_HALF_TURN ? target_rotation->z | 0xF800 : target_rotation->z & 0x7FF;
+        heading = state->camera_rotation.parts.viewAngle & ANGLE_HALF_TURN
+            ? state->camera_rotation.parts.viewAngle | 0xF800
+            : state->camera_rotation.parts.viewAngle & 0x7FF;
+        state->camera_rotation.parts.viewAngle = heading;
+        if (abs(target_rotation->z - state->camera_rotation.parts.viewAngle) > ANGLE_HALF_TURN) {
+            target_rotation->z = (heading & 0xF000) | (target_rotation->z & ANGLE_MASK);
         }
         initialize_three_component_interpolation(&state->slot[2].work.interpolation, &target_rotation->x, transition_param, &state->camera_rotation.parts.camera_rotation_x);
     }

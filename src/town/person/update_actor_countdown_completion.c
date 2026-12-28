@@ -5,12 +5,12 @@
 #include "town/person.h"
 #include "town/person/object.h"
 
-/* Decrement the actor's countdown and run its expiration actions when it expires. */
-void update_actor_countdown_completion(TownObjectRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
+/* Count down, then create the actor's variant object at its target and apply the normal setup. */
+void spawn_variant_at_target_on_timeout(TownObjectRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
     actor->timer--;
     if (actor->timer <= 0) {
         func_800CB73C(actor);
         allocate_variant_object((s8)actor->variant, actor->target_x, actor->target_y);
-        apply_object_setup_and_update(actor, position, sprite);
+        reset_person_animation_and_script_handler(actor, position, sprite);
     }
 }

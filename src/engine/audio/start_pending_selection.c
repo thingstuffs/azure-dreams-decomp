@@ -7,6 +7,14 @@
 #include "slus/data.h"
 #include "engine/audio/slots.h"
 
+/* Sets the playback state's pending selection to -1 and returns -1. */
+int cancel_pending_sound_selection(void) {
+    short *flag = &sound_playback_state.pending_selection;
+    int disabled;
+    disabled = -1;
+    *flag = disabled;
+    return disabled;
+}
 
 /* Starts playback of the pending selection when available and initializes its mode. */
 void start_pending_selection(void)
@@ -23,27 +31,27 @@ void start_pending_selection(void)
         handle_sequence_control_code(AUDIO_STOP_SEQUENCE);
         return;
     }
-    is_ready = test_sound_channel_availability(0);
+    is_ready = is_sound_bank_loaded(0);
     if (!is_ready) {
         sound_playback_state.flags04 |= SOUND_SEQUENCE_WAITS_FOR_BANK;
         return;
     }
     note_offset = -(((u8)sound_playback_state.pending_selection >> 4) << 1);
     if (copy_sound_slot_info(0, entry_data) == 0) {
-        set_playback_note(entry_data[0x18] + note_offset);
+        set_sequence_volume_and_target(entry_data[0x18] + note_offset);
     } else {
-        set_playback_note(0x64);
+        set_sequence_volume_and_target(0x64);
     }
 
     selection = sound_playback_state.pending_selection;
     mode_bits = selection & 0xF000;
     entry_index = selection & 0xF;
     sound_playback_state.pending_selection = entry_index;
-    entry_value = pending_sound_selection_entries[sound_playback_state.bank_index][entry_index];
+    entry_value = selection_reverb_depths[sound_playback_state.bank_index][entry_index];
     if (entry_value != 0) {
         set_reverb_depth(entry_value, entry_value);
     }
-    sound_playback_state.sequence_slot = allocate_sequence_bank_slot(
+    sound_playback_state.sequence_slot = claim_free_sequence_slot(
         audio_selection_record_pointers[sound_playback_state.bank_index][sound_playback_state.pending_selection], 0);
     sound_playback_state.pending_selection = -1;
     sound_playback_state.flags00 &= ~SOUND_SEQUENCE_PAUSED;

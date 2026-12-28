@@ -10,7 +10,7 @@ struct SpriteFrameState;
 s16 check_neighbor_tile_blocking(u32 direction_bits, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 /* Coordinates and height are passed in words and narrowed by the callee. */
-s16 check_layer_offset_height(u16 x, u16 y, s16 height, s16 direction_bits);
+s16 is_next_tile_blocked_or_without_floor(u16 x, u16 y, s16 height, s16 direction_bits);
 
 /* Finds an eligible actor at a map tile. */
 struct ActorRecord *find_eligible_entry_at_coordinates(struct ActorRecord *entry,

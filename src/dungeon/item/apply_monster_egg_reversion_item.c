@@ -41,30 +41,30 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item
     void *text_buffer;
     void *text_end;
     s32 entity_index;
-    void *linked_entity;
+    DungeonItemEntry *linked_entity;
     s32 tile_mask;
     u8 entity_type;
     s32 spawn_type;
+    ObjectNodeHeader *owner_node;
     u8 tile_x;
     u8 tile_y;
     ObjectPosition *position;
     SpriteFrameState *map_position;
     s32 *entity_table;
-    s32 cleared_selection;
 
-    if (entity == dungeon_actor_ring_anchor) {
+    if (entity == dungeon_player_actor) {
         ((PlayerRecord *)entity)->pending_item_action = item;
-        begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
+        begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
 
     if ((u32)entity < KSEG1_BASE) {
-        display_item_status_message(entity, item, reason);
+        show_item_feeding_or_hit_message(entity, item, reason);
     }
 
-    if (entity->flags14 & ACTOR_PARTY_MEMBER) {
+    if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
         text_buffer = get_unused_text_buffer();
-        if (entity->species >= MONSTER_DRAGON && entity->species <= MONSTER_MAXIMUM) {
+        if (entity->creature.species >= MONSTER_DRAGON && entity->creature.species <= MONSTER_MAXIMUM) {
             text_end = append_entity_display_text(entity, text_buffer);
             text_end = expand_text_control_codes(egg_reversion_message, text_end);
         } else {
@@ -77,10 +77,10 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item
         display_text_with_fullwidth_adjustment(text_buffer);
     }
 
-    entity_type = entity->species;
+    entity_type = entity->creature.species;
     if (entity_type >= MONSTER_DRAGON && entity_type <= MONSTER_MAXIMUM) {
         spawn_data.subtype = entity_type;
-        spawn_type = entity->species;
+        spawn_type = entity->creature.species;
         if ((spawn_type == MONSTER_DRAGON) || (spawn_type == MONSTER_IFRIT) || (spawn_type == MONSTER_GRINEUT) ||
             (spawn_type == MONSTER_SABER) || (spawn_type == MONSTER_ASHRA) || (spawn_type == MONSTER_BATTNEL) ||
             (spawn_type == MONSTER_DEATH) || (spawn_type == MONSTER_UNIVERN) || (spawn_type == MONSTER_METAL)) {
@@ -98,28 +98,27 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item
             position->z.w.i,
             &spawn_data);
 
-        spawn_type = (s32)g_dungeon_status.pending_display_owner;
-        if (spawn_type == (s32)NODE_HEADER(entity)) {
-            cleared_selection = spawn_type & ~DISPLAY_OWNER_BUSY;
-            g_dungeon_status.pending_display_owner = (ObjectNodeHeader *)cleared_selection;
+        owner_node = g_dungeon_status.pending_display_owner;
+        if (owner_node == NODE_HEADER(entity)) {
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
 
         linked_entity = detach_record_and_update_slot_state(entity);
         if (linked_entity != 0) {
-            entity_index = release_entity_slot_and_update_flags(linked_entity, 0);
-            if (entity_index < 0x40) {
+            entity_index = release_familiar_and_clear_item(linked_entity, 0);
+            if (entity_index < TOWN_MONSTER_COUNT) {
                 entity_table = (s32 *)GAME_STATE->town_monster_entries;
                 GAME_STATE->town_monsters[entity_index].species = 0;
                 entity_table[entity_index] = 0;
             }
         }
 
-        if (get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
+        if (get_entity_effect_value(&entity->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
             map_position = NODE_HEADER(entity)->sprite;
             tile_x = map_position->tile_x;
             tile_y = map_position->tile_y;
             tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-            if (entity->flags1C & ACTOR_PLAYER_SIDE) {
+            if (entity->creature.state_flags & ACTOR_PLAYER_SIDE) {
                 tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             /*

@@ -7,7 +7,7 @@
 typedef s32 (*Callback)(struct DungeonItemEntry *);
 
 
-/* Sum callback results for flagged entries in a terminated four-byte entry list. */
+/* Returns the total price of the selected items of the list: buy prices in mode 0, else sell prices. */
 s32 sum_flagged_terminated_entries(DungeonItemEntry *item, s32 callback_mode) {
     s32 total;
     Callback callback;

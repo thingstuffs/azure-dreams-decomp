@@ -1,10 +1,7 @@
 #include "common.h"
 #include "town/scene/flags.h"
 
-/*
- * Sets the object flag at offset 0x38, stores the supplied initial state at offset 4, and clears
- * its motion word at offset 0x10.
- */
+/* Puts the position's Y at the given bound, stops its Y speed and sets response flag 4 of the collider. */
 void stop_at_min_y(MovingCollider *collider, ObjectPosition *position, s32 value) {
     collider->response_flags[4] = 1;
     position->y.v = value;

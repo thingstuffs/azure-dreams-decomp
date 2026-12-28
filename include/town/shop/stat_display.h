@@ -11,6 +11,7 @@ struct ActorRecord;
 #include "shared/record_ptrs.h"
 #include "shared/widget_views.h"
 #include "engine/item.h"
+#include "sdk/libc.h"
 
 extern char stat_gauge_text_prefix[5];
 extern u8 stat_gauge_full_unit_marker[];
@@ -26,7 +27,6 @@ extern char attack_defense_value_separator[];
 #include "town/shop/position.h"
 
 /* Unified declarations, checked against definitions and every merged caller. */
-extern char *strcat(char *dst, const char *src);
 extern u8 stat_value_default_prefix_text[];
 
 s32 compare_values_to_display_code(s32 left, s32 right);

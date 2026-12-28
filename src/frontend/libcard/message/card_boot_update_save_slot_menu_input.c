@@ -31,7 +31,7 @@ void card_boot_update_save_slot_menu_input(CardSaveMenuBody *menu)
         pressed_buttons = g_game_work.pressed_buttons;
         if (pressed_buttons & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
-            release_card_record_handles(NODE_HEADER(menu));
+            card_boot_remove_save_menu(NODE_HEADER(menu));
             init_card_boot_request_object(menu->request, menu->mode);
             return;
         }
@@ -68,7 +68,7 @@ void card_boot_update_save_slot_menu_input(CardSaveMenuBody *menu)
             SD_Call(AUDIO_CURSOR_MOVE);
             menu->selection =
                 advance_index_with_single_wrap(menu->selection, status, 5);
-            card_boot_highlight_selected_load_slot(menu);
+            card_boot_highlight_selected_save_slot(menu);
         }
     }
 
@@ -81,6 +81,6 @@ void card_boot_update_save_slot_menu_input(CardSaveMenuBody *menu)
         return;
     }
 
-    release_card_record_handles(NODE_HEADER(menu));
+    card_boot_remove_save_menu(NODE_HEADER(menu));
     init_card_boot_request_object(menu->request, menu->mode);
 }

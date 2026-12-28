@@ -24,7 +24,8 @@
 
 
 
-/* Advances entity animation states and handles pending actions. */
+/* Keeps Kid down while its MP is zero, handling damage, pushes, lifts and turns, then lets it hover, clears the
+ * MP-empty flag and resumes. */
 void wait_for_hovering_monster_mp_and_restart_bob(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {
     ObjectPosition *saved_context;
     DungeonGlobalStatus *dungeon_state;
@@ -44,21 +45,21 @@ void wait_for_hovering_monster_mp_and_restart_bob(ActorRecord *action, ObjectPos
 
         counter_state = &g_dungeon_status;
         counter_state->activity_counts.parts.pending_action_count--;
-        sprite->frameTable = kid_alt_spawn_direction_frames;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
-        select_sprite_entry(sprite, kid_alt_spawn_direction_frames[direction & DIRECTION_MASK], 0);
+        sprite->frameTable = kid_sleep_direction_frames;
+        direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, kid_sleep_direction_frames[direction & DIRECTION_MASK], 0);
         action->action_phase++;
         return;
     }
 
     case ACTOR_REST_WAIT:
-        if (entity->mp != 0) {
+        if (entity->creature.mp != 0) {
             DungeonGlobalStatus *counter_state;
 
-            sprite->frameTable = kid_frame_set_3;
-            direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
-            select_sprite_entry(sprite, kid_frame_set_3[direction & DIRECTION_MASK], 0);
-            entity->flags1C |= ACTOR_HOVERING;
+            sprite->frameTable = kid_reset_direction_frames;
+            direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            select_sprite_entry(sprite, kid_reset_direction_frames[direction & DIRECTION_MASK], 0);
+            entity->creature.state_flags |= ACTOR_HOVERING;
             counter_state = &g_dungeon_status;
             counter_state->activity_counts.parts.pending_action_count++;
             action->action_phase++;
@@ -70,8 +71,8 @@ void wait_for_hovering_monster_mp_and_restart_bob(ActorRecord *action, ObjectPos
             return;
         }
 
-        if ((entity->hp_delta != 0) &&
-            begin_ready_actor_directional_action(action, context, sprite, 0)) {
+        if ((entity->creature.hp_delta != 0) &&
+            apply_healing_or_begin_recoil(action, context, sprite, 0)) {
             return;
         }
 
@@ -79,19 +80,19 @@ void wait_for_hovering_monster_mp_and_restart_bob(ActorRecord *action, ObjectPos
             return;
         }
 
-        if (entity->flags1C & ACTOR_PUSH_PENDING) {
+        if (entity->creature.state_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(action, context, sprite, entity);
             return;
         }
 
-        if (entity->flags1C & ACTOR_LIFTED) {
-            begin_actor_move_to_target_facing(action, context, sprite, entity);
+        if (entity->creature.state_flags & ACTOR_LIFTED) {
+            begin_carried_actor_state(action, context, sprite, entity);
             action->tail.scratch.kid.bob_frame = 0;
             func_80174218(action, context, sprite, entity);
             return;
         }
 
-        if (entity->pending_turn_updates == 0) {
+        if (entity->creature.pending_turn_updates == 0) {
             return;
         }
 
@@ -99,8 +100,8 @@ void wait_for_hovering_monster_mp_and_restart_bob(ActorRecord *action, ObjectPos
             ActorRecord *previous_actor;
             ActorRecord *owner = primary_actor_record;
 
-            previous_actor = NODE_BODY(owner->previous_actor_header);
-            if (check_entity_relation(entity,
+            previous_actor = NODE_BODY(owner->creature.previous_actor_header);
+            if (move_actor_after_in_turn_order(entity,
                     previous_actor) != 0) {
                 return;
             }
@@ -108,14 +109,14 @@ void wait_for_hovering_monster_mp_and_restart_bob(ActorRecord *action, ObjectPos
 
         update_actor_status_and_mp(entity);
         on_actor_status_updated(entity);
-        if (entity->mp == 0) {
+        if (entity->creature.mp == 0) {
             return;
         }
 
-        sprite->frameTable = kid_frame_set_3;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
-        select_sprite_entry(sprite, kid_frame_set_3[direction & DIRECTION_MASK], 0);
-        entity->flags1C |= ACTOR_HOVERING;
+        sprite->frameTable = kid_reset_direction_frames;
+        direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, kid_reset_direction_frames[direction & DIRECTION_MASK], 0);
+        entity->creature.state_flags |= ACTOR_HOVERING;
         dungeon_state->activity_counts.parts.pending_action_count++;
 
         action->action_phase++;
@@ -131,7 +132,7 @@ void wait_for_hovering_monster_mp_and_restart_bob(ActorRecord *action, ObjectPos
 
         counter_state = &g_dungeon_status;
         counter_state->activity_counts.parts.pending_action_count--;
-        entity->flags1C &= ~(ACTOR_MP_EMPTY | ACTOR_ASLEEP);
+        entity->creature.state_flags &= ~(ACTOR_MP_EMPTY | ACTOR_ASLEEP);
         action->action_callback.handler = update_kid_behavior;
         return;
     }

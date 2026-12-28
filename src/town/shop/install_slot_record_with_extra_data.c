@@ -5,8 +5,9 @@
 #include "shared/item_ids.h"
 
 
-/* Copies a record into the pointer table and initializes extra data for tag 0x13. */
-void install_slot_record_with_extra_data(s32 entry_index, const DungeonItemEntry *item) {
+/* Puts a copy of the item into the item list at entry_index and ends the list after it; a familiar also gets
+ * town_slot_snapshot saved. */
+void add_item_and_store_familiar_snapshot(s32 entry_index, const DungeonItemEntry *item) {
     DungeonItemEntry *record;
     s32 tag;
     s32 data_slot;

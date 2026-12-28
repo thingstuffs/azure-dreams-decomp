@@ -4,5 +4,5 @@
 #include "common.h"
 #include "town/scene/resource_queue_data.h"
 s32 has_listed_resource_in_slots(void);
-s32 find_slot_for_resource_entry(void);
+s32 find_queued_reusable_character_resource(void);
 #endif

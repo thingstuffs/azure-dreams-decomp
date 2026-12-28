@@ -12,7 +12,7 @@
 #include "dungeon/effect/sprite/high_particle_entries.h"
 #include "shared/direction.h"
 
-/* Creates an effect at the origin with index-dependent color, scale, and position. */
+/* Creates one sprite of a ring around the given center; its angle, height, shade and scale follow from the index. */
 void * create_orbit_sprite_at_index(ObjectPosition *origin, s16 index) {
     u8 color_index;
     s32 frame;

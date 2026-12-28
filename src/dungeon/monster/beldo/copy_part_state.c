@@ -10,7 +10,7 @@
 #include "shared/object_node.h"
 
 /* Copies part state, applies averaged position offsets, and updates phase-based shading. */
-void copy_part_state(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos, SpriteFrameState *dst_part)
+void sync_beldo_part_to_owner_copy_a(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos, SpriteFrameState *dst_part)
 {
     SVECTOR pos_offset;
     ObjectNodeHeader *owner;
@@ -33,7 +33,7 @@ void copy_part_state(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos
     out_pos->z.w.i = owner_position->z.w.i;
 
     motion_part = owner->sprite;
-    if (resolve_record_orientation_or_fallback(motion_part->source, motion_part, &pos_offset,
+    if (get_sprite_attachment_offset(motion_part->source, motion_part, &pos_offset,
                       root->offset_id) != 0) {
         out_pos->x.w.i +=
             (pos_offset.vx + root->previous_offset_x) / 2;

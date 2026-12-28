@@ -4,7 +4,7 @@
 #include "town/scene.h"
 
 
-/* Calls func_80018A64 with ID 0x5A4. */
-void request_scene_action_5_a_4(void) {
+/* Sets script flag F_sbs11_pad01. */
+void set_sbs11_pad01_flag(void) {
     set_script_flag_bit(F_sbs11_pad01);
 }

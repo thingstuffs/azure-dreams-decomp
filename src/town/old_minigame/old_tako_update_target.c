@@ -32,7 +32,7 @@ void old_tako_update_target(RisingScorePanel *panel, ObjectPosition *position, S
     s32 height0;
     s32 height_raw;
 
-    base = panel->score;
+    base = panel->parent;
 
     if (panel->flags & TAKO_TARGET_DARKEN) {
         if (sprite->color.c.r != 0) {
@@ -49,13 +49,13 @@ void old_tako_update_target(RisingScorePanel *panel, ObjectPosition *position, S
     advance_sprite_animation_and_textures_8003EA54(sprite);
 
     if (panel->flags & TAKO_TARGET_THROWING) {
-        if (sprite->frame_entry == shop_panel_sprite_entries) {
-            select_record_entry_and_value_80034A1C(sprite, shop_panel_alternate_sprite_entries, 0);
+        if (sprite->frame_entry == old_tako_idle_sprite_entries) {
+            select_record_entry_and_value_80034A1C(sprite, old_tako_target_throw_frames, 0);
         }
     }
 
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        select_record_entry_and_value_80034A1C(sprite, shop_panel_sprite_entries, 0);
+        select_record_entry_and_value_80034A1C(sprite, old_tako_idle_sprite_entries, 0);
     }
 
     dispatch = panel->mode;
@@ -89,14 +89,14 @@ void old_tako_update_target(RisingScorePanel *panel, ObjectPosition *position, S
         if (!(base->flags & TAKO_GAME_THROW)) {
             break;
         }
-        cell = &town_display_timing_table[base->area][base->index];
+        cell = &old_tako_timing_table[base->timing_pattern][base->round];
         record = &cell->columns[panel->column];
         local.timer = record->timer;
         local.velocity_x = record->velocity_x;
         local.accel_x = record->accel_x;
         local.mode = 0;
         local.flags = 0;
-        local.root = panel;
+        local.thrower = panel;
         old_tako_create_projectile(&local, position->y.v, 0);
         break;
 
@@ -149,7 +149,7 @@ void old_tako_update_target(RisingScorePanel *panel, ObjectPosition *position, S
         if (panel->timer > 0) {
             break;
         }
-        unlink_scene_list_node_8023FB18(&panel->work[0]);
+        unlink_scene_list_node_8023FB18(&panel->scene[0]);
         {
             u16 *flags = &NODE_HEADER(panel)->flags;
             *flags |= NODE_REMOVE;

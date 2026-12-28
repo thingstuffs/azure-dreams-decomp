@@ -28,10 +28,10 @@ s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion,
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         target_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
             tile_center(sprite->tile_y),
-            actor->ground_height - HEIGHT_STEP);
+            actor->creature.ground_height - HEIGHT_STEP);
         if (target_height < TERRAIN_NO_FLOOR) {
-            body->height_offset.parts.high = body->height_offset.parts.high + (actor->ground_height - target_height);
-            actor->ground_height = target_height;
+            body->height_offset.parts.high = body->height_offset.parts.high + (actor->creature.ground_height - target_height);
+            actor->creature.ground_height = target_height;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         return 1;

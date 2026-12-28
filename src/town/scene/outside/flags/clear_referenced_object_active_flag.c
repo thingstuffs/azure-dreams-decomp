@@ -6,7 +6,7 @@
 
 
 
-/* Clears the byte at offset 0x114 in the linked record. */
-void clear_referenced_object_active_flag(void) {
+/* Sets the state of the town's progress total entry to 0. */
+void clear_total_progress_state(void) {
     town_scene_root->event_data[TOWN_PROGRESS_TOTAL_ENTRY].progress.state = 0;
 }

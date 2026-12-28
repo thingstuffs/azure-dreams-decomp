@@ -1,7 +1,7 @@
 #include "common.h"
 #include "town/map.h"
 
-/* Blit nonzero pixels using source header offsets and a 128-pixel destination stride. */
+/* Copies a tile block into the 128-wide town grid, offset by the block's origin and skipping empty (zero) tiles. */
 void blit_tile_block_with_origin(s32 dst_x, s32 dst_y, u16 *src, u16 *dst) {
     s16 col;
     s16 row;

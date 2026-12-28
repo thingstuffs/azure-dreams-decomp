@@ -34,13 +34,15 @@ Address binding uses this priority:
 
 1. The TU entry point maps to the placement VMA.
 2. Explicit per-placement bindings apply.
-3. Definitions placed in the same image win.
-4. A matching layout tag permits the evidenced image displacement.
+3. A definition placed in the same image wins; for an address inside the home image only that image's own row counts. If more than one fits, the
+   placement must bind it explicitly.
+4. For an address inside the home image, a matching layout tag permits the
+   evidenced image displacement.
 5. The image symbol map applies.
 6. Otherwise the symbol remains unchanged, such as a resident reference.
 
 Rules 1-6 rebind placements only; a home unit links each undefined `func_<A>` at
-the address in its name.
+the address in its name, unless a recorded copy link says otherwise.
 
 ### Compiler switch tables of row units
 
@@ -53,9 +55,9 @@ rows it replaced. Wherever the owner unit is linked in an image that contains th
 loaded there as compiled bytes. If the section is larger than the record, GNU-as end padding is cut first
 (`tools/build/slus_rodata_trim.py`: zero bytes below the alignment, with no relocation or symbol in them).
 The link fails if a record's owner, section or address differs from the derived placement, or if an
-image links the owner without placing the record's table. The replaced data rows and their C files are
+image that contains the whole table links the owner without placing it. The replaced data rows and their C files are
 retired (`ledger/link_data_retired.jsonl`). Alignment words between two tables of one owner are inside
-the loaded span, so the owner's section emits them. Their decision-68c padding views (the 25
+the loaded span, so the owner's section emits them. Their decision-68c padding views (the 26
 `config/link/<container>/word_*.json` files a record lists in `padding_words`) are kept as accounting
 records that the owner's span also covers: the published byte census still labels those words padding.
 The image link fails if compiled bytes cover any other linker-owned word, or if a listed word is not a
@@ -87,9 +89,15 @@ The link takes such a record only when a link list places an instance of that
 home at `F`, running at `X`; the instance lies in the caller's own load (`X`
 and `F` are equally far from the caller's address and file offset); and its
 retail words are those of the home, apart from address fields that correspond
-one to one, and are not those of another home as well. It refuses when a word
-differs, when two homes have the address or the words, when the place
-holds the home itself, and when the retail container is missing.
+one to one. When other homes have these words too, what the routine reaches
+decides: each address in the copy is compared with the one in each home, and
+exactly one home must agree, the one that is named. It refuses when a word
+differs, when two homes have the address, when several homes or none agree,
+when the place holds the home itself, and when the retail container is missing.
+`python3 tools/link/check_copy_links.py` applies the rule to all records and
+finds calls that need one. It reads the names of a source per file, not per
+routine, so a name that the file holds for another reason can hide a missing
+record; the image build then finds it.
 
 Unrecorded references keep their home address, so a home unit may
 still call the home of a TU that also has a copy in its image. The record is a
@@ -135,7 +143,8 @@ typing is not unknown code. A census label does not create a compiled function.
 
 The compact `azure-clean.bytemap.tsv.v1` storage has a JSON header and columns
 `o`, `n`, `k`, `r`, `h`, `x`: offset, size, kind, rule ID, asset hash and profile
-reference. Headers retain image geometry, census totals and repeated profiles.
+reference. For a compiled row `x` holds the row ID, the home, the address and the
+profile. Headers retain image geometry, census totals and repeated profiles.
 Large maps use numbered TSV parts; those parts form one logical image. The
 reader validates part completeness, metadata, geometry and census totals.
 `tools/byte_map_format.py` implements the encoding; `config/census/rules.json`
@@ -187,7 +196,7 @@ base/delta and placement must agree. A solved region still requires its normal
 promotion proof. Static linked-base evidence does not establish runtime execution.
 
 One-word header, entry-point and padding records can be owned by the link list
-rather than a C TU. They require the exact aligned four-byte extent, hash,
+rather than a C TU. They require the exact aligned four-byte extent, a hash of the 16 bytes at that place,
 `container-slice-v1` extractor and canonical symbol bindings. The gate derives
 the bytes from the user's container, rejects overlapping ownership, and includes
 the resulting symbols in row and final links. `link_data.json` records each

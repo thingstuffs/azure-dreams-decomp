@@ -8,18 +8,18 @@
 
 
 
-/* Advance the entity timers and dispatch its movement and state updates. */
+/* Runs a spell line: turns the player for 8 updates, moves the line's origin for 12, then removes it shortly after. */
 void update_timed_movement_sequence(InterpolatedLineBody *entity)
 {
     s32 state;
 
-    entity->spell->line_activity++;
+    entity->spell->child_updates++;
     state = entity->phase; entity->elapsed_ticks++;
     switch (state) {
     case 0:
         func_800257B8();
         func_800257B8();
-        primary_actor_record->facing -= ANGLE_STEP;
+        primary_actor_record->creature.facing -= ANGLE_STEP;
         if (entity->elapsed_ticks < 8) {
             break;
         }

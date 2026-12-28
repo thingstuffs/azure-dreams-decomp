@@ -43,6 +43,10 @@ def recipe(value, where):
             raise PartitionError(f'{where}: unsafe flags')
     return dict(value)
 
+def retired(parent):
+    """A retired row has no source any more: modules own all it held. It keeps its entry, and so its extent."""
+    return 'retired' in parent
+
 def load_plan(file):
     """Missing optional plans mean no partitions. Reject ambiguous provenance."""
     file = Path(file)
@@ -55,7 +59,7 @@ def load_plan(file):
     ids, sources, owned = set(), set(), set()
     result = []
     for parent in doc['parents']:
-        keys(parent, {'id','source','raw_sha256','recipe','functions','parts'} | ({'library'} & set(parent)), 'parent')
+        keys(parent, {'id','source','raw_sha256','recipe','functions','parts'} | ({'library','retired'} & set(parent)), 'parent')
         src = path(parent['source'], 'parent.source', 'src', '.c')
         rid = parent['id']
         if rid != 'slus/' + PurePosixPath(src).stem or rid in ids or src in sources:
@@ -90,7 +94,14 @@ def load_plan(file):
             if not set(selected) <= set(base) or moved.intersection(selected):
                 raise PartitionError('part: unknown or duplicate function ownership')
             moved.update(selected)
-        if moved == set(base):
+        if retired(parent):
+            if parent['retired'] != rid:
+                raise PartitionError('parent: a retirement must name its own row: '+rid)
+            if moved != set(base):
+                raise PartitionError('parent: retired row still holds: '+str(sorted(set(base)-moved)))
+            if any('source' not in part for part in parent['parts']):
+                raise PartitionError('parent: retired row cannot give text to a part: '+rid)
+        elif moved == set(base):
             raise PartitionError('parent: empty remainder requires an explicit row-retirement migration')
         result.append(parent)
     return result
@@ -268,7 +279,8 @@ def expected_units(plan, modules):
                     raise PartitionError('partition_only part must be nonempty: '+part['module'])
                 incoming[part['module']]+=1
             expected[module_source[part['module']]].update(part['functions']);moved.update(part['functions'])
-        expected[parent['source']]=set(parent['functions'])-moved
+        if not retired(parent):
+            expected[parent['source']]=set(parent['functions'])-moved
     orphaned=sorted(name for name,count in incoming.items() if count == 0)
     if orphaned:
         raise PartitionError('partition_only owner has no incoming nonempty part: '+str(orphaned))
@@ -289,7 +301,7 @@ def check_emitted(expected, emitted):
 
 def fingerprint(plan, modules, sources, headers, aliases=None):
     """Hash the complete connected input closure supplied by a build consumer."""
-    required_sources={p['source'] for p in plan} | {m['source'] for m in modules} | {member['source'] for m in modules for member in m['members']}
+    required_sources={p['source'] for p in plan if not retired(p)} | {m['source'] for m in modules} | {member['source'] for m in modules for member in m['members']}
     required_headers={header for m in modules for header in m['headers']}
     if not required_sources <= set(sources) or not required_headers <= set(headers):
         raise PartitionError('fingerprint input closure is incomplete')
@@ -327,7 +339,7 @@ def row_units(row_id, plan, modules):
     parent=next((p for p in plan if p['id']==row_id),None)
     if parent:
         moved={f for part in parent['parts'] for f in part['functions']}
-        result=[{'source':parent['source'],'recipe':parent['recipe'],
+        result=[] if retired(parent) else [{'source':parent['source'],'recipe':parent['recipe'],
                  'functions':sorted(set(parent['functions'])-moved),'role':'remainder'}]
         for part in parent['parts']:
             module=by_name[part['module']]
@@ -350,6 +362,8 @@ def output_paths(plan, out_dir='build/partition_sources'):
         raise PartitionError('unsafe partition output directory')
     remainders={}; parts={}; seen=set()
     for parent in plan:
+        if retired(parent):
+            parts[parent['id']]={};continue
         stem=PurePosixPath(parent['source']).stem
         remainder=str(out/(stem+'.c'));remainders[parent['source']]=remainder
         one={part['module']:str(out/(stem+'__'+part['module']+'.c')) for part in parent['parts'] if 'source' not in part}
@@ -362,7 +376,7 @@ def output_paths(plan, out_dir='build/partition_sources'):
 def project_edges(edges, plan, out_dir='build/partition_sources'):
     """Recover one original logical edge per parent without concealing drift."""
     paths=output_paths(plan,out_dir)
-    generated={paths['remainders'][p['source']]:p for p in plan}
+    generated={paths['remainders'][p['source']]:p for p in plan if not retired(p)}
     originals={p['source'] for p in plan};seen=set();result=[]
     for edge in edges:
         if edge['src'] in originals:
@@ -377,6 +391,11 @@ def project_edges(edges, plan, out_dir='build/partition_sources'):
                 raise PartitionError('partition remainder object identity drift')
             edge=dict(edge,src=parent['source'])
         result.append(edge)
+    for parent in plan:
+        # No object is compiled for a retired row; its logical edge stays, with the recipe it had.
+        if retired(parent):
+            seen.add(parent['id'])
+            result.append({'src':parent['source'],'out':PurePosixPath(out_dir).parts[0]+'/src/'+PurePosixPath(parent['source']).stem+'.o',**parent['recipe']})
     if seen!={p['id'] for p in plan}:raise PartitionError('missing partition remainder edge')
     return result
 
@@ -413,6 +432,9 @@ def render_files(plan, root, out_dir='build/partition_sources', aliases=None):
     """Render canonical source inputs into explicit Ninja outputs, never inputs."""
     root=Path(root).resolve();paths=output_paths(plan,out_dir);pending={}
     for parent in plan:
+        if retired(parent):
+            if (root/parent['source']).exists():raise PartitionError('retired row still has a source: '+parent['source'])
+            continue
         rendered=render_parent(parent,(root/parent['source']).read_text(),aliases)
         pending[paths['remainders'][parent['source']]]=rendered['remainder']
         for module,text in rendered['parts'].items():pending[paths['parts'][parent['id']][module]]=text

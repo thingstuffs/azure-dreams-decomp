@@ -12,5 +12,5 @@ s32 store_pair_and_process_entry(SceneObjectSet *row, s32 entry_index) {
         }
     }
     set_global_entry_pair(row, entry_index);
-    return process_checked_entry(row, entry_index);
+    return apply_choice_flag_if_entry_flagged(row, entry_index);
 }

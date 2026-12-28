@@ -5,7 +5,8 @@
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
 
-/* Moves the position toward the town coordinates plus a vertical offset until the countdown expires. */
+/* Moves the person to 96 units beyond the town target on Y until the countdown ends, then goes on with the normal
+ * update. */
 void move_toward_offset_town_position(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite)
 {
     TownOffsetTargetCoords *coords;
@@ -31,7 +32,7 @@ void move_toward_offset_town_position(TownObjectRecord *actor, ObjectPosition *p
     if (ticks_left <= 0) {
         position->x.v = target_x;
         position->y.v = target_y;
-        apply_object_setup_and_update(actor, position, sprite);
+        reset_person_animation_and_script_handler(actor, position, sprite);
         return;
     }
 

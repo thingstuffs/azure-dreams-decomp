@@ -26,7 +26,8 @@ enum PlayerDeathPhase {
     PLAYER_DEATH_REVIVE = 0x10, /* nothing found stores this value for this action: get up with full HP, give control back */
 };
 
-/* Waits for the death animation and delay, then changes scenes or restores player input in state 0x10. */
+/* After the death animation and a delay, leaves for town (for the title screen on the demo floor). A separate revive
+ * phase restores full HP and control. */
 void advance_actor_death_transition(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
     GameWork *work;
     s32 state;
@@ -36,7 +37,7 @@ void advance_actor_death_transition(ActorRecord *body, ObjectPosition *unused_po
     switch (state) {
     case PLAYER_DEATH_FALL:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            adjust_source_value_and_finalize(entity, dungeon_actor_exhausted_tail_message);
+            display_message_after_actor_name(entity, dungeon_actor_exhausted_tail_message);
             body->action_timer = 0x80;
             body->action_phase++;
         }
@@ -56,7 +57,7 @@ void advance_actor_death_transition(ActorRecord *body, ObjectPosition *unused_po
         } else {
             snapshot_inventory_and_familiars(body);
             snapshot_inventory_familiar_records();
-            runtime_dispatch_state.flags16 = TOWN_ENTRY_FROM_DUNGEON | TOWN_ENTRY_DEFEATED;
+            runtime_dispatch_state.entry_flags = TOWN_ENTRY_FROM_DUNGEON | TOWN_ENTRY_DEFEATED;
             request_scene_state_with_parameters(SCENE_TOWN_ENTRY, 0, 0, 0, TOWN_ENTRY_FROM_DUNGEON | TOWN_ENTRY_DEFEATED);
             body->action_phase++;
             break;
@@ -68,8 +69,8 @@ void advance_actor_death_transition(ActorRecord *body, ObjectPosition *unused_po
 
     case PLAYER_DEATH_REVIVE:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            entity->hp = entity->max_hp;
-            entity->facing = ANGLE_QUARTER_TURN - ((work->view.camera_rotation.parts.viewAngle + ANGLE_STEP / 2) & 0xE00);
+            entity->creature.hp = entity->creature.max_hp;
+            entity->creature.facing = ANGLE_QUARTER_TURN - ((work->view.camera_rotation.parts.viewAngle + ANGLE_STEP / 2) & 0xE00);
             body->action_callback.player_handler = handle_player_input;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }

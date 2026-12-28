@@ -24,7 +24,7 @@ void clear_resident_bitmap_bit(s32 flag_id);
 void dispatch_town_transition(void);
 
 /* entry_runtime_clear_value.c */
-void clear_object_pool_records(void);
+void clear_object_pool_in_use_flags(void);
 
 /* entry_runtime_is_record_handler_changed.c */
 s32 is_script_or_map_change_pending(struct ScriptController *controller);
@@ -96,7 +96,7 @@ void set_resident_bitmap_bit(s32 bit_id);
 s32 test_resident_bitmap_bit(s16 bit_id);
 
 /* Data declarations. */
-extern WindowPoint attached_node_initial_word_14;
-extern WindowSize attached_node_initial_word_18;
+extern WindowPoint attached_window_default_page;
+extern WindowSize attached_window_default_texture_size;
 
 #endif

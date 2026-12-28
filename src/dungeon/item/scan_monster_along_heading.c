@@ -28,31 +28,31 @@ ActorRecord *scan_actor_along_heading(ActorRecord *actor, s32 start_x, s32 start
     x = dir_step_x[dir] + start_x;
     y = dir_step_y[dir] + start_y;
     if (is_map_coordinate_out_of_bounds(x, y) != 0) {
-        actor->target_tile_x = dir_step_x[dir] - x;
-        actor->target_tile_y = dir_step_y[dir] - y;
+        actor->creature.target_tile_x = dir_step_x[dir] - x;
+        actor->creature.target_tile_y = dir_step_y[dir] - y;
         return 0;
     }
     for (i = 0; i < max_steps; i++) {
         found = find_eligible_entry_at_coordinates(actor, x, y);
-        if (found != 0 && abs(found->ground_height - actor->ground_height) <= height) {
+        if (found != 0 && abs(found->creature.ground_height - actor->creature.ground_height) <= height) {
             break;
         }
         if (is_map_coordinate_out_of_bounds(x + dir_step_x[dir], y + dir_step_y[dir]) != 0) {
-            actor->target_tile_x = dir_step_x[dir] - x;
-            actor->target_tile_y = dir_step_y[dir] - y;
+            actor->creature.target_tile_x = dir_step_x[dir] - x;
+            actor->creature.target_tile_y = dir_step_y[dir] - y;
             return 0;
         }
-        if (check_layer_offset_height(tile_origin((s16)x), tile_origin((s16)y), actor->ground_height - height,
+        if (is_next_tile_blocked_or_without_floor(tile_origin((s16)x), tile_origin((s16)y), actor->creature.ground_height - height,
             heading << DIRECTION_SHIFT) != 0) {
-            actor->target_tile_x = -x;
-            actor->target_tile_y = -y;
+            actor->creature.target_tile_x = -x;
+            actor->creature.target_tile_y = -y;
             return 0;
         }
         height += 0x20;
         x += dir_step_x[dir];
         y += dir_step_y[dir];
     }
-    actor->target_tile_x = x;
-    actor->target_tile_y = y;
+    actor->creature.target_tile_x = x;
+    actor->creature.target_tile_y = y;
     return found;
 }

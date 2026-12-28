@@ -23,13 +23,13 @@ void store_normalized_building_code(s32 code) {
         stored_code = TOWN_BUILDING_ARCADE;
         scan_count = 0;
         do {
-            if (GAME_STATE->building_slots[slot_ids.value[scan_count]][0] == TOWN_BUILDING_ARCADE) return;
-            if (GAME_STATE->building_slots[slot_ids.value[scan_count]][1] == TOWN_BUILDING_ARCADE) return;
+            if (GAME_STATE->building_slots[slot_ids.lot_indices[scan_count]][0] == TOWN_BUILDING_ARCADE) return;
+            if (GAME_STATE->building_slots[slot_ids.lot_indices[scan_count]][1] == TOWN_BUILDING_ARCADE) return;
             scan_count += 1;
         } while (scan_count < 5);
         for (scan_count = 0; scan_count < 5; scan_count++) {
-            if (GAME_STATE->building_slots[slot_ids.value[scan_count]][1] == 0) {
-                GAME_STATE->building_slots[slot_ids.value[scan_count]][1] = stored_code;
+            if (GAME_STATE->building_slots[slot_ids.lot_indices[scan_count]][1] == 0) {
+                GAME_STATE->building_slots[slot_ids.lot_indices[scan_count]][1] = stored_code;
                 return;
             }
         }

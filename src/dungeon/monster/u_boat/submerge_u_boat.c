@@ -40,8 +40,8 @@ void submerge_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     case UBOAT_DIVE_SINK:
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         target_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                                actor->ground_height - HEIGHT_STEP)
-        - actor->ground_height;
+                                actor->creature.ground_height - HEIGHT_STEP)
+        - actor->creature.ground_height;
         if (body->height_offset.parts.high < target_offset) {
             body->height_offset.parts.high += 0xC;
             if (target_offset < body->height_offset.parts.high) {
@@ -73,7 +73,7 @@ void submerge_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
                 effect_position = effect->position;
                 effect_position->x.w.i = position->x.w.i;
                 effect_position->y.w.i = position->y.w.i;
-                effect_position->z.w.i = actor->ground_height;
+                effect_position->z.w.i = actor->creature.ground_height;
                 effect_sprite = effect->sprite;
                 effect_sprite->scale_x = effect_sprite->scale_y = ONE * 5 / 8;
                 effect_sprite->color.c.r = effect_sprite->color.c.g = effect_sprite->color.c.b = 0;
@@ -81,7 +81,7 @@ void submerge_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
             }
         }
         if (body->height_offset.parts.high == 0) {
-            SELECT_VIEW_FRAMES(sprite, uboat_dive_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, uboat_dive_frames, actor->creature.facing);
             body->action_timer = 2;
             body->action_phase++;
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
@@ -96,7 +96,7 @@ void submerge_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     case UBOAT_DIVE_DIVE:
         body->action_timer--;
         if ((body->action_timer <= 0) || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            SELECT_VIEW_FRAMES(sprite, uboat_periscope_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, uboat_periscope_frames, actor->creature.facing);
             body->action_timer = 3;
             body->action_phase++;
         }
@@ -118,7 +118,7 @@ void submerge_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
             sprite->depth_bias = 0;
             body->action_callback.handler = update_actor_turn_and_action;
             g_dungeon_status.active_actor = 0;
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
         return;
     default:

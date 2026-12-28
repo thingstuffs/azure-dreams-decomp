@@ -5,8 +5,8 @@
 #include "shared/town_root.h"
 
 
-/* Check whether the object callback returns 2 when the prerequisite value is at least 2. */
-s32 check_object_callback_returns_two(void) {
+/* Returns 1 if at least two of the listed records have their script flag set and the player's home has rank 2. */
+s32 check_two_or_more_home_records_and_rank_two(void) {
     if (count_listed_enabled_records() >= 2) {
         if ((town_scene_root->services->get_player_homerank(0)) == 2)
             return 1;

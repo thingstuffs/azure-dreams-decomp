@@ -6,8 +6,8 @@
 #include "town/scene/event.h"
 
 
-/* Runs set_script_flag_bit with code 0x1452 and its set_referenced_object_active_flag follow-up. */
-void set_nico_step_and_activate_object(void) {
+/* Sets F_s04_niko_step, then calls set_total_progress_state. */
+void set_nico_step_and_total_progress_state(void) {
     set_script_flag_bit(F_s04_niko_step);
-    set_referenced_object_active_flag();
+    set_total_progress_state();
 }

@@ -26,8 +26,9 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Updates entity dimming, status behavior, and brightness recovery. */
-void update_entity_dimming_and_brightness(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
+/* Takes Nyuel through sleep: darkens its sprite, takes its sleeping turns, in which it may wake if the player is
+ * near, then brightens it and hands back to its behavior. */
+void update_sleeping_nyuel(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     s32 entity_flags;
     u8 shade;
     u8 *facing_frames;
@@ -40,12 +41,12 @@ void update_entity_dimming_and_brightness(ActorRecord *body, ObjectPosition *pos
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        sprite->frameTable = nyuel_frame_set_1;
+        sprite->frameTable = nyuel_sleep_direction_frames;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x40;
         facing_frames = sprite->frameTable;
         select_sprite_entry(sprite,
             facing_frames[
-                VIEW_DIRECTION(entity->facing)],
+                VIEW_DIRECTION(entity->creature.facing)],
             0);
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -53,13 +54,13 @@ void update_entity_dimming_and_brightness(ActorRecord *body, ObjectPosition *pos
         return;
 
     case ACTOR_REST_WAIT:
-        if (get_entity_effect_value(entity, STATUS_SLEEP) == 0) {
+        if (get_entity_effect_value(&entity->creature, STATUS_SLEEP) == 0) {
             if (sprite->flags & SPRITE_OFFSCREEN) {
                 s32 cleared_flags;
 
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-                cleared_flags = entity->flags1C & ~ACTOR_NO_STATUS_TINT;
-                entity->flags1C = cleared_flags & ~ACTOR_ASLEEP;
+                cleared_flags = entity->creature.state_flags & ~ACTOR_NO_STATUS_TINT;
+                entity->creature.state_flags = cleared_flags & ~ACTOR_ASLEEP;
                 body->action_callback.handler = update_nyuel_behavior;
                 return;
             }
@@ -67,32 +68,32 @@ void update_entity_dimming_and_brightness(ActorRecord *body, ObjectPosition *pos
             if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
                 return;
             }
-            if (entity->hp_delta != 0) {
-                if (begin_ready_actor_directional_action(body, position, sprite, 0) != 0) {
+            if (entity->creature.hp_delta != 0) {
+                if (apply_healing_or_begin_recoil(body, position, sprite, 0) != 0) {
                     return;
                 }
             }
-            if (entity->mp == 0) {
+            if (entity->creature.mp == 0) {
                 if (g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                     return;
                 }
-                advance_actor_pending_action(body, position, sprite, entity);
+                begin_actor_out_of_mp(body, position, sprite, entity);
                 return;
             }
             if (has_pending_actor_or_turn_action(entity) != 0) {
                 return;
             }
-            entity_flags = entity->flags1C;
+            entity_flags = entity->creature.state_flags;
             if (entity_flags & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(body, position, sprite, entity);
                 return;
             }
             if (entity_flags & ACTOR_LIFTED) {
-                begin_actor_move_to_target_facing(body, position, sprite, entity);
+                begin_carried_actor_state(body, position, sprite, entity);
                 func_801737C4(body, position, sprite, entity);
                 return;
             }
-            if (entity->pending_turn_updates == 0) {
+            if (entity->creature.pending_turn_updates == 0) {
                 return;
             }
             if (has_pending_actor_or_turn_action(entity) != 0) {
@@ -100,27 +101,27 @@ void update_entity_dimming_and_brightness(ActorRecord *body, ObjectPosition *pos
                 ActorRecord *previous_actor;
                 ActorRecord *owner = primary_actor_record;
 
-                previous_node = owner->previous_actor_header;
+                previous_node = owner->creature.previous_actor_header;
                 previous_actor = NODE_BODY(previous_node);
-                if (check_entity_relation(entity,
+                if (move_actor_after_in_turn_order(entity,
                         previous_actor) != 0) {
                     return;
                 }
             }
             update_actor_status_and_mp(entity);
             on_actor_status_updated(entity);
-            if (get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(&entity->creature, STATUS_SLEEP) != 0) {
                 SpriteFrameState *origin = &reference_tile_object;
                 s8 tile = sprite->room_index;
 
                 if (((tile == origin->room_index) && (tile >= 0)) ||
                     (get_tile_chebyshev_distance(origin, sprite) < 2)) {
                     if (!(generate_random_value() & 7)) {
-                        clear_slots_of_type(entity, STATUS_SLEEP);
+                        end_actor_status_effects(entity, STATUS_SLEEP);
                     }
                 }
             }
-            if (get_entity_effect_value(entity, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(&entity->creature, STATUS_SLEEP) != 0) {
                 return;
             }
 
@@ -128,8 +129,8 @@ void update_entity_dimming_and_brightness(ActorRecord *body, ObjectPosition *pos
                 s32 cleared_flags;
 
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-                cleared_flags = entity->flags1C & ~ACTOR_NO_STATUS_TINT;
-                entity->flags1C = cleared_flags & ~ACTOR_ASLEEP;
+                cleared_flags = entity->creature.state_flags & ~ACTOR_NO_STATUS_TINT;
+                entity->creature.state_flags = cleared_flags & ~ACTOR_ASLEEP;
                 body->action_callback.handler = update_nyuel_behavior;
                 return;
             }
@@ -150,8 +151,8 @@ void update_entity_dimming_and_brightness(ActorRecord *body, ObjectPosition *pos
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        cleared_flags_2 = entity->flags1C & ~ACTOR_NO_STATUS_TINT;
-        entity->flags1C = cleared_flags_2 & ~ACTOR_ASLEEP;
+        cleared_flags_2 = entity->creature.state_flags & ~ACTOR_NO_STATUS_TINT;
+        entity->creature.state_flags = cleared_flags_2 & ~ACTOR_ASLEEP;
         body->action_callback.handler = update_nyuel_behavior;
 
         return;

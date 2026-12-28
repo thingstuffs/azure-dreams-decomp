@@ -4,8 +4,8 @@
 #include "town/player/state.h"
 
 
-/* Return bar_pad06_message when query 0x930 succeeds, otherwise null. */
-char *select_address_based_input(struct SceneObjectSet *unused_set, s32 unused_index) {
+/* Return bar_pad06_message while F_sbs32_pad06 is set, otherwise null. */
+char *get_bar_message_if_sbs32_pad06(struct SceneObjectSet *unused_set, s32 unused_index) {
     char *result;
 
     if (get_script_flag_mask(F_sbs32_pad06) == 0) {

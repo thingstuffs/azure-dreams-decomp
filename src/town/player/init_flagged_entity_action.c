@@ -7,9 +7,9 @@
 #include "town/player/object.h"
 
 
-/* Selects reset_countdown_direction_frames and installs update_entity_and_handle_flagged_action with action count 0x15. */
-void init_flagged_entity_action(TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
+/* Selects reset_countdown_direction_frames and installs update_standing_player_and_item_menu with action count 0x15. */
+void start_player_short_standing(TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(reset_countdown_direction_frames, player, sprite);
-    player->action_callback = &update_entity_and_handle_flagged_action;
+    player->action_callback = &update_standing_player_and_item_menu;
     player->timer = 0x15;
 }

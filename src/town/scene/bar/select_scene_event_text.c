@@ -15,7 +15,8 @@
 
 
 
-/* Selects town text and runs the selected handler's fallback actions. */
+/* Selects a person's reply in the bar. Okami, when no reply of the cape event is left, gives the Blue Cape if
+ * F_sbs32_pad23 is set and the player has none. */
 char *select_scene_event_text(struct SceneObjectSet *set, s32 index, s32 person_id)
 {
 
@@ -25,7 +26,7 @@ char *select_scene_event_text(struct SceneObjectSet *set, s32 index, s32 person_
         char *text;
         /* BYTES: without the loop that runs once, set and person_id are copied to other registers at the entry. */
         do {
-            text = select_address_based_input(set, index);
+            text = get_bar_message_if_sbs32_pad06(set, index);
         } while (0);
         scene_event_results[0] = text;
         if (text != 0) {
@@ -49,7 +50,7 @@ char *select_scene_event_text(struct SceneObjectSet *set, s32 index, s32 person_
     case TOWN_PERSON_HUNTER_52:
     case TOWN_PERSON_HUNTER_53:
     case TOWN_PERSON_HUNTER_54:
-        return award_next_unearned_milestone(person_id);
+        return get_bar_milestone_reward(person_id);
     case TOWN_PERSON_VIVIAN:
         return event_string_fallback;
     default:

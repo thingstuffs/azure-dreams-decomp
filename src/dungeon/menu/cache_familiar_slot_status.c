@@ -11,7 +11,7 @@ static SpritePartCommand *cached_familiar_slot_markers[3][3] = {
 
 s32 get_familiar_menu_state_mask(void)
 {
-    PlayerRecord *player = (PlayerRecord *)dungeon_actor_ring_anchor;
+    PlayerRecord *player = (PlayerRecord *)dungeon_player_actor;
     s32 mask = player->familiar_slot_state[0] != 0;
 
     if (player->familiar_slot_state[1] != 0) {
@@ -22,7 +22,7 @@ s32 get_familiar_menu_state_mask(void)
 
 SpritePartCommand *get_familiar_slot_marker(s32 slot)
 {
-    return cached_familiar_slot_markers[slot][((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_slot_state[slot]];
+    return cached_familiar_slot_markers[slot][((PlayerRecord *)dungeon_player_actor)->familiar_slot_state[slot]];
 }
 
 SpritePartCommand *get_assigned_familiar_marker(s32 slot)
@@ -32,7 +32,7 @@ SpritePartCommand *get_assigned_familiar_marker(s32 slot)
     if (slot != 2) {
         ActorRecord *actor = get_cached_player_familiar(slot);
 
-        if (actor->flags1C & ACTOR_PLAYER_AWARE) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_AWARE) {
             state = 1;
         } else {
             state = 2;

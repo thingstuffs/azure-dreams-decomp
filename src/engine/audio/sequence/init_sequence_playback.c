@@ -36,7 +36,7 @@ s32 init_sequence_playback(void)
             audio_sequence_stream_limit = 0x10000;
             first_entry_offset = find_sequence_entry_marker(0);
             audio_sequence_stream_limit = first_entry_offset;
-            slot->next_position = first_entry_offset;
+            slot->end_position = first_entry_offset;
         } else {
             entry_index = 0;
             audio_sequence_stream_limit = 0x10000;
@@ -44,7 +44,7 @@ s32 init_sequence_playback(void)
                 do {
                     stream_offset = find_sequence_entry_marker(stream_offset);
                     entry_index++;
-                    slot->next_position = stream_offset;
+                    slot->end_position = stream_offset;
                 } while ((u32)entry_index < audio_sequence_track_count);
             }
             audio_sequence_stream_limit = stream_offset;
@@ -87,10 +87,10 @@ s32 init_sequence_playback(void)
         break;
     }
     if (audio_sequence_timing_division >= 0x60) {
-        audio_sequence_timing_word = audio_sequence_timing_division;
+        audio_sequence_active_division = audio_sequence_timing_division;
     } else {
-        audio_sequence_timing_word = 0;
+        audio_sequence_active_division = 0;
     }
-    audio_sequence_timing_word = audio_sequence_timing_division;
+    audio_sequence_active_division = audio_sequence_timing_division;
     return 1;
 }

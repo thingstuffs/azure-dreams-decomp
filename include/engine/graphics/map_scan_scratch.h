@@ -13,9 +13,7 @@ typedef struct MapScanScratch {
     s32 lit_color;
     s32 edge_x;
     s32 scan_y;
-    /* UNION: render_map_cell_mesh stores the X and Y of a face normal as one word and then makes a step of each half: X
-     * -1, 0 or 1, Y a row of cells up or down. */
-    union { s32 word; SignedPair16 parts; } step; /* the tower's: from the cell to the neighbor a side face looks at */
+    SignedPair16 step; /* the tower's: from the cell to the neighbor a side face looks at; X -1, 0 or 1, Y a row of cells up or down */
     ScratchPair min_x;
     s32 max_x;
     ScanEdge edges[4];
@@ -61,7 +59,7 @@ typedef struct MapCellMeshScratch {
     u16 draw_mode;
     u16 blend;
     u16 pad_17A;
-    TerrainQuadPacket *packet_end; /* 0x17C */
+    u8 *packet_end; /* 0x17C */
 } MapCellMeshScratch;
 
 #endif

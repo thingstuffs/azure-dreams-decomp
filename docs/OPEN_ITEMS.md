@@ -1,17 +1,17 @@
 # Open work
 
 <!-- generated:remaining-work -->
-As of landing 291, from [its account](../docs/landings/accuracy_291.md):
+As of landing 293, from [its account](../docs/landings/accuracy_293.md):
 
 | What is open | Count |
 | --- | ---: |
-| Pointer casts | 339 |
-| Prototypes | 208 |
-| Record types | 89 |
-| Unions | 3 |
-| Data types | 54 |
-| Casts in macros | 4 |
-| Together | **697** |
+| Pointer casts | 140 |
+| Prototypes | 66 |
+| Record types | 28 |
+| Unions | 0 |
+| Data types | 36 |
+| Casts in macros | 2 |
+| Together | **272** |
 | Unclassed disc bytes | 186,855 |
 <!-- /generated -->
 
@@ -22,7 +22,7 @@ or one name. Correcting a page or a comment is welcome too and needs no disc.
 | --- | --- | --- |
 | Pointer casts | `rg --max-filesize 4M -n '\((s8\|u8\|s16\|u16\|s32\|u32\|void) \*\)' src/town/shop` | The type of the value that is cast, shown by all its users |
 | Prototypes | `rg --max-filesize 4M -n 'Unprototyped:' src include` lists accepted exceptions; an open one has no such mark | What the routine reads and what its callers pass ([typing tools](../tools/typing/README.md)) |
-| Record types | `rg --max-filesize 4M -n 'S_[0-9A-F]{8}' include` and the files in `include/records/` | Offsets, widths, signs and the proof that it is the same object ([shared types](TYPE_CONSOLIDATION.md)) |
+| Record types | `rg --max-filesize 4M -n '\bS_[0-9A-F]{8}' src include` | Offsets, widths, signs and the proof that it is the same object ([shared types](TYPE_CONSOLIDATION.md)) |
 | Unknown fields | `rg --max-filesize 4M -n 'unk_[0-9A-F]+' include/shared` | Every place that reads or writes the field |
 | Unions | `ledger/unions.jsonl`, status `unproven` | Proof that both members describe one object ([union policy](union_policy.md)) |
 | Names | `python3 tools/evidence.py show town/func_8032F844` prints what is known about a row | A string, a table, the callers or the use of the data ([choosing a name](EVIDENCE.md#choosing-a-name)) |

@@ -11,7 +11,7 @@
 /* Transfer pending texture and palette data, then clear the transfer state. */
 void complete_display_transfer(ShopFirstCallbackObject *status) {
     s32 table_index;
-    struct { s16 x; s16 y; s16 w; s16 h; } rect;
+    RECT rect;
     SpritePartCommand *texture;
     s16 *slot_table;
 
@@ -29,11 +29,11 @@ void complete_display_transfer(ShopFirstCallbackObject *status) {
         rect.y = texture->data.texture.v0 + ((texture->tpage * 0x10) & 0x100);
         rect.w = texture->data.texture.width >> 2;
         rect.h = texture->data.texture.height;
-        LoadImage(&rect, status->transfer_data);
+        LoadImage(&rect, status->image_buffer);
         if (status->slot_index != 0) {
             u16 palette_y;
-            s32 palette_offset;
-            s32 data_base;
+            s32 palette_index;
+            u32 *data_base;
 
             rect.x = (texture->clut & 0x3F) * 0x10;
             palette_y = texture->clut;
@@ -42,16 +42,14 @@ void complete_display_transfer(ShopFirstCallbackObject *status) {
             palette_y >>= 6;
             rect.y = palette_y;
 
-            palette_offset = status->palette_index;
-            data_base = status->transfer_data;
-            palette_offset <<= 5;
-            palette_offset += 0x200;
+            palette_index = status->palette_index;
+            data_base = status->image_buffer;
 
-            LoadImage(&rect, data_base + palette_offset);
+            LoadImage(&rect, &data_base[palette_index * 8 + 0x80]);
         }
         DrawSync(0);
     }
-    status->transfer_data = 0;
+    status->image_buffer = NULL;
 }
 
 /* Initializes three entries with offsets and fixed, supplied, and computed values. */
@@ -68,7 +66,7 @@ void initialize_three_display_entries(ActorRecord *actor, ItemMenuPart **entries
 
     entries[2]->position->x = -0x10;
     entries[2]->position->y = 0x16;
-    entries[2]->handler = lookup_patterned_display_icon(get_enabled_record_flag_priority(actor));
+    entries[2]->handler = lookup_patterned_display_icon(get_actor_element_priority(actor));
 }
 
 /* Returns the global in mode 1, otherwise calls the default handler. */
@@ -85,7 +83,7 @@ void draw_formatted_monster_status_text(ActorRecord *actor, ItemMenuPart **displ
     u8 text[64];
 
     memcpy(text, status_name_line_prefix_text, 5);
-    strcat(text, actor->name);
+    strcat(text, actor->creature.name);
     strcat(text, monster_status_name_separator_text);
     strcat(text, get_monster_status_label(actor));
     set_display_entry_text_and_position(display[4], text, 0, 0x47, 0x88);
@@ -110,35 +108,35 @@ void draw_entity_stats_panel(ActorRecord *entity, ItemMenuPart **panel) {
     s32 text_style;
 
     memcpy(text, level_line_indent, 5);
-    format_int_space_padded(entity->level, 2, number_text);
-    remap_flagged_string_bytes(number_text);
+    format_int_space_padded(entity->creature.level, 2, number_text);
+    convert_string_digits_to_small_glyphs(number_text);
     strcat(text, number_text);
     strcat(text, level_line_break_text);
     strcat(text, hp_label_text);
 
-    format_int_space_padded(entity->hp, 3, number_text);
+    format_int_space_padded(entity->creature.hp, 3, number_text);
     strcat(text, number_text);
     strcat(text, stat_pair_separator);
 
-    format_int_space_padded(entity->max_hp, 3, number_text);
+    format_int_space_padded(entity->creature.max_hp, 3, number_text);
     strcat(text, number_text);
     strcat(text, hp_mp_stat_line_separator);
 
-    format_int_space_padded(entity->mp, 3, number_text);
+    format_int_space_padded(entity->creature.mp, 3, number_text);
     strcat(text, number_text);
     strcat(text, stat_pair_separator);
 
-    format_int_space_padded(entity->max_mp, 3, number_text);
+    format_int_space_padded(entity->creature.max_mp, 3, number_text);
     strcat(text, number_text);
 
-    set_storage_entry_text(panel[5], text, 0, 0x6C, 0x98);
-    display_value = monster_get_species_name_text(normalize_monster_status_species_code(entity->species));
+    set_menu_part_text_at(panel[5], text, 0, 0x6C, 0x98);
+    display_value = monster_get_species_name_text(normalize_monster_status_species_code(entity->creature.species));
     text_style = 0;
-    if (entity->town_monster_slot >= 0x41) {
+    if (entity->creature.town_monster_slot >= 0x41) {
         text_style = 3;
     }
     set_display_entry_text_and_position(panel[6], display_value, text_style, 0x68, 0x98);
-    set_storage_entry_text(panel[19], attack_defense_labels, 0, 0x48, 0xB8);
-    set_storage_entry_text(panel[7], format_gauge_text(text, entity), 0, 0x48, 0xC8);
-    set_storage_entry_text(panel[18], format_compared_stat_pairs(text, entity), 0, 0x48, 0xB8);
+    set_menu_part_text_at(panel[19], attack_defense_labels, 0, 0x48, 0xB8);
+    set_menu_part_text_at(panel[7], format_gauge_text(text, entity), 0, 0x48, 0xC8);
+    set_menu_part_text_at(panel[18], format_compared_stat_pairs(text, entity), 0, 0x48, 0xB8);
 }

@@ -14,7 +14,8 @@
 
 
 
-/* Initializes the object's state and callbacks, or flags initialization failure. */
+/* Creates and starts the catalog; if its display nodes cannot be set up, releases them and marks the object for
+ * removal. */
 void open_standalone_catalog(void) {
     CatalogDisplay *obj_data;
     s32 global_flags;

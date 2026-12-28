@@ -71,10 +71,10 @@ void *create_random_rotation_sprite_effect(LaunchedEffectBody *owner, ObjectPosi
 }
 
 /*
- * Increments the linked object and entry counters, advances sprite animation, and flags removal
- * when animation flags 0x6000 are set.
+ * Animates the sprite, counts the update in ticks and in the owner's child_updates, and marks itself for removal when
+ * the animation is done.
  */
-void update_randomized_grayscale_effect(RandomizedGrayscaleEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite)
+void animate_tilted_launched_sprite(RandomizedGrayscaleEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     LaunchedEffectBody *object;
 
@@ -97,7 +97,7 @@ void *create_tilted_launched_sprite(LaunchedEffectBody *owner, ObjectPosition *s
 
     object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
-        object->update_callback = update_randomized_grayscale_effect;
+        object->update_callback = animate_tilted_launched_sprite;
         appearance = object->sprite;
         body = NODE_BODY(object);
         body->owner = owner;
@@ -122,7 +122,7 @@ void *create_tilted_launched_sprite(LaunchedEffectBody *owner, ObjectPosition *s
 }
 
 /* Advances sprite animation, creates a gray child at count 8, and removes the effect at count 16. */
-void update_counted_sprite_effect(CountedSpriteEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite)
+void update_derock_arrival_sprite(CountedSpriteEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
     LaunchedEffectBody *object;
     s16 count;
@@ -147,7 +147,7 @@ void update_counted_sprite_effect(CountedSpriteEffectBody *body, ObjectPosition 
 
 /* Creates a blue-tinted sprite with copied motion and installs the callback that advances its timed
    target effect. */
-void *create_counted_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *source_motion) {
+void *create_derock_arrival_sprite(LaunchedEffectBody *owner, ObjectPosition *source_motion) {
     SpriteFrameState *display;
     ObjectNodeHeader *object;
     CountedSpriteEffectBody *body;
@@ -156,7 +156,7 @@ void *create_counted_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *so
 
     object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != 0) {
-        object->update_callback = update_counted_sprite_effect;
+        object->update_callback = update_derock_arrival_sprite;
         display = object->sprite;
         body = NODE_BODY(object);
         body->owner = owner;
@@ -187,8 +187,8 @@ void *create_counted_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *so
 }
 
 /*
- * Increments the linked object counter and advances sprite animation, setting local and global
- * removal flags when animation flags 0x6000 are set.
+ * Animates the sprite, counts the update in the owner's child_updates and marks itself for removal when the animation
+ * is done.
  */
 void animate_sprite_once_counting_owner_ticks(SpriteEffectWithDataBody *object_ref, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     object_ref->owner->child_updates += 1;
@@ -200,7 +200,7 @@ void animate_sprite_once_counting_owner_ticks(SpriteEffectWithDataBody *object_r
 
 /* Creates a gray sprite with copied motion and a 160-unit height offset, signaling its owner when the
    target finishes. */
-ObjectNodeHeader *create_sprite_effect_with_data(LaunchedEffectBody *owner, ObjectPosition *source_motion) {
+ObjectNodeHeader *create_ice_wall_spell_sprite(LaunchedEffectBody *owner, ObjectPosition *source_motion) {
     ObjectNodeHeader *obj;
     SpriteEffectWithDataBody *body;
     SpriteFrameState *sprite;
@@ -231,14 +231,14 @@ ObjectNodeHeader *create_sprite_effect_with_data(LaunchedEffectBody *owner, Obje
 }
 
 /* spell.phase of the spell that places an actor on a tile. */
-enum LaunchedSpellPhase {
-    LAUNCHED_SPELL_BEGIN = 0, /* set the ticks, turn the caster toward the tile ahead of the player */
-    LAUNCHED_SPELL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim and create the sprite that flies */
-    LAUNCHED_SPELL_FLY = 2, /* fly to the tile */
-    LAUNCHED_SPELL_ARRIVE = 3, /* wait 16 ticks, then create the next effect */
-    LAUNCHED_SPELL_CREATE = 4, /* wait 17 ticks, then create the actor */
-    LAUNCHED_SPELL_WAIT_PARTS = 5, /* wait until no part was updated, then remove */
-    LAUNCHED_SPELL_FLY_IN_VAIN = 6, /* fly to a tile that cannot take an actor */
+enum WallOfIceSpellPhase {
+    WALL_OF_ICE_SPELL_BEGIN = 0, /* set the ticks, turn the caster toward the tile ahead of the player */
+    WALL_OF_ICE_SPELL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim and create three turning sprites */
+    WALL_OF_ICE_SPELL_FLY = 2, /* fly to the tile */
+    WALL_OF_ICE_SPELL_ARRIVE = 3, /* wait 16 ticks, then create the next effect */
+    WALL_OF_ICE_SPELL_CREATE = 4, /* wait 17 ticks, then create the actor */
+    WALL_OF_ICE_SPELL_WAIT_PARTS = 5, /* wait until no part was updated, then remove */
+    WALL_OF_ICE_SPELL_FLY_IN_VAIN = 6, /* fly there without creating an actor: the tile cannot take one, or the limit is reached */
 };
 
 /* Launches an effect toward a checked tile, emits timed visuals, and creates an actor there when allowed. */
@@ -276,24 +276,24 @@ void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *motion, Sprit
     owner = body->spell.caster;
 
     switch (state_id) {
-    case LAUNCHED_SPELL_BEGIN:
+    case WALL_OF_ICE_SPELL_BEGIN:
 
         origin = &reference_tile_object;
         node = NODE_HEADER(owner)->sprite;
-        dir = FACING_DIRECTION(primary_actor_record->facing);
-        owner->facing = get_rounded_facing_and_rounding_flag(node->tile_x, node->tile_y,
+        dir = FACING_DIRECTION(primary_actor_record->creature.facing);
+        owner->creature.facing = get_rounded_facing_and_rounding_flag(node->tile_x, node->tile_y,
             origin->tile_x + dir_step_x[dir], origin->tile_y + dir_step_y[dir], &cell_result);
         body->timer = 0;
         body->spell.phase++;
-        body->direction = FACING_DIRECTION(owner->facing);
-        body->status = 0;
+        body->direction = FACING_DIRECTION(owner->creature.facing);
+        body->spawn_kind = 0;
         part->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
-    case LAUNCHED_SPELL_AT_CASTER:
+    case WALL_OF_ICE_SPELL_AT_CASTER:
         owner_header = NODE_HEADER(owner);
         owner_sprite = owner_header->sprite;
-        if (resolve_record_orientation_or_fallback(owner_sprite->source, owner_sprite, &attachment, 0) == 0) {
+        if (get_sprite_attachment_offset(owner_sprite->source, owner_sprite, &attachment, 0) == 0) {
             if (!(owner_header->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
@@ -321,8 +321,8 @@ void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *motion, Sprit
         if ((owner_header->flags | NODE_EFFECT_STRUCK) != 0) {
             ActorRecord *direction_node = primary_actor_record;
 
-            body->x = reference_tile_object.tile_x + dir_step_x[FACING_DIRECTION(direction_node->facing)];
-            body->y = reference_tile_object.tile_y + dir_step_y[FACING_DIRECTION(direction_node->facing)];
+            body->x = reference_tile_object.tile_x + dir_step_x[FACING_DIRECTION(direction_node->creature.facing)];
+            body->y = reference_tile_object.tile_y + dir_step_y[FACING_DIRECTION(direction_node->creature.facing)];
         } else {
             body->x = reference_tile_object.tile_x + dir_step_x[body->direction];
             body->y = reference_tile_object.tile_y + dir_step_y[body->direction];
@@ -333,7 +333,7 @@ void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *motion, Sprit
         tile_coord = body->y;
         height_node = primary_actor_record;
         target_pos->y.w.i = tile_center(tile_coord);
-        target_pos->z.w.i = height_node->ground_height - 0x20;
+        target_pos->z.w.i = height_node->creature.ground_height - 0x20;
         target_pos->z.w.i = get_surface_height_at_record(target_pos);
         body->z = target_pos->z.w.i;
         get_offset_map_cell_value_and_flags(body->x - 1, body->y, 0, &map_flags);
@@ -341,9 +341,9 @@ void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *motion, Sprit
             s32 fallback_value;
 
             fallback_value =
-                primary_actor_record->ground_height << 16;
+                primary_actor_record->creature.ground_height << 16;
             target_pos->z.v = fallback_value;
-            body->spell.phase = LAUNCHED_SPELL_FLY_IN_VAIN;
+            body->spell.phase = WALL_OF_ICE_SPELL_FLY_IN_VAIN;
         } else {
             target_z = target_pos->z.w.i;
 
@@ -351,30 +351,30 @@ void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *motion, Sprit
                 s32 fallback_value;
 
                 fallback_value =
-                    primary_actor_record->ground_height << 16;
+                    primary_actor_record->creature.ground_height << 16;
                 target_pos->z.v = fallback_value;
-                body->spell.phase = LAUNCHED_SPELL_FLY_IN_VAIN;
-            } else if (check_left_tile_and_center_height(target_pos->x.w.i, target_pos->y.w.i, target_z) != 0) {
+                body->spell.phase = WALL_OF_ICE_SPELL_FLY_IN_VAIN;
+            } else if (is_position_blocked_or_without_floor(target_pos->x.w.i, target_pos->y.w.i, target_z) != 0) {
                 s32 fallback_value;
 
                 fallback_value =
-                    primary_actor_record->ground_height << 16;
+                    primary_actor_record->creature.ground_height << 16;
                 target_pos->z.v = fallback_value;
-                body->spell.phase = LAUNCHED_SPELL_FLY_IN_VAIN;
+                body->spell.phase = WALL_OF_ICE_SPELL_FLY_IN_VAIN;
             } else if (increment_bounded_counter() == 0) {
                 s32 fallback_value;
 
                 fallback_value =
-                    primary_actor_record->ground_height << 16;
+                    primary_actor_record->creature.ground_height << 16;
                 target_pos->z.v = fallback_value;
-                body->spell.phase = LAUNCHED_SPELL_FLY_IN_VAIN;
+                body->spell.phase = WALL_OF_ICE_SPELL_FLY_IN_VAIN;
             } else {
                 /* BUG: `|` where `&` was meant, so the test is always true and the flag is never
                  * consulted. Retail compiles it as written. */
                 if ((owner_header->flags | NODE_EFFECT_STRUCK) != 0) {
-                    body->status = 1;
+                    body->spawn_kind = 1;
                 } else {
-                    body->status = 2;
+                    body->spawn_kind = 2;
                 }
                 body->spell.phase++;
             }
@@ -424,34 +424,34 @@ void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *motion, Sprit
         body->timer = 0;
         break;
 
-    case LAUNCHED_SPELL_FLY:
+    case WALL_OF_ICE_SPELL_FLY:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
         if (body->timer < body->duration) {
             break;
         }
-        create_counted_sprite_effect(body, motion);
+        create_derock_arrival_sprite(body, motion);
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         body->timer = 0;
         body->spell.phase++;
         break;
 
-    case LAUNCHED_SPELL_ARRIVE:
+    case WALL_OF_ICE_SPELL_ARRIVE:
         if (body->timer < 0x10) {
             break;
         }
-        create_sprite_effect_with_data(body, motion);
+        create_ice_wall_spell_sprite(body, motion);
         body->timer = 0;
         body->spell.phase++;
         break;
 
-    case LAUNCHED_SPELL_CREATE:
+    case WALL_OF_ICE_SPELL_CREATE:
         if (body->timer < 0x11) {
             break;
         }
-        if (body->status != 0) {
-            ActorRecord *effect = create_actor_sprite_at_tile(body->status, body->x, body->y,
+        if (body->spawn_kind != 0) {
+            ActorRecord *effect = create_wall_of_ice_actor(body->spawn_kind, body->x, body->y,
                                          body->z);
             s32 intensity;
             s16 clamped_intensity;
@@ -469,14 +469,14 @@ void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *motion, Sprit
             if (intensity >= 256) {
                 clamped_intensity = 255;
             }
-            effect->hp = clamped_intensity;
-            effect->max_hp = clamped_intensity;
+            effect->creature.hp = clamped_intensity;
+            effect->creature.max_hp = clamped_intensity;
         }
         body->timer = 0;
         body->spell.phase++;
         break;
 
-    case LAUNCHED_SPELL_WAIT_PARTS:
+    case WALL_OF_ICE_SPELL_WAIT_PARTS:
         if (body->child_updates != 0) {
             break;
         }
@@ -484,11 +484,11 @@ void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *motion, Sprit
         NODE_MARK_REMOVE(body);
         break;
 
-    case LAUNCHED_SPELL_FLY_IN_VAIN:
+    case WALL_OF_ICE_SPELL_FLY_IN_VAIN:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         if (body->timer >= body->duration) {
-            body->spell.phase = LAUNCHED_SPELL_WAIT_PARTS;
+            body->spell.phase = WALL_OF_ICE_SPELL_WAIT_PARTS;
             body->timer = 0;
         }
 

@@ -13,7 +13,7 @@ void create_oriented_offset_effect(ObjectNodeHeader *owner, struct SpritePartCom
     if (trail_source != 0) {
         allocatedObject = allocate_list_node(NODE_POSITION | NODE_EVICTABLE, &owner->next);
         if (allocatedObject != 0) {
-            allocatedObject->update_callback = &update_oriented_offset_effect_position;
+            allocatedObject->update_callback = &follow_sprite_point_and_emit_trail;
             objectData = NODE_BODY(allocatedObject);
             objectData->owner = owner;
             objectData->trail_source = trail_source;

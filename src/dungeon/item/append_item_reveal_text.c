@@ -12,12 +12,13 @@
 
 #include "dungeon/actor/effect.h"
 
-/* Processes an eligible object in two stages and returns the resulting value. */
-u8 *append_item_reveal_text(DungeonItemEntry *item, u8 *input_value) {
+/* For an item not yet revealed, appends its name, identifies it and appends the name again. Does nothing while the
+ * player is blind. */
+u8 *identify_item_and_append_reveal_text(DungeonItemEntry *item, u8 *input_value) {
     u8 *result = input_value;
 
-    if (!(dungeon_actor_ring_anchor->flags1C & ACTOR_BLIND)) {
-        if ((item->flags & ITEM_UNIDENTIFIED) || get_item_category_flags(item)) {
+    if (!(dungeon_player_actor->creature.state_flags & ACTOR_BLIND)) {
+        if ((item->flags & ITEM_UNIDENTIFIED) || get_dungeon_item_identification_flags(item)) {
             result = expand_text_control_codes(
                 item_reveal_middle_text,
                 append_item_name_with_value(item, write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, result)));

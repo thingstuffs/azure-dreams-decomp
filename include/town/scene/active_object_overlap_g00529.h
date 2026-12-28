@@ -8,7 +8,6 @@
 
 #include "town/person/current_transform_object_data.h"
 
-/* Functions defined in this file. */
 s32 offset_boxes_overlap(CollisionBounds *box_a, ObjectPosition *position_a, CollisionBounds *box_b, ObjectPosition *position_b);
 
 #endif

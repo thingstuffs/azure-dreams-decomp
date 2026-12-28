@@ -4,8 +4,8 @@
 #include "town/menu/object.h"
 #include "shared/direction.h"
 
-/* Initializes the object's items in reverse order and sets its default fields. */
-s32 initialize_object_items_in_reverse(struct DoorTransitionEffect *effect, struct ObjectPosition *origin, s32 item_count) {
+/* Creates the door effect's shaded children from the last one down and sets the effect's starting values. Returns 0. */
+s32 initialize_door_transition_parts(struct DoorTransitionEffect *effect, struct ObjectPosition *origin, s32 item_count) {
     struct ObjectNodeHeader **items;
     s32 remaining;
 

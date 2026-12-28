@@ -6,7 +6,7 @@
 #include "frontend/libcard/message.h"
 
 
-/* Set the positions and data pointers for the left and right entries. */
+/* Places the left and the right label of a card choice and gives them their sprite parts. */
 void card_boot_layout_left_right_labels(CardChoiceOwner *choice) {
     CardChoiceDisplayNode *left_entry;
 

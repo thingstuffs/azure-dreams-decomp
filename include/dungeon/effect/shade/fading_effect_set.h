@@ -42,17 +42,18 @@ typedef struct CoordinateSpriteObjectBody {
     LinkedPathEffectBody *owner;
     u8 brightness;
 } CoordinateSpriteObjectBody;
-/* Owner link for the delayed fading particle. */
+/* Body of a shrinking, brightening sprite: the owner it counts itself active on, and marks ready when its animation
+ * ends. */
 typedef struct DelayAndFadeParticleBody {
     struct LinkedPathEffectBody *owner;
 } DelayAndFadeParticleBody;
 struct LinkedPathEffectBody {
     SpellEffectHeader spell;
     s16 pad0C;
-    s16 angle;
+    s16 direction;
     s16 timer;
     s16 pad12;
-    s16 active;
+    s16 child_updates;
     u8 ready;
     u8 pad17;
     ObjectPosition saved;
@@ -74,7 +75,7 @@ typedef struct GrayscaleFadeSpriteBody {
 void advance_fading_effect(GrayscaleFadeSpriteBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void create_randomized_grayscale_effect(LinkedPathEffectBody *owner, ObjectPosition *source_pos, u8 intensity);
 void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectPosition *position);
-void create_coordinate_sprite_object(LinkedPathEffectBody *owner, ObjectPosition *coords);
+void create_grayscale_spiral_effect(LinkedPathEffectBody *owner, ObjectPosition *coords);
 void shrink_and_brighten_effect(DelayAndFadeParticleBody *state_ref, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void create_shrinking_brightening_gray_sprite(LinkedPathEffectBody *owner, ObjectPosition *origin);
 s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFrameState *unused_sprite);

@@ -2,18 +2,16 @@
 #define SHARED_SOUND_VOLUME_H
 
 /* g_volume_scale: three Q15 volume scale factors of the sound code. reset_audio_status sets all three to
- * 0x7FFF. sound_set_voice_gain_scale, sound_set_sequence_volume_scale and sound_set_cd_playback_volume_scale
- * (and set_volume_scale_by_selector with selector 2, 1 or 4) store the option words saved_voice_gain_scale,
- * saved_sequence_volume_scale and saved_cd_playback_volume_scale into [0], [1] and [2] at boot and when the
- * options change; get_volume_scale_by_selector reads them back by the same selector.
- * Each is used as level * g_volume_scale[i] / 32767. [0]: start_scaled_effect_voices, the gain it passes to
- * start_sound_effect_program_voices (starts voices for a program's tones). [1]:
- * apply_scaled_sound_slot_volume, the level of sound_sequence_task, passed to set_sequence_slot_gains (two
- * 7-bit values for sequence entry field22 of sound_playback_state). [2]: apply_scaled_cd_stream_volume, the
- * level of sound_stream_task, passed to set_spu_cd_or_ext_volume (mode 0, value * 256).
- * The size [8] is on purpose: it must be more than 8 bytes or the program does not match. The true extent is
- * not known; it may be a larger block that also holds D_80084810, so [8] does not claim that the bytes from
- * 0x80084810 on belong to this array. */
+ * 0x7FFF. sound_set_voice_gain_scale, sound_set_sequence_volume_scale and sound_set_cd_playback_volume_scale (and
+ * set_volume_scale_by_selector with selector 2, 1 or 4) store the option words saved_voice_gain_scale,
+ * saved_sequence_volume_scale and saved_cd_playback_volume_scale into [0], [1] and [2] at boot and when the options
+ * change; get_volume_scale_by_selector reads them back by the same selector. Each is used as level * g_volume_scale[i]
+ * / 32767. [0]: start_scaled_effect_voices, the gain it passes to start_sound_effect_program_voices (starts voices for
+ * a program's tones); a second gain, from the audio meter and with twice [0], is taken off the first. [1]:
+ * apply_scaled_sound_slot_volume, the level of sound_sequence_task, passed to set_sequence_slot_gains (two 7-bit values
+ * for sound_playback_state.sequence_slot). [2]: apply_scaled_cd_stream_volume, the level of sound_stream_task, passed
+ * to set_spu_cd_or_ext_volume (mode 0, value * 256). The size [8] is on purpose: it must be more than 8 bytes or the
+ * program does not match. The true extent is not known. */
 extern short g_volume_scale[8];
 
 /* The kinds of sound: the argument of read_sound_mode_blocking_status and of the volume routines
@@ -91,7 +89,7 @@ typedef struct SoundPlaybackState {
  * Active fade/ramp updates invoke it after changing the task values. */
 typedef void (*sound_task_callback_fn)(void);
 
-/* Installed SoundTask completion functions; both take no arguments. */
+/* Callbacks of the SoundTask records, which apply the volume after a step of a fade or ramp; both take no arguments. */
 #include "engine/audio/slots.h"
 void apply_scaled_cd_stream_volume(void);
 

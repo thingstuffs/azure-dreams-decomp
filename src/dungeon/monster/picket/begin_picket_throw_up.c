@@ -14,13 +14,13 @@ struct SpriteFrameState;
 void begin_picket_throw_up(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     DungeonGlobalStatus *flags = &g_dungeon_status;
 
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(flags->flags & TURN_ACTORS_CHOOSE) && (has_pending_dungeon_activity(actor) == 0)) {
         entity->action_id = PICKET_STATE_THROW_UP;
         entity->action_callback.handler = 0;
         entity->action_phase = 0;
-        SELECT_VIEW_FRAMES(sprite, picket_frame_set_4, actor->facing);
-        actor->pending_turn_updates--;
+        SELECT_VIEW_FRAMES(sprite, picket_frame_set_4, actor->creature.facing);
+        actor->creature.pending_turn_updates--;
         flags->activity_counts.parts.pending_action_count++;
     }
 }

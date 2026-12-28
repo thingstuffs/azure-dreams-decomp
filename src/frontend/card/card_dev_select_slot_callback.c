@@ -8,16 +8,16 @@
 
 
 /* Arm the task's next callback: ready slot -> attach the sub-object, otherwise detach it. */
-void card_dev_select_slot_callback(CardSaveOperationBody *task) {
+void card_dev_prompt_delete_or_report_empty_slot(CardSaveOperationBody *task) {
     ObjectNodeHeader *owner = NODE_HEADER(task);
 
     if (card_slot_header_cache[task->entry_index].marker != 0) {
-        task->completion_callback = finish_save_slot_operation;
+        task->completion_callback = card_dev_handle_delete_answer;
         card_dev_show_delete_confirmation(owner, &task->dialog_answer);
         owner->update_callback = func_80405A64;
         return;
     }
-    task->completion_callback = handle_object_menu_input;
+    task->completion_callback = card_dev_handle_load_and_manage_input;
     card_dev_show_no_saved_game_notice(owner);
 
     owner->update_callback = func_80405A64;

@@ -7,13 +7,14 @@
 #include "town/person/object.h"
 
 
-/* Advances two values toward their targets and finalizes when the countdown expires. */
-void advance_mother_event_values(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Advances the person evenly toward its origin; when the countdown expires, applies the normal setup and puts it
+ * there. */
+void move_person_back_to_origin(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 steps_left;
 
     steps_left = --object->timer;
     if (steps_left <= 0) {
-        apply_object_setup_and_update(object, position, sprite);
+        reset_person_animation_and_script_handler(object, position, sprite);
         position->x.w.i = object->origin_x;
         position->y.w.i = object->origin_y;
         return;

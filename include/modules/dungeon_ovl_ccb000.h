@@ -49,16 +49,13 @@ struct SpriteFrameState;
 #include "dungeon/actor/status.h"
 
 
-/* Expands and brightens the effect, then shrinks and fades it until expiration. */
 
 
 
 
-/* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 
 
 
-/* Runs entity callbacks, updates monster facing, and applies motion and floor collision. */
 
 
 
@@ -86,25 +83,18 @@ struct SpriteFrameState;
 
 
 
-/* Advance the action dispatcher and select the actor's next movement or animation state. */
 
 
 
 
 
-/* Advances the entity along its stored path and updates movement state. */
 
-/* Selects a movement direction and updates the actor's position and movement state.
- * body: the movement record (action_state_flags holds the turn flags, route_room the room the actor routes toward);
- * sprite: its tile is the grid cell the actor stands on; actor_data: the actor. */
 
 
 
 
-/* Select the overlay animation for the camera-relative facing and enter action 16. */
 
 
-/* Checks whether the actor can transition and starts its directional effect. */
 
 
 
@@ -114,7 +104,6 @@ struct SpriteFrameState;
 
 
 
-/* Finish the pending action, restore animation, and advance its entity countdown. */
 
 
 
@@ -122,7 +111,6 @@ struct SpriteFrameState;
 
 
 
-/* Update entity state and flags according to the state query result. */
 
 
 
@@ -142,92 +130,42 @@ struct SpriteFrameState;
 
 
 
-/* Updates tile movement and height interpolation, then finalizes the action when its timer expires. */
 
 
 
 
 
-/* Run this action and restore the main state CL_CCB000_80172944_handler after completion. */
 
 
-/* Advances a timed actor animation and performs its completion cleanup. */
 
 
 
 
 
-/* Advance the actor's item action, spawn its effect, and restore its position when finished. */
 
-/* Advance the action wait states, then reset motion and switch scripts. */
 
 
 
-/* Delegate this action to its resident implementation. */
 
 
 
-/* Delegate this action to its resident implementation. */
 
 
 
-/* Delegate this action to its resident implementation. */
 
 
 
 
-/* Run this action and restore the main state CL_CCB000_80173364_handler when it completes. */
 
 
 
 
-/* Advances the actor_in action state and updates its directional animation. */
 
 
-/* Updates actor state, directional animation, and the shared transition counter. */
 
 
 
 
-
-
-
-/* Restore the main action handler after movement, or select its fallback animation. */
-
-
-
-
-
-/* Run this action and restore the main state CL_CCB000_80173B00_handler after completion. */
-
-
-
-
-/* Run this action and restore the main state CL_CCB000_80173B64_handler when it completes. */
-
-
-
-
-/* Run this action and restore the main state CL_CCB000_80173B9C_handler when it completes. */
-
-
-
-
-/* Run this action and restore the main state CL_CCB000_80173BD4_handler when it completes. */
-
-/* Fade the primitive color and flag the effect when its countdown expires. */
-
-
-
-/* Creates an effect at an offset from the source position with randomized rotation. */
-
-/* Projects a quad and adds it to the ordering table when visible. */
-
-
-
-
-
-/* Render every point in the linked effect chain. */
 
 
 /* Update an effect's color phases, burst, movement, and remaining lifetime. */
@@ -236,18 +174,10 @@ struct SpriteFrameState;
 
 
 
-extern void *memcpy(void *, const void *, u32);
-
-/* Create three bands of eight effect segments around the supplied position. */
 
 
 
 
-
-
-/* Enter action 23, then release the state CL_CCB000_80174B3C_handler when the entity action completes. */
-
-/* Processes input, then blends three state channels toward 0x80 and marks completion. */
 
 
 
@@ -257,6 +187,7 @@ extern void *memcpy(void *, const void *, u32);
 
 
 #include "modules/control_cd.h"
+#include "sdk/memory.h"
 
 
 
@@ -283,7 +214,7 @@ typedef void (*CL_CCB000_80175274_ActionCallback)(void *,void *,void *,void *);
 
 /* Resume the action dispatcher after the resident action completes. */
 #include "dungeon/data.h"
-extern u8 block_slot_c_frame_set_2[];
+extern u8 block_slot_c_move_direction_frames[];
 extern u8 block_slot_c_direction_frames[];
 extern u8 block_slot_c_hurt_direction_frames[8];
 extern u8 block_slot_c_hop_start_direction_frames[8];
@@ -292,8 +223,8 @@ extern u8 block_slot_c_landing_direction_frames[];
 extern u8 block_slot_c_attack_direction_frames[];
 extern u8 block_slot_c_defeat_direction_frames[];
 extern u8 block_slot_c_spell_direction_frames[8];
-extern u8 block_slot_c_frame_set[8];
-extern u8 ccb000_frame_set_1[];
+extern u8 block_slot_c_reset_direction_frames[8];
+extern u8 block_slot_c_sleep_direction_frames[];
 extern u8 ccb000_status_frames[];
 extern s32 block_slot_c_image_commands;
 extern s16 block_slot_c_linked_effect_initial_state;
@@ -303,7 +234,7 @@ extern u8 block_slot_c_ring_segment_source[12];
 extern ActorActionHandler block_slot_c_callbacks[];
 extern SpritePartTexture block_slot_c_spell_sprite_source;
 extern u8 block_slot_c_image_load_done;
-extern u8 block_slot_c_effect_load_done;
+extern u8 block_slot_c_cue_seek_done;
 extern void *block_slot_c_replacement_source_word;
 #include "engine/graphics.h"
 #include "dungeon/monster/action_entries.h"
@@ -325,24 +256,24 @@ struct ObjectNodeHeader;
 /* Retail banks use the signed-halfword height-query return view; this
  * is the existing certified fa7000 contract, not a per-function flag. */
 
-void initialize_block_sprite_copy_slot_c(ObjectNodeHeader *object, ActorRecord *owner, ObjectPosition *source_coords);
+void init_additive_gray_sprite_slot_c(ObjectNodeHeader *object, ActorRecord *owner, ObjectPosition *source_coords);
 struct ActorRecord *spawn_block_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void dispatch_block_turn_actions_slot_c(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_block_path_slot_c(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void choose_block_move_slot_c(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
 s16 try_begin_block_attack_slot_c(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_block_attack_slot_c(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
-s16 check_block_action_ready_slot_c(struct ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
+s16 resolve_block_turn_choice_slot_c(struct ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
 void update_block_hop_slot_c(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_block_linked_motion_slot_c(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_block_spell_slot_c(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_block_value_reaction_slot_c(ActorRecord *body, struct ObjectPosition *motion, struct SpriteFrameState *sprite, ActorRecord *entity);
+void update_block_recoil_slot_c(ActorRecord *body, struct ObjectPosition *motion, struct SpriteFrameState *sprite, ActorRecord *entity);
 void update_block_defeat_slot_c(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void update_block_hop_shrink_slot_c(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void update_block_removal_slot_c(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void finish_block_hop_grow_slot_c(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
-void update_sleeping_monster_without_clearing_asleep(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_sleeping_grounded_monster_slot_c(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void wait_block_mp_recovery_slot_c(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity_in);
 void update_block_parent_motion_slot_c(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_block_thrown_travel_slot_c(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -350,7 +281,7 @@ void finish_block_terrain_move_slot_c(ActorRecord *body,ObjectPosition *position
 void update_block_random_warp_slot_c(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void finish_block_fade_in_slot_c(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void spin_and_fade_gray_sprite_slot_c(TimedPrimitiveFade *effect, s32 unused, SpriteFrameState *sprite);
-void begin_block_action_23_slot_c(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_render_state, ActorRecord *entity);
+void begin_block_replacement_slot_c(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_render_state, ActorRecord *entity);
 void update_block_replacement_slot_c(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_block_floor_trap_slot_c(ActorRecord *body,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity);
 void finish_block_action_flag_slot_c(ActorRecord *body,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity);

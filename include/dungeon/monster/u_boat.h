@@ -24,7 +24,7 @@ typedef struct ActorItemActionEffectBody {
 /* UBoatDarkSpotBody.phase of update_u_boat_dark_spot. */
 enum UBoatDarkSpotPhase {
     U_BOAT_SPOT_APPEAR = 0,
-    U_BOAT_SPOT_STAY = 1, /* until the U-Boat surfaces, is called back or goes */
+    U_BOAT_SPOT_STAY = 1, /* until the U-Boat surfaces, is called back, held (except while the player fuses familiars) or removed, or takes its ready or effect-end frames */
     U_BOAT_SPOT_FADE = 2,
     U_BOAT_SPOT_FADE_TO_SIZE = 3, /* the same, with the size of its owner */
 };
@@ -62,20 +62,20 @@ typedef struct UBoatDarkSpotBody {
 
 
 
-void advance_u_boat_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
+void update_sleeping_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 
 void surface_u_boat(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 
-void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void submerge_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_u_boat_scouting_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_actor_movement_state(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_arg);
+void finish_u_boat_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_arg);
 
 void choose_and_execute_actor_step(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -84,19 +84,19 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position,
 
 /* Functions and data declared for other files. */
 #include "dungeon/actor/callback.h"
-s16 try_turn_actor_toward_target(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+s16 try_u_boat_attack_or_surface(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_actor_action_transition(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
+void update_u_boat_parent_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 void update_u_boat_wall_following(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void begin_u_boat_attack_action(ActorRecord *body, ObjectPosition *world_pos, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_u_boat_surface(ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, s32 unused_3, s32 requested_mode);
-void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *action_sprite, u8 *frame_table, ActorActionHandler fallback_handler);
+void begin_u_boat_spell_or_join_attack(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *action_sprite, u8 *frame_table, ActorActionHandler fallback_handler);
 
 void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_u_boat_scouting(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *entity);
 
-void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_facing_and_spawn_sprite_on_expiry(ActorItemActionEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 extern u8 u_boat_item_action_effect_direction_frames[];
 extern u8 u_boat_spell_direction_frames[];
 void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
@@ -109,6 +109,8 @@ enum UBoatState {
     U_BOAT_STATE_SUBMERGE = 0x18, /* dive until only the periscope is above the floor */
     U_BOAT_STATE_SURFACE = 0x19, /* come up again and take a tile */
 };
+
+#define U_BOAT_SCOUTING_FINISH_TICKS 5 /* counted down to zero in FINISH */
 
 /* ActorRecord.action_phase of the scouting under the floor. */
 enum UBoatScoutingPhase {

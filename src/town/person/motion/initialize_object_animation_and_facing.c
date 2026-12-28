@@ -8,12 +8,12 @@
 #include "town/person/position.h"
 #include "town/person/object.h"
 
-/* Initialize the object's animation, clear its record flag, and update its facing. */
+/* Load animation set 5, clear the motion ID and face the target point; the next call restores the normal setup. */
 void initialize_object_animation_and_facing(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    initialize_object_entries(object, sprite, object->descriptor->entries[5]);
+    set_direction_animations(object, sprite, object->descriptor->entries[5]);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = apply_object_setup_update;
-    object->heading = clamp_transform_coordinate_deltas(
+    object->heading = get_heading_to_point(
         object->target_x,
         object->target_y,
         position);

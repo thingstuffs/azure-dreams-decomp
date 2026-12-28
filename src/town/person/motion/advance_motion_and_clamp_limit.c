@@ -9,11 +9,11 @@
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
 
-/* Advance motion, clamp at its limit, and handle the remaining steps. */
-void advance_motion_and_clamp_limit(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
+/* Move the person vertically under gravity, bouncing it again at each landing until its bounce count runs out. */
+void update_bouncing_fall(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
     motion->z.v += motion->velocity_z.v;
-    if (query_lowered_transform_position(motion) < motion->z.w.i) {
-        motion->z.w.i = query_lowered_transform_position(motion);
+    if (query_ground_height(motion) < motion->z.w.i) {
+        motion->z.w.i = query_ground_height(motion);
         entity->unk_90--;
         if (entity->unk_90 <= 0) {
             motion->velocity_z.v = 0;
@@ -21,7 +21,7 @@ void advance_motion_and_clamp_limit(TownObjectRecord *entity, ObjectPosition *mo
             return;
         }
         if (select_object_setup_path(entity, motion, sprite) == 0) {
-            initialize_actor_reaction_and_fixed_state(entity, motion, sprite);
+            start_actor_reaction_jump(entity, motion, sprite);
             return;
         }
     } else {

@@ -21,12 +21,12 @@ typedef struct ShadedTileScratch {
     u8 *packet_limit;
     ScratchPair vtx;
     u16 face_uv3; /* the control word of the face from here on (LitFaceControl), with its flags unsigned */
-    u8 face_kind;
+    u8 group_counts;
     u8 face_flags;
     ScratchPair face_attr; /* normal index and packed UV2 */
     u16 edge_count;
     u16 draw_mode;
-    u16 draw_flags;
+    u16 blend_enabled;
     u8 pad_17A[0x2];
     s32 tile_flags;
 } ShadedTileScratch;
@@ -71,10 +71,10 @@ typedef struct MapQuadScratch {
     s32 clip_area;
     DungeonVertex vertices[4];
     u8 pad_100[0x14];
-    s32 step_x;
-    s32 step_y;
-    s32 map_width;
-    s32 map_height;
+    s32 world_width;
+    s32 world_height;
+    s32 column_mask;
+    s32 row_mask;
     s32 x_shift;
     s32 y_shift;
     u8 pad_12C[8];
@@ -92,7 +92,6 @@ typedef struct MapQuadScratch {
 
 
 extern MapTileTextureCoords map_tile_uvs;
-/* Functions defined in this file. */
 #include "town/map.h"
 
 #endif

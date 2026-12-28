@@ -17,7 +17,7 @@ void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data, Object
     case 1:
         frame = ++state_data->frame;
         if (!(frame & 3)) {
-            initialize_timed_motion_step(6, 0xC);
+            start_camera_shake(6, 0xC);
             play_sound_if_enabled(AUDIO_VIEW_SHAKE);
         }
         if (!(state_data->frame & 7)) {

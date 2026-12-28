@@ -44,9 +44,9 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *item, s16 action, stru
         return resolve_item_attack(item, thrown);
     }
 
-    if (object == dungeon_actor_ring_anchor) {
+    if (object == dungeon_player_actor) {
         item->flags |= ITEM_IN_USE;
-        active_object = dungeon_actor_ring_anchor;
+        active_object = dungeon_player_actor;
         ((PlayerRecord *)active_object)->pending_item_action = item;
         begin_mode_selected_item_action(active_object, &view_reference_entity, &reference_tile_object, active_object);
         return 0;
@@ -57,25 +57,25 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *item, s16 action, stru
 
         if (item->amount >= 10 && item->subtype < 16) {
             slot = ((item->subtype - 1) * 3) + 1;
-            if (find_slot_by_item_group(object, slot) >= 0) {
+            if (find_ability_slot_by_group(object, slot) >= 0) {
                 clear_item_slot(item);
             } else {
                 for (scan_slot = 0; scan_slot < 3; scan_slot++) {
-                    if (object->abilities[scan_slot].id == 0) {
-                        if (object->flags14 & ACTOR_ELEMENT_FIRE) {
-                            object->abilities[scan_slot].id = ((item->subtype - 1) * 3) + 1;
-                        } else if (object->flags14 & ACTOR_ELEMENT_WATER) {
-                            object->abilities[scan_slot].id = ((item->subtype - 1) * 3) + 2;
-                        } else if (object->flags14 & ACTOR_ELEMENT_WIND) {
-                            object->abilities[scan_slot].id = ((item->subtype - 1) * 3) + 3;
+                    if (object->creature.abilities[scan_slot].id == 0) {
+                        if (object->creature.property_flags & ACTOR_ELEMENT_FIRE) {
+                            object->creature.abilities[scan_slot].id = ((item->subtype - 1) * 3) + 1;
+                        } else if (object->creature.property_flags & ACTOR_ELEMENT_WATER) {
+                            object->creature.abilities[scan_slot].id = ((item->subtype - 1) * 3) + 2;
+                        } else if (object->creature.property_flags & ACTOR_ELEMENT_WIND) {
+                            object->creature.abilities[scan_slot].id = ((item->subtype - 1) * 3) + 3;
                         }
-                        object->abilities[scan_slot].effective_level = object->abilities[scan_slot].stored_level = item->amount / 10;
-                        if (object->flags14 & ACTOR_PARTY_MEMBER) {
+                        object->creature.abilities[scan_slot].effective_level = object->creature.abilities[scan_slot].stored_level = item->amount / 10;
+                        if (object->creature.property_flags & ACTOR_PARTY_MEMBER) {
                             message_start = get_unused_text_buffer();
                             message_end = append_entity_display_text(object, message_start);
                             message_end = expand_text_control_codes(magic_ball_effect_lead_text, message_end);
                             message_end = expand_text_control_codes(
-                                spell_definitions[object->abilities[scan_slot].id].normal_name, message_end);
+                                spell_definitions[object->creature.abilities[scan_slot].id].normal_name, message_end);
                             message_end = expand_text_control_codes(magic_ball_effect_suffix_text, message_end);
                             clear_byte_and_advance(message_end);
                             display_text_with_fullwidth_adjustment(message_start);
@@ -86,7 +86,7 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *item, s16 action, stru
                 clear_item_slot(item);
             }
         } else {
-            if (feed_actor_restore_mp(object, entity_action_selectors[object->species] & FEED_GAIN_MASK, 0) == 0) {
+            if (feed_actor_restore_mp(object, species_feed_gains[object->creature.species] & FEED_GAIN_MASK, 0) == 0) {
                 place_actor_item(object, item);
                 return 1;
             }
@@ -98,29 +98,29 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *item, s16 action, stru
         item->flags &= ~ITEM_IN_USE;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     } else {
-        dungeon_actor_ring_anchor->action_state_flags &= ~ACTION_SPELL_RELEASED;
-        object->abilities[0].effective_level = 0xFF;
+        dungeon_player_actor->action_state_flags &= ~ACTION_SPELL_RELEASED;
+        object->creature.abilities[0].effective_level = 0xFF;
 
         slot = (item->subtype - 1) * 3;
-        object->abilities[0].id = slot + 1;
+        object->creature.abilities[0].id = slot + 1;
         flags = item_category_tables[0][item->subtype].flags;
         if (flags & 2) {
-            object->abilities[0].id = slot + 2;
+            object->creature.abilities[0].id = slot + 2;
         } else if (flags & 4) {
-            object->abilities[0].id = slot + 3;
+            object->creature.abilities[0].id = slot + 3;
         }
 
         object_sprite = NODE_HEADER(object)->sprite;
         object = (ActorRecord *)((u32)object & ~0x20000000);
-        object->target = scan_actor_along_heading(
-            object, object_sprite->tile_x, object_sprite->tile_y, object->facing, SPELL_CAST_SCAN_TILES);
+        object->creature.target = scan_actor_along_heading(
+            object, object_sprite->tile_x, object_sprite->tile_y, object->creature.facing, SPELL_CAST_SCAN_TILES);
 
-        object->target_tile_x = abs(object->target_tile_x);
-        object->target_tile_y = abs(object->target_tile_y);
+        object->creature.target_tile_x = abs(object->creature.target_tile_x);
+        object->creature.target_tile_y = abs(object->creature.target_tile_y);
 
         if (item->flags & ITEM_IN_USE) {
-            if (create_actor_spell_effect(object, &object->abilities[0].id, 0,
-                              &dungeon_actor_ring_anchor->action_state_flags) == 0) {
+            if (create_actor_spell_effect(object, &object->creature.abilities[0], 0,
+                              &dungeon_player_actor->action_state_flags) == 0) {
                 return 0;
             }
             magic_ball_delay[0] = 16;

@@ -8,8 +8,8 @@
 
 #include "town/player/probe_offset_data.h"
 
-/* Return the lower probe result, sampling an X offset when the displacement exceeds the limit. */
-s32 query_lower_bound_with_x_offset(ObjectPosition *input_pos) {
+/* Return the smaller probe result, probing again half the displacement back on Y when it is over 20 units. */
+s32 get_probe_min_y_result(ObjectPosition *input_pos) {
     TownPositionQueryScratch probe_pos;
     s16 initial_result;
     s32 result;

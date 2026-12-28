@@ -6,8 +6,9 @@
 #include "shared/direction.h"
 
 
-/* Find a record in the given direction and clear bit 0x80 if bit 0x40 is unset. */
-s32 find_directional_entry_and_clear_flag(s32 origin_x, s32 origin_y, u32 direction, s16 search_param) {
+/* Reveal a hidden trap on the next tile in the direction, unless it stays hidden. Return its index, or -1 if nothing
+ * was revealed. */
+s32 reveal_hidden_trap_in_direction(s32 origin_x, s32 origin_y, u32 direction, s16 search_param) {
     s32 offset_index;
     s16 record_index;
     DungeonItemEntry *table;

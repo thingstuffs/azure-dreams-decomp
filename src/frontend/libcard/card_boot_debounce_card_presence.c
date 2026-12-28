@@ -16,7 +16,7 @@ s32 *card_boot_debounce_card_presence(void)
 
     current_state = card_boot_poll_software_events();
     if (current_state != CARD_EVENT_NONE) {
-        state_index = card_boot_has_selected_channel();
+        state_index = card_boot_get_selected_channel_index();
         if (card_last_presence_event[state_index] == current_state) {
             card_presence_repeats[state_index]++;
         } else {

@@ -1,7 +1,7 @@
 #ifndef SHARED_ENTITY_H
 #define SHARED_ENTITY_H
 
-/* ActorRecord.movement_queue_state */
+/* FamiliarRecord.movement_queue_state */
 #define PATH_CHOICE_OPEN 0x80 /* the actor has not chosen its move for this turn */
 #define PATH_LENGTH_MASK 0x7F /* number of tiles queued in path_x and path_y; `&= PATH_LENGTH_MASK` closes the choice */
 
@@ -26,18 +26,19 @@
 #define ACTION_ROLL_WON 0x100 /* this turn's one-in-n ability roll succeeded */
 #define ACTION_WAS_OFFSCREEN 0x400 /* the frame for the present facing is chosen when the sprite comes into view */
 
-/* ActorRecord.town_monster_slot of a monster that has no entry in GAME_STATE->town_monsters. advance_actor_removal shows
- * another message for each. */
+/* FamiliarRecord.town_monster_slot of a monster that has no entry in GAME_STATE->town_monsters.
+ * advance_actor_removal has a message of its own for TOWN_MONSTER_NONE and for TOWN_MONSTER_EGG_BOMB, and none for
+ * the split body. */
 enum TownMonsterSlotMark {
     TOWN_MONSTER_SPLIT_BODY = 0xFD, /* the second body of a Manoeva that split: it goes without a message */
     TOWN_MONSTER_EGG_BOMB = 0xFE,   /* hatched from an egg that was thrown as a bomb */
     TOWN_MONSTER_NONE = 0xFF        /* hatched or created in the tower */
 };
-/* ActorRecord.ai_mode: what the player told the familiar to do. The menu shows them in the opposite order; from left to
+/* FamiliarRecord.ai_mode: what the player told the familiar to do. The menu shows them in the opposite order; from left to
  * right they cost more MP. */
 enum FamiliarBehavior {
     FAMILIAR_USES_ALL = 0,       /* goes for enemies with spells and attacks; also every monster of the tower */
-    FAMILIAR_ATTACKS = 1,        /* goes for enemies with direct attacks only */
+    FAMILIAR_ATTACKS = 1,        /* goes for enemies with direct attacks only; may still cast its spell of effect 0x1E on a party member low on HP */
     FAMILIAR_SUPPORTS = 2,       /* follows the player and adds its magic to the player's attack */
     FAMILIAR_FOLLOWS = 3,
     FAMILIAR_STANDS = 4          /* keeps its place, and fights only an enemy beside it */
@@ -45,11 +46,11 @@ enum FamiliarBehavior {
 #define PLAYER_ATTACK_JOINED 0x1000 /* player only: an ally acts together with this attack */
 #define PLAYER_ATTACK_JOINABLE 0x2000 /* player only: the attack has begun and has not struck yet */
 
-#define MP_POINTS(n) ((n) * 0x100) /* n MP, in the 1/256 MP of ActorRecord.mp_fraction and mp together */
+#define MP_POINTS(n) ((n) * 0x100) /* n MP, in the 1/256 MP of FamiliarRecord.mp_fraction and mp together */
 
 #define MP_PER_STEP_OR_WAIT 4 /* 1/64 MP: the usual cost of a step or of waiting; some species pay another, attacks and spells have their own */
 
-/* ActorRecord.accuracy: an attack adds four times its luck roll and hits at 0x80 or more; against the player with shield 2 a
+/* FamiliarRecord.accuracy: an attack adds four times its luck roll and hits at 0x80 or more; against the player with shield 2 a
  * quarter is taken off the sum. A helpless target is not missed this way, but its own luck roll can dodge the blow. */
 #define ACCURACY_NORMAL 0x7C /* without that shield it misses only when the luck roll is 0 */
 #define ACCURACY_FULL 0x80 /* without that shield it needs no luck roll */
@@ -68,10 +69,10 @@ enum FamiliarBehavior {
 
 #define FALL_SPEED_PER_TICK 0x14000 /* fall speed added per frame and tick in the air: 1.25 world units, in 1/65536 */
 
-#include "game.h" /* ActorAbility */
+#include "dungeon/player/familiar_record_entry.h"
 #include "shared/actor_status.h"
 #include "sdk/libgte_matrix.h"
-#include "shared/dungeon_item_entries.h" /* DungeonItemEntry (ActorRecord.carried_item) */
+#include "shared/dungeon_item_entries.h" /* DungeonItemEntry (FamiliarRecord.carried_item) */
 
 struct DungeonItemEntry;
 
@@ -82,33 +83,20 @@ struct DungeonItemEntry;
  * static player body, which is ActorRecord plus a player tail). */
 
 /* One position component stored as a 16.16 word; position initializers and motion updates write it. */
-/* UNION: src/town/minigame/update_snowball_minigame_actor.c:61-62 advances the full position word
- * through src/town/player/position/add_motion_deltas_to_position.c:9-11 and compares its signed
- * integer half with the ground height. src/town/minigame/initialize_snowball_minigame.c:108-112
- * allocates the actor node and installs the update. src/engine/node/allocate_list_node.c:53-55
- * sets that node's position, which src/engine/node/run_active_node_callbacks.c:27 passes to the updater. This covers both members.
- * Where a read needs the unsigned integer half, it uses a value cast. */
+/* UNION: update_snowball_minigame_actor advances the whole position word through add_motion_deltas_to_position and
+ * compares its signed integer half with the ground height; its position is the one that run_active_node_callbacks
+ * passes for the node made by initialize_snowball_minigame. This covers both members. Where a read needs the unsigned
+ * integer half, it uses a value cast. */
 typedef union Fixed1616 {
     int v; /* complete signed 16.16 value */
     struct { unsigned short frac; /* low 16 fractional bits */ short i; /* signed integer part, read by terrain and tile queries */ } w;   /* w.i: the integer half, read as a signed halfword */
 } Fixed1616;
 #define WORLD_UNITS(n) ((n) * 0x10000) /* n world units as the word of a Fixed1616; a tile is 64 units wide */
 
-/* A 16.16 value with an unsigned integer half for separately stored values.
- * UNION: FallingParticleEffectBody advances its own unk_1C value at
- * src/dungeon/effect/particle/update_random_particle_field.c:218 and copies both coordinate words
- * to the impact node at src/dungeon/effect/particle/update_random_particle_field.c:240-241.
- * The terrain query at src/dungeon/effect/particle/update_random_particle_field.c:222-223 reads
- * the unsigned integer halves of those fields. */
-typedef union UFixed1616 {
-    int v; /* complete 16.16 value */
-    struct { unsigned short frac; /* low 16 fractional bits */ unsigned short i; /* integer part, read unsigned */ } w;
-} UFixed1616;
-
 /* ObjectPosition: the 0x18-byte position and motion record that an object node points at through
- * ObjectNodeHeader.unk_08. Node allocation places it at node+0xDC, +0xE8, +0xF4 or
+ * ObjectNodeHeader.position. Node allocation places it at node+0xDC, +0xE8, +0xF4 or
  * +0x10C according to the flags (payload - 0x18). The static player and town scene nodes point it at
- * D_80083780, which initialize_dungeon_actor clears with six words. add_motion_deltas_to_position adds each
+ * view_reference_entity, which initialize_dungeon_player_and_camera clears with six words. add_motion_deltas_to_position adds each
  * velocity word to the matching coordinate. */
 /* World position and motion owned through ObjectNodeHeader.position.
  * Pooled storage lasts until node retirement; scene setup clears the separate static player position. */
@@ -153,78 +141,16 @@ typedef struct ActorScratchHalves {
 /* Live monster, familiar or player statistics and action state.
  * allocate_list_node owns pooled bodies; init_monster_from_stats seeds monster template bytes. */
 typedef struct ActorRecord {
-    /* 0x000 */ unsigned char attack; /* attack stat: level-up grows it from the species growth row, the attack item adds one; apply_entity_effects derives base_attack from it */
-    /* 0x001 */ unsigned char defense; /* defense stat: level-up grows it, the defense item adds one; apply_entity_effects derives base_defense from it */
-    /* 0x002 */ unsigned char agility; /* agility stat: level-up grows it; the speed item adds one up to 0xFF and reports "agility increased"; no other consumer of this byte found */
-    /* 0x003 */ unsigned char luck; /* luck stat: chance rolls take a random value modulo it and skip the roll at zero; level-up grows it, the luck item adds one; the player's swings with a sine each turn (lower while cursed); prepare_directional_attack adds (random % attacker luck) * 4 to the hit baseline, takes luck >> 6 (>> 1 when angry) as the critical chance and rolls the target's luck for the dodge */
-    /* 0x004 */ unsigned char level_max_mp; /* maximum MP from level growth; apply_entity_effects copies it to max_mp, doubled (capped at 255) under TALENT_MP_INCREASED */
-    /* 0x005 */ unsigned char level_max_hp; /* maximum HP from level growth; apply_entity_effects copies it to max_hp, doubled (capped at 255) under TALENT_HP_INCREASED */
-    /* 0x006 */ unsigned short exp_reward; /* experience awarded for defeating this actor: init_monster_from_stats copies the species base, raise_entity_level and lower_entity_level recompute it (clamped to 0xFFFF), distribute_experience_awards shares it out */
-    /* 0x008 */ ActorAbility abilities[3]; /* ability slots for action codes 1..3 (action_flags & ACTOR_ACTION_CODE_MASK) */
-    /* 0x011 */ unsigned char level; /* experience level; indexes the level experience table */
-    /* 0x012 */ unsigned char ai_mode; /* enum FamiliarBehavior; movement handlers skip adjacent attacks from FAMILIAR_SUPPORTS on */
-    /* 0x013 */ unsigned char species; /* monster species id (shared/monster_ids.h); init_monster_from_stats and the spawn factories store it */
-    /* 0x014 */ unsigned int flags14; /* template/property mask; resistance and class bits are documented in shared/actor_property_flags.h; unsigned by opposite-sign compile trial (every function identical, 24 value casts drop) */
-    /* 0x018 */ int experience; /* accumulated experience, compared with the next-level requirement */
-    /* 0x01C */ unsigned int flags1C; /* current side, attachment, movement and active-status bits; see shared/actor_status_flags.h; unsigned by opposite-sign compile trial (every function identical, 7 value casts drop) */
-    /* 0x020 */ short attack_power; /* the attacker's power for one attack, not a base stat: prepare_directional_attack stores (current_attack + the weapon bonus) * 2 plus a random 0..2, damage resolution scales it for element and height before deriving the target HP delta, apply_spell_element_bonus takes the weapon part out again */
-    /* 0x022 */ short defense_power; /* the target's defence for one hit, derived per hit: its current_defense plus the shield bonus, halved under the frog status and raised to 1 when zero; both damage functions read it signed and use an unsigned halfword before the frog-status shift (copy_entity_record also copies the halfword with the actor snapshot) */
-    /* 0x024 */ unsigned char mp_fraction; /* low byte of the 8.8 current MP; spending, draining and feeding read and write mp_fraction..mp as one halfword, and a clamp to max_mp sets it to 0xFF */
-    /* 0x025 */ unsigned char mp; /* current MP in whole points: the byte displays, max_mp clamps and empty-MP tests read */
-    /* 0x026 */ unsigned char current_attack; /* current attack stat; restored from base_attack after temporary changes */
-    /* 0x027 */ unsigned char current_defense; /* current defense stat; restored from base_defense after temporary changes */
-    /* 0x028 */ unsigned char hp; /* current HP; damage may first accumulate in the signed delta at +0x64 */
-    /* 0x029 */ unsigned char max_hp; /* effective maximum HP: level_max_hp, doubled under a status bit and capped at 255 */
-    /* 0x02A */ short facing; /* actor angle; 0x1000 units per turn, direction = (facing >> 9) & 7 */
-    /* 0x02C */ ActorStatusSlot status[4]; /* status id (ActorStatusId, 0 = empty) and signed duration/value per slot; zero value does not expire; advance_status_timers moves a nonzero value toward zero and clears the id on expiry */
-    /* 0x034 */ char name[13]; /* the creature's name text, 13 bytes: copy_entity_record copies all 13 into the town snapshot, party-member message text and the town status text print it from +0x34 */
-    /* 0x041 */ signed char pending_experience_high; /* high byte of a pending experience award */
-    /* 0x042 */ signed char pending_experience_low; /* low byte of a pending experience award */
-    /* 0x043 */ unsigned char town_monster_slot; /* index into the stored town monster table (town_monsters[64], 0x54 bytes each) when below 0x40; above it enum TownMonsterSlotMark; random for a monster of the floor */
-    /* 0x044 */ unsigned char taken_from_hut; /* 1 while the stored familiar is out of the town hut (merge_creature_abilities_and_state), 0 after its return */
-    /* 0x045 */ unsigned char approach_direction; /* direction, relative to the player's facing, of the player-adjacent tile this actor keeps station on or approaches (target tile = player tile + dir_step[(approach_direction + player facing >> 9) & 7]); familiars load it from the saved familiar direction, init_monster_from_stats starts monsters at 6 */
-    /* 0x046 */ unsigned short action_flags; /* action selection flags; bit 0x8000 is cleared after pending actor updates */
-    /* 0x048 */ DungeonItemEntry carried_item; /* the item this actor carries and drops: defeat passes the whole entry to item spawning, the town shop row and the fusion copy use the same four bytes; kind zero means no item, and bit 0x20 of the last byte prevents the defeat drop (fusion preserves entries carrying it); whole-entry copies stay word views */
-    /* 0x04C */ DungeonItemEntry *weapon; /* player: equipped sword/wand record pointer; actor snapshots serialize it as an index in the 20-slot item table */
-    /* 0x050 */ struct DungeonItemEntry *shield; /* player: the equipped shield record, or null; actor snapshots serialize it as an index in the 20-slot item table */
-    /* 0x054 */ int status_flags; /* lasting abilities of the creature: enum ActorTalentFlags (shared/actor_property_flags.h) */
-    /* 0x058 */ struct ObjectNodeHeader *previous_actor_header; /* previous live actor list entry: its ObjectNodeHeader (check_entity_relation and insert_node_before_primary_actor store node headers; readers take NODE_BODY) */
-    /* 0x05C */ struct ObjectNodeHeader *next_actor_header; /* next live actor list entry: its ObjectNodeHeader (check_entity_relation and insert_node_before_primary_actor store node headers; readers take NODE_BODY) */
-    /* 0x060 */ struct ActorRecord * target; /* borrowed actor-body target; while lifted, this is the carrier backlink rather than an attack target.
-                                                    * Manoeva also keeps a floor item here. As a signed word: 0 is none, above 0 is the item's index in
-                                                    * dungeon_ground_items plus one, and an actor's address is negative. update_manoeva_transform
-                                                    * stores the index and spawn_manoeva_from_record tests the sign and reads it. */
-    /* 0x064 */ short hp_delta; /* signed pending HP delta; effective HP is hp + hp_delta before applying queued damage */
-    /* 0x066 */ unsigned char max_mp; /* effective maximum MP: level_max_mp, doubled under a status bit and capped at 255 */
-    /* 0x067 */ unsigned char route_entry_kind;
-    /* 0x068 */ unsigned char base_attack; /* effective baseline attack: attack, doubled under a status bit and capped at 255 */
-    /* 0x069 */ unsigned char base_defense; /* effective baseline defense: defense, doubled under a status bit and capped at 255 */
-    /* 0x06A */ short movement_facing; /* queued movement angle copied to facing; 0x1000 units per turn */
-    /* 0x06C */ unsigned char turn_fraction; /* fractional turn progress: turn_speed is added into turn_fraction..pending_turn_updates as one 8.8 halfword each turn (the same shape as mp_fraction..mp), 0x100 is one action; the idle reset clears it */
-    /* 0x06D */ signed char pending_turn_updates; /* queued turn updates; update_actor_status_and_mp spends MP and advances status timers once per decrement */
-    /* 0x06E */ short turn_speed; /* 8.8 turns per game turn: apply_entity_effects sets 0x100, doubles it under the speed status and halves it when slowed; apply_scaled_entity_velocity and the tile classifier multiply by it, nothing accumulates it */
-    /* 0x070 */ unsigned char evasion; /* added to the roll that lets the actor dodge; no routine that writes it was found */
-    /* 0x071 */ unsigned char movement_queue_state; /* queued-path state/count, unsigned in most uses; the (s8) tests against 0 ask for the control bit 0x80, which update_actor_status_and_mp clears before processing */
-    /* 0x072 */ signed char target_tile_x; /* target map column, in tiles */
-    /* 0x073 */ signed char target_tile_y; /* target map row, in tiles */
-    /* 0x074 */ unsigned char path_x[8]; /* queued path map columns; indexed by the path cursor the movement handlers keep at +0x8A */
-    /* 0x07C */ unsigned char path_y[8]; /* queued path map rows, parallel to path_x */
-    /* 0x084 */ unsigned char accuracy; /* the attacker's hit baseline: attack preparation adds (random % luck) * 4 and hits at 0x80 or more; try_attack_target_tile stores 0x80, the weapon tables 0x60..0x80, a thrown actor 0x78; many begin_* routines store it after prepare_directional_attack has made the roll, so that attack uses the older value; unsigned by opposite-sign compile trial (no function changes, and the 0x80 stores compile plain) */
-    /* 0x085 */ signed char attack_bonus; /* weapon attack bonus added to current_attack in damage preparation (get_clamped_adjusted_value pairs it with the weapon value); sign not yet trialled; declared signed, the only reader loads it unsigned through a view */
-    /* 0x086 */ unsigned char defense_bonus; /* shield defense bonus read on the target (get_shield_defense_bonus pairs it with the shield value); equip loads it from the shield table */
-    /* 0x087 */ unsigned char unk_87;
-    /* 0x088 */ short ground_height; /* terrain height sampled beneath the actor, in world units */
-    /* 0x08A */ short action_param; /* a value the current action keeps for itself. 32 of the 72 routines that use it keep an index into path_x and path_y;
-                                      * others keep the facing to return to, a familiar slot, an item index, the steps of a throw, a height or an input mode */
-    /* UNION: update_actor_facing_and_lifecycle calls the handler of any actor with the actor's own record. The player's
+    /* 0x000 */ FamiliarRecord creature; /* the part that a familiar's saved record and every actor share; the player's actor has it too */
+    /* UNION: update_salaman_actor calls the handler of any actor with the actor's own record. The player's
      * control routines take the whole PlayerRecord that this record begins: update_player_and_actor_turns installs and
-     * compares them through player_handler and then calls handler on the same actor, and update_actor_action_and_facing
-     * installs one too. */
+     * compares them through player_handler and then calls handler on the same actor, and finish_frog_status_action
+     * installs one too. They read members past this record, so one pointer type for both would need a cast in each. */
     /* 0x08C */ union {
         ActorActionHandler handler; /* called with body, position, sprite and the same body */
         PlayerActionHandler player_handler; /* the player's control routines */
     } action_callback; /* the routine run each frame for the current action */
-    /* UNION: update_actor_gravity adds the fall speed to the whole 16.16 word of its actor (value) and, when
+    /* UNION: update_wall_of_ice adds the fall speed to the whole 16.16 word of its actor (value) and, when
      * the actor meets the ground, stores the integer half alone (parts.high) on the same actor. A store into
      * half of the word has no plain spelling. The layout is that of Fixed1616. */
     /* 0x090 */ union {
@@ -250,19 +176,20 @@ typedef struct ActorRecord {
         struct { short pad; short input_flags; } player; /* the player only: flags of the input handlers */
         void *effect_node; /* borrowed until the action releases its child */
     } action_work; /* work word of the current action */
-    /* UNION: wait_death_status_and_animate reads the high half of its body (halves.high), copies the whole
+    /* UNION: update_sleeping_death reads the high half of its body (halves.high), copies the whole
      * word (height) and then clears the high half alone, all on the one body it is called with;
-     * select_creature_action_and_target reads the high half and its top byte (bytes[3]) on one creature. The
-     * address and child_nodes members are pointer views of the same word that other action handlers keep
-     * here; no overlapping use of those on one body is cited. */
+     * select_creature_action_and_target reads the high half of a Stealth and the top byte (bytes[3]) of a Pulunpa.
+     * The species and the running action decide the member: hops keep a height, timers, counts and other small
+     * values use the halves, Dragon, Flame, Ghosh, Kid, Kraken, Manoeva, Nyuel, Univern and Volcano keep nodes, and the actor made by
+     * create_salaman_at_tile keeps its frame table. */
     /* 0x0A4 */ union {
         int height; /* 16.16 height added to height_offset or taken from it; landing adds the fall up here */
         ActorScratchHalves halves;
         unsigned char bytes[4];
-        void *address; /* kraken links its child ObjectNodeHeader through this scratch slot */
-        struct ObjectNodeHeader *child_nodes[1]; /* the child node a spawner allocates and keeps here, indexed by its loop below action_count, which kid, univern and kraken set to 1. Flame keeps three, in this word and the two after it, and reads all three through this member */
+        struct SpriteSourceEntry **frames; /* the frame table of the tile actor, one entry for each direction */
+        struct ObjectNodeHeader *nodes[1]; /* child nodes, indexed by the spawner's loop below action_count, which kid, univern and kraken set to 1; a Manoeva keeps the actor it turned into, its split bodies their parent. Flame keeps three, in this word and the two after it, and reads all three through this member */
     } action_data; /* second work word of the current action */
-    /* UNION: initialize_dungeon_actor sets both player anchors to the embedded actor.
+    /* UNION: initialize_dungeon_player_and_camera sets both player anchors to the embedded actor.
      * Of 182 reviewed spell and familiar accesses, 103 have trace rows, all on the player
      * body. The other 79 follow player pointers in source. Pooled actors use these
      * five words as action scratch. */
@@ -275,15 +202,14 @@ typedef struct ActorRecord {
              * and handle_player_input selects a slot with a two-bit index. */
             /* 0x0AC */ struct ActorRecord *familiars[4];
         } player;
-        /* UNION: The action handler selects the scratch layout. The movement and attack
-         * handlers of a given monster share its body. For example, submerge_u_boat
-         * stores the effect node and clears the steps that update_u_boat_wall_following
-         * reads. Its effect also follows the owner back to those same steps. */
+        /* UNION: The action handler selects the scratch layout. The movement and attack handlers of a given monster
+         * share its body. For example, submerge_u_boat clears the phase and steps that update_u_boat_wall_following
+         * reads, and the spot of the scouting U-Boat reads the phase and step through its owner. */
         union {
             struct {
                 /* 0x0A8 */ short unk_A8;
                 /* 0x0AA */ short unk_AA;
-                /* UNION: advance_damage_effect_and_particles sends the color word to the spawner
+                /* UNION: update_salaman_dive_attack sends the color word to the spawner
                  * and updates its three components on the same actor. The movement handler
                  * update_actor_callbacks_movement_and_terrain adds to the word and reads its
                  * high half. Other handlers use this slot for a borrowed pointer. */
@@ -382,7 +308,7 @@ typedef struct ActorRecord {
             struct {
                 /* 0x0A8 */ short origin_x;
                 /* 0x0AA */ short origin_y;
-                /* 0x0AC */ SVECTOR sum; /* sprite attachment offset plus world position */
+                /* 0x0AC */ SVECTOR attach_position; /* sprite attachment offset plus world position */
             } viper;
             struct {
                 /* 0x0A8 */ short ticks;
@@ -511,7 +437,7 @@ typedef struct ActorRecord {
             struct {
                 /* 0x0A8 */ short phase;
                 /* 0x0AA */ short saved_facing;
-                /* 0x0AC */ short angle;
+                /* 0x0AC */ short part_clut_row;
                 /* 0x0AE */ short palette;
             } mandara;
             struct {
@@ -551,12 +477,12 @@ typedef struct ActorRecord {
     } tail;
 } ActorRecord;                                    /* 0xBC: the pooled actor body */
 
-/* PlayerRecord: the dungeon player's body, 0x12C bytes after its static node header (initialize_dungeon_actor
- * clears 0x53 words = 0x14C and points the node's position/sprite slots at the external D_80083780 / D_80082E80).
- * The first 0xBC bytes are the player's ActorRecord; the tail is player-only and never exists in a pooled actor.
- * D_800814A8 / D_800E3D7C are typed as the ActorRecord they point at (almost every use is actor-generic); a
- * player-only callback can take PlayerRecord when its installer guarantees the tail. */
-/* Player body in the static scene node; initialize_dungeon_actor clears and reuses it on setup.
+/* PlayerRecord: the body of the dungeon player, 0x12C bytes after its static node header. initialize_dungeon_player_and_camera
+ * clears 0x53 words and gives the node view_reference_entity as position and reference_tile_object as sprite. The first
+ * 0xBC bytes are the player's ActorRecord; the tail is player-only and never exists in a pooled actor.
+ * primary_actor_record and dungeon_player_actor point at that ActorRecord; a player-only callback can take
+ * PlayerRecord when its installer guarantees the tail. */
+/* Player body in the static scene node; initialize_dungeon_player_and_camera clears and reuses it on setup.
  * The tail after ActorRecord is player-only and must not be read from pooled monster/familiar bodies. */
 struct SpritePartCommand;
 
@@ -571,12 +497,12 @@ typedef struct PlayerRecord {
     /* 0x0CC */ unsigned char *action_frames;
     /* 0x0D0 */ struct DungeonItemEntry *familiar_items[2]; /* the inventory entry bound to each deployed familiar, parallel to the first two familiar actor slots the player keeps at +0xAC (actor.tail.player.familiars[slot]): the floor restore stores &GAME_STATE->items[n] from the saved familiar item indexes, recall reads the familiar record index from the low five bits of the entry's flags byte, clears bit 0x20 there and clears the slot. */
     /* 0x0D8 */ DungeonItemEntry *additional_display_item;
-    /* 0x0DC */ int unk_DC[2]; /* initialize_dungeon_actor stores the player's object colour in both words */
-    /* 0x0E4 */ void *menu_alternate[2]; /* menu cache alternate familiar slots */
+    /* 0x0DC */ int unk_DC[2]; /* initialize_dungeon_player_and_camera stores the player's object colour in both words */
+    /* 0x0E4 */ void *replaced_familiars[2]; /* menu cache alternate familiar slots */
     /* 0x0EC */ unsigned char pad_EC[4];
     /* 0x0F0 */ DungeonItemEntry *selected_floor_entry; /* selected four-byte floor/map item entry, or null */
     /* 0x0F4 */ struct SpritePartCommand *trail_sprite_source;                       /* player transition data */
-    /* 0x0F8 */ unsigned short luck_phase; /* advanced once per player turn; the turn update sets luck from rsin(luck_phase) (a smaller swing around a lower base while cursed); carried across floors in GAME_STATE->carry.player_F8 */
+    /* 0x0F8 */ unsigned short luck_phase; /* advanced once per player turn; the turn update sets luck from rsin(luck_phase) (a smaller swing around a lower base while cursed); carried across floors in GAME_STATE->carry.luck_phase */
     /* 0x0FA */ unsigned char familiar_slot_state[2]; /* the blue collar unlocks slot one, deployment checks the slot state */
     /* 0x0FC */ int dungeon_money; /* gold collected during this dungeon visit */
     /* 0x100 */ short trap_index; /* signed: the destination-move handlers start the trap trigger when it is zero or more */
@@ -588,7 +514,7 @@ typedef struct PlayerRecord {
     /* 0x10E */ short action_frame_index;
     /* 0x110 */ struct DungeonItemEntry *pending_item_action; /* item whose use is deferred until the player's action runs; stored only when the owner is the player */
     /* 0x114 */ int upgrade_effect_color;                      /* word stores 0x202080 / 0x802020 before item-effect dispatch */
-    /* 0x118 */ unsigned short floor_turns; /* player turns taken on this floor: floor setup clears it, the turn update adds one per turn unless the log flag 8 is set; set_monster_reachability_flag compares it with 0x401 */
+    /* 0x118 */ unsigned short floor_turns; /* player turns taken on this floor: floor setup clears it, the turn update adds one per turn unless the log flag 8 is set; check_floor_collapse_limits acts only once it is above 0x400 or the log holds more than 0xC00 entries */
     /* 0x11A */ short saved_facing; /* restored when the player returns to its tile after the target-facing hop */
     /* 0x11C */ struct ActorRecord *message_actor; /* actor a pending player message names: the lift path stores an actor it cannot lift and update_lift_object prints its name; begin_actor_spell_action stores the casting actor */
     /* 0x120 */ short familiar_command_from_menu;

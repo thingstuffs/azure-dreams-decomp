@@ -7,7 +7,7 @@
 
 /* Runs the three Konami runtime routines in sequence. */
 void delete_items_and_reset_state(void) {
-    reset_entry_flags();
+    reset_story_mode_and_item_flags();
     delete_all_town_items();
-    reset_town_record_slots();
+    clear_town_monster_taken_from_hut_flags();
 }

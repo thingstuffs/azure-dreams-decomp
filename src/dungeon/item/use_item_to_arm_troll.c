@@ -23,7 +23,7 @@ struct DungeonItemEntry;
 #include "dungeon/level/movement_limits.h"
 
 struct DroppedObjectMotionBody;
-/* Applies an entity action to a target and updates the pending count. */
+/* Arms a Troll with the item, dropping its old one, also on half of the throws at it. Other monsters eat it. */
 s32 use_item_to_arm_troll(ActorRecord *entity, DungeonItemEntry *item, s16 action,
     struct DroppedObjectMotionBody *thrown) {
     u8 *entity_value;
@@ -34,11 +34,11 @@ s32 use_item_to_arm_troll(ActorRecord *entity, DungeonItemEntry *item, s16 actio
     ObjectPosition *position;
 
     if (action == 0xD) {
-        if ((entity->species != MONSTER_TROLL) || ((generate_random_value() & 1) != 0)) {
+        if ((entity->creature.species != MONSTER_TROLL) || ((generate_random_value() & 1) != 0)) {
             return resolve_item_attack(item, thrown);
         }
     }
-    if (entity == dungeon_actor_ring_anchor) {
+    if (entity == dungeon_player_actor) {
         ((PlayerRecord *)entity)->pending_item_action = item;
         begin_mode_selected_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
@@ -47,9 +47,9 @@ s32 use_item_to_arm_troll(ActorRecord *entity, DungeonItemEntry *item, s16 actio
         u8 *node_offset;
         u8 *result;
 
-        if (entity->species != MONSTER_TROLL) {
+        if (entity->creature.species != MONSTER_TROLL) {
             display_actor_item_status_message(entity, item);
-            if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> FEED_EQUIPMENT_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+            if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_EQUIPMENT_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
                 place_actor_item(entity, item);
                 return 1;
             }
@@ -59,17 +59,17 @@ s32 use_item_to_arm_troll(ActorRecord *entity, DungeonItemEntry *item, s16 actio
 
         }
         position = NODE_HEADER(entity)->position;
-        entity->carried_item.flags &= ~ITEM_IN_USE;
+        entity->creature.carried_item.flags &= ~ITEM_IN_USE;
         place_item_at_valid_floor_position((u16) position->x.w.i >> TILE_SHIFT, (u16) position->y.w.i >> TILE_SHIFT, position->z.w.i,
-            lookup_item_category_mapped_value(entity->carried_item.kind,
-            entity->carried_item.subtype), &entity->carried_item);
-        entity->carried_item.subtype = item->subtype;
-        entity->carried_item.flags |= ITEM_IN_USE;
+            lookup_item_category_mapped_value(entity->creature.carried_item.kind,
+            entity->creature.carried_item.subtype), &entity->creature.carried_item);
+        entity->creature.carried_item.subtype = item->subtype;
+        entity->creature.carried_item.flags |= ITEM_IN_USE;
         script = get_unused_text_buffer();
         entity_value = append_entity_display_text(entity, script);
         event_value = expand_text_control_codes(monster_equipment_lead_text, entity_value);
 
-        external_entity_value = append_value_seven_suffix(event_value);
+        external_entity_value = append_article_a_and_two_sevens(event_value);
         result = expand_text_control_codes(monster_equipment_space_text, external_entity_value);
         node_offset = external_entity_value - 2;
         external_entity_value = result;
@@ -77,7 +77,7 @@ s32 use_item_to_arm_troll(ActorRecord *entity, DungeonItemEntry *item, s16 actio
 
         entity_value = external_entity_value;
         external_entity_value = result;
-        copy_fullwidth_vowel_bytes(node_offset, entity_value);
+        append_article_n_before_fullwidth_vowel(node_offset, entity_value);
         clear_byte_and_advance(expand_text_control_codes(monster_equipment_period, external_entity_value));
         display_text_with_fullwidth_adjustment(script);
         clear_item_slot(item);
@@ -89,7 +89,7 @@ s32 use_item_to_arm_troll(ActorRecord *entity, DungeonItemEntry *item, s16 actio
         external_entity_value = append_entity_display_text(entity, script);
         external_event_value = expand_text_control_codes(monster_equipment_other_target_lead_text, external_entity_value);
 
-        external_entity_value = append_value_seven_suffix(external_event_value);
+        external_entity_value = append_article_a_and_two_sevens(external_event_value);
         result = expand_text_control_codes(monster_equipment_space_text, external_entity_value);
         node_offset = external_entity_value - 2;
         external_entity_value = result;
@@ -97,7 +97,7 @@ s32 use_item_to_arm_troll(ActorRecord *entity, DungeonItemEntry *item, s16 actio
 
         entity_value = external_entity_value;
         external_entity_value = result;
-        copy_fullwidth_vowel_bytes(node_offset, entity_value);
+        append_article_n_before_fullwidth_vowel(node_offset, entity_value);
         clear_byte_and_advance(expand_text_control_codes(monster_equipment_period, external_entity_value));
         display_text_with_fullwidth_adjustment(script);
     }

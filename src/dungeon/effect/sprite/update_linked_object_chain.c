@@ -17,19 +17,20 @@
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect/sprite/linked_object_chain.h"
 #include "dungeon/data.h"
+#include "dungeon/effect/mesh_callbacks_api.h"
 
 #include "dungeon/effect/sprite_effect_count_data.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "shared/actor_property_flags.h"
-extern s32 D_800C9034();
 
 
 
 
-/* Updates effect movement and fading, or copies the chain head's position and appearance. */
-void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition *motion, SpriteFrameState *sprite_in) {
+/* Head of an object chain: rises, gathers at the player, then runs up to 7 tiles ahead with fire attacks and fades.
+ * The others copy it. */
+void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPosition *motion, SpriteFrameState *sprite_in) {
     SpriteFrameState *sprite;
     s32 x_step;
     s32 end_frame;
@@ -75,12 +76,12 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
             effect_in->ticks_left--;
             if ((effect_in->ticks_left <= 0) && (sprite->flags & SPRITE_ANIM_ENDED)) {
                 end_frame = 8;
-                source_data_2 = dungeon_actor_ring_anchor;
+                source_data_2 = dungeon_player_actor;
                 effect_in->first_frame = end_frame;
                 effect_in->last_frame = 0xF;
                 effect_in->frame_step = 1;
-                effect_in->ground_height = source_data_2->ground_height;
-                effect_in->direction = FACING_DIRECTION(source_data_2->facing);
+                effect_in->ground_height = source_data_2->creature.ground_height;
+                effect_in->direction = FACING_DIRECTION(source_data_2->creature.facing);
                 resident_sprite = &reference_tile_object;
                 effect_in->tile_x = resident_sprite->tile_x;
                 start_tile_y = resident_sprite->tile_y;
@@ -93,7 +94,7 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
         case 1:
             sprite = &reference_tile_object;
 
-            transform_result = resolve_record_orientation_or_fallback(sprite->source, sprite, &effect_in->position_offset, 0);
+            transform_result = get_sprite_attachment_offset(sprite->source, sprite, &effect_in->position_offset, 0);
             effect_in->ticks_left--;
             if (effect_in->ticks_left <= 0 || transform_result == 0
                 || (sprite->flags & SPRITE_OFFSCREEN) != 0) {
@@ -117,7 +118,7 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
             if (effect_in->ticks_left == 0) {
                 probe_y = effect_in->tile_y;
                 tile_component = tile_center(effect_in->tile_x) & 0xFFE0;
-                if (check_layer_offset_height(tile_component, tile_center(probe_y),
+                if (is_next_tile_blocked_or_without_floor(tile_component, tile_center(probe_y),
                     effect_in->ground_height - 0x20, effect_in->direction << DIRECTION_SHIFT) != 0
                     || (steps_left = effect_in->steps_left - 1,
                         effect_in->steps_left = steps_left, steps_left <= 0)) {
@@ -152,11 +153,11 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
             }
             effect_in->ticks_left--;
             if (effect_in->ticks_left == 2) {
-                target_actor = find_eligible_entry_at_coordinates(dungeon_actor_ring_anchor, (u16) effect_in->tile_x,
+                target_actor = find_eligible_entry_at_coordinates(dungeon_player_actor, (u16) effect_in->tile_x,
                     (u16) effect_in->tile_y);
                 if (target_actor != 0) {
                     apply_attack_power_and_element_effects(target_actor, 0xC, linked_effect_chain_attack_option, ACTOR_ELEMENT_FIRE | HIT_NOT_REFLECTED,
-                        effect_in->direction << DIRECTION_SHIFT, linked_effect_chain_attack_event[0], 5);
+                        effect_in->direction << DIRECTION_SHIFT, linked_effect_chain_caster[0], 5);
                 }
             }
             spawn_paired_random_effects(NODE_HEADER(effect_in), effect_in->direction, 0xF0);
@@ -221,7 +222,7 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
         sprite->angle_z = linked_sprite->angle_z;
     }
     if (effect_in->draw_registered == 0) {
-        register_node(NODE_HEADER(effect_in), &D_800C9034);
+        register_node(NODE_HEADER(effect_in), draw_linked_model_chain);
         effect_in->draw_registered++;
     }
 }

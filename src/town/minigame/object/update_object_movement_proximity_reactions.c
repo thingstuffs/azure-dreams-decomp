@@ -16,7 +16,7 @@
 
 
 /* Updates object movement, proximity reactions, and particle effects through each phase. */
-void update_object_movement_proximity_reactions(TakoProjectileBody *projectile, ObjectPosition *position, SpriteFrameState *sprite)
+void update_tako_shot(TakoProjectileBody *projectile, ObjectPosition *position, SpriteFrameState *sprite)
 {
     TakoChildBody *object;
     TakoMinigameState *owner;
@@ -40,7 +40,7 @@ void update_object_movement_proximity_reactions(TakoProjectileBody *projectile, 
     owner = object->parent;
 
     if (object->deflect_count == 9 && projectile->phase == TAKO_SHOT_FLIGHT && position->x.v <= 0x4DFFFFF) {
-        switch (object->column_index) {
+        switch (object->throw_index) {
         case 0:
             sprite->color.c.r = 0xFF;
             remaining = 3;
@@ -75,7 +75,7 @@ loop_0:
             break;
         }
         SD_Call(0x518);
-        object->parent->field_12++;
+        object->parent->shots_launched++;
         projectile->phase = TAKO_SHOT_FLIGHT;
         sprite->flags &= ~SPRITE_HIDDEN;
         break;
@@ -100,16 +100,16 @@ loop_0:
         if (y_distance > 0x200000 || next_x > 0x43FFFFF || (projectile->flags & TAKO_SHOT_ANSWERED)) {
             break;
         }
-        type_index = owner->counter - 3;
+        type_index = owner->press_ticks - 3;
         if (type_index < 3) {
             SD_Call(0x513);
             projectile->velocity_x = 0x180000;
             projectile->phase = TAKO_SHOT_DEFLECTED;
             projectile->flags |= TAKO_SHOT_ANSWERED;
             object->deflect_count++;
-            object->parent->threshold += 2;
+            object->parent->score += 2;
             if (object->deflect_count == 10) {
-                object->parent->threshold += 10;
+                object->parent->score += 10;
             }
             break;
         }
@@ -120,7 +120,7 @@ loop_0:
         SD_Call(0x510);
         remaining = 1;
         projectile->flags |= TAKO_SHOT_ANSWERED;
-        object->parent->threshold++;
+        object->parent->score++;
         do {
             effect = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
             if (effect != 0) {

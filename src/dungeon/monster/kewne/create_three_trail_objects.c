@@ -13,7 +13,7 @@
 
 /* Creates three linked objects and initializes their shared palette data. */
 void create_three_trail_objects(ObjectNodeHeader *parent, s16 *source_facing) {
-    u16 palette_rect[4];
+    RECT palette_rect;
     s16 next_palette_x;
     s32 object_index;
     u16 first_component;
@@ -56,14 +56,14 @@ void create_three_trail_objects(ObjectNodeHeader *parent, s16 *source_facing) {
                     texture_entry++;
                 }
                 clut_id = texture_entry->clut;
-                palette_rect[3] = 1;
-                palette_rect[2] = 0x10;
-                palette_rect[0] = 0;
-                palette_rect[1] = (u32) (((clut_id & 0xFFC0) - CLUT_ROWS(1)) & 0xFFFF) >> 6;
+                palette_rect.h = 1;
+                palette_rect.w = 0x10;
+                palette_rect.x = 0;
+                palette_rect.y = (u32) (((clut_id & 0xFFC0) - CLUT_ROWS(1)) & 0xFFFF) >> 6;
                 do {
-                    LoadImage(palette_rect, kewne_palette_colors);
-                    next_palette_x = palette_rect[0] + 0x10;
-                    palette_rect[0] = next_palette_x;
+                    LoadImage(&palette_rect, kewne_palette_colors);
+                    next_palette_x = palette_rect.x + 0x10;
+                    palette_rect.x = next_palette_x;
                 } while (next_palette_x < 0x100);
             }
             render_state = object->sprite;

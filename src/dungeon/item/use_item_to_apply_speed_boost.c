@@ -21,29 +21,30 @@ struct Owner_800A48F0;
 #include "shared/dungeon_floor.h"
 
 
-/* Update entity state and counters, with special handling for the primary entity. */
+/* Uses a speed item: raises agility by 1 and hastens the target for 8 turns. The player's use is deferred; a refused
+ * item is dropped. */
 s32 use_item_to_apply_speed_boost(ActorRecord *entity, DungeonItemEntry *event_id, s16 event_param) {
     u8 update_count;
 
-    if (entity == dungeon_actor_ring_anchor) {
+    if (entity == dungeon_player_actor) {
         ((PlayerRecord *)entity)->pending_item_action = event_id;
-        begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
+        begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
     if ((u32)entity < KSEG1_BASE) {
-        display_item_status_message(entity, event_id, event_param);
-        if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+        show_item_feeding_or_hit_message(entity, event_id, event_param);
+        if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(entity, event_id);
             return 1;
         }
     }
-    update_count = entity->agility;
+    update_count = entity->creature.agility;
     if (update_count < 0xFFU) {
-        entity->agility = update_count + 1;
+        entity->creature.agility = update_count + 1;
     }
     set_or_clear_actor_status_slot(entity, STATUS_SPEED, 8);
-    if (entity->flags14 & ACTOR_PARTY_MEMBER) {
-        adjust_source_value_and_finalize(entity, speed_boost_message);
+    if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
+        display_message_after_actor_name(entity, speed_boost_message);
     }
     create_colored_effect_with_sound(NODE_HEADER(entity), 0xF02020, 0x616);
     clear_item_slot(event_id);

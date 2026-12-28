@@ -8,8 +8,8 @@
 #include "town/shop.h"
 
 
-/* Processes type-0x13 entries whose associated record code is nonnegative. */
-void clear_town_item_entries(void)
+/* Moves each familiar in the item list that has a town monster slot into that slot and deletes its item. */
+void return_slotted_familiars_to_town(void)
 {
     if (GAME_STATE->item_list[0] != 0) {
         GameState *game = GAME_STATE;

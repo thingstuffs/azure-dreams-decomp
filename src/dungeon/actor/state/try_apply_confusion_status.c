@@ -22,7 +22,7 @@ s32 try_apply_confusion_status(ActorRecord *actor, s32 threshold_input, s32 kind
     s32 rng_result;
 
     rng_result = generate_random_value();
-    value = actor->luck;
+    value = actor->creature.luck;
     signed_threshold = rng_result & 0xFFFF;
     if (value != 0) {
         s32 divisor = (*(u32 *)actor) >> 24;
@@ -34,9 +34,9 @@ s32 try_apply_confusion_status(ActorRecord *actor, s32 threshold_input, s32 kind
     signed_threshold = threshold;
     if (((roll < signed_threshold) != 0) || (signed_threshold == 0xFF)) {
         if (set_or_clear_actor_status_slot(actor, STATUS_CONFUSION, kind) >= 0) {
-            adjust_source_value_and_finalize(actor, confused_message);
-            if (actor->species == 0) {
-                wrap_position_and_set_state_value(confusion_status_label[0]);
+            display_message_after_actor_name(actor, confused_message);
+            if (actor->creature.species == 0) {
+                show_hud_status_label(confusion_status_label[0]);
             }
             return 1;
         }

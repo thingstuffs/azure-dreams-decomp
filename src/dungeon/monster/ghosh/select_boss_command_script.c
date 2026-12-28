@@ -1,8 +1,8 @@
 #include "common.h"
 #include "dungeon/monster/ghosh.h"
 
-/* Select a table entry, reset its counter, and set the object flag. */
-void select_boss_command_script(s32 table_index) {
+/* Start the chosen command script of the Selfi in Ghosh's scene from its start and mark a command as active. */
+void select_selfi_command_script(s32 table_index) {
     ActorRecord *boss;
 
     ghosh_command_ticks = 0;

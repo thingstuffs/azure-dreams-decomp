@@ -14,12 +14,13 @@
 #include "engine/node.h"
 
 
-/* Updates an object and its display state, or removes it when requested. */
+/* Updates a person: removes it once its spawn flag or the window rules it out, else runs its state and sets its
+ * animation and mirroring by heading. */
 void update_person_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *display) {
     s32 frame_index;
     TownSpawnEntry *spawn_entry;
 
-    if (classify_object_against_bounds(object, position) != 0) {
+    if (classify_object_by_spawn_flags_and_window(object, position) != 0) {
         unlink_scene_list_node(object);
         spawn_entry = object->spawn_entry;
         if (spawn_entry != 0) {
@@ -29,7 +30,7 @@ void update_person_object(TownObjectRecord *object, ObjectPosition *position, Sp
         NODE_MARK_REMOVE(object);
         return;
     }
-    update_state_when_active(position);
+    clamp_moving_object_to_bounds(position);
     object->state_callback(object, object, position, display);
     if (!(NODE_HEADER(object)->flags & NODE_REMOVE)) {
         frame_index = quantize_heading_to_sector(object->heading, object->direction_count);
@@ -38,7 +39,7 @@ void update_person_object(TownObjectRecord *object, ObjectPosition *position, Sp
             object->direction_index = frame_index;
         }
 
-        if (check_heading_past_half_sector(object->heading, object->direction_count) != 0) {
+        if (check_heading_needs_sprite_flip(object->heading, object->direction_count) != 0) {
             display->flags |= SPRITE_FLIP_X;
         } else {
             display->flags &= ~SPRITE_FLIP_X;

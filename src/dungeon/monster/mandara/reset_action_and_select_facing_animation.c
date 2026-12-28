@@ -14,9 +14,10 @@ typedef struct Ent Ent;
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/effect/camera_follow.h"
 
-/* Reset actor action state and select a facing-dependent animation when status checks pass. */
-void reset_action_and_select_facing_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+/* When Mandara may act, moves the camera to it and starts its spin or its normal attack, which uses up one turn
+ * update. */
+void begin_mandara_attack_or_spin(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
 
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) &&
         (try_claim_dungeon_action_slot(actor) == 0) &&
@@ -27,16 +28,16 @@ void reset_action_and_select_facing_animation(ActorRecord *body, ObjectPosition 
 
         if (body->action_state_flags & MANDARA_SPIN_CHOSEN) {
             body->action_id = MANDARA_STATE_SPIN;
-            actor->accuracy = 0x28;
-            actor->attack_bonus = 0x10;
+            actor->creature.accuracy = 0x28;
+            actor->creature.attack_bonus = 0x10;
         } else {
             body->action_id = ACTOR_STATE_ATTACK;
-            actor->accuracy = ACCURACY_NORMAL;
-            actor->attack_bonus = 0;
+            actor->creature.accuracy = ACCURACY_NORMAL;
+            actor->creature.attack_bonus = 0;
         }
 
-        SELECT_VIEW_FRAMES(sprite, mandara_direction_frames, actor->facing);
-        actor->pending_turn_updates--;
-        prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
+        SELECT_VIEW_FRAMES(sprite, mandara_direction_frames, actor->creature.facing);
+        actor->creature.pending_turn_updates--;
+        prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
     }
 }

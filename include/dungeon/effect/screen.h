@@ -22,7 +22,7 @@ typedef struct EffectObjectGroupsBody {
     u8 pad_1E[0x4];
     s16 object_index;
     s16 group_index;
-    s16 rise_step;
+    s16 descent_step;
     u8 pad_28[0x34];
     u16 center_x;
     u16 center_y;
@@ -35,7 +35,7 @@ typedef struct EffectObjectGroupsBody {
 typedef struct ScreenTransitionEffectBody {
     /* PAD: Bytes 0x00-0x07, 0x0C-0x23, 0x30-0xC7 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x8];
-    struct ObjectNodeHeader *owner; /* the caster's node; the flash follows its sprite and position */
+    struct ObjectNodeHeader *owner; /* the caster's node; phase 0 places the flash by its sprite and position */
     u8 pad_0C[0x18];
     SVECTOR attachment_offset;
     s16 phase;
@@ -47,10 +47,10 @@ void pass_quarter_damage_to_target(ActorRecord *body, ActorRecord *target);
 void create_wrapped_texture_scroll(s16 scroll_step);
 struct FivePointEffectBody;
 void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, GpuRectBuffer *rect, s16 fill, struct FivePointEffectBody *effect);
-s32 get_masked_record_flags(ActorRecord *actor, s32 mask, s32 mode);
+s32 get_actor_and_equipment_elements(ActorRecord *actor, s32 mask, s32 mode);
 void pack_and_submit_cell_height_levels(void);
 void update_packed_map_levels(void);
-s32 try_trigger_target_record_effect(ActorRecord *actor, u16 flags, ActorRecord *record_in);
+s32 try_reflect_spell_with_mirror(ActorRecord *actor, u16 flags, ActorRecord *record_in);
 
 struct RectangleCopy;
 
@@ -82,7 +82,7 @@ void *create_orbiting_color_particle(s16 x, s16 y, s16 z, s16 angle, s16 value_5
 #include "shared/object_node.h"
 struct TrailPoint;
 struct SpritePartCommand;
-void create_attenuating_moving_effect(ObjectNodeHeader **alloc_arg, s32 child_x, s32 child_y, s32 child_z, struct TrailPoint *input, struct SpritePartCommand *trail_source, s16 step_count, s32 range_value, s16 object_tag);
+void create_shrinking_trail_segment(ObjectNodeHeader **alloc_arg, s32 child_x, s32 child_y, s32 child_z, struct TrailPoint *input, struct SpritePartCommand *trail_source, s16 step_count, s32 range_value, s16 object_tag);
 
 void refresh_packed_grid_nibbles(void);
 
@@ -110,11 +110,11 @@ typedef struct TrailPoint {
 
 typedef struct {
     u8 next_addr[3];
-    u8 type;
+    u8 length;
     u32 command;
     u16 x;
     s16 y;
-    u32 wordC;
+    u32 size;
 } EllipseFillPacket;
 
 void *create_linked_effect_segments(ObjectPosition *position);
@@ -140,13 +140,13 @@ void *create_familiar_selection_marker(ActorRecord **entity_ref);
 
 void update_selection_tile_markers(ActorRecord *entity, s32 selection);
 
-/* Node callbacks with no C caller: the runtime shows each installed by its creator and called by the node
- * update or draw dispatcher. Declared here so the definitions are checked against one prototype. */
+/* Callbacks that the creators of the effect nodes install, and rebuild_packed_tile_heights, which is called
+ * directly. */
 struct ScreenTransitionSpellBody;
 struct ObjectPosition;
 struct SpriteFrameState;
 void update_fire_shoot_spell(struct ScreenTransitionSpellBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
-void process_global_buffer_and_submit(void);
+void rebuild_packed_tile_heights(void);
 #endif

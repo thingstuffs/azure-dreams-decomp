@@ -3,7 +3,7 @@
 #include "main/data.h"
 #include "frontend/card/server_imports.h"
 
-/* Forwards the target with fixed data D_80408C84 and value 6. */
+/* Links the six entries of a dialog as card_dialog_template orders them and returns the chain. */
 MenuDisplayNode *bind_dialog_template(CardChoiceDisplayNode **entries) {
     return build_reverse_indexed_chain_80047358(entries, &card_dialog_template, 6);
 }

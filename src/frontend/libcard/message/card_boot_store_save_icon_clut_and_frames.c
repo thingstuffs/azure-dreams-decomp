@@ -4,7 +4,7 @@
 #include "sdk/libgpu.h"
 
 
-/* Copy the selected record into the destination and process three descriptor entries. */
+/* Puts the chosen icon's palette into the save and reads that icon's three frames from VRAM into CARD_SAVE_IMAGE. */
 void card_boot_store_save_icon_clut_and_frames(CardSaveImage *save, s32 record_index)
 {
     RECT descriptor;

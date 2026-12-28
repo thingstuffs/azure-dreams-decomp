@@ -51,7 +51,7 @@ void load_catalog_adjacent_detail_texture(CatalogDisplay *display) {
     image_rect.h = 0x80;
     LoadImage(&image_rect, catalog_texture_pixels);
 
-    display->choices[display->active_detail_slot] =
+    display->loaded_detail_entries[display->active_detail_slot] =
         display->selected_entry;
 
     state_value = display->selected_entry;

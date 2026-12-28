@@ -9,7 +9,7 @@
 #include "shared/object_node_flags.h"
 
 /* Run the object callback and update its selected entry and record flags when enabled. */
-void run_object_callback(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+void run_object_state_and_facing_sprite(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 entry_index;
     u16 flags;
 
@@ -17,15 +17,15 @@ void run_object_callback(TownObjectRecord *object, ObjectPosition *position, Spr
     if (!(NODE_HEADER(object)->flags & NODE_REMOVE)) {
         entry_index = quantize_heading_to_sector(object->heading, object->direction_count);
         if (object->direction_index != entry_index) {
-            clear_object_status_and_dispatch_target(object, sprite, object->direction_animations[entry_index], sprite->frame_index);
+            clear_animation_hold_and_select_sprite_frame(object, sprite, object->direction_animations[entry_index], sprite->frame_index);
             object->direction_index = entry_index;
         }
-        if (check_heading_past_half_sector(object->heading, object->direction_count) != 0) {
+        if (check_heading_needs_sprite_flip(object->heading, object->direction_count) != 0) {
             flags = sprite->flags | SPRITE_FLIP_X;
         } else {
             flags = sprite->flags & ~SPRITE_FLIP_X;
         }
         sprite->flags = flags;
-        advance_object_animation_when_idle(object, sprite, 0, 0);
+        advance_sprite_unless_held(object, sprite, 0, 0);
     }
 }

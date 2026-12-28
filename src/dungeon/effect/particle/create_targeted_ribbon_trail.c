@@ -85,11 +85,11 @@ void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, Sp
         }
 
         payload->velocity_x =
-            positions[FACING_DIRECTION(held_source->facing)][mode][0] * 0x50000;
+            positions[FACING_DIRECTION(held_source->creature.facing)][mode][0] * 0x50000;
         payload->velocity_y =
-            positions[FACING_DIRECTION(held_source->facing)][mode][1] * 0x50000;
+            positions[FACING_DIRECTION(held_source->creature.facing)][mode][1] * 0x50000;
         payload->velocity_z =
-            positions[FACING_DIRECTION(held_source->facing)][mode][2] << 19;
+            positions[FACING_DIRECTION(held_source->creature.facing)][mode][2] << 19;
         select_record_entry_and_value(render, ribbon_sprite_entries, 0);
 
         for (pair_index = 0; pair_index < 8; pair_index++) {

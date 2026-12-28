@@ -20,7 +20,7 @@ void draw_shaded_effect_quad_slot_d(struct RadialBandSegment *quad, struct Objec
 s32 draw_linked_effect_quads_slot_d(struct RadialBandSegment *point, struct ObjectPosition *position, SpriteFrameState *sprite);
 void update_flashing_effect_segment_slot_d(struct RadialBandSegment *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 void create_segmented_effect_rings_slot_d(ActorRecord *actor, struct ObjectPosition *origin, SpriteFrameState *unused_sprite);
-void begin_block_action_23_slot_d(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_render_state, ActorRecord *entity);
+void begin_block_replacement_slot_d(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_render_state, ActorRecord *entity);
 void restore_scene_tint_slot_d(MonsterTintTransition *task, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void update_block_replacement_slot_d(ActorRecord *body, struct ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 

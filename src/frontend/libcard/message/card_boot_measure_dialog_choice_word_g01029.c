@@ -56,7 +56,7 @@ void card_boot_measure_dialog_choice_word(
 }
 
 /* Initializes a packet for the selected slot and returns the next packet. */
-ColorCommand *card_boot_build_slot_marker_packet(CardMessageDialogBody *dialog, ColorCommand *packet, s32 slot_index) {
+ColorCommand *card_boot_build_choice_highlight_packet(CardMessageDialogBody *dialog, ColorCommand *packet, s32 slot_index) {
     s32 command = 0xA04010;
     u8 flags = packet->flags;
     ColorCommand *next_packet;
@@ -115,7 +115,7 @@ void card_boot_position_dialog_selection_marker(CardMessageDialogBody *dialog, s
     record->block->fields.x = x;
     record->block->fields.y =
         ((row * 0x11) - (dialog->height / 2) + 0x7A);
-    card_boot_build_slot_marker_packet(dialog, position, mode);
+    card_boot_build_choice_highlight_packet(dialog, position, mode);
     record->draw_commands = position;
     card_boot_highlight_dialog_text_range(
         dialog->entries[row]->draw_commands,
@@ -138,7 +138,7 @@ void card_boot_update_message_choice_highlight(CardMessageDialogBody *dialog) {
     entry = table_base + table_index;
     last_index = entry->line_count - 1;
     if (entry->choice_count != 0) {
-        card_boot_measure_dialog_choice_word(entry->words[last_index], dialog->selected_choice, &result_first, &result_second, &result_third);
+        card_boot_measure_dialog_choice_word(entry->lines[last_index], dialog->selected_choice, &result_first, &result_second, &result_third);
         card_boot_position_dialog_selection_marker(dialog, result_first, result_second, last_index, result_third);
     }
 }

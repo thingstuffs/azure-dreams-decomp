@@ -7,7 +7,7 @@
 #include "sdk/libc.h"
 
 /* Triggers the entity action and updates its handler when its predicate and distance checks pass. */
-void trigger_entity_action_when_allowed(map_trigger_record *entity)
+void play_trigger_sound_when_player_near(map_trigger_record *entity)
 {
     s16 x_distance;
     s16 y_distance;
@@ -15,12 +15,12 @@ void trigger_entity_action_when_allowed(map_trigger_record *entity)
     x_distance = abs(entity->x - view_reference_entity.x.w.i);
     y_distance = abs(entity->y - view_reference_entity.y.w.i);
 
-    if (entity->mode == 0) {
-        if (test_resident_bitmap_bit(entity->predicate_arg) == 0) {
+    if (entity->require_clear_flag == 0) {
+        if (test_resident_bitmap_bit(entity->flag_id) == 0) {
             return;
         }
     } else {
-        if (test_resident_bitmap_bit(entity->predicate_arg) != 0) {
+        if (test_resident_bitmap_bit(entity->flag_id) != 0) {
             return;
         }
     }

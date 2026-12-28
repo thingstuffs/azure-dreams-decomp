@@ -36,11 +36,11 @@ s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, Sprit
     s16 next_height;
     u16 direction;
 
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
-    if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
+    if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING) && (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
         return -1;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
@@ -53,7 +53,7 @@ s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, Sprit
         return -1;
     }
 
-    dir_index = FACING_DIRECTION(actor->facing);
+    dir_index = FACING_DIRECTION(actor->creature.facing);
     tile_x = sprite->tile_x;
     tile_y = sprite->tile_y;
     direction = dir_index;
@@ -66,18 +66,18 @@ s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, Sprit
 
         world_x = tile_origin(tile_x);
         world_y = tile_origin(tile_y);
-        if (check_layer_offset_height(world_x, world_y,
-                           actor->ground_height, direction << DIRECTION_SHIFT) != 0) {
+        if (is_next_tile_blocked_or_without_floor(world_x, world_y,
+                           actor->creature.ground_height, direction << DIRECTION_SHIFT) != 0) {
             break;
         }
 
         next_world_x = tile_center(tile_x + dir_step_x[dir_index]);
         next_height = sample_terrain_surface_height(next_world_x, tile_center(tile_y + dir_step_y[dir_index]),
-            actor->ground_height - HEIGHT_STEP);
+            actor->creature.ground_height - HEIGHT_STEP);
         if (next_height > TERRAIN_NO_FLOOR) {
             break;
         }
-        if ((u16)(next_height - actor->ground_height + 0x3F) >= 0x7F) {
+        if ((u16)(next_height - actor->creature.ground_height + 0x3F) >= 0x7F) {
             break;
         }
 
@@ -89,7 +89,7 @@ s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, Sprit
         if (target != 0) {
             body->tail.scratch.golem.action.parts.effect_state = 2;
             body->tail.scratch.golem.action.halves.low = step_count + 1;
-            actor->target = target;
+            actor->creature.target = target;
             break;
         }
 
@@ -104,16 +104,16 @@ s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, Sprit
     body->action_phase = 0;
     body->action_callback.handler = 0;
     body->action_timer = 8;
-    actor->accuracy = 0x7E;
-    actor->attack_bonus = 8;
+    actor->creature.accuracy = 0x7E;
+    actor->creature.attack_bonus = 8;
     advance_status_timers(actor);
-    actor->pending_turn_updates--;
+    actor->creature.pending_turn_updates--;
     copy_dest = NODE_HEADER(actor);
     if (body->tail.scratch.golem.action.parts.effect_state == 2) {
-        prepare_directional_attack(actor, sprite, actor->facing,
-                      (s16)(step_count + 1), actor->target);
+        prepare_directional_attack(actor, sprite, actor->creature.facing,
+                      (s16)(step_count + 1), actor->creature.target);
     } else {
-        select_nearby_target_and_initialize_slot(copy_dest, position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
+        start_camera_tracking_if_near(copy_dest, position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     }
     return 0;
 }

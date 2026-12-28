@@ -3,9 +3,10 @@
 #include "town/person/object.h"
 #include "town/system.h"
 
-/* Select descriptor list +0x0C, clear its slot, and start the timed handler. */
-void reset_person_descriptor_entries(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    initialize_object_entries(object, sprite, object->descriptor->entries[3]);
+/* Selects the person's animation list 3, clears its motion ID and waits 21 updates before run_setup_on_timer_expiry
+ * runs the setup. */
+void start_timed_person_animation(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+    set_direction_animations(object, sprite, object->descriptor->entries[3]);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = run_setup_on_timer_expiry;
     object->timer = 0x15;

@@ -7,7 +7,8 @@
 #include "town/menu/indexed_effect_vectors_g00583.h"
 
 
-/* Initializes the target parameters and updates the owner's state. */
+/* Starts moving an object to the player: turns its collision off, stops it, sets the target height and hands over to
+ * update_motion_toward_town_target. */
 void initialize_target_motion(TownObjectRecord *owner, struct MovingCollider *collider, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 combinedValue;
 

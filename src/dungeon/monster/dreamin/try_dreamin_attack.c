@@ -15,21 +15,22 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/effect/camera_follow.h"
 
-/* Attempt an actor transition and update its state and sprite on success. */
+/* Start Dreamin's attack or chosen hypnosis on the faced neighbor. Return 1 if started, 0 without a fit target, -1 if
+ * it has to wait. */
 s16 try_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 status_flags;
     DungeonGlobalStatus *status;
     s32 transitioned;
     ActorRecord *target;
 
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     status = &g_dungeon_status;
     transitioned = 0;
     if (status->flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
     target = probe_directional_neighbor(actor, sprite->tile_x,
-                           sprite->tile_y, actor->facing);
+                           sprite->tile_y, actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, target) == 0) {
         return transitioned;
     }
@@ -38,7 +39,7 @@ s16 try_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     if (status_flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
-    if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (status_flags & TURN_PLAYER_STEP)) {
+    if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING) && (status_flags & TURN_PLAYER_STEP)) {
         return -1;
     }
     if ((u16)(-get_actor_height_difference(target, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
@@ -58,20 +59,20 @@ s16 try_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     body->action_callback.handler = 0;
     if (body->action_state_flags & DREAMIN_HYPNOSIS_CHOSEN) {
         body->action_id = DREAMIN_STATE_HYPNOSIS;
-        actor->accuracy = 0x10;
-        actor->attack_bonus = 0x10;
+        actor->creature.accuracy = 0x10;
+        actor->creature.attack_bonus = 0x10;
     } else {
         body->action_id = ACTOR_STATE_ATTACK;
-        actor->accuracy = ACCURACY_NORMAL;
-        actor->attack_bonus = 0;
+        actor->creature.accuracy = ACCURACY_NORMAL;
+        actor->creature.attack_bonus = 0;
     }
 
-    SELECT_VIEW_FRAMES(sprite, dreamin_direction_frames, actor->facing);
-    actor->pending_turn_updates--;
+    SELECT_VIEW_FRAMES(sprite, dreamin_direction_frames, actor->creature.facing);
+    actor->creature.pending_turn_updates--;
     if (body->action_id != ACTOR_STATE_ATTACK) {
         return transitioned;
     }
-    prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
+    prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
     return transitioned;
 
 }

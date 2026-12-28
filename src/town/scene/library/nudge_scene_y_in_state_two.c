@@ -5,10 +5,9 @@
 #include "shared/town_pointees.h"
 #include "town/scene/motion.h"
 
-/* Run town services 0x258 (with 10), 0x248 and 0x244 (with 1) - script services 150, 146 and 145
- * (anyone_now_pos_get, player_now_pos_get, player_now_ang_get) - keeping the Y that the first call
- * left in the scene position; when the state word is then 2, set Y to that saved Y plus 0x30 if the
- * new Y is greater, else minus 0x30, and return 1. */
+/* Get Mia's position, then the player's position and angle (script services anyone_now_pos_get, player_now_pos_get
+ * and player_now_ang_get). If script_var_0 is 2, put Y 0x30 beyond Mia's on the player's side and return 1; else
+ * return 0. */
 s32 nudge_scene_y_in_state_two(void) {
     TownPositionState *position;
     s32 saved_y;

@@ -21,7 +21,7 @@ typedef struct SelectedItemActionEffectBody {
 typedef struct ReturningSpriteEffect {
     SpriteColor color;
     u8 pad_04[4];
-    s32 effect_value;
+    s32 initial_color;
     u8 pad_0C[8];
     s16 effect_id;
     u8 pad_16[0x1C];
@@ -49,30 +49,26 @@ extern u8 saber_direction_frames_2[];
 
 
 
-void advance_actor_hop_and_complete(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 
-void advance_timed_entity_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void finish_saber_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 void advance_saber_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
-void update_actor_directional_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity_in);
+void wait_monster_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity_in);
 
 
 
 
 
 void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void advance_timed_animation_and_cleanup(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_saber_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 
 void advance_tile_movement_and_completion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_tile_movement_and_action_completion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 void walk_monster_to_tile_and_reset_height(ActorRecord *entity_arg, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_arg);
 
-void initialize_actor_facing_sprite(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_monster_hop_to_tile_from_ground(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void strike_actors_and_obstacles_on_tile(ActorRecord *actor, s32 target_x, s32 target_y, s32 target_height);
 
@@ -81,7 +77,7 @@ void begin_monster_special_action(ActorRecord *body, ObjectPosition *position, S
 
 extern u8 saber_hop_start_frames;
 
-extern u8 saber_frame_set_1[];
+extern u8 saber_break_obstacles_direction_frames[];
 extern u8 saber_action_direction_frames[];
 
 void update_saber_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -97,11 +93,11 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-/* Linked copy of initialize_actor_facing_sprite. */
+/* Linked copy of begin_monster_hop_to_tile_from_ground. */
 void func_8016C698(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 /* Item effect update and its entry in the item use image. */
-struct MovingPosition;
+struct ObjectPosition;
 /* Node body of the fading sprite effect: it moves toward x by an accelerating step and dims its color as scale falls. */
 typedef struct {
     u8 color[3];
@@ -113,11 +109,11 @@ typedef struct {
     u8 pad_34[0x2];
     s16 x;
     u8 pad_38[0x8];
-    s32 pos[3];
-    s32 vel[3];
+    s32 velocity[3];
+    s32 acceleration[3];
 } FadingApproachEffectBody;
 
-void update_timed_effect_depth_against_owner(SelectedItemActionEffectBody *effect, struct MovingPosition *position, SpriteFrameState *sprite);
+void update_timed_effect_depth_against_owner(SelectedItemActionEffectBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #include "shared/object_node.h"
 void create_returning_sprite_effect(ObjectNodeHeader *origin, s16 effect_id, s32 effect_value, s16 duration, s32 offset_x, s32 offset_y, s32 offset_z);

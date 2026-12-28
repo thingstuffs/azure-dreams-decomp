@@ -53,7 +53,7 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
             transition->state = VIEWPORT_RESUME;
         }
     }
-    if (transition->state != VIEWPORT_RESET || (dungeon_actor_ring_anchor->flags1C & ACTOR_BLIND)) {
+    if (transition->state != VIEWPORT_RESET || (dungeon_player_actor->creature.state_flags & ACTOR_BLIND)) {
         transition->idle_frames = 0;
         dungeon_floor_flags &= ~FLOOR_MAP_BACKDROP;
     }
@@ -166,7 +166,7 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
         if (has_pending_actor_or_turn_action(0) != 0) {
             break;
         }
-        clear_pending_action_event();
+        restore_actor_script_when_unblocked();
         flags_mask = ~FLOOR_MAP_BACKDROP;
         flags_page = (DungeonActorPage *)0x800E0000;
         shared_flags = flags_page->floor_flags;
@@ -188,5 +188,5 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
         transition->frames_left = 4;
         break;
     }
-    queue_black_draw_buffer_rectangle(transition);
+    queue_map_markers_with_black_background(transition);
 }

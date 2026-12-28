@@ -6,9 +6,9 @@
 
 
 /* Run the slot setup sequence with the two shared data tables. */
-void card_dev_init_slot_rows(CardDevSlotMenu *panel) {
-    card_dev_layout_two_rows_callbacks(panel);
-    card_dev_layout_two_rows(panel);
-    card_boot_update_slot_outputs(panel, card_dev_initial_slot_enabled_flags, card_dev_initial_slot_selected_flags);
-    card_dev_update_slot_pair_rows(panel);
+void card_dev_init_slot_pair(CardDevSlotMenu *panel) {
+    card_dev_layout_choice_pair_sprites(panel);
+    card_dev_layout_choice_pair_cursors(panel);
+    card_boot_update_slot_outputs(panel, card_dev_initial_slot_enabled_flags, card_dev_initial_slot_update_flags);
+    card_dev_refresh_slot_pair_display(panel);
 }

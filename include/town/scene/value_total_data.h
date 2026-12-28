@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-/* Shared town scene score word at 0x80012BCC. */
+/* The money of the old minigame program: its slot and wheel games take bets from it and pay into it. */
 extern u32 scene_value_total;
 
 #endif

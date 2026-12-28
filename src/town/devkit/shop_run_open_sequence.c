@@ -9,7 +9,7 @@
 #include "town/data.h"
 
 /* Initialize flag-row selection, report diagnostics, and return the stored word. */
-s32 initialize_flag_selection(void) {
+s32 select_flag_row_and_load_scene_data(void) {
     s32 handle;
 
     propagate_indexed_flag_pair(0);
@@ -17,7 +17,7 @@ s32 initialize_flag_selection(void) {
     clear_three_flag_pairs();
     handle = advance_clear_flag_row();
     devkit_selected_shop_row_alias_0[0] = handle;
-    devkit_shop_selection_alias_0[0] = get_selected_flag_state(handle);
+    devkit_shop_selection_alias_0[0] = get_devkit_guard_flag_pair_state(handle);
     update_combined_flag();
     dev_report_kind_mode_sno(0);
     load_scene_data_block(devkit_selected_shop_row_alias_1[0], devkit_shop_selection_alias_1[0]);

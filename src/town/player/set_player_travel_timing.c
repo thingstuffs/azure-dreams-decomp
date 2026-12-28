@@ -21,7 +21,7 @@ void set_player_travel_timing(TownPlayerRecord *actor, ObjectPosition *motion, S
     s32 modifier_magnitude;
     ObjectIndexSlot *movement_state;
     object_index_slots[actor->slot].motion_id = 0;
-    actor->sub_callback = &advance_player_position_and_angle;
+    actor->sub_callback = &move_player_to_target_on_ground;
     distance = estimate_vector_length((actor->target_x << 0x10) - motion->x.v,
         (actor->target_y << 0x10) - motion->y.v);
     if (distance < 0) {
@@ -35,8 +35,8 @@ void set_player_travel_timing(TownPlayerRecord *actor, ObjectPosition *motion, S
         motion->x.v = actor->target_x << 0x10;
         motion->y.v = actor->target_y << 0x10;
         motion->z.w.i -= 0x80;
-        motion->z.w.i = query_lowered_transform_position(motion);
-        initialize_record_with_handler_table(actor, (motion), sprite);
+        motion->z.w.i = query_ground_height(motion);
+        stand_player_and_schedule_mode_dispatch(actor, (motion), sprite);
         return;
     }
     if (speed_modifier > 0) {

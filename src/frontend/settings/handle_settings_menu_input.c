@@ -92,12 +92,12 @@ void handle_settings_menu_input(SettingsScreenBody *menu)
             }
         }
         if ((pad->buttons & (PAD_L2 | PAD_R1)) == 9 && (pad->pressed_buttons & PAD_R2)) {
-            menu->shade = (menu->shade + 1) & 3;
+            menu->blend_mode = (menu->blend_mode + 1) & 3;
         }
         if (!(pad->pressed_buttons & (PAD_CROSS | PAD_START))) {
             return;
         }
-        step = menu->shade << 5;
+        step = menu->blend_mode << 5;
         value = GAME_STATE->options.option_color & 0xFF000000;
         value += (menu->color_channels[0] < 0x100 ? menu->color_channels[0] : 0xFF) +
                  (menu->color_channels[1] < 0x100 ? menu->color_channels[1] << 8 : 0xFF00) +
@@ -117,9 +117,9 @@ void handle_settings_menu_input(SettingsScreenBody *menu)
         }
         if (runtime_state_restore_requested == 1) {
             GAME_STATE->options.draw_mode = step;
-            object_flag_block.saved_display_shade = step;
+            object_flag_block.saved_draw_mode = step;
             GAME_STATE->options.option_color = value;
-            runtime_saved_state_word = value;
+            saved_option_color = value;
             if (menu->flags & 2) {
                 GAME_STATE->options.toggle_flags &= ~1;
             } else {
@@ -133,7 +133,7 @@ void handle_settings_menu_input(SettingsScreenBody *menu)
     case 3:
         SD_Call(0x1200);
         menu->fade.elapsed_frames = 0;
-        menu->fade.param = 0x10;
+        menu->fade.duration = 0x10;
         menu->state++;
         /* fallthrough */
     case 4:

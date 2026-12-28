@@ -7,7 +7,7 @@
 #include "engine/script.h"
 
 /* Alternates the rendered mesh between the two indices supplied by the Yorozu prop table. */
-void cycle_prop_output_values(TownObjectRecord *prop, ObjectPosition *unused_position, LitMeshSprite *output, s32 unused_value2)
+void toggle_prop_mesh_on_interaction(TownObjectRecord *prop, ObjectPosition *unused_position, LitMeshSprite *output, s32 unused_value2)
 {
     s16 state;
     const s32 *source;
@@ -17,7 +17,7 @@ void cycle_prop_output_values(TownObjectRecord *prop, ObjectPosition *unused_pos
 
     switch (state) {
     case 0:
-        if (service_script_controller() == 0) {
+        if (is_runtime_script_or_map_change_pending() == 0) {
             return;
         }
         if (check_town_target_and_callback(prop) == 0) {
@@ -28,12 +28,12 @@ void cycle_prop_output_values(TownObjectRecord *prop, ObjectPosition *unused_pos
         return;
     case 1:
     case 3:
-        if ((service_script_controller() == 0) || (check_town_target_and_callback(prop) == 0)) {
+        if ((is_runtime_script_or_map_change_pending() == 0) || (check_town_target_and_callback(prop) == 0)) {
             prop->phase = (prop->phase + 1) & 3;
         }
         return;
     case 2:
-        if (service_script_controller() == 0) {
+        if (is_runtime_script_or_map_change_pending() == 0) {
             return;
         }
         if (check_town_target_and_callback(prop) == 0) {

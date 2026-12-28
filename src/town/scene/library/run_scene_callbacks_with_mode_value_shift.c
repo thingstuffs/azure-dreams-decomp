@@ -6,8 +6,9 @@
 
 
 
-/* Run town callbacks and, in mode 3, set the value to its previous value plus or minus 0x30. */
-s32 run_scene_callbacks_with_mode_value_shift(void) {
+/* Puts the player's facing and position into the script variables. At facing 3 X becomes Mia's, 0x30 to the side
+ * where the player is, and 1 is returned; else 0. */
+s32 set_scene_x_beside_mia_when_facing_three(void) {
     TownResourceContext *context_4;
     TownServiceTable *services;
     TownPositionState *state;

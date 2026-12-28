@@ -67,7 +67,7 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
     for (;;) {
         scratch->vertices[0].vx = scratch->vertices[2].vx = y;
         base_x = x;
-        if (object->state != 0) {
+        if (object->resource_index != 0) {
             wave_x = base_x - (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
         } else {
             wave_x = base_x + (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
@@ -78,7 +78,7 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
         x = rsin(forward_angle) * 6 - origin_x;
         scratch->vertices[1].vx = scratch->vertices[3].vx = y;
         base_x = x;
-        if (object->state != 0) {
+        if (object->resource_index != 0) {
             far_x = base_x - (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
         } else {
             far_x = base_x + (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
@@ -92,7 +92,7 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
 
         scratch->vertices[0].vx = scratch->vertices[2].vx = y;
         base_x = x;
-        if (object->state != 0) {
+        if (object->resource_index != 0) {
             wave_x = base_x - (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
         } else {
             wave_x = base_x + (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
@@ -103,7 +103,7 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
         x = rsin(forward_angle) * 6 - origin_x;
         scratch->vertices[1].vx = scratch->vertices[3].vx = y;
         base_x = x;
-        if (object->state != 0) {
+        if (object->resource_index != 0) {
             far_x = base_x - (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
         } else {
             far_x = base_x + (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
@@ -120,7 +120,7 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
     for (;;) {
         scratch->vertices[1].vx = scratch->vertices[3].vx = y;
         base_x = x;
-        if (object->state != 0) {
+        if (object->resource_index != 0) {
             wave_x = base_x - (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
         } else {
             wave_x = base_x + (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
@@ -131,7 +131,7 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
         x = rsin(reverse_angle) * 6 - origin_x;
         scratch->vertices[0].vx = scratch->vertices[2].vx = y;
         base_x = x;
-        if (object->state != 0) {
+        if (object->resource_index != 0) {
             far_x = base_x - (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
         } else {
             far_x = base_x + (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
@@ -145,7 +145,7 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
 
         scratch->vertices[1].vx = scratch->vertices[3].vx = y;
         base_x = x;
-        if (object->state != 0) {
+        if (object->resource_index != 0) {
             wave_x = base_x - (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
         } else {
             wave_x = base_x + (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
@@ -156,7 +156,7 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
         x = rsin(reverse_angle) * 6 - origin_x;
         scratch->vertices[0].vx = scratch->vertices[2].vx = y;
         base_x = x;
-        if (object->state != 0) {
+        if (object->resource_index != 0) {
             far_x = base_x - (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
         } else {
             far_x = base_x + (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
@@ -202,7 +202,7 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
     visible_count = 0;
     strip_index = 0;
     origin_x = origin->offset;
-    base_shade = origin->value;
+    base_shade = origin->base_shade;
     draw_state->vertices[0].vz = draw_state->vertices[1].vz = origin_x - 0x6200;
     draw_state->vertices[2].vz = draw_state->vertices[3].vz = origin_x - 0x5400;
     do {
@@ -210,30 +210,30 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
         draw_state->vertices[1].vz += 0xE00;
         draw_state->vertices[2].vz += 0xE00;
         draw_state->vertices[3].vz += 0xE00;
-        if (func_80065610(&draw_state->vertices[0], &draw_state->vertices[1], &draw_state->vertices[2], &draw_state->vertices[3],
-            &draw_state->projected_vertices[0], &draw_state->projected_vertices[1],
-            &draw_state->projected_vertices[2], &draw_state->projected_vertices[3], &draw_state->depth_cue,
+        if (RotNclip4(&draw_state->vertices[0], &draw_state->vertices[1], &draw_state->vertices[2], &draw_state->vertices[3],
+            &draw_state->projected_vertices[0].word, &draw_state->projected_vertices[1].word,
+            &draw_state->projected_vertices[2].word, &draw_state->projected_vertices[3].word, &draw_state->depth_cue,
             &draw_state->sort_depth, &draw_state->gte_flag) > 0) {
             first_pair_visible = 0;
-            if ((u32)((draw_state->projected_vertices[0].x + 0x20) & 0xFFFF) < 0x181) {
-                screen_y = draw_state->projected_vertices[0].y + 0x20;
+            if ((u32)((draw_state->projected_vertices[0].point.x + 0x20) & 0xFFFF) < 0x181) {
+                screen_y = draw_state->projected_vertices[0].point.y + 0x20;
                 first_pair_visible = screen_y < 0x121;
             }
             corner_visible = 0;
-            if ((u32)((draw_state->projected_vertices[1].x + 0x20) & 0xFFFF) < 0x181) {
-                screen_y = draw_state->projected_vertices[1].y + 0x20;
+            if ((u32)((draw_state->projected_vertices[1].point.x + 0x20) & 0xFFFF) < 0x181) {
+                screen_y = draw_state->projected_vertices[1].point.y + 0x20;
                 corner_visible = screen_y < 0x121;
             }
             third_visible = 0;
             first_pair_visible |= corner_visible;
-            if ((u32)((draw_state->projected_vertices[2].x + 0x20) & 0xFFFF) < 0x181) {
-                screen_y = draw_state->projected_vertices[2].y + 0x20;
+            if ((u32)((draw_state->projected_vertices[2].point.x + 0x20) & 0xFFFF) < 0x181) {
+                screen_y = draw_state->projected_vertices[2].point.y + 0x20;
                 third_visible = screen_y < 0x121;
             }
             corner_visible = 0;
             first_three_visible = first_pair_visible | third_visible;
-            if ((u32)((draw_state->projected_vertices[3].x + 0x20) & 0xFFFF) < 0x181) {
-                screen_y = draw_state->projected_vertices[3].y + 0x20;
+            if ((u32)((draw_state->projected_vertices[3].point.x + 0x20) & 0xFFFF) < 0x181) {
+                screen_y = draw_state->projected_vertices[3].point.y + 0x20;
                 corner_visible = screen_y < 0x121;
             }
             if ((first_three_visible | corner_visible) != 0) {
@@ -244,22 +244,18 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
 
                 right_quad = prim_buffer + 0x28;
                 left_quad = prim_buffer;
-                /* BYTES: each projected corner is copied as one word; copying the halves takes two stores. */
-                *(s32 *)&left_quad->x0 = *(s32 *)&draw_state->projected_vertices[0];
-                /* BYTES: each projected corner is copied as one word; copying the halves takes two stores. */
-                *(s32 *)&left_quad->x2 = *(s32 *)&draw_state->projected_vertices[2];
-                /* BYTES: each projected corner is copied as one word; copying the halves takes two stores. */
-                *(s32 *)&left_quad[1].x1 = *(s32 *)&draw_state->projected_vertices[1];
-                /* BYTES: each projected corner is copied as one word; copying the halves takes two stores. */
-                *(s32 *)&left_quad[1].x3 = *(s32 *)&draw_state->projected_vertices[3];
-                left_quad->x1 = right_quad->x0 = ((s16)draw_state->projected_vertices[0].x
-                    + (s16)draw_state->projected_vertices[1].x) >> 1;
-                left_quad->x3 = right_quad->x2 = ((s16)draw_state->projected_vertices[2].x
-                    + (s16)draw_state->projected_vertices[3].x) >> 1;
-                left_quad->y1 = right_quad->y0 = ((s16)draw_state->projected_vertices[0].y
-                    + (s16)draw_state->projected_vertices[1].y) >> 1;
-                left_quad->y3 = right_quad->y2 = ((s16)draw_state->projected_vertices[2].y
-                    + (s16)draw_state->projected_vertices[3].y) >> 1;
+                left_quad->xy0.word = draw_state->projected_vertices[0].word;
+                left_quad->xy2.word = draw_state->projected_vertices[2].word;
+                left_quad[1].xy1.word = draw_state->projected_vertices[1].word;
+                left_quad[1].xy3.word = draw_state->projected_vertices[3].word;
+                left_quad->xy1.parts.x = right_quad->xy0.parts.x = ((s16)draw_state->projected_vertices[0].point.x
+                    + (s16)draw_state->projected_vertices[1].point.x) >> 1;
+                left_quad->xy3.parts.x = right_quad->xy2.parts.x = ((s16)draw_state->projected_vertices[2].point.x
+                    + (s16)draw_state->projected_vertices[3].point.x) >> 1;
+                left_quad->xy1.parts.y = right_quad->xy0.parts.y = ((s16)draw_state->projected_vertices[0].point.y
+                    + (s16)draw_state->projected_vertices[1].point.y) >> 1;
+                left_quad->xy3.parts.y = right_quad->xy2.parts.y = ((s16)draw_state->projected_vertices[2].point.y
+                    + (s16)draw_state->projected_vertices[3].point.y) >> 1;
                 strip_offset = (s16) draw_state->vertices[0].vz % 3584;
                 draw_state->depth_cue = strip_offset;
                 draw_state->depth_cue = strip_offset / 256;
@@ -345,7 +341,7 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
 }
 
 /* Creates an object with the selected resource and initializes its display and state. */
-void create_resource_display_object(s16 resource_index) {
+void create_animated_strip_display(s16 resource_index) {
 
     ObjectNodeHeader *object;
     MenuAnimationPhaseObject *object_state;
@@ -370,9 +366,9 @@ void create_resource_display_object(s16 resource_index) {
         position = object->position;
         position->z.w.i = 0x4000;
         object_state = NODE_BODY(object);
-        object_state->state = resource_index;
+        object_state->resource_index = resource_index;
         object_state->transition = 0;
         object_state->step = 0;
-        object_state->target = 0x80;
+        object_state->strip_scroll_step = 0x80;
     }
 }

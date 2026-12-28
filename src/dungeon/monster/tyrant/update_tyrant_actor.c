@@ -39,14 +39,14 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             callback(call_self, motion, sprite, call_self);
             return;
         }
-        body->movement_queue_state &= PATH_LENGTH_MASK;
+        body->creature.movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
     call_entity = body;
     call_motion = motion;
     call_part = sprite;
-    turn_updates = body->pending_turn_updates;
+    turn_updates = body->creature.pending_turn_updates;
     call_self = body;
     state_direction = turn_updates;
     if (refresh_actor_facing_and_lifecycle(call_entity, call_motion, call_part, call_self) != 0) {
@@ -60,7 +60,7 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     tyrant_callbacks[body->action_id](body, motion, sprite, body);
 
     previous_state = state_direction << 16;
-    current_state = body->pending_turn_updates;
+    current_state = body->creature.pending_turn_updates;
     previous_state >>= 16;
     if (previous_state != current_state) {
         try_move_actor_to_valid_position(body, motion, sprite, body);
@@ -80,21 +80,21 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
         wobble_base += wobble;
         sprite->clut = wobble_base;
-    } else if ((body->flags14 & ACTOR_ELEMENT_MASK) != body->tail.scratch.tyrant.element) {
-        update_owner_class_bits(body);
-        body->tail.scratch.tyrant.element = body->flags14 & ACTOR_ELEMENT_MASK;
+    } else if ((body->creature.property_flags & ACTOR_ELEMENT_MASK) != body->tail.scratch.tyrant.element) {
+        set_monster_sprite_clut_by_class(body);
+        body->tail.scratch.tyrant.element = body->creature.property_flags & ACTOR_ELEMENT_MASK;
     }
 
     part_flags = sprite->flags;
     if (!(part_flags & SPRITE_OFFSCREEN)) {
-        view_angle = g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2;
+        view_angle = g_game_work.view.camera_rotation.parts.viewAngle + entity->creature.facing + ANGLE_STEP / 2;
         state_direction = (view_angle >> DIRECTION_SHIFT) & DIRECTION_MASK;
         previous_direction = body->sprite_direction;
         direction_index = (u16)state_direction;
         if (previous_direction != state_direction) {
             if (sprite->frameTable != 0) {
                 u8 *facing_frames = sprite->frameTable;
-                select_indirect_table_entry(sprite,
+                set_sprite_group_frame(sprite,
                               facing_frames[state_direction],
                               sprite->frame_index);
             }
@@ -106,14 +106,14 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         } else {
             sprite->flags &= ~SPRITE_FLIP_X;
         }
-        if (!(entity->flags1C & ACTOR_PARALYZED)) {
+        if (!(entity->creature.state_flags & ACTOR_PARALYZED)) {
             if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
             sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
         }
-        apply_monster_koyaw_data(entity->flags1C, &sprite->color);
+        apply_actor_status_tint(entity->creature.state_flags, &sprite->color);
     } else {
         if (part_flags & SPRITE_ANIM_PAUSED) {
             new_part_flags = part_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
@@ -135,43 +135,43 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
     if (!(body->action_state_flags & ACTION_NO_LANDING)) {
         ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                               entity->ground_height - HEIGHT_STEP);
+                               entity->creature.ground_height - HEIGHT_STEP);
         if (ground_height < TERRAIN_NO_FLOOR) {
-            base_height = entity->ground_height;
+            base_height = entity->creature.ground_height;
             if (body->height_offset.parts.high + base_height < ground_height) {
-                entity->flags1C &= ~ACTOR_GROUNDED;
+                entity->creature.state_flags &= ~ACTOR_GROUNDED;
             } else {
                 if (ground_height >= base_height) {
                     body->height_offset.value = 0;
                     motion->velocity_z.v = 0;
-                    entity->flags1C |= ACTOR_GROUNDED;
+                    entity->creature.state_flags |= ACTOR_GROUNDED;
                     body->fall_ticks = 0;
                 } else {
                     motion->velocity_z.v = 0;
-                    entity->flags1C |= ACTOR_GROUNDED;
+                    entity->creature.state_flags |= ACTOR_GROUNDED;
                     body->fall_ticks = 0;
-                    body->height_offset.parts.high = ground_height - entity->ground_height;
+                    body->height_offset.parts.high = ground_height - entity->creature.ground_height;
                 }
             }
-            entity_flags = entity->flags1C;
+            entity_flags = entity->creature.state_flags;
             if (entity_flags & ACTOR_REFRESH_GROUND) {
-                entity->flags1C = entity_flags & ~ACTOR_REFRESH_GROUND;
+                entity->creature.state_flags = entity_flags & ~ACTOR_REFRESH_GROUND;
                 ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
                     tile_center(sprite->tile_y),
-                    entity->ground_height - HEIGHT_STEP);
+                    entity->creature.ground_height - HEIGHT_STEP);
                 body->height_offset.parts.high +=
-                    entity->ground_height - ground_height;
-                entity->ground_height = ground_height;
+                    entity->creature.ground_height - ground_height;
+                entity->creature.ground_height = ground_height;
             }
         } else {
-            entity->flags1C &= ~ACTOR_GROUNDED;
+            entity->creature.state_flags &= ~ACTOR_GROUNDED;
         }
     } else {
-        entity->flags1C &= ~ACTOR_GROUNDED;
+        entity->creature.state_flags &= ~ACTOR_GROUNDED;
     }
 
     motion->z.w.i =
-        entity->ground_height + body->height_offset.parts.high;
+        entity->creature.ground_height + body->height_offset.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 
 }

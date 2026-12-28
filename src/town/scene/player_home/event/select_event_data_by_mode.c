@@ -8,10 +8,10 @@
 #include "modules/town_ovl_3fe0d0_p00.h"
 
 /* Select fixed data by mode or look up data using the current table index. */
-void *select_event_data_by_mode(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
+void *select_saved_entry_event_data_by_person(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
 {
     if (person_id == TOWN_PERSON_WREATH) {
-        return scene_event_data;
+        return scene_default_script;
     } else if (person_id == TOWN_PERSON_WEEDY) {
         return scene_mode_event_data;
     } else {

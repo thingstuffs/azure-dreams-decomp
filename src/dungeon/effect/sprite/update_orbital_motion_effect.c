@@ -14,7 +14,7 @@ void update_orbital_motion_effect(PhaseColoredOrbitBody *motion, ObjectPosition 
     s32 height_offset;
     s16 tick;
 
-    motion->owner->active_child_count++;
+    motion->owner->child_updates++;
     tick = ++motion->elapsed_ticks;
     if (motion->lifetime < tick) {
         NODE_MARK_REMOVE(motion);

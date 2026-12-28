@@ -18,7 +18,7 @@ void *lookup_entry_with_selector_overrides(SceneObjectSet *entry_id, s32 unused_
     u8 *entry_table;
 
     entry_table = nico_house_selector_override_entries;
-    entry_data = apply_entry_position(entry_table, scene_event_lookup_context, entry_id, person_id);
+    entry_data = update_entry_flags_and_get_response(entry_table, scene_event_required_flags, entry_id, person_id);
     if (person_id == TOWN_PERSON_NICO) {
         set_current_entry_script_flag();
         if (resolve_entry_flag(entry_table, entry_id, TOWN_PERSON_NICO) != 0) {

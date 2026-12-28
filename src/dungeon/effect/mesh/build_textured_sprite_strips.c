@@ -29,20 +29,20 @@ void (*const dungeon_1924800_entry)(TravelingSpellBody *, ObjectPosition *, Spri
 
 
 /* Apply a chance-based effect that halves the target actor's current defense and reports the result. */
-void try_halve_actor_counter(ActorRecord *entity, s32 chance, ActorRecord *caster) {
+void try_halve_actor_defense(ActorRecord *entity, s32 chance, ActorRecord *caster) {
     s32 roll;
     s32 chance_value;
     s32 removed_count;
     s32 roll_remainder;
     s32 passes_chance;
 
-    if (try_trigger_target_record_effect(entity, 2, caster) != 0) {
+    if (try_reflect_spell_with_mirror(entity, 2, caster) != 0) {
         return;
     }
 
     roll = generate_random_value() & 0xffff;
-    if (entity->luck != 0) {
-        roll_remainder = roll % entity->luck;   /* Both remainder paths rejoin before the chance comparison. */
+    if (entity->creature.luck != 0) {
+        roll_remainder = roll % entity->creature.luck;   /* Both remainder paths rejoin before the chance comparison. */
     } else {
         roll_remainder = 0;
     }
@@ -52,34 +52,34 @@ void try_halve_actor_counter(ActorRecord *entity, s32 chance, ActorRecord *caste
     passes_chance = roll_remainder < (chance_value << 5);
     if (!passes_chance) {
         if (chance_value != 0xff) {
-            adjust_source_value_and_finalize(entity, counter_halve_failed_message);
+            display_message_after_actor_name(entity, defense_halve_failed_message);
             create_actor_value_popup(POPUP_STAT_HALVED | 3, entity, POPUP_LABEL_MISS, 1);
             return;
         }
     }
 
-    if (entity->current_defense >= 2) {
+    if (entity->creature.current_defense >= 2) {
         void *message_arg;
         s32 format_code;
         void *result_arg;
 
         /* Round the reduction up so the remaining defense rounds down. */
-        removed_count = (entity->current_defense + 1) >> 1;
-        entity->current_defense -= removed_count;
+        removed_count = (entity->creature.current_defense + 1) >> 1;
+        entity->creature.current_defense -= removed_count;
 
         message_arg = get_unused_text_buffer();
         format_code = SCRIPT_OP_CLEAR_TEXT_WINDOW;
         result_arg = message_arg;
         message_arg = write_text_byte_and_advance(format_code, result_arg);
         message_arg = append_entity_display_text(entity, message_arg);
-        message_arg = expand_text_control_codes(counter_halved_message, message_arg);
+        message_arg = expand_text_control_codes(defense_halved_message, message_arg);
         clear_byte_and_advance(message_arg);
         display_text_with_fullwidth_adjustment(result_arg);
         create_actor_value_popup(POPUP_STAT_HALVED | 3, entity, removed_count, 1);   /* The original shares the result popup call with the unchanged-value path. */
         return;
     }
 
-    adjust_source_value_and_finalize(entity, counter_halve_failed_message);
+    display_message_after_actor_name(entity, defense_halve_failed_message);
     create_actor_value_popup(POPUP_STAT_HALVED | 3, entity, POPUP_LABEL_MISS, 1);
 }
 
@@ -107,8 +107,6 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
     POLY_FT4 *packet;
     s32 row_v_offset;
     s32 mode_bits;
-    s32 u_end;
-    s32 v_end;
     s32 wrapped_v_offset;
     s32 row_index;
     u16 angle_or_pivot;
@@ -141,8 +139,8 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
     change = render_state->packetCursor;
     scratch->ordering_table = ordering_table;
     scratch->sort_depth = 0;
-    scratch->screen_origin.x = screen_pos[0] - 0xA0;
-    scratch->screen_origin.y = screen_pos[1] - 0x78;
+    scratch->screen_origin.point.x = screen_pos[0] - 0xA0;
+    scratch->screen_origin.point.y = screen_pos[1] - 0x78;
     saved_draw_mode = draw_mode;
     mode_bits = draw_mode << 0x10;
     if (mode_bits != 0) {
@@ -185,12 +183,6 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
         if (!(part->flags & SPRITE_PART_CALLBACK)) {
             s16 edge_x;
             s16 edge_y;
-            s32 last_u;
-            s32 width_2;
-            s32 u_start;
-            s32 last_v;
-            s32 height_2;
-            s32 v_start;
             s32 clut_value;
             u16 tpage_value;
 
@@ -221,34 +213,25 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
                 scratch->vertices[2].vy = scratch->vertices[3].vy = edge_y;
             }
             RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
-                &scratch->projected_vertices[0].x, &scratch->projected_vertices[1].x, &scratch->projected_vertices[2].x, &scratch->projected_vertices[3].x,
+                &scratch->projected_vertices[0].word, &scratch->projected_vertices[1].word,
+                &scratch->projected_vertices[2].word, &scratch->projected_vertices[3].word,
                 &scratch->depth_cue, &scratch->gte_flag);
-            packet->x0 = scratch->projected_vertices[0].x + scratch->screen_origin.x;
-            packet->y0 = scratch->projected_vertices[0].y + scratch->screen_origin.y;
-            packet->x1 = (scratch->projected_vertices[1].x + scratch->screen_origin.x);
-            packet->y1 = scratch->projected_vertices[1].y + scratch->screen_origin.y;
-            packet->x2 = (scratch->projected_vertices[2].x + scratch->screen_origin.x);
-            packet->y2 = scratch->projected_vertices[2].y + scratch->screen_origin.y;
-            packet->x3 = scratch->projected_vertices[3].x + scratch->screen_origin.x;
-            packet->y3 = scratch->projected_vertices[3].y + scratch->screen_origin.y;
+            packet->x0 = scratch->projected_vertices[0].point.x + scratch->screen_origin.point.x;
+            packet->y0 = scratch->projected_vertices[0].point.y + scratch->screen_origin.point.y;
+            packet->x1 = (scratch->projected_vertices[1].point.x + scratch->screen_origin.point.x);
+            packet->y1 = scratch->projected_vertices[1].point.y + scratch->screen_origin.point.y;
+            packet->x2 = (scratch->projected_vertices[2].point.x + scratch->screen_origin.point.x);
+            packet->y2 = scratch->projected_vertices[2].point.y + scratch->screen_origin.point.y;
+            packet->x3 = scratch->projected_vertices[3].point.x + scratch->screen_origin.point.x;
+            packet->y3 = scratch->projected_vertices[3].point.y + scratch->screen_origin.point.y;
             setlen(packet, quad_words);
-            width_2 = scratch->uv_u_extent;
-            u_start = scratch->uv_u_start;
-            width_2--;
-            last_u = width_2 + u_start;
-            u_end = last_u;
-            scratch->uv_u_extent = u_end;
-            if (u_end & 0x100) {
-                scratch->uv_u_extent = u_end - 1;
+            scratch->uv_u_extent += scratch->uv_u_start - 1;
+            if (scratch->uv_u_extent & 0x100) {
+                scratch->uv_u_extent--;
             }
-            height_2 = scratch->uv_v_extent;
-            v_start = scratch->uv_v_start;
-            height_2--;
-            last_v = height_2 + v_start;
-            v_end = last_v;
-            scratch->uv_v_extent = v_end;
-            if (v_end & 0x100) {
-                scratch->uv_v_extent = v_end - 1;
+            scratch->uv_v_extent += scratch->uv_v_start - 1;
+            if (scratch->uv_v_extent & 0x100) {
+                scratch->uv_v_extent--;
             }
             scratch->uv_v_extent <<= 8;
             scratch->uv_v_start <<= 8;
@@ -270,7 +253,7 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
             tpage_offset = frame->tpage_abr;
 
             if (tpage_offset != 0) {
-                base_tpage = part->tpage & 0xFF9F;
+                base_tpage = part->tpage & (0xFFFF & ~BLEND_MASK);
                 tpage_value = tpage_offset + base_tpage;
             } else {
                 tpage_value = part->tpage;
@@ -401,7 +384,7 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
  *
  * Link packet: tag word (next address + length), then payload.
  */
-void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, ScreenRect *clip_rect, StripScreenPoint *screen_pos, u16 clear_rect, s16 draw_param)
+void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, RECT *clip_rect, StripScreenPoint *screen_pos, u16 clear_rect, s16 draw_param)
 {
     u16 draw_pos[2];
     s32 y;
@@ -431,13 +414,13 @@ void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, ScreenRect
         g_game_work.draw_buffer->packetCursor = fill_packet + 1;
         fill_packet->command = 0x60000000;
         fill_packet->tag.len = 3;
-        fill_packet->x = clip_rect->x;
+        fill_packet->xy.parts.x = clip_rect->x;
         y = clip_rect->y;
         if (second_buffer) {
             y -= 0xE0;
         }
-        fill_packet->y = y;
-        fill_packet->size = clip_rect->size;
+        fill_packet->xy.parts.y = y;
+        fill_packet->size = ((GpuRectBuffer *)clip_rect)->words[1];
         addPrim(order_table, fill_packet);
     }
 
@@ -449,7 +432,7 @@ void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, ScreenRect
 
 /* Projects each linked point and queues a brightness-scaled shaded tile
  * followed by a draw-mode packet for it. */
-s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *first_position)
+s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite)
 {
     PointRecord *point = first_point;
     ObjectPosition *position = first_position;
@@ -512,8 +495,8 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
     return 0;
 }
 
-/* Raises the point toward the terrain height and retires it as its brightness fades. */
-void raise_effect_to_height_limit(PointRecord *point, ObjectPosition *position)
+/* Lets the point sink while it is above the ground, dims it and removes it when its brightness runs out. */
+void fall_and_fade_strip_point(PointRecord *point, ObjectPosition *position)
 {
     u16 x;
     u16 y;
@@ -541,7 +524,7 @@ void raise_effect_to_height_limit(PointRecord *point, ObjectPosition *position)
 
 /* Spawn an effect object under the parent node, placed at the parent's
  * position plus a random jitter (0..31 per axis) and the given offsets (minus half the jitter range). */
-void spawn_jittered_rising_tile_effect(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x,
+void spawn_falling_strip_point(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x,
                    s16 offset_y, s16 offset_z) {
     u32 color = field_28;
     ObjectNodeHeader *spawned;
@@ -562,7 +545,7 @@ void spawn_jittered_rising_tile_effect(ObjectNodeHeader *parent, s16 field_34, s
     /* the parent's next slot is the list head the new node links behind */
     spawned = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (spawned != 0) {
-        spawned->update_callback = raise_effect_to_height_limit;
+        spawned->update_callback = fall_and_fade_strip_point;
         jitter_x = rand() & 0x1F;
         position_x = parent->position->x.w.i;
         dest_x = spawned->position;
@@ -596,7 +579,7 @@ void spawn_jittered_rising_tile_effect(ObjectNodeHeader *parent, s16 field_34, s
 }
 
    /* Update eight animation slots and mark completion when the countdown expires. */
-void update_effect_animation_slots(TravelingSpriteEffectBody *anim_state)
+void wobble_sprite_strip_offsets(TravelingSpriteEffectBody *anim_state)
 {
     s16 next_phase;
     s32 slot_index;
@@ -661,7 +644,7 @@ void update_effect_brightness_pulse(TravelingSpriteEffectBody *effect, ObjectPos
 
     object = effect->target;
     traveling_strip_effect_updated[0] = 1;
-    if (object->species >= MONSTER_WALL_OF_FIRE && object->species <= MONSTER_ROCK) {
+    if (object->creature.species >= MONSTER_WALL_OF_FIRE && object->creature.species <= MONSTER_ROCK) {
         NODE_MARK_REMOVE(effect);
         return;
     }
@@ -717,7 +700,7 @@ void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *body, ObjectPo
                 mask_rect.y = row * 0x15 + 0x154;
                 mask_rect.w = 0x18;
                 mask_rect.h = 0x15;
-                StoreImage(&mask_rect, strip_mask_pixels);
+                StoreImage(&mask_rect, (u32 *)strip_mask_pixels);
                 while (DrawSync(1) != 0) {
                 }
                 pixel = strip_mask_pixels;
@@ -728,7 +711,7 @@ void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *body, ObjectPo
                         *pixel = 0;
                     }
                 }
-                LoadImage(&mask_rect, strip_mask_pixels);
+                LoadImage(&mask_rect, (u32 *)strip_mask_pixels);
             }
         }
         body->state++;
@@ -768,7 +751,7 @@ void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *body, ObjectPo
         }
         break;
     }
-    if (body->target->species >= MONSTER_WALL_OF_FIRE && body->target->species <= MONSTER_ROCK) {
+    if (body->target->creature.species >= MONSTER_WALL_OF_FIRE && body->target->creature.species <= MONSTER_ROCK) {
         sprite->flags |= SPRITE_HIDDEN;
     }
 }
@@ -812,7 +795,7 @@ void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *motion, Spr
         sprite->color.word = COLOR_NEUTRAL;
         effect->part = traveling_strip_main_command;
         sprite->source = &effect->part;
-        direction_2 = FACING_DIRECTION(owner->facing);
+        direction_2 = FACING_DIRECTION(owner->creature.facing);
         traveling_strip_effect_updated[0] = 1;
         effect->direction = direction_2;
         effect->effect.phase++;
@@ -849,7 +832,7 @@ void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *motion, Spr
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect->flags |= 4;
         }
-        target_3 = owner->target;
+        target_3 = owner->creature.target;
         if (target_3 != 0) {
             s32 target_tile;
             SpriteFrameState *owner_info;
@@ -858,7 +841,7 @@ void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *motion, Spr
             s32 target_height;
 
             target_motion_m = NODE_HEADER(target_3)->position;
-            kind_or_shade = target_3->species;
+            kind_or_shade = target_3->creature.species;
             target_height = entity_height_offsets[kind_or_shade] + 64;
             effect->target_height = target_motion_m->z.w.i - target_height;
             owner_info = NODE_HEADER(owner)->sprite;
@@ -867,10 +850,10 @@ void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *motion, Spr
             effect->next_tile_y = owner_info->tile_y +
                 dir_step_y[effect->direction];
 
-            random_bits = owner->target_tile_x;
+            random_bits = owner->creature.target_tile_x;
             target_tile = owner_info->tile_x;
             if (random_bits == target_tile) {
-                random_bits = owner->target_tile_y;
+                random_bits = owner->creature.target_tile_y;
                 target_tile = owner_info->tile_y;
                 tile_distance = random_bits - target_tile;
             } else {
@@ -881,7 +864,7 @@ void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *motion, Spr
             }
             effect->flight_ticks = tile_distance * 2 - 1;
         } else {
-            u16 owner_height = owner->ground_height;
+            u16 owner_height = owner->creature.ground_height;
 
             effect->flight_ticks = 32;
             effect->target_height = owner_height - 80;
@@ -898,7 +881,7 @@ void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *motion, Spr
         effect->timer = 0;
         effect->shrinking = 0;
         effect->pulse_ticks = 0;
-        effect->pulse_period = 5;
+        effect->pulse_half_period = 5;
         effect->pulse_step = 200;
         effect->effect.phase++;
         effect->initial_ticks = effect->flight_ticks;
@@ -910,15 +893,15 @@ void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *motion, Spr
         index = 0;
         while (1) {
             random_bits = rand();
-            spawn_jittered_rising_tile_effect(NODE_HEADER(effect), effect->direction, 0x00E02020, (random_bits & 0xFF) | 0x80, 0,
+            spawn_falling_strip_point(NODE_HEADER(effect), effect->direction, 0x00E02020, (random_bits & 0xFF) | 0x80, 0,
                 0, 0);
             index++;
             if (index >= 4) {
                 break;
             }
         }
-        result = check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
-                               motion->z.w.i, owner->target);
+        result = is_over_floor_gap_without_target(motion->x.w.i, motion->y.w.i,
+                               motion->z.w.i, owner->creature.target);
         if (result == 0) {
             u16 previous_angle;
             u16 angle;
@@ -937,7 +920,7 @@ void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *motion, Spr
                 sprite->scale_y -= effect->pulse_step;
             }
             effect->pulse_ticks++;
-            if (effect->pulse_ticks >= effect->pulse_period) {
+            if (effect->pulse_ticks >= effect->pulse_half_period) {
                 effect->pulse_ticks = 0;
                 effect->shrinking ^= 1;
             }
@@ -945,21 +928,21 @@ void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *motion, Spr
             if (effect->flight_ticks > 0) {
                 goto update_coords;
             }
-            if (owner->target != 0) {
+            if (owner->creature.target != 0) {
                 ActorRecord *current_target;
 
                 effect->effect.phase = 3;
                 effect->timer = 0;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-                current_target = owner->target;
-                kind_or_shade = current_target->species;
+                current_target = owner->creature.target;
+                kind_or_shade = current_target->creature.species;
                 target_render = NODE_HEADER(current_target)->sprite;
                 if ((u32)(kind_or_shade - MONSTER_WALL_OF_FIRE) >= 4) {
                     target_render->flags |= SPRITE_ANIM_PAUSED;
-                    owner->target->flags14 |= ACTOR_MOTION_HELD;
+                    owner->creature.target->creature.property_flags |= ACTOR_MOTION_HELD;
                 }
 
-                target_motion_m = NODE_HEADER(owner->target)->position;
+                target_motion_m = NODE_HEADER(owner->creature.target)->position;
                 motion->x.w.i = target_motion_m->x.w.i;
                 motion->y.w.i = target_motion_m->y.w.i;
                 motion->z.w.i = effect->target_height;
@@ -1007,7 +990,7 @@ update_coords:
             sprite->scale_y -= effect->pulse_step;
         }
         effect->pulse_ticks++;
-        if (effect->pulse_ticks >= effect->pulse_period) {
+        if (effect->pulse_ticks >= effect->pulse_half_period) {
             effect->pulse_ticks = 0;
             effect->shrinking ^= 1;
         }
@@ -1042,7 +1025,7 @@ update_coords:
             clip.h = rect_height;
             destination.x = dest_x;
             destination.y = 410;
-            draw_transformed_sprite_with_clip_rect(owner->target, rect_arg,
+            draw_transformed_sprite_with_clip_rect(owner->creature.target, rect_arg,
                           dest_arg, 1, frame);
             rect_arg = tex_rect;
             dest_arg = tex_dest;
@@ -1055,7 +1038,7 @@ update_coords:
             clip.h = rect_height;
             destination.x = dest_x;
             destination.y = second_dest_y;
-            draw_transformed_sprite_with_clip_rect(owner->target, rect_arg,
+            draw_transformed_sprite_with_clip_rect(owner->creature.target, rect_arg,
                           dest_arg, 1, frame);
         }
         if ((s16)effect->timer != 4) {
@@ -1082,14 +1065,14 @@ update_coords:
             child_data->reserved_0A = 0;
             child_data->reserved_0C = 0;
 
-            target_motion_m = NODE_HEADER(owner->target)->position;
+            target_motion_m = NODE_HEADER(owner->creature.target)->position;
             child_motion->x.v = target_motion_m->x.v;
             child_motion->y.v = target_motion_m->y.v;
             child_motion->z.v = target_motion_m->z.v;
             child_render = upper_effect->sprite;
             child_render->scale_x = 4100;
             child_render->scale_y = 4100;
-            target_height = entity_height_offsets[owner->target->species];
+            target_height = entity_height_offsets[owner->creature.target->creature.species];
 
             child_render->color.c.r = child_render->color.c.g = child_render->color.c.b = COLOR_NEUTRAL_LEVEL;
             child_render->offset_y = (-target_height) / 2;
@@ -1110,14 +1093,14 @@ update_coords:
             child_render->tpage_abr = BLEND_ADD;
             child_render->flags |= SPRITE_HIDDEN;
             child_data->owner = owner;
-            child_data->target = owner->target;
+            child_data->target = owner->creature.target;
             child_data->parent = effect;
             child_render->depth_bias = 0;
             child_motion = lower_effect->position;
             child_data->reserved_0A = 0;
             child_data->reserved_0C = 0;
 
-            target_motion_m = NODE_HEADER(owner->target)->position;
+            target_motion_m = NODE_HEADER(owner->creature.target)->position;
             child_motion->x.v = target_motion_m->x.v;
             child_motion->y.v = target_motion_m->y.v;
             child_motion->z.v = target_motion_m->z.v;
@@ -1137,7 +1120,7 @@ update_coords:
 
             child_data = NODE_BODY(ring_effect);
             child_data->timer = 120;
-            ring_effect->update_callback = update_effect_animation_slots;
+            ring_effect->update_callback = wobble_sprite_strip_offsets;
             register_node(ring_effect, project_sprite_chain);
             child_render = ring_effect->sprite;
 
@@ -1151,7 +1134,7 @@ update_coords:
             child_data->reserved_0C = 0;
             index = 0;
 
-            target_motion_m = NODE_HEADER(owner->target)->position;
+            target_motion_m = NODE_HEADER(owner->creature.target)->position;
             child_motion->x.v = target_motion_m->x.v;
             child_motion->y.v = target_motion_m->y.v;
             child_motion->z.v = target_motion_m->z.v;
@@ -1182,7 +1165,7 @@ update_coords:
             effect_object = control_effect;
             render_template = project_sprite_chain;
             child_data->owner = owner;
-            owner_target = owner->target;
+            owner_target = owner->creature.target;
             child_data->mask_child = NODE_BODY(upper_effect);
             child_data->strip_child = NODE_BODY(ring_effect);
             child_data->pulse_child = NODE_BODY(lower_effect);
@@ -1202,7 +1185,7 @@ update_coords:
             child_data->reserved_0A = 0;
             child_data->reserved_0C = 0;
 
-            target_motion_m = NODE_HEADER(owner->target)->position;
+            target_motion_m = NODE_HEADER(owner->creature.target)->position;
             child_motion->x.v = target_motion_m->x.v;
             child_motion->y.v = target_motion_m->y.v;
             child_motion->z.v = target_motion_m->z.v;
@@ -1240,7 +1223,7 @@ update_coords:
             sprite->scale_y -= effect->pulse_step;
         }
         effect->pulse_ticks++;
-        if (effect->pulse_ticks >= effect->pulse_period) {
+        if (effect->pulse_ticks >= effect->pulse_half_period) {
             effect->pulse_ticks = 0;
             effect->shrinking ^= 1;
         }
@@ -1266,7 +1249,7 @@ update_coords:
         if (current_spell_effect_variant != result) {
             result = effect->effect.variant;
         }
-        try_halve_actor_counter(owner->target, result, owner);
+        try_halve_actor_defense(owner->creature.target, result, owner);
 
         effect->timer = 0;
         effect->effect.phase++;
@@ -1277,10 +1260,10 @@ update_coords:
         if ((s16)effect->timer < 11) {
             return;
         }
-        target_render = NODE_HEADER(owner->target)->sprite;
+        target_render = NODE_HEADER(owner->creature.target)->sprite;
         target_render->flags &= ~SPRITE_ANIM_PAUSED;
-        owner->target->flags14 &= ~ACTOR_MOTION_HELD;
-        owner->target->flags1C &= ~ACTOR_NO_STATUS_TINT;
+        owner->creature.target->creature.property_flags &= ~ACTOR_MOTION_HELD;
+        owner->creature.target->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;
         target_render->color.c.r = target_render->color.c.g = target_render->color.c.b = COLOR_NEUTRAL_LEVEL;
         effect->effect.phase = 8;
         effect->timer = 30;

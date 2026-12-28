@@ -1,7 +1,14 @@
 """Return and arity candidate policy tests."""
+import contextlib
+import io
+import json
+from pathlib import Path
+import tempfile
 import unittest
+from unittest import mock
 
-from proto_check import M, check, mismatch
+import proto_check
+from proto_check import M, check, mismatch, stale
 
 
 class ProtoPolicyTests(unittest.TestCase):
@@ -37,3 +44,33 @@ class ProtoPolicyTests(unittest.TestCase):
         baseline = {'candidate_sites': ['a']}
         report = {'candidates': [{'site_id': 'a'}, {'site_id': 'b'}]}
         self.assertEqual(check(report, baseline), ['b'])
+
+    def run_check(self, found, known):
+        report = {'candidates': [{'site_id': s} for s in found], 'count': len(found),
+                  'candidate_sites': len(found), 'duplicate_names': 0}
+        err = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(proto_check, 'census', return_value=report), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            baseline = Path(tmp) / 'baseline.json'
+            baseline.write_text(json.dumps({'candidate_sites': known}))
+            code = proto_check.main(['--root', tmp, '--out', tmp + '/out.json', '--baseline', str(baseline), '--check'])
+        return code, err.getvalue()
+
+    def test_known_site_without_a_finding_is_refused(self):
+        self.assertEqual(stale({'candidates': [{'site_id': 'a'}]}, {'candidate_sites': ['c', 'a', 'b']}), ['b', 'c'])
+        code, err = self.run_check(['a'], ['a', 'gone'])
+        self.assertEqual(code, 1)
+        self.assertIn('without a finding', err)
+        self.assertIn(': gone\n', err)
+        self.assertNotIn('new prototype disagreement', err)
+
+    def test_check_passes_when_known_and_found_agree(self):
+        self.assertEqual(self.run_check(['a'], ['a']), (0, ''))
+        self.assertEqual(self.run_check([], []), (0, ''))
+        code, err = self.run_check(['b'], [])
+        self.assertEqual(code, 1)
+        self.assertIn('new prototype disagreement: b', err)
+
+
+if __name__ == '__main__':
+    unittest.main()

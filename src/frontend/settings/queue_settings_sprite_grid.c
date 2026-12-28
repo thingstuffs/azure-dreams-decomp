@@ -15,7 +15,7 @@
 
 
 /* Draws the picture of the title screen, two by two parts of 256 pixels. */
-s32 draw_title_background(TitleMenuBody *menu, ObjectPosition *position)
+s32 draw_title_background(TitleMenuBody *menu, ObjectPosition *position, struct SpriteFrameState *unused_sprite)
 {
     TexturedSpritePacket *sprite;
     DR_MODE *draw_mode;

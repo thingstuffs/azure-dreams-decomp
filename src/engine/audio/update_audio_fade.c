@@ -2,7 +2,8 @@
 #include "common.h"
 #include "engine/audio.h"
 
-/* Raises or lowers the active gauge, calling its callback after an update or returning -1 on depletion. */
+/* Steps a sound task's fade up or down and calls its callback; when a fade-out reaches 0 it returns -1 without
+ * calling it, otherwise it returns 0. */
 s32 update_audio_fade(SoundTask *gauge)
 {
     s16 next_value;

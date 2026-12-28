@@ -54,11 +54,11 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
             entry_callback(entry_entity, motion, sprite, entry_entity);
             return;
         }
-        body->movement_queue_state &= PATH_LENGTH_MASK;
+        body->creature.movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
-    old_state_byte = body->pending_turn_updates;
+    old_state_byte = body->creature.pending_turn_updates;
     old_state = old_state_byte;
     if (refresh_actor_facing_and_lifecycle(body, motion, sprite, body) != 0) {
         return;
@@ -73,7 +73,7 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
 
     state_compare = old_state << 16;
     state_compare >>= 16;
-    if (state_compare != body->pending_turn_updates) {
+    if (state_compare != body->creature.pending_turn_updates) {
         try_move_actor_to_valid_position(body, motion, sprite, body);
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
@@ -82,7 +82,7 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
         motion->y.v += motion->velocity_y.v;
     }
 
-    if (!(body->flags1C & ACTOR_HOVERING) &&
+    if (!(body->creature.state_flags & ACTOR_HOVERING) &&
         !(body->action_state_flags & ACTION_NO_GRAVITY)) {
         motion->velocity_z.v += body->fall_ticks * FALL_SPEED_PER_TICK;
         body->fall_ticks++;
@@ -95,10 +95,10 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
     if (!(initial_flags & SPRITE_OFFSCREEN)) {
         u32 facing_flags;
 
-        direction = VIEW_DIRECTION(entity_base->facing);
+        direction = VIEW_DIRECTION(entity_base->creature.facing);
         if (body->sprite_direction != direction) {
             u8 *facing_frames = sprite->frameTable;
-            select_indirect_table_entry(sprite,
+            set_sprite_group_frame(sprite,
                 facing_frames[direction],
                 sprite->frame_index);
             body->sprite_direction = direction;
@@ -110,18 +110,18 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
             facing_flags = sprite->flags & ~SPRITE_FLIP_X;
         }
         sprite->flags = facing_flags;
-        apply_monster_koyaw_data(entity_base->flags1C, &sprite->color);
-        if (!(entity_base->flags1C & ACTOR_PARALYZED)) {
+        apply_actor_status_tint(entity_base->creature.state_flags, &sprite->color);
+        if (!(entity_base->creature.state_flags & ACTOR_PARALYZED)) {
             if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
             sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
-            entity_base->flags1C &= ~ACTOR_HOVERING;
+            entity_base->creature.state_flags &= ~ACTOR_HOVERING;
         }
 
-        entity_base->flags1C &= ~ACTOR_GROUNDED;
-        entity_flags = entity_base->flags1C;
+        entity_base->creature.state_flags &= ~ACTOR_GROUNDED;
+        entity_flags = entity_base->creature.state_flags;
         if (entity_flags & ACTOR_HOVERING) {
             sprite_flags = sprite->flags;
             if (!(sprite_flags & SPRITE_UPDATED_THIS_FRAME)) {
@@ -137,13 +137,13 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
                     if (body->action_data.height <= 0) {
                         body->action_data.height = 0;
                     }
-                } else if (frame_table == death_frame_set_7 || frame_table == death_frame_set) {
+                } else if (frame_table == death_hurt_direction_frames || frame_table == death_defeat_direction_frames) {
                     body->action_data.height -= 0x40000;
                     if (body->action_data.height <= 0) {
                         body->action_data.height = 0;
                     }
-                } else if (frame_table != death_frame_set_4 && frame_table != death_frame_set_5 &&
-                           frame_table != death_frame_set_6) {
+                } else if (frame_table != death_leap_launch_direction_frames && frame_table != death_leap_land_direction_frames &&
+                           frame_table != death_leap_recover_direction_frames) {
                     body->action_data.height = 0;
                 }
             }
@@ -170,13 +170,13 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
             height_offset = motion_flags & ACTION_NO_GRAVITY;
             if (height_offset == 0) {
                 ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                                              entity_base->ground_height - HEIGHT_STEP) -
-                            entity_base->ground_height;
+                                              entity_base->creature.ground_height - HEIGHT_STEP) -
+                            entity_base->creature.ground_height;
                 if (ground_height < body->height_offset.parts.high) {
                     body->height_offset.parts.high = ground_height;
                     body->fall_ticks = 0;
                     motion->velocity_z.v = 0;
-                    entity_base->flags1C |= ACTOR_GROUNDED;
+                    entity_base->creature.state_flags |= ACTOR_GROUNDED;
                 }
             }
         }
@@ -186,8 +186,8 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
         } else {
             sprite->flags = initial_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
         }
-        entity_base->flags1C &= ~ACTOR_GROUNDED;
-        entity_flags = entity_base->flags1C;
+        entity_base->creature.state_flags &= ~ACTOR_GROUNDED;
+        entity_flags = entity_base->creature.state_flags;
 
         if (!(entity_flags & ACTOR_HOVERING)) {
             height_work = body->action_data.height;
@@ -200,13 +200,13 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
             height_offset = motion_flags & ACTION_NO_GRAVITY;
             if (height_offset == 0) {
                 ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                                              entity_base->ground_height - HEIGHT_STEP) -
-                            entity_base->ground_height;
+                                              entity_base->creature.ground_height - HEIGHT_STEP) -
+                            entity_base->creature.ground_height;
                 if (ground_height < body->height_offset.parts.high) {
                     body->height_offset.parts.high = ground_height;
                     body->fall_ticks = 0;
                     motion->velocity_z.v = 0;
-                    entity_base->flags1C |= ACTOR_GROUNDED;
+                    entity_base->creature.state_flags |= ACTOR_GROUNDED;
                 }
             }
         } else {
@@ -216,13 +216,13 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
                 if (frame_table == death_direction_frames) {
                     body->tail.scratch.death.velocity = 0;
                     body->action_data.height = 0;
-                } else if (frame_table == death_frame_set_7 || frame_table == death_frame_set) {
+                } else if (frame_table == death_hurt_direction_frames || frame_table == death_defeat_direction_frames) {
                     body->action_data.height -= 0x40000;
                     if (body->action_data.height <= 0) {
                         body->action_data.height = 0;
                     }
-                } else if (frame_table != death_frame_set_4 && frame_table != death_frame_set_5 &&
-                           frame_table != death_frame_set_6) {
+                } else if (frame_table != death_leap_launch_direction_frames && frame_table != death_leap_land_direction_frames &&
+                           frame_table != death_leap_recover_direction_frames) {
                     body->action_data.height = 0;
                 }
             }
@@ -238,19 +238,19 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
             }
         }
     }
-    entity_flags = entity_base->flags1C;
+    entity_flags = entity_base->creature.state_flags;
     if (entity_flags & ACTOR_REFRESH_GROUND) {
-        entity_base->flags1C = entity_flags & ~ACTOR_REFRESH_GROUND;
+        entity_base->creature.state_flags = entity_flags & ~ACTOR_REFRESH_GROUND;
         ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                              entity_base->ground_height - HEIGHT_STEP);
+                              entity_base->creature.ground_height - HEIGHT_STEP);
         if (ground_height < TERRAIN_NO_FLOOR) {
             body->height_offset.parts.high =
                 body->height_offset.parts.high +
-                (entity_base->ground_height - ground_height);
-            entity_base->ground_height = ground_height;
+                (entity_base->creature.ground_height - ground_height);
+            entity_base->creature.ground_height = ground_height;
         }
     }
-    motion->z.w.i = entity_base->ground_height +
+    motion->z.w.i = entity_base->creature.ground_height +
                              body->height_offset.parts.high -
                              body->action_data.halves.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;

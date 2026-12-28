@@ -10,7 +10,6 @@ struct ObjectPosition;
 
 #include "common.h"
 #include "dungeon/monster/cyclone.h"
-#include "shared/dungeon_image_buffer.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
@@ -18,17 +17,14 @@ struct ObjectPosition;
 #include "shared/sprite_frame_state.h"
 #include "dungeon/player/object.h"
 
-#define D_801764A0_OFF 0x2C4A0
 
 
 
-extern u8 cyclone_frame_set_2[];
+extern u8 cyclone_appetite_direction_frames[];
 
-/* Shared import declarations; data casts preserve each measured view. */
 #include "engine/graphics/select_sprite_entry_api.h"
 
-/* Functions defined in this file. */
-void face_target_and_start_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void face_target_and_begin_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 #include "shared/object_node.h"
 

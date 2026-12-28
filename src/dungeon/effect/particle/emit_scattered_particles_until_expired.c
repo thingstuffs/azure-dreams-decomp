@@ -8,7 +8,7 @@
 #include "shared/object_node.h"
 
 /* Emit scattered particles and mark the entity for removal when its timer expires. */
-void emit_scattered_particles_until_expired(TimedParticleEmitter *self, ObjectPosition *origin, SpriteFrameState *sprite) {
+void emit_scattered_particles_then_wait_to_expire(TimedParticleEmitter *self, ObjectPosition *origin, SpriteFrameState *sprite) {
     s32 particle_index;
     ObjectNodeHeader *header;
     EmitterParticleNode *particle;
@@ -39,6 +39,6 @@ void emit_scattered_particles_until_expired(TimedParticleEmitter *self, ObjectPo
 
         *flag_word |= NODE_REMOVE;
         particle_object_flags |= OBJECT_REMOVE_PENDING;
-        emitted_effect_counter[0]--;
+        active_particle_emitter_count[0]--;
     }
 }

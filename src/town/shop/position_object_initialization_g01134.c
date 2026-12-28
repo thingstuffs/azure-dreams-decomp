@@ -10,7 +10,7 @@
 #include "shared/item_ids.h"
 #include "dungeon/actor_callbacks_api.h"
 
-/* Initialize the record and active flag, then install the object handler. */
+/* Launch the item: turn the collider on, throw the item upward and set update_falling_motion to run. */
 void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *state, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
     state->collider.head.active = 1;
     position->velocity_x.v = 0;
@@ -20,7 +20,8 @@ void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *state,
     object->state_callback = update_falling_motion;
 }
 
-/* Creates an object at the supplied position and initializes its graphics and state. */
+/* Creates a town object for a copy of the item at the position and starts its motion; eggs get taller bounds. Returns
+ * it, or 0. */
 ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition *position) {
     u8 type;
     TownObjectRecord *state;
@@ -40,7 +41,7 @@ ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition
     coords->z.w.i = position->z.w.i;
     render->scale_x = render->scale_y = ONE;
     render->color.word = COLOR_NEUTRAL;
-    state->creation_argument.number = 0;
+    state->creation_argument.value = 0;
     state->spawn_entry = 0;
     state->shared_animation = 0;
     state->item.subtype = config->subtype;
@@ -58,14 +59,14 @@ ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition
     } else {
         render->source = lookup_item_category_mapped_value(state->item.kind, state->item.subtype);
     }
-    object->update_callback = &dispatch_object_or_switch_alternate_state;
+    object->update_callback = &update_item_or_suspend_offscreen_collider;
     start_item_object_motion(state, state, coords, render);
 
     return object;
 }
 
 /* Clears all 20 shop_record_queue words in reverse order. */
-void clear_shop_record_queue(void) {
+void clear_town_item_respawn_queue(void) {
     s32 index;
 
     for (index = 19; index >= 0; index--) {
@@ -74,7 +75,7 @@ void clear_shop_record_queue(void) {
 }
 
 /* Inserts a record into the first free slot, discarding the first record if full. */
-void enqueue_shop_record(DungeonItemEntry *item) {
+void enqueue_town_item_for_respawn(DungeonItemEntry *item) {
     s32 slot;
 
     slot = 0;
@@ -98,7 +99,7 @@ void enqueue_shop_record(DungeonItemEntry *item) {
 }
 
 /* Returns the address of shop_record_queue. */
-DungeonItemEntry *get_shop_record_queue(void) {
+DungeonItemEntry *get_first_town_respawn_item(void) {
     return &shop_record_queue[0].item;
 }
 
@@ -106,7 +107,7 @@ DungeonItemEntry *get_shop_record_queue(void) {
  * Shifts shop_record_queue words left while the current word second byte is nonzero, stopping
  * after at most 19 moves and clearing the vacated word.
  */
-void dequeue_shop_record(void) {
+void dequeue_town_respawn_item(void) {
     s32 entry_index;
 
     for (entry_index = 0; entry_index < 19; entry_index++) {
@@ -118,15 +119,16 @@ void dequeue_shop_record(void) {
     shop_record_queue[entry_index].word = 0;
 }
 
-/* Run the follow-up action when the current record has an eligible type and passes the check. */
+/* Spawn the head item of the shop queue at the position unless it is empty or a familiar, and dequeue it only if the
+ * spawn works. */
 void spawn_queued_item_object(ObjectPosition *position) {
     u8 record_type;
     DungeonItemEntry *record;
 
-    record = get_shop_record_queue();
+    record = get_first_town_respawn_item();
     record_type = record->kind;
     if ((record_type != 0) && (record_type != ITEM_KIND_FAMILIAR) && (create_item_object_at(record, position) != 0)) {
-        dequeue_shop_record();
+        dequeue_town_respawn_item();
     }
 }
 
@@ -136,7 +138,7 @@ void enqueue_unlinked_item_entries(void)
     SceneCollider *link = town_actor_control.collider.head.next;
     TownObjectRecord *object;
 
-    if (is_map_state_in_special_range() != 0) {
+    if (is_in_monster_hut_map() != 0) {
         return;
     }
 
@@ -144,7 +146,7 @@ void enqueue_unlinked_item_entries(void)
         /* A ring member's body continues as its town object. */
         object = (TownObjectRecord *)link;
         if (link->mode == 4 && object->state_index != -1 && object->spawn_entry == 0) {
-            enqueue_shop_record(&object->item);
+            enqueue_town_item_for_respawn(&object->item);
         }
     }
 }

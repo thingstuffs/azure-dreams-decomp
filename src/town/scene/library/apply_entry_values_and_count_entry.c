@@ -11,8 +11,8 @@
 #include "town/data.h"
 
 /* Updates shared state and increments the current table entry if the selector-10 check returns zero. */
-const u8 *apply_entry_values_and_count_entry(SceneObjectSet *set, s32 unused, s32 person_id) {
-    apply_entry_keyed_values(&library_entry_count_response_entries, set, person_id);
+const u8 *select_library_response_counting_mia_ready(SceneObjectSet *set, s32 unused, s32 person_id) {
+    update_script_flags_by_key(&library_entry_count_response_entries, set, person_id);
     if (person_id == TOWN_PERSON_MIA && resolve_entry_flag(&library_entry_count_response_entries, set, TOWN_PERSON_MIA) == 0) {
         town_scene_root->event_data[town_scene_root->entry_index].status.ready_count++;
     }

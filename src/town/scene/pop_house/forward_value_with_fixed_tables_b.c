@@ -6,5 +6,5 @@
 void *apply_pop_house_entry(SceneObjectSet *set, s32 unused, s32 line)
 {
     (void)unused;
-    return apply_entry_position(pop_house_selected_position_entries, pop_house_entry_required_flags, set, line);
+    return update_entry_flags_and_get_response(pop_house_selected_position_entries, pop_house_entry_required_flags, set, line);
 }

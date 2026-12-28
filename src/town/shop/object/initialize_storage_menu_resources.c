@@ -20,7 +20,7 @@ s32 initialize_storage_menu_resources(StorageMenuObject *menu, s32 resource_id) 
         set_menu_part_vectors(menu->parts, &menu->vector, 0x29);
         buffer = allocate_node_body(0x48);
         success = buffer != 0;
-        menu->data = buffer;
+        menu->strips = buffer;
     }
     return success;
 }

@@ -23,10 +23,10 @@ void animate_six_entry_selection_cursor(MenuSelectionWidgets *widgets, MenuSelec
     step = ((anim->selected_entry - start) * (anim->animation_tick << 4)) / anim->animation_frames;
     step -= 0x28;
     widgets->rows[SELECTION_CURSOR]->block->fields.y = start * 16 + step;
-    widgets->rows[SELECTION_SECONDARY_CURSOR]->block->unsigned_position.y =
-        widgets->rows[SELECTION_CURSOR]->block->unsigned_position.y;
+    widgets->rows[SELECTION_SECONDARY_CURSOR]->block->fields.y =
+        widgets->rows[SELECTION_CURSOR]->block->fields.y;
     widgets->rows[SELECTION_CURSOR]->vector->position.offset_y =
-        widgets->rows[SELECTION_CURSOR]->block->unsigned_position.y - 2;
+        widgets->rows[SELECTION_CURSOR]->block->fields.y - 2;
     target = anim->selected_entry;
     widgets->rows[SELECTION_CURSOR]->vector->position.rotation_z =
         -(target << 9) - (target - anim->previous_selection) * -(anim->animation_tick << 9) / anim->animation_frames;

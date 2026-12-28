@@ -4,7 +4,7 @@
 
 
 /* Passes the source data and its parameter to the destination component. */
-void forward_source_data_to_component(StorageOwner *storage) {
+void fill_storage_page_slots(StorageOwner *storage) {
     StorageSource *source_data;
 
     source_data = storage->owner;

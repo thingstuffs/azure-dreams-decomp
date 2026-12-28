@@ -10,7 +10,7 @@
 s16 audio_configure_explicit_voice(s16 sound_id, s32 voice_id, s16 note, unsigned short note_offset, u16 pitch, u16 left_volume,
     u16 right_volume)
 {
-    SpuVoiceAttr_ voice_attr;
+    SpuVoiceAttr voice_attr;
     SoundBankSlot *sounds;
     SoundVoiceRecord *voice_slots;
     SoundVoiceRecord *voice;

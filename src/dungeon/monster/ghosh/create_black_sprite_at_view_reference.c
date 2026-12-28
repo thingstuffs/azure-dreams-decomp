@@ -8,8 +8,9 @@
 #include "engine/node.h"
 #include "slus.h"
 
-/* Creates a black effect sprite at the view reference position. */
-void create_black_sprite_at_view_reference(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
+/* Creates a hidden helper at the player's position that sets the player's animation for their facing at its frame 2,
+ * then removes itself. */
+void schedule_player_frame_change(void)
 {
     ObjectNodeHeader *node;
     s16 *node_params;
@@ -21,7 +22,7 @@ void create_black_sprite_at_view_reference(s32 unused_0, s32 unused_1, s32 unuse
         node_params = NODE_BODY(node);
         node_params[11] = 0x1E;
         node_params[12] = 0x1E;
-        node->update_callback = select_boss_direction_frame;
+        node->update_callback = select_player_frame_for_facing;
         register_node(node, project_sprite_chain);
 
         effect = node->sprite;

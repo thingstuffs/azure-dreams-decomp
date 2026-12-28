@@ -7,11 +7,11 @@
  * at +0x1c and +0x2c in the storage input body. */
 typedef struct TownGroupIndex {
     s32 page;
-    s32 index;
+    s32 last_page;
     s32 selection;
-    s32 value;
+    s32 entry_count;
 } TownGroupIndex;
 
-void get_zero_based_group_index(TownGroupIndex *group);
+void set_group_last_page_index(TownGroupIndex *group);
 
 #endif

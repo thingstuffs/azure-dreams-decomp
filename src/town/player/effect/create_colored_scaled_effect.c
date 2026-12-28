@@ -9,17 +9,17 @@
 
 /* Creates an object and initializes its model scale, color, and flags. */
 void create_colored_scaled_effect(ObjectPosition *position) {
-    SpriteFrameState *model;
+    LitMeshSprite *mesh;
     ObjectNodeHeader *object;
 
     object = create_town_effect_object(0, position, fade_and_grow_effect, 0);
     if (object != NULL) {
-        model = object->sprite;
-        initialize_sprite_defaults(NODE_BODY(object), model, 0x3A1);
-        model->offset_x = 0xC00;
-        model->scale_y = ONE * 3 / 4;
-        model->scale_x = ONE * 3 / 4;
-        model->color.c.r = model->color.c.g = model->color.c.b = 0xFF;
-        model->flags |= SPRITE_SHADE_TEXTURE | SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        mesh = (LitMeshSprite *)object->sprite;
+        initialize_and_register_lit_mesh(NODE_BODY(object), mesh, 0x3A1);
+        mesh->scale[2] = 0xC00;
+        mesh->scale[1] = ONE * 3 / 4;
+        mesh->scale[0] = ONE * 3 / 4;
+        mesh->color.c.r = mesh->color.c.g = mesh->color.c.b = 0xFF;
+        mesh->flags |= SPRITE_SHADE_TEXTURE | SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
     }
 }

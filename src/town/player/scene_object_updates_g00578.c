@@ -14,7 +14,7 @@
 #include "shared/direction.h"
 
 /* Creates and initializes the enabled town object using its saved or default position. */
-void initialize_enabled_scene_object(void) {
+void create_owned_bicycle(void) {
     ObjectNodeHeader *object;
     ObjectPosition *position;
     TownObjectRecord *state;
@@ -43,7 +43,7 @@ void initialize_enabled_scene_object(void) {
             state = NODE_BODY(object);
             position->y.v = saved_position[1];
             position->z.v = saved_position[2];
-            position->z.w.i = query_lowered_transform_position(position);
+            position->z.w.i = query_ground_height(position);
 
             if (position->z.v < WORLD_UNITS(-48) || position->z.v > WORLD_UNITS(16)) {
                 default_position = bike_default_position;
@@ -61,14 +61,14 @@ void initialize_enabled_scene_object(void) {
             state->tail.bicycle.previous_y = state->tail.bicycle.older_y = position->y.v;
             init_scene_list_node(&state->collider.head, position, &bicycle_collision_bounds);
             initialize_optional_object_state(state, position, object_resource, bicycle_object_state_handlers);
-            initialize_object_entries(state, object_resource, bicycle_update_entries_read_alias);
+            set_direction_animations(state, object_resource, bicycle_update_entries_read_alias);
             NODE_HEADER(state)->update_callback = update_entity_sprite_and_effects;
             set_flagged_entry_values(bicycle_flagged_entry_lists, 0);
         }
     }
 }
 
-/* Update the entity sprite and trigger effects when it crosses the height threshold. */
+/* Update the bicycle's sprite, and flash it white with an effect whenever it crosses Y 0x650. */
 void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ObjectPosition effect_pos;
@@ -76,7 +76,7 @@ void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *
 
     entity->state_callback(entity, entity, position, sprite);
     if (!(NODE_HEADER(entity)->flags & NODE_REMOVE)) {
-        set_state_bytes_from_flags(update_object_and_clear_status_fields(position), entity);
+        set_collider_flags_from_hit_sides(clamp_xy_and_stop_blocked_motion(position), entity);
 
         frame_index = quantize_heading_to_sector(entity->heading, entity->direction_count);
         if (entity->direction_index != frame_index) {
@@ -84,7 +84,7 @@ void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *
             entity->direction_index = frame_index;
         }
 
-        if (check_heading_past_half_sector(entity->heading, entity->direction_count) != 0) {
+        if (check_heading_needs_sprite_flip(entity->heading, entity->direction_count) != 0) {
             sprite->flags |= SPRITE_FLIP_X;
         } else {
             sprite->flags &= ~SPRITE_FLIP_X;
@@ -132,17 +132,18 @@ void start_bicycle_at_view_reference(TownObjectRecord *object, TownObjectRecord 
     motion->velocity_y.v = 0;
     motion->velocity_z.v = 0;
     object->state_callback = update_bicycle_position_and_heading;
-    initialize_object_entries(object, sprite, entries);
-    update_target_from_previous_state();
+    set_direction_animations(object, sprite, entries);
+    start_player_bicycle_ride();
     motion->x.v = view_reference_entity.x.v;
     motion->y.v = view_reference_entity.y.v;
     motion->z.v = view_reference_entity.z.v;
-    apply_pending_indexed_value(0xE5, read_and_clear_stored_value);
+    set_player_sprite_group_callback(0xE5, take_pending_sprite_command);
     set_flagged_entry_values(bicycle_flagged_entry_lists, store_pending_value_and_get_source);
     update_bicycle_position_and_heading(object, state, motion, sprite);
 }
 
-/* Updates the actor position and rounds its heading, or restores the fixed position and heading. */
+/* Saves the bicycle's position and rounds its heading. While the scene anchor runs update_player_on_bicycle,
+ * it takes the view's position and the player's display_facing instead. */
 void update_bicycle_position_and_heading(TownObjectRecord *object, TownObjectRecord *update_context, ObjectPosition *position, SpriteFrameState *sprite) {
     u32 heading;
     ObjectNodeHeader *state;
@@ -150,14 +151,14 @@ void update_bicycle_position_and_heading(TownObjectRecord *object, TownObjectRec
     ObjectPosition *fixed_position;
 
     state = &scene_object_list_anchor;
-    if (state->update_callback != update_effect_record_and_dispatch) {
+    if (state->update_callback != update_player_on_bicycle) {
         set_flagged_entry_values(bicycle_flagged_entry_lists, 0);
         *bike_saved_position = position->x.v;
         saved_position = bike_saved_position;
         saved_position[1] = position->y.v;
         saved_position[2] = position->z.v;
-        initialize_object_entries(object, sprite, bicycle_update_entries);
-        select_object_value_by_height_band(object, update_context, position, sprite);
+        set_direction_animations(object, sprite, bicycle_update_entries);
+        set_actor_motion_and_height_sprite(object, update_context, position, sprite);
         heading = (u16)object->heading;
         heading += ANGLE_STEP;
         heading &= 0xFC00;

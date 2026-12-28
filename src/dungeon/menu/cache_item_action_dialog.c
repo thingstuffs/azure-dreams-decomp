@@ -13,7 +13,7 @@
 /* Show the notice for an item action with no matching target. */
 void show_cached_action_unavailable(void)
 {
-    build_object_registration_script(item_action_nothing_found_notice);
+    show_message_and_wait_button(item_action_nothing_found_notice);
 }
 
 void poll_item_action_confirmation(CachedItemActionMenu *menu)
@@ -22,7 +22,7 @@ void poll_item_action_confirmation(CachedItemActionMenu *menu)
 
     if (result != 0) {
         if (result == 1) {
-            finish_action_cleanup(NODE_HEADER(menu));
+            close_item_action_menus(NODE_HEADER(menu));
             enqueue_script_message_command();
             selected_item_record_alias.subject.item = 0;
             selected_item_record_alias.request = MENU_REQUEST_FLOOR_EXIT;
@@ -67,7 +67,7 @@ ObjectNodeHeader *create_item_action_dialog(ObjectNodeHeader *owner, s32 unused_
             menu->selected_item->kind == ITEM_KIND_ELEVATOR) {
             set_message_mode(0);
             call_message_mode_handler();
-            dispatch_control_string_with_suffix(itemCategoryTable[ITEM_KIND_ELEVATOR].records.brief[menu->selected_item->subtype].text_08);
+            dispatch_two_choice_message_with_suffix(itemCategoryTable[ITEM_KIND_ELEVATOR].records.brief[menu->selected_item->subtype].description);
             callback = poll_item_action_confirmation;
         } else {
             set_message_mode(1);
@@ -107,7 +107,7 @@ ObjectNodeHeader *create_cached_elevator_notice(ObjectNodeHeader *unused_owner, 
         clear_win_sw0_resident_bit();
         set_message_mode(0);
         call_message_mode_handler();
-        dispatch_control_string_with_suffix(itemCategoryTable[ITEM_KIND_ELEVATOR].records.brief[item->subtype].text_08);
+        dispatch_two_choice_message_with_suffix(itemCategoryTable[ITEM_KIND_ELEVATOR].records.brief[item->subtype].description);
         node->update_callback = poll_item_action_notice;
     }
     return node;

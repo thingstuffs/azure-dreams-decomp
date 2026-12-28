@@ -21,10 +21,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if ROOT.name == "tools":
     ROOT = ROOT.parent
 CONTAINERS = {"main", "town", "dungeon", "ovmovie", "slus", "dungeon_engine"}
-SUBSYSTEMS = {"engine", "frontend", "town", "dungeon", "movie", *CONTAINERS}
+SUBSYSTEMS = {"engine", "frontend", "town", "dungeon", "movie", "sdk", *CONTAINERS}
 # Shared homes a row may move into from any container. A row never lands under
 # ANOTHER container's directory (flat src/<container>/ listings collect TUs).
-SHARED_SUBSYSTEMS = {"engine", "frontend", "movie"}
+SHARED_SUBSYSTEMS = {"engine", "frontend", "movie", "sdk"}
 
 
 def _home_dirs(container):
@@ -71,7 +71,7 @@ def flat_relative(row):
 
 
 @lru_cache(maxsize=16)
-def _load(path, stamp, rows_path, rows_stamp, inline_path, inline_stamp):
+def _load(path, stamp, rows_path, rows_stamp, inline_path, inline_stamp, retired=frozenset()):
     if stamp is None:
         return {}
     reg = _registry(rows_path, rows_stamp)
@@ -95,6 +95,9 @@ def _load(path, stamp, rows_path, rows_stamp, inline_path, inline_stamp):
         value = _safe_path(record["path"], row["container"])
         data_owner = row.get("owner") if row.get("row_kind") == "data" and row.get("data_kind") in ("function_table", "descriptor_table", "native_prefix") and row.get("ownership_status") == "evidenced" else None
         coowned = data_owner in reg and data_owner != rid and reg[data_owner].get("row_kind") != "data" and reg[data_owner]["container"] == row["container"] and declared.get(data_owner, inlined.get(data_owner)) == value
+        if rid in retired:   # its routines are in the files of several modules: the path names one of them
+            mapping[rid] = value
+            continue
         if value in paths and not (coowned or inlined.get(rid) == value and inlined.get(paths[value]) == value):
             raise ValueError("two rows share a source path: " + value)
         mapping[rid] = value
@@ -102,7 +105,7 @@ def _load(path, stamp, rows_path, rows_stamp, inline_path, inline_stamp):
             paths[value] = rid
     # A sparse map must not collide with any row left at its default location.
     coowned = {rid for rid,r in reg.items() if r.get("row_kind") == "data" and r.get("data_kind") in ("function_table", "descriptor_table", "native_prefix") and r.get("ownership_status") == "evidenced" and r.get("owner") in reg and r["owner"] != rid and mapping.get(rid) is not None and mapping.get(rid) == mapping.get(r["owner"], inlined.get(r["owner"]))}
-    effective = [mapping.get(rid, flat_relative(r)) for rid, r in reg.items() if rid not in inlined and rid not in coowned]
+    effective = [mapping.get(rid, flat_relative(r)) for rid, r in reg.items() if rid not in inlined and rid not in coowned and rid not in retired]
     if len(effective) != len(set(effective)):
         raise ValueError("layout collides with a default row path")
     return mapping
@@ -118,12 +121,26 @@ def _memo_read(path):
     memo_read(path)
 
 
+@lru_cache(maxsize=16)
+def _retired(path, stamp):
+    if stamp is None:
+        return frozenset()
+    return frozenset(p["id"] for p in json.loads(Path(path).read_text()).get("parents", ()) if "retired" in p)
+
+
+def retired_rows(root=ROOT):
+    """Rows of the executable that have no source any more (tools/build/slus_partitions.py)."""
+    p = Path(root).absolute() / "config/slus_partitions.json"
+    _memo_read(p)
+    return _retired(str(p), _stamp(p))
+
+
 def mapping(root=ROOT):
     root = Path(root).absolute()
     p, rp = root / "ledger/layout.jsonl", root / "ledger/rows.jsonl"
     ip = root / "ledger/layout_inline.jsonl"
     _memo_read(p)
-    return _load(str(p), _stamp(p), str(rp), _stamp(rp), str(ip), _stamp(ip))
+    return _load(str(p), _stamp(p), str(rp), _stamp(rp), str(ip), _stamp(ip), retired_rows(root))
 
 
 def row_relative(row_or_id, root=ROOT, *, layout=None):
@@ -179,7 +196,8 @@ def source_items(root=ROOT):
     root = Path(root).absolute()
     reg = registry(root)
     # A placement shares its home's file: the file belongs to the home row (counted once).
-    by_path = {row_path(r, root): rid for rid, r in reg.items() if not r.get("source_row")}
+    retired = retired_rows(root)
+    by_path = {row_path(r, root): rid for rid, r in reg.items() if not r.get("source_row") and rid not in retired}
     items = []
     for container in sorted(CONTAINERS - {"dungeon_engine"}):
         for p in source_files(container, root):
@@ -213,8 +231,13 @@ def validate(root=ROOT, *, require_files=True):
         if home and (home == rid or home not in relative):
             raise ValueError('placement must reference an own-file home row: ' + rid)
     owned = {}
+    retired = retired_rows(root)
     for rid, rel in relative.items():
-        owned.setdefault(rel, set()).add(rid)
+        if rid not in retired:
+            owned.setdefault(rel, set()).add(rid)
+    for rid in sorted(retired):
+        if relative.get(rid) not in owned:
+            raise ValueError('the path of a retired row must be a file that other rows own: ' + rid)
     inline_owners = {}
     for record in inlined:
         inline_owners.setdefault(record['tu_new'], set()).add(record['member_id'])
@@ -442,7 +465,10 @@ def projection_plan(root=ROOT, source_root=None):
         target = source_root / Path(new).relative_to("src")
         if target.is_file():
             wanted[Path(old).relative_to("src").as_posix()] = target
+    retired = retired_rows(root)
     for r in reg.values():
+        if r["id"] in retired:
+            continue
         target = row_path(r, root) if source_root == canonical else source_root / Path(row_relative(r, root)).relative_to("src")
         if source_root != canonical and not target.is_file():
             target = source_root / r["container"] / Path(r["c_path"]).name

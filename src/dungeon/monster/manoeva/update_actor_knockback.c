@@ -21,31 +21,32 @@ struct ObjectPosition;
 
 
 
-/* Three-stage knockback script driven by the 0x9B step byte: stage 0 seeds the velocity from the facing table and picks the timer, stage 1 decays that velocity a quarter per frame, stage 2 steers back to the tile centre and ends by clearing the motion record. */
+/* Runs Manoeva's hit reaction: applies the damage and slides it back to a tile center with a 1 in 4 chance to split,
+ * or starts its defeat at 0 HP. */
 void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 timer;
-    s32 value;
+    ObjectNodeHeader *owner_node;
     s32 random;
 
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
         spawn_manoeva_particle_burst(motion, sprite);
-        apply_clamped_actor_value_delta(actor);
+        apply_actor_hp_delta(actor);
         motion->velocity_x.v =
-            -dir_step_x[FACING_DIRECTION(actor->movement_facing)] << 15;
+            -dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 15;
         motion->velocity_y.v =
-            -dir_step_y[FACING_DIRECTION(actor->movement_facing)] << 15;
+            -dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 15;
         body->action_phase++;
 
-        if (actor->hp == 0) {
+        if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, manoeva_frame_set);
+            begin_actor_defeat_with_frames(body, motion, sprite, manoeva_frame_set);
             return;
         }
         random = generate_random_value() & 3;
         if (sprite->flags & SPRITE_OFFSCREEN) {
             if (random == 0) {
-                create_knockback_travel_object(body, motion, sprite, actor);
+                try_launch_manoeva_split(body, motion, sprite, actor);
             }
             body->tail.scratch.manoeva.timer = -1;
             body->action_timer = 0;
@@ -53,7 +54,7 @@ void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFra
             return;
         }
         timer = -1;
-        if (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             timer = 8;
         }
         body->action_timer = timer;
@@ -69,7 +70,7 @@ void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
         body->tail.scratch.manoeva.timer--;
         if (body->tail.scratch.manoeva.timer == 0) {
-            create_knockback_travel_object(body, motion, sprite, actor);
+            try_launch_manoeva_split(body, motion, sprite, actor);
         }
 
         if (body->action_timer > 0) {
@@ -81,9 +82,9 @@ void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFra
         if (body->action_timer != 0) {
             return;
         }
-        if (actor->hp == 0) {
+        if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, manoeva_frame_set);
+            begin_actor_defeat_with_frames(body, motion, sprite, manoeva_frame_set);
         } else {
             body->action_timer = 8;
             body->action_phase++;
@@ -98,7 +99,7 @@ void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
         body->tail.scratch.manoeva.timer--;
         if (body->tail.scratch.manoeva.timer == 0) {
-            create_knockback_travel_object(body, motion, sprite, actor);
+            try_launch_manoeva_split(body, motion, sprite, actor);
         }
 
         body->action_timer--;
@@ -110,9 +111,9 @@ void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFra
         set_record_integer_tile_center(motion, sprite->tile_x,
             sprite->tile_y);
 
-        value = (s32)g_dungeon_status.pending_display_owner;
-        if (value == (s32)NODE_HEADER(actor)) {
-            g_dungeon_status.pending_display_owner = value & ~DISPLAY_OWNER_BUSY;
+        owner_node = g_dungeon_status.pending_display_owner;
+        if (owner_node == NODE_HEADER(actor)) {
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);
         }
         body->action_callback.handler = update_manoeva_behavior;
     }

@@ -4,15 +4,15 @@
   "container": "dungeon",
   "foff": "0x7cfc9c",
   "size": 336,
-  "vma": "0x807afc9c",
-  "evidence": "ledger/splits/dungeon.jsonl: func_807AFC9C matched home source coordinates; baseline window config/overlays/dungeon_deep_07cf.overlay.yaml; no destination load claim",
+  "vma": "0x800F749C",
+  "evidence": "ledger/splits/dungeon.jsonl: func_807AFC9C matched home source coordinates; baseline window config/overlays/dungeon_deep_07cf.overlay.yaml; run address 0x800F749C from the base of its bank",
   "entries": [
     {
       "row": "dungeon/func_807AFC9C",
       "tu": "src/dungeon/item/create_positioned_view_marker.c",
       "home": "dungeon/func_807AFC9C",
       "foff": "0x7cfc9c",
-      "vma": "0x807afc9c",
+      "vma": "0x800F749C",
       "size": 336
     }
   ]

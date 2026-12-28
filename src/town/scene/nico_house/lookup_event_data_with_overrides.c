@@ -20,20 +20,19 @@
 #include "town/data.h"
 
 /*
- * The action dispatcher passes its selected 28-byte row as context to
- * both helpers. The Sero event advances the current status counter when
- * its flag lookup misses. Event 0x1c overrides the first visit.
+ * Looks up the person's event. For Nico it sets F_s34_sero_start and, unless the repeat response applies, counts to
+ * F_s34_sero_quickstart at 5. Nico's dad has a first script.
  */
-void *lookup_event_data_with_overrides(SceneObjectSet *set, s32 unused,
+void *select_nico_house_response_and_advance_sero(SceneObjectSet *set, s32 unused,
                                       s32 person_id)
 {
     void *event_data;
     ScenePositionEntry *event_table;
 
     event_table = nico_house_event_position_entries;
-    event_data = apply_entry_position(
+    event_data = update_entry_flags_and_get_response(
         event_table,
-        scene_event_lookup_context,
+        scene_event_required_flags,
         set,
         person_id);
     if (person_id == TOWN_PERSON_NICO) {

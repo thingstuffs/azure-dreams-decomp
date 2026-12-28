@@ -16,18 +16,19 @@ void narrow_vector_to_svector(SVECTOR *dst, VECTOR *src) {
 /* Apply rotation, scale, and translation to a vector and copy the result back. */
 void transform_vector(MeshQuadRecord *mesh, SVECTOR *vector, VECTOR *transformed) {
     s32 flags;
+    MATRIX *transform = &LINKED_SPRITE_SCRATCH->matrix.transform;
 
-    TransMatrix(0x1F800054, &mesh_transform_translation);
-    RotMatrix(&mesh->rotation, 0x1F800054);
-    ScaleMatrix(0x1F800054, &mesh->scale);
-    SetRotMatrix(0x1F800054);
-    SetTransMatrix(0x1F800054);
+    TransMatrix(transform, &mesh_transform_translation);
+    RotMatrix(&mesh->rotation, transform);
+    ScaleMatrix(transform, &mesh->scale);
+    SetRotMatrix(transform);
+    SetTransMatrix(transform);
     RotTrans(vector, transformed, &flags);
     narrow_vector_to_svector(vector, transformed);
 }
 
-/* Transform and queue mesh quads with randomized vertex colors. */
-void transform_and_queue_mesh_quads(MeshQuadRecord *mesh, Fixed1616 origin[3])
+/* Transform mesh quads to the given origin and queue each as a translucent four-point line in random masked colors. */
+void queue_random_colored_mesh_lines(MeshQuadRecord *mesh, Fixed1616 origin[3])
 {
     SpriteLinkedScratch *scratch;
     GpuContext *initial_state;
@@ -77,10 +78,10 @@ void transform_and_queue_mesh_quads(MeshQuadRecord *mesh, Fixed1616 origin[3])
             SetLineG4(quad);
             SetSemiTrans(quad, 1);
 
-            copy_menu_point(vertex_0, &vertices[quad_indices[0]]);
-            copy_menu_point(vertex_1, &vertices[quad_indices[1]]);
-            copy_menu_point(vertex_2, &vertices[quad_indices[2]]);
-            copy_menu_point(vertex_3, &vertices[quad_indices[3]]);
+            copy_vertex_xyz(vertex_0, &vertices[quad_indices[0]]);
+            copy_vertex_xyz(vertex_1, &vertices[quad_indices[1]]);
+            copy_vertex_xyz(vertex_2, &vertices[quad_indices[2]]);
+            copy_vertex_xyz(vertex_3, &vertices[quad_indices[3]]);
 
             PushMatrix();
             transform_vector(mesh, vertex_0, vertex_work);
@@ -89,10 +90,10 @@ void transform_and_queue_mesh_quads(MeshQuadRecord *mesh, Fixed1616 origin[3])
             transform_vector(mesh, vertex_3, vertex_work);
             PopMatrix();
 
-            add_entity_position_to_menu_vector(vertex_0, origin);
-            add_entity_position_to_menu_vector(vertex_1, origin);
-            add_entity_position_to_menu_vector(vertex_2, origin);
-            add_entity_position_to_menu_vector(vertex_3, origin);
+            add_position_to_vertex(vertex_0, origin);
+            add_position_to_vertex(vertex_1, origin);
+            add_position_to_vertex(vertex_2, origin);
+            add_position_to_vertex(vertex_3, origin);
 
             scratch->ordering_depth = RotTransPers4(
                 vertex_0, vertex_1, vertex_2, vertex_3,

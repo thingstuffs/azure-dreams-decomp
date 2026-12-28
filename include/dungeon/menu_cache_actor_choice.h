@@ -10,7 +10,7 @@ typedef struct CachedActorChoice {
     void (*animate)(struct CachedActorChoice *choice);
     AnimatedSelectionEntry *entries[2];
     ActorRecord *actors[2];
-    s32 choice_mode;
+    s32 fusion_mode;
     s32 actor_count;
     s32 transition_frames;
     s32 transition_tick;
@@ -41,8 +41,8 @@ typedef struct CachedFamiliarBehaviorPanel {
     u8 pad_18[8];
     s32 transition_frames;
     s32 transition_tick;
-    s32 selected_mode;
-    s32 previous_mode;
+    s32 selected_index;
+    s32 previous_index;
     s32 repeat_delay;
     u8 highlight[5];
     u8 pad_39[3];
@@ -98,7 +98,7 @@ void update_actor_choice(CachedActorChoice *choice);
 /* These entries retain the status node's renderable header. */
 void release_actor_choice(ObjectNodeHeader *node);
 ItemMenuPart *link_familiar_behavior_parts(ItemMenuPart **parts);
-extern char cached_actor_message_text[];
+extern char cached_floor_exit_prompt[];
 void set_cached_actor_preview_target(ObjectNodeHeader *owner, s32 actor_index);
 
 void idle_party_choice(CachedPartyChoice *choice);
@@ -170,7 +170,7 @@ ObjectNodeHeader *create_fusion_actor_selector(ObjectNodeHeader *owner, s32 acto
 void poll_cached_actor_message_cancel(CachedActorMessage *message);
 void start_cached_actor_message_transition(CachedActorMessage *message);
 void poll_cached_actor_message_switch(CachedActorMessage *message);
-ObjectNodeHeader *create_cached_actor_message(ObjectNodeHeader *owner, s32 unused_argument);
+ObjectNodeHeader *create_floor_exit_message(ObjectNodeHeader *owner, s32 unused_argument);
 
 void poll_familiar_behavior_panel(CachedFamiliarBehaviorPanel *panel);
 void update_familiar_behavior_motion(CachedFamiliarBehaviorPanel *panel);

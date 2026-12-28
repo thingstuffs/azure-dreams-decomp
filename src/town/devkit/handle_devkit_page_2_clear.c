@@ -4,11 +4,11 @@
 #include "town/scene.h"
 
 /* Devkit page 2: pass the value through while the page is idle; otherwise clear its flag, set state flag 0x20 and rescan. */
-s32 handle_devkit_page_2_clear(s32 value)
+s32 set_stage_bit_five_and_dispatch_page_two(s32 value)
 {
     s32 result;
 
-    if (check_devkit_secondary_condition(2) == 0) {
+    if (test_page_flag_with_targets_clear(2) == 0) {
         set_devkit_flag_for_index(2);
         result = value;
     } else {

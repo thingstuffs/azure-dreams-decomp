@@ -3,6 +3,6 @@
 #include "town/scene.h"
 
 /* Check whether the queried value is below -47. */
-s32 is_check_below_minus_47(s32 query_input) {
-    return get_current_nested_record_value() < -0x2F;
+s32 is_check_below_minus_47(void) {
+    return get_scene_anchor_z() < -0x2F;
 }

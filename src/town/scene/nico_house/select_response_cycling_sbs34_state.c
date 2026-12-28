@@ -12,7 +12,8 @@
 
 #include "town/data.h"
 
-/* Selects a response and advances the four-state counter for event 11. */
+/* Picks the reply in Nico's house; talking to Nico can also step a four-state counter at F_sbs34_pad16 and override
+ * the reply. */
 void *select_response_cycling_sbs34_state(SceneObjectSet *set, s32 unused, s32 person_id)
 {
     ScenePositionEntry *event_table;
@@ -20,16 +21,16 @@ void *select_response_cycling_sbs34_state(SceneObjectSet *set, s32 unused, s32 p
     s32 state_index;
 
     if (person_id == TOWN_PERSON_PLAYER) {
-        return nico_house_event_1_response;
+        return nico_house_player_response;
     }
 
-    result = get_special_data_for_low_value_id(person_id);
+    result = get_nico_house_response_for_high_anchor(person_id);
     if (result != 0) {
         return result;
     }
 
     event_table = nico_house_gated_cycle_response_entries;
-    result = apply_entry_position(event_table, scene_event_lookup_context, set, person_id);
+    result = update_entry_flags_and_get_response(event_table, scene_event_required_flags, set, person_id);
     state_index = read_script_flag_range(F_sbs34_pad16, 2);
 
     if (person_id != TOWN_PERSON_NICO) {

@@ -13,7 +13,8 @@
 #include "dungeon/player/action_handlers_data.h"
 #include "dungeon/level/tile.h"
 
-/* Starts the summoning animation and finds a nearby tile, reserving space for an existing linked familiar. */
+/* Starts the summoning action and picks a tile near the one ahead; with a monster carried, takes a second tile, not
+ * the first. Returns 1 if found. */
 s32 begin_familiar_summoning(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, DungeonItemEntry *item) {
     s16 candidate_x;
     s16 candidate_y;
@@ -35,34 +36,34 @@ s32 begin_familiar_summoning(PlayerRecord *player, ObjectPosition *unused_positi
      * lets it through, and the species is read from address 0x14. */
     if (child != 0) {
         /* The carried kind byte is -1 on a dropped-item body: read it signed. */
-        value = (s8)child->species;
+        value = (s8)child->creature.species;
         value = value > 0;
         status = value;
     }
     clear_player_linked_action_flags();
     sprite->frameTable = familiar_summon_frames;
-    set_sprite_animation_frame(sprite, familiar_summon_frames[VIEW_DIRECTION(player->actor.facing)], 0, 1);
+    set_sprite_animation_frame(sprite, familiar_summon_frames[VIEW_DIRECTION(player->actor.creature.facing)], 0, 1);
     selected_item_record_alias.subject.item = item;
-    direction_index = FACING_DIRECTION(player->actor.facing);
-    player->actor.target_tile_x = sprite->tile_x + dir_step_x[direction_index];
+    direction_index = FACING_DIRECTION(player->actor.creature.facing);
+    player->actor.creature.target_tile_x = sprite->tile_x + dir_step_x[direction_index];
     next_y = sprite->tile_y + dir_step_y[direction_index];
-    player->actor.target_tile_y = next_y;
-    if (find_valid_nearby_position(0, player->actor.target_tile_x, next_y, &candidate_x, &candidate_y) != 0) {
+    player->actor.creature.target_tile_y = next_y;
+    if (find_valid_nearby_position(0, player->actor.creature.target_tile_x, next_y, &candidate_x, &candidate_y) != 0) {
         value = status << 0x10;
         if (value != 0) {
-            cycle_map_cell_flags(candidate_x, candidate_y, TILE_BLOCKED);
-            status = find_valid_nearby_position(0, player->actor.target_tile_x, player->actor.target_tile_y, &checked_x, &checked_y);
+            set_tile_flags_or_count_occupant(candidate_x, candidate_y, TILE_BLOCKED);
+            status = find_valid_nearby_position(0, player->actor.creature.target_tile_x, player->actor.creature.target_tile_y, &checked_x, &checked_y);
             update_map_cell_flags_with_item_limit(candidate_x, candidate_y, TILE_BLOCKED);
             condition = status << 0x10;
             if (condition != 0) {
-                player->actor.target_tile_x = checked_x;
-                player->actor.target_tile_y = checked_y;
+                player->actor.creature.target_tile_x = checked_x;
+                player->actor.creature.target_tile_y = checked_y;
                 return 1;
             }
             return 0;
         }
-        player->actor.target_tile_x = candidate_x;
-        player->actor.target_tile_y = candidate_y;
+        player->actor.creature.target_tile_x = candidate_x;
+        player->actor.creature.target_tile_y = candidate_y;
         return 1;
     }
     return 0;

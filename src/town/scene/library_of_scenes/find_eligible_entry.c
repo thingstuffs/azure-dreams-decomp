@@ -9,7 +9,7 @@ s32 find_eligible_entry(SceneObjectSet *set)
 {
     s32 entry_index;
 
-    process_town_records(set->flag_dependencies, set->flag_dependency_count);
+    update_flag_dependencies_and_clear_sources(set->flag_dependencies, set->flag_dependency_count);
     do {
         town_map_rescan_requested = 0;
         entry_index = 0;

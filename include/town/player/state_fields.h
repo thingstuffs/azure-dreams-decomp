@@ -5,7 +5,7 @@
 
 struct ObjectPosition;
 
-s32 update_object_and_clear_status_fields(struct ObjectPosition *position);
-s32 update_state_when_active(struct ObjectPosition *motion);
+s32 clamp_xy_and_stop_blocked_motion(struct ObjectPosition *position);
+s32 clamp_moving_object_to_bounds(struct ObjectPosition *motion);
 
 #endif

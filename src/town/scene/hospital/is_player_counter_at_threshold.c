@@ -3,8 +3,8 @@
 #include "shared/town_root.h"
 #include "town/scene.h"
 
-/* True when the third script variable has reached the -64 threshold. */
-s32 is_player_counter_at_threshold(void)
+/* Returns 1 when script variable 3 is from -64 to -1. */
+s32 is_script_var_3_from_minus_64_to_minus_1(void)
 {
     return town_scene_root->position->script_var_3 >= -64U;
 }

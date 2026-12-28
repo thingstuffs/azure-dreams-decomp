@@ -19,7 +19,7 @@ void card_boot_destroy_card_chooser(ObjectNodeHeader *node) {
     CardChooserBody *chooser = NODE_BODY(node);
 
     set_object_cleanup_flag(chooser->backdrop);
-    card_boot_mark_object_complete(chooser->choices);
+    card_boot_mark_node_for_removal(chooser->choices);
     if (chooser->mode == 2) {
         configure_shared_fade_primitive();
     }
@@ -33,7 +33,7 @@ CardChooser *card_boot_open_save_slot_selection(ObjectNodeHeader *request) {
     return init_card_boot_request_object(request, 1);
 }
 
-/* Run the extra setup callback and dispatch the request in mode 2. */
+/* Save and clear the blind flag, then open the card request in mode 2. */
 CardChooser *card_boot_open_request_mode_two(ObjectNodeHeader *request) {
     save_and_clear_actor_blind_flag();
     card_boot_stop_timer_and_init_server();

@@ -145,6 +145,10 @@
    "kind": "ledger:psyq_data",
    "label": "proven_data"
   },
+  "census:ledger:reg_sdk_data": {
+   "kind": "ledger:reg_sdk_data",
+   "label": "proven_data"
+  },
   "census:ledger:rodata_owner": {
    "kind": "ledger:rodata_owner",
    "label": "proven_data"

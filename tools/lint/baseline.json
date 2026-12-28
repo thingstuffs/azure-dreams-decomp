@@ -223,31 +223,5 @@
     "comparison of distinct pointer types lacks a cast": 23,
     "function called through a non-compatible type": 1,
     "inline function '_' declared but never defined": 1
-  },
-  "known_failures": [
-    {
-      "tu": "src/town/system/actor_display_resource.c",
-      "mode": "m32",
-      "phase": "flow",
-      "first_error": "src/town/system/actor_display_resource.c:27: static declaration of 'load_actor_display_resource' follows non-static declaration"
-    },
-    {
-      "tu": "src/town/system/actor_display_resource.c",
-      "mode": "m32",
-      "phase": "syntax",
-      "first_error": "src/town/system/actor_display_resource.c:27: static declaration of 'load_actor_display_resource' follows non-static declaration"
-    },
-    {
-      "tu": "src/town/system/actor_display_resource.c",
-      "mode": "m64",
-      "phase": "flow",
-      "first_error": "src/town/system/actor_display_resource.c:27: static declaration of 'load_actor_display_resource' follows non-static declaration"
-    },
-    {
-      "tu": "src/town/system/actor_display_resource.c",
-      "mode": "m64",
-      "phase": "syntax",
-      "first_error": "src/town/system/actor_display_resource.c:27: static declaration of 'load_actor_display_resource' follows non-static declaration"
-    }
-  ]
+  }
 }

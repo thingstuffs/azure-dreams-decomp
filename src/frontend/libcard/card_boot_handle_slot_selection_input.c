@@ -35,7 +35,7 @@ void card_boot_handle_slot_selection_input(CardSlotMenuState *menu)
         if (pressed_buttons & PAD_CROSS) {
             SD_Call(AUDIO_MENU_CONFIRM);
             if (menu->slot_focus == 0) {
-                set_record_pair_to_one(menu);
+                card_boot_focus_slot_list(menu);
                 needs_refresh = 1;
             } else {
                 card_boot_dispatch_selected_menu_action(menu);

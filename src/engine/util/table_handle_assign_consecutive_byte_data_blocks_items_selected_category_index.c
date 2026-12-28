@@ -5,8 +5,8 @@
 
 
 /*
- * Walks 20 category/index pairs at 0x80013564 and assigns successive 0x13-byte blocks starting at
- * 0x800133E8 to records with a nonzero category.
+ * Gives each item record named by the 20 item data keys the data slot of the same index; keys of category 0 are
+ * skipped.
  */
 void assign_item_category_data_blocks(void)
 {
@@ -17,9 +17,9 @@ void assign_item_category_data_blocks(void)
 
     category_table = itemCategoryTable;
     for (; pair_index < 20; pair_index++) {
-        if (item_pair->a != 0) {
-            ItemRecord *records = category_table[item_pair->a].records.full;
-            records[item_pair->b].data = item_data;
+        if (item_pair->category != 0) {
+            ItemRecord *records = category_table[item_pair->category].records.full;
+            records[item_pair->record_index].unidentified_name = item_data;
         }
         item_pair++;
         item_data++;

@@ -16,8 +16,9 @@
 #include "shared/town_root.h"
 
 
-/* Dispatches requests by mode, refreshing the state code before selecting a response. */
-void *dispatch_event_request(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
+/* Picks the reply for a speaker: person 0 gives the selected entry's or a default one, the player advances the event
+ * dispatch, Weedy and Wreath have fixed ones. */
+void *select_home_event_response_by_person(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
     u8 new_code;
     s32 status;
     TownEventState *event;
@@ -37,19 +38,19 @@ void *dispatch_event_request(struct SceneObjectSet *set, s32 entry_index, s32 pe
         }
         state = town_event_state;
         if (state->selected_entry != 0) {
-            return clear_event_resource_state_and_get_buffer(state->selected_entry);
+            return clear_home_ending_and_get_event_response(state->selected_entry);
         }
         return home_default_event_response;
     }
     if (person_id == TOWN_PERSON_PLAYER) {
         advance_event_dispatch_state();
-        return resolve_event_response_key(set, entry_index, TOWN_PERSON_PLAYER);
+        return select_home_response_first_or_repeat(set, entry_index, TOWN_PERSON_PLAYER);
     }
     if (person_id == TOWN_PERSON_WEEDY) {
         return scene_mode_event_data;
     }
     if (person_id == TOWN_PERSON_WREATH) {
-        return scene_event_data;
+        return scene_default_script;
     }
-    return resolve_event_response_key(set, entry_index, person_id);
+    return select_home_response_first_or_repeat(set, entry_index, person_id);
 }

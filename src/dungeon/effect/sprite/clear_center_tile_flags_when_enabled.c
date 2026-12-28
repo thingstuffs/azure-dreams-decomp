@@ -9,8 +9,9 @@
 #include "script_symbols.h"
 
 
-/* Clear bit 15 in the 3x3 grid region when F_end_ending is set; otherwise reset the state bytes. */
-s32 clear_center_tile_flags_when_enabled(void) {
+/* If F_end_ending is set, unblock the 3 x 3 tiles in the middle of the map and return 1; else empty the first ground
+ * item and return 0. */
+s32 unblock_center_or_clear_first_item(void) {
     const s32 row_before = 0x1F;
     const s32 row_center = 0x20;
     const s32 row_after = 0x21;

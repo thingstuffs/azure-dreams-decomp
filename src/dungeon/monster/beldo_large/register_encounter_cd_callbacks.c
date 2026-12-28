@@ -7,7 +7,7 @@
 #include "engine/cd_commands.h"
 
 /* Clears the status flag and registers the callback and status handlers. */
-void register_encounter_cd_callbacks(s32 input_value) {
+void start_encounter_cd_read(s32 input_value) {
     void *callback;
 
     callback = prepare_encounter_resource_descriptor(input_value);

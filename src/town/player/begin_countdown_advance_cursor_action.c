@@ -10,12 +10,13 @@
 #include "town/player/object/entity_record_fields.h"
 #include "shared/direction.h"
 
-/* Initializes an object with default state and clears the shared flag. */
-void begin_countdown_advance_cursor_action(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+/* Stops the player, selects walk frames facing a quarter turn and sets step_player_x_then_start_y_approach with a timer
+ * of 16. */
+void start_timed_player_walk_along_x(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     clear_object_velocity((position));
     dispatch_selected_entry_if_nonzero(walk_direction_frames, player, sprite);
     town_action_reset_byte[0] = 0;
-    player->sub_callback = &tick_countdown_or_advance_cursor;
+    player->sub_callback = &step_player_x_then_start_y_approach;
     player->timer = 0x10;
     player->facing = ANGLE_QUARTER_TURN;
 }

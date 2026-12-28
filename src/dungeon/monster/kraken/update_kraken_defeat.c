@@ -38,7 +38,7 @@ void update_kraken_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
     u8 brightness;
 
     phase = body->action_phase;
-    direction = FACING_DIRECTION(entity->movement_facing);
+    direction = FACING_DIRECTION(entity->creature.movement_facing);
     velocity_x = dir_step_x[direction];
     velocity_y = dir_step_y[direction];
     switch (phase) {
@@ -48,10 +48,10 @@ void update_kraken_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         u32 entity_flags;
 
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        entity_flags = (entity_view->flags1C);
+        entity_flags = (entity_view->creature.state_flags);
         entity_flags &= ~ACTOR_GROUNDED;
         entity_flags &= ~ACTOR_HOVERING;
-        entity_view->flags1C = entity_flags;
+        entity_view->creature.state_flags = entity_flags;
         motion->velocity_x.v = velocity_x << 0x10;
         motion->velocity_y.v = velocity_y << 0x10;
         motion->velocity_z.v = WORLD_UNITS(-12);
@@ -69,7 +69,7 @@ void update_kraken_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         body->action_phase++;
     /* fallthrough */
     case ACTOR_HOP_DEFEAT_ANNOUNCE:
-        status_flags = entity->flags14;
+        status_flags = entity->creature.property_flags;
         if (status_flags & ACTOR_PARTY_MEMBER) {
             if (!(status_flags & ACTOR_STAND_IN)) {
                 announce_familiar_defeat(entity);
@@ -92,7 +92,7 @@ void update_kraken_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
     case ACTOR_HOP_DEFEAT_FADE_OUT:
     {
         ActorRecord *entity_view = entity;
-        entity_view->flags1C |= ACTOR_NO_STATUS_TINT;
+        entity_view->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         brightness = body->action_timer;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
         body->action_timer -= 0x18;
@@ -100,14 +100,14 @@ void update_kraken_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
             return;
         }
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
-            *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
         }
         distribute_experience_and_report_gains(entity);
         detach_record_and_update_slot_state(entity);
         sound_x = sprite->tile_x;
         sound_y = sprite->tile_y;
         sound_flags = TILE_OTHER_SIDE_COUNT_MASK;
-        if (entity_view->flags1C & ACTOR_PLAYER_SIDE) {
+        if (entity_view->creature.state_flags & ACTOR_PLAYER_SIDE) {
             sound_flags = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(sound_x, sound_y, sound_flags);

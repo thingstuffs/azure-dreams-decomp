@@ -12,10 +12,10 @@
 
 
 
-/* Update the entity at its position and reset its state fields. */
-void reset_encounter_actor_state(void)
+/* Free Beldo's tile, take Beldo out of the actor ring and hand its node to update_beldo_shrink_and_exit. */
+void unlink_beldo_and_start_shrink_effect(void)
 {
-    ObjectNodeHeader *root = beldo_actor_nodes;
+    ObjectNodeHeader *root = beldo_actor_node;
     ActorRecord *entity;
     SpriteFrameState *sprite;
 
@@ -24,10 +24,10 @@ void reset_encounter_actor_state(void)
     sprite = root->sprite;
 
     update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-                  (entity->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                  (entity->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
     update_actor_status_and_mp(entity);
     unlink_entity_node(entity);
-    beldo_actor_nodes->update_callback = advance_encounter_actor_effect_phase;
+    beldo_actor_node->update_callback = update_beldo_shrink_and_exit;
     entity->action_id = 0;
     entity->action_timer = 0;
 }

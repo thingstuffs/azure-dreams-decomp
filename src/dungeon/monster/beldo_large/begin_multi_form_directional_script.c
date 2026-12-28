@@ -16,11 +16,12 @@
 #include "shared/direction.h"
 
 
-/* Set up the active object's handler and direction, then update its two linked entries. */
-void begin_multi_form_directional_script(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
+/* Start Beldo's scripted playback with the scripts for its direction: turn it to the player, block the menu and take
+ * familiars out of the actor ring. */
+void begin_multi_form_directional_script(void)
 {
     GameState *game = GAME_STATE;
-    ActorRecord *script_actor = NODE_BODY(beldo_actor_nodes);
+    ActorRecord *script_actor = NODE_BODY(beldo_actor_node);
     ObjectNodeHeader *node;
     ActorRecord *actor;
     SpriteFrameState *sprite;
@@ -31,9 +32,9 @@ void begin_multi_form_directional_script(s32 unused_0, s32 unused_1, s32 unused_
     script_actor->tail.scratch.beldo_large.script_active = 1;
     game->log.head.cursor = 0;
     game->log.head.repeat = 0;
-    game->log.head.length = 0;
+    game->log.head.write_index = 0;
     g_dungeon_status.activity_counts.parts.pending_action_count--;
-    node = beldo_actor_nodes;
+    node = beldo_actor_node;
     game->log.head.flags = (game->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
     game->log.data = beldo_directional_log_scripts[FACING_DIRECTION(actor_direction_dispatch_key)];
     sprite = node->sprite;
@@ -41,22 +42,22 @@ void begin_multi_form_directional_script(s32 unused_0, s32 unused_1, s32 unused_
     actor = NODE_BODY(node);
     heading = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
         reference_tile_object.tile_x, reference_tile_object.tile_y, &rounding_flag);
-    actor->facing = heading;
+    actor->creature.facing = heading;
     beldo_script_timer = 0;
     encounter_script_cursor = beldo_directional_action_scripts[FACING_DIRECTION(heading)];
 
     for (slot = 0; slot < 2; slot++) {
-        ActorRecord *familiar = dungeon_actor_ring_anchor->tail.player.familiars[slot];
+        ActorRecord *familiar = dungeon_player_actor->tail.player.familiars[slot];
 
         if (familiar != 0) {
             ObjectNodeHeader *familiar_node;
 
             func_80164BA4(familiar);
-            unlink_entity_node(dungeon_actor_ring_anchor->tail.player.familiars[slot]);
-            familiar_node = NODE_HEADER(dungeon_actor_ring_anchor->tail.player.familiars[slot]);
+            unlink_entity_node(dungeon_player_actor->tail.player.familiars[slot]);
+            familiar_node = NODE_HEADER(dungeon_player_actor->tail.player.familiars[slot]);
             *(u32 *)&familiar_node->update_callback |= NODE_CALLBACK_RUNS;
         }
     }
-    upload_encounter_texture();
+    upload_encounter_palette();
 }
 

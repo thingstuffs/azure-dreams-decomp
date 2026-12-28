@@ -4,6 +4,6 @@
 
 
 /* Pass the load screen and request to its initializer. */
-void card_dev_load_forward_object_value(CardDevLoadSlotScreen *screen, struct ObjectNodeHeader *request) {
-    card_dev_load_set_object_value(screen, request);
+void card_dev_forward_save_screen_request(CardDevLoadSlotScreen *screen, struct ObjectNodeHeader *request) {
+    card_dev_store_save_screen_request(screen, request);
 }

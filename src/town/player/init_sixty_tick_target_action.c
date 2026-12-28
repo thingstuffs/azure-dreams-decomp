@@ -12,12 +12,12 @@
 
 /*
  * Selects sixty_tick_target_action_direction_frames, clears town_action_reset_byte and the
- * velocity, and installs tick_countdown_and_initialize_target with count 60.
+ * velocity, and installs resume_player_dispatch_on_timeout with count 60.
  */
-void init_sixty_tick_target_action(TownPlayerRecord *player, ObjectPosition *motion_context, struct SpriteFrameState *sprite) {
+void start_sixty_tick_player_wait(TownPlayerRecord *player, ObjectPosition *motion_context, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(sixty_tick_target_action_direction_frames, player, sprite);
     town_action_reset_byte[0] = 0;
-    player->sub_callback = &tick_countdown_and_initialize_target;
+    player->sub_callback = &resume_player_dispatch_on_timeout;
     player->timer = 0x3C;
     clear_object_velocity((motion_context));
 }

@@ -20,13 +20,13 @@ s16 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, Sprite
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local, as in its Beldo twin */
     ActorRecord *target;
 
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
 
-    target = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->facing);
+    target = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing);
 
     if (check_entity_interaction_compatibility(actor, target) == 0) {
         return 0;
@@ -36,7 +36,7 @@ s16 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, Sprite
         return -1;
     }
 
-    if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
+    if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING) && (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
         return -1;
     }
 
@@ -54,11 +54,11 @@ s16 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, Sprite
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_phase = 0;
         body->action_callback.handler = 0;
-        actor->accuracy = ACCURACY_NORMAL;
-        actor->attack_bonus = 6;
-        actor->pending_turn_updates--;
+        actor->creature.accuracy = ACCURACY_NORMAL;
+        actor->creature.attack_bonus = 6;
+        actor->creature.pending_turn_updates--;
 
-        prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
+        prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
         return 1;
     }
 

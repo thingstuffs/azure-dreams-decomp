@@ -361,16 +361,15 @@
     },
     {
       "row": "dungeon/func_80DC9264",
-      "tu": "src/dungeon/actor/set_default_action_after_floor_trap.c",
-      "home": "dungeon/func_800CF1BC",
+      "tu": "src/dungeon/monster/univern/create_anchored_directional_object.c",
+      "home": "dungeon/func_80C18C24",
       "foff": "0xDE9264",
       "vma": "0x80168A64",
       "size": 56,
       "bindings": {
-        "0x800D36D0": "0x800D36D0",
-        "0x801741D8": "0x801741D8"
+        "0x801713A8": "0x80165E20"
       },
-      "evidence": "; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding"
+      "evidence": "placement: its instructions are those of dungeon/func_80C18C24 on the disc, and the addresses reached at each instruction give the bindings"
     },
     {
       "row": "dungeon/func_80DC929C",

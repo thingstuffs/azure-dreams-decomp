@@ -1,15 +1,21 @@
 #ifndef ENGINE_GRAPHICS_LIT_MESH_H
 #define ENGINE_GRAPHICS_LIT_MESH_H
 #include "common.h"
+#include "engine/graphics/sprite_packet.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "shared/sprite_frame_state.h"
 /* UNION: render_map_cell_mesh and render_shaded_map_tiles copy this word of a face whole into their scratch records and
- * read its parts there; draw_lit_mesh reads the coordinate, the kind and the flags alone from the face. The tower's
- * renderer tests kind and flags together once. */
+ * read its parts there; draw_lit_mesh reads the coordinate, the counts and the flags alone from the face. The last face
+ * is found by counts and flags together.
+ * group_counts: low four bits, the faces left in the group of one normal, this one included; high four bits, the faces to
+ * pass over behind the group: the floor queries always do, the map renderers when they drew its last face.
+ * flags: bit 0, not tested by the surface queries, and the map renderers draw such a face semi-transparent; bit 1, in
+ * render_map_cell_mesh the face is drawn also towards a neighbor that shares cell flag 0x80, and never see-through;
+ * bit 6, no ceiling faces stand before the list; bit 7, last face. */
 typedef union LitFaceControl {
     s32 word;
-    struct { u16 uv3; u16 kind_flags; } halves;
-    struct { u16 uv3; u8 kind; s8 flags; } parts;
+    struct { u16 uv3; u16 counts_flags; } halves;
+    struct { u16 uv3; u8 group_counts; s8 flags; } parts;
 } LitFaceControl;
 
 /* The face stream advances by 0x18, and each emitted quad by 0x28.
@@ -31,11 +37,9 @@ typedef struct LitMeshQuadPacket {
     s32 tag;
     SpriteColor color;
     s32 xy0;
-    /* UNION: draw_lit_mesh copies the face UV/CLUT word then adds the texture to its upper half. */
-    union { s32 word; struct { u16 uv; u16 clut; } halves; } uv_clut;
+    PacketTexel uv_clut; /* draw_lit_mesh copies the face's word, then adds the texture to the clut half */
     s32 xy1;
-    /* UNION: draw_lit_mesh copies the face UV/page word then replaces its page blend bits. */
-    union { s32 word; struct { u16 uv; u16 page; } halves; } uv_page;
+    PacketTexel uv_page; /* the face's word, then the blend bits of the page half are replaced */
     s32 xy2;
     u16 uv2;
     u8 pad_1E[2];
@@ -51,7 +55,7 @@ typedef struct LitMeshDrawScratch {
     VECTOR scale;
     VECTOR translation;
     MATRIX transform;
-    PackedQuadVertex vertices[4];
+    RotatedCorner vertices[4];
     s32 depth_cue;
     s32 gte_flag;
     u8 pad98[0x28];

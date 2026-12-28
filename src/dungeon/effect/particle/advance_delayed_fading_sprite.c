@@ -102,16 +102,16 @@ void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion)
         context = self->effect.context;
         if ((*context & ACTION_SPELL_RELEASED) == 0)
             return;
-        if ((owner->target = scan_actor_along_heading( owner, owner_record->tile_x, owner_record->tile_y,
-            owner->facing, get_spell_range(SPELL_NEABRID))) == 0) {
-            owner->target_tile_x = owner_record->tile_x;
-            owner->target_tile_y = owner_record->tile_y;
+        if ((owner->creature.target = scan_actor_along_heading( owner, owner_record->tile_x, owner_record->tile_y,
+            owner->creature.facing, get_spell_range(SPELL_NEABRID))) == 0) {
+            owner->creature.target_tile_x = owner_record->tile_x;
+            owner->creature.target_tile_y = owner_record->tile_y;
         } else {
-            child_data = NODE_HEADER(owner->target)->sprite;
-            owner->target_tile_x = child_data->tile_x;
-            owner->target_tile_y = child_data->tile_y;
+            child_data = NODE_HEADER(owner->creature.target)->sprite;
+            owner->creature.target_tile_x = child_data->tile_x;
+            owner->creature.target_tile_y = child_data->tile_y;
         }
-        if (resolve_record_orientation_or_fallback(owner_object->sprite->source,
+        if (get_sprite_attachment_offset(owner_object->sprite->source,
                           owner_object->sprite, &origin_offset, 0) == 0) {
             origin_offset.vx = origin_offset.vy = origin_offset.vz = 0;
         }
@@ -119,9 +119,9 @@ void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion)
         motion->y.w.i = owner_object->position->y.w.i + origin_offset.vy;
         motion->z.w.i = owner_object->position->z.w.i + origin_offset.vz;
         self->ticks_left = 8;
-        motion->velocity_x.w.i = (owner->target_tile_x * TILE_SIZE) - ((u16)motion->x.w.i - TILE_SIZE / 2);
+        motion->velocity_x.w.i = (owner->creature.target_tile_x * TILE_SIZE) - ((u16)motion->x.w.i - TILE_SIZE / 2);
         motion->velocity_x.v /= self->ticks_left;
-        motion->velocity_y.w.i = (owner->target_tile_y * TILE_SIZE) - ((u16)motion->y.w.i - TILE_SIZE / 2);
+        motion->velocity_y.w.i = (owner->creature.target_tile_y * TILE_SIZE) - ((u16)motion->y.w.i - TILE_SIZE / 2);
         motion->velocity_y.v /= self->ticks_left;
         motion->velocity_z.w.i = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
             owner_object->position->z.w.i - 48) -
@@ -146,7 +146,7 @@ void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion)
         self->ticks_left--;
         if (self->ticks_left > 0)
             return;
-        if (owner->target == 0) {
+        if (owner->creature.target == 0) {
             self->ticks_left = 8;
             self->effect.phase = DELAYED_SPRITE_WAIT_PARTS;
             return;
@@ -210,9 +210,9 @@ void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion)
         self->ticks_left--;
         if (self->ticks_left > 0)
             return;
-        if (owner->target != 0) {
-            apply_attack_power_and_element_effects(owner->target, 10, self->effect.variant, ACTOR_ELEMENT_WATER,
-                          owner->facing, owner, 2);
+        if (owner->creature.target != 0) {
+            apply_attack_power_and_element_effects(owner->creature.target, 10, self->effect.variant, ACTOR_ELEMENT_WATER,
+                          owner->creature.facing, owner, 2);
         }
         self->ticks_left = 16;
         self->effect.phase++;
@@ -233,7 +233,10 @@ void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion)
     }
 }
 
-/* Waits for the effect delay, then moves and fades the sprite until it expires. */
+/* Waits for the effect delay, then moves and fades the sprite until it expires.
+ * BUG: blue fades twice as fast as red and green and has no lower limit. In the sparks of Neabrid's hit it wraps below
+ * zero, and they flash blue for five updates before they go out. The sparks of the trail begin with much more blue and
+ * stay clean. */
 void advance_delayed_fading_sprite(DelayParticle *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     TimedSpellBody *owner;
     u8 shade;

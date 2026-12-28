@@ -36,7 +36,7 @@ void update_motion_and_handle_terrain_contact(TownObjectRecord *object, struct M
     if (motion->z.w.i >= contact_height_ext) {
         stop_at_max_z(collision, motion, contact_height_ext);
         object->state_handlers[MOVABLE_LANDED](object, collision, motion, callback_arg);
-    } else if (collision->pending_flags[1] != 0) {
+    } else if (collision->contact_counts[1] != 0) {
         motion->velocity_z.v = 0;
         object->state_handlers[MOVABLE_LANDED](object, collision, motion, callback_arg);
     }
@@ -44,7 +44,7 @@ void update_motion_and_handle_terrain_contact(TownObjectRecord *object, struct M
         update_actor_surface_motion == object->state_callback) {
         s32 tile_type;
 
-        tile_type = check_masked_value_in_current_range(read_map_cell_at_world_position(
+        tile_type = get_cell_height_limit_group(read_map_cell_at_world_position(
             motion->x.w.i, motion->y.w.i));
         if (tile_type != 0) {
             s16 *thresholds = terrain_height_limits;

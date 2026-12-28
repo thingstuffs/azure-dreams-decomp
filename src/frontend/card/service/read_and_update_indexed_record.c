@@ -7,7 +7,7 @@
 #include "frontend/card.h"
 
 /* Reads a selected card file and, after a successful data check, writes its cached slot header. */
-s32 read_and_update_indexed_record(s32 index, CardDevSaveWork *save) {
+s32 card_dev_read_save_and_rewrite_header(s32 index, CardDevSaveWork *save) {
     u8 buffer[32];
     s32 result;
 

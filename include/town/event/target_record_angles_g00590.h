@@ -16,7 +16,7 @@ extern MeshQuadRecord town_event_full_scale_mesh;
 
 
 extern Fixed1616 town_motion_offset_position[3];
-extern Fixed1616 town_event_motion_pair; /* rotation of the orbit; the integer half is the angle */
+extern Fixed1616 town_motion_orbit_angle; /* rotation of the orbit; the integer half is the angle */
 
 #include "town/menu/line_effects.h"
 

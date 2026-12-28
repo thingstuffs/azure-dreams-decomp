@@ -23,7 +23,7 @@ ObjectNodeHeader *create_directional_effect(ActorRecord *body, ObjectPosition *i
     if (effect != NULL) {
         effect->update_callback = &advance_eight_tick_animation;
         register_node(effect, project_sprite_chain);
-        angle = body->facing;
+        angle = body->creature.facing;
         direction_state = NODE_BODY(effect);
         biased_angle = angle;
         direction_state->direction_index = (angle % ANGLE_FULL_TURN) >> DIRECTION_SHIFT;

@@ -12,7 +12,6 @@ void initialize_display_entry(struct ActorRecord *, ItemMenuPart **, SpritePartC
 
 void func_800B640C(struct ActorRecord *, ItemMenuPart **, SpritePartCommand *);
 
-/* Functions defined in this file. */
 ItemMenuPart *link_monster_status_main_entries(ItemMenuPart **nodes);
 void join_monster_status_display_chains(ItemMenuPart *owner, ItemMenuPart **parts);
 void build_monster_status_display(ShopFirstCallbackObject *status);

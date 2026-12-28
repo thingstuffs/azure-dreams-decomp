@@ -4,7 +4,7 @@
 #include "dungeon/actor.h"
 
 /* Processes circular segments in both directions and saves the last successful result. */
-s32 process_circular_segments(ObjectPhaseBody *shape, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+s32 draw_background_cylinder(ObjectPhaseBody *shape, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s32 raw_x;
     s32 raw_y;
     s32 scaled_coord;
@@ -50,7 +50,7 @@ s32 process_circular_segments(ObjectPhaseBody *shape, ObjectPosition *unused_pos
         }
     }
 
-    angle = (u8)shape->offset;
+    angle = (u8)shape->angle_offset;
     rotation = (u16)gw->view.camera_rotation.parts.viewAngle;
     angle += 0xc00;
     angle -= (rotation + 0x80) & 0xf00;
@@ -174,10 +174,10 @@ ShadedTexturedQuad *project_depth_strips_and_quads(ObjectPhaseBody *origin, Spri
         scratch->vertices[1].vz += 0xE00;
         scratch->vertices[2].vz += 0xE00;
         scratch->vertices[3].vz += 0xE00;
-        if (func_80065610(&scratch->vertices[0], &scratch->vertices[1],
+        if (RotNclip4(&scratch->vertices[0], &scratch->vertices[1],
                 &scratch->vertices[2], &scratch->vertices[3],
-                &scratch->screen[0], &scratch->screen[1],
-                &scratch->screen[2], &scratch->screen[3],
+                &scratch->screen[0].word, &scratch->screen[1].word,
+                &scratch->screen[2].word, &scratch->screen[3].word,
                 &scratch->depth_step, &scratch->projection_C0,
                 &scratch->projection_94) > 0) {
             corner0_visible = 0;
@@ -288,20 +288,20 @@ ShadedTexturedQuad *project_depth_strips_and_quads(ObjectPhaseBody *origin, Spri
                     shade_uv += vertex_value;
                     coord_bits <<= 0x10;
                     shade_uv |= coord_bits;
-                    quad->uv0.w = shade_uv;
+                    quad->uv0.word = shade_uv;
                     coord_bits = scratch->texture_v;
                     shade_uv = scratch->right;
                     vertex_value = (s16)texture_entry->tpage;
                     coord_bits += shade_uv;
                     vertex_value <<= 0x10;
                     coord_bits |= vertex_value;
-                    quad->uv1.w = coord_bits;
-                    quad->uv2.h.uv = scratch->bottom + scratch->texture_u;
-                    quad->uv3.h.uv = scratch->bottom + scratch->right;
-                    quad->uv1.b.texel_u--;
-                    quad->uv3.b.texel_u--;
-                    quad->uv2.b.texel_v--;
-                    quad->uv3.b.texel_v--;
+                    quad->uv1.word = coord_bits;
+                    quad->uv2.halves.uv = scratch->bottom + scratch->texture_u;
+                    quad->uv3.halves.uv = scratch->bottom + scratch->right;
+                    quad->uv1.bytes.u--;
+                    quad->uv3.bytes.u--;
+                    quad->uv2.bytes.v--;
+                    quad->uv3.bytes.v--;
                     shade_uv = (u32)(texture_entry - scratch->parts) / 12;
                     texture_entry += 1;
                     AddPrim(scratch->order_tags + shade_uv,

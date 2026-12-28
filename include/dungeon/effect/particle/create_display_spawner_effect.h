@@ -12,7 +12,7 @@ struct DisplaySpawnerEffectBody;
 struct SpellEffectHeader;
 struct SpriteFrameState;
 void spawn_green_player_afterimage(struct DisplaySpawnerEffectBody *);
-void create_display_spawner_effect(struct SpellEffectHeader *, ObjectPosition *, SpriteFrameState *);
+void create_green_afterimage_spawner(struct SpellEffectHeader *, ObjectPosition *, SpriteFrameState *);
 
 /* The palette transition stores the sprite resource and lifetime on each child. */
 typedef struct TransitionParticlePayload {

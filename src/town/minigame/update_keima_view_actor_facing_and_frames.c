@@ -16,11 +16,12 @@
 
 
 
-/* Updates entity state and selects direction-dependent table entries. */
+/* Keeps the race actor at the player's position, sets its facing from the player's, and picks standing or motion
+ * frames by the player's speed. */
 void update_keima_view_actor_facing_and_frames(KeimaPathActor *actor, ObjectPosition *position, SpriteFrameState *sprite)
 {
     KeimaPathActor *caller_obj = actor;
-    TownPlayerRecord *state_base = &scene_object_payload_alias;
+    TownPlayerRecord *state_base = &town_player_record;
     struct SpriteBundle **initial_magnitude;
     s32 magnitude;
     u8 *direction_table;
@@ -36,7 +37,7 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *actor, ObjectPosi
         return;
 
     case 1:
-        initial_magnitude = loaded_town_resource_attributes[0];
+        initial_magnitude = loaded_town_sprite_bundle_slots[0];
         sprite->frameTable = town_minigame_directional_frames;
         sprite->animation_resource = initial_magnitude;
         select_sprite_entry(sprite,
@@ -72,7 +73,7 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *actor, ObjectPosi
     }
 
     if (actor->state != 0) {
-        update_directional_record(caller_obj, actor, sprite);
+        update_racer_sprite_direction(caller_obj, actor, sprite);
     }
 
 }

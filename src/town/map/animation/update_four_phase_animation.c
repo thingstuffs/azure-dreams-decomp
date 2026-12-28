@@ -4,7 +4,8 @@
 #include "shared/object_node.h"
 #include "town/menu.h"
 
-/* Updates a four-phase animation and clears its activity flag on completion. */
+/* Animates the white points effect in four repeating phases of 64 updates; if the bounds check fails, deactivates its
+ * spawn entry and marks it for removal. */
 void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *position) {
     TownSpawnEntry *spawn_entry;
     s32 phase;
@@ -12,7 +13,7 @@ void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *posit
     s32 quarter_ticks;
     s8 radius_bias;
 
-    if (classify_object_against_bounds(object, position) != 0) {
+    if (classify_object_by_spawn_flags_and_window(object, position) != 0) {
         spawn_entry = object->spawn_entry;
         if (spawn_entry != 0) {
             spawn_entry->active = 0;

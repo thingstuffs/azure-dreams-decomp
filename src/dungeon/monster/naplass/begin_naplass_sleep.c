@@ -19,17 +19,17 @@
 
 /* Naplass goes to sleep on purpose, for 4 turns, once no activity is pending. */
 void begin_naplass_sleep(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (has_pending_dungeon_activity(actor) == 0)) {
         body->action_id = ACTOR_STATE_ASLEEP;
         body->action_callback.handler = 0;
         body->action_phase = 0;
-        SELECT_VIEW_FRAMES(sprite, naplass_frame_set_4, actor->facing);
-        actor->flags1C |= ACTOR_ASLEEP;
+        SELECT_VIEW_FRAMES(sprite, naplass_sleep_start_direction_frames, actor->creature.facing);
+        actor->creature.state_flags |= ACTOR_ASLEEP;
         set_or_clear_actor_status_slot(actor, STATUS_SLEEP, 4);
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         advance_status_timers(actor);
-        actor->pending_turn_updates--;
+        actor->creature.pending_turn_updates--;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
 }

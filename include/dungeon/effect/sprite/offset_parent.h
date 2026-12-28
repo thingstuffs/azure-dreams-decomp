@@ -1,5 +1,7 @@
 #ifndef DUNGEON_OVL_1906F98_H
 #define DUNGEON_OVL_1906F98_H
+struct ObjectPosition;
+struct SpriteFrameState;
 #include "dungeon/effect/sprite/fading_entries.h"
 #include "engine/node.h"
 #include "common.h"
@@ -27,5 +29,5 @@ s32 directional_particle_node_callback(void *body, struct ObjectPosition *positi
 void directional_particle_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 struct DirectionalEffectWork;
 s32 project_linked_vertical_point_quads(struct DirectionalEffectWork *sprite_data,
-                                        struct ObjectPosition *position);
+                                        struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 #endif

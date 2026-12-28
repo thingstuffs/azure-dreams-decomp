@@ -34,7 +34,7 @@ struct MessageWindow {
     u8 column_count;
     u8 row_count;
     u8 choice_count; /* number of choices the window overlay's menu handlers cycle through */
-    u8 choice_selection; /* the choice a menu handler confirmed */
+    u8 choice_selection; /* the choice a menu handler confirmed, choice_count when a timed menu ran out */
     s8 text_speed;
     u8 pad29;
     u8 spacing;
@@ -44,13 +44,13 @@ struct MessageWindow {
     s16 wait_flag; /* the event flag opcode 0x13 waits for */
     s8 service_index;
     s8 service_entry;
-    u32 service_value;
+    u32 last_service_result;
     u8 pad38[4];
     ScriptReturnStack returns;
     ScriptController *controller;
-    s8 advance_requested; /* set by the window overlay's menu handlers when the menu has finished */
+    s8 advance_requested; /* set by the window overlay's menu handlers when the button prompt or the menu has closed */
     s8 active;
-    u8 field86;
+    u8 previous_active;
     s8 skip_disabled;
     u8 loop_counter; /* opcode 0x54 sets it, opcode 0x55 counts it down */
     s8 motion_timer;
@@ -58,8 +58,8 @@ struct MessageWindow {
 
 struct ScriptController {
     u8 reset_requested;
-    u8 camera_target_slot;
-    u8 mode;
+    u8 speaker_id;
+    u8 window_mode;
     s8 text_speed;
     s8 previous_text_speed;
     u8 pad05[3];

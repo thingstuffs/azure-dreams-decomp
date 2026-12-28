@@ -5,7 +5,7 @@
 #include "shared/object_node.h"
 
 /* Copies two bytes from indefinite_article_n_suffix_text to the output for a full-width Latin vowel. */
-u8 *copy_fullwidth_vowel_bytes(u8 *dst, const u8 *character) {
+u8 *append_article_n_before_fullwidth_vowel(u8 *dst, const u8 *character) {
     u8 second_byte;
     u8 *src = indefinite_article_n_suffix_text;
 

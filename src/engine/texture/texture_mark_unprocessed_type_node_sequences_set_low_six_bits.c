@@ -5,16 +5,16 @@
 #include "shared/sprite_part_command.h"
 
 /*
- * Walks type-two entry sequences, marks unprocessed roots with flag 8, and replaces each node
- * value low six bits with 14 through the node carrying terminator flag 0x80.
+ * In each type-2 part list not yet marked changed, marks it and sets the low six bits of every part's texture page to
+ * 14.
  */
-void stamp_sprite_part_chain_values(SpritePartList *entries) {
+void set_sprite_parts_texture_page(SpritePartList *entries) {
     SpritePartCommand *node;
     AnimationFrameEntry *entry;
     volatile u16 *value_ptr;
     u32 masked_value;
 
-    for (entry = (AnimationFrameEntry *)(entries->list.groups + entries->index); entry < entries->listEnd.entry; entry++) {
+    for (entry = (AnimationFrameEntry *)(entries->list.groups + entries->group_count); entry < entries->listEnd.entry; entry++) {
         if (entry->kind == 2) {
             node = entry->source.commands;
             masked_value = node->flags;

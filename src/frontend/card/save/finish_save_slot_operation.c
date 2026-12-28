@@ -7,25 +7,25 @@
 #include "frontend/card/server_aliases.h"
 
 /*
- * Returns to menu input when the card operation is already complete or succeeds, processing five
- * entries on success. On failure, opens message 0x13 and installs the follow-up handler.
+ * Acts on the delete prompt: a nonzero answer returns to the menu; 0 deletes the slot's save and updates the windows,
+ * or shows the failure.
  */
-void finish_save_slot_operation(CardSaveOperationBody *menu)
+void card_dev_handle_delete_answer(CardSaveOperationBody *menu)
 {
     s32 entry_count;
 
     if (menu->dialog_answer != 0) {
-        NODE_HEADER(menu)->update_callback = handle_object_menu_input;
+        NODE_HEADER(menu)->update_callback = card_dev_handle_load_and_manage_input;
         return;
     }
 
     if (card_dev_run_slot_operation(menu->entry_index) != 0) {
-        NODE_HEADER(menu)->update_callback = handle_object_menu_input;
+        NODE_HEADER(menu)->update_callback = card_dev_handle_load_and_manage_input;
         for (entry_count = 0; entry_count < 5; entry_count++) {
             card_dev_refresh_slot_window_display(menu->windows[entry_count]);
         }
     } else {
-        menu->completion_callback = handle_object_menu_input;
+        menu->completion_callback = card_dev_handle_load_and_manage_input;
         card_dev_show_delete_failure_notice(NODE_HEADER(menu));
         NODE_HEADER(menu)->update_callback = func_80405A64;
     }

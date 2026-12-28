@@ -19,12 +19,12 @@ extern s32 birth_active_position_default_script;
 #include "town/scene/event_buffer_data.h"
 /* Placed copy of clear_script_flag_bit. */
 void func_800175E0(s32 bit_index);
-s32 dispatch_town_callback_or_fallback(void);
+s32 town_scene_return_zero(void);
 void run_entry_callback_or_default(s32 value0, s32 value1);
 void install_entry_tables_and_next_step(s32 unused_a, s32 unused_b);
 void set_script_flag_sbs07_pad22(void);
 s32 process_first_choice(struct SceneObjectSet *set, s32 entry_index);
-void install_floor_event_counter_context(void);
+void install_birth_floor_script_and_rain_step(void);
 void fade_sequence_audio_fast(void);
 void begin_town_rain_step(void);
 s32 clear_sbs34_pad15_and_process_entry(struct SceneObjectSet *set, s32 entry_index);

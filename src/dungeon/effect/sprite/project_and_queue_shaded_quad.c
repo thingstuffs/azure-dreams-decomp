@@ -197,10 +197,10 @@ void create_randomized_radial_effect(ResolvedItemProjectile *projectile, ObjectP
         sprite = effect->sprite;
         sprite->tpage_abr = BLEND_ADD;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        elevation = rand() & 0xFFF;
+        elevation = rand() & ANGLE_MASK;
         planar_radius = (projectile->burst_scale * rcos(elevation)) >> 12;
         state->vertices[0][2] = (projectile->burst_scale * rsin(elevation)) >> 12;
-        azimuth = rand() & 0xFFF;
+        azimuth = rand() & ANGLE_MASK;
         state->vertices[0][0] = (planar_radius * rcos(azimuth)) >> 12;
         state->vertices[0][1] = (planar_radius * rsin(azimuth)) >> 12;
 
@@ -228,7 +228,7 @@ void create_randomized_radial_effect(ResolvedItemProjectile *projectile, ObjectP
 
 /* Rotates, grows, and shrinks a sprite, updates its visibility flag, and removes it when the countdown
    ends. */
-void update_effect_values_and_expire(PositionedRenderEffectBody *effect, s32 unused, SpriteFrameState *sprite) {
+void spin_scale_and_flicker_sprite(PositionedRenderEffectBody *effect, s32 unused, SpriteFrameState *sprite) {
     s32 ticks_left;
     s16 check_result;
     u16 flags;
@@ -276,7 +276,7 @@ void create_positioned_render_effect(ResolvedItemProjectile *projectile, ObjectP
         effect_state->ticks_left = 0x3C;
         effect_state->tick_total = 0x3C;
         effect_state->target = projectile->target;
-        effect->update_callback = &update_effect_values_and_expire;
+        effect->update_callback = &spin_scale_and_flicker_sprite;
         register_node(effect, project_sprite_chain);
         render_state = effect->sprite;
         render_state->tpage_abr = BLEND_SUBTRACT;
@@ -296,7 +296,7 @@ void create_positioned_render_effect(ResolvedItemProjectile *projectile, ObjectP
 
 /* Grows a sprite toward twice normal scale, advances animation every fourth update, and fades it to
    removal. */
-void grow_sprite_to_double_scale_and_fade(FadingSpriteEffectBody *effect_body, s32 unused, SpriteFrameState *sprite) {
+void grow_and_fade_trail_sprite(FadingSpriteEffectBody *effect_body, s32 unused, SpriteFrameState *sprite) {
     u16 ticks_left;
     u16 updated_value;
     s32 fade_level;
@@ -330,8 +330,8 @@ void grow_sprite_to_double_scale_and_fade(FadingSpriteEffectBody *effect_body, s
     }
 }
 
-/* Creates a gray animated sprite at a random offset within 16 units of the origin and gives it a
-   14-update lifetime. */
+/* Creates a gray animated sprite at the origin plus a random -16 to 15 units on each axis, with a 14-update
+ * lifetime. */
 void create_random_offset_effect(ResolvedItemProjectile *projectile, ObjectPosition *origin, SpriteFrameState *unused_sprite)
 {
     SpriteFrameState *render_control;
@@ -346,7 +346,7 @@ void create_random_offset_effect(ResolvedItemProjectile *projectile, ObjectPosit
         effect_data = NODE_BODY(effect);
         effect_data->ticks_left = 0xE;
         effect_data->tick_total = 0xE;
-        effect->update_callback = grow_sprite_to_double_scale_and_fade;
+        effect->update_callback = grow_and_fade_trail_sprite;
         register_node(effect, project_sprite_chain);
 
         render_control = effect->sprite;
@@ -372,8 +372,9 @@ void create_random_offset_effect(ResolvedItemProjectile *projectile, ObjectPosit
 }
 
 
-/* Cycles sprite colors, moves toward a target or along a path, then spawns impact and radial bursts. */
-void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+/* Runs an item's color-cycling projectile: it flies to the target and bursts there, or without a target flies until
+ * its range ends. Terrain stops it too. */
+void update_item_projectile_and_bursts(ResolvedItemProjectile *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 delta_x;
     s16 reduced_scale;
     u8 *height_table;
@@ -439,7 +440,7 @@ void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPositi
         }
     }
     if (effect->phase == ITEM_PROJECTILE_FLY) {
-        if (check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
+        if (is_over_floor_gap_without_target(motion->x.w.i, motion->y.w.i,
             motion->z.w.i, effect->target) == 0) {
             if (effect->has_target != 0) {
                 target_position = NODE_HEADER(effect->target)->position;
@@ -462,7 +463,7 @@ void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPositi
                 height_table = entity_height_offsets;
                 travel_frames = effect->phase_timer;
                 target_z = target_position->z.v
-                - ((*(effect->target->species + height_table) >> 1)
+                - ((*(effect->target->creature.species + height_table) >> 1)
                     << 0x10);
                 near_target = travel_frames < 0xE;
                 target_x_or_z_step = target_position->x.v;

@@ -56,7 +56,7 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
         sprite->color.word = COLOR_NEUTRAL;
         spell->part = pulsing_orb_sprite_part;
         sprite->source = &spell->part;
-        spell->direction = FACING_DIRECTION(caster->facing);
+        spell->direction = FACING_DIRECTION(caster->creature.facing);
         pulsing_orb_ellipse_parameters.center_color.c.r = COLOR_NEUTRAL_LEVEL;
         pulsing_orb_ellipse_parameters.center_color.c.g = COLOR_NEUTRAL_LEVEL;
         pulsing_orb_ellipse_parameters.center_color.c.b = COLOR_NEUTRAL_LEVEL;
@@ -66,7 +66,7 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
         rect.words[0] = RECT_WORD(0x340, 0x140);
         rect.words[1] = RECT_WORD(0x40, 0x40);
         draw_textured_ellipse(&pulsing_orb_ellipse_parameters, &rect, 1, 0);
-        rectangle_effect_updated = 1;
+        pulsing_orb_part_updated = 1;
         spell->effect.phase++;
     /* fallthrough */
     case PULSING_SPELL_AIM:
@@ -95,19 +95,19 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             spell->flags |= 4;
         }
-        if (caster->target) {
+        if (caster->creature.target) {
             SpriteFrameState *caster_sprite;
 
-            target_position = NODE_HEADER(caster->target)->position;
-            spell->target_height = target_position->z.w.i - (entity_height_offsets[caster->target->species] + 64);
+            target_position = NODE_HEADER(caster->creature.target)->position;
+            spell->target_height = target_position->z.w.i - (entity_height_offsets[caster->creature.target->creature.species] + 64);
             caster_sprite = NODE_HEADER(caster)->sprite;
             spell->next_tile_x = caster_sprite->tile_x + dir_step_x[spell->direction];
             spell->next_tile_y = caster_sprite->tile_y + dir_step_y[spell->direction];
-            spell->flight_ticks = abs(caster->target_tile_x != caster_sprite->tile_x
-                                          ? caster->target_tile_x - caster_sprite->tile_x
-                                          : caster->target_tile_y - caster_sprite->tile_y) * 2 - 1;
+            spell->flight_ticks = abs(caster->creature.target_tile_x != caster_sprite->tile_x
+                                          ? caster->creature.target_tile_x - caster_sprite->tile_x
+                                          : caster->creature.target_tile_y - caster_sprite->tile_y) * 2 - 1;
         } else {
-            spell->target_height = caster->ground_height - 80;
+            spell->target_height = caster->creature.ground_height - 80;
             spell->flight_ticks = 32;
         }
         position->velocity_x.v = steps[spell->direction][0] << 16;
@@ -126,7 +126,7 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
         for (i = 0; i < 4; i++) {
             spawn_linked_effect_particle(NODE_HEADER(spell), spell->direction, 0xE02020, (rand() & 0xFF) | 0x80, 0, 0, 0);
         }
-        if (check_adjacent_tile_height_clearance(position->x.w.i, position->y.w.i, position->z.w.i, caster->target)) {
+        if (is_over_floor_gap_without_target(position->x.w.i, position->y.w.i, position->z.w.i, caster->creature.target)) {
             spell->effect.phase = PULSING_SPELL_END;
             spell->timer = 0;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
@@ -151,10 +151,10 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
             }
         } while (0);
         if (--spell->flight_ticks <= 0) {
-            if (caster->target) {
+            if (caster->creature.target) {
                 spell->effect.phase = PULSING_SPELL_IMPACT_DELAY;
                 spell->timer = 0;
-                target_position = NODE_HEADER(caster->target)->position;
+                target_position = NODE_HEADER(caster->creature.target)->position;
                 position->x.w.i = target_position->x.w.i;
                 position->y.w.i = target_position->y.w.i;
                 position->z.w.i = spell->target_height;
@@ -195,9 +195,9 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
             if (ramp_node) {
                 child->ticks = 120;
                 for (i = 0; i < 60; i++) {
-                    child->values[i] = 0;
+                    child->row_amplitudes[i] = 0;
                 }
-                child->value_8e = 200;
+                child->row_phase_step = 200;
                 ramp_node->update_callback = update_timed_value_ramp_effect;
                 register_node(ramp_node, project_sprite_chain);
                 child_sprite = ramp_node->sprite;
@@ -207,8 +207,8 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
                 child_sprite->flags |= SPRITE_HIDDEN;
                 child_position = ramp_node->position;
                 child->interval = 0;
-                child->count = 0;
-                target_position = NODE_HEADER(caster->target)->position;
+                child->row_count = 0;
+                target_position = NODE_HEADER(caster->creature.target)->position;
                 child_position->x.v = target_position->x.v;
                 child_position->y.v = target_position->y.v;
                 child_position->z.v = target_position->z.v;
@@ -224,7 +224,7 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
             child = NODE_BODY(node);
             if (node) {
                 child->caster = caster;
-                child->target = caster->target;
+                child->target = caster->creature.target;
                 child->spell = spell;
                 child->ramp = NODE_BODY(ramp_node);
                 node->update_callback = update_timed_rectangle_effect;
@@ -236,11 +236,11 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
                 child_sprite->flags |= SPRITE_HIDDEN;
                 child_position = node->position;
                 child->interval = 0;
-                child->count = 0;
-                target_position = NODE_HEADER(caster->target)->position;
+                child->row_count = 0;
+                target_position = NODE_HEADER(caster->creature.target)->position;
                 child_position->x.v = target_position->x.v;
                 child_position->y.v = target_position->y.v;
-                child_position->z.v = target_position->z.v - (entity_height_offsets[caster->target->species] >> 1);
+                child_position->z.v = target_position->z.v - (entity_height_offsets[caster->creature.target->creature.species] >> 1);
                 child_sprite = node->sprite;
                 child_sprite->scale_x = child_sprite->scale_y = ONE * 5 / 4;
                 child_sprite->color.c.r = child_sprite->color.c.g = child_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
@@ -296,11 +296,11 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
                 child_sprite = node->sprite;
                 child_sprite->tpage_abr = BLEND_ADD;
                 child_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                target_position = NODE_HEADER(caster->target)->position;
+                target_position = NODE_HEADER(caster->creature.target)->position;
                 child_position = node->position;
                 child_position->x.v = target_position->x.v + ((((rand() & 31) + 16) * random_sign()) << 16);
                 child_position->y.v = target_position->y.v + ((((rand() & 31) + 16) * random_sign()) << 16);
-                child_position->z.v = target_position->z.v - (entity_height_offsets[caster->target->species] << 15) -
+                child_position->z.v = target_position->z.v - (entity_height_offsets[caster->creature.target->creature.species] << 15) -
                                       ((rand() & 31) << 16);
                 child_sprite = node->sprite;
                 child_sprite->scale_x = child_sprite->scale_y = ONE / 2;
@@ -309,14 +309,14 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
                 child_sprite->source = child->parts;
             }
         }
-        if (spell->timer == 80 && !try_trigger_target_record_effect(caster->target, ACTOR_ELEMENT_FIRE, caster)) {
+        if (spell->timer == 80 && !try_reflect_spell_with_mirror(caster->creature.target, ACTOR_ELEMENT_FIRE, caster)) {
             int amount = (spell->effect.variant >> 2) + 2 + (generate_random_value() & 3);
             int chance = 16;
 
             if (current_spell_effect_variant == 0xFF) {
                 chance = 0xFF;
             }
-            try_apply_sleep_effect(caster->target, chance, amount);
+            try_apply_sleep_effect(caster->creature.target, chance, amount);
         }
         if (spell->timer >= 120) {
             spell->timer = 0;
@@ -338,11 +338,11 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
     case PULSING_SPELL_END:
         if (++spell->timer > 30) {
             spell->timer--;
-            if (!rectangle_effect_updated) {
+            if (!pulsing_orb_part_updated) {
                 g_dungeon_status.active_actor = 0;
                 NODE_MARK_REMOVE(spell);
             } else {
-                rectangle_effect_updated = 0;
+                pulsing_orb_part_updated = 0;
             }
         }
         break;

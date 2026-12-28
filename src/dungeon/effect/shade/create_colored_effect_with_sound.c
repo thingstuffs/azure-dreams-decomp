@@ -33,7 +33,7 @@ void create_colored_effect_with_sound(ObjectNodeHeader *anchor, s32 color, unsig
     if (effect != 0) {
         effect_data = NODE_BODY(effect);
         effect_data->anchor = anchor;
-        effect->update_callback = &emit_particles_until_expired;
+        effect->update_callback = &emit_particles_then_expire;
         effect_data->lifetime = 0x1E;
         render_flags = effect->sprite;
         render_flags->tpage_abr = BLEND_ADD;

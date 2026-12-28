@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-extern s32 scene_captured_value;
-extern s32 scene_captured_flags;
+extern s32 scene_captured_entry_index;
+extern s32 scene_captured_mode;
 
 #endif

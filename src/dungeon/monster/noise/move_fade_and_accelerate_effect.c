@@ -106,7 +106,7 @@ ActorRecord *spawn_noise(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         actor = NODE_BODY(obj);
         work = actor;
         obj->update_callback = update_entity_callbacks_and_floor_motion;
-        work->species = MONSTER_NOISE;
+        work->creature.species = MONSTER_NOISE;
         register_node(obj, project_sprite_chain);
 
         resource = noise_direction_frames;
@@ -115,29 +115,29 @@ ActorRecord *spawn_noise(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         part_a->z.w.i = spawn_height;
         part_storage = obj->sprite;
         part_b = part_storage;
-        kind = flags & 3;
+        kind = flags & MONSTER_SPAWN_SIDE_MASK;
         part_b->tile_y = saved_tile_y;
         part_b->frameTable = resource;
         part_b->tile_x = saved_tile_x;
 
-        if (kind == 1) {
-            left = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            right = work->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-            work->flags14 = left;
-            work->flags1C = right;
-        } else if (kind >= 2) {
-            left = work->flags14 | ACTOR_CLASS_ENABLED;
-            right = work->flags1C | ACTOR_PLAYER_SIDE;
-            work->flags14 = left;
-            work->flags1C = right;
+        if (kind == MONSTER_SPAWN_FAMILIAR) {
+            left = work->creature.property_flags | (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            right = work->creature.state_flags | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            work->creature.property_flags = left;
+            work->creature.state_flags = right;
+        } else if (kind >= MONSTER_SPAWN_HELPER) {
+            left = work->creature.property_flags | ACTOR_BASE_PLAYER_SIDE;
+            right = work->creature.state_flags | ACTOR_PLAYER_SIDE;
+            work->creature.property_flags = left;
+            work->creature.state_flags = right;
         } else {
-            if ((flags & ~3) == 0) {
-                if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
+            if ((flags & ~MONSTER_SPAWN_SIDE_MASK) == 0) {
+                if (!(work->creature.property_flags & ACTOR_RESIST_SLEEP)) {
                     left = generate_random_value();
                     if (left & 1) {
                         set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                                       NEW_MONSTER_SLEEP_TIME());
-                        part_b->frameTable = noise_frame_set;
+                        part_b->frameTable = noise_sleep_direction_frames;
                     }
                 }
             }

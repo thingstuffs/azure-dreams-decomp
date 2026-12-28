@@ -23,7 +23,7 @@ import re
 import sys
 
 NAMES = ('item_kind', 'item_id', 'person_id', 'building_id', 'lot')
-ITEM_TAKERS = ('get_item_buy_money', 'get_item_sell_money', 'append_town_item', 'check_selected_entry_8')
+ITEM_TAKERS = ('get_item_buy_money', 'get_item_sell_money', 'append_town_item', 'is_locked_flags_8_or_9_item')
 KNOWN = 'tools/lint/bare_ids_known.tsv'
 NUMBER = r'\(?(?:0[xX][0-9A-Fa-f]+|[0-9]+)[uUlL]*(?![\w.])'
 COMPARE = r'(?:==|!=|<=|>=|<|>)'

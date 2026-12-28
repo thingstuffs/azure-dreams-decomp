@@ -9,10 +9,10 @@ s32 take_status_slot_value(ActorRecord *actor, s8 type) {
     s32 slot_index;
 
     for (slot_index = 3; slot_index >= 0; slot_index--) {
-        if (actor->status[slot_index].type == type) {
-            s32 value = actor->status[slot_index].value;
-            actor->status[slot_index].type = 0;
-            actor->status[slot_index].value = 0;
+        if (actor->creature.status[slot_index].type == type) {
+            s32 value = actor->creature.status[slot_index].timer;
+            actor->creature.status[slot_index].type = 0;
+            actor->creature.status[slot_index].timer = 0;
             return value;
         }
     }

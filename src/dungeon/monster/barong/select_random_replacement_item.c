@@ -65,7 +65,7 @@ s32 select_random_replacement_item(DungeonItemEntry *selection, ActorRecord *act
                 if (item_index == 17) {
                     item_param = 1;
                 } else {
-                    item_param = (actor->mp + 15) / 16;
+                    item_param = (actor->creature.mp + 15) / 16;
                 }
                 selection->amount = item_param;
             }

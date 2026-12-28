@@ -31,7 +31,7 @@
 /* Advances item use, its visual effect, and the actor's recovery animation. */
 /* Starts a targeted spell, creates an attached sprite effect and briefly changes the actor's palette, then
  * restores idle. */
-void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+void update_saber_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     SelectedItemActionEffectBody *effect_state;
     SpriteFrameState *target_sprite;
@@ -52,40 +52,40 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
     case ACTOR_CHARGED_SPELL_CAST: {
         ActorAbility *ability;
 
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
                 special_or_effect = 1;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_3:
-                ability = &actor->abilities[2];
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
                 special_or_effect = 1;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_2:
-                ability = &actor->abilities[1];
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
                 special_or_effect = 1;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_1:
-                ability = &actor->abilities[0];
+                ability = &actor->creature.abilities[0];
                 break;
             default:
                 ability = 0;
                 break;
             }
         } else {
-            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_ABILITY_3:
-                ability = &actor->abilities[2];
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_ABILITY_2:
-                ability = &actor->abilities[1];
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_ABILITY_1:
-                ability = &actor->abilities[0];
+                ability = &actor->creature.abilities[0];
                 break;
             default:
                 ability = 0;
@@ -97,30 +97,30 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             if (special_or_effect != 0) {
                 item_target = primary_actor_record;
-                actor->target = item_target;
+                actor->creature.target = item_target;
                 target_sprite = NODE_HEADER(item_target)->sprite;
-                actor->target_tile_x = target_sprite->tile_x;
-                actor->target_tile_y = target_sprite->tile_y;
+                actor->creature.target_tile_x = target_sprite->tile_x;
+                actor->creature.target_tile_y = target_sprite->tile_y;
             } else {
                 u8 item_id = ability->id;
-                if (spell_definitions[item_id].kind == SPELL_AIM_TARGET) {
-                    item_target = actor->target;
+                if (spell_definitions[item_id].aim == SPELL_AIM_TARGET) {
+                    item_target = actor->creature.target;
                     if (item_target != 0) {
                         target_sprite = NODE_HEADER(item_target)->sprite;
-                        actor->target_tile_x = target_sprite->tile_x;
-                        actor->target_tile_y = target_sprite->tile_y;
+                        actor->creature.target_tile_x = target_sprite->tile_x;
+                        actor->creature.target_tile_y = target_sprite->tile_y;
                     }
                 } else {
                     s32 dx;
                     s32 dy;
 
-                    actor->target = scan_actor_along_heading(
+                    actor->creature.target = scan_actor_along_heading(
                         actor, sprite->tile_x, sprite->tile_y,
-                        actor->facing, SPELL_CAST_SCAN_TILES);
-                    dx = abs(actor->target_tile_x);
-                    dy = abs(actor->target_tile_y);
-                    actor->target_tile_x = dx;
-                    actor->target_tile_y = dy;
+                        actor->creature.facing, SPELL_CAST_SCAN_TILES);
+                    dx = abs(actor->creature.target_tile_x);
+                    dy = abs(actor->creature.target_tile_y);
+                    actor->creature.target_tile_x = dx;
+                    actor->creature.target_tile_y = dy;
                 }
             }
 
@@ -137,10 +137,10 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
         g_dungeon_status.active_actor = 0;
         primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
-        actor->pending_turn_updates--;
+        actor->creature.pending_turn_updates--;
         body->action_callback.handler = saber_behavior_entry;
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
     }
 
@@ -168,7 +168,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
                 effect_state->ticks_remaining = 9;
                 effect_handle->update_callback = update_timed_effect_depth_against_owner;
                 effect_state->reference_position = motion;
-                effect_state->facing = actor->facing;
+                effect_state->facing = actor->creature.facing;
                 item_sprite = effect_handle->sprite;
                 *item_sprite = *sprite;
                 item_sprite->scale_x = item_sprite->scale_y = ONE;
@@ -183,7 +183,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
 
                 actor_model = action_object->sprite;
                 item_position = effect_handle->position;
-                if (resolve_record_orientation_or_fallback(
+                if (get_sprite_attachment_offset(
                         actor_model->source, actor_model, &effect_offset, 1) != 0) {
                     item_position->x.w.i = motion->x.w.i;
                     item_position->y.w.i = motion->y.w.i;
@@ -250,7 +250,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
                 u8 *animations;
 
                 animations = saber_direction_frames;
-                SELECT_VIEW_FRAMES(sprite, animations, actor->facing);
+                SELECT_VIEW_FRAMES(sprite, animations, actor->creature.facing);
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
             }
             if (g_dungeon_status.active_actor != 0) {
@@ -259,9 +259,9 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             body->action_callback.handler = saber_behavior_entry;
             advance_status_timers(actor);
-            actor->target_tile_x = actor->target_tile_y = 0;
-            actor->pending_turn_updates--;
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+            actor->creature.pending_turn_updates--;
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         }
     }

@@ -9,9 +9,9 @@
 #include "town/shop.h"
 
 
-/* Prepares the shared entry buffer for the shop service and saves its result in scene_registered_entry_handle. */
-struct ObjectNodeHeader *prepare_and_register_entry_buffer(void) {
+/* Prepares the shared entry buffer for the shop service and saves its result in sell_shop_grid_handle. */
+struct ObjectNodeHeader *prepare_carried_items_and_open_shop(void) {
     clear_bytes(scene_shop_item_entries, 0x100);
-    copy_and_terminate_coordinate_entries(scene_shop_item_entries);
-    return scene_registered_entry_handle = town_scene_root->services->open_shop(0, 1, 2, scene_shop_item_entries);
+    copy_item_list_and_mark_unavailable(scene_shop_item_entries);
+    return sell_shop_grid_handle = town_scene_root->services->open_shop(0, 1, 2, scene_shop_item_entries);
 }

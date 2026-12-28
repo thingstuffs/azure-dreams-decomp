@@ -56,8 +56,6 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
     s32 corner_visible;
     s32 context_flags;
     u8 *prim_cursor;
-    s32 sum_u;
-    s32 sum_v;
     s32 visible;
     s32 visible_corners;
 
@@ -78,7 +76,7 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
     render_state = g_game_work.draw_buffer;
     prim_cursor = render_state->packetCursor;
     scratch->ordering_table = render_state->orderTag;
-    scratch->input.vz = 0x1000;
+    scratch->scale.vz = 0x1000;
     scratch->translation.vz = 0;
     scratch->vertices[3].vz = 0;
     scratch->vertices[2].vz = 0;
@@ -94,17 +92,17 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
         context_flags = context->flags;
         part = context->source;
         scratch->context_flags = context_flags;
-        scratch->input.vx = object->scale_x;
-        scratch->input.vy = object->scale_y;
-        scratch->input.vz = object->scale_z;
+        scratch->scale.vx = object->scale.vx;
+        scratch->scale.vy = object->scale.vy;
+        scratch->scale.vz = object->scale.vz;
 
         if (object->parent == 0) {
             scratch->translation.vx = transform->x.w.i;
             scratch->translation.vy = transform->y.w.i;
             scratch->translation.vz = transform->z.w.i;
             TransMatrix(matrix, translation);
-            RotMatrix(&object->rotation_x, matrix);
-            ScaleMatrix(matrix, &scratch->input);
+            RotMatrix(&object->rotation, matrix);
+            ScaleMatrix(matrix, &scratch->scale);
 
             object->matrix.words.rotation_row0_xy = scratch->matrix.words.rotation_row0_xy;
             object->matrix.words.rotation_row0_z_row1_x = scratch->matrix.words.rotation_row0_z_row1_x;
@@ -115,18 +113,18 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
             object->matrix.words.translation_y = scratch->matrix.words.translation_y;
             object->matrix.words.translation_z = scratch->matrix.words.translation_z;
 
-            scratch->translation.vx = object->offset_x;
-            scratch->translation.vy = object->offset_y;
-            scratch->translation.vz = object->offset_z;
+            scratch->translation.vx = object->offset.vx;
+            scratch->translation.vy = object->offset.vy;
+            scratch->translation.vz = object->offset.vz;
             TransMatrix(work_matrix, translation);
-            RotMatrix(object_render_rotation_angles, work_matrix);
+            RotMatrix(&object_render_rotation_angles, work_matrix);
             CompMatrix(matrix, work_matrix, matrix);
             SetRotMatrix(matrix);
             SetTransMatrix(matrix);
         } else {
-            TransMatrix(matrix, &object->translation_x);
-            RotMatrix(&object->rotation_x, matrix);
-            ScaleMatrix(matrix, &scratch->input);
+            TransMatrix(matrix, &object->translation);
+            RotMatrix(&object->rotation, matrix);
+            ScaleMatrix(matrix, &scratch->scale);
             /* The eight cached words are the packed rotation and translation of a MATRIX. */
             CompMatrix(&object->parent->matrix.transform, matrix, matrix);
 
@@ -139,11 +137,11 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
             object->matrix.words.translation_y = scratch->matrix.words.translation_y;
             object->matrix.words.translation_z = scratch->matrix.words.translation_z;
 
-            scratch->translation.vx = object->offset_x;
-            scratch->translation.vy = object->offset_y;
-            scratch->translation.vz = object->offset_z;
+            scratch->translation.vx = object->offset.vx;
+            scratch->translation.vy = object->offset.vy;
+            scratch->translation.vz = object->offset.vz;
             TransMatrix(work_matrix, &scratch->translation);
-            RotMatrix(object_render_rotation_angles, work_matrix);
+            RotMatrix(&object_render_rotation_angles, work_matrix);
             CompMatrix(matrix, work_matrix, matrix);
             SetRotMatrix(matrix);
             SetTransMatrix(matrix);
@@ -191,50 +189,44 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
 
             RotTransPers4(&scratch->vertices[0], &scratch->vertices[1],
                           &scratch->vertices[2], &scratch->vertices[3],
-                          (s32 *)&scratch->projected_vertices[0], (s32 *)&scratch->projected_vertices[1],
-                          (s32 *)&scratch->projected_vertices[2], (s32 *)&scratch->projected_vertices[3],
+                          &scratch->projected_vertices[0].corner.word, &scratch->projected_vertices[1].corner.word,
+                          &scratch->projected_vertices[2].corner.word, &scratch->projected_vertices[3].corner.word,
                           &scratch->depth_cue, &scratch->gte_flag);
 
             visible = 0;
-            if ((u16)(scratch->projected_vertices[0].x + 0x20) < 0x181U) {
-                visible = (u16)(scratch->projected_vertices[0].y + 0x20) < 0x121U;
+            if ((u16)(scratch->projected_vertices[0].corner.point.x + 0x20) < 0x181U) {
+                visible = (u16)(scratch->projected_vertices[0].corner.point.y + 0x20) < 0x121U;
             }
             corner_visible = 0;
-            if ((u16)(scratch->projected_vertices[1].x + 0x20) < 0x181U) {
-                corner_visible = (u16)(scratch->projected_vertices[1].y + 0x20) < 0x121U;
+            if ((u16)(scratch->projected_vertices[1].corner.point.x + 0x20) < 0x181U) {
+                corner_visible = (u16)(scratch->projected_vertices[1].corner.point.y + 0x20) < 0x121U;
             }
             third_visible = 0;
             visible |= corner_visible;
-            if ((u16)(scratch->projected_vertices[2].x + 0x20) < 0x181U) {
-                third_visible = (u16)(scratch->projected_vertices[2].y + 0x20) < 0x121U;
+            if ((u16)(scratch->projected_vertices[2].corner.point.x + 0x20) < 0x181U) {
+                third_visible = (u16)(scratch->projected_vertices[2].corner.point.y + 0x20) < 0x121U;
             }
             corner_visible = 0;
             visible_corners = visible | third_visible;
-            if ((u16)(scratch->projected_vertices[3].x + 0x20) < 0x181U) {
-                corner_visible = (u16)(scratch->projected_vertices[3].y + 0x20) < 0x121U;
+            if ((u16)(scratch->projected_vertices[3].corner.point.x + 0x20) < 0x181U) {
+                corner_visible = (u16)(scratch->projected_vertices[3].corner.point.y + 0x20) < 0x121U;
             }
 
             if ((visible_corners | corner_visible) != 0) {
-                /* BYTES: x and y are copied as one word; copied as members they are two halfword stores. */
-                *(s32 *)&primitive->x0 = *(s32 *)&scratch->projected_vertices[0];
-                /* BYTES: x and y are copied as one word; copied as members they are two halfword stores. */
-                *(s32 *)&primitive->x1 = *(s32 *)&scratch->projected_vertices[1];
-                /* BYTES: x and y are copied as one word; copied as members they are two halfword stores. */
-                *(s32 *)&primitive->x2 = *(s32 *)&scratch->projected_vertices[2];
-                /* BYTES: x and y are copied as one word; copied as members they are two halfword stores. */
-                *(s32 *)&primitive->x3 = *(s32 *)&scratch->projected_vertices[3];
+                primitive->xy0.word = scratch->projected_vertices[0].corner.word;
+                primitive->xy1.word = scratch->projected_vertices[1].corner.word;
+                primitive->xy2.word = scratch->projected_vertices[2].corner.word;
+                primitive->xy3.word = scratch->projected_vertices[3].corner.word;
                 primitive->tag.len = GPU_POLY_FT4_LENGTH;
                 context->flags &= ~SPRITE_OFFSCREEN;
 
-                sum_u = scratch->uv_u_extent + scratch->uv_u_start;
-                scratch->uv_u_extent = sum_u;
-                if (sum_u & 0x100) {
-                    scratch->uv_u_extent = sum_u - 1;
+                scratch->uv_u_extent += scratch->uv_u_start;
+                if (scratch->uv_u_extent & 0x100) {
+                    scratch->uv_u_extent--;
                 }
-                sum_v = scratch->uv_v_extent + scratch->uv_v_start;
-                scratch->uv_v_extent = sum_v;
-                if (sum_v & 0x100) {
-                    scratch->uv_v_extent = sum_v - 1;
+                scratch->uv_v_extent += scratch->uv_v_start;
+                if (scratch->uv_v_extent & 0x100) {
+                    scratch->uv_v_extent--;
                 }
 
                 scratch->uv_v_extent <<= 8;
@@ -250,19 +242,19 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
                 primitive->tex2.halves.uv = scratch->uv_v_extent + scratch->uv_u_start;
                 primitive->tex3.halves.uv = scratch->uv_v_extent + scratch->uv_u_extent;
 
-                if (primitive->x0 > primitive->x3) {
+                if (primitive->xy0.parts.x > primitive->xy3.parts.x) {
                     primitive->tex1.bytes.u--;
                     primitive->tex3.bytes.u--;
                 }
-                if (primitive->y0 > primitive->y3) {
+                if (primitive->xy0.parts.y > primitive->xy3.parts.y) {
                     primitive->tex2.bytes.v--;
                     primitive->tex3.bytes.v--;
                 }
-                if (scratch->input.vx >= 0x1800) {
+                if (scratch->scale.vx >= 0x1800) {
                     primitive->tex1.bytes.u--;
                     primitive->tex3.bytes.u--;
                 }
-                if (scratch->input.vy >= 0x1800) {
+                if (scratch->scale.vy >= 0x1800) {
                     primitive->tex2.bytes.v--;
                     primitive->tex3.bytes.v--;
                 }

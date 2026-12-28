@@ -7,7 +7,7 @@ enum SpritePartFlags {
     SPRITE_PART_FLIP_X = 0x1,      /* mirrored left to right; SPRITE_FLIP_X of the sprite turns it back */
     SPRITE_PART_FLIP_Y = 0x2,      /* mirrored top to bottom; SPRITE_FLIP_Y of the sprite turns it back */
     SPRITE_PART_CHANGED = 0x8,     /* in the first command of a list: its pages were changed once already
-                                    * (offset_sprite_part_chains, with the palettes; stamp_sprite_part_chain_values) */
+                                    * (offset_sprite_part_chains, with the palettes; set_sprite_parts_texture_page) */
     SPRITE_PART_CALLBACK = 0x20,   /* data.callback draws the part; there are no texture bytes */
     SPRITE_PART_OTHER_PAGE = 0x40, /* the texture stands apart from the sprite's own: it is not uploaded with the frame, and
                                     * offset_sprite_part_chains moves its page by an amount of its own */

@@ -5,8 +5,9 @@
 #include "shared/item_ids.h"
 #include "town/shop.h"
 
-/* Clear a shop object and its linked state after asserting that the reference matches. */
-void clear_shop_object_and_link(DungeonItemEntry *object_ref)
+/* Erases the familiar held by the item: its snapshot species, town monster entry and monster species, after checking
+ * the species match. */
+void clear_carried_familiar_and_town_monster(DungeonItemEntry *object_ref)
 {
     TownResourceContext *context;
     GameState *state;
@@ -41,7 +42,7 @@ void release_lshop_entry(s32 slotIndex) {
     objectSlot += slotIndex;
     object = *objectSlot;
     if (object->kind == ITEM_KIND_FAMILIAR) {
-        clear_shop_object_and_link(object);
+        clear_carried_familiar_and_town_monster(object);
     }
     *(s32 *)*objectSlot = 0;
     *objectSlot = SHOP_ITEM_SLOT_EMPTY;
@@ -59,7 +60,7 @@ void compact_lshop_entry_list(void) {
     entries = town_scene_root->town_state->item_list;
     read_index = write_index;
     removed_entry = SHOP_ITEM_SLOT_EMPTY;
-    for (; read_index < 0x14; read_index += 1) {
+    for (; read_index < CARRIED_ITEM_COUNT; read_index += 1) {
         entry = entries[read_index];
         if (entry == 0) {
             break;
@@ -101,7 +102,7 @@ DungeonItemEntry *find_unused_item_slot(DungeonItemEntry **slot_list)
     return items + slot;
 }
 
-/* Copies a four-byte entry, clears its flag bits, and appends it to the object list. */
+/* Copies an item into a free slot, clears its selected and unavailable flags, and appends it to the item list. */
 void append_town_item(const DungeonItemEntry *item)
 {
     DungeonItemEntry **slot;

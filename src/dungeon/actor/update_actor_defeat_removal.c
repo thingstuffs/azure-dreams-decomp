@@ -60,8 +60,8 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
         sprite->tpage_abr = BLEND_ADD;
         sprite->clut -= CLUT_ROWS(2);
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        entity->flags1C = entity->flags1C | ACTOR_NO_STATUS_TINT;
-        entity_type = entity->species;
+        entity->creature.state_flags = entity->creature.state_flags | ACTOR_NO_STATUS_TINT;
+        entity_type = entity->creature.species;
         if ((entity_type == MONSTER_IFRIT) || (sound_id = AUDIO_DEFEAT, (entity_type == MONSTER_MANOEVA))) {
             sound_id = AUDIO_DEFEAT_2;
         }
@@ -82,19 +82,19 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
             - blue) / body->action_timer);
         body->action_timer--;
         if ((body->action_timer <= 0) || (finished = 0, (sprite->flags & SPRITE_OFFSCREEN) != 0)) {
-            if (!(entity->flags14 & ACTOR_STAND_IN)) {
+            if (!(entity->creature.property_flags & ACTOR_STAND_IN)) {
                 DungeonGlobalStatus *shared_state = &g_dungeon_status;
                 if (shared_state->pending_display_owner == NODE_HEADER(entity)) {
-                    shared_state->pending_display_owner = (s32)shared_state->pending_display_owner & ~DISPLAY_OWNER_BUSY;
+                    shared_state->pending_display_owner = DISPLAY_OWNER_DONE(shared_state->pending_display_owner);
                 }
             }
-            entity_flags = entity->flags14;
+            entity_flags = entity->creature.property_flags;
             if (!(entity_flags & ACTOR_PARTY_MEMBER)) {
                 distribute_experience_and_report_gains(entity);
                 detach_record_and_update_slot_state(entity);
-                if (entity->carried_item.kind != 0 && !(entity->carried_item.flags & ITEM_IN_USE)) {
+                if (entity->creature.carried_item.kind != 0 && !(entity->creature.carried_item.flags & ITEM_IN_USE)) {
                     create_item_drop_effect(position->x.w.i, position->y.w.i,
-                        entity->ground_height, &entity->carried_item);
+                        entity->creature.ground_height, &entity->creature.carried_item);
                 }
                 break;
             }
@@ -103,8 +103,8 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
             }
             distribute_experience_and_report_gains(entity);
             detach_record_and_update_slot_state(entity);
-            if (get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
-                effect_flags = entity->flags1C;
+            if (get_entity_effect_value(&entity->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
+                effect_flags = entity->creature.state_flags;
                 tile_x = sprite->tile_x;
                 tile_y = sprite->tile_y;
                 special_tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
@@ -129,8 +129,8 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
             - position->y.v) >> 2;
 
         vertical_step = rsin(body->action_timer * 8) >> 6;
-        entity->ground_height = entity->ground_height +
-            ((view_reference_entity.z.w.i - vertical_step - entity->ground_height)
+        entity->creature.ground_height = entity->creature.ground_height +
+            ((view_reference_entity.z.w.i - vertical_step - entity->creature.ground_height)
                 >> 4);
         scale_x = sprite->scale_x;
         scale_y = sprite->scale_y;
@@ -156,8 +156,8 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
     default:
         return 0;
     }
-    if (get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
-        effect_flags = entity->flags1C;
+    if (get_entity_effect_value(&entity->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
+        effect_flags = entity->creature.state_flags;
         tile_x = sprite->tile_x;
         tile_y = sprite->tile_y;
         tile_mask = TILE_OTHER_SIDE_COUNT_MASK;

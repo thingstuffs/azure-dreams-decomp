@@ -3,7 +3,7 @@
 
 
 
-/* Clear the object's halfword field and increment its byte counter. */
+/* End a waiting step of the U-Boat in Ghosh's scene: clear its timer and move on to the next step. */
 void advance_ghosh_script_step(void) {
     ActorRecord *object;
     void *body;

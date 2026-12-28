@@ -5,7 +5,7 @@
 #include "town/shop/item.h"
 
 /* Fill slots 6 through 15 from the current page of entries, then clear unused slots. */
-void populate_item_menu_lower_entries(ItemMenuObject *menu) {
+void populate_item_menu_icons(ItemMenuObject *menu) {
     ItemMenuPart *empty_slot;
     ItemMenuPart **slots;
     s32 entry_index;

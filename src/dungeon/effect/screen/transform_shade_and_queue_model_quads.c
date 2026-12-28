@@ -159,7 +159,7 @@ void transform_shade_and_queue_model_quads(MATRIX *parent_matrix, ObjectPosition
                 /* BYTES: The UV pair and palette or texture-page selector are stored together. Separate members split the word store into byte and halfword stores. */
                 *(s32 *)&packet->u1 = face->uv1_tpage;
                 if (sprite->tpage_abr != 0) {
-                    packet->tpage = (packet->tpage & 0xFF9F) + sprite->tpage_abr;
+                    packet->tpage = (packet->tpage & (0xFFFF & ~BLEND_MASK)) + sprite->tpage_abr;
                 }
                 packet->uv2 = face->uv2;
                 packet->uv3 = face->uv3;
@@ -201,7 +201,7 @@ s32 queue_linked_visible_rectangle_copies(RectangleCopy *initial_state, ObjectPo
         scratch->position.vy = position->y.w.i;
         scratch->position.vz = position->z.w.i;
         scratch->sort_depth =
-            RotTransPers(&scratch->position, (s32 *)&scratch->screen_origin,
+            RotTransPers(&scratch->position, &scratch->screen_origin.word,
                           &scratch->depth_cue, &scratch->gte_flag) -
             delta->depth_bias;
         queue_visible_rectangle_copy(state, scratch);
@@ -227,8 +227,8 @@ s32 queue_linked_rectangles_at_position(RectangleCopy *entry_data, struct Object
 
     for (;;) {
         offset = data->width >> 1;
-        scratch->screen_origin.x = position->x.w.i - offset;
-        scratch->screen_origin.y = position->y.w.i;
+        scratch->screen_origin.point.x = position->x.w.i - offset;
+        scratch->screen_origin.point.y = position->y.w.i;
         scratch->sort_depth = position->z.w.i;
         queue_visible_rectangle_copy(data, scratch);
         next_node = NODE_HEADER(data)->chain_next;
@@ -253,8 +253,8 @@ void queue_visible_rectangle_copy(RectangleCopy *copy_rect, SpriteQuadScratch *s
     cursor = work->draw_buffer->packetCursor;
     second_buffer = work->draw_buffer != upper_draw_context;
     if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
-        source_x = scratch->screen_origin.x;
-        source_y = scratch->screen_origin.y;
+        source_x = scratch->screen_origin.point.x;
+        source_y = scratch->screen_origin.point.y;
         dest_x = source_x + copy_rect->delta_x;
         dest_y = source_y + copy_rect->delta_y;
         if (dest_x >= 0) {
@@ -263,8 +263,8 @@ void queue_visible_rectangle_copy(RectangleCopy *copy_rect, SpriteQuadScratch *s
                 height = copy_rect->height;
                 if (((dest_y + height) < 224) && (source_x >= 0) && ((source_x + width) < 320) && (source_y >= 0)
                     && ((source_y + height) < 224)) {
-                    source_rect.x = scratch->screen_origin.x;
-                    buffer_y = (s16)scratch->screen_origin.y;
+                    source_rect.x = scratch->screen_origin.point.x;
+                    buffer_y = (s16)scratch->screen_origin.point.y;
                     if ((s16)second_buffer) {
                         buffer_y += 224;
                     }

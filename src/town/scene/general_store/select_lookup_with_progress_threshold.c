@@ -11,7 +11,7 @@ void *select_lookup_with_progress_threshold(struct SceneObjectSet *set, s32 chec
     if (check_table_result_below_minus_47() != 0) {
         return &scene_result_fallback;
     }
-    result = apply_entry_position(&fur_shop_progress_threshold_response_entries, scene_override_context, set, selector);
+    result = update_entry_flags_and_get_response(&fur_shop_progress_threshold_response_entries, fur_shop_override_required_flags, set, selector);
     if (get_deepest_floor() >= 5) {
         func_80019880();
         result = &fur_shop_progress_threshold_response;

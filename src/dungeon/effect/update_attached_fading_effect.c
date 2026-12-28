@@ -14,7 +14,7 @@
 #include "dungeon/data.h"
 
 /* Update an attached effect with damped vertical motion, fading, shrinking, and flashing. */
-void update_attached_fading_effect(ActorValuePopupBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_value_popup_shrinking_out(ActorValuePopupBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 rebound_speed;
     s32 velocity;
     s32 rebound_velocity;
@@ -51,7 +51,7 @@ void update_attached_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
     case VALUE_POPUP_BEGIN:
         motion->velocity_z.v = WORLD_UNITS(32);
         motion->z.w.i -= 0x80;
-        effect->bounce_velocity.at00.v = 0x200000;
+        effect->bounce_velocity.v = 0x200000;
         sprite->scale_x = sprite->scale_y = ONE;
         register_node(NODE_HEADER(effect), project_and_draw_sprite_node_chain);
         effect->phase_ticks = 0x10;
@@ -99,10 +99,10 @@ void update_attached_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
         }
         motion->velocity_z.v = update_value;
         if (damped_speed < 2) {
-            rebound_velocity = 0 - (effect->bounce_velocity.at00.v >> 1);
-            effect->bounce_velocity.at00.v = rebound_velocity;
+            rebound_velocity = 0 - (effect->bounce_velocity.v >> 1);
+            effect->bounce_velocity.v = rebound_velocity;
             motion->velocity_z.v = rebound_velocity;
-            rebound_speed = effect->bounce_velocity.at02.v;
+            rebound_speed = effect->bounce_velocity.w.i;
             if (rebound_speed < 0) {
                 rebound_speed = 0 - rebound_speed;
             }

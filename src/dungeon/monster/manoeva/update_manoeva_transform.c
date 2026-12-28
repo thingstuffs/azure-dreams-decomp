@@ -99,17 +99,17 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
             return;
         }
 
-        direction = FACING_DIRECTION(actor->facing);
+        direction = FACING_DIRECTION(actor->creature.facing);
         target_x = sprite->tile_x + (u16)dir_step_x[direction];
         target_y = sprite->tile_y + (u16)dir_step_y[direction];
-        actor->target = 0;
+        actor->creature.target = 0;
 
         if (body->tail.scratch.manoeva.action.parts.mode == 0) {
             target = find_eligible_actor_at_tile_and_height(actor, target_x & 0xFFFF, target_y & 0xFFFF,
-                                   actor->ground_height);
-            actor->target = target;
+                                   actor->creature.ground_height);
+            actor->creature.target = target;
             if (target != 0) {
-                state = target->species;
+                state = target->creature.species;
                 if (state < 1 || state > MONSTER_MAXIMUM || (state == MONSTER_MANOEVA)) {
                     text_end = get_unused_text_buffer();
                     text_buffer = text_end;
@@ -121,51 +121,51 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
                                     expand_text_control_codes(manoeva_transform_refused_lead_text, text_end)))));
                     display_text_with_fullwidth_adjustment(text_start);
                     play_sound_if_enabled(AUDIO_REFUSED);
-                    actor->target = 0;
+                    actor->creature.target = 0;
                 }
             }
         }
 
         if (body->tail.scratch.manoeva.action.parts.mode < 2U) {
-            if (actor->target == 0) {
-                tile_index = find_floor_item_at_world_position(target_x, target_y,
-                                     actor->ground_height);
+            if (actor->creature.target == 0) {
+                tile_index = find_floor_item_at_tile_and_height(target_x, target_y,
+                                     actor->creature.ground_height);
                 if (tile_index >= 0) {
                     /* With no actor ahead, the target word holds the floor item's index plus one. */
-                    *(s32 *)&actor->target = tile_index + 1;
+                    *(s32 *)&actor->creature.target = tile_index + 1;
                 }
             }
         }
 
-        if (actor->target == 0) {
+        if (actor->creature.target == 0) {
 
             update_actor_status_and_mp(actor);
             body->action_callback.handler = update_manoeva_behavior;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            actor->flags1C &= ~ACTOR_NO_STATUS_TINT;
+            actor->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;
             return;
         }
 
         body->action_phase++;
     /* fallthrough */
     case MANOEVA_TRANSFORM_SPAWN:
-        map_flags = actor->flags14;
+        map_flags = actor->creature.property_flags;
         sound_x = sprite->tile_x;
         sound_y = sprite->tile_y;
         tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-        if (map_flags & ACTOR_CLASS_ENABLED) {
+        if (map_flags & ACTOR_BASE_PLAYER_SIDE) {
             tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(sound_x, sound_y, tile_mask);
 
-        actor->flags1C |= ACTOR_UNAVAILABLE;
-        effect = spawn_manoeva_from_record(body, position, sprite, actor);
-        body->action_data.address = effect;
+        actor->creature.state_flags |= ACTOR_UNAVAILABLE;
+        effect = spawn_manoeva_transform_stand_in(body, position, sprite, actor);
+        body->action_data.nodes[0] = effect;
         if (effect != 0) {
             node_storage = NODE_HEADER(body);
             object = node_storage;
             unlink_node(object);
-            register_node(object, process_linked_states_mode_zero);
+            register_node(object, draw_linked_sprites_with_zero_depth_adjustment);
             sprite->color.c.code = 0;
             sprite->clut -= CLUT_ROWS(2);
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -176,15 +176,15 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
             return;
         }
 
-        map_flags = actor->flags14;
+        map_flags = actor->creature.property_flags;
         sound_x = sprite->tile_x;
         sound_y = sprite->tile_y;
         tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-        if (map_flags & ACTOR_CLASS_ENABLED) {
+        if (map_flags & ACTOR_BASE_PLAYER_SIDE) {
             tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
-        cycle_map_cell_flags(sound_x, sound_y, tile_mask);
-        actor->flags1C &= ~ACTOR_UNAVAILABLE;
+        set_tile_flags_or_count_occupant(sound_x, sound_y, tile_mask);
+        actor->creature.state_flags &= ~ACTOR_UNAVAILABLE;
         return;
 
     case MANOEVA_TRANSFORM_FADE_OUT:
@@ -200,7 +200,7 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
         node_storage = NODE_HEADER(body);
         object = node_storage;
         unlink_node(object);
-        retire_tracked_effect_by_id(object);
+        retire_first_tracked_effect_by_owner(object);
         sprite->color.c.code = 0;
         sprite->color.word = COLOR_NEUTRAL;
         sprite->flags |= SPRITE_ANIM_PAUSED;
@@ -214,11 +214,11 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
 
             body->action_id = MANOEVA_STATE_TRANSFORMED;
             body->action_phase = 0;
-            body->action_callback.handler = transfer_linked_object_state;
+            body->action_callback.handler = update_manoeva_stand_in_and_restore;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            actor->pending_turn_updates = 0;
-            actor->flags1C &= ~ACTOR_NO_STATUS_TINT;
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->creature.pending_turn_updates = 0;
+            actor->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
     }
 }

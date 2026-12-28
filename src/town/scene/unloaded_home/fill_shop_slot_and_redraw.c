@@ -10,8 +10,9 @@
 #include "town/data.h"
 
 
-/* Shop slot fill: take the next entry (or the default record) into slot arg1 and redraw. */
-s32 fill_shop_slot_and_redraw(SceneObjectSet *owner, s32 slot_index)
+/* Once F_veldil_dungeon_deatta is set, fill the row from the first enabled entry, or the fallback, and set its flag;
+ * return 1 while it is clear. */
+s32 fill_shop_slot_and_set_choice_flag(SceneObjectSet *owner, s32 slot_index)
 {
     s32 value;
 
@@ -22,9 +23,9 @@ s32 fill_shop_slot_and_redraw(SceneObjectSet *owner, s32 slot_index)
 
     value = find_first_enabled_entry_id();
     if (value != 0) {
-        owner->choices.rows[slot_index].value = copy_indexed_entry_value(value);
+        owner->choices.rows[slot_index].spawn_entries = set_choice_callback_id_by_index(value);
     } else {
-        owner->choices.rows[slot_index].value = &shop_slot_fallback_spawn_entries;
+        owner->choices.rows[slot_index].spawn_entries = &shop_slot_fallback_spawn_entries;
     }
 
     scene_progress_event_entry->progress.shop_value = value;

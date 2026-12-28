@@ -13,7 +13,8 @@
 #include "town/data.h"
 
 
-/* Close the 0x11FC dialogue if it is open, then hand the scene's queued record to the handler slot. */
+/* Reset the town events and set the default script, preferring a saved one for this entry; calls two services first
+ * unless Fp_pool_open is set. */
 void restore_pending_town_event(void) {
     void *pending;
     TownResourceContext *state;
@@ -22,7 +23,7 @@ void restore_pending_town_event(void) {
         town_scene_root->services->pool_clut_store(0);
         town_scene_root->services->town_se_reserve(-1, -5);
     }
-    reset_town_event_state();
+    clear_pool_event_flags();
     state = town_scene_root;
     state->position->default_script = pending_event_default_script;
     /* In the pool scene the saved entry holds the place where a pool script goes on at the next visit: the script

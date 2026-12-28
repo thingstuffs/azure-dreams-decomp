@@ -14,7 +14,7 @@
 
 /* actor_render_callbacks[8] receives the same actor in both body slots. */
 /* Award experience for a flagged target, detach it, update its tile flags, then unlink it and flag it for removal. */
-void update_flagged_target_tile(ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void award_experience_and_remove_actor(ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     void *target_body;
     s32 update_mask;
     s32 target_flags;
@@ -24,11 +24,11 @@ void update_flagged_target_tile(ActorRecord *unused_body, ObjectPosition *unused
     target_body = actor;
     if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(target_body)) {
-            g_dungeon_status.pending_display_owner = (s32)g_dungeon_status.pending_display_owner & ~DISPLAY_OWNER_BUSY;
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
         }
         distribute_experience_awards(actor);
         detach_record_and_update_slot_state(actor);
-        target_flags = actor->flags1C;
+        target_flags = actor->creature.state_flags;
         tile_x = sprite->tile_x;
         tile_y = sprite->tile_y;
         update_mask = TILE_OTHER_SIDE_COUNT_MASK;

@@ -12,8 +12,9 @@
 #include "dungeon/monster/tyrant/actions.h"
 #include "shared/audio_commands.h"
 
-/* Advances a timed actor animation and applies its completion effects. */
-void advance_tyrant_attack_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Runs Tyrant's attack: strikes after 4 ticks, or 10 when wild (at once off screen), then spends 1 MP, or 8 when
+ * wild, and resumes its behavior. */
+void update_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 ticks_left;
     s32 state;
     s32 mp_cost;
@@ -27,7 +28,7 @@ void advance_tyrant_attack_animation(ActorRecord *body, ObjectPosition *position
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_LONG_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
             return;
         }
         if (body->action_state_flags & TYRANT_WILD) {
@@ -39,7 +40,7 @@ void advance_tyrant_attack_animation(ActorRecord *body, ObjectPosition *position
         }
         body->action_timer = ticks_left;
         facing_frames = sprite->frameTable;
-        select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(actor->facing)],
+        select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(actor->creature.facing)],
             0);
         body->action_phase++;
         return;
@@ -47,7 +48,7 @@ void advance_tyrant_attack_animation(ActorRecord *body, ObjectPosition *position
         if (ticks_left > 0)
             return;
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_3);
-        resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
+        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
         body->action_phase = ACTOR_LONG_ATTACK_FINISH;
         return;
     case ACTOR_LONG_ATTACK_FINISH:
@@ -61,8 +62,8 @@ void advance_tyrant_attack_animation(ActorRecord *body, ObjectPosition *position
         body->action_callback.handler = update_dungeon_actor_behavior;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
-        if (actor->pending_turn_updates == 0) {
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        if (actor->creature.pending_turn_updates == 0) {
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
         }
         actor_update_node_cursor = NODE_HEADER(actor);

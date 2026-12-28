@@ -8,13 +8,8 @@
  */
 
 /*
- * Searches from start_index for audio_sequence_header_tag's four bytes, returning the index after
- * the match or -1.
- *
- * audio_sequence_stream_limit: array whose element 0 is a size/count value (unsigned compare against a running
- * index in find_sequence_magic_after_offset; set to 0xC000 in audio_initialize_resident_sequence).
- *
- * Fixed 4-byte data blob compared against entries in the audio_sequence_data_base table.
+ * Searches the sequence data from start_index for the four byte header tag, up to the stream limit. Returns the index
+ * after it, or -1.
  */
 s32 find_sequence_magic_after_offset(s32 start_index)
 {

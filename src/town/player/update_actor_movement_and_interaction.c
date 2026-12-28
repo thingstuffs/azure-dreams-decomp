@@ -32,7 +32,8 @@ struct SpriteFrameState;
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 #include "shared/pad_state.h"
 
-/* Update the actor and dispatch town movement and interaction input. */
+/* Player update: can start a fall, answers Triangle, Square (pick up or item menu) and Cross, meets what is walked
+ * into, else walks. */
 void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite) {
     GameWork *input = &g_game_work;
     s16 ground_height;
@@ -45,23 +46,23 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
     apply_velocity_friction(position);
     ground_height = query_capped_surface_height(position, &position_query_scratch);
     if ((ground_height - position->z.w.i) >= 4) {
-        if (town_actor_control.collider.pending_flags[1] == 0) {
+        if (town_actor_control.collider.contact_counts[1] == 0) {
             init_radial_effects_action(actor, position, sprite);
             return;
         }
     } else {
-        if (town_actor_control.collider.pending_flags[1] == 0) {
+        if (town_actor_control.collider.contact_counts[1] == 0) {
             set_height_and_slope_velocity((position), ground_height, &position_query_scratch);
         }
     }
     if (input->pressed_buttons & PAD_TRIANGLE) {
-        initialize_input_driven_scene_object(actor, (position), sprite);
+        begin_town_jump_while_carrying(actor, (position), sprite);
         return;
     }
     if (input->pressed_buttons & PAD_SQUARE) {
         if ((town_actor_control.collider.head.selected != NULL) && (town_actor_control.collider.head.selected->mode == 4)) {
             sync_collision_motion_xyz(position);
-            init_timed_dispatch_action(actor, position, sprite);
+            start_player_pick_up_animation(actor, position, sprite);
             town_interaction_pending = 1;
             return;
         }
@@ -74,17 +75,17 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
         }
     } else {
         if (input->pressed_buttons & PAD_CROSS) {
-            initialize_busy_checked_countdown_action(actor, position, sprite);
+            begin_town_player_throw(actor, position, sprite);
             return;
         }
-        if ((get_status_active_entry_matching_direction(&town_actor_control.collider) == -1) && (is_map_state_in_special_range() == 0)) {
+        if ((get_status_active_entry_matching_direction(&town_actor_control.collider) == -1) && (is_in_monster_hut_map() == 0)) {
             select_entry_by_input_direction(&town_actor_control.collider);
             store_input_angle(actor);
             init_motion_action_callback(actor, position, sprite);
             carried = actor->carried_object;
             target_handler = carried->state_callback;
             if ((target_handler != &update_motion_toward_shared_target) && (target_handler != update_motion_toward_town_target)) {
-                if (target_handler != resolve_owner_position_and_dispatch) {
+                if (target_handler != position_carried_object_and_dispatch) {
                     actor->carried_object = NULL;
                 }
             }
@@ -93,7 +94,7 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
             if (response_script != 0) {
                 call_script(response_script);
             } else {
-                submit_object_resource_data(town_actor_control.collider.head.selected);
+                run_town_object_script(town_actor_control.collider.head.selected);
             }
             town_player_action_callback = &begin_town_actor_interaction;
             return;

@@ -28,10 +28,10 @@ void build_object_set_and_select_lists(SceneObjectSet *records, TownSpawnEntry *
         building = &town_scene_root->banks[bank][group];
         if (building->marked != 0 || bank != 0) {
             if (records[index].cd_header != 0) {
-                town_scene_root->extra_id = index;
+                town_scene_root->object_set_index = index;
                 choice = find_eligible_entry(&records[index]);
                 records[index].flags = (records[index].flags & ~OBJECT_SET_CHOICE_MASK) | (choice & OBJECT_SET_CHOICE_MASK);
-                next = populate_and_dispatch_entry_records(p, records[index].choices.rows[choice].value, records[index].flags, index);
+                next = populate_and_dispatch_entry_records(p, records[index].choices.rows[choice].spawn_entries, records[index].flags, index);
                 if (next - 1 != p) {
                     find_masked_record_and_initialize(scene_object_image_data, &records[index]);
                     records[index].object_record = p;
@@ -45,7 +45,7 @@ void build_object_set_and_select_lists(SceneObjectSet *records, TownSpawnEntry *
         index++;
     }
 
-    town_scene_root->services->assert_printf(object_count_trace_format, object_set_count_expression_label,
+    town_scene_root->services->assert_printf(object_count_trace_format, spawn_entry_count_expression_label,
         ((u8 *)p - (u8 *)ost_w) / sizeof(*p));
 
     previous_group = 0;

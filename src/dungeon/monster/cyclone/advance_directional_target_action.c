@@ -13,7 +13,8 @@
 
 struct SpriteFrameState;
 
-/* Advances a timed actor state sequence and updates its sprite direction. */
+/* Runs Cyclone's directed effect: creates it at the animation's cue, then spends 4 MP and returns to dispatch. Off
+ * screen no effect is created. */
 void advance_directional_target_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 sprite_flags;
 
@@ -29,9 +30,9 @@ void advance_directional_target_action(ActorRecord *body, ObjectPosition *positi
             break;
         }
         create_directional_target_object(body, position, sprite);
-        if (actor->flags14 & ACTOR_PARTY_MEMBER) {
+        if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
             show_entity_message(1, actor);
-        } else if (actor->target->flags14 & ACTOR_PARTY_MEMBER) {
+        } else if (actor->creature.target->creature.property_flags & ACTOR_PARTY_MEMBER) {
             show_entity_message(0, actor);
         }
         play_sound_if_enabled(0x80D);
@@ -61,12 +62,12 @@ void advance_directional_target_action(ActorRecord *body, ObjectPosition *positi
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         body->action_callback.handler = dispatch_cyclone_actions;
         g_dungeon_status.active_actor = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         break;
     }
 
     if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-        SELECT_VIEW_FRAMES(sprite, cyclone_move_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, cyclone_move_direction_frames, actor->creature.facing);
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
     }
 

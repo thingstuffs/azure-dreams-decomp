@@ -27,15 +27,15 @@ typedef struct ShadedQuadScratch {
     /* 0x044 */ u8 pad_044[0x10];
     /* 0x054 */ MATRIX composed_matrix;
     /* 0x074 */ MATRIX local_matrix;
-    /* 0x094 */ SpriteScratchScreenPoint projected_vertices[4]; /* Blume quad projection output */
+    /* 0x094 */ SpriteLinkedCorner projected_vertices[4]; /* Blume quad projection output */
     /* 0x0A4 */ SVECTOR angles;
-    /* 0x0AC */ u16 sprite_offset_x; /* Part offset used while placing the Blume quad. */
+    /* 0x0AC */ u16 sprite_offset_x; /* x offset of the sprite, taken off the vertices of the Blume quad. */
     /* 0x0AE */ u16 sprite_offset_y;
     /* 0x0B0 */ SVECTOR vertices[4];
     /* 0x0D0 */ s32 depth_cue;
     /* 0x0D4 */ s32 gte_flag;
     /* 0x0D8 */ u8 pad_0D8[0x20];
-    /* 0x0F8 */ SpriteScratchScreenPoint screen_origin; /* project_sprite_entries_to_quads */
+    /* 0x0F8 */ SpriteLinkedCorner screen_origin; /* project_sprite_entries_to_quads */
     /* 0x0FC */ u8 pad_0FC[4];
     /* 0x100 */ u32 ot_index;
 } ShadedQuadScratch;
@@ -53,7 +53,7 @@ typedef struct PackedShadedQuadScratch {
     /* 0x030 */ VECTOR scale; /* ScaleMatrix scale */
     /* 0x040 */ u8 pad_040[0x10];
     /* 0x050 */ MATRIX composed_matrix; /* matrix set into the GTE */
-    /* 0x070 */ PackedQuadVertex vertices[4];
+    /* 0x070 */ RotatedCorner vertices[4];
     /* 0x090 */ s32 depth_cue;
     /* 0x094 */ s32 gte_flag;
     /* 0x098 */ u8 pad_098[0x28];

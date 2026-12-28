@@ -4,8 +4,10 @@
 #include "common.h"
 #include "engine/scene/command_words.h"
 
-/* TownSpawnEntry.flags. The lists are data of the scenes. A list may offer several entries for one place: they stand one after
- * the other, the first one whose bit agrees is spawned, and the rest up to the one with TOWN_SPAWN_GROUP_END is skipped. */
+/* TownSpawnEntry.flags. The lists are data of the scenes. A list may offer several entries for one place: they stand
+ * one after the other, a spawn is tried for the first that is not active, whose bit agrees and that passes the view
+ * test (flag 0x10 or scene 12 overrides a failed one); then, spawned or not, the rest up to the one with
+ * TOWN_SPAWN_GROUP_END or TOWN_SPAWN_LIST_END is skipped. */
 enum TownSpawnFlags {
     TOWN_SPAWN_WHILE_CLEAR = 0x1,  /* spawned while resident bit bitmap_bit is clear; without it, while that is set */
     TOWN_SPAWN_DOOR_REVERSED = 0x8, /* a door: the result of check_door_status_inverted is the opposite */
@@ -16,21 +18,42 @@ enum TownSpawnFlags {
     TOWN_SPAWN_END_MASK = 0xC0
 };
 
+/* TownSpawnEntry.callback: the stored lists hold a bare index into town_object_callbacks. The routines that copy a list for
+ * use (populate_and_dispatch_entry_records, copy_records_with_control_bits) keep it in bits 0 to 15 and add the two upper
+ * bits as a mark and the entry index (24 to 29) and the number (16 to 22) of the object set, which the scripted key names as
+ * the second resource. Without the mark spawn_town_entry_object takes the word as the address of the routine: a list of the
+ * resident program stores one. creation_argument marks its resource key by the same two bits. */
+#define SPAWN_WORD_KEY 0xC0000000
+#define SPAWN_WORD_IS_KEY(word) (((word) & SPAWN_WORD_KEY) == SPAWN_WORD_KEY)
+#define SPAWN_KEY_ENTRY(entry) ((entry) << 24)
+#define SPAWN_KEY_NUMBER(number) (((number) << 16) | SPAWN_WORD_KEY)
+
+struct TownObjectRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+
+/* The update routine of an object that is to be spawned. UNION: SPAWN_WORD_IS_KEY(word) decides: with the mark bits 0 to 15 of
+ * word are an index into town_object_callbacks, without it routine is the routine itself. A stored list has the bare index. */
+typedef union TownSpawnCallback {
+    u32 word;
+    void (*routine)(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+} TownSpawnCallback;
+
 /* The entry walker passes these twenty-byte records to the town object spawner. */
 typedef struct TownSpawnEntry {
     u8 active; /* its address is saved so object cleanup can clear it */
     u8 flags; /* enum TownSpawnFlags */
     s16 bitmap_bit;
     u8 facing_index;
-    u8 state_94;
-    u8 state_95;
+    u8 state_index;
+    u8 item_slot;
     u8 variant;
     /* UNION: in the lists that populate_and_dispatch_entry_records copies, `active` of the source entry decides what the argument is.
      * An entry with it set holds a routine, which is called with the address of the output slot; no such entry was found in the
      * lists that the object sets name. Any other entry holds value: 0, a resource key (the copying routines write it), the script
      * of the object, or for a door the address of its InputRecord or of a table of them. So value is as wide as an address. */
     union { unsigned long value; void (*routine)(struct TownSpawnEntry *slot); } creation_argument;
-    u32 callback_id; /* target address or tagged callback-table index; in the scripted key, the second resource */
+    TownSpawnCallback callback;
     u16 x_offset;
     u16 y_offset;
 } TownSpawnEntry;
@@ -54,7 +77,7 @@ typedef struct TownRectangle {
 typedef struct TownBuildingRecord {
     u8 tile_entry;
     u8 tile_entry_enabled;
-    u8 type_flags;
+    u8 weight_flags;
     u8 kind;
     u8 slot_width;
     u8 slot_height;

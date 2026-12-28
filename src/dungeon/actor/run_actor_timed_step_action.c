@@ -3,34 +3,29 @@
 #include "slus.h"
 #include "dungeon/player/input.h"
 #include "dungeon/actor.h"
+#include "dungeon/player/action_handlers_data.h"
 
-/* ActorRecord.action_phase of the landing after a fall. */
-enum PlayerLandingPhase {
-    PLAYER_LANDING_FALL = 0, /* wait for the ground, set the ticks by the height */
-    PLAYER_LANDING_PAUSE = 1, /* hold the frames */
-    PLAYER_LANDING_RECOVER = 2, /* wait for the ticks, then for the frames or a button */
-};
-
-/* Run the actor's three-stage 0x9B step script: stage 0 arms the 0x96 timer from the 0x88/0x8A gap, stage 1 raises the part's 0x800 flag, stage 2 counts the timer down and swaps in the 0x8C table. */
-void run_actor_timed_step_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *part, ActorRecord *actor)
+/* Runs the player's landing: waits for the ground and holds the animation, for 12 ticks after a fall of more than 64
+ * units, else for one. Then gives control back once the animation is over or an action button is pressed. */
+void advance_player_landing_recovery(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *part, ActorRecord *actor)
 {
     u16 value;
 
     switch (body->action_phase) {
-    case PLAYER_LANDING_FALL:
+    case PLAYER_LANDING_TOUCH_DOWN:
         if ((body->action_work.player.input_flags & PLAYER_ON_GROUND) == 0) {
             return;
         }
         motion->velocity_z.v = 0;
-        if ((actor->ground_height - actor->action_param) >= 0x41) {
-            initialize_timed_motion_step(8, 0x10);
+        if ((actor->creature.ground_height - actor->creature.action_param) >= 0x41) {
+            start_camera_shake(8, 0x10);
             body->action_timer = 0xC;
         } else {
             body->action_timer = 1;
         }
         body->action_phase++;
     /* fallthrough */
-    case PLAYER_LANDING_PAUSE:
+    case PLAYER_LANDING_START:
         part->flags |= SPRITE_ANIM_PAUSED;
         body->action_phase++;
         return;

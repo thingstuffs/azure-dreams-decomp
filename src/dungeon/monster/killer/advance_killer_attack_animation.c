@@ -21,8 +21,8 @@ enum KillerAttackPhase {
     KILLER_ATTACK_STRIKE = 1, /* do the damage after seven ticks, off screen at once, then spend MP and give control back */
 };
 
-/* Advances a timed directional animation and updates the actor when it completes. */
-void advance_killer_attack_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor) {
+/* Runs Killer's attack: strikes after 7 frames (at once off screen), then spends 1 MP and returns to its behavior. */
+void update_killer_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor) {
     switch (body->action_phase) {
     case KILLER_ATTACK_BEGIN:
         if (animation->flags & SPRITE_OFFSCREEN) {
@@ -32,14 +32,14 @@ void advance_killer_attack_animation(ActorRecord *body, ObjectPosition *position
             break;
         }
         body->action_timer = 7;
-        SELECT_VIEW_FRAMES(animation, killer_attack_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(animation, killer_attack_direction_frames, actor->creature.facing);
         body->action_phase++;
         break;
 
     case KILLER_ATTACK_STRIKE:
         body->action_timer--;
         if ((body->action_timer == 0) || (animation->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
+            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, 1);
             play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
         }
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
@@ -48,8 +48,8 @@ void advance_killer_attack_animation(ActorRecord *body, ObjectPosition *position
             body->action_callback.handler = update_killer_behavior;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
-            if (actor->pending_turn_updates == 0) {
-                actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            if (actor->creature.pending_turn_updates == 0) {
+                actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             } else {
                 actor_update_node_cursor = NODE_HEADER(actor);
             }

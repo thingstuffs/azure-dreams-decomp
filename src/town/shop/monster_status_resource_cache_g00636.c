@@ -17,15 +17,15 @@ void fill_cd_read_descriptor(s32 mode, s32 value_base, MonsterStatusCdDescriptor
         entry_value = value_base + 0x42DB;
     }
     descriptor->sector = entry_value;
-    descriptor->data_word = data_base + 0x80800000;
+    descriptor->sectors_and_destination = data_base + 0x80800000;
 }
 
 /* Returns a mapped code for the object, or its fallback value when the code is zero. */
 s32 get_monster_status_species_code(ActorRecord *actor) {
-    s32 code = actor->species;
+    s32 code = actor->creature.species;
 
     if (code != 0) {
-        if (get_entity_effect_value(actor, STATUS_FROG) != 0) {
+        if (get_entity_effect_value(&actor->creature, STATUS_FROG) != 0) {
             code = 47;
         } else {
             code = normalize_monster_status_species_code(code);
@@ -35,11 +35,11 @@ s32 get_monster_status_species_code(ActorRecord *actor) {
     return select_mapped_object_status_code(actor);
 }
 
-/* Set the object data pointer and initialize its coordinate-based data. */
+/* Points the monster status's CD read at the fixed buffer, with the sector for its slot and species. */
 void set_monster_status_cd_read_target(ShopFirstCallbackObject *status) {
-    status->transfer_data = 0x8002B800;
+    status->image_buffer = (u32 *)STATUS_PICTURE_ADDRESS;
     fill_cd_read_descriptor(status->slot_index, status->species_code,
-                  &status->read_descriptor, 0x8002B800);
+                  &status->read_descriptor, STATUS_PICTURE_ADDRESS);
 }
 
 /* Clear the texture's rectangle with zeroed image data. */
@@ -69,7 +69,7 @@ s32 queue_monster_status_reload(ShopFirstCallbackObject *status) {
     s16 *cached_state;
 
     status->species_code = get_monster_status_species_code(status->actor);
-    state_code = get_enabled_record_flag_priority(status->actor);
+    state_code = get_actor_element_priority(status->actor);
     status->palette_index = state_code;
     if (state_code == 3) {
         status->palette_index = 0;

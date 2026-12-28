@@ -70,8 +70,8 @@ void update_targeted_ribbon_trail(TargetedRibbonBody *effect_data, ObjectPositio
         if (effect_data->phase_ticks == 0xC) {
             create_ribbon_head_sprite(effect_data, origin, color);
             ((PlayerRecord *)primary_actor_record)->damage_reaction_flags |= PLAYER_DAMAGE_REACTION_DUE;
-            primary_actor_record->movement_facing = primary_actor_record->facing + ANGLE_HALF_TURN;
-            initialize_timed_motion_step(6, 0xC);
+            primary_actor_record->creature.movement_facing = primary_actor_record->creature.facing + ANGLE_HALF_TURN;
+            start_camera_shake(6, 0xC);
             play_sound_if_enabled(AUDIO_IMPACT_1);
         }
         if (effect_data->phase_ticks >= 0x10) {

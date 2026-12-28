@@ -26,7 +26,7 @@ void compute_pulsing_tint_offsets(const CVECTOR *src, SpriteColor *color)
 }
 
 /* Tints the sprite colour for the first active status, unless an effect owns the colour. */
-void apply_monster_koyaw_data(s32 flags, SpriteColor *color) {
+void apply_actor_status_tint(s32 flags, SpriteColor *color) {
     if (!(flags & ACTOR_NO_STATUS_TINT)) {
         const CVECTOR *tint;
 

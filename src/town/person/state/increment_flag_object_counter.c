@@ -2,7 +2,7 @@
 #include "town/person/state.h"
 
 
-/* Increment the object's 16-bit counter at offset 0x68. */
+/* Move the object on to its next phase. */
 void increment_flag_object_counter(TownObjectRecord *object) {
     object->phase++;
 }

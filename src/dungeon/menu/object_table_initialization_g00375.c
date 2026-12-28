@@ -16,14 +16,15 @@ void initialize_nine_records_and_vectors(MenuTableSetup *setup) {
         setup->blocks[i].words[1] = display_block_defaults.words[1];
         setup->blocks[i].words[2] = display_block_defaults.words[2];
         setup->blocks[i].words[3] = display_block_defaults.words[3];
-        setup->blocks[i].fields.mode = 4;
+        setup->blocks[i].fields.order = 4;
         setup->vectors[i].words.rotation_xy = display_vector_defaults.rotation_xy;
         setup->vectors[i].words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
         setup->vectors[i].words.offset_yz = display_vector_defaults.offset_yz;
     }
 }
 
-/* Assign the object tables and mode, then initialize the object. */
+/* Point the menu setup at the dungeon menu's blocks, vectors, nodes and record lists, then fill the nine blocks and
+ * vectors with defaults. Return 1. */
 s32 initialize_nine_record_tables(MenuTableSetup *setup, MenuDisplayNode *nodes) {
     setup->blocks = dungeon_menu_element_blocks;
     setup->vectors = dungeon_menu_element_vectors;
@@ -33,7 +34,7 @@ s32 initialize_nine_record_tables(MenuTableSetup *setup, MenuDisplayNode *nodes)
     return 1;
 }
 
-/* Allocate and initialize an object, marking allocation failure in the status flags. */
+/* Create the dungeon menu object, showing the tower display style; return it, or 0 when an allocation fails. */
 void *create_dungeon_menu_object(void) {
     MenuDisplayNode *nodes;
     DungeonMenuSetupBody *header;
@@ -50,7 +51,7 @@ void *create_dungeon_menu_object(void) {
             initialize_nine_record_tables(data, nodes);
             header->cycle_index_ptr = &GAME_STATE->tower_display_style;
             /* The head display node sits in the node's sprite slot; draw_tinted_node_sprites reads it back as a node. */
-            object->sprite = (SpriteFrameState *)run_object_setup_and_finalize(data, *header->cycle_index_ptr);
+            object->sprite = (SpriteFrameState *)link_menu_nodes_and_copy_vram_block(data, *header->cycle_index_ptr);
             invalidate_hud_cache(object);
             object->update_callback = update_dungeon_menu_object;
             register_node(object, draw_tinted_node_sprites_scratch);

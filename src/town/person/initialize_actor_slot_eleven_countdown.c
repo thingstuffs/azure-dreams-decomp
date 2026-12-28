@@ -6,10 +6,10 @@
 #include "town/data.h"
 
 
-/* Initializes entries from timed_reaction_entries, clears D_800826B8, and installs lower_reaction_output_until_expiry with count four. */
+/* Initializes entries from timed_reaction_entries, clears D_800826B8, and installs spin_actor_then_restore_heading with count four. */
 void begin_timed_reaction(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    initialize_object_entries(actor, sprite, timed_reaction_entries);
+    set_direction_animations(actor, sprite, timed_reaction_entries);
     D_800826B8 = 0;
-    actor->handler = lower_reaction_output_until_expiry;
+    actor->handler = spin_actor_then_restore_heading;
     actor->timer = 4;
 }

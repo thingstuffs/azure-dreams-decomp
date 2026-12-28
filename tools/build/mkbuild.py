@@ -28,7 +28,7 @@ from tools.link.combined import selected_images, object_metadata, slus_origins
 from tools.link.prepare import load_gate, linklist_snapshot
 from tools.build import content_cache, compile_tools, name_inputs, object_cache, slus_rodata_trim, cover as cover_list
 from tools.build.recipe_cache import (RecipeCache, load as load_recipe_cache, is_structural, structural_digest,
-                                      guard_links, per_record)
+                                      guard_links, per_record, GROUP)
 
 STATE = ROOT / 'build/.state'
 GENERATION_WRITES = None
@@ -114,7 +114,7 @@ RECORD_BOUND = {'ledger/levels.jsonl'}
 CONFIGURE_LEDGERS = frozenset({
     'rows.jsonl', 'layout.jsonl', 'layout_inline.jsonl', 'tu_layout.jsonl', 'modules.jsonl', 'containers.jsonl',
     'instance_load_regions.jsonl', 'levels.jsonl', 'baseline.jsonl', 'gate.jsonl', 'gate_slus.jsonl', 'census.jsonl',
-    'module_recipe_census.jsonl', 'module_split_fingerprint.jsonl', 'recipe_trades.jsonl', 'pins.jsonl',
+    'module_recipe_census.jsonl', 'module_split_fingerprint.jsonl', 'pins.jsonl',
     'pins_sample.jsonl', 'pins_site.jsonl', 'pins_strip.jsonl', 'pins_subsets.jsonl', '.ignore',
     'splits/', 'modules/', 'sweeps/', 'evidence/', 'agents/'})
 _CONFIGURE_LEDGER_DIRS = tuple(n for n in CONFIGURE_LEDGERS if n.endswith('/'))
@@ -661,14 +661,16 @@ def immutable_selection(gate):
     records_original, delta_original = cache.read_records, gate._rowbase_proven_delta
     decoded, hashes, boundaries, answers = {}, {}, {}, {}
     def records(path):
+        cache.memo_read(path)
         key = Path(path).absolute()
         if key not in decoded:
             hashes[key] = sha(key.read_bytes())
             decoded[key] = records_original(path)
         return decoded[key]
     def delta(family, offset):
+        path = gate.cfg_path(f'config/overlays/{family}.rowbase.jsonl')
+        cache.memo_read(path)
         if family not in boundaries:
-            path = gate.cfg_path(f'config/overlays/{family}.rowbase.jsonl')
             edges = {0}
             if path.exists():
                 for r in records(path):
@@ -915,10 +917,56 @@ def include_closure_probed(module, root, starts):
 # loaders' storage validators read it through a process memo (overlay_native_allocations._source_aliases), so only
 # the first reader observes it: every module checkpoint binds it explicitly.
 NAME_TABLE = ('config/names.tsv',)
+GRAPH_INPUTS = (GROUP + 'config/link_graph/',)
+# linklist_snapshot decodes the link lists before the two table loaders run, and hands the placements their modules: both
+# records bind these lists explicitly, whether or not the loader opens them itself.
+TABLE_INPUTS = NAME_TABLE + ('config/overlays/modules.json', GROUP + 'config/link/')
 
 
 def checkpoint(key, produce, dependencies=None, copy_value=True, bind=()):
     return RECIPE_CACHE.memo(key, produce, dependencies, copy_value, bind) if RECIPE_CACHE is not None else produce()
+
+
+@contextmanager
+def announcing(gate):
+    """Every process copy of a record list (recipe_cache.RECORD_LISTS) names its file on each access.
+
+    The gate modules keep decoded lists for the whole process, and linklist_snapshot freezes the link lists, the
+    module table and the placements. Only the first checkpoint that needs one would open the file; the others have to
+    record it as well. The gate modules themselves stay as they are: their bytes are part of every module's
+    certificate. Entered inside linklist_snapshot, so that it covers the frozen loaders."""
+    import gate_read_cache as cache
+    import linklist
+    import overlay_as_flags as flags
+    import overlay_module_gate as M
+    import overlay_module_placements as P
+    import rowbase_identity as regions
+    overlays = gate.ROOT/'config/overlays'
+    def announced(function, paths):
+        def call(*args, **kwargs):
+            for path in paths(*args, **kwargs):
+                cache.memo_read(path)
+            return function(*args, **kwargs)
+        return call
+    patches = [(linklist, '_stamp', lambda paths: list(paths)), (flags, '_stamp', lambda path: [path]),
+               (regions, '_stamp', lambda path: [path]),
+               (gate, 'rodata_owner', lambda family, foff: [overlays/f'{family}.rodata_owners.jsonl']),
+               (linklist, 'load', lambda root: [linklist.link_dir(root)]),
+               (M, 'load_modules', lambda *a, **k: [overlays/'modules.json']),
+               (P, 'load', lambda *a, **k: [overlays/'module_placements.json', overlays/'modules.json'])]
+    originals = [(module, name, getattr(module, name)) for module, name, _ in patches]
+    try:
+        for module, name, paths in patches:
+            setattr(module, name, announced(getattr(module, name), paths))
+        yield
+    finally:
+        for module, name, function in originals:
+            setattr(module, name, function)
+
+
+def digest_of(*values):
+    """A checkpoint key's part for values that were derived outside the checkpoint and are used inside it."""
+    return sha(json.dumps(values, sort_keys=True, default=lambda v: rel(v) if isinstance(v, Path) else repr(v)).encode())[:24]
 
 
 @contextmanager
@@ -927,10 +975,10 @@ def cached_selection(gate):
     import overlay_module_gate as M
     import overlay_module_placements as P
     module_load, placement_load = M.load_modules, P.load
-    M.load_modules = lambda root=M.ROOT: checkpoint('modules', lambda: module_load(root), bind=NAME_TABLE) if Path(root) == gate.ROOT else module_load(root)
-    P.load = lambda root, modules=None: checkpoint('placements', lambda: placement_load(root, modules), bind=NAME_TABLE) if Path(root) == gate.ROOT else placement_load(root, modules)
+    M.load_modules = lambda root=M.ROOT: checkpoint('modules', lambda: module_load(root), bind=TABLE_INPUTS) if Path(root) == gate.ROOT else module_load(root)
+    P.load = lambda root, modules=None: checkpoint('placements', lambda: placement_load(root, modules), bind=TABLE_INPUTS) if Path(root) == gate.ROOT else placement_load(root, modules)
     try:
-        with linklist_snapshot(gate):
+        with linklist_snapshot(gate), announcing(gate):
             yield
     finally:
         M.load_modules, P.load = module_load, placement_load
@@ -959,7 +1007,7 @@ def _generate_cached(full=False, snapshot=None):
     names.add('build_slus/build.ninja')
     before = snapshot.hashes(names)
     input_links = configure_links()
-    observed_now = {n: RecipeCache.hash_at(ROOT, n) for n in previous.get('observed', {})}
+    observed_now = RecipeCache.hashes_at(ROOT, previous.get('observed', {}))
     # The derived per-entry view links (build_*/layout_flat/<container>/<entry>, build_slus/src/<entry>) are bound by
     # the records that resolve a read through them (recipe_cache.is_view_link), not by the guard context.
     context = dict(schema=1, root=str(ROOT), environment=configure_environment(), links=guard_links(input_links))
@@ -1035,17 +1083,16 @@ def _generate():
         return dict(manifest=g.manifest, files=g.files, tus=g.tus, entries=g.entries,
                     docs=g.documents(validate=True))
     from types import SimpleNamespace
-    # The guard binds only the link graph's structure (recipe_cache.is_structural). Its model carries the TU source
-    # witnesses too, so this checkpoint binds the files' bytes: every other reader gets the graph from here.
-    graph_files = sorted(n for n in RECIPE_CACHE.inputs if n.startswith('config/link_graph/')) if RECIPE_CACHE is not None else ()
-    model = checkpoint('graph', graph_model, copy_value=False, bind=graph_files)
+    # This checkpoint and the attestation bind the link graph's bytes (recipe_cache.RECORD_LISTS). Every other reader gets
+    # the model from here and has what it uses of it in its key: the documents, the container sizes, the TU sources.
+    model = checkpoint('graph', graph_model, copy_value=False, bind=GRAPH_INPUTS)
     graph = SimpleNamespace(**{k:v for k,v in model.items() if k != 'docs'})
     registry = {r['id']: r for r in map(json.loads, (ROOT/'ledger/rows.jsonl').read_text().splitlines())}
     # Source bytes do not choose a graph recipe/placement. Reuse the validated
     # structure, then refresh EVERY live source/input digest from this snapshot.
     # It resolves every row TU's source through the row layout, which the guard leaves to the records that read it.
     attestation = checkpoint('attestation-model', lambda: attest_graph(graph, registry),
-                             lambda value: [ROOT/'ledger/layout.jsonl'])
+                             lambda value: [ROOT/'ledger/layout.jsonl', ROOT/'config/overlays/modules.json'], bind=GRAPH_INPUTS)
     if RECIPE_CACHE is not None:
         attestation['inputs'] = {n: RECIPE_CACHE.digest(n) for n in graph.manifest.get('inputs', {})}
         for tu in attestation['tus'].values():
@@ -1115,11 +1162,12 @@ def _generate():
             # The selector tests each matched source with exists() (unobserved) through the flat view: bind the
             # flat directory's listing, which the guard context no longer binds (recipe_cache.is_view_link).
             flat = RECIPE_CACHE.name(os.path.realpath(gate.ROOT/sb['matched_sources'][0]['source_dir'])) if RECIPE_CACHE is not None else None
-            values = checkpoint('matches:'+family, select, copy_value=False, bind=[flat] if flat else ())
+            values = checkpoint('matches:'+family+':'+digest_of(graph.files[family]), select, copy_value=False, bind=[flat] if flat else ())
             matches[family] = {(v['start'], v['size']): gate.MatchEntry(**dict(v, source=Path(v['source']))) for v in values}
             check_constant_claims(family, [(off, size, family + '/' + m.source.stem) for (off, size), m in matches[family].items()
                                            if (family, off, size) not in module_rows], constant_claims(family, modules.values(), placements))
         old_run, old_rebind, old_copy = gate.run, linklist.rebind_object, linklist.copy_link_object
+        old_placement = linklist.placement
         gate.run, linklist.rebind_object = record, rebound
         linklist.copy_link_object = lambda *a, **k: {}  # applied at the image link (_image_one), not per recipe
         try:
@@ -1129,10 +1177,14 @@ def _generate():
                 for (off, size), match in table.items():
                     if (family, off, size) in module_rows:
                         continue
-                    place = linklist.placement(gate.ROOT, family, off, row=family+'/'+match.source.stem) if match.source_kind == 'c' else None
+                    place = old_placement(gate.ROOT, family, off, row=family+'/'+match.source.stem) if match.source_kind == 'c' else None
                     def enumerate_row():
                         nonlocal capture
                         capture = {}
+                        # The row's own link-list entry is in the checkpoint's key; any other look-up binds the lists.
+                        linklist.placement = lambda root, container, foff, row=None: (
+                            place if match.source_kind == 'c' and (linklist.family(container), foff) == (family, off)
+                            else old_placement(root, container, foff, row))
                         if place and place['row'] != place['home']:
                             capture['home'] = place['home']
                         segment = gate.Segment(0, match.source_kind, off, off+size,
@@ -1149,13 +1201,14 @@ def _generate():
                         plan = dict(recipe=key, rebind=capture.get('rebind'), func=match.func,
                                     source_stem=match.source.stem, recipe_vma=match.link_vram, kind=match.source_kind)
                         return dict(key=key, spec=spec, plan=plan, artifacts=artifacts)
-                    cached = checkpoint(f'row:{family}:{off}:{size}', enumerate_row, copy_value=False)
+                    cached = checkpoint(f'row:{family}:{off}:{size}:' + digest_of(vars(match), place), enumerate_row, copy_value=False)
                     recipes.setdefault(cached['key'], dict(cached['spec']))
                     for name, text in cached['artifacts'].items():
                         replay(name, text)
                     row_plans[(family, off, size)] = cached['plan']
         finally:
             gate.run, linklist.rebind_object, linklist.copy_link_object = old_run, old_rebind, old_copy
+            linklist.placement = old_placement
         module_jobs = {}
         def enumerate_module(key, m):
             nonlocal capture
@@ -1174,7 +1227,7 @@ def _generate():
             recipes[job]['declaration_context_sha256'] = sha(text.encode())
             return dict(key=job, spec=recipes[job], artifacts={})
         for key, m in modules.items():
-            cached = checkpoint('module:'+key, lambda: enumerate_module(key, m), copy_value=False, bind=NAME_TABLE)
+            cached = checkpoint('module:'+key+':'+digest_of(m), lambda: enumerate_module(key, m), copy_value=False, bind=NAME_TABLE)
             recipes[cached['key']] = dict(cached['spec'])
             for name, text in cached['artifacts'].items():
                 replay(name, text)
@@ -1237,8 +1290,8 @@ def _generate():
             return dict(images=list(images.items()), outside=outside, placement_checks=placement_checks)
         # The image documents name each TU's source, which the guard's link-graph structure leaves out: key on them.
         tu_sources = sorted((k, t['source']) for k, t in graph.tus.items())
-        layout_key = sha(json.dumps([[list(k),v] for k,v in row_plans.items()] + [module_jobs, tu_sources], sort_keys=True).encode())
-        layout = checkpoint('images:'+layout_key, compose_images, lambda value: [], copy_value=False)
+        layout_key = sha(json.dumps([[list(k),v] for k,v in row_plans.items()] + [module_jobs, tu_sources, list(modules.values()), placements, docs, graph.files], sort_keys=True).encode())
+        layout = checkpoint('images:'+layout_key, compose_images, copy_value=False)
         images, outside, placement_checks = dict(layout['images']), layout['outside'], layout['placement_checks']
     put(STATE/'outside_recipes.json', outside)
     put(STATE/'placement_checks.json', placement_checks)
@@ -1307,7 +1360,7 @@ def _generate():
                     inline_records.setdefault(row['member_id'], []).append(row)
             spec['projection_input'] = projection_dependency(spec['projection']['home'], key, inline_records)
         path = STATE/'recipes'/(key+'.json')
-        emitted = checkpoint('emit-recipe:'+key+':'+spec['declaration_context_sha256'],
+        emitted = checkpoint('emit-recipe:'+key+':'+digest_of(spec),
                              lambda: emit_recipe(key, spec, path),
                              lambda value: [ROOT/n for n in value['dependencies'] + value['probes']
                                             if n != rel(path) and not n.startswith('build/.state/')],
@@ -1322,7 +1375,7 @@ def _generate():
     for tag, spec in images.items():
         spec['name_input'] = name_dependency(spec['output'], names)
         path = STATE/'images'/(tag+'.json')
-        fragment = checkpoint('emit-image:'+layout_key+':'+tag, lambda: emit_image(tag, spec, path), lambda value: [], copy_value=False)
+        fragment = checkpoint('emit-image:'+tag+':'+digest_of(spec), lambda: emit_image(tag, spec, path), lambda value: [], copy_value=False)
         GENERATION_WRITES.add(rel(path))
         out.append(fragment)
     outputs = ['build/slus_slus_bin.bin'] + [s['output'] for s in images.values()]

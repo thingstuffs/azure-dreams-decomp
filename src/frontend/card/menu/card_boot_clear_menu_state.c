@@ -6,16 +6,17 @@
 #include "frontend/card/menu.h"
 
 
-/* Releases the menu's handles and chooses a linked-object cleanup call from its stored value. */
-void card_boot_clear_menu_state(CardChooserBody *menu) {
+/* Closes the card chooser and passes the request on: mode 0 opens the screen that loads, copies or deletes saves, any
+ * other mode the screen that saves. */
+void card_boot_open_save_or_load_screen(CardChooserBody *menu) {
     s32 value;
 
     release_devkit_node_handles(NODE_HEADER(menu));
     value = menu->mode;
     if (value == 0) {
-        card_dev_create_save_screen(menu->request);
+        card_dev_create_load_and_manage_screen(menu->request);
         return;
     } else {
-        card_dev_create_load_screen(menu->request, value);
+        card_dev_create_save_destination_screen(menu->request, value);
     }
 }

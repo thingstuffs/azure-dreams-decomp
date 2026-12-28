@@ -8,6 +8,27 @@
 
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
+#include "shared/object_node.h"
+#include "slus.h"
+
+/* Draw each linked mesh from its node position and signed depth bias. */
+int draw_linked_lit_meshes(void *object, ObjectPosition *position, LitMeshSprite *mesh)
+{
+    void *current = object;
+    ObjectNodeHeader *next_node;
+
+    do {
+        draw_lit_mesh(current, position, mesh, mesh->depth_bias);
+        next_node = NODE_HEADER(current)->chain_next;
+        current = NODE_BODY(next_node);
+        if (next_node == 0)
+            break;
+        position = next_node->position;
+        mesh = (LitMeshSprite *)next_node->sprite;
+    } while (1);
+
+    return 0;
+}
 
 /* Transform, light, and queue visible textured mesh quads for rendering. */
 void draw_lit_mesh(void *unused, ObjectPosition *position, LitMeshSprite *mesh, s16 depth_bias)
@@ -52,27 +73,25 @@ void draw_lit_mesh(void *unused, ObjectPosition *position, LitMeshSprite *mesh, 
     mesh->flags |= SPRITE_OFFSCREEN;
     face = work->map.cell_faces[mesh->mesh_index];
     for (;;) {
-        /* BYTES: each vertex word is read before the previous one is stored. */
-        xy = vertex_table[face->vertex_indices[0]].xy;
         second = face->vertex_indices[1];
-        scratch->vertices[0].xy = xy;
-        xy = vertex_table[second].xy;
+        scratch->vertices[0].packed.xy = vertex_table[face->vertex_indices[0]].xy.word;
         third = face->vertex_indices[2];
-        scratch->vertices[1].xy = xy;
+        scratch->vertices[1].packed.xy = vertex_table[second].xy.word;
         fourth = face->vertex_indices[3];
-        scratch->vertices[2].xy = vertex_table[third].xy;
-        xy = vertex_table[fourth].xy;
-        scratch->vertices[0].z = vertex_table[face->vertex_indices[0]].z;
-        scratch->vertices[1].z = vertex_table[face->vertex_indices[1]].z;
-        scratch->vertices[2].z = vertex_table[face->vertex_indices[2]].z;
+        scratch->vertices[2].packed.xy = vertex_table[third].xy.word;
+        /* Read before the three depths, stored after them. */
+        xy = vertex_table[fourth].xy.word;
+        scratch->vertices[0].packed.z = vertex_table[face->vertex_indices[0]].z;
+        scratch->vertices[1].packed.z = vertex_table[face->vertex_indices[1]].z;
+        scratch->vertices[2].packed.z = vertex_table[face->vertex_indices[2]].z;
         last = face->vertex_indices[3];
-        scratch->vertices[3].xy = xy;
-        scratch->vertices[3].z = vertex_table[last].z;
+        scratch->vertices[3].packed.xy = xy;
+        scratch->vertices[3].packed.z = vertex_table[last].z;
         scratch->depth = RotAverage4(
-            &scratch->vertices[0],
-            &scratch->vertices[1],
-            &scratch->vertices[2],
-            &scratch->vertices[3],
+            &scratch->vertices[0].vector,
+            &scratch->vertices[1].vector,
+            &scratch->vertices[2].vector,
+            &scratch->vertices[3].vector,
             &prim->xy0,
             &prim->xy1,
             &prim->xy2,
@@ -101,10 +120,10 @@ void draw_lit_mesh(void *unused, ObjectPosition *position, LitMeshSprite *mesh, 
                     (CVECTOR *)&mesh->color,
                     (CVECTOR *)&prim->color);
                 prim->uv_clut.word = face->uv_clut;
-                prim->uv_clut.halves.clut += mesh->clut;
+                prim->uv_clut.halves.attr += mesh->clut;
                 prim->uv_page.word = face->uv_page;
                 if (mesh->tpage_abr != 0) {
-                    prim->uv_page.halves.page = mesh->tpage_abr + (prim->uv_page.halves.page & 0xFF9F);
+                    prim->uv_page.halves.attr = mesh->tpage_abr + (prim->uv_page.halves.attr & (0xFFFF & ~BLEND_MASK));
                 }
                 prim->uv2 = face->normal_uv2.halves.uv2;
                 prim->uv3 = face->uv3_flags.parts.uv3;
@@ -112,7 +131,7 @@ void draw_lit_mesh(void *unused, ObjectPosition *position, LitMeshSprite *mesh, 
                 flags = mesh->flags;
                 if (flags & SPRITE_SET_SEMI_TRANS) {
                     if (flags & SPRITE_SEMI_TRANS) {
-                        prim->color.c.code |= 2;
+                        prim->color.c.code |= GPU_CODE_SEMI_TRANS;
                     }
                 }
                 AddPrim(&scratch->ordering_table[scratch->depth], prim);
@@ -120,7 +139,7 @@ void draw_lit_mesh(void *unused, ObjectPosition *position, LitMeshSprite *mesh, 
                 mesh->flags &= ~SPRITE_OFFSCREEN;
             }
         }
-        if (face->uv3_flags.parts.kind == 1 && face->uv3_flags.parts.flags < 0) {
+        if (face->uv3_flags.parts.group_counts == 1 && face->uv3_flags.parts.flags < 0) {
             break;
         }
         face++;

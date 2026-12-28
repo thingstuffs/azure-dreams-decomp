@@ -10,12 +10,10 @@ typedef void TownFatal1(s32) __attribute__((noreturn));
 
 #include "shared/dungeon_item_entries.h"
 
-extern u8 lshop_assert_filename[];
+extern char lshop_assert_filename[];
 
-/* Shared import declarations; data casts preserve each measured view. */
-extern u8 lshop_assert_format[16];
+extern char lshop_assert_format[16];
 
-/* Functions defined in this file. */
 #include "town/shop/object.h"
 
 void func_80018BE4(s32 slot_index);

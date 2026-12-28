@@ -2,7 +2,7 @@
 #include "dungeon/monster/ghosh.h"
 
 
-/* Initialize the current object state and reset the default table counter. */
+/* Turn on Ghosh's script and relinking and start the default action script from the beginning, if Ghosh exists. */
 void initialize_ghosh_script_state(void) {
     ObjectNodeHeader *node = ghosh_actor_node;
 

@@ -7,7 +7,7 @@
 
 void *resolve_entry_with_override_49(SceneObjectSet *set, s32 unused, s32 person_id) {
     ScenePositionEntry *entries = casino_room_response_entries;
-    void *result = apply_entry_position(entries, casino_room_required_entry_flags, set, person_id);
+    void *result = update_entry_flags_and_get_response(entries, casino_room_required_entry_flags, set, person_id);
 
     if (person_id == TOWN_PERSON_BET && resolve_entry_flag(entries, set, TOWN_PERSON_BET)) {
         return casino_room_selection_49_override_response;

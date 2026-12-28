@@ -5,7 +5,8 @@
 #include "engine/texture.h"
 #include "slus/animation_tick_data.h"
 
-/* Selects and dispatches a frame, stores its scaled leading value, and clears flags 0x6000. */
+/* Sets the sprite's animation frame and its ticks, handles its texture uploads for the given slot and clears
+ * SPRITE_ANIM_DONE. */
 void set_sprite_animation_frame(SpriteFrameState *sprite, s16 frame_group, s16 frame_index, s32 slot_index) {
     AnimationFrameEntry *frame;
     u16 frame_value;
@@ -15,7 +16,7 @@ void set_sprite_animation_frame(SpriteFrameState *sprite, s16 frame_group, s16 f
     register_sprite_slot(sprite, slot_index);
 
     frame = sprite->frame_entry;
-    frame_value = frame->value;
+    frame_value = frame->duration;
     divisor = animation_tick_scale;
     sprite->flags &= ~SPRITE_ANIM_DONE;
     sprite->frame_ticks = frame_value / divisor;

@@ -22,12 +22,13 @@ enum FlameDivePhase {
     FLAME_DIVE_BEGIN = 0, /* save the facing; off screen do the damage at once and go to FINISH */
     FLAME_DIVE_RISE = 1, /* rise to height 0x80 */
     FLAME_DIVE_DIVE = 2, /* sink for eight ticks and turn red, then do the damage */
-    FLAME_DIVE_RECOVER = 3, /* turn back to the saved facing and colour */
-    FLAME_DIVE_FINISH = 4, /* stop at the tile centre, then attack again or end */
+    FLAME_DIVE_RECOVER = 3, /* turn back to the saved facing, the colour going to 0x40 */
+    FLAME_DIVE_FINISH = 4, /* stop at the tile centre, then end, or go back to choosing an action while cycles are left */
 };
 
-/* Advances the actor rotation and color effect through fading and cleanup. */
-void advance_damage_effect_and_particles(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Runs a flame dive: rise, dive with Salam particles, strike and turn back (off screen it strikes at once). Defeat
+ * follows the last dive. */
+void update_salaman_dive_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 restore_ticks;
     s16 restore_ticks_left;
     s16 next_duration;
@@ -46,11 +47,11 @@ void advance_damage_effect_and_particles(ActorRecord *body, ObjectPosition *posi
     case FLAME_DIVE_BEGIN:
         body->tail.scratch.damage.fade_complete = 1;
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->facing, 0);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 0);
             body->action_phase = FLAME_DIVE_FINISH;
             return;
         }
-        body->tail.scratch.damage.saved_facing = actor->facing;
+        body->tail.scratch.damage.saved_facing = actor->creature.facing;
         body->action_phase++;
     /* fallthrough */
     case FLAME_DIVE_RISE:
@@ -69,7 +70,7 @@ void advance_damage_effect_and_particles(ActorRecord *body, ObjectPosition *posi
     case FLAME_DIVE_DIVE:
         effect_base = NODE_HEADER(body);
         body->action_work.height -= body->action_work.height / body->action_timer;
-        spawn_salam_particles(effect_base, actor->facing, body->tail.scratch.damage.color.value);
+        spawn_salam_particles(effect_base, actor->creature.facing, body->tail.scratch.damage.color.value);
         create_source_linked_fading_effect(effect_base, 1);
         red_2 = body->tail.scratch.damage.color.parts.mode;
         fade_green = body->tail.scratch.damage.color.parts.action_marker;
@@ -80,13 +81,13 @@ void advance_damage_effect_and_particles(ActorRecord *body, ObjectPosition *posi
         if (--body->action_timer > 0) {
             return;
         }
-        resolve_attack_damage_and_effects(actor, sprite, actor->facing, 0);
+        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 0);
         next_duration = 4;
         body->action_timer = next_duration; body->action_phase++;
         return;
     case FLAME_DIVE_RECOVER:
-        if (body->tail.scratch.damage.saved_facing !=  actor->facing) {
-            actor->facing += ANGLE_STEP;
+        if (body->tail.scratch.damage.saved_facing !=  actor->creature.facing) {
+            actor->creature.facing += ANGLE_STEP;
             rotation_done = 0;
         } else {
             rotation_done = 1;
@@ -123,11 +124,11 @@ void advance_damage_effect_and_particles(ActorRecord *body, ObjectPosition *posi
         body->action_work.parts.high = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         advance_status_timers(actor);
         body->tail.scratch.damage.cycles_left--;
         if (body->tail.scratch.damage.cycles_left <= 0 || (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) {
-            set_actor_action_state_eight(body, position, sprite);
+            begin_actor_defeat(body, position, sprite);
         } else {
             body->action_callback.handler = dispatch_actor_behavior_state;
         }

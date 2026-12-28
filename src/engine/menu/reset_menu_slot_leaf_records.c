@@ -2,7 +2,7 @@
 #include "engine/menu.h"
 
 /* Resets both leaf records for six slots to default field values and gray colors. */
-void reset_menu_slot_leaf_records(MenuSelectionWidgets *widgets)
+void reset_menu_row_positions_and_colors(MenuSelectionWidgets *widgets)
 {
     s32 slot_index;
 

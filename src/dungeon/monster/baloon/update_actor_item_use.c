@@ -42,9 +42,9 @@ enum BaloonSpellPhase {
 /* Updates the actor's item-use state, animation, and effects. */
 /* Starts a targeted spell, settles to ground height, emits forward and surrounding particles, then
  * restores its hover. */
-void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    u8 *item_slot;
+    ActorAbility *ability;
     u32 stage;
     s32 flag;
     s16 effect_count;
@@ -57,52 +57,52 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
     state = body->action_phase;
     switch (state) {
     case BALOON_SPELL_CAST:
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
                 flag = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_3:
-                item_slot = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
                 flag = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_2:
-                item_slot = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
                 flag = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_1:
-                item_slot = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             case TURN_ACTION_UNUSED:
             default:
-                item_slot = 0;
+                ability = 0;
                 break;
             }
         } else {
             s32 action_kind;
 
-            action_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
+            action_kind = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (action_kind) {
             case TURN_ACTION_ABILITY_3:
-                item_slot = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_ABILITY_2:
-                item_slot = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_ABILITY_1:
-                item_slot = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                item_slot = 0;
+                ability = 0;
                 break;
             }
         }
 
-        if (*item_slot != 0) {
+        if (ability->id != 0) {
             u8 is_special;
             SpriteFrameState *target_sprite;
 
@@ -111,34 +111,34 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
             is_special = flag;
             if (is_special != 0) {
                 target = primary_actor_record;
-                actor->target = target;
+                actor->creature.target = target;
                 target_sprite = NODE_HEADER(target)->sprite;
-                actor->target_tile_x = target_sprite->tile_x;
-                actor->target_tile_y = target_sprite->tile_y;
+                actor->creature.target_tile_x = target_sprite->tile_x;
+                actor->creature.target_tile_y = target_sprite->tile_y;
             } else {
-                u8 item_id = *item_slot;
-                if (spell_definitions[item_id].kind == SPELL_AIM_TARGET) {
-                    target = actor->target;
+                u8 item_id = ability->id;
+                if (spell_definitions[item_id].aim == SPELL_AIM_TARGET) {
+                    target = actor->creature.target;
                     if (target != 0) {
                         target_sprite = NODE_HEADER(target)->sprite;
-                        actor->target_tile_x = target_sprite->tile_x;
-                        actor->target_tile_y = target_sprite->tile_y;
+                        actor->creature.target_tile_x = target_sprite->tile_x;
+                        actor->creature.target_tile_y = target_sprite->tile_y;
                     }
                 } else {
                     s32 dx;
                     s32 dy;
 
-                    actor->target = scan_actor_along_heading(
+                    actor->creature.target = scan_actor_along_heading(
                         actor, sprite->tile_x, sprite->tile_y,
-                        actor->facing, SPELL_CAST_SCAN_TILES);
-                    dx = abs(actor->target_tile_x);
-                    dy = abs(actor->target_tile_y);
-                    actor->target_tile_x = dx;
-                    actor->target_tile_y = dy;
+                        actor->creature.facing, SPELL_CAST_SCAN_TILES);
+                    dx = abs(actor->creature.target_tile_x);
+                    dy = abs(actor->creature.target_tile_y);
+                    actor->creature.target_tile_x = dx;
+                    actor->creature.target_tile_y = dy;
                 }
             }
 
-            if (create_actor_spell_effect(actor, item_slot, flag,
+            if (create_actor_spell_effect(actor, ability, flag,
                               &body->action_state_flags) == 0) {
                 return;
             }
@@ -150,10 +150,10 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
             g_dungeon_status.active_actor = 0;
             primary_actor_record->action_data.halves.high--;
             advance_status_timers(actor);
-            actor->pending_turn_updates--;
+            actor->creature.pending_turn_updates--;
             body->action_callback.handler = update_baloon_turn_action;
-            actor->target_tile_x = actor->target_tile_y = 0;
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
         }
 
@@ -170,7 +170,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
     case BALOON_SPELL_START_SINKING:
         body->action_phase++;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
-        actor->flags1C &= ~ACTOR_HOVERING;
+        actor->creature.state_flags &= ~ACTOR_HOVERING;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         sprite->tpage_abr = BLEND_ADD;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -185,14 +185,14 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         }
 
         floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                              actor->ground_height - HEIGHT_STEP);
+                              actor->creature.ground_height - HEIGHT_STEP);
         if ((body->height_offset.parts.high -
-             (s16)(floor_height - actor->ground_height)) != 0) {
+             (s16)(floor_height - actor->creature.ground_height)) != 0) {
             return;
         }
         body->action_timer = 0;
         body->action_phase++;
-        SELECT_VIEW_FRAMES(sprite, baloon_spell_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, baloon_spell_direction_frames, actor->creature.facing);
         return;
 
     case BALOON_SPELL_RELEASE:
@@ -206,7 +206,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         body->action_phase++;
         for (effect_count = 0; effect_count < 3; effect_count++) {
             spawn_angled_random_velocity_effect(NODE_HEADER(body),
-                          actor->facing, 0xE0E0E0);
+                          actor->creature.facing, 0xE0E0E0);
         }
         return;
 
@@ -217,14 +217,14 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         if (body->action_timer >= 10) {
             for (effect_count = 0; effect_count < 3; effect_count++) {
                 spawn_angled_random_velocity_effect(NODE_HEADER(body),
-                              actor->facing, 0xE0E0E0);
+                              actor->creature.facing, 0xE0E0E0);
             }
         }
         if (body->action_timer >= 10 && body->action_timer <= 16) {
             s16 angle;
 
             for (angle = 0; angle < ANGLE_FULL_TURN; angle += ANGLE_STEP) {
-                if (angle != actor->facing) {
+                if (angle != actor->creature.facing) {
                     for (effect_count = 0; effect_count <= 0; effect_count++) {
                         spawn_directional_random_velocity_effect(NODE_HEADER(body), angle);
                     }
@@ -244,7 +244,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         state |= ACTION_NO_GRAVITY;
         body->action_phase = stage;
         body->action_state_flags = state;
-        SELECT_VIEW_FRAMES(sprite, baloon_fall_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, baloon_rise_direction_frames, actor->creature.facing);
         return;
 
     case BALOON_SPELL_RISE:
@@ -262,10 +262,10 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != baloon_default_frames) {
-            SELECT_VIEW_FRAMES(sprite, baloon_default_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, baloon_default_frames, actor->creature.facing);
             body->action_count = 0;
             body->action_state_flags |= ACTION_NO_GRAVITY;
-            actor->flags1C |= ACTOR_HOVERING;
+            actor->creature.state_flags |= ACTOR_HOVERING;
             body->height_offset.parts.high = HOVER_HEIGHT;
             sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         }
@@ -276,9 +276,9 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->action_callback.handler = update_baloon_turn_action;
         advance_status_timers(actor);
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->pending_turn_updates--;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.pending_turn_updates--;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 
         return;

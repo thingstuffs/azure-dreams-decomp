@@ -11,7 +11,6 @@ struct DungeonItemEntry;
 
 
 
-/* Three-word item-menu scene state rooted at D_80110EB8. */
 /* Town item-menu scene request words rooted at item_menu_scene_state.
  * The selected callback saves the item for the selection object and chooses phase 3, 5 or 7. */
 typedef struct ItemMenuSceneState {
@@ -31,12 +30,12 @@ typedef struct ItemMenuSceneState {
 typedef struct ItemMenuDisplayBlock {
     SpriteColor color; /* packed red/green/blue/code word */
     short scale_x;
-    short ramp; /* 0..0x1000 opening ramp written by advance_item_menu_open_ramp; handler objects start at 0x1000 */
+    short scale_y; /* 0..0x1000 opening ramp written by advance_item_menu_open_ramp; handler objects start at 0x1000 */
     short x; /* horizontal screen offset */
     short y; /* vertical screen offset */
     short depth;
     unsigned char type; /* release_monster_status_entries dispatches removal on this byte */
-    unsigned char mode; /* the initializers start it at 4 */
+    unsigned char order; /* place in the ordering table, as MenuDisplayBlock.fields.order; the initializers set 4 */
 } ItemMenuDisplayBlock;
 typedef ItemMenuDisplayBlock ItemMenuPartPosition;
 
@@ -51,7 +50,9 @@ typedef union StorageDisplayBlock {
 /* Item menu heads and parts use the same three-word display vector.
  * draw_tinted_node_sprites takes the first three halfwords as rotation
  * angles and the last three as signed offsets. */
-/* UNION: initialize_storage_display_links, initialize_entity_display_parts and initialize_item_menu_linked_blocks copy three template words and set the signed low half of the third word. Both storage factories register their embedded links as the node sprite. draw_tinted_node_sprites loads the same word at 0x8004C41C and uses its signed low half at 0x8004C444 in the Y translation. */
+/* UNION: initialize_storage_display_links and the other routines that set up a menu part copy the three default words
+ * and then set single halves. draw_tinted_node_sprites loads the words and takes their halves. settle_selection_menu_row_rotations
+ * lowers rotation_y of a vector and reads the same angle as the upper half of the first word. */
 typedef union StorageVector {
     DisplayPositionWords words;
     struct {
@@ -66,19 +67,19 @@ typedef union StorageVector {
 typedef StorageVector ItemMenuDisplayPosition;
 
 /* One item-menu display part (rebuild_pointer_pool bank A, 16-byte records). The item-menu object
- * keeps a pointer to an array of 40 part pointers (allocated by load_actor_display_resource):
+ * keeps a pointer to an array of 40 part pointers (allocated by allocate_item_menu_display_parts):
  * parts 0-3 are the panel slots, 4 and 5 the selection cursor pair, 6-35 the item rows,
  * 38 and 39 the side indicators. */
 typedef struct ItemMenuPart {
     void *handler; /* what the part draws: slot handler data, the panel packet, an item label object or indicator data; null hides it */
     ItemMenuPartPosition *position;
-    ItemMenuDisplayPosition *vector; /* shared display vector; load_actor_display_resource points every part at the object's */
+    ItemMenuDisplayPosition *vector; /* shared display vector; allocate_item_menu_display_parts points every part at the object's */
     struct ItemMenuPart *next; /* draw chain built by link_item_menu_object_entries */
 } ItemMenuPart;
 
-/* The item-menu state that owns an item-menu object (the payload of the node
- * create_item_menu_object allocates). start_item_menu_object_processing passes its three leading words to the menu
- * reset and child-release handlers. */
+/* The item-menu state that owns an item-menu object (the payload of the node create_item_menu_object allocates).
+ * release_item_menu_object hands its three leading words to the cleanup of the child object, the display controller and
+ * the widget. */
 typedef struct ItemMenuState {
     struct ItemMenuObjectNode *menu_object; /* item-menu object node from create_item_menu_child_object */
     ObjectNodeHeader *display_controller; /* selected-entry display controller, or null */

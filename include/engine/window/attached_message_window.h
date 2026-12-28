@@ -14,7 +14,7 @@
 typedef struct AttachedMessageWindowBody {
     WindowNodeHead head;
     u8 pad_60[4];
-    /* 0x64 */ s16 counter;
+    /* 0x64 */ s16 upload_delay;
     /* 0x66 */ u8 pad_66[2];
     void (*handler)();
     u8 pad_6C[8];

@@ -1,6 +1,6 @@
 #ifndef TOWN_PLAYER_PENDING_RECORD_VALUES_G00577_H
 #define TOWN_PLAYER_PENDING_RECORD_VALUES_G00577_H
-/* Apply pending values to flagged player records. */
+/* Puts a callback into the sprite commands that have flag bit 0x20 set, then clears pending_sprite_part_commands. */
 
 #include "common.h"
 #include "shared/tile_object.h"
@@ -8,11 +8,10 @@
 #include "shared/sprite_part_command.h"
 #include "town/scene/resource_request_data.h"
 
-extern SpritePartCommand *pending_record_value[3];
+extern SpritePartCommand *pending_sprite_part_commands[3];
 
-/* Functions defined in this file. */
-AnimationFrameEntry *get_town_record_by_index(s32 index);
-void set_flagged_record_values(AnimationFrameEntry *records, SpritePartCallback callback);
+AnimationFrameEntry *get_player_sprite_group_entries(s32 index);
+void set_flagged_sprite_part_callbacks(AnimationFrameEntry *records, SpritePartCallback callback);
 #include "town/player.h"
 
 #endif

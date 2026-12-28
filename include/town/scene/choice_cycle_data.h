@@ -4,7 +4,7 @@
 #include "common.h"
 
 typedef struct {
-    s32 values[4];
+    s32 choices[4];
 } SceneCycledChoiceTable;
 
 extern SceneCycledChoiceTable scene_cycled_choice_values;

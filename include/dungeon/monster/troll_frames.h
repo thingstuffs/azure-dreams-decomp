@@ -4,13 +4,13 @@
 
 #include "common.h"
 
-extern u8 troll_frame_set_1[ ];
+extern u8 troll_form_13_idle_direction_frames[ ];
 extern u8 troll_frame_set_10[];
-extern u8 troll_frame_set_2[ ];
-extern u8 troll_frame_set_3[ ];
-extern u8 troll_frame_set_5[];
-extern u8 troll_frame_set_6[];
-extern u8 troll_frame_set_7[];
+extern u8 troll_form_14_idle_direction_frames[ ];
+extern u8 troll_ranged_form_idle_direction_frames[ ];
+extern u8 troll_sword_hurt_direction_frames[];
+extern u8 troll_hammer_hurt_direction_frames[];
+extern u8 troll_bow_gun_hurt_direction_frames[];
 extern u8 troll_frame_set_8[];
 extern u8 troll_frame_set_9[];
 extern u8 troll_kind13_direction_frames[];

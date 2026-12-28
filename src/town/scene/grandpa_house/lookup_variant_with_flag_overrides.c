@@ -15,7 +15,7 @@ void *lookup_variant_with_flag_overrides(SceneObjectSet *entry_id, s32 unused, s
 {
     void *default_result;
 
-    default_result = apply_entry_position(grandpa_house_flag_override_response_entries, grandpa_house_required_entry_flags, entry_id, person_id);
+    default_result = update_entry_flags_and_get_response(grandpa_house_flag_override_response_entries, grandpa_house_required_entry_flags, entry_id, person_id);
 
     if (person_id == TOWN_PERSON_AUNT && resolve_entry_flag(grandpa_house_flag_override_response_entries, entry_id, TOWN_PERSON_AUNT)) {
         clear_script_flag_bit(F_sbs35_pad03);

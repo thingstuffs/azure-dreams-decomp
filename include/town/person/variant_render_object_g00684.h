@@ -21,14 +21,11 @@
 
 struct IntVector3;
 
-/* extern (function symbol used as callback) */
-
 
 
 
 extern void *variant_object_sprite_sources[];
 
-/* Functions defined in this file. */
 void update_entity_relative_position(TownObjectRecord *entity, struct ObjectPosition *out_pos);
 void invoke_object_handler(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 #include "town/person.h"

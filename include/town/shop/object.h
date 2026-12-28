@@ -17,7 +17,7 @@ struct S_800B1730_0;
 
 /* Two words passed to the CD read command. */
 typedef struct MonsterStatusCdDescriptor {
-    s32 data_word;
+    s32 sectors_and_destination;
     s32 sector;
 } MonsterStatusCdDescriptor;
 
@@ -42,7 +42,7 @@ typedef struct ShopFirstCallbackObject {
     /* 0xD0 */ struct CdQueueEntry *read_handle;
     /* 0xD4 */ struct CdQueueEntry *completion_handle;
     /* 0xD8 */ MonsterStatusCdDescriptor read_descriptor;
-    /* 0xE0 */ s32 transfer_data;
+    /* 0xE0 */ u32 *image_buffer; /* the picture as read from the disc; its palettes follow at word 0x80, eight words each */
 } ShopFirstCallbackObject;
 
 /* create_monster_status_object.c */
@@ -74,7 +74,7 @@ void invoke_object_first_callback(ShopFirstCallbackObject *obj);
 ItemMenuPart *link_item_menu_object_entries(ItemMenuPart **parts);
 
 /* lshop_g00008.c */
-void clear_shop_object_and_link(DungeonItemEntry *object_ref);
+void clear_carried_familiar_and_town_monster(DungeonItemEntry *object_ref);
 void release_lshop_entry(s32 slotIndex);
 void compact_lshop_entry_list(void);
 DungeonItemEntry *find_unused_item_slot(DungeonItemEntry **slot_list);
@@ -87,7 +87,7 @@ void apply_shop_object_slot_colors(ObjectNodeHeader *node);
 void set_advance_inner_value_callback(ObjectNodeHeader *object);
 
 /* set_apply_record_values_callback.c */
-void set_apply_record_values_callback(ObjectNodeHeader *object);
+void start_closing_item_move_menu(ObjectNodeHeader *object);
 
 /* set_shop_fade_out_callback.c */
 void set_shop_fade_out_callback(ObjectNodeHeader *object);

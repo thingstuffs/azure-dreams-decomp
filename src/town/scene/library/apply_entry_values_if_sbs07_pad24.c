@@ -9,7 +9,7 @@ s32 apply_entry_values_if_sbs07_pad24(SceneObjectSet *row, s32 entry_index) {
 
     set_global_entry_pair(row, entry_index);
     if (get_script_flag_mask(F_sbs07_pad24) != 0) {
-        result = apply_selected_entry_values(row, entry_index);
+        result = apply_choice_flag_if_unblocked(row, entry_index);
     } else {
         result = 0;
     }

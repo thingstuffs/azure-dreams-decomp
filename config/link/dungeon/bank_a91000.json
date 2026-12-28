@@ -9,6 +9,16 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7F6DF800: native_resource_07_slot_0",
   "entries": [
     {
+      "row": "dungeon/func_80A71054",
+      "home": "dungeon/func_80A71054",
+      "tu": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+      "foff": "0xA91000",
+      "vma": "0x80170800",
+      "size": 552,
+      "body_offset": 84,
+      "evidence": "the member of the module begins with the entry pointers and the switch tables of its bank (84 bytes); a copy places the routine alone"
+    },
+    {
       "row": "dungeon/func_80A71D70",
       "tu": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
       "home": "dungeon/func_80A71D70",
@@ -47,6 +57,14 @@
       "foff": "0xA934C0",
       "vma": "0x80172CC0",
       "size": 1400
+    },
+    {
+      "row": "dungeon/func_80A73A38",
+      "tu": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+      "home": "dungeon/func_80A73A38",
+      "foff": "0xA93A38",
+      "vma": "0x80173238",
+      "size": 1060
     },
     {
       "row": "dungeon/func_80A73EF4",

@@ -12,7 +12,6 @@
 void func_8001844C(s32 entry_code);
 #include "modules/town_ovl_3ef1c8.h"
 
-/* Functions defined in this file. */
 void clear_state_history_and_head_indices(void);
 #include "town/scene.h"
 

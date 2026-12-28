@@ -8,7 +8,7 @@
       "view_bytes": 1,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/ovmovie_game_movie_playback_g01063.imports.json",
-      "declaration": "src/ovmovie/modules/ovmovie_game.h"
+      "declaration": "include/engine/audio/data.h"
     },
     "D_80082E60": {
       "symbol": "D_80082E60",
@@ -26,7 +26,7 @@
       "view_bytes": 1,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/ovmovie_game_movie_playback_g01063.imports.json",
-      "declaration": "src/ovmovie/modules/ovmovie_game.h"
+      "declaration": "include/shared/runtime_dispatch.h"
     },
     "D_80083160": {
       "symbol": "D_80083160",
@@ -35,7 +35,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/ovmovie_game_movie_playback_g01063.imports.json",
-      "declaration": "include/ovmovie/movie_frame_playback_g00427.h"
+      "declaration": "include/shared/game_work.h"
     },
     "D_80086D8C": {
       "symbol": "D_80086D8C",
@@ -44,7 +44,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/ovmovie_game_movie_playback_g01063.imports.json",
-      "declaration": "src/ovmovie/modules/ovmovie_game.h"
+      "declaration": "include/sdk/libcd.h"
     },
     "D_80189388": {
       "symbol": "D_80189388",
@@ -53,7 +53,7 @@
       "view_bytes": 8,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/ovmovie_game_movie_playback_g01063.imports.json",
-      "declaration": "include/ovmovie/movie_frame_playback_g00427.h"
+      "declaration": "include/ovmovie/movie_player.h"
     },
     "D_80189390": {
       "symbol": "D_80189390",
@@ -62,7 +62,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/ovmovie_game_movie_playback_g01063.imports.json",
-      "declaration": "include/ovmovie/movie_display_setup_g00426.h"
+      "declaration": "include/ovmovie/movie_player.h"
     },
     "D_80189394": {
       "symbol": "D_80189394",
@@ -71,7 +71,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/ovmovie_game_movie_playback_g01063.imports.json",
-      "declaration": "include/ovmovie/movie_display_setup_g00426.h"
+      "declaration": "include/slus/data.h"
     },
     "D_80189398": {
       "symbol": "D_80189398",
@@ -80,7 +80,7 @@
       "view_bytes": 1,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/ovmovie_game_movie_playback_g01063.imports.json",
-      "declaration": "include/ovmovie/movie_frame_playback_g00427.h"
+      "declaration": "include/ovmovie/movie_player.h"
     },
     "D_801B8EB8": {
       "symbol": "D_801B8EB8",
@@ -89,7 +89,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/ovmovie_game_movie_playback_g01063.imports.json",
-      "declaration": "include/ovmovie/movie_display_setup_g00426.h"
+      "declaration": "include/slus/data.h"
     },
     "D_801B8EBC": {
       "symbol": "D_801B8EBC",
@@ -98,7 +98,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/ovmovie_game_movie_playback_g01063.imports.json",
-      "declaration": "include/ovmovie/movie_display_setup_g00426.h"
+      "declaration": "include/ovmovie/movie_player.h"
     },
     "D_801C9E40": {
       "symbol": "D_801C9E40",
@@ -107,7 +107,7 @@
       "view_bytes": 1,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/ovmovie_game_movie_playback_g01063.imports.json",
-      "declaration": "include/ovmovie/movie_display_setup_g00426.h"
+      "declaration": "include/shared/gpu_packets.h"
     }
   },
   "views": {},
@@ -138,7 +138,7 @@
   },
   "address_only_anchors": {
     "D_80080A88": {
-      "declaration": "src/ovmovie/modules/ovmovie_game.h",
+      "declaration": "include/ovmovie/movie_player.h",
       "view_bytes": 1,
       "basis": "Reviewed runtime view retained from absorbed module ovmovie_movie_display_setup_g00426",
       "review_inputs": [
@@ -154,7 +154,7 @@
       ]
     },
     "D_80082E6B": {
-      "declaration": "src/ovmovie/modules/ovmovie_game.h",
+      "declaration": "include/ovmovie/movie_player.h",
       "view_bytes": 1,
       "basis": "Reviewed runtime view retained from absorbed module ovmovie_movie_frame_playback_g00427",
       "review_inputs": [
@@ -162,7 +162,7 @@
       ]
     },
     "D_80083160": {
-      "declaration": "include/ovmovie/movie_frame_playback_g00427.h",
+      "declaration": "include/ovmovie/movie_player.h",
       "view_bytes": 4,
       "basis": "Reviewed runtime view retained from absorbed module ovmovie_movie_frame_playback_g00427",
       "review_inputs": [
@@ -170,7 +170,7 @@
       ]
     },
     "D_80086D8C": {
-      "declaration": "src/ovmovie/modules/ovmovie_game.h",
+      "declaration": "include/ovmovie/movie_player.h",
       "view_bytes": 4,
       "basis": "Reviewed runtime view retained from absorbed module ovmovie_movie_display_setup_g00426",
       "review_inputs": [
@@ -178,7 +178,7 @@
       ]
     },
     "D_80189388": {
-      "declaration": "include/ovmovie/movie_frame_playback_g00427.h",
+      "declaration": "include/ovmovie/movie_player.h",
       "view_bytes": 8,
       "basis": "Reviewed runtime view retained from absorbed module ovmovie_movie_frame_playback_g00427",
       "review_inputs": [
@@ -186,7 +186,7 @@
       ]
     },
     "D_80189390": {
-      "declaration": "include/ovmovie/movie_display_setup_g00426.h",
+      "declaration": "include/ovmovie/movie_player.h",
       "view_bytes": 4,
       "basis": "Reviewed runtime view retained from absorbed module ovmovie_movie_display_setup_g00426",
       "review_inputs": [
@@ -194,7 +194,7 @@
       ]
     },
     "D_80189394": {
-      "declaration": "include/ovmovie/movie_display_setup_g00426.h",
+      "declaration": "include/ovmovie/movie_player.h",
       "view_bytes": 4,
       "basis": "Reviewed runtime view retained from absorbed module ovmovie_movie_display_setup_g00426",
       "review_inputs": [
@@ -202,7 +202,7 @@
       ]
     },
     "D_80189398": {
-      "declaration": "include/ovmovie/movie_frame_playback_g00427.h",
+      "declaration": "include/ovmovie/movie_player.h",
       "view_bytes": 1,
       "basis": "Reviewed runtime view retained from absorbed module ovmovie_movie_frame_playback_g00427",
       "review_inputs": [
@@ -210,7 +210,7 @@
       ]
     },
     "D_801B8EB8": {
-      "declaration": "include/ovmovie/movie_display_setup_g00426.h",
+      "declaration": "include/ovmovie/movie_player.h",
       "view_bytes": 4,
       "basis": "Reviewed runtime view retained from absorbed module ovmovie_movie_display_setup_g00426",
       "review_inputs": [
@@ -218,7 +218,7 @@
       ]
     },
     "D_801B8EBC": {
-      "declaration": "include/ovmovie/movie_display_setup_g00426.h",
+      "declaration": "include/ovmovie/movie_player.h",
       "view_bytes": 4,
       "basis": "Reviewed runtime view retained from absorbed module ovmovie_movie_display_setup_g00426",
       "review_inputs": [
@@ -226,7 +226,7 @@
       ]
     },
     "D_801C9E40": {
-      "declaration": "include/ovmovie/movie_display_setup_g00426.h",
+      "declaration": "include/ovmovie/movie_player.h",
       "view_bytes": 1,
       "basis": "Reviewed runtime view retained from absorbed module ovmovie_movie_display_setup_g00426",
       "review_inputs": [

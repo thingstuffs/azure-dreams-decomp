@@ -54,5 +54,5 @@ void release_item_menu_object(ItemMenuState *menu_state) {
     schedule_item_menu_child_release(menu_state->display_controller);
     set_advance_inner_value_callback(menu_state->dual_buffer_object);
     enqueue_script_message_command();
-    create_selected_town_object();
+    check_and_carry_selected_item();
 }

@@ -29,8 +29,8 @@ void reset_game_state_preserving_session_fields(void)
     /* The resident block ends before the unused card image tail. */
     bzero(page, sizeof(*page));
 
-    memcpy(page->player_name, session_reset_default_pair, sizeof(SessionResetDefaultPair));
-    memcpy(page->kewne_name, session_reset_default_block, sizeof(SessionResetDefaults));
+    memcpy(page->player_name, session_default_player_name, sizeof(SessionResetDefaultPair));
+    memcpy(page->kewne_name, session_default_kewne_name, sizeof(SessionResetDefaults));
 
     GAME_STATE->options.toggle_flags = saved_3186;
     GAME_STATE->options.option_color = saved_3180;

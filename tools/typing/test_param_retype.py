@@ -276,7 +276,7 @@ typedef int s32;
 typedef struct ObjectNodeHeader { u8 pad_00[0x1E]; unsigned short flags; } ObjectNodeHeader;
 typedef struct Body { s32 x; u8 pad_04[0x9]; u8 species; s16 y; } Body;
 typedef struct Big { Body body; u8 pad_10[0x10]; void *pending; } Big;
-extern Body *dungeon_actor_ring_anchor;
+extern Body *dungeon_player_actor;
 #define U8_AT(p, o) (*(u8 *)((u8 *)(p) + (o)))
 extern void take_void(void *);
 #endif
@@ -287,7 +287,7 @@ V2_SRC = """#include "v2.h"
 typedef struct View { u8 pad[0x20]; void *unk_20; } View;
 
 s32 tail(View *p, void *item) {
-    if (p == dungeon_actor_ring_anchor) {
+    if (p == dungeon_player_actor) {
         p->unk_20 = item;
         return 0;
     }
@@ -306,7 +306,7 @@ s32 bytes(u8 *p) {
 }
 
 s32 cmp(void *p) {
-    if (p == (s32)dungeon_actor_ring_anchor) {
+    if (p == (s32)dungeon_player_actor) {
         return 1;
     }
     return ((Body *)p)->y;
@@ -374,7 +374,7 @@ class KitV2(unittest.TestCase):
         self.assertEqual(plan.get('refused'), 'compare_needs_cast')
         R.COMPARE_UNCAST = True
         plan, text = self.plan('cmp')
-        self.assertIn('if (p == dungeon_actor_ring_anchor)', text)
+        self.assertIn('if (p == dungeon_player_actor)', text)
         self.assertIn('return p->y;', text)
 
     def test_function_pointer_member_by_signature(self):
@@ -394,7 +394,7 @@ class KitV2(unittest.TestCase):
         root = Path(self.tmp.name)
         (root / 'src/addr.c').write_text(
             '#include "v2.h"\ntypedef struct Wide { s16 lo; } Wide;\n'
-            's32 addr(Wide *p) {\n    if (p == (Wide *)dungeon_actor_ring_anchor) { return 0; }\n'
+            's32 addr(Wide *p) {\n    if (p == (Wide *)dungeon_player_actor) { return 0; }\n'
             '    return *(u8 *)((u8 *)&p->lo + 1);\n}\n')
         unit = R.Units(root).get('src/addr.c')
         fn = R.find_function(unit, 'src/addr.c', 'addr')
@@ -404,7 +404,7 @@ class KitV2(unittest.TestCase):
         plan = R.plan_retype(unit, 'src/addr.c', fn, R.params_of(fn)[0], R.Target(unit, 'Body *'))
         self.assertNotIn('refused', plan, plan)
         text = R.apply_text_edits(unit.text('src/addr.c'), plan['edits'])
-        self.assertIn('if (p == dungeon_actor_ring_anchor)', text)
+        self.assertIn('if (p == dungeon_player_actor)', text)
         self.assertIn('return *(u8 *)((u8 *)&p->x + 1);', text)   # only the address is used
 
     def test_int_placeholder_plan(self):

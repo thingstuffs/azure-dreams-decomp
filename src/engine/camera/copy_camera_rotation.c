@@ -11,7 +11,7 @@
  * game_view_state_alias is g_game_work.view declared on its own, because reaching it through g_game_work does
  * not match.
  */
-void copy_camera_rotation(void)
+void move_camera_to_reference_entity(void)
 {
     game_view_state_alias.camera_position.vx = view_reference_entity.x.w.i;
     game_view_state_alias.camera_position.vy = view_reference_entity.y.w.i;

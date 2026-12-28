@@ -28,7 +28,7 @@ typedef struct CardSaveOperationBody {
     CardSaveCallback completion_callback;
     s32 dialog_answer;
     s32 countdown;
-    s32 state;
+    s32 progress_dialog_active;
     s32 option_index;
     s32 slot_mode;
 } CardSaveOperationBody;

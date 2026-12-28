@@ -25,7 +25,7 @@ typedef struct MeshTransformScratch {
     VECTOR scale;
     u8 pad_40[0x10];
     MATRIX local_matrix; /* RotMatrix and ScaleMatrix output; its translation takes the mesh position */
-    PackedQuadVertex vertices[3];
+    RotatedCorner vertices[3];
     u8 pad_88[0x38];
     s32 vertex0_depth;
     s32 vertex1_depth;
@@ -38,20 +38,20 @@ typedef struct MeshTransformScratch {
 } MeshTransformScratch;
 
 /* Room-collapse work in the static node floor_collapse_node: create_record_with_effect_callback clears its 0x10 words and
- * installs dispatch_action_callback_by_opcode as the update callback, which works on the fields below as halfwords. */
+ * installs update_floor_collapse as the update callback, which works on the fields below as halfwords. */
 typedef struct FloorCollapseWork {
     s16 phase; /* 0: count down and show the three warnings, then pick the room; 1: lower it; 2: leave the floor */
     s16 unk_02; /* set to 0x20 when the room is chosen; not read here */
-    s16 lower_passes; /* lowering passes so far; phase 1 lowers each column by up to this many steps */
+    s16 lower_passes; /* number of the lowering pass, from 1: a pass takes up to this many columns from the first and takes (1..8) * (this - 1 - column index) off the height_offset of their tiles; past x1 + 16 phase 1 ends */
     s16 room_index; /* dungeon_rooms index of the collapsing room, or -1 for the whole floor */
     s16 x0; /* first tile column of the collapsing rectangle (room x - 1) */
     s16 y0; /* first tile row (room y - 1) */
     s16 x1; /* tile column past the rectangle (room x + w + 1) */
     s16 y1; /* tile row past the rectangle (room y + h + 1) */
     s16 lower_delay; /* frames until the next lowering pass */
-    s16 player_in_room; /* set when the player stood in the room and was teleported; phase 1 then leaves the floor */
-    s16 message_step; /* warning message shown last (1..3) */
-    s16 message_delay; /* frames until the next warning message */
+    s16 player_in_room; /* set when the player stood in the room and was teleported; phase 1 then goes on to 2 (leave the floor) */
+    s16 message_step; /* warnings given, not reset after a collapse: 1 shows the first, 2 the second, 3 or more the third, which starts the collapse */
+    s16 message_delay; /* player turns left before the next warning message */
 } FloorCollapseWork;
 
 /* The static node of the room collapse: a node header and 0x20 bytes for its body. */

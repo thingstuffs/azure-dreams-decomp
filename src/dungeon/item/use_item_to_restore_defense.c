@@ -22,26 +22,27 @@
 
 
 
-/* Apply an item effect to the entity and consume the item when handled. */
+/* Uses a defense restoring item: sets current defense back to base. The player's use is deferred; a refused item is
+ * dropped. */
 s32 use_item_to_restore_defense(ActorRecord *entity, DungeonItemEntry *item, s16 use_type) {
-    if (entity == dungeon_actor_ring_anchor) {
+    if (entity == dungeon_player_actor) {
         ((PlayerRecord *)entity)->pending_item_action = item;
-        begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
+        begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
 
     if ((u32)entity < KSEG1_BASE) {
-        display_item_status_message(entity, item, use_type);
-        if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+        show_item_feeding_or_hit_message(entity, item, use_type);
+        if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(entity, item);
             return 1;
         }
     }
 
     create_timed_paired_particle_emitter(NODE_HEADER(entity)->position, 0x40C040, entity);
-    entity->current_defense = entity->base_defense;
-    if (entity->flags14 & ACTOR_PARTY_MEMBER) {
-        adjust_source_value_and_finalize(entity, defense_restore_message);
+    entity->creature.current_defense = entity->creature.base_defense;
+    if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
+        display_message_after_actor_name(entity, defense_restore_message);
     }
     clear_item_slot(item);
     g_dungeon_status.activity_counts.parts.pending_action_count--;

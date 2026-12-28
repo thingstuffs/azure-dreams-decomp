@@ -34,7 +34,7 @@ void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosi
     if (phase == 0) {
         source = effect->owner->sprite;
         if (effect->offset_ready == 0) {
-            if (resolve_record_orientation_or_fallback(source->source, source,
+            if (get_sprite_attachment_offset(source->source, source,
                               &effect->attachment_offset, 0) != 0) {
                 effect->offset_ready = 1;
             } else if (source->flags & SPRITE_OFFSCREEN) {

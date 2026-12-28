@@ -307,6 +307,23 @@ class StepTests(unittest.TestCase):
         with self.assertRaises(P.StepFailure):
             pf.step_bare_ids()
 
+    def test_a_second_source_for_a_routine_of_a_monster_is_refused(self):
+        self.assertIn(('slot-copies', 'gate'), P.Preflight.STEPS)
+        s = Scratch()
+        pf = s.preflight()
+        (s.root/'tools/lint').mkdir(parents=True, exist_ok=True)
+        (s.root/'ledger').mkdir(exist_ok=True)
+        (s.root/'tools/lint/slot_copies.py').write_text((Path(P.__file__).resolve().parent/'lint/slot_copies.py').read_text())
+        rows = [dict(id='dungeon/func_%X' % foff, container='dungeon', func='func_%X' % foff, foff=foff, size=32)
+                for foff in (0x9950E8, 0x99B0E8)]
+        (s.root/'ledger/rows.jsonl').write_text(''.join(json.dumps(r) + '\n' for r in rows))
+        one = [json.dumps(dict(id=r['id'], path='src/a.c')) + '\n' for r in rows]
+        (s.root/'ledger/layout.jsonl').write_text(''.join(one))
+        self.assertIn('0 problems', pf.step_slot_copies())
+        (s.root/'ledger/layout.jsonl').write_text(one[0] + one[1].replace('src/a.c', 'src/b.c'))
+        with self.assertRaises(P.StepFailure):
+            pf.step_slot_copies()
+
     def test_declaration_coverage_is_a_report_only_step_after_the_agreement_gate(self):
         names = [name for name, _ in P.Preflight.STEPS]
         self.assertEqual(names.index('decl-coverage'), names.index('decl-agreement') + 1)
@@ -383,6 +400,24 @@ class StepTests(unittest.TestCase):
         self.assertIn('--- row layout state\nledgers: ledger/layout_inline.jsonl absent', (pf.tmp/'row-db.log').read_text())
         crash = 'decoded registry OK: 4\n--- stderr\nTraceback (most recent call last):\n  x\nValueError: two rows share a source path: p'
         self.assertEqual(P.first_row_problem(crash), 'ValueError: two rows share a source path: p')
+
+    def test_copy_links_name_the_first_problem_and_a_missing_disc_is_no_pass(self):
+        s = Scratch()
+        pf = s.preflight()
+        self.assertEqual(pf.step_copy_links(), 'no copy links')
+        (s.root/'config/link').mkdir(parents=True)
+        (s.root/'config/link/copy_links.json').write_text('{}')
+        said = []
+        pf.tool = lambda *argv, **kw: said.pop()
+        said.append((0, 'copy links: 2 records and the calls of 3 homes asked, all agree\n', ''))
+        self.assertIn('all agree', pf.step_copy_links())
+        said.append((1, 'copy link: a is wrong\ncopy link: b is wrong\ncopy links: 2 records, 2 problems\n', ''))
+        with self.assertRaisesRegex(P.StepFailure, '^first: copy link: a is wrong; copy links: 2 records, 2 problems'):
+            pf.step_copy_links()
+        said.append((2, '', 'copy links NOT CHECKED: the retail container X is needed\n'))
+        with self.assertRaisesRegex(P.StepSkip, 'the retail container X is needed'):
+            pf.step_copy_links()
+        self.assertIn('copy-links', [name for name, _ in P.Preflight.STEPS])
 
     def test_first_failure_stops(self):
         s = Scratch()

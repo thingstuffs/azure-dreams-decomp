@@ -14,16 +14,16 @@
 
 /* Lowers the actor's attack by one, with a chance of `chance` in its luck value (always for 0xFF), and shows a message.
  * An attack of 1 stays, and is_actor_attack_loss_proof protects. Returns 1 when the attack was lowered. */
-s32 roll_actor_attack_loss(ActorRecord *actor, s32 chance)
+s32 roll_actor_attack_loss(ActorRecord *actor, s16 chance)
 {
     s32 work;
-    void *object;
+    ActorRecord *object;
     s32 decremented;
     s32 named;
     void *msg;
     s32 mod;
     void *handle;
-    s32 text;
+    u8 *text;
     u8 count;
     s32 signed_arg;
 
@@ -32,14 +32,13 @@ s32 roll_actor_attack_loss(ActorRecord *actor, s32 chance)
     }
 
     signed_arg = generate_random_value() & 0xFFFF;
-    if (actor->luck != 0) {
-        mod = signed_arg % actor->luck;
+    if (actor->creature.luck != 0) {
+        mod = signed_arg % actor->creature.luck;
     } else {
         mod = 0;
     }
 
-    text = chance << 16;
-    signed_arg = text >> 16;
+    signed_arg = chance;
     work = mod < signed_arg;
     if (!work) {
         work = 0xFF;
@@ -48,19 +47,19 @@ s32 roll_actor_attack_loss(ActorRecord *actor, s32 chance)
         }
     }
 
-    count = actor->current_attack;
+    count = actor->creature.current_attack;
     if (count < 2) {
         return 0;
     }
 
     object = actor;
     decremented = count - 1;
-    actor->current_attack = decremented;
-    apply_entity_effects(object);
+    actor->creature.current_attack = decremented;
+    apply_entity_effects(&object->creature);
     handle = get_unused_text_buffer();
     text = expand_text_control_codes(attack_loss_opening_text, handle);
 
-    named = actor->flags14 & ACTOR_PARTY_MEMBER;
+    named = actor->creature.property_flags & ACTOR_PARTY_MEMBER;
     msg = actor;
     if (named) {
         text = append_entity_display_text(msg, text);

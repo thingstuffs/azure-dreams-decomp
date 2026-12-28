@@ -27,7 +27,7 @@ typedef struct AttachedParticleChainSpellBody {
     s32 spawn_z;
 } AttachedParticleChainSpellBody;
 
-/* Body used by the three spark allocations in update_spark_emitter_effect. */
+/* Body used by the three spark allocations in update_fire_attack_spark_chain. */
 typedef struct SparkMotionBody {
     u8 pad_00[2];
     s16 remaining_ticks;
@@ -49,10 +49,10 @@ void accumulate_effect_motion(SparkMotionBody *body, ObjectPosition *position, S
 struct DirectionalParticleChainBody;
 struct ObjectPosition;
 
-/* Linked copy of update_spark_emitter_effect. */
+/* Linked copy of update_fire_attack_spark_chain. */
 void func_800246DC(struct DirectionalParticleChainBody *, struct ObjectPosition *);
 
 
-extern SpriteDirectionSteps attached_particle_points;
+extern SpriteDirectionSteps attached_particle_direction_steps;
 
 #endif

@@ -25,7 +25,7 @@ void initialize_catalog_view_records(CatalogViewLinks *header, MenuDisplayBlock 
     header->block->fields.x = -0xA0;
     header->block->fields.y = -0x78;
     header->block->fields.depth = 0x200;
-    header->block->fields.mode = 8;
+    header->block->fields.order = 8;
     header->vector->position.rotation_x = 0;
     header->vector->position.rotation_y = 0;
     header->vector->position.rotation_z = 0;

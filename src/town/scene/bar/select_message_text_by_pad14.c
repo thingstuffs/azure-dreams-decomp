@@ -12,7 +12,7 @@
 
 
 /* Select dialogue from event state and update flags for the selected interaction. */
-char *select_message_text_by_pad14(struct SceneObjectSet *unused_set, s32 unused_1, s32 person_id)
+char *select_bar_text_by_person_and_set_pad14(struct SceneObjectSet *unused_set, s32 unused_1, s32 person_id)
 {
 
     switch (person_id) {
@@ -54,7 +54,7 @@ char *select_message_text_by_pad14(struct SceneObjectSet *unused_set, s32 unused
     case TOWN_PERSON_HUNTER_52:
     case TOWN_PERSON_HUNTER_53:
     case TOWN_PERSON_HUNTER_54:
-        return award_next_unearned_milestone(person_id);
+        return get_bar_milestone_reward(person_id);
     default:
         return scene_string_fallback;
     }

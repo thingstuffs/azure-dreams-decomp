@@ -19,3 +19,12 @@ void initialize_styled_glyph_rectangle(s32 data_id, s32 style_flags, SpritePartT
     }
     glyph_id_to_rect(data_id & 0xFF, &glyph->u0);
 }
+
+/* Sets a glyph entry's signed offsets from its text column and row (decode_fullwidth_text passes the column, the
+ * row, the spacing and zero). */
+void set_descriptor_grid_byte_coordinates(SpritePartTexture *glyph, int width, int height, int column, int row)
+{
+    int x_offset = (width * column) / 2 - 0x80;
+    glyph->offset_x = width * 4 + x_offset;
+    glyph->offset_y = height * (row + 0x10) - 0x80;
+}

@@ -8,6 +8,6 @@
 void reset_heading_and_update_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     object->collider.head.active = 0;
     object->state_callback = call_object_callback;
-    object->heading = get_cached_or_coordinate_transform_value(object, position);
-    apply_object_setup_and_update(object, position, sprite);
+    object->heading = get_heading_from_face_or_player(object, position);
+    reset_person_animation_and_script_handler(object, position, sprite);
 }

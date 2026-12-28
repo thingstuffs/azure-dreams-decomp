@@ -6,7 +6,7 @@
 
 /* Functions and data declared for other files. */
 struct TownObjectRecord;
-void unregister_sprite_when_timer_expires(struct TownObjectRecord *object, s32 value);
+void unregister_sprite_when_timer_expires(struct TownObjectRecord *object);
 
 extern RECT sprite_quad_overlay_texture_window;
 

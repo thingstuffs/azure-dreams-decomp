@@ -24,7 +24,7 @@ struct SpriteFrameState;
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 
-/* State installed by allocate_effect_and_initialize_sprite and advanced by its callback: the node it follows
+/* State installed by create_homing_arc_sprite and advanced by its callback: the node it follows
  * (the caster's), the node it arcs to and the spell's context word, whose bit 0x80 starts the arc. */
 
 typedef struct EffectAndInitializeSpriteBody {
@@ -32,13 +32,12 @@ typedef struct EffectAndInitializeSpriteBody {
     ObjectNodeHeader *target_node;
     u16 *spell_context;
     s16 phase;
-    s16 creation_clear; /* zeroed by allocate_effect_and_initialize_sprite; no reader */
+    s16 creation_clear; /* zeroed by create_homing_arc_sprite; no reader */
     s16 phase_ticks_left;
     u16 elapsed_ticks; /* counted, not read */
 } EffectAndInitializeSpriteBody;
 
 /* Updates an effect that follows its source, arcs to a target, then grows and brightens. */
-/* Allocate an effect and initialize its state and sprite. */
 
 
 /* Updates a rotating effect, fades and shrinks its sprite, and flags completion. */
@@ -54,7 +53,8 @@ typedef struct TexturedOffsetObjectBody {
     u8 first_update;
 } TexturedOffsetObjectBody;
 
-/* Creates a textured object from the source and applies a transformed positional offset. */
+/* Body of an emitter that leaves a start point, moving each tick by an eighth of the way to an end point, spawns a
+ * circling offset object each time and ends after nine ticks. */
 typedef struct EffectWithEndpointsBody {
     struct ThreeWayTargetSpellBody *owner;
     s32 end_x;
@@ -75,7 +75,7 @@ typedef struct EffectWithEndpointsBody {
     SVECTOR direction;
     s16 ticks;
     u16 phase;
-    u16 angle;
+    u16 radius;
 } EffectWithEndpointsBody;
 
 /* Spell state for three directed effects, target tint, and the delayed attack. */
@@ -87,7 +87,7 @@ typedef struct ThreeWayTargetSpellBody {
     u8 pad_12[0x2];
     ActorRecord *target;
     s16 ticks_left;
-    s16 active_children;
+    s16 child_updates;
 } ThreeWayTargetSpellBody;
 
 
@@ -104,10 +104,10 @@ typedef struct ThreeWayTargetSpellBody {
 extern SpritePartCommand three_way_target_effect_sprite_source[];
 
 void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
-void allocate_effect_and_initialize_sprite(ObjectNodeHeader *effect_data, u16 *effect_param, SpritePartCommand *sprite_source);
+void create_homing_arc_sprite(ObjectNodeHeader *effect_data, u16 *effect_param, SpritePartCommand *sprite_source);
 void update_circling_offset_effect(TexturedOffsetObjectBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void create_textured_offset_object(EffectWithEndpointsBody *source_object);
-void update_textured_offset_effect(EffectWithEndpointsBody *body);
+void move_emitter_and_spawn_orbit_sprites(EffectWithEndpointsBody *body);
 void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, ObjectPosition *start_pos, ObjectPosition *end_pos,
     s16 setting, MATRIX transform, SVECTOR direction);
 void update_heat_wave_spell(ThreeWayTargetSpellBody *effect_arg, ObjectPosition *position);

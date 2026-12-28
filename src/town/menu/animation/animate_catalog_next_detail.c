@@ -6,7 +6,8 @@
 
 #include "town/menu/catalog_parts.h"
 
-/* Resets the object or updates entry values and words according to its state. */
+/* Run one frame of the change to the next detail: redraw both panels on frame 1, later turn parts 14 to 27 about Y
+ * and clear their handlers. */
 void animate_catalog_next_detail(CatalogDisplay *obj)
 {
     s32 i;
@@ -14,7 +15,7 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
     switch ((s16)obj->transition_frame) {
     case 1:
         obj->parts[28]->handler = 0;
-        reset_linked_value_records();
+        bind_catalog_detail_parts_facing_front();
         refresh_catalog_secondary_detail(obj);
         store_cached_value_at_pointer();
         refresh_catalog_primary_detail(obj);

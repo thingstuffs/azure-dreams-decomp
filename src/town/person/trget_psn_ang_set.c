@@ -10,7 +10,8 @@
 #include "town/person/person_object_lifecycle_g00659.h"
 
 
-/* trget_psn_ang_set: set the matching person's angle from the table and refresh its child state. */
+/* trget_psn_ang_set: turn the object in a slot to a table direction; a person also reloads its normal animations, the
+ * player only turns. */
 void trget_psn_ang_set(s32 object_slot, s32 angle_index)
 {
     ObjectIndexSlot *table;
@@ -24,7 +25,7 @@ void trget_psn_ang_set(s32 object_slot, s32 angle_index)
 
     table = object_index_slots;
     object_index = (s8)object_slot;
-    object = table[object_index].object;
+    object = table[object_index].node;
     if (object != 0) {
         angle = town_facing_angles[(s8)angle_index];
         entry = object;
@@ -32,7 +33,7 @@ void trget_psn_ang_set(s32 object_slot, s32 angle_index)
         if (object_index == object_data->slot) {
             if (object_index == 1) {
                 object_kind = entry->update_callback;
-                if (object_kind != update_object_position_or_cleanup && object_kind != update_object_motion_and_flags) {
+                if (object_kind != update_object_position_or_cleanup && object_kind != update_person_state_and_facing_sprite) {
                     TownPlayerRecord *player = NODE_BODY(object);
 
                     player->facing = angle;
@@ -42,7 +43,7 @@ void trget_psn_ang_set(s32 object_slot, s32 angle_index)
             child = object_data->descriptor;
             object_data->origin_heading = angle;
             object_data->heading = angle;
-            initialize_object_entries(object_data, entry->sprite,
+            set_direction_animations(object_data, entry->sprite,
                           child->entries[1]);
         }
     }

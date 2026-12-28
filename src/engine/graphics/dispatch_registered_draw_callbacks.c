@@ -13,7 +13,7 @@ void dispatch_registered_draw_callbacks(void)
 {
     s32 i;
 
-    for (i = 0; i < 32; i++) {
+    for (i = 0; i < DRAW_CALLBACK_COUNT; i++) {
         s32 (*callback)() = registered_draw_callbacks[i];
         if (callback != 0) {
             ObjectNodeHeader *entry = registered_draw_objects[i];

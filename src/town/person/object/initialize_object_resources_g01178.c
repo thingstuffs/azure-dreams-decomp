@@ -10,7 +10,7 @@
 #include "town/map.h"
 
 /* Initialize object resources and display state, then copy its position to shared state. */
-void initialize_camera_chase_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *display_state) {
+void init_angel_person(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *display_state) {
     ObjectPosition *shared_position;
 
     register_object_slot_with_tables(object, TOWN_PERSON_ANGEL, camera_chase_state_handlers, camera_chase_script_action_handlers,
@@ -20,9 +20,9 @@ void initialize_camera_chase_object(TownObjectRecord *object, ObjectPosition *po
     NODE_HEADER(object)->update_callback = &set_camera_chase_data;
     display_state->tpage_abr = 0;
     display_state->flags = display_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-    create_gray_sprite_user_object(NODE_HEADER(object));
-    create_resource_display_object(0);
-    create_resource_display_object(1);
+    create_gray_sprite_following_owner(NODE_HEADER(object));
+    create_animated_strip_display(0);
+    create_animated_strip_display(1);
     display_state->scale_x = display_state->scale_y = ONE / 2;
     position->y.v = WORLD_UNITS(0x430);
     view_reference_entity.x.v = position->x.v;
@@ -32,36 +32,34 @@ void initialize_camera_chase_object(TownObjectRecord *object, ObjectPosition *po
     copy_object_position_and_velocity(&town_position_reference_state, shared_position);
 }
 
-/* Set camera chase data and the object handler when the request succeeds. */
+/* Once a script or map change is pending, fixes the camera chase on the object's X and Y at Z 0 and changes the
+ * object's update. */
 void set_camera_chase_data(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     ObjectPosition *chase_fix;
     s32 second_value;
 
-    if (service_script_controller() != 0) {
+    if (is_runtime_script_or_map_change_pending() != 0) {
         camera_chase_override_target.x.v = position->x.v;
         second_value = position->y.v;
         chase_fix = &camera_chase_override_target;
         chase_fix->z.v = 0;
         chase_fix->y.v = second_value;
         tcame_chase_fix(chase_fix);
-        NODE_HEADER(object)->update_callback = update_object_motion_and_flags;
+        NODE_HEADER(object)->update_callback = update_person_state_and_facing_sprite;
     }
 }
 
-/*
- * Clears the object-index slot selected by the word at offset 0x60, then runs
- * apply_object_setup_and_update.
- */
+/* Clears the motion ID of the person's slot, then runs reset_person_animation_and_script_handler. */
 void clear_slot_flag_and_update(TownObjectRecord *obj, struct ObjectPosition *position, struct SpriteFrameState *sprite)
 {
     object_index_slots[obj->slot].motion_id = 0;
-    apply_object_setup_and_update(obj, position, sprite);
+    reset_person_animation_and_script_handler(obj, position, sprite);
 }
 
 /* Updates and clamps record motion, delegating when the lower bound is reached. */
 void accelerate_to_lower_limit(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
     if (motion->z.v == WORLD_UNITS(-0x800)) {
-        apply_object_setup_and_update(object, motion, sprite);
+        reset_person_animation_and_script_handler(object, motion, sprite);
         return;
     }
 
@@ -84,7 +82,7 @@ void accelerate_to_lower_limit(TownObjectRecord *object, ObjectPosition *motion,
     }
 }
 
-/* Clear the actor table flag, install its handler, and initialize state values. */
+/* Clear the motion ID, set the starting Y and Z speeds and let accelerate_to_lower_limit fly the person from there. */
 void init_actor_handler_state(struct TownObjectRecord *actor, ObjectPosition *motion) {
     object_index_slots[actor->slot].motion_id = 0;
     actor->handler = accelerate_to_lower_limit;
@@ -92,8 +90,8 @@ void init_actor_handler_state(struct TownObjectRecord *actor, ObjectPosition *mo
     motion->velocity_z.v = WORLD_UNITS(4);
 }
 
-/* Allocates an object and initializes its display part and user data. */
-void *create_gray_sprite_user_object(ObjectNodeHeader *owner)
+/* Allocates a translucent gray sprite that place_at_owner_sprite_offset keeps by its owner; returns it, or 0. */
+void *create_gray_sprite_following_owner(ObjectNodeHeader *owner)
 {
     SpriteFrameState *part;
     ObjectNodeHeader *object;

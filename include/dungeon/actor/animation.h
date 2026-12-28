@@ -5,8 +5,8 @@
 #include "common.h"
 #include "dungeon/actor/motion.h"
 #include "shared/sprite_part_command.h"
-void *reset_actor_animation_state(ActorRecord *body);
-void finish_paralyzed_actor_action(ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *context);
+void *turn_actor_into_frog(ActorRecord *body);
+void begin_player_frog_sleep(ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *context);
 
 
 void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *transform, SpriteFrameState *sprite);

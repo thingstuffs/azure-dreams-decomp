@@ -40,7 +40,7 @@ void fade_tinted_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPositio
     u16 frames_left;
 
     frames_left = effect->remaining - 1;
-    shade = ((frames_left << 0x10) >> 9) / effect->fade_step;
+    shade = ((frames_left << 0x10) >> 9) / effect->fade_duration;
     tint_particle_effect_updated = 1;
     effect->remaining = frames_left;
     sprite->color.c.g = sprite->color.c.b = shade;
@@ -82,7 +82,7 @@ void spawn_red_player_afterimage(DisplaySpawnerEffectBody *owner) {
         if (effect != 0) {
             effect_work = NODE_BODY(effect);
             effect_work->remaining = 7;
-            effect_work->fade_step = 7;
+            effect_work->fade_duration = 7;
             effect_work->slot_index = slot;
             effect_work->owner = owner;
             effect->update_callback = fade_tinted_display_sprite;
@@ -117,7 +117,7 @@ void spawn_red_player_afterimage(DisplaySpawnerEffectBody *owner) {
 
 
 /* Creates an object linked to the source with its position and default part data. */
-void create_free_slot_display_spawner(SpellEffectHeader *owner, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+void create_red_player_afterimage_spawner(SpellEffectHeader *owner, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     ObjectPosition *position;
     SpriteFrameState *part;
     ObjectNodeHeader *object;
@@ -156,7 +156,7 @@ void create_free_slot_display_spawner(SpellEffectHeader *owner, ObjectPosition *
  *
  * Shaded tile primitive (code 0x6A, 3 words).
  */
-s32 draw_brightness_scaled_point_chain(PointRecord *first_point, ObjectPosition *first_position)
+s32 draw_brightness_scaled_point_chain(PointRecord *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite)
 {
     PointRecord *point = first_point;
     ObjectPosition *position = first_position;
@@ -220,8 +220,8 @@ s32 draw_brightness_scaled_point_chain(PointRecord *first_point, ObjectPosition 
     return 0;
 }
 
-/* Fade the point as it falls and remove it when its brightness runs out. */
-void lower_timed_effect_position(PointRecord *point, ObjectPosition *position)
+/* Let the point rise, dim it and remove it when its brightness runs out. */
+void raise_and_fade_point(PointRecord *point, ObjectPosition *position)
 {
     position->z.v -= WORLD_UNITS(3) / 2;
     tint_particle_effect_updated = 1;
@@ -232,7 +232,7 @@ void lower_timed_effect_position(PointRecord *point, ObjectPosition *position)
 }
 
 /* Spawn and initialize an object at a randomized offset from its parent. */
-void spawn_lowering_effect_under_parent(ObjectNodeHeader *parent_node, s32 direction, s32 color, s32 brightness,
+void spawn_rising_point_near_parent(ObjectNodeHeader *parent_node, s32 direction, s32 color, s32 brightness,
                    s16 x_offset, s16 y_offset, s16 z_offset) {
     ObjectNodeHeader *spawned;
     PointRecord *state;
@@ -240,7 +240,7 @@ void spawn_lowering_effect_under_parent(ObjectNodeHeader *parent_node, s32 direc
 
     spawned = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent_node->next);
     if (spawned != 0) {
-        spawned->update_callback = lower_timed_effect_position;
+        spawned->update_callback = raise_and_fade_point;
         jitter = rand();
         spawned->position->x.w.i =
             (u16)(parent_node->position->x.w.i +
@@ -300,7 +300,7 @@ void tick_packed_sprite_countdown(PackedSpriteEffectBody *body)
 
 
 /* Create an object with copied position and packed data, and initialize its rendering state. */
-void *create_packed_sprite_effect(SpellEffectHeader *source, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, const SpritePartTexture *packed_data, s32 render_param, s32 render_x,
+PackedSpriteEffectBody *create_packed_sprite_effect(SpellEffectHeader *source, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, const SpritePartTexture *packed_data, s32 render_param, s32 render_x,
     s32 render_y, s32 render_mode) {
     s16 render_param_copy;
     ObjectPosition *position;
@@ -348,7 +348,7 @@ static __inline__ u8 particle_alpha_from_random(s32 random_bits)
 enum TintParticlesPhase {
     TINT_PARTICLES_BEGIN = 0, /* create the two images */
     TINT_PARTICLES_WAIT_RELEASE = 1, /* wait until the caster lets the spell go, then create the object that shows the images */
-    TINT_PARTICLES_CHARGE = 2, /* let particles sink on the caster for 20 ticks */
+    TINT_PARTICLES_CHARGE = 2, /* wait 20 ticks; in the last ten let points rise from the player */
     TINT_PARTICLES_TINT_TARGET = 3, /* tint the target for 17 ticks, throw particles from the player in the first four; no damage; with the player off screen go on at once */
     TINT_PARTICLES_WAIT_PARTS = 4, /* wait until no part is left, then remove */
 };
@@ -395,9 +395,9 @@ void update_flay_finger_spell(TintParticleSequence *effect, ObjectPosition *effe
         initial_color = COLOR_NEUTRAL;
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
         reference_tile_object.depth_bias = 6;
-        effect->display_a = create_packed_sprite_effect(&effect->spell, position, effect_context, tint_particle_display_a_source,
+        effect->clearing_display = create_packed_sprite_effect(&effect->spell, position, effect_context, tint_particle_display_a_source,
                                                      1, 0x1000, 0x1000, initial_color);
-        effect->display_b = create_packed_sprite_effect(&effect->spell, position, effect_context, tint_particle_display_b_source,
+        effect->overlay_display = create_packed_sprite_effect(&effect->spell, position, effect_context, tint_particle_display_b_source,
                                                      2, 0xE00, 0xE00, 0x00E0E0E0);
         tint_particle_effect_updated = 1; effect->spell.phase++;
 
@@ -411,20 +411,20 @@ void update_flay_finger_spell(TintParticleSequence *effect, ObjectPosition *effe
         effect->timer = 0x14;
         actor->action_data.halves.high--;
         actor->tail.player.attack_spell_id = effect->spell.spell_id;
-        component = (u16)primary_actor_record->facing;
+        component = (u16)primary_actor_record->creature.facing;
         effect->spell.phase++;
         effect->facing = component;
-        create_free_slot_display_spawner(init_object, position, effect_context);
-        if (effect->display_b != 0) {
+        create_red_player_afterimage_spawner(init_object, position, effect_context);
+        if (effect->overlay_display != 0) {
             texture_rect[0] = 0x340;
             texture_rect[1] = 0x100;
             texture_rect[2] = 0x40;
             texture_rect[3] = 0x40;
             texture_rect[4] = 0x360;
             texture_rect[5] = 0x120;
-            draw_transformed_sprite_with_clip_rect(effect->display_b, texture_rect, &texture_rect[4], 0, 1);
+            draw_transformed_sprite_with_clip_rect(effect->overlay_display, texture_rect, &texture_rect[4], 0, 1);
         }
-        if (effect->display_a == 0) {
+        if (effect->clearing_display == 0) {
             return;
         }
         texture_rect[0] = 0x340;
@@ -433,7 +433,7 @@ void update_flay_finger_spell(TintParticleSequence *effect, ObjectPosition *effe
         texture_rect[3] = 0x40;
         texture_rect[4] = 0x360;
         texture_rect[5] = 0x120;
-        draw_transformed_sprite_with_clip_rect(effect->display_a, texture_rect, &texture_rect[4], 1, 1);
+        draw_transformed_sprite_with_clip_rect(effect->clearing_display, texture_rect, &texture_rect[4], 1, 1);
         return;
 
     case TINT_PARTICLES_CHARGE:
@@ -458,7 +458,7 @@ void update_flay_finger_spell(TintParticleSequence *effect, ObjectPosition *effe
                     sprite_rgb = particle_alpha_from_random(sprite_rgb);
                     particle_level = effect->facing;
                     particle_value = effect->attachment_x;
-                    spawn_lowering_effect_under_parent(NODE_HEADER(primary_actor_record),
+                    spawn_rising_point_near_parent(NODE_HEADER(primary_actor_record),
                                   particle_level, 0x002020F0,
                                   sprite_rgb,
                                   particle_value, effect->attachment_y,
@@ -535,7 +535,7 @@ void update_flay_finger_spell(TintParticleSequence *effect, ObjectPosition *effe
                         sprite_rgb = particle_alpha_from_random(sprite_rgb);
                         particle_level = effect->facing;
                         particle_value = effect->midpoint_x;
-                        spawn_lowering_effect_under_parent(NODE_HEADER(primary_actor_record),
+                        spawn_rising_point_near_parent(NODE_HEADER(primary_actor_record),
                                       particle_level, 0x002020F0,
                                       sprite_rgb,
                                       particle_value, effect->midpoint_y,
@@ -725,9 +725,9 @@ void update_flay_finger_spell(TintParticleSequence *effect, ObjectPosition *effe
                 particle_index++;
             } while (particle_index < 4);
         }
-        target_actor = primary_actor_record->target;
+        target_actor = primary_actor_record->creature.target;
         if (target_actor != 0) {
-            target_actor->flags1C |= ACTOR_NO_STATUS_TINT;
+            target_actor->creature.state_flags |= ACTOR_NO_STATUS_TINT;
             model_color = NODE_HEADER(target_actor)->sprite;
             model_color->color.c.r = ((effect->timer * 0x7F) / 16) - 0x80;
             fade = (16 - effect->timer) << 3;
@@ -744,14 +744,14 @@ void update_flay_finger_spell(TintParticleSequence *effect, ObjectPosition *effe
 
     case TINT_PARTICLES_WAIT_PARTS:
         if (tint_particle_effect_updated == 0) {
-            target_actor = primary_actor_record->target;
+            target_actor = primary_actor_record->creature.target;
             if (target_actor != 0) {
                 bits = 0xEFFFFFFF;
                 particle_value = COLOR_NEUTRAL;
-                component = target_actor->flags1C;
+                component = target_actor->creature.state_flags;
                 model_color = NODE_HEADER(target_actor)->sprite;
                 component &= bits;
-                target_actor->flags1C = component;
+                target_actor->creature.state_flags = component;
                 model_color->color.word = particle_value;
             }
             g_dungeon_status.active_actor = 0;

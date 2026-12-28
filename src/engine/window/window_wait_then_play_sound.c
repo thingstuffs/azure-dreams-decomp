@@ -8,8 +8,8 @@
 
 /* Count down, activate the speaker's graphics resource, and advance the handler. */
 void activate_delayed_window_resource(AttachedMessageWindowBody *window) {
-    window->counter--;
-    if (window->counter < 0) {
+    window->upload_delay--;
+    if (window->upload_delay < 0) {
         activate_resource_and_upload(window->speaker_id, window->speaker_resource_index);
         initialize_shared_sprite_fade_display();
         window->handler = grow_window_extent_to_limit;

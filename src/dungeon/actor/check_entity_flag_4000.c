@@ -13,15 +13,15 @@ s32 is_actor_attack_loss_proof(ActorRecord *entity) {
     s32 slot_index;
     ActorRecord *linked_entity;
 
-    if (entity->flags14 & ACTOR_PARTY_MEMBER) {
+    if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
         for (slot_index = 1; slot_index >= 0; slot_index--) {
-            linked_entity = dungeon_actor_ring_anchor->tail.player.familiars[slot_index];
-            if ((linked_entity != 0) && ((linked_entity->status_flags & TALENT_ATTACK_DOWN_RESIST) != 0)) {
+            linked_entity = dungeon_player_actor->tail.player.familiars[slot_index];
+            if ((linked_entity != 0) && ((linked_entity->creature.talent_flags & TALENT_ATTACK_DOWN_RESIST) != 0)) {
                 return 1;
             }
         }
     } else {
-        if ((entity->status_flags & TALENT_ATTACK_DOWN_RESIST) != 0) {
+        if ((entity->creature.talent_flags & TALENT_ATTACK_DOWN_RESIST) != 0) {
             return 1;
         }
     }

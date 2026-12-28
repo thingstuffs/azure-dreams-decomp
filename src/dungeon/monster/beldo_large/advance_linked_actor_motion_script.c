@@ -29,10 +29,9 @@ static __inline__ SignedPair16 *script_direction_at(SignedPair16 *base, u16 angl
 }
 
 
-/* Advances a scripted movement sequence and updates the sprite facing. */
-/* Runs Beldo's timed leaps, turns, and sprite effects, changes map flags, and saves party state for a
- * scene change. */
-void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
+/* Runs the script of Kewne in Beldo's scene: leaps, turns and effects around Beldo, then saves the inventory and
+ * familiars and returns to town. */
+void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
     Table32 offset_table = beldo_direction_steps;
     SignedPair16 direction_table[8] = {
         { 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 1 }, { -1, 0 }, { -1, -1 }, { 0, -1 }, { 1, -1 }
@@ -84,8 +83,8 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
     owner_state = NODE_BODY(beldo_script_node);
     advance_sprite_animation_and_textures(sprite);
     phase = actor->action_id;
-    target_pos = beldo_actor_nodes->position;
-    target_state = NODE_BODY(beldo_actor_nodes);
+    target_pos = beldo_actor_node->position;
+    target_state = NODE_BODY(beldo_actor_node);
     switch (phase) {
     case 0:
         wait_frame = actor->action_timer++;
@@ -117,16 +116,16 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
     case 3:
         actor->action_timer++;
         if (actor->action_timer == 3) {
-            owner_state->facing += ANGLE_STEP;
+            owner_state->creature.facing += ANGLE_STEP;
         }
         if (actor->action_timer == 4) {
-            owner_state->facing += ANGLE_STEP;
+            owner_state->creature.facing += ANGLE_STEP;
         }
         if (actor->action_timer == 0x12) {
-            owner_state->facing -= ANGLE_STEP;
+            owner_state->creature.facing -= ANGLE_STEP;
         }
         if (actor->action_timer == 0x14) {
-            owner_state->facing -= ANGLE_STEP;
+            owner_state->creature.facing -= ANGLE_STEP;
         }
         if (actor->action_timer == 0x1E) {
             actor->action_timer = 0;
@@ -149,7 +148,7 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
         break;
     case 6:
         sprite->frameTable = beldo_script_slide_direction_frames;
-        select_sprite_entry(sprite, beldo_script_slide_direction_frames[VIEW_DIRECTION(owner_state->facing)], 3);
+        select_sprite_entry(sprite, beldo_script_slide_direction_frames[VIEW_DIRECTION(owner_state->creature.facing)], 3);
         actor->action_timer = 0;
         actor->action_id++;
         motion->velocity_x.v = WORLD_UNITS(2);
@@ -186,26 +185,26 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
             actor->action_id++;
             sprite->flags &= ~SPRITE_HIDDEN;
             motion->x.w.i = target_pos->x.w.i + (script_direction_at(offset_base,
-                target_state->facing)->x * 0x28);
+                target_state->creature.facing)->x * 0x28);
             motion->y.w.i = target_pos->y.w.i + (script_direction_at(offset_base,
-                target_state->facing)->y * 0x28);
+                target_state->creature.facing)->y * 0x28);
             actor->height_offset.parts.high = -0x18;
             actor->action_count = 0;
             actor->action_work.height = 0;
-            angle_input_m = (u16)target_state->facing;
+            angle_input_m = (u16)target_state->creature.facing;
             angle_tmp = angle_input_m - ANGLE_QUARTER_TURN;
             angle_input_m = angle_tmp;
             if ((s16)angle_tmp < 0) {
                 angle_input_m = angle_tmp + ANGLE_FULL_TURN;
             }
-            owner_state->facing = angle_input_m;
+            owner_state->creature.facing = angle_input_m;
             actor->sprite_direction = 1;
-            SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_14, owner_state->facing);
+            SELECT_VIEW_FRAMES(sprite, beldo_fast_bob_direction_frames, owner_state->creature.facing);
             direction_base = direction_table;
-            motion->velocity_x.v = (0 - (script_direction_at(direction_base, owner_state->facing)->x << 0x10));
-            motion->velocity_y.v = (0 - (script_direction_at(direction_base, owner_state->facing)->y
+            motion->velocity_x.v = (0 - (script_direction_at(direction_base, owner_state->creature.facing)->x << 0x10));
+            motion->velocity_y.v = (0 - (script_direction_at(direction_base, owner_state->creature.facing)->y
                 << 0x10));
-            create_action_offset_object();
+            create_scripted_sword_equip_sprite();
             update_phase_driven_motion_offset(actor, motion, sprite);
         }
         break;
@@ -224,15 +223,15 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
         update_phase_driven_motion_offset(actor, motion, sprite);
         break;
     case 13:
-        old_angle = owner_state->facing;
+        old_angle = owner_state->creature.facing;
         turned_angle = old_angle + ANGLE_STEP;
-        owner_state->facing = turned_angle;
+        owner_state->creature.facing = turned_angle;
         if (turned_angle >= ANGLE_FULL_TURN) {
-            owner_state->facing = old_angle - 0xE00;
+            owner_state->creature.facing = old_angle - 0xE00;
         }
         actor->action_timer = 0;
         actor->action_id++;
-        target_state->current_defense = 3;
+        target_state->creature.current_defense = 3;
         goto shared_tail;
     case 15:
         actor->action_timer = 0x1E;
@@ -252,8 +251,8 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
             actor->action_id++;
             offset_body = NODE_BODY(encounter_offset_object);
             offset_body->phase = 3;
-            SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_8, owner_state->facing);
-            angle_input_m = (u16)owner_state->facing;
+            SELECT_VIEW_FRAMES(sprite, beldo_slow_bob_direction_frames, owner_state->creature.facing);
+            angle_input_m = (u16)owner_state->creature.facing;
             angle_tmp = angle_input_m + ANGLE_STEP;
             angle_input_m = angle_tmp;
             if ((s16) angle_tmp >= ANGLE_FULL_TURN) {
@@ -287,13 +286,13 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
         turn_frame = actor->action_timer;
         if ((turn_frame == 0xA) || (turn_frame == 0x14) || (turn_frame == 0x1E)) {
             s32 angle_input_m;
-            angle_input_m = (u16)owner_state->facing;
+            angle_input_m = (u16)owner_state->creature.facing;
             angle_tmp = angle_input_m - ANGLE_STEP;
             angle_input_m = angle_tmp;
             if ((s16)angle_tmp < 0) {
                 angle_input_m = angle_tmp + ANGLE_FULL_TURN;
             }
-            owner_state->facing = angle_input_m;
+            owner_state->creature.facing = angle_input_m;
             if (actor->action_timer == 0x1E) {
                 play_sound_if_enabled(0x81A);
             }
@@ -347,19 +346,19 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
         if (bounce_frame >= 0xA && bounce_frame <= 0x11) {
             actor->action_work.height = rsin(((next_bounce_frame << 0x10) >> 8) - 0xA00)
                 << 8;
-            motion->z.w.i = (owner_state->ground_height
+            motion->z.w.i = (owner_state->creature.ground_height
                 - actor->action_work.parts.high);
         }
         spin_frame = actor->action_timer;
         if ((spin_frame == 0x19) || (spin_frame == 0x1E) || (spin_frame == 0x23) || (spin_frame == 0x28)) {
             s32 angle_input_m;
-            angle_input_m = (u16)owner_state->facing;
+            angle_input_m = (u16)owner_state->creature.facing;
             angle_tmp = angle_input_m - ANGLE_STEP;
             angle_input_m = angle_tmp;
             if ((s16)angle_tmp < 0) {
                 angle_input_m = angle_tmp + ANGLE_FULL_TURN;
             }
-            owner_state->facing = angle_input_m;
+            owner_state->creature.facing = angle_input_m;
         }
         if (actor->action_timer >= 0x2D) {
             actor->action_timer = 0;
@@ -367,7 +366,7 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
             actor->action_count = 0;
             actor->action_work.height = 0;
             actor->action_id++;
-            motion->z.w.i = owner_state->ground_height;
+            motion->z.w.i = owner_state->creature.ground_height;
         }
         break;
     case 24:
@@ -375,24 +374,24 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
         if ((spin_up_frame == 5) || (spin_up_frame == 0xA) || (spin_up_frame == 0xF)
             || (spin_up_frame == 0x14)) {
             s32 angle_input_m;
-            angle_input_m = (u16)owner_state->facing;
+            angle_input_m = (u16)owner_state->creature.facing;
             angle_tmp = angle_input_m - ANGLE_STEP;
             angle_input_m = angle_tmp;
             if ((s16)angle_tmp < 0) {
                 angle_input_m = angle_tmp + ANGLE_FULL_TURN;
             }
-            owner_state->facing = angle_input_m;
+            owner_state->creature.facing = angle_input_m;
         }
         if (actor->action_timer >= 0x18) {
             SignedPair16 *direction_base;
             actor->action_timer = 0;
             actor->action_id++;
-            sprite->frameTable = beldo_large_frame_set_8;
+            sprite->frameTable = beldo_slow_bob_direction_frames;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            select_sprite_entry(sprite, beldo_large_frame_set_8[VIEW_DIRECTION(owner_state->facing)], 0);
+            select_sprite_entry(sprite, beldo_slow_bob_direction_frames[VIEW_DIRECTION(owner_state->creature.facing)], 0);
             direction_base = direction_table;
-            motion->velocity_x.v = (script_direction_at(direction_base, owner_state->facing)->x << 0x14);
-            motion->velocity_y.v = (script_direction_at(direction_base, owner_state->facing)->y << 0x14);
+            motion->velocity_x.v = (script_direction_at(direction_base, owner_state->creature.facing)->x << 0x14);
+            motion->velocity_y.v = (script_direction_at(direction_base, owner_state->creature.facing)->y << 0x14);
             motion->velocity_z.v = WORLD_UNITS(-16);
         }
         break;
@@ -413,10 +412,10 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
             SignedPair16 *direction_base;
             u16 angle;
             u16 direction_y;
-            angle = owner_state->facing;
+            angle = owner_state->creature.facing;
             direction_base = direction_table;
             motion->velocity_x.v = (script_direction_at(direction_base, angle)->x << 0x13);
-            direction_y = script_direction_at(direction_base, owner_state->facing)->y;
+            direction_y = script_direction_at(direction_base, owner_state->creature.facing)->y;
             motion->velocity_z.v = WORLD_UNITS(-5);
             motion->velocity_y.v = (direction_y << 0x13);
             actor->action_timer = 0;
@@ -440,29 +439,29 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
         wobble_frame = ++actor->action_timer;
         if ((wobble_frame == 2) || (wobble_frame == 8) || (wobble_frame == 0xA)
             || (wobble_frame == 0x10) || (wobble_frame == 0x12)) {
-            turn_value = owner_state->facing;
+            turn_value = owner_state->creature.facing;
             right_angle = turn_value + ANGLE_STEP;
             turn_value = right_angle;
             if (right_angle >= ANGLE_FULL_TURN) {
                 turn_value = right_angle - ANGLE_FULL_TURN;
             }
-            owner_state->facing = turn_value;
+            owner_state->creature.facing = turn_value;
         }
         turn_value = actor->action_timer;
         if ((turn_value == 4) || (turn_value == 6) || (turn_value == 0xC) || (turn_value == 0xE) || (turn_value == 0x14)) {
-            turn_value = owner_state->facing;
+            turn_value = owner_state->creature.facing;
             left_angle = turn_value - 0x200;
             turn_value = left_angle;
             if (left_angle < 0) {
                 turn_value = left_angle + 0x1000;
             }
-            owner_state->facing = turn_value;
+            owner_state->creature.facing = turn_value;
         }
         turn_value = actor->action_timer;
         if (turn_value == 0x1A) {
-            sprite->frameTable = beldo_large_frame_set_8;
+            sprite->frameTable = beldo_slow_bob_direction_frames;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            select_sprite_entry(sprite, beldo_large_frame_set_8[VIEW_DIRECTION(owner_state->facing)], 0);
+            select_sprite_entry(sprite, beldo_slow_bob_direction_frames[VIEW_DIRECTION(owner_state->creature.facing)], 0);
         }
         if (actor->action_timer >= 0x1E) {
             actor->action_timer = 0;
@@ -481,17 +480,17 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
             actor->action_id++;
             frame_or_height = motion->z.w.i;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            owner_height = owner_state->ground_height;
+            owner_height = owner_state->creature.ground_height;
             actor->action_count = 0;
             actor->action_work.height = 0;
             actor->height_offset.parts.high = frame_or_height - owner_height;
-            facing_angle = owner_state->facing;
+            facing_angle = owner_state->creature.facing;
             quarter_turn = facing_angle + ANGLE_QUARTER_TURN;
             facing_angle = quarter_turn;
             if (quarter_turn >= ANGLE_FULL_TURN) {
                 facing_angle = quarter_turn - ANGLE_FULL_TURN;
             }
-            owner_state->facing = facing_angle;
+            owner_state->creature.facing = facing_angle;
             frame_table = sprite->frameTable;
 
             select_sprite_entry(sprite, frame_table[VIEW_DIRECTION(facing_angle)], 0);
@@ -504,17 +503,17 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
             actor->action_timer++;
             if ((actor->action_timer & 3) == 3) {
                 s32 angle_input_m;
-                angle_input_m = (u16)owner_state->facing;
+                angle_input_m = (u16)owner_state->creature.facing;
                 angle_tmp = angle_input_m - ANGLE_STEP;
                 angle_input_m = angle_tmp;
                 if ((s16)angle_tmp < 0) {
                     angle_input_m = angle_tmp + ANGLE_FULL_TURN;
                 }
-                owner_state->facing = angle_input_m;
+                owner_state->creature.facing = angle_input_m;
             }
             speed = ((0x61 - actor->action_timer) * 0x60000) / 97;
-            motion->velocity_x.v = speed * script_direction_at(direction_table, owner_state->facing)->x;
-            angle_tmp = owner_state->facing;
+            motion->velocity_x.v = speed * script_direction_at(direction_table, owner_state->creature.facing)->x;
+            angle_tmp = owner_state->creature.facing;
             direction_y = script_direction_at(direction_table, angle_tmp)->y;
             motion->velocity_y.v = speed * direction_y;
             motion->x.v += motion->velocity_x.v;
@@ -535,7 +534,7 @@ shared_tail:
         update_phase_driven_motion_offset(actor, motion, sprite);
         break;
     case 40:
-        if (ground_items_lack_special_pair() != 0) {
+        if (ground_lacks_hikewne_egg() != 0) {
             actor->action_timer = 0;
             actor->action_id++;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -549,12 +548,12 @@ shared_tail:
         }
         break;
     case 45:
-        if (ground_items_lack_special_pair() != 0) {
+        if (ground_lacks_hikewne_egg() != 0) {
             actor->action_timer = 0;
             actor->action_id++;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
         }
-        apply_script_direction_record(actor, motion, sprite);
+        face_scripted_kewne_and_snap_to_player(actor, motion, sprite);
         update_phase_driven_motion_offset(actor, motion, sprite);
         break;
     case 46:
@@ -563,25 +562,25 @@ shared_tail:
             actor->action_timer = 0;
             actor->action_id++;
         }
-        apply_script_direction_record(actor, motion, sprite);
+        face_scripted_kewne_and_snap_to_player(actor, motion, sprite);
         update_phase_driven_motion_offset(actor, motion, sprite);
         break;
     case 35:
-        apply_script_direction_record(actor, motion, sprite);
+        face_scripted_kewne_and_snap_to_player(actor, motion, sprite);
         update_phase_driven_motion_offset(actor, motion, sprite);
         break;
 
     case 42:
-        snapshot_inventory_and_familiars((s32)dungeon_actor_ring_anchor);
+        snapshot_inventory_and_familiars(dungeon_player_actor);
         snapshot_inventory_familiar_records();
-        runtime_dispatch_state.flags16 = TOWN_ENTRY_FROM_DUNGEON;
+        runtime_dispatch_state.entry_flags = TOWN_ENTRY_FROM_DUNGEON;
         request_scene_state_with_parameters(SCENE_TOWN_ENTRY, 0, 0, 0, TOWN_ENTRY_FROM_DUNGEON);
         actor->action_id++;
         break;
     case 47:
-        snapshot_inventory_and_familiars((s32)dungeon_actor_ring_anchor);
+        snapshot_inventory_and_familiars(dungeon_player_actor);
         snapshot_inventory_familiar_records();
-        runtime_dispatch_state.flags16 = TOWN_ENTRY_FROM_DUNGEON;
+        runtime_dispatch_state.entry_flags = TOWN_ENTRY_FROM_DUNGEON;
         request_scene_state_with_parameters(SCENE_TOWN_ENTRY, 0, 0, 0, TOWN_ENTRY_FROM_DUNGEON);
         actor->action_id++;
         break;
@@ -592,11 +591,11 @@ shared_tail:
     if (beldo_script_node != 0) {
         u16 sprite_flags;
 
-        sprite_dir = VIEW_DIRECTION(owner_state->facing);
+        sprite_dir = VIEW_DIRECTION(owner_state->creature.facing);
         if (actor->sprite_direction != sprite_dir) {
             u8 *frame_table = sprite->frameTable;
 
-            select_indirect_table_entry(sprite, frame_table[sprite_dir],
+            set_sprite_group_frame(sprite, frame_table[sprite_dir],
                 sprite->frame_index);
             actor->sprite_direction = sprite_dir;
         }

@@ -8,8 +8,9 @@
 
 #include "shared/object_node.h"
 
-/* Initializes an object from the supplied data and sets its handler and state. */
-void initialize_object_from_motion_data(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
+/* Saves the player's X and Y as movement target, stops the player and runs interpolate_position_by_angle_offset with
+ * a timer of 8. */
+void start_player_step_out_and_back(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
     unsigned short secondaryValue;
 
     dispatch_selected_entry_if_nonzero(motion_interpolation_direction_frames, player, sprite);

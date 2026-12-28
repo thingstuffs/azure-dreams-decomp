@@ -5,5 +5,5 @@
 /* Passes the value and line to the handler with its fixed data tables. */
 void *apply_aunt_house_entry(SceneObjectSet *set, s32 unused, s32 line)
 {
-    return apply_entry_position(aunt_house_response_entries, aunt_house_flag_conditions, set, line);
+    return update_entry_flags_and_get_response(aunt_house_response_entries, aunt_house_flag_conditions, set, line);
 }

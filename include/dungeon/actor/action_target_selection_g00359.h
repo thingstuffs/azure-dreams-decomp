@@ -16,15 +16,12 @@
 #include "shared/dungeon_moving_views.h"
 #include "shared/object_links.h"
 
-/* (arg3 + (((S_800CA444_1 *)arg3)->unk_71 & 0x7F)) in step_actor_along_route */
-
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/level/tile_flags.h"
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/player/object/action_state.h"
 
 
-/* Functions defined in this file. */
 s16 check_adjacent_step_clear(u32 action_flags, SpriteFrameState *sprite, ActorRecord *actor, u16 height_offset);
 void step_actor_along_route(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 

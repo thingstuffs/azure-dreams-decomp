@@ -5,6 +5,6 @@
 #include "common.h"
 #include "shared/vector.h"
 
-extern u8 ifrit_frame_set[];
+extern u8 ifrit_sleep_direction_frames[];
 
 #endif

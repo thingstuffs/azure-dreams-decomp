@@ -47,7 +47,7 @@ void render_scene_frame_with_timing(void)
     }
     ordering_table = next_buffer->orderTag;
     g_game_work.draw_buffer = next_buffer;
-    ClearOTagR(ordering_table, 0x218);
+    ClearOTagR(ordering_table, GPU_ORDER_COUNT);
     g_game_work.draw_buffer->packetCursor = g_game_work.draw_buffer->packets;
     tick_screen_fade_slots();
     update_active_nodes_and_render_frame();

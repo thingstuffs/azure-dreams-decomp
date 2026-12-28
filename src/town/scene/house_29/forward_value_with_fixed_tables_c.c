@@ -6,5 +6,5 @@
 /* Passes the value and line to the handler with its fixed data tables. */
 void *apply_selected_scene_entry(SceneObjectSet *set, s32 unused, s32 line)
 {
-    return apply_entry_position(selected_scene_entry_position_table, selected_scene_entry_flag_table, set, line);
+    return update_entry_flags_and_get_response(selected_scene_entry_position_table, selected_scene_entry_flag_table, set, line);
 }

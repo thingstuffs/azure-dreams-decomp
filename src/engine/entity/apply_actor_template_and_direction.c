@@ -5,41 +5,38 @@
 #include "engine/entity.h"
 #include "dungeon/player/familiar_record.h"
 #include "shared/actor_status_flags.h"
+#include "slus.h"
+#include "shared/direction.h"
 
-/* Copies source template data, updates object direction fields, and sets a flag. */
+/* Loads an item's familiar record into the actor, gives it a follow direction of its own and marks it aware of the
+ * player. */
 void apply_actor_template_and_direction(ActorRecord *actor, s16 unused, DungeonItemEntry *item)
 {
     FamiliarRecord *template_entry;
-    s32 direction;
-    s32 upper_bits_mask;
+    s32 slot;
+
     if (item != 0) {
         template_entry = &familiar_record_storage[item->flags & FAMILIAR_RECORD_MASK];
-        copy_entity_record(actor, (ActorRecord *)template_entry);
-        upper_bits_mask = ~ACTOR_ELEMENT_MASK;
-        actor->flags14 &= upper_bits_mask;
-        actor->flags1C &= upper_bits_mask;
-        actor->flags14 |= template_entry->flags14 & 7;
-        actor->flags1C |= template_entry->flags1C & 7;
-        direction = find_linked_object_slot_index(actor);
-        if (direction >= 0) {
-            u16 *other_direction = &GAME_STATE->familiar_direction[0];
-            u16 *slot;
-
-            /* BYTES: The base is moved by the slot once; the two displacements select familiar_direction and familiar_ai_mode. */
-            slot = (u16 *)GAME_STATE;
-            slot += direction;
-            if (direction == 0) {
-                other_direction = &GAME_STATE->familiar_direction[1];
+        copy_entity_record(actor, template_entry);
+        actor->creature.property_flags &= ~ACTOR_ELEMENT_MASK;
+        actor->creature.state_flags &= ~ACTOR_ELEMENT_MASK;
+        actor->creature.property_flags |= template_entry->property_flags & ACTOR_ELEMENT_MASK;
+        actor->creature.state_flags |= template_entry->state_flags & ACTOR_ELEMENT_MASK;
+        slot = find_player_familiar_slot(actor);
+        if (slot >= 0) {
+            if (GAME_STATE->familiar_direction[slot] == GAME_STATE->familiar_direction[slot == 0 ? 1 : 0]) {
+                GAME_STATE->familiar_direction[slot] = (GAME_STATE->familiar_direction[slot] + 1) & DIRECTION_MASK;
             }
-            direction = slot[0x2094 / 2];
-            if (direction == *other_direction) {
-                slot[0x2094 / 2] = (direction + 1) & 7;
-                actor->approach_direction = slot[0x2094 / 2];
-            } else {
-                actor->approach_direction = slot[0x2094 / 2];
-            }
-            actor->ai_mode = slot[0x2098 / 2];
+            actor->creature.approach_direction = GAME_STATE->familiar_direction[slot];
+            actor->creature.ai_mode = GAME_STATE->familiar_ai_mode[slot];
         }
     }
-    actor->flags1C |= ACTOR_PLAYER_AWARE;
+    actor->creature.state_flags |= ACTOR_PLAYER_AWARE;
+}
+
+/* Configure an entity with a signed halfword value and update its status. */
+void apply_actor_template_and_class(ActorRecord *entity, int species, DungeonItemEntry *item)
+{
+    apply_actor_template_and_direction(entity, species, item);
+    set_monster_sprite_clut_by_class(entity);
 }

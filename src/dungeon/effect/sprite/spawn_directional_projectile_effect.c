@@ -46,8 +46,8 @@ void create_damped_directional_projectile(ObjectPosition *position, s16 x_offset
         motion->x.w.i += x_offset;
         motion->y.w.i += y_offset;
         motion->z.w.i += z_offset;
-        motion->velocity_x.v = direction_table[FACING_DIRECTION(direction_state->facing)].x * 0x180000;
-        motion->velocity_y.v = direction_table[FACING_DIRECTION(direction_state->facing)].y * 0x180000;
+        motion->velocity_x.v = direction_table[FACING_DIRECTION(direction_state->creature.facing)].x * 0x180000;
+        motion->velocity_y.v = direction_table[FACING_DIRECTION(direction_state->creature.facing)].y * 0x180000;
         sprite = effect->sprite;
         sprite->scale_x = sprite->scale_y = ONE / 2;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;

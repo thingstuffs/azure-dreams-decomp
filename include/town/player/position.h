@@ -23,15 +23,11 @@ extern ObjectPosition town_collision_motion;
 /* add_motion_deltas_to_position.c */
 void add_motion_deltas_to_position(ObjectPosition *motion);
 
-/* advance_player_position.c */
-
-/* advance_player_position_and_angle.c */
-
 /* approach_linked_position_until_timeout.c */
 void approach_linked_position_until_timeout(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* approach_target_tile_until_timeout.c */
-void approach_target_tile_until_timeout(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void approach_move_target_until_timeout(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* clamp_coordinates_to_bounds.c */
 s32 clamp_coordinates_to_bounds(s32 *x_ptr, s32 *y_ptr);
@@ -45,29 +41,21 @@ void follow_linked_position_until_timeout(struct TownPlayerRecord *player, Objec
 /* resolve_collision_axis_order.c */
 void resolve_collision_axis_order(ObjectPosition *position);
 
-/* initialize_actor_position_interaction_action.c */
-
 /* interpolate_position_by_angle_offset.c */
 void interpolate_position_by_angle_offset(struct TownPlayerRecord *motion, ObjectPosition *position);
-
-/* move_position_toward_target_and_finish.c */
 
 /* query_larger_position_result.c */
 s16 query_larger_position_result(ObjectPosition *position);
 
-/* refresh_object_position_and_initialize.c */
-
 /* set_player_handler_and_position_value.c */
-void set_player_handler_and_position_value(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
+void face_player_target_in_own_frames(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* store_position_and_compute_delta.c */
 void store_position_and_compute_delta(ObjectPosition *position);
 
-/* update_actor_position_and_interaction.c */
+void move_player_to_target_on_ground(struct TownPlayerRecord *work_data, ObjectPosition *position_data, struct SpriteFrameState *sprite);
 
-void advance_player_position_and_angle(struct TownPlayerRecord *work_data, ObjectPosition *position_data, struct SpriteFrameState *sprite);
-
-void advance_player_position(struct TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void fall_player_until_ground(struct TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 void move_position_toward_target_and_finish(struct TownPlayerRecord *motion, ObjectPosition *position, struct SpriteFrameState *sprite);
 

@@ -1,5 +1,7 @@
 #ifndef DUNGEON_OVL_18A6800_H
 #define DUNGEON_OVL_18A6800_H
+struct ObjectPosition;
+struct SpriteFrameState;
 #include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/sprite_frame_state.h"
@@ -52,7 +54,7 @@ typedef struct RadialQuadBody {
 } RadialQuadBody;
 
 void update_rotating_quad_effect(RadialQuadBody *, ObjectPosition *, SpriteFrameState *);
-s32 queue_linked_shaded_quads(RadialQuadBody *);
+s32 queue_linked_shaded_quads(RadialQuadBody *, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 extern u16 radial_ring_active_effect_count[];
 extern s16 radial_sequence_frame_activity_count;
 extern s16 radial_emitter_ring_ready_flag;
@@ -61,7 +63,8 @@ extern s16 radial_glow_quad_count;
 extern SpriteColor radial_effect_secondary_color; /* the second colour of the radial effect */
 
 /* Body of the node create_object_ring_effect allocates for its target: update_radial_color_effect runs it
- * through colour buildup, flicker and fade. */
+ * through colour buildup, flicker and fade. create_fading_particle_ring makes the same body; there
+ * expire_particle_ring_after_delay only counts the ticks. */
 typedef struct RadialColorEffectBody {
     ActorRecord *target;
     u8 pad4[6];
@@ -71,7 +74,7 @@ typedef struct RadialColorEffectBody {
     u16 ticks;
 } RadialColorEffectBody;
 void update_radial_color_effect(RadialColorEffectBody *, ObjectPosition *);
-s32 queue_glow_grid_quads(void);
+s32 queue_glow_grid_quads(RadialColorEffectBody *unused_effect, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 /* World points of the glow grid: rows of sixteen. */
 extern RotatingQuadVertex radial_glow_vertices[];

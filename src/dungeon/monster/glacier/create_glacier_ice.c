@@ -34,23 +34,23 @@ void create_glacier_ice(ActorRecord *owner, ObjectPosition *position, SpriteFram
     if (allocated != 0) {
         block = NODE_BODY(allocated);
         block->owner = owner;
-        block->secondary = 0;
-        block->primary = 0;
+        block->start_tile_actor = 0;
+        block->actor_ahead = 0;
         allocated->update_callback = glacier_object_callback_2;
         register_node(allocated, project_sprite_chain);
         child = allocated->sprite;
         child->tpage_abr = BLEND_ADD;
         child->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        block->tile_x = sprite->tile_x + glacier_direction_offsets[FACING_DIRECTION(owner->facing)].x;
-        block->tile_y = sprite->tile_y + (glacier_direction_offsets + FACING_DIRECTION(owner->facing))->y;
+        block->tile_x = sprite->tile_x + glacier_direction_offsets[FACING_DIRECTION(owner->creature.facing)].x;
+        block->tile_y = sprite->tile_y + (glacier_direction_offsets + FACING_DIRECTION(owner->creature.facing))->y;
         child->depth_bias = 6;
         payload = allocated->position;
         payload->x.v = tile_center(block->tile_x) << 0x10;
         payload->y.v = tile_center(block->tile_y) << 0x10;
         payload->z.v = sample_terrain_surface_height(payload->x.w.i, payload->y.w.i,
             position->z.w.i - 0x20) << 0x10;
-        block->angle_copy = owner->facing;
-        block->direction = FACING_DIRECTION(owner->facing);
+        block->angle_copy = owner->creature.facing;
+        block->direction = FACING_DIRECTION(owner->creature.facing);
         child = allocated->sprite;
         child->scale_x = ONE * 9 / 4;
         child->scale_y = ONE * 7 / 4;
@@ -58,20 +58,20 @@ void create_glacier_ice(ActorRecord *owner, ObjectPosition *position, SpriteFram
         block->sprite_source = glacier_ice_sprite_source;
         child->source = &block->sprite_source;
         secondary = find_eligible_actor_on_tile(owner, (u16)block->tile_x, (u16)block->tile_y, payload->z.w.i);
-        block->secondary = secondary;
+        block->start_tile_actor = secondary;
         if (secondary != 0) {
             secondary_block = NODE_BODY(secondary);
             secondary_child = secondary->sprite;
-            secondary_block->flags14 |= ACTOR_MOTION_HELD;
+            secondary_block->creature.property_flags |= ACTOR_MOTION_HELD;
             secondary_x = secondary_child->tile_x;
             secondary_y = secondary_child->tile_y;
-            if (secondary_block->flags1C & ACTOR_PLAYER_SIDE) {
+            if (secondary_block->creature.state_flags & ACTOR_PLAYER_SIDE) {
                 mode = TILE_PLAYER_SIDE_COUNT_MASK;
             } else {
                 mode = TILE_OTHER_SIDE_COUNT_MASK;
             }
             update_map_cell_flags_with_item_limit(secondary_x, secondary_y, mode);
         }
-        select_nearby_target_and_initialize_slot(allocated, payload, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
+        start_camera_tracking_if_near(allocated, payload, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     }
 }

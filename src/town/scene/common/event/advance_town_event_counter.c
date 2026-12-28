@@ -3,8 +3,9 @@
 #include "town/data.h"
 #include "town/player/state.h"
 
-/* Advances a counter, wraps values above 20 to 9, and chooses the event handler for values 8 and 20. */
-void advance_town_event_counter(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
+/* Advances town_event_counter, going from 20 back to 9, and sets F_sbs42_pad14 when it is 8 or 20, clearing it
+ * otherwise. */
+void advance_town_event_counter(void)
 {
     s16 temp;
 

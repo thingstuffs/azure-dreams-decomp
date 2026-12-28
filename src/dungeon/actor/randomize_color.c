@@ -8,8 +8,9 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/particle/update_random_particle_field.h"
 
-/* Randomize color and mark the owner complete when the render flags request it. */
-void randomize_color(struct FallingParticleImpactBody *action, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+/* Animates a falling particle's impact in a new random color each update, keeps the spell marked alive and removes it
+ * when done. */
+void animate_random_color_impact(struct FallingParticleImpactBody *action, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     FallingParticleFieldSpellBody *owner = action->owner;
     owner->particle_flags |= SPELL_PART_ALIVE;
     advance_sprite_animation_and_textures(sprite);

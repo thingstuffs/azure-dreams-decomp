@@ -34,21 +34,21 @@ void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPositio
     ActorRecord *entity_data;
 
     entity_data = NODE_BODY(node);
-    extra_flags = init_flags & ~3;
-    mode = init_flags & 3;
+    extra_flags = init_flags & ~MONSTER_SPAWN_SIDE_MASK;
+    mode = init_flags & MONSTER_SPAWN_SIDE_MASK;
 
-    if (mode == 2) {
+    if (mode == MONSTER_SPAWN_HELPER) {
         if (extra_flags == 0) {
-            sprite->animation_resource = load_and_publish_texture_resource_pair(entity_data->species);
+            sprite->animation_resource = load_and_publish_texture_resource_pair(entity_data->creature.species);
         } else {
             sprite->animation_resource = loaded_entity_sprite_resource;
         }
         spell_effect_selector_cache = -1;
     } else {
-        if (entity_data->species != MONSTER_BELDO_LARGE) {
-            load_and_upload_sprite_resource(entity_data->species);
+        if (entity_data->creature.species != MONSTER_BELDO_LARGE) {
+            load_and_upload_sprite_resource(entity_data->creature.species);
         }
-        entity_kind = entity_data->species;
+        entity_kind = entity_data->creature.species;
         bind_sprite_resource_slot_record(node, entity_kind);
     }
 
@@ -59,7 +59,7 @@ void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPositio
                   sprite->tile_x,
                   sprite->tile_y);
 
-    entity_data->ground_height =
+    entity_data->creature.ground_height =
         sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                       position->z.w.i - 0x20);
 
@@ -70,24 +70,24 @@ void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPositio
     frame_table = sprite->frameTable;
 
     select_sprite_entry(sprite,
-                  frame_table[VIEW_DIRECTION(entity_data->facing)],
+                  frame_table[VIEW_DIRECTION(entity_data->creature.facing)],
                   0);
 
     insert_node_before_primary_actor(node);
-    if ((entity_data->flags14 & ACTOR_PARTY_MEMBER) == 0) {
+    if ((entity_data->creature.property_flags & ACTOR_PARTY_MEMBER) == 0) {
         copy_species_name_to_actor(entity_data);
     }
 
-    cycle_map_cell_flags(sprite->tile_x,
+    set_tile_flags_or_count_occupant(sprite->tile_x,
                   sprite->tile_y,
-                  (entity_data->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                  (entity_data->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
 
-    entity_data->movement_queue_state = 0;
-    entity_data->flags1C |= ACTOR_REFRESH_GROUND;
-    create_tracked_effect(node, 0, &sprite->frameTable, &entity_data->facing);
+    entity_data->creature.movement_queue_state = 0;
+    entity_data->creature.state_flags |= ACTOR_REFRESH_GROUND;
+    create_tracked_effect(node, 0, &sprite->frameTable, &entity_data->creature.facing);
 
     if (dir_sprite_flag[
-            VIEW_DIRECTION(entity_data->facing)] != 0) {
+            VIEW_DIRECTION(entity_data->creature.facing)] != 0) {
         sprite->flags |= SPRITE_FLIP_X;
         return;
     }

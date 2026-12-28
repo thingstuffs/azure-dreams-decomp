@@ -11,7 +11,6 @@
 #include "slus/data.h"
 #include "town/scene/paired_value_dispatch_g00647.h"
 
-/* Functions defined in this file. */
 void refresh_entity_slot_snapshot(struct TownSlotSnapshot *snapshot);
 void refresh_active_slot_snapshots(void);
 void refresh_item_list_snapshots(void);

@@ -28,7 +28,7 @@ CommandSlot *build_panel_rectangle_packets(CommandSlot *slot, const RECT *rect)
     slot->color.y = rect->y;
     slot += 2;
 
-    slot->color.code = 0x3A;
+    slot->color.code = GPU_POLY_G4 | GPU_CODE_SEMI_TRANS;
     slot->color.color = 0x602820;
     slot[1].colors.vertex1_color = 0x201808;
     slot[1].colors.vertex2_color = 0x602820;

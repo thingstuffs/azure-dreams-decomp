@@ -5,10 +5,10 @@
 #include "engine/audio/spu.h"
 #include "slus/data.h"
 
-/* Dispatches type-3 requests for active channels and marks the selected slot active. */
+/* Gives the active sequence voices their volumes back and marks the slot as playing. */
 void activate_sequence_slot(s16 slot_index)
 {
-    SpuVoiceAttr_ request;
+    SpuVoiceAttr request;
     s32 channel_index;
 
     audio_update_guard = 1;
@@ -18,7 +18,7 @@ void activate_sequence_slot(s16 slot_index)
             request.voice = audio_voice_masks[channel_index];
             request.volume.left = audio_voice_records[channel_index].left_volume;
             request.volume.right = audio_voice_records[channel_index].right_volume;
-            apply_spu_voice_attributes(&request);
+            SpuSetVoiceAttr(&request);
         }
     }
     audio_sequence_slots[slot_index].state = SEQUENCE_SLOT_PLAYS;

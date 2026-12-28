@@ -6,7 +6,7 @@
 #include "town/devkit/old_minigame_imports.h"
 
 /* Builds line and draw-state packets for visible list items and links them by depth. */
-s32 old_slots_draw_pay_lines(PairedIndicators *indicators)
+s32 old_slots_draw_pay_lines(PairedIndicators *indicators, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
 {
     DevkitMinigameDrawBuffer **render_context;
     DevkitMinigameDrawBuffer *line_buffer;
@@ -26,7 +26,7 @@ s32 old_slots_draw_pay_lines(PairedIndicators *indicators)
     render_context = &devkit_game_work.draw_buffer;
     screen_y = &screen_coords[1];
     for (;;) {
-        if (!(indicators->flags & 1)) {
+        if (!(indicators->flags & INDICATORS_HIDDEN)) {
             next_packet = 0;
             line_pool = *render_context;
             line_packet = line_pool->packet_cursor;
@@ -35,12 +35,12 @@ s32 old_slots_draw_pay_lines(PairedIndicators *indicators)
                 next_packet = line_packet + 1 <= (FlatLinePacket *)(line_pool + 1) ? line_packet + 1 : 0;
             }
             line_buffer->packet_cursor = next_packet;
-            /* BUG: The cursor is null once the packet pool is full; see GpuContext. */
+            /* BUG: The cursor is null once the packet storage is full; see DevkitMinigameDrawBuffer. */
             line_packet->color.word = indicators->blink_color;
             func_8006DD38(line_packet);
             func_8006DBBC(line_packet, 1);
-            start_depth = func_8006BC50(&indicators->first_x, &line_packet->first_xy, &screen_coords[0], screen_y);
-            depth_index = (start_depth + func_8006BC50(&indicators->second_x, &line_packet->second_xy,
+            start_depth = func_8006BC50(&indicators->first.vx, &line_packet->first_xy, &screen_coords[0], screen_y);
+            depth_index = (start_depth + func_8006BC50(&indicators->second.vx, &line_packet->second_xy,
                 &screen_coords[0], screen_y)) >> 1;
             if ((u16)depth_index < 0x200) {
                 depth_index = (s16)depth_index;
@@ -51,16 +51,13 @@ s32 old_slots_draw_pay_lines(PairedIndicators *indicators)
                 draw_mode = mode_pool->packet_cursor;
                 mode_buffer = *render_context;
                 if (draw_mode != 0) {
-                    next_packet = draw_mode + 1 <= (DR_MODE *)(mode_buffer + 1) ? draw_mode + 1 : 0;
+                    next_packet = draw_mode + 1 <= (DR_MODE *)(mode_pool + 1) ? draw_mode + 1 : 0;
                 }
-                mode_pool->packet_cursor = next_packet;
-                /* BUG: The cursor is null once the packet pool is full; see GpuContext. */
+                mode_buffer->packet_cursor = next_packet;
+                /* BUG: The cursor is null once the packet storage is full; see DevkitMinigameDrawBuffer. */
                 tpage = func_8006D9DC(0, 0, 0, 0);
                 func_8006F49C(draw_mode, 0, 0, (u16)tpage, 0);
-                /* BYTES: The link is written in two steps with a new read of the buffer; addPrim orders the null of the cursor differently. */
-                setaddr(draw_mode, getaddr(&(*render_context)->buckets[depth_index]));
-                mode_buffer = *render_context;
-                setaddr(&mode_buffer->buckets[depth_index], draw_mode);
+                addPrim(&(*render_context)->buckets[depth_index], draw_mode);
             }
         }
 

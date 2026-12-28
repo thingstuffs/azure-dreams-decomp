@@ -13,7 +13,7 @@ enum DiscSector {
     DISC_MONSTER_CODE = 0x4340,
     DISC_GHOSH_CODE = 0x569C,
     DISC_BELDO_LARGE_CODE = 0x56B1,
-    DISC_MONSTER_SPRITES = 0x56D6, /* sprite resources 1 and up */
+    DISC_MONSTER_SPRITES = 0x56D6, /* sprite resources 1 to 0x39, but not 0x38, which is at DISC_BELDO_LARGE_SPRITES */
     DISC_SPELL_EFFECTS = 0x607F,
     /* STR/MERGE.STR, sound of the tower, is the value of cd_cue_base */
     /* STR/STAFROLL.STR: the music of the credits */
@@ -27,7 +27,8 @@ enum DiscSector {
 #define BELDO_LARGE_BUNDLE_SECTORS 0x4E
 #define FIRST_TOWN_SPRITE_RESOURCE 0x3A
 
-/* The code of a monster is on the disc seven times, once for each place in memory. */
+/* The code of a monster is on the disc seven times, once for each place in memory; the code of Ghosh and of the large
+ * Beldo is there once. */
 #define MONSTER_CODE_SECTORS 12
 #define MONSTER_CODE_SLOTS 7
 

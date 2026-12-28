@@ -17,7 +17,7 @@ void append_map_dot_tile(s32 x, s32 y, const SpriteColor *color_data, u32 *submi
     s32 adjustedX = x + 0x300;
 
     state->packetCursor = entry + 1;
-    setlen(entry, 2);
+    setlen(entry, GPU_TILE_1_LENGTH);
     entry->x0 = adjustedX;
     if (state != upper_draw_context) {
         adjustedY = maskedY - 0x20;

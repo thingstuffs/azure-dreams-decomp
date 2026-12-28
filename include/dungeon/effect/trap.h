@@ -2,6 +2,7 @@
 #define DUNGEON_ENGINE_TRAP_EFFECTS_H
 #include "common.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/sprite_source.h"
 #include "modules/trap_effects_candidate.h"
 #include "shared/dir_step.h"
 #include "shared/dungeon_floor.h"
@@ -18,11 +19,11 @@
 
 /* Tail of the sprite node created by spring_slam_trap and advanced by its bouncing callback. */
 typedef struct BouncingTrapEffectBody {
-    void *source;
+    void *target;
     s16 phase;
     s16 ticks_left;
     s16 hit_direction;
-    s16 floor_height;
+    s16 impact_z;
 } BouncingTrapEffectBody;
 
 void update_slam_trap_object(BouncingTrapEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
@@ -46,7 +47,7 @@ typedef struct dungeon_long_lived_trap_effect {
     s16 timer;
     s16 state;
     s16 delay;
-    s16 flag;
+    s16 lowers_ground;
 } LongLivedTrapBody;
 
 /* Fade callback body allocated by create_bomb_trap_flash (flags 2).
@@ -54,8 +55,8 @@ typedef struct dungeon_long_lived_trap_effect {
 typedef struct TrapFadeWork {
     s16 phase;
     s16 frames_left;
-    s16 value;
-    s16 mode;
+    s16 angle;
+    s16 size_mode;
 } TrapFadeWork;
 void update_bomb_trap_flash(TrapFadeWork *fade, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
@@ -65,7 +66,7 @@ typedef struct TrapOwnedTimedEffectBody {
     s16 ticks_remaining;
 } TrapOwnedTimedEffectBody;
 void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct ObjectPosition *motion_state, struct SpriteFrameState *sprite);
-void tick_frog_trap_countdown(TrapOwnedTimedEffectBody *body);
+void apply_frog_status_after_delay(TrapOwnedTimedEffectBody *body);
 void advance_reversal_trap_view(s16 *transition);
 
 /* Position and direction carried by each segment of the five-part target effect. */
@@ -94,7 +95,7 @@ typedef struct FourOwnerSpriteEffectsBody {
     void *target;
     s16 state;
     s16 timer;
-    s16 mode;
+    s16 side_index;
     s16 threshold;
     u16 frame_count;
 } FourOwnerSpriteEffectsBody;
@@ -107,7 +108,7 @@ void paralyze_by_prison_trap(ActorRecord *target, s32 unused_mask);
 
 extern u8 bouncing_effect_common_source[];
 extern u8 bouncing_effect_rare_source[];
-extern u8 chance_trap_burst_parameters[];
+extern struct SpriteSourceEntry chance_trap_burst_parameters[];
 extern u8 four_owner_sprite_source[];
 extern u8 frog_status_text[];
 extern u8 monster_den_spawn_text;
@@ -115,7 +116,7 @@ extern u8 owned_tile_center_sprite_sources[];
 extern u8 poison_trap_text[17];
 extern u8 slow_trap_text[];
 extern u8 warp_trap_text[];
-extern u8 step_trap_burst_parameters[];
+extern struct SpriteSourceEntry step_trap_burst_parameters[];
 extern u8 trap_first_item_reduced_text[18];
 extern u8 trap_first_item_unchanged_text[18];
 extern u8 sleep_trap_text[];

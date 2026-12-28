@@ -7,11 +7,11 @@
 #include "town/data.h"
 
 /* Run callbacks until one returns zero, then return its index. */
-s32 run_flag_test_callbacks(SceneObjectSet *set) {
+s32 find_first_zero_choice_predicate(FlagPairObjectSet *set) {
     s32 choice_index;
 
-    if (((set->flags >> OBJECT_SET_BANK_SHIFT) & 1) || test_object_bitmap_bit(repeat_entry_flag_id) == 0) {
-        clear_listed_flag_pairs((FlagTestTargetPair16 *)set->flag_dependencies, set->flag_dependency_count);
+    if (((set->flags >> OBJECT_SET_BANK_SHIFT) & 1) || test_event_flag_bit(repeat_entry_flag_id) == 0) {
+        clear_listed_flag_pairs(set->flag_pairs, set->flag_pair_count);
     }
     choice_index = 0;
     while (set->choices.rows[choice_index].predicate(set, choice_index) != 0) {

@@ -14,9 +14,6 @@
  */
 void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
     s32 screen_y3;
-    s32 view_rot_z;
-    s32 view_rot_x;
-    s32 view_rot_y;
     s16 top_y;
     s16 bottom_y;
     s16 flipped_left_x;
@@ -29,15 +26,11 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
     s32 corner0_visible;
     s32 corner1_visible;
     s32 corner3_visible;
-    u32 view_y_angle;
-    u16 field_value;
     u32 depth;
     u32 ot_index;
-    u32 depth_scaled;
     u32 coord_offset;
+    s16 rotation_y;
     GpuContext *state;
-    s16 screen_y;
-    u32 coord_value;
     SpritePartCallback draw_callback;
     SpritePartCommand *render_data;
     GameWork *render_state;
@@ -57,43 +50,27 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
     scratch_page->position.vz = position->z.w.i;
     packet = state->packetCursor;
     render_state = &g_game_work;
-    scratch_page->ot_index = RotTransPers(&scratch_page->position, (s32 *)&scratch_page->screen_origin, &scratch_page->depth_cue, &scratch_page->gte_flag);
+    scratch_page->ot_index = RotTransPers(&scratch_page->position, &scratch_page->screen_origin.word, &scratch_page->depth_cue, &scratch_page->gte_flag);
     sprite->flags |= SPRITE_OFFSCREEN;
     depth = scratch_page->ot_index;
-    /* The projection matrix address is held in the part cursor until the part list starts: a local of its own
-     * for the matrix changes the compiled unit. */
     sprite_projection_matrix.t[2] = depth * 4;
     scratch_page->ot_index = depth - 0xA;
     scratch_page->ot_index -= depth_bias;
     if (scratch_page->ot_index < 0x1D6U) {
         PushMatrix();
-        scratch_page->screen_origin.x -= 0xA0;
-        screen_y = scratch_page->screen_origin.y;
-        view_rot_x = render_state->view.camera_rotation.parts.camera_rotation_x;
-        view_rot_y = render_state->view.camera_rotation.parts.camera_rotation_y;
-        view_rot_z = render_state->view.camera_rotation.parts.viewAngle;
-        screen_y -= 0x78;
-        scratch_page->screen_origin.y = screen_y;
-        scratch_page->scale.vx = view_rot_x;
-        scratch_page->scale.vy = view_rot_y;
-        scratch_page->scale.vz = view_rot_z;
-        field_value = sprite->angle_x;
-        view_y_angle = (u16)scratch_page->scale.vy;
-        scratch_page->angles.vx = field_value;
-        coord_offset = sprite->angle_z;
-        coord_value = (u16)render_state->view.view_rotation_offset.vz;
-        coord_offset -= view_y_angle;
-        coord_value += coord_offset;
-        scratch_page->angles.vz = coord_value;
-        coord_offset = sprite->angle_y;
-        coord_value = (u16)scratch_page->scale.vz;
-        coord_offset -= 0x100;
-        coord_value = (coord_value + 0x100) & 0x1FF;
-        coord_offset += coord_value;
-        scratch_page->angles.vy = coord_offset;
+        scratch_page->screen_origin.point.x -= 0xA0;
+        scratch_page->screen_origin.point.y -= 0x78;
+        scratch_page->scale.vx = render_state->view.camera_rotation.parts.camera_rotation_x;
+        scratch_page->scale.vy = render_state->view.camera_rotation.parts.camera_rotation_y;
+        scratch_page->scale.vz = render_state->view.camera_rotation.parts.viewAngle;
+        scratch_page->angles.vx = sprite->angle_x;
+        scratch_page->angles.vz = render_state->view.view_rotation_offset.vz + (sprite->angle_z - scratch_page->scale.vy);
+        rotation_y = sprite->angle_y - 0x100;
+        rotation_y += (scratch_page->scale.vz + 0x100) & 0x1FF;
+        scratch_page->angles.vy = rotation_y;
         scratch_page->sprite_offset_x = scratch_page->local_matrix.t[0] = sprite->offset_x;
         scratch_page->sprite_offset_y = scratch_page->local_matrix.t[1] = sprite->offset_y;
-        RotMatrix(&scratch_page->angles, &scratch_page->local_matrix, view_y_angle, view_rot_z);
+        RotMatrix(&scratch_page->angles, &scratch_page->local_matrix);
         scratch_page->scale.vx = sprite->scale_x;
         scratch_page->scale.vy = sprite->scale_y;
         scratch_page->scale.vz = ONE;
@@ -131,39 +108,38 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                     bottom_y = top_y + effect->height;
                     scratch_page->vertices[2].vy = scratch_page->vertices[3].vy = bottom_y;
                 }
-                /* BYTES: The projector writes each screen point as a packed word. */
                 RotTransPers4(&scratch_page->vertices[0], &scratch_page->vertices[1],
                     &scratch_page->vertices[2], &scratch_page->vertices[3],
-                    (s32 *)&scratch_page->projected_vertices[0],
-                    (s32 *)&scratch_page->projected_vertices[1],
-                    (s32 *)&scratch_page->projected_vertices[2],
-                    (s32 *)&scratch_page->projected_vertices[3],
+                    &scratch_page->projected_vertices[0].word,
+                    &scratch_page->projected_vertices[1].word,
+                    &scratch_page->projected_vertices[2].word,
+                    &scratch_page->projected_vertices[3].word,
                     &scratch_page->depth_cue, &scratch_page->gte_flag);
-                packet->x0 = scratch_page->projected_vertices[0].x + scratch_page->screen_origin.x;
-                packet->y0 = scratch_page->projected_vertices[0].y + scratch_page->screen_origin.y;
-                packet->x1 = scratch_page->projected_vertices[1].x + scratch_page->screen_origin.x;
-                packet->y1 = scratch_page->projected_vertices[1].y + scratch_page->screen_origin.y;
-                packet->x2 = scratch_page->projected_vertices[2].x + scratch_page->screen_origin.x;
-                packet->y2 = scratch_page->projected_vertices[2].y + scratch_page->screen_origin.y;
+                packet->xy0.parts.x = scratch_page->projected_vertices[0].point.x + scratch_page->screen_origin.point.x;
+                packet->xy0.parts.y = scratch_page->projected_vertices[0].point.y + scratch_page->screen_origin.point.y;
+                packet->xy1.parts.x = scratch_page->projected_vertices[1].point.x + scratch_page->screen_origin.point.x;
+                packet->xy1.parts.y = scratch_page->projected_vertices[1].point.y + scratch_page->screen_origin.point.y;
+                packet->xy2.parts.x = scratch_page->projected_vertices[2].point.x + scratch_page->screen_origin.point.x;
+                packet->xy2.parts.y = scratch_page->projected_vertices[2].point.y + scratch_page->screen_origin.point.y;
                 corner0_visible = 0;
-                packet->x3 = scratch_page->projected_vertices[3].x + scratch_page->screen_origin.x;
-                screen_y3 = scratch_page->projected_vertices[3].y + scratch_page->screen_origin.y;
-                packet->y3 = screen_y3;
-                if ((u16)(packet->x0 + 0x20) < 0x181) {
-                    corner0_visible = (u16)(packet->y0 + 0x20) < 0x121;
+                packet->xy3.parts.x = scratch_page->projected_vertices[3].point.x + scratch_page->screen_origin.point.x;
+                screen_y3 = scratch_page->projected_vertices[3].point.y + scratch_page->screen_origin.point.y;
+                packet->xy3.parts.y = screen_y3;
+                if ((u16)(packet->xy0.parts.x + 0x20) < 0x181) {
+                    corner0_visible = (u16)(packet->xy0.parts.y + 0x20) < 0x121;
                 }
                 corner1_visible = 0;
-                if ((u16)(packet->x1 + 0x20) < 0x181) {
-                    corner1_visible = (u16)(packet->y1 + 0x20) < 0x121;
+                if ((u16)(packet->xy1.parts.x + 0x20) < 0x181) {
+                    corner1_visible = (u16)(packet->xy1.parts.y + 0x20) < 0x121;
                 }
                 corner2_visible = 0;
                 first_two_visible = corner0_visible | corner1_visible;
-                if ((u16)(packet->x2 + 0x20) < 0x181) {
-                    corner2_visible = (u16)(packet->y2 + 0x20) < 0x121;
+                if ((u16)(packet->xy2.parts.x + 0x20) < 0x181) {
+                    corner2_visible = (u16)(packet->xy2.parts.y + 0x20) < 0x121;
                 }
                 corner3_visible = 0;
                 first_three_visible = first_two_visible | corner2_visible;
-                if ((u16)(packet->x3 + 0x20) < 0x181) {
+                if ((u16)(packet->xy3.parts.x + 0x20) < 0x181) {
                     corner3_visible = (u16)(screen_y3 + 0x20) < 0x121;
                 }
                 if ((first_three_visible | corner3_visible) != 0) {
@@ -194,10 +170,10 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                     }
                     packet->tex2.halves.uv = scratch_page->uv_v_extent | scratch_page->uv_u_start;
                     packet->tex3.halves.uv = scratch_page->uv_v_extent | scratch_page->uv_u_extent;
-                    if (packet->x0 > packet->x3) {
+                    if (packet->xy0.parts.x > packet->xy3.parts.x) {
                         packet->tex1.bytes.u = packet->tex3.bytes.u--;
                     }
-                    if (packet->y0 > packet->y3) {
+                    if (packet->xy0.parts.y > packet->xy3.parts.y) {
                         packet->tex2.bytes.v = packet->tex3.bytes.v--;
                     }
                     sprite->color.c.code = render_data->code;

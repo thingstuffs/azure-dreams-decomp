@@ -6,7 +6,8 @@
 #include "engine/entity.h"
 #include "dungeon/player/familiar_record.h"
 
-/* Maps the selected entry's code from 0xD/0xF to 0xF/0xA for type 0x16. */
+/* For a Troll familiar carrying a Troll Sword or a Bow Gun, sets entity_spawn_variant_code to 0xF or 0xA
+ * respectively. */
 void map_familiar_spawn_variant_code(DungeonItemEntry *entrySelector)
 {
     if (entrySelector->subtype == MONSTER_TROLL) {

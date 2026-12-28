@@ -4,10 +4,10 @@
 #include "town/player/state.h"
 
 /* Dispatch to the parameterized handler in SCENE_PLACE or the default handler otherwise. */
-void dispatch_parameterized_or_default(struct TownRectangle **entries) {
+void init_player_motion_bounds(struct TownRectangle **entries) {
     if (map_runtime_state.scene_selector == SCENE_PLACE) {
-        initialize_state_from_terminated_entries(entries);
+        init_place_motion_bounds(entries);
         return;
     }
-    initialize_mode_state_tables();
+    init_default_town_motion_bounds();
 }

@@ -49,13 +49,13 @@ void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion
     case HEAL_SPELL_BEGIN:
         action->timer = 0;
         action->spell.phase++;
-        action->direction = FACING_DIRECTION(owner->facing);
+        action->direction = FACING_DIRECTION(owner->creature.facing);
         aux_sprite->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
     case HEAL_SPELL_AT_CASTER:
         owner_node = NODE_HEADER(owner);
-        if (resolve_record_orientation_or_fallback(owner_node->sprite->source, owner_node->sprite, &offset, 0) == 0 &&
+        if (get_sprite_attachment_offset(owner_node->sprite->source, owner_node->sprite, &offset, 0) == 0 &&
             !(owner_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
@@ -80,14 +80,14 @@ void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion
 
         if (*action->spell.context & ACTION_SPELL_RELEASED) {
             ObjectPosition *target;
-            if (owner->target != 0) {
+            if (owner->creature.target != 0) {
                 s32 x_delta;
 
 
-                target = NODE_HEADER(owner->target)->position;
+                target = NODE_HEADER(owner->creature.target)->position;
                 offset.vx = x_delta = abs(target->x.w.i - motion->x.w.i);
                 offset.vy = abs(target->y.w.i - motion->y.w.i);
-                offset.vz = abs(owner->target->ground_height - motion->z.w.i);
+                offset.vz = abs(owner->creature.target->creature.ground_height - motion->z.w.i);
 
                 action->duration = x_delta;
                 for (index = 1; index < 3; index++) {
@@ -103,7 +103,7 @@ void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion
                 motion->velocity_x.v = (target->x.v - motion->x.v) / action->duration;
                 motion->velocity_y.v = (target->y.v - motion->y.v) / action->duration;
                 motion->velocity_z.v =
-                    ((owner->target->ground_height << 16) - motion->z.v) /
+                    ((owner->creature.target->creature.ground_height << 16) - motion->z.v) /
                     action->duration;
                 create_random_variant_effect(action, motion);
                 next_state = (u16)action->spell.phase + 1;
@@ -127,19 +127,19 @@ void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion
                 while (index < 8) {
                     grid_x = path_x;
                     grid_y = path_y;
-                    if (check_layer_offset_height(tile_origin(grid_x), tile_origin(grid_y), owner->ground_height,
+                    if (is_next_tile_blocked_or_without_floor(tile_origin(grid_x), tile_origin(grid_y), owner->creature.ground_height,
                             action->direction << DIRECTION_SHIFT) != 0) {
                         break;
                     }
                     binding = &dir_step_x[action->direction];
                     step_x = binding;
-                    probe_z = (u16)owner->ground_height;
+                    probe_z = (u16)owner->creature.ground_height;
                     probe_z -= 32;
                     probe_z <<= 16;
                     probe_z >>= 16;
                     floor_height = sample_terrain_surface_height(tile_center(grid_x + *step_x),
                         tile_center(grid_y + *(&dir_step_y[action->direction])), probe_z);
-                    if (floor_height > TERRAIN_NO_FLOOR || (s16)(floor_height - owner->ground_height) < -63) {
+                    if (floor_height > TERRAIN_NO_FLOOR || (s16)(floor_height - owner->creature.ground_height) < -63) {
                         break;
                     }
                     index++;
@@ -202,14 +202,14 @@ void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion
 
     case HEAL_SPELL_HEAL:
         if (action->timer >= 49) {
-            apply_random_value_gain(owner->target, action->spell.variant, owner);
+            apply_large_random_wind_hp_gain(owner->creature.target, action->spell.variant, owner);
             action->timer = 0;
             action->spell.phase++;
         }
         break;
 
     case HEAL_SPELL_WAIT_PARTS:
-        if (action->active_child_count == 0) {
+        if (action->child_updates == 0) {
             g_dungeon_status.active_actor = 0;
             NODE_MARK_REMOVE(action);
         }
@@ -224,6 +224,6 @@ void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion
             action->timer = 0;
         }
     }
-    action->active_child_count = 0;
+    action->child_updates = 0;
 }
 

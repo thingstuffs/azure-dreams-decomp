@@ -4,9 +4,9 @@
 
 
 /* The selected callback belongs to the second entry of this spawn list. */
-TownSpawnEntry *copy_indexed_entry_value(s32 index) {
-    TownSpawnEntry *destination = scene_copied_choice_value;
+TownSpawnEntry *set_choice_callback_id_by_index(s32 index) {
+    TownSpawnEntry *destination = scene_choice_spawn_entries;
 
-    destination[1].callback_id = town_indexed_values[index].value;
+    destination[1].callback.word = town_indexed_values[index].callback_id;
     return destination;
 }

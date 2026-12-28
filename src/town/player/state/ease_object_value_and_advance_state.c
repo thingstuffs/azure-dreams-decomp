@@ -6,7 +6,7 @@
 
 
 /* Ease the object's value toward -0x800000 until the timer expires, then advance the state. */
-void ease_object_value_and_advance_state(TownPlayerRecord *player, ObjectPosition *position) {
+void raise_player_then_move_to_target(TownPlayerRecord *player, ObjectPosition *position) {
     s32 current_value;
 
     player->timer--;

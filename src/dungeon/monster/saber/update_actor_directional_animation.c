@@ -21,8 +21,9 @@
 
 
 
-/* Updates actor state, directional animation, and the shared transition counter. */
-void update_actor_directional_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
+/* Keeps Saber down while its MP is zero, handling pushes, lifts and turns, then gets it up and returns to its
+ * behavior. */
+void wait_monster_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     s32 entity_flags;
     s32 direction;
     DungeonGlobalStatus *shared_state;
@@ -34,17 +35,17 @@ void update_actor_directional_animation(ActorRecord *body, ObjectPosition *posit
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->frameTable = saber_direction_frames_2;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
         select_sprite_entry(sprite, saber_direction_frames_2[direction & DIRECTION_MASK], 0);
         body->action_phase++;
         return;
 
     case ACTOR_REST_WAIT:
-        if (entity->mp != 0) {
+        if (entity->creature.mp != 0) {
             DungeonGlobalStatus *shared_counter;
 
             sprite->frameTable = saber_action_direction_frames;
-            direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
             select_sprite_entry(sprite, saber_action_direction_frames[direction & DIRECTION_MASK], 0);
             shared_counter = &g_dungeon_status;
             shared_counter->activity_counts.parts.pending_action_count++;
@@ -55,30 +56,30 @@ void update_actor_directional_animation(ActorRecord *body, ObjectPosition *posit
             if (shared_state->flags & TURN_ACTORS_MOVE) {
                 return;
             }
-            if (entity->hp_delta != 0) {
-                if (begin_ready_actor_directional_action(body, position, sprite, 0) != 0) {
+            if (entity->creature.hp_delta != 0) {
+                if (apply_healing_or_begin_recoil(body, position, sprite, 0) != 0) {
                     return;
                 }
             }
             if (has_pending_actor_or_turn_action(entity) != 0) {
                 return;
             }
-            entity_flags = entity->flags1C;
+            entity_flags = entity->creature.state_flags;
             if (entity_flags & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(body, position, sprite, entity);
                 return;
             }
             if (entity_flags & ACTOR_LIFTED) {
-                begin_actor_move_to_target_facing(body, position, sprite, entity);
+                begin_carried_actor_state(body, position, sprite, entity);
                 update_carried_monster(body, position, sprite, entity);
                 return;
             }
-            if (entity->pending_turn_updates == 0) {
+            if (entity->creature.pending_turn_updates == 0) {
                 return;
             }
             if (has_pending_actor_or_turn_action(entity) != 0) {
-                if (check_entity_relation(entity,
-                        NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(entity,
+                        NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
                 update_actor_status_and_mp(entity);
@@ -86,11 +87,11 @@ void update_actor_directional_animation(ActorRecord *body, ObjectPosition *posit
                 update_actor_status_and_mp(entity);
             }
             on_actor_status_updated(entity);
-            if (entity->mp == 0) {
+            if (entity->creature.mp == 0) {
                 return;
             }
             sprite->frameTable = saber_action_direction_frames;
-            direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
             select_sprite_entry(sprite, saber_action_direction_frames[direction & DIRECTION_MASK], 0);
             shared_state->activity_counts.parts.pending_action_count++;
         }

@@ -8,7 +8,8 @@
 #include "frontend/card/server_aliases.h"
 #include "shared/object_node_flags.h"
 
-/* Initializes the memory card state object and its working data. */
+/* Creates the card save heading object, or resets it if active, with four entries and the heading layout; returns its
+ * node. */
 ObjectNodeHeader *init_card_sme_object(struct CardDevLoadNode *owner) {
     ObjectNodeHeader *obj = &card_sme_object.node;
     CardDevMenu4 *card_state = NODE_BODY(obj);
@@ -22,7 +23,7 @@ ObjectNodeHeader *init_card_sme_object(struct CardDevLoadNode *owner) {
         func_80040560(obj, card_dev_render_panel_hierarchy);
     } else {
 
-        card_dev_refresh_options_object(obj);
+        card_dev_destroy_command_panel(obj);
         card_sme_object.node.flags &= ~NODE_REMOVE;
         bzero_8007BFE0(card_state, 0x180);
     }

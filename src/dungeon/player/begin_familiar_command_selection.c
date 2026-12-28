@@ -26,7 +26,7 @@ s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *unuse
     saved_mode = action_mode;
     actor_heading = &player->actor;
     if (target != 0) {
-        target_flags = target->flags1C;
+        target_flags = target->creature.state_flags;
         if (target_flags & ACTOR_PLAYER_AWARE) {
             if (!(target_flags & ACTOR_LIFTED)) {
                 player->selected_familiar = target;
@@ -35,19 +35,19 @@ s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *unuse
                 player->actor.action_callback.handler = 0;
                 create_actor_status_panel(target);
                 if ((s16)action_mode == 0) {
-                    build_floating_number_widget(0x21, 0xE0, 0x84, 0, 0, 0);
-                    build_floating_number_widget(0x22, 0xF2, 0x98, 1, 0, 2);
-                    build_floating_number_widget(0x24, 0xCE, 0x98, 2, 1, 4);
-                    build_floating_number_widget(0x23, 0xE0, 0xAC, 3, 1, 6);
+                    build_hud_button_label_widget(0x21, 0xE0, 0x84, 0, 0, 0);
+                    build_hud_button_label_widget(0x22, 0xF2, 0x98, 1, 0, 2);
+                    build_hud_button_label_widget(0x24, 0xCE, 0x98, 2, 1, 4);
+                    build_hud_button_label_widget(0x23, 0xE0, 0xAC, 3, 1, 6);
                     dungeon_floor_flags |= FLOOR_MAP_VIEW_HIDDEN;
                 }
-                if (player->actor.flags1C & ACTOR_CARRYING) {
+                if (player->actor.creature.state_flags & ACTOR_CARRYING) {
                     direction_frames = player_carry_frames;
                 } else {
                     direction_frames = player_wait_frames;
                 }
                 display->frameTable = direction_frames;
-                set_sprite_animation_frame(display, direction_frames[VIEW_DIRECTION(actor_heading->facing)], 0, 1);
+                set_sprite_animation_frame(display, direction_frames[VIEW_DIRECTION(actor_heading->creature.facing)], 0, 1);
                 player->familiar_command_from_menu = saved_mode;
                 return 1;
             }

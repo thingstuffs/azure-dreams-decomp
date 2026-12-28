@@ -12,7 +12,7 @@
 s16 start_voice_on_channel(s16 channel_arg, s16 bank_arg, s16 program_arg, s16 tone_arg, s16 note_arg, s16 fine_note_arg,
                            s16 left_gain_arg, s16 right_gain_arg)
 {
-    SpuVoiceAttr_ voice_request;
+    SpuVoiceAttr voice_request;
     u16 program;
     s16 left_gain;
     s16 right_gain;

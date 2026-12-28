@@ -1,5 +1,7 @@
+#include "engine/graphics/lit_mesh.h"
 #include "engine/graphics.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
+#include "dungeon/effect/mesh_callbacks_api.h"
 #include "shared/vector.h"
 #include "shared/audio_commands.h"
 #include "sdk/libc.h"
@@ -36,6 +38,7 @@ struct ObjectPosition;
 #include "shared/tile_object.h"
 #include "shared/entity_objects.h"
 #include "dungeon/effect/camera_follow.h"
+#include "engine/node/allocation.h"
 #include "dungeon/level/movement_limits.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "dungeon/level/terrain_surface_height_api.h"
@@ -47,12 +50,12 @@ const ImpactGrid impact_grid_offsets = {{
 const SpriteDirectionSteps impact_direction_steps = {{{1,0},{1,1},{0,1},{-1,1},{-1,0},{-1,-1},{0,-1},{1,-1}}};
 
 /* Finds a map polygon at the query position using containment and plane height. */
-Primitive *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height) {
+LitMeshFace *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height) {
     TerrainQueryScratch *scratch;
-    Primitive *polygon;
+    LitMeshFace *polygon;
     MapVertex *vertices;
     SVECTOR *planes;
-    Primitive *best_polygon;
+    LitMeshFace *best_polygon;
     DungeonGenerationCell *cells;
     MapGrid *map_data;
     s16 cell_index;
@@ -76,43 +79,42 @@ Primitive *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height)
     planes = map_data->surface_planes;
     best_polygon = 0;
     if (cells[cell_index].kind != 0) {
-        scratch->query.face_offset = -cells[cell_index].value;
+        scratch->query.face_offset = -cells[cell_index].height;
         best_polygon = map_data->cell_faces[cells[cell_index].kind];
         polygon = best_polygon;
-        if (planes[best_polygon->next].vz < -0x7FF) {
+        if (planes[best_polygon->normal_uv2.halves.normal_index].vz < -0x7FF) {
             do {
-                if ((polygon->flags & 1) == 0) {
+                if ((polygon->uv3_flags.parts.flags & 1) == 0) {
                     cell_x = scratch->query.query_x;
                     cell_y = scratch->query.query_y;
 
-                    /* Copy the packed X/Y pair before subtracting the query point. */
-                    scratch->p0.word = vertices[polygon->v0].xy;
+                    scratch->p0.word = vertices[polygon->vertex_indices[0]].xy.word;
                     scratch->p0.half.x -= cell_x;
                     scratch->p0.half.y -= cell_y;
 
-                    scratch->p1.word = vertices[polygon->v1].xy;
+                    scratch->p1.word = vertices[polygon->vertex_indices[1]].xy.word;
                     scratch->p1.half.x -= cell_x;
                     scratch->p1.half.y -= cell_y;
 
-                    scratch->p2.word = vertices[polygon->v3].xy;
+                    scratch->p2.word = vertices[polygon->vertex_indices[3]].xy.word;
                     scratch->p2.half.x -= cell_x;
                     scratch->p2.half.y -= cell_y;
 
-                    scratch->p3.word = vertices[polygon->v2].xy;
+                    scratch->p3.word = vertices[polygon->vertex_indices[2]].xy.word;
                     scratch->p3.half.x -= cell_x;
                     scratch->p3.half.y -= cell_y;
 
                     if (is_point_in_quad(scratch) != 0) {
                         height =
-                            (planes[polygon->next].vx *
-                             ((s16)vertices[polygon->v0].xy -
+                            (planes[polygon->normal_uv2.halves.normal_index].vx *
+                             (vertices[polygon->vertex_indices[0]].xy.parts.x -
                               (s16)scratch->query.query_x) +
-                             planes[polygon->next].vy *
-                             ((vertices[polygon->v0].xy >> 16) -
+                             planes[polygon->normal_uv2.halves.normal_index].vy *
+                             (vertices[polygon->vertex_indices[0]].xy.parts.y -
                               scratch->query.query_y) +
-                             planes[polygon->next].vz *
-                             (s16)vertices[polygon->v0].z) /
-                            planes[polygon->next].vz;
+                             planes[polygon->normal_uv2.halves.normal_index].vz *
+                             vertices[polygon->vertex_indices[0]].z) /
+                            planes[polygon->normal_uv2.halves.normal_index].vz;
                         scratch->query.candidate_height = height;
                         height += scratch->query.face_offset;
                         scratch->query.candidate_height = height;
@@ -124,17 +126,17 @@ Primitive *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height)
                     }
                 }
 
-                if ((polygon->kind & 0xF) == 1) {
-                    if (polygon->flags < 0) {
+                if ((polygon->uv3_flags.parts.group_counts & 0xF) == 1) {
+                    if (polygon->uv3_flags.parts.flags < 0) {
                         break;
                     }
-                    if ((polygon->kind & 0xF0) != 0) {
-                        polygon += (polygon->kind >> 4) + 1;
+                    if ((polygon->uv3_flags.parts.group_counts & 0xF0) != 0) {
+                        polygon += (polygon->uv3_flags.parts.group_counts >> 4) + 1;
                         continue;
                     }
                 }
                 polygon++;
-            } while (planes[polygon->next].vz < -0x7FF);
+            } while (planes[polygon->normal_uv2.halves.normal_index].vz < -0x7FF);
         }
     }
 
@@ -206,8 +208,9 @@ void scale_effect_by_phase(ScalingImpactBody *effect)
 }
 
 
-/* Creates an object at the supplied position and initializes its state and appearance. */
-void create_scaling_impact_sprite(ObjectNodeHeader *scale_target, IntVector3 *source_pos)
+/* Creates a hidden controller that makes the target's sprite swell and shrink for 39 updates, then sets it to normal
+ * size. */
+void create_target_scale_pulse(ObjectNodeHeader *scale_target, IntVector3 *source_pos)
 {
     ObjectNodeHeader *object;
     ScalingImpactBody *state;
@@ -237,8 +240,8 @@ void create_scaling_impact_sprite(ObjectNodeHeader *scale_target, IntVector3 *so
 
 /* Complete callable clone in selector 72. */
 
-/* Returns a uniform random sample in [0, limit) by rejection: the rand() bits are masked down to the
- * smallest bit range that covers limit, and the draw repeats while it is out of range.  Zero when limit is zero. */
+/* Returns a uniform random sample in [0, limit) by rejection: rand() is masked to 2, 4, 6, 8, 12 or 16 bits, enough
+ * for a limit of up to 65536, and the draw repeats while it is out of range. Zero when limit is zero. */
 s32 random_below_limit(s32 limit) {
     s32 sample;
 
@@ -312,8 +315,8 @@ void update_impact_particle_slow_shrink(ImpactParticleWork *effect, ObjectPositi
 
 
 
-/* Shrink the effect, spawn inward-moving particles, and finish when its timer expires. */
-void shrink_effect_and_spawn_particles(ShrinkingEntryEffectBody *effect, ObjectPosition *origin)
+/* Shrinks the struck actor to half size while particles close in on it, then sets its HP to 0. */
+void update_shrink_and_defeat_effect(ShrinkingEntryEffectBody *effect, ObjectPosition *origin)
 {
     ActorRecord *actor;
     u16 offset_x;
@@ -417,16 +420,16 @@ void shrink_effect_and_spawn_particles(ShrinkingEntryEffectBody *effect, ObjectP
         }
         object = effect->target;
         set_or_clear_actor_status_slot(NODE_BODY(object), 0x18, 0x14);
-        actor->hp = 0;
-        actor->hp_delta = -1;
-        actor->target = dungeon_actor_ring_anchor;
+        actor->creature.hp = 0;
+        actor->creature.hp_delta = -1;
+        actor->creature.target = dungeon_player_actor;
         NODE_MARK_REMOVE(effect);
     }
 }
 
 
-/* Create and initialize an effect at the supplied position. */
-void create_shrinking_entry_particle_effect(ObjectNodeHeader *target, ObjectPosition *position) {
+/* Creates a hidden controller that shrinks the target amid particles for 30 updates and then kills it. */
+void create_shrink_and_defeat_effect(ObjectNodeHeader *target, ObjectPosition *position) {
     ObjectNodeHeader *effect;
     ShrinkingEntryEffectBody *effect_state;
     ObjectPosition *effect_position;
@@ -438,7 +441,7 @@ void create_shrinking_entry_particle_effect(ObjectNodeHeader *target, ObjectPosi
         effect_state->ticks_left = 0x1E;
         effect_state->initial_ticks = 0x1E;
         effect_state->target = target;
-        effect->update_callback = shrink_effect_and_spawn_particles;
+        effect->update_callback = update_shrink_and_defeat_effect;
         register_node(effect, project_sprite_chain);
         effect_position = effect->position;
         effect_position->x.v = position->x.v;
@@ -452,13 +455,13 @@ void create_shrinking_entry_particle_effect(ObjectNodeHeader *target, ObjectPosi
 /* Complete callable clone in selector 72. */
 
 /* Lets an area effect strike every actor except the player again. */
-void clear_circular_list_flags(void)
+void clear_struck_flags_except_player(void)
 {
     ActorRecord *actor;
     ObjectNodeHeader *node;
 
     actor = primary_actor_record;
-    for (actor = NODE_BODY(actor->next_actor_header); actor != primary_actor_record; actor = NODE_BODY(actor->next_actor_header)) {
+    for (actor = NODE_BODY(actor->creature.next_actor_header); actor != primary_actor_record; actor = NODE_BODY(actor->creature.next_actor_header)) {
         node = NODE_HEADER(actor);
         node->flags &= ~NODE_EFFECT_STRUCK;
     }
@@ -533,16 +536,16 @@ void project_visible_textured_quad(ImpactParticleWork *quad, ObjectPosition *pos
             SPRITE_ON_SCREEN(packet->x2, packet->y2) |
             SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
             render_state->flags &= ~SPRITE_OFFSCREEN;
-            __builtin_memcpy(&packet->clut, &quad->face.pad08[2], sizeof(packet->clut));
-            __builtin_memcpy(&packet->tpage, &quad->face.pad08[6], sizeof(packet->tpage));
-            packet->u0 = quad->face.pad08[0];
-            packet->u1 = quad->face.pad08[4];
-            packet->u2 = quad->face.pad12[0];
-            packet->u3 = quad->face.pad12[2];
-            packet->v0 = quad->face.pad08[1];
-            packet->v1 = quad->face.pad08[5];
-            packet->v2 = quad->face.pad12[1];
-            packet->v3 = quad->face.pad12[3];
+            packet->clut = quad->face.clut;
+            packet->tpage = quad->face.tpage;
+            packet->u0 = quad->face.u0;
+            packet->u1 = quad->face.u1;
+            packet->u2 = quad->face.u2;
+            packet->u3 = quad->face.u3;
+            packet->v0 = quad->face.v0;
+            packet->v1 = quad->face.v1;
+            packet->v2 = quad->face.v2;
+            packet->v3 = quad->face.v3;
             packet_words[1] = quad->colors[0].word;
             packet_words[4] = quad->colors[1].word;
             packet_words[7] = quad->colors[2].word;
@@ -631,7 +634,7 @@ void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_sourc
     ObjectNodeHeader *particle;
     ImpactParticleWork *particle_work;
     SpriteFrameState *transform;
-    Primitive *quad_template;
+    LitMeshFace *quad_template;
     s32 tile_u;
     s32 tile_v;
     s32 uv_span;
@@ -674,22 +677,22 @@ void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_sourc
             particle->position->y.w.i = quad_word_4 + position_jitter;
             particle->position->z.w.i = center_z;
             quad_template = find_impact_surface_polygon((u16)saved_x, (u16)center_y, center_z);
-            particle_work->face = *quad_template;
+            particle_work->face = *(ImpactFaceCopy *)quad_template;
 
-            if (particle_work->face.pad08[0] > particle_work->face.pad12[0]) {
-                min_u = particle_work->face.pad12[0];
-                end_u = particle_work->face.pad08[0] + 1;
+            if (particle_work->face.u0 > particle_work->face.u2) {
+                min_u = particle_work->face.u2;
+                end_u = particle_work->face.u0 + 1;
             } else {
-                min_u = particle_work->face.pad08[0];
-                end_u = particle_work->face.pad12[0] + 1;
+                min_u = particle_work->face.u0;
+                end_u = particle_work->face.u2 + 1;
             }
 
-            if (particle_work->face.pad08[1] > particle_work->face.pad08[5]) {
-                min_v = particle_work->face.pad08[5];
-                end_v = particle_work->face.pad08[1] + 1;
+            if (particle_work->face.v0 > particle_work->face.v1) {
+                min_v = particle_work->face.v1;
+                end_v = particle_work->face.v0 + 1;
             } else {
-                min_v = particle_work->face.pad08[1];
-                end_v = particle_work->face.pad08[5] + 1;
+                min_v = particle_work->face.v0;
+                end_v = particle_work->face.v1 + 1;
             }
 
             tile_u = rand() & 3;
@@ -707,9 +710,9 @@ void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_sourc
             uv_scratch = min_u;
             tile_max = uv_scratch + tile_end_offset;
             tile_max -= 1;
-            particle_work->face.pad08[0] = particle_work->face.pad08[4] = tile_max;
+            particle_work->face.u0 = particle_work->face.u1 = tile_max;
             tile_min = uv_scratch + tile_offset;
-            particle_work->face.pad12[0] = particle_work->face.pad12[2] = tile_min;
+            particle_work->face.u2 = particle_work->face.u3 = tile_min;
 
             if (uv_span < 0) {
                 uv_span += 3;
@@ -722,9 +725,9 @@ void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_sourc
             uv_scratch = min_v;
             tile_max = uv_scratch + tile_end_offset;
             tile_max -= 1;
-            particle_work->face.pad08[5] = particle_work->face.pad12[3] = tile_max;
+            particle_work->face.v1 = particle_work->face.v3 = tile_max;
             tile_min = uv_scratch + tile_offset;
-            particle_work->face.pad08[1] = particle_work->face.pad12[1] = tile_min;
+            particle_work->face.v0 = particle_work->face.v2 = tile_min;
 
             transform = particle->sprite;
             transform->scale_x = transform->scale_y = ONE;
@@ -755,9 +758,9 @@ void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_sourc
             particle_work->colors[3].c.g = brightness;
             particle_work->colors[3].c.r = brightness;
 
-            transform->angle_x = rand() & 0xFFF;
-            transform->angle_y = rand() & 0xFFF;
-            transform->angle_z = rand() & 0xFFF;
+            transform->angle_x = rand() & ANGLE_MASK;
+            transform->angle_y = rand() & ANGLE_MASK;
+            transform->angle_z = rand() & ANGLE_MASK;
             particle_work->velocity_x = ((rand() & 0x7FFF) - 0x4000) << 5;
             particle_work->velocity_y = ((rand() & 0x7FFF) - 0x4000) << 5;
             particle_work->velocity_z =
@@ -773,7 +776,8 @@ void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_sourc
 }
 
 
-/* Applies a coordinate update and triggers effects when the queried value is within bounds. */
+/* If the floor at a point lies between the two given heights, bursts particles there, shakes the view and plays a
+ * sound. */
 void check_height_and_burst(ObjectNodeHeader *node, s32 raw_x, s32 raw_y, s32 raw_upper, s16 lower_bound) {
     s16 x = raw_x;
     s16 y = raw_y;
@@ -797,15 +801,16 @@ void check_height_and_burst(ObjectNodeHeader *node, s32 raw_x, s32 raw_y, s32 ra
             raw_x = x;
             raw_y = y;
             spawn_randomized_textured_particles(source, raw_x, raw_y, upper);
-            initialize_timed_motion_step(6, 12);
+            start_camera_shake(6, 12);
             play_sound_if_enabled(0x50B);
         }
     }
 }
 
 
-/* Mark and process entries at the given coordinates with thresholds in the specified range. */
-void spawn_shrinking_particles_at_tile(ActorRecord *actor, s32 x, s32 y, s16 upper_bound, s16 lower_bound) {
+/* Starts the deadly shrinking effect on each other actor on a tile within the height bounds that is not yet struck,
+ * and marks it struck. */
+void shrink_and_defeat_actors_at_tile(ActorRecord *actor, s32 x, s32 y, s16 upper_bound, s16 lower_bound) {
     ActorRecord *head;
     s32 match_x = x;
     s32 match_y = y;
@@ -815,7 +820,7 @@ void spawn_shrinking_particles_at_tile(ActorRecord *actor, s32 x, s32 y, s16 upp
     s16 threshold;
 
     head = actor;
-    actor = NODE_BODY(actor->next_actor_header);
+    actor = NODE_BODY(actor->creature.next_actor_header);
     while (actor != head) {
         sprite = NODE_HEADER(actor)->sprite;
         entry = NODE_HEADER(actor);
@@ -825,17 +830,18 @@ void spawn_shrinking_particles_at_tile(ActorRecord *actor, s32 x, s32 y, s16 upp
             if (upper_bound >= threshold && lower_bound < threshold) {
                 if (!(entry->flags & NODE_EFFECT_STRUCK)) {
                     entry->flags |= NODE_EFFECT_STRUCK;
-                    create_shrinking_entry_particle_effect(entry, position);
+                    create_shrink_and_defeat_effect(entry, position);
                 }
             }
         }
-        actor = NODE_BODY(actor->next_actor_header);
+        actor = NODE_BODY(actor->creature.next_actor_header);
     }
 }
 
 
-/* Updates an owner-following effect or its fade, wait, and rising phases. */
-void update_owner_following_effect(OwnerFollowingWork *effect_in, ObjectPosition *position, SpriteFrameState *sprite)
+/* Head of the strike: grows, waits for the player, then moves down hitting actors and floor in 3 by 3 tiles. The
+ * other parts copy the one that owns them. */
+void update_falling_area_defeat_effect(OwnerFollowingWork *effect_in, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ImpactGrid offsets;
     ObjectNodeHeader *owner;
@@ -902,8 +908,8 @@ void update_owner_following_effect(OwnerFollowingWork *effect_in, ObjectPosition
             }
             if (primary_actor_record->action_timer == 0) {
                 effect_in->move_ticks = 0;
-                effect_in->rise_speed = 0x200000;
-                effect_in->rise_accel = 0;
+                effect_in->velocity_z = 0x200000;
+                effect_in->accel_z = 0;
                 effect_in->state++;
             }
             break;
@@ -917,8 +923,8 @@ void update_owner_following_effect(OwnerFollowingWork *effect_in, ObjectPosition
             s32 biased_y;
 
             position->velocity_z.v = position->z.v;
-            rise_speed = effect_in->rise_speed + effect_in->rise_accel;
-            effect_in->rise_speed = rise_speed;
+            rise_speed = effect_in->velocity_z + effect_in->accel_z;
+            effect_in->velocity_z = rise_speed;
             position->z.v += rise_speed;
             pos_x = position->x.w.i;
             biased_x = pos_x - TILE_SIZE / 2;
@@ -943,7 +949,7 @@ void update_owner_following_effect(OwnerFollowingWork *effect_in, ObjectPosition
                     point_offset = column * sizeof(SignedPair16) +
                                    row * 3 * sizeof(SignedPair16);
                     point = &offsets.points[point_offset / sizeof(SignedPair16)];
-                    spawn_shrinking_particles_at_tile(world,
+                    shrink_and_defeat_actors_at_tile(world,
                                   (tile_x = point->x, tile_x = (base_x + tile_x) & 0xFFFF),
                                   (tile_y = base_y + point->y),
                                   position->z.w.i,
@@ -997,17 +1003,8 @@ void update_owner_following_effect(OwnerFollowingWork *effect_in, ObjectPosition
 
 typedef unsigned long uptr;
 
-extern ObjectNodeHeader *allocate_list_node(s32, void *);
-
-s32 draw_linked_model_chain(void *, s32, void *);
-
 /* Creates 21 linked objects at an angle-dependent offset, marking them for cleanup if allocation fails. */
-ObjectNodeHeader *func_80025CE8(x, y, z, angle)
-u16 x;
-u16 y;
-u16 z;
-u16 angle;
-{
+ObjectNodeHeader *func_80025CE8(s16 x, s16 y, s16 z, s16 angle) {
     ObjectNodeHeader *objects[21];
     SpriteDirectionSteps direction_offsets;
     s16 object_index;
@@ -1030,7 +1027,7 @@ u16 angle;
         }
         objects[object_index] = allocate_list_node(NODE_WITH_SPRITE, parent);
         if (objects[object_index] != NULL) {
-            objects[object_index]->update_callback = update_owner_following_effect;
+            objects[object_index]->update_callback = update_falling_area_defeat_effect;
             direction = &direction_offsets.entries[(angle >> 9) & 7];
             x_offset = direction->x;
             position = objects[object_index]->position;
@@ -1156,7 +1153,7 @@ void update_impact_particle_fast_shrink(ImpactParticleWork *effect, ObjectPositi
 }
 
 
-/* Creates a colored effect at an offset position with velocity toward its base. */
+/* Creates a tinted particle at an offset from the base point that accelerates back toward it. */
 void create_impact_particle_at_offset(
     ObjectNodeHeader *unused_owner, s32 unused_1, s32 unused_2, s32 unused_3,
     s16 offset_x, s16 offset_y, s16 offset_z, s16 base_x, s16 base_y, s16 base_z) {
@@ -1207,16 +1204,17 @@ void create_impact_particle_at_offset(
 
 /* spell.phase of the spell. */
 enum ImpactSpellPhase {
-    IMPACT_SPELL_BEGIN = 0, /* set up */
+    IMPACT_SPELL_BEGIN = 0,
     IMPACT_SPELL_WAIT_RELEASE = 1, /* wait until the caster lets the spell go */
     IMPACT_SPELL_GATHER = 2, /* create particles ahead of the player and darken the view for 83 ticks */
     IMPACT_SPELL_START_FADE = 3, /* set the ticks */
     IMPACT_SPELL_FADE = 4, /* darken the view further */
-    IMPACT_SPELL_RESTORE = 5, /* brighten the view, wait 34 ticks (not with the player off screen), then until no part was updated */
+    IMPACT_SPELL_RESTORE = 5, /* brighten the view, wait 61 ticks (not with the player off screen), then until no part was updated */
     IMPACT_SPELL_FINISH = 6, /* wait five ticks, set the view back, remove */
 };
 
-/* Advances a particle effect through its timed color fade and cleanup states. */
+/* Runs an impact spell: once released, gathers particles ahead of the player as the view darkens, then brightens it
+ * again and ends the action. */
 void update_dark_shoot_spell(ImpactFadeSpell *effect)
 {
     s32 rect[2];
@@ -1228,14 +1226,14 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect)
 
     switch (effect->spell.phase) {
     case IMPACT_SPELL_BEGIN:
-        select_nearby_target_and_initialize_slot(NODE_HEADER(primary_actor_record), &view_reference_entity, CAMERA_FOLLOW_FRAMES, 0x400);
+        start_camera_tracking_if_near(NODE_HEADER(primary_actor_record), &view_reference_entity, CAMERA_FOLLOW_FRAMES, 0x400);
         rect_xy = 0x010003A0;
         ((PlayerRecord *)primary_actor_record)->special_attack = 1;
         rect[0] = rect_xy;
         rect[1] = 0x00400020;
         decode_and_upload_image(particle_fade_image, rect);
         upload_vram_row_and_cache(particle_fade_pixels, CLUT_ID(0, 491), 1, PALETTES_NOT_KEPT);
-        clear_circular_list_flags();
+        clear_struck_flags_except_player();
 
         owner = (PlayerRecord *)primary_actor_record;
         owner->trail_sprite_source = 0;
@@ -1268,7 +1266,7 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect)
             effect->ticks_left = 0x21;
             effect_owner->action_data.halves.high--;
             effect_owner->tail.player.attack_spell_id = effect->spell.spell_id;
-            direction = primary_actor_record->facing; effect->spell.phase++;
+            direction = primary_actor_record->creature.facing; effect->spell.phase++;
             effect->elapsed_ticks = 0;
             effect->direction = FACING_DIRECTION(direction);
         }
@@ -1280,10 +1278,10 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect)
             func_80025CE8(effect_position->x.w.i,
                           effect_position->y.w.i,
                           effect_position->z.w.i,
-                          primary_actor_record->facing);
+                          primary_actor_record->creature.facing);
         }
 
-        effect->direction = FACING_DIRECTION(primary_actor_record->facing);
+        effect->direction = FACING_DIRECTION(primary_actor_record->creature.facing);
         position = &view_reference_entity;
         offset_base = offsets.entries;
         do {

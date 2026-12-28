@@ -5,14 +5,15 @@
 
 #include "sdk/libgpu_types.h"
 
-/* Draws a two-byte character string by copying font tiles to successive screen positions. */
+/* Copies font tiles in VRAM to write a two byte text at the given place; it draws no more after an unsupported
+ * character. */
 void draw_double_byte_text(u8 *text, s16 start_x, s16 start_y)
 {
     RECT rect;
     u32 tile_buf[0x20];
     s32 draw_enabled;
     s32 glyph_code;
-    u16 tile_index;  /* tile index */
+    u16 tile_index;
     u8 *cursor;
     s16 pen_x;
     s16 dest_y;

@@ -15,16 +15,16 @@ void clear_player_linked_action_flags(void) {
     s32 savedGlobalValue;
     s32 rootFlags;
 
-    root = dungeon_actor_ring_anchor;
-    if (root->flags1C & ACTOR_CARRYING) {
+    root = dungeon_player_actor;
+    if (root->creature.state_flags & ACTOR_CARRYING) {
         linkedObject = ((PlayerRecord *)root)->carried_or_pushed_object;
         if (linkedObject != 0) {
-            linkedObject->flags1C &= ~ACTOR_LIFTED;
+            linkedObject->creature.state_flags &= ~ACTOR_LIFTED;
         }
-        rootFlags = root->flags1C;
+        rootFlags = root->creature.state_flags;
         savedGlobalValue = *(s32 *)&held_item_record;
-        *(s32 *)&held_item_record = 0;
-        root->flags1C = rootFlags & ~ACTOR_CARRYING;
+        CLEAR_ITEM_ENTRY(&held_item_record);
+        root->creature.state_flags = rootFlags & ~ACTOR_CARRYING;
         saved_held_item_word = savedGlobalValue;
     }
 }

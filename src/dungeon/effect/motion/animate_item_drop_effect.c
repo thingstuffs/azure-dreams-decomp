@@ -6,7 +6,7 @@
 
 #include "engine/menu.h"
 
-/* Animate object motion and scale, then signal completion. */
+/* Animates a dropped item falling and growing, then places it on the floor. Off screen it skips the fall. */
 void animate_item_drop_effect(ItemDropEffectBody *body, ObjectPosition *motion, SpriteFrameState *display)
 {
     s32 velocity;

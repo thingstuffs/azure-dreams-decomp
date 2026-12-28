@@ -15,6 +15,6 @@ void card_boot_layout_five_entry_list(CardMessageDialogBody *dialog)
         entry->block->fields.x = 0x124 - (dialog->width / 2);
         entry->block->fields.y = entry_index * 0x11 - (dialog->height / 2) + 0xFC;
         entry->draw_commands = decode_fullwidth_text(dialog->text_buffers[entry_index],
-                                     card_menu_entry_values[dialog->entry_index].words[entry_index], 1);
+                                     card_menu_entry_values[dialog->entry_index].lines[entry_index], 1);
     }
 }

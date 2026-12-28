@@ -8,13 +8,14 @@
 
 typedef void (*S_800A9590_Callback)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
 
-/* Cleans up and flags the object when its check succeeds, otherwise invokes its callback. */
+/* If the bounds check fails, deactivates the object's spawn entry, unlinks it and marks it for removal; else runs its
+ * state callback, if it has one. */
 void retire_object_on_check_or_callback(TownObjectRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite)
 {
     TownSpawnEntry *spawn_entry;
     S_800A9590_Callback callback;
 
-    if (classify_object_against_bounds(body, position) != 0) {
+    if (classify_object_by_spawn_flags_and_window(body, position) != 0) {
         unlink_scene_list_node(body);
         spawn_entry = body->spawn_entry;
         if (spawn_entry != 0) {

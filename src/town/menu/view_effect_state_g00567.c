@@ -24,7 +24,7 @@ void spawn_flickering_triangles_from_view(FlickeringTriangleSpawner *spawner) {
     }
 }
 
-/* Allocates an object and initializes its randomized state. */
+/* Creates a flickering triangle of random lifetime, width and offsets for the spawner; returns it, or 0. */
 void *create_flickering_triangle(FlickeringTriangleSpawner *state_value)
 {
     s32 offset_sample;
@@ -41,7 +41,7 @@ void *create_flickering_triangle(FlickeringTriangleSpawner *state_value)
     initial_count = scale_random_by_limit(0xB4) + 0x3C;
     state->ticks_left = initial_count;
     state->fade_period = initial_count;
-    state->triangle_width = (scale_random_by_limit(0x28) & 0xFFFF) + 0x80;
+    state->triangle_length = (scale_random_by_limit(0x28) & 0xFFFF) + 0x80;
     state->parameters = state_value;
     offset_sample = scale_random_by_limit(0x40);
     state->center_offset = offset_sample + scale_random_by_limit(0x40) - 0x40;

@@ -12,11 +12,12 @@
 #include "town/data.h"
 #include "town/scene/map_entry_responses.h"
 
-/* Resolve a table result and apply the conditional override or fallback action. */
+/* Return the square response for the speaker and set F_slefy_all_talk_town, or the override response once the entry's
+ * flag is set. */
 void *select_response_setting_slefy_talk(struct SceneObjectSet *set, s32 unused, s32 entry_key) {
     void *result;
 
-    result = apply_entry_position(&town_map_selfi_talk_response_entries, active_scene_dispatch_context, set, entry_key);
+    result = update_entry_flags_and_get_response(&town_map_selfi_talk_response_entries, active_scene_dispatch_required_flags, set, entry_key);
     if (resolve_entry_flag(&town_map_selfi_talk_response_entries, set, entry_key) != 0) {
         return &town_map_square_flag_override_response;
     }

@@ -109,7 +109,7 @@ def _data_piece_code(owners):
 def fingerprint(row, root=ROOT):
     parents, owners, aliases = partition_context(row, root)
     if parents:
-        sources = {p["source"] for p in parents}
+        sources = {p["source"] for p in parents if "retired" not in p}
         sources.update(m["source"] for m in owners)
         sources.update(member["source"] for m in owners for member in m["members"])
         headers = {h for m in owners for h in m["headers"]}
@@ -161,8 +161,8 @@ def compilation_source(row, candidate, outdir, root=ROOT):
     text = include.sub(replace, text)
     if not seen and module["members"]:
         from source_layout import inline_records
-        records = [r for r in inline_records(root)
-                   if r['tu_new'] == module_path.relative_to(root).as_posix()]
+        physical = module_path.relative_to(root).as_posix()
+        records = [r for r in inline_records(root) if r['tu_new'] == physical]
         recorded = [r['member_id'] for r in sorted(records, key=lambda r: r['order'])]
         if recorded == [m['id'] for m in module['members']]:
             if candidate != module_path.resolve():
@@ -236,6 +236,8 @@ def compilation_sources(row, candidate, outdir, root=ROOT):
     paths = partitions.output_paths(parents)
     pending = {}
     for parent in parents:
+        if "retired" in parent:
+            continue
         original = source_path(parent["source"], root)
         source = candidate if parent["id"] == row["id"] else original
         rendered = partitions.render_parent(parent, source.read_text(), aliases)
@@ -243,12 +245,15 @@ def compilation_sources(row, candidate, outdir, root=ROOT):
         for module_name, text in rendered["parts"].items():
             pending[paths["parts"][parent["id"]][module_name]] = text
 
+    # Read once for all owners: each read checks every record against its source.
+    written_out = {}
+    for r in inline_records(root):
+        written_out.setdefault(r["tu_new"], set()).add(r["member_id"])
     for module in owners:
         original = source_path(module["source"], root)
         text = original.read_text()
         # A member that is written out in the module's own file has no include there.
-        inlined = {r["member_id"] for r in inline_records(root)
-                   if r["tu_new"] == original.relative_to(root).as_posix()}
+        inlined = written_out.get(original.relative_to(root).as_posix(), set())
         if row["id"] in inlined and candidate != original.resolve():
             raise partitions.PartitionError(module["name"] + ": edit the inlined physical TU")
         declared = {m["source"]: candidate if m["id"] == row["id"] else source_path(m["source"], root)

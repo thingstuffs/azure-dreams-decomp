@@ -44,6 +44,6 @@ void update_emitter_and_spawn_particles(TimedParticleEmitter *emitter, ObjectPos
 
         *flag_word |= NODE_REMOVE;
         particle_object_flags |= OBJECT_REMOVE_PENDING;
-        emitted_effect_counter[0]--;
+        active_particle_emitter_count[0]--;
     }
 }

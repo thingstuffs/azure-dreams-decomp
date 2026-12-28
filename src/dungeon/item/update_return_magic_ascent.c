@@ -24,12 +24,11 @@
 #include "engine/graphics/line_packet.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "sdk/libgpu.h"
 
 
-void AddPrim(void *, void *);
-extern void SetDrawArea();
-
-/* Draws randomized vertical streaks and advances the object's motion and fade sequence. */
+/* Draws the Return Magic streaks as the sprite rises; when the player's pose ends, saves inventory and familiars and
+ * goes to town. */
 void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *motion, SpriteFrameState *sprite) {
     GpuContext *area_state;
     ReturnMagicClipDraw draw_data;
@@ -42,8 +41,8 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
     u32 *prim_list;
     s32 index_or_phase;
 
-    draw_data.clip_origin_xy = 0x01800340;
-    draw_data.clip_extent_wh = 0x00400040;
+    draw_data.clip.words[0] = RECT_WORD(0x340, 0x180);
+    draw_data.clip.words[1] = RECT_WORD(0x40, 0x40);
     render_state_slot = &g_game_work.draw_buffer;
     render_state = g_game_work.draw_buffer;
     area = render_state->packetCursor;
@@ -52,7 +51,7 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
     prim_list = &render_state->orderTag[528];
     call_state = g_game_work.draw_buffer;
     use_alt_buffer = buffer_diff != 0;
-    SetDrawArea(area, call_state, render_state);
+    SetDrawArea(area, &call_state->draw.clip);
     AddPrim(prim_list, area);
 
     for (index_or_phase = 0; index_or_phase < obj->streak_count; index_or_phase++) {
@@ -86,23 +85,23 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
     area_state = *render_state_slot;
     area = area_state->packetCursor;
     area_state->packetCursor = area + 1;
-    SetDrawArea(area, &draw_data.clip_origin_xy);
+    SetDrawArea(area, &draw_data.clip.rect);
     AddPrim(prim_list, area);
     draw_data.screen_x = 0x360;
     draw_data.screen_y = 0x1B8;
-    draw_transformed_sprite_with_clip_rect(obj->owner, &draw_data.clip_origin_xy, &draw_data.screen_x, 1, 0);
+    draw_transformed_sprite_with_clip_rect(obj->owner, &draw_data.clip, &draw_data.screen_x, 1, 0);
 
     obj->counter++;
     index_or_phase = obj->phase;
     if (index_or_phase == 0) {
         if (obj->counter >= 0x21) {
-            if (obj->owner->species == 0) {
+            if (obj->owner->creature.species == 0) {
                 begin_deferred_player_item_effect(obj->owner, &view_reference_entity, &reference_tile_object, 0);
-                dungeon_actor_ring_anchor->action_phase = PLAYER_ITEM_EFFECT_HOLD;
+                dungeon_player_actor->action_phase = PLAYER_ITEM_EFFECT_HOLD;
                 reference_tile_object.frameTable = return_magic_frames;
                 set_sprite_animation_frame(
                     &reference_tile_object,
-                    return_magic_frames[VIEW_DIRECTION(dungeon_actor_ring_anchor->facing)],
+                    return_magic_frames[VIEW_DIRECTION(dungeon_player_actor->creature.facing)],
                     1,
                     1);
             }
@@ -120,14 +119,14 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
         motion->z.v += motion->velocity_z.v;
         node_position->z.v = motion->z.v;
         motion->velocity_z.v -= WORLD_UNITS(4);
-        if (obj->owner->species == 0 &&
-            (NODE_HEADER(dungeon_actor_ring_anchor)->sprite->flags & SPRITE_ANIM_DONE)) {
+        if (obj->owner->creature.species == 0 &&
+            (NODE_HEADER(dungeon_player_actor)->sprite->flags & SPRITE_ANIM_DONE)) {
             s16 entry_index = reserve_transition_slot(SCREEN_FADE_OUT, 0x20);
             transition_runtime_slot_index = entry_index;
             runtime_transition_slots[entry_index].blend_mode = index_or_phase;
-            snapshot_inventory_and_familiars(dungeon_actor_ring_anchor);
+            snapshot_inventory_and_familiars(dungeon_player_actor);
             snapshot_inventory_familiar_records();
-            runtime_dispatch_state.flags16 = TOWN_ENTRY_FROM_DUNGEON;
+            runtime_dispatch_state.entry_flags = TOWN_ENTRY_FROM_DUNGEON;
             request_scene_state_with_parameters(SCENE_TOWN_ENTRY, 0, 0, 0, TOWN_ENTRY_FROM_DUNGEON);
             obj->phase++;
         }

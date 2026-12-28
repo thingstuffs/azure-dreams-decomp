@@ -20,16 +20,13 @@ typedef struct NaplassHomingParticleBody {
 } NaplassHomingParticleBody;
 
 void update_shrinking_homing_effect(NaplassHomingParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-extern u8 naplass_slot_f_direction_frames[];
-extern u8 naplass_slot_f_sleep_direction_frames[];
 extern u8 naplass_wake_mid_direction_frames[];
 extern u8 naplass_wake_finish_direction_frames[];
 extern u8 naplass_wake_effect_direction_frames[];
 
-extern u8 naplass_frame_set_4[8];
-void naplass_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+extern u8 naplass_sleep_start_direction_frames[8];
 #include "dungeon/monster/turn_dispatch.h"
 
 

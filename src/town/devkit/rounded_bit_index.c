@@ -5,7 +5,7 @@
 
 /* Clears one indexed bit in the shared bitmap. */
 static __inline__ void clear_bitmap_bit(s16 id) {
-    s32 *word = &devkit_flag_state->words[id / 32];
+    s32 *word = &devkit_flag_state->flag_words[id / 32];
 
     *word &= ~(1 << (id % 32));
 }

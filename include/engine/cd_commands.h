@@ -3,8 +3,11 @@
 
 #include "sdk/libcd_commands.h"
 
-/* Control_CD and its queue take a drive command or one of their own codes: this one calls the given routine when the queue
- * reaches the entry; 0, 0xFC and 0xFE are private codes too. In cd_command_phase 0xFF means idle. */
-#define CD_QUEUE_CALLBACK 0xFF
+/* Control_CD and its queue take a drive command or one of their own codes. No caller queues the first two: the entry
+ * of a request that was dropped carries CD_QUEUE_DROPPED. Control_CD takes 0xFE as well, like CdlReadN, but the queue has
+ * no case for it and would stand still. */
+#define CD_QUEUE_DROPPED 0 /* the queue steps over the entry */
+#define CD_QUEUE_UNSET_RING 0xFC /* StUnSetRing */
+#define CD_QUEUE_CALLBACK 0xFF /* calls the given routine when the queue reaches the entry */
 
 #endif

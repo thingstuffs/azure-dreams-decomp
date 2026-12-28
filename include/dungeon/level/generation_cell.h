@@ -7,14 +7,15 @@
  * builder set the tile kind, surface value and occupancy flags. */
 typedef struct DungeonGenerationCell {
     u16 kind;
-    s16 value;
+    s16 height;
     u16 flags;
 } DungeonGenerationCell;
 
 extern DungeonGenerationCell generation_cells[4096];
 
-/* DungeonGenerationCell.flags while the floor is generated: a height step from 0 to FLOOR_STEP_TOP (nonzero also says that
- * the cell is taken), and these marks for the search of the ways through a room. Later enum TileFlags. */
+/* DungeonGenerationCell.flags while the floor is generated: in rooms a height step from 0 to FLOOR_STEP_TOP, in
+ * corridors 1 (nonzero also says that the cell is taken); the border cells add 0x8001, and these marks for the search
+ * of the ways through a room. Later enum TileFlags. */
 enum GenerationCellMark {
     GENERATION_VISITED = 0x100,
     GENERATION_SEEN = 0x200, /* beside a visited cell and open to it */

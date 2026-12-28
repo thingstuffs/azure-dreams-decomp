@@ -2,6 +2,7 @@
 #define ENGINE_GRAPHICS_IMAGE_COMMANDS_H
 
 #include "common.h"
+#include "sdk/libgpu_types.h"
 
 /* CdImageCommand.type. A palette row is one or more palettes of 16 colours. */
 enum ImageCommandType {
@@ -11,8 +12,8 @@ enum ImageCommandType {
     IMAGE_COPY = 4, /* data to an address */
     IMAGE_PICTURE = 5,
     IMAGE_PALETTES_NOT_KEPT = 6, /* as 2, with PALETTES_NOT_KEPT */
-    IMAGE_PALETTES_BLEND_ALL = 7, /* as 6, and every colour but the first gets the translucency bit */
-    IMAGE_PALETTES_BLEND = 8, /* the same, but the first of each palette stays */
+    IMAGE_PALETTES_BLEND_ALL = 7, /* as 6 (but run_image_load_commands stores 4, not PALETTES_NOT_KEPT), and every colour but the first gets the translucency bit */
+    IMAGE_PALETTES_BLEND = 8, /* as 6, and every colour but the first of each palette gets the translucency bit */
     IMAGE_RELOCATE = 9, /* offsets in the resource become addresses */
 };
 
@@ -27,23 +28,26 @@ typedef struct {
 typedef struct {
     CdImageCommand header;
     /* UNION: header.type selects the member. run_cd_image_commands reads `copy` for IMAGE_UNPACK and IMAGE_COPY,
-     * run_image_load_commands `copy_at_offset` for the same two; both read `upload` for the others. */
+     * run_image_load_commands `base_relative_copy` for the same two; both read `area` for IMAGE_PACKED and IMAGE_PICTURE
+     * and `upload` for the palette rows. For IMAGE_RELOCATE both read the first halfword of `upload` as the number
+     * of offsets that become addresses. With `base_relative_copy`, IMAGE_UNPACK writes at the offset, but IMAGE_COPY
+     * writes size + offset bytes at image_load_data_base itself. */
     union {
+        RECT area; /* where the picture goes in VRAM */
         struct {
-            /* LoadImage reads a rectangle here. Row uploads reuse its first three halfwords. */
-            u16 x;
-            u16 y;
-            u16 flags; /* for palettes: PALETTES_* */
-            u16 height;
+            u16 clut_id; /* where the first palette goes in VRAM */
+            u16 palette_count;
+            u16 flags; /* PALETTES_* */
+            u16 unk_06;
         } upload;
         struct {
             void *destination;
             u32 size;
         } copy;
         struct {
-            s32 offset; /* from image_load_data_base */
+            s32 offset; /* IMAGE_UNPACK: destination from image_load_data_base; IMAGE_COPY: added to size to give the length */
             s32 size;
-        } copy_at_offset;
+        } base_relative_copy;
     } args;
 } CdImageStreamCommand;
 

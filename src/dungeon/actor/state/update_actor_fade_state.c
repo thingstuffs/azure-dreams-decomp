@@ -21,13 +21,13 @@
 
 /* Waits for pending actions, shrinks and darkens the actor sprite, then detaches the actor and clears
    its map occupancy. */
-void update_actor_fade_state(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
+void shrink_and_remove_defeated_actor(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
     s32 selectedValue;
     s16 countdown;
     s32 value1C;
     s32 value1E;
     s32 byte1Next;
-    s32 statusValue;
+    ObjectNodeHeader *owner;
     u8 tile_x;
     u8 tile_y;
     u8 byte2;
@@ -41,7 +41,7 @@ void update_actor_fade_state(ActorRecord *body, ObjectPosition *unused_position,
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             break;
         }
-        entity->flags1C |= ACTOR_NO_STATUS_TINT;
+        entity->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         play_sound_if_enabled(AUDIO_DEFEAT);
         sprite->color.word = COLOR_NEUTRAL;
         body->action_timer = 0x10;
@@ -64,16 +64,16 @@ void update_actor_fade_state(ActorRecord *body, ObjectPosition *unused_position,
         sprite->scale_y = value1E - (value1E / body->action_timer);
         body->action_timer--;
         if ((body->action_timer <= 0) || ((sprite->flags & SPRITE_OFFSCREEN) != 0)) {
-            statusValue = (s32)g_dungeon_status.pending_display_owner;
-            if (statusValue == NODE_HEADER(entity)) {
-                g_dungeon_status.pending_display_owner = statusValue & ~DISPLAY_OWNER_BUSY;
+            owner = g_dungeon_status.pending_display_owner;
+            if (owner == NODE_HEADER(entity)) {
+                g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner);
             }
             detach_record_and_update_slot_state(entity);
-            if (get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) == 0) {
+            if (get_entity_effect_value(&entity->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
                 tile_x = sprite->tile_x;
                 tile_y = sprite->tile_y;
                 selectedValue = TILE_OTHER_SIDE_COUNT_MASK;
-                if (entity->flags1C & ACTOR_PLAYER_SIDE) {
+                if (entity->creature.state_flags & ACTOR_PLAYER_SIDE) {
                     selectedValue = TILE_PLAYER_SIDE_COUNT_MASK;
                 }
                 update_map_cell_flags_with_item_limit(tile_x, tile_y, selectedValue);

@@ -27,23 +27,23 @@ struct ObjectNodeHeader;
 /* Applies an item effect with randomized duration and handles item consumption. */
 s32 use_item_to_increase_magic_drain(ActorRecord *target, DungeonItemEntry *item, s16 message_kind)
 {
-    if (target == dungeon_actor_ring_anchor) {
+    if (target == dungeon_player_actor) {
         ((PlayerRecord *)target)->pending_item_action = item;
-        begin_deferred_item_action(target, &view_reference_entity, &reference_tile_object, target);
+        begin_player_eating(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
 
     if ((u32)target < KSEG1_BASE) {
-        display_item_status_message(target, item, message_kind);
+        show_item_feeding_or_hit_message(target, item, message_kind);
         if (feed_actor_restore_mp(
-                target, (entity_action_selectors[target->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
+                target, (species_feed_gains[target->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(target, item);
             return 1;
         }
 
         set_or_clear_actor_status_slot(target, STATUS_MP_DRAIN, (generate_random_value() & 0x1F) | 0x20);
-        if (target->flags14 & ACTOR_PARTY_MEMBER) {
-            adjust_source_value_and_finalize(target, magic_drain_increase_message);
+        if (target->creature.property_flags & ACTOR_PARTY_MEMBER) {
+            display_message_after_actor_name(target, magic_drain_increase_message);
         }
         create_colored_effect_with_event(NODE_HEADER(target), 0x804040, 0x612);
     } else {

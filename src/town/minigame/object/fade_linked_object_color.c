@@ -7,7 +7,7 @@
 #include "town/minigame/keima.h"
 
 /* Waits for the linked object flag, then dims the color and sets completion flags. */
-void fade_linked_object_color(MenuLineBody *fade) {
+void fade_keima_panel_when_menu_closes(MenuLineBody *fade) {
     KeimaSelectionMenu *menu;
 
     menu = fade->owner;

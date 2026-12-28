@@ -9,7 +9,7 @@
 #include "town/menu/position_callbacks_api.h"
 #include "engine/menu.h"
 
-/* Initialize the object state from its byte value and set the context resource and callback. */
+/* Set up an item effect sprite that follows the object whose slot number is the variant. */
 void initialize_item_effect_sprite(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     NODE_HEADER(object)->update_callback = &follow_linked_position_or_retire;
     object->slot = object->variant;

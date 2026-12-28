@@ -17,6 +17,4 @@ extern s32 item_menu_page_indicator_flash_color;
 #include "slus/sort_rank_81540.h"
 #include "slus.h"
 
-/* Functions defined in this file. */
-
 #endif

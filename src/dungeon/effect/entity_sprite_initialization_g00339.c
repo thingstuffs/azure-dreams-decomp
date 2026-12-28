@@ -11,7 +11,7 @@
 #include "sdk/gpu_codes.h"
 
 /* Initialize the entity sprite position, scale, color, and active state. */
-void initialize_entity_sprite_effect(ObjectNodeHeader *node, ObjectPosition *position, SpriteFrameState *sprite, s16 unused)
+void place_manoeva_actor(ObjectNodeHeader *node, ObjectPosition *position, SpriteFrameState *sprite, s16 unused)
 {
     ActorRecord *state = NODE_BODY(node);
 
@@ -19,7 +19,7 @@ void initialize_entity_sprite_effect(ObjectNodeHeader *node, ObjectPosition *pos
         find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
     set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
 
-    state->ground_height =
+    state->creature.ground_height =
         sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                       position->z.w.i - 0x20);
 
@@ -28,17 +28,18 @@ void initialize_entity_sprite_effect(ObjectNodeHeader *node, ObjectPosition *pos
     sprite->flags |= SPRITE_OFFSCREEN;
     insert_node_before_primary_actor(node);
 
-    cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
-                  (state->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+    set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
+                  (state->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
 
     state->tail.scratch.common.unk_AC.parts.action_marker = 1;
-    state->movement_queue_state = 0;
-    state->flags1C |= ACTOR_REFRESH_GROUND;
-    create_tracked_effect(node, 0, &sprite->frameTable, &state->facing);
+    state->creature.movement_queue_state = 0;
+    state->creature.state_flags |= ACTOR_REFRESH_GROUND;
+    create_tracked_effect(node, 0, &sprite->frameTable, &state->creature.facing);
 }
 
-/* Create an object and initialize its components and flags from the mode and supplied values. */
-void *create_actor_node_at_tile(s16 mode, s32 tile_x, s32 tile_y, s32 spawn_height,
+/* Creates a Manoeva on a tile with the given sprite parts; the mode sets whether it joins the player's side. Returns
+ * its record, or NULL. */
+void *create_manoeva_actor_at_tile(s16 mode, s32 tile_x, s32 tile_y, s32 spawn_height,
                     SpritePartCommand *sprite_source)
 {
     s16 saved_tile_x;
@@ -62,7 +63,7 @@ void *create_actor_node_at_tile(s16 mode, s32 tile_x, s32 tile_y, s32 spawn_heig
     if (obj != 0) {
         work = NODE_BODY(obj);
         obj->update_callback = update_actor_motion_and_rendering;
-        work->species = MONSTER_MANOEVA;
+        work->creature.species = MONSTER_MANOEVA;
         register_node(obj, project_sprite_chain);
 
         position = obj->position;
@@ -75,24 +76,24 @@ void *create_actor_node_at_tile(s16 mode, s32 tile_x, s32 tile_y, s32 spawn_heig
 
         kind = mode & 3;
         if (kind == kind_test) {
-            flags_14 = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            flags_1c = work->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            flags_14 = work->creature.property_flags | (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            flags_1c = work->creature.state_flags | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
         } else {
             kind_test = kind < 2;
             if (kind_test) {
                 goto post_kind;
             }
-            flags_14 = work->flags14 | ACTOR_CLASS_ENABLED;
-            flags_1c = work->flags1C | ACTOR_PLAYER_SIDE;
+            flags_14 = work->creature.property_flags | ACTOR_BASE_PLAYER_SIDE;
+            flags_1c = work->creature.state_flags | ACTOR_PLAYER_SIDE;
         }
-        work->flags14 = flags_14;
-        work->flags1C = flags_1c;
+        work->creature.property_flags = flags_14;
+        work->creature.state_flags = flags_1c;
 
 post_kind:
-        initialize_entity_sprite_effect(obj, position, sprite, mode);
+        place_manoeva_actor(obj, position, sprite, mode);
         saved_work->action_id = ACTOR_STATE_NONE;
         saved_work->route_room = -1;
-        saved_work->action_callback.handler = dispatch_target_action;
+        saved_work->action_callback.handler = update_manoeva_item_disguise_and_fade;
         sprite->source = sprite_source;
     }
     return work;

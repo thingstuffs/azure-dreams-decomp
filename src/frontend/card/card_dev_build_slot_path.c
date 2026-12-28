@@ -4,7 +4,8 @@
 #include "main/data.h"
 #include "frontend/card/server_imports.h"
 
-/* Configures the target using the active state and selected table entry. */
+/* Builds the path of a card file from the selected channel's base path, the save file prefix and the name of the
+ * given slot. */
 void card_dev_build_slot_path(char *path, s32 entry_index) {
     const char **active_value;
 

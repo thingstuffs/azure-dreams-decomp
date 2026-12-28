@@ -5,9 +5,9 @@
 #include "main/data.h"
 
 /* Decrement the record's counter and replace its pointer when the counter becomes negative. */
-void card_dev_save_wait_countdown(CardSaveOperationBody *menu) {
+void card_dev_wait_before_slot_load(CardSaveOperationBody *menu) {
     menu->countdown--;
     if (menu->countdown < 0) {
-        NODE_HEADER(menu)->update_callback = &finish_save_slot_check;
+        NODE_HEADER(menu)->update_callback = &card_dev_load_selected_save;
     }
 }

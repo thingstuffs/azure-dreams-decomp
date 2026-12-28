@@ -9,8 +9,9 @@
 #include "town/scene.h"
 
 
-/* Initializes the record and context using the default data. */
-void initialize_record_with_defaults(TownObjectRecord *record_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
+/* Sets up an object at Z 0 with a mode 3 collider of the default bounds, updated by
+ * retire_object_on_check_or_callback. */
+void init_ground_object_without_state_callback(TownObjectRecord *record_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
     NODE_HEADER(record_data)->update_callback = &retire_object_on_check_or_callback;
     record_data->state_callback = 0;
     init_scene_node_mode_3(&record_data->collider.head, position, &town_default_node_bounds);

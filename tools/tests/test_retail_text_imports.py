@@ -47,6 +47,24 @@ class RetailTextImportTests(unittest.TestCase):
                     self.assertEqual(len(problems), 1)
                     self.assertIn('retail bytes differ from recorded hash', problems[0])
             disc.write_bytes(bytes(4) + window)
+            # one record at the start of the range, declared in another header of the container
+            box = root/'include/town/drink/label_box.h'
+            box.parent.mkdir()
+            box.write_text('extern const RECT drink_label;\n')
+            row = {k: v for k, v in record.items() if k != 'elements'} | dict(c_type='RECT', header='include/town/drink/label_box.h')
+            ledger.write_text(json.dumps(row) + '\n')
+            self.assertEqual(text.check(root), (1, 1, []))
+            for wrong, words in ((dict(header='include/dungeon/data.h'), 'invalid typed extern record'),
+                                 (dict(header='include/town/../town/data.h'), 'invalid typed extern record'),
+                                 (dict(elements=1), 'invalid typed extern record'),
+                                 (dict(c_type='u8'), 'invalid typed extern record'),
+                                 (dict(header='include/town/data.h'), 'missing or repeated extern declaration')):
+                with self.subTest(wrong=wrong):
+                    ledger.write_text(json.dumps(row | wrong) + '\n')
+                    problems = text.check(root)[2]
+                    self.assertEqual(len(problems), 1)
+                    self.assertIn(words, problems[0])
+            ledger.write_text(json.dumps(record) + '\n')
             owners = root/'config/overlays/town.rodata_owners.jsonl'
             owners.parent.mkdir(parents=True)
             owners.write_text(json.dumps({'foff': 4}) + '\n')
@@ -78,3 +96,7 @@ class RetailTextImportTests(unittest.TestCase):
             disc.write_bytes(changed)
             with self.assertRaisesRegex(ValueError, 'native text hash differs for end'):
                 read(module, disc)
+
+
+if __name__ == '__main__':
+    unittest.main()

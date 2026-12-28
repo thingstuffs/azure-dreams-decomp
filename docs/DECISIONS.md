@@ -41,7 +41,8 @@ names collide, the later address gets `_2`.
 
 **72. A file is what the original file was, if the bytes say so.** Functions that share one copy of a string come from
 one file, with everything between them. Other groups are inferred from order, compiler and private data. One file has one
-compiler recipe and one declaration for each thing. [How it is done](LAYOUT.md).
+compiler recipe and one declaration for each thing. Where functions of one file need different recipes, a
+[partition](MODULES.md#partitions) gives them to separate inputs. [How it is done](LAYOUT.md).
 
 **70. Two texts of one function.** If a function exists alone and as part of a whole module, the text of the module
 counts.
@@ -65,7 +66,7 @@ nothing is copied from the SDK. A declaration that cannot move without changing 
 **55. Sony's library is library code.** It is counted apart and is no work for decompilation, unless C for it is already
 here.
 
-**57. Bytes that are no code** get a class even when their format is unknown. The format is worked out only where C
+**57. Bytes that are no code** get a class even when their format is unknown. Bytes that still have none are counted as unclassed. The format is worked out only where C
 reads the bytes or a loader is found. [The disc census](LINK_LISTS.md).
 
 ## What stays out of the repository

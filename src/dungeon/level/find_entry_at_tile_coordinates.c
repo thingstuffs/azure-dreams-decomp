@@ -4,7 +4,7 @@
 
 #include "dungeon/level/floor_object_positions.h"
 
-/* Finds an active floor object at the tile within 64 height units, or returns -1. */
+/* Returns the index of the active floor object at the tile, less than 64 height units away, or -1. */
 s16 find_entry_at_tile_coordinates(s16 x, s16 y, s16 z) {
     s32 rv;
     u16 flags;
@@ -16,7 +16,7 @@ s16 find_entry_at_tile_coordinates(s16 x, s16 y, s16 z) {
         return rv;
     }
     if (flags & TILE_HAS_OBJECT) {
-        for (i = 0; i < 0x20; i++) {
+        for (i = 0; i < FLOOR_OBJECT_COUNT; i++) {
             if (floor_objects[i].kind != 0 && dungeon_floor_object_positions[i].x == x &&
                 dungeon_floor_object_positions[i].y == y) {
                 delta = z - dungeon_floor_object_positions[i].ground_height;

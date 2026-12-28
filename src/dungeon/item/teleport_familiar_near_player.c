@@ -35,26 +35,26 @@ void *teleport_familiar_near_player(ActorRecord *actor, s16 action_arg) {
 
     task = allocate_flagged_object_node(NODE_SPRITE);
     if (task != NULL) {
-        create_orbiting_teleport_effect(actor, actor_event_values[get_entity_class(actor)], action_arg, 3);
+        create_orbiting_teleport_effect(actor, teleport_hue_by_class[get_entity_class(actor)], action_arg, 3);
         tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         actor_sprite = NODE_HEADER(actor)->sprite;
         task_data = NODE_BODY(task);
         old_x = actor_sprite->tile_x;
         old_y = actor_sprite->tile_y;
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(old_x, old_y, tile_mask);
         if (find_valid_nearby_position(0, reference_tile_object.tile_x, reference_tile_object.tile_y, &tile_x, &tile_y) == 0) {
             tile_x = actor_sprite->tile_x;
-            source_height = actor->ground_height;
+            source_height = actor->creature.ground_height;
             source_y = actor_sprite->tile_y;
             tile_y = source_y;
             task_data->height = source_height;
         } else {
             target_height = sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y),
-                                          actor->ground_height - HEIGHT_STEP);
+                                          actor->creature.ground_height - HEIGHT_STEP);
             task_data->height = target_height;
             if (target_height > TERRAIN_NO_FLOOR) {
                 task_data->height = sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y),
@@ -63,15 +63,15 @@ void *teleport_familiar_near_player(ActorRecord *actor, s16 action_arg) {
         }
         actor_sprite->tile_x = tile_x;
         actor_sprite->tile_y = tile_y;
-        actor->ground_height = task_data->height;
+        actor->creature.ground_height = task_data->height;
         task->update_callback = tick_height_restore_effect;
         task_data->target = actor;
         task_data->remaining_ticks = 0x20;
         task_data->tile_x = actor_sprite->tile_x;
         target_actor = task_data->target;
         task_data->tile_y = actor_sprite->tile_y;
-        cycle_map_cell_flags(actor_sprite->tile_x, actor_sprite->tile_y,
-                      (target_actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+        set_tile_flags_or_count_occupant(actor_sprite->tile_x, actor_sprite->tile_y,
+                      (target_actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
     }
     return task;
 }

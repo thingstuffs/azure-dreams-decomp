@@ -19,7 +19,7 @@
 /* Advance a timed sprite flashing sequence and clean up the actor when it finishes. */
 /* Times Weadog's attack animation and damage around sprite pauses, then spends MP and restores the action
  * callback. */
-void advance_timed_sprite_flashing_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_weadog_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorRecord *call_actor;
     SpriteFrameState *call_sprite;
 
@@ -34,11 +34,11 @@ void advance_timed_sprite_flashing_sequence(ActorRecord *body, ObjectPosition *m
             body->action_phase = ACTOR_TIMED_ATTACK_FINISH;
             call_sprite = sprite;
             call_sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(call_actor, call_sprite, call_actor->facing, 1);
+            resolve_attack_damage_and_effects(call_actor, call_sprite, call_actor->creature.facing, 1);
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        SELECT_VIEW_FRAMES(sprite, weadog_frame_set_2, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, weadog_attack_direction_frames, actor->creature.facing);
         body->action_timer = 0;
         body->action_phase++;
         return;
@@ -79,7 +79,7 @@ void advance_timed_sprite_flashing_sequence(ActorRecord *body, ObjectPosition *m
         if (body->action_timer == 1 ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             call_sprite = sprite;
-            resolve_attack_damage_and_effects(call_actor, call_sprite, call_actor->facing, 1);
+            resolve_attack_damage_and_effects(call_actor, call_sprite, call_actor->creature.facing, 1);
             return;
         }
         return;
@@ -90,7 +90,7 @@ void advance_timed_sprite_flashing_sequence(ActorRecord *body, ObjectPosition *m
             body->action_callback.handler = dispatch_monster_actions_with_special;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
     }
 }

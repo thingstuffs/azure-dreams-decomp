@@ -17,7 +17,7 @@ s32 select_adjacent_source_entry(TownPlayerRecord *destination, MovingCollider *
 
     face = facing_collider_faces[((destination->facing + ANGLE_STEP / 2) / ANGLE_STEP) & DIRECTION_MASK];
     if (face != -1) {
-        if (candidates->pending_flags[0] != 0) {
+        if (candidates->contact_counts[0] != 0) {
             candidates->head.selected = candidates->slots[0];
             candidates->selected_face = 0;
             entry = candidates->head.selected;
@@ -29,7 +29,7 @@ s32 select_adjacent_source_entry(TownPlayerRecord *destination, MovingCollider *
             destination->carried_object = entry;
             return 2;
         }
-        if (candidates->pending_flags[face] != 0) {
+        if (candidates->contact_counts[face] != 0) {
             candidates->head.selected = candidates->slots[face];
             candidates->selected_face = face;
             entry = candidates->head.selected;

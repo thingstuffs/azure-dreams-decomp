@@ -20,7 +20,7 @@ typedef struct CardChooserBody {
     u8 pad_28[4];
     void (*resume_input)(struct CardChooserBody *menu);
     s32 slot_status; /* enum CardStatus */
-    s32 status_callback_index; /* the same as slot_status; copied, not read */
+    s32 status_callback_index; /* set like slot_status and cleared when a new check starts; not read */
     s32 wait_notice_state;
     s32 format_answer;
     s32 format_countdown;

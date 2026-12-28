@@ -30,7 +30,8 @@ Three pages for players, writers of save editors and modders:
   the traps for an editor, the building numbers and the building sizes.
 - [Unused content](unused-content.md): the older town games, development tools,
   draft scenes, old copies and filler on the disc.
-- [Oddities](oddities.md): forty surprising facts, each with a link to its code.
+- [Oddities](oddities.md): surprising facts, most of them with a
+  link to the code.
 
 ## Find a function
 
@@ -85,8 +86,8 @@ A function counts as named when its name is not an address: names that match
 spelling, not recovered original names or reviewed gameplay meanings.
 
 <!-- generated:source-census -->
-Counted in the tree that follows landing 291: 5,717 C files and 2 local
-headers with 8,335 function definitions, of which 8,319 (99.8%) are named.
+Counted in the tree that follows landing 293: 5,564 C files and 0 local
+headers with 8,163 function definitions, of which 8,147 (99.8%) are named.
 <!-- /generated -->
 
 [Readability methodology](../READABILITY.md) describes the scanner and weighted
@@ -109,8 +110,8 @@ the decision record is authoritative, and held source may still use older forms.
   `ActorRecord` is the 0xBC-byte actor body; `PlayerRecord` has that prefix
   plus a player tail, 0x12C bytes in total. Actor +0x24/+0x25 is fractional
   and integer **MP**, with `max_mp` at +0x66, used by familiars/monsters;
-  the player has none. `EntityRec` is a legacy view for held users, not the
-  type to add to new code. Retyping must follow the entire proven type flow.
+  the player has none. The older view `EntityRec` is gone: use
+  the record of the part that is accessed. Retyping must follow the entire proven type flow.
 - **74 — declarations:** prototypes belong in the owning folder header,
   `include/<subsystem>/<feature>.h`, and change with their definitions.
   Include the caller's and callee's owning headers. Shared record headers

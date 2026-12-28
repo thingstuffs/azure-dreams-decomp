@@ -10,12 +10,12 @@
 
 /* Look up the item selected by the grid. */
 void refresh_selected_item_name(GridMenuObject *grid) {
-    get_item_name(&grid->entry_base[grid->selected_index]);
+    submit_item_description(&grid->entry_base[grid->selected_index]);
 }
 
 /* Look up the selected item with its fallback names. */
 void refresh_selected_item_name_with_fallback(GridMenuObject *entry_table) {
-    get_item_name_with_fallback_pair(&entry_table->entry_base[entry_table->selected_index]);
+    submit_item_description_by_building_slots(&entry_table->entry_base[entry_table->selected_index]);
 }
 
 /* Handles twin shop input and updates the selected item and row. */
@@ -88,11 +88,11 @@ void handle_twin_shop_input(GridMenuObject *menu) {
 
     SD_Call(AUDIO_CURSOR_MOVE);
     menu->selected_index = selection;
-    if (row != menu->selected_row) {
-        menu->selected_row = row;
-        set_shop_page_and_selection(menu->subrecord, row, selection);
+    if (row != menu->page) {
+        menu->page = row;
+        set_shop_page_and_selection(menu->window_node, row, selection);
     }
-    set_shop_selected_entry(menu->subrecord, selection);
+    set_shop_selected_entry(menu->window_node, selection);
     if (pad_state->buttons & PAD_CROSS) {
         confirm_selected_entry(menu);
     }

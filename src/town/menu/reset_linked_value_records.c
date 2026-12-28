@@ -4,14 +4,14 @@
 
 #include "shared/menu_values.h"
 
-/* Initialize fourteen entries from the value table and clear their linked counters. */
-void reset_linked_value_records(void) {
+/* Restore the handlers of catalog parts 14 to 27 and clear their Y rotation. */
+void bind_catalog_detail_parts_facing_front(void) {
     s32 i = 0;
     ItemMenuPart **slots = catalog_display_node_slots;
 
     slots += 14;
     for (; i < 14; i++) {
-        slots[i]->handler = menu_initial_value_pairs[i].handler;
+        slots[i]->handler = catalog_initial_handlers[i].handler;
         slots[i]->vector->position.rotation_y = 0;
     }
 }

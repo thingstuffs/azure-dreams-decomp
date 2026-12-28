@@ -10,32 +10,32 @@ struct Struct_func_8009BDDC_arg0;
 struct TownObjectRecord;
 
 void update_actor_and_select_ground_handler(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void update_town_attack_wind_up(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_timed_ground_action(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 /* One source stands three times in the town: the wind-up under this name, the attack itself (update_town_attack) and update_movement_and_expire_state. */
 void invoke_handler_when_countdown_expires(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void accelerate_toward_input_keep_speed(struct ObjectPosition *motion);
+void accelerate_toward_input_with_speed_cap(struct ObjectPosition *motion);
 void set_player_y_and_sync_collision(struct ObjectPosition *motion, int initial_value);
 void set_player_x_and_sync_collision(struct ObjectPosition *motion, int initial_value);
 void init_player_halfway_move_action(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void advance_coordinates_toward_target(struct TownPlayerRecord *player, struct ObjectPosition *position);
-void bind_default_data_and_clear_record(struct TownPlayerRecord *player, struct ObjectPosition *position);
-void clear_record_and_set_next_handler(struct TownPlayerRecord *player, struct ObjectPosition *position);
-void begin_countdown_initialize_action(struct TownPlayerRecord *player, struct ObjectPosition *preparationValue, struct SpriteFrameState *sprite);
-void advance_timed_script_controller(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite, int check_arg);
-void tick_countdown_or_advance_cursor(struct TownPlayerRecord *countdown_state, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-int query_lower_bound_with_x_offset(struct ObjectPosition *input_pos);
+void stop_player_before_mode_dispatch(struct TownPlayerRecord *player, struct ObjectPosition *position);
+void stop_player_before_ground_refresh(struct TownPlayerRecord *player, struct ObjectPosition *position);
+void begin_player_wait_then_jump(struct TownPlayerRecord *player, struct ObjectPosition *preparationValue, struct SpriteFrameState *sprite);
+void dispatch_player_setup_on_script_or_timeout(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite, int check_arg);
+void step_player_x_then_start_y_approach(struct TownPlayerRecord *countdown_state, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+int get_probe_min_y_result(struct ObjectPosition *input_pos);
 int get_probe_min_result(struct ObjectPosition *input_pos);
 short get_probe_max_result(struct ObjectPosition *position);
-void initialize_indexed_object_state(TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void release_slot_one_and_wait_four_ticks(TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void interpolate_actor_height_until_timeout(struct TownPlayerRecord *player, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 void update_airborne_object_until_ground(struct TownPlayerRecord *player, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 extern u8 *player_halfway_move_direction_frames[];
 
-/* set_player_x_and_sync_collision at 0x800966F8. */
+/* Linked copy of set_player_x_and_sync_collision, called with the lower bound. */
 void set_player_x_to_lower_bound_and_sync_collision(struct ObjectPosition *, s32);
 
-/* set_player_y_and_sync_collision at 0x80096758. */
+/* Linked copy of set_player_y_and_sync_collision, called with the lower bound. */
 void set_player_y_to_lower_bound_and_sync_collision(struct ObjectPosition *, s32);
 
 #endif

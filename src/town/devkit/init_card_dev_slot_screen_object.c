@@ -8,7 +8,8 @@
 
 #include "town/data.h"
 
-/* Creates or resets the town object, initializes its state, and installs its callback. */
+/* Creates the card chooser node, or resets it if active, stores the request and mode, and sets
+ * card_dev_create_slot_screen_objects to run next. */
 void *init_card_dev_slot_screen_object(ObjectNodeHeader *request, s32 mode) {
     CardSlotScreenEffect *object;
     struct CardChooserBody *state;
@@ -20,7 +21,7 @@ void *init_card_dev_slot_screen_object(ObjectNodeHeader *request, s32 mode) {
         card_slot_screen_effect_flags_store_alias[0] = card_slot_screen_effect_flags_load_alias[0] & 0x7FFF;
         bzero_8007BFE0(state, 0x44);
     }
-    set_record_values(state, request, mode);
+    set_card_chooser_request_and_mode(state, request, mode);
     object->node.update_callback = card_dev_create_slot_screen_objects;
     return object;
 }

@@ -12,7 +12,7 @@
 
 /* Flies a thrown item from tile to tile, homes it on its landing tile and places it there, or shrinks it
  * as it falls when no landing tile is free. */
-void update_flight_landing_and_fall(WeadogFlightBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
+void update_weadog_thrown_meat(WeadogFlightBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 first_pass;
     DungeonItemEntry command;
@@ -27,11 +27,11 @@ void update_flight_landing_and_fall(WeadogFlightBody *motion, ObjectPosition *po
 
 interpolate:
     if (motion->phase == 1) {
-        if (motion->phase_timer == 0) {
-            motion->phase_timer++;
+        if (motion->travel_started == 0) {
+            motion->travel_started++;
 
-            tile_distance = abs(position->velocity_x.w.i - motion->spawner_tile_x) +
-                abs(position->velocity_y.w.i - motion->spawner_tile_y);
+            tile_distance = abs(position->velocity_x.w.i - motion->tile_x) +
+                abs(position->velocity_y.w.i - motion->tile_y);
             switch (tile_distance) {
             case 0:
                 travel_frames = 4;
@@ -78,11 +78,11 @@ fall:
         motion->velocity_z += motion->gravity;
         sprite->scale_x = sprite->scale_y -= 0xC8;
         fall_height = position->z.w.i;
-        if (sample_terrain_surface_height(tile_origin(motion->spawner_tile_x), tile_origin(motion->spawner_tile_y),
+        if (sample_terrain_surface_height(tile_origin(motion->tile_x), tile_origin(motion->tile_y),
                           position->z.w.i - 0x20) - 7 <
             fall_height) {
-            position->z.w.i = sample_terrain_surface_height(tile_origin(motion->spawner_tile_x),
-                tile_origin(motion->spawner_tile_y),
+            position->z.w.i = sample_terrain_surface_height(tile_origin(motion->tile_x),
+                tile_origin(motion->tile_y),
                 position->z.w.i - 0x20);
             position->z.w.frac = 0;
             motion->owner->action_data.halves.low = 0;
@@ -99,9 +99,9 @@ fall:
         motion->velocity_x += motion->acceleration_x;
         position->y.v += motion->velocity_y;
         motion->velocity_y += motion->acceleration_y;
-        if (motion->spawner_tile_x + tile_steps[motion->direction].x == position->x.w.i / TILE_SIZE &&
-            motion->spawner_tile_y + tile_steps[motion->direction].y == position->y.w.i / TILE_SIZE) {
-            if (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
+        if (motion->tile_x + tile_steps[motion->direction].x == position->x.w.i / TILE_SIZE &&
+            motion->tile_y + tile_steps[motion->direction].y == position->y.w.i / TILE_SIZE) {
+            if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
                 position->z.w.i) != 0 ||
                 sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                   position->z.w.i) >= TERRAIN_NO_FLOOR) {
@@ -112,18 +112,18 @@ fall:
                 motion->velocity_y = 0;
                 motion->acceleration_y = 0;
             } else {
-                motion->spawner_tile_x += tile_steps[motion->direction].x;
-                motion->spawner_tile_y += tile_steps[motion->direction].y;
+                motion->tile_x += tile_steps[motion->direction].x;
+                motion->tile_y += tile_steps[motion->direction].y;
             }
             sprite->depth_bias = 0;
         }
         position->z.v += motion->velocity_z;
         motion->velocity_z += motion->gravity;
         move_height = position->z.w.i;
-        if (sample_terrain_surface_height(tile_origin(motion->spawner_tile_x), tile_origin(motion->spawner_tile_y),
+        if (sample_terrain_surface_height(tile_origin(motion->tile_x), tile_origin(motion->tile_y),
             position->z.w.i - 0x20) - 0x10 < move_height) {
-            position->z.w.i = sample_terrain_surface_height(tile_origin(motion->spawner_tile_x),
-                tile_origin(motion->spawner_tile_y),
+            position->z.w.i = sample_terrain_surface_height(tile_origin(motion->tile_x),
+                tile_origin(motion->tile_y),
                 position->z.w.i - 0x20);
             position->z.w.frac = 0;
             motion->acceleration_y = 0;
@@ -131,7 +131,7 @@ fall:
             motion->acceleration_x = 0;
             motion->velocity_x = 0;
             motion->phase++;
-            if (find_valid_floor_item_position(motion->spawner_tile_x, motion->spawner_tile_y,
+            if (find_valid_floor_item_position(motion->tile_x, motion->tile_y,
                                position->z.w.i - 0x20,
                                &position->velocity_x.w.i, &position->velocity_y.w.i,
                                &position->velocity_z.w.i) != 0)

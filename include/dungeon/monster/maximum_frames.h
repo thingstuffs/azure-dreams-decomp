@@ -4,11 +4,11 @@
 
 #include "common.h"
 
-extern u8 maximum_frame_set[];
-extern u8 maximum_frame_set_1[];
-extern u8 maximum_frame_set_2[];
+extern u8 maximum_attack_direction_frames[];
+extern u8 maximum_wake_direction_frames[];
+extern u8 maximum_sleep_direction_frames[];
 
-extern u8 maximum_frame_set_4[];
-extern u8 maximum_frame_set_3[];
+extern u8 maximum_direction_frames[];
+extern u8 maximum_defeat_direction_frames[];
 
 #endif

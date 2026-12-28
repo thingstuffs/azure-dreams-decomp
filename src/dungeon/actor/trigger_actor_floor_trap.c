@@ -5,7 +5,8 @@
 
 
 
-/* Process the actor's matching entry if enabled, clearing its enable bit unless retained. */
+/* Springs a still hidden trap at the actor's tile, revealing it unless it stays hidden. Returns 1 if none, else the
+ * trap's result. */
 s32 trigger_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *actor)
 {
     s16 entry_index;
@@ -14,7 +15,7 @@ s32 trigger_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *actor)
     u8 entry_flags;
     s32 result;
 
-    entry_index = find_entry_at_tile_coordinates(sprite->tile_x, sprite->tile_y, actor->ground_height);
+    entry_index = find_entry_at_tile_coordinates(sprite->tile_x, sprite->tile_y, actor->creature.ground_height);
     if (entry_index < 0) {
         return 1;
     }
@@ -27,7 +28,7 @@ s32 trigger_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *actor)
     if ((entry_flags & TRAP_STAYS_HIDDEN) == 0) {
         entry->flags = entry_flags & ~TRAP_HIDDEN;
     }
-    result = call_slot_handler_and_update_status(entry->subtype, actor, entry_index, 0);
+    result = run_floor_trap_effect(entry->subtype, actor, entry_index, 0);
     if (result == 0) {
         return 0;
     }

@@ -9,7 +9,7 @@
 #include "town/person/motion.h"
 
 /* Initialize the object and set its handler. */
-void initialize_reaction_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    initialize_object_entries(object, sprite, primary_reaction_entries);
-    object->state_callback = advance_mother_event_bounded_motion;
+void start_bounded_roaming(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+    set_direction_animations(object, sprite, primary_reaction_entries);
+    object->state_callback = advance_bounded_roaming_motion;
 }

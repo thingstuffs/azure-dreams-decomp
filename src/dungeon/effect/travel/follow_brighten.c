@@ -5,6 +5,7 @@
 #include "shared/object_flags.h"
 #include "shared/direction.h"
 #include "dungeon/effect/travel_callbacks_api.h"
+#include "dungeon/effect/sprite/create_radial_effect_from_source.h"
 
 /* Staged effect travel and impact with timed fading and owner completion tracking. */
 #include "modules/dungeon_ovl_18ac800.h"
@@ -70,18 +71,18 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
         color = COLOR_NEUTRAL;
         init_flags = 0x01000340;
         init_size = 0x00200020;
-        effect_params = &glow_texture_ellipse_parameters.x2;
+        effect_params = &glow_texture_ellipse_parameters.radius_x;
         part->color.word = color;
         part->scale_x = part->scale_y = 0x555;
         part->source = glow_texture_sprite_commands;
         path_effect_active_count = 0;
         path_effect_release_flag = 0;
         particle_quad_count = 0;
-        row_quad_top_color.word = 0;
-        row_quad_bottom_color.word = 0;
-        owner_flags = owner->facing;
+        row_quad_even_color.word = 0;
+        row_quad_odd_color.word = 0;
+        owner_flags = owner->creature.facing;
         /* BYTES: Both radii are stored as one halfword; two member stores change the code. */
-        *(u16 *)&glow_texture_ellipse_parameters.x2 = 0x1010;
+        *(u16 *)&glow_texture_ellipse_parameters.radius_x = 0x1010;
         /* BYTES: The outer color is reached from the radii; the member of the parameters changes the code. */
         ((MovingParameter *)effect_params)->outer_color = 0;
         self->direction = FACING_DIRECTION(owner_flags);
@@ -118,7 +119,7 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
             part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             self->flags |= 4;
         }
-        target_2 = owner->target;
+        target_2 = owner->creature.target;
         if (target_2 != 0) {
             u8 y_3;
             s32 owner_coord;
@@ -140,11 +141,11 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
                    dir_step_y[self->direction];
             self->current_tile.tile.y = y_3;
             self->previous_tile.tile.y = y_3;
-            owner_coord = owner->target_tile_x;
+            owner_coord = owner->creature.target_tile_x;
             record_coord =
                 target_record->tile_x;
             if (owner_coord == record_coord) {
-                owner_coord = owner->target_tile_y;
+                owner_coord = owner->creature.target_tile_y;
                 record_coord = target_record->tile_y;
             }
             tile_distance = owner_coord - record_coord;
@@ -154,7 +155,7 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
             self->tiles_left = 8;
             self->target_x = motion->x.w.i;
             self->target_y = motion->y.w.i;
-            self->target_z = owner->ground_height - 80;
+            self->target_z = owner->creature.ground_height - 80;
         }
         motion->velocity_x.w.i =
             (dir_step_x[self->direction]) * 8;
@@ -204,7 +205,7 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
         motion->z.v = motion_height + motion_height_step;
         motion->z.v += rsin(self->frame_count
             << 7) << 6;
-        create_effect_from_endpoints(motion, part);
+        create_fading_trail_segment(motion, part);
         x_2 = motion->x.w.i;
         if (x_2 < 0) {
             x_2 += TILE_SIZE - 1;
@@ -218,23 +219,23 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
         if (self->previous_tile.tile.x == self->current_tile.tile.x && self->previous_tile.tile.y == self->current_tile.tile.y) {
             break;
         }
-        if (owner->target != 0) {
+        if (owner->creature.target != 0) {
             /* BYTES: Comparing both coordinates keeps the word loads and high-half masks. */
-            if (owner->target_tile_x == self->current_tile.tile.x &&
-                owner->target_tile_y == self->current_tile.tile.y) {
+            if (owner->creature.target_tile_x == self->current_tile.tile.x &&
+                owner->creature.target_tile_y == self->current_tile.tile.y) {
                 u16 height;
-                s32 snap_x = owner->target_tile_x;
+                s32 snap_x = owner->creature.target_tile_x;
                 s32 snap_y;
                 snap_x <<= TILE_SHIFT;
                 snap_x += TILE_SIZE / 2;
                 motion->x.w.i = snap_x;
-                snap_y = owner->target_tile_y;
+                snap_y = owner->creature.target_tile_y;
                 snap_y <<= TILE_SHIFT;
                 snap_y += TILE_SIZE / 2;
                 motion->y.w.i = snap_y;
                 motion->z.w.i = self->target_z;
-                create_effect_from_endpoints(motion, part);
-                height = owner->target->ground_height; self->spell.phase++;
+                create_fading_trail_segment(motion, part);
+                height = owner->creature.target->creature.ground_height; self->spell.phase++;
                 particle_target_height->target_height = height;
                 break;
             }
@@ -248,7 +249,7 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
         if (steps_left != 0) {
             s32 x = align_effect_coord(self->current_tile.tile.x);
             s32 height = self->height.w.i;
-            if (check_left_tile_and_center_height(x, align_effect_coord(self->current_tile.tile.y), height) == 0) {
+            if (is_position_blocked_or_without_floor(x, align_effect_coord(self->current_tile.tile.y), height) == 0) {
                 break;
             }
         }
@@ -265,7 +266,7 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
         if (self->child == 0) {
             break;
         }
-        if (owner->target != 0) {
+        if (owner->creature.target != 0) {
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         }
         self->spell.phase++;
@@ -277,8 +278,8 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
         if (!(self->child->flags & NODE_REMOVE)) {
             break;
         }
-        if (owner->target != 0) {
-            apply_conditional_target_effect(owner->target, self->spell.variant,
+        if (owner->creature.target != 0) {
+            try_apply_wind_mirror_status(owner->creature.target, self->spell.variant,
                 owner);
         }
         g_dungeon_status.active_actor = 0;
@@ -295,7 +296,7 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
         part->color.c.r -= part->color.c.r >> 1;
         part->color.c.g -= part->color.c.g >> 1;
         part->color.c.b -= part->color.c.b >> 1;
-        create_effect_from_endpoints(motion, part);
+        create_fading_trail_segment(motion, part);
         if (part->color.c.r < 2) {
             self->spell.phase++;
         }
@@ -312,19 +313,18 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
 }
 
 
-/* Increment the object and global counters and flag the object after 256 counts. */
-void advance_object_and_global_counters(u16 *object)
+/* Count up the effect's ticks and staged_fade_count, and mark the effect for removal at 257 ticks. */
+void expire_particle_ring_after_delay(RadialColorEffectBody *effect)
 {
-    s16 object_count;
+    s16 ticks;
     s32 counter;
 
     counter = (u16)staged_fade_count;
-    object_count = object[13] + 1;
+    ticks = effect->ticks + 1;
     counter++;
-    object[13] = object_count;
+    effect->ticks = ticks;
     staged_fade_count = counter;
-    if (object_count >= 0x101) {
-        object[-1] |= 0x8000;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (ticks >= 0x101) {
+        NODE_MARK_REMOVE(effect);
     }
 }

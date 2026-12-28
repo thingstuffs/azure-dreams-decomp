@@ -6,14 +6,14 @@
 #include "dungeon/item/effect.h"
 
 
-/* Decrements an entity's countdown and finalizes it when the countdown expires. */
+/* After a delay, gives the target its new ground height, removes itself and ends the pending action. */
 void tick_height_restore_effect(HeightRestoreTask *task) {
     ActorRecord *destination;
 
     task->remaining_ticks--;
     if (task->remaining_ticks <= 0) {
         destination = task->target;
-        destination->ground_height = task->height;
+        destination->creature.ground_height = task->height;
         NODE_MARK_REMOVE(task);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     }

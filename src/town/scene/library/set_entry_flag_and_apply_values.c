@@ -7,5 +7,5 @@
 s32 set_entry_flag_and_apply_values(SceneObjectSet *row, s32 entry_index) {
     set_script_flag_bit(row->entry_flag);
     clear_script_flag_bit(F_sbs07_pad21);
-    return apply_selected_entry_values(row, entry_index);
+    return apply_choice_flag_if_unblocked(row, entry_index);
 }

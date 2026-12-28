@@ -1,5 +1,7 @@
 #ifndef DUNGEON_OVL_1876800_H
 #define DUNGEON_OVL_1876800_H
+struct ObjectPosition;
+struct SpriteFrameState;
 #include "shared/dungeon_trail_views.h"
 #include "common.h"
 #include "sdk/libgte_matrix.h"
@@ -11,14 +13,14 @@ typedef struct JitteringFivePointEffect {
     FadingProjectileSpellBody *owner;
     DungeonVertex points[5];
     u8 pad2C[8];
-    s32 value34;
+    s32 color;
     s16 tex_u;
     s16 tex_v;
     s16 tex_width;
     s16 tex_height;
     s16 tpage;
     s16 clut;
-    s16 delta44;
+    s16 z_step;
     s16 width_divisor;
     u16 timer48;
     s16 state4A;
@@ -57,7 +59,7 @@ typedef struct EffectRecord {
 
 
 void advance_motion_and_fade_sprite(EffectRecord *, ObjectPosition *, SpriteFrameState *);
-s32 project_linked_shape_quads(struct FivePointProjectionBody *);
+s32 project_linked_shape_quads(struct FivePointProjectionBody *, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void animate_jittering_five_point_effect(JitteringFivePointEffect *effect);
 
 #endif

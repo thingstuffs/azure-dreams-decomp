@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-/* Body initialized by create_randomized_position_effect and counted down by its callback. */
+/* Body initialized by create_fading_sprite_with_random_lifetime and counted down by its callback. */
 typedef struct TimedPrimitiveBody {
     u8 pad_00[2];
     s16 ticks_left;

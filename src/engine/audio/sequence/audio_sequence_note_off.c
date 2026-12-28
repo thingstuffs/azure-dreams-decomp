@@ -3,11 +3,6 @@
 #include "engine/audio/sequence.h"
 #include "slus.h"
 
-
-
-
-
-
 /* Process active records matching both key bytes and combine their masks. */
 /* MIDI callers also pass a release velocity; this driver ignores it. */
 void audio_sequence_note_off(s32 first_key, s32 second_key, s32 unused_velocity) {
@@ -32,4 +27,8 @@ void audio_sequence_note_off(s32 first_key, s32 second_key, s32 unused_velocity)
     if (combined_mask != 0) {
         SpuSetKey(SPU_OFF, combined_mask);
     }
+}
+
+/* Return without performing any work. */
+void noop_midi_aftertouch(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2) {
 }

@@ -9,7 +9,7 @@
 #include "shared/action_log_codes.h"
 
 /* Resets state and processes occupied entries in the two-slot object table. */
-void reset_and_release_beldo_effect_slots(void) {
+void start_beldo_scene_unlink_familiars(void) {
     GameState *game = GAME_STATE;
     ActorRecord *state = NODE_BODY(beldo_active_entity);
     s16 slot;
@@ -18,20 +18,20 @@ void reset_and_release_beldo_effect_slots(void) {
     beldo_command_ticks = 0;
     game->log.head.cursor = 0;
     game->log.head.repeat = 0;
-    game->log.head.length = 0;
+    game->log.head.write_index = 0;
     game->log.head.flags = (game->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
     game->log.data = beldo_entry_log_script_pointers[3];
     beldo_effect_stream = beldo_effect_scripts[0];
     state->tail.scratch.beldo.script_index = 0;
 
     for (slot = 0; slot < 2; slot++) {
-        ActorRecord *familiar = dungeon_actor_ring_anchor->tail.player.familiars[slot];
+        ActorRecord *familiar = dungeon_player_actor->tail.player.familiars[slot];
 
         if (familiar != 0) {
             ObjectNodeHeader *node;
 
             unlink_entity_node(familiar);
-            node = NODE_HEADER(dungeon_actor_ring_anchor->tail.player.familiars[slot]);
+            node = NODE_HEADER(dungeon_player_actor->tail.player.familiars[slot]);
             *(u32 *)&node->update_callback |= NODE_CALLBACK_RUNS;
         }
     }

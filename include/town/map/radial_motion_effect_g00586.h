@@ -15,9 +15,9 @@ typedef struct ReverseMotionSource {
     s16 unk0;
     u16 x;
     s16 unk4;
-    u16 z;
-    s16 unk8;
     u16 y;
+    s16 unk8;
+    u16 z;
     s32 velocity_x;
     s32 velocity_y;
     s16 unk14;
@@ -32,7 +32,6 @@ typedef struct ReverseMotionSource {
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
 
-/* Functions defined in this file. */
 ObjectNodeHeader *create_reverse_motion_effect(ReverseMotionSource *source_motion, u32 flags);
 
 #endif

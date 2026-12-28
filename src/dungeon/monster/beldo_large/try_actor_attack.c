@@ -20,7 +20,7 @@ s16 try_actor_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     ActorRecord *nearby_actor;
     s16 relative_height;
 
-    actor->movement_queue_state &= PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
@@ -30,7 +30,7 @@ s16 try_actor_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         actor,
         sprite->tile_x,
         sprite->tile_y,
-        actor->facing);
+        actor->creature.facing);
 
     if (check_entity_interaction_compatibility(actor, nearby_actor) == 0) {
         return 0;
@@ -40,7 +40,7 @@ s16 try_actor_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         return -1;
     }
 
-    if (!(actor->action_flags & ACTOR_ACTION_PENDING) &&
+    if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING) &&
         (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
         return -1;
     }
@@ -60,11 +60,11 @@ s16 try_actor_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_phase = 0;
         body->action_callback.handler = 0;
-        actor->accuracy = ACCURACY_FULL;
-        actor->attack_bonus = 32;
-        actor->pending_turn_updates--;
+        actor->creature.accuracy = ACCURACY_FULL;
+        actor->creature.attack_bonus = 32;
+        actor->creature.pending_turn_updates--;
 
-        prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
+        prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
         return 1;
     }
 

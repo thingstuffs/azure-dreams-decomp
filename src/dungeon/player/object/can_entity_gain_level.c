@@ -44,7 +44,7 @@ s16 can_entity_gain_level(struct ActorRecord *entity) {
     s32 *exp_entry;
     u8 level;
 
-    if ((s8)entity->species < 0) {
+    if ((s8)entity->creature.species < 0) {
         return 0;
     }
     /*
@@ -53,29 +53,29 @@ s16 can_entity_gain_level(struct ActorRecord *entity) {
      * Found and documented by the Azure Dreams community
      * (adrando.com/guide/bugs.html).
      */
-    if (entity->level >= 0x63) {
+    if (entity->creature.level >= 0x63) {
         return 0;
     }
-    if (get_entity_effect_value(entity,  STATUS_FROG) != 0) {
+    if (get_entity_effect_value(&entity->creature,  STATUS_FROG) != 0) {
         return 0;
     }
-    if (entity->flags1C & ACTOR_LIFTED) {
+    if (entity->creature.state_flags & ACTOR_LIFTED) {
         return can_level_up;
     }
-    if (entity->species == 0) {
-        if (dungeon_actor_ring_anchor->action_id == PLAYER_STATE_HATCH_EGG) {
+    if (entity->creature.species == 0) {
+        if (dungeon_player_actor->action_id == PLAYER_STATE_HATCH_EGG) {
             return can_level_up;
         }
     }
-    if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+    if (entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
         return can_level_up;
     }
          /* The threshold is read through separate locals because the direct index does not match. */
-    level = entity->level;
+    level = entity->creature.level;
     exp_table = entity_level_thresholds;
     exp_entry = &exp_table[level];
          /* The threshold is read through separate locals because the direct index does not match. */
-    if ((u32)*exp_entry <= (u32)entity->experience) {
+    if ((u32)*exp_entry <= (u32)entity->creature.experience) {
         can_level_up++;
     }
     return can_level_up;
@@ -98,7 +98,7 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
     s32 level_product;
     s32 level_product_2;
 
-    if (actor->level < 99U) {
+    if (actor->creature.level < 99U) {
         s32 old_base;
         s32 curve_value;
         s32 old_linear;
@@ -132,9 +132,9 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
         s32 growth_product;
         u32 xp_given;
         s32 stat_gain_m;
-        level = actor->level;
-        species_id = actor->species;
-        actor->level = level + 1;
+        level = actor->creature.level;
+        species_id = actor->creature.species;
+        actor->creature.level = level + 1;
         stat_growth = species_growth_table[species_id].growth;
         prev_level = level - 1;
         initial_stats = &species_base_stats[species_id];
@@ -165,19 +165,19 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
             new_stat = new_sum + (new_curve >> 0xF);
         }
 
-        max_hp = actor->level_max_hp;
+        max_hp = actor->creature.level_max_hp;
         old_value = max_hp;
         max_hp += new_stat - old_stat;
         if ((u32) max_hp >= 0x100) {
             max_hp = 0xFF;
         }
         stat_gain_m = max_hp - old_value;
-        actor->level_max_hp = max_hp;
+        actor->creature.level_max_hp = max_hp;
         /*
          * BUG: HP growth is added directly to a byte even when doubled HP is already 255. It wraps instead
          * of saturating; a full-health Naplass can reach zero HP on leveling up.
          */
-        actor->hp += stat_gain_m;
+        actor->creature.hp += stat_gain_m;
 
         mp_scaled = stat_growth[4];
         base_mp = initial_stats->mp;
@@ -189,20 +189,20 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
         new_scaled = slot * level;
         old_stat = initial_stats->mp + (mp_scaled >> 0xA);
         new_mp = initial_stats->mp + (new_scaled / 1024);
-        max_mp = actor->level_max_mp;
+        max_mp = actor->creature.level_max_mp;
         old_value_4 = max_mp;
         max_mp += new_mp - old_stat;
         if ((u32) max_mp >= 0x100) {
             max_mp = 0xFF;
         }
         stat_gain_m = max_mp - old_value_4;
-        actor->level_max_mp = max_mp;
-        actor->mp += stat_gain_m;
+        actor->creature.level_max_mp = max_mp;
+        actor->creature.mp += stat_gain_m;
 
         attack_scaled = stat_growth[0];
         slot = attack_scaled * initial_stats->attack;
         attack_scaled = slot * prev_level;
-        stat_3 = actor->attack;
+        stat_3 = actor->creature.attack;
         old_value_3 = stat_3;
         if (attack_scaled < 0) {
             attack_scaled += 0x3F;
@@ -217,12 +217,12 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
             stat_3 = 0xFF;
         }
         stat_gain_m = stat_3 - old_value_3;
-        actor->attack = stat_3;
+        actor->creature.attack = stat_3;
         /*
          * BUG: doubled attack can already be 255 while base attack still grows. This byte addition wraps;
          * a full-strength Arachne can reach zero attack on leveling up.
          */
-        actor->current_attack += stat_gain_m;
+        actor->creature.current_attack += stat_gain_m;
 
         prev_step = level - 1;
 
@@ -230,7 +230,7 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
         base_stat_2 = initial_stats->defense;
         slot = old_scaled_2 * base_stat_2;
         old_scaled_2 = slot * prev_step;
-        stat_2 = actor->defense;
+        stat_2 = actor->creature.defense;
         old_value_2 = stat_2;
         if (old_scaled_2 < 0) {
             old_scaled_2 += 0x3F;
@@ -247,18 +247,18 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
             stat_2 = 0xFF;
         }
         stat_gain_m = stat_2 - old_value_2;
-        actor->defense = stat_2;
+        actor->creature.defense = stat_2;
         /*
          * BUG: doubled defense can already be 255 while base defense still grows. This byte addition
          * wraps; a full-strength Metal can drop to 1 defense on leveling up.
          */
-        actor->current_defense += stat_gain_m;
+        actor->creature.current_defense += stat_gain_m;
 
         old_scaled_2 = stat_growth[2];
         base_stat_2 = initial_stats->agility;
         slot = old_scaled_2 * base_stat_2;
         old_scaled_2 = slot * prev_step;
-        stat_2 = actor->agility;
+        stat_2 = actor->creature.agility;
         if (old_scaled_2 < 0) {
             old_scaled_2 += 0x3F;
         }
@@ -273,13 +273,13 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
         if ((u32) stat_2 >= 0x100) {
             stat_2 = 0xFF;
         }
-        actor->agility = stat_2;
+        actor->creature.agility = stat_2;
 
         old_scaled_2 = stat_growth[3];
         base_stat_2 = initial_stats->luck;
         slot = old_scaled_2 * base_stat_2;
         old_scaled_2 = slot * prev_step;
-        stat_2 = actor->luck;
+        stat_2 = actor->creature.luck;
         if (old_scaled_2 < 0) {
             old_scaled_2 += 0x3FF;
         }
@@ -294,7 +294,7 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
         if ((u32) stat_2 >= 0x100) {
             stat_2 = 0xFF;
         }
-        actor->luck = stat_2;
+        actor->creature.luck = stat_2;
 
         base_xp = initial_stats->exp_reward;
         linear_word = level * base_xp;
@@ -307,9 +307,9 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
         if (xp_given > 0xFFFFU) {
             xp_given = 0xFFFF;
         }
-        actor->exp_reward = xp_given;
+        actor->creature.exp_reward = xp_given;
 
-        if (actor->species != 0) {
+        if (actor->creature.species != 0) {
             u8 *gained_base;
             s32 gained_flag;
             SpellDefinition *ability_table;
@@ -331,7 +331,7 @@ loop_0:
             ability_value = ability_slot[8];
             if (ability_value != 0) {
                 s32 type_mask = ability_table[ability_value].element_flags >> 4;
-                if ((type_mask & actor->flags14) || !(type_mask & ACTOR_ELEMENT_MASK)) {
+                if ((type_mask & actor->creature.property_flags) || !(type_mask & ACTOR_ELEMENT_MASK)) {
                     s32 ability_level = ability_slot[10];
                     if ((u32) ability_level < 99U) {
                         s32 new_level;
@@ -356,7 +356,7 @@ loop_0:
                 goto loop_0;
         }
 
-        apply_entity_effects(actor);
+        apply_entity_effects(&actor->creature);
 
         if ((s16)show_message != 0) {
             if (!(system_update_flags & LOG_PLAYBACK)) {
@@ -364,7 +364,7 @@ loop_0:
                 g_dungeon_status.activity_counts.parts.pending_action_count++;
             }
             stat_gain_m = POPUP_FLASHING | 3;
-            if ((actor->flags14 & ACTOR_CLASS_ENABLED) != 0) {
+            if ((actor->creature.property_flags & ACTOR_BASE_PLAYER_SIDE) != 0) {
                 stat_gain_m = POPUP_FLASHING | 2;
             }
             create_actor_value_popup(stat_gain_m, actor, POPUP_LABEL_LEVEL_UP, 1);
@@ -374,14 +374,14 @@ loop_0:
             text_end = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, text_end);
             text_end = append_entity_display_text(actor, text_end);
             text_end = expand_text_control_codes(dungeon_level_now_level_infix_message, text_end);
-            text_end = format_fullwidth_decimal(actor->level, text_end);
+            text_end = format_fullwidth_decimal(actor->creature.level, text_end);
             text_end = expand_text_control_codes(fullwidth_period, text_end);
 
-            if (actor->species != 0 && ((actor->flags14 & ACTOR_PARTY_MEMBER) != 0)) {
+            if (actor->creature.species != 0 && ((actor->creature.property_flags & ACTOR_PARTY_MEMBER) != 0)) {
                 for (slot = 0; slot < 3; slot++) {
                     if (ability_gained[slot] != 0) {
                         text_end = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, text_end);
-                        text_end = expand_text_control_codes(spell_definitions[actor->abilities[slot].id].normal_name, text_end);
+                        text_end = expand_text_control_codes(spell_definitions[actor->creature.abilities[slot].id].normal_name, text_end);
                         text_end = expand_text_control_codes(dungeon_level_stat_level_infix_message, text_end);
                         text_end = expand_text_control_codes(dungeon_level_increased_tail_message, text_end);
                     }
@@ -441,7 +441,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     s32 growth_product;
     u32 xp_given;
 
-    if (body->level < 2U) {
+    if (body->creature.level < 2U) {
         return 0;
     }
     /*
@@ -450,11 +450,11 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
      * Found and documented by the Azure Dreams community
      * (adrando.com/guide/bugs.html).
      */
-    body->level -= 1;
-    level = body->level;
-    monster_id = body->species;
+    body->creature.level -= 1;
+    level = body->creature.level;
+    monster_id = body->creature.species;
     xp_table = entity_level_thresholds;
-    body->experience = xp_table[level] - 1;
+    body->creature.experience = xp_table[level] - 1;
     stat_growth = species_growth_table[monster_id].growth;
     level_offset = level - 1;
     initial_stats = &species_base_stats[monster_id];
@@ -483,11 +483,11 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     upper_hp_growth = lower_hp_curve + (upper_hp_growth >> 4);
     upper_hp = upper_hp_growth + (upper_hp_curve / 32768);
 
-    new_max_hp = body->level_max_hp + (lower_stat - upper_hp);
+    new_max_hp = body->creature.level_max_hp + (lower_stat - upper_hp);
     if (new_max_hp == 0) {
         new_max_hp = 1;
     }
-    body->level_max_hp = new_max_hp;
+    body->creature.level_max_hp = new_max_hp;
 
     lower_growth = stat_growth[4];
     lower_stat = lower_growth * initial_stats->mp;
@@ -501,16 +501,16 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         mp_work += 0x3FF;
     }
     upper_mp = initial_stats->mp + (mp_work >> 0xA);
-    mp_work = body->level_max_mp + (lower_stat - upper_mp);
+    mp_work = body->creature.level_max_mp + (lower_stat - upper_mp);
     if (mp_work == 0) {
         mp_work = 1;
     }
-    body->level_max_mp = mp_work;
+    body->creature.level_max_mp = mp_work;
 
     lower_growth = stat_growth[0];
     spell_index = lower_growth * initial_stats->attack;
     lower_growth = spell_index * level_offset;
-    new_attack = body->attack;
+    new_attack = body->creature.attack;
     if (lower_growth < 0) {
         lower_growth += 0x3F;
     }
@@ -524,14 +524,14 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     if (new_attack == 0) {
         new_attack = 1;
     }
-    body->attack = new_attack;
+    body->creature.attack = new_attack;
 
     stat_level_offset = level - 1;
     lower_growth = stat_growth[1];
     base_stat_2 = initial_stats->defense;
     spell_index = lower_growth * base_stat_2;
     lower_growth = spell_index * stat_level_offset;
-    stat_value_2 = body->defense;
+    stat_value_2 = body->creature.defense;
     if (lower_growth < 0) {
         lower_growth += 0x3F;
     }
@@ -545,13 +545,13 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     if (stat_value_2 == 0) {
         stat_value_2 = 1;
     }
-    body->defense = stat_value_2;
+    body->creature.defense = stat_value_2;
 
     lower_growth = stat_growth[2];
     base_stat_2 = initial_stats->agility;
     spell_index = lower_growth * base_stat_2;
     lower_growth = spell_index * stat_level_offset;
-    stat_value_2 = body->agility;
+    stat_value_2 = body->creature.agility;
     if (lower_growth < 0) {
         lower_growth += 0x3F;
     }
@@ -565,13 +565,13 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     if (stat_value_2 == 0) {
         stat_value_2 = 1;
     }
-    body->agility = stat_value_2;
+    body->creature.agility = stat_value_2;
 
     lower_growth = stat_growth[3];
     base_stat_2 = initial_stats->luck;
     spell_index = lower_growth * base_stat_2;
     lower_growth = spell_index * stat_level_offset;
-    stat_value_2 = body->luck;
+    stat_value_2 = body->creature.luck;
     if (lower_growth < 0) {
         lower_growth += 0x3FF;
     }
@@ -585,7 +585,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     if (stat_value_2 == 0) {
         stat_value_2 = 1;
     }
-    body->luck = stat_value_2;
+    body->creature.luck = stat_value_2;
 
     base_xp = initial_stats->exp_reward;
     linear_xp = level * base_xp;
@@ -598,9 +598,9 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     if (xp_given > 0xFFFFU) {
         xp_given = 0xFFFF;
     }
-    body->exp_reward = xp_given;
+    body->creature.exp_reward = xp_given;
 
-    if (body->species != 0) {
+    if (body->creature.species != 0) {
         u8 *spell_flags;
         SpellDefinition *spell_table;
         u8 *lowered_flag;
@@ -613,11 +613,11 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         while (spell_index >= 0) {
             lowered_flag = spell_flags + spell_index;
             *lowered_flag = 0;
-            temp = body->abilities[spell_index].id;
-            if (temp != 0 && (((spell_table[temp].element_flags >> 4) & body->flags14) != 0)) {
-                u8 spell_level = body->abilities[spell_index].stored_level;
+            temp = body->creature.abilities[spell_index].id;
+            if (temp != 0 && (((spell_table[temp].element_flags >> 4) & body->creature.property_flags) != 0)) {
+                u8 spell_level = body->creature.abilities[spell_index].stored_level;
                 if (spell_level >= 2U) {
-                    body->abilities[spell_index].stored_level = spell_level - 1;
+                    body->creature.abilities[spell_index].stored_level = spell_level - 1;
                     *lowered_flag = lowered_value;
                 }
             }
@@ -625,20 +625,20 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         }
     }
 
-    apply_entity_effects(body);
+    apply_entity_effects(&body->creature);
 
-    if (body->max_hp < body->hp) {
-        body->hp = body->max_hp;
+    if (body->creature.max_hp < body->creature.hp) {
+        body->creature.hp = body->creature.max_hp;
     }
-    if (body->max_mp < body->mp) {
-        body->mp = body->max_mp;
-        body->mp_fraction = 0xFF;
+    if (body->creature.max_mp < body->creature.mp) {
+        body->creature.mp = body->creature.max_mp;
+        body->creature.mp_fraction = 0xFF;
     }
-    if (body->base_attack < body->current_attack) {
-        body->current_attack = body->base_attack;
+    if (body->creature.base_attack < body->creature.current_attack) {
+        body->creature.current_attack = body->creature.base_attack;
     }
-    if (body->base_defense < body->current_defense) {
-        body->current_defense = body->base_defense;
+    if (body->creature.base_defense < body->creature.current_defense) {
+        body->creature.current_defense = body->creature.base_defense;
     }
 
     if ((s16)show_message == 0) {
@@ -656,15 +656,15 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     message_end = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, message_end);
     message_end = append_entity_display_text(body, message_end);
     message_end = expand_text_control_codes(dungeon_level_demoted_to_level_infix_message, message_end);
-    message_end = format_fullwidth_decimal(body->level, message_end);
+    message_end = format_fullwidth_decimal(body->creature.level, message_end);
     message_end = expand_text_control_codes(fullwidth_period, message_end);
 
-    if (body->species != 0 && ((body->flags14 & ACTOR_PARTY_MEMBER) != 0)) {
+    if (body->creature.species != 0 && ((body->creature.property_flags & ACTOR_PARTY_MEMBER) != 0)) {
         spell_index = 0;
         do {
             if (spell_lowered[spell_index] != 0) {
                 message_end = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, message_end);
-                message_end = expand_text_control_codes(spell_definitions[body->abilities[spell_index].id].normal_name, message_end);
+                message_end = expand_text_control_codes(spell_definitions[body->creature.abilities[spell_index].id].normal_name, message_end);
                 message_end = expand_text_control_codes(dungeon_level_stat_decrease_level_infix_message, message_end);
                 message_end = expand_text_control_codes(dungeon_level_decreased_tail_message, message_end);
             }
@@ -682,7 +682,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
 }
 
 /* Clears dungeon_event_pending_flag and decrements the pending action count. */
-void clear_counted_action(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
+void clear_counted_action(void) {
 
     dungeon_event_pending_flag = 0;
     g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -695,7 +695,7 @@ void set_record_integer_tile_center(ObjectPosition *position, s32 tile_x, s32 ti
 }
 
 
-/* Returns one while camera_transition_timer is active and system_update_flags bit 1 is clear. */
+/* Returns 1 while the camera transition timer runs, except while the action log is being restored. */
 s16 is_dungeon_action_blocked(void) {
     if (!(GAME_STATE->log.head.flags & LOG_RESTORE) && camera_transition_timer) {
         return 1;
@@ -704,7 +704,8 @@ s16 is_dungeon_action_blocked(void) {
 }
 
 
-/* Sets or reuses the requested value and calls is_dungeon_action_enabled when state permits. */
+/* Takes the action slot for the actor if it is free and nothing else is pending. Returns 0 if the actor holds it and
+ * may act now, else 1. */
 s16 try_claim_dungeon_action_slot(ActorRecord *actor) {
     ActorRecord *current_actor = g_dungeon_status.active_actor;
 
@@ -712,7 +713,7 @@ s16 try_claim_dungeon_action_slot(ActorRecord *actor) {
         if (current_actor != NULL) {
             return 1;
         }
-        if ((s32)g_dungeon_status.pending_display_owner != 0) {
+        if (g_dungeon_status.pending_display_owner != 0) {
             return 1;
         }
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
@@ -737,7 +738,7 @@ s16 has_pending_dungeon_activity(ActorRecord *unused_actor) {
     return 0;
 }
 
-/* Returns whether any of the state fields at offsets 0x0A, 0x0C, and 0x10 is nonzero. */
+/* Returns 1 while g_dungeon_status has an active actor, a pending display owner or pending actions, else 0. */
 s16 has_pending_actor_or_turn_action(ActorRecord *unused_actor) {
 
     if (g_dungeon_status.active_actor != 0 || g_dungeon_status.pending_display_owner != 0 || (s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
@@ -746,7 +747,7 @@ s16 has_pending_actor_or_turn_action(ActorRecord *unused_actor) {
     return 0;
 }
 
-/* Returns whether either state field at offset 0x0A or 0x0C is nonzero. */
+/* Returns 1 while g_dungeon_status has an active actor or pending actions, else 0. */
 s16 has_active_actor_or_pending_action(ActorRecord *body) {
     s32 has_value;
 
@@ -757,9 +758,9 @@ s16 has_active_actor_or_pending_action(ActorRecord *body) {
     return has_value;
 }
 
-/* Checks whether the record's byte at offset 0x25 is below 0x40. */
+/* Returns 1 if the actor has less than 64 MP, else 0. */
 s16 has_low_actor_mp(ActorRecord *actor) {
-    return actor->mp < 0x40U;
+    return actor->creature.mp < 0x40U;
 }
 
 
@@ -772,33 +773,33 @@ s16 check_entity_interaction_compatibility(ActorRecord *entity, ActorRecord *oth
     if (other_entity == NULL) {
         return 0;
     }
-    if (entity->flags1C & (ACTOR_BLIND | ACTOR_CONFUSED)) {
+    if (entity->creature.state_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
         return 1;
     }
-    if (entity->species == MONSTER_TYRANT &&
+    if (entity->creature.species == MONSTER_TYRANT &&
         (entity->action_state_flags & TYRANT_WILD)) {
         return 1;
     }
-    if ((other_entity->flags14 & ACTOR_PARTY_MEMBER) &&
-        (entity->flags14 & ACTOR_PARTY_MEMBER)) {
-        return get_entity_effect_value(entity, STATUS_BRAINWASH) != 0;
+    if ((other_entity->creature.property_flags & ACTOR_PARTY_MEMBER) &&
+        (entity->creature.property_flags & ACTOR_PARTY_MEMBER)) {
+        return get_entity_effect_value(&entity->creature, STATUS_BRAINWASH) != 0;
     }
-    side_differs = (entity->flags1C ^ other_entity->flags1C) & ACTOR_PLAYER_SIDE;
+    side_differs = (entity->creature.state_flags ^ other_entity->creature.state_flags) & ACTOR_PLAYER_SIDE;
     return side_differs;
 }
 
-/* Adds to the big-endian value at offset 0x41, saturates at 0xFFFF, and sets the update flag. */
+/* Adds experience to the actor's pending total, capped at 0xFFFF, and sets FLOOR_LEVEL_UP_PENDING. */
 void accumulate_experience_award(ActorRecord *actor, u16 amount)
 {
     u32 value;
 
-    value = ((u8)actor->pending_experience_high << 8) | (u8)actor->pending_experience_low;
+    value = ((u8)actor->creature.pending_experience_high << 8) | (u8)actor->creature.pending_experience_low;
     value += amount;
     if (value > 0xFFFF) {
         value = 0xFFFF;
     }
-    actor->pending_experience_high = value >> 8;
-    actor->pending_experience_low = value;
+    actor->creature.pending_experience_high = value >> 8;
+    actor->creature.pending_experience_low = value;
     dungeon_floor_flags |= FLOOR_LEVEL_UP_PENDING;
 }
 
@@ -822,34 +823,34 @@ s32 distribute_experience_awards(ActorRecord *defeated_actor)
     s32 bonus_shift;
 
     experience = 0;
-    if (defeated_actor->target == NULL) {
+    if (defeated_actor->creature.target == NULL) {
         return experience;
     }
-    if ((s8)defeated_actor->target->species >= 0) {
-        experience = defeated_actor->exp_reward;
-        if (defeated_actor->target->status_flags & TALENT_GROWTH_PROMOTED) {
+    if ((s8)defeated_actor->creature.target->creature.species >= 0) {
+        experience = defeated_actor->creature.exp_reward;
+        if (defeated_actor->creature.target->creature.talent_flags & TALENT_GROWTH_PROMOTED) {
             experience *= 2;
         }
 
-        if (defeated_actor->status_flags & TALENT_REWARD_DOUBLED) {
+        if (defeated_actor->creature.talent_flags & TALENT_REWARD_DOUBLED) {
             experience *= 2;
         }
         recipient_count = 1;
 
         for (member_index = 1; member_index >= 0; member_index--) {
-            member = dungeon_actor_ring_anchor->tail.player.familiars[member_index];
-            if (member != NULL && member->hp != 0) {
+            member = dungeon_player_actor->tail.player.familiars[member_index];
+            if (member != NULL && member->creature.hp != 0) {
                 recipient_count++;
             }
         }
 
         experience = (experience + recipient_count - 1) / recipient_count;
 
-        if (defeated_actor->target->flags14 & ACTOR_PARTY_MEMBER) {
+        if (defeated_actor->creature.target->creature.property_flags & ACTOR_PARTY_MEMBER) {
             for (member_index = 1; member_index >= 0; member_index--) {
-                member = dungeon_actor_ring_anchor->tail.player.familiars[member_index];
-                if ((member != NULL) && (member->hp != 0)) {
-                    level_delta = member->level - defeated_actor->level;
+                member = dungeon_player_actor->tail.player.familiars[member_index];
+                if ((member != NULL) && (member->creature.hp != 0)) {
+                    level_delta = member->creature.level - defeated_actor->creature.level;
                     award = experience;
                     if (level_delta < 0) {
                         /*
@@ -870,11 +871,11 @@ s32 distribute_experience_awards(ActorRecord *defeated_actor)
                 }
             }
 
-            global_member = dungeon_actor_ring_anchor;
-            if (global_member->hp == 0) {
+            global_member = dungeon_player_actor;
+            if (global_member->creature.hp == 0) {
                 return 0;
             }
-            level_delta = global_member->level - defeated_actor->level;
+            level_delta = global_member->creature.level - defeated_actor->creature.level;
             award = experience;
             if (level_delta < 0) {
                 /*
@@ -891,13 +892,13 @@ s32 distribute_experience_awards(ActorRecord *defeated_actor)
              * (adrando.com/guide/bugs.html).
              */
             accumulate_experience_award(global_member, award & 0xFFFF);
-            create_actor_value_popup(POPUP_EXPERIENCE | 2, dungeon_actor_ring_anchor, award, 1);
+            create_actor_value_popup(POPUP_EXPERIENCE | 2, dungeon_player_actor, award, 1);
             return award;
         }
 
-        experience = defeated_actor->exp_reward;
-        accumulate_experience_award(defeated_actor->target, experience);
-        create_actor_value_popup((defeated_actor->target->flags14 & ACTOR_CLASS_ENABLED) ? POPUP_EXPERIENCE | 2 : POPUP_EXPERIENCE | 3, defeated_actor->target, defeated_actor->exp_reward, 1);
+        experience = defeated_actor->creature.exp_reward;
+        accumulate_experience_award(defeated_actor->creature.target, experience);
+        create_actor_value_popup((defeated_actor->creature.target->creature.property_flags & ACTOR_BASE_PLAYER_SIDE) ? POPUP_EXPERIENCE | 2 : POPUP_EXPERIENCE | 3, defeated_actor->creature.target, defeated_actor->creature.exp_reward, 1);
     }
     return experience;
 }
@@ -919,44 +920,44 @@ void distribute_experience_and_report_gains(ActorRecord *entity) {
     ActorRecord *targetData;
 
     result = 0;
-    targetEntity = entity->target;
+    targetEntity = entity->creature.target;
     hasFlag = 0;
-    if ((targetEntity != NULL) && (targetEntity->flags14 & ACTOR_PARTY_MEMBER)) {
-        flagBits = entity->flags14 & ACTOR_PARTY_MEMBER;
+    if ((targetEntity != NULL) && (targetEntity->creature.property_flags & ACTOR_PARTY_MEMBER)) {
+        flagBits = entity->creature.property_flags & ACTOR_PARTY_MEMBER;
         hasFlag = flagBits != 0;
     }
     if (hasFlag == 0) {
         result = distribute_experience_awards(entity);
     }
-    flags14 = entity->flags14;
+    flags14 = entity->creature.property_flags;
     if (!(flags14 & ACTOR_STAND_IN)) {
         if (!(flags14 & ACTOR_PARTY_MEMBER)) {
-            targetState = entity->target;
-            if ((targetState != NULL) && ((s8)targetState->species >= 0)) {
+            targetState = entity->creature.target;
+            if ((targetState != NULL) && ((s8)targetState->creature.species >= 0)) {
                 currentValue = get_unused_text_buffer();
                 clear_byte_and_advance(expand_text_control_codes(fullwidth_period, append_entity_display_text(entity, expand_text_control_codes(dungeon_defeat_reward_defeated_lead_message, currentValue))));
                 display_text_with_fullwidth_adjustment(currentValue);
             }
         }
-        if ((result != 0) && (targetData = entity->target, (targetData != NULL))) {
-            if (targetData->flags14 & ACTOR_PARTY_MEMBER) {
-                if (!(entity->flags14 & ACTOR_PARTY_MEMBER)) {
+        if ((result != 0) && (targetData = entity->creature.target, (targetData != NULL))) {
+            if (targetData->creature.property_flags & ACTOR_PARTY_MEMBER) {
+                if (!(entity->creature.property_flags & ACTOR_PARTY_MEMBER)) {
                     selectionInputThird = get_unused_text_buffer();
                     globalData = monster_species_table[0];
                     currentValue = selectionInputThird;
                     clear_byte_and_advance(expand_text_control_codes(dungeon_defeat_reward_first_exp_tail_message, format_fullwidth_decimal(result, expand_text_control_codes(dungeon_defeat_reward_first_obtained_infix_message,
-                        expand_text_control_codes(globalData->text_04, currentValue)))));
+                        expand_text_control_codes(globalData->name, currentValue)))));
                 } else {
                     return;
                 }
             } else {
-                if ((s8)targetData->species < 0) {
+                if ((s8)targetData->creature.species < 0) {
                     return;
                 }
                 selectionInputSecond = get_unused_text_buffer();
                 currentValue = selectionInputSecond;
                 clear_byte_and_advance(expand_text_control_codes(dungeon_defeat_reward_second_exp_tail_message, format_fullwidth_decimal(result, expand_text_control_codes(dungeon_defeat_reward_second_obtained_infix_message,
-                    append_entity_display_text(entity->target, currentValue)))));
+                    append_entity_display_text(entity->creature.target, currentValue)))));
             }
             display_text_with_fullwidth_adjustment(currentValue);
         }
@@ -965,35 +966,35 @@ void distribute_experience_and_report_gains(ActorRecord *entity) {
 
 
 /* Mark owned entities of kind MONSTER_MANOEVA and increment the dungeon counters. */
-void mark_owned_linked_actor_actions(ActorRecord *owner_entity) {
+void mark_linked_manoevas_to_leave(ActorRecord *owner_entity) {
     ActorRecord *node;
     ActorRecord *sentinel;
     u16 marked_count;
     u32 node_status;
     u32 incremented_count;
 
-    if (owner_entity->species == MONSTER_MANOEVA) {
-        if (owner_entity->flags14 & ACTOR_PARTY_MEMBER) {
+    if (owner_entity->creature.species == MONSTER_MANOEVA) {
+        if (owner_entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
             if (owner_entity->tail.scratch.common.unk_AA != 0) {
-                sentinel = dungeon_actor_ring_anchor;
-                node = NODE_BODY(sentinel->next_actor_header);
+                sentinel = dungeon_player_actor;
+                node = NODE_BODY(sentinel->creature.next_actor_header);
                 if (node != sentinel) {
                     do {
-                        if ((node->species == MONSTER_MANOEVA) &&
-                            (node->action_data.address == NODE_HEADER(owner_entity))) {
+                        if ((node->creature.species == MONSTER_MANOEVA) &&
+                            (node->action_data.nodes[0] == NODE_HEADER(owner_entity))) {
                             incremented_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
                             g_dungeon_status.activity_counts.parts.pending_action_count = incremented_count;
                             marked_count = pending_marked_actor_count;
-                            node_status = node->flags1C;
-                            node->turn_speed = 0;
+                            node_status = node->creature.state_flags;
+                            node->creature.turn_speed = 0;
                             incremented_count = marked_count + 1;
                             node_status |= ACTOR_LEAVE_PENDING;
                             pending_marked_actor_count = incremented_count;
-                            node->pending_turn_updates = 0;
-                            node->flags1C = node_status;
+                            node->creature.pending_turn_updates = 0;
+                            node->creature.state_flags = node_status;
                         }
-                        node = NODE_BODY(node->next_actor_header);
-                    } while (node != dungeon_actor_ring_anchor);
+                        node = NODE_BODY(node->creature.next_actor_header);
+                    } while (node != dungeon_player_actor);
                 }
             }
         }
@@ -1001,7 +1002,7 @@ void mark_owned_linked_actor_actions(ActorRecord *owner_entity) {
 }
 
 /* Detach a record from its slot, preserve its data, and update its count and state. */
-void * detach_record_and_update_slot_state(ActorRecord *actor) {
+struct DungeonItemEntry *detach_record_and_update_slot_state(ActorRecord *actor) {
     s16 update_mode;
     DungeonGlobalStatus *counter_base;
     s32 record_index;
@@ -1013,18 +1014,18 @@ void * detach_record_and_update_slot_state(ActorRecord *actor) {
 
     update_mode = 0;
     entry = 0;
-    clear_slots_of_type(actor, STATUS_GO_WILD);
-    clear_slots_of_type(actor, STATUS_REVERSAL);
-    clear_slots_of_type(actor, STATUS_DAMAGE_GUARD);
-    if (!(actor->flags14 & ACTOR_STAND_IN)) {
-        mark_owned_linked_actor_actions(actor);
+    end_actor_status_effects(actor, STATUS_GO_WILD);
+    end_actor_status_effects(actor, STATUS_REVERSAL);
+    end_actor_status_effects(actor, STATUS_DAMAGE_GUARD);
+    if (!(actor->creature.property_flags & ACTOR_STAND_IN)) {
+        mark_linked_manoevas_to_leave(actor);
         for (slot_index = 0; slot_index < 4; slot_index++) {
             player = (PlayerRecord *)primary_actor_record;
             if (player->actor.tail.player.familiars[slot_index] == actor) {
-                actor->flags14 &= ~ACTOR_PARTY_MEMBER;
+                actor->creature.property_flags &= ~ACTOR_PARTY_MEMBER;
                 player->actor.tail.player.familiars[slot_index] = 0;
-                actor->flags1C |= ACTOR_OUT_OF_ACTION;
-                actor->flags1C |= ACTOR_PLAYER_AWARE;
+                actor->creature.state_flags |= ACTOR_OUT_OF_ACTION;
+                actor->creature.state_flags |= ACTOR_PLAYER_AWARE;
                 entry = player->familiar_items[slot_index];
                 entry->flags &= ~ITEM_IN_USE;
                 ((PlayerRecord *)primary_actor_record)->familiar_items[slot_index] = 0;
@@ -1037,10 +1038,10 @@ void * detach_record_and_update_slot_state(ActorRecord *actor) {
         }
     }
     if (update_mode == 0) {
-        state_flags = actor->flags14;
+        state_flags = actor->creature.property_flags;
         update_mode = MONSTER_SLOT_FAMILIAR;
         if (!(state_flags & ACTOR_PARTY_MEMBER)) {
-            if (state_flags & ACTOR_CLASS_ENABLED) {
+            if (state_flags & ACTOR_BASE_PLAYER_SIDE) {
                 counter_base = &g_dungeon_status;
                 if (counter_base->monster_count != 0) {
                     counter_base->monster_count--;
@@ -1056,8 +1057,8 @@ void * detach_record_and_update_slot_state(ActorRecord *actor) {
             }
         }
     }
-    if (!(actor->flags14 & ACTOR_STAND_IN)) {
-        decrement_monster_entry_count(actor->species, update_mode);
+    if (!(actor->creature.property_flags & ACTOR_STAND_IN)) {
+        decrement_monster_entry_count(actor->creature.species, update_mode);
     }
     return entry;
 }

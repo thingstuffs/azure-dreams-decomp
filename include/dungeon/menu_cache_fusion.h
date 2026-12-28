@@ -29,13 +29,13 @@ typedef struct CachedFusionResult {
 
 #include "slus/card_selection_display_data.h"
 
-void shade_fusion_result(CachedFusionResult *result);
-void update_fusion_result(CachedFusionResult *result);
+void shade_fusion_indicator(CachedFusionResult *result);
+void update_fusion_indicator(CachedFusionResult *result);
 s32 initialize_fusion_result_parts(CachedFusionResult *result, s32 count);
-void position_fusion_result(CachedFusionResult *result);
+void position_fusion_indicator(CachedFusionResult *result);
 void poll_fusion_confirmation(struct CachedFusionMenu *menu);
 void schedule_fusion_cleanup(ObjectNodeHeader *node);
 
-ObjectNodeHeader *create_fusion_result(void);
+ObjectNodeHeader *create_fusion_indicator(void);
 
 #endif

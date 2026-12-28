@@ -10,9 +10,9 @@
 #include "shared/object_node.h"
 #include "town/scene/restaurant_mode_responses.h"
 
-/* Returns data for the request type and current selection. */
-void *select_mode_response_marking_paty_new(s32 unused_0, s32 unused_1, s32 person_id) {
-    void *result = 0;
+/* Returns a restaurant response for Patty, Ghosh or the player, else NULL; talking to Patty sets Ft_paty_new. */
+u8 *select_mode_response_marking_paty_new(s32 unused_0, s32 unused_1, s32 person_id) {
+    u8 *result = 0;
 
     if (person_id == TOWN_PERSON_PATTY) {
         set_script_flag_bit(Ft_paty_new);

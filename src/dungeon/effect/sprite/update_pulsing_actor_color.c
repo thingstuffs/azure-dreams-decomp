@@ -6,8 +6,9 @@
 
 #include "dungeon/effect/sprite/beldo_pulse_data.h"
 
-/* Pulses the actor color, then fades it out and marks completion. */
-void update_pulsing_actor_color(FixedTileEffectIfAvailableBody *state_data, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+/* Pulses and spins the sprite of the fixed tile effect until beldo_pulse_fade_trigger is set, then fades it out and
+ * removes it. */
+void pulse_and_fade_fixed_tile_effect(FixedTileEffectIfAvailableBody *state_data, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s16 pulse;
     s16 pulse_color;
     u8 fade_color;

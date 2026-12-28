@@ -40,7 +40,7 @@ ActorRecord *spawn_tyrant_slot_a(s16 input0, s16 tile_x, s16 tile_y, s16 spawn_h
         body = NODE_BODY(allocation);
         record = body;
         allocation->update_callback = update_tyrant_actor;
-        record->species = MONSTER_TYRANT;
+        record->creature.species = MONSTER_TYRANT;
         register_node(allocation, project_sprite_chain);
         position = allocation->position;
         position->z.w.i = spawn_height;
@@ -51,19 +51,19 @@ ActorRecord *spawn_tyrant_slot_a(s16 input0, s16 tile_x, s16 tile_y, s16 spawn_h
         child_0C->tile_x = saved_tile_x;
         if (value == 1) {
             state_flags = record->action_state_flags;
-            record->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
+            record->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
             record->action_state_flags = state_flags | TYRANT_PLAYER_SIDE;
-            record->flags1C |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
+            record->creature.state_flags |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
         } else if (value >= 2) {
             state_flags = record->action_state_flags;
-            record->flags14 |= ACTOR_CLASS_ENABLED;
+            record->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
             record->action_state_flags = state_flags | TYRANT_PLAYER_SIDE;
-            record->flags1C |= ACTOR_PLAYER_SIDE;
+            record->creature.state_flags |= ACTOR_PLAYER_SIDE;
         } else if ((input0 & ~3) == 0) {
-            if (!(record->flags14 & ACTOR_RESIST_SLEEP)) {
+            if (!(record->creature.property_flags & ACTOR_RESIST_SLEEP)) {
                 value = generate_random_value();
                 if (value & 1) {
-                    record->flags1C |= ACTOR_ASLEEP;
+                    record->creature.state_flags |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(record, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                     child_0C->frameTable = tyrant_slot_a_sleep_direction_frames;
                 }
@@ -74,7 +74,7 @@ ActorRecord *spawn_tyrant_slot_a(s16 input0, s16 tile_x, s16 tile_y, s16 spawn_h
         body->route_room = -1;
         body->action_callback.handler = update_dungeon_actor_behavior;
         child_0C->flags = child_0C->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        body->tail.scratch.tyrant.element = record->flags14 & ACTOR_ELEMENT_MASK;
+        body->tail.scratch.tyrant.element = record->creature.property_flags & ACTOR_ELEMENT_MASK;
         try_move_actor_to_valid_position(body, position, child_0C, record);
     }
     return record;

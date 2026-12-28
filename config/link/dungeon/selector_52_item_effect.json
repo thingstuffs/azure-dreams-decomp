@@ -14,7 +14,7 @@
       "foff": "0x1966b74",
       "vma": "0x80024374",
       "size": 1812,
-      "evidence": "DUNGEON +0x1966b74, 1812 bytes at 0x80024374; address store at field 0x10 dungeon+0x1966968 (LUI at 0x1966960, low at 0x1966964) | asset import dungeon_ovl_1966800 D_80024374 (config/overlays/modules.json) | callback/cast src/dungeon/effect/decrement_flagged_item_parameters.c:63 D_80024374 (module import); docs/evidence/dungeon_gap_183a800.json"
+      "evidence": "DUNGEON +0x1966b74, 1812 bytes at 0x80024374; address store at field 0x10 dungeon+0x1966968 (LUI at 0x1966960, low at 0x1966964) | asset import dungeon_ovl_1966800 D_80024374 (config/overlays/modules.json) | callback/cast src/dungeon/effect/decrement_flagged_item_parameters.c:62 D_80024374 (module import); docs/evidence/dungeon_gap_183a800.json"
     }
   ],
   "load_evidence": {

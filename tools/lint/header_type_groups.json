@@ -31,7 +31,7 @@
       "aliases": [
         {
           "alias": "map_active_node_key",
-          "target": "run_callbacks_unless_suppressed"
+          "target": "run_map_triggers_or_retire"
         },
         {
           "alias": "person_countdown_update_address",
@@ -47,15 +47,15 @@
         },
         {
           "alias": "target_action_update_address",
-          "target": "tick_countdown_and_initialize_target"
+          "target": "resume_player_dispatch_on_timeout"
         },
         {
           "alias": "D_8009A81C",
-          "target": "update_player_countdown_values"
+          "target": "walk_player_to_target_point"
         },
         {
           "alias": "D_8009204C",
-          "target": "update_actor_and_dispatch_state"
+          "target": "steer_player_jump_to_apex"
         }
       ]
     },

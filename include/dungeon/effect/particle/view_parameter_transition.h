@@ -22,11 +22,12 @@ typedef struct RotatingFadeBody {
     s32 center_x;
     s32 center_y;
 } RotatingFadeBody;
-/* Each native module importing these text bytes declares them in a header of its own module contract. */
+/* Horizontal velocity of the moving effect for each of the eight directions, in units a tick. */
 extern const EffectDirectionOffsets transition_direction_offsets;
 extern s16 attached_particles_alive;
-/* Work at node +0x20 for the moving color effect. The two views keep
- * signed flight arithmetic and unsigned countdown updates on the same bytes. */
+#define MOVING_COLOR_DRAW_REGISTERED 4 /* MovingColorWork.flags: the node has its drawing routine */
+
+/* Work at node +0x20 for the moving color effect. */
 typedef struct MovingColorWork {
     SpellEffectHeader spell;
     u8 pad_0C[0x6C];
@@ -49,8 +50,8 @@ typedef struct MovingColorWork {
 
 void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_pos, SpriteFrameState *effect_display);
 void advance_rotating_fading_effect(RotatingFadeBody *anim, ObjectPosition *position, SpriteFrameState *sprite);
-void lift_attached_particle_above_terrain_and_age(PointRecord *point, ObjectPosition *position);
+void fall_and_fade_attached_point(PointRecord *point, ObjectPosition *position);
 void try_apply_fire_protect_status(ActorRecord *entity, s32 effect_param, ActorRecord *actor);
-void spawn_parent_attached_effect( ObjectNodeHeader *source, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
-extern s32 dungeon_flame_protection_gained_tail_message;
+void spawn_falling_attached_point( ObjectNodeHeader *source, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
+extern const u8 dungeon_flame_protection_gained_tail_message[];
 #endif

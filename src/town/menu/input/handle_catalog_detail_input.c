@@ -28,7 +28,7 @@ void handle_catalog_detail_input(CatalogDisplay *display)
 
     buttons = g_game_work.buttons;
     if (buttons & PAD_UP) {
-        u8 *selection = catalog_selection_state;
+        u8 *selection = catalog_detail_scroll_state;
 
         if (selection[9] >= 4) {
             display->phase = CATALOG_SCROLL_UP;
@@ -44,8 +44,8 @@ void handle_catalog_detail_input(CatalogDisplay *display)
     if (buttons & PAD_DOWN) {
         u8 *selection;
 
-        max_scroll = (catalog_detail_images[display->selected_entry].count - 3) << 4;
-        selection = catalog_selection_state;
+        max_scroll = (catalog_detail_texts[display->selected_entry].count - 3) << 4;
+        selection = catalog_detail_scroll_state;
         if (((max_scroll & 0xF0) - 4) >= selection[9]) {
             display->phase = CATALOG_SCROLL_DOWN;
             selection[9] += 4;
@@ -91,8 +91,8 @@ void handle_catalog_detail_input(CatalogDisplay *display)
             SD_Call(0x702);
             reset_catalog_scroll_indicators(display);
             display->active_detail_slot ^= 1;
-            select_paired_value_tables(display);
-            side_choice = display->choices[display->active_detail_slot];
+            select_active_and_alternate_catalog_values(display);
+            side_choice = display->loaded_detail_entries[display->active_detail_slot];
             if (side_choice != display->selected_entry) {
                 display->phase = CATALOG_LOAD_NEIGHBOUR;
                 return;
@@ -106,8 +106,8 @@ void handle_catalog_detail_input(CatalogDisplay *display)
             SD_Call(0x702);
             reset_catalog_scroll_indicators(display);
             display->active_detail_slot ^= 1;
-            select_paired_value_tables(display);
-            if (display->choices[display->active_detail_slot] == display->selected_entry) {
+            select_active_and_alternate_catalog_values(display);
+            if (display->loaded_detail_entries[display->active_detail_slot] == display->selected_entry) {
                 display->phase = CATALOG_NEXT_DETAIL;
                 display->transition_frame = 1;
                 display->transition_duration = 0x19;
@@ -151,8 +151,8 @@ void handle_catalog_detail_input(CatalogDisplay *display)
             SD_Call(0x702);
             reset_catalog_scroll_indicators(display);
             display->active_detail_slot ^= 1;
-            select_paired_value_tables(display);
-            if (display->choices[display->active_detail_slot] != display->selected_entry) {
+            select_active_and_alternate_catalog_values(display);
+            if (display->loaded_detail_entries[display->active_detail_slot] != display->selected_entry) {
                 display->phase = CATALOG_LOAD_NEIGHBOUR;
                 return;
             }
@@ -165,8 +165,8 @@ void handle_catalog_detail_input(CatalogDisplay *display)
             SD_Call(0x702);
             reset_catalog_scroll_indicators(display);
             display->active_detail_slot ^= 1;
-            select_paired_value_tables(display);
-            if (display->choices[display->active_detail_slot] == display->selected_entry) {
+            select_active_and_alternate_catalog_values(display);
+            if (display->loaded_detail_entries[display->active_detail_slot] == display->selected_entry) {
                 display->phase = CATALOG_NEXT_DETAIL;
                 display->transition_frame = 1;
                 display->transition_duration = 0x19;

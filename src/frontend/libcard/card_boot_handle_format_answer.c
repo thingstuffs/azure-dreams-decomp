@@ -4,7 +4,8 @@
 #include "frontend/libcard.h"
 #include "main/data.h"
 
-/* Checks the object's guard field, initializes its state, and installs its dispatch table. */
+/* Acts on the format answer: a nonzero answer returns to card input; zero shows the formatting progress dialog and
+ * formats after a short wait. */
 void card_boot_handle_format_answer(CardFormatOperationBody *operation) {
     void (*handler)(CardChooserBody *);
 

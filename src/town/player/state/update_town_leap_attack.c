@@ -8,7 +8,8 @@
 
 #include "town/player/call_the_handler_selects_nonzero_entry_g01123.h"
 
-/* The attack with a leap: up and back by attack_leap_z_offsets in the first seven ticks, other frames at 19, 15 and 12, then to rest. */
+/* The attack with a leap: follows attack_leap_z_offsets while the timer is at least 15, changes frames at 19, 15 and
+ * 12, then starts height interpolation. */
 void update_town_leap_attack(TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite) {
     s32 target_position;
 

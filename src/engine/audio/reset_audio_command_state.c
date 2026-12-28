@@ -3,15 +3,8 @@
 #include "engine/audio.h"
 #include "slus.h"
 
-/*
- * Resets the audio command state and task object, then clears playback status fields.
- *
- * callee: task/timer-like initializer, already matched in src/code.c
- *
- * Sibling struct for sound_playback_state: fields cleared here are a subset of a larger object;
- * layout inferred purely from the offsets this function touches.
- */
-void reset_audio_command_state(void) {
+/* Resets the CD mix and the stream fade task and clears the current, pending and paused stream fields. */
+void reset_cd_stream_positions_and_mix(void) {
     set_cd_ext_reverb_or_mix(0, 0, 0);
     initialize_audio_ramp_defaults(&sound_stream_task);
 

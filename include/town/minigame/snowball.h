@@ -8,7 +8,7 @@ extern void *snowball_scoreboard_column_labels[];
 extern void *snowball_scoreboard_row_label_pointer[];
 extern void *snowball_banner_text_pointer[];
 extern char snowball_total_score_text[4];
-extern char collection_total_score_text[4];
+extern char old_snowball_total_score_text[4];
 extern char snowball_round_score_text[][2];
 struct TownCollectionSequence;
 

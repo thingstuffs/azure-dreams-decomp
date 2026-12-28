@@ -6,8 +6,8 @@
 
 /* card_ui_operation_state is a flag word outside this overlay's own memory, so its address is bound here. */
 
-/* Clears the pending flag and returns 4 if it was set, or 0 otherwise. */
-s32 card_dev_clear_op_busy(void) {
+/* Ends any running card request and returns CARD_STATUS_NO_CARD if one was running, else CARD_STATUS_PENDING. */
+s32 card_dev_clear_op_no_card(void) {
     s32 status;
 
     status = CARD_STATUS_PENDING;

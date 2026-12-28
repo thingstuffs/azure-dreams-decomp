@@ -11,16 +11,16 @@
 struct SpriteFrameState;
 
 /* Advance the timer and reset the state and directional sprite after 60 ticks. */
-void advance_timed_directional_reset(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_golem_idle_pose_after_delay(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     body->action_data.halves.high++;
     if (body->action_data.halves.high >= 0x3DU) {
-        u8 *direction_table = golem_frame_set_2;
+        u8 *direction_table = golem_reset_direction_frames;
 
         body->action_data.halves.high = 0x3C;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         body->action_callback.handler = 0;
         body->action_id = GOLEM_STATE_IDLE_POSE;
         body->action_phase = 0;
-        SELECT_VIEW_FRAMES(sprite, direction_table, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, direction_table, actor->creature.facing);
     }
 }

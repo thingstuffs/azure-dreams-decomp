@@ -4,7 +4,7 @@
 #include "town/player/state.h"
 #include "town/scene/build_selected_entry_output_g01237.h"
 
-/* Counts listed records whose value at offset 4 passes func_8001E670. */
+/* Returns how many of the listed town selection records have their script flag set. */
 s32 count_listed_enabled_records(void) {
     s32 match_count;
     s32 i;

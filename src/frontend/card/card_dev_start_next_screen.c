@@ -5,8 +5,8 @@
 #include "main/data.h"
 #include "frontend/card/server_imports.h"
 
-/* Set the state from the object and select an action from the global flag. */
-void card_dev_start_next_screen(CardSaveOperationBody *menu) {
+/* Close the card events, record the choice from option_index and request scene state 5 for a dungeon save, else 4. */
+void card_dev_start_loaded_game_scene(CardSaveOperationBody *menu) {
     s32 actionId;
     s16 state;
 

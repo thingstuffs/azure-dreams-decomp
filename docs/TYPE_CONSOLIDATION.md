@@ -3,8 +3,8 @@
 Use one shared definition when evidence identifies the same object across
 functions or binaries. Partial views are useful while layout remains unknown;
 they should not become competing declarations once the common type is known.
-Shared game types live under `include/shared/`; unresolved generated layouts
-remain under `include/records/`.
+Shared game types live under `include/shared/`. A generated layout that is not
+resolved yet has a name of `S_` and an address and stands beside the code that uses it.
 
 ## Evidence before replacement
 
@@ -60,18 +60,20 @@ the shared type, their typedefs are deleted, and the casts the new types make re
    `tools/typing/layout_census.py` (`inventory`, `assign`, `report`) produce `layouts_census.tsv`: one row
    per family (`type:`, `field:`, `derived:`, `new:`, `singletons:`), with views, generated sites, casts,
    the swap planner's readiness and identity evidence, ranked by removed debt per file touched.
-2. **Plan.** `tools/typing/layout_swap.py plan --family F.json` checks every use of every listed view
+2. **Plan.** `tools/typing/layout_swap.py plan --family F.json --out DIR` checks every use of every listed view
    against the shared type (same offset, same access, sizes where a stride is used) and records identity
    evidence: `anchored` (a typed value flows into the view), `conflict`/`mixed` (another record does), or
    `shape` (layout fit only).  `"require_anchor": true` accepts anchored views only.
-3. **Apply.** `layout_swap.py apply` retypes listed struct members first (`"retype_fields"`), then swaps the
+3. **Apply.** `layout_swap.py apply --family F.json --out DIR` retypes listed struct members first (`"retype_fields"`), then swaps the
    accepted views, folds redundant casts and retypes single-type locals.  It snapshots every touched file,
    measures Clang pointer-conversion warnings per physical TU before and after (any rise restores the
-   whole batch) and restores any C file whose per-function debt rises.  `"hold"` prefixes are never
-   edited (files that someone else is changing).
-4. **Prove.** `layout_swap.py prove` refreshes `ledger/layout_inline.jsonl`, runs
+   whole batch) and restores any C file whose per-function debt rises
+   (`--keep-on-warning` and `--keep-on-debt` switch this off).  `"hold"` prefixes are never
+   edited (files that someone else is changing), except a header that `"retype_fields"` names.
+4. **Prove.** `layout_swap.py prove --out DIR` refreshes `ledger/layout_inline.jsonl`, runs
    `tools/build/affected.py prove` over every edited file (rows, modules and placement copies), reverts
-   the files whose own recipes are not PASS, and repeats.  Commit, then `make -j8`.
+   the files whose own recipes are not PASS, and repeats, up to four rounds.  Look for PASS,
+   commit, then `make -j8`.
 
 Batch many views into one family file before proving; tidy refusals afterwards.  A view used for two
 objects (a reused variable) is refused rather than renamed.  Raw-offset folds (`--raw-fold`) can change
@@ -111,7 +113,7 @@ system instead:
 3. Per kind: write `typedef struct { ... } XxxObject;` (the body, without the header; a node type
    `{ ObjectNodeHeader header; XxxObject body; }` only where creators want one) in the folder header that
    declares the callbacks, run `layout_swap.py plan/apply` with the kind's views, then
-   `param_retype.py callbacks --spec SPEC.json` to retype each callback's parameter (`{"type": "XxxObject *",
+   `param_retype.py callbacks --spec SPEC.json --out DIR` to retype each callback's parameter (`{"type": "XxxObject *",
    "param": 0, "symbols": [...]}`; `param: 1` with `ObjectPosition *` and `param: 2` with
    `SpriteFrameState *` for the dispatched position and sprite).  Callbacks have no direct callers to vote for
    a type, so the kind supplies it; a direct caller must already pass a compatible value.  Prove with
@@ -119,7 +121,7 @@ system instead:
 
 ## Unused padding
 
-A pooled node has a fixed body area before its position and sprite records. A callback may use only a few
+A pooled node has a fixed size. Its position and sprite records, if it has them, stand at the end, and the body has the space before them. A callback may use only a few
 fields in that area. Keep the gaps as padding when the object has its own kind and neither source nor
 recorded accesses show a reader or writer there. The allocator clears the whole node, so its clear alone
 does not establish a field. Check that the same observations include accesses to named fields. For a

@@ -36,7 +36,7 @@
 void update_gym_minigame(GymState *state_obj) {
     MenuLineBody *tile = NULL;
     s32 count;
-    TownPlayerRecord *main_state = &scene_object_payload_alias;
+    TownPlayerRecord *main_state = &town_player_record;
     s32 state;
     s16 timer;
     ObjectNodeHeader *obj;
@@ -66,7 +66,7 @@ void update_gym_minigame(GymState *state_obj) {
             motion->velocity_x.v = motion->velocity_y.v = 0;
             motion->velocity_z.v = WORLD_UNITS(-32);
             main_state->action_callback = invoke_object_state_callback;
-            main_state->sub_callback = fall_to_ground_height;
+            main_state->sub_callback = apply_gravity_and_clamp_to_surface;
             state_obj->score = 0;
         }
         break;
@@ -117,16 +117,16 @@ void update_gym_minigame(GymState *state_obj) {
 
         main_state->facing =
             (main_state->facing + ANGLE_STEP) & ANGLE_MASK;
-        if (motion->z.w.i >= query_lowered_transform_position(motion)) {
+        if (motion->z.w.i >= query_ground_height(motion)) {
             s32 cur_angle = main_state->facing;
 
             motion->velocity_x.v = motion->velocity_y.v = 0;
-            if ((cur_angle == 0) && (service_script_controller() == 0)) {
+            if ((cur_angle == 0) && (is_runtime_script_or_map_change_pending() == 0)) {
                 SD_Call(AUDIO_PLAY_SEQUENCE);
                 node_flags = NODE_PLAIN_SPRITE;
                 list_head = &NODE_HEADER(main_state)->next;
                 flag_one = gym_lane;
-                main_state->sub_callback = fall_to_ground_height;
+                main_state->sub_callback = apply_gravity_and_clamp_to_surface;
                 flag_one = 1;
                 gym_lane = flag_one;
                 motion->y.v = WORLD_UNITS(0x380);
@@ -169,7 +169,7 @@ void update_gym_minigame(GymState *state_obj) {
                         sprite->clut = CLUT_ID(0, 498);
                         sprite->color = COLOR_NEUTRAL;
                         sprite->owner = state_obj;
-                        sprite->value = count ? &state_obj->score : &GAME_STATE->gym_high_score;
+                        sprite->number = count ? &state_obj->score : &GAME_STATE->gym_high_score;
                         sprite->text = table_base[count];
                     }
                     count--;
@@ -196,7 +196,7 @@ void update_gym_minigame(GymState *state_obj) {
                     score->state = GYM_OBJECT_FIRST;
                     score->timer = 4;
                 }
-                apply_global_scene_value(pick_up_direction_frames);
+                set_player_direction_frames(pick_up_direction_frames);
                 state_obj->state++;
             }
         }
@@ -205,7 +205,7 @@ void update_gym_minigame(GymState *state_obj) {
 
     case GYM_PICK_UP:
         if (reference_tile_object.flags & SPRITE_ANIM_DONE) {
-            apply_global_scene_value(movement_interaction_direction_frames);
+            set_player_direction_frames(movement_interaction_direction_frames);
             state_obj->state++;
         }
         break;
@@ -217,7 +217,7 @@ void update_gym_minigame(GymState *state_obj) {
         angle = (main_state->facing + 0xE00) & ANGLE_MASK;
         main_state->facing = angle;
         if (angle == 3 * ANGLE_QUARTER_TURN) {
-            apply_global_scene_value(throw_direction_frames);
+            set_player_direction_frames(throw_direction_frames);
             state_obj->state++;
         }
     }
@@ -226,7 +226,7 @@ void update_gym_minigame(GymState *state_obj) {
     case GYM_THROW:
         if (reference_tile_object.flags & SPRITE_ANIM_DONE) {
             state_obj->timer = 1;
-            apply_global_scene_value(pick_up_direction_frames);
+            set_player_direction_frames(pick_up_direction_frames);
             main_state->sub_callback = update_gym_lane_selection;
             state_obj->state = GYM_PLAY;
         }
@@ -270,8 +270,8 @@ void update_gym_minigame(GymState *state_obj) {
             }
         }
         if (state_obj->flags & GYM_MISSED) {
-            main_state->sub_callback = fall_to_ground_height;
-            apply_global_scene_value(throw_direction_frames);
+            main_state->sub_callback = apply_gravity_and_clamp_to_surface;
+            set_player_direction_frames(throw_direction_frames);
             gym_lane_delay = 0;
             gym_lane = 1;
             view_reference_entity.velocity_x.v = 0;
@@ -342,10 +342,11 @@ void update_gym_minigame(GymState *state_obj) {
 
                 sprite = NODE_BODY(obj);
 
-                obj->update_callback = retire_node_when_value_clears;
+                obj->update_callback = remove_gym_text_when_gym_state_clears;
                 register_node(obj, build_text_glyph_sprites);
-                /* BUG: The allocation above is not checked. With the node pool exhausted, retail reads through the null tile pointer
-                 * here; the low 64 KB is mapped on the console, so the load does not fault. */
+                /* BUG: Nothing asks here whether the tile above was allocated. If that failed and this text's
+                 * allocation succeeds, retail reads through the null tile pointer; the low 64 KB is mapped on the
+                 * console, so the load does not fault. */
                 first = tile->panel.x + 4;
                 sprite->x = first;
                 second = (u16)tile->panel.y + 4;
@@ -385,7 +386,7 @@ void update_gym_minigame(GymState *state_obj) {
     case GYM_END:
         if (timer <= 0) {
             SD_Call(AUDIO_PLAY_SEQUENCE);
-            initialize_scene_action_record(main_state, &view_reference_entity, &reference_tile_object);
+            start_player_standing(main_state, &view_reference_entity, &reference_tile_object);
             state_obj->state = GYM_BEGIN;
         }
         break;

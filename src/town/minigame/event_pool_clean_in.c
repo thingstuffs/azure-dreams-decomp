@@ -14,7 +14,7 @@
 
 
 /* event_pool_clean_in: creates the pool cleaning object and initializes its motion and display. */
-s32 event_pool_clean_in(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
+s32 event_pool_clean_in(void)
 {
     ObjectPosition *origin;
     s32 color;
@@ -28,7 +28,7 @@ s32 event_pool_clean_in(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     if (object != NULL) {
         SD_Call(AUDIO_THROW);
         motion = object->position;
-        object->update_callback = &update_motion_spawn_particles;
+        object->update_callback = &update_pool_cleaning_effect;
         body = NODE_BODY(object);
         register_node(object, project_sprite_chain);
         body->timer = 0x10;

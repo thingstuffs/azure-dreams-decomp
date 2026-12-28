@@ -6,7 +6,8 @@
 #include "frontend/settings.h"
 #include "main/data.h"
 
-/* Initializes an available record with a value and 40 bytes of data, then submits it for processing. */
+/* Creates a settings line panel with a copy of the given entry and the given update callback; does nothing if no node
+ * is free. */
 void create_settings_value_entry(void (*update)(MainTitleValueEntry *), const MainTitleValueEntry *data) {
     ObjectNodeHeader *record;
     MainTitleValueEntry *entry;

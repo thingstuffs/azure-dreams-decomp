@@ -12,8 +12,8 @@
 #include "shared/item_ids.h"
 #include "town/map/town_map_calls.h"
 
-/* Returns whether the town state matches one of the accepted state pairs. */
-s32 is_town_state_pair_accepted(void) {
+/* Returns whether the scene is a place with map index 6, 8, 9, 12, 42 or 43. */
+s32 is_item_drop_refused_on_map(void) {
     s32 isAcceptedStatePair;
     s16 primaryState;
     s16 secondaryState;
@@ -35,15 +35,15 @@ s32 is_town_state_pair_accepted(void) {
 }
 
 /* Initialize the global context record using its two stored values. */
-void initialize_town_context_action(void) {
+void return_town_player_to_standing(void) {
     ObjectNodeHeader *context = &scene_object_list_anchor;
-    initialize_scene_action_record(NODE_BODY(context),
+    start_player_standing(NODE_BODY(context),
                   context->position,
                   context->sprite);
 }
 
 /* Checks the current selection, displays rejection messages, or creates and selects an object. */
-void create_selected_town_object(void) {
+void check_and_carry_selected_item(void) {
     TownSelectionWork work;
     ObjectNodeHeader *data;
     TownPlayerRecord *object;
@@ -71,39 +71,39 @@ void create_selected_town_object(void) {
         work.item.flags = source->flags;
         state_index = state_code - 0x12;
         state_is_12_or_13 = (u32)state_index < 2;
-        is_available = is_map_state_in_special_range() == 1;
+        is_available = is_in_monster_hut_map() == 1;
 
         switch (is_available) {
         case 0: {
-            if (is_town_state_pair_accepted() != 0) {
-                write_resource_command(item_suffix_strings_ball_fruit_seed, 0x11);
+            if (is_item_drop_refused_on_map() != 0) {
+                write_resource_command(town_drop_place_rejected_message, 0x11);
             } else if (count_live_item_links() >= 0x12) {
-                write_resource_command(item_suffix_strings_herb, 0x11);
+                write_resource_command(town_drop_item_limit_message, 0x11);
             } else if (work.item.kind == ITEM_KIND_FAMILIAR) {
                 write_resource_command(town_drop_monster_rejected_message, 0x11);
             } else {
                 break;
             }
             set_deferred_dispatch_handler(object, position, callback_data);
-            town_player_action_callback = initialize_scene_action_record;
+            town_player_action_callback = start_player_standing;
             town_interaction_pending = 0;
             return;
         }
         default: {
             if (work.item.kind != ITEM_KIND_FAMILIAR) {
                 if (work.item.kind == ITEM_KIND_EGG) {
-                    mode = find_target_index_in_list();
+                    mode = get_monster_hut_size_index();
                     if (find_free_entry_index(GAME_STATE->town_monster_entries, town_record_capacities[mode]) == -1) {
                         write_resource_command(town_monster_entries_full_message, 0x11);
                         set_deferred_dispatch_handler(object, position, callback_data);
-                        town_player_action_callback = initialize_scene_action_record;
+                        town_player_action_callback = start_player_standing;
                         town_interaction_pending = 0;
                         return;
                     }
                 } else {
                     write_resource_command(town_special_range_item_rejected_message, 0x11);
                     set_deferred_dispatch_handler(object, position, callback_data);
-                    town_player_action_callback = initialize_scene_action_record;
+                    town_player_action_callback = start_player_standing;
                     town_interaction_pending = 0;
                     return;
                 }
@@ -119,7 +119,7 @@ void create_selected_town_object(void) {
         if (state_is_12_or_13) {
             mode = is_available != 0;
         }
-        created_entry = create_selection_entry_object(item_menu_scene_state.item, work.pos, mode);
+        created_entry = move_inventory_item_into_town_object(item_menu_scene_state.item, work.pos, mode);
         if (created_entry != 0) {
             MovingCollider *state = &town_actor_control.collider;
             void *next_object;
@@ -128,10 +128,10 @@ void create_selected_town_object(void) {
             object->carried_object = next_object;
             state->head.selected = next_object;
             state->selected_face = 0;
-            initialize_actor_movement_interaction_action(object, position, callback_data);
+            begin_town_player_carry(object, position, callback_data);
             return;
         }
-        initialize_scene_action_record(object, position, callback_data);
+        start_player_standing(object, position, callback_data);
         return;
     }
 

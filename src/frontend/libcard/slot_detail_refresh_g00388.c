@@ -101,7 +101,8 @@ void card_boot_format_default_empty_slot_guidance(CardBootSlotDetails *panel) {
     }
 }
 
-/* Dispatch to a handler based on the object's table entry and state. */
+/* Show the selected slot's details if it holds a save, else the empty slot guidance, using the default version in
+ * modes 0 and 2. */
 void card_boot_refresh_slot_details(CardBootSlotDetails *panel)
 {
     CardSaveSlot *entry_table;

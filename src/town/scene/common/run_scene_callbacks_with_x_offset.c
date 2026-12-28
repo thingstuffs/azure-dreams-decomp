@@ -6,10 +6,9 @@
 #include "shared/town_pointees.h"
 #include "town/scene.h"
 
-/* Run both scene callbacks before reading the position.
- * Increase y for script values zero and two. Otherwise decrease x.
- */
-void run_scene_callbacks_with_x_offset(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
+/* Puts Nico's position and the player's facing into the script variables, the position 0x30 more in Y at facing 0 or
+ * 2, else 0x40 less in X. */
+void set_scene_xy_beside_nico_by_player_angle(void)
 {
     TownPositionState *position;
     s32 position_x;

@@ -12,13 +12,13 @@ void store_unique_text_record(char *text, s32 type, s32 item_index) {
 
     if (type == 19) {
         for (cursor = 0; cursor < 5; cursor++) {
-            if (strncmp(text, get_mapped_menu_table_entry(item_index, cursor), 18) == 0) {
+            if (strncmp(text, get_name_entry_preset_name(item_index, cursor), 18) == 0) {
                 return;
             }
         }
     }
 
-    for (cursor = 0; cursor < 64; cursor++) {
+    for (cursor = 0; cursor < TEXT_RECORD_COUNT; cursor++) {
         if (GAME_STATE->text_records[cursor].type == type &&
             strncmp(text, GAME_STATE->text_records[cursor].text, 18) == 0) {
             return;

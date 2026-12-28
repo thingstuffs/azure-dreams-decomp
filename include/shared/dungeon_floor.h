@@ -8,7 +8,7 @@
 extern int dungeon_floor_flags;
 
 /* dungeon_rooms is the floor's room table, 0x14-byte records indexed by a room number. A room number is a map
- * cell: the corridor builder func_80287C4C walks cells as idx % generation_room_columns and idx /
+ * cell: the corridor builder connect_rooms_with_corridor walks cells as idx % generation_room_columns and idx /
  * generation_room_columns and joins room rectangles. Tiles and actors carry an s8 room index, -1 = none. */
 /* A room entry carries tile coordinates and the selector used for routing. */
 typedef struct DungeonRoomEntry {
@@ -26,15 +26,13 @@ typedef struct DungeonRoom {
     /* 0x06 */ unsigned short h; /* room rectangle height, in map tiles */
     /* 0x08 */ unsigned short base_height;
     /* 0x0A */ short active; /* nonzero when this generation cell contains a real room */
-    /* 0x0C */ unsigned short flags; /* room state bits; readers test bit 1 before trusting a stored room index */
+    /* 0x0C */ unsigned short flags; /* room state bits; ROOM_HOLY_BEAM while a holy item protects the room: actors not on the side of the player keep out */
     /* 0x0E */ short entry_count;
     /* 0x10 */ DungeonRoomEntry *entries;
 } DungeonRoom; /* size 0x14 */
 
 extern DungeonRoom dungeon_rooms[];
 
-
-/* Unsigned map tile identifier and flag bits read with two-byte element stride. */
 
 /* Resident generation state at 0x80081468. The recorded floor and room
  * count also have their own link symbols at offsets four and six. */

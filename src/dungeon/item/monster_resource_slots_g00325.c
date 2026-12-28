@@ -5,7 +5,7 @@
 
 
 /* Return whether one of six entries matches the ID, treating 0x39 as 2. */
-s16 has_matching_six_slot_entry(s32 entry_id)
+s16 is_monster_bank_cached(s32 entry_id)
 {
     s16 match_id = entry_id;
     MonsterResourceSlot *entry = monster_resource_cache_slots;
@@ -22,7 +22,8 @@ s16 has_matching_six_slot_entry(s32 entry_id)
     return 0;
 }
 
-/* Selects a slot by type and ID, clearing flags for special IDs. */
+/* Returns the resource slot for a monster: a set one for summons and two special species, else a matching or free
+ * one, or NULL. */
 MonsterResourceSlot *find_or_retain_sprite_resource_slot(s32 requested_id, s32 requested_type) {
     MonsterResourceSlot *slot_result_2;
     MonsterResourceSlot *result;
@@ -119,7 +120,7 @@ scan:
     return candidate;
 }
 
-/* Returns an entry selected by type and ID, or null if no match is found. */
+/* Returns the fixed slot for a summoned monster, else the monster resource slot that holds the species, or NULL. */
 MonsterResourceSlot *find_monster_entry_by_type_and_id(s16 entry_id, s32 entry_type) {
     s16 entry_index;
     MonsterResourceSlot *entry;
@@ -178,12 +179,12 @@ void decrement_monster_entry_count(s16 requested_id, s16 requested_type) {
             s16 entry_id;
 
             if (entry_type == requested_type && (entry_id = entry->resource_id, entry_id == match_id)) {
-                if ((s8)entry->count > 0) {
+                if ((s8)entry->ref_count > 0) {
                     if (entry_type != MONSTER_SLOT_FLOOR) {
-                        if ((s8)--entry->count <= 0) {
+                        if ((s8)--entry->ref_count <= 0) {
                             entry->resource_id = 0;
-                            entry->count = 0;
-                            if (has_matching_six_slot_entry(entry_id) == 0) {
+                            entry->ref_count = 0;
+                            if (is_monster_bank_cached(entry_id) == 0) {
                                 mark_sprite_resource_for_purge(entry_id);
                                 return;
                             }

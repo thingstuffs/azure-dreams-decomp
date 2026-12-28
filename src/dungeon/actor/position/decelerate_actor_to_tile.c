@@ -11,15 +11,16 @@
 #include "shared/direction.h"
 
 
-/* Decelerate motion, then align to the target tile and advance the state. */
+/* Run an actor's hit recoil: apply the HP change and start defeat at zero HP, else slide it (only on screen), settle
+ * it on its tile and end the recoil. */
 void decelerate_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
-        apply_clamped_actor_value_delta(actor);
-        motion->velocity_x.v = (dir_step_x[FACING_DIRECTION(actor->movement_facing)] << 15);
-        motion->velocity_y.v = (dir_step_y[FACING_DIRECTION(actor->movement_facing)] << 15);
+        apply_actor_hp_delta(actor);
+        motion->velocity_x.v = (dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 15);
+        motion->velocity_y.v = (dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 15);
         body->action_phase++;
-        if (actor->hp != 0) {
+        if (actor->creature.hp != 0) {
             if (sprite->flags & SPRITE_OFFSCREEN) {
                 body->action_timer = 0;
                 body->action_phase = ACTOR_RECOIL_SETTLE;
@@ -28,7 +29,7 @@ void decelerate_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteF
             body->action_timer = 8;
         } else {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, 0);
+            begin_actor_defeat_with_frames(body, motion, sprite, 0);
             return;
         }
                 /* fall through */
@@ -46,9 +47,9 @@ void decelerate_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteF
         if ((s16)frames_left > 0) {
             return;
         }
-        if (actor->hp == 0) {
+        if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, 0);
+            begin_actor_defeat_with_frames(body, motion, sprite, 0);
             return;
         }
         body->action_timer = 8;
@@ -76,9 +77,9 @@ void decelerate_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteF
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
-            g_dungeon_status.pending_display_owner = (ObjectNodeHeader *)((unsigned long)g_dungeon_status.pending_display_owner & ~0x80000000UL);
+            g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
         }
-        body->action_callback.handler = advance_actor_status_turn;
+        body->action_callback.handler = update_turn_and_hp_decay;
         body->action_id = ACTOR_STATE_NO_OP;
     }
     }

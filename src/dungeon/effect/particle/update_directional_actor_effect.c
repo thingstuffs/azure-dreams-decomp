@@ -31,7 +31,7 @@ enum AimedParalysisPhase {
     AIMED_PARALYSIS_WAIT_RELEASE = 0, /* wait until the caster lets the spell go, then aim at the first actor ahead */
     AIMED_PARALYSIS_FLY = 1, /* fly to the target tile, then wait for frame 7 */
     AIMED_PARALYSIS_ARRIVE = 2, /* eight ticks at the target tile, near the end create the particle; without a target go to WAIT_PARTS */
-    AIMED_PARALYSIS_BEGIN_HIT = 240, /* start the hit; also when caster and target are off screen */
+    AIMED_PARALYSIS_BEGIN_HIT = 240, /* start the hit; also when the projectile and the target are off screen */
     AIMED_PARALYSIS_HIT = 241, /* change the size of the target for ten ticks, try to paralyse it when six are left */
     AIMED_PARALYSIS_WAIT_PARTS = 255, /* wait until no part was updated */
     AIMED_PARALYSIS_FINISH = 256, /* wait ten ticks, then remove the effect */
@@ -139,16 +139,16 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
         s32 abs_y;
         if ((*effect->spell.context & ACTION_SPELL_RELEASED) != 0) {
 
-            if (resolve_record_orientation_or_fallback(actor_header->sprite->source, actor_header->sprite, &offset, 0) == 0) {
+            if (get_sprite_attachment_offset(actor_header->sprite->source, actor_header->sprite, &offset, 0) == 0) {
                 offset.vx = offset.vy = 0;
                 offset.vz = (actor_data->flags & SPRITE_OFFSCREEN) ? -48 : 0;
             }
-            target = scan_actor_along_heading(actor, actor_data->tile_x, actor_data->tile_y, actor->facing,
+            target = scan_actor_along_heading(actor, actor_data->tile_x, actor_data->tile_y, actor->creature.facing,
                                    get_spell_range(SPELL_LOBIND));
-            actor->target = target;
+            actor->creature.target = target;
             if (target == 0) {
-                actor->target_tile_x = actor_data->tile_x;
-                actor->target_tile_y = actor_data->tile_y;
+                actor->creature.target_tile_x = actor_data->tile_x;
+                actor->creature.target_tile_y = actor_data->tile_y;
             } else {
                 render_data = NODE_HEADER(target)->sprite;
                 if ((render_data->flags & SPRITE_OFFSCREEN) != 0) {
@@ -157,18 +157,18 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
                         return;
                     }
                 }
-                actor->target_tile_x = render_data->tile_x;
-                actor->target_tile_y = render_data->tile_y;
+                actor->creature.target_tile_x = render_data->tile_x;
+                actor->creature.target_tile_y = render_data->tile_y;
             }
             motion->x.v = actor_header->position->x.v + (offset.vx << 16);
             motion->y.v = actor_header->position->y.v + (offset.vy << 16);
             motion->z.v = actor_header->position->z.v + (offset.vz << 16);
             register_node(NODE_HEADER(effect), project_linked_vertical_point_quads);
-            delta_x = actor->target_tile_x;
+            delta_x = actor->creature.target_tile_x;
             delta_y = actor_data->tile_x;
             abs_y = actor_data->tile_y;
             delta_x -= delta_y;
-            delta_y = actor->target_tile_y;
+            delta_y = actor->creature.target_tile_y;
             distance = abs(delta_x);
             delta_y -= abs_y;
             abs_y = abs(delta_y);
@@ -178,14 +178,14 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
                 distance = 4;
             frames = distance << 2;
             effect->ticks_left = frames;
-            abs_y = actor->target_tile_x;
+            abs_y = actor->creature.target_tile_x;
             delta_x = motion->x.w.i;
             abs_y <<= TILE_SHIFT;
             distance = abs_y + TILE_SIZE / 2;
             frames = (s16)frames;
             delta_x = distance - delta_x;
             delta_x /= frames;
-            velocity_y = actor->target_tile_y;
+            velocity_y = actor->creature.target_tile_y;
             velocity_y <<= TILE_SHIFT;
             abs_y = velocity_y + TILE_SIZE / 2;
             velocity_y = motion->y.w.i;
@@ -195,8 +195,8 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
             velocity_y = abs_y - velocity_y;
             velocity_y /= delta_x;
             motion->velocity_y.v = velocity_y << 16;
-            tile_x = tile_origin(actor->target_tile_x) & 0xffc0;
-            tile_y = tile_origin(actor->target_tile_y) & 0xffc0;
+            tile_x = tile_origin(actor->creature.target_tile_x) & 0xffc0;
+            tile_y = tile_origin(actor->creature.target_tile_y) & 0xffc0;
             distance = sample_terrain_surface_height(tile_x, tile_y, actor_header->position->z.w.i - 48) - 192;
             motion->velocity_z.v = ((distance - motion->z.w.i) / effect->ticks_left) << 16;
             effect->frame = 0;
@@ -231,18 +231,18 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
         u16 frame_counter = effect->frame + 1;
         effect->frame = frame_counter;
         if (effect->ticks_left == mode) {
-            if (actor->target != 0) {
+            if (actor->creature.target != 0) {
                 particle = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (particle != 0) {
                     s32 coordinate;
 
                     register_node(particle, directional_particle_node_callback);
                     particle->update_callback = directional_particle_callback;
-                    coordinate = actor->target_tile_x;
+                    coordinate = actor->creature.target_tile_x;
                     particle_data = NODE_BODY(particle);
                     spark = NODE_BODY(particle);
                     spark->x = coordinate << TILE_SHIFT;
-                    coordinate = actor->target_tile_y;
+                    coordinate = actor->creature.target_tile_y;
                     spark->y = coordinate << TILE_SHIFT;
                     spark->z = motion->z.w.i;
                     spark->owner = effect;
@@ -251,7 +251,7 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
             }
         }
         if (effect->ticks_left <= 0) {
-            if (actor->target != 0) {
+            if (actor->creature.target != 0) {
                 effect->spell.phase = AIMED_PARALYSIS_BEGIN_HIT;
                 return;
             }
@@ -265,15 +265,15 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
     case AIMED_PARALYSIS_BEGIN_HIT:
         unlink_node(NODE_HEADER(effect));
         effect->ticks_left = 10;
-        initialize_timed_motion_step(8, 16);
+        start_camera_shake(8, 16);
         effect->spell.phase++;
         return;
 
     case AIMED_PARALYSIS_HIT:
-        select_target_sprite_scale(actor->target, effect->ticks_left);
-        if (effect->ticks_left == 6 && try_trigger_target_record_effect(actor->target, ACTOR_ELEMENT_WIND, actor) == 0 &&
-            actor->target != 0) {
-            try_apply_paralysis_effect(actor->target, current_spell_effect_variant == 255 ? 255 : 16, 4);
+        select_target_sprite_scale(actor->creature.target, effect->ticks_left);
+        if (effect->ticks_left == 6 && try_reflect_spell_with_mirror(actor->creature.target, ACTOR_ELEMENT_WIND, actor) == 0 &&
+            actor->creature.target != 0) {
+            try_apply_paralysis_effect(actor->creature.target, current_spell_effect_variant == 255 ? 255 : 16, 4);
         }
         if (effect->ticks_left > 0)
             break;

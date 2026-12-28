@@ -52,7 +52,7 @@ typedef struct ParticleSpawningEffectBody {
     s32 step_y;
     s32 step_z;
 } ParticleSpawningEffectBody;
-/* Body of the accelerating particle update_particle_spawning_effect spawns in its first two phases: updates
+/* Body of the accelerating particle emit_particles_and_try_confusion spawns in its first two phases: updates
  * left to live, an update counter, and a per-update offset that grows by its own step. */
 typedef struct AcceleratingParticleBody {
     /* PAD: Bytes 0x00-0x01, 0x06-0x57 keep the body layout. Nothing uses them after the node is cleared. */
@@ -60,27 +60,27 @@ typedef struct AcceleratingParticleBody {
     s16 life;
     s16 timer;
     u8 pad6[0x58 - 6];
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 vx;
-    s32 vy;
-    s32 vz;
+    s32 velocity_x;
+    s32 velocity_y;
+    s32 velocity_z;
+    s32 accel_x;
+    s32 accel_y;
+    s32 accel_z;
 } AcceleratingParticleBody;
-/* Body of the expanding particle update_particle_spawning_effect spawns in its second phase: updates left to
+/* Body of the expanding particle emit_particles_and_try_confusion spawns in its second phase: updates left to
  * live and a fixed per-update offset. */
 typedef struct ExpandingParticleBody {
     /* PAD: Bytes 0x00-0x01, 0x04-0x57 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad0[2];
     s16 life;
     u8 pad4[0x58 - 4];
-    s32 x;
-    s32 y;
-    s32 z;
+    s32 velocity_x;
+    s32 velocity_y;
+    s32 velocity_z;
 } ExpandingParticleBody;
 void drift_and_grow_particle(ExpandingParticleBody *body, struct ObjectPosition *position, SpriteFrameState *sprite);
 void advance_accelerating_particle(AcceleratingParticleBody *effect, struct ObjectPosition *position, SpriteFrameState *sprite);
-void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, struct ObjectPosition *position);
+void emit_particles_and_try_confusion(ParticleSpawningEffectBody *effect, struct ObjectPosition *position);
 void update_lablind_spell(AttachedProjectileSpellBody *body, ObjectPosition *output_pos, SpriteFrameState *part);
 extern const SpriteDirectionSteps interpolation_direction_offsets;
 extern s16 moving_particle_effect_updated;

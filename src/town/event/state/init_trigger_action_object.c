@@ -8,7 +8,7 @@
 #include "town/map.h"
 
 /* Initialize the record pointers and clear the associated state field. */
-void init_trigger_action_object(TownObjectRecord *record_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
+void init_seraphim_sword_pickup_check(TownObjectRecord *record_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
     NODE_HEADER(record_data)->update_callback = retire_object_on_check_or_callback;
     record_data->state_callback = &set_guy_sword_pickup_flag;
     position->z.v = 0;

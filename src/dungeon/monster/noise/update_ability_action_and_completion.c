@@ -31,7 +31,7 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
     s32 ability_id;
     s32 normal_ability;
     s16 use_player;
-    u8 *ability;
+    ActorAbility *ability;
     s32 phase;
     ActorRecord *target;
     SpriteFrameState *target_sprite;
@@ -40,78 +40,78 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
     use_player = 0;
     switch (phase) {
     case ACTOR_HELD_SPELL_CAST:
-        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            ability_id = actor->action_flags & ACTOR_ACTION_CODE_MASK;
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            ability_id = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (ability_id) {
             case TURN_ACTION_COMBINED_3:
                 use_player = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_3:
-                ability = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
                 use_player = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_2:
-                ability = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
                 use_player = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_1:
-                ability = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
                 ability = NULL;
                 break;
             }
         } else {
-            normal_ability = actor->action_flags & ACTOR_ACTION_CODE_MASK;
+            normal_ability = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (normal_ability) {
             case TURN_ACTION_ABILITY_3:
-                ability = &actor->abilities[2].id;
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_ABILITY_2:
-                ability = &actor->abilities[1].id;
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_ABILITY_1:
-                ability = &actor->abilities[0].id;
+                ability = &actor->creature.abilities[0];
                 break;
             default:
                 ability = NULL;
                 break;
             }
         }
-        if (*ability != 0) {
+        if (ability->id != 0) {
             s32 player_target;
 
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             player_target = use_player;
             if (player_target) {
                 target = primary_actor_record;
-                actor->target = target;
+                actor->creature.target = target;
                 target_sprite =
                     NODE_HEADER(target)->sprite;
-                actor->target_tile_x = target_sprite->tile_x;
-                actor->target_tile_y = target_sprite->tile_y;
+                actor->creature.target_tile_x = target_sprite->tile_x;
+                actor->creature.target_tile_y = target_sprite->tile_y;
             } else {
                 u8 ability_kind;
 
-                ability_kind = *ability;
-                if (spell_definitions[ability_kind].kind == SPELL_AIM_TARGET) {
-                    target = actor->target;
+                ability_kind = ability->id;
+                if (spell_definitions[ability_kind].aim == SPELL_AIM_TARGET) {
+                    target = actor->creature.target;
                     if (target != NULL) {
                         target_sprite =
                             NODE_HEADER(target)->sprite;
-                        actor->target_tile_x = target_sprite->tile_x;
-                        actor->target_tile_y = target_sprite->tile_y;
+                        actor->creature.target_tile_x = target_sprite->tile_x;
+                        actor->creature.target_tile_y = target_sprite->tile_y;
                     }
                 } else {
-                    actor->target = scan_actor_along_heading(actor, sprite->tile_x,
+                    actor->creature.target = scan_actor_along_heading(actor, sprite->tile_x,
                                       sprite->tile_y,
-                                      actor->facing, SPELL_CAST_SCAN_TILES);
-                    actor->target_tile_x = abs(actor->target_tile_x);
-                    actor->target_tile_y = abs(actor->target_tile_y);
+                                      actor->creature.facing, SPELL_CAST_SCAN_TILES);
+                    actor->creature.target_tile_x = abs(actor->creature.target_tile_x);
+                    actor->creature.target_tile_y = abs(actor->creature.target_tile_y);
                 }
             }
             if (create_actor_spell_effect(actor, ability, use_player, &body->action_state_flags) == 0) {
@@ -126,10 +126,10 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
             g_dungeon_status.active_actor = 0;
             primary_actor_record->action_data.halves.high--;
             advance_status_timers(actor);
-            actor->pending_turn_updates--;
+            actor->creature.pending_turn_updates--;
             body->action_callback.handler = &update_noise_behavior;
-            actor->target_tile_x = actor->target_tile_y = 0;
-            actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
         }
     case ACTOR_HELD_SPELL_WAIT_CD:
@@ -174,7 +174,7 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != noise_direction_frames) {
-            SELECT_VIEW_FRAMES(sprite, noise_direction_frames, actor->facing);
+            SELECT_VIEW_FRAMES(sprite, noise_direction_frames, actor->creature.facing);
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         if (g_dungeon_status.active_actor != 0) {
@@ -183,9 +183,9 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->action_callback.handler = &update_noise_behavior;
         advance_status_timers(actor);
-        actor->target_tile_x = actor->target_tile_y = 0;
-        actor->pending_turn_updates--;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.pending_turn_updates--;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;
     }

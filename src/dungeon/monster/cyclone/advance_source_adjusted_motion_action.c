@@ -13,8 +13,9 @@
 
 struct SpriteFrameState;
 
-/* Advance the timed object state sequence and update its direction from flags. */
-void advance_source_adjusted_motion_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Run a Cyclone spell: send its bobbing effect ahead (not when off screen), then spend 4 MP and return to its action
+ * dispatch. */
+void update_cyclone_appetite_no_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 state;
     u16 delay;
     u16 object_flags;
@@ -33,9 +34,9 @@ void advance_source_adjusted_motion_action(ActorRecord *body, ObjectPosition *po
             !(object_flags & SPRITE_ANIM_DONE)) {
             break;
         }
-        create_source_adjusted_motion_object(body, position, sprite);
+        create_cyclone_travel_effect(body, position, sprite);
         actor_selector = 1;
-        if ((actor->flags14 & ACTOR_PARTY_MEMBER) || (actor_selector = 0, (actor->target->flags14 & ACTOR_PARTY_MEMBER) != 0)) {
+        if ((actor->creature.property_flags & ACTOR_PARTY_MEMBER) || (actor_selector = 0, (actor->creature.target->creature.property_flags & ACTOR_PARTY_MEMBER) != 0)) {
             show_entity_message(actor_selector, actor);
         }
         play_sound_if_enabled(0x80D);
@@ -63,11 +64,11 @@ void advance_source_adjusted_motion_action(ActorRecord *body, ObjectPosition *po
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         body->action_callback.handler = dispatch_cyclone_actions;
         g_dungeon_status.active_actor = 0;
-        actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }
 
     if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-        SELECT_VIEW_FRAMES(sprite, cyclone_move_direction_frames, actor->facing);
+        SELECT_VIEW_FRAMES(sprite, cyclone_move_direction_frames, actor->creature.facing);
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
     }
 

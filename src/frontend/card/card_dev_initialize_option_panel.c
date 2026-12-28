@@ -3,12 +3,12 @@
 #include "frontend/card/server_imports.h"
 
 /*
- * Devkit-server build of card_boot_init_command_panel for the option panel: store the initial
- * word, lay out the templates at +0x210 from the display blocks at +0x1E8 / +0x1F8, then lay out the panel.
+ * Devkit card screen background setup: stores the owner, sets up the templates from the display blocks, then builds
+ * its packets and entries.
  */
-void card_dev_initialize_option_panel(CardBackgroundBody *background, ObjectNodeHeader *owner)
+void card_dev_initialize_background(CardBackgroundBody *background, ObjectNodeHeader *owner)
 {
     card_background_set_word(background, owner);
-    func_80404708(&background->template_node, &background->primary, &background->secondary);
+    func_80404708(&background->template_node, &background->template_block, &background->template_vector);
     card_background_init_components(background);
 }

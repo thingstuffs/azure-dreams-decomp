@@ -9,9 +9,10 @@
 #include "dungeon/level.h"
 
 /* Emits scattered effects at evenly spaced angles, or a randomized burst when the source tile is flagged. */
-void emit_scattered_effects_unless_blocked(ObjectPosition *origin)
+void spawn_ground_burst_for_tile(ObjectPosition *origin)
 {
-    DungeonEffect effect;
+    ObjectPosition effect;
+    u16 flags;
     s32 tile_x;
     s32 tile_y;
     s32 angle;
@@ -22,8 +23,8 @@ void emit_scattered_effects_unless_blocked(ObjectPosition *origin)
 
     tile_x = origin->x.w.i / TILE_SIZE - 1;
     tile_y = origin->y.w.i / TILE_SIZE;
-    get_offset_map_cell_value_and_flags(tile_x, tile_y, 0, &effect.flags);
-    if (effect.flags & 0x400) {
+    get_offset_map_cell_value_and_flags(tile_x, tile_y, 0, &flags);
+    if (flags & 0x400) {
         spawn_randomized_radial_burst(origin);
         return;
     }
@@ -32,24 +33,24 @@ void emit_scattered_effects_unless_blocked(ObjectPosition *origin)
     angle_step = 0x1000 / effect_count;
     angle = rand();
     source_field_a = origin->z.w.i;
-    effect.field_16 = -4;
-    effect.z = source_field_a;
+    effect.velocity_z.w.i = -4;
+    effect.z.w.i = source_field_a;
     for (emitted = 0; emitted < effect_count; emitted++) {
         s16 effect_angle;
 
-        effect.x = origin->x.w.i +
+        effect.x.w.i = origin->x.w.i +
                    (rand() & 0x1F) - 0x10;
-        effect.y = origin->y.w.i +
+        effect.y.w.i = origin->y.w.i +
                    (rand() & 0x1F) - 0x10;
-        effect.velocity_x = rcos(angle) << 5;
-        effect.velocity_y = rsin(angle) << 5;
+        effect.velocity_x.v = rcos(angle) << 5;
+        effect.velocity_y.v = rsin(angle) << 5;
         effect_angle = angle;
         spawn_opposite_offset_effect(&effect, effect_angle);
         angle += angle_step;
     }
 }
 
-/* Spawns a randomized radial burst of particles at the given position. */
+/* Throws 8 to 15 small particles outward in a ring from the origin; they start upward and fade out. */
 void spawn_randomized_radial_burst(ObjectPosition *origin)
 {
     s32 particle_count;
@@ -73,7 +74,7 @@ void spawn_randomized_radial_burst(ObjectPosition *origin)
             if (particle != NULL) {
                 motion = particle->position;
                 sprite = particle->sprite;
-                particle->update_callback = advance_effect_fade_and_flag;
+                particle->update_callback = update_accelerating_fading_sprite;
                 register_node(particle, project_sprite_chain);
                 motion->x.w.i =
                     origin->x.w.i + (rcos(angle) >> 11);

@@ -28,7 +28,8 @@
 
 
 
-/* Rebuild the dungeon's slot tables from the 0x80010000 save page: relink each of the 0x14 entries with its 0x8C record, re-point the two dispatch slots, then spawn and register an actor for every flagged party member. */
+/* Restore the player's stats, money, items, familiar records and equipment from the carried save, then respawn the
+ * familiars that were out. */
 void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, u16 base_x, u16 base_y) {
     s16 place_x;
     s16 place_y;
@@ -45,10 +46,10 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
     log_open = GAME_STATE->log.head.flags & LOG_RESTORE;
     GAME_STATE->log.head.flags |= LOG_RESTORE;
     restore_marked_item_flags();
-    restore_actor_stats_from_snapshot(actor, &GAME_STATE->carry.player);
-    dungeon->luck_phase = GAME_STATE->carry.player_F8;
+    restore_actor_stats_from_snapshot(&actor->creature, &GAME_STATE->carry.player);
+    dungeon->luck_phase = GAME_STATE->carry.luck_phase;
     dungeon->dungeon_money = GAME_STATE->carry.dungeon_money;
-    for (i = 0; i < 20; i++) {
+    for (i = 0; i < CARRIED_ITEM_COUNT; i++) {
         GAME_STATE->items[i] = GAME_STATE->carry.items[i];
         if (GAME_STATE->carry.item_list[i] != 0xFF) {
             GAME_STATE->item_list[i] = &GAME_STATE->items[GAME_STATE->carry.item_list[i]];
@@ -70,20 +71,20 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
             dungeon->familiar_items[i] = NULL;
         }
     }
-    if (GAME_STATE->carry.player.f4C != 0xFF) {
-        item = &GAME_STATE->items[GAME_STATE->carry.player.f4C];
+    if (GAME_STATE->carry.player.weapon_index != 0xFF) {
+        item = &GAME_STATE->items[GAME_STATE->carry.player.weapon_index];
     } else {
         item = NULL;
     }
-    equip_item_and_update_status(actor, item);
-    if (GAME_STATE->carry.player.f4D != 0xFF) {
-        item = &GAME_STATE->items[GAME_STATE->carry.player.f4D];
+    equip_or_remove_weapon(actor, item);
+    if (GAME_STATE->carry.player.shield_index != 0xFF) {
+        item = &GAME_STATE->items[GAME_STATE->carry.player.shield_index];
     } else {
         item = NULL;
     }
-    change_equipped_item_and_notify(actor, item);
+    equip_or_remove_shield(actor, item);
     item = GAME_STATE->items;
-    for (item_number = 0; item_number < 20; item_number++, item++) {
+    for (item_number = 0; item_number < CARRIED_ITEM_COUNT; item_number++, item++) {
         if (item->kind == ITEM_KIND_FAMILIAR && (item->flags & ITEM_IN_USE)) {
             for (i = 0, slot = 0; i < 2; i++) {
                 if (dungeon->familiar_items[i] == item) {
@@ -100,23 +101,23 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
                         place_x = rand_x;
                         place_y = rand_y;
                     }
-                    familiar = load_monster_code_module(item->subtype, resource, 1)(1, place_x, place_y,
-                                                                      actor->ground_height);
+                    familiar = load_monster_code_module(item->subtype, resource, 1)(MONSTER_SPAWN_FAMILIAR, place_x, place_y,
+                                                                      actor->creature.ground_height);
                     dungeon->actor.tail.player.familiars[slot] = familiar;
                     if (familiar != NULL) {
-                        func_80042640(familiar, familiar->species);
-                        apply_actor_template_and_class(familiar, familiar->species, item);
+                        func_80042640(familiar, familiar->creature.species);
+                        apply_actor_template_and_class(familiar, familiar->creature.species, item);
                         dungeon->familiar_items[slot] = item;
                         item->flags |= ITEM_IN_USE;
-                        familiar_turn_counters_alias[slot] = 0;
-                        if (familiar->mp == 0) {
-                            familiar->flags1C |= ACTOR_MP_EMPTY;
+                        familiar_hp_regen_accumulators[slot] = 0;
+                        if (familiar->creature.mp == 0) {
+                            familiar->creature.state_flags |= ACTOR_MP_EMPTY;
                         }
                         familiar_record_slots[item->flags & FAMILIAR_RECORD_MASK] = familiar;
-                        update_owner_class_bits(familiar);
+                        set_monster_sprite_clut_by_class(familiar);
                         retain_spawn_resource(item->subtype, MONSTER_SLOT_FAMILIAR);
                         replay_actor_status_slots(familiar);
-                        create_orbiting_teleport_effect(familiar, actor_event_values[get_entity_class(familiar)],
+                        create_orbiting_teleport_effect(familiar, teleport_hue_by_class[get_entity_class(familiar)],
                                                         slot, 1);
                     }
                 }

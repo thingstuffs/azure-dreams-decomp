@@ -14,7 +14,7 @@ struct SpriteFrameState;
 typedef void (*TownMapUpdate)();
 
 typedef struct TownMapBody {
-    /* 0x00 */ WindowModel *context;
+    /* 0x00 */ WindowModel *model;
     /* 0x04 */ s32 image; /* cleared only: the window records hold an image here */
     /* 0x08 */ void (*window_callback)(DRAW_DESC *);
     /* copy_window_params fills both layers of the window draw descriptor. */

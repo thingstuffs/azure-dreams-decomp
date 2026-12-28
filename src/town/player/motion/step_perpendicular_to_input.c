@@ -8,32 +8,32 @@
 #include "town/player/motion.h"
 
 /*
- * Forms a perpendicular step of sine/cosine times 32 from the held input direction and applies it
- * only when the side-test sign is unchanged after movement.
+ * While a direction is held, trims the velocity across that direction by a small step, unless that would carry it to
+ * the other side.
  */
 void step_perpendicular_to_input(ObjectPosition *position_data)
 {
-    IntVector3 direction;
+    VECTOR direction;
     IntVector3 step;
-    IntVector3 position;
-    IntVector3 side_result;
+    VECTOR position;
+    VECTOR side_result;
     s16 direction_index;
     s32 initial_side;
     s32 fixed_coord;
-    IntVector3 *direction_ptr;
-    IntVector3 *position_ptr;
-    IntVector3 *call_result;
+    VECTOR *direction_ptr;
+    VECTOR *position_ptr;
+    VECTOR *call_result;
 
     direction_index = input_angle_with_offset(g_game_work.buttons, g_game_work.view.camera_rotation.parts.viewAngle);
     if (direction_index == -1) {
         return;
     }
 
-    direction.x = rsin(direction_index);
-    direction.y = rcos(direction_index);
-    direction.z = 0;
+    direction.vx = rsin(direction_index);
+    direction.vy = rcos(direction_index);
+    direction.vz = 0;
 
-    position.x = position_data->velocity_x.v / 4096;
+    position.vx = position_data->velocity_x.v / 4096;
 
     direction_ptr = &direction;
     fixed_coord = position_data->velocity_y.v;
@@ -42,21 +42,21 @@ void step_perpendicular_to_input(ObjectPosition *position_data)
     }
     position_ptr = &position;
     call_result = &side_result;
-    position.y = fixed_coord >> 12;
-    position.z = 0;
+    position.vy = fixed_coord >> 12;
+    position.vz = 0;
 
-    func_800652AC(direction_ptr, position_ptr, call_result);
-    initial_side = side_result.z;
+    OuterProduct0(direction_ptr, position_ptr, call_result);
+    initial_side = side_result.vz;
 
     if (initial_side >= 0) {
-        step.x = direction.y << 5;
-        step.y = (-direction.x) << 5;
+        step.x = direction.vy << 5;
+        step.y = (-direction.vx) << 5;
     } else {
-        step.x = (-direction.y) << 5;
-        step.y = direction.x << 5;
+        step.x = (-direction.vy) << 5;
+        step.y = direction.vx << 5;
     }
 
-    position.x = (position_data->velocity_x.v + step.x) / 4096;
+    position.vx = (position_data->velocity_x.v + step.x) / 4096;
 
     direction_ptr = &direction;
     fixed_coord = position_data->velocity_y.v + step.y;
@@ -65,15 +65,15 @@ void step_perpendicular_to_input(ObjectPosition *position_data)
     }
     position_ptr = &position;
     call_result = &side_result;
-    position.y = fixed_coord >> 12;
-    position.z = 0;
+    position.vy = fixed_coord >> 12;
+    position.vz = 0;
 
-    func_800652AC(direction_ptr, position_ptr, call_result);
+    OuterProduct0(direction_ptr, position_ptr, call_result);
     if (initial_side >= 0) {
-        if (side_result.z < 0) {
+        if (side_result.vz < 0) {
             return;
         }
-    } else if (side_result.z >= 0) {
+    } else if (side_result.vz >= 0) {
         return;
     }
 

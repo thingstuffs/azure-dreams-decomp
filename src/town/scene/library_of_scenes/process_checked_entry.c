@@ -5,7 +5,7 @@
 
 
 // Processes the selected entry if the object's handle passes its status check.
-s32 process_checked_entry(SceneObjectSet *set, s32 entryIndex)
+s32 apply_choice_flag_if_entry_flagged(SceneObjectSet *set, s32 entryIndex)
 {
     s32 processed;
 

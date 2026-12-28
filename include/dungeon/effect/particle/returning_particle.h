@@ -3,7 +3,8 @@
 
 #include "common.h"
 
-/* The constructor initializes the source position and acceleration used by the update and draw callbacks. */
+/* Body of a point that starts off its source and accelerates back to it: the constructor saves the source position and
+ * sets the acceleration; intensity dims the drawn color and runs down to removal. */
 typedef struct ReturningParticleBody {
     u8 pad_00[8];
     s32 color;

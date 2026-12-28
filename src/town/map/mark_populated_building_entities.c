@@ -5,7 +5,8 @@
 #include "town/map/variant_data.h"
 #include "town/menu/window.h"
 
-/* Processes populated entity entries and sets their state field to 1. */
+/* For each occupied building slot, passes its position and the building's tile entry to func_800B7B48 and sets the
+ * building's marked flag. */
 void mark_populated_building_entities(void)
 {
     s32 entry_index = 0;

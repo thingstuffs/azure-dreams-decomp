@@ -16,7 +16,7 @@
 
 
 /* Updates effect position and animated scales, flagging invalid or fully expanded effects. */
-void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, MovingPosition *out_position, SpriteFrameState *sprite)
+void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, ObjectPosition *out_position, SpriteFrameState *sprite)
 {
     ObjectNodeHeader *owner_base;
     ActorRecord *owner;
@@ -38,15 +38,15 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Moving
 
         owner_base = effect->owner_node;
         owner = NODE_BODY(owner_base);
-        if ((owner->flags1C & ACTOR_SHRINK_DONE) ||
+        if ((owner->creature.state_flags & ACTOR_SHRINK_DONE) ||
             (owner_base->flags & NODE_REMOVE) ||
-            (owner->action_callback.handler == transfer_linked_object_state) ||
-            (get_entity_effect_value(owner, STATUS_FROG) != 0)) {
+            (owner->action_callback.handler == update_manoeva_stand_in_and_restore) ||
+            (get_entity_effect_value(&owner->creature, STATUS_FROG) != 0)) {
             NODE_MARK_REMOVE(effect);
             return;
         }
 
-        if ((s8)owner->unk_87 != -1) {
+        if ((s8)owner->creature.unk_87 != -1) {
             ObjectPosition *sample_position = effect->owner_position;
 
             sampled_height = sample_terrain_surface_height(sample_position->x.w.i, sample_position->y.w.i,
@@ -65,9 +65,9 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Moving
         }
 
         if (height_scale >= 0xF81) {
-            out_position->x = source_position->x.w.i;
-            out_position->y = effect->owner_position->y.w.i;
-            out_position->z = sampled_height;
+            out_position->x.w.i = source_position->x.w.i;
+            out_position->y.w.i = effect->owner_position->y.w.i;
+            out_position->z.w.i = sampled_height;
 
             scale_cap = target_scale;
             if (scale_cap == 0x1000) {
@@ -113,7 +113,7 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Moving
                 (rsin(effect->wobble_phase << 8) >> 3) + 0x1000;
             effect->corner1_scale_x =
                 (rcos((effect->wobble_phase << 8) + 0x200) >> 3) + 0x1000;
-            effect->corner1_scale_y =
+            effect->corner1_scale_xy =
                 (rsin((effect->wobble_phase << 8) + 0x200) >> 3) + 0x1000;
             effect->corner2_scale_x =
                 (rcos((effect->wobble_phase << 8) + 0x400) >> 3) + 0x1000;
@@ -121,14 +121,14 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Moving
                 (rsin((effect->wobble_phase << 8) + 0x400) >> 3) + 0x1000;
             effect->corner3_scale_x =
                 (rcos((effect->wobble_phase << 8) + 0x600) >> 3) + 0x1000;
-            effect->corner3_scale_y =
+            effect->corner3_scale_xy =
                 (rsin((effect->wobble_phase << 8) + 0x600) >> 3) + 0x1000;
         } else if (effect_kind == 0) {
             effect->base_scale = 0;
         } else {
             effect->corner0_scale_x = effect->corner0_scale_y = effect->corner1_scale_x =
-                effect->corner1_scale_y = effect->corner2_scale_x = effect->corner2_scale_y =
-                effect->corner3_scale_x = effect->corner3_scale_y = ONE;
+                effect->corner1_scale_xy = effect->corner2_scale_x = effect->corner2_scale_y =
+                effect->corner3_scale_x = effect->corner3_scale_xy = ONE;
         }
     } else {
         sprite->scale_x += 0x100;

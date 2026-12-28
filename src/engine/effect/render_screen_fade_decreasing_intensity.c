@@ -18,7 +18,7 @@ s16 render_screen_fade_decreasing_intensity(TransitionSlot *fade)
     s32 color;
 
     render_state = &g_game_work;
-    if (fade->elapsed_frames >= fade->param) {
+    if (fade->elapsed_frames >= fade->duration) {
         return 1;
     }
     tpage_pkt = g_game_work.draw_buffer->packetCursor;
@@ -30,7 +30,7 @@ s16 render_screen_fade_decreasing_intensity(TransitionSlot *fade)
     if (fade->elapsed_frames == 0) {
         color = 0xFFFFFF;
     } else {
-        color = 0x100 - ((fade->elapsed_frames << 8) / fade->param);
+        color = 0x100 - ((fade->elapsed_frames << 8) / fade->duration);
         color = color + ((color << 8) + (color << 16));
     }
     *(u32 *)&poly->red = color; /* BYTES: Writing the channels separately changes the quad setup. */

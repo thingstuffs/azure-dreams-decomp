@@ -10,15 +10,16 @@
 #include "town/data.h"
 
 
-/* Look up the slot's record; when it is already claimed, substitute one of two fixed records. */
-s32 *lookup_slot_record_with_substitute(SceneObjectSet *set, s32 unused, s32 selection) {
+/* Return the weapon shop response; once the entry's flag is set, the gym response, which also sets F_gym_build, or
+ * another one if a building slot already holds 8. */
+s32 *select_weapon_shop_response_and_flag_gym(SceneObjectSet *set, s32 unused, s32 selection) {
     s32 *record;
     s32 *result;
 
-    record = apply_entry_position(&weapon_shop_gym_build_response_entries, weapon_shop_required_entry_flags, set, selection);
+    record = update_entry_flags_and_get_response(&weapon_shop_gym_build_response_entries, weapon_shop_required_entry_flags, set, selection);
     result = record;
     if (resolve_entry_flag(&weapon_shop_gym_build_response_entries, set, selection) != 0) {
-        if (town_pair_table_has_first(8) != 0) {
+        if (is_building_in_slot_first_byte(8) != 0) {
             result = &weapon_shop_gym_build_skipped_response;
         } else {
             set_script_flag_bit(F_gym_build);

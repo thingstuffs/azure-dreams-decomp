@@ -5,10 +5,10 @@
 
 /* Updates the target based on the source's state, then updates the source. */
 void copy_flag_state_to_target(s16 sourceId, s16 targetId) {
-    if (test_object_bitmap_bit(sourceId) != 0) {
-        set_object_bitmap_bit(targetId);
+    if (test_event_flag_bit(sourceId) != 0) {
+        set_event_flag_bit(targetId);
     } else {
-        clear_indexed_flag_unless_identifier(targetId);
+        clear_event_flag_unless_flag_one(targetId);
     }
-    set_object_bitmap_bit(sourceId);
+    set_event_flag_bit(sourceId);
 }

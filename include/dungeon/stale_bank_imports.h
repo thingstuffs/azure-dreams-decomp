@@ -15,10 +15,10 @@
 struct ActorRecord;
 struct SpritePartCommand;
 struct SpriteFrameState;
-struct SpritePartCommand *func_8003DA40(struct SpritePartCommand *, struct SpriteFrameState *, SVECTOR *, s16);   /* probably now resolve_record_orientation_or_fallback at 0x8003DE58 */
+struct SpritePartCommand *func_8003DA40(struct SpritePartCommand *, struct SpriteFrameState *, SVECTOR *, s16);   /* probably now get_sprite_attachment_offset at 0x8003DE58 */
 void func_80047454(void *);   /* now advance_sprite_animation_and_textures at 0x800478B8 */
-s16 func_80098F70(void *, void *);   /* now check_entity_relation at 0x8009A180 */
-void func_8009900C(s32, s32, s32);   /* now cycle_map_cell_flags at 0x8009A21C */
+s16 func_80098F70(void *, void *);   /* now move_actor_after_in_turn_order at 0x8009A180 */
+void func_8009900C(s32, s32, s32);   /* now set_tile_flags_or_count_occupant at 0x8009A21C */
 void func_800991C0(s32, s32, u16);   /* current update_map_cell_flags_with_item_limit (0x8009A3D0, +0x1210) */
 s16 func_80099330(s32, s32, s32, s16);   /* now check_diagonal_side_height at 0x8009A540 */
 s16 func_800996B0(s16, void *, void *, s32);   /* now check_directional_move_and_terrain at 0x8009A8C0 */

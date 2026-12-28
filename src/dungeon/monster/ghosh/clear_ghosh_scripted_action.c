@@ -3,7 +3,7 @@
 
 
 
-/* Clear the current object's two state fields. */
+/* Set the U-Boat in Ghosh's scene back to its first step, with its timer cleared. */
 void clear_ghosh_scripted_action(void) {
     ActorRecord *state;
     void *body;

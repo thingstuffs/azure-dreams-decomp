@@ -17,6 +17,6 @@ void init_input_angle_random_timer_action(TownPlayerRecord *player, ObjectPositi
     store_input_angle(player);
     accelerate_toward_input_angle(motion);
     dispatch_selected_entry_if_nonzero(short_countdown_direction_frames, player, sprite);
-    player->action_callback = reset_action_handler_on_flag;
+    player->action_callback = update_player_periodic_effect_and_check_anim_done;
     player->timer = scale_random_by_limit(2) + 0xC;
 }

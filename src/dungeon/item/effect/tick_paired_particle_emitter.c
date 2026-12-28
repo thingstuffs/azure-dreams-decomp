@@ -29,14 +29,14 @@ void tick_paired_particle_emitter(PairedParticleEmitterState *emitter) {
             effect_item->update_callback = animate_orbiting_effect_particle;
             effect_state = NODE_BODY(effect_item);
             register_node(effect_item, project_sprite_chain);
-            effect_state->max = (random_values[0] & 0xF) + 0x10;
+            effect_state->max_radius = (random_values[0] & 0xF) + 0x10;
             effect_state->angle = random_values[1];
             effect_pos = effect_item->position;
-            effect_state->source_x = effect_pos->x.w.i = emitter->data->x.w.i;
-            effect_state->source_y = effect_pos->y.w.i = emitter->data->y.w.i;
-            effect_pos->z.w.i = emitter->data->z.w.i - entity_height_offsets[emitter->meta->species]
+            effect_state->source_x = effect_pos->x.w.i = emitter->origin->x.w.i;
+            effect_state->source_y = effect_pos->y.w.i = emitter->origin->y.w.i;
+            effect_pos->z.w.i = emitter->origin->z.w.i - entity_height_offsets[emitter->source_actor->creature.species]
                 - (random_values[2] & 0xF);
-            effect_state->work = emitter->data;
+            effect_state->orbit_center = emitter->origin;
             effect_block = effect_item->sprite;
             effect_block->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect_block->source = orbiting_particle_sprite_source;
@@ -45,12 +45,12 @@ void tick_paired_particle_emitter(PairedParticleEmitterState *emitter) {
             } else {
                 effect_block->tpage_abr = BLEND_ADD_QUARTER;
             }
-            effect_state->count = 8;
-            effect_state->mode = effect_index;
+            effect_state->ticks_left = 8;
+            effect_state->flickering = effect_index;
         }
     }
-    emitter->count--;
-    if (emitter->count <= 0) {
+    emitter->ticks_left--;
+    if (emitter->ticks_left <= 0) {
         NODE_MARK_REMOVE(emitter);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     }

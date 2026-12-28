@@ -1,7 +1,7 @@
 #ifndef SHARED_ACTOR_ACTION_FLAGS_H
 #define SHARED_ACTOR_ACTION_FLAGS_H
 
-/* ActorRecord.action_flags (+0x46), distinct from action callback flags (+0x98).
+/* FamiliarRecord.action_flags (+0x46), distinct from action callback flags (+0x98).
  * Selection sets the pending bit; completed movement clears it. The low 14
  * bits select the action in the monster behavior dispatchers. */
 #define ACTOR_ACTION_PENDING 0x8000
@@ -9,7 +9,7 @@
 #define ACTOR_ACTION_CODE_MASK 0x3FFF
 #define ACTOR_ACTION_AUTOMATIC 0x4000 /* chosen by the actor's own turn logic, not ordered from the menu */
 
-/* ActorRecord.action_flags & ACTOR_ACTION_CODE_MASK: what the actor does in its turn. */
+/* FamiliarRecord.action_flags & ACTOR_ACTION_CODE_MASK: what the actor does in its turn. */
 enum TurnActionCode {
     TURN_ACTION_ABILITY_1 = 1,
     TURN_ACTION_ABILITY_2 = 2,

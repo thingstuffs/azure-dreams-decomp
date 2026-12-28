@@ -7,11 +7,12 @@
 #include "town/shop/item_menu_cursor_transition_g00601.h"
 
 
-/* Initializes the list display entries and activates the list. */
+/* Sets up the item list's cursor, count graphic and rows with their name glyphs, then applies the cursor transition
+ * at full progress. */
 void initialize_item_menu_list_entries(ItemMenuTransition *list) {
     s32 row_index;
 
-    list->parts[ITEM_ROW_CURSOR]->handler = menu_leaf_template_6;
+    list->parts[ITEM_ROW_CURSOR]->handler = menu_cursor_template;
     row_index = 0;
     list->parts[ITEM_ROW_COUNT_DISPLAY]->handler = get_menu_count_template(list->motion.entry_count);
     list->parts[ITEM_ROW_COUNT_DISPLAY]->position->y = (list->motion.entry_count * 8) + 2;
@@ -21,15 +22,15 @@ void initialize_item_menu_list_entries(ItemMenuTransition *list) {
         do {
             void *entry_handle;
 
-            list->parts[ITEM_ROW_TEXT + row_index]->position->y = 0xA + row_index * 0x10;
-            list->parts[ITEM_ROW_TEXT + row_index]->handler = &list->row_panel;
+            list->parts[ITEM_ROW_PANEL + row_index]->position->y = 0xA + row_index * 0x10;
+            list->parts[ITEM_ROW_PANEL + row_index]->handler = &list->row_panel;
             list->parts[ITEM_ROW_LEFT + row_index]->position->y = 0xA + row_index * 0x10;
             list->parts[ITEM_ROW_LEFT + row_index]->handler = row_data_a;
             list->parts[ITEM_ROW_MIDDLE + row_index]->position->y = 0xA + row_index * 0x10;
             list->parts[ITEM_ROW_MIDDLE + row_index]->handler = row_data_b;
             entry_handle = create_label_glyph_entries(get_item_menu_table_entry(list->entry_ids[row_index]), 1);
-            list->parts[ITEM_ROW_RIGHT + row_index]->handler = entry_handle;
-            list->parts[ITEM_ROW_RIGHT + row_index]->position->y = 0x82 + row_index * 0x10;
+            list->parts[ITEM_ROW_TEXT + row_index]->handler = entry_handle;
+            list->parts[ITEM_ROW_TEXT + row_index]->position->y = 0x82 + row_index * 0x10;
             row_index++;
         } while (row_index < list->motion.entry_count);
     }

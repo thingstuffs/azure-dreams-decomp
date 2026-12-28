@@ -1,6 +1,8 @@
 #ifndef FRONTEND_LIBCARD_H
 #define FRONTEND_LIBCARD_H
 
+struct SpriteFrameState;
+struct ObjectPosition;
 #include "frontend/libcard_callbacks_api.h"
 #include "frontend/libcard/slot_list.h"
 struct CardSaveImage;
@@ -21,17 +23,16 @@ struct CardBootSlotDetailsEntry;
 /* Resident message records: five string pointers followed by four layout bytes.
  * Retail consumers use a 24-byte stride; the full array bound is not established. */
 typedef struct CardMenuEntry {
-    u8 *words[5];
+    u8 *lines[5];
     u8 choice_count;
     u8 default_choice;
-    u8 max_chars;
+    u8 max_line_bytes;
     u8 line_count;
 } CardMenuEntry;
 
 extern CardMenuEntry card_menu_entry_values[];
 /* Three command labels are read; the complete array bound is unestablished. */
 extern u8 *card_command_panel_label_messages[];
-/* Metadata +0xC byte view; slots are selected with a 0x80-byte stride. */
 /* Byte index sequences stop at their node limit; complete bounds are unestablished. */
 extern u8 card_choice_chain_indices[];
 extern u8 card_panel_chain_indices[];
@@ -133,7 +134,7 @@ void card_boot_destroy_slot_selection_menu(ObjectNodeHeader *object);
 void card_boot_dispatch_selected_menu_action(CardSlotMenuState *menu);
 
 /* card_boot_enter_copying_progress.c */
-void card_boot_enter_copying_progress(CardSlotMenuState *object_data);
+void enter_card_write_progress(CardSlotMenuState *object_data);
 
 /* card_boot_enter_insufficient_space_advice.c */
 void card_boot_enter_insufficient_space_advice(CardSaveMenuBody *record_part);
@@ -190,9 +191,9 @@ struct ItemMenuPart *card_boot_link_choice_panel_nodes(CardChoiceDisplayNode **n
 struct ItemMenuPart *card_boot_link_command_panel_nodes(CardChoiceDisplayNode **entries);
 
 /* card_boot_mark_object_complete.c */
-void card_boot_mark_object_complete(struct ObjectNodeHeader *object);
+void card_boot_mark_node_for_removal(struct ObjectNodeHeader *object);
 
-/* card_boot_open_save_slot_selection.c */
+/* card_boot_stop_timer_and_init_server_g01041.c */
 CardChooser *card_boot_open_save_slot_selection(struct ObjectNodeHeader *request);
 
 /* card_boot_open_selected_request_menu.c */
@@ -305,7 +306,7 @@ void card_boot_show_saving_progress(ObjectNodeHeader *owner, s32 *result);
 /* card_boot_start_hardware_counter.c */
 void card_boot_start_hardware_counter(void);
 
-/* card_boot_stop_timer_and_init_server.c */
+/* card_boot_stop_timer_and_init_server_g01041.c */
 void card_boot_stop_timer_and_init_server(void);
 
 /* card_boot_sum_slot_lookup_values.c */
@@ -317,7 +318,6 @@ void card_boot_update_card_chooser_input(CardChooserBody *body);
 /* card_boot_update_copy_destination_selection.c */
 void card_boot_update_copy_destination_selection(CardSlotMenuState *menu);
 
-/* card_boot_wait_before_copying_slot.c */
 void card_boot_wait_before_copying_slot(void *record_data);
 
 /* card_boot_wait_before_formatting_card.c */
@@ -337,14 +337,13 @@ ObjectNodeHeader *card_boot_create_choice_panel(ObjectNodeHeader *owner, s32 sto
 void *card_boot_build_paired_dialog_packets(union CommandSlot *buffer, struct CardMessageDialogBody *unused);
 void card_boot_init_dialog_packets(struct CardMessageDialogBody *dialog);
 
-/* dialog_selection_highlight_g00379.c */
+/* card_boot_measure_dialog_choice_word_g01029.c */
 void card_boot_highlight_dialog_text_range(struct SpritePartTexture *entries, s32 start_index, s32 entry_count);
 void card_boot_update_message_choice_highlight(CardMessageDialogBody *dialog);
 
 /* card_boot_stop_timer_and_init_server_g01041.c */
 CardChooser *card_boot_open_request_at_screen_center(struct ObjectNodeHeader *request);
 
-/* dispatch_request_mode_two.c */
 CardChooser *card_boot_open_request_mode_two(struct ObjectNodeHeader *request);
 
 /* card_boot_clear_slot_words.c */
@@ -356,23 +355,11 @@ void card_boot_init_channel_record(CardChooserBody *chooser, ObjectNodeHeader *r
 /* init_card_boot_request_object.c */
 struct CardChooser *init_card_boot_request_object(ObjectNodeHeader *request, s32 mode);
 
-/* libcard_init.c */
-void libcard_init(s32 slot);
-
 /* libcard_query_status.c */
-s16 card_dev_render_panel_hierarchy(void);
-
-/* libcard_select_slot.c */
-s32 libcard_select_slot(s32 slot);
-
-/* libcard_start.c */
-void libcard_start(void);
-
-/* libcard_stop.c */
-void libcard_stop(void);
+s16 card_dev_render_panel_hierarchy(void *body, struct ObjectPosition *position, struct MenuDisplayNode *node);
 
 /* link_save_heading_draw_nodes.c */
-struct ItemMenuPart *link_save_heading_draw_nodes(void *input);
+struct ItemMenuPart *link_save_heading_draw_nodes(struct ItemMenuPart **input);
 
 /* message_dialog_lifecycle_g00381.c */
 void card_boot_measure_five_line_message(CardMenuEntry *entry);
@@ -397,7 +384,7 @@ void route_save_slot_validation(CardSaveMenuBody *menu);
 void position_paired_choice_items(struct CardChoiceOwner *choice);
 
 /* set_record_pair_to_one.c */
-void set_record_pair_to_one(CardSlotMenuState *menu);
+void card_boot_focus_slot_list(CardSlotMenuState *menu);
 
 /* slot_detail_refresh_g00388.c */
 void card_boot_format_empty_slot_guidance(struct CardBootSlotDetails *panel);
@@ -423,7 +410,7 @@ void card_boot_init_slot_details(struct CardBootSlotDetails *panel, ObjectNodeHe
 void initialize_save_heading_draw_state(CardHeadingDrawState *heading, s32 count);
 
 void prepare_save_heading_layout(CardHeadingDrawState *heading, ObjectNodeHeader *owner);
-void release_card_record_handles(ObjectNodeHeader *object);
+void card_boot_remove_save_menu(ObjectNodeHeader *object);
 
 void card_boot_set_copy_source_marker(ObjectNodeHeader *object_addr, s32 enable_table);
 

@@ -75,3 +75,7 @@ class BridgeRetireTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'retired_by'):
             retire_bridges(self.root, self.ledger, ['site-2'], ' ')
         self.assertEqual(self.ledger.read_text(), before)
+
+
+if __name__ == '__main__':
+    unittest.main()

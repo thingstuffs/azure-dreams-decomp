@@ -8,8 +8,9 @@
 
 #include "sdk/rand.h"
 
-/* Advance a random number of flight sprite frames and signal that the parent spell is busy. */
-void advance_random_rotation_flight_sprite(LinkedCounterSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite)
+/* Mark its spell busy, run one to four animation updates of the flight sprite and remove it when the animation is
+ * done. */
+void advance_sprite_random_number_of_frames(LinkedCounterSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     s32 random_value;
     s16 update_count;

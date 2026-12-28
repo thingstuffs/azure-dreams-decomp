@@ -25,8 +25,9 @@ s32 find_shared_range_group(s32 value) {
     return find_containing_range_group(value, town_map_cell_range_groups);
 }
 
-/* Checks a masked value against the table selected by the current state. */
-s32 check_masked_value_in_current_range(u16 value) {
+/* Returns the height range group of a map cell's model: from the default table outside SCENE_PLACE; there 6 for the
+ * models listed for map 13, 7 for those of map 42, else 0. */
+s32 get_cell_height_limit_group(u16 value) {
     value &= TOWN_CELL_MODEL_MASK;
     if (map_runtime_state.scene_selector != SCENE_PLACE) {
         return find_containing_range_group(value, default_terrain_height_range_groups);

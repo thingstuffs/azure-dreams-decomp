@@ -7,12 +7,13 @@
 #include "town/person/object.h"
 
 
-/* Decrement the record's countdown and run its expiry handlers when it reaches zero. */
-void run_record_countdown_expiry(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
+/* Count down, then switch to the followed-owner animations, create the sprite that follows the person and apply the
+ * normal setup. */
+void add_following_sprite_on_timeout(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
     object->timer--;
     if (object->timer <= 0) {
-        set_linked_data_pointers_variant_1(object, position, sprite);
+        use_followed_sprite_animations(object, position, sprite);
         create_owner_following_sprite(object);
-        apply_object_setup_and_update(object, position, sprite);
+        reset_person_animation_and_script_handler(object, position, sprite);
     }
 }

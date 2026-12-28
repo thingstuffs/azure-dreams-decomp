@@ -1,13 +1,9 @@
 #ifndef SHARED_RUNTIME_DISPATCH_H
 #define SHARED_RUNTIME_DISPATCH_H
 
-/* runtime_dispatch_state: shared state used by SLUS, MAIN, TOWN and DUNGEON. The SlotTransitionState tag and
- * field spellings are kept so that its users need no edits. field_0 is a flag word and field_4 holds the
- * dispatch value (including callback addresses). +0x08 is a halfword with one low-byte read, which keeps an
- * explicit byte cast. +0x0A selects the resource/CD processing mode. +0x10..+0x16 are reached from this same
- * base, and splitting them off does not match. The size 0x1C keeps it above 8 bytes on purpose; the real end
- * of the object is not known. The older standalone D_80082E6A, 6F and 76 declarations remain. */
-/* RuntimeDispatchState.flags16: how the town is entered. dispatch_town_transition loads the map and the player's things by it
+/* runtime_dispatch_state: the scene and resource dispatch state shared by all programs. The size 0x1C keeps it above 8
+ * bytes on purpose; the real end of the object is not known. */
+/* RuntimeDispatchState.entry_flags: how the town is entered. dispatch_town_transition loads the map and the player's things by it
  * and then clears these bits and bit 0x4, which it tests too and which nothing sets. Without any of them a new game starts. */
 enum TownEntryFlags {
     TOWN_ENTRY_SAVE_LOADED = 0x2,  /* a saved game was loaded */
@@ -19,12 +15,12 @@ enum TownEntryFlags {
 #define SCENE_IS_LOADING 0x1 /* from the end of the fade out to the next fade in: the wait for the disc is animated */
 #define SCENE_LOADING_STILL 0x2 /* no animation; the soft reset clears it, nothing that sets it was found */
 
-/* RuntimeDispatchState.flags0F */
+/* RuntimeDispatchState.control_flags */
 #define SCENE_LOOP_ENDS 0x01 /* main leaves the loop of the scene; nothing that sets it was found */
 #define SCENE_RESET_LOCKED 0x80 /* START and SELECT do not restart the game: a memory card screen is open */
 
 /* Resident scene/resource dispatch state shared by the engine and overlays.
- * select_next_scene_mode resets transient state and load_scene_resource_group selects its resource category. */
+ * select_and_load_startup_scene resets transient state and load_scene_resource_group selects its resource category. */
 /* The resource table at 0x8006ce44 selects one of three resident void callbacks. */
 typedef void (*SceneUpdateCallback)(void);
 
@@ -37,11 +33,11 @@ typedef struct SlotTransitionState {
     /* 0x0C */ unsigned char field_C;
     /* 0x0D */ unsigned char field_D;
     /* 0x0E */ unsigned char transition_requested; /* nonzero permits the next fade transition; zero keeps the confirmation update running */
-    /* 0x0F */ unsigned char flags0F; /* SCENE_LOOP_ENDS, SCENE_RESET_LOCKED */
+    /* 0x0F */ unsigned char control_flags; /* SCENE_LOOP_ENDS, SCENE_RESET_LOCKED */
     /* 0x10 */ short spawn_x;
     /* 0x12 */ short spawn_y;
     /* 0x14 */ short spawn_z; /* given beside spawn_x and spawn_y, 0 or -0x100; no routine that reads it was found */
-    /* 0x16 */ unsigned short flags16;  /* enum TownEntryFlags; bit 0 is passed on inverted by the town's map changes, and set for a dungeon floor
+    /* 0x16 */ unsigned short entry_flags;  /* enum TownEntryFlags; bit 0 is passed on inverted by the town's map changes, and set for a dungeon floor
                                           * whose player starts at spawn_x and spawn_y */
     /* 0x18 */ unsigned char previous_entry;
     /* 0x19 */ unsigned char pad_19[3];
@@ -117,7 +113,7 @@ typedef struct DispatchResourceRecord {
 
 extern DispatchResourceRecord dispatch_resource_records[35];
 /* Byte at +0x0B, addressed independently by scene and overlay dispatchers. */
-extern unsigned char scene_mode_code;
+extern unsigned char current_scene;
 
 
 

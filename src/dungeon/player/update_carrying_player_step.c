@@ -50,18 +50,18 @@ void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion
             }
         }
         motion->velocity_z.v = vertical_speed;
-        if (actor->actor.flags1C & ACTOR_CARRYING) {
+        if (actor->actor.creature.state_flags & ACTOR_CARRYING) {
             anim_table = player_throw_frame_set;
         } else {
             anim_table = player_height_step_frames;
         }
         sprite->frameTable = anim_table;
-        process_unflagged_linked_entries_alt(actor->actor.next_actor_header);
-        process_unflagged_linked_entries(actor->actor.next_actor_header);
+        advance_party_turn_fractions(actor->actor.creature.next_actor_header);
+        advance_non_party_turn_fractions(actor->actor.creature.next_actor_header);
         g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
         entity->actor.action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
         frames = sprite->frameTable;
-        set_sprite_animation_frame(sprite, frames[VIEW_DIRECTION(actor->actor.facing)], 0, 1);
+        set_sprite_animation_frame(sprite, frames[VIEW_DIRECTION(actor->actor.creature.facing)], 0, 1);
         entity->actor.action_phase++;
         return;
     case PLAYER_HOP_MOVE:
@@ -81,7 +81,7 @@ void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if (actor->actor.flags1C & ACTOR_CARRYING) {
+        if (actor->actor.creature.state_flags & ACTOR_CARRYING) {
             if (collect_ground_item(entity, motion, sprite, &actor->actor) <= 0) {
                 return;
             }
@@ -99,7 +99,7 @@ void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion
         }
         sprite->frameTable = player_landing_frame_set;
         landing_frames = sprite->frameTable;
-        set_sprite_animation_frame(sprite, landing_frames[VIEW_DIRECTION(actor->actor.facing)], 0, 1);
+        set_sprite_animation_frame(sprite, landing_frames[VIEW_DIRECTION(actor->actor.creature.facing)], 0, 1);
         g_dungeon_status.movement_frames_left = 1;
 block_19:
         entity->actor.action_phase++;

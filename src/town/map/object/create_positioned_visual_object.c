@@ -7,23 +7,24 @@
 #include "town/map/object.h"
 #include "slus.h"
 
-/* Creates an object at the supplied position and initializes its visual properties. */
+/* Creates a lit mesh object at the position with the given angle, mesh index and update callback; returns its node,
+ * or null. */
 struct ObjectNodeHeader *create_positioned_visual_object(const s32 *source_pos, void (*update)(), s32 angle, s32 mesh_index) {
     ObjectNodeHeader *object;
-    SpriteFrameState *visual;
+    LitMeshSprite *mesh;
     ObjectPosition *position;
 
     object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object != NULL) {
         register_node(object, draw_linked_lit_meshes);
-        visual = object->sprite;
+        mesh = (LitMeshSprite *)object->sprite;
         object->update_callback = update;
-        visual->angle_z = angle;
-        visual->scale_x = ONE;
-        visual->scale_y = ONE;
-        visual->offset_x = 0x1000;
-        visual->color.word = COLOR_NEUTRAL;
-        visual->source = mesh_index;
+        mesh->rotation[2] = angle;
+        mesh->scale[0] = ONE;
+        mesh->scale[1] = ONE;
+        mesh->scale[2] = 0x1000;
+        mesh->color.word = COLOR_NEUTRAL;
+        mesh->mesh_index = mesh_index;
         position = object->position;
         position->x.v = source_pos[0];
         position->y.v = source_pos[1];

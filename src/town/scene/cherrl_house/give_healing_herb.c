@@ -3,7 +3,7 @@
 #include "town/scene/event.h"
 #include "town/shop/object.h"
 
-/* Submit command 8 with its flag set and remaining arguments cleared. */
+/* Add a Healing Herb to the town item list. */
 void give_healing_herb(void) {
     s8 command_args[4];
 

@@ -11,7 +11,7 @@
 
 /* The actor action of slot 8 in actor_facing_callbacks: stretch the sprite for four ticks, shrink and fade it, then take the actor
  * out of the level. */
-void advance_pulsing_effect_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void shrink_and_remove_salaman_actor(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 counter;
     u8 shade;
 

@@ -10,7 +10,7 @@
 
 
 /* Advances a timed sequence, following relative jumps and handling its end. */
-ActionLogEntry *advance_monster_timed_sequence(void)
+ActionLogEntry *read_next_action_log_entry(void)
 {
     ActionLog *state;
     ActionLogEntry *entry;
@@ -38,7 +38,7 @@ ActionLogEntry *advance_monster_timed_sequence(void)
     if (opcode == LOG_ACTION_JUMP_BACK) {
         state->head.repeat = 0;
         state->head.cursor += (s8)entry->payload;
-        return advance_monster_timed_sequence();
+        return read_next_action_log_entry();
     }
 
     if ((s8)entry->payload < 0 ||

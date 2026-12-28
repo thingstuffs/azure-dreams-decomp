@@ -6,8 +6,8 @@
 
 /* Clears anorexia effect slots when the status is present and returns one on success. */
 s32 clear_anorexia_if_present(ActorRecord *actor) {
-    if (get_entity_effect_value(actor, STATUS_ANOREXIA) != 0) {
-        clear_slots_of_type(actor, STATUS_ANOREXIA);
+    if (get_entity_effect_value(&actor->creature, STATUS_ANOREXIA) != 0) {
+        end_actor_status_effects(actor, STATUS_ANOREXIA);
         return 1;
     }
     return 0;

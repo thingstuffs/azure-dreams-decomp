@@ -4,7 +4,7 @@
 #include "town/map/state.h"
 
 /* Marks every active node that runs the given update routine for removal, and the list status with it. */
-void flag_nodes_by_id(void (*update_callback)())
+void remove_nodes_by_update_callback(void (*update_callback)())
 {
     ObjectNodeHeader *node = active_node_list_head;
 

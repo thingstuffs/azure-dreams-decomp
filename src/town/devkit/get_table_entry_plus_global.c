@@ -3,9 +3,9 @@
 #include "town/scene.h"
 #include "town/devkit.h"
 
-/* The same steps as read_selected_table_value, for the builds that add a base to the value. The step flag belongs to the editor:
- * the call sets 0x278 in this one and 0x107 in the other. */
-s32 get_table_entry_plus_global(void) {
+/* Settles flag pair 1, may set a step flag for the selected row, reports the scene number and returns the row's value
+ * plus the table base. */
+s32 propagate_flag_pair_and_get_based_entry_offset(void) {
     s32 selectedIndex;
     s32 entryValue;
 
@@ -13,6 +13,6 @@ s32 get_table_entry_plus_global(void) {
     selectedIndex = scene_table_query_selected_index;
     entryValue = scene_table_query_entry_offsets[selectedIndex * 4];
     set_flag_278_if_entry_bit_0(selectedIndex, 1);
-    print_scene_sequence_number_sno(1);
+    print_selection_trace(1);
     return entryValue + scene_table_query_entry_base[0];
 }

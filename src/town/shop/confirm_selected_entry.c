@@ -12,15 +12,16 @@
 
 
 
-/* Handles the selected entry according to its type, flags, and availability. */
+/* Shop confirm: toggles an item if the limits allow, refuses a locked or over limit one, and on the pay button closes
+ * the shop. */
 void confirm_selected_entry(GridMenuObject *grid) {
 
     if (grid->entry_base[grid->selected_index].kind != ITEM_KIND_SHOP_BUTTON) {
         if (!(grid->entry_base[grid->selected_index].flags & SHOP_ENTRY_UNAVAILABLE)) {
-            if (check_entry_limit_or_combined_value(grid) != 0) {
+            if (has_room_for_shop_item(grid) != 0) {
                 SD_Call(AUDIO_MENU_CONFIRM);
                 toggle_selected_entry_flag(grid);
-                apply_shop_object_slot_colors(grid->subrecord);
+                apply_shop_object_slot_colors(grid->window_node);
                 return;
             }
             SD_Call(AUDIO_REFUSED);

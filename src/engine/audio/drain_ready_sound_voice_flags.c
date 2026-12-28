@@ -11,8 +11,13 @@
 
 /* audio_voice_masks: s32 flag-value array, one entry per audio_voice_records slot. */
 
-/* Advance active entry counters, drain ready flags, and apply the combined flags unless suppressed. */
-void drain_ready_sound_voice_flags(void)
+/* Store the global halfword value. */
+void set_sound_flag_update_suppression(short value) {
+    audio_voice_drain_suppressed[0] = value;
+}
+
+/* Unless suppressed, key off and free sound voices that are keyed on but repeatedly found with a silent envelope. */
+void key_off_finished_sound_voices(void)
 {
     s32 entry_index;
     s32 flags;
@@ -44,4 +49,10 @@ void drain_ready_sound_voice_flags(void)
     if (flags != 0) {
         SpuSetKey(SPU_OFF, flags);
     }
+}
+
+/* Invokes key_off_finished_sound_voices with no arguments. */
+void flush_pending_sound_voice_flags(void)
+{
+    key_off_finished_sound_voices();
 }

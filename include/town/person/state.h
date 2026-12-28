@@ -12,13 +12,13 @@ struct TownObjectRecord;
 struct ReactionState;
 struct SpriteFrameState;
 
-/* initialize_two_value_adjustment_action.c */
+/* drift_act_yoda_until_expiry.c */
 void drift_act_jorda_until_expiry(TownObjectRecord *object, ObjectPosition *position);
 
 /* step_heading_turn_sequence.c */
 void step_heading_turn_sequence(TownObjectRecord *sequence);
 
-/* drift_act_nico_until_expiry.c */
+/* drift_act_niko_until_expiry.c */
 void drift_act_nico_until_expiry(TownObjectRecord *object, ObjectPosition *position);
 
 /* run_handler_and_enter_state_four.c */
@@ -27,13 +27,10 @@ void run_handler_and_enter_state_four(TownObjectRecord *object, ObjectPosition *
 /* set_flag_object_heading_zero.c */
 void set_flag_object_heading_zero(TownObjectRecord *object);
 
-/* clear_record_indexed_flag.c */
 #include "town/person/state_updates.h"
 
 /* dispatch_status_triggered_handler.c */
-void dispatch_status_triggered_handler(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
-
-/* dispatch_status_triggered_update.c */
+void restore_handler_when_animation_done(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* forward_flag_state_update.c */
 void forward_flag_state_update(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
@@ -42,19 +39,19 @@ void forward_flag_state_update(TownObjectRecord *object, ObjectPosition *positio
 void increment_flag_object_counter(TownObjectRecord *object);
 
 /* initialize_actor_clear_shared_flag.c */
-void initialize_actor_clear_shared_flag(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void start_timed_actor_animation(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* initialize_actor_clear_table_flag.c */
-void initialize_actor_clear_table_flag(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void start_two_part_person_animation(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* initialize_actor_reaction_and_fixed_state.c */
-void initialize_actor_reaction_and_fixed_state(TownObjectRecord *actor, struct ObjectPosition *motion, SpriteFrameState *sprite);
+void start_actor_reaction_jump(TownObjectRecord *actor, struct ObjectPosition *motion, SpriteFrameState *sprite);
 
 /* initialize_actor_state_table.c */
-void initialize_actor_state_table(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
+void start_one_shot_person_animation(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* initialize_entity_action_state.c */
-void initialize_entity_action_state(TownObjectRecord *entity, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void start_attached_variant_countdown(TownObjectRecord *entity, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* initialize_indexed_callback_state.c */
 void initialize_indexed_callback_state(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
@@ -62,10 +59,8 @@ void initialize_indexed_callback_state(TownObjectRecord *object, ObjectPosition 
 /* initialize_mother_event_object_state.c */
 void initialize_mother_event_object_state(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
-/* initialize_object_assigns_state_data.c */
-
 /* initialize_person_state.c */
-void initialize_person_state(TownObjectRecord *object, ObjectPosition *position);
+void init_kewne_follower(TownObjectRecord *object, ObjectPosition *position);
 
 /* initialize_reaction_object_and_clear_flag.c */
 void initialize_reaction_object_and_clear_flag(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
@@ -74,21 +69,19 @@ void initialize_reaction_object_and_clear_flag(TownObjectRecord *object, ObjectP
 void install_object_handler_and_clear_slot_flag(TownObjectRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 /* install_update_after_flag_clear.c */
-void install_update_after_flag_clear(struct TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
+void start_person_move_and_schedule_table_switch(struct TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* invoke_flag_state_callback.c */
 void invoke_flag_state_callback(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* invoke_state_indexed_callback.c */
-
 /* process_object_flag_bits.c */
-void reset_object_entries_on_flag_bits(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
+void play_follow_up_animation_when_done(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* reset_indexed_flag_install_handlers.c */
-void reset_indexed_flag_install_handlers(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void install_flipped_actor_tables_on_anim_done(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* reset_menu_state.c */
-void reset_menu_state(TownObjectRecord *menu, ObjectPosition *position, SpriteFrameState *sprite);
+void restore_cherrl_tables_after_animation(TownObjectRecord *menu, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* reset_mother_event_global_state.c */
 void reset_mother_event_global_state(TownObjectRecord *object);
@@ -103,7 +96,7 @@ void init_mee_person(TownObjectRecord *object, ObjectPosition *unused_position, 
 void reset_reaction_global_flag_and_angle(TownObjectRecord *object);
 
 /* run_object_handlers_supplied_state.c */
-void run_object_handlers_supplied_state(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
+void create_timed_effect_and_move_to_target(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* init_kewne_person.c */
 void init_kewne_person(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
@@ -112,19 +105,19 @@ void init_kewne_person(TownObjectRecord *actor, ObjectPosition *unused_position,
 void set_flag_object_heading_three_quarter_turn(TownObjectRecord *object);
 
 /* set_person_status_and_code.c */
-void set_person_status_and_code(TownObjectRecord *object, struct SceneCollider *collider);
+void start_person_color_flash(TownObjectRecord *object, struct SceneCollider *collider);
 
 /* switch_actor_state.c */
-void switch_actor_state(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void start_short_animation_on_timeout(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* tick_counter_and_enter_state_three.c */
 void tick_counter_and_enter_state_three(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite, s32 check_arg);
 
 /* update_object_state_and_lookup.c */
-void update_object_state_and_lookup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
+void turn_person_toward_face_or_player(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* update_person_global_state.c */
-void update_person_global_state(TownObjectRecord *object, TownObjectRecord *same_object, ObjectPosition *position);
+void restore_person_heading_and_position(TownObjectRecord *object, TownObjectRecord *same_object, ObjectPosition *position);
 
 void step_heading_turn_sequence_reversed(TownObjectRecord *sequence);
 
@@ -145,7 +138,7 @@ void invoke_state_indexed_callback(TownObjectRecord *, ObjectPosition *, SpriteF
 extern TownIndexedHandler person_flag_state_callbacks[];
 extern TownIndexedHandler person_state_callbacks[];
 
-/* initialize_actor_reaction_and_fixed_state at 0x800CDFF8. */
+/* Linked copy of start_actor_reaction_jump. */
 void func_800CDFF8(TownObjectRecord *actor, struct ObjectPosition *state, SpriteFrameState *output);
 
 #endif
