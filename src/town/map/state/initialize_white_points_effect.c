@@ -16,7 +16,7 @@ void initialize_white_points_effect(TownObjectRecord *object, ObjectPosition *po
     objectHeader->update_callback = &update_four_phase_animation;
     register_node(objectHeader, &draw_randomized_white_points);
     object->work_97 = 0x48;
-    object->phase = 0;
+    object->phase = WHITE_POINTS_EXPAND_RISE;
     object->timer = 0;
     object->work_66 = 0;
     position->z.v = WORLD_UNITS(-96);

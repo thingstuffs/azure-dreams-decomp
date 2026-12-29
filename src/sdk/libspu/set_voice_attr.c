@@ -31,129 +31,129 @@ void SpuSetVoiceAttr(SpuVoiceAttr *attr)
     s32 voice;
     u32 mask;
     s32 base;
-    s32 all;
+    s32 all_attrs;
     s32 volume;
-    s32 mode;
+    s32 sweep_bits;
     s32 rate_mode;
-    u16 field;
-    u16 value;
+    u16 adsr_field;
+    u16 adsr_word;
     volatile s32 step;
-    volatile s32 wait;
+    volatile s32 delay_accumulator;
 
     mask = attr->mask;
-    all = mask == 0;
-    for (voice = 0; voice < 24; voice++) {
+    all_attrs = mask == 0;
+    for (voice = 0; voice < SPU_VOICE_COUNT; voice++) {
         if (attr->voice & (1 << voice)) {
             base = voice * 8;
-            if (all || (mask & SPU_VOICE_PITCH)) {
+            if (all_attrs || (mask & SPU_VOICE_PITCH)) {
                 _spu_RXX[base + PITCH] = attr->pitch;
             }
-            if (all || (mask & SPU_VOICE_SAMPLE_NOTE)) {
+            if (all_attrs || (mask & SPU_VOICE_SAMPLE_NOTE)) {
                 _spu_voice_centerNote[voice] = attr->sample_note;
             }
-            if (all || (mask & SPU_VOICE_NOTE)) {
+            if (all_attrs || (mask & SPU_VOICE_NOTE)) {
                 _spu_RXX[base + PITCH] =
                     _spu_note2pitch(_spu_voice_centerNote[voice] >> 8, _spu_voice_centerNote[voice] & 0xFF,
                                     attr->note >> 8, attr->note & 0xFF);
             }
-            if (all || (mask & SPU_VOICE_VOLL)) {
-                mode = 0;
+            if (all_attrs || (mask & SPU_VOICE_VOLL)) {
+                sweep_bits = 0;
                 volume = attr->volume.left & 0x7FFF;
-                if (all || (mask & SPU_VOICE_VOLMODEL)) {
+                if (all_attrs || (mask & SPU_VOICE_VOLMODEL)) {
                     switch (attr->volmode.left) {
                     case SPU_VOICE_LINEARIncN:
-                        mode = 0x8000;
+                        sweep_bits = 0x8000;
                         break;
                     case SPU_VOICE_LINEARIncR:
-                        mode = 0x9000;
+                        sweep_bits = 0x9000;
                         break;
                     case SPU_VOICE_LINEARDecN:
-                        mode = 0xA000;
+                        sweep_bits = 0xA000;
                         break;
                     case SPU_VOICE_LINEARDecR:
-                        mode = 0xB000;
+                        sweep_bits = 0xB000;
                         break;
                     case SPU_VOICE_EXPIncN:
-                        mode = 0xC000;
+                        sweep_bits = 0xC000;
                         break;
                     case SPU_VOICE_EXPIncR:
-                        mode = 0xD000;
+                        sweep_bits = 0xD000;
                         break;
                     case SPU_VOICE_EXPDec:
-                        mode = 0xE000;
+                        sweep_bits = 0xE000;
                         break;
                     }
                 }
-                CLAMP_SWEEP_VOLUME(volume, mode, attr->volume.left);
-                _spu_RXX[base + VOLUME_LEFT] = volume | mode;
+                CLAMP_SWEEP_VOLUME(volume, sweep_bits, attr->volume.left);
+                _spu_RXX[base + VOLUME_LEFT] = volume | sweep_bits;
             }
-            if (all || (mask & SPU_VOICE_VOLR)) {
-                mode = 0;
+            if (all_attrs || (mask & SPU_VOICE_VOLR)) {
+                sweep_bits = 0;
                 volume = attr->volume.right & 0x7FFF;
-                if (all || (mask & SPU_VOICE_VOLMODER)) {
+                if (all_attrs || (mask & SPU_VOICE_VOLMODER)) {
                     switch (attr->volmode.right) {
                     case SPU_VOICE_LINEARIncN:
-                        mode = 0x8000;
+                        sweep_bits = 0x8000;
                         break;
                     case SPU_VOICE_LINEARIncR:
-                        mode = 0x9000;
+                        sweep_bits = 0x9000;
                         break;
                     case SPU_VOICE_LINEARDecN:
-                        mode = 0xA000;
+                        sweep_bits = 0xA000;
                         break;
                     case SPU_VOICE_LINEARDecR:
-                        mode = 0xB000;
+                        sweep_bits = 0xB000;
                         break;
                     case SPU_VOICE_EXPIncN:
-                        mode = 0xC000;
+                        sweep_bits = 0xC000;
                         break;
                     case SPU_VOICE_EXPIncR:
-                        mode = 0xD000;
+                        sweep_bits = 0xD000;
                         break;
                     case SPU_VOICE_EXPDec:
-                        mode = 0xE000;
+                        sweep_bits = 0xE000;
                         break;
                     }
                 }
-                CLAMP_SWEEP_VOLUME(volume, mode, attr->volume.right);
-                _spu_RXX[base + VOLUME_RIGHT] = volume | mode;
+                CLAMP_SWEEP_VOLUME(volume, sweep_bits, attr->volume.right);
+                _spu_RXX[base + VOLUME_RIGHT] = volume | sweep_bits;
             }
-            if (all || (mask & SPU_VOICE_WDSA)) {
+            if (all_attrs || (mask & SPU_VOICE_WDSA)) {
                 _spu_FsetRXXa(base + START_ADDRESS, attr->addr);
             }
-            if (all || (mask & SPU_VOICE_LSAX)) {
+            if (all_attrs || (mask & SPU_VOICE_LSAX)) {
                 _spu_FsetRXXa(base + LOOP_ADDRESS, attr->loop_addr);
             }
-            if (all || (mask & SPU_VOICE_ADSR_ADSR1)) {
+            if (all_attrs || (mask & SPU_VOICE_ADSR_ADSR1)) {
                 _spu_RXX[base + ADSR1] = attr->adsr1;
             }
-            if (all || (mask & SPU_VOICE_ADSR_ADSR2)) {
+            if (all_attrs || (mask & SPU_VOICE_ADSR_ADSR2)) {
                 _spu_RXX[base + ADSR2] = attr->adsr2;
             }
-            if (all || (mask & SPU_VOICE_ADSR_AR)) {
-                LOAD_ADSR_FIELD(field, attr->ar, 7);
+            if (all_attrs || (mask & SPU_VOICE_ADSR_AR)) {
+                LOAD_ADSR_FIELD(adsr_field, attr->ar, 7);
                 rate_mode = 0;
-                if (all || (mask & SPU_VOICE_ADSR_AMODE)) {
+                if (all_attrs || (mask & SPU_VOICE_ADSR_AMODE)) {
                     if (attr->a_mode == SPU_VOICE_EXPIncN) {
                         rate_mode = 0x80;
                     }
                 }
-                value = _spu_RXX[base + ADSR1];
-                value &= 0xFF;
-                value |= ((field | rate_mode) << 8);
-                _spu_RXX[base + ADSR1] = value;
+                adsr_word = _spu_RXX[base + ADSR1];
+                adsr_word &= 0xFF;
+                adsr_word |= ((adsr_field | rate_mode) << 8);
+                _spu_RXX[base + ADSR1] = adsr_word;
             }
-            if (all || (mask & SPU_VOICE_ADSR_DR)) {
-                LOAD_ADSR_FIELD(field, attr->dr, 4);
-                value = _spu_RXX[base + ADSR1];
-                value &= 0xFF0F;
-                value |= (field << 4);
-                _spu_RXX[base + ADSR1] = value;
+            if (all_attrs || (mask & SPU_VOICE_ADSR_DR)) {
+                LOAD_ADSR_FIELD(adsr_field, attr->dr, 4);
+                adsr_word = _spu_RXX[base + ADSR1];
+                adsr_word &= 0xFF0F;
+                adsr_word |= (adsr_field << 4);
+                _spu_RXX[base + ADSR1] = adsr_word;
             }
-            if (all || (mask & SPU_VOICE_ADSR_SR)) {
-                LOAD_ADSR_FIELD(field, attr->sr, 7);
+            if (all_attrs || (mask & SPU_VOICE_ADSR_SR)) {
+                LOAD_ADSR_FIELD(adsr_field, attr->sr, 7);
                 rate_mode = 0x100;
-                if (all || (mask & SPU_VOICE_ADSR_SMODE)) {
+                if (all_attrs || (mask & SPU_VOICE_ADSR_SMODE)) {
                     switch (attr->s_mode) {
                     case SPU_VOICE_LINEARIncN:
                         rate_mode = 0;
@@ -166,39 +166,39 @@ void SpuSetVoiceAttr(SpuVoiceAttr *attr)
                         break;
                     }
                 }
-                value = _spu_RXX[base + ADSR2];
-                value &= 0x3F;
-                value |= ((field | rate_mode) << 6);
-                _spu_RXX[base + ADSR2] = value;
+                adsr_word = _spu_RXX[base + ADSR2];
+                adsr_word &= 0x3F;
+                adsr_word |= ((adsr_field | rate_mode) << 6);
+                _spu_RXX[base + ADSR2] = adsr_word;
             }
-            if (all || (mask & SPU_VOICE_ADSR_RR)) {
-                LOAD_ADSR_FIELD(field, attr->rr, 5);
+            if (all_attrs || (mask & SPU_VOICE_ADSR_RR)) {
+                LOAD_ADSR_FIELD(adsr_field, attr->rr, 5);
                 rate_mode = 0;
-                if (all || (mask & SPU_VOICE_ADSR_RMODE)) {
+                if (all_attrs || (mask & SPU_VOICE_ADSR_RMODE)) {
                     if (attr->r_mode == SPU_VOICE_LINEARDecN) {
                         rate_mode = 0;
                     } else if (attr->r_mode == SPU_VOICE_EXPDec) {
                         rate_mode = 0x20;
                     }
                 }
-                value = _spu_RXX[base + ADSR2];
-                value &= 0xFFC0;
-                value |= (field | rate_mode);
-                _spu_RXX[base + ADSR2] = value;
+                adsr_word = _spu_RXX[base + ADSR2];
+                adsr_word &= 0xFFC0;
+                adsr_word |= (adsr_field | rate_mode);
+                _spu_RXX[base + ADSR2] = adsr_word;
             }
-            if (all || (mask & SPU_VOICE_ADSR_SL)) {
-                LOAD_ADSR_FIELD(field, attr->sl, 4);
-                value = _spu_RXX[base + ADSR1];
-                value &= 0xFFF0;
-                value |= field;
-                _spu_RXX[base + ADSR1] = value;
+            if (all_attrs || (mask & SPU_VOICE_ADSR_SL)) {
+                LOAD_ADSR_FIELD(adsr_field, attr->sl, 4);
+                adsr_word = _spu_RXX[base + ADSR1];
+                adsr_word &= 0xFFF0;
+                adsr_word |= adsr_field;
+                _spu_RXX[base + ADSR1] = adsr_word;
             }
         }
     }
 
     /* The registers need a moment before the next access. */
-    wait = 1;
+    delay_accumulator = 1;
     for (step = 0; step < 2; step++) {
-        wait *= 13;
+        delay_accumulator *= 13;
     }
 }

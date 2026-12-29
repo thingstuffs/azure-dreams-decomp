@@ -29,7 +29,7 @@ struct SpriteFrameState;
  */
 void update_timed_tile_approach(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
-    s32 facing_flags[2];
+    u16 facing_flags[4];
     s32 facing_index;
     u32 entity_flags;
 

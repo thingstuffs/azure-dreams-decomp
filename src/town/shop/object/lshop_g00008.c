@@ -23,11 +23,11 @@ void clear_carried_familiar_and_town_monster(DungeonItemEntry *object_ref)
         town_scene_root->services->assert_exit(1);
     }
 
-    snapshots[slot].species = 0;
+    snapshots[slot].species = TOWN_SLOT_EMPTY_SPECIES;
     slot = snapshots[slot].town_monster_slot & TOWN_MONSTER_RECORD_MASK;
     game->town_monster_entries[slot].subtype = 0;
     game->town_monster_entries[slot].kind = ITEM_KIND_NONE;
-    game->town_monsters[slot].species = 0;
+    game->town_monsters[slot].species = TOWN_SLOT_EMPTY_SPECIES;
 }
 
 /* Zeroes the carried item at this list position, erasing a familiar it holds, and marks the position with -1. */

@@ -64,20 +64,11 @@ typedef struct AnchoredDirectionalObjectBody {
     void *source_position;
 } AnchoredDirectionalObjectBody;
 
-/* Body of the jittered point sequence spell (installed by its module entry); its children point back to it. */
-typedef struct AttackSequenceController {
-    /* PAD: Bytes 0x0C-0x4F keep the body layout. Nothing uses them after the node is cleared. */
-    SpellEffectHeader spell;
-    u8 pad_0C[0x44];
-    s16 phase_timer;
-    u16 child_activity; /* every child update sets bit 0x8000; the last phase clears it and
-                         * waits until a tick passes with it clear */
-} AttackSequenceController;
 
 /* The bolt and intermediate-point updaters each produce the five points
  * consumed by draw_chained_trail_quads. Only the bolt follows a target. */
 typedef struct SpriteTrailBody {
-    struct AttackSequenceController *owner;
+    struct FadingProjectileSpellBody *owner;
     SVECTOR points[5];
     s16 tex_u;
     s16 tex_v;
@@ -94,7 +85,7 @@ typedef struct SpriteTrailBody {
 /* Orbit and anchor fields shared by the jittered point sequence callbacks. */
 typedef struct JitteredPointSequenceBody {
     /* PAD: The 64 padding bytes preserve body offsets. Source and traces show no use after the node clear. */
-    struct AttackSequenceController *owner;
+    struct FadingProjectileSpellBody *owner;
     u8 pad_04[0x8];
     SVECTOR origin;
     u8 pad_14[0x34];
@@ -148,17 +139,6 @@ typedef struct JitteredCountdownParticleBody {
     u8 pad_54[0x80];
 } JitteredCountdownParticleBody;
 
-/* The spell moves along its caster's facing or toward the selected target. */
-typedef struct FacingTravelSpell {
-    SpellEffectHeader spell;
-    u8 pad_0C[2];
-    s16 direction;
-    s16 timer;
-    s16 duration;
-    s16 child_updates;
-    u8 pad_16[2];
-    ActorRecord *target;
-} FacingTravelSpell;
 
 void *create_timed_spinning_sprite(FacingTravelSpell *owner, ObjectPosition *origin);
 
@@ -258,12 +238,18 @@ typedef struct GridRing {
     s16 angular_velocity;
 } GridRing;
 
+/* Bounds of the concentric rings in DirectionalGridEffectBody.entries. */
+enum DirectionalGridRing {
+    GRID_INNER_RING = 7, /* The ring at the center, where the loops over the rings start */
+    GRID_RING_COUNT = 8, /* Use the number of rings to compute the length of each side */
+};
+
 /* Eight-segment grid body shared by its update and surface-render callbacks. */
 typedef struct DirectionalGridEffectBody {
     void *spell; /* the spell that made the grid; stored, not read */
     SVECTOR origin;
     s32 color;
-    GridRing entries[8];
+    GridRing entries[GRID_RING_COUNT];
     s16 stage;
     s16 stage_ticks;
 } DirectionalGridEffectBody;
@@ -375,7 +361,7 @@ typedef struct RadialSequenceBody RadialSequenceBody;
 void *create_object_ring_effect(RadialSequenceBody *controller, ObjectPosition *origin, s32 unused, ActorRecord *target);
 struct SpriteQuadPacket;
 struct SpritePartCommand;
-void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *parent, struct SpritePartCommand *placement, struct SpriteQuadPacket *packet);
+void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *parent, struct SpritePartCommand *placement, struct SpriteQuadPacket *packet);
 #define BLOCK_SPRITE_RAW_TEXTURE 0x10 /* BlockSpriteBody.entries[].flags: the texture is drawn without the colour, the opposite of SPRITE_SHADE_TEXTURE in the same place */
 #define BLOCK_SPRITES_HIDDEN 0x8000 /* BlockSpriteBody.flags: draw_sprite_effect_quads does not put the parts into the ordering table */
 /* Embedded sprite entries selected by the owning actor's animation. */
@@ -391,11 +377,6 @@ void advance_block_sprite_entries(BlockSpriteBody *block);
 struct Inner;
 void update_owner_positioned_sprite(OwnerPositionedSpriteBody *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void add_hp_delta_and_show_popup(ActorRecord *target, s32 unused, ActorRecord *source);
-
-
-
-
-
 
 
 void advance_damped_animated_sprite(void *entry, ObjectPosition *motion, SpriteFrameState *sprite);
@@ -444,7 +425,7 @@ typedef struct FallingFadingSpriteBody {
 void update_falling_fading_sprite(FallingFadingSpriteBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void create_quad_fragment_effects(void);
 void update_mesh_fade_color(void *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
-void update_thunder_wave_spell(struct AttackSequenceController *sequence, ObjectPosition *out_position);
+void update_thunder_wave_spell(struct FadingProjectileSpellBody *sequence, ObjectPosition *out_position);
 void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_jittered_effect_points(SpriteTrailBody *effect);
 void pulse_and_fade_fixed_tile_effect(FixedTileEffectIfAvailableBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
@@ -464,12 +445,20 @@ typedef struct GradientLineParticleBody {
     s16 slot;
 } GradientLineParticleBody;
 
+/* GradientLineParticleBody.phase controls the growth and withdrawal of each line. */
+enum GradientLinePhase {
+    GRADIENT_LINE_EXTEND = 0, /* Extend the line, spawn the next eligible segment and signal at the ready slot */
+    GRADIENT_LINE_WAIT_RELEASE = 1, /* Wait for the shared release flag before reversing the line weight */
+    GRADIENT_LINE_HOLD = 2, /* Hold the reversed line while its delay counts down */
+    GRADIENT_LINE_RETRACT = 3, /* Bring the negative weight back to zero and remove the line */
+};
+
 s32 queue_shaded_line_chain(GradientLineParticleBody *first_line, ObjectPosition *position, SpriteFrameState *sprite);
 
 s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState *unused_sprite);
 s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, struct ObjectPosition *first_position, struct SpriteFrameState *unused_sprite);
 struct OrbitRingSpell;
-void randomize_counted_sprite_angle(struct OrbitRingSpell **object_ref, s32 unused_position, SpriteFrameState *sprite);
+void randomize_counted_sprite_angle(struct OrbitRingSpell **object_ref, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 struct ParticleCleanupEffectBody;
 void bob_substitute_sprite_over_target(struct ParticleCleanupEffectBody *body, ObjectPosition *position, SpriteFrameState *visual);
@@ -518,18 +507,10 @@ typedef struct RisingReplaySpriteBody {
     u8 replayed;
 } RisingReplaySpriteBody;
 
-/* Spell state for spawned target effects and their delayed attack. */
-typedef struct TimedTargetHitSpellBody {
-    /* PAD: Bytes 0x0C-0x4F keep the body layout. Nothing uses them after the node is cleared. */
-    SpellEffectHeader spell;
-    u8 pad_0C[0x44];
-    s16 ticks_left;
-    s16 child_active_flags; /* bit 0x8000: the emitter, a fragment or the grid updated since the spell last cleared it, so it waits. */
-} TimedTargetHitSpellBody;
 
 /* Moving target visual that emits fragments as its sprite grows. */
 typedef struct TargetFragmentEmitterBody {
-    TimedTargetHitSpellBody *spell;
+    TimedSpellBody *spell;
     u8 pad_04[0x18];
     Fixed1616 x;
     Fixed1616 y;
@@ -547,13 +528,21 @@ typedef struct TargetFragmentEmitterBody {
     u16 clut;
 } TargetFragmentEmitterBody;
 
+/* TargetFragmentEmitterBody.phase controls the Earth Shaker and Aqua Wheel emitters. */
+enum FragmentEmitterPhase {
+    FRAGMENT_SETUP = 0, /* Set the texture page, palette, frame and size before approaching the player */
+    FRAGMENT_APPROACH = 1, /* Move toward the attachment point in an arc while scattering particles */
+    FRAGMENT_TRACK_AND_GROW = 2, /* Grow and follow the attachment while looping the middle frames */
+    FRAGMENT_FINAL_BURST = 3, /* Emit the last bursts and remove the emitter on its final frame */
+};
+
 /* Two effects of the dungeon each link a routine of this name and use. */
 s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *node, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 /* Animated child emitted by the target visual. */
 typedef struct FragmentSpawningEffectBody {
     /* PAD: Bytes 0x04-0x4B, 0x4E-0x4F keep the body layout. Nothing uses them after the node is cleared. */
-    TimedTargetHitSpellBody *spell;
+    TimedSpellBody *spell;
     u8 pad_04[0x48];
     s16 state;
 } FragmentSpawningEffectBody;
@@ -616,4 +605,50 @@ void set_sprite_animation_entry(SpriteFrameState *sprite, s16 entry_index);
 void spawn_paired_random_effects(ObjectNodeHeader *parent, s16 direction, s32 color);
 
 void update_timed_spinning_sprite(struct OwnerTintedEffectBody *effect, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
+
+/* Pixel values exchanged by the two fade mask inversion loops. */
+enum FadeMaskPixel {
+    FADE_MASK_CLEAR = 0, /* Invert an empty mask pixel to filled and clear any nonempty pixel */
+};
+
+/* Tile grid and transfer sizes used when inverting the fade mask in VRAM. */
+enum FadeMaskTile {
+    FADE_TILE_COLUMNS = 4, /* Process every tile column across the mask */
+    FADE_TILE_ROWS = 4, /* Process every tile row in each column */
+    FADE_TILE_HEIGHT = 0x15, /* Use the same height for the vertical step and each image transfer */
+    FADE_TILE_WIDTH = 0x18, /* Use the same width for the horizontal step and each image transfer */
+    FADE_TILE_PIXELS = 0x1F8, /* Invert exactly one tile of 16-bit pixels per transfer */
+};
+
+/* Inclusive last particle index in last_particle and its Aqua Wheel counterpart state_count. */
+enum FragmentBurstIndex {
+    FRAGMENT_NONE = -1, /* Skip spawning until the active phase selects a last particle index */
+    FRAGMENT_SPARSE_BURST_LAST = 4, /* Thin the burst on the later growth frames */
+    FRAGMENT_FINAL_BURST_LAST = 5, /* Scatter the final group of particles while the emitter expires */
+    FRAGMENT_GROW_BURST_LAST = 9, /* Use the larger burst on early frames of the growth loop */
+    FRAGMENT_APPROACH_BURST_LAST = 14, /* Emit the largest burst during the approach */
+};
+
+/* Animation landmarks for TargetFragmentEmitterBody.frame. */
+enum FragmentFrame {
+    FRAGMENT_FIRST_FRAME = 0, /* Start the approach on the first texture cell */
+    FRAGMENT_LOOP_FIRST = 8, /* Resume the growing animation here when it wraps */
+    FRAGMENT_APPROACH_END = 10, /* Start tracking when the emitter finishes the approach arc */
+    FRAGMENT_REDUCE_EMISSION = 11, /* Emit fewer particles on the later frames of the growth loop */
+    FRAGMENT_LOOP_LAST = 12, /* If the timer has expired, switch to the final burst on this frame */
+    FRAGMENT_LOOP_END = 13, /* Wrap to the first loop frame on reaching this exclusive bound */
+    FRAGMENT_LAST_FRAME = 15, /* Remove the emitter on this final animation frame */
+};
+
+/* Color modulation of the emitter quad in draw_linked_sprite_effect_quads. */
+enum FragmentQuadColor {
+    FRAGMENT_QUAD_RGB = 0x00A0A0A0, /* Brighten all three channels equally on the emitter quad */
+};
+
+/* Magnitude of the signed interpolation weight in the line sprite's depth_bias. */
+enum GradientLineBlend {
+    /* Reach the far endpoint at full scale and negate the weight when the line reverses */
+    GRADIENT_LINE_FULL_BLEND = 0x100,
+};
+
 #endif

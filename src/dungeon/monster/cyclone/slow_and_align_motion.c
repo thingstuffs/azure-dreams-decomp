@@ -13,8 +13,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 
-/* Runs the hit recoil: applies the HP change, starts defeat at zero HP, else slides the actor (only on screen),
- * settles it on its tile and resumes its actions. */
+/* Apply the HP change and start defeat at zero HP. Otherwise slide with damping on screen or move one step off
+ * screen, then recenter and resume actions. */
 void update_cyclone_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s16 frames_left;
     ObjectNodeHeader *owner_node;
@@ -38,9 +38,9 @@ void update_cyclone_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
-        frames_left = -1;
+        frames_left = RECOIL_WAIT_FOR_ANIMATION;
         if (entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
-            frames_left = 8;
+            frames_left = ACTOR_RECOIL_FALLBACK_TICKS;
         }
         body->action_timer = frames_left;
     /* fallthrough */
@@ -48,13 +48,13 @@ void update_cyclone_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
 
-        if (body->action_timer > 0) {
+        if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
-            body->action_timer = 0;
+            body->action_timer = RECOIL_WAIT_DONE;
         }
 
-        if (body->action_timer != 0) {
+        if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
         if (entity->creature.hp == 0) {

@@ -86,7 +86,7 @@ ActorRecord *spawn_baloon(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 
         initialize_actor_sprite_and_animation(obj, position, sprite, flags);
         actor->action_id = ACTOR_STATE_NONE;
-        actor->route_room = -1;
+        actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = update_baloon_turn_action;
         spawned_actor->creature.state_flags |= ACTOR_HOVERING;
         actor->height_offset.parts.high = HOVER_HEIGHT;

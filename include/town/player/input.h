@@ -18,7 +18,7 @@ void dispatch_actor_input_actions(struct TownPlayerRecord *actor, ObjectPosition
 /* update_actor_input_and_interaction.c */
 void update_actor_input_and_interaction(struct TownPlayerRecord *action_state, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
-/* Functions and data declared for other files. */
+/* While steering the jump, check Cross before switching to the fall at the apex. */
 void steer_rising_player_and_check_throw(struct TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 #endif

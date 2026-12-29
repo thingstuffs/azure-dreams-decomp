@@ -6,6 +6,7 @@
 #include "town/player.h"
 #include "town/player/position.h"
 #include "town/player/object.h"
+#include "town/map/surface_queries.h"
 struct TownObj;
 struct SVECTOR;
 
@@ -28,7 +29,7 @@ void update_airborne_object_until_ground(TownPlayerRecord *player, ObjectPositio
         return;
     }
 
-    if (town_actor_control.collider.contact_counts[1] != 0) {
+    if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] != 0) {
         motion->velocity_z.v = 0;
         copy_z_to_collision_motion(motion);
         start_player_standing(player, motion, sprite);

@@ -86,11 +86,11 @@ ActorRecord *spawn_noise(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
     ActorRecord *spawned_actor;
     ActorRecord *actor;
     ObjectNodeHeader *obj;
-    void *node_position;
-    void *node_sprite;
+    ObjectPosition *node_position;
+    SpriteFrameState *node_sprite;
     ObjectPosition *position;
     SpriteFrameState *sprite;
-    void *direction_frames;
+    u8 *direction_frames;
     s32 property_flags;
     s32 roll;
     s32 state_flags;
@@ -143,7 +143,7 @@ ActorRecord *spawn_noise(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         }
         initialize_actor_sprite_and_animation(obj, position, sprite, flags);
         actor->action_id = ACTOR_STATE_NONE;
-        actor->route_room = -1;
+        actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = update_noise_behavior;
         try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
     }

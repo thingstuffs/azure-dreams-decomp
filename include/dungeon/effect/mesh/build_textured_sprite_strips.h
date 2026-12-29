@@ -27,17 +27,19 @@
 #include "shared/entity.h"
 #include "sdk/libgpu.h"
 #include "sdk/rand.h"
+#include "dungeon/effect/sprite.h"
 extern u8 defense_halved_message[];
 extern u8 defense_halve_failed_message[];
 extern s16 traveling_strip_effect_updated[5];
-extern u16 strip_mask_pixels[0x18 * 0x15]; /* one block of the image read back by update_inverted_mask_strip_effect */
+/* one block of the image read back by update_inverted_mask_strip_effect */
+extern u16 strip_mask_pixels[FADE_TILE_WIDTH * FADE_TILE_HEIGHT];
 extern SpritePartTexture traveling_strip_control_command;
 extern SpritePartTexture traveling_strip_mask_command;
 extern SpritePartTexture traveling_strip_pulse_command;
 extern SpritePartTexture traveling_strip_animation_slot_commands[2];
 extern SpritePartTexture traveling_strip_main_command;
 void try_halve_actor_defense(ActorRecord *entity, s32 chance, ActorRecord *caster);
-void build_textured_sprite_strips(u16 screen_pos[2], struct TravelingSpriteEffectBody *effect, u32 *ordering_table, s32 draw_mode);
+void build_textured_sprite_strips(u16 screen_pos[2], struct TravelingSpriteEffectBody *effect, u32 *ordering_table, s32 emit_priority);
 void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, RECT *clip_rect, StripScreenPoint *screen_pos, u16 clear_rect, s16 draw_mode);
 void fall_and_fade_strip_point(PointRecord *point, ObjectPosition *position);
 void spawn_falling_strip_point(ObjectNodeHeader *parent, s16 direction, s32 point_color, s16 brightness, s16 offset_x, s16 offset_y, s16 offset_z);

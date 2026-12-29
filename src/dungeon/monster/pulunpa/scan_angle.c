@@ -1,5 +1,4 @@
 #include "engine/graphics/select_sprite_entry_api.h"
-/* Pulunpa target scanning and nearby directional action selection. */
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
@@ -42,7 +41,7 @@ s32 try_begin_pulunpa_familiar_replacement(ActorRecord *body, ObjectPosition *un
     for (direction = 0; direction < DIRECTION_COUNT; direction++) {
         neighbor = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, scan_angle(direction));
         if (neighbor != NULL) {
-            if (neighbor == dungeon_player_actor) {
+            if (neighbor == &dungeon_player_actor->actor) {
                 player_near = 1;
             } else if (neighbor->creature.property_flags & ACTOR_PARTY_MEMBER) {
                 if (!(neighbor->creature.property_flags & ACTOR_STAND_IN)) {

@@ -24,6 +24,7 @@
 #include "dungeon/actor/state.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/actor/awareness.h"
 
 
 
@@ -112,8 +113,8 @@ void update_sleeping_hovering_monster(ActorRecord *actor, ObjectPosition *positi
             s8 room_index = sprite->room_index;
 
             if (((room_index == origin->room_index) && (room_index >= 0)) ||
-                (get_tile_chebyshev_distance(origin, sprite) < 2)) {
-                if (!(generate_random_value() & 7)) {
+                (get_tile_chebyshev_distance(origin, sprite) < WAKE_RANGE_TILES)) {
+                if (!(generate_random_value() & SLEEP_WAKE_ROLL_MASK)) {
                     end_actor_status_effects(actor_state, STATUS_SLEEP);
                 }
             }

@@ -30,7 +30,7 @@ enum SpiralSpellPhase {
  * around that tile. */
 void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, SpriteFrameState *sprite)
 {
-    ActorRecord *root;
+    ActorRecord *caster;
     ObjectNodeHeader *root_node;
     SpriteFrameState *target_sprite;
     SpriteFrameState *root_sprite;
@@ -40,7 +40,7 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
     u16 target_cell_x;
     u16 target_cell_y[1];
     long index;
-    void *position_or_coords;
+    void *target_position;
     s32 ground_height;
     void (*child_update)(struct ExpandingSpiralBody *, ObjectPosition *, SpriteFrameState *);
     s32 origin_coord;
@@ -51,12 +51,12 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
     s32 state;
 
     state = ctrl->spell.phase;
-    root = ctrl->spell.caster; ctrl->timer++;
+    caster = ctrl->spell.caster; ctrl->timer++;
     switch (state) {
     case SPIRAL_SPELL_BEGIN:
         ctrl->timer = 0;
         ctrl->spell.phase++;
-        ctrl->direction = FACING_DIRECTION(root->creature.facing);
+        ctrl->direction = FACING_DIRECTION(caster->creature.facing);
         for (index = 7; index >= 0; index--) {
             ctrl->children[index] = 0;
         }
@@ -64,7 +64,7 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
 
     /* fallthrough */
     case SPIRAL_SPELL_AT_CASTER:
-        root_node = NODE_HEADER(root);
+        root_node = NODE_HEADER(caster);
         if (get_sprite_attachment_offset(root_node->sprite->source, root_node->sprite, &delta, 0) == 0) {
             if (!(root_node->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
@@ -88,30 +88,30 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
         }
 
         ctrl->saved = *motion;
-        target_actor = root->creature.target;
+        target_actor = caster->creature.target;
         if (target_actor != 0) {
             ObjectPosition *target_motion;
 
-            position_or_coords = NODE_HEADER(target_actor)->position;
-            target_motion = position_or_coords;
+            target_position = NODE_HEADER(target_actor)->position;
+            target_motion = target_position;
 
             origin_coord = motion->x.w.i;
             delta.vx = __builtin_abs(target_motion->x.w.i - origin_coord);
 
             delta.vy = __builtin_abs(target_motion->y.w.i - motion->y.w.i);
 
-            target_actor = root->creature.target;
+            target_actor = caster->creature.target;
             origin_coord = motion->z.w.i;
             delta.vz = __builtin_abs(target_actor->creature.ground_height - origin_coord);
 
-            target_actor = root->creature.target;
+            target_actor = caster->creature.target;
             target_sprite = NODE_HEADER(target_actor)->sprite;
             ctrl->cell_x = target_sprite->tile_x;
             ctrl->cell_y = target_sprite->tile_y;
 
             ctrl->target[0].v = target_motion->x.v;
             ctrl->target[1].v = target_motion->y.v;
-            target_actor = root->creature.target;
+            target_actor = caster->creature.target;
             ground_height = (u16)target_actor->creature.ground_height;
             ctrl->target[2].w.frac = 0;
             ctrl->target[2].w.i = ground_height;
@@ -120,7 +120,7 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
             motion->velocity_y.v = (ctrl->target[1].v - motion->y.v) / FLIGHT_LINE_TICKS;
             motion->velocity_z.v = (ctrl->target[2].v - motion->z.v) / FLIGHT_LINE_TICKS;
         } else {
-            Fixed1616 *target_2;
+            Fixed1616 *destination_xyz;
 
             index = 0;
             root_sprite = root_node->sprite;
@@ -134,7 +134,7 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
                 s32 direction_2;
 
                 if (is_next_tile_blocked_or_without_floor(tile_origin(cell_x), tile_origin(cell_y),
-                                       root->creature.ground_height,
+                                       caster->creature.ground_height,
                                        ctrl->direction << DIRECTION_SHIFT) != 0) {
                     break;
                 }
@@ -142,11 +142,11 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
                 direction = ctrl->direction;
                 floor_height = sample_terrain_surface_height(tile_center(cell_x + dir_step_x[direction]),
                     tile_center(cell_y + dir_step_y[direction]),
-                                             root->creature.ground_height - HEIGHT_STEP);
+                                             caster->creature.ground_height - HEIGHT_STEP);
                 if (floor_height > TERRAIN_NO_FLOOR) {
                     break;
                 }
-                if ((s16)(floor_height - root->creature.ground_height) < -63) {
+                if ((s16)(floor_height - caster->creature.ground_height) < -SPELL_ASTRAY_MAX_RISE) {
                     break;
                 }
 
@@ -156,20 +156,20 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
                 cell_y += dir_step_y[direction_2];
                 target_cell_x = cell_x;
                 target_cell_y[0] = cell_y;
-            } while (index < 8);
+            } while (index < SPELL_ASTRAY_TILE_LIMIT);
 
-            position_or_coords = ctrl->target;
-            target_2 = position_or_coords;
-            target_2[2].v = 0;
-            target_2[1].v = 0;
+            target_position = ctrl->target;
+            destination_xyz = target_position;
+            destination_xyz[2].v = 0;
+            destination_xyz[1].v = 0;
             ctrl->target[0].v = 0;
-            target_2[0].w.i = ((target_cell_x << 16) >> 10) + TILE_SIZE / 2;
-            target_2[1].w.i = ((target_cell_y[0] << 16) >> 10) + TILE_SIZE / 2;
-            target_2[2].w.i = TERRAIN_FROM_TOP;
-            target_2[2].w.i = sample_terrain_surface_height(
-                target_2[0].w.i, target_2[1].w.i, TERRAIN_FROM_TOP);
-            if (target_2[2].w.i > TERRAIN_NO_FLOOR) {
-                target_2[2].w.i = motion->z.w.i + 32;
+            destination_xyz[0].w.i = ((target_cell_x << 16) >> 10) + TILE_SIZE / 2;
+            destination_xyz[1].w.i = ((target_cell_y[0] << 16) >> 10) + TILE_SIZE / 2;
+            destination_xyz[2].w.i = TERRAIN_FROM_TOP;
+            destination_xyz[2].w.i = sample_terrain_surface_height(
+                destination_xyz[0].w.i, destination_xyz[1].w.i, TERRAIN_FROM_TOP);
+            if (destination_xyz[2].w.i > TERRAIN_NO_FLOOR) {
+                destination_xyz[2].w.i = motion->z.w.i + 32;
             }
 
             motion->velocity_x.v = (ctrl->target[0].v - motion->x.v) / FLIGHT_LINE_TICKS;
@@ -217,7 +217,7 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
         if (ctrl->timer < 17) {
             break;
         }
-        try_poison_nearby_actors(ctrl->cell_x, ctrl->cell_y, root, ctrl->spell.variant);
+        try_poison_nearby_actors(ctrl->cell_x, ctrl->cell_y, caster, ctrl->spell.variant);
         ctrl->timer = 0;
         ctrl->spell.phase++;
 

@@ -1,11 +1,11 @@
-/* The tempo step of a sequence's tracks. */
+/* Read the global tempo step or set every track's tempo and tick step. */
 #include "common.h"
 #include "slus.h"
 #include "engine/audio/sequence.h"
 #include "slus/data.h"
 #include "slus/audio_sequence_state_data.h"
 
-/* Return the first word of the global state. */
+/* Read the first entry of the global tempo step array. */
 int read_sequence_tempo_step(void) {
     return sequence_tempo_step[0];
 }

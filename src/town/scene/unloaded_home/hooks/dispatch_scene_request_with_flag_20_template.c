@@ -5,7 +5,7 @@
 
 /* Look up the choice response using a local copy of flag_20_choice_position_template and update entry flags using
  * the associated flag list. */
-void *get_response_from_local_rows_and_flags(struct SceneObjectSet *request, s32 unused, s32 selection)
+u8 *get_response_from_local_rows_and_flags(struct SceneObjectSet *request, s32 unused, s32 selection)
 {
     ScenePositionTemplate rows = flag_20_choice_position_template;
 

@@ -17,6 +17,7 @@
 #include "engine/cd_commands.h"
 #include "dungeon/player/familiar_record.h"
 #include "engine/entity.h"
+#include "dungeon/level/generation_cell.h"
 
 /* Tries random free room tiles, then scans the floor, falling back to valid input coordinates or (1, 1). */
 s16 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
@@ -33,12 +34,12 @@ s16 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
     limits = &floor_generation_state;
     do {
         areaIndex = (u16)generate_random_value() % limits->room_count;
-        if (dungeon_rooms[areaIndex].active != 0) {
+        if (dungeon_rooms[areaIndex].active != ROOM_INACTIVE) {
             x = (u32)(generate_random_value() & 0xFFFF) % dungeon_rooms[areaIndex].w;
             y = (u32)(generate_random_value() & 0xFFFF) % dungeon_rooms[areaIndex].h;
             x += dungeon_rooms[areaIndex].x;
             y += dungeon_rooms[areaIndex].y;
-            if (get_offset_map_cell_value_and_flags(x - 1, y, 0, &tile) != 0) {
+            if (get_offset_map_cell_value_and_flags(x - 1, y, MAP_DIR_POS_X, &tile) != CELL_KIND_EMPTY) {
                 if ((tile & TILE_NO_SPAWN_MASK) == 0) {
                     result = areaIndex;
                     *x_out = x;
@@ -50,9 +51,9 @@ s16 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
         attempts--;
     } while (attempts > 0);
 
-    for (y = 1; y < 0x3F; y++) {
-        for (x = 1; x < 0x3F; x++) {
-            if (get_offset_map_cell_value_and_flags(x - 1, y, 0, &tile) != 0) {
+    for (y = 1; y < DUNGEON_INTERIOR_END; y++) {
+        for (x = 1; x < DUNGEON_INTERIOR_END; x++) {
+            if (get_offset_map_cell_value_and_flags(x - 1, y, MAP_DIR_POS_X, &tile) != CELL_KIND_EMPTY) {
                 if ((tile & TILE_NO_SPAWN_MASK) == 0) {
                     result = 0;
                     *x_out = x;
@@ -88,8 +89,8 @@ static __inline__ void copy_actor_element_flags(ActorRecord *dest, ActorRecord *
 ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord *entity)
 {
     DungeonGlobalStatus *status = &g_dungeon_status;
-    s32 count = (s16)status->activity_counts.parts.pending_action_count;
-    ActorRecord *base;
+    s32 pending_actions = (s16)status->activity_counts.parts.pending_action_count;
+    ActorRecord *action_source;
     s16 familiar_slot;
     s16 view_direction;
     MonsterResourceSlot *resource_slot;
@@ -97,7 +98,7 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
     ObjectNodeHeader *saved_previous_header;
     s32 global_flags;
     u16 *node_flags;
-    ActorRecord *copy_call_entity;
+    ActorRecord *template_recipient;
     s32 load_kind;
     ActorRecord *spawned;
     ActorRecord *replacement;
@@ -105,11 +106,11 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
     SpriteFrameState *actor_sprite;
     ActorRecord *player;
     DungeonItemEntry *familiar_item;
-    ActorRecord *tail_dst;
+    ActorRecord *state_dst;
     SpawnFunc spawn;
     u8 *frames;
 
-    if (count != 1) {
+    if (pending_actions != 1) {
         return 0;
     }
     if (has_enough_available_nodes(8) == 0) {
@@ -118,7 +119,7 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
 
     if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
         switch (entity_load_phase) {
-        case 0:
+        case ENTITY_LOAD_BEGIN:
             if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_IDLE) {
                 return 0;
             }
@@ -127,13 +128,13 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
                 return 0;
             }
             loaded_entity_sprite_resource = queue_cd_resource(entity->creature.species);
-            load_monster_code_module(entity->creature.species, resource_slot, 0);
+            load_monster_code_module(entity->creature.species, resource_slot, MONSTER_MODULE_QUEUE);
             entity_resource_read_complete = 0;
             Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &entity_resource_read_complete);
             entity_load_phase++;
             break;
 
-        case 1:
+        case ENTITY_LOAD_WAIT_FOR_READ:
             if (entity_resource_read_complete != 0) {
                 prepare_resource_queue_sprites();
                 entity_load_phase++;
@@ -141,43 +142,43 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
             }
             return 0;
 
-        case 2:
+        case ENTITY_LOAD_REPLACE:
             resource_slot = find_or_retain_sprite_resource_slot(entity->creature.species, MONSTER_SLOT_SUMMONED);
             if (resource_slot == NULL) {
                 return 0;
             }
             actor_sprite = NODE_HEADER(entity)->sprite;
-            spawn = load_monster_code_module(entity->creature.species, resource_slot, 1);
+            spawn = load_monster_code_module(entity->creature.species, resource_slot, MONSTER_MODULE_WAIT);
             spawned = spawn(MONSTER_SPAWN_HELPER | MONSTER_SPAWN_READY, actor_sprite->tile_x, actor_sprite->tile_y,
                             entity->creature.ground_height - 0x20);
             if (spawned == NULL) {
                 return 0;
             }
-            base = entity;
-            tail_dst = spawned;
-            saved_next_header = tail_dst->creature.next_actor_header;
-            saved_previous_header = tail_dst->creature.previous_actor_header;
-            memcpy(tail_dst, entity, ACTOR_STATE_COPY_SIZE);
+            action_source = entity;
+            state_dst = spawned;
+            saved_next_header = state_dst->creature.next_actor_header;
+            saved_previous_header = state_dst->creature.previous_actor_header;
+            memcpy(state_dst, entity, ACTOR_STATE_COPY_SIZE);
             spawned->creature.weapon = 0;
             spawned->creature.shield = 0;
             spawned->creature.next_actor_header = saved_next_header;
             spawned->creature.previous_actor_header = saved_previous_header;
             init_monster_from_stats(spawned, spawned->creature.species);
 
-            copy_call_entity = spawned;
+            template_recipient = spawned;
             actor_sprite = NODE_HEADER(spawned)->sprite;
             actor_sprite->scale_x = actor_sprite->scale_y = ONE;
             copy_actor_element_flags(spawned, entity);
-            apply_actor_template_and_class(copy_call_entity, spawned->creature.species, 0);
+            apply_actor_template_and_class(template_recipient, spawned->creature.species, 0);
             copy_entity_record(spawned, &entity->creature);
             spawned->creature.property_flags &= ~ACTOR_PARTY_MEMBER;
 
-            tail_dst->action_callback.handler = base->action_callback.handler;
-            tail_dst->height_offset.value = base->height_offset.value;
-            tail_dst->sprite_direction = base->sprite_direction;
-            tail_dst->action_state_flags = base->action_state_flags;
-            tail_dst->action_id = base->action_id;
-            tail_dst->action_phase = base->action_phase;
+            state_dst->action_callback.handler = action_source->action_callback.handler;
+            state_dst->height_offset.value = action_source->height_offset.value;
+            state_dst->sprite_direction = action_source->sprite_direction;
+            state_dst->action_state_flags = action_source->action_state_flags;
+            state_dst->action_id = action_source->action_id;
+            state_dst->action_phase = action_source->action_phase;
 
             familiar_slot = find_player_familiar_slot(entity);
             player = primary_actor_record;
@@ -188,7 +189,7 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
             unlink_node(spawned_node);
             *(u32 *)&spawned_node->update_callback |= NODE_CALLBACK_RUNS;
             NODE_HEADER(entity)->flags |= NODE_REMOVE;
-            entity_load_phase = 0;
+            entity_load_phase = ENTITY_LOAD_BEGIN;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return NULL;
         default:
@@ -196,24 +197,24 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
         }
     } else {
         switch (entity_load_phase) {
-        case 0:
+        case ENTITY_LOAD_BEGIN:
             load_kind = MONSTER_SLOT_FAMILIAR;
             resource_slot = find_or_retain_sprite_resource_slot(entity->creature.species - 1,
                                           load_kind);
             if (resource_slot != NULL) {
                 entity->creature.species--;
-                set_packed_2bit_flag(entity->creature.species, 0);
+                set_packed_2bit_flag(entity->creature.species, CATALOG_MARK_AVAILABLE);
                 sprite_resource_image_buffer = &resource_queue_image_buffer;
                 loaded_entity_sprite_resource = begin_sprite_resource_load(
                     entity->creature.species, &sprite_resource_completion_flag);
-                load_monster_code_module(entity->creature.species, resource_slot, 0);
+                load_monster_code_module(entity->creature.species, resource_slot, MONSTER_MODULE_QUEUE);
                 entity_resource_read_complete = 0;
                 Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &entity_resource_read_complete);
             }
             entity_load_phase++;
             break;
 
-        case 1:
+        case ENTITY_LOAD_WAIT_FOR_READ:
             if (entity_resource_read_complete == 0) {
                 return 0;
             }
@@ -224,13 +225,13 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
             entity_load_phase++;
             break;
 
-        case 2:
+        case ENTITY_LOAD_REPLACE:
             resource_slot = find_or_retain_sprite_resource_slot(entity->creature.species, MONSTER_SLOT_FAMILIAR);
             if (resource_slot == NULL) {
                 return 0;
             }
             actor_sprite = NODE_HEADER(entity)->sprite;
-            spawn = load_monster_code_module(entity->creature.species, resource_slot, 1);
+            spawn = load_monster_code_module(entity->creature.species, resource_slot, MONSTER_MODULE_WAIT);
             replacement = spawn(MONSTER_SPAWN_FAMILIAR, actor_sprite->tile_x, actor_sprite->tile_y,
                             entity->creature.ground_height - 0x20);
             if (replacement != NULL) {
@@ -245,9 +246,9 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
                 actor_sprite = NODE_HEADER(replacement)->sprite;
                 actor_sprite->scale_x = actor_sprite->scale_y = ONE;
                 init_monster_from_stats(replacement, replacement->creature.species);
-                copy_call_entity = replacement;
+                template_recipient = replacement;
                 copy_actor_element_flags(replacement, entity);
-                apply_actor_template_and_class(copy_call_entity, replacement->creature.species, 0);
+                apply_actor_template_and_class(template_recipient, replacement->creature.species, 0);
                 copy_entity_record(replacement, &entity->creature);
 
                 if (replacement->creature.town_monster_slot < TOWN_MONSTER_COUNT) {
@@ -265,7 +266,7 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
                               actor_sprite->frame_index);
                 sprite_resource_image_buffer = &dungeon_resource_buffer.sheet;
                 actor_sprite->flags &= ~SPRITE_FLIP_X;
-                monster_replacement_complete = count;
+                monster_replacement_complete = pending_actions;
                 status->activity_counts.parts.pending_action_count--;
                 node_flags = &NODE_HEADER(entity)->flags;
                 *node_flags |= NODE_REMOVE;

@@ -10,6 +10,7 @@
 #include "engine/script.h"
 #include "shared/object_node.h"/* Updates randomized movement, animation, and landing states for a town actor. */
 #include "town/person/position.h"
+#include "town/scene/list_setup.h"
 
 enum {
     TORI_ROLL_STAND = 0,
@@ -32,19 +33,24 @@ enum ToriPhase {
     TORI_REMOVE = 0xFF, /* nothing sets it */
 };
 
-void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, s32 update_mode)
+/* TownObjectRecord.tail.bird.sound_played tracks the current bird interaction. */
+enum ToriSoundFlags {
+    TORI_SOUND_PLAYED = 1, /* Play the bird sound once and rearm it when the interaction ends */
+};
+
+void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, s32 unused_fourth)
 {
     s32 *sequence;
     s32 home_dx_or_ground_height;
 
     sequence = 0;
     if ((is_runtime_script_or_map_change_pending() != 0) && (check_town_target_and_callback(actor) != 0)) {
-        if (!(actor->tail.bird.sound_played & 1)) {
-            SD_Call(0x60B);
-            actor->tail.bird.sound_played |= 1;
+        if (!(actor->tail.bird.sound_played & TORI_SOUND_PLAYED)) {
+            SD_Call(AUDIO_TOWN_BIRD_INTERACTION);
+            actor->tail.bird.sound_played |= TORI_SOUND_PLAYED;
         }
     } else {
-        actor->tail.bird.sound_played &= ~1;
+        actor->tail.bird.sound_played &= ~TORI_SOUND_PLAYED;
     }
 
     switch (actor->phase) {
@@ -178,7 +184,7 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
 
     case TORI_CLIMB_SLOWLY:
     {
-        s32 height;
+        s32 descent_reference_z;
         s32 floor_fixed;
         s16 floor;
 
@@ -196,9 +202,9 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
                 }
                 floor = query_ground_height(motion);
                 floor_fixed = floor << 16;
-                height = motion->z.v + WORLD_UNITS(16);
+                descent_reference_z = motion->z.v + WORLD_UNITS(16);
                 motion->velocity_z.v =
-                    (floor_fixed - height) /
+                    (floor_fixed - descent_reference_z) /
                     actor->timer;
                 sequence = tori_downward_sprite_entries;
                 actor->phase = TORI_DESCEND;
@@ -286,11 +292,17 @@ void init_wandering_tori(TownObjectRecord *object, ObjectPosition *position, Spr
     }
 }
 
+/* EventToriInBody.state controls the two birds together. */
+enum ToriPairState {
+    TORI_PAIR_FLY = 0, /* Vary both velocities until both birds cross the stop line, then halt their X motion */
+    TORI_PAIR_REMOVE = 1, /* Mark the pair controller for removal on the next update */
+};
+
 /* Changes the two birds' motion at random; once both are over 320 units below the pair's x, stops their x motion and
  * removes the pair node on the next update. */
 void update_tori_pair_motion(EventToriInBody *pair) {
     s32 state;
-    s32 gap_or_roll;
+    s32 x_gap_or_velocity_roll;
     s32 stop_x;
     s32 speed_limit;
     s32 speed_bias;
@@ -309,22 +321,22 @@ void update_tori_pair_motion(EventToriInBody *pair) {
     tick = (pair->ticks + 1) & 7;
     pair->ticks = tick;
     switch (state) {
-    case 0:
+    case TORI_PAIR_FLY:
         if (tick == 0) {
 
             x_gap = pair->child_positions[0]->x.v;
             x_gap -= pair->child_positions[1]->x.v;
             x_gap = abs(x_gap);
 
-            gap_or_roll = x_gap + (-0x200000);
-            if (gap_or_roll > 0x200000U) {
+            x_gap_or_velocity_roll = x_gap + (-0x200000);
+            if (x_gap_or_velocity_roll > 0x200000U) {
                 member_index = 1;
                 speed_limit = 0x7FFFF;
                 speed_bias = -0x80000;
                 while (member_index >= 0) {
-                    gap_or_roll = rand();
+                    x_gap_or_velocity_roll = rand();
                     member_motion = pair->child_positions[member_index];
-                    x_speed = (gap_or_roll & 0x1FF) << 8;
+                    x_speed = (x_gap_or_velocity_roll & 0x1FF) << 8;
                     if (member_motion->velocity_x.v > speed_limit) {
                         x_speed = 0 - x_speed;
                     }
@@ -336,10 +348,10 @@ void update_tori_pair_motion(EventToriInBody *pair) {
             }
             member_index = 1;
             while (member_index >= 0) {
-                gap_or_roll = rand();
+                x_gap_or_velocity_roll = rand();
                 y_motion = pair->child_positions[member_index];
                 member_index -= 1;
-                y_motion->velocity_y.v = (((gap_or_roll & 0x1FF) - 0x100) << 9);
+                y_motion->velocity_y.v = (((x_gap_or_velocity_roll & 0x1FF) - 0x100) << 9);
             }
             pair->child_positions[0]->velocity_z.v = (((rand() & 0x1FF) - 0x100) << 8);
             pair->child_positions[1]->velocity_z.v = ((rand() & 0x1FF) << 7);
@@ -359,7 +371,7 @@ void update_tori_pair_motion(EventToriInBody *pair) {
             }
         }
         break;
-    case 1:
+    case TORI_PAIR_REMOVE:
         NODE_MARK_REMOVE(pair);
         break;
     }
@@ -431,7 +443,7 @@ s32 event_tori_in(MotionSource *source) {
             motion_base = -0x78000;
             color = 0x800000;
             transform = object->position;
-            color |= 0x8080;
+            color |= COLOR_NEUTRAL_RED_GREEN;
             object->update_callback = child_handler;
             /* BUG: Nothing asks here whether the pair above was allocated. If that failed and this child's allocation
              * succeeds, retail stores through the null pair pointer; the low 64 KB is mapped on the console, so the

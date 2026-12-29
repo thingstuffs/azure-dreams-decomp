@@ -9,15 +9,15 @@ void sound_free_sequence_slot(s32 slot_id)
 {
     s16 slot_index;
 
-    audio_update_guard = 1;
+    audio_update_guard = AUDIO_UPDATE_BUSY;
     reset_sequence_track_state();
     audio_reset_sequence_tracks_and_channels();
     slot_index = slot_id;
 
-    audio_sequence_slots[slot_index].bank_slot = -1;
+    audio_sequence_slots[slot_index].bank_slot = SEQUENCE_BANK_SLOT_FREE;
     audio_sequence_slots[slot_index].state = SEQUENCE_SLOT_FREE;
-    audio_sequence_slots[slot_index].right_gain = 0x7F;
-    audio_sequence_slots[slot_index].left_gain = 0x7F;
+    audio_sequence_slots[slot_index].right_gain = AUDIO_GAIN_FULL;
+    audio_sequence_slots[slot_index].left_gain = AUDIO_GAIN_FULL;
 
-    audio_update_guard = 0;
+    audio_update_guard = AUDIO_UPDATE_IDLE;
 }

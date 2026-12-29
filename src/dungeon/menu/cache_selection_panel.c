@@ -13,8 +13,20 @@
 #include "engine/graphics.h"
 #include "shared/pad_state.h"
 #include "dungeon/menu_cache_party_menu.h"
+#include "engine/text.h"
 
 enum { PARTY_COMMAND_ROW_COUNT = 2 };
+
+/* CachedSelectionPanel.parts holds a frame, a cursor and paired command row elements. */
+enum SelectionPart {
+    SELECTION_COUNT_DISPLAY = 0, /* The frame fits the two available commands */
+    SELECTION_CURSOR_PART = 1, /* Move the cursor between the previous and selected rows */
+    SELECTION_PANEL_BASE = 2, /* The shaded panels behind the command labels start here */
+    SELECTION_LEFT_BASE = 4, /* The left decorations for the command rows start here */
+    SELECTION_MIDDLE_BASE = 6, /* The middle decorations for the command rows start here */
+    SELECTION_TEXT_BASE = 8, /* The command labels start here */
+    SELECTION_PART_COUNT = 10, /* Size the part pool and end the command panel draw order */
+};
 
 /* Restore the base positions and colors for the two command rows. */
 void style_selection_rows(CachedSelectionPanel *panel)
@@ -22,13 +34,13 @@ void style_selection_rows(CachedSelectionPanel *panel)
     s32 index;
 
     for (index = 0; index < PARTY_COMMAND_ROW_COUNT; index++) {
-        panel->parts[index + 2]->position->x = 65;
-        panel->parts[index + 2]->position->color.c.r = 0x68;
-        panel->parts[index + 2]->position->color.c.g = 0x68;
-        panel->parts[index + 2]->position->color.c.b = 0x60;
-        panel->parts[index + 4]->position->x = 9;
-        panel->parts[index + 6]->position->x = 121;
-        panel->parts[index + 8]->position->x = 143;
+        panel->parts[index + SELECTION_PANEL_BASE]->position->x = 65;
+        panel->parts[index + SELECTION_PANEL_BASE]->position->color.c.r = MENU_ROW_IDLE_RED_GREEN;
+        panel->parts[index + SELECTION_PANEL_BASE]->position->color.c.g = MENU_ROW_IDLE_RED_GREEN;
+        panel->parts[index + SELECTION_PANEL_BASE]->position->color.c.b = MENU_ROW_IDLE_BLUE;
+        panel->parts[index + SELECTION_LEFT_BASE]->position->x = 9;
+        panel->parts[index + SELECTION_MIDDLE_BASE]->position->x = 121;
+        panel->parts[index + SELECTION_TEXT_BASE]->position->x = 143;
     }
 }
 
@@ -41,7 +53,7 @@ void animate_selection_rows(CachedSelectionPanel *panel)
 
     previous_row = panel->previous_row;
     cursor_offset = (panel->selected_row - previous_row) * (panel->progress << 4) / panel->duration + 10;
-    panel->parts[1]->position->y = previous_row * 16 + cursor_offset;
+    panel->parts[SELECTION_CURSOR_PART]->position->y = previous_row * 16 + cursor_offset;
     for (index = 0; index < PARTY_COMMAND_ROW_COUNT; index++) {
         s32 level = panel->row_highlight[index];
 
@@ -49,13 +61,16 @@ void animate_selection_rows(CachedSelectionPanel *panel)
             ? level + (6 - level) / (panel->duration - panel->progress + 1)
             : fade_cached_menu_highlight(level);
         slide_offset = (panel->row_highlight[index] * 8) / 6;
-        panel->parts[index + 2]->position->x = slide_offset + 65;
-        panel->parts[index + 8]->position->x = slide_offset + 143;
-        panel->parts[index + 4]->position->x = slide_offset + 9;
-        panel->parts[index + 6]->position->x = slide_offset + 121;
-        panel->parts[index + 2]->position->color.c.r = panel->row_highlight[index] * 4 + 0x68;
-        panel->parts[index + 2]->position->color.c.g = panel->row_highlight[index] * 4 + 0x68;
-        panel->parts[index + 2]->position->color.c.b = panel->row_highlight[index] * 32 / 6 + 0x60;
+        panel->parts[index + SELECTION_PANEL_BASE]->position->x = slide_offset + 65;
+        panel->parts[index + SELECTION_TEXT_BASE]->position->x = slide_offset + 143;
+        panel->parts[index + SELECTION_LEFT_BASE]->position->x = slide_offset + 9;
+        panel->parts[index + SELECTION_MIDDLE_BASE]->position->x = slide_offset + 121;
+        panel->parts[index + SELECTION_PANEL_BASE]->position->color.c.r =
+            panel->row_highlight[index] * 4 + MENU_ROW_IDLE_RED_GREEN;
+        panel->parts[index + SELECTION_PANEL_BASE]->position->color.c.g =
+            panel->row_highlight[index] * 4 + MENU_ROW_IDLE_RED_GREEN;
+        panel->parts[index + SELECTION_PANEL_BASE]->position->color.c.b =
+            panel->row_highlight[index] * 32 / 6 + MENU_ROW_IDLE_BLUE;
     }
     if (panel->progress < panel->duration) {
         panel->progress++;
@@ -151,14 +166,15 @@ void populate_selection_parts(CachedSelectionPanel *panel)
 {
     s32 index;
 
-    panel->parts[0]->handler = get_menu_count_template(PARTY_COMMAND_ROW_COUNT);
-    panel->parts[1]->handler = menu_cursor_template;
+    panel->parts[SELECTION_COUNT_DISPLAY]->handler = get_menu_count_template(PARTY_COMMAND_ROW_COUNT);
+    panel->parts[SELECTION_CURSOR_PART]->handler = menu_cursor_template;
 
     for (index = 0; index < PARTY_COMMAND_ROW_COUNT; index++) {
-        panel->parts[index + 4]->handler = cached_selection_row_left_template;
-        panel->parts[index + 6]->handler = cached_selection_row_middle_template;
-        panel->parts[index + 2]->handler = panel->row_packets;
-        panel->parts[index + 8]->handler = create_label_glyph_entries(cached_selection_row_indicator_texts[index], 1);
+        panel->parts[index + SELECTION_LEFT_BASE]->handler = cached_selection_row_left_template;
+        panel->parts[index + SELECTION_MIDDLE_BASE]->handler = cached_selection_row_middle_template;
+        panel->parts[index + SELECTION_PANEL_BASE]->handler = panel->row_packets;
+        panel->parts[index + SELECTION_TEXT_BASE]->handler =
+            create_label_glyph_entries(cached_selection_row_indicator_texts[index], GLYPH_LABEL_STYLE);
     }
 }
 
@@ -184,7 +200,7 @@ void initialize_selection_display(CachedSelectionPanel *panel, ItemMenuDisplayLi
     links->display->x = 176;
     links->display->y = -88;
     links->display->depth = 0x200;
-    links->display->order = 4;
+    links->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }
 
 /* Lay out both rows and initialize the selection transition counters. */
@@ -192,16 +208,16 @@ void initialize_selection_positions(CachedSelectionPanel *panel)
 {
     s32 index;
 
-    panel->parts[0]->position->y = 18;
+    panel->parts[SELECTION_COUNT_DISPLAY]->position->y = 18;
     for (index = 0; index < PARTY_COMMAND_ROW_COUNT; index++) {
-        panel->parts[index + 8]->position->x = 142;
-        panel->parts[index + 8]->position->y = index * 16 + 130;
-        panel->parts[index + 4]->position->x = 9;
-        panel->parts[index + 4]->position->y = index * 16 + 10;
-        panel->parts[index + 6]->position->x = 121;
-        panel->parts[index + 6]->position->y = index * 16 + 10;
-        panel->parts[index + 2]->position->x = 65;
-        panel->parts[index + 2]->position->y = index * 16 + 10;
+        panel->parts[index + SELECTION_TEXT_BASE]->position->x = 142;
+        panel->parts[index + SELECTION_TEXT_BASE]->position->y = index * 16 + 130;
+        panel->parts[index + SELECTION_LEFT_BASE]->position->x = 9;
+        panel->parts[index + SELECTION_LEFT_BASE]->position->y = index * 16 + 10;
+        panel->parts[index + SELECTION_MIDDLE_BASE]->position->x = 121;
+        panel->parts[index + SELECTION_MIDDLE_BASE]->position->y = index * 16 + 10;
+        panel->parts[index + SELECTION_PANEL_BASE]->position->x = 65;
+        panel->parts[index + SELECTION_PANEL_BASE]->position->y = index * 16 + 10;
     }
     panel->duration = 1;
     panel->progress = 1;
@@ -231,8 +247,8 @@ void release_selection_indicators(CachedSelectionPanel *panel)
     s32 index;
 
     for (index = 0; index < PARTY_COMMAND_ROW_COUNT; index++) {
-        flag_optional_object_for_removal(panel->parts[index + 8]->handler);
-        panel->parts[index + 8]->handler = 0;
+        flag_optional_object_for_removal(panel->parts[index + SELECTION_TEXT_BASE]->handler);
+        panel->parts[index + SELECTION_TEXT_BASE]->handler = 0;
     }
 }
 
@@ -274,11 +290,12 @@ void schedule_selection_panel_open(ObjectNodeHeader *node)
 
 /* The command panel uses a centered rectangle and ten linked display entries. */
 const RECT cached_selection_panel_rectangle = {-56, -8, 112, 16};
-const u8 cached_selection_panel_draw_order[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+const u8 cached_selection_panel_draw_order[] = {SELECTION_COUNT_DISPLAY, SELECTION_CURSOR_PART, SELECTION_PANEL_BASE, 3,
+                                                SELECTION_LEFT_BASE, 5, SELECTION_MIDDLE_BASE, 7, SELECTION_TEXT_BASE, 9, SELECTION_PART_COUNT};
 
 ItemMenuPart *link_selection_panel_entries(ItemMenuPart **parts)
 {
-    return build_reverse_indexed_chain(parts, cached_selection_panel_draw_order, 10);
+    return build_reverse_indexed_chain(parts, cached_selection_panel_draw_order, SELECTION_PART_COUNT);
 }
 
 /* Allocate the ten draw parts and their shared command storage. */
@@ -294,7 +311,7 @@ s32 prepare_selection_parts(CachedSelectionPanel *panel, s32 count)
             panel->part_vector.words.rotation_xy = display_vector_defaults.rotation_xy;
             panel->part_vector.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
             panel->part_vector.words.offset_yz = display_vector_defaults.offset_yz;
-            set_menu_part_vectors(panel->parts, &panel->part_vector, 10);
+            set_menu_part_vectors(panel->parts, &panel->part_vector, SELECTION_PART_COUNT);
             ready = 1;
         }
     }
@@ -308,7 +325,7 @@ ObjectNodeHeader *create_party_command_panel(ObjectNodeHeader *owner)
     if (node != 0) {
         CachedSelectionPanel *panel = NODE_BODY(node);
 
-        if (prepare_selection_parts(panel, 10) != 0) {
+        if (prepare_selection_parts(panel, SELECTION_PART_COUNT) != 0) {
             node->sprite = (SpriteFrameState *)&panel->links;
             panel->links.next = link_selection_panel_entries(panel->parts);
             configure_selection_panel(panel, owner);

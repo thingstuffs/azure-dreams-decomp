@@ -21,7 +21,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 
-/* Moves the actor to its tile with a vertical arc and completes the timed action. */
+/* Start Nyuel's six-count hop on a step to frame one, animation completion or an offscreen update. At action
+ * timeout, charge a base 3/256 MP, advance statuses and check for a trap. */
 void move_actor_with_vertical_arc(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 facing_aux;
     s32 move_ticks;

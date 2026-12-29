@@ -29,7 +29,7 @@ void update_reverse_rotating_clipped_sprite(RotatingClippedSpriteBody *effect, O
     }
     sprite->angle_z = angle;
 
-    draw_transformed_sprite_with_clip_rect(effect, &rect, &center, 1, 1);
+    draw_transformed_sprite_with_clip_rect(effect, &rect, &center, CLIP_CLEAR_BACKGROUND, CLIP_SET_PRIORITY);
 
     effect->ticks_remaining--;
     if (effect->ticks_remaining <= 0) {

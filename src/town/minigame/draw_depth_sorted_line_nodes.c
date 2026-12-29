@@ -30,7 +30,7 @@ s32 draw_depth_sorted_line_nodes(PairedIndicators *indicators, struct ObjectPosi
             render_state->packetCursor = line_prim + 1;
             line_prim->color.word = indicators->blink_color;
             SetLineF2(line_prim);
-            SetSemiTrans(line_prim, 1);
+            SetSemiTrans(line_prim, GPU_SEMITRANS_ON);
             first_depth = RotTransPers(&indicators->first, &line_prim->first_xy,
                                   &cue_and_flags[0], gte_flags);
             avg_depth = (first_depth + RotTransPers(&indicators->second, &line_prim->second_xy,
@@ -41,7 +41,7 @@ s32 draw_depth_sorted_line_nodes(PairedIndicators *indicators, struct ObjectPosi
                 render_state = town_state->draw_buffer;
                 draw_mode_prim = render_state->packetCursor;
                 render_state->packetCursor = draw_mode_prim + 1;
-                SetDrawMode(draw_mode_prim, 0, 0,
+                SetDrawMode(draw_mode_prim, 0, GPU_DITHER_OFF,
                     GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0, 0) & 0xFFFF, 0);
                 addPrim(&town_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + avg_depth], draw_mode_prim);
             }

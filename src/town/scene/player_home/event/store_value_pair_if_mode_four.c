@@ -6,7 +6,7 @@
 
 /* In event state 4, store fill_home_pair_slot_spawn_offsets() in the indexed entry and return 0; otherwise return 1. */
 s32 store_value_pair_if_mode_four(SceneObjectSet *set, s32 index) {
-    if (town_event_state->selection_mode == 4) {
+    if (town_event_state->selection_mode == HOME_EVENT_VELDIL_FIRST_EMPTY) {
         set->choices.rows[index].spawn_entries = fill_home_pair_slot_spawn_offsets();
         return 0;
     }

@@ -72,10 +72,6 @@ ObjectNodeHeader *open_cached_inventory_or_dialog(ObjectNodeHeader *owner, s32 i
 void poll_item_action_notice(CachedItemActionMenu *menu);
 ObjectNodeHeader *create_cached_elevator_notice(ObjectNodeHeader *unused_owner, s32 unused_argument);
 
-/* The rectangle builder writes a pair of primitives and a closing command. */
-typedef struct CachedStoragePanelPacket {
-    PanelRectangleCommands commands;
-} CachedStoragePanelPacket;
 
 typedef struct CachedStoragePanel {
     FrameState cursor;
@@ -84,7 +80,7 @@ typedef struct CachedStoragePanel {
     s32 repeat_ticks;
     s32 enabled;
     s32 selected_extra_index;
-    CachedStoragePanelPacket packet;
+    PanelRectangleCommands packet;
     DungeonItemEntry *extra_entries[2];
     MenuDisplayBlock display;
     ItemMenuDisplayPosition position;
@@ -105,7 +101,7 @@ void confirm_storage_selection(CachedStoragePanel *panel);
 void cancel_storage_selection(CachedStoragePanel *panel);
 void locate_storage_cursor(CachedStoragePanel *panel);
 struct RECT;
-void initialize_storage_rectangle(CachedStoragePanelPacket *packet, s32 height_index);
+void initialize_storage_rectangle(PanelRectangleCommands *packet, s32 height_index);
 
 ItemMenuPart *link_storage_display_entries(ItemMenuPart **entries);
 void configure_storage_display_blocks(ItemMenuDisplayLinks *links, MenuDisplayBlock *primary,

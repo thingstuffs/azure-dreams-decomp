@@ -26,6 +26,7 @@
 
 #include "dungeon/actor/state.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/awareness.h"
 
 
 /* Takes Picket through sleep: plays its sleep animations and sleeping turns, in which it may wake if the player is
@@ -34,7 +35,7 @@ void update_sleeping_picket(ActorRecord *body, ObjectPosition *position, SpriteF
     ActorRecord *actor = in_actor;
     DungeonGlobalStatus *dungeon_status;
     s32 actor_flags;
-    u8 *anim_table_2;
+    u8 *wake_frames;
 
     switch (body->action_phase) {
     case PICKET_SLEEP_BEGIN:
@@ -123,15 +124,15 @@ void update_sleeping_picket(ActorRecord *body, ObjectPosition *position, SpriteF
         on_actor_status_updated(actor);
 
         if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
-            SpriteFrameState *origin;
+            SpriteFrameState *player_sprite;
             s8 room_index;
 
-            origin = &reference_tile_object;
+            player_sprite = &reference_tile_object;
             room_index = in_sprite->room_index;
-            if ((((room_index == origin->room_index) &&
+            if ((((room_index == player_sprite->room_index) &&
                         (room_index >= 0)) ||
-                 (get_tile_chebyshev_distance(origin, in_sprite) < 2)) &&
-                ((generate_random_value() & 7) == 0)) {
+                 (get_tile_chebyshev_distance(player_sprite, in_sprite) < WAKE_RANGE_TILES)) &&
+                ((generate_random_value() & SLEEP_WAKE_ROLL_MASK) == 0)) {
                 end_actor_status_effects(actor, STATUS_SLEEP);
             }
         }
@@ -140,8 +141,8 @@ void update_sleeping_picket(ActorRecord *body, ObjectPosition *position, SpriteF
             return;
         }
 
-        anim_table_2 = picket_status_action_frames;
-        SELECT_VIEW_FRAMES(in_sprite, anim_table_2, actor->creature.facing);
+        wake_frames = picket_status_action_frames;
+        SELECT_VIEW_FRAMES(in_sprite, wake_frames, actor->creature.facing);
 
         if (in_sprite->flags & SPRITE_OFFSCREEN) {
             break;

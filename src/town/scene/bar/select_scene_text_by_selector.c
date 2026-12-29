@@ -9,7 +9,7 @@
 
 
 /* Returns the bar text for the person; for the three hunters it returns what get_bar_milestone_reward gives. */
-char *select_bar_text_by_person_with_pad06(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
+u8 *select_bar_text_by_person_with_pad06(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
 {
     switch (person_id) {
     case TOWN_PERSON_BARTEN:

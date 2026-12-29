@@ -31,9 +31,10 @@ struct SpriteFrameState;
 #include "town/player/action_initializers.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 #include "shared/pad_state.h"
+#include "town/map/surface_queries.h"
 
-/* Player update: can start a fall, answers Triangle, Square (pick up or item menu) and Cross, meets what is walked
- * into, else walks. */
+/* While carrying, handle a fall, Triangle jump, Square pickup or menu, Cross throw and directional interactions.
+ * Start walking only if a direction is held. */
 void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite) {
     GameWork *input = &g_game_work;
     s16 ground_height;
@@ -46,12 +47,12 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
     apply_velocity_friction(position);
     ground_height = query_capped_surface_height(position, &position_query_scratch);
     if ((ground_height - position->z.w.i) >= 4) {
-        if (town_actor_control.collider.contact_counts[1] == 0) {
+        if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
             init_radial_effects_action(actor, position, sprite);
             return;
         }
     } else {
-        if (town_actor_control.collider.contact_counts[1] == 0) {
+        if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
             set_height_and_slope_velocity((position), ground_height, &position_query_scratch);
         }
     }
@@ -60,7 +61,7 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
         return;
     }
     if (input->controller.pressed & PAD_SQUARE) {
-        if ((town_actor_control.collider.head.selected != NULL) && (town_actor_control.collider.head.selected->mode == 4)) {
+        if ((town_actor_control.collider.head.selected != NULL) && (town_actor_control.collider.head.selected->mode == COLLIDER_ITEM)) {
             sync_collision_motion_xyz(position);
             start_player_pick_up_animation(actor, position, sprite);
             town_interaction_pending = 1;
@@ -78,7 +79,7 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
             begin_town_player_throw(actor, position, sprite);
             return;
         }
-        if ((get_status_active_entry_matching_direction(&town_actor_control.collider) == -1) && (is_in_monster_hut_map() == 0)) {
+        if ((get_status_active_entry_matching_direction(&town_actor_control.collider) == DIRECTION_ENTRY_SCRIPT) && (is_in_monster_hut_map() == 0)) {
             select_entry_by_input_direction(&town_actor_control.collider);
             store_input_angle(actor);
             init_motion_action_callback(actor, position, sprite);

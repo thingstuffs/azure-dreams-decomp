@@ -12,7 +12,8 @@
 #include "engine/script.h"
 
 
-/* TownObjectRecord.phase of advance_actor_animation_pose: a touch plays one of eight animations, chosen at random. */
+/* During a script or map change, choose one of eight animations at random when this actor is the player's active
+ * interaction target. */
 enum PosePropPhase {
     POSE_PROP_WAIT_TOUCH = 0,
     POSE_PROP_POSES = 0x20, /* the chosen animation is added; the first one, and the return to the first picture */
@@ -24,7 +25,9 @@ enum PosePropPhase {
     POSE_PROP_POSE_6 = 0x26,
     POSE_PROP_POSE_7 = 0x27,
     POSE_PROP_BOB = 0x40, /* up and down for 215 ticks */
-    POSE_PROP_WAIT_LEAVE = 0x60, /* until the player no longer touches it */
+    /* Wait until the script or map change is no longer pending or this actor is no longer the active interaction
+     * target. */
+    POSE_PROP_WAIT_LEAVE = 0x60,
 };
 
 /* Advances the actor animation state and applies a timed pose offset. */

@@ -22,15 +22,15 @@ void process_pending_resource_load(void)
 {
     struct SpriteBundle **sprite_bundle;
 
-    if (town_resource_request != 0) {
-        DrawSync(0);
+    if (town_resource_request != TOWN_LOAD_IDLE) {
+        DrawSync(GPU_SYNC_WAIT);
         sprite_bundle = load_cd_resource(town_request_resource_ids[town_resource_request - 1]);
         loaded_town_sprite_bundle_slots[0] = sprite_bundle;
-        if (town_resource_request == 1) {
-            town_resource_request = 0;
+        if (town_resource_request == TOWN_LOAD_BASE) {
+            town_resource_request = TOWN_LOAD_IDLE;
             return;
         }
-        town_resource_request = 1;
+        town_resource_request = TOWN_LOAD_BASE;
     }
 }
 
@@ -55,8 +55,8 @@ void write_town_map_resource_command(s32 entry_index) {
 s32 town_map_set(u8 *entries, s32 entry_count) {
     TownMapBody *body;
     s32 count;
-    ObjectNodeHeader *objects[11];
-    WindowModel *resources[11];
+    ObjectNodeHeader *objects[TOWN_MAP_OBJECT_COUNT];
+    WindowModel *resources[TOWN_MAP_OBJECT_COUNT];
     ObjectNodeHeader **object_cursor;
     WindowModel **resource_cursor;
     ObjectNodeHeader *object;
@@ -77,12 +77,12 @@ s32 town_map_set(u8 *entries, s32 entry_count) {
         *object_cursor++ = object;
         *resource_cursor++ = resource;
         count++;
-        if (count >= 11) {
+        if (count >= TOWN_MAP_OBJECT_COUNT) {
             break;
         }
     }
 
-    if (count < 11) {
+    if (count < TOWN_MAP_OBJECT_COUNT) {
         if (object_cursor != objects) {
             do {
                 --object_cursor;
@@ -102,7 +102,7 @@ s32 town_map_set(u8 *entries, s32 entry_count) {
 
     object_cursor = objects;
     resource_cursor = resources;
-    for (count = 0; count < 11; count++) {
+    for (count = 0; count < TOWN_MAP_OBJECT_COUNT; count++) {
         TownMapBody *linked;
         s8 slot = town_map_link_slots[count];
 
@@ -117,19 +117,19 @@ s32 town_map_set(u8 *entries, s32 entry_count) {
         body->entries = entries;
         initialize_town_map_object_state(count, linked, *object_cursor++, *resource_cursor++);
     }
-    town_map_status = 0;
+    town_map_status = TOWN_MAP_INPUT;
     return 1;
 }
 
 /* Sets town_map_status to 0xFF and returns one. */
 s32 town_map_del(void) {
-    town_map_status = 0xFF;
+    town_map_status = TOWN_MAP_CLOSING;
     return 1;
 }
 
 /* Clears town_map_status and returns one. */
 s32 clear_town_map_status(void) {
-    town_map_status = 0;
+    town_map_status = TOWN_MAP_INPUT;
     return 1;
 }
 
@@ -168,24 +168,24 @@ void initialize_town_map_object_state(s32 mode, TownMapBody *parent, ObjectNodeH
     }
     body->unk_60 = 0;
     display->color.word = COLOR_NEUTRAL;
-    if (mode >= 9 && mode <= 10) {
+    if (mode >= TOWN_MAP_PLAYER_MARKER && mode <= TOWN_MAP_PLACE_CURSOR) {
         select_record_entry_and_value(display, town_map_marker_sprite_source, 0);
     } else {
         display->source = 0;
     }
-    if (mode == 0) {
+    if (mode == TOWN_MAP_CONTROL) {
         transform->x.w.i = 0x20;
         transform->y.w.i = -0x20;
         transform->z.w.i = 0x200;
     }
-    if (mode == 10) {
+    if (mode == TOWN_MAP_PLACE_CURSOR) {
         body->selection = 0;
         town_map_selection = *body->entries;
     }
     body->update = advance_town_map_countdown_callback;
     body->timer = town_map_countdown_ticks[mode];
     body->next_update = town_map_next_updates[mode];
-    if (mode == 9) {
+    if (mode == TOWN_MAP_PLAYER_MARKER) {
         unlink_node_if_registered(body);
     }
 }
@@ -205,7 +205,8 @@ void advance_town_map_countdown_callback(TownMapBody *body, ObjectPosition *posi
     }
 }
 
-/* Turns the map about y back by 256 until zero, then installs its input handler. */
+/* Subtract 256 from the map's y rotation each update. When it goes negative, clamp it to zero and install the input
+ * handler. */
 void lower_town_map_y_rotation_to_input_slowly(TownMapBody *body)
 {
     TownMapUpdate next_update;
@@ -272,13 +273,13 @@ void handle_town_map_input(TownMapBody *body, ObjectPosition *position, SpriteFr
     WindowModel *display_record;
     s16 type_id;
 
-    if (town_map_status != 0) {
+    if (town_map_status != TOWN_MAP_INPUT) {
         body->update = restore_town_map_input_state;
         return;
     }
 
     type_id = body->type_id;
-    if (type_id == 0) {
+    if (type_id == TOWN_MAP_CONTROL) {
         s32 buttons;
 
         body->timer--;
@@ -292,26 +293,26 @@ void handle_town_map_input(TownMapBody *body, ObjectPosition *position, SpriteFr
             }
             buttons = input->controller.pressed;
             if (buttons & PAD_CROSS) {
-                town_map_status = 1;
+                town_map_status = TOWN_MAP_SCRIPT;
                 call_script(town_map_confirm_script);
                 return;
             }
             if (buttons & PAD_CIRCLE) {
-                town_map_status = 1;
+                town_map_status = TOWN_MAP_SCRIPT;
                 call_script(town_map_cancel_script);
                 return;
             }
         } else {
             return;
         }
-    } else if (type_id == 9) {
+    } else if (type_id == TOWN_MAP_PLAYER_MARKER) {
         advance_sprite_animation_and_textures(sprite);
         display_record = body->draw.render.model;
         display_record->translation.vx = view_reference_entity.x.w.i / TILE_SIZE - 0x18;
         display_record = body->draw.render.model;
         display_record->translation.vy = view_reference_entity.y.w.i / TILE_SIZE - 0x40;
         return;
-    } else if (type_id == 10) {
+    } else if (type_id == TOWN_MAP_PLACE_CURSOR) {
         s32 selection_index_3;
         s32 selection_index_4;
         u8 selection_id;
@@ -358,9 +359,9 @@ void restore_town_map_input_state(TownMapBody *body) {
     TownMapUpdate handler;
     u32 status = town_map_status;
 
-    if (status == 0xFF) {
+    if (status == TOWN_MAP_CLOSING) {
         handler = advance_town_map_countdown_callback;
-    } else if (status == 0) {
+    } else if (status == TOWN_MAP_INPUT) {
         handler = handle_town_map_input;
     } else {
         return;

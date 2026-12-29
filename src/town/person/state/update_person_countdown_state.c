@@ -4,7 +4,8 @@
 #include "town.h"
 #include "town/person/state.h"
 
-/* Updates the state from the value and countdown, resetting an expired timer to ten. */
+/* Resume following if work_90 is below 100. If the timer goes negative, turn back by quarters instead and reset the
+ * timer to 10. */
 void update_person_countdown_state(TownObjectRecord *object) {
     if (object->work_90 < 100) {
         object->state_callback = move_person_toward_sample;

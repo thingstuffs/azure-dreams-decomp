@@ -15,6 +15,11 @@ int add_to_sequence_counter(u32 *counter, int delta)
 void noop_sequence_status_hook(u8 status) {
 }
 
+/* The MIDI tempo payload occupies the low three bytes of the word read by the handler. */
+enum MidiTempoField {
+    MIDI_TEMPO_MASK = 0xFFFFFF, /* Drop the length byte and keep microseconds per quarter note */
+};
+
 /* Handles sequence metadata events, updating tempo and marking track endings. */
 void handle_sequence_meta_event(SequenceTrack *track, s32 event_type)
 {
@@ -35,12 +40,12 @@ void handle_sequence_meta_event(SequenceTrack *track, s32 event_type)
         add_to_sequence_counter(&track->position, read_base_128_vlq(track));
         return;
     case MIDI_META_END_OF_TRACK:
-        track->track_finished = 1;
+        track->track_finished = TRACK_FINISHED;
         read_sequence_byte(track);
         return;
     case MIDI_META_TEMPO:
         if (audio_sequence_format == SEQUENCE_FORMAT_MIDI) {
-            track->tempo = read_big_endian_word(track) & 0xFFFFFF;
+            track->tempo = read_big_endian_word(track) & MIDI_TEMPO_MASK;
         } else {
             track->tempo = read_sequence_byte(track) << 0x10;
             track->tempo = track->tempo | (read_sequence_byte(track) << 8);
@@ -57,8 +62,9 @@ void handle_sequence_meta_event(SequenceTrack *track, s32 event_type)
             track->tick_step = 0xFF;
         }
         timing_division = audio_sequence_timing_division;
-        if (timing_division != 0x1E) {
-            if (timing_division < 0x1FU ? timing_division == 0x18 : timing_division == 0x3C) {
+        if (timing_division != SEQ_QUARTER_STEP_30_PPQN) {
+            if (timing_division < 0x1FU ? timing_division == SEQ_HALF_STEP_24_PPQN : timing_division ==
+                SEQ_HALF_STEP_60_PPQN) {
                 scaled_tempo = track->tick_step >> 1;
                 track->tick_step = scaled_tempo;
             }

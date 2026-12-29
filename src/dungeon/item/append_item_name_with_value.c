@@ -10,8 +10,8 @@
 #include "dungeon/data.h"
 
 
-/* Appends the item's name to buffer, with its affixes and, for kinds that show one, its identified amount; a blind
- * player gets the bare name. Returns the new end. */
+/* Append the item label with applicable affixes and, for kinds that show it, the identified amount. A blind player
+ * gets only the generic label. Return the new end. */
 u8 *append_item_name_with_value(DungeonItemEntry *item, u8 *buffer) {
     u8 *prefix;
     u8 *suffix;
@@ -23,7 +23,7 @@ u8 *append_item_name_with_value(DungeonItemEntry *item, u8 *buffer) {
     u8 *out;
 
     out = buffer;
-    if (!(dungeon_player_actor->creature.state_flags & ACTOR_BLIND)) {
+    if (!(dungeon_player_actor->actor.creature.state_flags & ACTOR_BLIND)) {
         prefix_kind = item->kind;
         prefix = item_type_text_prefixes[prefix_kind];
         if ((prefix != 0) && ((prefix_kind != ITEM_KIND_SWORD) || (item->subtype < ITEM_HAMMER))) {
@@ -31,7 +31,7 @@ u8 *append_item_name_with_value(DungeonItemEntry *item, u8 *buffer) {
         }
     }
     out = copy_selected_text_without_terminator(item, out);
-    if (!(dungeon_player_actor->creature.state_flags & ACTOR_BLIND)) {
+    if (!(dungeon_player_actor->actor.creature.state_flags & ACTOR_BLIND)) {
         suffix_kind = item->kind;
         suffix = item_type_text_suffixes[suffix_kind];
         if ((suffix != 0) && ((suffix_kind != ITEM_KIND_SWORD) || (item->subtype < ITEM_HAMMER))) {

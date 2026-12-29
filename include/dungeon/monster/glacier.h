@@ -43,7 +43,8 @@ typedef struct CollidingSpriteParticleBody {
     s32 acceleration_z;
 } CollidingSpriteParticleBody;
 
-/* Monster-owned imports; preserve their registered declaration contracts. */
+/* Glacier's idle frames. When the timer expires, Glacier switches frames and tries to create the depth-adjusted
+ * sprite. */
 extern u8 glacier_direction_frames[];
 
 
@@ -84,5 +85,12 @@ extern ActorActionHandler glacier_callbacks[];
 
 struct ObjectNodeHeader *find_wall_or_rock_on_tile(ActorRecord *body, u16 wanted_x, u16 wanted_y, s16 range_center);
 void create_glacier_ice(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite);
+
+/* Sprite attachment IDs used by Glacier to place effects. */
+enum GlacierAttachment {
+    GLACIER_SPELL_ATTACHMENT = 0, /* Place the spell effect at the casting sprite offset */
+    GLACIER_BREATH_ATTACHMENT = 1, /* Start cold particles at the breath attachment before adding jitter */
+    GLACIER_DEPTH_ATTACHMENT = 0xF, /* Place the hidden depth sprite during the alternate idle animation */
+};
 
 #endif

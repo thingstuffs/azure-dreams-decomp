@@ -27,7 +27,7 @@ void ease_value_and_remove_node(FloatingNumberWidgetBody *widget)
     if (widget->target_x + 0x80 < widget->display_part.position->x) {
         void *body;
 
-        noop_release_notification(widget->parts[3]->handler);
+        noop_release_notification(widget->parts[MONEY_WIDGET_LABEL]->handler);
         /* Both allocations are node bodies. Removal sets the flags just before each body. */
         body = widget->text_buffer;
         flag_object_for_removal(body);

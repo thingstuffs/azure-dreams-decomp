@@ -9,7 +9,7 @@
 
 
 
-/* Advances the countdown state, then sets object and global flags when the status bit is set. */
+/* Show the tile when the timer expires and remove it when the snowball sequence finishes. */
 void show_delayed_scene_tile_until_complete(MenuLineBody *tile)
 {
     s16 state;

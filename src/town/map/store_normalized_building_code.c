@@ -25,13 +25,15 @@ void store_normalized_building_code(s32 code) {
         stored_code = TOWN_BUILDING_ARCADE;
         list_index = 0;
         do {
-            if (GAME_STATE->building_slots[slot_ids.lot_indices[list_index]][0] == TOWN_BUILDING_ARCADE) return;
-            if (GAME_STATE->building_slots[slot_ids.lot_indices[list_index]][1] == TOWN_BUILDING_ARCADE) return;
+            if (GAME_STATE->building_slots[slot_ids.lot_indices[list_index]][BUILDING_SLOT_CURRENT] ==
+                TOWN_BUILDING_ARCADE) return;
+            if (GAME_STATE->building_slots[slot_ids.lot_indices[list_index]][BUILDING_SLOT_PENDING] ==
+                TOWN_BUILDING_ARCADE) return;
             list_index += 1;
         } while (list_index < BUILDING_PAIR_COUNT);
         for (list_index = 0; list_index < BUILDING_PAIR_COUNT; list_index++) {
-            if (GAME_STATE->building_slots[slot_ids.lot_indices[list_index]][1] == 0) {
-                GAME_STATE->building_slots[slot_ids.lot_indices[list_index]][1] = stored_code;
+            if (GAME_STATE->building_slots[slot_ids.lot_indices[list_index]][BUILDING_SLOT_PENDING] == 0) {
+                GAME_STATE->building_slots[slot_ids.lot_indices[list_index]][BUILDING_SLOT_PENDING] = stored_code;
                 return;
             }
         }
@@ -43,15 +45,15 @@ void store_normalized_building_code(s32 code) {
                 /* fallthrough */
     case TOWN_BUILDING_CIRCUIT:
     case 44:
-        GAME_STATE->building_slots[TOWN_LOT_CIRCUIT][1] = stored_code;
+        GAME_STATE->building_slots[TOWN_LOT_CIRCUIT][BUILDING_SLOT_PENDING] = stored_code;
         return;
     case 17:
     case TOWN_BUILDING_TEMPLE:
-        GAME_STATE->building_slots[TOWN_LOT_TEMPLE][1] = stored_code;
+        GAME_STATE->building_slots[TOWN_LOT_TEMPLE][BUILDING_SLOT_PENDING] = stored_code;
         return;
     case 56:
         stored_code = TOWN_BUILDING_PLAYER_HOME_EXPANDED_2;
-        GAME_STATE->building_slots[TOWN_LOT_PLAYER_HOME][1] = stored_code;
+        GAME_STATE->building_slots[TOWN_LOT_PLAYER_HOME][BUILDING_SLOT_PENDING] = stored_code;
         return;
     case TOWN_BUILDING_PLAYER_HOME:
 
@@ -60,34 +62,34 @@ void store_normalized_building_code(s32 code) {
     case 64:
     case 65:
     case 66:
-        GAME_STATE->building_slots[TOWN_LOT_PLAYER_HOME][1] = stored_code;
+        GAME_STATE->building_slots[TOWN_LOT_PLAYER_HOME][BUILDING_SLOT_PENDING] = stored_code;
         return;
     case 57:
         stored_code = TOWN_BUILDING_PLAYER_HOME_EXPANDED;
-        GAME_STATE->building_slots[TOWN_LOT_PLAYER_HOME][1] = stored_code;
+        GAME_STATE->building_slots[TOWN_LOT_PLAYER_HOME][BUILDING_SLOT_PENDING] = stored_code;
         return;
     case 63:
         stored_code = TOWN_BUILDING_PLAYER_HOME;
-        GAME_STATE->building_slots[TOWN_LOT_PLAYER_HOME][1] = stored_code;
+        GAME_STATE->building_slots[TOWN_LOT_PLAYER_HOME][BUILDING_SLOT_PENDING] = stored_code;
         return;
     case 4:
     case TOWN_BUILDING_FOUNTAIN:
-        GAME_STATE->building_slots[TOWN_LOT_FOUNTAIN][1] = stored_code;
+        GAME_STATE->building_slots[TOWN_LOT_FOUNTAIN][BUILDING_SLOT_PENDING] = stored_code;
         return;
     case TOWN_BUILDING_CLINIC:
     case TOWN_BUILDING_HOSPITAL:
-        GAME_STATE->building_slots[TOWN_LOT_HOSPITAL][1] = stored_code;
+        GAME_STATE->building_slots[TOWN_LOT_HOSPITAL][BUILDING_SLOT_PENDING] = stored_code;
         return;
     case TOWN_BUILDING_LIBRARY:
     case TOWN_BUILDING_FIRST_VACANT_LOT:
-        GAME_STATE->building_slots[TOWN_LOT_LIBRARY][1] = stored_code;
+        GAME_STATE->building_slots[TOWN_LOT_LIBRARY][BUILDING_SLOT_PENDING] = stored_code;
         return;
     case TOWN_BUILDING_MONSTER_HUT:
     case TOWN_BUILDING_HUT:
     case TOWN_BUILDING_HUT_2:
     case TOWN_BUILDING_HUT_3:
     case TOWN_BUILDING_HUT_4:
-        GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][1] = stored_code;
+        GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][BUILDING_SLOT_PENDING] = stored_code;
         break;
     }
 }

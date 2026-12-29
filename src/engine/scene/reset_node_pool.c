@@ -13,7 +13,7 @@ void reset_node_pool(void)
     free_node = scene_node_pool;
 
     for (index = 0; index < 0x100; index++) {
-        zero_words(&scene_node_pool[index], 0x49);
+        zero_words(&scene_node_pool[index], SCENE_NODE_WORDS);
     }
 
     for (index = 0xFE; index >= 0; index--) {

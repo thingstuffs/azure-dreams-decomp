@@ -7,6 +7,7 @@
 #include "town/scene/flags.h"
 #include "town/scene/motion.h"
 #include "town/scene/nico_house_scene_data.h"
+#include "town/scene/position_entries.h"
 
 
 /* Selects a request result and conditionally advances a three-state cursor. */

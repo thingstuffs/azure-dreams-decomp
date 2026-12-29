@@ -11,7 +11,7 @@ void bind_catalog_detail_parts_turned_away(void) {
     s32 rotation_y = ANGLE_HALF_TURN;
     ItemMenuPart **slots = catalog_display_node_slots;
 
-    slots += 14;
+    slots += CATALOG_SECONDARY_BASE;
     for (; i < 14; i++) {
         slots[i]->handler = catalog_initial_handlers[i].handler;
         slots[i]->vector->position.rotation_y = rotation_y;

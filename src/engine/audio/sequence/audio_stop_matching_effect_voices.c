@@ -12,12 +12,13 @@ void audio_stop_matching_effect_voices(s32 bank_program, s32 note_pitch)
     s32 slot_index;
 
     combined_flags = 0;
-    audio_update_guard = 1;
+    audio_update_guard = AUDIO_UPDATE_BUSY;
 
     for (slot_index = 0; slot_index < audio_voice_count; slot_index++) {
-        if (audio_voice_records[slot_index].active != 0 && audio_voice_records[slot_index].channel >= 0x10 &&
+        if (audio_voice_records[slot_index].active != 0 &&
+            audio_voice_records[slot_index].channel >= AUDIO_CHANNEL_COUNT &&
             audio_voice_records[slot_index].note == (note_pitch >> 8) &&
-            audio_voice_records[slot_index].bank_id == (bank_program >> 8) &&
+            audio_voice_records[slot_index].bank_id == (bank_program >> EFFECT_BANK_SHIFT) &&
             audio_voice_records[slot_index].program_id == (bank_program & 0x7F)) {
             combined_flags |= audio_voice_masks[slot_index];
             audio_voice_records[slot_index].active = 0;
@@ -31,5 +32,5 @@ void audio_stop_matching_effect_voices(s32 bank_program, s32 note_pitch)
     }
 
     SpuSetKey(SPU_OFF, combined_flags);
-    audio_update_guard = 0;
+    audio_update_guard = AUDIO_UPDATE_IDLE;
 }

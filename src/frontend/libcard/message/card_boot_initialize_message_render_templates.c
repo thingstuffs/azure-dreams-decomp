@@ -27,5 +27,5 @@ void card_boot_initialize_message_render_templates(ItemMenuDisplayLinks *entity,
     entity->display->x = -0xA0;
     entity->display->y = -0x48;
     entity->display->depth = 0x200;
-    entity->display->order = 4;
+    entity->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }

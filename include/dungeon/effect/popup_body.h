@@ -32,6 +32,12 @@ typedef struct ActorValuePopupBody {
     u16 anchor_z;
 } ActorValuePopupBody;
 
+/* ActorValuePopupBody.frame_count selects the flashing sprite tint in both exit callbacks. */
+enum PopupFlashColor {
+    POPUP_FLASH_DIM_RGB = 0x404040, /* Use dark gray on the three intervening frames */
+    POPUP_FLASH_BRIGHT_RGB = 0xF0F0F0, /* Use bright gray on every fourth frame */
+};
+
 /* The popup keeps its glyph commands between the fade state and the allocated position. */
 typedef struct ActorValuePopup {
     ActorValuePopupBody fade;

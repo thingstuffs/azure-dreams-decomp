@@ -7,7 +7,7 @@
 #include "shared/vector.h"
 
 #include "shared/object_node.h"
-/* Blends first_point and second_point into s, reports their x values, and stores the result coordinates. */
+/* Trace both people's X coordinates, blend their positions, then trace the resulting X and save the blended X and Y. */
 void blend_position_and_trace(s32 first_person_id, s32 second_person_id, s32 blend_weight, s32 remaining_weight)
 {
     SignedPair16 first_point;
@@ -20,6 +20,6 @@ void blend_position_and_trace(s32 first_person_id, s32 second_person_id, s32 ble
     town_scene_root->services->assert_printf(town_map_blend_position_trace_format, blend_position_second_vector_label, second_point.x);
     blend_point_2s_by_signed_weight(&first_point, &second_point, blend_weight, remaining_weight, &blended_point);
     town_scene_root->services->assert_printf(town_map_blend_position_trace_format, blend_position_result_vector_label, blended_point.x);
-    town_scene_root->position->x = blended_point.x;
-    town_scene_root->position->y = blended_point.y;
+    town_scene_root->position->variables[TOWN_VAR_X] = blended_point.x;
+    town_scene_root->position->variables[TOWN_VAR_Y] = blended_point.y;
 }

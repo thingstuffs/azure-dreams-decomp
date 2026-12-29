@@ -19,13 +19,13 @@ s32 resolve_item_attack(DungeonItemEntry *request, struct DroppedObjectMotionBod
     actor = (ActorRecord *)thrown;
     sprite = NODE_HEADER(actor)->sprite;
     set_thrown_item_attack_and_luck(actor, request);
-    prepare_directional_attack(actor, sprite, actor->creature.facing, 0, 0);
-    if (resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 0) == 0) {
+    prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_OWN_TILE, 0);
+    if (resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_OWN_TILE) == 0) {
         return 0;
     }
     linked_record = actor->creature.target;
     if (linked_record != 0) {
-        linked_record->creature.target = dungeon_player_actor;
+        linked_record->creature.target = &dungeon_player_actor->actor;
     }
     clear_item_slot(request);
     return 1;

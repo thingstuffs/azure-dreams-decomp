@@ -4,7 +4,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 struct CatalogDisplay;
 struct SceneObjectSet;
-/* Prototypes of the scene hooks and small callbacks. */
+/* Scene callbacks for choice handling, shared responses, map changes and shop operations. */
 
 #include "common.h"
 
@@ -48,10 +48,10 @@ s32 forward_pair_to_handler_b(struct SceneObjectSet *set, s32 entry_index);
 s32 check_object_set_in_chosen_building(struct SceneObjectSet *set);
 
 /* forward_request_with_local_words.c */
-void *get_response_from_local_entry_pair(struct SceneObjectSet *request, s32 unused, s32 selection);
+u8 *get_response_from_local_entry_pair(struct SceneObjectSet *request, s32 unused, s32 selection);
 
 /* forward_request_with_tables_d.c */
-s32 dispatch_scene_alt_tables(struct SceneObjectSet *request, s32 unused, s32 mode);
+u8 *dispatch_scene_alt_tables(struct SceneObjectSet *request, s32 unused, s32 mode);
 
 /* forward_scene_inputs.c */
 s32 forward_scene_inputs(struct SceneObjectSet *set, s32 entry_index);
@@ -63,16 +63,16 @@ void change_to_selected_home_map(void);
 void forward_shared_data(void);
 
 /* get_shared_entry_buffer_aa.c */
-void *get_scene_shared_buffer_aa(void);
+u8 *get_scene_shared_buffer_aa(void);
 
 /* get_shared_entry_buffer_ab.c */
-void *get_scene_shared_buffer_ab(void);
+u8 *get_scene_shared_buffer_ab(void);
 
 /* get_shared_entry_buffer_l.c */
-void *get_shared_entry_buffer_l(void);
+u8 *get_shared_entry_buffer_l(void);
 
 /* get_shared_entry_buffer_y.c */
-void *get_shared_entry_buffer_y(void);
+u8 *get_shared_entry_buffer_y(void);
 
 /* get_shared_threshold_value.c */
 s32 get_scene_shop_price_total(void);
@@ -129,7 +129,7 @@ void shared_script_no_op(void);
 
 void set_saved_choice_entry_flag(void);
 
-void *get_response_from_local_rows_and_flags(struct SceneObjectSet *request, s32 unused, s32 selection);
+u8 *get_response_from_local_rows_and_flags(struct SceneObjectSet *request, s32 unused, s32 selection);
 
 struct InputRecord;
 

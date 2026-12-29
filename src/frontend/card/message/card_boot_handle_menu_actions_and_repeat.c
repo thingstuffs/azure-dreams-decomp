@@ -6,6 +6,7 @@
 #include "main/data.h"
 #include "frontend/card/server_imports.h"
 #include "frontend/card/message_display.h"
+#include "shared/audio_commands.h"
 
 /* Handles menu actions and directional selection with key repeat. */
 void card_boot_handle_menu_actions_and_repeat(CardDevDialogDisplay *menu)
@@ -24,7 +25,7 @@ void card_boot_handle_menu_actions_and_repeat(CardDevDialogDisplay *menu)
                 s32 action_result;
                 s32 *result_out;
 
-                SD_Call_80063FF8(0x514);
+                SD_Call_80063FF8(AUDIO_ACCEPT);
                 if (menu->result_slot != 0) {
                     action_result = close_card_message_and_return_selection(1);
                     result_out = menu->result_slot;
@@ -60,7 +61,7 @@ void card_boot_handle_menu_actions_and_repeat(CardDevDialogDisplay *menu)
             s32 selection;
             s32 menu_type;
 
-            SD_Call_80063FF8(0x502);
+            SD_Call_80063FF8(AUDIO_CURSOR_MOVE);
             menu_type = menu->layout_index;
             selection = advance_index_with_directional_clamp_80056450(
                 menu->selection, step, card_dev_dialog_layouts[menu_type * 4 + 2]);

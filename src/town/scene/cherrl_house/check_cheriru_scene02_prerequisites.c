@@ -10,7 +10,8 @@
 
 
 
-/* Selects event data when flag conditions match, otherwise clears two event flags. */
+/* With F_sbs24_top and F_cheriru_scene02_0 set and pad00 clear, set pad07, install the scene 02 script and return
+ * 1. Otherwise clear Cherrl's and Nadia's first-meeting flags and return 0. */
 s32 check_cherrl_scene02_prerequisites(void) {
     if ((get_script_flag_mask(F_sbs24_top) != 0) &&
         (get_script_flag_mask(F_sbs24_pad00) == 0) &&

@@ -12,8 +12,8 @@
 
 
 
-/* Unless a script takes over, moves the actor; at the edge of its roam range it starts a wait, else it speeds up
- * along its heading. */
+/* Skip movement during script or map-change handling. Otherwise move, clamp and wait if past the heading's
+ * boundary, or apply the quadrant's acceleration and speed limits. */
 void advance_bounded_motion(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     s32 angle;
@@ -30,7 +30,7 @@ void advance_bounded_motion(TownObjectRecord *entity, ObjectPosition *motion, Sp
     motion->z.w.i = get_clamped_transform_coordinate(motion);
 
     angle = ANGLE_QUARTER_TURN - entity->heading;
-    quadrant = (angle / 0x400) & 3;
+    quadrant = (angle / ANGLE_QUARTER_TURN) & 3;
 
     switch (quadrant) {
     case 0:

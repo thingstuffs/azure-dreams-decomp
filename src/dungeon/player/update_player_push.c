@@ -35,7 +35,7 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             if (sprite->frameTable != player_push_loop_frames) {
                 sprite->frameTable = player_push_loop_frames;
-                set_sprite_animation_frame(sprite, player_push_loop_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
+                set_sprite_animation_frame(sprite, player_push_loop_frames[VIEW_DIRECTION(actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
                 return;
             }
         } else {
@@ -60,7 +60,8 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
             return;
         }
         sprite->frameTable = player_push_frames;
-        set_sprite_animation_frame(sprite, player_push_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
+        set_sprite_animation_frame(sprite, player_push_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+                                   PLAYER_SPRITE_SLOT);
         pushed_actor = player->carried_or_pushed_object;
         pushed_actor->creature.state_flags |= ACTOR_PUSH_PENDING;
         pushed_actor = player->carried_or_pushed_object;
@@ -72,7 +73,7 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
     case PLAYER_PUSH_SHOVE:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             sprite->frameTable = player_push_move_direction_frames;
-            set_sprite_animation_frame(sprite, player_push_move_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
+            set_sprite_animation_frame(sprite, player_push_move_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
             player->actor.action_phase++;
         }
     /* fallthrough */
@@ -111,7 +112,8 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         sprite->frameTable = player_push_loop_frames;
-        set_sprite_animation_frame(sprite, player_push_loop_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
+        set_sprite_animation_frame(sprite, player_push_loop_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+                                   PLAYER_SPRITE_SLOT);
         player->actor.action_timer = 2;
         player->actor.action_phase = PLAYER_PUSH_SETTLE;
         return;

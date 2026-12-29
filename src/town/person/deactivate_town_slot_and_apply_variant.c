@@ -6,8 +6,8 @@
 
 #include "town/person/state.h"
 
-/* Ends the slot's motion command: its low two bits give the person's home heading and the spawn entry's facing; the
- * usual handler takes over again. */
+/* Use the low two bits of the motion parameter for the home heading and any spawn entry's facing. Clear the motion
+ * command and restore the normal handler. */
 void set_origin_heading_and_clear_slot_motion(TownObjectRecord *town_object, ObjectPosition *position, SpriteFrameState *sprite)
 {
     u32 facing_index;

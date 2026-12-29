@@ -30,6 +30,11 @@ typedef struct PointRecord {
     u8 pad_16[0x1C];
     s16 brightness; /* brightness/motion/lifetime parameter; point renderers scale by /128 or /256 depending on the callback */
 } PointRecord;
+
+/* PointRecord.color sets the base tint of falling spell trails. */
+enum PointTrailColor {
+    POINT_TRAIL_BLUE = 0x00E02020, /* Tint the falling points blue before scaling their brightness */
+};
 /* spawn_falling_quad_point installs the countdown callback and the
  * scaled point renderer on this pooled node body. The renderer multiplies
  * each color channel by scale / scale_max. */
@@ -53,12 +58,5 @@ typedef struct PointPacket {
     s32 xy;
 } PointPacket;
 
-
-
-/* Effect state number and timer; these two halves are not a coordinate pair. */
-typedef struct EffectPhaseTimer16 {
-    short state;
-    short timer;
-} EffectPhaseTimer16;
 
 #endif

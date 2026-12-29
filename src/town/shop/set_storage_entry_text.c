@@ -21,5 +21,5 @@ void set_menu_part_text_at(ItemMenuPart *part, char *text, s32 style, s16 x, s32
     part->position->x = x;
     part->position->y = y;
     part->handler = alloc_parsed_string(text, style);
-    part->position->type = 1;
+    part->position->type = MENU_PART_PARSED_STRING;
 }

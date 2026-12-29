@@ -17,7 +17,7 @@ void initialize_catalog_slot_records(void) {
     default_x = 0x10;
     default_y = 0xE0;
     slot_base = catalog_display_node_slots;
-    slot = slot_base + 14;
+    slot = slot_base + CATALOG_SECONDARY_BASE;
     for (; slot_index < 14; slot_index++) {
         record = &catalog_frame_layout[slot_index];
         (*slot)->handler = 0;

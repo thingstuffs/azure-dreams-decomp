@@ -56,7 +56,7 @@ void update_kid_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, Sp
     s16 hidden_hover_offset;
     s16 tile_height;
     s32 ground_offset_2;
-    s32 ground_offset_4;
+    s32 hidden_landing_offset;
     u16 sprite_flags;
     s32 facing;
     s16 pending_updates;
@@ -167,9 +167,9 @@ void update_kid_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, Sp
                 if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                     hidden_ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                         actor_base->creature.ground_height - HEIGHT_STEP);
-                    ground_offset_4 = hidden_ground_height - actor_base->creature.ground_height;
-                    if (ground_offset_4 < actor->height_offset.parts.high) {
-                        actor->height_offset.parts.high = ground_offset_4;
+                    hidden_landing_offset = hidden_ground_height - actor_base->creature.ground_height;
+                    if (hidden_landing_offset < actor->height_offset.parts.high) {
+                        actor->height_offset.parts.high = hidden_landing_offset;
                         actor->fall_ticks = 0;
                         motion->velocity_z.v = 0;
                         actor_base->creature.state_flags |= ACTOR_GROUNDED;

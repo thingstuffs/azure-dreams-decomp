@@ -6,5 +6,5 @@
 
 /* event_fountain_chk: return the ID of the building in the fountain lot. */
 u8 event_fountain_chk(void) {
-    return GAME_STATE->building_slots[TOWN_LOT_FOUNTAIN][0];
+    return GAME_STATE->building_slots[TOWN_LOT_FOUNTAIN][BUILDING_SLOT_CURRENT];
 }

@@ -3,7 +3,7 @@
 #include "town/player/state.h"
 #include "town/scene.h"
 
-/* Copy, in this TOWN script module, of the module-0 helper find_eligible_entry (src/town/scene/find_eligible_entry.c). */
+/* This variant of find_eligible_entry uses the scene's rescan request instead of the town map's. */
 
 #include "town/data.h"
 

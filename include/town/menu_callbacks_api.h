@@ -3,7 +3,7 @@
 #include "common.h"
 #include "town/menu/fading_triangle_effect.h"
 
-/* Functions and data declared for other files. */
+/* Draw a flickering triangle using the spawner's view settings until its lifetime expires. */
 void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect);
 
 #endif

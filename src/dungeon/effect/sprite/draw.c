@@ -189,15 +189,15 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                             setlen(packet, GPU_POLY_FT4_LENGTH);
                             sprite->flags &= ~SPRITE_OFFSCREEN;
                             layout->uv_u_extent += layout->uv_u_start;
-                            if (layout->uv_u_extent & 0x100) {
+                            if (layout->uv_u_extent & SPRITE_UV_OVERFLOW_BIT) {
                                 layout->uv_u_extent--;
                             }
                             layout->uv_v_extent += layout->uv_v_start;
-                            if (layout->uv_v_extent & 0x100) {
+                            if (layout->uv_v_extent & SPRITE_UV_OVERFLOW_BIT) {
                                 layout->uv_v_extent--;
                             }
-                            layout->uv_v_start <<= 8;
-                            layout->uv_v_extent <<= 8;
+                            layout->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
+                            layout->uv_v_extent <<= SPRITE_UV_COMPONENT_BITS;
                             if (layout->sprite_flags & SPRITE_OWN_CLUT) {
                                 packet->tex0.halves.attr = sprite->clut;
                             } else {
@@ -227,13 +227,13 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                                 packet->tex3.bytes.v--;
                             }
                             texture_value = part->code;
-                            sprite->color.c.code = texture_value;
+                            sprite->color.c.cd = texture_value;
                             render_flags = layout->sprite_flags;
                             if (render_flags & SPRITE_SET_SEMI_TRANS) {
                                 if (render_flags & SPRITE_SEMI_TRANS) {
-                                    sprite->color.c.code |= GPU_CODE_SEMI_TRANS;
+                                    sprite->color.c.cd |= GPU_CODE_SEMI_TRANS;
                                 } else {
-                                    sprite->color.c.code &= ~GPU_CODE_SEMI_TRANS;
+                                    sprite->color.c.cd &= ~GPU_CODE_SEMI_TRANS;
                                 }
                             }
                             packet->color.word = sprite->color.word;
@@ -282,7 +282,7 @@ s32 draw_linked_bolt_bursts(BoltBurst *body, ObjectPosition *position, SpriteFra
     return 0;
 }
 
-/* Projects linked points and queues visible square particles with color scaled by each point's intensity. */
+/* Project each linked point and queue a pixel at valid depth, scaling its color by its brightness. */
 s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite)
 {
     JitteredCountdownParticleBody *point = first_point;
@@ -322,13 +322,13 @@ s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectP
             tile->color.c.b = (color_value / COLOR_NEUTRAL_LEVEL);
 
             setlen(tile, GPU_TILE_1_LENGTH);
-            tile->color.c.code = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
+            tile->color.c.cd = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
             addPrim(&scratch->ordering_table[scratch->sort_depth], tile);
 
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
             draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
-            SetDrawMode(draw_mode, 0, 0, draw_page, 0);
+            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, draw_page, 0);
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
         }

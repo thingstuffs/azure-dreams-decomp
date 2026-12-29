@@ -29,7 +29,7 @@ void update_player_sleep_action(ActorRecord *body, ObjectPosition *unused_positi
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             animation->frameTable = &player_sleep_frames;
             set_sprite_animation_frame(animation, (&player_sleep_frames)[NEAREST_DIRECTION(scene->view.camera_rotation.parts.viewAngle + actor->creature.facing)], 0,
-                1);
+                PLAYER_SPRITE_SLOT);
             body->action_callback.player_handler = handle_sleeping_player_input;
             body->action_phase++;
         }
@@ -50,7 +50,7 @@ void update_player_sleep_action(ActorRecord *body, ObjectPosition *unused_positi
             if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) == 0) {
                 animation->frameTable = return_magic_frames;
                 set_sprite_animation_frame(animation, return_magic_frames[VIEW_DIRECTION(actor->creature.facing)],
-                    0, 1);
+                    0, PLAYER_SPRITE_SLOT);
                 body->action_callback.handler = 0;
                 g_dungeon_status.activity_counts.parts.pending_action_count += 1;
                 body->action_phase += 1;

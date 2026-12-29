@@ -11,11 +11,11 @@
 #include "dungeon/effect/motion.h"
 #include "sdk/rand.h"
 
-/* Drifts a point particle along its direction and upward while above the ground, and dims it until it is removed;
- * off screen removes it too. */
+/* When the height sampled from Z + 2 exceeds Z, drift along the direction with jitter and rise. Dim by eight each
+ * tick and remove at zero or below, or off screen. */
 void update_randomized_motion_and_completion(PointRecord *point, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    particle_effect_active = 1;
+    particle_effect_active = PARTICLE_ACTIVITY_SEEN;
     if (position->z.w.i <
         sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i + 2)) {
         position->x.v += ((dir_step_x[point->direction] * point->brightness) << 9) + (rand() & 0xFFFF);

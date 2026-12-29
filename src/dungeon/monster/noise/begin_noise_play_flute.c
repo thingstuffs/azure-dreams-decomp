@@ -1,4 +1,4 @@
-/* Noise directional action setup and timed actor visual effects. */
+/* Noise's flute targets the actor ahead and tries to bind its magic after the visual effect. */
 #include "shared/entity.h"
 #include "dungeon/monster/noise/start_directional_action_and_record_tile.h"
 #include "shared/actor_action_flags.h"
@@ -55,8 +55,8 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
     ObjectPosition *linked_position;
     ActorRecord *linked_body;
     ObjectNodeHeader *owner;
-    s16 count;
-    ObjectNodeHeader *node;
+    s16 spawn_attempts;
+    ObjectNodeHeader *effect_node;
     ObjectPosition *spawn_position;
     s32 anchor_depth;
     s32 effect_depth;
@@ -80,43 +80,43 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
         return;
     case NOISE_FLUTE_PLAY:
         if (!(sprite->flags & SPRITE_OFFSCREEN)) {
-            play_sound_if_enabled(0x80D);
+            play_sound_if_enabled(AUDIO_MONSTER_ABILITY);
         }
-        count = 0;
+        spawn_attempts = 0;
         do {
-            node = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-            effect_body = NODE_BODY(node);
-            if (node == 0) {
+            effect_node = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+            effect_body = NODE_BODY(effect_node);
+            if (effect_node == 0) {
                 continue;
             }
             effect_body->ticks_remaining = 0x2D;
             effect_body->secondary_ticks = 0x2D;
-            node->update_callback = update_effect_visuals_and_lifetime;
+            effect_node->update_callback = update_effect_visuals_and_lifetime;
             linked_body = actor->creature.target;
             if (linked_body == 0) {
                 effect_body->reference_position = position;
-                effect_body->use_linked_position = 0;
+                effect_body->use_linked_position = NOISE_ANCHOR_CASTER;
             } else {
                 linked_position = NODE_HEADER(linked_body)->position;
-                effect_body->use_linked_position = 1;
+                effect_body->use_linked_position = NOISE_ANCHOR_TARGET;
                 effect_body->reference_position = linked_position;
             }
             effect_body->direction = actor->creature.facing;
-            effect_sprite = node->sprite;
+            effect_sprite = effect_node->sprite;
             anchor_pos = effect_body->reference_position;
             *effect_sprite = *sprite;
             sprite_flags = effect_sprite->flags;
             effect_sprite->scale_x = effect_sprite->scale_y = ONE / 4;
             effect_sprite->color.c.r = effect_sprite->color.c.g = effect_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             effect_sprite->tpage_abr = BLEND_ADD;
-            effect_sprite->clut = -CLUT_ROWS(2);
+            effect_sprite->clut = -CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
             sprite_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect_sprite->flags = sprite_flags;
-            register_node(node, project_sprite_chain);
+            register_node(effect_node, project_sprite_chain);
             first_frame = noise_flute_effect_frames[0];
             effect_sprite->frameTable = noise_flute_effect_frames;
             select_sprite_entry(effect_sprite, first_frame, 0);
-            spawn_position = node->position;
+            spawn_position = effect_node->position;
             spawn_position->x.w.i = anchor_pos->x.w.i;
             spawn_position->y.w.i = anchor_pos->y.w.i;
             anchor_z = anchor_pos->z.w.i;
@@ -149,7 +149,7 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
             spawn_position->z.w.i = anchor_z - 0x1E;
             effect_sprite->depth_bias = 4;
 
-        } while (++count < 1);
+        } while (++spawn_attempts < 1);
         body->action_timer = 0x2D;
         body->action_phase++;
         return;

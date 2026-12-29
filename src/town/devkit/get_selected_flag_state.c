@@ -8,7 +8,7 @@ s32 get_devkit_guard_flag_pair_state(s32 unused_selection) {
 
     result = 0;
     if (test_indexed_flag(row_advance_guard_flag_id[0]) != 0) {
-        result = (test_indexed_flag(0x1F9U) == 0) * 2;
+        result = (test_indexed_flag(DEVKIT_SHOP_STEP) == 0) * 2;
     }
     return result;
 }

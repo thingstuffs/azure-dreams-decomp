@@ -12,6 +12,7 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/effect/camera_follow.h"
+#include "dungeon/monster/dragon/transition_effect.h"
 
 
 
@@ -30,7 +31,7 @@ s16 try_death_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
 
     neighbor = probe_directional_neighbor(
@@ -40,25 +41,25 @@ s16 try_death_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         actor->creature.facing);
 
     if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
-        return 0;
+        return MONSTER_ATTACK_REJECTED;
     }
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
 
     if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING) &&
         (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
 
     relative_height = -get_actor_height_difference(neighbor, actor);
     if (relative_height < -ATTACK_HEIGHT_REACH || relative_height > ATTACK_HEIGHT_REACH) {
-        return 0;
+        return MONSTER_ATTACK_REJECTED;
     }
 
     if (try_claim_dungeon_action_slot(actor) != 0) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
 
     apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
@@ -71,9 +72,9 @@ s16 try_death_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         actor->creature.attack_bonus = 4;
         actor->creature.pending_turn_updates--;
 
-        prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
-        return 1;
+        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+        return MONSTER_ATTACK_STARTED;
     }
 
-    return -1;
+    return MONSTER_ATTACK_DEFERRED;
 }

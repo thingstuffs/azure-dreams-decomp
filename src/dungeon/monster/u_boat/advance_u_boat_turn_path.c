@@ -19,6 +19,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/tile.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/monster/action_entries.h"
 
 /* Takes the next tile of U-Boat's path, submerged or not. Submerged it keeps its frames and claims no tile. */
 void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -33,7 +34,7 @@ void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, Sprit
 
     if (((s8)actor->creature.movement_queue_state > 0) &&
         (actor->creature.movement_queue_state > actor->creature.action_param)) {
-        if ((body->tail.scratch.u_boat.submerged == 0) &&
+        if ((body->tail.scratch.u_boat.submerged == U_BOAT_SURFACED) &&
             (sprite->frameTable != uboat_direction_frames)) {
             SELECT_VIEW_FRAMES(sprite, uboat_direction_frames, actor->creature.facing);
             if (body->tail.scratch.u_boat.state == 0) {
@@ -80,7 +81,7 @@ void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, Sprit
             set_tile_flags_or_count_occupant(new_x, new_y, tile_flags);
         }
         actor->creature.facing = direction;
-        if (move_result == MOVE_UP && (body->tail.scratch.u_boat.submerged == 0) && !(g_dungeon_status.flags & TURN_FAST) &&
+        if (move_result == MOVE_UP && (body->tail.scratch.u_boat.submerged == U_BOAT_SURFACED) && !(g_dungeon_status.flags & TURN_FAST) &&
             !(sprite->flags & SPRITE_OFFSCREEN)) {
             begin_monster_hop_to_tile(body, position, sprite, actor);
             body->action_callback.handler = 0;

@@ -3,7 +3,8 @@
 #include "engine/window.h"
 #include "town/menu.h"
 
-/* Set the object state and initialize both fields with the generated value. */
+/* Start the scale update and set both the initial and remaining duration to the same random value from 192 to 287
+ * ticks. */
 void initialize_randomized_scale_timer(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     s16 duration;
 

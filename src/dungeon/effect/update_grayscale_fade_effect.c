@@ -17,7 +17,7 @@ void update_grayscale_fade_effect(OrbChildEffect *effect, ObjectPosition *positi
 
     age = effect->age;
     fade_ticks = effect->interval;
-    pulsing_orb_part_updated = 1;
+    pulsing_orb_part_updated = ORB_PART_UPDATED;
     if (age < fade_ticks) {
         fade_scaled = age * 3;
     } else {
@@ -30,24 +30,24 @@ void update_grayscale_fade_effect(OrbChildEffect *effect, ObjectPosition *positi
     frame_count = effect->frame;
     effect->age++;
     switch (frame_count) {
-    case 0:
-    case 1:
-    case 2:
-    case 4:
-    case 5:
-    case 6:
+    case ORB_CELL_TOP_LEFT:
+    case ORB_CELL_TOP_INNER_LEFT:
+    case ORB_CELL_TOP_INNER_RIGHT:
+    case ORB_CELL_LOWER_LEFT:
+    case ORB_CELL_LOWER_INNER_LEFT:
+    case ORB_CELL_LOWER_INNER_RIGHT:
         effect->frame++;
-        effect->parts[0].u0 += 0x10;
+        effect->parts[0].rect.u0 += 0x10;
         break;
-    case 3:
+    case ORB_CELL_TOP_RIGHT:
         effect->frame++;
-        effect->parts[0].u0 -= 0x30;
-        effect->parts[0].v0 += 0x20;
+        effect->parts[0].rect.u0 -= 0x30;
+        effect->parts[0].rect.v0 += 0x20;
         break;
-    case 7:
-        effect->frame = 0;
-        effect->parts[0].u0 -= 0x30;
-        effect->parts[0].v0 -= 0x20;
+    case ORB_CELL_LOWER_RIGHT:
+        effect->frame = ORB_CELL_TOP_LEFT;
+        effect->parts[0].rect.u0 -= 0x30;
+        effect->parts[0].rect.v0 -= 0x20;
         break;
     }
 check_lifetime:

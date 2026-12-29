@@ -1,6 +1,6 @@
 #ifndef TOWN_SCENE_FLAGGED_ENTRY_ACTIONS_G00711_H
 #define TOWN_SCENE_FLAGGED_ENTRY_ACTIONS_G00711_H
-/* Process flagged entries and clear scene history. */
+/* Mark selected furniture as bought or clear the goods history for Remove All Furniture. */
 
 #include "common.h"
 #include "shared/record_ptrs.h"

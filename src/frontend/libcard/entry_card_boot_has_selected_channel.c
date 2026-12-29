@@ -5,7 +5,7 @@
 #include "main.h"
 
 
-/* Store the supplied field values and capture the helper result. */
+/* Store the request and mode and initialize the chooser to the current card channel. */
 void card_boot_init_channel_record(CardChooserBody *chooser, ObjectNodeHeader *request, s32 mode) {
     chooser->request = request;
     chooser->mode = mode;

@@ -9,7 +9,8 @@
 #include "town/system/clear_object_status_and_dispatch_target_api.h"
 #include "town/system.h"
 
-/* Initialize the object with its state, resource data, and callback. */
+/* Install finalize_checked_object_or_fallback, clear the animation hold, select the first effect frame and register
+ * the sprite for drawing. */
 void initialize_effect_object(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     TownAnimationSource source;
 

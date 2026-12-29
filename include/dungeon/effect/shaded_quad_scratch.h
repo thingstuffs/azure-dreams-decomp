@@ -16,8 +16,8 @@ typedef struct ShadedQuadScratch {
     /* 0x004 */ SVECTOR position; /* RotTransPers input of the point renderers */
     /* 0x00C */ s32 uv_u_start;
     /* 0x010 */ s32 uv_v_start;
-    /* 0x014 */ s32 uv_u_extent;
-    /* 0x018 */ s32 uv_v_extent;
+    /* 0x014 */ s32 uv_u_extent; /* the width in the texture, then the far U */
+    /* 0x018 */ s32 uv_v_extent; /* the height, then the far V in the upper byte */
     /* 0x01C */ void *packet_cursor;
     /* 0x020 */ u8 pad_020[4];
     /* 0x024 */ u32 *ordering_table;

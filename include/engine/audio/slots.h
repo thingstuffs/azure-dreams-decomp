@@ -1,6 +1,6 @@
 #ifndef ENGINE_AUDIO_SLOTS_H
 #define ENGINE_AUDIO_SLOTS_H
-/* Prototypes of the functions defined in src/engine/audio/slots/. */
+/* Sound bank slots, SPU RAM reservations, transfers and reverb. */
 
 #include "common.h"
 

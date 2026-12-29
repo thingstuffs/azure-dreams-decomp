@@ -4,6 +4,7 @@
 #include "shared/entity.h"
 #include "dungeon/effect/sprite/offset_parent.h"
 #include "dungeon/effect/sprite.h"
+#include "dungeon/effect.h"
 
 
 /* Projects two vertical points per linked node and queues a textured quad using the node's tile index. */
@@ -56,11 +57,11 @@ loop:
         draw_buffer->packetCursor = slot + 1;
         primitive = &slot->quad;
         /* Initialize all three channels and the code byte in one word. */
-        primitive->color.word = 0x00C0C0C0;
+        primitive->color.word = COLOR_BRIGHT_GRAY;
         SetPolyFT4(primitive);
-        SetSemiTrans(primitive, 1);
-        primitive->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x2C0, 0x100);
-        primitive->clut = GetClut(0x20, 0x1F8);
+        SetSemiTrans(primitive, GPU_SEMITRANS_ON);
+        primitive->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, PARTICLE_PAGE_X, PARTICLE_PAGE_Y);
+        primitive->clut = GetClut(0x20, EFFECT_PALETTE_ROW_Y);
 
         projection_outputs[0] = height >> 1;
         center_x = screen_points[0].vx;
@@ -72,7 +73,7 @@ loop:
 
         uv = (u8)effect->frame;
         uv = (uv & 3) << 5;
-        uv_low = uv - 0x80;
+        uv_low = uv - EFFECT_STRIP_U_ORIGIN;
         uv_high = uv - 0x61;
         primitive->u0 = primitive->u1 = uv_low;
         primitive->u2 = primitive->u3 = uv_high;

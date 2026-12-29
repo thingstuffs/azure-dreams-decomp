@@ -13,7 +13,7 @@ struct ObjectPosition;
 #include "dungeon/effect/camera_follow.h"
 
 
-/* Advances motion and output animation, then signals completion after a short delay. */
+/* Grow the sprite and bob it along its path for 32 ticks, then mark it for removal four ticks later. */
 void advance_cyclone_bobbing_effect(CycloneBobbingMotionBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 frame_count;
     ObjectNodeHeader *object;

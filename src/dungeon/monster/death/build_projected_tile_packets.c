@@ -47,13 +47,13 @@ s32 build_projected_tile_packets(PointRecord *point, ObjectPosition *coords, str
             packet->color.c.r = r;
             packet->color.c.g = g;
             packet->color.c.b = b;
-            packet->color.c.code = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
+            packet->color.c.cd = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
 
             addPrim(&scratch->ordering_table[scratch->ot_index], packet);
 
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
-            SetDrawMode(mode_packet, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
+            SetDrawMode(mode_packet, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
 
             addPrim(&scratch->ordering_table[scratch->ot_index], mode_packet);
         }
@@ -70,7 +70,8 @@ s32 build_projected_tile_packets(PointRecord *point, ObjectPosition *coords, str
     return 0;
 }
 
-/* Accelerates the effect toward its target, fades its color, and expires it near the target or on timeout. */
+/* Accelerate the point inward and fade it. Remove it when both horizontal distances are below 16 units or the fade
+ * runs out. */
 void advance_effect_toward_target(ParentReturnEffectBody *effect, ObjectPosition *position) {
     s16 fade_level;
     s32 scaled_red;

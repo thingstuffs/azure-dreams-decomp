@@ -9,6 +9,7 @@
 #include "frontend/card.h"
 #include "frontend/card/server_aliases.h"
 #include "shared/object_node_flags.h"
+#include "shared/audio_commands.h"
 
 
 
@@ -35,7 +36,7 @@ void card_boot_handle_menu_selection_input(CardChooserBody *menu)
         if (button_flags & PAD_CROSS) {
             ObjectNodeHeader *linked_object;
 
-            SD_Call_80063FF8(0x515);
+            SD_Call_80063FF8(AUDIO_CANCEL);
             release_devkit_node_handles(NODE_HEADER(menu));
             card_dev_effect_mode = 2;
             card_dev_close_events();
@@ -43,7 +44,7 @@ void card_boot_handle_menu_selection_input(CardChooserBody *menu)
             linked_object = menu->request;
             linked_object->flags |= NODE_TASK_DONE;
         } else if (button_flags & PAD_CIRCLE) {
-            SD_Call_80063FF8(0x514);
+            SD_Call_80063FF8(AUDIO_ACCEPT);
             set_card_selection_state(menu->selected_channel);
             menu->status_callback_index = 0;
             NODE_HEADER(menu)->update_callback = card_boot_poll_card_status_and_dispatch;
@@ -65,7 +66,7 @@ void card_boot_handle_menu_selection_input(CardChooserBody *menu)
         }
 
         if (selection_changed != 0) {
-            SD_Call_80063FF8(0x502);
+            SD_Call_80063FF8(AUDIO_CURSOR_MOVE);
             card_dev_set_slot_value_checked(menu->choices, menu->selected_channel);
         }
     }

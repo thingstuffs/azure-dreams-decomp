@@ -10,7 +10,7 @@
 
 /* Returns the library response for the speaker and, when neither the request flag nor the entry's flag is set, calls
  * decrement_entry_counter_if_flag. */
-void *apply_scene_entry_and_decrement_counter(SceneObjectSet *set, s32 unused, s32 person_id) {
+u8 *apply_scene_entry_and_decrement_counter(SceneObjectSet *set, s32 unused, s32 person_id) {
     void *result;
 
     result = update_entry_flags_and_get_response(library_counter_response_entries, library_required_entry_flags, set, person_id);

@@ -28,7 +28,7 @@ void create_multi_form_segment_ring(ObjectPosition *origin) {
 
     segment_index = 0;
     effect_handler = &emit_multi_form_ring_geometry;
-    while (segment_index < 0x10) {
+    while (segment_index < BELDO_RING_SEGMENT_COUNT) {
         effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (effect != 0) {
             effect_data = NODE_BODY(effect);

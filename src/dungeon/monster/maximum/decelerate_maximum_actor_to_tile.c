@@ -53,7 +53,7 @@ void update_maximum_recoil(ActorRecord *body, ObjectPosition *motion,
         motion->velocity_y.v = dir_step_y[direction] << 18;
         move_ticks = 5;
         if ((actor->creature.state_flags & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY)) != 0) {
-            move_ticks = 8;
+            move_ticks = ACTOR_RECOIL_FALLBACK_TICKS;
         }
         body->action_timer = move_ticks;
         motion->velocity_x.v -= motion->velocity_x.v / 4;

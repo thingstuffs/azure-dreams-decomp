@@ -4,11 +4,12 @@
 #include "town/scene.h"
 #include "town/scene/motion.h"
 #include "town/scene/mode_data.h"
+#include "town/scene/position_entries.h"
 
 
 /* Returns the speaker's response: the player's follows scene_choice_index, anyone else's comes from the lookup
  * table. */
-void *get_choice_or_person_response(SceneObjectSet *set, s32 unused, s32 person_id) {
+u8 *get_choice_or_person_response(SceneObjectSet *set, s32 unused, s32 person_id) {
     void *result;
 
     if (person_id != TOWN_PERSON_PLAYER) {

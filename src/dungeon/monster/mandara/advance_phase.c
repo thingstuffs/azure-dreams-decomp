@@ -17,6 +17,7 @@ typedef struct {
 
 #include "dungeon/data.h"
 #include "dungeon/effect/projected_quad_scratch.h"
+#include "town/player/overlay_height_data.h"
 
 /* Adds 80 and four times the layer index to the phase. */
 static __inline__ s32 advance_strip_wave_phase(s32 phase, s32 layer)
@@ -24,6 +25,12 @@ static __inline__ s32 advance_strip_wave_phase(s32 phase, s32 layer)
     phase += 80;
     return phase + (layer << 2);
 }
+
+/* Projection and layer counts for draw_layered_wavy_object_strips. */
+enum MandaraStripLayout {
+    MANDARA_STRIP_CORNERS = 4, /* Project exactly the number of vertices reserved for the bounding quad */
+    MANDARA_STRIP_LAYERS = 4, /* Draw a separate wave pass for each layer */
+};
 
 /*
  * Projects linked objects into four layers of wavy textured strips and queues them at the average depth of their
@@ -33,7 +40,7 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
 {
     RECT bounds;
     RECT texture = { 0x340, 0x100, 0x40, 0x40 };
-    SVECTOR vertices[4];
+    SVECTOR vertices[MANDARA_STRIP_CORNERS];
     VertexTransformRequest projection;
     LayeredStripProjectionWork scratch;
     PackedScreenPoint min_xy;
@@ -43,7 +50,7 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
     MandaraWavyStripBody *object;
     s16 half_width;
     s16 top;
-    s16 low;
+    s16 max_screen_y;
     s16 height;
     s32 y;
     GameWork *work = &g_game_work;
@@ -77,8 +84,8 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
         projection.destination = vertices;
         projection.rotation.vz = -work->view.camera_rotation.parts.viewAngle;
         projection.translation = object->position;
-        projection.count = 4;
-        projection.rotation_mode = 0;
+        projection.count = MANDARA_STRIP_CORNERS;
+        projection.rotation_mode = VERTEX_ROT_MATRIX;
         transform_rotated_vertices(&projection);
         min_xy.parts.x = min_xy.parts.y = 30000;
         max_xy.parts.x = max_xy.parts.y = -30000;
@@ -101,11 +108,11 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
         bounds.w = max_xy.parts.x - min_xy.parts.x;
         depth >>= 2;
         if (work->draw_buffer != upper_draw_context) {
-            y += 0xE0;
+            y += OVERLAY_BUFFER_HEIGHT;
         }
         bounds.y = y;
-        low = max_xy.word >> 16;
-        height = low - top;
+        max_screen_y = max_xy.word >> 16;
+        height = max_screen_y - top;
         bounds.h = height;
         if ((u32)depth < GPU_ORDER_DEPTH_COUNT) {
             crop = object->ticks_remaining - 0x34;
@@ -115,10 +122,10 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
             crop = height * crop / 8;
             bottom = (s16)y + height;
             last = bottom;
-            if ((s16)y / 0xE0 != bottom / 0xE0) {
-                last = bottom / 0xE0 * 0xE0;
+            if ((s16)y / OVERLAY_BUFFER_HEIGHT != bottom / OVERLAY_BUFFER_HEIGHT) {
+                last = bottom / OVERLAY_BUFFER_HEIGHT * OVERLAY_BUFFER_HEIGHT;
             }
-            for (scratch.outer = 4; scratch.outer > 0; scratch.outer--) {
+            for (scratch.outer = MANDARA_STRIP_LAYERS; scratch.outer > 0; scratch.outer--) {
                 phase = (object->ticks_remaining + scratch.outer) << 7;
                 if (!(scratch.outer & 1)) {
                     phase += ANGLE_HALF_TURN;
@@ -130,7 +137,7 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
                     work->draw_buffer->packetCursor = quad + 1;
                     quad->color = sprite->color;
                     SetPolyFT4(quad);
-                    SetSemiTrans(quad, 1);
+                    SetSemiTrans(quad, GPU_SEMITRANS_ON);
                     quad->tpage = GetTPage(TEXTURE_16BIT, sprite->color.c.r != COLOR_NEUTRAL_LEVEL, 0x340, 0x100);
                     quad->u0 = quad->u1 = 0;
                     quad->u2 = quad->u3 = texture.w;
@@ -143,7 +150,7 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
                     quad->v1 = quad->v3 = quad->v0 + (quad->v3 >= 2 ? quad->v3 : 2);
                     quad->x0 = quad->x1 = bounds.x + (rsin(phase) >> 9);
                     quad->x2 = quad->x3 = quad->x0 + bounds.w;
-                    quad->y0 = quad->y2 = i % 0xE0 - scratch.outer;
+                    quad->y0 = quad->y2 = i % OVERLAY_BUFFER_HEIGHT - scratch.outer;
                     quad->y1 = quad->y3 = quad->y0 + 2;
                     addPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], quad);
                 }

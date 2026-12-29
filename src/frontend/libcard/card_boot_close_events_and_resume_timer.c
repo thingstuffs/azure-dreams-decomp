@@ -20,7 +20,7 @@ void card_boot_close_events_and_resume_timer(void) {
     if (runtime_dispatch_state.mode == SCENE_CATEGORY_TOWN) {
         SD_Call(AUDIO_PLAY_SEQUENCE);
     } else {
-        scene_music_hold = 0;
+        scene_music_hold = SCENE_MUSIC_FREE;
     }
     runtime_dispatch_state.control_flags &= (0xFF & ~SCENE_RESET_LOCKED);
 }

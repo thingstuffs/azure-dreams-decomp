@@ -117,8 +117,12 @@
       "vma": "0x80153CE8",
       "size": 1380,
       "bindings": {
+        "0x80171810": "0x80154490",
+        "0x80171DA0": "0x80154C44",
+        "0x80171F64": "0x80154E08",
         "0x80172384": "0x8015424C",
         "0x801725C8": "0x80154490",
+        "0x80172628": "0x80154F20",
         "0x80172D74": "0x80154C44",
         "0x80172F38": "0x80154E08",
         "0x80173050": "0x80154F20",
@@ -128,11 +132,7 @@
         "0x801753C4": "0x80156EC0",
         "0x801753F4": "0x80156EF0",
         "0x801753FC": "0x80156EF8",
-        "0x80175404": "0x80156F00",
-        "0x80171DA0": "0x80154C44",
-        "0x80171F64": "0x80154E08",
-        "0x80172628": "0x80154F20",
-        "0x8014D810": "0x80154490"
+        "0x80175404": "0x80156F00"
       },
       "evidence": "placement: re-homed from relinked copy dungeon/func_80F044E8 onto dungeon/func_80DBA620; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },

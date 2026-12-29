@@ -7,11 +7,11 @@
 void clear_item_menu_entry_groups(ItemMenuPart **parts) {
     s32 i;
 
-    for (i = 16; i < 26; i++) {
+    for (i = ITEM_PART_NAME_BASE; i < ITEM_PART_LABEL_BASE; i++) {
         flag_optional_object_for_removal(parts[i]->handler);
         parts[i]->handler = 0;
     }
-    for (i = 26; i < 36; i++) {
+    for (i = ITEM_PART_LABEL_BASE; i < ITEM_PART_R2_MARKER; i++) {
         flag_optional_object_for_removal(parts[i]->handler);
         parts[i]->handler = 0;
     }

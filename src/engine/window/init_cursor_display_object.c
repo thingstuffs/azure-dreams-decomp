@@ -7,7 +7,7 @@
 #include "shared/object_node.h"
 #include "slus/window_choice_data.h"
 
-/* Initialize the display object and update its initial appearance. */
+/* Create the blinking choice cursor and run its bright-idle update once. */
 void init_cursor_display_object(MenuChoiceCursorStorage *object_arg, WindowModel *display, WindowOverlayBody *overlay, s16 data_index,
                    s16 table_offset, struct ScriptController *owner) {
     ObjectNodeHeader *object = &object_arg->node;

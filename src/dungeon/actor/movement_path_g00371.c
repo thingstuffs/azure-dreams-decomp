@@ -15,6 +15,7 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/player/object.h"
 #include "dungeon/item/actor_target.h"
+#include "dungeon/monster/path_choice.h"
 
 /* Update entity callbacks, facing, movement, and floor contact. */
 void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite)
@@ -31,9 +32,9 @@ void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *moti
     sprite->clut = 0;
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        ActorActionHandler special_callback = entity->action_callback.handler;
-        if (special_callback == update_idle_actor_turn) {
-            special_callback(entity, motion, sprite, entity);
+        ActorActionHandler early_callback = entity->action_callback.handler;
+        if (early_callback == update_idle_actor_turn) {
+            early_callback(entity, motion, sprite, entity);
             return;
         }
         entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -183,12 +184,12 @@ void update_idle_actor_turn(ActorRecord *body, ObjectPosition *motion, SpriteFra
     }
 
     if (actor->creature.mp == 0) {
-        void *current_anim;
+        void *current_table;
 
         begin_actor_out_of_mp(body, motion, sprite, actor);
-        current_anim = sprite->frameTable;
+        current_table = sprite->frameTable;
         anim_table = actor_action_frames;
-        if (current_anim == anim_table) {
+        if (current_table == anim_table) {
             return;
         }
     } else {
@@ -465,7 +466,7 @@ init_loop:
                     candidate_heading = flags_or_heading + heading_delta;
                 }
                 if (check_movement_clearance_and_height(candidate_heading, sprite, actor, HEIGHT_STEP) > MOVE_BLOCKED) {
-                    if (turn_or_height >= 3 && limit_turn != 0) {
+                    if (turn_or_height >= NEAR_PLAYER_OPTIONS && limit_turn != 0) {
                         goto mask_and_return;
                     }
                     actor->creature.facing = candidate_heading;

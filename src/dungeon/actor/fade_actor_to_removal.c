@@ -38,7 +38,7 @@ s32 fade_actor_to_removal(ActorRecord *body, ObjectPosition *unused_position, Sp
             return 0;
         }
         visual->tpage_abr = BLEND_ADD;
-        visual->clut -= CLUT_ROWS(2);
+        visual->clut -= CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
         visual->flags = visual->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         entity->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         play_sound_if_enabled(AUDIO_DEFEAT);

@@ -3,7 +3,6 @@
 #include "engine/resource.h"
 #include "slus.h"
 
-/* Count entries in a NULL-terminated pointer array. */
 int count_null_terminated_pointers(void **entries)
 {
     int count;

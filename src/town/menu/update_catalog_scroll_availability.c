@@ -3,8 +3,8 @@
 #include "town/menu/catalog_detail_data.h"
 #include "town/menu/catalog_scroll_data.h"
 
-/* Mark which ways the catalog detail can scroll: up once it is scrolled, down while images remain below a window of
- * three. */
+/* Enable upward scrolling for a nonzero offset and downward scrolling while more text remains below the three
+ * visible lines. */
 void update_catalog_scroll_availability(CatalogDisplay *display)
 {
     unsigned char flags;
@@ -14,7 +14,7 @@ void update_catalog_scroll_availability(CatalogDisplay *display)
     } else {
         display->scroll_direction_mask &= 0xFE;
     }
-    if (catalog_scroll_offset < ((catalog_detail_texts[display->selected_entry].count - 3) << 4)) {
+    if (catalog_scroll_offset < ((catalog_detail_texts[display->selected_entry].count - CATALOG_VISIBLE_LINES) << 4)) {
         flags = display->scroll_direction_mask | 2;
     } else {
         flags = display->scroll_direction_mask & 0xFD;

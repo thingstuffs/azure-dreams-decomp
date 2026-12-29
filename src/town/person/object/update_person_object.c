@@ -12,6 +12,7 @@
 #include "town/scene/object.h"
 #include "town/person/object.h"
 #include "engine/node.h"
+#include "town/scene/list_setup.h"
 
 
 /* Updates a person: removes it once its spawn flag or the window rules it out, else runs its state and sets its
@@ -20,7 +21,7 @@ void update_person_object(TownObjectRecord *object, ObjectPosition *position, Sp
     s32 direction_index;
     TownSpawnEntry *spawn_entry;
 
-    if (classify_object_by_spawn_flags_and_window(object, position) != 0) {
+    if (classify_object_by_spawn_flags_and_window(object, position) != TOWN_BOUNDS_KEEP) {
         unlink_scene_list_node(object);
         spawn_entry = object->spawn_entry;
         if (spawn_entry != 0) {

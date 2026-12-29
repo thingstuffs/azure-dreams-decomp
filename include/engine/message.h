@@ -117,7 +117,6 @@ void fade_message_stream_once_started(MessageWindow *window);
 /* Data declarations. */
 extern MessageWindow *current_message_window_state;
 
-/* Functions and data declared for other files. */
 void read_message_camera_target_and_cue_param(MessageWindow *window);
 
 #endif

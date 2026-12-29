@@ -28,8 +28,8 @@ s32 apply_monster_mp_drain_item(ActorRecord *entity, DungeonItemEntry *item, s16
     s32 was_mp_empty;
     s32 flag_test;
 
-    if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = item;
+    if (entity == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
@@ -52,12 +52,12 @@ s32 apply_monster_mp_drain_item(ActorRecord *entity, DungeonItemEntry *item, s16
             }
             g_dungeon_status.activity_counts.parts.pending_action_count++;
         }
-        play_sound_if_enabled(0x51E);
+        play_sound_if_enabled(AUDIO_FEED_OR_GRAB);
         if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
             display_message_after_actor_name(entity, familiar_magic_drain_message);
         }
         clear_item_slot(item);
-    } else if (entity->creature.species == 0) {
+    } else if (entity->creature.species == MONSTER_PLAYER) {
         display_formatted_context_message(familiar_magic_drain_player_message);
         play_sound_if_enabled(AUDIO_REFUSED);
     } else {

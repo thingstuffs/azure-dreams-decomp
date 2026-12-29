@@ -4,6 +4,7 @@
 #include "engine/script.h"
 #include "town/person/object.h"
 #include "town/scene/object.h"
+#include "town/scene/list_setup.h"
 
 /* Unlink the person and request removal when a script or map change is pending and the player has selected them. */
 void remove_selected_person_on_script(TownObjectRecord *object) {

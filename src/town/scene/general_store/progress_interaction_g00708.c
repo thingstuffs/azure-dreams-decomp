@@ -1,5 +1,5 @@
-/* Once, when the player has Octopus Dumplings, gives the choice its accepted response and scene entries. The second
- * routine then installs the follow-up. */
+/* Accept the Octopus Dumplings interaction once. On later calls, install_progress_interaction_or_apply installs the
+ * follow-up before trying the choice. */
 #include "town/scene/progress_interaction_g00708.h"
 #include "town/scene.h"
 #include "town/player/state.h"
@@ -19,8 +19,8 @@ s32 install_progress_interaction_once(SceneObjectSet *set, s32 index) {
     return 0;
 }
 
-/* Accepted first time: sets F_sbs04_pad03, gives the row a new text and value and returns 0. Else applies the choice,
- * updating the row once set. */
+/* On first acceptance set F_sbs04_pad03, install the response callback and spawns, mark ready and return 0.
+ * Otherwise install the follow-up if already accepted, set the entry flag and try the gated choice. */
 s32 install_progress_interaction_or_apply(SceneObjectSet *set, s32 index) {
     if ((get_script_flag_mask(F_sbs04_pad03) == 0) && (has_held_or_carried_octopus_dumplings() != 0)) {
         set_script_flag_bit(F_sbs04_pad03);

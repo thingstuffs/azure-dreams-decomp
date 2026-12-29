@@ -2,9 +2,10 @@
 #include "town/player.h"
 #include "town/scene/motion.h"
 #include "town/scene.h"
+#include "town/scene/position_entries.h"
 
-/* Returns the pop house response for the speaker, from one of four groups chosen by the deepest floor modulo four. */
-void *select_pop_house_response_by_floor_cycle(SceneObjectSet *set, s32 unused, s32 person_id) {
+/* Look up the speaker's Pop house response starting at the entry indexed by deepest floor modulo four. */
+u8 *select_pop_house_response_by_floor_cycle(SceneObjectSet *set, s32 unused, s32 person_id) {
     s32 deepest_floor;
 
     deepest_floor = get_deepest_floor();

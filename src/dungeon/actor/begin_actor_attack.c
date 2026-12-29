@@ -9,6 +9,7 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/player/action_handlers_data.h"
 #include "shared/action_log_codes.h"
+#include "shared/direction.h"
 
 typedef struct Ent Ent;
 typedef struct Pos Pos;
@@ -18,9 +19,9 @@ typedef struct Pos Pos;
  * a monster in the other direction, that of the aim, loses hit points. */
 s16 begin_actor_attack(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     body->action_state_flags |= PLAYER_ATTACK_JOINABLE;
-    prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
+    prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
     if (actor->creature.state_flags & ACTOR_CONFUSED) {
-        actor->creature.facing = actor->creature.facing + (generate_random_value() & 0xE00);
+        actor->creature.facing = actor->creature.facing + (generate_random_value() & ANGLE_OCTANT_MASK);
     }
     body->action_id = PLAYER_STATE_FROG_ATTACK;
     body->action_phase = 0;

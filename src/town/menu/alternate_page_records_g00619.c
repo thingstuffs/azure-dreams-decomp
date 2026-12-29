@@ -11,22 +11,22 @@ void update_alternate_storage_page_indicators(AlternateStorageOwner *obj)
     if (obj->source->groups[ITEM_MOVE_MENU_ITEMS].current > 0) {
         u32 flags;
 
-        obj->parts[38]->handler = menu_left_marker_commands;
+        obj->parts[ITEM_PART_PREVIOUS_PAGE]->handler = menu_left_marker_commands;
         flags = obj->flags;
         flags &= ~2;
         obj->flags = flags;
     } else {
-        obj->parts[38]->handler = 0;
+        obj->parts[ITEM_PART_PREVIOUS_PAGE]->handler = 0;
         obj->flags |= 2;
     }
     source = obj->source;
     if (source->groups[ITEM_MOVE_MENU_ITEMS].current < source->groups[ITEM_MOVE_MENU_ITEMS].last) {
         obj->flags &= -2;
-        obj->parts[39]->handler = menu_right_marker_commands;
+        obj->parts[ITEM_PART_NEXT_PAGE]->handler = menu_right_marker_commands;
         return;
     }
 
-    obj->parts[39]->handler = 0;
+    obj->parts[ITEM_PART_NEXT_PAGE]->handler = 0;
     obj->flags |= 1;
 }
 
@@ -36,5 +36,5 @@ void refresh_storage_page_slots_and_indicators(AlternateStorageOwner *menu) {
     fill_paged_menu_slots(menu);
     update_alternate_storage_page_indicators(menu);
     populate_record_page_entries(menu);
-    forward_paged_record_data(&menu->parts[26], menu);
+    forward_paged_record_data(&menu->parts[ITEM_PART_LABEL_BASE], menu);
 }

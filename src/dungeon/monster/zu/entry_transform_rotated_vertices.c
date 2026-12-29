@@ -11,7 +11,7 @@
 
 typedef struct {
     DVECTOR xy;
-    s32 z;
+    s32 z; /* also holds the half width before and the middle x after */
 } ScreenPoint;
 
 /*
@@ -52,7 +52,7 @@ s32 draw_linked_gradient_quads(CylindricalEffectWork *body, ObjectPosition *posi
         request.rotation.vz = -game->view.camera_rotation.parts.viewAngle;
         request.translation = effect->origin;
         request.count = 2;
-        request.rotation_mode = 0;
+        request.rotation_mode = VERTEX_ROT_MATRIX;
         transform_rotated_vertices(&request);
         low.parts.x = low.parts.y = 30000;
         high.parts.x = high.parts.y = -30000;
@@ -89,14 +89,14 @@ s32 draw_linked_gradient_quads(CylindricalEffectWork *body, ObjectPosition *posi
                     quad->xy0.parts.x = quad->xy1.parts.x = low.parts.x;
                 }
                 SetPolyG4(quad);
-                SetSemiTrans(quad, 1);
+                SetSemiTrans(quad, GPU_SEMITRANS_ON);
                 quad->xy0.parts.y = quad->xy2.parts.y = 0;
                 quad->xy1.parts.y = quad->xy3.parts.y = high.parts.y;
                 addPrim(&game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, quad);
             }
             mode = game->draw_buffer->packetCursor;
             game->draw_buffer->packetCursor = mode + 1;
-            SetDrawMode(mode, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
+            SetDrawMode(mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
             addPrim(&game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, mode);
         }
         next_node = NODE_HEADER(body)->chain_next;

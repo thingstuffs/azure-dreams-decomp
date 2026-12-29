@@ -2,10 +2,11 @@
 #include "common.h"
 #include "shared/object_flags.h"
 #include "dungeon/effect/sprite.h"
+#include "dungeon/effect.h"
 
 
 
-/* Advances the effect timer and updates its interpolated and cycling values. */
+/* Grow the glow for 32 ticks, then shrink it for 32. Fade it in and out while cycling four palettes. */
 void update_ramping_color_effect(OffsetColorEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     s16 phase;
     s32 clut;
@@ -41,19 +42,19 @@ void update_ramping_color_effect(OffsetColorEffectBody *effect, ObjectPosition *
         effect->brightness = -0x80 - ((phase - 0x30) * 8);
     }
 
-    phase = effect->elapsed_ticks % 4;
+    phase = effect->elapsed_ticks % RAMP_CLUT_PALETTE_COUNT;
     switch (phase) {
     case 0:
-        clut = CLUT_ID(240, 503);
+        clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         break;
     case 1:
-        clut = CLUT_ID(0, 504);
+        clut = CLUT_ID(EFFECT_PALETTE_BASE_X, EFFECT_PALETTE_ROW_Y);
         break;
     case 2:
-        clut = CLUT_ID(16, 504);
+        clut = CLUT_ID(16, EFFECT_PALETTE_ROW_Y);
         break;
     case 3:
-        clut = CLUT_ID(32, 504);
+        clut = CLUT_ID(32, EFFECT_PALETTE_ROW_Y);
         break;
     default:
         return;

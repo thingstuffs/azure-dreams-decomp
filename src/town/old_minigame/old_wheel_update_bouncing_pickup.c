@@ -28,19 +28,19 @@ static __inline__ void retire_wheel_coin(s16 *state)
 /* Bounces a pickup, applies its reward on a successful position test, and handles blinking and removal. */
 void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *motion, SpriteFrameState *sprite)
 {
-    BettingGame *entity;
+    BettingGame *wheel_game;
     s32 place_value;
     s32 digit;
-    TownRewardValues choices;
+    TownRewardValues rewards_by_kind;
     s32 state;
     s32 coin_kind;
 
-    entity = coin->game;
-    choices = bouncing_score_pickup_reward_units;
+    wheel_game = coin->game;
+    rewards_by_kind = bouncing_score_pickup_reward_units;
 
     place_value = 1;
 
-    if (entity->flags & WHEEL_BET_COUNTED) {
+    if (wheel_game->flags & WHEEL_BET_COUNTED) {
         retire_wheel_coin(&coin->state);
     }
 
@@ -54,15 +54,15 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *motion,
         switch (coin->kind) {
         default:
             break;
-        case 1:
+        case WHEEL_COIN_TENS:
             place_value = 10;
             break;
-        case 2:
+        case WHEEL_COIN_HUNDREDS:
             place_value = 100;
             break;
         }
 
-        scaled_count = entity->bet_units / place_value;
+        scaled_count = wheel_game->bet_units / place_value;
         digit = scaled_count % 10;
         if (coin->stack_index < digit) {
             sprite->flags &= ~SPRITE_HIDDEN;
@@ -81,9 +81,9 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *motion,
         sprite->flags &= ~SPRITE_HIDDEN;
 
         coin_kind = coin->kind;
-        if (coin_kind == 0) {
+        if (coin_kind == WHEEL_COIN_ONES) {
             sprite->clut += 5;
-        } else if (coin_kind == 1) {
+        } else if (coin_kind == WHEEL_COIN_TENS) {
             sprite->clut -= 5;
         }
         coin->scene.active = 0;
@@ -123,10 +123,10 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *motion,
         if (offset_boxes_overlap_80240810(old_wheel_pickup_bounds, motion, &devkit_view_reference_bounds, &town_motion_state)) {
             s32 product;
             s32 kind;
-            s32 choice;
+            s32 reward_units;
             kind = coin->kind;
-            choice = choices.values[kind];
-            product = choice * 125;
+            reward_units = rewards_by_kind.values[kind];
+            product = reward_units * 125;
             scene_value_total = product * 8 + scene_value_total;
             retire_wheel_coin(&coin->state);
         }
@@ -148,10 +148,10 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *motion,
         if (offset_boxes_overlap_80240810(old_wheel_pickup_bounds, motion, &devkit_view_reference_bounds, &town_motion_state)) {
             s32 product;
             s32 kind;
-            s32 choice;
+            s32 reward_units;
             kind = coin->kind;
-            choice = choices.values[kind];
-            product = choice * 125;
+            reward_units = rewards_by_kind.values[kind];
+            product = reward_units * 125;
             scene_value_total = product * 8 + scene_value_total;
             retire_wheel_coin(&coin->state);
         }
@@ -173,10 +173,10 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *motion,
         if (offset_boxes_overlap_80240810(old_wheel_pickup_bounds, motion, &devkit_view_reference_bounds, &town_motion_state)) {
             s32 product;
             s32 kind;
-            s32 choice;
+            s32 reward_units;
             kind = coin->kind;
-            choice = choices.values[kind];
-            product = choice * 125;
+            reward_units = rewards_by_kind.values[kind];
+            product = reward_units * 125;
             scene_value_total = product * 8 + scene_value_total;
             retire_wheel_coin(&coin->state);
         }

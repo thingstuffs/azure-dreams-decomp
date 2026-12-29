@@ -15,7 +15,8 @@ void add_hp_delta_and_show_popup(ActorRecord *target, s32 unused, ActorRecord *s
     if (try_reflect_spell_with_mirror(target, ACTOR_ELEMENT_WATER, source) == 0) {
         target->creature.hp_delta += 0x200;
         cap_hp_delta_at_max_hp(target);
-        create_actor_value_popup(POPUP_FLASHING | 4, target, target->creature.hp_delta, 1);
+        create_actor_value_popup(POPUP_FLASHING | POPUP_PALETTE_HEAL_OR_EGG, target, target->creature.hp_delta,
+                                 POPUP_SHRINK_OUT);
         apply_actor_hp_delta(target);
     }
 }

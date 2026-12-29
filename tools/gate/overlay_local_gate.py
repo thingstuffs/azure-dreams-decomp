@@ -1407,6 +1407,7 @@ def local_table_mismatches(
     symbol_files: list[Path],
     probe_stem: Path,
     row_name: str,
+    compared: dict[str, int] | None = None,
 ) -> list[str]:
     """Compare the CONTENTS of every placed compiler-local data section (a switch jump
     table, 2026-09-29) with retail's bytes at the placed address.
@@ -1423,7 +1424,10 @@ def local_table_mismatches(
     padding: trailing zero bytes past the last relocation, fewer than the section's
     alignment (retail's ASPSX does not pad; the next retail datum follows the table
     directly).  Anything else - a differing word, a table outside the container, a probe
-    link that fails - is reported, and the caller fails the window."""
+    link that fails - is reported, and the caller fails the window.
+
+    `compared` receives the length of each section that equals retail: all of it, or, where retail
+    has something else than the padding, the bytes before the padding."""
     out: list[str] = []
     sects = sorted(placements.items())
     mini = dataclasses.replace(seg, index=0, vram=place_vram)
@@ -1463,7 +1467,7 @@ def local_table_mismatches(
         floor = max(reloc_end.get(sect, 0), len(got) - (aligns.get(sect, 1) - 1))
         while keep > floor and got[keep - 1] == 0:
             keep -= 1
-        got = got[:keep]
+        padding, got = got[keep:], got[:keep]
         foff = base - (place_vram - seg.start)
         if foff < 0 or foff + len(got) > size_total:
             out.append(f"{row_name}: local {sect} at 0x{base:08X} maps to file 0x{foff:X}, outside the container")
@@ -1471,6 +1475,9 @@ def local_table_mismatches(
         with container.open("rb") as fh:
             fh.seek(foff)
             want = fh.read(len(got))
+            behind = fh.read(len(padding))
+        if compared is not None and got == want:
+            compared[sect] = keep + (len(padding) if behind == padding else 0)
         if got != want:
             i = next(k for k in range(len(got)) if got[k] != want[k]) & ~3
             g = int.from_bytes(got[i:i + 4], "little"); t = int.from_bytes(want[i:i + 4], "little")

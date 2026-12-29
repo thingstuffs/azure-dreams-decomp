@@ -13,7 +13,8 @@
 
 #include "shared/dungeon_floor.h"
 
-/* Advance the actor's entry action and clear pending state when it finishes. */
+/* After movement, claim the action slot, reveal the trap if allowed and run it. When it ends or disappears, free
+ * the slot, decrement the pending count and clear the player step. */
 void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *target) {
     DungeonItemEntry *entry;
     DungeonItemEntry *tab;
@@ -34,7 +35,7 @@ void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *position, s
         tab = floor_objects;
         entry = &tab[actor->trap_index];
         if (entry->subtype == 0) {
-            restore_player_control_callback(actor, target);
+            restore_player_control_callback(&actor->actor, target);
             g_dungeon_status.active_actor = 0;
             g_dungeon_status.trap_counts.pending_trap_count--;
             g_dungeon_status.flags &= ~TURN_PLAYER_STEP;
@@ -61,19 +62,20 @@ void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *position, s
         reveal_triggered_trap(actor, position, sprite, target);
     }
     if (floor_objects[actor->trap_index].subtype == 0) {
-        restore_player_control_callback(actor, target);
+        restore_player_control_callback(&actor->actor, target);
         g_dungeon_status.active_actor = 0;
         g_dungeon_status.trap_counts.pending_trap_count--;
         g_dungeon_status.flags &= ~TURN_PLAYER_STEP;
         return;
     } else {
-        s16 result = run_floor_trap_effect(floor_objects[actor->trap_index].subtype, target, actor->trap_index, 0);
-        if (result != 0) {
+        s16 result = run_floor_trap_effect(floor_objects[actor->trap_index].subtype, target, actor->trap_index,
+                                           TRAP_TRIGGER_BY_STEP);
+        if (result != TRAP_RESULT_PENDING) {
             g_dungeon_status.active_actor = 0;
             g_dungeon_status.trap_counts.pending_trap_count--;
             g_dungeon_status.flags &= ~TURN_PLAYER_STEP;
             if (result > 0) {
-                restore_player_control_callback(actor, target);
+                restore_player_control_callback(&actor->actor, target);
             }
             actor->actor.action_phase++;
         }

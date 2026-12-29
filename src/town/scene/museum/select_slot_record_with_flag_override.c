@@ -16,7 +16,7 @@
 
 /* Return the Hal house response for the speaker, overridden when the entry's flag is set and again while a building
  * slot has 7 as its pending building. */
-void *select_slot_record_with_flag_override(SceneObjectSet *set, s32 unused, s32 selection)
+u8 *select_slot_record_with_flag_override(SceneObjectSet *set, s32 unused, s32 selection)
 {
     void *result;
 

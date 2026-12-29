@@ -171,7 +171,7 @@ void create_homing_arc_sprite(ObjectNodeHeader *source_node, u16 *spell_context,
         sprite = effect->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = color;
         sprite->scale_x = sprite->scale_y = ONE;
-        sprite->clut = CLUT_ID(0, 504);
+        sprite->clut = CLUT_ID(EFFECT_PALETTE_BASE_X, EFFECT_PALETTE_ROW_Y);
         sprite->source = sprite_source;
         sprite->tpage_abr |= BLEND_ADD;
         sprite->flags = sprite->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT);
@@ -186,7 +186,7 @@ void update_circling_offset_effect(TexturedOffsetObjectBody *effect, ObjectPosit
     s32 y_product;
     u16 scale;
     u8 brightness;
-    ThreeWayTargetSpellBody *counter_state;
+    PlacedEffectSpellBody *counter_state;
 
     counter_state = effect->owner;
     counter_state->child_updates++;
@@ -257,9 +257,9 @@ void create_textured_offset_object(EffectWithEndpointsBody *source_object)
         select_record_entry_and_value(sprite_state, spark_sprite_entries, angle_or_zero);
 
         sprite_state->scale_x = sprite_state->scale_y = ONE * 2;
-        angle_component = body->unk_24;
+        angle_component = body->angle_x_raw;
         sprite_state->angle_x = angle_component >> 12;
-        angle_component = body->unk_26;
+        angle_component = body->angle_y_raw;
         sprite_state->angle_y = angle_component >> 12;
         angle_or_zero = (u16)body->angle;
         sprite_state->tpage_abr |= BLEND_ADD;
@@ -318,7 +318,7 @@ void move_emitter_and_spawn_orbit_sprites(EffectWithEndpointsBody *body) {
 
 /* Creates an effect with saved endpoints, one-eighth travel steps, a phase setting, and copied
    transform data. */
-void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *owner, ObjectPosition *start_pos, ObjectPosition *end_pos,
+void allocate_effect_with_endpoints(PlacedEffectSpellBody *owner, ObjectPosition *start_pos, ObjectPosition *end_pos,
     s16 phase, MATRIX transform, SVECTOR direction) {
     s32 start_x;
     s32 start_y;
@@ -365,8 +365,19 @@ enum ThreeWaySpellPhase {
     THREE_WAY_SPELL_WAIT_PARTS = 4, /* wait until no part is left, then remove */
 };
 
+/* Limits on the target sprite color during Heat Wave. */
+enum HeatWaveTint {
+    HEAT_WAVE_GREEN_BLUE_MIN = 0x20, /* Clamp green and blue here as the target turns red */
+    HEAT_WAVE_RED_MAX = 0xE0, /* Cap red while the target heats up */
+};
+
+/* The target scan and fallback path share a range in tiles. */
+enum HeatWaveRange {
+    HEAT_WAVE_RANGE_TILES = 8, /* Look ahead this far for an actor or walk the fallback point up to this far */
+};
+
 /* Sends three effects toward a monster or forward tile, tints and attacks the target, then waits for cleanup. */
-void update_heat_wave_spell(ThreeWayTargetSpellBody *effect_arg, ObjectPosition *position) {
+void update_heat_wave_spell(PlacedEffectSpellBody *effect_arg, ObjectPosition *position) {
     ObjectPosition fallback_pos;
     SVECTOR direction;
     MATRIX transform;
@@ -394,10 +405,10 @@ void update_heat_wave_spell(ThreeWayTargetSpellBody *effect_arg, ObjectPosition 
     ActorRecord *primary_actor;
     ActorRecord *target_actor;
 
-    effect_arg->elapsed_ticks++;
+    effect_arg->counter++;
     switch (effect_arg->spell.phase) {
     case THREE_WAY_SPELL_BEGIN:
-        effect_arg->elapsed_ticks = 0;
+        effect_arg->counter = 0;
         effect_arg->spell.phase++;
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
         create_homing_arc_sprite(NODE_HEADER(effect_arg->spell.caster), effect_arg->spell.context,
@@ -405,12 +416,12 @@ void update_heat_wave_spell(ThreeWayTargetSpellBody *effect_arg, ObjectPosition 
     /* fallthrough */
     case THREE_WAY_SPELL_WAIT_RELEASE:
         if (*effect_arg->spell.context & ACTION_SPELL_RELEASED) {
-            effect_arg->ticks_left = 0xA;
+            effect_arg->timer = 0xA;
             primary_actor_record->action_data.halves.high--;
             primary_actor_record->tail.player.attack_spell_id = effect_arg->spell.spell_id;
             launch_facing = primary_actor_record->creature.facing;
             effect_arg->spell.phase++;
-            effect_arg->launch_facing = launch_facing;
+            effect_arg->angle = launch_facing;
             if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_PAUSED) {
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 effect_arg->child_updates = 0;
@@ -422,8 +433,8 @@ void update_heat_wave_spell(ThreeWayTargetSpellBody *effect_arg, ObjectPosition 
         }
         break;
     case THREE_WAY_SPELL_AIM:
-        effect_arg->ticks_left--;
-        if (effect_arg->ticks_left > 0) {
+        effect_arg->timer--;
+        if (effect_arg->timer > 0) {
             break;
         }
         phase = rand() % ANGLE_FULL_TURN;
@@ -443,7 +454,7 @@ void update_heat_wave_spell(ThreeWayTargetSpellBody *effect_arg, ObjectPosition 
         }
         aim_actor = primary_actor_record;
         target = scan_actor_along_heading(primary_actor_record, reference_sprite->tile_x,
-            reference_sprite->tile_y, aim_actor->creature.facing, 8);
+            reference_sprite->tile_y, aim_actor->creature.facing, HEAT_WAVE_RANGE_TILES);
         effect_arg->target = target;
         if (target != NULL) {
             target_pos = NODE_HEADER(target)->position;
@@ -451,7 +462,7 @@ void update_heat_wave_spell(ThreeWayTargetSpellBody *effect_arg, ObjectPosition 
             target_pos = &fallback_pos;
             target_pos->x.w.i = tile_center(reference_sprite->tile_x);
             target_pos->y.w.i = tile_center(reference_sprite->tile_y);
-            for (step_count = 0; step_count < 8; step_count++) {
+            for (step_count = 0; step_count < HEAT_WAVE_RANGE_TILES; step_count++) {
                 aim_actor = primary_actor_record;
                 forward_dx = dir_step_x[FACING_DIRECTION(aim_actor->creature.facing)];
                 target_pos->x.w.i += forward_dx << TILE_SHIFT;
@@ -490,25 +501,25 @@ void update_heat_wave_spell(ThreeWayTargetSpellBody *effect_arg, ObjectPosition 
         allocate_effect_with_endpoints(effect_arg, position, target_pos, phase, transform, direction);
         allocate_effect_with_endpoints(effect_arg, position, target_pos, phase + 0x555, transform, direction);
         allocate_effect_with_endpoints(effect_arg, position, target_pos, phase + 0xAAA, transform, direction);
-        effect_arg->ticks_left = 0x18; effect_arg->spell.phase++;
+        effect_arg->timer = 0x18; effect_arg->spell.phase++;
         break;
     case THREE_WAY_SPELL_TINT_TARGET:
         tinted_actor = effect_arg->target;
         if (tinted_actor != NULL) {
             tinted_actor->creature.state_flags |= ACTOR_NO_STATUS_TINT;
             target_sprite = NODE_HEADER(effect_arg->target)->sprite;
-            if (effect_arg->ticks_left >= 0xC) {
+            if (effect_arg->timer >= 0xC) {
                 target_sprite->color.c.r += 8;
                 target_sprite->color.c.g -= 8;
                 target_sprite->color.c.b -= 8;
                 if (target_sprite->color.c.r >= 0xE1) {
-                    target_sprite->color.c.r = 0xE0;
+                    target_sprite->color.c.r = HEAT_WAVE_RED_MAX;
                 }
-                if (target_sprite->color.c.g < 0x20) {
-                    target_sprite->color.c.g = 0x20;
+                if (target_sprite->color.c.g < HEAT_WAVE_GREEN_BLUE_MIN) {
+                    target_sprite->color.c.g = HEAT_WAVE_GREEN_BLUE_MIN;
                 }
-                if (target_sprite->color.c.b < 0x20) {
-                    target_sprite->color.c.b = 0x20;
+                if (target_sprite->color.c.b < HEAT_WAVE_GREEN_BLUE_MIN) {
+                    target_sprite->color.c.b = HEAT_WAVE_GREEN_BLUE_MIN;
                 }
             } else {
                 target_sprite->color.c.r -= 8;
@@ -528,15 +539,15 @@ void update_heat_wave_spell(ThreeWayTargetSpellBody *effect_arg, ObjectPosition 
         } else {
         }
         if (!(reference_tile_object.flags & SPRITE_OFFSCREEN)) {
-            effect_arg->ticks_left--;
-            if (effect_arg->ticks_left >= 0) {
+            effect_arg->timer--;
+            if (effect_arg->timer >= 0) {
                 break;
             }
         }
         if (effect_arg->target != NULL) {
             apply_attack_power_and_element_effects(effect_arg->target, 0xA, effect_arg->spell.variant,
                 ACTOR_ELEMENT_FIRE | HIT_NOT_REFLECTED,
-                (effect_arg->launch_facing << DIRECTION_SHIFT) + ANGLE_HALF_TURN, effect_arg->spell.caster, 1);
+                (effect_arg->angle << DIRECTION_SHIFT) + ANGLE_HALF_TURN, effect_arg->spell.caster, 1);
             target_actor = effect_arg->target;
             target_actor->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;
             target_sprite = NODE_HEADER(target_actor)->sprite;

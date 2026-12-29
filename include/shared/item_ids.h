@@ -102,7 +102,7 @@ enum SwordId { /* ITEM_KIND_SWORD */
     ITEM_VITAL_SWORD = 0x8,
     ITEM_DARK_SWORD = 0x9,
     ITEM_SERAPHIM_SWORD_SCRIPTED = 0xb, /* the one that the Beldo scene equips; same name in the game as 0xc */
-    ITEM_SERAPHIM_SWORD = 0xc, /* the one that the code asks for */
+    ITEM_SERAPHIM_SWORD = 0xc, /* The town pickup check looks for this sword before setting F_guy_sword_pickup. */
     ITEM_TROLL_SWORD = 0xd, /* only a troll takes 0xd to 0xf */
     ITEM_HAMMER = 0xe,
     ITEM_BOW_GUN = 0xf,

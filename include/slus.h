@@ -24,6 +24,7 @@ struct LitMeshSprite;
 struct SpriteFrameState;
 union SequenceData;
 struct SpritePartTexture;
+struct SpritePartTextureRect;
 struct SpriteSheetImage;
 struct Dst;
 struct Elem;
@@ -89,7 +90,7 @@ void *create_item_view_without_event(struct ObjectNodeHeader *owner, char *item_
 void initialize_scaled_entry_cursor(FrameState *stream, FrameNode *node, void **output);
 struct DisplayCommand;
 struct DisplayCommand *advance_packed_record_by_type(struct DisplayCommand *command);
-void glyph_id_to_rect(u32 glyph_id, u8 *rect);
+void glyph_id_to_rect(u32 glyph_id, struct SpritePartTextureRect *rect);
 void set_descriptor_grid_byte_coordinates(struct SpritePartTexture *glyph, int text_column, int text_row, int column_spacing, int extra_line_spacing);
 void set_message_mode(int value);
 void reset_message_command_queue(void);
@@ -277,5 +278,12 @@ int count_tagged_records(struct SpritePartTexture *commands);
 
 struct ObjectNodeHeader;
 struct ObjectNodeHeader *bind_sprite_resource_slot_record(struct ObjectNodeHeader *node, short entry_id);
+
+/* set_message_mode selects the handler used to display subsequent messages. */
+enum MessageMode {
+    MESSAGE_MODE_EXIT_PROMPT = 0, /* Use the handler for floor exit and elevator confirmations */
+    MESSAGE_MODE_MENU = 1, /* Use the handler for menu descriptions, notices and fusion prompts */
+    MESSAGE_MODE_FAMILIAR_COMMAND = 2, /* Use the handler for familiar commands, behavior and formation */
+};
 
 #endif

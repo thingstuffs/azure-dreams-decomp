@@ -16,6 +16,7 @@
 #include "shared/dungeon_height_query.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "engine/entity.h"
+#include "dungeon/effect.h"
 
 void (*const dungeon_ovl_18b8824_entry)(LaunchedEffectBody *state, ObjectPosition *motion, SpriteFrameState *part) = update_derock_spell;
 
@@ -168,7 +169,7 @@ void *create_derock_arrival_sprite(LaunchedEffectBody *owner, ObjectPosition *so
         select_record_entry_and_value(display, &counted_sprite_effect_sprite_sources, 0);
         display->scale_x = ONE * 2;
         display->scale_y = ONE;
-        display->clut = CLUT_ID(240, 503);
+        display->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         display->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         display->tpage_abr |= BLEND_ADD;
         display->flags |= SPRITE_OWN_CLUT;
@@ -261,7 +262,7 @@ void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *motion, Sprit
     SpriteFrameState *origin;
     ObjectPosition destination;
     SVECTOR offset_or_distance;
-    s16 facing_flags;
+    u16 facing_flags;
     u16 map_flags;
     s32 state_id;
     u16 source_z;
@@ -296,7 +297,7 @@ void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *motion, Sprit
         body->timer = 0;
         body->spell.phase++;
         body->direction = FACING_DIRECTION(owner->creature.facing);
-        body->spawn_kind = 0;
+        body->spawn_kind = WALL_SPAWN_NONE;
         part->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
@@ -346,7 +347,7 @@ void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *motion, Sprit
         target_pos->z.w.i = player_actor->creature.ground_height - HEIGHT_STEP;
         target_pos->z.w.i = get_surface_height_at_record(target_pos);
         body->z = target_pos->z.w.i;
-        get_offset_map_cell_value_and_flags(body->x - 1, body->y, 0, &map_flags);
+        get_offset_map_cell_value_and_flags(body->x - 1, body->y, MAP_DIR_POS_X, &map_flags);
         if (map_flags & TILE_OCCUPANT_COUNT_MASK) {
             fly_without_ice_wall(body, target_pos);
         } else {
@@ -362,9 +363,9 @@ void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *motion, Sprit
                 /* BUG: `|` where `&` was meant, so the test is always true and the flag is never
                  * consulted. Retail compiles it as written. */
                 if ((owner_header->flags | NODE_EFFECT_STRUCK) != 0) {
-                    body->spawn_kind = 1;
+                    body->spawn_kind = WALL_SPAWN_PLAYER_SIDE;
                 } else {
-                    body->spawn_kind = 2;
+                    body->spawn_kind = WALL_SPAWN_OTHER_SIDE;
                 }
                 body->spell.phase++;
             }
@@ -440,7 +441,7 @@ void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *motion, Sprit
         if (body->timer < 0x11) {
             break;
         }
-        if (body->spawn_kind != 0) {
+        if (body->spawn_kind != WALL_SPAWN_NONE) {
             ActorRecord *spawned_actor = create_wall_of_ice_actor(body->spawn_kind, body->x, body->y,
                                          body->z);
             s32 rolled_hp;
@@ -456,8 +457,8 @@ void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *motion, Sprit
             rolled_hp += random_bits & 3;
             rolled_hp += 16;
             starting_hp = rolled_hp;
-            if (rolled_hp >= 256) {
-                starting_hp = 255;
+            if (rolled_hp >= SPELL_WALL_HP_OVERFLOW) {
+                starting_hp = SPELL_WALL_HP_MAX;
             }
             spawned_actor->creature.hp = starting_hp;
             spawned_actor->creature.max_hp = starting_hp;

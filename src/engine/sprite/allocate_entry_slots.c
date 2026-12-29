@@ -10,7 +10,7 @@ StorageVector **allocate_entry_slots(void **entries, u32 size, s32 skip_limit)
     void **slots;
 
     slots = entries + count_nonzero_word_prefix(entries, skip_limit);
-    if (!alloc_buffer_array(slots, size / 21 + 1)) {
+    if (!alloc_buffer_array(slots, size / MENU_VECTORS_PER_BANK + 1)) {
         slots = 0;
     }
     return (StorageVector **) slots;

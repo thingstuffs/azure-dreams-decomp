@@ -5,11 +5,11 @@
 #include "town/scene.h"
 
 /* Call scene services for Mia and the player, then set the scene position to (11, 10), moved one step according to
- * script_var_0. */
+ * script variable 0. */
 void set_fixed_scene_xy_by_player_angle(void) {
     TownResourceContext **root_ptr;
     TownResourceContext *root;
-    TownPositionState *position;
+    ScriptVariableBlock *position;
 
     root_ptr = &town_scene_root;
     (*root_ptr)->services->anyone_now_pos_get(TOWN_PERSON_MIA);
@@ -17,22 +17,22 @@ void set_fixed_scene_xy_by_player_angle(void) {
     (*root_ptr)->services->player_now_ang_get(1);
 
     root = *root_ptr;
-    root->position->x = 11;
-    root->position->y = 10;
+    root->position->variables[TOWN_VAR_X] = 11;
+    root->position->variables[TOWN_VAR_Y] = 10;
     position = root->position;
 
-    switch (position->script_var_0) {
+    switch (position->variables[0]) {
     case 1:
         break;
     case 2:
-        position->x++;
+        position->variables[TOWN_VAR_X]++;
         return;
     case 0:
     case 3:
-        position->x--;
+        position->variables[TOWN_VAR_X]--;
         return;
     }
     root_ptr = &town_scene_root;
     position = (*root_ptr)->position;
-    position->y--;
+    position->variables[TOWN_VAR_Y]--;
 }

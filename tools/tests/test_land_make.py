@@ -330,6 +330,18 @@ class ClosureStepTests(unittest.TestCase):
                 self.assertEqual(L.closure_report(root), expected)
             self.assertTrue((root/'build/landing/closure.log').is_file())
 
+    def test_only_a_new_gap_or_no_answer_stops(self):
+        for text, stops in (('CLOSURE report only: 3 findings, exit 0\nOWNERSHIP: no new line over compiled C, no new unknown run; 0 known\n', False),
+                            ('OWNERSHIP STOP town 0x10..0x20 own:data lies over compiled C\n', True),
+                            ('CLOSURE INPUT no_full_proof\n', True), ('closure check did not run: x\n', True), ('', True)):
+            root = self.root_with('')
+            (root/'build/landing/closure.log').write_text(text)
+            if stops:
+                with self.assertRaisesRegex(ValueError, 'ownership of the bytes: .*' + (text.strip()[:25] or 'nothing at all')):
+                    L.closure_gate(root)
+            else:
+                L.closure_gate(root)
+
     def run_step(self, root):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):

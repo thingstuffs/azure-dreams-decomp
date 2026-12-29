@@ -126,8 +126,8 @@ s16 search_outward_for_eligible_tile(s16 *facing, s32 origin_x, s32 origin_y, s8
                   s32 filter_arg);
 s32 has_generation_link_within_pair(s16 room_a, s16 room_b);
 s16 connect_rooms_with_corridor(s16 src_dir, s16 dest_dir, s16 src_idx, s16 dest_idx, s8 *room_marks);
-s32 carve_corridor_and_count_steps(CorridorEndpoint *start, CorridorEndpoint *dest, s16 rnd, s16 *bend_offset_x, s16 *bend_offset_y);
-s16 carve_corridor_toward_destination(CorridorEndpoint *start, CorridorEndpoint *dest, s16 rnd, s16 *bend_offset_x, s16 *bend_offset_y,
+s32 carve_corridor_and_count_steps(CorridorEndpoint *start, CorridorEndpoint *dest, s16 choose_offsets, s16 *bend_offset_x, s16 *bend_offset_y);
+s16 carve_corridor_toward_destination(CorridorEndpoint *start, CorridorEndpoint *dest, s16 choose_offsets, s16 *bend_offset_x, s16 *bend_offset_y,
                   Fixed1616 *corridor_height, s32 *height_step);
 s16 choose_unblocked_cardinal_direction(s16 x, s16 y, s16 dir);
 void pick_relative_room_edge_point(s16 side, s16 *out_x, s16 *out_y, DungeonRoom *room);
@@ -149,4 +149,98 @@ extern DungeonRoomLink generation_room_link_pairs[];
 extern s8 generation_blocked_direction_marks[];
 extern s8 generation_search_side_marks_alias[];
 void empty_floor_tile_hook(s32 x, s32 y, u16 *tile, s32 kind, s32 amount);
+
+/* Values of DungeonGenerationCell.flags (corridors). */
+enum GenerationCorridorMark {
+    GEN_RECT_OUT_OF_BOUNDS = -1, /* Reject a rectangle touching or crossing the map boundary */
+    GENERATION_FREE = 0, /* The cell carries no mark of a room or corridor */
+    GENERATION_CORRIDOR_TAKEN = 1, /* The corridor builder marks each cell it crosses as taken */
+};
+
+/* Limits of the dungeon_rooms table during generation. */
+enum DungeonRoomCapacity {
+    DUNGEON_LAST_ROOM_SLOT = 0x23, /* Start the reverse clear at the last valid room index */
+    DUNGEON_ROOM_CAPACITY = 0x24, /* Scan or clear every room record, including inactive slots */
+};
+
+/* Result of classify_directional_movement during the room connectivity walk. */
+enum PathStepResult {
+    PATH_BLOCKED = 0, /* Reject the step if the route is blocked, the floor is missing or the drop exceeds one step */
+    PATH_STEP_DOWN = 1, /* Descend to a floor at most one height step below the current floor */
+    PATH_LEVEL_OR_UP = 2, /* Proceed to a level or higher floor within reach of the probe */
+};
+
+/* The check_flags argument of find_lowest_eligible_surface controls the visit filter. */
+enum RoomSampleFilter {
+    ROOM_SAMPLE_ANY = 0, /* Consider every walkable floor regardless of its visit marks */
+    ROOM_SAMPLE_FRONTIER = 1, /* Require a seen but unvisited tile in addition to a walkable floor */
+};
+
+/* The corridor builder propagates its retry result through generate_floor_layout. */
+enum LayoutResult {
+    LAYOUT_ACCEPT = 0, /* The corridor or floor pass finished without requesting another layout */
+    LAYOUT_RETRY = 1, /* Discard this attempt and generate another layout */
+};
+
+/* build_dungeon_floor uses a nonzero track as a one-based configuration index. */
+enum {
+    FLOOR_TRACK_GENERATED = 0,
+    FLOOR_TRACK_SUMMIT = 1,
+    FLOOR_TRACK_SECOND_FLOOR = 2,
+    FLOOR_TRACK_FIRST_FLOOR_BASE = 3,
+    FLOOR_TRACK_FIRST_VISIT = 9
+};
+
+/* The activate argument determines which stream buffer stays current. */
+enum FloorStreamMode {
+    FLOOR_STREAM_PRELOAD = 0, /* Save and restore the current buffer while preparing the other one */
+    FLOOR_STREAM_ACTIVATE = 1, /* Select the requested stream's markers and keep that buffer current */
+};
+
+/* Story floor checked for the special layout and the Second Tower entrance. */
+enum StoryFloor {
+    TOWER_SECOND_FLOOR = 2, /* The guided first visit ends here */
+};
+
+/* Return value of load_dungeon_sound_effect_bank. */
+enum FloorBankResult {
+    FLOOR_BANK_CURRENT = 0, /* The slot already holds the requested effect bank */
+    FLOOR_BANK_RELOADED = 1, /* The bank was read from disc and its load has finished */
+};
+
+/* Indices into sound_effect_bank_descriptors requested by the floor stream loader. */
+enum FloorEffectBank {
+    FLOOR_EFFECT_BANK = 1, /* Check the dungeon effect bank before loading the alternate stream */
+    FLOOR_EFFECT_BANK_EXTRA = 0xC, /* Load this additional effect bank when the dungeon bank changes */
+};
+
+/* Mask for the random starting height of a room or an empty grid cell. */
+enum RoomHeightMask {
+    ROOM_BASE_HEIGHT_MASK = 0x60, /* Choose one of four starting heights aligned to a floor step */
+};
+
+/* Corridor links remaining in flags, passed as tiles and room_marks. */
+enum RoomLinkBudget {
+    ROOM_LINK_EXHAUSTED = -1, /* A spent room blocks the search for a further connection */
+    ROOM_LINK_EMPTY = 0, /* An empty cell can be passed over while searching for another room */
+    ROOM_LINK_ONE_LEFT = 1, /* After a first link the room can still start another corridor */
+    ROOM_LINK_BUDGET = 2, /* Give a placed room or corridor cell its full link allowance */
+};
+
+/* Stride between the two rows of generation_search_side_marks_alias. */
+enum LinkSearchLayout {
+    LINK_SEARCH_SIDE_STRIDE = 4, /* Reserve one mark per possible forward column for each side */
+};
+
+/* The rnd argument controls bend offsets in both corridor passes. */
+enum CorridorBendMode {
+    CORRIDOR_REUSE_BEND = 0, /* Use the saved bend offsets for the parallel side of the corridor */
+    CORRIDOR_ROLL_BEND = 1, /* Choose and save random bend offsets for the first side */
+};
+
+/* Mask for the random addition to the area-based room feature size. */
+enum RoomFeatureBonus {
+    ROOM_FEATURE_BONUS_MASK = 7, /* Add up to seven to the size roll for a den, trap room or item room */
+};
+
 #endif

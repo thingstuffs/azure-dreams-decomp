@@ -24,8 +24,8 @@ void apply_small_random_fire_hp_gain(ActorRecord *target, s32 variant, ActorReco
         }
         target->creature.hp_delta += stat_gain;
         cap_hp_delta_at_max_hp(target);
-        gain_or_flags = POPUP_FLASHING | 4;
-        create_actor_value_popup(gain_or_flags, target, target->creature.hp_delta, 1);
+        gain_or_flags = POPUP_FLASHING | POPUP_PALETTE_HEAL_OR_EGG;
+        create_actor_value_popup(gain_or_flags, target, target->creature.hp_delta, POPUP_SHRINK_OUT);
         apply_actor_hp_delta(target);
     }
 }
@@ -44,6 +44,11 @@ void animate_randomly_rotated_sprite(OrbitRingSpell **source_ref, ObjectPosition
     }
 }
 
+/* Orbit ring sprites share the same private palette coordinates. */
+enum OrbitRingPalette {
+    ORBIT_RING_CLUT_X = 112, /* Select the palette column for the ring sprites */
+};
+
 /* Create a half-size gray sprite at the supplied position and save its ring spell owner. Each update marks the spell
  * busy and picks a random rotation. */
 ObjectNodeHeader *create_randomly_rotated_sprite(struct OrbitRingSpell *owner, ObjectPosition *source_coords) {
@@ -61,7 +66,7 @@ ObjectNodeHeader *create_randomly_rotated_sprite(struct OrbitRingSpell *owner, O
         render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(render_data, coordinate_effect_sprite_data, 0);
         render_data->scale_x = render_data->scale_y = ONE / 2;
-        render_data->clut = CLUT_ID(112, 504);
+        render_data->clut = CLUT_ID(ORBIT_RING_CLUT_X, EFFECT_PALETTE_ROW_Y);
         render_data->flags |= SPRITE_OWN_CLUT;
         register_node(obj, project_sprite_chain);
         coords = obj->position;
@@ -164,7 +169,7 @@ ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owner, Obje
         effect_data->base_z = origin->z.w.i + 0x20;
         sprite = effect->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x60;
-        sprite->clut = CLUT_ID(112, 504);
+        sprite->clut = CLUT_ID(ORBIT_RING_CLUT_X, EFFECT_PALETTE_ROW_Y);
         sprite->tpage_abr |= BLEND_ADD_QUARTER;
         sprite->flags |= SPRITE_OWN_CLUT;
         shifted_frame = frame_index << 0x10;
@@ -187,7 +192,7 @@ ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owner, Obje
 }
 
 /* Increments the referenced object counter and stores a random angle modulo 0x1000 in the target. */
-void randomize_counted_sprite_angle(OrbitRingSpell **object_ref, s32 unused_position, SpriteFrameState *sprite) {
+void randomize_counted_sprite_angle(OrbitRingSpell **object_ref, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s32 random_value;
     s32 random_quotient;
 
@@ -214,7 +219,7 @@ ObjectNodeHeader *create_randomly_rotated_effect(struct OrbitRingSpell *owner, O
         *owner_slot = owner;
         render_state = object->sprite;
         render_state->source = randomly_rotated_effect_sprite_commands;
-        render_state->clut = CLUT_ID(112, 504);
+        render_state->clut = CLUT_ID(ORBIT_RING_CLUT_X, EFFECT_PALETTE_ROW_Y);
         render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = 0;
         render_state->tpage_abr |= BLEND_ADD_QUARTER;
         render_state->flags = render_state->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT);

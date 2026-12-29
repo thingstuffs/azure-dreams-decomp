@@ -28,15 +28,15 @@
 /* Uses an Oleem: deferred for the player; a monster of the species Dragon to Maximum starts return magic (barred to
  * party ones on floor 40 of the story dungeon before the ending). */
 s32 use_oleem_to_return(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
-    if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = item;
+    if (entity == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
     if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
         void *message_start;
-        void *text_cursor;
-        void *text_end;
+        u8 *text_cursor;
+        u8 *text_end;
 
         if (entity->creature.species >= MONSTER_DRAGON && entity->creature.species <= MONSTER_MAXIMUM) {
             if (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_STORY && current_dungeon_floor == DUNGEON_TOP_FLOOR && test_resident_bit(F_end_ending) == 0) {

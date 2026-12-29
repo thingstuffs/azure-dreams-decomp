@@ -37,8 +37,8 @@ void spawn_manoeva_particle_burst(ObjectPosition *origin, SpriteFrameState *sour
             sprite_flags = sprite->flags;
             source_clut = source_sprite->clut;
             sprite->flags = sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-            sprite->clut = source_clut - CLUT_ROWS(2);
-            select_sprite_entry(sprite, 0x41, 0);
+            sprite->clut = source_clut - CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
+            select_sprite_entry(sprite, MANOEVA_FRAGMENT_GROUP, 0);
             motion = particle->position;
             motion->x.w.i = origin->x.w.i;
             motion->y.w.i = origin->y.w.i;

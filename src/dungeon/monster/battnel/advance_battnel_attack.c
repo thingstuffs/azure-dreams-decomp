@@ -54,7 +54,7 @@ void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = BATTNEL_ATTACK_RETURN;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
 
@@ -109,7 +109,7 @@ void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
             play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         }
         if (body->action_timer == 2) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         }
         if (body->action_timer > 0) {
             return;

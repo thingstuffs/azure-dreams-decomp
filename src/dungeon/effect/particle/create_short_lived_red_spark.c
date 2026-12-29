@@ -8,8 +8,10 @@
 #include "engine/node.h"
 #include "dungeon/effect/particle.h"
 #include "slus.h"
+#include "dungeon/effect.h"
 
-/* Creates an offset effect with randomized motion and initializes its display properties. */
+/* Spawn a vertically flipped red spark for eight ticks at the given offset, with random horizontal velocity and the
+ * supplied vertical velocity. */
 void create_short_lived_red_spark(ObjectNodeHeader *source, s16 direction, s32 unused, s16 offset_x, s16 offset_y, s16 offset_z,
     s32 velocity_z) {
     s32 color_component;
@@ -43,14 +45,14 @@ void create_short_lived_red_spark(ObjectNodeHeader *source, s16 direction, s32 u
         color_component = 0x20;
         sprite->color.c.b = color_component;
         sprite->scale_x = 0x2AA;
-        sprite->color.c.r = 0xFF;
+        sprite->color.c.r = COLOR_CHANNEL_MAX;
         sprite->color.c.g = color_component;
         sprite_flags = sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         sprite_flags |= SPRITE_FLIP_Y;
         sprite->flags = sprite_flags;
-        sprite->clut = CLUT_ID(240, 503);
+        sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         sprite_flags |= SPRITE_OWN_CLUT;
         sprite->flags = sprite_flags;
-        select_record_entry_and_value(sprite, effect_sprite_sources, 0);
+        select_record_entry_and_value(sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
     }
 }

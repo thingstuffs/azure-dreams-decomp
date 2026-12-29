@@ -46,10 +46,10 @@ void create_layered_sprite_pulse(ObjectPosition *origin) {
             sprite->color.c.g = 0;
             sprite->color.c.r = 0;
             sprite->depth_bias = 0;
-            sprite->clut = CLUT_ID(240, 503);
+            sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
             sprite->flags |= SPRITE_OWN_CLUT;
             select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
         }
         effect_index += 1;
-    } while (effect_index < 0x10);
+    } while (effect_index < SPRITE_PULSE_LAYERS);
 }

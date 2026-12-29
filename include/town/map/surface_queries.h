@@ -18,7 +18,8 @@ enum TownWallQuery {
     TOWN_FACE_END_MASK = (TOWN_FACE_LAST << 8) | 0xFF,
     TOWN_FACE_END = (TOWN_FACE_LAST << 8) | 1,
     TOWN_WALL_MARGIN = 20,
-    TOWN_NO_WALL_Y = 0x7FFF
+    TOWN_NO_WALL_Y = 0x7FFF,
+    TOWN_NO_WALL_X = 0x7FFF, /* Preserve the missing X wall result when correcting probe offsets */
 };
 
 /* The offset query's stack scratch: the summed position followed by unused words. */
@@ -43,6 +44,7 @@ int sign_of_q12_dot_product(TownProbeSample *samples, int index, SVECTOR *weight
 s16 find_smallest_corrected_probe_z(IntVector3 *origin, TownProbeSample *offsets, s32 count, SVECTOR **best_plane,
                                   s32 best_value, SVECTOR *initial_plane);
 s16 find_smallest_surface_y_at_probe(struct IntVector3 *position, struct TownProbeSample *offsets, s32 offset_index);
+short query_capped_surface_height(struct ObjectPosition *position, struct SVECTOR **plane_out);
 
 /* query_offset_position_minus_x.c */
 s16 query_offset_position_minus_x(struct TownProbeSample *vector, struct TownProbeSample *entries, s32 entry_index);

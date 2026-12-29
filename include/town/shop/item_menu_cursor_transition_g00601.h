@@ -14,7 +14,8 @@ enum {
     ITEM_ROW_LEFT = 2,
     ITEM_ROW_MIDDLE = 8,
     ITEM_ROW_PANEL = 14,
-    ITEM_ROW_TEXT = 20
+    ITEM_ROW_TEXT = 20,
+    ITEM_ROW_PART_COUNT = 26 /* The action list allocates this many parts and stops linking at this index */
 };
 
 typedef struct ItemMenuTransition {

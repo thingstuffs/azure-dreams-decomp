@@ -18,8 +18,8 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/audio_commands.h"
 
-/* Runs Garuda's attack: the strike comes two ticks after the wind-up, or at once off screen. Then it recenters,
- * spends 1 MP and updates its status. */
+/* Garuda strikes two ticks after winding up or immediately offscreen, then recenters, pays a base cost of 1 MP and
+ * advances status timers. */
 void update_garuda_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite,
     ActorRecord *actor) {
     switch (body->action_phase) {
@@ -30,7 +30,7 @@ void update_garuda_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             break;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
@@ -44,7 +44,7 @@ void update_garuda_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrame
             break;
         }
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
-        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         body->action_phase++;
         break;
     case ACTOR_ATTACK_FINISH:

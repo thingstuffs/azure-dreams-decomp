@@ -16,15 +16,16 @@
 #include "shared/object_flags.h"
 #include "shared/pad_state.h"
 #include "town/scene/motion.h"
+#include "town/minigame/effect.h"
 
 
 /* Runs the older tako game: calls its three targets by the timing table and keeps the best score. */
 void old_tako_update_controller(TakoMinigameState *controller)
 {
-    TakoChildNode *actor;
+    TakoChildNode *target_node;
     s32 i;
     s32 target_mode;
-    s32 color;
+    s32 fade_shade;
     SpriteColor *tint;
     s32 x;
     s32 y;
@@ -62,7 +63,7 @@ void old_tako_update_controller(TakoMinigameState *controller)
         if (*controller_flags & TAKO_GAME_THROW) {
             controller->flags &= ~TAKO_GAME_THROW;
             controller->round++;
-            if (controller->round >= 10) {
+            if (controller->round >= TAKO_ROUND_COUNT) {
                 controller->state = TAKO_GAME_END;
                 controller->timer = 30;
                 return;
@@ -77,7 +78,7 @@ void old_tako_update_controller(TakoMinigameState *controller)
             do {
                 i = 2;
                 for (; i >= 0; i--) {
-                    controller->targets[i]->body.throw_index = rand_80071494() % 3;
+                    controller->targets[i]->body.throw_index = rand_80071494() % TAKO_THROWS_PER_ROUND;
                 }
             } while (controller->targets[0]->body.throw_index == controller->targets[1]->body.throw_index ||
                      controller->targets[1]->body.throw_index == controller->targets[2]->body.throw_index ||
@@ -97,9 +98,9 @@ void old_tako_update_controller(TakoMinigameState *controller)
         }
         target_mode = 2;
         for (i = 2; i >= 0; i--) {
-            actor = controller->targets[i];
-            actor->body.timer = 0;
-            actor->body.state = target_mode;
+            target_node = controller->targets[i];
+            target_node->body.timer = 0;
+            target_node->body.state = target_mode;
         }
         func_8024A900();
         initialize_global_player_object_8024A884();
@@ -111,16 +112,16 @@ void old_tako_update_controller(TakoMinigameState *controller)
         controller->timer--;
         if (controller->timer >= 0) {
             tint = &devkit_reference_tile_object.color;
-            color = tint->c.b;
-            color += (0x90 - color) >> 1;
-            tint->c.b = color;
-            tint->c.g = color;
-            tint->c.r = color;
+            fade_shade = tint->c.b;
+            fade_shade += (0x90 - fade_shade) >> 1;
+            tint->c.b = fade_shade;
+            tint->c.g = fade_shade;
+            tint->c.r = fade_shade;
 
             for (i = 7; i >= 0; i--) {
                 x = (((rand_80071494() & 0x3F) - 0x20) << 16) + town_motion_state.x.v;
                 y = (((rand_80071494() & 0x3F) - 0x20) << 16) + town_motion_state.y.v;
-                old_tako_create_tinted_particle(0x00F0F0F0, x, y, 0);
+                old_tako_create_tinted_particle(TAKO_RISING_PARTICLE_COLOR, x, y, 0);
             }
         }
         if (controller->flags & TAKO_GAME_TARGET_ALIVE) {
@@ -144,8 +145,8 @@ void old_tako_update_controller(TakoMinigameState *controller)
         clear_alternate_texture_regions_8003F75C(2);
         devkit_reference_tile_object.color.word = COLOR_NEUTRAL;
         {
-            u16 *flags = &NODE_HEADER(controller)->flags;
-            *flags |= NODE_REMOVE;
+            u16 *node_flags = &NODE_HEADER(controller)->flags;
+            *node_flags |= NODE_REMOVE;
         }
         scene_object_flags |= OBJECT_REMOVE_PENDING;
         break;

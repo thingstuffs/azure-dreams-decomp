@@ -4,7 +4,8 @@
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
 
-/* Checks distinct neighboring positions for equal values or a successful fallback check. */
+/* Accept distinct adjacent tiles if their room indices match, including two outside rooms, or if the diagonal side
+ * check passes at ground height minus 32. */
 s16 can_reach_adjacent_tile_at_height(s16 x0, s16 y0, s16 ground_height, s16 x1, s16 y1, s16 unused) {
     s32 dx;
     s32 dy;

@@ -6,6 +6,8 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 #include "town/player/state.h"
+#include "shared/audio_commands.h"
+#include "town/map/resource.h"
 
 /* Return 1 on Frg_vivian_fine. While F_sbs32_pad31 is clear, set it and the default script; once it is set, return 1
  * on a passed entry check. Otherwise reserve town stream 15 and return 0. */
@@ -23,12 +25,12 @@ s32 advance_town_scene_finish_early(SceneObjectSet *set, s32 entry_index)
 
     if (get_script_flag_mask(F_sbs32_pad31) == 0) {
         if (get_script_flag_mask(F_sbs32_pad32) != 0) {
-            TownPositionState *position;
+            ScriptVariableBlock *position;
             set_script_flag_bit(F_sbs32_pad31);
             position = town_scene_root->position;
             position->default_script = bar_pad32_set_default_script;
         } else {
-            TownPositionState *position;
+            ScriptVariableBlock *position;
             set_script_flag_bit(F_sbs32_pad31);
             position = town_scene_root->position;
             position->default_script = bar_pad32_clear_default_script;
@@ -40,8 +42,8 @@ s32 advance_town_scene_finish_early(SceneObjectSet *set, s32 entry_index)
         }
     }
     services = town_scene_root->services;
-    sequence_id = 0xF;
-    services->town_seq_reserve(sequence_id, 0x200);
+    sequence_id = TOWN_STREAM_BAR_ALTERNATE;
+    services->town_seq_reserve(sequence_id, AUDIO_PLAY_SEQUENCE);
     return 0;
 }
 

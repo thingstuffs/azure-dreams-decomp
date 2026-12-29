@@ -10,8 +10,9 @@
 
 
 
-/* Selects a result for the context, applying an override when both checks pass. */
-void *select_response_if_entry_flag_set(SceneObjectSet *set, s32 unused, s32 person_id)
+/* Look up the speaker's response and override it only if both the dependency's target flag and the set's entry flag
+ * are set. */
+u8 *select_response_if_entry_flag_set(SceneObjectSet *set, s32 unused, s32 person_id)
 {
     void *result;
 

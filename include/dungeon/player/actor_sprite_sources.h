@@ -16,7 +16,7 @@ extern struct SpritePartCommand **actor_direction_sprites;
 extern SpriteSourceEntry *actor_movement_frames[8];
 extern SpriteSourceEntry *actor_action_frames[8];
 
-/* Default frames have a second group of eight directions at byte offset 0x20. */
+/* Frames of the player as a frog: two groups of eight directions, the second from entry 8 on. */
 extern SpriteSourceEntry *player_frog_direction_frames[];
 extern SpriteSourceEntry *player_frog_jump_direction_frames[8];
 

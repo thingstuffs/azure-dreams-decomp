@@ -4,7 +4,7 @@
 #include "frontend/card/service/operation_state_data.h"
 #include "main/data.h"
 
-/* Clears the flag and returns 5 if it was set, or 0 otherwise. */
+/* End the current card request and return 5 if one was active, otherwise 0. */
 s32 card_dev_clear_op_failed(void) {
     s32 result;
 

@@ -3,7 +3,7 @@
 #include "slus.h"
 #include "engine/resource.h"
 
-/* Count nonzero entries up to the supplied limit. */
+/* Count consecutive non-null pointers up to the limit. */
 s32 count_nonzero_word_prefix(void **entries, s32 limit)
 {
     s32 count = 0;

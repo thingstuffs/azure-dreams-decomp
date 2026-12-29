@@ -10,7 +10,7 @@ void remove_race_track_menu_text_on_close(TextGlyphBody *label) {
     KeimaSelectionMenu *menu = label->owner;
 
     if (label->state == 0 &&
-        (menu->flags & 0x8000) != 0) {
+        (menu->flags & KEIMA_MENU_DISMISS) != 0) {
         NODE_MARK_REMOVE(label);
     }
 }

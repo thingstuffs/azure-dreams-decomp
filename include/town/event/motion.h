@@ -2,7 +2,6 @@
 #define TOWN_EVENT_MOTION_H
 #include "shared/sprite_frame_state.h"
 struct TownPlayerRecord;
-/* Prototypes of the functions defined in src/town/event/motion/. */
 
 #include "common.h"
 #include "shared/vector.h"

@@ -63,7 +63,7 @@ void card_boot_update_save_slot_menu_input(CardSaveMenuBody *menu)
         if (direction != 0) {
             SD_Call(AUDIO_CURSOR_MOVE);
             menu->selection =
-                advance_index_with_single_wrap(menu->selection, direction, 5);
+                advance_index_with_single_wrap(menu->selection, direction, CARD_SLOT_COUNT);
             card_boot_highlight_selected_save_slot(menu);
         }
     }

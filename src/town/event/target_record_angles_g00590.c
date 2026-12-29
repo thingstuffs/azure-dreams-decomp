@@ -1,8 +1,9 @@
-/* Applies paired target records and computes angle-based positions from a shared origin. */
+/* Draw lines from the origin to an orbiting point and to the two meshes offset along X. */
 #include "town/event/target_record_angles_g00590.h"
 #include "town/event.h"
 
-/* Initialize and apply the two town records to the target. */
+/* Draw a line to the target, then queue the half-scale mesh rotated about Y and the full-scale mesh rotated about X
+ * there. */
 void queue_half_and_full_scale_line_meshes(Fixed1616 target[3], ObjectPosition *position)
 {
     s32 half_scale;

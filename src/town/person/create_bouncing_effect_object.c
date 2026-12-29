@@ -15,7 +15,7 @@ struct Elem;
 #include "town/person/falling_effect_data.h"
 
 
-/* Allocate and initialize an object at an offset from the supplied position. */
+/* Start a bouncing sprite 36 units above the supplied position with bounce index 2. */
 void * create_bouncing_effect_object(ObjectPosition *source_pos) {
     ObjectPosition *position;
     TownObjectRecord *object_state;

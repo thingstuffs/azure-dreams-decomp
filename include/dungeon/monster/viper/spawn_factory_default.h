@@ -1,7 +1,7 @@
 #ifndef INCLUDE_DUNGEON_MONSTER_VIPER_SPAWN_FACTORY_DEFAULT_H
 #define INCLUDE_DUNGEON_MONSTER_VIPER_SPAWN_FACTORY_DEFAULT_H
 
-/* The Viper spawners of slots A, C, F and G. */
+/* The Viper factory implementation occurs in all seven load slots. Slot D has a separately named entry. */
 #include "common.h"
 
 struct ActorRecord;

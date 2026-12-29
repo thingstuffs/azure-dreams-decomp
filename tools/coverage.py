@@ -134,7 +134,7 @@ def overlay_c_ranges(rows, container, native):
         if row['container'] != container or row.get('foff') is None:
             continue
         destination = (text if row.get('row_kind') != 'data' and (row.get('func') or '').startswith('func_')
-                       else data)
+                       else alignment if row.get('data_kind') == 'alignment' else data)
         destination.append(extent(row))
     for allocation in native.get(container, []):
         raw = [allocation[k] for k in ('foff', 'size')]

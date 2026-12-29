@@ -228,7 +228,6 @@ struct ActorRecord *spawn_block_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, 
 void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 void dispatch_actor_turn_and_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_actor_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void choose_and_step_actor_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_block_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *render_state, ActorRecord *entity);
 s16 try_begin_adjacent_actor_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_unchecked_directional_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
@@ -253,11 +252,11 @@ void update_block_random_warp(ActorRecord *body, ObjectPosition *position, Sprit
 void resume_actor_after_fade(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
 void fade_timed_primitive_effect(TimedPrimitiveFade *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 struct RadialBandSegment;
-void create_randomized_rotated_effect(struct RadialBandSegment *unused_context, ObjectPosition *source_pos, s32 unused_sprite, s16 scale);
+void create_randomized_rotated_effect(struct RadialBandSegment *unused_context, ObjectPosition *source_pos, SpriteFrameState *unused_sprite, s16 scale);
 void project_visible_effect_quad(struct RadialBandSegment *body, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 s32 project_linked_effect_quads(struct RadialBandSegment *segment, ObjectPosition *position, SpriteFrameState *sprite);
-void update_radial_effect_band(struct RadialBandSegment *effect, ObjectPosition *position, s32 sprite);
-void create_radial_effect_bands(ActorRecord *owner, struct ObjectPosition *origin, SpriteFrameState *sprite);
+void update_radial_effect_band(struct RadialBandSegment *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void create_radial_effect_bands(ActorRecord *owner, struct ObjectPosition *origin, SpriteFrameState *unused_sprite);
 void begin_block_replacement(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_render_state, ActorRecord *entity);
 void finish_sprite_and_restore_tint(MonsterTintTransition *task, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void update_block_replacement(ActorRecord *body, struct ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);

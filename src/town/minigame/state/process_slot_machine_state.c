@@ -105,7 +105,7 @@ void process_slot_machine_state(SlotMachineBody *machine, ObjectPosition *positi
     switch (machine->state) {
     case SLOTS_RESET:
         machine->win_flags = 0;
-        machine->bet = 0;
+        machine->bet = SLOTS_NO_BET;
         return_town_player_to_standing();
         machine->state = SLOTS_WAIT_FOR_PLAYER;
     /* fallthrough */
@@ -156,7 +156,7 @@ void process_slot_machine_state(SlotMachineBody *machine, ObjectPosition *positi
             return;
         }
 
-        if ((input->controller.pressed & PAD_CROSS) == 0 || machine->bet == 0) {
+        if ((input->controller.pressed & PAD_CROSS) == 0 || machine->bet == SLOTS_NO_BET) {
             return;
         }
         SD_Call(AUDIO_SLOT_START);
@@ -248,7 +248,7 @@ void process_slot_machine_state(SlotMachineBody *machine, ObjectPosition *positi
         }
 
         if (machine->payout == 0) {
-            machine->bet = 0;
+            machine->bet = SLOTS_NO_BET;
             begin_slot_close(machine);
             return;
         }
@@ -298,7 +298,7 @@ void process_slot_machine_state(SlotMachineBody *machine, ObjectPosition *positi
         digits = slot_payout_digits;
         if (digits[SLOTS_ONES] + digits[SLOTS_TENS] + digits[SLOTS_HUNDREDS] == 0) {
             if ((machine->win_flags & SLOTS_COIN_ALIVE) == 0) {
-                machine->bet = 0;
+                machine->bet = SLOTS_NO_BET;
                 set_advance_inner_value_callback(slot_bet_display_object);
                 begin_slot_close(machine);
             }

@@ -26,6 +26,11 @@ typedef struct MenuRingAnimationState {
 } MenuRingAnimationState;
 struct ObjectNodeHeader;
 
+/* DoorTransitionEffect.children supplies the vertices for two triangle outlines. */
+enum DoorTransitionSize {
+    DOOR_CHILD_COUNT = 6, /* Create one child for each vertex of the two spinning triangles */
+};
+
 /* The entrance door uses this same state for its textured quad and the two
  * three-node groups transformed by its spin animation. */
 typedef struct DoorTransitionEffect {
@@ -36,7 +41,7 @@ typedef struct DoorTransitionEffect {
     s16 intensity;
     s16 brightness;
     MATRIX matrices[2];
-    struct ObjectNodeHeader *children[6];
+    struct ObjectNodeHeader *children[DOOR_CHILD_COUNT];
     s16 texture_x, texture_y;
     u16 texture_width, texture_height;
     u8 pad_74[4];
@@ -58,6 +63,18 @@ typedef struct MenuAnimationPhaseObject {
     /* 0x14 */ s16 strip_scroll_step;
     /* 0x16 */ s16 base_shade;
 } MenuAnimationPhaseObject;
+
+/* MenuAnimationPhaseObject.transition selects the scrolling behavior. */
+enum StripTransition {
+    STRIP_SCROLL_STEADY = 0, /* Scroll at the resource's fixed rate until the watched actor starts accelerating */
+    STRIP_SCROLL_ACCELERATE = 1, /* Decrease the vertical offset and increase the scroll step up to its limit */
+};
+
+/* MenuAnimationPhaseObject.resource_index selects a strip source and the sign of its wave. */
+enum StripResource {
+    STRIP_WAVE_ADD = 0, /* Add the wave to the base position and advance the phase by two */
+    STRIP_WAVE_SUBTRACT = 1, /* Subtract the wave and advance the phase by one */
+};
 
 void invoke_body_update(MenuMotionBody *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void update_fading_ring(MenuRingAnimationState *obj, struct ObjectPosition *center);

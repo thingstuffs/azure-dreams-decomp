@@ -3,12 +3,13 @@
 #include "dungeon/level.h"
 #include "engine/graphics/lit_mesh.h"
 #include "sdk/libgte.h"
+#include "dungeon/level/generation_cell.h"
 
 /* Finds the highest floor at (x, y) that does not lie above min_height, or returns 0x400. Z grows downward. */
 s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
     TerrainQueryScratch *work = (TerrainQueryScratch *)0x1F800000;
     MapGrid *tables;
-    TerrainMapCell *cells;
+    DungeonGenerationCell *cells;
     MapVertex *vertices;
     SVECTOR *normals;
     s32 cell_x;
@@ -26,23 +27,23 @@ s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
     normals = tables->surface_planes;
     if (cell_x < 0) {
         work->query.cell_index = 0;
-    } else if (cell_x >= 0x40) {
+    } else if (cell_x >= GENERATION_GRID_SIDE) {
         work->query.cell_index = 0x3F;
     }
     cell_y = y >> TILE_SHIFT;
     work->query.best_height = cell_y;
     if (cell_y < 0) {
         work->query.best_height = 0;
-    } else if (cell_y >= 0x40) {
+    } else if (cell_y >= GENERATION_GRID_SIDE) {
         work->query.best_height = 0x3F;
     }
     work->query.cell_index += work->query.best_height << tables->shiftX;
-    work->query.best_height = 0x400;
+    work->query.best_height = TERRAIN_NO_SURFACE;
 
-    if (cells[work->query.cell_index].face_index != 0) {
-        work->query.face_offset = -cells[work->query.cell_index].height_offset;
-        primitive = tables->cell_faces[cells[*&work->query.cell_index].face_index];
-        while (normals[primitive->normal_uv2.halves.normal_index].vz < -2047) {
+    if (cells[work->query.cell_index].kind != CELL_KIND_EMPTY) {
+        work->query.face_offset = -cells[work->query.cell_index].height;
+        primitive = tables->cell_faces[cells[*&work->query.cell_index].kind];
+        while (normals[primitive->normal_uv2.halves.normal_index].vz < -TERRAIN_FLOOR_NORMAL_Z_LIMIT) {
             u8 group_counts;
 
             if (!(primitive->uv3_flags.parts.flags & LIT_FACE_BLEND)) {
@@ -90,7 +91,7 @@ s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
                 }
             }
             group_counts = primitive->uv3_flags.parts.group_counts;
-            if ((group_counts & LIT_GROUP_COUNT_MASK) == 1) {
+            if ((group_counts & LIT_GROUP_COUNT_MASK) == LIT_FACE_GROUP_LAST) {
                 if (primitive->uv3_flags.parts.flags < 0) {
                     break;
                 }

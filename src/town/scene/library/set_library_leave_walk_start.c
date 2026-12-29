@@ -5,8 +5,8 @@
 #include "town/scene/object.h"
 
 
-/* Set the current inner object's unk4 and unk8 values to 1696 and 864. */
+/* Set the scene position to X 1696, Y 864. */
 void set_library_leave_walk_start(void) {
-    town_scene_root->position->x = 1696;
-    town_scene_root->position->y = 864;
+    town_scene_root->position->variables[TOWN_VAR_X] = 1696;
+    town_scene_root->position->variables[TOWN_VAR_Y] = 864;
 }

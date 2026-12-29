@@ -6,7 +6,8 @@
 #include "slus.h"
 #include "slus/gp_shared_8099c.h"
 
-/* Draws and animates the fade's sprite while the fade has a source and drawing is not cancelled, else unlinks it. */
+/* When drawing is allowed and the fade has a source, register the fade node for drawing and advance its sprite
+ * animation. Otherwise unlink it. */
 void update_fade_draw_registration(FadeManagerBody *fade, SpriteFrameState *sprite) {
     if (object_render_cancel_switch == 0) {
         if (fade->has_source != 0) {

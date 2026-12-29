@@ -10,6 +10,7 @@
 
 #include "shared/sprite_source.h"
 #include "dungeon/effect/sprite/rising_entries.h"
+#include "dungeon/effect.h"
 
 /* Creates a growing spark 32 to 47 units above the source position. */
 void create_random_offset_sprite_effect(SpiralEffectController *owner, ObjectPosition *source_pos)
@@ -31,7 +32,7 @@ void create_random_offset_sprite_effect(SpiralEffectController *owner, ObjectPos
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = color;
         select_record_entry_and_value(sprite, rising_sprite_entries, 0);
         sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
-        sprite->clut = CLUT_ID(176, 504);
+        sprite->clut = CLUT_ID(176, EFFECT_PALETTE_ROW_Y);
         sprite->tpage_abr |= BLEND_ADD_QUARTER;
         sprite->flags =
             (sprite->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT));

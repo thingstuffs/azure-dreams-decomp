@@ -8,7 +8,7 @@
 #include "shared/object_flags.h"
 
 
-/* Releases the parts of the save screen and asks for its removal, if there is one. */
+/* If present, release the load and management screen's children and mark the screen for removal. */
 void release_card_screen_parts(ObjectNodeHeader *node) {
     CardSaveOperationBody *body;
     s32 window_index;
@@ -18,7 +18,7 @@ void release_card_screen_parts(ObjectNodeHeader *node) {
         card_dev_mark_node_for_removal(body->background);
         card_dev_destroy_command_panel(body->options);
         card_dev_refresh_info_object(body->information);
-        for (window_index = 0; window_index < 5; window_index++) {
+        for (window_index = 0; window_index < CARD_SLOT_COUNT; window_index++) {
             card_dev_refresh_slot_window(body->windows[window_index]);
         }
         node->flags |= NODE_REMOVE;

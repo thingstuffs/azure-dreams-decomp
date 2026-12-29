@@ -10,7 +10,8 @@
 #include "town/map/variant_data.h"
 #include "engine/cd_commands.h"
 
-/* Loads shared and variant-specific resources, then processes the selected table entry. */
+/* Load four shared image sets and one for the town map variant, using goods history except for variant 2. Unpack
+ * the variant's map data. */
 void load_variant_texture_set(void)
 {
     u8 load_status;
@@ -22,25 +23,25 @@ void load_variant_texture_set(void)
     Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &load_status);
     drain_cd_command_queue();
     run_image_load_commands(IMAGE_LOAD_BUFFER, gpu_scratch_write_pointer);
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
     load_status = 0;
     Control_CD(CdlReadN, scene_common_texture_resource_1, 0);
     Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &load_status);
     drain_cd_command_queue();
     run_image_load_commands(IMAGE_LOAD_BUFFER, gpu_scratch_write_pointer);
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
     load_status = 0;
     Control_CD(CdlReadN, scene_common_texture_resource_2, 0);
     Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &load_status);
     drain_cd_command_queue();
     run_image_load_commands(IMAGE_LOAD_BUFFER, gpu_scratch_write_pointer);
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
     load_status = 0;
     Control_CD(CdlReadN, scene_common_texture_resource_3, 0);
     Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &load_status);
     drain_cd_command_queue();
     run_image_load_commands(IMAGE_LOAD_BUFFER, gpu_scratch_write_pointer);
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
     load_status = 0;
 
     switch (town_map_variant) {
@@ -96,7 +97,7 @@ void load_variant_texture_set(void)
     Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &load_status);
     drain_cd_command_queue();
     run_image_load_commands(IMAGE_LOAD_BUFFER, gpu_scratch_write_pointer);
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
     runtime_load_packed_resource_chunks(town_map_variants[town_map_variant].tile_entry, town_map_resource_buffer);
 }
 

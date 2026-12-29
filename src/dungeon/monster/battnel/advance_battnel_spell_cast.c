@@ -1,5 +1,6 @@
 #include "dungeon/monster/spell_turn.h"
 #include "dungeon/monster/battnel.h"
+#include "shared/spell_ids.h"
 
 enum {
     BATTNEL_SPELL_RELEASE_FRAME = 4,
@@ -10,14 +11,14 @@ enum {
  * animation end or an offscreen update. */
 void advance_battnel_spell_cast(ActorRecord *body, ObjectPosition *position,
                                 SpriteFrameState *sprite, ActorRecord *actor) {
-    s16 combined_cast = 0;
+    s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {
     case ACTOR_SPELL_CAST: {
         ActorAbility *ability;
 
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             aim_spell(body, actor, sprite, ability, combined_cast);
             try_cast_with_rows_and_advance(body, position, sprite, actor, ability, combined_cast);
             return;

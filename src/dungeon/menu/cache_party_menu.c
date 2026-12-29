@@ -19,7 +19,7 @@ enum {
 
 void show_party_menu_notice(void)
 {
-    set_message_mode(1);
+    set_message_mode(MESSAGE_MODE_MENU);
     call_message_mode_handler();
     show_message_and_wait_button(cached_no_linked_actor_notice);
 }
@@ -32,11 +32,11 @@ ObjectNodeHeader *create_party_menu(ObjectNodeHeader *owner, s32 actor_index, s3
         CachedPartyMenu *menu;
 
         clear_win_sw0_resident_bit();
-        set_message_mode(2);
+        set_message_mode(MESSAGE_MODE_FAMILIAR_COMMAND);
         menu = NODE_BODY(node);
         menu->owner = owner;
         clear_dungeon_menu_flag();
-        if (get_menu_actor_mask() != 0) {
+        if (get_menu_actor_mask() != MENU_ACTOR_MASK_EMPTY) {
             menu->preserve_owner = preserve_owner;
             menu->actor_choice = create_party_actor_choice(node, actor_index);
             menu->command_panel = create_party_command_panel(node);

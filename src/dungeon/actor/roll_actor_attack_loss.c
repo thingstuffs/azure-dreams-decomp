@@ -23,7 +23,7 @@ s32 roll_actor_attack_loss(ActorRecord *actor, s16 chance)
     s32 is_party_member;
     void *actor_or_suffix;
     s32 mod;
-    void *message_start;
+    u8 *message_start;
     u8 *text_cursor;
     u8 attack;
     s32 roll_or_chance;

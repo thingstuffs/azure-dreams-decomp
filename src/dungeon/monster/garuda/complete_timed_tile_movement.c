@@ -33,13 +33,13 @@ enum GarudaTileFlightPhase {
 /* Advance a timed movement animation, snap the entity to its tile, and finish the action. */
 void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
-    s32 facing_flags[2];
+    u16 facing_flags[4];
     s32 move_ticks;
     s32 target_x;
-    s32 world_x;
+    s32 adjusted_x;
     s32 arc_base;
     s32 arc_offset;
-    s32 world_y;
+    s32 adjusted_y;
     s32 height_offset;
     s32 next_move_ticks;
     s32 entity_flags;
@@ -80,15 +80,15 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
         body->height_offset.value -= body->action_work.height;
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
-            world_x = motion->x.w.i;
+            adjusted_x = motion->x.w.i;
             target_x <<= TILE_SHIFT;
-            world_x -= TILE_SIZE / 2;
-            motion->velocity_x.v = ((target_x - world_x) << 16) / move_ticks;
+            adjusted_x -= TILE_SIZE / 2;
+            motion->velocity_x.v = ((target_x - adjusted_x) << 16) / move_ticks;
 
-            world_y = motion->y.w.i;
-            world_y -= TILE_SIZE / 2;
+            adjusted_y = motion->y.w.i;
+            adjusted_y -= TILE_SIZE / 2;
             motion->velocity_y.v =
-                ((tile_origin(sprite->tile_y) - world_y) << 16) /
+                ((tile_origin(sprite->tile_y) - adjusted_y) << 16) /
                 body->tail.scratch.garuda.move_ticks;
 
             arc_base = (0 - rsin(body->tail.scratch.garuda.move_ticks * (ANGLE_HALF_TURN / HOP_FRAMES))) << 10;

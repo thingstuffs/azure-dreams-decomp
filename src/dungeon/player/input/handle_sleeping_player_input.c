@@ -17,7 +17,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/action_log_codes.h"
 
-/* Reset movement and dispatch actor actions based on state and input flags. */
+/* Stop and center the player, handle damage or healing, then check for a menu request or the start of sleep. */
 void handle_sleeping_player_input(PlayerRecord *controller, ObjectPosition *motion, SpriteFrameState *sprite,
     ActorRecord *actor) {
     s16 hp_delta;

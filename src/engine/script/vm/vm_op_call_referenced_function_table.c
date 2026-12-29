@@ -18,6 +18,7 @@ void script_call_service_from_table(MessageWindow *window) {
     handlers = (ScriptNative *)(table_ref[0] + (table_ref[1] << 8) +
                                        (table_ref[2] << 16) + (table_ref[3] << 24));
     window->cursor = read_ptr;
-    controller->variables[15] = handlers[handler_index](controller->variables[0], controller->variables[1],
-                                            controller->variables[2], controller->variables[3]);
+    controller->script_data.variables[SCRIPT_RESULT_SLOT] = handlers[handler_index](controller->script_data.variables[0],
+                                                                        controller->script_data.variables[1],
+                                            controller->script_data.variables[2], controller->script_data.variables[3]);
 }

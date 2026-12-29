@@ -7,8 +7,8 @@ void layout_item_menu_lower_pair_columns(ItemMenuPart **parts)
 {
     s32 objectIndex;
 
-    for (objectIndex = 26; objectIndex < 36; objectIndex++) {
-        parts[objectIndex]->position->x = ((objectIndex - 26) / 5) * 128 + 88;
-        parts[objectIndex]->position->y = ((objectIndex - 26) % 5) * 16 + 136;
+    for (objectIndex = ITEM_PART_LABEL_BASE; objectIndex < ITEM_PART_LABELS_END; objectIndex++) {
+        parts[objectIndex]->position->x = ((objectIndex - ITEM_PART_LABEL_BASE) / 5) * 128 + 88;
+        parts[objectIndex]->position->y = ((objectIndex - ITEM_PART_LABEL_BASE) % 5) * 16 + 136;
     }
 }

@@ -70,7 +70,7 @@ void selection_sort_elements(u8 *base, s32 count, s32 size, s32 (*compar)(void *
     }
 }
 
-/* Sort the supplied elements using their comparator. */
+/* Use in-place selection sort with the supplied comparator. */
 void sort_with_comparator(void *base, s32 count, s32 size, s32 (*compar)(void *, void *))
 {
     selection_sort_elements(base, count, size, compar);

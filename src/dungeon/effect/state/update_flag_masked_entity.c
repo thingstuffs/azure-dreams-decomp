@@ -11,7 +11,7 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/level/map_cell_flags.h"
 
-/* actor_render_callbacks[5] receives the same actor in both body slots. */
+/* The removal callback receives the same actor as its first and fourth arguments. */
 /* Takes the actor off the floor: detaches it, frees its place on the tile, unlinks it and marks it for removal. */
 void unlink_and_remove_actor(ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
     s32 update_mask;

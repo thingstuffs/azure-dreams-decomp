@@ -20,7 +20,7 @@ enum {
  * towards half radius and fade its green channel before removal. */
 void update_spinning_radial_group(EffectObjectGroupsBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    GpuRectBuffer draw_params;
+    GpuRectBuffer glow_rect;
     s16 angle;
     s32 base_angle;
     s32 held_angle;
@@ -45,7 +45,7 @@ void update_spinning_radial_group(EffectObjectGroupsBody *effect, ObjectPosition
     switch (effect->stage) {
     case GLOW_GROUP_EXPAND:
         {
-            s32 color;
+            s32 current_green;
             s32 group_or_green;
             s32 fade_frames;
             s32 phase_duration;
@@ -53,9 +53,9 @@ void update_spinning_radial_group(EffectObjectGroupsBody *effect, ObjectPosition
 
             if (effect->max_radius > effect->radius) {
                 effect->radius++;
-                color = sprite->color.c.g;
+                current_green = sprite->color.c.g;
             } else {
-                color = sprite->color.c.g;
+                current_green = sprite->color.c.g;
             }
             group_or_green = effect->group_index;
             fade_frames = effect->stage_ticks;
@@ -64,7 +64,7 @@ void update_spinning_radial_group(EffectObjectGroupsBody *effect, ObjectPosition
             } else {
                 group_or_green = 0x20;
             }
-            sprite->color.c.g = color + (group_or_green - color) / fade_frames;
+            sprite->color.c.g = current_green + (group_or_green - current_green) / fade_frames;
             frames_left = --effect->stage_ticks;
             if ((s16)frames_left > 0) {
                 return;
@@ -101,12 +101,12 @@ void update_spinning_radial_group(EffectObjectGroupsBody *effect, ObjectPosition
                 glow = &glow_texture_ellipse_parameters;
                 glow_radius = glow->radius_x;
                 radius_step = (0x14 - glow_radius) / effect->stage_ticks;
-                draw_params.words[0] = RECT_WORD(0x340, 0x100);
-                draw_params.words[1] = RECT_WORD(0x20, 0x20);
+                glow_rect.words[0] = RECT_WORD(0x340, 0x100);
+                glow_rect.words[1] = RECT_WORD(0x20, 0x20);
                 glow_radius += radius_step;
                 glow->radius_x = glow_radius;
                 glow->radius_y = glow_radius;
-                draw_textured_ellipse(glow, &draw_params, 1, 0);
+                draw_textured_ellipse(glow, &glow_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
             }
             frames_left = --effect->stage_ticks;
             if ((s16)frames_left > 0) {
@@ -121,8 +121,8 @@ void update_spinning_radial_group(EffectObjectGroupsBody *effect, ObjectPosition
         {
             DungeonParameters *glow;
             s32 glow_radius;
-            s32 fast_color;
-            s32 slow_color;
+            s32 fast_green;
+            s32 slow_green;
             s16 fade_step;
             s32 radius_step;
             u16 angle_step;
@@ -142,29 +142,29 @@ void update_spinning_radial_group(EffectObjectGroupsBody *effect, ObjectPosition
                 glow_radius = glow->radius_x;
                 radius_step = (0x10 - glow_radius) /
                     effect->stage_ticks;
-                draw_params.words[0] = RECT_WORD(0x340, 0x100);
-                draw_params.words[1] = RECT_WORD(0x20, 0x20);
+                glow_rect.words[0] = RECT_WORD(0x340, 0x100);
+                glow_rect.words[1] = RECT_WORD(0x20, 0x20);
                 glow_radius += radius_step;
                 glow->radius_x = glow_radius;
                 glow->radius_y = glow_radius;
-                draw_textured_ellipse(glow, &draw_params, 1, 0);
+                draw_textured_ellipse(glow, &glow_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
             }
             if (effect->group_index != 0) {
-                fast_color = sprite->color.c.g;
-                fade_step = fast_color /
+                fast_green = sprite->color.c.g;
+                fade_step = fast_green /
                     (effect->stage_ticks - 6);
-                fast_color -= fade_step;
-                sprite->color.c.g = fast_color;
+                fast_green -= fade_step;
+                sprite->color.c.g = fast_green;
                 effect->stage_ticks--;
                 if (effect->stage_ticks >= 7) {
                     return;
                 }
             } else {
-                slow_color = sprite->color.c.g;
-                fade_step = slow_color /
+                slow_green = sprite->color.c.g;
+                fade_step = slow_green /
                     effect->stage_ticks;
-                slow_color -= fade_step;
-                sprite->color.c.g = slow_color;
+                slow_green -= fade_step;
+                sprite->color.c.g = slow_green;
                 effect->stage_ticks--;
                 if (effect->stage_ticks > 0) {
                     return;

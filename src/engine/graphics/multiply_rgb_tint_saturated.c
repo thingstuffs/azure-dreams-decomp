@@ -10,7 +10,7 @@ void *multiply_rgb_tint_saturated(u8 *color, SpriteColor *tint)
     u32 packed_tint;
 
     packed_tint = tint->word;
-    if ((packed_tint << 8) == 0x80808000) {
+    if ((packed_tint << 8) == COLOR_NEUTRAL_SHIFTED) {
         return color;
     }
 
@@ -21,7 +21,7 @@ void *multiply_rgb_tint_saturated(u8 *color, SpriteColor *tint)
         if (tinted_channel < 0x100) {
             *color_channel = tinted_channel;
         } else {
-            *color_channel = 0xFF;
+            *color_channel = COLOR_CHANNEL_MAX;
         }
         channel_index++;
         color_channel++;

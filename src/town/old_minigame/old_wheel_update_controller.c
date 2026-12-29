@@ -13,8 +13,7 @@
 #include "town/scene/value_total_data.h"
 #include "shared/direction.h"
 #include "shared/pad_state.h"
-
-enum { WHEEL_COIN_KIND_COUNT = 3 };
+#include "shared/audio_commands.h"
 
 /* Runs the older casino wheel game: the bet and the spin, coins thrown out on a win, and a cancelled bet credited
  * back. */
@@ -26,7 +25,7 @@ void old_wheel_update_controller(BettingGame *game) {
     s16 ones;
     void **sprite_entry;
     s32 column_offset;
-    ObjectNodeHeader *round_handle;
+    ObjectNodeHeader *number_widget;
     s32 odds;
     s32 coin_angle;
     s32 sprite_scale;
@@ -54,12 +53,12 @@ void old_wheel_update_controller(BettingGame *game) {
         game->bet = 0;
         game->flags = initial_flags & (0xFFFF & ~WHEEL_ROUND_OVER);
         initialize_town_context_action_802441A4();
-        SD_Call_80058F88(0x700);
+        SD_Call_80058F88(AUDIO_WHEEL_CHOOSE);
         game->state = WHEEL_CHOOSE;
         game->flags &= (0xFFFF & ~WHEEL_BET_COUNTED);
         payout.coin.state = WHEEL_COIN_SHOW_COUNT;
         payout.coin.game = game;
-        payout.coin.kind = 2;
+        payout.coin.kind = WHEEL_COIN_HUNDREDS;
         do {
             payout.coin.stack_index = 9;
             do {
@@ -71,7 +70,7 @@ void old_wheel_update_controller(BettingGame *game) {
                 payout.position.z.v = -(payout.coin.stack_index << 0x13);
                 old_wheel_create_bouncing_pickup(&payout.coin, &payout.position);
             } while (--payout.coin.stack_index >= 0);
-        } while (--payout.coin.kind >= 0);
+        } while (--payout.coin.kind >= WHEEL_COIN_ONES);
         sprite_index = 2;
         sprite_scale = ONE;
         sprite_entry = betting_game_score_sprite_sources_end;
@@ -100,9 +99,9 @@ void old_wheel_update_controller(BettingGame *game) {
         break;
     case WHEEL_CHOOSE:
         if (game->selection != WHEEL_NO_FIELD) {
-            round_handle = create_floating_number_widget_80232868(0, -0x50, 0x40);
-            odds = 6 / (game->selection + 1);
-            betting_round_handle[0] = round_handle;
+            number_widget = create_floating_number_widget_80232868(0, -0x50, 0x40);
+            odds = WHEEL_SECTORS_PER_HALF / (game->selection + 1);
+            betting_round_handle[0] = number_widget;
             game->odds = odds;
             if (service_script_controller_80052374(odds) == 0) {
                 town_motion_state.velocity_x.v = town_motion_state.velocity_y.v = town_motion_state.velocity_z.v = 0;
@@ -127,15 +126,15 @@ void old_wheel_update_controller(BettingGame *game) {
             game->timer = 5;
         }
         if (((input->pressed_buttons & PAD_UP) || ((input->buttons & PAD_UP) && (game->timer <= 0)))
-            && (game->bet <= 0x1869F) && (scene_value_total >= 0x3E8)) {
-            scene_value_total_base_alias[1] = scene_value_total - 0x3E8;
-            game->bet += 1000;
+            && (game->bet <= 0x1869F) && (scene_value_total >= OLD_WHEEL_BET_UNIT)) {
+            scene_value_total_base_alias[1] = scene_value_total - OLD_WHEEL_BET_UNIT;
+            game->bet += OLD_WHEEL_BET_UNIT;
         } else if (((input->pressed_buttons & PAD_DOWN) || ((input->buttons & PAD_DOWN) && (game->timer <= 0)))
-            && (game->bet >= 0x3E8)) {
-            scene_value_total_base_alias[1] = scene_value_total + 0x3E8;
-            game->bet -= 1000;
+            && (game->bet >= OLD_WHEEL_BET_UNIT)) {
+            scene_value_total_base_alias[1] = scene_value_total + OLD_WHEEL_BET_UNIT;
+            game->bet -= OLD_WHEEL_BET_UNIT;
         }
-        game->bet_units = game->bet / 1000;
+        game->bet_units = game->bet / OLD_WHEEL_BET_UNIT;
         if (input->pressed_buttons & PAD_CIRCLE) {
             if (game->bet > 0) {
                 game->state = WHEEL_TWIRL;
@@ -305,25 +304,25 @@ void old_wheel_update_controller(BettingGame *game) {
         }
         if ((--game->timer <= 0) && (game->flags & WHEEL_BET_COUNTED)) {
             game->timer = 0xF0;
-            payout_or_index = game->bet * game->odds / 1000;
+            payout_or_index = game->bet * game->odds / OLD_WHEEL_BET_UNIT;
             ones = payout_or_index % 10;
             tens = (payout_or_index / 10) % 10;
-            payout.remaining[0] = ones;
-            payout.remaining[1] = tens;
+            payout.remaining[WHEEL_COIN_ONES] = ones;
+            payout.remaining[WHEEL_COIN_TENS] = tens;
             hundreds = ((payout_or_index / 10) / 10) % 10;
             coin_count = ones;
             coin_count += tens;
             coin_count += hundreds;
-            payout.remaining[2] = hundreds;
+            payout.remaining[WHEEL_COIN_HUNDREDS] = hundreds;
             if (coin_count < 0xA) {
                 if (hundreds > 0) {
                     coin_count += 9;
-                    payout.remaining[2] = hundreds - 1;
-                    payout.remaining[1] = tens + 0xA;
+                    payout.remaining[WHEEL_COIN_HUNDREDS] = hundreds - 1;
+                    payout.remaining[WHEEL_COIN_TENS] = tens + 0xA;
                 } else if (tens > 0) {
                     coin_count += 9;
-                    payout.remaining[1] = tens - 1;
-                    payout.remaining[0] = ones + 0xA;
+                    payout.remaining[WHEEL_COIN_TENS] = tens - 1;
+                    payout.remaining[WHEEL_COIN_ONES] = ones + 0xA;
                 }
             }
             payout_or_index = 0;
@@ -365,8 +364,8 @@ void old_wheel_update_controller(BettingGame *game) {
         break;
     case WHEEL_GIVE_BACK:
         if (game->bet != 0) {
-            u32 *score = &scene_value_total;
-            scene_value_total_base_alias[1] = *score + ((game->bet_units >= 2) ? 0x7D0 : 1000);
+            u32 *balance = &scene_value_total;
+            scene_value_total_base_alias[1] = *balance + ((game->bet_units >= 2) ? 0x7D0 : OLD_WHEEL_BET_UNIT);
         }
         game->bet_units -= 2;
         if (game->bet_units <= 0) {

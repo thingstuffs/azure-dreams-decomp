@@ -10,7 +10,7 @@
 /* Turn the collider off, stop the object and start a countdown of 7 updates handled by
  * collide_until_timeout_then_retarget. */
 void init_entity_countdown_handler(TownObjectRecord *object, MovingCollider *collider, ObjectPosition *motion,
-                                   s32 unused_sprite) {
+                                   struct SpriteFrameState *unused_sprite) {
     collider->head.active = 0;
     motion->velocity_x.v = 0;
     motion->velocity_y.v = 0;

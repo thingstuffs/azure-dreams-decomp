@@ -12,20 +12,20 @@ void release_monster_status_entries(ItemMenuPart **entries) {
     ItemMenuPart *entry;
     ItemMenuPartPosition *position;
 
-    for (entry_index = 0; entry_index < 0x18; entry_index++) {
+    for (entry_index = 0; entry_index < TOWN_STATUS_PART_COUNT; entry_index++) {
         entry = entries[entry_index];
         position = entry->position;
         entry_type = position->type;
-        if (entry_type == 2) {
+        if (entry_type == MENU_PART_LABEL_GLYPHS) {
             flag_optional_object_for_removal(entry->handler);
             entries[entry_index]->handler = 0;
             position = entries[entry_index]->position;
-            position->type = 0;
-        } else if (entry_type == 1) {
+            position->type = MENU_PART_NO_OWNED_TEXT;
+        } else if (entry_type == MENU_PART_PARSED_STRING) {
             flag_object_for_removal(entry->handler);
             entries[entry_index]->handler = 0;
             position = entries[entry_index]->position;
-            position->type = 0;
+            position->type = MENU_PART_NO_OWNED_TEXT;
         }
     }
 

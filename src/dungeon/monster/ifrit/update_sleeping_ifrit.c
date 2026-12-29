@@ -25,6 +25,7 @@
 
 #include "dungeon/actor/state.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/actor/awareness.h"
 
 /* Keep Ifrit asleep, handling damage, pushes, lifts and its turns, until it wakes, then return to its actions. */
 void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -103,8 +104,8 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
                 room_index = sprite->room_index;
                 if ((((room_index == origin->room_index) &&
                     (room_index >= 0)) ||
-                    (get_tile_chebyshev_distance(origin, sprite) < 2)) &&
-                    ((generate_random_value() & 7) == 0)) {
+                    (get_tile_chebyshev_distance(origin, sprite) < WAKE_RANGE_TILES)) &&
+                    ((generate_random_value() & SLEEP_WAKE_ROLL_MASK) == 0)) {
                     end_actor_status_effects(actor, STATUS_SLEEP);
                 }
             }

@@ -4,7 +4,7 @@
 #include "town/scene/entry_requests.h"
 #include "town/scene/flags.h"
 
-/* Set the mode to two and dispatch according to the current state. */
+/* Set dispatch mode 2. Set the current progress state to 3 for dispatch code 3 and to 1 otherwise. */
 void set_dispatch_mode_two(void) {
     scene_dispatch_mode_index = 2;
     if (3 == scene_cell_dispatch_code) {

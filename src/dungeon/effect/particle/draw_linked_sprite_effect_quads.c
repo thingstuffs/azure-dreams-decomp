@@ -33,11 +33,13 @@
 #include "shared/slus_callbacks.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "dungeon/effect/projected_quad_scratch.h"
+#include "dungeon/effect.h"
+#include "dungeon/effect/particle.h"
 
 
 /* The module's entry pointer, the first word of its read-only data. The phase table of the switch below
  * follows it, and then the code. */
-void (*const dungeon_19d2800_entry)(TimedTargetHitSpellBody *, ObjectPosition *) = update_earth_shaker_spell;
+void (*const dungeon_19d2800_entry)(TimedSpellBody *, ObjectPosition *) = update_earth_shaker_spell;
 
 /* SpellEffectHeader.phase of update_earth_shaker_spell. */
 enum GridStrikePhase {
@@ -50,7 +52,7 @@ enum GridStrikePhase {
 
 /* Runs the player's area strike spell: shows its effects, then strikes the opponents in the player's room or next to
  * the player. */
-void update_earth_shaker_spell(TimedTargetHitSpellBody *effect, ObjectPosition *position) {
+void update_earth_shaker_spell(TimedSpellBody *effect, ObjectPosition *position) {
     SVECTOR offset;
     s32 audio_command;
     s16 direction;
@@ -64,26 +66,26 @@ void update_earth_shaker_spell(TimedTargetHitSpellBody *effect, ObjectPosition *
     ActorRecord *caster;
     ObjectNodeHeader *caster_node;
 
-    caster = effect->spell.caster;
+    caster = effect->effect.caster;
     caster_node = NODE_HEADER(caster);
     effect->ticks_left--;
-    switch (effect->spell.phase) {
+    switch (effect->effect.phase) {
     case GRID_STRIKE_BEGIN:
-        ((PlayerRecord *)primary_actor_record)->special_attack = 1;
+        ((PlayerRecord *)primary_actor_record)->special_attack = PLAYER_ATTACK_SKIP_NORMAL;
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
         position->x.v = caster_node->position->x.v;
         position->y.v = caster_node->position->y.v;
         position->z.v = caster_node->position->z.v;
-        effect->spell.phase++;
+        effect->effect.phase++;
     /* fallthrough */
     case GRID_STRIKE_WAIT_RELEASE:
-        if (!(*effect->spell.context & ACTION_SPELL_RELEASED)) {
+        if (!(*effect->effect.context & ACTION_SPELL_RELEASED)) {
             return;
         }
         actor = primary_actor_record;
         effect->ticks_left = 0xA;
         actor->action_data.halves.high--;
-        actor->tail.player.attack_spell_id = effect->spell.spell_id;
+        actor->tail.player.attack_spell_id = effect->effect.spell_id;
         object_data = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (object_data != 0) {
             model = caster_node->sprite;
@@ -99,7 +101,7 @@ void update_earth_shaker_spell(TimedTargetHitSpellBody *effect, ObjectPosition *
             sprite_effect->z.v = position->z.v = caster_node->position->z.v + (offset.vz << 0x10);
             sprite_effect->spell = effect;
         }
-        effect->spell.phase++;
+        effect->effect.phase++;
         return;
     case GRID_STRIKE_START_SOUND:
         if (effect->ticks_left > 0) {
@@ -112,7 +114,7 @@ void update_earth_shaker_spell(TimedTargetHitSpellBody *effect, ObjectPosition *
         }
         play_sound_if_enabled(audio_command);
         effect->ticks_left = 0xD;
-        effect->spell.phase++;
+        effect->effect.phase++;
         return;
     case GRID_STRIKE_CREATE_GRID:
         if (effect->ticks_left == 2) {
@@ -135,7 +137,7 @@ void update_earth_shaker_spell(TimedTargetHitSpellBody *effect, ObjectPosition *
             grid->owner = effect;
         }
         effect->ticks_left = 0x10;
-        effect->spell.phase++;
+        effect->effect.phase++;
         return;
     case GRID_STRIKE_HIT:
         if (effect->ticks_left == 8) {
@@ -145,7 +147,7 @@ void update_earth_shaker_spell(TimedTargetHitSpellBody *effect, ObjectPosition *
                 target = find_next_actor_in_room_or_adjacent(reference_tile_object.tile_x, reference_tile_object.tile_y, ring_origin, target);
                 if (target != 0) {
                     if (!(target->creature.state_flags & ACTOR_PLAYER_SIDE)) {
-                        apply_attack_power_and_element_effects(target, 0x10, effect->spell.variant, ACTOR_ELEMENT_WIND | HIT_NOT_REFLECTED, caster->creature.facing,
+                        apply_attack_power_and_element_effects(target, 0x10, effect->effect.variant, ACTOR_ELEMENT_WIND | HIT_NOT_REFLECTED, caster->creature.facing,
                             caster, 2);
                     }
                 }
@@ -156,8 +158,8 @@ void update_earth_shaker_spell(TimedTargetHitSpellBody *effect, ObjectPosition *
                 return;
             }
         }
-        if (effect->child_active_flags & SPELL_PART_ALIVE) {
-            effect->child_active_flags &= ~SPELL_PART_ALIVE;
+        if (effect->particle_flags & SPELL_PART_ALIVE) {
+            effect->particle_flags &= ~SPELL_PART_ALIVE;
             return;
         }
         g_dungeon_status.active_actor = 0;
@@ -203,9 +205,9 @@ s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *node, ObjectPosit
             /* Reserves a POLY_GT4 sized slot, though the quad written is a POLY_FT4. */
             reservation = render_state->draw_buffer->packetCursor;
             render_state->draw_buffer->packetCursor = reservation + 1;
-            packet->color.word = 0x00A0A0A0;
+            packet->color.word = FRAGMENT_QUAD_RGB;
             SetPolyFT4(&reservation->quad);
-            SetSemiTrans(&reservation->quad, 1);
+            SetSemiTrans(&reservation->quad, GPU_SEMITRANS_ON);
             packet->tex1.halves.attr = emitter->tpage;
             packet->tex0.halves.attr = emitter->clut;
             packet->xy0.parts.x = packet->xy1.parts.x = screen_points[0].parts.x + half_width;
@@ -240,32 +242,32 @@ void update_player_fragment_emitter(TargetFragmentEmitterBody *effect)
     s32 last_particle;
     s32 particle_index;
     void *source;
-    TimedTargetHitSpellBody *owner;
-    void *approach_sprite;
+    TimedSpellBody *owner;
+    SpriteFrameState *approach_sprite;
     SpriteFrameState *approach_target;
-    void *follow_sprite;
+    SpriteFrameState *follow_sprite;
     SpriteFrameState *follow_target;
     ObjectNodeHeader *particle;
     FragmentSpawningEffectBody *particle_state;
     SpriteFrameState *sprite;
-    void *update_callback;
-    SpriteSourceEntry *display;
+    void (*update_callback)(FragmentSpawningEffectBody *, ObjectPosition *, SpriteFrameState *);
+    SpriteSourceEntry *fragment_frame;
 
     owner = effect->spell;
     effect->frame++;
-    owner->child_active_flags |= SPELL_PART_ALIVE;
-    last_particle = -1;
+    owner->particle_flags |= SPELL_PART_ALIVE;
+    last_particle = FRAGMENT_NONE;
     switch (effect->phase) {
-    case 0:
-        effect->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x2C0, 0x100);
-        effect->clut = GetClut(0xC0, 0x1F7);
-        effect->tex_width = effect->tex_height = 0x1F;
-        effect->frame = 0;
+    case FRAGMENT_SETUP:
+        effect->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, PARTICLE_PAGE_X, PARTICLE_PAGE_Y);
+        effect->clut = GetClut(0xC0, DUNGEON_EFFECT_CLUT_Y);
+        effect->tex_width = effect->tex_height = EFFECT_STRIP_CELL_SPAN;
+        effect->frame = FRAGMENT_FIRST_FRAME;
         effect->size = 0x30;
         effect->phase++;
     /* fallthrough */
-    case 1:
-        last_particle = 0xE;
+    case FRAGMENT_APPROACH:
+        last_particle = FRAGMENT_APPROACH_BURST_LAST;
         approach_sprite = &reference_tile_object;
         approach_target = approach_sprite;
         if (get_sprite_attachment_offset(approach_target->source, approach_target, &attachment_offset, 0) != 0) {
@@ -279,18 +281,18 @@ void update_player_fragment_emitter(TargetFragmentEmitterBody *effect)
                 ((attachment_offset.vz + view_reference_entity.z.w.i) -
                  effect->z.w.i) << 14;
             effect->z.v -=
-                rsin((effect->frame << 11) / 10) << 9;
+                rsin((effect->frame << 11) / FRAGMENT_APPROACH_END) << 9;
         }
-        if (effect->frame >= 0xA) {
+        if (effect->frame >= FRAGMENT_APPROACH_END) {
             effect->timer = 0x10;
             effect->phase++;
         }
         break;
 
-    case 2:
-        last_particle = 9;
-        if (effect->frame >= 0xB) {
-            last_particle = 4;
+    case FRAGMENT_TRACK_AND_GROW:
+        last_particle = FRAGMENT_GROW_BURST_LAST;
+        if (effect->frame >= FRAGMENT_REDUCE_EMISSION) {
+            last_particle = FRAGMENT_SPARSE_BURST_LAST;
         }
         effect->size += 2;
         follow_sprite = &reference_tile_object;
@@ -306,31 +308,31 @@ void update_player_fragment_emitter(TargetFragmentEmitterBody *effect)
                 ((attachment_offset.vz + view_reference_entity.z.w.i) -
                  effect->z.w.i) << 15;
         }
-        if (effect->frame >= 0xD) {
-            effect->frame = 8;
+        if (effect->frame >= FRAGMENT_LOOP_END) {
+            effect->frame = FRAGMENT_LOOP_FIRST;
         }
         effect->timer--;
         if ((effect->timer <= 0) &&
-            (effect->frame == 0xC)) {
+            (effect->frame == FRAGMENT_LOOP_LAST)) {
             effect->phase++;
         }
         break;
 
-    case 3:
-        last_particle = 5;
-        if (effect->frame == 0xF) {
+    case FRAGMENT_FINAL_BURST:
+        last_particle = FRAGMENT_FINAL_BURST_LAST;
+        if (effect->frame == FRAGMENT_LAST_FRAME) {
             NODE_MARK_REMOVE(effect);
         }
         break;
     }
     particle_index = last_particle;
 
-    effect->tex_u = ((effect->frame & 3) << 5) + 0x80;
+    effect->tex_u = ((effect->frame & 3) << 5) + EFFECT_STRIP_U_ORIGIN;
     effect->tex_v =
         ((effect->frame >> 2) << 5) + 0x80;
     if (particle_index >= 0) {
         update_callback = mark_owner_while_sprite_animates;
-        display = &secondary_sprite;
+        fragment_frame = &secondary_sprite;
         do {
             particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (particle != NULL) {
@@ -349,9 +351,9 @@ void update_player_fragment_emitter(TargetFragmentEmitterBody *effect)
                     (((rand() & 0x3FF) - 0x1FF) << 11);
                 sprite->scale_x = sprite->scale_y = ONE;
                 sprite->tpage_abr = BLEND_ADD_QUARTER;
-                sprite->frame_entry = display;
+                sprite->frame_entry = fragment_frame;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                source = display->source;
+                source = fragment_frame->source;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 sprite->color.word = COLOR_NEUTRAL;
@@ -367,9 +369,9 @@ void update_player_fragment_emitter(TargetFragmentEmitterBody *effect)
 
 /* Marks the owner and removes the sprite after its animation completes. */
 void mark_owner_while_sprite_animates(FragmentSpawningEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    TimedTargetHitSpellBody *owner = effect->spell;
+    TimedSpellBody *owner = effect->spell;
 
-    owner->child_active_flags |= SPELL_PART_ALIVE;
+    owner->particle_flags |= SPELL_PART_ALIVE;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
         NODE_MARK_REMOVE(effect);
@@ -379,6 +381,13 @@ void mark_owner_while_sprite_animates(FragmentSpawningEffectBody *effect, Object
 
 
 
+/* The radial grid uses the same dimensions for screen_grid and the scratchpad shade array. */
+enum RadialGridLayout {
+    RADIAL_GRID_CENTER_CELL = 7, /* Start the square at the center cell and reach the edge after seven ticks */
+    RADIAL_GRID_LAST_VERTEX = 15, /* The last vertex bounds the far edge of the outermost cells */
+    RADIAL_GRID_SIDE = 16, /* Project this many vertices per side and store shades with this row stride */
+};
+
 /* Ages the grid of an area strike spell: sets its center and corner on the first update and removes it 32 updates
  * later. */
 void advance_radial_grid_age_and_expire(RadialGridEffectBody *body) {
@@ -387,7 +396,7 @@ void advance_radial_grid_age_and_expire(RadialGridEffectBody *body) {
     s32 offset_tile_x;
     s32 offset_tile_y;
 
-    body->owner->child_active_flags |= SPELL_PART_ALIVE;
+    body->owner->particle_flags |= SPELL_PART_ALIVE;
     body->age++;
     if (body->initialized != 0) {
         if (body->initialized != 1) {
@@ -401,8 +410,8 @@ void advance_radial_grid_age_and_expire(RadialGridEffectBody *body) {
         body->center_y = tile_center(tile_y);
         offset_tile_x = body->origin_x;
         offset_tile_y = body->origin_y;
-        body->origin_x = (offset_tile_x - 7) << TILE_SHIFT;
-        body->origin_y = (offset_tile_y - 7) << TILE_SHIFT;
+        body->origin_x = (offset_tile_x - RADIAL_GRID_CENTER_CELL) << TILE_SHIFT;
+        body->origin_y = (offset_tile_y - RADIAL_GRID_CENTER_CELL) << TILE_SHIFT;
         body->initialized++;
     }
     if (body->age >= 0x20) {
@@ -414,7 +423,7 @@ void advance_radial_grid_age_and_expire(RadialGridEffectBody *body) {
 /* Draw fading radial grids of shaded quads for the linked effects. */
 s32 draw_fading_radial_effect_grid(RadialGridEffectBody *grid, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     SVECTOR vertex;
-    s32 screen_grid[16][16];
+    s32 screen_grid[RADIAL_GRID_SIDE][RADIAL_GRID_SIDE];
     s32 cue_or_brightness;
     s32 projection_flags;
     RadialGridEffectBody *effect;
@@ -422,7 +431,7 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *grid, ObjectPosition *u
     GameWork *gw = &g_game_work;
     /* The scratchpad holds one packed shade for each of the 16 by 16 vertices. */
     u32 *shades = (u32 *)0x1F800000;
-    s32 grid_last = 15;
+    s32 grid_last = RADIAL_GRID_LAST_VERTEX;
 
     do {
         s32 shade_2;
@@ -448,9 +457,9 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *grid, ObjectPosition *u
         seed_color--;
         if (--seed_index >= 0) goto seed_loop;
 
-        for (row = 0; row < 16; row++) {
+        for (row = 0; row < RADIAL_GRID_SIDE; row++) {
             s32 column;
-            for (column = 0; column < 16; column++) {
+            for (column = 0; column < RADIAL_GRID_SIDE; column++) {
                 s32 distance;
                 s32 shade;
                 s32 column_offset = column << TILE_SHIFT;
@@ -469,14 +478,15 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *grid, ObjectPosition *u
                     (effect->age << 8));
                 cue_or_brightness = (shade >> 7) + 32;
                 cue_or_brightness = cue_or_brightness * (32 - effect->age) / 32;
-                (shades + column)[row * 16] = cue_or_brightness + (cue_or_brightness << 8) + (cue_or_brightness << 16);
+                (shades + column)[row * RADIAL_GRID_SIDE] =
+                    cue_or_brightness + (cue_or_brightness << 8) + (cue_or_brightness << 16);
             }
         }
 
         age = effect->age;
 
-        if (age < 7) {
-            first_cell = 7 - age;
+        if (age < RADIAL_GRID_CENTER_CELL) {
+            first_cell = RADIAL_GRID_CENTER_CELL - age;
         } else {
             first_cell = 0;
         }
@@ -500,19 +510,19 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *grid, ObjectPosition *u
                         quad = quad_buffer->packetCursor;
                         quad_buffer->packetCursor = quad + 1;
 
-                        quad->color0.word = (shades + column)[row * 16];
-                        quad->color1.word = (shades + column)[row * 16 + 16];
-                        quad->color2.word = (shades + column)[row * 16 + 1];
-                        quad->color3.word = (shades + column)[row * 16 + 17];
+                        quad->color0.word = (shades + column)[row * RADIAL_GRID_SIDE];
+                        quad->color1.word = (shades + column)[row * RADIAL_GRID_SIDE + RADIAL_GRID_SIDE];
+                        quad->color2.word = (shades + column)[row * RADIAL_GRID_SIDE + 1];
+                        quad->color3.word = (shades + column)[row * RADIAL_GRID_SIDE + 17];
                         SetPolyG4((POLY_G4 *)quad);
-                        SetSemiTrans(quad, 1);
+                        SetSemiTrans(quad, GPU_SEMITRANS_ON);
 
                         quad->xy0.word = screen_grid[column][row];
                         quad->xy1.word = screen_grid[column][row + 1];
                         quad->xy2.word = screen_grid[column + 1][row];
                         quad->xy3.word = screen_grid[column + 1][row + 1];
                         column++;
-                        last_vertex = 15;
+                        last_vertex = RADIAL_GRID_LAST_VERTEX;
                         column_limit = last_vertex - first_cell;
 
                         addPrim(&gw->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], quad);
@@ -524,7 +534,7 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *grid, ObjectPosition *u
 
         draw_mode = gw->draw_buffer->packetCursor;
         gw->draw_buffer->packetCursor = draw_mode + 1;
-        SetDrawMode(draw_mode, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_SUBTRACT, 0, 0) & 0xFFFF, 0);
+        SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_SUBTRACT, 0, 0) & 0xFFFF, 0);
         addPrim(&gw->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], draw_mode);
 
         next_node = NODE_HEADER(grid)->chain_next;

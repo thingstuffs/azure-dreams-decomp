@@ -31,7 +31,6 @@ typedef struct IfritStripEffectBody {
 
 void update_ifrit_strip_peak_and_pinch(IfritStripEffectBody *motion);
 
-/* Monster-owned imports; preserve their registered declaration contracts. */
 /* The texture rectangles of the defeat picture and of the flame strips. */
 extern const RECT ifrit_texture_rects[2];
 extern u8 ifrit_direction_frames[];
@@ -55,10 +54,6 @@ extern u8 ifrit_spell_finish_direction_frames[];
 #include "dungeon/monster/turn_dispatch.h"
 
 /* The spawner stands once in each load slot. */
-struct ActorRecord *spawn_ifrit_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-struct ActorRecord *spawn_ifrit_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-struct ActorRecord *spawn_ifrit_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-struct ActorRecord *spawn_ifrit_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 struct ActorRecord *spawn_ifrit(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 /* ActorRecord.action_state_flags of this monster. */

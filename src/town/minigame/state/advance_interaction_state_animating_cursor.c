@@ -10,6 +10,7 @@
 #include "town/person.h"
 #include "shared/game_state.h"
 #include "town/minigame/image_labels.h"
+#include "shared/item_ids.h"
 
 enum { CURSOR_STATE_COUNT = 6 };
 
@@ -27,12 +28,12 @@ void update_turning_mesh_and_swap_picture(TurningMeshBody *self, ObjectPosition 
     entries = interaction_cursor_vram_rects;
     self->countdown--;
     switch (self->phase) {
-    case 0:
-        entry_index = GAME_STATE->storage_items[0].kind != 0 ||
+    case TURNING_MESH_REFRESH_AND_WAIT:
+        entry_index = GAME_STATE->storage_items[0].kind != ITEM_KIND_NONE ||
                       (u32)GAME_STATE->town_money >= 0x1388U;
         MoveImage(&entries.entries[entry_index], 0x188, 0x180);
     /* fallthrough */
-    case 3:
+    case TURNING_MESH_WAIT_RETURN:
         x_range_check = 0x3FFFFF;
         current_x = view_reference_entity.x.v;
         target_x = position->x.v;
@@ -47,12 +48,12 @@ void update_turning_mesh_and_swap_picture(TurningMeshBody *self, ObjectPosition 
         if (check_town_target_and_callback(self) == 0) {
             return;
         }
-        SD_Call(0x50B);
+        SD_Call(AUDIO_PUSH);
         self->countdown = 0x20;
         self->phase++;
         return;
 
-    case 1:
+    case TURNING_MESH_TURN_NEGATIVE:
         if (view_reference_entity.y.v < position->y.v + 0x800000) {
             view_reference_entity.y.v += WORLD_UNITS(4);
         }
@@ -67,8 +68,8 @@ void update_turning_mesh_and_swap_picture(TurningMeshBody *self, ObjectPosition 
         self->phase++;
         break;
 
-    case 2:
-    case 5:
+    case TURNING_MESH_WAIT_RELEASE:
+    case TURNING_MESH_WAIT_RESET:
         if (is_runtime_script_or_map_change_pending() != 0 && check_town_target_and_callback(self) != 0) {
             return;
         }
@@ -78,7 +79,7 @@ void update_turning_mesh_and_swap_picture(TurningMeshBody *self, ObjectPosition 
         self->phase = next_state;
         return;
 
-    case 4:
+    case TURNING_MESH_TURN_POSITIVE:
         cursor_data->rotation[2] += 0x20;
         if (self->countdown > 0) {
             return;

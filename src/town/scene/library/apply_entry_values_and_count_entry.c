@@ -10,7 +10,8 @@
 
 #include "town/data.h"
 
-/* Updates shared state and increments the current table entry if the selector-10 check returns zero. */
+/* Update the speaker's flags, count a ready response for Mia if her repeat flag is clear, and return the shared
+ * response. */
 const u8 *select_library_response_counting_mia_ready(SceneObjectSet *set, s32 unused, s32 person_id) {
     update_script_flags_by_key(library_entry_count_response_entries, set, person_id);
     if (person_id == TOWN_PERSON_MIA && resolve_entry_flag(library_entry_count_response_entries, set, TOWN_PERSON_MIA) == 0) {

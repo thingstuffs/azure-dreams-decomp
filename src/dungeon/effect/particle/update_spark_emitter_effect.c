@@ -27,7 +27,7 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
     ActorRecord *target;
     SpriteFrameState *target_sprite;
     SpriteFrameState *sprite;
-    ObjectPosition *debris;
+    ObjectPosition *spark_position;
     SparkMotionBody *spark;
     ObjectPosition *target_position;
     ObjectNodeHeader *particle;
@@ -46,10 +46,10 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
             register_node(particle, project_sprite_chain);
             sprite = particle->sprite;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            debris = particle->position;
-            debris->x.w.i = position->x.w.i + ((rand() & 0x1F) - 0x10);
-            debris->y.w.i = position->y.w.i + ((rand() & 0x1F) - 0x10);
-            debris->z.w.i = position->z.w.i + ((rand() & 7) - 4);
+            spark_position = particle->position;
+            spark_position->x.w.i = position->x.w.i + ((rand() & 0x1F) - 0x10);
+            spark_position->y.w.i = position->y.w.i + ((rand() & 0x1F) - 0x10);
+            spark_position->z.w.i = position->z.w.i + ((rand() & 7) - 4);
             sprite = particle->sprite;
             sprite->scale_x = ONE * 2;
             sprite->scale_y = ONE;
@@ -78,14 +78,14 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
                         spark->velocity_x = ((rand() & 0x7FFF) << 5) - 0x80000;
                         spark->velocity_y = ((rand() & 0x7FFF) << 5) - 0x80000;
                         spark->velocity_z = ((rand() & 0x3FFF) << 5) - 0x80000;
-                        debris = particle->position;
-                        debris->x.w.i = target_position->x.w.i + ((rand() & 0xF) - 8);
-                        debris->y.w.i = target_position->y.w.i + ((rand() & 1) - 1);
-                        debris->z.w.i = (target_position->z.w.i - 0x20);
+                        spark_position = particle->position;
+                        spark_position->x.w.i = target_position->x.w.i + ((rand() & 0xF) - 8);
+                        spark_position->y.w.i = target_position->y.w.i + ((rand() & 1) - 1);
+                        spark_position->z.w.i = (target_position->z.w.i - 0x20);
                         sprite = particle->sprite;
                         sprite->scale_x = sprite->scale_y = ONE;
                         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-                        select_record_entry_and_value(sprite, effect_sprite_sources, 0);
+                        select_record_entry_and_value(sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
                     }
                 }
                 for (effect_index = 0; effect_index < 2; effect_index++) {
@@ -99,17 +99,17 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
                         register_node(particle, project_sprite_chain);
                         sprite = particle->sprite;
                         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                        debris = particle->position;
-                        debris->x.w.i = target_position->x.w.i + ((rand() & 0xF) - 8);
-                        debris->y.w.i = target_position->y.w.i + ((rand() & 1) - 1);
-                        debris->z.w.i = target_position->z.w.i;
+                        spark_position = particle->position;
+                        spark_position->x.w.i = target_position->x.w.i + ((rand() & 0xF) - 8);
+                        spark_position->y.w.i = target_position->y.w.i + ((rand() & 1) - 1);
+                        spark_position->z.w.i = target_position->z.w.i;
                         sprite = particle->sprite;
                         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                         sprite->depth_bias = 7;
                         if (effect_index == 0) {
                             sprite->scale_x = ONE;
                             sprite->scale_y = ONE * 2;
-                            debris->z.w.i -= 0x14;
+                            spark_position->z.w.i -= 0x14;
                         } else {
                             sprite->scale_x = ONE * 2;
                             sprite->scale_y = ONE;

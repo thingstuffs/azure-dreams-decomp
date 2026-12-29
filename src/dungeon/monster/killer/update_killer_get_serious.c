@@ -26,14 +26,14 @@
  * The begin routine raised the luck to 0xFF. */
 void update_killer_get_serious(ActorRecord *body, ObjectPosition *motion_data, SpriteFrameState *sprite, ActorRecord *entity_data)
 {
-    void *message_start;
+    u8 *message_start;
     s32 velocity_z;
     s32 index;
 
     switch (body->action_phase) {
     case ACTOR_STAGED_ATTACK_WIND_UP:
         message_start = get_unused_text_buffer();
-        if ((entity_data->creature.facing >> DIRECTION_SHIFT) & 1) {
+        if ((entity_data->creature.facing >> DIRECTION_SHIFT) & DIRECTION_DIAGONAL_BIT) {
             clear_byte_and_advance(expand_text_control_codes(
                 dungeon_killer_psyched_up_tail_message, append_entity_display_text(entity_data, message_start)));
         } else {
@@ -46,7 +46,7 @@ void update_killer_get_serious(ActorRecord *body, ObjectPosition *motion_data, S
             body->action_phase = ACTOR_STAGED_ATTACK_FINISH;
             body->action_timer = 0;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(entity_data, sprite, entity_data->creature.facing, 1);
+            resolve_attack_damage_and_effects(entity_data, sprite, entity_data->creature.facing, ATTACK_ADJACENT_TILE);
             break;
         }
         sprite->frameTable = killer_get_serious_leap_direction_frames;
@@ -74,7 +74,7 @@ void update_killer_get_serious(ActorRecord *body, ObjectPosition *motion_data, S
     case ACTOR_STAGED_ATTACK_STRIKE:
         body->action_timer--;
         if ((body->action_timer == 0) || (sprite->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(entity_data, sprite, entity_data->creature.facing, 1);
+            resolve_attack_damage_and_effects(entity_data, sprite, entity_data->creature.facing, ATTACK_ADJACENT_TILE);
         }
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             break;

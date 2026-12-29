@@ -12,9 +12,9 @@
 /* Shows the message that a familiar was defeated. Outside playback it also holds the turn until a button is pressed. */
 void announce_familiar_defeat(ActorRecord *actor) {
     signed char *event_flag;
-    void *familiar;
+    ActorRecord *familiar;
     void *message_start;
-    void *text_cursor;
+    u8 *text_cursor;
 
     familiar = actor;
     if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {

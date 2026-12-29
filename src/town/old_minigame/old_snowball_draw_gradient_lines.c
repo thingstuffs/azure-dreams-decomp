@@ -61,9 +61,8 @@ s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record, struct Ob
         }
         mode_buffer->packet_cursor = mode_cursor;
 
-        /* BUG: The cursor is null once the packet storage is full; see DevkitMinigameDrawBuffer. */
+        /* BUG: Overruns clear the DevkitMinigameDrawBuffer cursor. Exact fits leave it one past. */
         func_8006F49C(draw_mode, 0, 0, func_8006D9DC(0, 0, 0, 0) & 0xFFFF, 0);
-        /* BUG: The cursor is null once the packet storage is full; see DevkitMinigameDrawBuffer. */
         primitive->color0.word = line->colors[0].word;
         primitive->color1.word = line->colors[1].word;
         func_8006DD4C(primitive);

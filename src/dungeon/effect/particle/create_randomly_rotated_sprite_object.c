@@ -248,7 +248,8 @@ s32 draw_expanding_red_ring(TimedTransformCopyEffectBody *effect, ObjectPosition
                 draw_context = ot_ctx->draw_buffer;
                 draw_mode_packet = draw_context->packetCursor;
                 draw_context->packetCursor = draw_mode_packet + 1;
-                SetDrawMode(draw_mode_packet, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
+                SetDrawMode(draw_mode_packet, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF,
+                            0);
 
                 addPrim(scratch->ordering_table + scratch->ot_index, draw_mode_packet);
             }
@@ -386,14 +387,14 @@ void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosit
     SpriteFrameState *owner_sprite;
     ObjectPosition *owner_motion;
     LaunchedEffectScratch scratch;
-    SpriteFrameState *origin;
+    SpriteFrameState *player_tile;
     s32 target_z;
     s32 state_id;
     s32 source_z;
     ObjectPosition *target_pos;
     ActorRecord *spawned_actor;
     SpriteFrameState *aiming_sprite;
-    u32 offset;
+    u32 player_direction;
     ActorRecord *height_node;
 
     effect_state->timer++;
@@ -401,18 +402,18 @@ void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosit
     owner = effect_state->spell.caster;
     switch (state_id) {
     case WALL_OF_FIRE_SPELL_BEGIN:
-        origin = &reference_tile_object;
+        player_tile = &reference_tile_object;
         aiming_sprite = NODE_HEADER(owner)->sprite;
-        offset = FACING_DIRECTION(primary_actor_record->creature.facing);
+        player_direction = FACING_DIRECTION(primary_actor_record->creature.facing);
 
         owner->creature.facing = get_rounded_facing_and_rounding_flag(
             aiming_sprite->tile_x, aiming_sprite->tile_y,
-            origin->tile_x + dir_step_x[offset],
-            origin->tile_y + dir_step_y[offset], &scratch.facing_flags);
+            player_tile->tile_x + dir_step_x[player_direction],
+            player_tile->tile_y + dir_step_y[player_direction], &scratch.facing_flags);
         effect_state->timer = 0;
         effect_state->spell.phase++;
         effect_state->direction = FACING_DIRECTION(owner->creature.facing);
-        effect_state->spawn_kind = 0;
+        effect_state->spawn_kind = WALL_SPAWN_NONE;
         effect_sprite->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
@@ -458,7 +459,7 @@ void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosit
         target_pos->z.w.i = height_node->creature.ground_height - HEIGHT_STEP;
         target_pos->z.w.i = get_surface_height_at_record(target_pos);
         effect_state->z = target_pos->z.w.i;
-        get_offset_map_cell_value_and_flags(effect_state->x - 1, effect_state->y, 0, &scratch.map_flags);
+        get_offset_map_cell_value_and_flags(effect_state->x - 1, effect_state->y, MAP_DIR_POS_X, &scratch.map_flags);
         if ((scratch.map_flags & TILE_OCCUPANT_COUNT_MASK) != 0 ||
             (target_z = target_pos->z.w.i) > TERRAIN_NO_FLOOR ||
             is_position_blocked_or_without_floor(target_pos->x.w.i, target_pos->y.w.i, target_z) != 0 ||
@@ -468,9 +469,9 @@ void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosit
             /* BUG: `|` where `&` was meant, so the test is always false and the flag is never
              * consulted. Retail compiles it as written. */
             if ((owner_header->flags | NODE_EFFECT_STRUCK) == 0) {
-                effect_state->spawn_kind = 2;
+                effect_state->spawn_kind = WALL_SPAWN_OTHER_SIDE;
             } else {
-                effect_state->spawn_kind = 1;
+                effect_state->spawn_kind = WALL_SPAWN_PLAYER_SIDE;
             }
             effect_state->spell.phase++;
         }
@@ -524,7 +525,7 @@ void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosit
         if (effect_state->timer < 0x11) {
             break;
         }
-        if (effect_state->spawn_kind != 0) {
+        if (effect_state->spawn_kind != WALL_SPAWN_NONE) {
             s32 rolled_hp;
             s16 capped_hp;
             u32 spell_variant;
@@ -539,8 +540,8 @@ void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosit
             rolled_hp += variation & 3;
             rolled_hp += 16;
             capped_hp = rolled_hp;
-            if (rolled_hp >= 256) {
-                capped_hp = 255;
+            if (rolled_hp >= SPELL_WALL_HP_OVERFLOW) {
+                capped_hp = SPELL_WALL_HP_MAX;
             }
             spawned_actor->creature.hp = capped_hp;
             spawned_actor->creature.max_hp = capped_hp;

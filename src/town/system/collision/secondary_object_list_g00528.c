@@ -24,5 +24,5 @@ void init_secondary_list_record(SceneCollider *collider, ObjectPosition *positio
     collider->position = position;
     collider->bounds = bounds;
     collider->active = 1;
-    collider->mode = 0;
+    collider->mode = COLLIDER_DEFAULT;
 }

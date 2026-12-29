@@ -55,7 +55,7 @@ void submerge_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         }
         body->action_timer++;
         if ((body->action_timer == 1) || (sprite->flags & SPRITE_OFFSCREEN)) {
-            body->tail.scratch.u_boat.submerged = 1;
+            body->tail.scratch.u_boat.submerged = U_BOAT_SUBMERGED;
             allocation_head_address = NODE_HEADER(body);
             allocation_head = allocation_head_address;
             effect = allocate_list_node(NODE_WITH_SPRITE, allocation_head);

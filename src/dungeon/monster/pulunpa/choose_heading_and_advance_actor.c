@@ -30,6 +30,8 @@
 #include "dungeon/actor/awareness.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/room_flags.h"
+#include "dungeon/monster/dragon/transition_effect.h"
+#include "dungeon/monster/path_choice.h"
 
 
 
@@ -53,6 +55,12 @@ static __inline__ s16 face_familiar_and_check_first(ActorRecord *body, SpriteFra
     } \
 }
 
+/* Pulunpa action_data.bytes[2] selects the base heading for movement trials. */
+enum PulunpaHeadingMode {
+    PULUNPA_USE_FACING = 0, /* Try headings around the current facing when tracking the player or a familiar */
+    PULUNPA_USE_SAVED_HEADING = 1, /* Save a random diagonal heading and restrict detours around it */
+};
+
 /*
  * Steers Pulunpa toward the nearer companion or a player-relative tile, tries clear headings, and
  * updates its path and occupancy.
@@ -63,29 +71,30 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
     s16 stop_fallback = 0;
     s16 target_x_or_heading;
     u16 target_y;
-    u16 state_flags;
-    s32 flags;
+    u16 dungeon_flags;
+    s32 actor_flags;
     s32 turn_offset;
     ActorRecord *target;
 
-    state_flags = g_dungeon_status.flags;
+    dungeon_flags = g_dungeon_status.flags;
 
-    if ((state_flags & TURN_ACTORS_DONE) || (s8)actor->creature.movement_queue_state >= 0) {
-        if ((s8)actor->creature.movement_queue_state >= 0 || func_80174BCC(body, position, sprite, actor) == 0) {
+    if ((dungeon_flags & TURN_ACTORS_DONE) || (s8)actor->creature.movement_queue_state >= 0) {
+        if ((s8)actor->creature.movement_queue_state >= 0 ||
+            func_80174BCC(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             update_actor_status_and_mp(actor);
         } else {
             actor->creature.action_flags = ACTOR_ACTION_PENDING | ACTOR_ACTION_AUTOMATIC | TURN_ACTION_ATTACK;
         }
         return;
     }
-    if (!(state_flags & TURN_ACTORS_CHOOSE)) {
+    if (!(dungeon_flags & TURN_ACTORS_CHOOSE)) {
         return;
     }
 
     update_actor_proximity_flag(sprite, actor, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &body->route_room);
-    flags = actor->creature.state_flags;
-    if (flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
-        if (flags & ACTOR_CONFUSED) {
+    actor_flags = actor->creature.state_flags;
+    if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
+        if (actor_flags & ACTOR_CONFUSED) {
             target = find_adjacent_actor(actor, sprite->tile_x, sprite->tile_y);
             if (target != 0) {
                 SpriteFrameState *target_sprite = NODE_HEADER(target)->sprite;
@@ -104,9 +113,9 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
             actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
             return;
         }
-    } else if (flags & ACTOR_PLAYER_SIDE) {
+    } else if (actor_flags & ACTOR_PLAYER_SIDE) {
         if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
-            if (!(flags & ACTOR_PLAYER_AWARE)) {
+            if (!(actor_flags & ACTOR_PLAYER_AWARE)) {
                 select_actor_route_target(sprite, body->route_room, actor, &body->action_state_flags);
             } else {
                 s32 dir;
@@ -137,7 +146,7 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
                 target = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y,
                     actor->creature.facing);
                 if (target != 0 && (target->creature.state_flags & ACTOR_PLAYER_SIDE)
-                    && get_actor_height_difference(target, actor) < 0x81) {
+                    && get_actor_height_difference(target, actor) < PATH_STOP_DROP_LIMIT) {
                     if (check_diagonal_side_height(((actor->creature.facing >> DIRECTION_SHIFT) & 0xFFFF),
                                       sprite->tile_x, sprite->tile_y,
                                       actor->creature.ground_height - HEIGHT_STEP) != 0) {
@@ -149,9 +158,10 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
             if (actor->creature.state_flags & ACTOR_PLAYER_AWARE) {
                 ActorRecord *first_familiar;
                 ActorRecord *second_familiar;
-                body->action_data.bytes[2] = 0;
-                first_familiar = primary_actor_record->tail.player.familiars[0];
-                if (first_familiar == 0 || (second_familiar = primary_actor_record->tail.player.familiars[1]) == 0) {
+                body->action_data.bytes[2] = PULUNPA_USE_FACING;
+                first_familiar = primary_actor_record->tail.player.familiars[COLLAR_SLOT_RED];
+                if (first_familiar == 0 || (second_familiar =
+                                            primary_actor_record->tail.player.familiars[COLLAR_SLOT_BLUE]) == 0) {
                     s32 dir;
                     s32 bearing_to_actor;
                     s32 angle_sum;
@@ -190,14 +200,14 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
                         }
                     }
                 }
-            } else if (body->action_data.bytes[2] == 0) {
-                body->action_data.bytes[2] = 1;
+            } else if (body->action_data.bytes[2] == PULUNPA_USE_FACING) {
+                body->action_data.bytes[2] = PULUNPA_USE_SAVED_HEADING;
                 body->action_data.halves.low = (generate_random_value() & 3) * ANGLE_QUARTER_TURN + ANGLE_STEP;
             }
         }
     }
     for (turn_or_height = 0; turn_or_height < DIRECTION_COUNT; turn_or_height++) {
-        if (body->action_data.bytes[2] != 0) {
+        if (body->action_data.bytes[2] != PULUNPA_USE_FACING) {
             s32 base_heading = body->action_data.halves.low;
             PULUNPA_TRY_TURN(target_x_or_heading, base_heading, body->action_state_flags, turn_or_height, turn_offset);
         } else {
@@ -205,10 +215,10 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
             PULUNPA_TRY_TURN(target_x_or_heading, base_heading, body->action_state_flags, turn_or_height, turn_offset);
         }
         if (check_movement_clearance_and_height(target_x_or_heading, sprite, actor, HEIGHT_STEP) > MOVE_BLOCKED) {
-            s32 step_offset;
+            s32 move_dir;
 
-            if (turn_or_height >= 3) {
-                if ((stop_fallback != 0) || (body->action_data.bytes[2] != 0)) {
+            if (turn_or_height >= NEAR_PLAYER_OPTIONS) {
+                if ((stop_fallback != 0) || (body->action_data.bytes[2] != PULUNPA_USE_FACING)) {
                     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                     return;
                 }
@@ -221,9 +231,9 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
             actor->creature.movement_queue_state++;
             update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
                           (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
-            step_offset = FACING_DIRECTION(actor->creature.facing);
-            sprite->tile_x += dir_step_x[step_offset];
-            sprite->tile_y += dir_step_y[step_offset];
+            move_dir = FACING_DIRECTION(actor->creature.facing);
+            sprite->tile_x += dir_step_x[move_dir];
+            sprite->tile_y += dir_step_y[move_dir];
             set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
                           (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
             break;

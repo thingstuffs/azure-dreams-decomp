@@ -10,11 +10,12 @@
   "entries": [
     {
       "row": "dungeon/func_81275000",
-      "tu": "src/dungeon/monster/beldo/update_beldo_part_position.c",
-      "home": "dungeon/func_81275000",
+      "tu": "src/dungeon/monster/beldo/sync_beldo_part_to_owner.c",
+      "home": "dungeon/func_81251000",
       "foff": "0x1295098",
-      "vma": "0x8014c898",
-      "size": 696
+      "vma": "0x8014C898",
+      "size": 696,
+      "evidence": "placement: every monster is one program linked once for each slot; the words here equal those of the home or are moved by the distance of the slots"
     },
     {
       "row": "dungeon/func_81275350",

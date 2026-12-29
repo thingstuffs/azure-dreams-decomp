@@ -6,16 +6,13 @@
 #include "dungeon/system.h"
 #include "engine/scene/cd_owner_item_data.h"
 
-/* Process the fixed global record with command six. */
+/* Queue a CD read using the global item-view descriptor. */
 void submit_global_cd_command_six(void)
 {
     Control_CD(CdlReadN, &global_cd_command_six_payload, 0);
 }
 
-/*
- * Copies cd_load_item_entry, submits and drains the CD command queue, then allocates the item with
- * that copied data for its owner.
- */
+/* Copy cd_load_item_entry, queue the read, drain the CD queue and create the owner's view of the saved item. */
 void finish_cd_load_and_create_item_view(struct ObjectNodeHeader *owner)
 {
     DungeonItemEntry saved_item = *cd_load_item_entry;

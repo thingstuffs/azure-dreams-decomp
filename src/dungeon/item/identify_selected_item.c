@@ -23,6 +23,7 @@ struct DroppedObjectMotionBody;
 #include "dungeon/actor/effect.h"
 #include "dungeon/actor.h"
 #include "dungeon/item.h"
+#include "dungeon/player.h"
 
 /*
  * Uses an identifying item: thrown it attacks, a monster eats it, and on a selected item it identifies it. 0 while
@@ -34,12 +35,12 @@ s32 identify_selected_item(ActorRecord *entity, DungeonItemEntry *item, s16 acti
     void *message_pos;
     void *saved_message_pos;
 
-    if (action_type == 0xD) {
+    if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
     }
 
-    if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = item;
+    if (entity == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_mode_selected_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }

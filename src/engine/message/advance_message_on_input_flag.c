@@ -5,7 +5,7 @@
 
 
 
-/* When the object's flag is set, call SD_Call and update its handler. */
+/* On an advance request, queue a fast CD fade and resume the message window. */
 void advance_message_on_input_flag(MessageWindow *window) {
     if (window->advance_requested != 0) {
         SD_Call(AUDIO_FADE_CD_FAST);

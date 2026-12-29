@@ -3,7 +3,7 @@
 
 #include "shared/entity.h"
 
-/* The launch routines query terrain at target and reuse the orientation probe for travel distances. */
+/* Query terrain at target and reuse the sprite attachment offset for the travel distance on each axis. */
 typedef struct LaunchedEffectScratch {
     ObjectPosition target;
     SVECTOR probe;

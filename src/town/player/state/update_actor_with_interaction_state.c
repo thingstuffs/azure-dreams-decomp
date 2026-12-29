@@ -13,6 +13,7 @@ struct TownPlayerRecord;
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 #include "shared/pad_state.h"
+#include "town/map/surface_queries.h"
 
 /* Timed player action: start a fall if the ground drops, let Triangle start a jump, and at the end stand or, by
  * the mode of the selected collider, start carrying. */
@@ -27,18 +28,18 @@ void update_actor_with_interaction_state(TownPlayerRecord *player, ObjectPositio
     samples = &position_query_scratch;
     ground_height = query_capped_surface_height(position, samples);
     if ((ground_height - position->z.w.i) >= 4) {
-        if (town_actor_control.collider.contact_counts[1] == 0) {
+        if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
             initialize_action_object(player, position, sprite);
             return;
         }
-    } else if (town_actor_control.collider.contact_counts[1] == 0) {
+    } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
         set_height_and_slope_velocity(position, ground_height, samples);
     }
     countdown = player->timer - 1;
     player->timer = countdown;
     if (countdown < 0) {
         if (town_actor_control.collider.head.selected != NULL) {
-            if (town_actor_control.collider.head.selected->mode == 2) {
+            if (town_actor_control.collider.head.selected->mode == COLLIDER_FACE_AND_STAND) {
                 start_player_standing(player, position, sprite);
                 return;
             }

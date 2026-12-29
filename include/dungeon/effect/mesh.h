@@ -43,6 +43,11 @@ typedef struct MeshEffectObjectBody {
     u8 y;
     u16 height;
 } MeshEffectObjectBody;
+
+/* MeshEffectObjectBody.height marks tiles kept in the list without drawing a quad. */
+enum MeshTileHeight {
+    MESH_TILE_SKIP_HEIGHT = 0x8000, /* Skip rendering this tile but continue to the next coordinate record */
+};
 /* Body of the sprite that create_owner_offset_sprite_effect makes: the spell whose child_updates it counts up each
  * tick. */
 typedef struct OwnerLinkedSpriteEffectBody {
@@ -133,10 +138,6 @@ typedef struct LinkedEffectControllerBody {
 } LinkedEffectControllerBody;
 
 
-
-
-
-
 /* Body of the sprite create_random_angle_sprite_effect spawns (its update is follow_source_then_seek_target): the node
  * it follows, the node whose position it seeks, the context word whose bit 0x80 starts the seek, its phase, the
  * frames left in the seek and the updates done. */
@@ -152,21 +153,16 @@ typedef struct FollowSeekSpriteBody {
 void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition *motion, SpriteFrameState *visual);
 void update_expanding_fade_effect(ExpandingFadeEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* Work passed to the target-tint sequence. The elapsed counter advances on entry, phase selects the callback state and
- * timer controls its two waits. create_delayed_arc_trail gets the caster's node and the spell context word,
- * whose release bit starts its arc. */
-typedef struct TargetTintWork {
-    SpellEffectHeader spell;
-    u8 pad_0C[8];
-    u16 facing;
-    u16 elapsed;
-    s16 timer;
-} TargetTintWork;
 
 void update_thunder_blade_spell(TargetTintWork *body);
 
 s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y);
 void mark_tiles_in_view_direction(void);
+
+/* ParticleState.levels holds cyclic strip amplitudes for the distorted sprite. */
+enum WaveLevelCount {
+    WAVE_LEVEL_COUNT = 0x60, /* Wrap the strip index and fill or adjust every displacement level */
+};
 
 /* Wave body built by the projectile impact (allocate_flagged_object_node(0x212)): its 0x60 levels are the per-row
  * displacement amplitudes, rotation_angle the starting sine phase and phase_step the phase step from edge to edge,
@@ -175,7 +171,7 @@ void mark_tiles_in_view_direction(void);
 /* View of the wave particle body used by this overlay's update callbacks. */
 typedef struct ParticleState {
     s16 phase;
-    s16 unk_02; /* fade duration or timed-wave frame, according to installed callback */
+    s16 unk_02; /* for a wave that expands or fades the number of its frames, for the distorted target the frames so far */
     s16 frame;
     u8 pad_06[0x4];
     s16 peak_frame;
@@ -186,7 +182,7 @@ typedef struct ParticleState {
     void *target;
     struct ProjectileSelf *source;
     void *flash_state;
-    u8 levels[0x60];
+    u8 levels[WAVE_LEVEL_COUNT];
     s16 rotation_angle;
     s16 phase_step;
     s16 wave_axis; /* draw_wave_distorted_sprite: zero displaces rows along X, nonzero columns along Y */
@@ -203,7 +199,7 @@ void build_visible_tile_quads(MeshEffectObjectBody *tiles, struct ObjectPosition
 void update_owner_linked_sprite_effect(OwnerLinkedSpriteEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* Functions and data declared for other files. */
-void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
+void transform_sprite_parts_to_quads(struct CentralChildEffectState *callback_body, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 void render_map_cell_mesh(void);
 
 #include "shared/dungeon_effect_views.h"
@@ -300,6 +296,15 @@ typedef struct ShadedVertexStripRecord {
     s16 height[30];
 } ShadedVertexStripRecord;
 
+/* ShadedVertexStripRecord.phase controls the rotating strip speed, shade and lifetime. */
+enum VertexStripPhase {
+    VERTEX_STRIP_SPIN_UP = 0, /* Increase rotation speed and brighten for eight ticks */
+    VERTEX_STRIP_LONG_HOLD = 1, /* Keep full shade and rotation speed for twelve ticks */
+    VERTEX_STRIP_SHORT_HOLD = 2, /* Keep full shade for four more ticks before fading */
+    VERTEX_STRIP_FADE_OUT = 3, /* Reduce the shade to black over eight ticks */
+    VERTEX_STRIP_REMOVE = 4, /* Mark the strip for removal and stop updating vertices */
+};
+
 extern struct SpritePartCommand *random_angle_sprite_sources[];
 extern const u8 wind_protect_text[];
 void D_80024050(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -329,4 +334,12 @@ s32 queue_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vertex_colo
 
 #include "shared/object_node.h"
 void create_random_angle_sprite_effect(ObjectNodeHeader *source_node, u16 *spell_context);
+
+/* The angle, radius and height arrays in ShadedVertexStripRecord have six points per row. */
+enum BandRowLayout {
+    BAND_FIRST_ROW_LAST = 5, /* Close the first row with its last point in the opening triangle */
+    BAND_ROW_POINTS = 6, /* Points of one row around the band */
+    BAND_NEXT_ROW_SECOND = 7, /* Take the next point one row ahead of the current segment */
+};
+
 #endif

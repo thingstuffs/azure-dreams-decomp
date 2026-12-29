@@ -52,4 +52,10 @@ typedef struct MenuSelectionBody {
 
 void animate_six_entry_selection_cursor(MenuSelectionWidgets *widgets, MenuSelectionBody *anim);
 
+/* Both halves of a MenuSelectionWidgets row use the same resting brightness. */
+enum SelectionRowShade {
+    /* Start every colour channel at the same level before adding the selection highlight */
+    SELECTION_BASE_SHADE = 0x58,
+};
+
 #endif

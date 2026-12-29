@@ -25,7 +25,7 @@ void update_pulunpa_quick_attack(ActorRecord *body, ObjectPosition *motion, Spri
         if (anim->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_QUICK_ATTACK_FINISH;
             anim->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, anim, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, anim, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
 
@@ -43,7 +43,7 @@ void update_pulunpa_quick_attack(ActorRecord *body, ObjectPosition *motion, Spri
               (anim->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))) {
             return;
         }
-        resolve_attack_damage_and_effects(actor, anim, actor->creature.facing, 1);
+        resolve_attack_damage_and_effects(actor, anim, actor->creature.facing, ATTACK_ADJACENT_TILE);
         body->action_phase++;
                         /* fallthrough */
     case ACTOR_QUICK_ATTACK_FINISH:

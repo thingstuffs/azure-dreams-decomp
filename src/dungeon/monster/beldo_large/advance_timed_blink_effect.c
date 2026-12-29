@@ -1,6 +1,5 @@
 #include "dungeon/monster/beldo_large_data.h"
 #include "slus.h"
-/* The blink updater uses the external dispatch table. */
 #include "common.h"
 #include "dungeon/monster/beldo_large.h"
 #include "shared/object_flags.h"
@@ -29,7 +28,7 @@ void advance_timed_blink_effect(SecondaryEncounterObjectBody *blink_effect, Obje
             play_sound_if_enabled(AUDIO_VIEW_SHAKE);
         }
         if (!(blink_effect->frame & 7)) {
-            bright_shade = 0xFF;
+            bright_shade = COLOR_CHANNEL_MAX;
             if (sprite->color.c.r != bright_shade) {
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b =
                     bright_shade;
@@ -52,7 +51,7 @@ void advance_timed_blink_effect(SecondaryEncounterObjectBody *blink_effect, Obje
             play_sound_if_enabled(AUDIO_VIEW_SHAKE);
         }
         if (!(blink_effect->frame & 7)) {
-            bright_shade = 0xFF;
+            bright_shade = COLOR_CHANNEL_MAX;
             if (sprite->color.c.r != bright_shade) {
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b =
                     bright_shade;

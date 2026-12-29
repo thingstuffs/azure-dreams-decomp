@@ -28,7 +28,7 @@ void finish_multi_form_actor_sequence(void)
     restore_action_log_data_pointer();
     func_8016ECFC();
     for (i = 0; i < 2; i++) {
-        familiar = dungeon_player_actor->tail.player.familiars[i];
+        familiar = dungeon_player_actor->actor.tail.player.familiars[i];
         if (familiar != 0) {
             insert_node_before_primary_actor(NODE_HEADER(familiar));
         }

@@ -40,7 +40,7 @@ void update_death_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             body->action_phase = DEATH_LEAP_RETURN;
             body->action_timer = 0;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
@@ -58,7 +58,7 @@ void update_death_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             return;
         }
         SELECT_VIEW_FRAMES(sprite, death_leap_launch_direction_frames, actor->creature.facing);
-        play_sound_if_enabled(0x707);
+        play_sound_if_enabled(AUDIO_ATTACK_LAUNCH);
         body->action_timer = 6;
         body->tail.scratch.death.velocity = 0x80000;
         body->tail.scratch.death.acceleration = -0x20000;
@@ -82,7 +82,7 @@ void update_death_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (timer > 0 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         body->action_phase++;
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
         return;

@@ -27,21 +27,21 @@ void update_interpolated_ribbon(TargetedRibbonBody *ribbon, ObjectPosition *posi
         ribbon->phase++;
     }
 
-    for (step = 1; step < 7; step++) {
-        for (vertex_index = 0; vertex_index < 2; vertex_index++) {
+    for (step = 1; step < RIBBON_LAST_SAMPLE; step++) {
+        for (vertex_index = 0; vertex_index < RIBBON_EDGE_VERTICES; vertex_index++) {
             axis = 0;
             do {
                 ribbon_vertices[ribbon->ribbon_index][step][vertex_index][axis] =
                     ribbon_vertices[ribbon->ribbon_index][0][vertex_index][axis] +
-                    (ribbon_vertices[ribbon->ribbon_index][7][vertex_index][axis] -
+                    (ribbon_vertices[ribbon->ribbon_index][RIBBON_LAST_SAMPLE][vertex_index][axis] -
                      ribbon_vertices[ribbon->ribbon_index][0][vertex_index][axis]) *
-                    step / 7;
+                    step / RIBBON_SEGMENT_COUNT;
                 axis++;
             } while (axis < 3);
         }
     }
 
-    for (segment_index = 0; segment_index < 7; segment_index++) {
+    for (segment_index = 0; segment_index < RIBBON_SEGMENT_COUNT; segment_index++) {
         object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (object != 0) {
             segment = NODE_BODY(object);
@@ -70,11 +70,11 @@ void update_interpolated_ribbon(TargetedRibbonBody *ribbon, ObjectPosition *posi
                 vertex_color[step].c.b = source_sprite->color.c.b;
             }
 
-            if (segment_index == 0) {
+            if (segment_index == RIBBON_FIRST_SEGMENT) {
                 segment->colors[0].c.r = segment->colors[0].c.g = segment->colors[0].c.b =
                     segment->colors[1].c.r = segment->colors[1].c.g = segment->colors[1].c.b = 0;
             }
-            if (segment_index == 6) {
+            if (segment_index == RIBBON_LAST_SEGMENT) {
                 segment->colors[2].c.r = segment->colors[2].c.g = segment->colors[2].c.b =
                     segment->colors[3].c.r = segment->colors[3].c.g = segment->colors[3].c.b = 0;
             }
@@ -82,12 +82,12 @@ void update_interpolated_ribbon(TargetedRibbonBody *ribbon, ObjectPosition *posi
             sprite->depth_bias = 0;
             select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
 
-            for (vertex_index = 0; vertex_index < 2; vertex_index++) {
+            for (vertex_index = 0; vertex_index < RIBBON_EDGE_VERTICES; vertex_index++) {
                 axis = 0;
                 do {
                     segment->vertices[vertex_index][axis] =
                         ribbon_vertices[ribbon->ribbon_index][segment_index][vertex_index][axis];
-                    segment->vertices[vertex_index + 2][axis] =
+                    segment->vertices[vertex_index + RIBBON_EDGE_VERTICES][axis] =
                         ribbon_vertices[ribbon->ribbon_index][segment_index + 1][vertex_index][axis];
                     axis++;
                 } while (axis < 3);

@@ -36,6 +36,7 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "dungeon/monster/path_choice.h"
 #include "dungeon/monster/spell_turn.h"
+#include "shared/spell_ids.h"
 
 ActorRecord *(*const resource08_slot0_entry0)(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id) = spawn_griffon;
 void (*const resource08_slot0_entry1)(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) = update_griffon_motion_and_facing;
@@ -83,7 +84,7 @@ ActorRecord *spawn_griffon(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
 
         initialize_actor_sprite_and_animation(node, position, sprite, spawn_flags);
         body->action_id = ACTOR_STATE_NONE;
-        body->route_room = -1;
+        body->route_room = ROUTE_ROOM_NONE;
         body->action_callback.handler = update_griffon_actor_behavior;
         try_move_actor_to_valid_position(body, position, sprite, actor);
     }
@@ -101,7 +102,7 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
     s16 direction_copy;
     void *call_entity;
     void *call_motion;
-    void *call_sprite;
+    SpriteFrameState *call_sprite;
     void *call_self;
     ActorActionHandler callback;
     s16 ground_height;
@@ -233,13 +234,13 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
 /* Selects movement, attacks, and spells from actor status and creates sprite effects during idle
  * animation. */
 void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite_or_node, ActorRecord *actor_data) {
-    void *anim_data;
+    void *effect_source;
     void *new_node;
     ObjectNodeHeader *effect_node;
     ActorRecord *child;
     SpriteFrameState *sprite;
     s32 tint;
-    SpriteSourceEntry *sprite_data;
+    SpriteSourceEntry *effect_frame;
     u16 facing_flags;
     SVECTOR effect_offset;
     s8 room_id;
@@ -339,7 +340,7 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
 
         case TURN_ACTION_ATTACK:
         case TURN_ACTION_SPECIAL:
-            if (try_griffon_attack(actor, position, sprite_or_node, actor_data) != 0) {
+            if (try_griffon_attack(actor, position, sprite_or_node, actor_data) != MONSTER_ATTACK_REJECTED) {
                 return;
             }
             begin_griffon_attack(actor, position, sprite_or_node, actor_data);
@@ -445,17 +446,17 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
     effect_node->position->z.w.i =
         position->z.w.i + effect_offset.vz;
     sprite = effect_node->sprite;
-    sprite_data = &secondary_sprite;
+    effect_frame = &secondary_sprite;
     child = NODE_BODY(effect_node);
     child->action_phase = 0;
     sprite->scale_x = sprite->scale_y = ONE * 3 / 4;
     sprite->color.word = tint;
-    sprite->frame_entry = sprite_data;
+    sprite->frame_entry = effect_frame;
     sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-    anim_data = sprite_data->source;
+    effect_source = effect_frame->source;
     sprite->frame_index = 0;
     sprite->frame_ticks = 0;
-    sprite->source = anim_data;
+    sprite->source = effect_source;
 }
 
 
@@ -542,7 +543,7 @@ void choose_griffon_move(ActorRecord *body, ObjectPosition *position,
 
     if ((g_dungeon_status.flags & TURN_ACTORS_DONE) || path_choice_closed(actor)) {
         if (actor->creature.ai_mode >= FAMILIAR_SUPPORTS ||
-            try_griffon_attack(body, position, sprite, actor) == 0) {
+            try_griffon_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             update_actor_status_and_mp(actor);
         } else {
             order_attack_if_active(actor);
@@ -671,26 +672,26 @@ s16 try_griffon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
 
     close_path_choice(actor);
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
 
     neighbor = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
-        return 0;
+        return MONSTER_ATTACK_REJECTED;
     }
 
     status_flags = g_dungeon_status.flags;
     if (status_flags & TURN_ACTORS_CHOOSE) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
     if (!action_pending(actor) && (status_flags & TURN_PLAYER_STEP)) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
     if ((u16)(-get_actor_height_difference(neighbor, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
-        return 0;
+        return MONSTER_ATTACK_REJECTED;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
 
     apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
@@ -702,10 +703,10 @@ s16 try_griffon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         actor->creature.attack_bonus = 0;
         SELECT_VIEW_FRAMES(sprite, griffon_direction_frames, actor->creature.facing);
         actor->creature.pending_turn_updates--;
-        prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
-        return 1;
+        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+        return MONSTER_ATTACK_STARTED;
     }
-    return -1;
+    return MONSTER_ATTACK_DEFERRED;
 }
 
 
@@ -721,7 +722,7 @@ void begin_griffon_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
             body->action_phase = 0;
             SELECT_VIEW_FRAMES(sprite, griffon_direction_frames, actor->creature.facing);
             actor->creature.pending_turn_updates--;
-            prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
+            prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
             actor->creature.accuracy = ACCURACY_NORMAL;
             actor->creature.attack_bonus = 0;
         }
@@ -912,6 +913,12 @@ enum GriffonAttackPhase {
     GRIFFON_ATTACK_STRIKE = 3, /* jump at the target, do the damage, return, spend MP, give control back */
 };
 
+/* Frame cues for the airborne attack of Griffon. */
+enum GriffonAttackFrame {
+    GRIFFON_HIT_FRAME = 3, /* Apply damage when the attack animation reaches the hit frame */
+    GRIFFON_RETURN_FRAME = 5, /* Set horizontal velocity to reach the center of the starting tile */
+};
+
 /* Animates a backward step and forward attack, applies damage, then recenters the actor and spends MP. */
 void advance_griffon_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 direction_offset;
@@ -980,13 +987,13 @@ void advance_griffon_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
             body->action_state_flags |= ACTION_NO_GRAVITY;
         }
 
-        if (((sprite->frame_index == 3) &&
+        if (((sprite->frame_index == GRIFFON_HIT_FRAME) &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         }
 
-        if (((sprite->frame_index == 5) &&
+        if (((sprite->frame_index == GRIFFON_RETURN_FRAME) &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             motion->velocity_x.v =
@@ -1026,14 +1033,14 @@ enum {
 /* Finish the wind-up before waiting for the CD queue. */
 void update_griffon_spell_cast(ActorRecord *body, ObjectPosition *position,
                                         SpriteFrameState *sprite, ActorRecord *actor) {
-    s16 combined_cast = 0;
+    s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {
     case ACTOR_WIND_UP_SPELL_CAST: {
         ActorAbility *ability;
 
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             aim_spell(body, actor, sprite, ability, combined_cast);
             try_cast_with_rows_and_advance(body, position, sprite, actor, ability, combined_cast);
             return;
@@ -1104,9 +1111,9 @@ void update_griffon_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
         }
 
         if (entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
-            move_timer = 8;
+            move_timer = ACTOR_RECOIL_FALLBACK_TICKS;
         } else {
-            move_timer = -1;
+            move_timer = RECOIL_WAIT_FOR_ANIMATION;
         }
         body->action_timer = move_timer;
 
@@ -1120,13 +1127,13 @@ void update_griffon_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
         motion->velocity_y.v +=
             dir_step_y[FACING_DIRECTION(entity->creature.movement_facing)] << 14;
 
-        if (body->action_timer > 0) {
+        if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
-            body->action_timer = 0;
+            body->action_timer = RECOIL_WAIT_DONE;
         }
 
-        if (body->action_timer != 0) {
+        if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
         if (entity->creature.hp == 0) {
@@ -1220,8 +1227,8 @@ void finish_griffon_hop_and_grow(ActorRecord *body, ObjectPosition *motion, Spri
 void update_sleeping_griffon(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     DungeonGlobalStatus *dungeon_status;
     s32 actor_flags;
-    DungeonGlobalStatus *dungeon_counters;
-    DungeonGlobalStatus *dungeon_counters_2;
+    DungeonGlobalStatus *dungeon_on_sleep;
+    DungeonGlobalStatus *dungeon_on_wake;
 
     switch (body->action_phase) {
     case ACTOR_REST_BEGIN:
@@ -1229,8 +1236,8 @@ void update_sleeping_griffon(ActorRecord *body, ObjectPosition *position, Sprite
             return;
         }
         SELECT_VIEW_FRAMES(sprite, griffon_sleep_direction_frames, actor->creature.facing);
-        dungeon_counters = &g_dungeon_status;
-        dungeon_counters->activity_counts.parts.pending_action_count--;
+        dungeon_on_sleep = &g_dungeon_status;
+        dungeon_on_sleep->activity_counts.parts.pending_action_count--;
         body->action_phase++;
         return;
 
@@ -1307,8 +1314,8 @@ void update_sleeping_griffon(ActorRecord *body, ObjectPosition *position, Sprite
                     room_id = sprite->room_index;
                     if (((room_id == reference_tile->room_index)
                          && (room_id >= 0))
-                        || (get_tile_chebyshev_distance(reference_tile, sprite) < 2)) {
-                        if (!(generate_random_value() & 7)) {
+                        || (get_tile_chebyshev_distance(reference_tile, sprite) < WAKE_RANGE_TILES)) {
+                        if (!(generate_random_value() & SLEEP_WAKE_ROLL_MASK)) {
                             end_actor_status_effects(actor, STATUS_SLEEP);
                         }
                     }
@@ -1334,8 +1341,8 @@ void update_sleeping_griffon(ActorRecord *body, ObjectPosition *position, Sprite
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        dungeon_counters_2 = &g_dungeon_status;
-        dungeon_counters_2->activity_counts.parts.pending_action_count--;
+        dungeon_on_wake = &g_dungeon_status;
+        dungeon_on_wake->activity_counts.parts.pending_action_count--;
         actor->creature.state_flags &= ~ACTOR_ASLEEP;
         SELECT_VIEW_FRAMES(sprite, griffon_reset_direction_frames, actor->creature.facing);
         body->action_callback.handler = update_griffon_actor_behavior;
@@ -1519,6 +1526,11 @@ void spin_and_grow_sprite(u16 *body, ObjectPosition *unused_position, SpriteFram
     }
 }
 
+/* Offset of the copied sprite commands in the Griffon effect body. */
+enum GriffonTintLayout {
+    GRIFFON_TINT_PART_OFFSET = 0x28, /* Copy the commands here and point the sprite source at that copy */
+};
+
 /* Creates a tinted sprite above the source with a random rotation; it then spins and grows. */
 void create_tinted_rotated_sprite(PositionedSpriteEffectBody *unused_0, ObjectPosition *source_pos, SpriteFrameState *unused_sprite, s8 green, u8 red_blue)
 {
@@ -1553,10 +1565,16 @@ void create_tinted_rotated_sprite(PositionedSpriteEffectBody *unused_0, ObjectPo
         sprite->color.c.b = red_blue;
         sprite->angle_z = rand() & ANGLE_MASK;
 
-        memcpy(NODE_BODY(node) + 0x28, griffon_tinted_sprite_commands, 12);
-        sprite->source = NODE_BODY(node) + 0x28;
+        memcpy(NODE_BODY(node) + GRIFFON_TINT_PART_OFFSET, griffon_tinted_sprite_commands, SPRITE_PART_COMMAND_BYTES);
+        sprite->source = NODE_BODY(node) + GRIFFON_TINT_PART_OFFSET;
     }
 }
+
+/* Channel levels used by the Griffon tinted sprite emitter. */
+enum GriffonTint {
+    GRIFFON_TINT_INITIAL_RED_BLUE = 16, /* Start red and blue at this level before increasing both by six a tick */
+    GRIFFON_TINT_GREEN = 0x70, /* Keep green fixed as red and blue brighten */
+};
 
 /*
  * Emits one tinted sprite each tick. Its red and blue are 16 until 15 ticks are left, then rise by six a tick.
@@ -1567,10 +1585,10 @@ void emit_tinted_sprites_and_expire(PositionedSpriteEffectBody *effect, ObjectPo
     s32 ticks_left = effect->ticks_remaining;
 
     if (ticks_left >= 16) {
-        create_tinted_rotated_sprite(effect, position, sprite, 0x70, 16);
+        create_tinted_rotated_sprite(effect, position, sprite, GRIFFON_TINT_GREEN, GRIFFON_TINT_INITIAL_RED_BLUE);
     } else {
-        create_tinted_rotated_sprite(effect, position, sprite, 0x70,
-                      ((15 - ticks_left) * 6 + 16) & 0xFF);
+        create_tinted_rotated_sprite(effect, position, sprite, GRIFFON_TINT_GREEN,
+                      ((15 - ticks_left) * 6 + GRIFFON_TINT_INITIAL_RED_BLUE) & 0xFF);
     }
 
     effect->ticks_remaining--;
@@ -1590,7 +1608,7 @@ void create_tinted_sprite_emitter(ActorRecord *unused_actor, ObjectPosition *sou
     effect_node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect_node != NULL) {
         node_storage = effect_node;
-        effect = node_storage + 0x20;
+        effect = node_storage + NODE_HEADER_BYTES;
         effect->ticks_remaining = 0x2D;
         effect_node->update_callback = emit_tinted_sprites_and_expire;
         register_node(effect_node, project_sprite_chain);
@@ -1622,7 +1640,7 @@ void wait_to_begin_griffon_replacement(ActorRecord *entity_data, ObjectPosition 
         entity_data->action_callback.handler = 0;
         entity_data->action_id = replacement_action;
         entity_data->action_phase = ACTOR_REPLACE_DELAY;
-        entity_load_phase = 0;
+        entity_load_phase = ENTITY_LOAD_BEGIN;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
 }
@@ -1632,7 +1650,7 @@ void finish_griffon_effect_and_tint(MonsterTintTransition *task, ObjectPosition 
 {
     GameWork *game_work = &g_game_work;
 
-    if (task->phase == 0) {
+    if (task->phase == MONSTER_TINT_PLAY_OVERLAY) {
         griffon_transition_sprite_source[0] = sprite->source;
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
@@ -1661,7 +1679,7 @@ void advance_griffon_replacement(ActorRecord *body, ObjectPosition *position, Sp
     s16 direction;
     u16 previous_ticks;
     u8 cue_seek_done;
-    ActorEffectColor *target_color;
+    CVECTOR *target_color;
     GameWork *game_work = &g_game_work;
     SpriteFrameState *model_sprite;
     u8 *direction_frames;
@@ -1674,7 +1692,7 @@ void advance_griffon_replacement(ActorRecord *body, ObjectPosition *position, Sp
         body->action_phase++;
         return;
     case ACTOR_REPLACE_LOAD_IMAGES:
-        run_cd_image_commands(&griffon_image_commands, griffon_image_load_done, 0);
+        run_cd_image_commands(&griffon_image_commands, griffon_image_load_done, IMAGE_QUEUE_READ);
         body->tail.scratch.griffon.unk_B0 = 0;
         body->action_phase++;
         actor->creature.action_param = actor->creature.facing;
@@ -1689,8 +1707,8 @@ void advance_griffon_replacement(ActorRecord *body, ObjectPosition *position, Sp
             return;
         }
 
-        run_cd_image_commands(&griffon_image_commands, griffon_image_load_done, 1);
-        sound_set_cd_cue_parameters(0, cd_cue_base, TOWER_SOUND_REPLACE_FROM, TOWER_SOUND_REPLACE_TO);
+        run_cd_image_commands(&griffon_image_commands, griffon_image_load_done, IMAGE_EXECUTE_STREAM);
+        sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, cd_cue_base, TOWER_SOUND_REPLACE_FROM, TOWER_SOUND_REPLACE_TO);
         Control_CD(CdlSeekL, (void *)get_stream_cue_seek_sector(), NULL);
         griffon_cue_seek_done[0] = 0;
         Control_CD(CD_QUEUE_CALLBACK, set_byte_one, griffon_cue_seek_done);
@@ -1742,7 +1760,7 @@ void advance_griffon_replacement(ActorRecord *body, ObjectPosition *position, Sp
         effect_sprite->color.word = COLOR_NEUTRAL;
         effect_index = get_actor_element_index(actor) - 1;
         if (effect_index < 0) {
-            effect_index = rand() % 3;
+            effect_index = rand() % REPLACEMENT_EFFECT_COUNT;
         }
         select_record_entry_and_value(effect_sprite, dungeon_resource_buffer.image_pack + griffon_cd_effect_resource_offsets[effect_index], 0);
         sprite->flags |= SPRITE_HIDDEN;
@@ -1812,7 +1830,7 @@ void advance_griffon_replacement(ActorRecord *body, ObjectPosition *position, Sp
  * positive.
  */
 void finish_griffon_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    if (resolve_actor_floor_trap_once(body, motion, sprite, actor) > 0) {
+    if (resolve_actor_floor_trap_once(body, motion, sprite, actor) > TRAP_RESULT_PENDING) {
         body->action_callback.handler = update_griffon_actor_behavior;
     }
 }

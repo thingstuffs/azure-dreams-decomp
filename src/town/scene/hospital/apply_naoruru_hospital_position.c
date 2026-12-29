@@ -8,7 +8,7 @@
 #include "town/scene/entry_requests.h"
 
 /* Set Ft_nyu, then return the response for the naoruru hospital entries that flag Fr_hospital_naoruru selects. */
-void *select_hospital_response_by_naoruru_flag(SceneObjectSet *set, s32 unused, s32 person_id) {
+u8 *select_hospital_response_by_naoruru_flag(SceneObjectSet *set, s32 unused, s32 person_id) {
     void *response;
 
     set_script_flag_bit(Ft_nyu);

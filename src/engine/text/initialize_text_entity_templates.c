@@ -27,5 +27,5 @@ void init_menu_display_node_from_defaults(MenuDisplayNode *entity, MenuDisplayBl
     entity->block->fields.x = -0xA0;
     entity->block->fields.y = -0x78;
     entity->block->fields.depth = 0x200;
-    entity->block->fields.order = 4;
+    entity->block->fields.order = MENU_DISPLAY_ORDER_DEFAULT;
 }

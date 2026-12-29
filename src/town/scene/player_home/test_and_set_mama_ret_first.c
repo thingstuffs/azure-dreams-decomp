@@ -2,7 +2,7 @@
 #include "common.h"
 #include "town/player/state.h"
 
-/* Query 0x146C, process it, and return the saved query result. */
+/* Set F_mama_ret_first and return its previous mask. */
 #include "modules/town_ovl_5ff1d0.h"
 
 s32 test_and_set_mama_ret_first(void) {

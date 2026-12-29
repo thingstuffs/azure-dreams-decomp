@@ -10,13 +10,13 @@ void card_boot_refresh_five_slot_selection(CardSlotMenuState *menu) {
     s32 highlight;
     s32 i;
 
-    if (menu->slot_focus == 1) {
+    if (menu->slot_focus == CARD_FOCUS_SLOTS) {
         highlight = 1;
     } else {
         card_boot_begin_selected_value_transition(menu->command_panel, menu->selected_command);
         highlight = 0;
     }
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < CARD_SLOT_COUNT; i++) {
         if (i == menu->selected_slot) {
             card_boot_set_slot_selection_marker(menu->slots[i], highlight);
         } else {

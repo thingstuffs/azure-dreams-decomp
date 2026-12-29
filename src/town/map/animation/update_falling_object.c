@@ -21,14 +21,14 @@ void update_falling_object(TownMapFallingObject *object)
     switch (state) {
     case TOWN_STREAK_BEGIN:
         object->timer = 3;
-        object->motion.fixed.velocity_x.w.i = -4;
-        object->motion.fixed.velocity_z.w.i = 0x14;
+        object->motion.velocity_x.w.i = -4;
+        object->motion.velocity_z.w.i = 0x14;
         object->state++;
 
     /* fallthrough */
     case TOWN_STREAK_GROW:
-        object->motion.fixed.x.v += object->motion.fixed.velocity_x.v;
-        object->motion.fixed.z.v += object->motion.fixed.velocity_z.v;
+        object->motion.x.v += object->motion.velocity_x.v;
+        object->motion.z.v += object->motion.velocity_z.v;
         if (object->timer > 0) {
             return;
         }
@@ -37,23 +37,23 @@ void update_falling_object(TownMapFallingObject *object)
 
     case TOWN_STREAK_FALL:
         object->tail.vx = (object->tail.vx
-            + ((object->motion.fixed.velocity_x.w.i * 3) >> 2));
+            + ((object->motion.velocity_x.w.i * 3) >> 2));
         object->tail.vz = (object->tail.vz
-            + ((object->motion.fixed.velocity_z.w.i * 3) >> 2));
-        object->motion.fixed.z.v += object->motion.fixed.velocity_z.v;
-        object->motion.fixed.x.v += object->motion.fixed.velocity_x.v;
-        if (object->motion.fixed.z.w.i <= 0) {
+            + ((object->motion.velocity_z.w.i * 3) >> 2));
+        object->motion.z.v += object->motion.velocity_z.v;
+        object->motion.x.v += object->motion.velocity_x.v;
+        if (object->motion.z.w.i <= 0) {
             return;
         }
-        object->motion.fixed.z.w.i = 0;
+        object->motion.z.w.i = 0;
         effect = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (effect != 0) {
             effect->update_callback = fade_sprite_until_animation_ends;
             register_node(effect, project_sprite_chain);
             effect_sprite = effect->sprite;
-            effect->position->x.v = object->motion.fixed.x.v;
-            effect->position->y.v = object->motion.fixed.y.v;
-            effect->position->z.v = object->motion.fixed.z.v;
+            effect->position->x.v = object->motion.x.v;
+            effect->position->y.v = object->motion.y.v;
+            effect->position->z.v = object->motion.z.v;
             effect_sprite->scale_x = effect_sprite->scale_y = ONE * 3 / 4;
             effect_sprite->tpage_abr = BLEND_ADD_QUARTER;
             effect_sprite->color.word = 0xA0A0A0;
@@ -69,9 +69,9 @@ void update_falling_object(TownMapFallingObject *object)
 
     case TOWN_STREAK_LAND:
         object->tail.vx = (object->tail.vx
-            + ((object->motion.fixed.velocity_x.w.i * 3) >> 2));
+            + ((object->motion.velocity_x.w.i * 3) >> 2));
         object->tail.vz = (object->tail.vz
-            + ((object->motion.fixed.velocity_z.w.i * 3) >> 2));
+            + ((object->motion.velocity_z.w.i * 3) >> 2));
         if (object->timer > 0) {
             return;
         }

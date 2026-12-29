@@ -8,7 +8,7 @@
 
 
 
-/* Clear two state fields and set the next handler. */
+/* Clear the choice and advance request, then wait for input in advance_message_on_input_flag. */
 void wait_for_message_input_flag(MessageWindow *window) {
     window->choice_selection = 0;
     window->advance_requested = 0;

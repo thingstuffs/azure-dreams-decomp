@@ -145,7 +145,7 @@ s32 create_cached_pair_panel(CachedItemList *list)
     return ready;
 }
 
-/* Select the item or storage panel from the current inventory index. */
+/* Reopen the panel for this index, skipping the opening animation for the item display. */
 s32 reopen_cached_pair_panel(CachedItemList *list)
 {
     s32 ready = 1;
@@ -185,16 +185,16 @@ void initialize_menu_pair(CachedItemList *list, s32 position,
     list->position = position;
     list->mode = mode;
     if (list->count != 0) {
-        list->last_page = (list->count - 1) / 10;
+        list->last_page = (list->count - 1) / ITEM_MENU_PAGE_SIZE;
     }
     {
         s32 initial_position = list->position;
         s32 count = list->count;
         s32 page;
         if (initial_position < count) {
-            page = initial_position / 10;
+            page = initial_position / ITEM_MENU_PAGE_SIZE;
         } else {
-            page = (count - 1) / 10;
+            page = (count - 1) / ITEM_MENU_PAGE_SIZE;
         }
         list->page = page;
     }
@@ -227,7 +227,7 @@ ObjectNodeHeader *allocate_menu_pair(ObjectNodeHeader *owner, s32 position, s32 
     if (node != 0) {
         CachedItemList *list = NODE_BODY(node);
 
-        set_message_mode(1);
+        set_message_mode(MESSAGE_MODE_MENU);
         call_message_mode_handler();
         initialize_menu_pair(list, position, owner, mode);
         if (create_cached_pair_panel(list) != 0) {

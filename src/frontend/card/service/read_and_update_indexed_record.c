@@ -12,11 +12,11 @@ s32 card_dev_read_save_and_rewrite_header(s32 index, CardDevSaveWork *save) {
     s32 result;
 
     card_dev_build_slot_path(slot_path, index);
-    result = card_dev_read_file_units_128(slot_path, save, 0xC0, 0);
+    result = card_dev_read_file_units_128(slot_path, save, CARD_SAVE_FILE_UNITS, 0);
     if (result != 0) {
         result = card_dev_verify_save_xor_checksum(save);
         if (result != 0) {
-            result = card_dev_write_file_units_128(slot_path, &card_slot_header_cache[index], 1, 4,
+            result = card_dev_write_file_units_128(slot_path, &card_slot_header_cache[index], 1, CARD_SLOT_HEADER_UNIT,
                                    card_slot_header_cache[index].marker);
         } else {
             puts_8007BF18(dev_card_invalid_data_message);

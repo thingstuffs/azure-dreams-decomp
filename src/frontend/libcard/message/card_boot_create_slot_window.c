@@ -9,7 +9,7 @@
 #include "slus.h"
 #include "frontend/libcard/message.h"
 
-/* Initialize the indexed object and its runtime state, then return the object. */
+/* Create or reset the indexed slot window, link its ten entries to the frame, fill the display and return the node. */
 struct ObjectNodeHeader *card_boot_create_slot_window(struct ObjectNodeHeader *parent_object, s32 object_index)
 {
     ObjectNodeHeader *object;

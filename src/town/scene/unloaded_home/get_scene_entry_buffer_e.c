@@ -4,6 +4,6 @@
 #include "town/data.h"
 
 /* Returns the address of scene_entry_e_buffer. */
-void *get_scene_entry_buffer_e(void) {
+u8 *get_scene_entry_buffer_e(void) {
     return scene_entry_e_buffer;
 }

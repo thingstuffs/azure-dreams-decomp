@@ -35,7 +35,7 @@ enum ManoevaFadeInPhase {
 /* Fades Manoeva in over 16 steps, restores normal drawing and returns it to its behavior, then starts a pending
  * defeat or familiar recall. */
 void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data) {
-    void *node;
+    ObjectNodeHeader *node;
     s32 actor_flags;
     s32 entry_index;
     s32 tile_mask;
@@ -52,7 +52,7 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *p
         register_node(node, draw_linked_sprites_with_zero_depth_adjustment);
         sprite->color.word = 0x08000000;
         sprite->tpage_abr = BLEND_ADD;
-        sprite->clut -= CLUT_ROWS(2);
+        sprite->clut -= CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         actor_data->creature.state_flags |= ACTOR_REFRESH_GROUND;
         actor_state->action_phase++;
@@ -74,16 +74,16 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *p
 
     case MANOEVA_FADE_IN_CREATE_EFFECT:
         node = NODE_HEADER(actor_state);
-        fade_delay = sprite->color.c.code;
+        fade_delay = sprite->color.c.cd;
         if (fade_delay >= 2) {
-            sprite->color.c.code = fade_delay - 1;
+            sprite->color.c.cd = fade_delay - 1;
             break;
         }
         unlink_node(node);
         register_node(node, project_sprite_chain);
         sprite->color.word = COLOR_NEUTRAL;
         sprite->tpage_abr = 0;
-        sprite->clut += CLUT_ROWS(2);
+        sprite->clut += CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
         sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         create_terrain_scaled_actor_effect(node, &actor_data->creature.facing,
                       &actor_state->action_id, &actor_state->action_state_flags);
@@ -117,7 +117,7 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *p
             }
             try_begin_familiar_removal(dungeon_player_actor, &view_reference_entity,
                     &reference_tile_object,
-                    ((PlayerRecord *)dungeon_player_actor)->familiar_items[entry_index]);
+                    dungeon_player_actor->familiar_items[entry_index]);
             actor_data->creature.state_flags &= ~ACTOR_UNAVAILABLE;
             break;
         }

@@ -3,7 +3,7 @@
 #include "sdk/libgpu.h"
 
 
-/* Copy a fixed block of menu graphics within video memory. */
+/* Restore the HP background by copying 28x16 from (448, 456) to (450, 412) in VRAM. */
 void copy_menu_vram_block(void) {
     RECT copy = { 448, 456, 28, 16 };
 

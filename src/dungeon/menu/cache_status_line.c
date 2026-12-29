@@ -4,6 +4,8 @@
 #include "sdk/libc.h"
 #include "dungeon/menu_cache_stats.h"
 #include "shared/record_ptrs.h"
+#include "town/shop/object.h"
+#include "engine/text.h"
 
 /* The dungeon status line uses the first label. */
 const char *cached_status_label[2] = {tamer_label, health_label};
@@ -19,7 +21,7 @@ void build_actor_status_line(ActorRecord *actor, ItemMenuPart **parts)
     strcat(text, cached_status_label[0]);
     strcat(text, cached_status_separator);
     strcat(text, select_status_text(actor));
-    set_display_entry_text_and_position(parts[3], text, 0, 0x47, 0x88);
+    set_display_entry_text_and_position(parts[PLAYER_PANEL_NAME], text, GLYPH_BASE_STYLE, 0x47, 0x88);
 }
 
 /* Initialize the party actor display and populate its alternate entry rows. */

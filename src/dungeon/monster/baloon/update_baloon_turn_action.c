@@ -34,7 +34,7 @@ static __inline__ void carry_out_baloon_action(enum TurnActionCode action,
                                                SpriteFrameState *sprite, ActorRecord *actor) {
     switch (action) {
     case TURN_ACTION_ATTACK:
-        if (try_baloon_attack(body, position, sprite, actor) == 0) {
+        if (try_baloon_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             begin_baloon_attack(body, position, sprite, actor);
         }
         return;

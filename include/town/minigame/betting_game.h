@@ -34,6 +34,9 @@ enum WheelSignState {
     WHEEL_SIGN_SINE = 0xF0, /* floats on a sine wave; nothing sets it */
 };
 
+#define WHEEL_FIELD_SIXFOLD 0 /* The single sector of this field pays six times the bet */
+#define WHEEL_FIELD_THREEFOLD 1 /* Pay three times the bet for the field covering the two odd sectors */
+#define WHEEL_FIELD_TWOFOLD 2 /* Pay twice the bet for the three even sectors and slow the wheel more gradually */
 #define WHEEL_NO_FIELD 3 /* BettingGame.selection while none of the fields 0 to 2 is chosen */
 
 /* The wheel of fortune: BettingGame.state. */
@@ -83,6 +86,12 @@ typedef struct BettingGame {
     /* 0x24 */ s16 result; /* the field (0 to 2) whose sector was under the player when they landed on the wheel; of the six
                            * sectors one is 0, two are 1 and three are 2 */
 } BettingGame;
+
+/* BettingGame.odds is the number of sectors per half-turn divided by the winning sectors. */
+enum WheelSectorCount {
+    /* Divide the six sectors by the winning sector count to obtain the payout multiplier */
+    WHEEL_SECTORS_PER_HALF = 6,
+};
 
 /* The turning wheel. Its collider stands at a place of its own (target): at or beside the player while they
  * are near the wheel, and at the centre of the wheel otherwise. */
@@ -134,11 +143,19 @@ typedef struct BettingCoin {
     /* 0x56 */ s16 stack_index; /* place in its stack: shown while it is below the digit of the bet */
 } BettingCoin;
 
+/* BettingCoin.kind indexes the wheel payout counts, reward values and coin sprites. */
+enum WheelCoinKind {
+    WHEEL_COIN_ONES = 0, /* Count and pay the ones digit of the wheel amount */
+    WHEEL_COIN_TENS = 1, /* Count and pay the tens digit of the wheel amount */
+    WHEEL_COIN_HUNDREDS = 2, /* Count and pay the hundreds digit of the wheel amount */
+    WHEEL_COIN_KIND_COUNT = 3, /* Kinds of coins, each with a stack and a value */
+};
+
 /* What the controller fills to create coins: the 30 that stand in stacks beside the bet, and those that it throws for a payout. */
 typedef struct BettingPayout {
     /* 0x00 */ BettingCoin coin; /* the next coin to create */
     /* 0x58 */ ObjectPosition position;
-    /* 0x70 */ s16 remaining[3]; /* only for a payout: coins of each kind still to throw */
+    /* 0x70 */ s16 remaining[WHEEL_COIN_KIND_COUNT]; /* only for a payout: coins of each kind still to throw */
 } BettingPayout;
 
 /* A sign that hangs over the fields: comes down, swings, and flies up when the bet is open. */
@@ -147,8 +164,19 @@ typedef struct BettingSign {
     /* 0x02 */ u16 phase; /* of WHEEL_SIGN_SINE, 0 to 0x7F */
     /* 0x04 */ BettingGame *game;
 } BettingSign;
+
+/* The phase of the hovering sign, BettingSign.phase. */
+enum WheelSignPhase {
+    /* Wrap the sine counter to seven bits before using it to position the sign vertically */
+    WHEEL_SIGN_PHASE_MASK = 0x7F,
+};
 void old_wheel_update_hovering_sprite(struct BettingSign *, ObjectPosition *);
 void old_wheel_create_bouncing_pickup(struct BettingCoin *source_data, struct ObjectPosition *source_motion);
 void old_wheel_update_choice_panel(struct BettingPanel *control_data, struct ObjectPosition *position, struct LitMeshSprite *output_data);
+
+/* The older wheel converts between BettingGame.bet and bet_units. */
+enum OldWheelBetUnit {
+    OLD_WHEEL_BET_UNIT = 1000, /* Move one unit between the balance and the bet or convert winnings to coins */
+};
 
 #endif

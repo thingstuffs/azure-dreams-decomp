@@ -22,7 +22,7 @@ void card_boot_save_selected_slot(CardSaveMenuBody *menu) {
         card_boot_show_overwrite_failure_notice(NODE_HEADER(menu));
         NODE_HEADER(menu)->update_callback = card_boot_restore_saved_selection_callback;
     } else {
-        card_boot_set_slot_details_selection(menu->slot_details, menu->selection, 3);
+        card_boot_set_slot_details_selection(menu->slot_details, menu->selection, CARD_DETAILS_SAVE);
         card_boot_refresh_five_slot_objects(menu);
         card_boot_set_slot_selection_marker(menu->slots[menu->selection], 1);
         if (GAME_STATE->dungeon_save_marker != 0) {

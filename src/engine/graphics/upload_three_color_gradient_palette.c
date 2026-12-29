@@ -6,11 +6,17 @@
 enum { GRADIENT_CHANNEL_MASK = 0x3E0 };
 enum { GRADIENT_SLOT_MASK = 0xF };
 
+/* color_index divides the gradient palette into two ramps after the blank entry. */
+enum GradientBoundary {
+    GRADIENT_SECOND_RAMP = 5, /* Switch from start-to-middle to middle-to-end interpolation */
+    GRADIENT_COLOR_LIMIT = 9, /* Stop after writing the eight interpolated colors following entry zero */
+};
+
 /* Uploads a palette of eight colors that blend from the first color through the second to the third, after an empty
  * entry. The other seven entries sent are not set. */
 void upload_three_color_gradient_palette(s32 palette_slot, u8 *rgb_start, u8 *rgb_mid, u8 *rgb_end, s32 blend_row, s32 semitrans_end)
 {
-    s16 colors[16];
+    s16 colors[PALETTE_COLORS];
     s32 color_index;
     s32 start_weight;
     s32 red_end;
@@ -27,9 +33,9 @@ void upload_three_color_gradient_palette(s32 palette_slot, u8 *rgb_start, u8 *rg
     colors[0] = 0;
     weight_scale = 4;
     weights = &gradient_palette_weights[blend_row * 8];
-    while (color_index < 9) {
+    while (color_index < GRADIENT_COLOR_LIMIT) {
         packed_color = (color_index < semitrans_end) << 15;
-        if (color_index < 5) {
+        if (color_index < GRADIENT_SECOND_RAMP) {
             red_end = rgb_mid[0] * weights[color_index - 1];
             start_weight = weight_scale - weights[color_index - 1];
             red_start = rgb_start[0] * start_weight;
@@ -62,5 +68,5 @@ void upload_three_color_gradient_palette(s32 palette_slot, u8 *rgb_start, u8 *rg
         color_index++;
     }
     upload_vram_row_and_cache(colors, (palette_slot & GRADIENT_SLOT_MASK) | CLUT_ID(0, 500), 1, PALETTES_NOT_KEPT);
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
 }

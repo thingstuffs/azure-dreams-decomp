@@ -1,4 +1,4 @@
-/* Alternate scene resource loading, confirmation waits and runtime-slot completion. */
+/* Load and render the object scene, fading in on entry and out on a transition request. */
 #include "engine/scene/slot_transition.h"
 #include "shared/runtime_dispatch.h"
 #include "engine/graphics.h"
@@ -30,7 +30,7 @@ void load_object_scene_dispatch_resources(void)
     }
 }
 
-/* Renders a scene frame and advances to confirmation once the selected transition slot is free. */
+/* Render the object scene and start watching for a transition request once the fade slot is free. */
 void render_object_scene_until_slot_idle(void) {
     render_object_scene_frame();
     if (runtime_transition_slots[secondary_transition_slot_index].type == SCREEN_FADE_FREE) {

@@ -5,7 +5,11 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-s16 try_monster_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void begin_monster_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+/* Return values of try_monster_attack and the matching monster attack checks. */
+enum MonsterAttackResult {
+    MONSTER_ATTACK_DEFERRED = -1, /* Wait while the turn, actor or action slot is busy */
+    MONSTER_ATTACK_REJECTED = 0, /* Let the caller use its fallback when no suitable target is in reach */
+    MONSTER_ATTACK_STARTED = 1, /* Report that the actor has committed to the selected attack or special action */
+};
 
 #endif

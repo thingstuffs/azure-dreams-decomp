@@ -11,7 +11,7 @@ void update_tile_row_position(MenuLineBody *tile) {
 
     menu = tile->owner;
     tile->panel.y = (menu->selection * 0xC) + 0x1E;
-    if (menu->flags & 0x8000) {
+    if (menu->flags & KEIMA_MENU_DISMISS) {
         NODE_MARK_REMOVE(tile);
     }
 }

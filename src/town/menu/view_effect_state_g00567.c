@@ -1,4 +1,5 @@
-/* Updates effect state from shared view values and allocates objects with randomized state. */
+/* Use the camera heading to control flickering triangles and spawn one with random length, lifetime and offsets
+ * every 15 ticks. */
 #include "town/menu/view_effect_state_g00567.h"
 #include "shared/object_node.h"
 #include "engine/window.h"

@@ -24,22 +24,25 @@
 #include "slus/utility_hooks.h"
 #include "shared/direction.h"
 #include "script_symbols.h"
+#include "engine/text.h"
 
-enum { SNOWBALL_TARGET_NO_SCORE_MASK = 3 };
-
+/* The current entry in snowball_round_scores determines the hit sound. */
+enum SnowballHitThreshold {
+    SNOWBALL_HIGH_HIT_THRESHOLD = 7, /* Switch to the second sound from the seventh hit of the round onward */
+};
 
 /* Runs the snowball game: brings the player into place, shows the aim, counts the targets hit in each of eight rounds
  * and ends the game. */
 void update_snowball_minigame(TownCollectionSequence *scene)
 {
     TextGlyphBody score_label;
-    SVECTOR pos[2];
+    SVECTOR aim_endpoints[2];
     SpriteColor color[2];
     TownPlayerRecord *player = &town_player_record;
     ObjectPosition *player_position;
-    ObjectNodeHeader *root = scene->actor_node;
-    ObjectPosition *actor_position = root->position;
-    TownCollectionActor *actor = NODE_BODY(root);
+    ObjectNodeHeader *actor_node = scene->actor_node;
+    ObjectPosition *actor_position = actor_node->position;
+    TownCollectionActor *actor = NODE_BODY(actor_node);
     s16 mode = scene->state;
     u16 flags;
     s32 height_or_index;
@@ -64,7 +67,7 @@ void update_snowball_minigame(TownCollectionSequence *scene)
         town_player_record.action_callback = invoke_object_state_callback;
         player->sub_callback = apply_gravity_and_clamp_to_surface;
         facing = player->facing;
-        player->facing = (facing + ANGLE_FULL_TURN) & 0xFE00;
+        player->facing = (facing + ANGLE_FULL_TURN) & FACING_STEP_MASK;
     }
                         /* fall through */
 
@@ -129,7 +132,7 @@ void update_snowball_minigame(TownCollectionSequence *scene)
         if (player->facing != ANGLE_HALF_TURN) {
             break;
         }
-        tw_sd_sq_ld_call(0x24, AUDIO_PLAY_SEQUENCE);
+        tw_sd_sq_ld_call(TOWN_SEQUENCE_MINIGAME, AUDIO_PLAY_SEQUENCE);
         scene->state = SNOWBALL_PICK_UP;
         create_snowball_targets(scene);
         start_player_standing(player, player_position, &reference_tile_object);
@@ -194,25 +197,25 @@ void update_snowball_minigame(TownCollectionSequence *scene)
             }
             scene->flags = selected_flags;
         }
-        pos[0].vz = pos[1].vz = 0;
-        pos[0].vx = scene->saved_x;
-        pos[0].vy = scene->saved_y;
-        pos[1].vx = scene->saved_x +
+        aim_endpoints[0].vz = aim_endpoints[1].vz = 0;
+        aim_endpoints[0].vx = scene->saved_x;
+        aim_endpoints[0].vy = scene->saved_y;
+        aim_endpoints[1].vx = scene->saved_x +
                   rsin(scene->angle) / 24;
         cosine = rcos(scene->angle);
 
-        color[0].word = color[1].word = 0x202020;
-        pos[1].vy = scene->saved_y - cosine / 24;
+        color[0].word = color[1].word = SNOWBALL_AIM_LINE_GRAY;
+        aim_endpoints[1].vy = scene->saved_y - cosine / 24;
         if (actor->state == SNOWBALL_ACTOR_CARRY_CURVE) {
             stop_scene_player_and_defer_action_setup();
             set_player_direction_frames(movement_interaction_direction_frames);
-            create_translucent_gradient_line(retire_line_effect_on_linked_phase, pos, color, scene);
+            create_translucent_gradient_line(retire_line_effect_on_linked_phase, aim_endpoints, color, scene);
             scene->timer_or_angle = ANGLE_STEP;
             scene->angle_step = 0;
             scene->state = SNOWBALL_CURVE;
             scene->flags &= ~TOWN_COLLECTION_SWING_BACK;
         } else {
-            create_translucent_gradient_line(retire_transient_line_effect, pos, color, scene);
+            create_translucent_gradient_line(retire_transient_line_effect, aim_endpoints, color, scene);
         }
         break;
     }
@@ -253,7 +256,7 @@ void update_snowball_minigame(TownCollectionSequence *scene)
         score_label.y = 0xB6;
         score_label.blend_mode = BLEND_RATE_ADD_QUARTER;
         score_label.color = COLOR_NEUTRAL;
-        score_label.clut = CLUT_ID(0, 498);
+        score_label.clut = CLUT_ID(0, GLYPH_CLUT_ROW);
         /* NOTE: score_label is not initialised here, so this clears bit 0 of whatever stale stack word retail leaves in
          * flags; the other bits keep that stale value too. */
         score_label.flags &= ~TEXT_SEMI_TRANS;
@@ -268,7 +271,7 @@ void update_snowball_minigame(TownCollectionSequence *scene)
     }
 
     case SNOWBALL_ROLL:
-        for (height_or_index = 7; height_or_index >= 0; height_or_index--) {
+        for (height_or_index = SNOWBALL_LAST_TARGET; height_or_index >= 0; height_or_index--) {
             ObjectNodeHeader *node = scene->targets[height_or_index];
             SnowballTargetBody *target = NODE_BODY(node);
             u16 target_flags = target->flags;
@@ -281,12 +284,12 @@ void update_snowball_minigame(TownCollectionSequence *scene)
                 distance_x = abs(node_pos->x.w.i - actor_position->x.w.i);
                 distance_y = abs(node_pos->y.w.i - actor_position->y.w.i);
                 if (distance_x + distance_y < 0x20) {
-                    target->flags = target_flags | 1;
+                    target->flags = target_flags | SNOWBALL_TARGET_STRUCK;
                     snowball_round_scores[scene->round_index]++;
-                    if (snowball_round_scores[scene->round_index] < 7) {
-                        SD_Call(0x702);
+                    if (snowball_round_scores[scene->round_index] < SNOWBALL_HIGH_HIT_THRESHOLD) {
+                        SD_Call(AUDIO_SNOWBALL_HIT);
                     } else {
-                        SD_Call(0x703);
+                        SD_Call(AUDIO_SNOWBALL_HIGH_HIT);
                     }
                 }
             }
@@ -312,7 +315,7 @@ void update_snowball_minigame(TownCollectionSequence *scene)
         scene->flags = flags & ~TOWN_COLLECTION_THROW_DONE;
         return_town_player_to_standing();
         scene->round_index++;
-        if (scene->round_index == 8) {
+        if (scene->round_index == SNOWBALL_ROUND_COUNT) {
             SD_Call(AUDIO_FADE_SEQUENCE_FAST);
             scene->timer_or_angle = 0x78;
             scene->state = SNOWBALL_END;
@@ -325,7 +328,7 @@ void update_snowball_minigame(TownCollectionSequence *scene)
     case SNOWBALL_END:
         scene->timer_or_angle--;
         if (scene->timer_or_angle <= 0) {
-            tw_sd_sq_ld_call(0x20, AUDIO_PLAY_SEQUENCE);
+            tw_sd_sq_ld_call(TOWN_SEQUENCE_AFTER_GAME, AUDIO_PLAY_SEQUENCE);
             scene->flags |= TOWN_COLLECTION_FINISHED;
             scene->state++;
         }

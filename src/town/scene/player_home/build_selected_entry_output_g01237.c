@@ -35,14 +35,14 @@ TownSpawnEntry *build_home_spawn_list_by_flags(s32 selected_index) {
     fill_records_from_selection_kinds(output_base, home_entry_list_kind_entries);
     copy_spawn_offsets_of_home_rank(output_base, home_entry_list_mode_spawn_offsets);
     if (first_marked != 0) {
-        output_base[8].bitmap_bit = 0x400;
-        copy_spawn_offsets_of_home_rank(&output_base[8], home_entry_one_marked_spawn_offsets);
+        output_base[HOME_SPAWN_FIRST_COMPANION].bitmap_bit = 0x400;
+        copy_spawn_offsets_of_home_rank(&output_base[HOME_SPAWN_FIRST_COMPANION], home_entry_one_marked_spawn_offsets);
     } else {
-        output_base[9].bitmap_bit = 0x400;
-        copy_spawn_offsets_of_home_rank(&output_base[9], home_alternate_mode_spawn_offsets);
+        output_base[HOME_SPAWN_OTHER_COMPANION].bitmap_bit = 0x400;
+        copy_spawn_offsets_of_home_rank(&output_base[HOME_SPAWN_OTHER_COMPANION], home_alternate_mode_spawn_offsets);
     }
-    copy_spawn_offsets_of_home_rank(&output_base[11], home_large_block_mode_spawn_offsets);
-    copy_spawn_offsets_of_home_rank(&output_base[10], home_shared_mode_spawn_offsets);
+    copy_spawn_offsets_of_home_rank(&output_base[HOME_SPAWN_LARGE_BLOCK], home_large_block_mode_spawn_offsets);
+    copy_spawn_offsets_of_home_rank(&output_base[HOME_SPAWN_SHARED], home_shared_mode_spawn_offsets);
     return output_base;
 }
 
@@ -59,15 +59,15 @@ TownSpawnEntry *build_home_spawn_list_for_selection(s32 entry_index) {
     copy_spawn_offsets_of_home_rank(entries, home_entry_list_mode_spawn_offsets);
 
     if (entry_index == 1) {
-        entries[8].bitmap_bit = 0x400;
-        copy_spawn_offsets_of_home_rank(&entries[8], home_entry_one_marked_spawn_offsets);
+        entries[HOME_SPAWN_FIRST_COMPANION].bitmap_bit = 0x400;
+        copy_spawn_offsets_of_home_rank(&entries[HOME_SPAWN_FIRST_COMPANION], home_entry_one_marked_spawn_offsets);
     } else {
-        entries[9].bitmap_bit = 0x400;
-        copy_spawn_offsets_of_home_rank(&entries[9], home_alternate_mode_spawn_offsets);
+        entries[HOME_SPAWN_OTHER_COMPANION].bitmap_bit = 0x400;
+        copy_spawn_offsets_of_home_rank(&entries[HOME_SPAWN_OTHER_COMPANION], home_alternate_mode_spawn_offsets);
     }
 
-    copy_spawn_offsets_of_home_rank(&entries[11], home_large_block_mode_spawn_offsets);
-    copy_spawn_offsets_of_home_rank(&entries[10], home_shared_mode_spawn_offsets);
+    copy_spawn_offsets_of_home_rank(&entries[HOME_SPAWN_LARGE_BLOCK], home_large_block_mode_spawn_offsets);
+    copy_spawn_offsets_of_home_rank(&entries[HOME_SPAWN_SHARED], home_shared_mode_spawn_offsets);
     return entries;
 }
 

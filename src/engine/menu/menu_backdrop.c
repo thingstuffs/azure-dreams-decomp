@@ -1,4 +1,3 @@
-/* Menu backdrop helpers from the resident collector. */
 #include "engine/graphics/sprite_packet.h"
 #include "slus.h"
 #include "engine/menu.h"
@@ -21,7 +20,6 @@ void *link_menu_backdrop_display_nodes(struct AnimatedPanelLink **entries)
     return build_reverse_indexed_chain(entries, menu_backdrop_link_indices, 7);
 }
 
-/* Store a word through the supplied pointer. */
 void set_menu_backdrop_owner(struct ObjectNodeHeader **dest, struct ObjectNodeHeader *owner)
 {
     *dest = owner;

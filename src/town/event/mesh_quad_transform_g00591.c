@@ -28,6 +28,11 @@ void transform_vector(MeshQuadRecord *mesh, SVECTOR *vector, VECTOR *transformed
     narrow_vector_to_svector(vector, transformed);
 }
 
+/* MeshQuadRecord.quad_indices ends before the next group of four vertex indices. */
+enum MeshQuadTerminator {
+    MESH_QUAD_END = -1, /* Stop reading the list when a group starts with the end marker */
+};
+
 /* Transform mesh quads to the given origin and queue each as a translucent four-point line in random masked colors. */
 void queue_random_colored_mesh_lines(MeshQuadRecord *mesh, Fixed1616 origin[3])
 {
@@ -55,7 +60,7 @@ void queue_random_colored_mesh_lines(MeshQuadRecord *mesh, Fixed1616 origin[3])
     scratch = LINKED_SPRITE_SCRATCH;
     scratch->ordering_table = &initial_state->orderTag[GPU_ORDER_DEPTH_BASE];
 
-    if (*quad_indices != -1) {
+    if (*quad_indices != MESH_QUAD_END) {
         vertex_0 = &scratch->vertices[0];
         vertex_1 = &scratch->vertices[1];
         vertex_2 = &scratch->vertices[2];
@@ -77,7 +82,7 @@ void queue_random_colored_mesh_lines(MeshQuadRecord *mesh, Fixed1616 origin[3])
             line->vertices[3].color.word = (random_factor * rand()) & color_masks[3];
 
             SetLineG4(line);
-            SetSemiTrans(line, 1);
+            SetSemiTrans(line, GPU_SEMITRANS_ON);
 
             copy_vertex_xyz(vertex_0, &vertices[quad_indices[0]]);
             copy_vertex_xyz(vertex_1, &vertices[quad_indices[1]]);
@@ -112,14 +117,14 @@ void queue_random_colored_mesh_lines(MeshQuadRecord *mesh, Fixed1616 origin[3])
             line->vertices[3].y = scratch->screen[3].point.y;
 
             if (scratch->ordering_depth >= GPU_ORDER_DEPTH_COUNT)
-                scratch->ordering_depth = 0x1DF;
+                scratch->ordering_depth = GPU_ORDER_LAST_DEPTH;
             if (scratch->ordering_depth < 0)
                 scratch->ordering_depth = 0;
 
             render_state = game_work->draw_buffer;
             draw_mode = render_state->packetCursor;
             render_state->packetCursor = draw_mode + 1;
-            SetDrawMode(draw_mode, 1, 0,
+            SetDrawMode(draw_mode, 1, GPU_DITHER_OFF,
                           GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0x140, 0), 0);
 
             addPrim(&scratch->ordering_table[scratch->ordering_depth], draw_mode);
@@ -128,11 +133,11 @@ void queue_random_colored_mesh_lines(MeshQuadRecord *mesh, Fixed1616 origin[3])
             render_state = game_work->draw_buffer;
             draw_mode = render_state->packetCursor;
             render_state->packetCursor = draw_mode + 1;
-            SetDrawMode(draw_mode, 1, 0,
+            SetDrawMode(draw_mode, 1, GPU_DITHER_OFF,
                           GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x140, 0), 0);
 
             quad_indices += 4;
             addPrim(&scratch->ordering_table[scratch->ordering_depth], draw_mode);
-        } while (*quad_indices != -1);
+        } while (*quad_indices != MESH_QUAD_END);
     }
 }

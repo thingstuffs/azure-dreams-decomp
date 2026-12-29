@@ -13,8 +13,8 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
 
 
 
-/* The held-item drop node: create_picket_held_item_sprite fills the target tile and the carried item and installs
- * update_carried_item_drop_effect, which moves the node to the tile and places the item there. */
+/* create_picket_held_item_sprite copies the holder's tile and item. update_carried_item_drop_effect animates the
+ * drop on screen and tries to place the item on or near that tile. */
 
 void update_carried_item_drop_effect(ActorRecord *drop, ObjectPosition *motion, SpriteFrameState *visual);
 void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
@@ -43,7 +43,7 @@ void func_80173770(ActorRecord *drop, ObjectPosition *motion, SpriteFrameState *
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum PicketState {
-    PICKET_STATE_STEAL = 0x17, /* dash at the actor ahead after the theft was tried; an enemy moves away */
+    PICKET_STATE_STEAL = 0x17, /* Dash forward after the steal command. An enemy then tries to warp away. */
     PICKET_STATE_THROW_UP = 0x18, /* throw the carried item on the floor and carry nothing */
 };
 

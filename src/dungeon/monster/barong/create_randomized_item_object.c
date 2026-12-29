@@ -8,6 +8,7 @@
 #include "engine/node.h"
 #include "dungeon/data.h"
 #include "dungeon/level/movement_limits.h"
+#include "shared/item_ids.h"
 
 /* Tosses a random replacement for the item that Barong carries along its facing, from 32 units above it; Barong no
  * longer carries an item. */
@@ -37,7 +38,7 @@ void create_randomized_item_object(ActorRecord *body, ObjectPosition *source_pos
     motion->item = actor->creature.carried_item;
     select_random_replacement_item(&motion->item, actor);
     actor->creature.carried_item.subtype = 0;
-    actor->creature.carried_item.kind = 0;
+    actor->creature.carried_item.kind = ITEM_KIND_NONE;
 
     position = entity->position;
     position->x.w.i = source_pos->x.w.i;

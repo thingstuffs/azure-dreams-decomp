@@ -41,16 +41,16 @@ s32 dispatch_town_object_contact_actions(TownObjectRecord *object, MovingCollide
                 return 1;
             }
             if (town_player_record.action_callback == update_actor_movement_and_interaction) {
-                if (town_actor_control.collider.selected_face == 0) {
+                if (town_actor_control.collider.selected_face == CONTACT_MIN_Z) {
                     initialize_target_motion(object, collider, position, sprite);
                     return 1;
                 }
             }
         }
     }
-    if (((town_actor_control.collider.contact_counts[0] != 0) && (town_actor_control.collider.slots[0] == &collider->head)) ||
-        ((collider->contact_counts[1] != 0) &&
-         (collider->slots[1] == &town_actor_control.collider.head))) {
+    if (((town_actor_control.collider.contact_counts[CONTACT_MIN_Z] != 0) && (town_actor_control.collider.slots[CONTACT_MIN_Z] == &collider->head)) ||
+        ((collider->contact_counts[CONTACT_MAX_Z] != 0) &&
+         (collider->slots[CONTACT_MAX_Z] == &town_actor_control.collider.head))) {
         action_callback = town_player_record.action_callback;
         if ((action_callback == update_movement_and_expire_state) ||
             (action_callback == update_player_fall_until_landing) ||
@@ -72,7 +72,7 @@ void update_actor_surface_motion(TownObjectRecord *actor, MovingCollider *subjec
     surface_height = get_min_surface_probe_capped(motion, &position_query_scratch);
     apply_bound_adjustments(subject, motion);
     resolve_collider_overlaps(subject, motion);
-    if (subject->contact_counts[1] == 0) {
+    if (subject->contact_counts[CONTACT_MAX_Z] == 0) {
         if (surface_height - motion->z.w.i >= 4) {
             set_actor_drop_state(actor, subject, motion, sprite);
         } else {
@@ -99,13 +99,13 @@ void handle_stopped_actor_collisions(TownObjectRecord *state_owner, MovingCollid
     TownStateHandler current_state;
     HeightBandValues *bands;
 
-    for (slot = 0; slot < 6; slot++) {
+    for (slot = 0; slot < CONTACT_FACE_COUNT; slot++) {
         if (town_actor_control.collider.contact_counts[slot] != 0 || town_actor_control.queued_flags[slot] != 0) {
             break;
         }
     }
-    if (slot < 6) {
-        if (collider->contact_counts[1] == 0) {
+    if (slot < CONTACT_FACE_COUNT) {
+        if (collider->contact_counts[CONTACT_MAX_Z] == 0) {
             set_actor_motion_state(state_owner, &collider->head, position, sprite);
         }
         resolve_collider_overlaps(collider, position);

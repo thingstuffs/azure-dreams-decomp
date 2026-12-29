@@ -11,8 +11,6 @@
 #include "engine/node.h"
 #include "dungeon/monster/dreamin.h"
 #include "dungeon/system/random.h"
-struct R03_80170A28_S_80170A28_2;
 struct ObjectNodeHeader;
-
 
 #endif

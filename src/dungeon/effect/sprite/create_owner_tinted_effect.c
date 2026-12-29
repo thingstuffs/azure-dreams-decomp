@@ -7,6 +7,7 @@
 #include "sdk/libc.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/data.h"
+#include "dungeon/effect.h"
 
 
 
@@ -24,7 +25,7 @@ void *create_timed_spinning_sprite(FacingTravelSpell *owner, ObjectPosition *ori
 
     object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
-        void *node;
+        ObjectNodeHeader *node;
 
         body = NODE_BODY(object);
         object->update_callback = update_timed_spinning_sprite;
@@ -33,7 +34,7 @@ void *create_timed_spinning_sprite(FacingTravelSpell *owner, ObjectPosition *ori
         body->lifetime = owner->duration;
         render = object->sprite;
         render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
-        render->clut = CLUT_ID(16, 504);
+        render->clut = CLUT_ID(16, EFFECT_PALETTE_ROW_Y);
         render->source = tinted_sprite_entries;
         render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render->tpage_abr |= BLEND_ADD;

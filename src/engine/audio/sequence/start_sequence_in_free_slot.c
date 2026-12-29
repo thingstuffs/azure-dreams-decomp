@@ -6,25 +6,24 @@
 
 #include "engine/audio/channel_voice.h"
 
-/* Starts the voice on the first channel whose key is off, or else on the first inactive one; returns -1 if there is
- * none. */
+/* Try the first fully off SPU voice, then the first inactive record. Return the started voice index or -1. */
 s16 start_tone_in_free_voice(s16 bank, s16 program, s16 tone, s16 note, s16 fine_note,
     s16 left_gain, s16 right_gain)
 {
     s32 slot;
 
-    audio_update_guard = 1;
+    audio_update_guard = AUDIO_UPDATE_BUSY;
 
     slot = 0;
     while (SpuGetKeyStatus(audio_voice_masks[slot]) != SPU_OFF) {
         slot++;
         if (slot > audio_voice_count - 1) {
-            slot = -1;
+            slot = VOICE_SLOT_NONE;
             break;
         }
     }
 
-    if (slot == -1) {
+    if (slot == VOICE_SLOT_NONE) {
         slot = 0;
         while (1) {
             if (audio_voice_records[slot].active == 0) {
@@ -32,17 +31,17 @@ s16 start_tone_in_free_voice(s16 bank, s16 program, s16 tone, s16 note, s16 fine
             }
             slot++;
             if (slot > audio_voice_count - 1) {
-                slot = -1;
+                slot = VOICE_SLOT_NONE;
                 break;
             }
         }
     }
 
-    if (slot != -1) {
+    if (slot != VOICE_SLOT_NONE) {
         slot = start_voice_on_channel(slot, bank, program, tone, note, fine_note,
             left_gain, right_gain);
     }
 
-    audio_update_guard = 0;
+    audio_update_guard = AUDIO_UPDATE_IDLE;
     return slot;
 }

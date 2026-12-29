@@ -12,6 +12,7 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/screen/menu.h"
 #include "dungeon/data.h"
+#include "shared/audio_commands.h"
 
 /*
  * Draws the effect initialization ellipse and starts a 64-tick particle emitter at the source
@@ -37,7 +38,7 @@ void create_timed_paired_particle_emitter(ObjectPosition *origin, s32 center_col
     *color = center_color;
     effect_init.words[0] = RECT_WORD(0x340, 0x100);
     effect_init.words[1] = RECT_WORD(0x20, 0x20);
-    draw_textured_ellipse(&dungeon_ellipse_parameters, &effect_init, 1, 0);
+    draw_textured_ellipse(&dungeon_ellipse_parameters, &effect_init, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
 
     emitter = NODE_BODY(object);
     emitter->ticks_left = 0x40;
@@ -54,6 +55,6 @@ void create_timed_paired_particle_emitter(ObjectPosition *origin, s32 center_col
     emitter->source_z = component_z;
     emitter->origin = origin;
     emitter->source_actor = actor;
-    play_sound_if_enabled(0x702);
+    play_sound_if_enabled(AUDIO_ITEM_BENEFIT);
     (&g_dungeon_status)->activity_counts.parts.pending_action_count++;
 }

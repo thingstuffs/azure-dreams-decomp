@@ -21,6 +21,8 @@
 #include "dungeon/player/familiar_record.h"
 #include "shared/actor_status_flags.h"
 #include "shared/game_state.h"
+#include "dungeon/player.h"
+#include "shared/actor_status_ids.h"
 
 struct DroppedObjectMotionBody;
 /* Handles item attacks, player use and feeding. For revival, consumes the item and either restores the selected
@@ -33,11 +35,11 @@ s32 use_item_to_revive_selected_actor(ActorRecord *entity, DungeonItemEntry *ite
     ActorRecord *target;
 
     target_updated = 0;
-    if (action_type == 0xD) {
+    if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
     }
-    if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = item;
+    if (entity == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_mode_selected_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
@@ -57,7 +59,7 @@ s32 use_item_to_revive_selected_actor(ActorRecord *entity, DungeonItemEntry *ite
         target_index = selection->flags & FAMILIAR_RECORD_MASK;
         if (target_index < FAMILIAR_RECORD_COUNT) {
             target = familiar_record_slots[target_index];
-            if (get_entity_effect_value(&target->creature, 0xE) != 0) {
+            if (get_entity_effect_value(&target->creature, STATUS_DEFEATED) != 0) {
                 ActorRecord *update_target;
 
                 update_target = target;

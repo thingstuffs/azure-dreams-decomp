@@ -10,6 +10,7 @@
 #include "dungeon/actor/effect.h"
 #include "dungeon/actor.h"
 #include "shared/dungeon_floor.h"
+#include "shared/monster_ids.h"
 
 /* Applies a bark: Bark Proof blocks it, a familiar not told to stand changes to its next AI mode, others may be
  * paralyzed. */
@@ -31,7 +32,7 @@ u32 apply_bark_to_actor(ActorRecord *actor, s16 chance, s16 duration)
 
         status_mask = TALENT_BARK_PROOF;
         do {
-            linked_object = dungeon_player_actor->tail.player.familiars[slot];
+            linked_object = dungeon_player_actor->actor.tail.player.familiars[slot];
             if ((linked_object != 0) && (linked_object->creature.talent_flags & status_mask)) {
                 message_target = actor;
                 message = status_flag_blocked_action_message;
@@ -49,7 +50,7 @@ u32 apply_bark_to_actor(ActorRecord *actor, s16 chance, s16 duration)
 
     if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
         ai_mode = actor->creature.ai_mode;
-        if ((ai_mode != FAMILIAR_STANDS) && (actor->creature.species != 0)) {
+        if ((ai_mode != FAMILIAR_STANDS) && (actor->creature.species != MONSTER_PLAYER)) {
             actor->creature.ai_mode = ai_mode + 1;
             familiar_slot = find_player_familiar_slot(actor);
             if (familiar_slot >= 0) {

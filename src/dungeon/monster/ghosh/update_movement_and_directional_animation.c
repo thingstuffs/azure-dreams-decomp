@@ -20,8 +20,8 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Hops Ghosh in an arc onto its tile's center and, when the hop timer ends, turns it to the player if aware and
- * checks for a floor trap. */
+/* Hop Ghosh to its tile center. When the action timer expires, face the player if Ghosh is an aware opponent with
+ * clear sight and no confusion, then check for a trap. */
 void update_movement_and_directional_animation(ActorRecord *body, ObjectPosition *motion,
                                                 SpriteFrameState *sprite, ActorRecord *entity) {
     u16 facing_flags;
@@ -73,7 +73,7 @@ void update_movement_and_directional_animation(ActorRecord *body, ObjectPosition
         }
         break;
     case ACTOR_HOP_RECOVER:
-        if (body->tail.scratch.ghosh.phase == 0) {
+        if (body->tail.scratch.ghosh.phase == GHOSH_INITIAL_STANCE) {
             current_anims = sprite->frameTable;
             anims = ghosh_idle_direction_frames;
             if (current_anims != anims) {

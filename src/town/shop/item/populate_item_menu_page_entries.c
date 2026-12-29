@@ -10,8 +10,8 @@ void populate_item_menu_page_entries(ItemMenuPart **parts, ItemMenuObject *objec
     s32 slot_index;
     ItemMenuState *menu;
 
-    entry_index = object->menu->page * 0xA;
-    for (slot_index = 26; slot_index < 36; slot_index++, entry_index++) {
+    entry_index = object->menu->page * ITEM_MENU_PAGE_SIZE;
+    for (slot_index = ITEM_PART_LABEL_BASE; slot_index < ITEM_PART_LABELS_END; slot_index++, entry_index++) {
         menu = object->menu;
         if (entry_index >= menu->count) {
             break;

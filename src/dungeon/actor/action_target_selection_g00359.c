@@ -20,6 +20,14 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "dungeon/monster/dragon/transition_effect.h"
+
+/* check_adjacent_step_clear reports whether the route can take the next step. */
+enum AdjacentStepResult {
+    ADJACENT_STEP_INVALID = -1, /* The destination lies outside the grid or has no usable floor */
+    ADJACENT_STEP_BLOCKED = 0, /* A side height, tile flag or protected room prevents entry */
+    ADJACENT_STEP_CLEAR = 1, /* The actor can step onto the destination tile */
+};
 
 /* Checks whether a directional step is in bounds and clear of obstacles. */
 s16 check_adjacent_step_clear(u32 facing, SpriteFrameState *sprite, ActorRecord *actor, u16 height_offset) {
@@ -37,11 +45,11 @@ s16 check_adjacent_step_clear(u32 facing, SpriteFrameState *sprite, ActorRecord 
     probe_x = sprite->tile_x + dir_step_x[direction];
     map = &g_game_work.map;
     if (probe_x == 0 || ((1 << map->shiftX) - 1) < probe_x) {
-        return -1;
+        return ADJACENT_STEP_INVALID;
     }
     probe_y = sprite->tile_y + dir_step_y[direction];
     if (probe_y == 0 || ((1 << map->shiftY) - 1) < probe_y) {
-        return -1;
+        return ADJACENT_STEP_INVALID;
     }
     world_x = tile_origin(sprite->tile_x);
     world_y = tile_origin(sprite->tile_y);
@@ -49,24 +57,24 @@ s16 check_adjacent_step_clear(u32 facing, SpriteFrameState *sprite, ActorRecord 
     height = actor->creature.ground_height;
     probe_y = world_y + TILE_SIZE / 2;
     if (check_diagonal_side_height(direction, probe_x >> TILE_SHIFT, probe_y >> TILE_SHIFT, height - height_offset) == 0) {
-        return 0;
+        return ADJACENT_STEP_BLOCKED;
     }
     probe_x = direction_x_offsets[direction] + probe_x;
     probe_y = direction_y_offsets[direction] + probe_y;
     get_offset_map_cell_value_and_flags(sprite->tile_x, sprite->tile_y, direction, &tile_flags);
     if (tile_flags & (TILE_BLOCKED | TILE_HOLY_BEAM)) {
-        return 0;
+        return ADJACENT_STEP_BLOCKED;
     }
     if (sprite->room_index < 0) {
         room = find_active_room_at_tile((sprite->tile_x + (u16)dir_step_x[direction]) & 0xFFFF, (sprite->tile_y + (u16)dir_step_y[direction]) & 0xFFFF);
         if (room >= 0 && (dungeon_rooms[room].flags & ROOM_HOLY_BEAM) && !(actor->creature.state_flags & ACTOR_PLAYER_SIDE)) {
-            return 0;
+            return ADJACENT_STEP_BLOCKED;
         }
     }
     if (sample_terrain_surface_height(probe_x, probe_y, height - height_offset) > TERRAIN_NO_FLOOR) {
-        return -1;
+        return ADJACENT_STEP_INVALID;
     }
-    return 1;
+    return ADJACENT_STEP_CLEAR;
 }
 
 /* Move the actor one tile toward its route target, noting the tile it leaves. When blocked it may be moved in the
@@ -145,7 +153,8 @@ void step_actor_along_route(ActorRecord *body, ObjectPosition *unused_position, 
     }
 }
 
-/* Attempt an action toward the target and decrement the actor counter on success. */
+/* Try a same-tile attack. Return -1 to defer, 0 if out of height range, or consume a pending turn update and return
+ * 1 when the attack starts. */
 s32 try_attack_target_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_ptr)
 {
     s32 action_mode;
@@ -172,14 +181,14 @@ s32 try_attack_target_tile(ActorRecord *body, ObjectPosition *position, SpriteFr
         }
     }
 fail:
-    return -1;
+    return MONSTER_ATTACK_DEFERRED;
 check_flag_8:
     if (global_flags & TURN_PLAYER_STEP) {
         goto fail;
     }
 
     if ((u16)(-get_actor_height_difference(target_actor, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
-        return 0;
+        return MONSTER_ATTACK_REJECTED;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
         goto fail;
@@ -194,7 +203,7 @@ check_flag_8:
     object->action_callback.handler = 0;
     object->action_id = ACTOR_STATE_ATTACK;
     actor->creature.accuracy = ACCURACY_FULL;
-    action_mode = 0;
+    action_mode = ATTACK_OWN_TILE;
     actor->creature.attack_bonus = 0;
     actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
     actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
@@ -202,7 +211,7 @@ check_flag_8:
     actor->creature.property_flags &= ~ACTOR_BASE_PLAYER_SIDE;
     actor->creature.state_flags &= ~ACTOR_PLAYER_SIDE;
     actor->creature.pending_turn_updates--;
-    return 1;
+    return MONSTER_ATTACK_STARTED;
 }
 
 /* Picks a target as the player side would, tries to attack it if it is on the actor's own tile, else faces it, then

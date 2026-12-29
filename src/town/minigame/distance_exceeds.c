@@ -1,5 +1,4 @@
 #include "shared/sprite_frame_state.h"
-/* Updates object motion states and timed target adjustments using distance checks. */
 #include "common.h"
 
 #include "shared/entity_objects.h"
@@ -40,7 +39,7 @@ void update_turning_mesh_and_move_player(TurningMeshBody *object, ObjectPosition
             is_runtime_script_or_map_change_pending() == 0 || check_town_target_and_callback(object) == 0) {
             return;
         }
-        SD_Call(0x50B);
+        SD_Call(AUDIO_PUSH);
         object->countdown = 32;
         object->phase++;
         return;
@@ -55,7 +54,7 @@ void update_turning_mesh_and_move_player(TurningMeshBody *object, ObjectPosition
         if (is_runtime_script_or_map_change_pending() != 0 && check_town_target_and_callback(object) != 0) {
             return;
         }
-        object->phase = (object->phase + 1) % 6;
+        object->phase = (object->phase + 1) % TURNING_MESH_PHASES;
         return;
     case PROXIMITY_ROTATE_BACK:
         mesh_sprite->rotation[2] += 32;

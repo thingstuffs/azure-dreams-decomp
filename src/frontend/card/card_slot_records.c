@@ -20,7 +20,7 @@ void release_card_records_and_request_scene_state_three(CardSaveMenuBody *menu) 
 void card_boot_refresh_five_slot_objects(CardSaveMenuBody *menu) {
     s32 object_index;
 
-    for (object_index = 0; object_index < 5; object_index++) {
+    for (object_index = 0; object_index < CARD_SLOT_COUNT; object_index++) {
         ObjectNodeHeader *window = menu->slots[object_index];
         card_boot_refresh_slot_window(window);
     }

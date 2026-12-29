@@ -1,6 +1,6 @@
 #ifndef TOWN_SHOP_STATE_SET_LSHOP_SPECIAL_FLAG_G00699_H
 #define TOWN_SHOP_STATE_SET_LSHOP_SPECIAL_FLAG_G00699_H
-/* Set lshop special flag. Shared declarations. */
+/* Record the sale of the Water Medal. */
 
 #include "common.h"
 #include "script_symbols.h"

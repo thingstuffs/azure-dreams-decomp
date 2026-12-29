@@ -4,25 +4,32 @@
 #include "engine/graphics/sprite_packet.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "shared/sprite_frame_state.h"
-/* UNION: render_map_cell_mesh and render_shaded_map_tiles copy this word of a face whole into their scratch records and
- * read its parts there; draw_lit_mesh reads the coordinate, the counts and the flags alone from the face. The last face
- * is found by counts and flags together.
- * group_counts: low four bits, the faces left in the group of one normal, this one included; high four bits, the faces to
- * pass over behind the group: the floor queries always do, the map renderers when they drew its last face.
- * flags: bit 0, the surface queries pass over such a face and the map renderers draw it semi-transparent; bit 1, in
- * render_map_cell_mesh the face is drawn also towards a neighbor that shares cell flag 0x80, and never see-through;
- * bit 6, no ceiling faces stand before the list; bit 7, last face. */
+/* UNION: render_map_cell_mesh and render_shaded_map_tiles copy the whole face word to scratch and read its parts
+ * there. draw_lit_mesh reads UV3, counts and flags directly from the face. The counts and flags together identify
+ * the last face. The low four bits of group_counts count faces left with this normal, including this face. The high
+ * four count faces to skip behind the group. Floor queries always skip them. Map renderers skip them after drawing
+ * the group's last face. Flag bit 0 excludes the face from surface queries and blends it in both map renderers. In
+ * render_map_cell_mesh bit 1 keeps sides between cells sharing flag 0x80 and blocks the cell overlay. Bit 0 or
+ * distance can still cause blending. Bit 6 means no ceilings precede the list. Bit 7 marks the last face. */
 typedef union LitFaceControl {
     s32 word;
     struct { u16 uv3; u16 counts_flags; } halves;
     struct { u16 uv3; u8 group_counts; s8 flags; } parts;
 } LitFaceControl;
 
+/* LitFaceControl.parts.group_counts packs faces remaining below the number to skip. */
+enum LitFaceGroupCount {
+    LIT_FACE_GROUP_LAST = 1, /* Finish the normal group when only the current face remains */
+    LIT_FACE_LAST_WITHOUT_SKIP = 1, /* Only this face remains and no faces follow behind the group */
+};
+
 /* Parts of LitFaceControl. */
 enum LitFaceBits {
-    LIT_FACE_BLEND = 0x01, /* flags: blended when drawn, passed over by the surface queries */
-    LIT_GROUP_COUNT_MASK = 0x0F, /* group_counts: the faces left in the group */
-    LIT_FACES_BEHIND_MASK = 0xF0, /* and those to pass over behind it */
+    LIT_FACE_BLEND = 0x01,
+    /* Keep the face between see-through neighbors and exempt it from the see-through overlay */
+    LIT_FACE_KEEP_WHEN_SEE_THROUGH = 2,
+    LIT_GROUP_COUNT_MASK = 0x0F,
+    LIT_FACES_BEHIND_MASK = 0xF0,
     LIT_FACES_BEHIND_SHIFT = 4
 };
 
@@ -45,9 +52,9 @@ typedef struct LitMeshQuadPacket {
     s32 tag;
     SpriteColor color;
     s32 xy0;
-    PacketTexel uv_clut; /* draw_lit_mesh copies the face's word, then adds the texture to the clut half */
+    PacketTexel uv_clut; /* Copy the face word and add the mesh palette offset to its CLUT half. */
     s32 xy1;
-    PacketTexel uv_page; /* the face's word, then the blend bits of the page half are replaced */
+    PacketTexel uv_page; /* Copy the face word and replace the page blend bits if the mesh overrides them. */
     s32 xy2;
     u16 uv2;
     u8 pad_1E[2];
@@ -56,6 +63,8 @@ typedef struct LitMeshQuadPacket {
     u8 pad_26[2];
 } LitMeshQuadPacket;
 
+/* Scratchpad of the lit meshes and of the warp pieces. draw_lit_mesh composes view and model into composed_transform and
+ * sets the GTE from it. The warp composes model and piece there, then the saved view with it back into transform. */
 typedef struct LitMeshDrawScratch {
     u8 pad00[0x20];
     u32 *ordering_table;
@@ -67,9 +76,9 @@ typedef struct LitMeshDrawScratch {
     s32 depth_cue;
     s32 gte_flag;
     u8 pad98[0x28];
-    u32 depth;
+    s32 depth;
     u8 padC4[0xC];
-    MATRIX view_transform;
+    MATRIX composed_transform;
     u8 padF0[0x24];
     s32 clip;
 } LitMeshDrawScratch;

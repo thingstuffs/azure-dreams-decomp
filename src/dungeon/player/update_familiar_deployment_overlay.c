@@ -40,7 +40,7 @@ void update_familiar_deployment_overlay(FamiliarDeploymentOverlayBody *body, Obj
         }
         return;
     case DEPLOY_OVERLAY_WAIT_SAVE:
-        if (body->overlay_variant == 0) {
+        if (body->overlay_variant == DEPLOY_OVERLAY_SHRINK_ON_SAVE) {
             brightness = sprite_data->color.c.r;
             if (brightness >= 0x81U) {
                 dimmed_brightness = brightness - 8;
@@ -52,7 +52,7 @@ void update_familiar_deployment_overlay(FamiliarDeploymentOverlayBody *body, Obj
         if (body->owner_sprite->frameTable != familiar_save_frames) {
             return;
         }
-        if (body->overlay_variant == 0) {
+        if (body->overlay_variant == DEPLOY_OVERLAY_SHRINK_ON_SAVE) {
             scale_or_ticks = 8;
             body->ticks_left = scale_or_ticks; body->mode++;
             return;

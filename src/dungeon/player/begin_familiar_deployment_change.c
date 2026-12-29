@@ -30,7 +30,7 @@ void begin_familiar_deployment_change(ActorRecord *actor, ObjectPosition *unused
         sprite,
         direction_table[VIEW_DIRECTION(actor->creature.facing)],
         0,
-        1);
+        PLAYER_SPRITE_SLOT);
 
     actor->creature.target_tile_x = saved_x;
     actor->creature.target_tile_y = target_y;

@@ -57,7 +57,7 @@ void card_boot_update_copy_destination_selection(CardSlotMenuState *menu)
         if (selection_delta != 0) {
             SD_Call(AUDIO_CURSOR_MOVE);
             menu->selected_slot =
-                advance_index_with_single_wrap(menu->selected_slot, selection_delta, 5);
+                advance_index_with_single_wrap(menu->selected_slot, selection_delta, CARD_SLOT_COUNT);
             card_boot_refresh_copy_slot_markers(menu);
         }
     }

@@ -5,7 +5,7 @@
 #include "engine/util.h"
 
 
-/* Mark the node for removal when the watched value is zero. */
+/* When the watched value is zero, flag the node for removal and set the global removal request. */
 void flag_removal_when_value_zero(void *body, NodeRemovalCounter *counter) {
     u16 *flags = &NODE_HEADER(body)->flags;
 

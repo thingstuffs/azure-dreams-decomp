@@ -21,12 +21,12 @@ void service_audio_timer_callback(void)
     enable_audio_timer_updates();
 }
 
-/* Store the first word of the global state. */
+/* Set the audio timer service state. Values 1 through 3 select timer 2. */
 void set_audio_timer_state(int value) {
     audio_timer_service_state[0] = value;
 }
 
-/* Invoke sound_run_guarded_sequence_update when the global value is nonzero. */
+/* Run the guarded sequence update when audio timer updates are enabled. */
 void run_enabled_sound_sequence_update(void)
 {
     if (audio_timer_update_enabled.value) {

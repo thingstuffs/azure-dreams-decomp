@@ -43,9 +43,9 @@ void update_unicorn_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             return;
         }
         if (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
-            timer = 8;
+            timer = ACTOR_RECOIL_FALLBACK_TICKS;
         } else {
-            timer = -1;
+            timer = RECOIL_WAIT_FOR_ANIMATION;
         }
         body->action_timer = timer;
         motion->velocity_x.v -= motion->velocity_x.v / 4;
@@ -57,12 +57,12 @@ void update_unicorn_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             dir_step_x[direction] << 14;
         motion->velocity_y.v -=
             dir_step_y[direction] << 14;
-        if (body->action_timer > 0) {
+        if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
-            body->action_timer = 0;
+            body->action_timer = RECOIL_WAIT_DONE;
         }
-        if (body->action_timer != 0) {
+        if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
         if (actor->creature.hp == 0) {
@@ -137,7 +137,7 @@ void update_unicorn_defeat(ActorRecord *body, ObjectPosition *position, SpriteFr
         play_sound_if_enabled(AUDIO_DEFEAT);
         body->action_timer = 4;
         body->action_phase++;
-        sprite->clut -= CLUT_ROWS(2);
+        sprite->clut -= CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
                         /* fallthrough */
     case ACTOR_FADE_DEFEAT_FADE_OUT:
         break;

@@ -30,7 +30,7 @@ void begin_killer_attack_action(ActorRecord *body, ObjectPosition *position, Spr
                 body->action_state_flags &= ~KILLER_WAS_ANGRY;
             }
             body->tail.scratch.killer.saved_luck = actor->creature.luck;
-            actor->creature.luck = 0xFF;
+            actor->creature.luck = ACTOR_STAT_MAX;
             actor->creature.accuracy = 0x7E;
             actor->creature.attack_bonus = 8;
         } else {
@@ -40,7 +40,7 @@ void begin_killer_attack_action(ActorRecord *body, ObjectPosition *position, Spr
         }
         SELECT_VIEW_FRAMES(sprite, killer_direction_frames, actor->creature.facing);
         actor->creature.pending_turn_updates--;
-        prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
+        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
         if (!(body->action_state_flags & KILLER_GET_SERIOUS_CHOSEN)) {
             actor->creature.state_flags &= ~ACTOR_CRITICAL_HIT;
         }

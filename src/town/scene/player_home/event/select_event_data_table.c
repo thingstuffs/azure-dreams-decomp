@@ -10,16 +10,16 @@ TownEventArgumentPair16 *select_event_data_table(s32 unused, s32 selector)
 {
     TownEventArgumentPair16 *argument_pair;
 
-    if (selector == 9) {
+    if (selector == HOME_EVENT_NIKO_MORNING) {
         return home_event_dispatch_argument_pairs + 1;
     }
-    if (selector == 10) {
+    if (selector == HOME_EVENT_NIKO_STEP) {
         return home_event_dispatch_argument_pairs + 1;
     }
-    if (selector >= 3 && selector <= 8) {
+    if (selector >= HOME_EVENT_VELDIL_FIRST && selector <= HOME_EVENT_RETURN_FAILED_EMPTY) {
         return home_dispatch_selector_three_to_eight_data;
     }
-    if (selector != 2) {
+    if (selector != HOME_EVENT_SELECTED) {
         argument_pair = home_event_dispatch_argument_pairs;
     } else {
         argument_pair = home_event_dispatch_argument_pairs + town_event_state->selected_entry;

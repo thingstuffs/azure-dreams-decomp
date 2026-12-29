@@ -5,15 +5,6 @@
 #include "shared/gpu_packets.h"
 #include "dungeon/effect/spell_effect.h"
 /* Partial trail-effect and GPU views; offsets and access widths bind to retail. */
-/* Spell trail controller at node +0x20, seeded by create_actor_spell_effect.
- * This overlay advances it through launch, travel/emission, hit and cleanup phases. */
-typedef struct GroundTrailSpell {
-    /* PAD: Bytes 0x0C-0x4F keep the body layout. Nothing uses them after the node is cleared. */
-    SpellEffectHeader spell;
-    u8 pad_0C[0x44];
-    s16 phase_ticks; /* phase/travel countdown in update ticks; travel lasts 12 ticks per tile */
-    s16 child_flags; /* child-activity flags; bit 0x8000 postpones controller cleanup for this update */
-} GroundTrailSpell;
 
 
 /* A point of integer coordinates, used for points of effects, trail histories and the corners of town map tiles. */
@@ -28,7 +19,7 @@ typedef struct GroundTrailParticle GroundTrailParticle;
 
 /* Trail particle initialized by the controller and used by both its updater and draw callback. */
 struct GroundTrailParticle {
-    GroundTrailSpell *parent; /* parent trail-controller work; each child update sets its +0x52 activity bit */
+    TimedSpellBody *parent; /* parent trail-controller work; each child update sets its +0x52 activity bit */
     Fixed1616 x; /* child X in 16.16 world units */
     Fixed1616 y; /* child Y in 16.16 world units */
     Fixed1616 z; /* vertical motion offset in 16.16 units; transform height uses twice its integer half */

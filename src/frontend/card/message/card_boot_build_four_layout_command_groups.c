@@ -45,7 +45,7 @@ CommandSlot *card_boot_build_four_layout_command_groups(CommandSlot *buffer, Car
         slot->color.width = (u16)(width + 8) / 2;
         slot->color.height = (height + 8) / 2;
         slot->color.flags = corner_flags[i];
-        slot += 2;
+        slot += DISPLAY_SHADED_SLOTS;
     }
     slot[-2].color.flags |= DISPLAY_LAST;
     return slot;

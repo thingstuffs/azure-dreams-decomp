@@ -13,7 +13,8 @@
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-/* Clears a slot and updates its associated entry or dungeon state. */
+/* Clear the item and compact the inventory list, end carrying or clear the floor selection and update its tile, as
+ * appropriate. */
 void clear_item_slot(DungeonItemEntry *item) {
     s16 entry_index;
     if (item != 0) {
@@ -24,21 +25,21 @@ void clear_item_slot(DungeonItemEntry *item) {
             return;
         }
         if (item == &held_item_record) {
-            ActorRecord *player_actor = dungeon_player_actor;
-            ((PlayerRecord *)player_actor)->carried_or_pushed_object = 0;
-            player_actor->creature.state_flags &= ~ACTOR_CARRYING;
+            PlayerRecord *player = dungeon_player_actor;
+            player->carried_or_pushed_object = 0;
+            player->actor.creature.state_flags &= ~ACTOR_CARRYING;
             return;
         }
-        if (item == &temporary_item_record || item == ((PlayerRecord *)dungeon_player_actor)->selected_floor_entry) {
+        if (item == &temporary_item_record || item == dungeon_player_actor->selected_floor_entry) {
             s16 record_index;
             CLEAR_ITEM_ENTRY(&temporary_item_record);
             record_index = get_bounded_stride_index(
-                (unsigned long)((PlayerRecord *)dungeon_player_actor)->selected_floor_entry,
-                (unsigned long)dungeon_ground_items, 4, 0x40);
+                (unsigned long)dungeon_player_actor->selected_floor_entry,
+                (unsigned long)dungeon_ground_items, DUNGEON_ITEM_BYTES, 0x40);
             if (record_index >= 0) {
                 update_map_cell_flags_with_item_limit(dungeon_ground_item_positions[record_index].x, dungeon_ground_item_positions[record_index].y, TILE_HAS_ITEM);
             }
-            CLEAR_ITEM_ENTRY(((PlayerRecord *)dungeon_player_actor)->selected_floor_entry);
+            CLEAR_ITEM_ENTRY(dungeon_player_actor->selected_floor_entry);
         }
     }
 }

@@ -7,6 +7,7 @@
 #include "sdk/libgpu.h"
 #include "slus.h"
 #include "engine/graphics/image_scratch.h"
+#include "engine/texture/sprite_part_list.h"
 
 /* With execute 0, queues the CD read of an image command stream and clears *load_done until it is in; else runs the
  * loaded commands. */
@@ -18,10 +19,10 @@ void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute)
     CdImageRelocation *reloc;
     u16 *color;
     CdImageStreamCommand *command;
-    s32 index_or_flags;
+    s32 index_flags_or_relocations;
     s32 color_idx;
 
-    s32 count_or_flags;
+    s32 flags_or_color_count;
     u8 *src_addr;
     s32 clut_id;
     s32 palette_count;
@@ -29,7 +30,7 @@ void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute)
     void *palettes;
     u32 offset_or_base;
 
-    if (execute == 0) {
+    if (execute == IMAGE_QUEUE_READ) {
         Control_CD(CdlReadN, read, 0);
         *load_done = 0;
         Control_CD(CD_QUEUE_CALLBACK, set_byte_one, load_done);
@@ -37,9 +38,9 @@ void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute)
     }
 
     base = (u8 *)(read->sectors_and_destination & CD_READ_ADDRESS_MASK);
-    cmd = (CdImageStreamCommand *)((u32)base | 0x80000000);
+    cmd = (CdImageStreamCommand *)((u32)base | PSX_KSEG0_BASE);
     base = (u8 *)cmd;
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
     buffer_base = gpu_scratch_buffer_base;
     gpu_scratch_write_pointer = buffer_base;
     buffer = buffer_base;
@@ -53,24 +54,24 @@ void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute)
         case IMAGE_PACKED:
             decompress_lz(base + command->header.source, buffer);
             LoadImage(&cmd->args.area, buffer);
-            DrawSync(0);
+            DrawSync(GPU_SYNC_WAIT);
             break;
 
         case IMAGE_PICTURE:
             LoadImage(&cmd->args.area, (u32 *)(base + command->header.source));
-            DrawSync(0);
+            DrawSync(GPU_SYNC_WAIT);
             break;
 
         case IMAGE_PALETTES:
             upload_vram_row_and_cache(base + command->header.source, cmd->args.upload.clut_id, cmd->args.upload.palette_count, (s16)cmd->args.upload.flags);
-            DrawSync(0);
+            DrawSync(GPU_SYNC_WAIT);
             break;
 
         case IMAGE_PALETTES_NOT_KEPT:
-            count_or_flags = cmd->args.upload.flags;
+            flags_or_color_count = cmd->args.upload.flags;
             clut_id = cmd->args.upload.clut_id;
             palette_count = cmd->args.upload.palette_count;
-            count_or_flags |= PALETTES_NOT_KEPT;
+            flags_or_color_count |= PALETTES_NOT_KEPT;
             offset_or_base = command->header.source;
             src_addr = base + offset_or_base;
             goto convert_flags;
@@ -78,36 +79,36 @@ void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute)
         case IMAGE_PALETTES_BLEND_ALL:
             palettes = base + command->header.source;
             src_addr = palettes;
-            count_or_flags = cmd->args.upload.palette_count << 4;
+            flags_or_color_count = cmd->args.upload.palette_count << PALETTE_BLOCK_SHIFT;
             color = palettes;
             color++;
-            for (index_or_flags = 1; index_or_flags < count_or_flags; index_or_flags++) {
-                *color++ |= 0x8000;
+            for (index_flags_or_relocations = 1; index_flags_or_relocations < flags_or_color_count; index_flags_or_relocations++) {
+                *color++ |= PALETTE_STP_BIT;
             }
             goto masked_tile;
 
         case IMAGE_PALETTES_BLEND:
             palettes = base + command->header.source;
             src_addr = palettes;
-            count_or_flags = cmd->args.upload.palette_count;
+            flags_or_color_count = cmd->args.upload.palette_count;
             color = palettes;
-            for (index_or_flags = 0; index_or_flags < count_or_flags; index_or_flags++) {
+            for (index_flags_or_relocations = 0; index_flags_or_relocations < flags_or_color_count; index_flags_or_relocations++) {
                 color++;
-                for (color_idx = 1; color_idx < 16; color_idx++, color++) {
-                    *color |= 0x8000;
+                for (color_idx = 1; color_idx < PALETTE_COLORS; color_idx++, color++) {
+                    *color |= PALETTE_STP_BIT;
                 }
             }
 
     masked_tile:
-            count_or_flags = cmd->args.upload.flags;
+            flags_or_color_count = cmd->args.upload.flags;
             clut_id = cmd->args.upload.clut_id;
             palette_count = cmd->args.upload.palette_count;
-            count_or_flags |= PALETTES_NOT_KEPT;
+            flags_or_color_count |= PALETTES_NOT_KEPT;
     convert_flags:
-            index_or_flags = count_or_flags << 16;
+            index_flags_or_relocations = flags_or_color_count << 16;
 
-            upload_vram_row_and_cache(src_addr, clut_id, palette_count, index_or_flags >> 16);
-            DrawSync(0);
+            upload_vram_row_and_cache(src_addr, clut_id, palette_count, index_flags_or_relocations >> 16);
+            DrawSync(GPU_SYNC_WAIT);
             break;
 
         case IMAGE_UNPACK:
@@ -120,18 +121,18 @@ void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute)
             break;
 
         case IMAGE_RELOCATE:
-            index_or_flags = cmd->args.upload.clut_id;
+            index_flags_or_relocations = cmd->args.upload.clut_id;
             reloc = (CdImageRelocation *)(base + command->header.source);
-            if (index_or_flags > 0) {
-                offset_or_base = (u32)base | 0x80000000;
+            if (index_flags_or_relocations > 0) {
+                offset_or_base = (u32)base | PSX_KSEG0_BASE;
                 do {
                     reloc->data.offset += offset_or_base;
-                    index_or_flags--;
+                    index_flags_or_relocations--;
                     reloc++;
-                } while (index_or_flags > 0);
+                } while (index_flags_or_relocations > 0);
             }
         }
-        if (cmd->header.next == 0) {
+        if (cmd->header.next == IMAGE_COMMAND_END) {
             return;
         }
         cmd = (CdImageStreamCommand *)((u8 *)cmd + cmd->header.next);

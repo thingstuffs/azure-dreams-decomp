@@ -1,4 +1,3 @@
-/* Shop object value format and its file-private helper. */
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
 #include "town/shop/item.h"
@@ -43,7 +42,7 @@ static CommandSlot *format_item_value_and_flag_marker(SpritePartTexture *output,
         format_int_space_padded(item->amount, 2, &text[0xB]);
         convert_string_digits_to_small_glyphs(&text[0xB]);
     }
-    return build_positioned_text_glyphs(output, text, 0);
+    return build_positioned_text_glyphs(output, text, GLYPH_BASE_STYLE);
 }
 
 /* Allocates an item text object and marks it for removal if value formatting fails. */

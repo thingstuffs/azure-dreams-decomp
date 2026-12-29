@@ -4,7 +4,7 @@
 #include "shared/sprite_source.h"
 #include "sdk/libgpu_types.h"
 
-/* Functions and data declared for other files. */
+/* Sprite blinking and shared resources for effects and speech bubbles. */
 struct TownObjectRecord;
 void unregister_sprite_when_timer_expires(struct TownObjectRecord *object);
 

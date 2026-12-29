@@ -19,7 +19,8 @@ void create_cursor_object(ObjectNodeHeader *task_buffer, WindowModel *model, Win
     SpriteFrameState *render_data;
     ObjectNodeHeader *task;
 
-    task = initialize_runtime_node_storage(0x11, task_buffer, 0x49, &window_node_list_storage.task.header.next);
+    task = initialize_runtime_node_storage(0x11, task_buffer, SCENE_NODE_WORDS,
+                                           &window_node_list_storage.task.header.next);
     task->update_callback = update_cursor_callback;
     register_node(task, &draw_linked_sprite_nodes);
     cursor = NODE_BODY(task);

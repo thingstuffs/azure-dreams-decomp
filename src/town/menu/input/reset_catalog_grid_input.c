@@ -2,7 +2,7 @@
 #include "town/menu/catalog.h"
 
 
-/* Initialize state with its byte field set to one and both 16-bit fields cleared. */
+/* Resume grid input and clear the transition frame and duration. */
 void reset_catalog_grid_input(CatalogDisplay *display) {
     display->phase = CATALOG_GRID;
     display->transition_frame = 0;

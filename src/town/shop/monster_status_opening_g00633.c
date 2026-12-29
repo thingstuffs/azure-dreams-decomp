@@ -15,9 +15,9 @@ void layout_monster_status_entries(ItemMenuPart **parts, s32 display_mode) {
     ItemMenuPart *entry;
 
     for (index = 0; index < 2; index++) {
-        entry = parts[index + 20];
+        entry = parts[index + TOWN_STATUS_OPENING_BASE];
         entry_id = select_opening_icon_frame(display_mode, monster_status_spacing_counts[index]);
-        if (index == 0 && display_mode == 4) {
+        if (index == 0 && display_mode == STATUS_LAST_SPACING_STEP) {
             entry_id--;
         }
         entry->handler = get_opening_icon_handler(entry_id);
@@ -33,7 +33,7 @@ void layout_monster_status_entries(ItemMenuPart **parts, s32 display_mode) {
     if (total_height != 0) {
         spacing = total_height - 0x14;
     }
-    set_monster_status_panel_height(parts[23]->handler, spacing);
+    set_monster_status_panel_height(parts[TOWN_STATUS_PANEL]->handler, spacing);
 }
 
 /* Lays out the status entries over five calls; on the next it builds the status display and switches to the idle
@@ -42,7 +42,7 @@ void advance_monster_status_opening(ShopFirstCallbackObject *status) {
     s16 step;
 
     step = status->opening_step;
-    if (step < 5) {
+    if (step < STATUS_SPACING_STEP_COUNT) {
         layout_monster_status_entries(status->parts, step);
         status->opening_step++;
         return;

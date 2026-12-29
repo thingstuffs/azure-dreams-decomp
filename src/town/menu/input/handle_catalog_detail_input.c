@@ -11,27 +11,27 @@
 static __inline__ void set_catalog_grid_position(CatalogDisplay *display)
 {
     /* The last page has one entry in each column. */
-    if (display->selected_entry == 0x31) {
+    if (display->selected_entry == CATALOG_LAST_PAGE_RIGHT) {
         display->column_index = 1;
         display->row_index = 0;
-        display->page_index = display->selected_entry >> 4;
+        display->page_index = display->selected_entry >> CATALOG_PAGE_SHIFT;
     } else {
         u32 packed_index;
         u32 index_bits;
 
         packed_index = display->selected_entry;
         index_bits = packed_index;
-        packed_index >>= 4;
-        index_bits >>= 3;
+        packed_index >>= CATALOG_PAGE_SHIFT;
+        index_bits >>= CATALOG_COLUMN_SHIFT;
         display->page_index = packed_index;
         display->column_index = index_bits & 1;
-        display->row_index = display->selected_entry & 7;
+        display->row_index = display->selected_entry & CATALOG_ROW_MASK;
     }
 }
 
 static __inline__ void switch_catalog_detail_slot(CatalogDisplay *display)
 {
-    SD_Call(0x702);
+    SD_Call(AUDIO_CATALOG_PAGE_TURN);
     reset_catalog_scroll_indicators(display);
     display->active_detail_slot ^= 1;
     select_active_and_alternate_catalog_values(display);
@@ -78,7 +78,7 @@ void handle_catalog_detail_input(CatalogDisplay *display)
     s32 max_scroll;
 
     if (g_game_work.controller.pressed & PAD_CIRCLE) {
-        SD_Call(0x702);
+        SD_Call(AUDIO_CATALOG_PAGE_TURN);
         reset_catalog_scroll_indicators(display);
         start_catalog_slide(display, CATALOG_BACK_TO_GRID);
         return;
@@ -86,13 +86,13 @@ void handle_catalog_detail_input(CatalogDisplay *display)
 
     buttons = g_game_work.controller.held;
     if (buttons & PAD_UP) {
-        u8 *selection = catalog_detail_scroll_state;
+        u8 *scroll_state = catalog_detail_scroll_state;
 
-        if (selection[9] >= 4) {
+        if (scroll_state[9] >= 4) {
             display->phase = CATALOG_SCROLL_UP;
-            selection[9] -= 4;
+            scroll_state[9] -= 4;
         } else {
-            selection[9] = 0;
+            scroll_state[9] = 0;
         }
         reset_catalog_scroll_indicators(display);
         update_catalog_scroll_availability(display);
@@ -100,15 +100,15 @@ void handle_catalog_detail_input(CatalogDisplay *display)
     }
 
     if (buttons & PAD_DOWN) {
-        u8 *selection;
+        u8 *scroll_state;
 
-        max_scroll = (catalog_detail_texts[display->selected_entry].count - 3) << 4;
-        selection = catalog_detail_scroll_state;
-        if (((max_scroll & 0xF0) - 4) >= selection[9]) {
+        max_scroll = (catalog_detail_texts[display->selected_entry].count - CATALOG_VISIBLE_LINES) << 4;
+        scroll_state = catalog_detail_scroll_state;
+        if (((max_scroll & 0xF0) - 4) >= scroll_state[9]) {
             display->phase = CATALOG_SCROLL_DOWN;
-            selection[9] += 4;
+            scroll_state[9] += 4;
         } else {
-            selection[9] = max_scroll;
+            scroll_state[9] = max_scroll;
         }
         reset_catalog_scroll_indicators(display);
         update_catalog_scroll_availability(display);
@@ -116,7 +116,7 @@ void handle_catalog_detail_input(CatalogDisplay *display)
     }
 
     if (buttons & PAD_LEFT) {
-        u8 index_count = 0x32;
+        u8 index_count = CATALOG_ENTRY_COUNT;
         display->previous_entry = display->selected_entry;
         do {
             if (display->selected_entry == 0) {
@@ -132,7 +132,7 @@ void handle_catalog_detail_input(CatalogDisplay *display)
     }
 
     if (buttons & PAD_RIGHT) {
-        s32 wrap_limit = 0x32;
+        s32 wrap_limit = CATALOG_ENTRY_COUNT;
         display->previous_entry = display->selected_entry;
         do {
             if ((++display->selected_entry & 0xFF) == wrap_limit) {

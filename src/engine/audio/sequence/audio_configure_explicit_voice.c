@@ -12,10 +12,10 @@ s16 audio_configure_explicit_voice(s16 bank_id, s32 voice_id, s16 center_note, u
 {
     SpuVoiceAttr voice_attr;
     s32 key_status;
-    audio_update_guard = 1;
-    if (bank_id != (-1)) {
-        if (voice_id < 0x18) {
-            const u8 full_volume = 0x7F;
+    audio_update_guard = AUDIO_UPDATE_BUSY;
+    if (bank_id != (AUDIO_BANK_NONE)) {
+        if (voice_id < SPU_VOICE_COUNT) {
+            const u8 full_volume = AUDIO_LEVEL_MAX;
 
             sound_reset_indexed_voice_envelope(voice_id);
             do {
@@ -39,11 +39,11 @@ s16 audio_configure_explicit_voice(s16 bank_id, s32 voice_id, s16 center_note, u
             voice_attr.volmode.right = SPU_VOICE_DIRECT;
             voice_attr.voice = audio_voice_masks[voice_id];
             voice_attr.addr = audio_bank_slots[bank_id].transfer.spu_address;
-            audio_voice_records[voice_id].channel = 0x11;
+            audio_voice_records[voice_id].channel = VOICE_EFFECT_CHANNEL;
             audio_voice_records[voice_id].program_volume = full_volume;
-            audio_voice_records[voice_id].program_pan = 0x40;
+            audio_voice_records[voice_id].program_pan = AUDIO_PAN_CENTER;
             audio_voice_records[voice_id].tone_volume = full_volume;
-            audio_voice_records[voice_id].tone_pan = 0x40;
+            audio_voice_records[voice_id].tone_pan = AUDIO_PAN_CENTER;
             audio_voice_records[voice_id].left_volume = left_volume << 7;
             audio_voice_records[voice_id].index = voice_id;
             audio_voice_records[voice_id].active = 1;
@@ -56,7 +56,7 @@ s16 audio_configure_explicit_voice(s16 bank_id, s32 voice_id, s16 center_note, u
             voice_attr.volume.right = audio_voice_records[voice_id].right_volume;
             voice_attr.note = pitch;
             if (center_fine & 0xFFFF) {
-                voice_attr.sample_note = ((center_note - 1) << 8) | (0x7F - center_fine);
+                voice_attr.sample_note = ((center_note - 1) << 8) | (SPU_FINE_NOTE_MAX - center_fine);
             }
             else {
                 voice_attr.sample_note = center_fine | (center_note << 8);
@@ -64,6 +64,6 @@ s16 audio_configure_explicit_voice(s16 bank_id, s32 voice_id, s16 center_note, u
             SpuSetKeyOnWithAttr(&voice_attr);
         }
     }
-    audio_update_guard = 0;
+    audio_update_guard = AUDIO_UPDATE_IDLE;
     return voice_id;
 }

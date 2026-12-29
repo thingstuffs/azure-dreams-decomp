@@ -27,9 +27,9 @@ void fade_sequence_and_wait_until_idle(void)
             }
         }
 
-        service_sound_on_vsync_elapsed_change(2);
+        service_sound_on_vsync_elapsed_change(SOUND_VSYNC_WIDE_ID);
 
-        frame_value = (u32)VSync(1) >> 8 & 0x1FF;
+        frame_value = (u32)VSync(VSYNC_QUERY_ELAPSED) >> 8 & 0x1FF;
         if ((u32)frame_value != sound_idle_last_vsync_sample) {
             sound_idle_last_vsync_sample = frame_value;
         }

@@ -37,11 +37,11 @@ s16 begin_front_tile_attack(PlayerRecord *player, ObjectPosition *unused_positio
         actor->creature.target = target;
         if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK) && (target != 0)
             && (target->creature.property_flags & ACTOR_PARTY_MEMBER)
-            && (GAME_STATE->options.toggle_flags & 1) && !(actor->creature.state_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+            && (GAME_STATE->options.toggle_flags & OPTION_PROTECT_PARTY) && !(actor->creature.state_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
             actor->creature.target = NULL;
             return 0;
         }
-        prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
+        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
     } else {
         actor->creature.target = NULL;
     }
@@ -58,6 +58,6 @@ s16 begin_front_tile_attack(PlayerRecord *player, ObjectPosition *unused_positio
         g_dungeon_status.flags |= TURN_FAST;
     }
     player->actor.action_timer = 6;
-    player->special_attack = 0;
+    player->special_attack = PLAYER_ATTACK_NORMAL;
     return 0;
 }

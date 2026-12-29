@@ -3,6 +3,7 @@
 #include "slus/data.h"
 #include "slus/display_commands.h"
 #include "sdk/memory.h"
+#include "sdk/libgpu.h"
 
 /* Builds a tinted rectangle with gradient top and bottom bands (a GradientRectCommands list) and returns
  * its base. The callers supply the destination inside their own records. */
@@ -39,7 +40,7 @@ CommandSlot *build_tinted_gradient_rect(CommandSlot *command, const RECT *rect, 
     command->color.y = rect->y;
     command->color.width = rect->w;
     command->color.height = rect->h / 4;
-    command += 2;
+    command += DISPLAY_SHADED_SLOTS;
     command->color.code = GPU_POLY_F4;
     command->color.color = center.word;
     command->color.x = rect->x;
@@ -58,10 +59,10 @@ CommandSlot *build_tinted_gradient_rect(CommandSlot *command, const RECT *rect, 
     command->color.y = rect->y + rect->h / 4 + rect->h / 2;
     command->color.width = rect->w;
     command->color.height = rect->h - rect->h / 4 - rect->h / 2;
-    command += 2;
+    command += DISPLAY_SHADED_SLOTS;
     command->mode.opcode = DISPLAY_DRAW_MODE;
     command->mode.tpage = 0x10;
-    command->mode.dither = 1;
+    command->mode.dither = GPU_DITHER_ON;
     command->mode.flags |= DISPLAY_LAST;
     return command - 5;
 }

@@ -1,4 +1,3 @@
-/* Indexed entry remove and its file-private helper. */
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
 #include "shared/game_state.h"
@@ -8,7 +7,7 @@
 /* Frees the familiar record that the item refers to by clearing its species. */
 static void clear_item_familiar_species(DungeonItemEntry *item) {
     GameState *game = GAME_STATE;
-    game->item_monsters[item->flags & FAMILIAR_RECORD_MASK].species = 0;
+    game->item_monsters[item->flags & FAMILIAR_RECORD_MASK].species = TOWN_SLOT_EMPTY_SPECIES;
 }
 
 #include "town.h"

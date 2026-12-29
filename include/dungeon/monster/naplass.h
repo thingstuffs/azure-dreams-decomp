@@ -20,6 +20,12 @@ typedef struct NaplassHomingParticleBody {
     s16 phase;
 } NaplassHomingParticleBody;
 
+/* NaplassHomingParticleBody.phase selects the particle update. */
+enum NaplassHomingParticlePhase {
+    NAPLASS_PARTICLE_SHRINK = 0, /* Shrink the homing sprite until its countdown expires */
+    NAPLASS_PARTICLE_REMOVE = 1, /* Mark the spent particle for removal on the next update */
+};
+
 void update_shrinking_homing_effect(NaplassHomingParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 

@@ -147,10 +147,10 @@ static __inline__ void set_actor_turn_scale(s32 speed) {
 }
 
 static __inline__ s32 cap_turn_hp(const ActorRecord *member, s32 hp) {
-    u8 limit = member->creature.max_hp;
+    u8 max_hp = member->creature.max_hp;
 
-    if (limit < hp) {
-        hp = limit;
+    if (max_hp < hp) {
+        hp = max_hp;
     }
     return hp;
 }
@@ -193,7 +193,7 @@ static __inline__ void advance_player_status(PlayerRecord *player, ActorRecord *
 }
 
 static __inline__ void reset_stalled_turn(void) {
-    ActorRecord *reset_actor = dungeon_player_actor;
+    ActorRecord *reset_actor = &dungeon_player_actor->actor;
 
     stalled_activity_ticks = 0;
     do {
@@ -201,7 +201,7 @@ static __inline__ void reset_stalled_turn(void) {
         *(s16 *)&reset_actor->creature.turn_fraction = 0;
         reset_actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
         reset_actor = NODE_BODY(reset_actor->creature.next_actor_header);
-    } while (reset_actor != dungeon_player_actor);
+    } while (reset_actor != &dungeon_player_actor->actor);
 
     g_dungeon_status.activity_counts.parts.pending_movement_count = 0;
     g_dungeon_status.activity_counts.parts.pending_action_count = 0;
@@ -246,27 +246,27 @@ static __inline__ void run_player_action(PlayerRecord *player, ObjectPosition *p
 /* Also finds the room of the player and marks it ROOM_LINKED. */
 static __inline__ void update_player_sprite(PlayerRecord *player,
                                             SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 facing;
+    s32 view_direction;
     s8 room_index;
 
-    facing = VIEW_DIRECTION(actor->creature.facing);
+    view_direction = VIEW_DIRECTION(actor->creature.facing);
 
     /* BUG: Heating an egg clears the mirror bit but caches the direction.
      * Cancel and walk the same way and Koh can walk backwards. Refresh the bit when heating ends too.
      * Documented by the Azure Dreams community (adrando.com/guide/bugs.html). */
-    if (player->actor.sprite_direction != facing) {
+    if (player->actor.sprite_direction != view_direction) {
         if (get_entity_effect_value(&actor->creature, STATUS_FROG) != 0) {
             SpriteSourceEntry **source_frames = sprite->frameTable;
 
-            select_record_entry_and_value(sprite, source_frames[facing], sprite->frame_index);
+            select_record_entry_and_value(sprite, source_frames[view_direction], sprite->frame_index);
         } else {
             u8 *frames = sprite->frameTable;
 
             texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(
-                sprite, frames[facing], sprite->frame_index, /* unused_context */ 1);
+                sprite, frames[view_direction], sprite->frame_index, /* unused_context */ 1);
         }
-        player->actor.sprite_direction = facing;
-        if ((player->actor.action_id != PLAYER_STATE_HATCH_EGG) && (dir_sprite_flag[facing] != 0)) {
+        player->actor.sprite_direction = view_direction;
+        if ((player->actor.action_id != PLAYER_STATE_HATCH_EGG) && (dir_sprite_flag[view_direction] != 0)) {
             sprite->flags |= SPRITE_FLIP_X;
         } else {
             sprite->flags &= ~SPRITE_FLIP_X;
@@ -360,7 +360,7 @@ static __inline__ void refresh_player_map_and_menu_tile(PlayerRecord *player,
                                                         SpriteFrameState *sprite) {
     update_packed_map_levels();
     if (has_pending_actor_or_turn_action(0) == 0) {
-        if (get_floor_marker_kind_at_tile(sprite->tile_x, sprite->tile_y) != 0) {
+        if (get_floor_marker_kind_at_tile(sprite->tile_x, sprite->tile_y) != FLOOR_MARKER_NONE) {
             player->actor.action_work.player.input_flags |= PLAYER_ON_MENU_TILE;
         } else {
             player->actor.action_work.player.input_flags &= ~PLAYER_ON_MENU_TILE;
@@ -425,7 +425,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
     s32 after_movement;
 
     world_state = &g_game_work;
-    /* primary_actor_record and dungeon_player_actor both point to this actor. */
+    /* primary_actor_record points at the first member of dungeon_player_actor. */
     actor = &player->actor;
     view = &world_state->view;
 
@@ -442,7 +442,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
         && (read_sound_mode_blocking_status(SOUND_KIND_SEQUENCE) == SOUND_STATUS_IDLE)) {
         SD_Call(AUDIO_PLAY_SEQUENCE);
         dungeon_music_restart_pending = 0;
-        scene_music_hold = 1;
+        scene_music_hold = SCENE_MUSIC_HOLD;
     }
 
     if (GAME_STATE->log.head.flags & LOG_DEMO_FLOOR) {
@@ -654,13 +654,13 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
     loop_status->flags = next_flags;
 
     for (;;) {
-        s32 pending_count;
+        s32 actors_pending;
         u16 loop_flags;
         u16 final_flags;
 
         /* Stop at the first actor eligible to level up. Clear the request only on wrap. */
         if ((dungeon_floor_flags & FLOOR_LEVEL_UP_PENDING) && (has_pending_actor_or_turn_action(0) == 0)) {
-            actor = dungeon_player_actor;
+            actor = &dungeon_player_actor->actor;
             for (;;) {
                 credit_pending_experience(actor);
                 if (can_entity_gain_level(actor) != 0) {
@@ -668,7 +668,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
                     break;
                 }
                 actor = NODE_BODY(actor->creature.next_actor_header);
-                if (actor == dungeon_player_actor) {
+                if (actor == &dungeon_player_actor->actor) {
                     dungeon_floor_flags &= ~FLOOR_LEVEL_UP_PENDING;
                     break;
                 }
@@ -676,18 +676,18 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
         }
 
         /* After movement, callbacks require updates left unless a trap is pending. */
-        root = dungeon_player_actor;
+        root = &dungeon_player_actor->actor;
         node = root->creature.next_actor_header;
-        pending_count = 0;
+        actors_pending = 0;
         for (actor = NODE_BODY(node); actor != root; actor = NODE_BODY(node)) {
             actor_update_node_cursor = actor->creature.next_actor_header;
             if (((after_movement == 0)
                  || (actor->creature.pending_turn_updates != 0)
                  || (loop_status->trap_counts.pending_trap_count != 0))
                 && ((s32)node->update_callback > 0)) {
-                s32 pending_action = has_pending_actor_or_turn_action(0);
+                s32 was_busy = has_pending_actor_or_turn_action(0);
 
-                if (loop_status->trap_counts.pending_trap_count != 0 && pending_action == 0) {
+                if (loop_status->trap_counts.pending_trap_count != 0 && was_busy == 0) {
                     ActorNode *actor_node = (ActorNode *)node;
 
                     /* With no action pending, only floor traps in the spring phase run. */
@@ -705,9 +705,9 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
                     break;
                 }
                 if (actor->creature.pending_turn_updates != 0) {
-                    pending_count++;
+                    actors_pending++;
                 }
-                if ((pending_action != 0) && (has_pending_actor_or_turn_action(0) == 0)) {
+                if ((was_busy != 0) && (has_pending_actor_or_turn_action(0) == 0)) {
                     break;
                 }
             }
@@ -722,7 +722,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
                     return;
                 }
                 loop_status->flags = (loop_flags & ~(TURN_ACTORS_MOVE | TURN_PLAYER_STEP)) | TURN_ACTORS_DONE;
-                if (pending_count != 0) {
+                if (actors_pending != 0) {
                     after_movement = 1;
                     continue;
                 }
@@ -740,7 +740,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
             }
         }
 
-        if ((actor == dungeon_player_actor) && (pending_count == 0)) {
+        if ((actor == &dungeon_player_actor->actor) && (actors_pending == 0)) {
             loop_status->flags &= ~TURN_PASS_BUSY;
         }
 

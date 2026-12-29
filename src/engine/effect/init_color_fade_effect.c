@@ -23,7 +23,7 @@ void init_color_fade_effect(ObjectNodeHeader *object, struct Controller *owner)
     effect->state = 0;
     effect->timer = 0;
     effect->visual_index = 0;
-    effect->trigger = 0;
+    effect->trigger = CUE_SIGNAL_CLEAR;
 
     settings = object->sprite;
     settings->source = color_fade_visual_data;

@@ -8,9 +8,10 @@
 
 #include "shared/object_node.h"
 #include "town/scene/entry_flag_queries.h"
+#include "town/scene/position_entries.h"
 
-/* Looks up an entry, substituting fixed data for matching IDs 45 through 47. */
-void *select_response_with_three_overrides(SceneObjectSet *set, s32 unused, s32 person_id)
+/* Look up the response and substitute a fixed reply for IDs 45-47 only when their repeat flag is set. */
+u8 *select_response_with_three_overrides(SceneObjectSet *set, s32 unused, s32 person_id)
 {
     void *result;
 

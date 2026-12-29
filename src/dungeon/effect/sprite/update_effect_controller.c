@@ -13,6 +13,7 @@
 
 
 #include "dungeon/effect/sprite/directional_entries.h"
+#include "shared/audio_commands.h"
 
 enum {
     ORBIT_CONTROLLER_BURST = 0x0,
@@ -34,7 +35,7 @@ void update_orbiting_particle_swarm(RotatingEffectBody *controller) {
     case ORBIT_CONTROLLER_BURST:
         controller->ticks = 0x3C;
         controller->phase++;
-        play_sound_if_enabled(0x600);
+        play_sound_if_enabled(AUDIO_RADIAL_SWARM);
         for (spawn_index = 0x96; spawn_index >= 0; spawn_index--) {
             entry = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (entry != NULL) {

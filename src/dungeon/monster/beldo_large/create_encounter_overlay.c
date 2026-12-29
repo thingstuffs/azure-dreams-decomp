@@ -37,16 +37,16 @@ void create_encounter_overlay(s32 variant)
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
 
-        if (variant == 0) {
+        if (variant == BELDO_OVERLAY_PRIMARY) {
 
             copy_src = &encounter_overlay_part_command;
             overlay->command = *copy_src;
-            encounter_object_slots[0] = obj;
+            encounter_object_slots[BELDO_OVERLAY_PRIMARY] = obj;
         } else {
 
             copy_src = &beldo_overlay_texture_command;
             overlay->command = *copy_src;
-            encounter_object_slots[1] = obj;
+            encounter_object_slots[BELDO_OVERLAY_SECONDARY] = obj;
         }
         sprite->source = &overlay->command;
     }

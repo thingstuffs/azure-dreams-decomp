@@ -3,7 +3,7 @@
 
 #include "town/person/entity_display_owner_g00624.h"
 
-/* The renderer sees the links and their following chain as one MenuDisplayNode. */
+/* The renderer uses the links as the parent display node and walks each following part as a separate child node. */
 void initialize_entity_display_parts(ItemMenuDisplayLinks *links, MenuDisplayBlock *part, ItemMenuDisplayPosition *vector) {
     MenuDisplayBlock *display_defaults = &display_block_defaults;
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
@@ -31,5 +31,5 @@ void initialize_entity_display_parts(ItemMenuDisplayLinks *links, MenuDisplayBlo
     links->display->depth = 0x200;
     links->display->scale_y = 0x1000;
     links->position->position.offset_y = 0x30;
-    links->display->order = 4;
+    links->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }

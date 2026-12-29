@@ -12,6 +12,14 @@
 enum { STATUS_PANEL_TEXT_BUFFERS = 4 };
 
 
+/* The pulse of the status panel, from ActorStatusPanel.frame_count. */
+enum StatusPulseMask {
+    /* The low HP or MP warning reverses its brightness change halfway through a 32-frame pulse */
+    STATUS_PULSE_HALF = 0x10,
+    /* Keep the low five frame bits to repeat the low HP and MP warning pulse every 32 frames */
+    STATUS_PULSE_MASK = 0x1F,
+};
+
 /* Updates a familiar's status panel: flashes low HP and MP, keeps it above the familiar and removes it once the
  * familiar is no longer the selected one. */
 void update_familiar_status_panel(ActorStatusPanel *panel, ObjectPosition *position, SpriteFrameState *anim_state) {
@@ -28,13 +36,13 @@ void update_familiar_status_panel(ActorStatusPanel *panel, ObjectPosition *posit
     frame_count = panel->frame_count;
     color = panel->tint_list;
     actor = panel->actor;
-    base_phase = frame_count & 0x1F;
+    base_phase = frame_count & STATUS_PULSE_MASK;
     phase = base_phase;
-    if (frame_count & 0x10) {
-        reflected_phase = -base_phase & 0x1F;
+    if (frame_count & STATUS_PULSE_HALF) {
+        reflected_phase = -base_phase & STATUS_PULSE_MASK;
         phase = reflected_phase;
         if (reflected_phase == 0) {
-            phase = 0x10;
+            phase = STATUS_PULSE_HALF;
         }
     }
 
@@ -61,7 +69,7 @@ void update_familiar_status_panel(ActorStatusPanel *panel, ObjectPosition *posit
         if (anim_offset != 0) {
             anim_state->angle_y = anim_offset + 0x80;
         }
-        if (((PlayerRecord *)dungeon_player_actor)->selected_familiar !=
+        if (dungeon_player_actor->selected_familiar !=
             panel->actor) {
             panel->mode++;
         }

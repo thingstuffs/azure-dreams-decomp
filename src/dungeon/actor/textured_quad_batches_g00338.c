@@ -15,7 +15,7 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
 {
     QuadBatch *batch = initial_batch;
     ObjectPosition *position = initial_position;
-    SpriteFrameState *params = sprite;
+    SpriteFrameState *batch_sprite = sprite;
     GameWork *game_work = &g_game_work;
     QuadBatchScratch *scratch;
     GpuContext *draw_buffer;
@@ -37,7 +37,7 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
     scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
 
     for (;;) {
-        quad_batch_callbacks[batch->projection_mode & 1](position, params, scratch);
+        quad_batch_callbacks[batch->projection_mode & 1](position, batch_sprite, scratch);
 
         primitive_list = batch->commands;
         depth = scratch->order.word;
@@ -49,13 +49,13 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
             scratch->screen_origin.point.y -= 0x78;
             PushMatrix();
 
-            scratch->rotation.vx = params->angle_x;
-            scratch->rotation.vy = params->angle_y;
-            scratch->rotation.vz = params->angle_z;
-            scratch->transform.t[0] = params->offset_x;
-            scratch->transform.t[1] = params->offset_y;
-            scratch->scale.vx = params->scale_x;
-            scratch->scale.vy = params->scale_y;
+            scratch->rotation.vx = batch_sprite->angle_x;
+            scratch->rotation.vy = batch_sprite->angle_y;
+            scratch->rotation.vz = batch_sprite->angle_z;
+            scratch->transform.t[0] = batch_sprite->offset_x;
+            scratch->transform.t[1] = batch_sprite->offset_y;
+            scratch->scale.vx = batch_sprite->scale_x;
+            scratch->scale.vy = batch_sprite->scale_y;
             scratch->scale.vz = ONE;
 
             RotMatrix(&scratch->rotation, &scratch->transform);
@@ -70,25 +70,25 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
 
                 primitive = COMMAND_SLOT_ADDRESS(primitive);
 
-                if ((primitive->common.flags ^ params->flags) & DISPLAY_MIRROR_X) {
-                    vertex_x = -primitive->common.x - params->offset_x;
+                if ((primitive->common.flags ^ batch_sprite->flags) & DISPLAY_MIRROR_X) {
+                    vertex_x = -primitive->common.x - batch_sprite->offset_x;
                     scratch->vertices[0].vx = scratch->vertices[2].vx = vertex_x;
                     vertex_x -= primitive->common.width;
                     scratch->vertices[1].vx = scratch->vertices[3].vx = vertex_x;
                 } else {
-                    vertex_x = primitive->common.x - params->offset_x;
+                    vertex_x = primitive->common.x - batch_sprite->offset_x;
                     scratch->vertices[0].vx = scratch->vertices[2].vx = vertex_x;
                     vertex_x += primitive->common.width;
                     scratch->vertices[1].vx = scratch->vertices[3].vx = vertex_x;
                 }
 
-                if ((primitive->common.flags ^ params->flags) & DISPLAY_MIRROR_Y) {
-                    vertex_y = -primitive->common.y - params->offset_y;
+                if ((primitive->common.flags ^ batch_sprite->flags) & DISPLAY_MIRROR_Y) {
+                    vertex_y = -primitive->common.y - batch_sprite->offset_y;
                     scratch->vertices[0].vy = scratch->vertices[1].vy = vertex_y;
                     vertex_y -= primitive->common.height;
                     scratch->vertices[2].vy = scratch->vertices[3].vy = vertex_y;
                 } else {
-                    vertex_y = primitive->common.y - params->offset_y;
+                    vertex_y = primitive->common.y - batch_sprite->offset_y;
                     scratch->vertices[0].vy = scratch->vertices[1].vy = vertex_y;
                     vertex_y += primitive->common.height;
                     scratch->vertices[2].vy = scratch->vertices[3].vy = vertex_y;
@@ -138,15 +138,15 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
                 packet->x3 = scratch->projected_vertices[3].point.x + scratch->screen_origin.point.x;
                 packet->y3 = scratch->projected_vertices[3].point.y + scratch->screen_origin.point.y;
 
-                if ((primitive->common.code & 0xFC) == GPU_POLY_FT4) {
-                    packet = submit_textured_quad(scratch->order.bucket, params,
+                if ((primitive->common.code & GPU_PRIMITIVE_MASK) == GPU_POLY_FT4) {
+                    packet = submit_textured_quad(scratch->order.bucket, batch_sprite,
                                                   &primitive, packet);
                     multiply_rgb_tint_saturated(&packet[-1].color.c.r, tint);
                     if (primitive == 0) {
                         tint++;
                     }
                 } else {
-                    packet = emit_gpu_packets(scratch->order.bucket, params, &primitive, packet);
+                    packet = emit_gpu_packets(scratch->order.bucket, batch_sprite, &primitive, packet);
                 }
                 if (primitive == 0) {
                     primitive_list++;
@@ -162,7 +162,7 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
         }
         batch = NODE_BODY(next_batch);
         position = next_batch->position;
-        params = next_batch->sprite;
+        batch_sprite = next_batch->sprite;
     }
     draw_buffer = game_work->draw_buffer;
     draw_buffer->packetCursor = packet;

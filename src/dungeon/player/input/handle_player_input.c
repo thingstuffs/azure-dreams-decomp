@@ -39,6 +39,7 @@
 #include "dungeon/player/action_handlers_data.h"
 #include "shared/action_log_codes.h"
 #include "dungeon/player/input_steps.h"
+#include "dungeon/level/floor_flags.h"
 
 enum {
     SCRIPT_POSE_FIRST_FRAME = 2,
@@ -169,13 +170,13 @@ static __inline__ void dispatch_player_command(PlayerRecord *player, ObjectPosit
     }
 
     case LOG_ACTION_FREE_OR_RETURN: {
-        DungeonItemEntry *target =
+        DungeonItemEntry *familiar_item =
             select_item_record_pointer(command->payload & LOG_VALUE_MASK);
 
-        if (target->flags & ITEM_IN_USE) {
-            try_begin_familiar_removal(&player->actor, motion, sprite, target);
+        if (familiar_item->flags & ITEM_IN_USE) {
+            try_begin_familiar_removal(&player->actor, motion, sprite, familiar_item);
         } else {
-            begin_familiar_summoning(player, motion, sprite, target);
+            begin_familiar_summoning(player, motion, sprite, familiar_item);
         }
         return;
     }
@@ -247,7 +248,7 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion,
         return;
     }
     if (actor->creature.state_flags & ACTOR_ASLEEP) {
-        begin_player_sleep_action(&player->actor, motion, sprite, actor);
+        begin_player_sleep_action(player, motion, sprite, actor);
         return;
     }
     if (can_entity_gain_level(actor)
@@ -325,7 +326,7 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion,
                 && has_pending_actor_or_turn_action(actor) == 0
                 && !(g_dungeon_status.flags & TURN_INPUT_HELD)) {
                 player->actor.action_work.player.input_flags &= ~PLAYER_ON_MENU_TILE;
-                if (get_floor_marker_kind_at_tile(sprite->tile_x, sprite->tile_y) != 0) {
+                if (get_floor_marker_kind_at_tile(sprite->tile_x, sprite->tile_y) != FLOOR_MARKER_NONE) {
                     begin_player_menu_action(&player->actor, motion, sprite,
                                              create_cached_elevator_notice);
                     return;
@@ -340,7 +341,8 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion,
             /* Triangle blocks familiar commands. R2 wins over L2 and chooses slot zero. */
             if (!(input->controller.held & PAD_TRIANGLE) && (input->controller.held & (PAD_L2 | PAD_R2))
                 && begin_familiar_command_selection(player, motion, sprite,
-                                                    (input->controller.held & PAD_R2) == 0, 0)) {
+                                                    (input->controller.held & PAD_R2) ==
+                                                        0, FAMILIAR_COMMAND_FROM_PAD)) {
                 return;
             }
 

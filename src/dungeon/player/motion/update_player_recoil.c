@@ -46,7 +46,7 @@ void update_player_recoil(PlayerRecord *player, ObjectPosition *motion, SpriteFr
         player->actor.action_timer--;
         if (player->actor.action_timer > 0) {
             frames = sprite->frameTable;
-            set_sprite_animation_frame(sprite, frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
+            set_sprite_animation_frame(sprite, frames[VIEW_DIRECTION(actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
         }
     }
     frames_left = player->actor.action_timer;
@@ -69,7 +69,7 @@ void update_player_recoil(PlayerRecord *player, ObjectPosition *motion, SpriteFr
     if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
         anim_table = player_wait_frames;
         sprite->frameTable = anim_table;
-        set_sprite_animation_frame(sprite, anim_table[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
+        set_sprite_animation_frame(sprite, anim_table[VIEW_DIRECTION(actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
         }

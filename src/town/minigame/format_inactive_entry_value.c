@@ -21,7 +21,7 @@ void format_race_track_time_text(KeimaExitState *exit_state)
         return;
     }
 
-    if (ticks >= 30000) {
+    if (ticks >= KEIMA_LAP_TIME_CAP) {
         __builtin_memcpy(exit_state->text + 1, race_track_time_overflow_text, sizeof race_track_time_overflow_text);
     } else {
         whole_units = ticks / 30;

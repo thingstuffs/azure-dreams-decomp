@@ -24,5 +24,5 @@ void card_boot_initialize_slot_window_frame(CardChoiceDisplayNode *node, MenuDis
     node->block->fields.x = -0xA0;
     node->block->fields.y = (slot_index * 0x18) - 0x78;
     node->block->fields.depth = 0x200;
-    node->block->fields.order = 4;
+    node->block->fields.order = MENU_DISPLAY_ORDER_DEFAULT;
 }

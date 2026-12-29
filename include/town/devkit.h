@@ -369,5 +369,23 @@ extern s16 devkit_page_target_flags[];
 extern s16 devkit_saved_selection_flag_id;
 extern s32 devkit_saved_selection_index;
 
+/* Flag indices select bits in devkit_scene_overlay_work.flag_words or fixed test results. */
+enum DevkitIndexedFlag {
+    DEVKIT_ALWAYS_CLEAR = 0, /* Report a clear flag unconditionally and ignore requests to set it */
+    DEVKIT_ALWAYS_SET = 1, /* Report a set flag unconditionally and ignore requests to clear it */
+    DEVKIT_GATED_STEP = 0x107, /* Advance a ready row after the group slot arms the gated step */
+    DEVKIT_GRID_STEP = 0x152, /* Advance the row armed by a grid cell once its guard clears */
+    DEVKIT_SHOP_STEP = 0x1F9, /* Allow the selected shop row to advance when its list is complete */
+    /* Record the special value or offset request and prevent the combined flag from being set */
+    DEVKIT_SPECIAL_VALUE_READ = 0x20C,
+    DEVKIT_COMBINED_READY = 0x24C, /* Set the combined flag only when both blocking flags are clear */
+    /* Prevent the combined flag from being set even when the special value flag is clear */
+    DEVKIT_COMBINED_BLOCKER = 0x268,
+    DEVKIT_STEP_ARMED = 0x278, /* An entry with its low bit set arms the next step until a row advances or restarts */
+    DEVKIT_RESTART_COMPANION = 0x280, /* Clear this flag along with the restart request when resetting rows */
+    /* Clear the completion flags for rows two through four and resume at the first clear row */
+    DEVKIT_RESTART_ROWS = 0x281,
+    DEVKIT_COMPLETE_ROW = 0x288, /* Allow the ready row to be marked complete before dispatch continues */
+};
 
 #endif

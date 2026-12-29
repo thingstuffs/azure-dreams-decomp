@@ -47,9 +47,9 @@ void update_battnel_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             return;
         }
 
-        timer = -1;
+        timer = RECOIL_WAIT_FOR_ANIMATION;
         if (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
-            timer = 8;
+            timer = ACTOR_RECOIL_FALLBACK_TICKS;
         }
         body->action_timer = timer;
 
@@ -64,12 +64,12 @@ void update_battnel_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             x_steps[direction] << 0xF;
         motion->velocity_y.v -= *y_step << 0xF;
 
-        if (body->action_timer > 0) {
+        if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
-            body->action_timer = 0;
+            body->action_timer = RECOIL_WAIT_DONE;
         }
-        if (body->action_timer != 0) {
+        if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
         if (actor->creature.hp == 0) {

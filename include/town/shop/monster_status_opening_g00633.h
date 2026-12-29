@@ -1,7 +1,7 @@
 #ifndef TOWN_SHOP_MONSTER_STATUS_OPENING_G00633_H
 #define TOWN_SHOP_MONSTER_STATUS_OPENING_G00633_H
 struct ShopFirstCallbackObject;
-/* Advance monster status opening and display spacing: shared declarations. */
+/* Adjust the icons and panel height for five ticks, then build the display and idle. */
 
 #include "town/shop/object.h"
 #include "common.h"

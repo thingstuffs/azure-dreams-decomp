@@ -6,6 +6,7 @@
 
 #include "town/scene/object/unlink_scene_list_node_api.h"
 #include "town/person/object_setup.h"
+#include "town/scene/list_setup.h"
 
 
 /* Clear the motion ID, apply the normal setup, then take the person out of the scene and mark it for removal. */

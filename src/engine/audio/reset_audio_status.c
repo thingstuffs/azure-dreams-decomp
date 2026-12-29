@@ -4,6 +4,8 @@
 #include "engine/audio.h"
 #include "engine/audio/data.h"
 #include "slus.h"
+#include "engine/audio/sequence.h"
+#include "sdk/libcd.h"
 
 /* Set a sound task's ramp level and mode to their defaults, clear its fade mode and set both fade steps to 10. */
 void initialize_audio_ramp_defaults(SoundTask *task) {
@@ -21,7 +23,7 @@ void reset_audio_status(void) {
     sound_playback_state.flags04 = 0;
     sound_playback_state.flags00 = SOUND_STEREO;
     sound_playback_state.unk_1E = 0x5A;
-    sound_playback_state.pending_selection = -1;
+    sound_playback_state.pending_selection = SOUND_SELECTION_NONE;
 
     sound_playback_state.stream_start_sector = 0;
     sound_playback_state.stream_end_sector = 0;
@@ -35,9 +37,9 @@ void reset_audio_status(void) {
     sound_playback_state.sequence_slot = 0;
     sound_playback_state.bank_index = 0;
 
-    g_volume_scale[0] = 0x7FFF;
-    g_volume_scale[1] = 0x7FFF;
-    g_volume_scale[2] = 0x7FFF;
+    g_volume_scale[0] = VOLUME_SCALE_UNITY;
+    g_volume_scale[1] = VOLUME_SCALE_UNITY;
+    g_volume_scale[2] = VOLUME_SCALE_UNITY;
 
     audio_queue_drain_count[0] = 0;
     initialize_audio_ramp_defaults(&sound_sequence_task);
@@ -45,16 +47,16 @@ void reset_audio_status(void) {
     initialize_audio_ramp_defaults(&sound_stream_task);
 
     sound_sequence_task.callback = apply_scaled_sound_slot_volume;
-    sound_sequence_task.fade_level = 0x64;
-    sound_sequence_task.fade_target = 0x64;
+    sound_sequence_task.fade_level = SEQUENCE_DEFAULT_VOLUME;
+    sound_sequence_task.fade_target = SEQUENCE_DEFAULT_VOLUME;
     sound_sequence_task.ramp_target = 0x50;
     sound_sequence_task.ramp_step = 2;
 
     sound_stream_task.callback = apply_scaled_cd_stream_volume;
-    sound_stream_task.fade_level = 0x7F;
-    sound_stream_task.fade_target = 0x7F;
+    sound_stream_task.fade_level = AUDIO_LEVEL_MAX;
+    sound_stream_task.fade_target = AUDIO_LEVEL_MAX;
     sound_stream_task.ramp_step = 0x14;
     sound_stream_task.ramp_target = 0;
 
-    sound_playback_state.cd_mode = 0xC8;
+    sound_playback_state.cd_mode = CD_MODE_XA_FILTERED_DOUBLE;
 }

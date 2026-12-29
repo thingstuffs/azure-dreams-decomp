@@ -15,7 +15,7 @@
 /* Transform sprite parts into textured quads and add them to the ordering table. */
 void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
 {
-    GpuContext **contexts;
+    GpuContext **frame_slot;
     SpriteQuadScratch *scratch;
     SpriteQuadPacket *prim;
     GpuContext *context;
@@ -24,13 +24,13 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
     s16 corner_x;
     s16 corner_y;
     u16 flags;
-    u16 sprite_x;
+    u16 sprite_offset_x;
     s32 origin_x;
 
     context = g_game_work.draw_buffer;
     scratch = SPRITE_SCRATCH;
     depth = ot_depth;
-    contexts = &g_game_work.draw_buffer;
+    frame_slot = &g_game_work.draw_buffer;
     prim = context->packetCursor;
     scratch->ordering_table = &context->orderTag[0];
     scratch->input.vz = ONE;
@@ -48,8 +48,8 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
     scratch->input.vx = sprite->scale_x;
     origin_x = scratch->position.vx;
     scratch->input.vy = sprite->scale_y;
-    sprite_x = sprite->offset_x;
-    scratch->translation.vx = origin_x + sprite_x;
+    sprite_offset_x = sprite->offset_x;
+    scratch->translation.vx = origin_x + sprite_offset_x;
     scratch->translation.vy = scratch->position.vy + sprite->offset_y;
     TransMatrix(&scratch->matrix_50, &scratch->translation);
     RotMatrix((SVECTOR *)&sprite->angle_x, &scratch->matrix_50);
@@ -63,13 +63,13 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
             s16 flipped_offset;
             scratch->uv_u_start = parts->data.texture.u0;
             scratch->uv_u_extent = parts->data.texture.width;
-            if (scratch->uv_u_start + scratch->uv_u_extent >= 0x100) {
+            if (scratch->uv_u_start + scratch->uv_u_extent >= SPRITE_UV_OVERFLOW_BIT) {
                 scratch->uv_u_extent--;
             }
 
             scratch->uv_v_start = parts->data.texture.v0;
             scratch->uv_v_extent = parts->data.texture.height;
-            if (scratch->uv_v_start + scratch->uv_v_extent >= 0x100) {
+            if (scratch->uv_v_start + scratch->uv_v_extent >= SPRITE_UV_OVERFLOW_BIT) {
                 scratch->uv_v_extent--;
             }
 
@@ -121,8 +121,8 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
             sprite->flags &= ~SPRITE_OFFSCREEN;
             scratch->uv_u_extent += scratch->uv_u_start;
             scratch->uv_v_extent += scratch->uv_v_start;
-            scratch->uv_v_extent <<= 8;
-            scratch->uv_v_start <<= 8;
+            scratch->uv_v_extent <<= SPRITE_UV_COMPONENT_BITS;
+            scratch->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
 
             if (scratch->sprite_flags & SPRITE_OWN_CLUT) {
                 prim->tex0.halves.attr = sprite->clut;
@@ -140,12 +140,12 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
             prim->tex2.halves.uv = scratch->uv_v_extent + scratch->uv_u_start;
             prim->tex3.halves.uv = scratch->uv_v_extent + scratch->uv_u_extent;
 
-            if (scratch->matrix_50.m[0][0] >= 0x1800) {
+            if (scratch->matrix_50.m[0][0] >= SPRITE_UV_TRIM_SCALE) {
                 u8 edge_u = prim->tex3.bytes.u;
                 prim->tex3.bytes.u = edge_u + 0xFF;
                 prim->tex1.bytes.u = edge_u;
             }
-            if (scratch->matrix_50.m[1][1] >= 0x1800) {
+            if (scratch->matrix_50.m[1][1] >= SPRITE_UV_TRIM_SCALE) {
                 u8 edge_v = prim->tex3.bytes.v;
                 prim->tex3.bytes.v = edge_v + 0xFF;
                 prim->tex2.bytes.v = edge_v;
@@ -162,15 +162,15 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
             }
 
             prim_code = parts->code;
-            sprite->color.c.code = prim_code;
+            sprite->color.c.cd = prim_code;
             if (scratch->sprite_flags & SPRITE_SET_SEMI_TRANS) {
-                u8 blend_code;
+                u8 adjusted_opcode;
                 if (scratch->sprite_flags & SPRITE_SEMI_TRANS) {
-                    blend_code = prim_code | GPU_CODE_SEMI_TRANS;
+                    adjusted_opcode = prim_code | GPU_CODE_SEMI_TRANS;
                 } else {
-                    blend_code = prim_code & ~GPU_CODE_SEMI_TRANS;
+                    adjusted_opcode = prim_code & ~GPU_CODE_SEMI_TRANS;
                 }
-                sprite->color.c.code = blend_code;
+                sprite->color.c.cd = adjusted_opcode;
             }
 
             prim->color.word = sprite->color.word;
@@ -184,5 +184,5 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
     }
 
     PopMatrix();
-    (*contexts)->packetCursor = prim;
+    (*frame_slot)->packetCursor = prim;
 }

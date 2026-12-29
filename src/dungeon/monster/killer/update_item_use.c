@@ -31,13 +31,14 @@
 #include "shared/gpu_packets.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/spell_ids.h"
 
 /* Starts a targeted spell with two effect rows, keeps its child at the actor's position, and releases it
  * on completion. */
 void update_killer_spell_cast(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data)
 {
-    s16 use_player = 0;
-    SentinelSpriteNode *effect = 0;
+    s16 combined_cast = SPELL_CAST_NORMAL;
+    SentinelSpriteNode *afterimage = 0;
     ActorRecord *target;
     ActorAbility *ability;
     SpriteFrameState *effect_sprite;
@@ -48,19 +49,19 @@ void update_killer_spell_cast(ActorRecord *actor, ObjectPosition *motion, Sprite
         if (actor_data->creature.state_flags & ACTOR_PLAYER_SIDE) {
             switch (actor_data->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
-                use_player = 1;
+                combined_cast = SPELL_CAST_COMBINED;
             /* fallthrough */
             case TURN_ACTION_ABILITY_3:
                 ability = &actor_data->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
-                use_player = 1;
+                combined_cast = SPELL_CAST_COMBINED;
             /* fallthrough */
             case TURN_ACTION_ABILITY_2:
                 ability = &actor_data->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
-                use_player = 1;
+                combined_cast = SPELL_CAST_COMBINED;
             /* fallthrough */
             case TURN_ACTION_ABILITY_1:
                 ability = &actor_data->creature.abilities[0];
@@ -87,14 +88,14 @@ void update_killer_spell_cast(ActorRecord *actor, ObjectPosition *motion, Sprite
             }
         }
 
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             u8 *animations;
             s32 direction;
             SpriteFrameState *target_sprite;
 
             actor->action_state_flags &= ~ACTION_SPELL_RELEASED;
 
-            if (use_player != 0) {
+            if (combined_cast != SPELL_CAST_NORMAL) {
                 target = primary_actor_record;
                 actor_data->creature.target = target;
 
@@ -127,18 +128,18 @@ void update_killer_spell_cast(ActorRecord *actor, ObjectPosition *motion, Sprite
             effect_origin.vz = motion->z.w.i;
 
             if (!(actor->action_state_flags & KILLER_AFTERIMAGE_MADE)) {
-                effect = actor->tail.scratch.killer.effect =
+                afterimage = actor->tail.scratch.killer.effect =
                     (SentinelSpriteNode *)allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-                if (effect != 0) {
+                if (afterimage != 0) {
                     struct SpriteBundle **animation_resource;
 
-                    register_node(&effect->header, project_sprite_chain);
-                    effect->header.update_callback = advance_sprite_removing_on_sentinel;
-                    *effect->header.position = *motion;
-                    effect->body.removal_sentinel = 0;
-                    effect->body.facing = actor_data->creature.facing;
+                    register_node(&afterimage->header, project_sprite_chain);
+                    afterimage->header.update_callback = advance_sprite_removing_on_sentinel;
+                    *afterimage->header.position = *motion;
+                    afterimage->body.removal_sentinel = SENTINEL_SPRITE_ACTIVE;
+                    afterimage->body.facing = actor_data->creature.facing;
                     animation_resource = sprite->animation_resource;
-                    effect_sprite = effect->header.sprite;
+                    effect_sprite = afterimage->header.sprite;
 
                     effect_sprite->scale_x = effect_sprite->scale_y = ONE;
                     effect_sprite->animation_resource = animation_resource;
@@ -157,7 +158,7 @@ void update_killer_spell_cast(ActorRecord *actor, ObjectPosition *motion, Sprite
             animations = effect_sprite->frameTable;
             direction = VIEW_DIRECTION(actor_data->creature.facing);
             select_sprite_entry(effect_sprite, animations[direction], 0);
-            if (create_actor_spell_effect(actor_data, ability, use_player,
+            if (create_actor_spell_effect(actor_data, ability, combined_cast,
                               &actor->action_state_flags) == 0) {
                 return;
             }
@@ -190,8 +191,8 @@ void update_killer_spell_cast(ActorRecord *actor, ObjectPosition *motion, Sprite
     /* fallthrough */
     case ACTOR_SPELL_FINISH:
         if (actor->tail.scratch.killer.effect != 0) {
-            effect = actor->tail.scratch.killer.effect;
-            *effect->header.position = *motion;
+            afterimage = actor->tail.scratch.killer.effect;
+            *afterimage->header.position = *motion;
         }
         if ((sprite->frame_index != 4 ||
              !(sprite->flags & SPRITE_ANIM_STEPPED)) &&
@@ -203,7 +204,7 @@ void update_killer_spell_cast(ActorRecord *actor, ObjectPosition *motion, Sprite
             return;
         }
         if (actor->tail.scratch.killer.effect != 0) {
-            effect->body.removal_sentinel = 0xFF;
+            afterimage->body.removal_sentinel = SENTINEL_SPRITE_REMOVE;
             actor->tail.scratch.killer.effect = 0;
         }
         SELECT_VIEW_FRAMES(sprite, killer_direction_frames, actor_data->creature.facing);

@@ -139,6 +139,7 @@ import placed_copies  # noqa: E402
 import clone_sources  # noqa: E402
 import retail_text_imports  # noqa: E402
 from tools.lint import evidence_values, retail_text  # noqa: E402
+from tools.gate import linklist  # noqa: E402
 from tools.gate.linklist import num  # noqa: E402
 
 FLOORS = 'ledger/prototype_floors.jsonl'
@@ -1394,6 +1395,182 @@ def bank_pointer_table_problems(root, regions=None):
     return len(records), checked, problems
 
 
+# the kind of an object that a module owns, and the kind of the row that stands for it in a placed copy
+PLACED_ROW_KINDS = {'typed_function_pointer': 'entry', 'switch_table': 'jump_table', 'alignment': 'alignment'}
+
+
+def placed_data_row_problems(root):
+    """A data row of a placed copy says what its home row says.
+
+    Its owner is the placed copy of the owner of the home row, its kind is the kind of the object that the module owns
+    there, and it is marked as evidenced.  The home row is of that kind too, or a native_prefix, and evidenced.
+    -> (rows, problems)"""
+    overlays = Path(root) / 'config/overlays'
+    if not (overlays / 'modules.json').is_file() or not (overlays / 'module_placements.json').is_file():
+        return 0, []
+    modules = {module['key']: module for module in json.loads((overlays / 'modules.json').read_text())['modules']}
+    splits, count, problems = {}, 0, []
+
+    def split(container):
+        if container not in splits:
+            path = Path(root) / 'ledger/splits' / (container + '.jsonl')
+            rows = [json.loads(line) for line in path.read_text().splitlines() if line.startswith('{')]
+            splits[container] = {f"{container}/{row['func_vram']}": row for row in rows if not row.get('rerun')}
+        return splits[container]
+
+    for placement in json.loads((overlays / 'module_placements.json').read_text())['placements']:
+        module = modules[placement['module']]
+        copy_of = {member['home']: member['row'] for member in placement['members']}
+        owned = {(data['foff'], data['size']): data['kind'] for data in module.get('owned_data') or []}
+        for data in module.get('data_members') or []:
+            if data['id'] not in copy_of:
+                continue
+            count += 1
+            row_id, rows = copy_of[data['id']], split(module['container'])
+            home, row = rows.get(data['id']), rows.get(row_id)
+            if home is None or row is None:
+                problems.append(f'{row_id}: the row or its home {data["id"]} is missing')
+                continue
+            kind = owned.get((data['foff'], data['size']))
+            if (home.get('data_kind') not in ('native_prefix', PLACED_ROW_KINDS.get(kind))
+                    or home.get('ownership_status') != 'evidenced'):
+                problems.append(f'{data["id"]}: the row of the home is {home.get("data_kind")}, {home.get("ownership_status")}; '
+                                f'the module owns a {kind} there')
+            wanted = dict(owner=copy_of.get(home.get('owner')), data_kind=PLACED_ROW_KINDS.get(kind),
+                          ownership_status='evidenced')
+            problems.extend(f'{row_id}: {field} is {row.get(field)}, its home {data["id"]} ({kind}) gives {value}'
+                            for field, value in wanted.items() if value is None or row.get(field) != value)
+    return count, problems
+
+
+def json_records(path):
+    """The records of a line file; none when it is missing."""
+    return [json.loads(line) for line in path.read_text().splitlines() if line.startswith('{')] if path.is_file() else []
+
+
+def data_owner_problems(root):
+    """The owner of a data row is the same in the row ledger and in <container>.rodata_owners.jsonl.  -> (records, problems)"""
+    rows = {row['id']: row for row in json_records(Path(root) / 'ledger/rows.jsonl')}
+    count, problems = 0, []
+    for path in sorted((Path(root) / 'config/overlays').glob('*.rodata_owners.jsonl')):
+        for record in json_records(path):
+            row = rows.get(record['id'])
+            if row is None:
+                continue
+            count += 1
+            problems.extend(f'{record["id"]}: {field} is {record.get(field)} in {path.name}, {row.get(field)} in the row ledger'
+                            for field in ('owner', 'ownership_status') if record.get(field) != row.get(field))
+    return count, problems
+
+
+def git_text(root, *args):
+    return subprocess.run(['git', *args], cwd=root, check=True, capture_output=True, text=True).stdout
+
+
+# a table whose last entry is a null pointer: the table of dungeon/func_8184B820
+ZERO_LAST_WORD = {('dungeon', 0x186A808)}
+
+
+def lost_record_problems(root, base):
+    """Records of <container>.switch_tables.jsonl of BASE that the tree has not any more, or shorter.
+
+    The reason has to stand in the tree: every byte of the old record is in another record, in a data row or in the constants
+    of a module (still C), or in an ownership line (not C).  Otherwise the image takes the bytes from the disc unnoticed."""
+    root = Path(root)
+    overlays, spans = root / 'config/overlays', collections.defaultdict(list)
+    for row in json_records(root / 'ledger/rows.jsonl'):
+        if row.get('foff') is not None and row['func'].startswith('D_'):
+            spans[row['container']].append((row['foff'], row['foff'] + row['size']))
+    modules = {}
+    for name, key in (('modules', 'modules'), ('module_placements', 'placements')):
+        path = overlays / (name + '.json')
+        for module in json.loads(path.read_text())[key] if path.is_file() else []:
+            container = modules.setdefault(module['key'], module.get('container') or modules.get(module.get('module')))
+            spans[container] += [(num(data['foff']), num(data['foff']) + data['size'])
+                                 for data in (module.get('allocations') or []) + (module.get('owned_data') or [])
+                                 if not (data.get('section') or '').startswith('.text')]
+    problems = []
+    for name in git_text(root, 'ls-tree', '-r', '--name-only', base, 'config/overlays').split():
+        if not name.endswith('.switch_tables.jsonl'):
+            continue
+        container = name.split('/')[-1].split('.')[0]
+        held = spans[container] + [(num(record['foff']), num(record['foff']) + record['size'])
+                                   for record in json_records(root / name)] + ownership_lines(root, container)
+        for line in git_text(root, 'show', f'{base}:{name}').splitlines():
+            record = json.loads(line) if line.startswith('{') else None
+            if record is None:
+                continue
+            at, end = num(record['foff']), num(record['foff']) + record['size']
+            for start, stop in sorted(held):
+                if start <= at < stop:
+                    at = stop
+            if at < end:
+                problems.append(f'{container} 0x{num(record["foff"]):X} of {record["owner"]}: the base has {record["size"]} bytes on record here, and '
+                                f'nothing in the tree holds them from 0x{at:X}')
+    return problems
+
+
+def ownership_lines(root, container):
+    """[(start, end)] of the lines of config/closure that say 'these bytes are not C'."""
+    lines = []
+    for closure in sorted((Path(root) / 'config/closure').glob(container + '*.tsv')):
+        for line in closure.read_text().splitlines():
+            cells = line.split('\t')
+            if line.startswith('0x') and cells[2].startswith('own:'):
+                lines.append((int(cells[0], 16), int(cells[1], 16)))
+    return lines
+
+
+def switch_record_problems(root):
+    """The records of the constants that a routine brings along, <container>.switch_tables.jsonl.
+
+    The digest is the one of the disc's bytes and the last word is not zero (padding is not part of a record), the load
+    address is as far from the file offset as the owner's (its link list entry, else the address in its true name), the
+    data rows named as retired are gone, no two records share a byte, and no ownership line says that the bytes are not C.
+    The build reads neither the digest nor the rows.  -> (records, digests asked, owners in a link list, problems)"""
+    root = Path(root)
+    paths = sorted((root / 'config/overlays').glob('*.switch_tables.jsonl'))
+    if not paths:
+        return 0, 0, 0, []
+    placed = linklist.load(root)[2]
+    rows = {row['id']: row for row in json_records(root / 'ledger/rows.jsonl')}
+    count, digests, linked, problems = 0, 0, 0, []
+    for path in paths:
+        container = path.name.split('.')[0]
+        disc_path = root / placed_copies.CONTAINER_DIR / placed_copies.CONTAINERS[container]
+        disc = disc_path.read_bytes() if disc_path.is_file() else None
+        lines = ownership_lines(root, container)
+        end = 0
+        for record in sorted(json_records(path), key=lambda record: num(record['foff'])):
+            count += 1
+            foff, size, owner = num(record['foff']), record['size'], record['owner']
+            where = f'{container} 0x{foff:X} of {owner}'
+            if foff < end:
+                problems.append(f'{where}: shares bytes with the record before it')
+            end = max(end, foff + size)
+            if disc is not None:
+                digests += 1
+                if hashlib.sha256(disc[foff:foff + size]).hexdigest() != record.get('sha256'):
+                    problems.append(f'{where}: the digest is not the one of the {size} bytes on the disc')
+                if disc[foff + size - 4:foff + size] == bytes(4) and (container, foff) not in ZERO_LAST_WORD:
+                    problems.append(f'{where}: the last word is zero, so the record takes in padding')
+            entry, address = placed.get(owner), re.search(r'_([0-9A-F]{8})$', rows.get(owner, {}).get('true_name') or '')
+            linked += entry is not None
+            if entry is not None:
+                away = entry['vma'] - entry['foff']
+            elif address and rows[owner].get('foff') is not None:
+                away = int(address[1], 16) - rows[owner]['foff']
+            else:
+                problems.append(f'{where}: no row and no link list gives the address of its owner')
+                continue
+            if num(record['vma']) - foff != away:
+                problems.append(f'{where}: loaded at 0x{num(record["vma"]):08X}, its owner gives 0x{away + foff:08X}')
+            problems.extend(f'{where}: the retired row {row} is in the row ledger' for row in record['rows'] if row in rows)
+            problems.extend(f'{where}: the ownership line 0x{start:X}..0x{stop:X} says that its bytes are not C'
+                            for start, stop in lines if start < foff + size and stop > foff)
+    return count, digests, linked, problems
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('base', help='base revision to compare loads and staleness against')
@@ -1544,12 +1721,27 @@ def main(argv=None):
           f'{len(table_problems)} problems')
     for problem in table_problems:
         print('  BANK TABLE ' + problem)
+    placed_rows, placed_problems = placed_data_row_problems(root)
+    print(f'data rows of placed copies: {placed_rows} rows, {len(placed_problems)} problems')
+    for problem in placed_problems:
+        print('  PLACED ROW ' + problem)
+    owners, owner_problems = data_owner_problems(root)
+    print(f'owners of data rows: {owners} records, {len(owner_problems)} problems')
+    for problem in owner_problems:
+        print('  DATA OWNER ' + problem)
+    records, digests, linked, record_problems = switch_record_problems(root)
+    record_problems += lost_record_problems(root, args.base)
+    print(f'constants of routines: {records} records, {digests} digests asked of the disc, {linked} owners in a link list, '
+          f'{len(record_problems)} problems')
+    for problem in record_problems:
+        print('  CONSTANTS ' + problem)
     lane_local = ledger_public.check(root, args.base, public_ref=args.public_ref)
     failed = (bool(loads['problems']) or (args.fail_all and flagged) or (args.fail_new and new_bad)
               or (args.fail_all and floor_bad) or (args.fail_new and floor_new)
               or (args.fail_new and floor_missing_new) or (args.fail_all and floor_missing)
               or ((args.fail_new or args.fail_all) and (lane_local > 0 or bool(developer)))
-              or ((args.fail_new or args.fail_all) and (copy_problems or clone_problems or residue_problems or bank_problems or text_problems or text_lint or table_problems)))
+              or ((args.fail_new or args.fail_all) and (copy_problems or clone_problems or residue_problems or bank_problems or text_problems or text_lint or table_problems
+                  or placed_problems or owner_problems or record_problems)))
     citations_fail = (args.fail_all and flagged) or (args.fail_new and new_bad)
     print('ledger integrity ' + ('FAIL' if failed else 'PASS') + (
         f' ({len(flagged if args.fail_all else new_bad)} union cast citation(s): '

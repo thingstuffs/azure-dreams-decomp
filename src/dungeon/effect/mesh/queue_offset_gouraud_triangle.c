@@ -29,18 +29,18 @@ s32 queue_offset_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vert
 
     setlen(packet, GPU_POLY_GT3_LENGTH);
     packet->code = GPU_POLY_GT3 | GPU_CODE_SEMI_TRANS;
-    packet->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD_QUARTER, 0x300, 0x100);
+    packet->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD_QUARTER, MESH_BAND_PAGE_X, MESH_BAND_PAGE_Y);
     screen_xy1 = &scratch->screen[1].word;
     screen_xy2 = &scratch->screen[2].word;
     depth_cue = &scratch->depth_cue;
     transform_flags = scratch;
-    packet->clut = CLUT_ID(240, 503);
-    packet->u0 = 0xC0;
-    packet->v0 = 0x7F;
-    packet->u1 = 0xFF;
-    packet->v1 = 0x40;
-    packet->u2 = 0xFF;
-    packet->v2 = 0x7F;
+    packet->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
+    packet->u0 = BAND_U_LEFT;
+    packet->v0 = BAND_V_BOTTOM;
+    packet->u1 = BAND_U_RIGHT;
+    packet->v1 = BAND_V_TOP;
+    packet->u2 = BAND_U_RIGHT;
+    packet->v2 = BAND_V_BOTTOM;
     packet->r0 = vertex_color0 >> 16;
     packet->g0 = vertex_color0 >> 8;
     packet->b0 = vertex_color0;

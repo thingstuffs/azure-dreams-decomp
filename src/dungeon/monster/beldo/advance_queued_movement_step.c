@@ -37,7 +37,7 @@ void advance_queued_movement_step(ActorRecord *body, ObjectPosition *unused_posi
 
     if (sprite->tile_x == actor->creature.path_x[actor->creature.action_param] &&
         sprite->tile_y == actor->creature.path_y[actor->creature.action_param]) {
-        u16 ground_height = actor->creature.ground_height;
+        s16 ground_height = actor->creature.ground_height;
         body->height_offset.parts.high += 0x20;
         actor->creature.ground_height = ground_height - 0x20;
         actor->creature.action_param++;

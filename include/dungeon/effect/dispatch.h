@@ -97,6 +97,11 @@ typedef struct CentralChildEffectState {
     s16 slot_index; /* the floor trap slot the item callers got for the central node */
 } CentralChildEffectState;
 
+/* CentralChildEffectState.part.v0 uses the same texture row mask at creation and during scrolling. */
+enum TileChildTextureMask {
+    TILE_CHILD_V_MASK = 0xBF, /* Clear bit six of the texture row when starting and scrolling the child sprite */
+};
+
 ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z, s16 channels, s16 tile_flag_mode);
 
 void advance_effect_motion_and_fade(VerticalParticleBurstBody *effect_data,

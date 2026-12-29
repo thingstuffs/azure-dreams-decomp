@@ -1,6 +1,6 @@
 #ifndef TOWN_PLAYER_DIRECTION_ENTRY_STATUS_G00538_H
 #define TOWN_PLAYER_DIRECTION_ENTRY_STATUS_G00538_H
-/* shared declarations for direction entry status. */
+/* These parallel tables map four camera-relative input directions to collider slots. */
 
 #include "common.h"
 #include "shared/game_work.h"

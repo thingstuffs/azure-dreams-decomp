@@ -8,7 +8,8 @@
 #include "town/scene/hooks.h"
 #include "town/scene.h"
 
-/* Update action flags from the active entry and check whether the action is allowed. */
+/* Save the choice. With no request, set F_sbs07_pad26 and clear F_sbs07_pad29 if the counter is zero. Return 1 if
+ * pad29 is set or Fp_pool_open is clear, otherwise 0. */
 s32 update_scene_action_flags(SceneObjectSet *row, s32 entry_index) {
     set_global_entry_pair(row, entry_index);
     if (get_script_flag_mask(scene_request_flag_id) == 0) {

@@ -1,6 +1,7 @@
 #include "slus/owned_8004713C.h"
 
 #include "engine/graphics.h"
+#include "engine/texture/sprite_part_list.h"
 
 enum { IMAGE_PAGE_X_MASK = 0x3C0 };
 enum { IMAGE_PAGE_Y_MASK = 0x100 };
@@ -26,18 +27,18 @@ void upload_tile_image_blocks(u32 *image, s32 tile_id, s32 num_blocks) {
         tile_y_bits = tile << 4;
 loop_0:
         x = (tile << 6) & IMAGE_PAGE_X_MASK;
-        if ((block_index / 2) != 0) {
-            x += 0x20;
+        if ((block_index / IMAGE_BLOCKS_PER_COLUMN) != 0) {
+            x += IMAGE_BLOCK_WIDTH;
         }
         image_block_upload_x = x;
         y = tile_y_bits & IMAGE_PAGE_Y_MASK;
         if ((block_index & 1) != 0) {
-            y += 0x80;
+            y += IMAGE_BLOCK_HEIGHT;
         }
         image_block_upload_y = y;
         LoadImage(rect, image_data);
         block_index += 1;
-        image_data += 0x800;
+        image_data += IMAGE_BLOCK_WORDS;
         if (block_index < (block_count & 0xFFFF))
             goto loop_0;
     }

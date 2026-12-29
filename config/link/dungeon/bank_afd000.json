@@ -9,6 +9,15 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7F65B800: r101_rc6_func_80ADDF28, r101_rc6_func_80ADF7D8, r101_rc6_func_80ADFA30, r121nd_AFD470, r121nd_AFD5DC, r121nd_AFD820 (+4 more); symbol map: r121 obj_screen bindings of the placements in this image (rule 5)",
   "entries": [
     {
+      "row": "dungeon/D_80ADD084",
+      "tu": "src/dungeon/monster/saber/direction_step_table_slot_g.c",
+      "home": "dungeon/D_80AC5084",
+      "foff": "0xAFD084",
+      "vma": "0x80158884",
+      "size": 32,
+      "evidence": "placement: every monster is one program linked once for each slot; the object here equals the one of the home, or its addresses are moved by the distance of the slots"
+    },
+    {
       "row": "dungeon/func_80ADD000",
       "tu": "src/dungeon/effect/mesh/queue_projected_mesh_points_and_texture_packets.c",
       "home": "dungeon/func_800D1194",

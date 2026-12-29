@@ -19,6 +19,7 @@
 #include "dungeon/effect/shade.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "dungeon/system/random.h"
+#include "dungeon/effect.h"
 
 enum { RADIAL_SPARK_CORNERS = 4 };
 
@@ -60,7 +61,7 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
 
     mode = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = mode + 1;
-    SetDrawMode(mode, 0, 1, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0, 0) & 0xFFFF, 0);
+    SetDrawMode(mode, 0, GPU_DITHER_ON, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0, 0) & 0xFFFF, 0);
     addPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], mode);
 
     render_context = g_game_work.draw_buffer;
@@ -93,12 +94,12 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
             SPRITE_ON_SCREEN(packet->x2, packet->y2) |
             SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
             render_state->flags &= ~SPRITE_OFFSCREEN;
-            prim_code = texture[1];
-            render_state->color.c.code = prim_code;
+            prim_code = texture[SPRITE_PART_CODE_OFFSET];
+            render_state->color.c.cd = prim_code;
             render_flags = scratch->render_flags;
             if (render_flags & SPRITE_SET_SEMI_TRANS) {
-                render_state->color.c.code = (render_flags & SPRITE_SEMI_TRANS) ?
-                    (prim_code | GPU_CODE_SEMI_TRANS) : (prim_code & 0xFD);
+                render_state->color.c.cd = (render_flags & SPRITE_SEMI_TRANS) ?
+                    (prim_code | GPU_CODE_SEMI_TRANS) : (prim_code & GPU_CODE_CLEAR_SEMI_TRANS);
             }
 
             /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
@@ -116,7 +117,7 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
 
             mode = render_state_ptr->draw_buffer->packetCursor;
             render_state_ptr->draw_buffer->packetCursor = mode + 1;
-            SetDrawMode(mode, 0, 1, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
+            SetDrawMode(mode, 0, GPU_DITHER_ON, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
             addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
     }
@@ -143,7 +144,7 @@ void fade_four_colors_to_black(RadialSparkBody *body)
 {
     s16 color_index;
 
-    shaded_effect_update_flag = 1;
+    shaded_effect_update_flag = SHADED_PARTS_UPDATED;
     body->remaining--;
 
     for (color_index = 0; color_index < RADIAL_SPARK_CORNERS; color_index++) {
@@ -159,6 +160,12 @@ void fade_four_colors_to_black(RadialSparkBody *body)
         NODE_MARK_REMOVE(body);
     }
 }
+
+/* The chosen channels of RadialSparkBody.original share one bright intensity. */
+enum RadialSparkTint {
+    /* Brighten each color channel selected by the random bits before fading the spark */
+    RADIAL_SPARK_BRIGHT_LEVEL = 0x90,
+};
 
 /* Creates a short-lived shaded effect with random color channels and endpoints around the source radius. */
 void create_randomized_radial_effect(ResolvedItemProjectile *projectile, ObjectPosition *origin, SpriteFrameState *unused_sprite)
@@ -180,13 +187,13 @@ void create_randomized_radial_effect(ResolvedItemProjectile *projectile, ObjectP
         random_value = rand_below_clamped_limit(8);
         spark->original[2].word = 0x303030;
         if (random_value & 1) {
-            spark->original[2].c.r = 0x90;
+            spark->original[2].c.r = RADIAL_SPARK_BRIGHT_LEVEL;
         }
         if (random_value & 2) {
-            spark->original[2].c.g = 0x90;
+            spark->original[2].c.g = RADIAL_SPARK_BRIGHT_LEVEL;
         }
         if (random_value & 4) {
-            spark->original[2].c.b = 0x90;
+            spark->original[2].c.b = RADIAL_SPARK_BRIGHT_LEVEL;
         }
         spark->original[0].word = 0;
         spark->original[1].word = 0;
@@ -232,7 +239,7 @@ void create_randomized_radial_effect(ResolvedItemProjectile *projectile, ObjectP
 
 /* Rotates, grows, and shrinks a sprite, updates its visibility flag, and removes it when the countdown
    ends. */
-void spin_scale_and_flicker_sprite(PositionedRenderEffectBody *effect, s32 unused_position, SpriteFrameState *sprite) {
+void spin_scale_and_flicker_sprite(PositionedRenderEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s32 ticks_left;
     s16 roll;
     u16 flags;
@@ -240,7 +247,7 @@ void spin_scale_and_flicker_sprite(PositionedRenderEffectBody *effect, s32 unuse
 
     sprite->angle_z += 0x2BC;
     ticks_left = effect->ticks_left;
-    shaded_effect_update_flag = 1;
+    shaded_effect_update_flag = SHADED_PARTS_UPDATED;
 
     if (ticks_left >= 0x29) {
         scale = sprite->scale_y + 0xC8;
@@ -300,13 +307,13 @@ void create_positioned_render_effect(ResolvedItemProjectile *projectile, ObjectP
 
 /* Grows a sprite toward twice normal scale, advances animation every fourth update, and fades it to
    removal. */
-void grow_and_fade_trail_sprite(FadingSpriteEffectBody *effect_body, s32 unused_position, SpriteFrameState *sprite) {
+void grow_and_fade_trail_sprite(FadingSpriteEffectBody *effect_body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u16 ticks_left;
     u16 next_ticks;
     s32 fade_level;
 
     ticks_left = effect_body->ticks_left;
-    shaded_effect_update_flag = 1;
+    shaded_effect_update_flag = SHADED_PARTS_UPDATED;
     if (!(ticks_left & 3)) {
         advance_sprite_animation_and_textures(sprite);
     }
@@ -369,9 +376,9 @@ void create_random_offset_effect(ResolvedItemProjectile *projectile, ObjectPosit
         render_style = effect->sprite;
         render_style->scale_x = render_style->scale_y = ONE * 3 / 4;
         render_style->color.c.r = render_style->color.c.g = render_style->color.c.b = COLOR_NEUTRAL_LEVEL;
-        render_style->clut = CLUT_ID(240, 503);
+        render_style->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         render_style->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(render_style, effect_sprite_sources, 0);
+        select_record_entry_and_value(render_style, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
     }
 }
 
@@ -593,7 +600,7 @@ void update_item_projectile_and_bursts(ResolvedItemProjectile *effect, ObjectPos
                                     SpriteFrameState *sprite)
 {
     /* The spell controller checks this flag while waiting for the last effects. */
-    shaded_effect_update_flag = 1;
+    shaded_effect_update_flag = SHADED_PARTS_UPDATED;
     if (effect->phase >= ITEM_PROJECTILE_BEGIN && effect->phase <= ITEM_PROJECTILE_HIT) {
         cycle_dark_wave_tint(effect, sprite);
     }

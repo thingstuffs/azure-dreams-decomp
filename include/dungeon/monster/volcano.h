@@ -102,7 +102,7 @@ typedef struct E_80171E10_Ent E_80171E10_Ent;
 
 
 
-/* Direction frames of Volcano: set 3 for steps along a path and while it is carried awake, the other while it sleeps
+/* Direction frames of Volcano: the move set for steps along a path and while it is carried awake, the other while it sleeps
  * or waits for MP to return. */
 
 
@@ -168,7 +168,7 @@ extern u8 volcano_action_suffix_text[];
 
 #include "dungeon/item/message/buffer.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-/* One declaration serves the whole bank. */
+/* Both summon outcomes recenter Volcano on its tile. */
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 #include "dungeon/player/object.h"
 
@@ -228,6 +228,19 @@ enum VolcanoSummonPhase {
                               * smoke */
     VOLCANO_SUMMON_FINISH = 2, /* at the end of the frames or off screen, create the monster if there is one; spend 4 MP
                                 * in either case */
+};
+
+/* Return values of try_begin_volcano_rock_creation. */
+enum VolcanoRockResult {
+    VOLCANO_ROCK_DEFERRED = -1, /* Wait for turn processing or the dungeon action slot before trying again */
+    VOLCANO_ROCK_REJECTED = 0, /* Use the failed gesture when placement or the spawn limit blocks the rock */
+    VOLCANO_ROCK_STARTED = 1, /* Start the rock creation gesture on the tile ahead */
+};
+
+/* Values of SpriteFrameState.frame_index (Volcano summon). */
+enum VolcanoSummonFrame {
+    /* Stepping onto frame eight triggers the summon message, sound and gray sprites in both variants */
+    VOLCANO_SUMMON_CALL_FRAME = 8,
 };
 
 #endif

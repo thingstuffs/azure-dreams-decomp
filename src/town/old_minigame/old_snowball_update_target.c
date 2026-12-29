@@ -14,7 +14,7 @@
 
 
 /* A target of the older snowball game: moves, fades and counts down by its state. */
-void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *motion, SpriteFrameState *part) {
+void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *motion, SpriteFrameState *sprite) {
     SnowballLaunchFrames launch;
     SpriteSourceEntry *next_frames;
     u16 sprite_flags;
@@ -25,24 +25,24 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *motion,
     next_frames = 0;
     actor_position = sequence->actor_node->position;
     launch = scene_snowball_target_launch_animations;
-    advance_sprite_animation_and_textures_8003EA54(part);
+    advance_sprite_animation_and_textures_8003EA54(sprite);
     add_motion_deltas_to_position_80245C10(motion);
     switch (obj->mode) {
     case SNOWBALL_TARGET_APPEARS:
-        part->color.word += 0x101010;
-        if ((u8)part->color.word >= 0xA0) {
-            part->color.word = COLOR_NEUTRAL;
-            part->flags = part->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+        sprite->color.word += 0x101010;
+        if ((u8)sprite->color.word >= 0xA0) {
+            sprite->color.word = COLOR_NEUTRAL;
+            sprite->flags = sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             obj->mode++;
         }
         break;
     case SNOWBALL_TARGET_STANDS:
-        if (obj->flags & 1) {
-            next_frames = launch.frames[rand_80071494() % 3];
+        if (obj->flags & SNOWBALL_TARGET_STRUCK) {
+            next_frames = launch.frames[rand_80071494() % SNOWBALL_LAUNCH_CHOICES];
             motion->velocity_x.v = (((rand_80071494() & 0x7F) - 0x40) << 0xF);
             motion->velocity_z.v = -((rand_80071494() & 0xF) + 8) << 16;
             if (motion->velocity_x.v > 0) {
-                part->flags |= SPRITE_FLIP_X;
+                sprite->flags |= SPRITE_FLIP_X;
             }
             motion->velocity_y.v = actor_position->velocity_y.v;
             obj->mode = SNOWBALL_TARGET_HIT;
@@ -66,11 +66,11 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *motion,
             motion->z.v = ground_height;
             motion->velocity_z.v = -motion->velocity_z.v >> 3;
         }
-        if (part->flags & SPRITE_ANIM_DONE) {
+        if (sprite->flags & SPRITE_ANIM_DONE) {
             obj->timer = 0xA;
-            if (part->frame_entry == scene_snowball_target_terminal_hit_frames) {
-                part->color.word = 0xA0A0A0;
-                part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            if (sprite->frame_entry == scene_snowball_target_terminal_hit_frames) {
+                sprite->color.word = SNOWBALL_TARGET_FADE_COLOR;
+                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 obj->mode = SNOWBALL_TARGET_HIT_FADES;
                 break;
             }
@@ -97,36 +97,36 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *motion,
         }
         motion->velocity_x.v -= motion->velocity_x.v >> 3;
         motion->velocity_y.v -= motion->velocity_y.v >> 3;
-        sprite_flags = part->flags;
+        sprite_flags = sprite->flags;
         if (sprite_flags & SPRITE_ANIM_DONE) {
-            part->flags = sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-            part->color.word = 0xA0A0A0;
+            sprite->flags = sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+            sprite->color.word = SNOWBALL_TARGET_FADE_COLOR;
             obj->mode++;
         }
         break;
     }
     case SNOWBALL_TARGET_HIT_FADES:
-        part->color.word -= 0x202020;
+        sprite->color.word -= 0x202020;
         if (motion->z.v > 0) {
             motion->velocity_z.v = 0;
             motion->z.v = 0;
         }
-        if ((u8)part->color.word < 0x20) {
-            part->color.word = 0;
+        if ((u8)sprite->color.word < 0x20) {
+            sprite->color.word = 0;
         }
         if (sequence->state == SNOWBALL_ROLLED || --obj->timer <= 0) {
             obj->mode = SNOWBALL_TARGET_REMOVED;
         }
         break;
     case SNOWBALL_TARGET_LEAVES:
-        part->color.word = 0xA0A0A0;
-        part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        sprite->color.word = SNOWBALL_TARGET_FADE_COLOR;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         obj->mode++;
                         /* fall through */
     case SNOWBALL_TARGET_FADES:
-        part->color.word -= 0x202020;
-        if ((u8)part->color.word < 0x20U) {
-            part->color.word = 0;
+        sprite->color.word -= 0x202020;
+        if ((u8)sprite->color.word < 0x20U) {
+            sprite->color.word = 0;
             obj->mode = SNOWBALL_TARGET_REMOVED;
         }
         break;
@@ -143,7 +143,7 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *motion,
     }
 
     if (next_frames != 0) {
-        select_record_entry_and_value_80034A1C(part, next_frames, 0);
-        part->flags &= ~SPRITE_ANIM_DONE;
+        select_record_entry_and_value_80034A1C(sprite, next_frames, 0);
+        sprite->flags &= ~SPRITE_ANIM_DONE;
     }
 }

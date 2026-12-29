@@ -12,10 +12,10 @@
 #include "dungeon/monster/pulunpa_frame_set_3.h"
 #include "shared/actor_status_flags.h"
 
-/* Moves a lifted Pulunpa with its carrier in its movement frames; when it has been put down on a tile and no floor
- * trap goes off, restores its behavior. */
+/* Follow the carrier. Switch from sleep to movement frames only when awake with MP. After placement, resume the
+ * variant's behaviour unless a trap springs. */
 void update_pulunpa_parent_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    void *frame_table;
+    u8 *frame_table;
 
     if (update_carried_actor(body, position, sprite, actor) != 0) {
         if (check_actor_floor_trap(sprite, actor) > 0) {

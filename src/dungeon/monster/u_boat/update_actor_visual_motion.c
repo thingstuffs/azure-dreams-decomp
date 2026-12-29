@@ -35,8 +35,8 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion, Sprit
     ActorActionHandler callback;
     s16 floor_offset;
     s32 flags;
-    s32 normal_flags;
-    s32 special_flags;
+    s32 onscreen_actor_flags;
+    s32 offscreen_actor_flags;
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         early_callback = body->action_callback.handler;
@@ -107,9 +107,9 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion, Sprit
             creature->state_flags &= ~ACTOR_HOVERING;
         }
 
-        normal_flags = creature->state_flags & ~ACTOR_GROUNDED;
-        creature->state_flags = normal_flags;
-        if (normal_flags & ACTOR_HOVERING) {
+        onscreen_actor_flags = creature->state_flags & ~ACTOR_GROUNDED;
+        creature->state_flags = onscreen_actor_flags;
+        if (onscreen_actor_flags & ACTOR_HOVERING) {
             if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME) &&
                 sprite->frameTable == uboat_direction_frames) {
                 s16 bob_tick = body->action_count++;
@@ -150,9 +150,9 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion, Sprit
             sprite->flags = sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
         }
 
-        special_flags = creature->state_flags & ~ACTOR_GROUNDED;
-        creature->state_flags = special_flags;
-        if (!(special_flags & ACTOR_HOVERING)) {
+        offscreen_actor_flags = creature->state_flags & ~ACTOR_GROUNDED;
+        creature->state_flags = offscreen_actor_flags;
+        if (!(offscreen_actor_flags & ACTOR_HOVERING)) {
             s32 bob_offset = body->action_work.height;
             body->action_count = 0;
             body->action_work.height = 0;
@@ -185,7 +185,7 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion, Sprit
             }
         }
 
-        if (body->tail.scratch.u_boat.submerged != 0) {
+        if (body->tail.scratch.u_boat.submerged != U_BOAT_SURFACED) {
             body->height_offset.parts.high = 0;
         }
     }

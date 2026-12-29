@@ -9,7 +9,8 @@
 
 #include "engine/graphics/arc_motion_sprite_data.h"
 
-/* Initializes the object callbacks, sub-object state, linked record, and fixed vector. */
+/* Start the owner's arc sprite at (448, 192, 128) with unit scale and frame zero. Register it for staged motion and
+ * drawing. */
 void init_arc_motion_sprite(ObjectNodeHeader *object, struct Controller *owner)
 {
     SpriteFrameState *sprite;

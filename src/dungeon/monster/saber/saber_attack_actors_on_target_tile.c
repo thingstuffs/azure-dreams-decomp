@@ -37,7 +37,7 @@ void prepare_attack_on_actors_on_tile(ActorRecord *cursor, s32 tile_x, s32 tile_
             actor->creature.attack_bonus =
                 (actor->creature.current_attack * 3) >> 1;
             prepare_directional_attack(actor, sprite,
-                          actor->creature.facing, 1, 0);
+                          actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
         }
         cursor = NODE_BODY(cursor->creature.next_actor_header);
     }

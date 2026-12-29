@@ -29,13 +29,14 @@
 #include "dungeon/monster/dreamin_frames.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/room_flags.h"
+#include "dungeon/monster/dragon/transition_effect.h"
 
 
 /* Selects Dreamin's movement, attacks, hypnosis (TURN_ACTION_SPECIAL) and spells, and restores its idle frames. */
 void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     DungeonGlobalStatus *dungeon_status;
-    s32 initial_flags;
-    s32 flags;
+    s32 initial_actor_flags;
+    s32 actor_flags;
     s32 room_result;
     s32 facing_angle;
     s32 action_kind;
@@ -43,7 +44,7 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
     DungeonRoom *rooms;
     DungeonRoom *room;
     ActorRecord *player;
-    s16 facing_flags;
+    u16 facing_flags;
 
     dungeon_status = &g_dungeon_status;
     if (dungeon_status->flags & TURN_ACTORS_MOVE) {
@@ -55,11 +56,11 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
     if (actor->creature.mp == 0) {
         begin_actor_out_of_mp(body, position, sprite, actor);
     } else {
-        initial_flags = actor->creature.state_flags;
-        actor->creature.state_flags = initial_flags & ~ACTOR_ASLEEP;
+        initial_actor_flags = actor->creature.state_flags;
+        actor->creature.state_flags = initial_actor_flags & ~ACTOR_ASLEEP;
 
         if ((dungeon_status->flags & TURN_ACTORS_CHOOSE) == 0) {
-            if (initial_flags & ACTOR_PUSH_PENDING) {
+            if (initial_actor_flags & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(body, position, sprite, actor);
                 return;
             }
@@ -131,7 +132,7 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
                     ((actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) == TURN_ACTION_ATTACK)) {
                     body->action_state_flags &= ~DREAMIN_HYPNOSIS_CHOSEN;
                 }
-                if (try_dreamin_attack(body, position, sprite, actor) != 0) {
+                if (try_dreamin_attack(body, position, sprite, actor) != MONSTER_ATTACK_REJECTED) {
                     return;
                 }
                 begin_dreamin_attack(body, position, sprite, actor);
@@ -169,8 +170,8 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
             }
         }
 
-        flags = actor->creature.state_flags;
-        if ((flags & ACTOR_PLAYER_SIDE) == 0) {
+        actor_flags = actor->creature.state_flags;
+        if ((actor_flags & ACTOR_PLAYER_SIDE) == 0) {
             room_index = (s8)room_result;
             if (room_index >= 0) {
                 rooms = dungeon_rooms;
@@ -178,7 +179,7 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
             }
             if (room_index < 0 ||
                 !(room->flags & ROOM_HOLY_BEAM)) {
-                if ((flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED)) == 0) {
+                if ((actor_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED)) == 0) {
                     if (are_tiles_adjacent_no_cross_room_diagonal(
                             sprite->tile_x, sprite->tile_y,
                             reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {

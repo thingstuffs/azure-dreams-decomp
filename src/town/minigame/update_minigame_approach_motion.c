@@ -39,7 +39,7 @@ void animate_wheel_sign(BettingSign *sign, ObjectPosition *motion) {
         return;
     case WHEEL_SIGN_SINE: {
         u16 phase;
-        phase = (sign->phase + 1) & 0x7F;
+        phase = (sign->phase + 1) & WHEEL_SIGN_PHASE_MASK;
         sign->phase = phase;
         motion->z.v = (rsin(phase << 6) << 7) - 0x700000;
         return;

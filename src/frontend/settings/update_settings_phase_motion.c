@@ -19,7 +19,7 @@ void update_title_menu_cursor(TitleMenuSpriteBody *effect, ObjectPosition *motio
 
     owner = effect->owner;
     advance_sprite_animation_and_textures(sprite);
-    if (owner->flags & 1)
+    if (owner->flags & TITLE_REMOVE_CHILDREN)
         effect->state = TITLE_MARK_REMOVED;
 
     step = effect->state;
@@ -30,7 +30,7 @@ void update_title_menu_cursor(TitleMenuSpriteBody *effect, ObjectPosition *motio
     case TITLE_MARK_FLIES_IN:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
-        motion->velocity_x.v += effect->index != 0 ? -0x10000 : 0x10000;
+        motion->velocity_x.v += effect->index != TITLE_CURSOR_RIGHT ? -0x10000 : 0x10000;
         motion->velocity_y.v += WORLD_UNITS(1) / 2;
         if (motion->velocity_x.v != 0)
             return;
@@ -39,14 +39,14 @@ void update_title_menu_cursor(TitleMenuSpriteBody *effect, ObjectPosition *motio
 
     case TITLE_MARK_AT_ENTRY:
         marker_x = 232;
-        if (effect->index != 0)
+        if (effect->index != TITLE_CURSOR_RIGHT)
             marker_x = 88;
         motion->x.w.i = marker_x;
         motion->y.w.i = owner->selected_item * 16 + 168;
         if (owner->state != TITLE_CHOSEN)
             return;
         launch_velocity = -0x20000;
-        if (effect->index != 0)
+        if (effect->index != TITLE_CURSOR_RIGHT)
             launch_velocity = 0x20000;
         motion->velocity_x.v = launch_velocity;
         motion->velocity_y.v = WORLD_UNITS(-4);

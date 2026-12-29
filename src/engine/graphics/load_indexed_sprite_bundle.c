@@ -20,7 +20,7 @@ SpriteBundle **load_indexed_sprite_bundle(s32 resource_id) {
     resource = entry->resource;
     payload = (u8 *)resource + resource->palette_offset;
     upload_vram_row_and_cache(payload, CLUT_ID(0, 488), resource->width_blocks, PALETTES_NOT_KEPT);
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
     set_palette_stp_bits(payload, 1, 1);
     upload_vram_row_and_cache(payload, CLUT_ID(0, 486), resource->width_blocks, PALETTES_NOT_KEPT);
     relocate_sprite_metadata_pointers(resource);

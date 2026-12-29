@@ -1,3 +1,8 @@
+/* Particle count for one EMIT_GHOSH_WAKE burst. */
+enum GhoshWakeSize {
+    GHOSH_DRIVE_BURST_COUNT = 0x14, /* Emit a burst of spread particles as the U-Boat moves or charges */
+};
+
 #include "shared/entity.h"
 #include "common.h"
 #include "shared/dir_step.h"
@@ -17,12 +22,20 @@
 #define EMIT_GHOSH_WAKE(actor, scripted_actor, sprite, mode) { \
     s32 index; \
     SELECT_VIEW_FRAMES(sprite, ghosh_uboat_move_direction_frames, (scripted_actor)->creature.facing); \
-    play_sound_if_enabled(0x706); \
-    for (index = 0; index < 0x14; index++) { \
+    play_sound_if_enabled(AUDIO_U_BOAT_WAKE); \
+    for (index = 0; index < GHOSH_DRIVE_BURST_COUNT; index++) { \
         create_ghosh_spread_particle(NODE_HEADER(actor), (scripted_actor)->creature.facing, \
                                      0x8080FF, (rand() & 0xFF) | 0x80, (mode)); \
     } \
 }
+
+/* Layout of a step in the scene U-Boat path ghosh_motion_path. */
+enum GhoshFlightLayout {
+    GHOSH_FLIGHT_COMMAND_BYTE = 1, /* Read direction and path control from the second byte of a step */
+    GHOSH_FLIGHT_STEP_BYTES = 2, /* Advance by a duration byte and a packed direction byte */
+    GHOSH_FLIGHT_CONTROL_MASK = 0xF8, /* Keep the path control bits and discard the facing direction */
+    GHOSH_FLIGHT_EXIT_PATH = 0xF8, /* Leave the path and start the timed departure when all control bits are set */
+};
 
 /* Runs the U-Boat's script in Ghosh's scene: it surfaces, flies a stored path, charges, tumbles back and dives, then
  * is released. */
@@ -109,8 +122,8 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         actor->tail.scratch.scene_u_boat.path_step = 5;
         actor->action_timer = 0x10;
         path_start = ghosh_motion_path;
-        path_step = path_start + actor->tail.scratch.scene_u_boat.path_step * 2;
-        start_direction = path_step[1] & DIRECTION_MASK;
+        path_step = path_start + actor->tail.scratch.scene_u_boat.path_step * GHOSH_FLIGHT_STEP_BYTES;
+        start_direction = path_step[GHOSH_FLIGHT_COMMAND_BYTE] & DIRECTION_MASK;
         start_vector = &direction_vectors.pair[start_direction];
         motion->velocity_x.w.i = start_vector->x * 0x10;
         motion->velocity_y.w.i = start_vector->y * 0x10;
@@ -119,8 +132,10 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
     case GHOSH_SCENE_FLY_PATH:
         if (actor->action_timer <= 0) {
             path_table = ghosh_motion_path;
-            actor->action_timer = (path_table[actor->tail.scratch.scene_u_boat.path_step * 2] * 4) + 1;
-            path_direction = path_table[actor->tail.scratch.scene_u_boat.path_step * 2 + 1] & DIRECTION_MASK;
+            actor->action_timer = (path_table[actor->tail.scratch.scene_u_boat.path_step * GHOSH_FLIGHT_STEP_BYTES] *
+                                   4) + 1;
+            path_direction = path_table[actor->tail.scratch.scene_u_boat.path_step * GHOSH_FLIGHT_STEP_BYTES +
+                                        GHOSH_FLIGHT_COMMAND_BYTE] & DIRECTION_MASK;
             path_vector = &direction_vectors.pair[path_direction];
             motion->velocity_x.w.i = path_vector->x * 0x10;
             motion->velocity_y.w.i = path_vector->y * 0x10;
@@ -131,7 +146,8 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
                 actor->action_timer--;
             }
             scripted_actor->creature.facing = path_angle;
-            if ((path_table[actor->tail.scratch.scene_u_boat.path_step * 2 + 1] & 0xF8) == 0xF8) {
+            if ((path_table[actor->tail.scratch.scene_u_boat.path_step * GHOSH_FLIGHT_STEP_BYTES +
+                            GHOSH_FLIGHT_COMMAND_BYTE] & GHOSH_FLIGHT_CONTROL_MASK) == GHOSH_FLIGHT_EXIT_PATH) {
                 actor->action_timer = 0x13;
                 actor->action_id++;
                 motion->x.v += motion->velocity_x.v;
@@ -143,7 +159,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             motion->y.v += motion->velocity_y.v;
         }
         if (sprite->frame_index == 5) {
-            EMIT_GHOSH_WAKE(actor, scripted_actor, sprite, 0);
+            EMIT_GHOSH_WAKE(actor, scripted_actor, sprite, GHOSH_SPREAD_WIDE);
             actor->action_timer--;
         } else {
             actor->action_timer--;
@@ -153,7 +169,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         if (sprite->frame_index == 5) {
-            EMIT_GHOSH_WAKE(actor, scripted_actor, sprite, 0);
+            EMIT_GHOSH_WAKE(actor, scripted_actor, sprite, GHOSH_SPREAD_WIDE);
         }
         if (--actor->action_timer > 0) {
             break;
@@ -210,7 +226,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         break;
     case GHOSH_SCENE_GET_READY:
         if (sprite->frame_index == 5) {
-            EMIT_GHOSH_WAKE(actor, scripted_actor, sprite, 1);
+            EMIT_GHOSH_WAKE(actor, scripted_actor, sprite, GHOSH_SPREAD_NARROW);
         }
         if (++actor->action_timer < 0x19) {
             break;
@@ -226,23 +242,23 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             actor->action_id++;
             motion->velocity_x.w.i = 4;
             motion->velocity_y.w.i = 0;
-            create_offset_sprite_by_variant(motion, -0x50, 0, -0x10, 0);
-            create_offset_sprite_by_variant(motion, -0x28, 0, -8, 0);
-            create_offset_sprite_by_variant(motion, -0x1C, 0, -0x1E, 0);
+            create_offset_sprite_by_variant(motion, -0x50, 0, -0x10, GHOSH_IMPACT_DEFAULT);
+            create_offset_sprite_by_variant(motion, -0x28, 0, -8, GHOSH_IMPACT_DEFAULT);
+            create_offset_sprite_by_variant(motion, -0x1C, 0, -0x1E, GHOSH_IMPACT_DEFAULT);
             start_camera_shake(6, 0xC);
             play_sound_if_enabled(AUDIO_IMPACT_1);
         }
         if (actor->action_timer == 8) {
-            create_offset_sprite_by_variant(motion, -0x30, 0, -0xA, 1);
-            create_offset_sprite_by_variant(motion, -0x18, 0, -0x18, 1);
-            create_offset_sprite_by_variant(motion, 0, 0, -0x10, 1);
+            create_offset_sprite_by_variant(motion, -0x30, 0, -0xA, GHOSH_IMPACT_RISING);
+            create_offset_sprite_by_variant(motion, -0x18, 0, -0x18, GHOSH_IMPACT_RISING);
+            create_offset_sprite_by_variant(motion, 0, 0, -0x10, GHOSH_IMPACT_RISING);
             start_camera_shake(6, 0xC);
             play_sound_if_enabled(AUDIO_IMPACT_1);
         }
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         if (sprite->frame_index == 5) {
-            EMIT_GHOSH_WAKE(actor, scripted_actor, sprite, 1);
+            EMIT_GHOSH_WAKE(actor, scripted_actor, sprite, GHOSH_SPREAD_NARROW);
         }
         break;
     case GHOSH_SCENE_TUMBLE_BACK:

@@ -31,10 +31,10 @@
  * once in playback). */
 void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     GameWork *game_work = &g_game_work;
-    u8 *alt_anim;
+    u8 *wake_move_frames;
     s16 move_result;
     u16 direction_index;
-    s32 update_mask;
+    s32 refresh_ground_mask;
 
     move_result = classify_adjacent_tile_height(actor->creature.facing, motion, sprite,
                                 actor->creature.ground_height, HEIGHT_STEP);
@@ -60,7 +60,7 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
                     set_sprite_animation_frame(
                         sprite,
                         player_move_frames[NEAREST_DIRECTION(game_work->view.camera_rotation.parts.viewAngle + actor->creature.facing)],
-                        0, 1);
+                        0, PLAYER_SPRITE_SLOT);
                 }
             }
         }
@@ -75,7 +75,7 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
                     set_sprite_animation_frame(
                         sprite,
                         player_push_start_frames[VIEW_DIRECTION(actor->creature.facing)],
-                        0, 1);
+                        0, PLAYER_SPRITE_SLOT);
                 }
             }
             player->actor.action_id = ACTOR_STATE_WALK;
@@ -99,7 +99,7 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
                 set_sprite_animation_frame(
                     sprite,
                     actor_attack_frames[VIEW_DIRECTION(actor->creature.facing)],
-                    0, 1);
+                    0, PLAYER_SPRITE_SLOT);
             }
             player->actor.action_id = ACTOR_STATE_HOP_TO_TILE;
             flag_actor = actor;
@@ -108,7 +108,7 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
             return;
         }
         append_packed_action_record(actor, LOG_ACTION_MOVE, 0, 0);
-        update_mask = ACTOR_REFRESH_GROUND;
+        refresh_ground_mask = ACTOR_REFRESH_GROUND;
     } else {
         SpriteFrameState *idle_sprite;
 
@@ -129,11 +129,11 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
         set_sprite_animation_frame(
             idle_sprite,
             player_wait_frames[NEAREST_DIRECTION(game_work->view.camera_rotation.parts.viewAngle + actor->creature.facing)],
-            0, 1);
+            0, PLAYER_SPRITE_SLOT);
         player->actor.action_callback.player_handler = handle_player_input;
         return;
     }
-    actor->creature.state_flags |= update_mask;
+    actor->creature.state_flags |= refresh_ground_mask;
     g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
     restore_actor_script_when_unblocked();
     check_tile_entry_at_adjusted_height(player, motion, sprite, actor);
@@ -142,35 +142,35 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
     }
 
     if (active_actor_command_code == LOG_ACTION_MOVE_FAST) {
-        SpriteFrameState *turn_sprite;
+        SpriteFrameState *move_sprite;
 
         if (sprite->frameTable == player_move_frames) {
             g_dungeon_status.movement_frames_left >>= 1;
             return;
         }
-        turn_sprite = sprite;
-        turn_sprite->frameTable = player_move_frames;
+        move_sprite = sprite;
+        move_sprite->frameTable = player_move_frames;
         set_sprite_animation_frame(
-            turn_sprite,
+            move_sprite,
             player_move_frames[VIEW_DIRECTION(actor->creature.facing)],
-            0, 1);
+            0, PLAYER_SPRITE_SLOT);
         g_dungeon_status.movement_frames_left >>= 1;
         return;
     }
 
     if (active_actor_command_code == LOG_ACTION_MOVE_WAKE) {
-        alt_anim = player_push_start_frames + DIRECTION_COUNT;
+        wake_move_frames = player_push_start_frames + DIRECTION_COUNT;
         player->actor.action_work.player.input_flags |= PLAYER_WAKE_DUE;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
-        if (sprite->frameTable == alt_anim) {
+        if (sprite->frameTable == wake_move_frames) {
             g_dungeon_status.movement_frames_left >>= 1;
             return;
         }
-        sprite->frameTable = alt_anim;
+        sprite->frameTable = wake_move_frames;
         set_sprite_animation_frame(
             sprite,
-            alt_anim[VIEW_DIRECTION(actor->creature.facing)],
-            0, 1);
+            wake_move_frames[VIEW_DIRECTION(actor->creature.facing)],
+            0, PLAYER_SPRITE_SLOT);
         g_dungeon_status.movement_frames_left >>= 1;
         return;
     }
@@ -180,7 +180,7 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
         set_sprite_animation_frame(
             sprite,
             player_damage_frames[VIEW_DIRECTION(actor->creature.facing)],
-            1, 1);
+            1, PLAYER_SPRITE_SLOT);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         direction_index = FACING_DIRECTION(actor->creature.facing);
         sprite->tile_x -= dir_step_x[direction_index] * 2;
@@ -197,7 +197,7 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
         set_sprite_animation_frame(
             sprite,
             player_put_down_frames[VIEW_DIRECTION(actor->creature.facing)],
-            1, 1);
+            1, PLAYER_SPRITE_SLOT);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         direction_index = FACING_DIRECTION(actor->creature.facing);
         x = sprite->tile_x;

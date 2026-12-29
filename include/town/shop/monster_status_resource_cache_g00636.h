@@ -1,6 +1,6 @@
 #ifndef TOWN_SHOP_MONSTER_STATUS_RESOURCE_CACHE_G00636_H
 #define TOWN_SHOP_MONSTER_STATUS_RESOURCE_CACHE_G00636_H
-/* Initialize and refresh monster status resource cache: shared declarations. */
+/* Reload a slot's picture when its cached species or palette changes. */
 
 #include "town/shop/object.h"
 #include "shared/sprite_part_command.h"

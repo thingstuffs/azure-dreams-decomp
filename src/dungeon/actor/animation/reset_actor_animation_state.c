@@ -32,7 +32,7 @@ void *turn_actor_into_frog(ActorRecord *body)
     }
 
     sprite = node->sprite;
-    if (body->creature.species == 0) {
+    if (body->creature.species == MONSTER_PLAYER) {
         clear_player_linked_action_flags();
         sprite->flags |= SPRITE_OFFSCREEN;
         sprite->clut = 0;
@@ -46,8 +46,8 @@ void *turn_actor_into_frog(ActorRecord *body)
         if ((body->creature.species == MONSTER_PULUNPA) &&
             (body->action_data.bytes[3] != 0) &&
             (body->tail.scratch.pulunpa.recalled_slot_plus_one != 0)) {
-            player = (PlayerRecord *)dungeon_player_actor;
-            player->familiar_slot_state[body->tail.scratch.pulunpa.recalled_slot_plus_one - 1] = 1;
+            player = dungeon_player_actor;
+            player->familiar_slot_state[body->tail.scratch.pulunpa.recalled_slot_plus_one - 1] = COLLAR_AVAILABLE;
         }
         object = NODE_BODY(node);
         bzero(&object->action_callback, 0x24);
@@ -58,7 +58,7 @@ void *turn_actor_into_frog(ActorRecord *body)
         object->tail.scratch.frog.saved_species = body->creature.species;
         body->creature.species = MONSTER_FROG;
         object->action_id = ACTOR_STATE_NONE;
-        object->route_room = -1;
+        object->route_room = ROUTE_ROOM_NONE;
         object->action_callback.handler = update_idle_actor_turn;
         sprite->frameTable = actor_action_frames;
 

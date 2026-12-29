@@ -4,7 +4,7 @@
 #include "town/scene.h"
 #include "town/data.h"
 
-/* Adds the global increment to the current state's accumulator. */
+/* Add the scene price to the player's town money. */
 void add_scene_price_to_money(void) {
     town_scene_root->town_state->town_money += scene_price;
 }

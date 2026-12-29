@@ -9,11 +9,12 @@
 #include "town/player/state.h"
 #include "town/scene/motion.h"
 #include "town/data.h"
+#include "town/scene/position_entries.h"
 
 
 /* With a healing herb held, call plt_carry_item_del_ext and set F_sbs16_pad07. Return the matched response once set,
  * else the unmatched. */
-void *select_hospital_response_by_healing_herb(SceneObjectSet *set, s32 unused, s32 person_id)
+u8 *select_hospital_response_by_healing_herb(SceneObjectSet *set, s32 unused, s32 person_id)
 {
     TownServiceTable *callback_table;
     void *response;

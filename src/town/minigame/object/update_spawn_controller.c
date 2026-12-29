@@ -22,6 +22,7 @@
 #include "town/scene/flags.h"
 #include "shared/disc_layout.h"
 #include "town/minigame.h"
+#include "engine/text.h"
 
 #define CREATE_MOLE_BACKDROP(node, line, left, span) { \
     (node) = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next); \
@@ -33,7 +34,7 @@
         (line)->panel.y = 0x74; \
         (line)->panel.width = (span); \
         (line)->panel.height = 0x10; \
-        (line)->panel.color = 0x00101010; \
+        (line)->panel.color = MOLE_NOTICE_BACKGROUND; \
         (line)->timer = 0x96; \
         (line)->panel.flags |= MENU_LINE_SEMI_TRANS; \
     } \
@@ -69,7 +70,7 @@ void update_mole_game_controller(MoleGameController *controller)
             if (controller->spawns_left > 0 ||
                 (controller->state == MOLE_GAME_SURVIVAL && (controller->flags & MOLE_GAME_NONE_MISSED))) {
                 controller->timer = 0;
-                controller->hole_index = (controller->hole_index + 1) & 3;
+                controller->hole_index = (controller->hole_index + 1) & MOLE_PATH_INDEX_MASK;
                 if (controller->state == MOLE_GAME_ROUND) {
                     controller->spawns_left--;
                 }
@@ -114,7 +115,7 @@ void update_mole_game_controller(MoleGameController *controller)
             register_node(object, build_text_glyph_sprites);
             label->x = 0x7C;
             label->y = 0x78;
-            label->clut = CLUT_ID(0, 498);
+            label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
             label->color = COLOR_NEUTRAL;
             label->text = finish_text;
             label->timer = 0x96;
@@ -133,7 +134,7 @@ void update_mole_game_controller(MoleGameController *controller)
             register_node(object, build_text_glyph_sprites);
             label->x = 0x80;
             label->y = 0x78;
-            label->clut = CLUT_ID(0, 498);
+            label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
             label->text = spawn_survival_label;
             label->color = COLOR_NEUTRAL;
             label->timer = 0x96;
@@ -162,7 +163,7 @@ void update_mole_game_controller(MoleGameController *controller)
             break;
         }
 
-        tw_sd_sq_ld_call(0x20, AUDIO_PLAY_SEQUENCE);
+        tw_sd_sq_ld_call(TOWN_SEQUENCE_AFTER_GAME, AUDIO_PLAY_SEQUENCE);
         clear_resident_bit(F_t_attack_enable);
         zero = 0;
         if (GAME_STATE->high_display_best_score < controller->score) {
@@ -179,7 +180,7 @@ void update_mole_game_controller(MoleGameController *controller)
             SD_Call(AUDIO_PLAY_CD_CUE);
             clear_resident_bit(F_sbs09_pad06);
         }
-        clear_alternate_texture_regions(1);
+        clear_alternate_texture_regions(TEXTURE_CLEAR_WEAPON);
         clear_resident_bit(F_minigame_tyu);
         controller->state = MOLE_GAME_REMOVE;
         controller->flags |= MOLE_GAME_OVER;

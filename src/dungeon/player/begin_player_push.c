@@ -18,6 +18,7 @@
 #include "dungeon/player/action_handlers_data.h"
 #include "dungeon/level/tile.h"
 #include "shared/action_log_codes.h"
+#include "shared/audio_commands.h"
 
 /* Checks the next tile and updates the actor's movement state and directional animation. */
 void begin_player_push(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor,
@@ -61,7 +62,7 @@ void begin_player_push(PlayerRecord *player, ObjectPosition *position, SpriteFra
                 sprite->frameTable = player_push_start_frames;
                 player->actor.action_timer = 4;
                 append_packed_action_record(actor, LOG_ACTION_MOVE, 0, 0);
-                play_sound_if_enabled(0x50B);
+                play_sound_if_enabled(AUDIO_PUSH);
                 check_tile_entry_at_adjusted_height(player, position, sprite, actor);
             }
         }
@@ -72,5 +73,5 @@ void begin_player_push(PlayerRecord *player, ObjectPosition *position, SpriteFra
         sprite,
         frames
             [VIEW_DIRECTION(actor->creature.facing)],
-        0, 1);
+        0, PLAYER_SPRITE_SLOT);
 }

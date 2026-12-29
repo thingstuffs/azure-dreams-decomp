@@ -2,7 +2,7 @@
 
 /* Selector 4 uses the updater entry at the first word of its bank. */
 const struct {
-    void (*entry)(struct DirectionalSpell *, ObjectPosition *, SpriteFrameState *);
+    void (*entry)(struct TimedSpellBody *, ObjectPosition *, SpriteFrameState *);
 } directional_spell_bank_header = {
     update_sled_spell,
 };

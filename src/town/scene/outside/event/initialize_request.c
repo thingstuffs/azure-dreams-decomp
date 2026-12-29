@@ -3,6 +3,6 @@
 #include "town/data.h"
 
 /* Returns the default request data. */
-void *get_default_request_data(void) {
+u8 *get_default_request_data(void) {
     return scene_request_default_data;
 }

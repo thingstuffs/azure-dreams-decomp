@@ -7,7 +7,7 @@
 
 
 
-/* Initialize playback slot offsets, timing, and state for the input format. */
+/* Initialize each track's positions, timing and event state for the sequence format. */
 s32 initialize_audio_sequence_tracks(void)
 {
     u32 track_index;
@@ -56,8 +56,8 @@ s32 initialize_audio_sequence_tracks(void)
                 track->delay_ticks = read_base_128_vlq(track);
                 track->unk_48 = 0;
                 track->running_status = 0;
-                track->using_running_status = 0;
-                track->track_finished = 0;
+                track->using_running_status = RUNNING_STATUS_EXPLICIT;
+                track->track_finished = TRACK_ACTIVE;
                 track->delay_remainder = 0;
                 if (audio_sequence_active_division != 0) {
                     scale_value_with_remainder(track);
@@ -88,8 +88,8 @@ s32 initialize_audio_sequence_tracks(void)
             track->delay_ticks = read_base_128_vlq(track);
             track->unk_48 = 0;
             track->running_status = 0;
-            track->using_running_status = 0;
-            track->track_finished = 0;
+            track->using_running_status = RUNNING_STATUS_EXPLICIT;
+            track->track_finished = TRACK_ACTIVE;
             track->delay_remainder = 0;
             if (audio_sequence_active_division != 0) {
                 scale_value_with_remainder(track);

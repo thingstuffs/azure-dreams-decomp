@@ -13,7 +13,7 @@ void card_boot_clear_slot_selection_marker(struct ObjectNodeHeader *object) {
     if (object != 0) {
         window = NODE_BODY(object);
         window->frame_block.words[0] = 0x606868;
-        window->pointers[9]->draw_commands = 0;
+        window->pointers[BOOT_SLOT_MARKER]->draw_commands = 0;
     }
 }
 

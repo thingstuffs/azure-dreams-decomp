@@ -27,13 +27,14 @@
 
 #include "dungeon/monster/maximum.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/actor/awareness.h"
 
 /* Keeps Maximum asleep and dimmed, handling damage, pushes, lifts and turns; once it wakes, brightens it again and
  * returns to its actions. */
 void update_sleeping_maximum(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
-    s32 flags;
+    s32 actor_flags;
     s8 room_index;
-    DungeonGlobalStatus *counter_base;
+    DungeonGlobalStatus *dungeon_status;
     SpriteFrameState *reference_tile;
 
     if (body->action_phase < ACTOR_REST_END) {
@@ -51,8 +52,8 @@ void update_sleeping_maximum(ActorRecord *body, ObjectPosition *position, Sprite
             return;
         }
         SELECT_VIEW_FRAMES(sprite, maximum_sleep_direction_frames, entity->creature.facing);
-        counter_base = &g_dungeon_status;
-        counter_base->activity_counts.parts.pending_action_count--;
+        dungeon_status = &g_dungeon_status;
+        dungeon_status->activity_counts.parts.pending_action_count--;
         body->action_phase++;
         return;
 
@@ -90,12 +91,12 @@ void update_sleeping_maximum(ActorRecord *body, ObjectPosition *position, Sprite
             return;
         }
 
-        flags = entity->creature.state_flags;
-        if (flags & ACTOR_PUSH_PENDING) {
+        actor_flags = entity->creature.state_flags;
+        if (actor_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(body, position, sprite, entity);
             return;
         }
-        if (flags & ACTOR_LIFTED) {
+        if (actor_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, entity);
             update_carried_monster(body, position, sprite, entity);
             return;
@@ -116,8 +117,8 @@ void update_sleeping_maximum(ActorRecord *body, ObjectPosition *position, Sprite
             reference_tile = &reference_tile_object;
             room_index = sprite->room_index;
             if (((room_index == reference_tile->room_index) && (room_index >= 0)) ||
-                get_tile_chebyshev_distance(reference_tile, sprite) < 2) {
-                if ((generate_random_value() & 7) == 0) {
+                get_tile_chebyshev_distance(reference_tile, sprite) < WAKE_RANGE_TILES) {
+                if ((generate_random_value() & SLEEP_WAKE_ROLL_MASK) == 0) {
                     end_actor_status_effects(entity, STATUS_SLEEP);
                 }
             }

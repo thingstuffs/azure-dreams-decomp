@@ -11,6 +11,9 @@
 #include "town/scene/object/menu_visual_data.h"
 #include "town/minigame/position.h"
 #include "town/data.h"
+#include "engine/text.h"
+#include "engine/util.h"
+#include "shared/audio_commands.h"
 
 
 
@@ -21,7 +24,7 @@
 /* Starts the older snowball game: its controller, the actor, and the panel with its lines and texts. */
 s32 old_snowball_initialize(void) {
     char *score_label;
-    char *content;
+    char *header_label;
     TextGlyphBody text_template;
     MenuLineBody rect_record;
     s16 *round_item_count;
@@ -35,10 +38,10 @@ s32 old_snowball_initialize(void) {
     TownCollectionActor *actor;
 
     root = 0;
-    SD_Call_80058F88(0x704);
-    func_800351A8(0x3C, 0);
-    func_800351A8(0x3D, 0);
-    node = allocate_list_node_800374FC(1, &old_minigame_node_list);
+    SD_Call_80058F88(AUDIO_FAMILIAR_MAGIC);
+    func_800351A8(0x3C, CATALOG_MARK_AVAILABLE);
+    func_800351A8(0x3D, CATALOG_MARK_AVAILABLE);
+    node = allocate_list_node_800374FC(NODE_PLAIN_SPRITE, &old_minigame_node_list);
     if (node != 0) {
         root = NODE_BODY(node);
         node->update_callback = old_snowball_update_controller;
@@ -62,8 +65,8 @@ s32 old_snowball_initialize(void) {
         func_8023FAE8(NODE_BODY(node), node->position, collection_actor_collision_bounds);
     }
 
-    column_index = 7;
-    zero_char = 0x30;
+    column_index = SNOWBALL_LAST_ROUND;
+    zero_char = SNOWBALL_ROUND_TEXT_ZERO;
     score_text = collection_round_score_texts_tail;
     round_item_count = collection_round_item_counts_tail;
     while (column_index >= 0) {
@@ -74,10 +77,10 @@ s32 old_snowball_initialize(void) {
         round_item_count--;
     }
 
-    color_or_flags = 0x00404040;
+    color_or_flags = MINIGAME_PANEL_GRAY;
     rect_record.panel.color = color_or_flags;
     color_or_flags = rect_record.panel.flags;
-    *(s32 *)old_snowball_total_score_text = 0x3020; /* a blank and "0" */
+    *(s32 *)old_snowball_total_score_text = SNOWBALL_TOTAL_TEXT_ZERO; /* a blank and "0" */
     rect_record.panel.x = 0x30;
     rect_record.panel.y = 0xA0;
     rect_record.panel.width = 0xE0;
@@ -98,7 +101,7 @@ s32 old_snowball_initialize(void) {
     rect_record.state = 0;
     rect_record.owner = root;
     rect_record.panel.flags |= 0xFFFD;
-    column_index = 8;
+    column_index = SNOWBALL_TOTAL_COLUMN;
     while (column_index >= 0) {
         rect_record.panel.x = 0x60 + column_index * 0x10;
         old_snowball_create_panel_tile(old_snowball_show_tile_until_complete, &rect_record);
@@ -118,7 +121,7 @@ s32 old_snowball_initialize(void) {
     text_template.y = 0xB6;
     text_template.blend_mode = BLEND_RATE_ADD_QUARTER;
     text_template.flags = TEXT_HIDDEN;
-    text_template.clut = CLUT_ID(0, 498);
+    text_template.clut = CLUT_ID(0, GLYPH_CLUT_ROW);
     text_template.state = 0;
     text_template.timer = 0x10;
     text_template.owner = root;
@@ -126,14 +129,14 @@ s32 old_snowball_initialize(void) {
     old_minigame_create_text(old_snowball_retire_text_on_completion, &text_template);
 
     text_template.y = 0xA4;
-    column_index = 8;
+    column_index = SNOWBALL_TOTAL_COLUMN;
     while (column_index >= 0) {
         TownCollectionTextUpdate update_callback;
 
         update_callback = old_snowball_retire_text_on_completion;
-        content = collection_header_label_ptrs[column_index];
+        header_label = collection_header_label_ptrs[column_index];
         text_template.x = 0x64 + column_index * 0x10;
-        text_template.text = content;
+        text_template.text = header_label;
         old_minigame_create_text(update_callback, &text_template);
         column_index--;
     }

@@ -9,7 +9,8 @@
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
 
-/* Move the person vertically under gravity, bouncing it again at each landing until its bounce count runs out. */
+/* Apply gravity in flight. On landing, decrement the count and stop at zero. Otherwise jump again unless script or
+ * map-change handling takes over. */
 void update_bouncing_fall(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
     motion->z.v += motion->velocity_z.v;
     if (query_ground_height(motion) < motion->z.w.i) {

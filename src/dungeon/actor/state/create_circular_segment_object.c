@@ -12,8 +12,8 @@
 
 #include "dungeon/data.h"
 
-/* Loads the given resource package if needed and creates the circular segment object, set up for the top floor or the
- * second tower. */
+/* Load the package if needed and create the background cylinder. Use state 1 on the story summit, 2 in the second
+ * tower and 0 elsewhere. */
 void create_circular_segment_object(s16 package_index) {
     s8 *loaded_index;
     s32 mode;

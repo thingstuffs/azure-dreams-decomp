@@ -1,6 +1,6 @@
 #ifndef TOWN_SHOP_MONSTER_STATUS_TARGET_UPDATES_G00635_H
 #define TOWN_SHOP_MONSTER_STATUS_TARGET_UPDATES_G00635_H
-/* Release handled entries and change the monster status target: shared declarations. */
+/* Release the old status entries, switch actor and slot, then rebuild and request a reload. */
 
 #include "town/shop/object.h"
 #include "common.h"

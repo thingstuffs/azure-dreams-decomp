@@ -5,7 +5,7 @@
 #include "town/scene/flags.h"
 #include "town/scene.h"
 
-/* Set the indexed entry flag using its identifier and entry pointer. */
+/* Set the script flag stored in the indexed choice row. */
 void set_indexed_entry_flag(SceneObjectSet *set, s32 entry_index) {
     set_script_flag_bit(set->choices.rows[entry_index].script_flag);
 }

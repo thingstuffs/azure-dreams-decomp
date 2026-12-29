@@ -51,9 +51,9 @@ void update_stealth_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             return;
         }
 
-        initial_timer = -1;
+        initial_timer = RECOIL_WAIT_FOR_ANIMATION;
         if (entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
-            initial_timer = 8;
+            initial_timer = ACTOR_RECOIL_FALLBACK_TICKS;
         }
         body->action_timer = initial_timer;
 
@@ -70,13 +70,13 @@ void update_stealth_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
         motion->velocity_y.v -=
             dir_step_y[direction] << 13;
 
-        if (body->action_timer > 0) {
+        if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
-            body->action_timer = 0;
+            body->action_timer = RECOIL_WAIT_DONE;
         }
 
-        if (body->action_timer != 0) {
+        if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
         if (entity->creature.hp == 0) {

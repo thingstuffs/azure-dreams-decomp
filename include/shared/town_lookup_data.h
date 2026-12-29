@@ -8,7 +8,7 @@ typedef struct {
     unsigned char ids[4];
 } TownLookupList;
 
-/* What the people in the weapon shop say, one table per deepest floor reached. */
+/* Weapon shop response tables for the three handlers with floor thresholds of 10, 20 and 30. */
 extern ScenePositionEntry level_10_fallback_entries[];
 extern ScenePositionEntry level_20_fallback_entries[];
 extern ScenePositionEntry level_30_fallback_entries[];

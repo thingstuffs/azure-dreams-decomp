@@ -17,8 +17,9 @@ void old_slots_update_bet_label(SlotValueLabel *label) {
     state = label->state;
     machine = label->machine;
     switch (state) {
-    case 0:
-        format_decimal_field_space_padded_80058588(*label->units * 0x3E8, 5, label->text + 4);
+    case SLOT_LABEL_SHOW:
+        format_decimal_field_space_padded_80058588(*label->units * OLD_SLOTS_UNIT, SLOT_LABEL_VALUE_WIDTH,
+                                                   label->text + SLOT_LABEL_VALUE_OFFSET);
         if (machine->state != SLOTS_CLOSE) {
             break;
         }
@@ -29,7 +30,7 @@ void old_slots_update_bet_label(SlotValueLabel *label) {
         }
         label->state++;
         break;
-    case 1:
+    case SLOT_LABEL_EXIT:
         label->y += label->step_y;
         label->y += label->step_y >> 2;
         shifted_y = (label->y + 8) & 0xFFFF;

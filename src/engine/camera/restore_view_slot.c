@@ -10,11 +10,11 @@ void restore_view_slot(s32 record_selector)
     ViewSlot *src;
 
     if (record_selector == 0) {
-        dst = &view->slot[0];
-        src = &view->slot[1];
+        dst = &view->slot[VIEW_SLOT_POSITION];
+        src = &view->slot[VIEW_SLOT_POSITION_QUEUED];
     } else {
-        dst = &view->slot[2];
-        src = &view->slot[3];
+        dst = &view->slot[VIEW_SLOT_ROTATION];
+        src = &view->slot[VIEW_SLOT_ROTATION_QUEUED];
     }
     move_view_record(dst, src);
 }

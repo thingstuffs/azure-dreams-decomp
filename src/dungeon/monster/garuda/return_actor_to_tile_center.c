@@ -40,9 +40,9 @@ void update_garuda_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrame
             return;
         }
         if (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
-            frames_left = 8;
+            frames_left = ACTOR_RECOIL_FALLBACK_TICKS;
         } else {
-            frames_left = -1;
+            frames_left = RECOIL_WAIT_FOR_ANIMATION;
         }
         body->action_timer = frames_left;
         motion->velocity_x.v -= motion->velocity_x.v / 4;
@@ -54,12 +54,12 @@ void update_garuda_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrame
             dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 10;
         motion->velocity_y.v +=
             dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 10;
-        if (body->action_timer > 0) {
+        if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
-            body->action_timer = 0;
+            body->action_timer = RECOIL_WAIT_DONE;
         }
-        if (body->action_timer != 0) {
+        if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
         if (actor->creature.hp == 0) {

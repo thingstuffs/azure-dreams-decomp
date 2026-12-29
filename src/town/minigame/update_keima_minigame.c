@@ -26,7 +26,6 @@
 enum {
     KEIMA_LANES = 4,
     KEIMA_PATH_ACTORS = KEIMA_LANES - 1,
-    KEIMA_LAPS = 4,
     KEIMA_PATH_SWAPS = 11,
     KEIMA_GALLOP_STEP = -16,
     KEIMA_CONTACT_HEIGHT = 64,
@@ -150,6 +149,16 @@ static __inline__ s32 resolve_race_zone(KeimaState *game, s32 lane, s32 *impulse
     return resolve_actor_zone_collisions(game->runner_positions[lane], &game->runner_zone[lane], impulse_x, impulse_y);
 }
 
+/* SD_Call: the sounds of the Keima race. */
+enum KeimaSound {
+    AUDIO_KEIMA_SET_OFF = 0x521, /* Play the starting cue when the lineup countdown ends and the player sets off */
+    AUDIO_KEIMA_SET_OFF_MIDPOINT = 0x700, /* Play the cue halfway through set-off as the other runners change view */
+    /* Play at the set-off midpoint and again with 100 ticks left on the results display */
+    AUDIO_KEIMA_START_AND_RESULTS = 0x702,
+    /* Stop the matching 0x702 voices as the opening gallop ends and the player takes control */
+    AUDIO_KEIMA_STOP_START_AND_RESULTS = 0x1702,
+};
+
 /* Run one race tick. The movement callbacks count laps and record finishers.
  * Payout, sprites and contacts use the stage reached by the end of the switch. */
 void update_race_track_minigame(KeimaState *game) {
@@ -177,8 +186,8 @@ void update_race_track_minigame(KeimaState *game) {
 
         /* The player has lane zero. Node i owns lane i + 1. */
         game->finishers[0] = game->finishers[1] = -1;
-        game->runner_positions[0] = &view_reference_entity;
-        game->angle[0] = &player->facing;
+        game->runner_positions[KEIMA_PLAYER_LANE] = &view_reference_entity;
+        game->angle[KEIMA_PLAYER_LANE] = &player->facing;
         for (index = KEIMA_PATH_ACTORS - 1; index >= 0; index--) {
             game->runner_positions[index + 1] = game->node[index]->header.position;
             runner = &game->node[index]->body;
@@ -207,15 +216,15 @@ void update_race_track_minigame(KeimaState *game) {
         if (tick_race_countdown(game)) {
             player->state = KEIMA_PLAYER_SETS_OFF;
             next_race_stage(game, KEIMA_SET_OFF_TICKS);
-            SD_Call(0x521);
+            SD_Call(AUDIO_KEIMA_SET_OFF);
         }
         break;
 
     case KEIMA_RACE_SET_OFF:
         /* Change the runners' frames for the new view halfway through set-off. */
         if ((s16)game->timer == KEIMA_VIEW_TICKS_LEFT) {
-            SD_Call(0x700);
-            SD_Call(0x702);
+            SD_Call(AUDIO_KEIMA_SET_OFF_MIDPOINT);
+            SD_Call(AUDIO_KEIMA_START_AND_RESULTS);
             for (index = KEIMA_PATH_ACTORS - 1; index >= 0; index--) {
                 game->node[index]->body.state = KEIMA_RUNNER_SET_VIEW;
             }
@@ -267,7 +276,7 @@ void update_race_track_minigame(KeimaState *game) {
                     game->node[swap_or_impulse]->body.path_index;
                 game->node[swap_or_impulse]->body.path_index = path_or_state;
             }
-            SD_Call(0x1702);
+            SD_Call(AUDIO_KEIMA_STOP_START_AND_RESULTS);
             game->stage++;
         }
         break;
@@ -277,7 +286,7 @@ void update_race_track_minigame(KeimaState *game) {
         game->timer++;
         if (game->finishers[1] >= 0) {
             /* Record a player win before sorting the two lanes for display. */
-            if (game->finishers[0] != 0) {
+            if (game->finishers[0] != KEIMA_PLAYER_LANE) {
                 clear_resident_bit(F_sbs10_pad23);
             } else {
                 set_resident_bit(F_sbs10_pad23);
@@ -378,7 +387,7 @@ void update_race_track_minigame(KeimaState *game) {
 
     case KEIMA_RACE_RESULT_STAYS:
         if ((s16)game->timer == 100) {
-            SD_Call(0x702);
+            SD_Call(AUDIO_KEIMA_START_AND_RESULTS);
         }
         if (tick_race_countdown(game)) {
             SD_Call(AUDIO_STOP_EFFECTS);
@@ -439,7 +448,7 @@ void update_race_track_minigame(KeimaState *game) {
             }
 
             CHOOSE_RACE_IMPULSE(game->runner_positions[index], game->runner_positions[partner_index], swap_or_impulse, impulse_y);
-            if (index == 0) {
+            if (index == KEIMA_PLAYER_LANE) {
                 /* Only the player takes this hit. Skip the rest of lane zero's pairs. */
                 deflect_race_player(player, swap_or_impulse, impulse_y);
                 break;
@@ -455,7 +464,7 @@ void update_race_track_minigame(KeimaState *game) {
 
             CHOOSE_RACE_IMPULSE(game->runner_positions[partner_index], game->runner_positions[index], swap_or_impulse, impulse_y);
             /* BYTES: Removing this unreachable lane-zero test changes the branch layout. */
-            if (partner_index == 0) {
+            if (partner_index == KEIMA_PLAYER_LANE) {
                 deflect_race_player(player, swap_or_impulse, impulse_y);
                 break;
             }
@@ -465,10 +474,10 @@ void update_race_track_minigame(KeimaState *game) {
     }
 
     /* Check every lane against track boundaries and linked boxes. */
-    if (resolve_race_zone(game, 0, &player->impulse_x, &player->impulse_y) != 0) {
+    if (resolve_race_zone(game, KEIMA_PLAYER_LANE, &player->impulse_x, &player->impulse_y) != 0) {
         player->speed = 0;
     }
-    for (index = 1; index < KEIMA_LANES; index++) {
+    for (index = KEIMA_FIRST_PATH_LANE; index < KEIMA_LANES; index++) {
         runner = &game->node[index - 1]->body;
         if (resolve_race_zone(game, index, &runner->impulse_x, &runner->impulse_y) != 0) {
             runner->speed = 0;

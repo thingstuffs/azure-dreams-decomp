@@ -3,8 +3,6 @@
 #include "town/devkit.h"
 #include "town/data.h"
 
-/* Development diagnostics for the overlay work record. */
-
 /* Copy the overlay work record, trace both kind fields and log the original source location. */
 void copy_and_trace_overlay_work_record(OvWork *source) {
     devkit_overlay_work_record = *source;

@@ -47,10 +47,10 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
 
     texture = render_state->source;
     scratch->render_flags = render_state->flags;
-    scratch->uv_u_start = texture->u0;
-    scratch->uv_v_start = texture->v0;
-    scratch->uv_u_extent = texture->width;
-    scratch->uv_v_extent = texture->height;
+    scratch->uv_u_start = texture->rect.u0;
+    scratch->uv_v_start = texture->rect.v0;
+    scratch->uv_u_extent = texture->rect.width;
+    scratch->uv_v_extent = texture->rect.height;
     draw_context = g_game_work.draw_buffer;
     packet = draw_context->packetCursor;
     draw_context->packetCursor = packet + 1;
@@ -83,15 +83,15 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
             render_state->flags &= ~SPRITE_OFFSCREEN;
 
             scratch->uv_u_extent += scratch->uv_u_start;
-            if (scratch->uv_u_extent & 0x100) {
+            if (scratch->uv_u_extent & SPRITE_UV_OVERFLOW_BIT) {
                 scratch->uv_u_extent--;
             }
             scratch->uv_v_extent += scratch->uv_v_start;
-            if (scratch->uv_v_extent & 0x100) {
+            if (scratch->uv_v_extent & SPRITE_UV_OVERFLOW_BIT) {
                 scratch->uv_v_extent--;
             }
-            scratch->uv_v_start <<= 8;
-            scratch->uv_v_extent <<= 8;
+            scratch->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
+            scratch->uv_v_extent <<= SPRITE_UV_COMPONENT_BITS;
 
             if (render_state->clut) {
                 if (scratch->render_flags & SPRITE_OWN_CLUT) {
@@ -136,14 +136,14 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
             SetPolyGT4(packet);
 
             primitive_code = texture->code;
-            render_state->color.c.code = primitive_code;
+            render_state->color.c.cd = primitive_code;
             render_flags = scratch->render_flags;
             if (render_flags & SPRITE_SET_SEMI_TRANS) {
-                render_state->color.c.code = (render_flags & SPRITE_SEMI_TRANS) ?
+                render_state->color.c.cd = (render_flags & SPRITE_SEMI_TRANS) ?
                     (primitive_code | GPU_CODE_SEMI_TRANS) : (primitive_code & ~GPU_CODE_SEMI_TRANS);
             }
 
-            packet->color0.c.code |= render_state->color.c.code;
+            packet->color0.c.cd |= render_state->color.c.cd;
 
             addPrim(&scratch->ordering_table[scratch->ot_index], packet);
         }

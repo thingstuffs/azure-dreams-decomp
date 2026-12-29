@@ -6,7 +6,7 @@
 #include "town/map/state.h"
 #include "town/map.h"
 
-/* Set up a ring effect object: its update and draw callbacks, sprite scale, random velocity and four map squares
+/* Set up a ring effect object: its update and draw callbacks, sprite scale, random color phases and four map squares
  * around it. */
 void init_shaded_ring_prop_and_map_tiles(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
     NODE_HEADER(object)->update_callback = run_prop_callback_or_retire;

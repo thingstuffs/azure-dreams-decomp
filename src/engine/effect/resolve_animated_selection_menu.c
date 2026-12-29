@@ -5,7 +5,8 @@
 #include "engine/node.h"
 #include "shared/object_node.h"
 
-/* Lazily initializes and returns the result object, applying any pending value and registering a callback when ready. */
+/* Create the menu if needed. On success restore any saved update callback and register the owner for drawing.
+ * Return the menu or null. */
 ObjectNodeHeader *ensure_selection_menu_and_register_draw(ObjectNodeHeader *object)
 {
     MenuSelectionBody *menu = NODE_BODY(object);

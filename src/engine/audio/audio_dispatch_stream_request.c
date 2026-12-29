@@ -2,24 +2,26 @@
 #include "common.h"
 #include "engine/audio.h"
 #include "slus.h"
+#include "engine/audio/sequence.h"
+#include "slus/cue_parameters_data.h"
 
 enum { CD_CUE_SECTOR_MASK = 0xFFFFFF };
 
 /* Return 0x5F for mode one and 0x7F otherwise. */
 int select_audio_mode_attenuation(int mode)
 {
-    if (mode == 1) {
-        return 0x5F;
+    if (mode == CD_CUE_REDUCED_LEVEL) {
+        return STREAM_ATTENUATED_LEVEL;
     }
-    return 0x7F;
+    return AUDIO_LEVEL_MAX;
 }
 
 /* Starts the CD stream of the current cue, or stops, pauses or resumes the stream, as the message's type asks. */
 void audio_dispatch_stream_request(s32 message)
 {
-    s32 message_type = message & 0xF000;
+    s32 message_type = message & AUDIO_OPERATION_MASK;
     switch (message_type) {
-    case 0:
+    case AUDIO_OP_PLAY:
     {
         s16 signed_mode;
         int fade_level;
@@ -29,12 +31,12 @@ void audio_dispatch_stream_request(s32 message)
         u32 offset_base;
         u32 flags;
         cue = read_sound_stream_cue_pointer();
-        attenuation_mode = cue[0];
+        attenuation_mode = cue[CD_CUE_ATTENUATION];
         status = &sound_playback_state;
         status->stream_attenuation_mode = attenuation_mode;
-        offset_base = cue[1];
-        status->pending_start_sector = cue[2];
-        status->pending_end_sector = cue[3];
+        offset_base = cue[CD_CUE_BASE_SECTOR];
+        status->pending_start_sector = cue[CD_CUE_CHANNEL_AND_START];
+        status->pending_end_sector = cue[CD_CUE_FILE_AND_END];
         status->pending_xa_channel = status->pending_start_sector >> 24;
         status->pending_xa_file = status->pending_end_sector >> 24;
         status->pending_start_sector &= CD_CUE_SECTOR_MASK;
@@ -63,15 +65,15 @@ void audio_dispatch_stream_request(s32 message)
         break;
     }
 
-    case 0x1000:
+    case AUDIO_OP_STOP:
         audio_handle_stream_control_event(AUDIO_STOP_CD);
         break;
 
-    case 0x2000:
+    case AUDIO_OP_PAUSE:
         audio_handle_stream_control_event(AUDIO_PAUSE_STREAM);
         break;
 
-    case 0x4000:
+    case AUDIO_OP_RESUME:
         audio_handle_stream_control_event(AUDIO_RESUME_STREAM);
         break;
 

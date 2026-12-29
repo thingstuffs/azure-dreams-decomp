@@ -1,6 +1,6 @@
 #ifndef ENGINE_CD_H
 #define ENGINE_CD_H
-/* Prototypes of the functions defined in src/engine/cd/. */
+/* CD queue and resource loading, including the item view completion callback. */
 
 #include "common.h"
 

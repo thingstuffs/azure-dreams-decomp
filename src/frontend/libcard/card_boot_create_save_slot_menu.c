@@ -9,6 +9,7 @@
 #include "frontend/libcard.h"
 #include "main/data.h"
 #include "main.h"
+#include "frontend/libcard/message.h"
 
 
 /* Creates the save slot menu for a request: erases the temporary file, reads the directory again and builds the
@@ -26,7 +27,7 @@ ObjectNodeHeader *card_boot_create_save_slot_menu(ObjectNodeHeader *request, s32
         card_boot_erase_temporary_file();
         card_boot_refresh_directory_summary();
         menu->backdrop = create_menu_backdrop(object, 0);
-        menu->slot_details = card_boot_create_or_reset_slot_details(object, menu->selection, 3);
+        menu->slot_details = card_boot_create_or_reset_slot_details(object, menu->selection, CARD_DETAILS_SAVE);
         menu->heading = create_save_heading(object);
         menu->window_index = 0;
         object->update_callback = create_next_save_slot_window;

@@ -14,6 +14,7 @@
 #include "main/data.h"
 #include "town/data.h"
 #include "script_symbols.h"
+#include "engine/text.h"
 
 
 
@@ -35,26 +36,26 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     label_texts = mogura_counter_label_texts;
     value_texts = mogura_counter_value_texts;
 
-    tw_sd_sq_ld_call(0x24, AUDIO_PLAY_SEQUENCE);
+    tw_sd_sq_ld_call(TOWN_SEQUENCE_MINIGAME, AUDIO_PLAY_SEQUENCE);
     set_resident_bit(F_sbs09_pad05);
     set_resident_bit(F_t_attack_enable);
     set_resident_bit(F_minigame_tyu);
     load_default_object_palette(7);
-    set_packed_2bit_flag(0x3F, 0);
+    set_packed_2bit_flag(CATALOG_FLAG_MOLE, CATALOG_MARK_AVAILABLE);
 
     object = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
     if (object != NULL) {
         parent_state = NODE_BODY(object);
         object->update_callback = &update_mole_game_controller;
-        parent_state->spawns_left = 0x1E;
+        parent_state->spawns_left = MOLE_ROUND_SIZE;
         random_value = rand();
-        parent_state->hole_index = random_value & 3;
+        parent_state->hole_index = random_value & MOLE_PATH_INDEX_MASK;
         parent_state->flags |= MOLE_GAME_NONE_MISSED;
     }
 
-    column = 2;
+    column = MOLE_COLUMN_REMAINING;
     update_callback = &retire_scene_label_after_completion_flag;
-    while (column >= 0) {
+    while (column >= MOLE_COLUMN_HITS) {
         object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
         label = NODE_BODY(object);
         if (object != NULL) {
@@ -62,7 +63,7 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
             register_node(object, build_text_glyph_sprites);
             label->y = 0xB4;
             label->blend_mode = BLEND_RATE_ADD_QUARTER;
-            label->clut = CLUT_ID(0, 498);
+            label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
             label->x = 0x20 + column * 0x58;
             label->color = COLOR_NEUTRAL;
             label->text = label_texts.texts[column];
@@ -71,9 +72,9 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
         column--;
     }
 
-    column = 2;
+    column = MOLE_COLUMN_REMAINING;
     update_callback = &refresh_mogura_counter_text;
-    while (column >= 0) {
+    while (column >= MOLE_COLUMN_HITS) {
         object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
         label = NODE_BODY(object);
         if (object != NULL) {
@@ -81,18 +82,18 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
             register_node(object, build_text_glyph_sprites);
             label->y = 0xC4;
             label->blend_mode = BLEND_RATE_ADD_QUARTER;
-            label->clut = CLUT_ID(0, 498);
+            label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
             label->x = 0x28 + column * 0x58;
             label->color = COLOR_NEUTRAL;
             label->text = value_texts.texts[column];
             switch (column) {
-            case 0:
+            case MOLE_COLUMN_HITS:
                 label->number = &parent_state->score;
                 break;
-            case 1:
+            case MOLE_COLUMN_EMERGED:
                 label->number = &parent_state->moles_surfaced;
                 break;
-            case 2:
+            case MOLE_COLUMN_REMAINING:
                 label->number = &parent_state->spawns_left;
                 break;
             }
@@ -101,9 +102,9 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
         column--;
     }
 
-    column = 2;
+    column = MOLE_COLUMN_REMAINING;
     update_callback = &fade_scene_tile_after_completion_flag;
-    while (column >= 0) {
+    while (column >= MOLE_COLUMN_HITS) {
         object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
         if (object != NULL) {
             MenuLineBody *panel;
@@ -117,7 +118,7 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
             panel->panel.height = 0x20;
             panel->panel.x = 0x1C + column * 0x58;
             panel->panel.blend_mode = BLEND_RATE_SUBTRACT;
-            panel->panel.color = 0x404040;
+            panel->panel.color = MINIGAME_PANEL_GRAY;
             panel->owner = parent_state;
             element_flags |= MENU_LINE_SEMI_TRANS;
             panel->panel.flags = element_flags;

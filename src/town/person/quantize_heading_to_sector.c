@@ -2,10 +2,8 @@
 #include "shared/game_work.h"
 #include "town/person.h"
 
-/*
- * Returns the sector, out of sectorCount, that is nearest to the camera heading plus a quarter turn minus
- * referenceAngle.
- */
+/* Use one sector for a zero count. Add a quarter turn to the camera angle, subtract the reference angle, add half
+ * the integer sector width, wrap to one turn and divide by that width. */
 s32 quantize_heading_to_sector(s32 referenceAngle, s16 sectorCount)
 {
     GameWork *sharedState = &g_game_work;

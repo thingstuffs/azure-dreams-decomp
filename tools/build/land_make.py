@@ -345,9 +345,20 @@ def acknowledge_configuration(root):
     path.touch()
 
 
-CLOSURE_TOOL_GLOBS = ('tools/lint/closure*.py', 'tools/lint/test_closure*.py', 'config/closure/*', 'config/closure_rulings.tsv',
+CLOSURE_TOOL_GLOBS = ('tools/lint/closure*.py', 'tools/lint/closure_known.tsv', 'tools/lint/test_closure*.py', 'config/closure/*', 'config/closure_rulings.tsv',
                       'config/asm_templates.tsv', 'docs/CLOSURE.md', 'tools/build/cover.py', 'tools/build/land_make.py',
                       'tools/decoded_images.py', 'tools/lint/closure_asm.py', 'Makefile')
+
+
+def closure_gate(root):
+    """Stop the landing unless the ownership check said that no new line of config/closure lies over compiled C and that no
+    new run of bytes is without an owner. A check that did not get that far (an input error, a crash) has not said it."""
+    from tools.lint.closure import OWNERSHIP_PASS
+    lines = (root/'build/landing/closure.log').read_text().splitlines()
+    stops = [line for line in lines if line.startswith('OWNERSHIP STOP')]
+    if stops or not any(line.startswith(OWNERSHIP_PASS) for line in lines):
+        raise ValueError('ownership of the bytes: ' + ('; '.join(stops[:5]) or
+                         'the check gave no answer, its last line: ' + ([line for line in lines if line.strip()] or ['nothing at all'])[-1][:300]))
 
 
 def closure_tool_changes(root):
@@ -570,8 +581,9 @@ def land(args, root, patches, steps, log_dir, head):
             if proof['assembler']['mode'] != 'genuine_aspsx_verified':
                 raise ValueError('genuine ASPSX required; provision tools/setup.sh --psyq DIR')
         step('genuine', action=require)
-    # The ownership check reports and never fails the landing (docs/CLOSURE.md).
+    # The ownership check reports; only what ownership_stops names stops the landing (docs/CLOSURE.md).
     step('closure', action=lambda: closure_report(root))
+    step('closure-gate', action=lambda: closure_gate(root))
     accounting(root, step)
     tests = ['tools.tests.test_mkbuild', 'tools.tests.test_land_make', 'tools.tests.test_make_negative',
              'tools.tests.test_compile_inputs', 'tools.build.tests.test_object_cache',

@@ -4,6 +4,13 @@
 #include "shared/object_flags.h"
 #include "sdk/libgte.h"
 
+/* OffsetSpritePulseBody.phase controls the delayed spinning pulse. */
+enum OffsetPulsePhase {
+    OFFSET_PULSE_WAIT = 0, /* Count down the initial delay before changing either sprite */
+    OFFSET_PULSE_BRIGHTEN = 1, /* Increase brightness on alternate frames and pulse the source */
+    OFFSET_PULSE_FADE_OUT = 2, /* Alternate black with decreasing brightness until the sprite is removed */
+};
+
 /* Advance the effect fades, animate its scale and phase, and pulse the linked output brightness. */
 void advance_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPosition *unused_position,
                                         SpriteFrameState *sprite) {
@@ -14,14 +21,14 @@ void advance_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPo
     SpriteFrameState *linked_output;
     GameWork *game_work = &g_game_work;
 
-    if (effect->phase == 0) {
+    if (effect->phase == OFFSET_PULSE_WAIT) {
         effect->ticks_left--;
         if (effect->ticks_left <= 0) {
             duration = 0x38;
             effect->ticks_left = duration;
             effect->phase++;
         }
-    } else if (effect->phase == 1) {
+    } else if (effect->phase == OFFSET_PULSE_BRIGHTEN) {
         if (game_work->frame_counter & 1) {
             brightness = effect->brightness >> 1;
         } else {
@@ -54,7 +61,7 @@ void advance_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPo
     }
 
     tick = ++effect->frame;
-    if (effect->phase != 0) {
+    if (effect->phase != OFFSET_PULSE_WAIT) {
         scale = (rsin((tick << 0x10) >> 7) >> 4) + ONE;
         sprite->scale_x = scale;
         sprite->scale_y = scale;

@@ -2,7 +2,8 @@
 #include "town/shop.h"
 #include "town/shop/shop_window_layout_g00610.h"
 
-/* Updates up to five entries on the current page and clears unused slots. */
+/* Update colors and selection markers for up to five items on the current page. Hide just the selection markers on
+ * unused rows. */
 void update_current_shop_page(struct ShopWindow *list) {
     s32 slot;
 
@@ -15,6 +16,6 @@ void update_current_shop_page(struct ShopWindow *list) {
     }
 
     for (; slot < 5; slot++) {
-        list->widgets->rows[1][slot]->handler = 0;
+        list->widgets->rows[SHOP_ROW_SELECTION][slot]->handler = 0;
     }
 }

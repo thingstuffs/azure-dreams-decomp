@@ -47,10 +47,10 @@ DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_recor
         message_start = get_unused_text_buffer();
         clear_byte_and_advance(expand_text_control_codes(dungeon_item_registered_into_bag_tail_message,
             append_item_name_with_value(item_record, message_start)));
-        if (show_message != 0) {
+        if (show_message != BAG_SUPPRESS_SUCCESS_MESSAGE) {
             display_text_with_fullwidth_adjustment(message_start);
         }
-        play_sound_if_enabled(0x508);
+        play_sound_if_enabled(AUDIO_LANDING);
 
         if (item_record == &held_item_record) {
             slot = &GAME_STATE->items[index];
@@ -60,8 +60,8 @@ DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_recor
             primary_actor_record->creature.state_flags &= ~ACTOR_CARRYING;
         } else {
 
-            ground_index = get_bounded_stride_index((unsigned long)((PlayerRecord *)dungeon_player_actor)->selected_floor_entry,
-                                             (unsigned long)dungeon_ground_items, 4, 0x40);
+            ground_index = get_bounded_stride_index((unsigned long)dungeon_player_actor->selected_floor_entry,
+                                             (unsigned long)dungeon_ground_items, DUNGEON_ITEM_BYTES, 0x40);
             if (ground_index >= 0) {
                 positions = dungeon_ground_item_positions;
                 entry = positions + ground_index;

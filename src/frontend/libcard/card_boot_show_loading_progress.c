@@ -5,5 +5,5 @@
 
 /* Show message 14 for the parent until *result becomes zero. */
 void card_boot_show_loading_progress(ObjectNodeHeader *parent, s32 *result) {
-    card_boot_create_or_reset_message_dialog(parent, 0xe, 2, result);
+    card_boot_create_or_reset_message_dialog(parent, 0xe, CARD_DIALOG_PROGRESS, result);
 }

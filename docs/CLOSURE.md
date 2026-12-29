@@ -1,9 +1,24 @@
 # The ownership check
 
 This page says what the one number the check prints means, what it counts, what it cannot see and how its files
-change. The tool is `tools/lint/closure.py`. It runs after the landing's full `make check` and today only reports: it
-never fails a landing. To let it stop one, set the constant `GATING` in the tool and make the landing step act on the
-exit code; both are reviewed changes.
+change. The tool is `tools/lint/closure.py`. It runs after the landing's full `make check` and reports. These
+findings stop a landing:
+
+- an `own:` line over compiled C or an unknown run that `tools/lint/closure_known.tsv` does not name. That list may only
+  shrink: a new row, a row whose fault is gone, and a missing or unreadable list stop a landing too;
+- a line or a file of `config/closure` that the check cannot use (`schema`), or a line with a wrong digest (`sha`);
+- what the lines of the base said and no line says now: a byte under a `region:` line that has none any more and is no C, an
+  `ack:` line whose hit is open again, a row of `streams.tsv` or `disc_files.tsv`. A landing that means it adds a row
+  `gone:<what the message names>` to `config/closure_rulings.tsv`, which the landing prints in full;
+- a check that gives no answer.
+
+A byte that stops being C needs a line in the same landing. The case that is easy to miss: the build compares a routine's
+switch table with the disc, and the zeros that fill the table up to its alignment count as C where the disc has the same
+zeros. When the table gets a record in `config/overlays/<container>.switch_tables.jsonl`, the record is as long as the
+table, and the zeros behind it (4 bytes, too few for a zero run) need an `own:padding` line. Only a full build shows it.
+
+Everything else is report-only. To let the rest stop a landing, set the constant `GATING` in the tool and make the landing
+step act on the exit code; both are reviewed changes.
 
 ## The number
 
@@ -147,7 +162,7 @@ The landing prints, uncut and after the summary lines (`HEADLINE`, `LINES`, `FIL
 
 ## Declared classes and what tests them
 
-A declared line can be true or false. These tests refuse what a machine can tell (all report-only like the rest):
+A declared line can be true or false. These tests refuse what a machine can tell (all report-only):
 
 - `region:unreached`: the evidence must be `config/closure_rulings.tsv#<ruling id>` and the id a row of that file (it has no row at present);
 - a region line of any kind in a decoded image (this build's own code) is refused;

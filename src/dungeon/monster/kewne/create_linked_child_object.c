@@ -39,6 +39,6 @@ void create_linked_child_object(ActorRecord *parent_state) {
         child_state->ticks_left = 0x30;
         ellipse_rect.words[1] = packed_size;
         ellipse_rect.words[0] = packed_xy;
-        draw_textured_ellipse(kewne_linked_ellipse_parameters, &ellipse_rect, 1, 0);
+        draw_textured_ellipse(kewne_linked_ellipse_parameters, &ellipse_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
     }
 }

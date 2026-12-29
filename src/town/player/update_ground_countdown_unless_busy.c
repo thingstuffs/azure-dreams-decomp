@@ -9,6 +9,7 @@ struct TownPlayerRecord;
 #include "town/player/state.h"
 #include "town/player/position.h"
 #include "town/shop.h"
+#include "town/map/surface_queries.h"
 
 
 
@@ -22,12 +23,12 @@ void update_player_slide_until_actions_resume(TownPlayerRecord *player, ObjectPo
     if (is_in_monster_hut_map() == 0) {
         ground_height = query_capped_surface_height(position, &position_query_scratch);
         if (ground_height - position->z.w.i >= 4) {
-            if (town_actor_control.collider.contact_counts[1] == 0) {
+            if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
                 initialize_action_object(player, position, sprite);
                 return;
             }
         } else {
-            if (town_actor_control.collider.contact_counts[1] == 0) {
+            if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
                 set_height_and_slope_velocity(position, ground_height, &position_query_scratch);
             }
         }

@@ -16,7 +16,8 @@
 #include "shared/action_log_codes.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Move toward the target tile, update the animation, and finish when the timer expires. */
+/* Switch frames when airborne. At tile center, end the animation and resume normal input only if the ground-item
+ * check returns positive. */
 void advance_normal_tile_center_motion(PlayerRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *stats_actor) {
     DungeonGlobalStatus *late_status;
     s32 frames_left;
@@ -64,7 +65,7 @@ continue_update:
                 sprite,
                 player_tile_motion_frames[VIEW_DIRECTION(stats_actor->creature.facing)],
                 0,
-                1);
+                PLAYER_SPRITE_SLOT);
         }
     }
 

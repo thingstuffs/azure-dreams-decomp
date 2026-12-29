@@ -106,7 +106,7 @@ void create_jittered_terrain_seeking_point(ObjectNodeHeader *source, s16 directi
 void move_and_grow_timed_sprite(GrowingTimedSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void tick_route_effect_countdown(ChasingStarEffectBody *body);
 void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);
-void update_chasing_star_and_try_confusion(ChasingStarMotionBody *star_body, ObjectPosition *pos, SpriteFrameState *gfx);
+void update_chasing_star_and_try_confusion(ChasingStarMotionBody *star_body, ObjectPosition *pos, SpriteFrameState *star_sprite);
 void update_leblind_spell(ChasingStarSpellBody *body, ObjectPosition *position, SpriteFrameState *spell_sprite);
 extern const SpriteDirectionSteps sprite_route_direction_offsets;
 extern s16 linked_point_effect_updated[5];

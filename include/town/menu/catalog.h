@@ -21,7 +21,7 @@ enum CatalogPhase {
     CATALOG_DETAIL_BEGIN = 7,        /* the table holds enter_catalog_detail_input, but nothing sets this phase */
     CATALOG_DETAIL = 8,              /* the player reads the page of one entry */
     CATALOG_BACK_TO_GRID = 9,
-    CATALOG_PREVIOUS_DETAIL = 10,    /* the page of the neighbour slides in */
+    CATALOG_PREVIOUS_DETAIL = 10,    /* Turn the page about the Y axis to show the neighbouring entry. */
     CATALOG_NEXT_DETAIL = 11,
     CATALOG_LOAD_NEIGHBOUR = 12,     /* first, when its picture is not loaded yet */
     CATALOG_SCROLL_UP = 13,
@@ -63,6 +63,31 @@ typedef struct CatalogDisplay {
     struct ItemMenuPart **parts; /* the 98-pointer part table (catalog_display_node_slots) */
     /* 0x5C */ void *allocations[1]; /* first slot of the null-terminated release list */
 } CatalogDisplay;
+
+/* CatalogDisplay.texture_load_phase controls the asynchronous detail picture read. */
+enum CatalogTexturePhase {
+    CATALOG_TEXTURE_REQUEST = 0, /* Submit the CD read and queue its completion callback */
+    CATALOG_TEXTURE_WAIT = 1, /* Wait for texture_load_done before uploading the palette and picture */
+};
+
+/* CatalogDisplay.page_index selects the displayed group of entries. */
+enum CatalogPage {
+    CATALOG_FIRST_PAGE = 0, /* Start here and wrap here when moving right past a locked final page */
+    CATALOG_LAST_FULL_PAGE = 2, /* Skip the locked final page when wrapping left from the first page */
+    CATALOG_FINAL_PAGE = 3, /* Show one entry per column and disable normal row movement */
+};
+
+/* CatalogDisplay.selected_entry indexes the catalog in display order. */
+enum CatalogEntry {
+    CATALOG_LAST_PAGE_LEFT = 0x30, /* Select the left entry for every row of the first column on the final page */
+    CATALOG_LAST_PAGE_RIGHT = 0x31, /* Select the right entry of the final page and use its special graphic */
+    CATALOG_ENTRY_COUNT = 0x32, /* Wrap after the last entry when stepping between available details */
+};
+
+/* CatalogDisplay.loaded_detail_entries records which picture each cache slot holds. */
+enum CatalogDetailSlot {
+    CATALOG_EMPTY_SLOT = 0xFF, /* Mark a slot that has no detail texture yet */
+};
 
 void initialize_catalog_view_records(ItemMenuDisplayLinks *header, MenuDisplayBlock *primary_record,
                                      ItemMenuDisplayPosition *secondary_record);
@@ -109,5 +134,17 @@ extern u8 catalog_page_footer_text[];
 
 /* increase_shared_byte_four_enter_state_eight.c */
 void scroll_catalog_text_down(struct CatalogDisplay *controller);
+
+/* The packed catalog entry index contains the page, column and row of a full grid. */
+enum CatalogEntryBits {
+    CATALOG_COLUMN_SHIFT = 3, /* Shift between a column number and its first entry on the page */
+    CATALOG_PAGE_SHIFT = 4, /* Shift between a page number and its first entry in the catalog */
+    CATALOG_ROW_MASK = 7, /* Keep the row within the eight positions of its column */
+};
+
+/* The catalog grid wraps page_index after moving past either end. */
+enum CatalogPageBits {
+    CATALOG_PAGE_MASK = 3, /* Wrap horizontal page movement using the two page bits */
+};
 
 #endif

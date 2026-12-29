@@ -21,9 +21,9 @@
 void update_slot_payout_coin(SlotPayoutBody *pickup, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     int reward_values[3] = { 1, 10, 100 };
-    SpritePartCommand *sprite_data;
+    SpritePartCommand *idle_frame;
     s32 reward_amount;
-    s32 reward_units;
+    s32 reward_hundreds;
     s32 sprite_flags;
 
 
@@ -40,7 +40,7 @@ void update_slot_payout_coin(SlotPayoutBody *pickup, ObjectPosition *motion, Spr
         if (motion->z.v < 0) {
             return;
         }
-        SD_Call(0x501);
+        SD_Call(AUDIO_ITEM_EFFECT_OR_BOUNCE);
         motion->z.v = 0;
         pickup->timer = 15;
         motion->velocity_x.v = ((rand() % 320) - 64) << 12;
@@ -56,7 +56,7 @@ void update_slot_payout_coin(SlotPayoutBody *pickup, ObjectPosition *motion, Spr
         if (motion->z.v < 0) {
             return;
         }
-        SD_Call(0x501);
+        SD_Call(AUDIO_ITEM_EFFECT_OR_BOUNCE);
         if (pickup->timer > 0) {
             motion->z.v = 0;
             motion->velocity_z.v = -motion->velocity_z.v;
@@ -77,11 +77,11 @@ void update_slot_payout_coin(SlotPayoutBody *pickup, ObjectPosition *motion, Spr
         if (motion->z.v >= 0) {
             motion->z.v = 0;
             if (pickup->timer < 0) {
-                sprite_data = pickup_denomination_sprites[pickup->place];
+                idle_frame = pickup_denomination_sprites[pickup->place];
                 sprite->clut = 0;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
-                sprite->source = sprite_data;
+                sprite->source = idle_frame;
                 motion->velocity_z.v = 0;
                 pickup->timer = 150;
                 pickup->state++;
@@ -93,11 +93,11 @@ void update_slot_payout_coin(SlotPayoutBody *pickup, ObjectPosition *motion, Spr
             return;
         }
         SD_Call(AUDIO_COINS);
-        reward_units = reward_values[pickup->place];
+        reward_hundreds = reward_values[pickup->place];
 
         {
             s32 town_money, collected_total;
-            reward_amount = reward_units * 100;
+            reward_amount = reward_hundreds * 100;
             town_money = GAME_STATE->town_money;
             collected_total = pickup_reward_total[0];
             GAME_STATE->town_money = town_money + reward_amount;
@@ -117,10 +117,10 @@ void update_slot_payout_coin(SlotPayoutBody *pickup, ObjectPosition *motion, Spr
             return;
         }
         SD_Call(AUDIO_COINS);
-        reward_units = reward_values[pickup->place];
+        reward_hundreds = reward_values[pickup->place];
         {
             s32 town_money, collected_total;
-            reward_amount = reward_units * 100;
+            reward_amount = reward_hundreds * 100;
             town_money = GAME_STATE->town_money;
             collected_total = pickup_reward_total[0];
             GAME_STATE->town_money = town_money + reward_amount;

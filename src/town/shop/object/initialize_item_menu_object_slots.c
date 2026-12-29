@@ -9,16 +9,16 @@
 void initialize_item_menu_object_slots(ItemMenuObject *object) {
     s32 slot_index;
 
-    for (slot_index = 0; slot_index < 2; slot_index++) {
+    for (slot_index = 0; slot_index < ITEM_PART_LEFT_PANEL; slot_index++) {
         object->parts[slot_index]->handler = item_menu_slot_draw_commands;
         object->parts[slot_index]->position->x = slot_index << 7;
     }
 
     initialize_item_menu_panel_rectangle(&object->panel);
 
-    for (slot_index = 2; slot_index < 4; slot_index++) {
+    for (slot_index = ITEM_PART_LEFT_PANEL; slot_index < ITEM_PART_PANELS_END; slot_index++) {
         object->parts[slot_index]->handler = &object->panel;
-        object->parts[slot_index]->position->x = (slot_index - 2) << 7;
+        object->parts[slot_index]->position->x = (slot_index - ITEM_PART_LEFT_PANEL) << 7;
     }
 
     position_item_menu_cursors(object);

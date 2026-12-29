@@ -9,10 +9,11 @@
 #include "dungeon/effect/particle.h"
 #include "engine/node.h"
 #include "slus.h"
+#include "dungeon/effect.h"
 
 
-/* Initialize object state and rendering data from the source and position. */
-void init_fading_particle_from_emitter(ObjectNodeHeader *object, TimedParticleEmitter *emitter, ObjectPosition *position, s32 unused_sprite)
+/* Set up a half-size additive fading particle at the supplied position, retaining the emitter and copying its color. */
+void init_fading_particle_from_emitter(ObjectNodeHeader *object, TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
     SpriteFrameState *render_config;
     SpriteFrameState *render_data;
@@ -36,7 +37,7 @@ void init_fading_particle_from_emitter(ObjectNodeHeader *object, TimedParticleEm
     body->color.word = emitter->color;
     color = emitter->color;
     flags = render_data->flags;
-    render_data->clut = CLUT_ID(240, 503);
+    render_data->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
     flags |= SPRITE_OWN_CLUT;
     render_data->color.word = color;
     render_data->flags = flags;

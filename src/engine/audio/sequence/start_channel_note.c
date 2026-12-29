@@ -17,12 +17,12 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
     u8 vibrato_configured;
     s32 stack_pad[6];
     u16 tone_idx;
-    s32 program_count;
+    s32 tone_group_index;
     u16 program_id;
     SoundBankData *bank_data;
     SoundBankData *bank_header;
     ProgAtr *program;
-    s32 voice_held;
+    s32 reuse_active_mono;
     u32 note_key;
     u16 channel_key;
     AudioChannelControl *channel;
@@ -43,7 +43,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
     u16 adsr1;
     u16 adsr2;
 
-    program_count = 0;
+    tone_group_index = 0;
     entry_idx = 0;
     channel = &audio_channel_controls[channel_id];
     bank_header = audio_bank_slots[audio_current_bank_slot].source;
@@ -51,7 +51,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
     bank_data = bank_header;
     for (entry_idx = 0; entry_idx < program_id; entry_idx++) {
         if (bank_data->programs[entry_idx].tones != 0) {
-            program_count++;
+            tone_group_index++;
         }
     }
     program = &bank_data->programs[program_id];
@@ -63,10 +63,10 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
     note_key = note & 0xFF;
     channel_key = channel_id;
     do {
-        tone = &bank_data->tones[program_count * 16 + tone_idx];
-        voice_held = 0;
+        tone = &bank_data->tones[tone_group_index * VAB_TONES_PER_PROGRAM + tone_idx];
+        reuse_active_mono = 0;
         if ((note_key >= tone->min) && (tone->max >= note_key)) {
-            voice_idx = -1;
+            voice_idx = VOICE_SLOT_NONE;
             if (channel->mono != 0) {
                 voice_idx = 0;
                 while (1) {
@@ -74,16 +74,16 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                         break;
                     }
                     if (++voice_idx >= audio_voice_count) {
-                        voice_idx = -1;
+                        voice_idx = VOICE_SLOT_NONE;
                         break;
                     }
                 }
-                if (voice_idx != -1) {
+                if (voice_idx != VOICE_SLOT_NONE) {
                     if (audio_voice_records[voice_idx].active == 0) {
                         sound_reset_indexed_voice_envelope(voice_idx);
                         SpuSetKey(SPU_OFF, audio_voice_masks[voice_idx]);
                     } else {
-                        voice_held = 1;
+                        reuse_active_mono = 1;
                     }
                 } else {
                     voice_idx = 0;
@@ -92,11 +92,11 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                             break;
                         }
                         if (++voice_idx >= audio_voice_count) {
-                            voice_idx = -1;
+                            voice_idx = VOICE_SLOT_NONE;
                             break;
                         }
                     }
-                    if (voice_idx == -1) {
+                    if (voice_idx == VOICE_SLOT_NONE) {
                         voice_idx = 0;
                         while (1) {
                             voice_status = SpuGetKeyStatus(audio_voice_masks[voice_idx]);
@@ -107,14 +107,14 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                                 break;
                             }
                             if (++voice_idx >= audio_voice_count) {
-                                voice_idx = -1;
+                                voice_idx = VOICE_SLOT_NONE;
                                 break;
                             }
                         }
                     }
                 }
                 if (channel->portamento_time != 0) {
-                    glide_note = channel->last_note & 0x7F;
+                    glide_note = channel->last_note & MIDI_DATA_MASK;
                     start_note = glide_note;
                     prev_note = channel->last_note;
                     channel->portamento_offset = 0;
@@ -136,7 +136,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
             } else {
                 if (channel->portamento_time != 0) {
                     u32 previous_note;
-                    glide_note = channel->last_note & 0x7F;
+                    glide_note = channel->last_note & MIDI_DATA_MASK;
                     start_note = glide_note;
                     previous_note = channel->last_note;
                     channel->portamento_offset = 0;
@@ -156,18 +156,18 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                     channel->portamento_offset = 0;
                 }
             }
-            if (voice_idx == -1) {
+            if (voice_idx == VOICE_SLOT_NONE) {
                 voice_idx = 0;
                 while (1) {
                     if (SpuGetKeyStatus(audio_voice_masks[voice_idx]) == SPU_OFF) {
                         break;
                     }
                     if (++voice_idx >= audio_voice_count) {
-                        voice_idx = -1;
+                        voice_idx = VOICE_SLOT_NONE;
                         break;
                     }
                 }
-                if (voice_idx == -1) {
+                if (voice_idx == VOICE_SLOT_NONE) {
                     voice_idx = 0;
                     while (1) {
                         voice_status = SpuGetKeyStatus(audio_voice_masks[voice_idx]);
@@ -178,11 +178,11 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                             break;
                         }
                         if (++voice_idx >= audio_voice_count) {
-                            voice_idx = -1;
+                            voice_idx = VOICE_SLOT_NONE;
                             break;
                         }
                     }
-                    if (voice_idx == -1) {
+                    if (voice_idx == VOICE_SLOT_NONE) {
                         voice_idx = 0;
                         match_channel = channel_key;
                         match_note = note & 0xFF;
@@ -192,18 +192,18 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                                 break;
                             }
                             if (++voice_idx >= D_80073734_late[0]) {
-                                voice_idx = -1;
+                                voice_idx = VOICE_SLOT_NONE;
                                 break;
                             }
                         }
-                        if (voice_idx == -1) {
+                        if (voice_idx == VOICE_SLOT_NONE) {
                             voice_idx = 0;
                             while (1) {
                                 if (audio_voice_records[voice_idx].active == 0) {
                                     break;
                                 }
                                 if (++voice_idx >= D_80073734_late[0]) {
-                                    voice_idx = -1;
+                                    voice_idx = VOICE_SLOT_NONE;
                                     break;
                                 }
                             }
@@ -211,7 +211,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                     }
                 }
             }
-            if (voice_idx != -1) {
+            if (voice_idx != VOICE_SLOT_NONE) {
                 voice = &audio_voice_records[voice_idx];
                 if (channel->mono == 0) {
                     sound_reset_indexed_voice_envelope(voice_idx);
@@ -221,7 +221,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 entry_idx = 0;
                 sample_offset = 0;
                 bank_bytes = audio_bank_slots[audio_current_bank_slot].source;
-                sample_sizes = (u16 *)((bank_bytes + (bank_header->header.ps << 9))
+                sample_sizes = (u16 *)((bank_bytes + (bank_header->header.ps << VAB_TONE_BLOCK_SHIFT))
                     + sizeof(SoundBankData));
                 sample_id = tone->vag;
                 for (; entry_idx < sample_id; entry_idx++) {
@@ -234,7 +234,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 audio_voice_request.volmode.left = SPU_VOICE_DIRECT;
                 audio_voice_request.volmode.right = SPU_VOICE_DIRECT;
                 audio_voice_request.voice = audio_voice_masks[voice_idx];
-                sample_offset <<= 3;
+                sample_offset <<= VAB_SAMPLE_UNIT_SHIFT;
                 audio_voice_request.addr = audio_bank_slots[audio_current_bank_slot].transfer.spu_address + sample_offset;
                 adsr1 = tone->adsr1;
                 audio_voice_request.adsr1 = adsr1;
@@ -242,7 +242,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 adsr2 = tone->adsr2;
                 audio_voice_request.adsr2 = adsr2;
                 voice->adsr2 = adsr2;
-                if (tone->adsr1 & 0x80) {
+                if (tone->adsr1 & VAB_EXP_ATTACK_TEST_BIT) {
                     audio_voice_request.a_mode = SPU_VOICE_EXPIncN;
                 } else {
                     audio_voice_request.a_mode = SPU_VOICE_LINEARIncN;
@@ -257,8 +257,8 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 voice->index = voice_idx;
                 voice->program_id = program_id;
                 voice->tone_index = tone_idx;
-                voice->note = start_note & 0x7F;
-                voice->base_note = start_note & 0x7F;
+                voice->note = start_note & MIDI_DATA_MASK;
+                voice->base_note = start_note & MIDI_DATA_MASK;
                 voice->channel = channel_key;
                 voice->active = 1;
                 channel->vibrato_offset = 0;
@@ -295,10 +295,10 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 audio_voice_request.volume.left = voice->left_volume;
                 audio_voice_request.volume.right = voice->right_volume;
                 voice->sustain_hold = channel->sustain_hold;
-                voice->note = note & 0x7F;
+                voice->note = note & MIDI_DATA_MASK;
                 voice->pitch_bend = channel->pitch_bend;
-                voice->last_pitch_bend = -1;
-                if (channel->start_at_plain_pitch < 0x40) {
+                voice->last_pitch_bend = PITCH_BEND_UNCACHED;
+                if (channel->start_at_plain_pitch < MIDI_SWITCH_ON_MIN) {
                     s32 semitone;
                     s16 pitch = voice->vibrato_offset + (channel->vibrato_offset + channel->portamento_offset);
                     pitch = pitch + ((voice->base_note << 7) + audio_compute_pitch_bend_offset(voice, channel->pitch_bend));
@@ -306,19 +306,19 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                     pitch = (pitch & 0x7F) + (semitone << 8);
                     audio_voice_request.note = pitch;
                 } else {
-                    channel->pitch_bend = 0x40;
+                    channel->pitch_bend = PITCH_BEND_CENTER;
                     audio_voice_request.note = start_note << 8;
                 }
                 if (tone->shift != 0) {
-                    voice_packed_tone[0] = ((tone->center - 1) << 8) | (0x7F - tone->shift);
+                    voice_packed_tone[0] = ((tone->center - 1) << 8) | (SPU_FINE_NOTE_MAX - tone->shift);
                 } else {
                     voice_packed_tone[0] = tone->shift | (tone->center << 8);
                 }
-                if (voice_held == 0) {
+                if (reuse_active_mono == 0) {
                     SpuSetKeyOnWithAttr(&audio_voice_request);
                 }
-                if (channel->reverb == 0) {
-                    if (tone->mode & 4) {
+                if (channel->reverb == CHANNEL_REVERB_USE_TONE) {
+                    if (tone->mode & VAB_TONE_REVERB) {
                         do {
                             SpuSetReverbVoice(SPU_ON, audio_voice_masks[voice_idx]);
                         } while (!(SpuGetReverbVoice() & audio_voice_masks[voice_idx]));
@@ -327,7 +327,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                             SpuSetReverbVoice(SPU_OFF, audio_voice_masks[voice_idx]);
                         } while (SpuGetReverbVoice() & audio_voice_masks[voice_idx]);
                     }
-                } else if (channel->reverb != 1) {
+                } else if (channel->reverb != CHANNEL_REVERB_OFF) {
                     do {
                         SpuSetReverbVoice(SPU_ON, audio_voice_masks[voice_idx]);
                     } while (!(SpuGetReverbVoice() & audio_voice_masks[voice_idx]));

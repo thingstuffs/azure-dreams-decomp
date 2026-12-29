@@ -11,7 +11,7 @@
 #include "slus.h"
 #include "shared/disc_layout.h"
 
-/* Starts the credits cue from the CD and creates the controller of up to five visual effects that go with it. */
+/* Create the controller, queue the credits CD cue and attach up to five visual effects. */
 void create_cd_cue_effect(void)
 {
     ObjectNodeHeader *node;
@@ -36,7 +36,7 @@ void create_cd_cue_effect(void)
         controller->fade_in_out_node = 0;
         controller->child3 = 0;
         controller->cue_sequence_node = 0;
-        sound_set_cd_cue_parameters(0, DISC_CREDITS_SOUND, CREDITS_SOUND_FROM, CREDITS_SOUND_TO);
+        sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, DISC_CREDITS_SOUND, CREDITS_SOUND_FROM, CREDITS_SOUND_TO);
         SD_Call(AUDIO_PLAY_CD_CUE);
 
         slot0 = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &node->next);

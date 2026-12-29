@@ -16,7 +16,8 @@ s32 draw_counter_rotating_cylinders(OrbitBurstSpell *spell, ObjectPosition *cent
     fade = ~((u8)spell->timer * 0x10);
     primary_size = (rsin((0x10 - spell->timer) << 6) * 2) >> 8;
     secondary_size = ((rsin((0x10 - spell->timer) << 6) >> 4) * 0x18) >> 8;
-    draw_shaded_textured_cylinder(spell, center, sprite, spell->age << 5, 0x140, primary_size, 3, 0x40);
+    draw_shaded_textured_cylinder(spell, center, sprite, spell->age << 5, 0x140, primary_size, BLEND_RATE_ADD_QUARTER,
+                                  0x40);
     draw_shaded_textured_cylinder(spell, center, sprite, (0 - (spell->age << 0x16)) >> 0x10, 0x140,
         secondary_size, BLEND_RATE_ADD, fade);
     return 0;

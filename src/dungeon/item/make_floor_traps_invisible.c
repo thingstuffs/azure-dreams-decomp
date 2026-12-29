@@ -17,6 +17,8 @@
 #include "dungeon/actor.h"
 
 #include "shared/dungeon_floor.h"
+#include "dungeon/player.h"
+#include "shared/item_ids.h"
 
 
 struct DroppedObjectMotionBody;
@@ -24,7 +26,7 @@ struct DroppedObjectMotionBody;
  * thrown it attacks. */
 s32 make_floor_traps_invisible(ActorRecord *entity, DungeonItemEntry *item, s16 action_type,
     struct DroppedObjectMotionBody *thrown) {
-    void *empty_message;
+    u8 *empty_message;
     DungeonItemEntry *slot;
     DungeonGlobalStatus *dungeon_status;
     u16 *pending_count;
@@ -32,11 +34,11 @@ s32 make_floor_traps_invisible(ActorRecord *entity, DungeonItemEntry *item, s16 
     void *message_end;
     s32 slot_index;
 
-    if (action_type == 0xD) {
+    if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
     }
-    if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = item;
+    if (entity == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_mode_selected_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
@@ -57,7 +59,7 @@ s32 make_floor_traps_invisible(ActorRecord *entity, DungeonItemEntry *item, s16 
         if (reference_tile_object.room_index >= 0) {
             for (slot_index = 0; slot_index < FLOOR_OBJECT_COUNT; slot_index++) {
                 slot = &floor_objects[slot_index];
-                if (slot->kind != 0 && slot->subtype != 0) {
+                if (slot->kind != ITEM_KIND_NONE && slot->subtype != 0) {
                     if (!(slot->flags & TRAP_STAYS_HIDDEN)) {
                         slot->flags |= TRAP_HIDDEN;
                     }

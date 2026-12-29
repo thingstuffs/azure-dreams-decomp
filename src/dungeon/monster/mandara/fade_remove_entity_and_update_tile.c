@@ -43,7 +43,7 @@ void update_mandara_defeat(ActorRecord *body, ObjectPosition *unused_position, S
         }
         body->action_timer = 6;
         body->action_phase++;
-        visual_data->clut = -CLUT_ROWS(2);
+        visual_data->clut = -CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
                         /* fallthrough */
     case ACTOR_FADE_DEFEAT_FADE_OUT:
         entity->creature.state_flags |= ACTOR_NO_STATUS_TINT;

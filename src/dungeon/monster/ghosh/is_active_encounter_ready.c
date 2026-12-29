@@ -9,5 +9,5 @@ s32 is_ghosh_script_inactive(void) {
     void *body = ghosh_actor_node + 1;
     ActorRecord *actor = body;
 
-    return actor->tail.scratch.ghosh.script_active == 0;
+    return actor->tail.scratch.ghosh.script_active == GHOSH_SCRIPT_INACTIVE;
 }

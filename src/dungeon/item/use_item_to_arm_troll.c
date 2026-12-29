@@ -21,9 +21,11 @@
 struct DungeonItemEntry;
 #include "shared/dungeon_floor.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/player.h"
 
 struct DroppedObjectMotionBody;
-/* Arms a Troll with the item, dropping its old one, also on half of the throws at it. Other monsters eat it. */
+/* A Troll drops its old weapon and equips this one. Other monsters eat or drop it. Throws attack unless a Troll
+ * catches and equips the item on a one-in-two roll. */
 s32 use_item_to_arm_troll(ActorRecord *entity, DungeonItemEntry *item, s16 action_type,
     struct DroppedObjectMotionBody *thrown) {
     u8 *text_end;
@@ -34,13 +36,13 @@ s32 use_item_to_arm_troll(ActorRecord *entity, DungeonItemEntry *item, s16 actio
     void *message_start;
     ObjectPosition *position;
 
-    if (action_type == 0xD) {
+    if (action_type == ITEM_ACTION_THROW_HIT) {
         if ((entity->creature.species != MONSTER_TROLL) || ((generate_random_value() & 1) != 0)) {
             return resolve_item_attack(item, thrown);
         }
     }
-    if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = item;
+    if (entity == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_mode_selected_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }

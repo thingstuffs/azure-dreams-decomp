@@ -23,19 +23,15 @@
 #include "engine/graphics.h"
 struct ObjectNodeHeader;
 
-typedef struct RotatingDirectionalSpriteBody {
-    /* PAD: Bytes 0x00-0x39 keep the body layout. Nothing uses them after the node is cleared. */
+/* How long a sprite has left to fade. The moving sprite starts both counts at five. Both dim in
+ * step with the ticks left and are removed at 0. The creator of the gray one is not known. */
+typedef struct LinkedSpriteFadeCountdown {
+    /* PAD: Bytes 0x00-0x39 keep the body layout. In the moving sprite nothing uses them after the node is cleared; the
+     * gray one is read in the source only. */
     u8 pad_00[0x3A];
     s16 ticks_left;
     s16 duration;
-} RotatingDirectionalSpriteBody;
-
-/* A gray sprite that dims in step with the ticks it has left and is removed at 0. */
-typedef struct GrayFadeEffectBody {
-    u8 pad_00[0x3A];
-    u16 ticks_left;
-    s16 duration;
-} GrayFadeEffectBody;
+} LinkedSpriteFadeCountdown;
 
 typedef struct EntityEffectSequencePrefix {
     u8 pad0[0xC];
@@ -88,14 +84,14 @@ extern s16 linked_effect_update_flag[];
 void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);
 s32 draw_linked_effect_chain(EntityEffectSequencePrefix *quad, ObjectPosition *position, SpriteFrameState *sprite);
 void animate_paired_sprites_by_timer(EntityEffectSequenceBody *body);
-void fade_moving_effect(RotatingDirectionalSpriteBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
-void fade_gray_sprite_by_remaining_life(GrayFadeEffectBody *fadeState, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void fade_moving_effect(LinkedSpriteFadeCountdown *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void fade_gray_sprite_by_remaining_life(LinkedSpriteFadeCountdown *fadeState, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void fade_quad_vertex_colors(EntityEffectSequencePrefix *fade);
 void interpolate_quad_geometry_and_fade_colors(EntityEffectSequencePrefix *effect);
 void fade_and_rotate_effect_sprite(EntityEffectSequenceBody *effect, s32 unused, SpriteFrameState *sprite);
 void rotate_and_fade_timed_sprite(EntityEffectSequencePrefix *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void create_rotating_directional_sprite(LinkedTrailSpellBody *trail, ObjectPosition *unused_position,
                                         SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z);
-void update_wind_cutter_spell(LinkedTrailSpellBody *trail, ObjectPosition *position,
+void update_wind_cutter_spell(LinkedTrailSpellBody *trail, ObjectPosition *effect_pos,
                               SpriteFrameState *effect_sprite);
 #endif

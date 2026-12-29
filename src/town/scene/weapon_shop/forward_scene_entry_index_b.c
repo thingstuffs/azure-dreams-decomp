@@ -3,7 +3,7 @@
 #include "town.h"
 #include "town/scene.h"
 
-/* Dispatch an object's indexed entry to the shared handler. */
+/* If the set's entry flag is set, transfer it to the indexed choice's script flag and return 1. Otherwise return 0. */
 s32 forward_scene_entry_index_b(SceneObjectSet *set, s32 entry_index) {
     return apply_choice_flag_if_entry_flagged(set, entry_index);
 }

@@ -72,14 +72,14 @@ s32 draw_actor_effect_points(ReturningParticleBody *particle, ObjectPosition *po
             tile_prim->color.c.b = (tile_prim->color.c.b * particle->intensity) / 0x100;
 
             setlen(tile_prim, GPU_TILE_1_LENGTH);
-            tile_prim->color.c.code = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
+            tile_prim->color.c.cd = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], tile_prim);
 
             draw_mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode_packet + 1;
             tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
-            SetDrawMode(draw_mode_packet, 0, 0, tpage & 0xFFFF, 0);
+            SetDrawMode(draw_mode_packet, 0, GPU_DITHER_OFF, tpage & 0xFFFF, 0);
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode_packet);
         }
@@ -194,12 +194,17 @@ enum BlindSpellPhase {
     BLIND_SPELL_FINISH = 6, /* wait until no part was updated, then remove */
 };
 
+/* Actor33.flags7A tracks registration of the LoBlind projectile. */
+enum LoblindFlags {
+    LOBLIND_DRAW_REGISTERED = 4, /* Register the subtractive sprite only once after release */
+};
+
 /* Updates the actor effect through movement, particle emission, fading, and cleanup. */
 void update_loblind_spell(Actor33 *spell, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     SVECTOR position_delta;
     UnalignedDirectionSteps offsets;
-    ActorRecord *entity;
+    ActorRecord *caster;
     ObjectNodeHeader *owner;
     ObjectPosition *owner_motion;
     s32 particle_count;
@@ -210,7 +215,7 @@ void update_loblind_spell(Actor33 *spell, ObjectPosition *motion, SpriteFrameSta
     SpriteFrameState *caster_sprite;
     s32 distance;
     s16 angle;
-    ObjectNodeHeader *task;
+    ObjectNodeHeader *trail_node;
     TimedEffectBody *task_body;
     u32 red;
     s32 shade_2;
@@ -218,9 +223,9 @@ void update_loblind_spell(Actor33 *spell, ObjectPosition *motion, SpriteFrameSta
     s32 offset_y_2;
     s32 offset_z_2;
 
-    entity = spell->spell.caster;
+    caster = spell->spell.caster;
     offsets = dungeon_18f4800_offsets;
-    owner = NODE_HEADER(entity);
+    owner = NODE_HEADER(caster);
     owner_motion = owner->position;
     spell->timer82++;
     switch (spell->spell.phase) {
@@ -229,7 +234,7 @@ void update_loblind_spell(Actor33 *spell, ObjectPosition *motion, SpriteFrameSta
         sprite->scale_x = sprite->scale_y = ONE;
         spell->sprite_part = actor_particle_images;
         sprite->source = &spell->sprite_part;
-        direction_bits = (u16)entity->creature.facing;
+        direction_bits = (u16)caster->creature.facing;
         actor_effect_particle_update_flag[0] = 1;
         spell->direction = FACING_DIRECTION(direction_bits);
         spell->spell.phase++;
@@ -253,28 +258,28 @@ void update_loblind_spell(Actor33 *spell, ObjectPosition *motion, SpriteFrameSta
             return;
         }
         callback_owner = NODE_HEADER(spell);
-        if (!(spell->flags7A & 4)) {
+        if (!(spell->flags7A & LOBLIND_DRAW_REGISTERED)) {
             register_node(callback_owner, project_sprite_chain);
             sprite->tpage_abr = BLEND_SUBTRACT;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sprite->scale_x = sprite->scale_y = ONE / 2;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            spell->flags7A |= 4;
+            spell->flags7A |= LOBLIND_DRAW_REGISTERED;
         }
-        if (entity->creature.target != 0) {
-            target_position = NODE_HEADER(entity->creature.target)->position;
+        if (caster->creature.target != 0) {
+            target_position = NODE_HEADER(caster->creature.target)->position;
             spell->target_z = target_position->z.w.i - 0x40;
         } else {
-            spell->target_z = entity->creature.ground_height - 0x50;
+            spell->target_z = caster->creature.ground_height - 0x50;
         }
 
-        caster_sprite = NODE_HEADER(entity)->sprite;
+        caster_sprite = NODE_HEADER(caster)->sprite;
         spell->next_tile_x = caster_sprite->tile_x + dir_step_x[spell->direction];
         spell->next_tile_y = caster_sprite->tile_y + dir_step_y[spell->direction];
-        distance = entity->creature.target_tile_x;
+        distance = caster->creature.target_tile_x;
         caster_tile = caster_sprite->tile_x;
         if (distance == caster_tile) {
-            distance = entity->creature.target_tile_y;
+            distance = caster->creature.target_tile_y;
             caster_tile = caster_sprite->tile_y;
         }
         distance -= caster_tile;
@@ -298,29 +303,29 @@ void update_loblind_spell(Actor33 *spell, ObjectPosition *motion, SpriteFrameSta
 
     case BLIND_SPELL_FLY:
         if (is_over_floor_gap_without_target(motion->x.w.i, motion->y.w.i,
-                           motion->z.w.i, entity->creature.target) != 0) {
+                           motion->z.w.i, caster->creature.target) != 0) {
             goto state1_cleanup;
         }
         angle = sprite->angle_z; sprite->angle_z += 0x300;
         if (angle < -0x300 || angle > 0xD00) {
             sprite->angle_z = angle - 0xD00;
         }
-        task = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-        if (task != 0) {
+        trail_node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+        if (trail_node != 0) {
             ObjectPosition *task_motion;
             SpriteFrameState *task_render;
-            task_body = NODE_BODY(task);
+            task_body = NODE_BODY(trail_node);
             task_body->ticks_left = 0x10;
-            task->update_callback = fade_and_rotate_timed_effect;
-            register_node(task, project_sprite_chain);
-            task_render = task->sprite;
+            trail_node->update_callback = fade_and_rotate_timed_effect;
+            register_node(trail_node, project_sprite_chain);
+            task_render = trail_node->sprite;
             task_render->tpage_abr = BLEND_SUBTRACT;
             task_render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            task_motion = task->position;
+            task_motion = trail_node->position;
             task_motion->x.w.i = motion->x.w.i;
             task_motion->y.w.i = motion->y.w.i;
             task_motion->z.w.i = motion->z.w.i;
-            task_render = task->sprite;
+            task_render = trail_node->sprite;
             task_render->scale_x = task_render->scale_y = ONE / 2;
             task_render->color.c.r = task_render->color.c.g = task_render->color.c.b = 0x78;
             task_body->image_data = actor_particle_images;
@@ -328,10 +333,10 @@ void update_loblind_spell(Actor33 *spell, ObjectPosition *motion, SpriteFrameSta
         }
         spell->countdown--;
         if (spell->countdown <= 0) {
-            if (entity->creature.target != 0) {
+            if (caster->creature.target != 0) {
                 s32 cue_command;
                 cue_command = AUDIO_PLAY_CD_CUE;
-                target_position = NODE_HEADER(entity->creature.target)->position;
+                target_position = NODE_HEADER(caster->creature.target)->position;
                 motion->x.w.i = target_position->x.w.i;
                 motion->y.w.i = target_position->y.w.i;
                 motion->z.w.i = spell->target_z;
@@ -408,7 +413,7 @@ state1_cleanup:
             offset_x_2 = (s16)((rand() & 0x7F) - 0x40);
             offset_y_2 = (s16)((rand() & 0x7F) - 0x40);
             offset_z_2 = (s16)((rand() & 0x7F) - 0x40);
-            create_accelerating_return_particle(NODE_HEADER(spell), spell->direction, 0xC0C0C0,
+            create_accelerating_return_particle(NODE_HEADER(spell), spell->direction, COLOR_BRIGHT_GRAY,
                           shade_2, offset_x_2, offset_y_2, offset_z_2);
         }
         return;
@@ -423,7 +428,7 @@ state1_cleanup:
             offset_x = (s16)((rand() & 0x7F) - 0x40);
             offset_y = (s16)((rand() & 0x7F) - 0x40);
             offset_z = (s16)((rand() & 0x7F) - 0x40);
-            create_accelerating_return_particle(NODE_HEADER(spell), spell->direction, 0xC0C0C0,
+            create_accelerating_return_particle(NODE_HEADER(spell), spell->direction, COLOR_BRIGHT_GRAY,
                           shade, offset_x, offset_y, offset_z);
         }
 
@@ -434,12 +439,12 @@ state1_cleanup:
             s32 chance;
             spell->timer84 = 40;
             spell->spell.phase++;
-            if (try_reflect_spell_with_mirror(entity->creature.target, ACTOR_ELEMENT_WIND, entity) == 0) {
+            if (try_reflect_spell_with_mirror(caster->creature.target, ACTOR_ELEMENT_WIND, caster) == 0) {
                 s32 random_bonus;
                 random_bonus = (generate_random_value() & 3) + 4;
                 duration = (spell->spell.variant >> 2) + random_bonus;
-                chance = (current_spell_effect_variant == 0xFF) ? 0xFF : 0x10;
-                try_apply_blind_effect(entity->creature.target, chance, duration);
+                chance = (current_spell_effect_variant == SPELL_VARIANT_MAGIC_BALL) ? 0xFF : 0x10;
+                try_apply_blind_effect(caster->creature.target, chance, duration);
                 return;
             }
         }
@@ -470,10 +475,10 @@ state1_cleanup:
             old_timer = spell->timer82;
             spell->timer82 = old_timer + 1;
             if ((s16)(old_timer + 1) >= 21) {
-                s32 active_flag;
-                active_flag = actor_effect_particle_update_flag[0];
+                s32 child_updated;
+                child_updated = actor_effect_particle_update_flag[0];
                 spell->timer82 = old_timer;
-                if (active_flag == 0) {
+                if (child_updated == 0) {
                     g_dungeon_status.active_actor = 0;
                     NODE_MARK_REMOVE(spell);
                     return;

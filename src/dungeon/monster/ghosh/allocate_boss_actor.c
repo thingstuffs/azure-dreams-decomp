@@ -63,7 +63,7 @@ ActorRecord *create_selfi_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spa
         initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
         actor_alias = actor;
         actor_alias->action_id = ACTOR_STATE_NONE;
-        actor_alias->route_room = -1;
+        actor_alias->route_room = ROUTE_ROOM_NONE;
         actor_alias->action_callback.handler = dispatch_selfi_actions;
         actor_alias->action_phase = 0;
         actor_alias->tail.scratch.ghosh_boss.boss_active = 0;

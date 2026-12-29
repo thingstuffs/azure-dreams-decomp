@@ -24,6 +24,7 @@ struct TownPlayerRecord;
 #include "town/player.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 #include "shared/pad_state.h"
+#include "town/map/surface_queries.h"
 /* The player's running action: falls or follows the ground, handles Triangle, Cross and directions, and walks again
  * when Circle is released. */
 void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPosition *motion, SpriteFrameState *sprite)
@@ -40,13 +41,13 @@ void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPo
     map_work = &position_query_scratch;
     sampled_height = query_capped_surface_height(motion, map_work);
     if ((sampled_height - motion->z.w.i) >= 4) {
-        if (town_actor_control.collider.contact_counts[1] == 0) {
+        if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
             initialize_action_object(action_state, motion, sprite);
             return;
         }
     }
     else
-        if (town_actor_control.collider.contact_counts[1] == 0) {
+        if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
             set_height_and_slope_velocity(motion, sampled_height, map_work);
         }
     action_state->timer--;
@@ -62,8 +63,8 @@ void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPo
     }
     if (buttons & PAD_CROSS) {
         action_result = select_adjacent_source_entry(action_state, &town_actor_control.collider);
-        if (action_result != 0) {
-            if (action_result == 2) {
+        if (action_result != ADJACENT_NONE) {
+            if (action_result == ADJACENT_OVERHEAD) {
                 begin_town_player_carry(action_state, motion, sprite);
                 return;
             }
@@ -77,8 +78,8 @@ void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPo
         return;
     }
     action_result = select_entry_by_input_direction(&town_actor_control.collider);
-    if (action_result != 0) {
-        if (action_result == (-1)) {
+    if (action_result != DIRECTION_ENTRY_NONE) {
+        if (action_result == (DIRECTION_ENTRY_SCRIPT)) {
             store_input_angle(action_state);
             save_player_pose_and_schedule_mode_dispatch(action_state, (motion), sprite);
             action_state->carried_object = 0;

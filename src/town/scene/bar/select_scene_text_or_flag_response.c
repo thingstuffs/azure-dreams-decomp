@@ -11,7 +11,7 @@
 
 
 /* Returns the dialogue for a speaker: Vivian's follows status flags and the hunters get their milestone response. */
-char *select_scene_text_or_flag_response(struct SceneObjectSet *set, s32 entry_index, s32 person_id)
+u8 *select_scene_text_or_flag_response(struct SceneObjectSet *set, s32 entry_index, s32 person_id)
 {
     switch (person_id) {
     case TOWN_PERSON_VIVIAN:

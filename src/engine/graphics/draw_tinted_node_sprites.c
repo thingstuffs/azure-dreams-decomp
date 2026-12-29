@@ -10,6 +10,7 @@
 #include "shared/menu_display.h"
 #include "shared/sprite_part_command.h"
 #include "slus/display_commands.h"
+#include "engine/graphics/sprite_scratch.h"
 
 /* Stack work area of draw_tinted_node_sprites; draw_tinted_node_sprites_scratch places it on the scratchpad stack.
  * The GTE calls take its matrices and vectors, build_tinted_command_packet its command, tint and block copies. */
@@ -43,7 +44,7 @@ void draw_tinted_node_sprites(void *parent, struct MenuDisplayNode *node)
     SpriteQuadPacket *packet;
     MATRIX *node_matrix;
     MATRIX *sprite_matrix;
-    s32 code_or_texture;
+    s32 code_clut_or_right_u;
     CommandSlot *cmd;
     GpuContext *render_ctx;
     GameWork *render_state;
@@ -153,36 +154,36 @@ void draw_tinted_node_sprites(void *parent, struct MenuDisplayNode *node)
                         gte_stsxy(&packet->xy3.parts.x);
                     }
 
-                    if ((work->command.common.code & 0xFC) == GPU_POLY_FT4) {
+                    if ((work->command.common.code & GPU_PRIMITIVE_MASK) == GPU_POLY_FT4) {
                         u8 tex0_coord;
                         s32 screen_x0;
                         u8 edge_coord;
                         s32 screen_y0;
-                        if (work->command.common.texture.u0 + work->command.common.width >= 0x100) {
+                        if (work->command.common.texture.u0 + work->command.common.width >= SPRITE_UV_OVERFLOW_BIT) {
                             work->command.common.width--;
                         }
-                        if (work->command.common.texture.v0 + work->command.common.height >= 0x100) {
+                        if (work->command.common.texture.v0 + work->command.common.height >= SPRITE_UV_OVERFLOW_BIT) {
                             work->command.common.height--;
                         }
                         setlen(packet, GPU_POLY_FT4_LENGTH);
                         packet->color.word = work->block.words[0];
                         multiply_rgb_tint_saturated(&packet->color.c.r, &work->parent_tint);
-                        code_or_texture = work->command.common.code;
+                        code_clut_or_right_u = work->command.common.code;
                         tex0_coord = work->command.common.texture.u0;
                         screen_x0 = packet->xy0.parts.x;
-                        packet->color.c.code = code_or_texture;
+                        packet->color.c.cd = code_clut_or_right_u;
                         packet->tex0.bytes.u = tex0_coord;
-                        code_or_texture = work->command.common.texture.clut;
+                        code_clut_or_right_u = work->command.common.texture.clut;
                         tex0_coord = work->command.common.texture.v0;
-                        packet->tex0.halves.attr = code_or_texture;
+                        packet->tex0.halves.attr = code_clut_or_right_u;
                         packet->tex0.bytes.v = tex0_coord;
                         if (packet->xy1.parts.x < screen_x0 || screen_x0 != packet->xy2.parts.x) {
                             work->command.common.width--;
                         }
                         edge_coord = work->command.common.texture.v0;
                         screen_y0 = packet->xy0.parts.y;
-                        code_or_texture = work->command.common.texture.u0 + work->command.common.width;
-                        packet->tex1.bytes.u = packet->tex3.bytes.u = code_or_texture;
+                        code_clut_or_right_u = work->command.common.texture.u0 + work->command.common.width;
+                        packet->tex1.bytes.u = packet->tex3.bytes.u = code_clut_or_right_u;
                         packet->tex1.bytes.v = edge_coord;
                         edge_coord = work->command.common.texture.u0;
                         packet->tex1.halves.attr = work->command.common.texture.tpage;

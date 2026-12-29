@@ -36,13 +36,13 @@ void draw_sprite_list(void)
     for (;; sprite++) {
         scratch->uv_u_start = sprite->data.texture.u0;
         scratch->uv_u_extent = sprite->data.texture.width;
-        if (scratch->uv_u_start + scratch->uv_u_extent >= 0x100) {
+        if (scratch->uv_u_start + scratch->uv_u_extent >= SPRITE_UV_OVERFLOW_BIT) {
             scratch->uv_u_extent--;
         }
 
         scratch->uv_v_start = sprite->data.texture.v0;
         scratch->uv_v_extent = sprite->data.texture.height;
-        if (scratch->uv_v_start + scratch->uv_v_extent >= 0x100) {
+        if (scratch->uv_v_start + scratch->uv_v_extent >= SPRITE_UV_OVERFLOW_BIT) {
             scratch->uv_v_extent--;
         }
 
@@ -77,8 +77,8 @@ void draw_sprite_list(void)
 
         scratch->uv_u_extent += scratch->uv_u_start;
         scratch->uv_v_extent =
-            (scratch->uv_v_extent + scratch->uv_v_start) << 8;
-        scratch->uv_v_start <<= 8;
+            (scratch->uv_v_extent + scratch->uv_v_start) << SPRITE_UV_COMPONENT_BITS;
+        scratch->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
 
         prim->tex0.halves.attr = sprite->clut;
         prim->tex0.halves.uv = scratch->uv_v_start + scratch->uv_u_start;
@@ -95,7 +95,7 @@ void draw_sprite_list(void)
         }
 
         setlen(prim, GPU_POLY_FT4_LENGTH);
-        prim->color.c.code = GPU_POLY_FT4;
+        prim->color.c.cd = GPU_POLY_FT4;
         prim->color.c.r = prim->color.c.g = prim->color.c.b = COLOR_NEUTRAL_LEVEL;
         DrawPrim(prim);
         prim++;

@@ -21,7 +21,7 @@ void initialize_message_window_runtime_task(void)
     u8 *default_script;
     s32 index;
 
-    task = initialize_scene_object_in_buffer(0, &window_node_list_storage, 0x49);
+    task = initialize_scene_object_in_buffer(0, &window_node_list_storage, SCENE_NODE_WORDS);
     links = NODE_BODY(task);
     task->update_callback = sync_message_window_state;
     links->controller = &runtime_script_state;
@@ -32,14 +32,14 @@ void initialize_message_window_runtime_task(void)
     }
 
     for (index = 15; index >= 0; index--) {
-        runtime_script_state.variables[index] = 0;
+        runtime_script_state.script_data.variables[index] = 0;
     }
 
     do {
         controller = &runtime_script_state;
     } while (0);
     default_script = message_window_default_script;
-    controller->default_script = default_script;
+    controller->script_data.default_script = default_script;
     controller->script_start = 0;
     linked_controller = links->controller;
     linked_controller->text_speed = GAME_STATE->message_speed;

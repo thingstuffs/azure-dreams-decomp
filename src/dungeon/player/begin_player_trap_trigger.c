@@ -3,7 +3,7 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Set object state ACTOR_STATE_FLOOR_TRAP, clear two fields, and update the shared value and counter. */
+/* Start the floor trap at phase zero with no callback, set the active actor and increment the pending trap count. */
 void begin_player_trap_trigger(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *active_actor) {
     ActorRecord *actor = &player->actor;
 

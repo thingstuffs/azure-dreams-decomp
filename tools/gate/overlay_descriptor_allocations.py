@@ -106,7 +106,7 @@ def source_words(slot, root):
         raise ValueError('descriptor C record layout differs')
     for field in fields:
         if field['kind'] == 'function':
-            if not re.search(r'\btypedef\s+(?:s32|void\s*\*)\s*\(\s*\*\s*' + re.escape(field['type']) + r'\s*\)\s*\(\s*[^()]+\)\s*;', header):
+            if not re.search(r'\btypedef\s+(?:s32|(?:void|u8)\s*\*)\s*\(\s*\*\s*' + re.escape(field['type']) + r'\s*\)\s*\(\s*[^()]+\)\s*;', header):
                 raise ValueError('descriptor lacks a typed callback contract')
         elif field['kind'] == 'data' and field['type'].endswith('*'):
             tag, name = RECORD_POINTER.fullmatch(field['type']).groups()

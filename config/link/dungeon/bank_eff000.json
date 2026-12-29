@@ -48,8 +48,12 @@
       "vma": "0x80171ce8",
       "size": 1380,
       "bindings": {
+        "0x80171810": "0x80172490",
+        "0x80171DA0": "0x80172C44",
+        "0x80171F64": "0x80172E08",
         "0x80172384": "0x8017224C",
         "0x801725C8": "0x80172490",
+        "0x80172628": "0x80172F20",
         "0x80172D74": "0x80172C44",
         "0x80172F38": "0x80172E08",
         "0x80173050": "0x80172F20",
@@ -59,11 +63,7 @@
         "0x801753C4": "0x80174EC0",
         "0x801753F4": "0x80174EF0",
         "0x801753FC": "0x80174EF8",
-        "0x80175404": "0x80174F00",
-        "0x80171DA0": "0x80172C44",
-        "0x80171F64": "0x80172E08",
-        "0x80172628": "0x80172F20",
-        "0x8014D810": "0x80172490"
+        "0x80175404": "0x80174F00"
       },
       "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
     },

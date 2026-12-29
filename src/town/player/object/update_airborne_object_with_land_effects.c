@@ -12,6 +12,7 @@ struct TownObj;
 struct SVECTOR;
 
 #include "town/player/action_initializers.h"
+#include "town/map/surface_queries.h"
 
 /* Steers the airborne player under gravity; on landing plays a sound and returns to standing, with radial effects
  * on the ground surface. */
@@ -29,7 +30,7 @@ void update_airborne_object_with_land_effects(TownPlayerRecord *player, ObjectPo
         set_height_and_slope_velocity(motion, ground_height, &position_query_scratch);
         spawn_person_radial_effects(motion);
         start_player_standing(player, motion, sprite);
-    } else if (town_actor_control.collider.contact_counts[1] != 0) {
+    } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] != 0) {
         play_overlay_height_sound();
         motion->velocity_z.v = 0;
         copy_z_to_collision_motion(motion);

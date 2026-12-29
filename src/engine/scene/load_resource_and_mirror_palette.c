@@ -20,7 +20,7 @@ s32 load_resource_and_mirror_palette(s32 elem_index, s32 array_index)
     drain_cd_command_queue();
     commands = gpu_scratch_write_pointer;
     tile_index = (s16)commands[1].args.upload.clut_id; /* the picture comes first, then its palette row */
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
     return copy_processed_vram_tile_backward(tile_index);
 }
 

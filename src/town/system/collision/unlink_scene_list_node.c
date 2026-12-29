@@ -1,6 +1,7 @@
 #include "common.h"
 #include "town/scene/collision.h"
 #include "town/scene/object.h"
+#include "town/scene/list_setup.h"
 
 /* Unlink a linked node and clear its neighbor pointers. */
 void unlink_scene_list_node(void *node_record) {

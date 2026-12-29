@@ -29,7 +29,6 @@ DungeonItemEntry *get_selected_item_data(void);
 #include "dungeon/item/position.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
-/* Unified external declarations, checked against their definitions and callers. */
 #include "engine/message.h"
 
 s32 get_element_advantage(u16 left_mask, u16 right_mask);

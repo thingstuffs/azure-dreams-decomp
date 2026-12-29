@@ -10,6 +10,7 @@ struct S_func_80406AA8_0;
 struct ObjectNodeHeader;
 
 #include "shared/object_node.h"
+#include "frontend/card/save_slot.h"
 
 struct ObjectNodeHeader;
 struct CardDevSlotWindow;
@@ -20,7 +21,7 @@ typedef struct CardDevSaveDestinationScreen {
     struct ObjectNodeHeader *background;
     struct ObjectNodeHeader *information;
     struct ObjectNodeHeader *slot_display;
-    struct CardDevSlotWindow *windows[5];
+    struct CardDevSlotWindow *windows[CARD_SLOT_COUNT];
     struct ObjectNodeHeader *request;
     s32 mode;
     s32 window_count;

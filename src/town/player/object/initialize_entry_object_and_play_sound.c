@@ -24,5 +24,5 @@ void start_player_directional_step_with_sound(TownPlayerRecord *player, ObjectPo
     player->timer = 3;
     player->facing = facing;
     clear_object_velocity(position);
-    SD_Call(0x519);
+    SD_Call(AUDIO_TOWN_MOVEMENT);
 }

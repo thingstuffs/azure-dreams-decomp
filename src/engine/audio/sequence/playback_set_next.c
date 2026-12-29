@@ -1,10 +1,8 @@
-/* Finds the sequence tag and reads the track length to set the start and end positions. Returns 1 if the tag lookup
- * fails and 0 on success. */
 #include "common.h"
 #include "engine/audio/sequence.h"
 
 
-/* Sets the track's next position to just past the step bytes that start at position. */
+/* Set the track's end offset to its start plus its length. */
 static inline void playback_set_next(SequenceTrack *track, s32 position, s32 step)
 {
     track->end_position = position + step;

@@ -60,7 +60,7 @@ static __inline__ void carry_out_cyclone_action(enum TurnActionCode action,
                                                 SpriteFrameState *sprite, ActorRecord *actor) {
     switch (action) {
     case TURN_ACTION_ATTACK:
-        if (try_begin_monster_front_attack(body, position, sprite, actor) == 0) {
+        if (try_begin_monster_front_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             begin_cyclone_attack(body, position, sprite, actor);
         }
         return;

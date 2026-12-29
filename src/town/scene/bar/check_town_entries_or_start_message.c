@@ -7,6 +7,8 @@
 #include "town/player/state.h"
 #include "town.h"
 #include "shared/town_building_ids.h"
+#include "shared/audio_commands.h"
+#include "town/map/resource.h"
 
 /* Sets F_sbs32_pad29 and returns 1 if F_sbs32_pad32 is clear or pad30 and pad17 are set; else reserves town stream
  * 0xF and returns 0. */
@@ -25,6 +27,6 @@ s32 check_bar_flags_or_reserve_sequence(void) {
     }
 
     callback_object = town_scene_root->services;
-    callback_object->town_seq_reserve(0xF, 0x200);
+    callback_object->town_seq_reserve(TOWN_STREAM_BAR_ALTERNATE, AUDIO_PLAY_SEQUENCE);
     return 0;
 }

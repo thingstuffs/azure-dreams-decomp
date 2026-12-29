@@ -4,6 +4,7 @@
 #include "sdk/libc.h"
 #include "engine/text.h"
 #include "town/minigame.h"
+#include "town/minigame/snowball.h"
 
 /* Snowball total score text: shows after its delay the sum of the eight round scores, and is marked for removal when
  * the game is finished. */
@@ -13,7 +14,7 @@ void tick_summed_scene_value_text(TextGlyphBody *text) {
     TownCollectionSequence *linked_object;
 
     value_sum = 0;
-    value_index = 7;
+    value_index = SNOWBALL_LAST_ROUND;
     linked_object = text->owner;
     do {
         value_sum += snowball_round_scores[value_index];

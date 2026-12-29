@@ -1,4 +1,4 @@
-/* Set and initialize the memory card save menu request. */
+/* Store the caller's request node on the save menu. */
 
 #include "common.h"
 #include "frontend/card.h"

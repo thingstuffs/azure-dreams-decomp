@@ -6,7 +6,7 @@
 
 
 
-/* Returns whether script_var_14 of the scene position is not 2. */
+/* Returns whether script variable 14 is not 2. */
 s32 is_player_state_not_2(void) {
-    return town_scene_root->position->script_var_14 != 2;
+    return town_scene_root->position->variables[14] != 2;
 }

@@ -18,8 +18,9 @@
 #include "dungeon/level/movement_limits.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/audio_commands.h"
 
-/* Turn the actor, spawn the action object and message, and handle completion. */
+/* Face the camera, show the food and eating message, then start any pending item effect or restore input. */
 void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_position, SpriteFrameState *sprite, ActorRecord *actor) {
     void *text_start;
     void *text_cursor;
@@ -39,7 +40,7 @@ void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_po
                 sprite,
                 *animation_entry,
                 0,
-                1);
+                PLAYER_SPRITE_SLOT);
             player->actor.action_phase++;
             break;
         }
@@ -82,7 +83,7 @@ void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_po
                 player->pending_item_action, text_cursor);
             clear_byte_and_advance(text_cursor);
             display_text_with_fullwidth_adjustment(text_start);
-            play_sound_if_enabled(0x509);
+            play_sound_if_enabled(AUDIO_EAT);
         }
 
         player->actor.action_phase++;

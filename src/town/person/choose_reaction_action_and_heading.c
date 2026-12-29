@@ -26,8 +26,8 @@ void choose_reaction_action_and_heading(TownObjectRecord *actor, ObjectPosition 
             break;
         action = scale_random_by_limit(3) & 0xFFFF;
         if (action == 1) {
-            direction = scale_random_by_limit(4) & 0xFFFF;
-            if (direction == 0) {
+            direction = scale_random_by_limit(ROAM_DIRECTION_COUNT) & 0xFFFF;
+            if (direction == ROAM_POSITIVE_X) {
                 s32 center_x = actor->origin_x;
                 x_radius = actor->roam_range_x;
                 if (motion->x.w.i < (center_x + x_radius)) {
@@ -36,7 +36,7 @@ void choose_reaction_action_and_heading(TownObjectRecord *actor, ObjectPosition 
                 }
                 continue;
             }
-            if (direction == 1) {
+            if (direction == ROAM_POSITIVE_Y) {
                 s32 origin_y = actor->origin_y;
                 y_radius = actor->roam_range_y;
                 if (motion->y.w.i < (origin_y + y_radius)) {
@@ -45,7 +45,7 @@ void choose_reaction_action_and_heading(TownObjectRecord *actor, ObjectPosition 
                 }
                 continue;
             }
-            if (direction == 2) {
+            if (direction == ROAM_NEGATIVE_X) {
                 s32 center_x = actor->origin_x;
                 s32 lower_x_radius = actor->roam_range_x;
                 if ((center_x - lower_x_radius) < motion->x.w.i) {

@@ -1,4 +1,4 @@
-/* The start and the end of a text display. */
+/* Empty display hooks and removal helpers for optional text buffers. */
 #include "common.h"
 #include "shared/sprite_part_command.h"
 #include "slus.h"

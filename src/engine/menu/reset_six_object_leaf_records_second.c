@@ -4,6 +4,7 @@
 #include "engine/menu.h"
 #include "slus.h"
 #include "slus/data.h"
+#include "shared/item_ids.h"
 
 /* Return the display template for a menu row count from the global table. */
 void *get_menu_count_template(int count)
@@ -26,7 +27,7 @@ void initialize_selection_menu_display_rows(MenuSelectionWidgets *widgets, MenuS
     widgets->rows[4]->draw_commands = menu_leaf_template_3;
     widgets->rows[5]->draw_commands = menu_leaf_template_4;
     variant_entry = widgets->rows[6];
-    if (held_item_kind_alias == 0) {
+    if (held_item_kind_alias == ITEM_KIND_NONE) {
         variant_data = menu_leaf_variant_template_0;
     } else {
         variant_data = menu_leaf_variant_template_1;

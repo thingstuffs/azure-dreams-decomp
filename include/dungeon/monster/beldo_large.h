@@ -11,6 +11,7 @@
 #include "engine/graphics/image_commands.h"
 
 extern u8 encounter_cd_ready;
+/* The CD read of the encounter goes here; the first command heads a list, linked by distances in bytes. */
 extern CdImageStreamCommand encounter_image_load_commands[1];
 
 #include "shared/sprite_part_command.h"
@@ -29,6 +30,12 @@ typedef struct EncounterOverlayBody {
     u8 pad_1E[0xA];
     SpritePartTexture command;
 } EncounterOverlayBody;
+
+/* EncounterOverlayBody.variant selects the encounter object slot and its texture. */
+enum BeldoOverlayVariant {
+    BELDO_OVERLAY_PRIMARY = 0, /* Use the encounter part command and clear the first slot when the slide ends */
+    BELDO_OVERLAY_SECONDARY = 1, /* Use Beldo's overlay texture and clear the second slot when the slide ends */
+};
 
 /* create_encounter_view_darkener attaches the copied command to its sprite. */
 typedef struct EncounterDarkenerBody {
@@ -53,6 +60,16 @@ typedef struct MultiFormSegmentRingBody {
     u8 pad_20[0x54];
     s16 vertices[4][3]; /* +0x74, two pairs of endpoints copied into each ribbon segment */
 } MultiFormSegmentRingBody;
+
+/* MultiFormSegmentRingBody.phase controls the color and lifetime of a ring segment. */
+enum BeldoRingPhase {
+    BELDO_RING_FADE_IN = 0, /* Raise the color channels from black toward their base levels */
+    BELDO_RING_HOLD = 1, /* Keep drawing at the current brightness until the encounter advances the ring */
+    BELDO_RING_WAIT_TO_FADE = 2, /* Count up for twenty ticks before setting up the fade */
+    BELDO_RING_START_FADE = 3, /* Load the countdown for the fade to black */
+    BELDO_RING_FADE_OUT = 4, /* Lower each channel in proportion to the remaining fade time */
+    BELDO_RING_REMOVE = 5, /* Stop the repeating sound and mark the segment for removal */
+};
 
 /* Callback state initialized by create_scripted_sword_equip_sprite. */
 typedef struct ActionOffsetObjectBody {
@@ -121,8 +138,13 @@ extern ObjectNodeHeader *beldo_camera_object;
 
 extern ObjectNodeHeader *secondary_encounter_object;
 
+/* The length of multi_form_ring_segments sets the size of both ring loops. */
+enum BeldoRingSize {
+    BELDO_RING_SEGMENT_COUNT = 16, /* Allocate and advance all the segments that make up a complete ring */
+};
+
 /* Both the constructor and phase loop visit sixteen node slots. */
-extern ObjectNodeHeader *multi_form_ring_segments[16];
+extern ObjectNodeHeader *multi_form_ring_segments[BELDO_RING_SEGMENT_COUNT];
 
 extern ObjectNodeHeader *encounter_offset_object;
 
@@ -134,7 +156,8 @@ void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *mot
 
 void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_hikewne_egg_and_place_on_landing(LinkedObjectPositionBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
-void *prepare_encounter_resource_descriptor(s32 image_set);
+struct CdReadCommand;
+struct CdReadCommand *prepare_encounter_resource_descriptor(s32 image_set);
 void start_encounter_cd_read(s32 resource_index);
 
 /* Callback entry points. */
@@ -238,6 +261,20 @@ enum EncounterBurstPhase {
     ENCOUNTER_BURST_BRIGHTEN = 1, /* brighten and ramp up */
     ENCOUNTER_BURST_EMIT = 2, /* emit and fade back */
     ENCOUNTER_BURST_REMOVE = 3, /* remove */
+};
+
+/* Values of ActorRecord.action_id (Beldo shrink and exit). */
+enum BeldoExitPhase {
+    /* Face the reference tile and shrink for 120 ticks while shedding six particles per tick */
+    BELDO_EFFECT_SHRINK = 0,
+    /* Keep shedding particles for 20 ticks, adding sparks every other tick and periodic sound */
+    BELDO_EFFECT_PARTICLES_AND_SPARKS = 1,
+    /* Emit sparks every other tick and play a sound every eight ticks until the script intervenes */
+    BELDO_EFFECT_SPARKS = 2,
+    BELDO_ENCOUNTER_TURN_AWAY = 4, /* Turn halfway around in four steps, then set the exit velocity on tick 14 */
+    BELDO_ENCOUNTER_MOVE_AWAY = 5, /* Move along the exit heading for six ticks, then stop in phase 6 */
+    BELDO_EFFECT_WAIT_FOR_HIDE = 6, /* After moving away, Beldo stays visible and animated until the action changes */
+    BELDO_EFFECT_HIDE = 7, /* Hide the sprite and park it at map coordinates (1, 1) */
 };
 
 #endif

@@ -5,7 +5,8 @@
 #include "town/shop/storage_page.h"
 #include "town/shop.h"
 
-/* Move the selected item to the destination list and return a status code. */
+/* Move the selected item and return 0. A full destination gives 2 in preset 0 or 1 otherwise. An empty source gives
+ * 4 and a familiar in preset 0 gives 3. */
 s32 move_item_to_list(ItemMenuInputObject *menu) {
     DungeonItemEntry *new_item;
     s32 dest_capacity;

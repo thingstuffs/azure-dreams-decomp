@@ -22,9 +22,14 @@
 #include "dungeon/actor/animation.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Creates Kraken with frames at kraken_direction_frames and a gray child display using frame 39 and an adjusted
- * palette. The low two bits of spawn_flags make it a party member (1) or another ally (2, 3); with no flag at all it
- * sleeps half of the time unless it resists sleep. */
+/* Attachment ID used to draw the Kraken child sprite. */
+enum KrakenAttachment {
+    KRAKEN_CHILD_ATTACHMENT = 0, /* Register the child quad callback under the source ID stored in the child */
+};
+
+/* Spawn Kraken with its directional frames and a grey child sprite using frame 0 of group 39 and an adjusted
+ * palette. Low bits 1 mean party member, 2 or 3 another ally. With no flags, a nonresistant Kraken has a half
+ * chance of sleeping. */
 ActorRecord *spawn_kraken(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 spawn_side;
@@ -92,7 +97,7 @@ ActorRecord *spawn_kraken(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
         initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
 
         actor->action_id = ACTOR_STATE_NONE;
-        actor->route_room = -1;
+        actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = update_actor_animation_and_dispatch;
         spawned_actor->creature.state_flags |= ACTOR_HOVERING;
         actor->height_offset.parts.high = -16;
@@ -123,15 +128,15 @@ ActorRecord *spawn_kraken(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
                     elem->animation_resource = animation_resource;
                     elem->flags = elem_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
 
-                    elem->clut = sprite->clut - CLUT_ROWS(2);
-                    elem->color.word = 0x00C0C0C0;
+                    elem->clut = sprite->clut - CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
+                    elem->color.word = COLOR_BRIGHT_GRAY;
                     actor->action_data.nodes[child_index]->update_callback = advance_block_sprite_entries;
 
-                    select_sprite_entry(elem, 39, 0);
+                    select_sprite_entry(elem, KRAKEN_SLEEP_CHILD_GROUP, 0);
 
                     i++;
-                    child->source_id = 0;
-                    set_animation_part_draw_callback_by_id(sprite, draw_sprite_effect_quads, 0);
+                    child->source_id = KRAKEN_CHILD_ATTACHMENT;
+                    set_animation_part_draw_callback_by_id(sprite, draw_sprite_effect_quads, KRAKEN_CHILD_ATTACHMENT);
                     child->owner_flags = &obj->flags;
                 }
             }

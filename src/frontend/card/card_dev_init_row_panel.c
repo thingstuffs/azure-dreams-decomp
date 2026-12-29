@@ -35,7 +35,7 @@ void card_dev_init_row_panel(CardDevCommandPanel *panel) {
     row_y = 0xA;
     lower_y = 0x82;
     panel->entries[CARD_OPTION_HEADING]->block->fields.y = 0x22;
-    for (; row < 4; row++) {
+    for (; row < CARD_OPTION_COUNT; row++) {
         panel->entries[CARD_OPTION_LABELS + row]->block->fields.x = lower_x;
         panel->entries[CARD_OPTION_LABELS + row]->block->fields.y = lower_y;
         panel->entries[CARD_OPTION_LEFT + row]->block->fields.x = left_x;

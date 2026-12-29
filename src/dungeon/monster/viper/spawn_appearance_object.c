@@ -71,7 +71,7 @@ void drop_carried_item_and_fade_defeated_actor(ActorRecord *actor, ObjectPositio
                 drop->tail.scratch.picket_drop.tile_y = sprite->tile_y;
                 spawned_data->creature.carried_item =
                     actor_data->creature.carried_item;
-                create_tracked_effect(spawned_obj, 0, 0, 0);
+                create_tracked_effect(spawned_obj, TRACKED_SHADOW_STANDARD, 0, 0);
                 spawned_obj->update_callback = &func_80173770;
             }
             actor_data->creature.carried_item.subtype = 0;
@@ -79,7 +79,7 @@ void drop_carried_item_and_fade_defeated_actor(ActorRecord *actor, ObjectPositio
         }
 
         sprite->tpage_abr = BLEND_ADD;
-        sprite->clut -= CLUT_ROWS(2);
+        sprite->clut -= CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         actor_data->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         sprite->color.word = COLOR_NEUTRAL;

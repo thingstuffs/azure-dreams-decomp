@@ -5,7 +5,7 @@
 
 #include "shared/dungeon_floor.h"
 
-/* Initializes state with complemented global values and updates it until completion. */
+/* Force the floor, money, HP, max HP and level to redraw on the next check, then move the HUD until it settles. */
 #include "dungeon/menu/object_table_initialization_g00375.h"
 
 void invalidate_hud_cache(ObjectNodeHeader *node) {

@@ -36,9 +36,9 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
     NODE_HEADER(parent)->update_callback = spin_object_until_outside_bounds;
     parent->work_66 = rand() % ANGLE_FULL_TURN;
     parent->work_97 = rand() % 9 + 12;
-    active_child_index = parent->work_66 / ANGLE_STEP % 4;
+    active_child_index = parent->work_66 / ANGLE_STEP % MAP_PARTICLE_PART_COUNT;
 
-    for (child_index = 0; child_index < 4; child_index++) {
+    for (child_index = 0; child_index < MAP_PARTICLE_PART_COUNT; child_index++) {
         node = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &NODE_HEADER(parent)->next);
         if (node != 0) {
             node->update_callback = update_angle_driven_offset;
@@ -71,7 +71,7 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
         }
     }
 
-    for (child_index = 0; child_index < 4; child_index++) {
+    for (child_index = 0; child_index < MAP_PARTICLE_PART_COUNT; child_index++) {
         node = allocate_list_node(NODE_WITH_SPRITE | NODE_TOWN_OBJECT, &NODE_HEADER(parent)->next);
         if (node != 0) {
             node->update_callback = spin_object_until_flag_clears;

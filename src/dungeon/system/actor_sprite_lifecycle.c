@@ -1,7 +1,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
-/* Actor sprite lifecycle and its file-private helper. */
+/* Refresh directional frames and start pending arrivals, recalls or removals when activity permits. */
 #include "common.h"
 #include "dungeon/actor/pending_marked_actor_count_data.h"
 #include "dungeon/actor.h"

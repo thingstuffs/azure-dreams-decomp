@@ -8,6 +8,8 @@
 #include "town/menu/catalog_glyph_data.h"
 
 #include "sdk/libgpu_types.h"
+#include "engine/text.h"
+#include "engine/town.h"
 
 /* Clear the second detail panel and draw there the previous entry's heading, habitat, detail texts and number. */
 void draw_catalog_secondary_detail(CatalogDisplay *display)
@@ -53,13 +55,13 @@ void draw_catalog_secondary_detail(CatalogDisplay *display)
         do {
             draw_vram_glyph_text(image_lists[entry_index].text_lines[pos], 0x2C0, pos * 0x10);
             if ((pos & 1) || (pos < (image_lists[display->previous_entry].count - 1))) {
-                DrawSync(0);
+                DrawSync(GPU_SYNC_WAIT);
             }
             pos++;
             entry_index = display->previous_entry;
         } while (pos < image_lists[entry_index].count);
     }
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
 
     pos = 10;
     label_cursor = &label[10];
@@ -70,12 +72,12 @@ void draw_catalog_secondary_detail(CatalogDisplay *display)
     }
 
     strcat(label, catalog_number_prefix);
-    number_text[0] = 0x82;
-    number_text[1] = ((display->previous_entry + 1) / 10) + 0x4F;
-    number_text[2] = 0x82;
-    number_text[3] = ((display->previous_entry + 1) % 10) + 0x4F;
+    number_text[0] = FULLWIDTH_ALNUM_LEAD;
+    number_text[1] = ((display->previous_entry + 1) / 10) + SJIS_DIGIT_ZERO_TRAIL;
+    number_text[2] = FULLWIDTH_ALNUM_LEAD;
+    number_text[3] = ((display->previous_entry + 1) % 10) + SJIS_DIGIT_ZERO_TRAIL;
     number_text[4] = 0;
     strcat(label, number_text);
     draw_cached_catalog_text(label, 0x1DB, 0x90);
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
 }

@@ -5,8 +5,7 @@
 #include "main/data.h"
 
 
-/* Switches the selected card channel to the other memory card slot, waiting on both cards first and on the new one
- * after. */
+/* Wait for both ports, switch to the other channel and request its card information. */
 void toggle_card_selection_state(void) {
     card_dev_drain_software_events();
     _card_wait_80408654(0);

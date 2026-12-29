@@ -24,7 +24,7 @@ void spawn_rain_streaks(TownMapSpawnState *spawner)
     s32 camera_x_or_y_offset;
     s32 random_value;
     s32 spawn_index;
-    s32 rain_or_spawn_y;
+    s32 rain_or_streak_y;
     s32 random_coord;
     s32 base_coord;
     GameWork *town;
@@ -32,9 +32,9 @@ void spawn_rain_streaks(TownMapSpawnState *spawner)
     TownMapFallingObject *falling_object;
     ObjectNodeHeader *object;
 
-    rain_or_spawn_y = spawner->rain_intensity;
-    rain_or_spawn_y <<= 0x10;
-    spawn_index = rain_or_spawn_y >> 0x11;
+    rain_or_streak_y = spawner->rain_intensity;
+    rain_or_streak_y <<= 0x10;
+    spawn_index = rain_or_streak_y >> 0x11;
     town = &g_game_work;
     if (spawn_index >= 0) {
         update = update_falling_object;
@@ -48,17 +48,17 @@ void spawn_rain_streaks(TownMapSpawnState *spawner)
                 camera_x_or_y_offset = town->view.camera_position.vx;
                 random_coord = camera_x_or_y_offset + random_value % 1024 - 512;
                 falling_object->tail.vx = random_coord;
-                falling_object->motion.fixed.x.w.i = random_coord;
+                falling_object->motion.x.w.i = random_coord;
                 camera_x_or_y_offset = rand()
                 % spawner->span_y;
                 base_coord = spawner->base_y;
                 fixed_coord = -0x180;
                 falling_object->tail.vz = fixed_coord;
-                falling_object->motion.fixed.z.w.i = fixed_coord;
-                rain_or_spawn_y = base_coord;
-                rain_or_spawn_y += camera_x_or_y_offset;
-                falling_object->tail.vy = rain_or_spawn_y;
-                falling_object->motion.fixed.y.w.i = rain_or_spawn_y;
+                falling_object->motion.z.w.i = fixed_coord;
+                rain_or_streak_y = base_coord;
+                rain_or_streak_y += camera_x_or_y_offset;
+                falling_object->tail.vy = rain_or_streak_y;
+                falling_object->motion.y.w.i = rain_or_streak_y;
             }
             spawn_index -= 1;
         } while (spawn_index >= 0);

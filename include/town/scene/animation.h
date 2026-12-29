@@ -13,6 +13,7 @@ struct TownCollectionSequence;
 #include "shared/word_blocks.h"
 #include "shared/entity.h"
 #include "shared/town_state.h"
+#include "town/minigame/snowball.h"
 
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -36,7 +37,7 @@ void old_wheel_update_spin(BettingWheel *wheel, struct ObjectPosition *position,
 void old_mole_update_mole(MoleActorBody *mole, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 void old_tako_update_projectile(struct TakoProjectileBody *shot, struct ObjectPosition *shot_position, struct SpriteFrameState *sprite);
 
-/* Functions and data declared for other files. */
+/* Callbacks and animation data for the older minigames. */
 void old_wheel_update_bouncing_pickup(BettingCoin *coin, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 extern u16 town_motion_state_integer_position_alias[];
@@ -66,7 +67,7 @@ extern struct SpriteSourceEntry scene_snowball_target_finish_frames_a[];
 extern struct SpriteSourceEntry scene_snowball_target_finish_frames_b[];
 /* The frames that a hit target of the older snowball game can take. */
 typedef struct SnowballLaunchFrames {
-    struct SpriteSourceEntry *frames[3];
+    struct SpriteSourceEntry *frames[SNOWBALL_LAUNCH_CHOICES];
 } SnowballLaunchFrames;
 extern SnowballLaunchFrames scene_snowball_target_launch_animations;
 

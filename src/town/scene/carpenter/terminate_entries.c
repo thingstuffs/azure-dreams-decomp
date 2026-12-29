@@ -11,7 +11,7 @@
  */
 static __inline__ DungeonItemEntry *terminate_entries(DungeonItemEntry *base, s32 count)
 {
-    base[count].kind = 0;
+    base[count].kind = ITEM_KIND_NONE;
     base[count].subtype = 0;
     return base;
 }

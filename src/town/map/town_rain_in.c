@@ -7,7 +7,7 @@
 
 
 
-/* town_rain_in: creates a rain object with its callback, preset values, and position. */
+/* Create a rain spawner with the view reference as its origin, the supplied Y range and intensity 6. */
 void town_rain_in(s16 base_y, s16 span_y) {
     u16 origin_z;
     TownMapSpawnState *spawner;

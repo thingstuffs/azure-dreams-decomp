@@ -14,8 +14,8 @@ void old_slots_update_pay_line_end(IndicatorChild *control, ObjectPosition *posi
         sprite->flags &= ~SPRITE_HIDDEN;
     }
 
-    if (source->blink_color != 0) {
-        sprite->color.word = 0xFFFFFF;
+    if (source->blink_color != PAY_LINE_BLACK) {
+        sprite->color.word = COLOR_WHITE;
     } else {
         sprite->color.word = COLOR_NEUTRAL;
     }

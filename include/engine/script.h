@@ -8,8 +8,8 @@
 
 struct MessageWindow;
 
-/* One script_opcode_handlers slot. The handlers read different views of the
- * script context, so the slot leaves their parameters unspecified. */
+/* The interpreter passes a MessageWindow pointer. The opcode table leaves parameters unspecified because some
+ * handlers take no arguments. */
 typedef void (*ScriptOpcodeHandler)();
 
 /* Defined with its interpreter in src/engine/script/vm/script_interpreter.c. */

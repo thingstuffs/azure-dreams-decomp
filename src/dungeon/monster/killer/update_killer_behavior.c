@@ -42,7 +42,7 @@ static __inline__ void carry_out_killer_action(enum TurnActionCode action,
             (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) == TURN_ACTION_ATTACK) {
             body->action_state_flags &= ~KILLER_GET_SERIOUS_CHOSEN;
         }
-        if (try_killer_attack(body, position, sprite, actor) == 0) {
+        if (try_killer_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             begin_killer_attack_action(body, position, sprite, actor);
         }
         return;

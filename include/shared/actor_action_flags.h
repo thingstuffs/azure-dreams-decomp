@@ -1,9 +1,9 @@
 #ifndef SHARED_ACTOR_ACTION_FLAGS_H
 #define SHARED_ACTOR_ACTION_FLAGS_H
 
-/* FamiliarRecord.action_flags (+0x46), distinct from action callback flags (+0x98).
- * Selection sets the pending bit; completed movement clears it. The low 14
- * bits select the action in the monster behavior dispatchers. */
+/* The action word at +0x46 is separate from the callback flags at +0x98. Selection sets the pending bit. The shared
+ * tile movement routine clears it on arrival for actors on the player's side. The low 14 bits select the turn
+ * action. */
 #define ACTOR_ACTION_PENDING 0x8000
 #define ACTOR_ACTION_CLEAR_PENDING_MASK 0x7FFF
 #define ACTOR_ACTION_CODE_MASK 0x3FFF
@@ -11,6 +11,7 @@
 
 /* FamiliarRecord.action_flags & ACTOR_ACTION_CODE_MASK: what the actor does in its turn. */
 enum TurnActionCode {
+    TURN_ACTION_NONE = 0, /* Leave the familiar without a pending command */
     TURN_ACTION_ABILITY_1 = 1,
     TURN_ACTION_ABILITY_2 = 2,
     TURN_ACTION_ABILITY_3 = 3,

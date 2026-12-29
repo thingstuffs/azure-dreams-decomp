@@ -46,7 +46,7 @@ ActorRecord *spawn_beldo_at_tile(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 sp
         actor->action_count = 0;
         initialize_actor_sprite_and_animation(entity, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
-        actor->route_room = -1;
+        actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = &update_beldo_turn_action;
         actor->creature.state_flags |= ACTOR_HOVERING;
         sprite->tpage_abr = BLEND_ADD;
@@ -60,8 +60,8 @@ ActorRecord *spawn_beldo_at_tile(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 sp
         sprite->scale_x = 0;
         sprite->scale_y = 0;
         sprite->flags |= SPRITE_HIDDEN;
-        create_attached_sprite_with_offset(actor, position, sprite, 1);
-        create_attached_sprite_with_offset(actor, position, sprite, 2);
+        create_attached_sprite_with_offset(actor, position, sprite, BELDO_PART_BRIGHTEN_FIRST);
+        create_attached_sprite_with_offset(actor, position, sprite, BELDO_PART_DIM_FIRST);
         sprite->scale_x = saved_scale_x;
         sprite->scale_y = saved_scale_y;
         func_80173C30();

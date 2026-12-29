@@ -8,6 +8,7 @@
 #include "engine/node.h"
 #include "dungeon/system.h"
 #include "dungeon/level/floor_flags.h"
+#include "shared/audio_commands.h"
 
 /* After a delay shows the map marker, blends it to its color and shrinks it away, then applies its floor flags and
  * removes it. */
@@ -22,7 +23,7 @@ void update_map_marker_reveal(MapMarkerRevealBody *body, ObjectPosition *unused_
             register_node(NODE_HEADER(body), draw_linked_sprites);
             body->ticks_left = 8;
             body->phase++;
-            play_sound_if_enabled(0x80F);
+            play_sound_if_enabled(AUDIO_ITEM_AND_MAP_EFFECT);
         }
     } else if (body->phase == 1) {
         sprite->color.c.r += (body->color.c.r - sprite->color.c.r) / body->ticks_left;

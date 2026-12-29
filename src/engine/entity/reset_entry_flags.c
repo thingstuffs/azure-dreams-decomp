@@ -12,10 +12,10 @@ void reset_story_mode_and_item_flags(void) {
 
     state->ending_requested = 0;
     state->dungeon_mode_state = DUNGEON_MODE_STORY;
-    state->carry.familiar_items[0] = 0xFF;
-    state->carry.familiar_items[1] = 0xFF;
-    state->carry.player.weapon_index = 0xFF;
-    state->carry.player.shield_index = 0xFF;
+    state->carry.familiar_items[COLLAR_SLOT_RED] = CARRY_INDEX_NONE;
+    state->carry.familiar_items[COLLAR_SLOT_BLUE] = CARRY_INDEX_NONE;
+    state->carry.player.weapon_index = CARRY_INDEX_NONE;
+    state->carry.player.shield_index = CARRY_INDEX_NONE;
     for (i = 0; i < CARRIED_ITEM_COUNT; i++) {
         state->items[i].flags &= ~(ITEM_UNIDENTIFIED | ITEM_IN_USE);
         state->item_monsters[i].property_flags &= ~ACTOR_PARTY_MEMBER;

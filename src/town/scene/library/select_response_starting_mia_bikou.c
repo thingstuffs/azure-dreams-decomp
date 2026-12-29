@@ -12,7 +12,7 @@
 
 /* Returns the library response for the speaker, may count the entry down if its flags are clear, and sets
  * Ft_s07_mia_bikou_start. */
-void *select_response_starting_mia_bikou(SceneObjectSet *set, s32 unused, s32 selection) {
+u8 *select_response_starting_mia_bikou(SceneObjectSet *set, s32 unused, s32 selection) {
     void *result;
 
     result = update_entry_flags_and_get_response(library_mia_bikou_position_entries, library_required_entry_flags, set, selection);

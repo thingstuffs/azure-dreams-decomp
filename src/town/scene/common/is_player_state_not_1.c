@@ -6,7 +6,7 @@
 
 
 
-/* Returns whether script_var_14 of the scene position is not 1. */
+/* Returns whether script variable 14 is not 1. */
 s32 is_player_state_not_1(void) {
-    return town_scene_root->position->script_var_14 != 1;
+    return town_scene_root->position->variables[14] != 1;
 }

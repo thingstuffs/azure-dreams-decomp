@@ -1,8 +1,8 @@
 #ifndef TOWN_MINIGAME_PHASES_H
 #define TOWN_MINIGAME_PHASES_H
 
-/* Phases and flags of the mole game and of the tako game. The older versions of the two games in the
- * development area count and mark their states in the same way. */
+/* Mole and Tako phases and flags shared with the older games. The older mole controller removes itself directly in
+ * END. */
 
 /* MoleGameController.state */
 enum MoleGameState {

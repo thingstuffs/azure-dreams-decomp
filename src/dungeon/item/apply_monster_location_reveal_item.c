@@ -22,18 +22,19 @@
 struct DroppedObjectMotionBody;
 #include "dungeon/player/state.h"
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
+#include "dungeon/player.h"
 
 /* Uses the monster revealing item: shows monsters on the map, or a monster eats it, or thrown it attacks. 0 while
  * deferred. */
 s32 apply_monster_location_reveal_item(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
     struct DroppedObjectMotionBody *thrown)
 {
-    if (action_type == 13) {
+    if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
     }
 
-    if (target == dungeon_player_actor) {
-        ((PlayerRecord *)target)->pending_item_action = item;
+    if (target == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }

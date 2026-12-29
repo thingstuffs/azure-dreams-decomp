@@ -47,6 +47,6 @@ extern u8 library_pad25_response[16];
 extern u8 theater_out_of_region_response[];
 
 struct SceneObjectSet;
-void *select_response_with_two_overrides(struct SceneObjectSet *set, s32 unused_1, s32 person_id);
+u8 *select_response_with_two_overrides(struct SceneObjectSet *set, s32 unused_1, s32 person_id);
 
 #endif

@@ -45,5 +45,5 @@ void script_store_indirect(MessageWindow *window) {
     dest_lookup += dest_offset;
     entry = script_address_from_word(dest_lookup);
     destination = script_address_from_word(*entry);
-    *destination = controller->variables[source_entry];
+    *destination = controller->script_data.variables[source_entry];
 }

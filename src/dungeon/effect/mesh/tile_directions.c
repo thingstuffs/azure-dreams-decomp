@@ -14,8 +14,8 @@ s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y) {
     MapGrid *map = &g_game_work.map;
     s16 second_stopped = 0;
     s16 first_stopped = 0;
-    s16 plus_dir = (direction + 2) & DIRECTION_MASK;
-    s16 minus_dir = (direction - 2) & DIRECTION_MASK;
+    s16 plus_dir = (direction + DIRECTION_QUARTER_TURN) & DIRECTION_MASK;
+    s16 minus_dir = (direction - DIRECTION_QUARTER_TURN) & DIRECTION_MASK;
     u16 first_count;
     u16 second_count;
     s16 first_x = dir_step_x[direction] + origin_x;
@@ -93,7 +93,8 @@ s32 mark_fading_tiles_along_direction(s16 scan_direction, s32 start_x, s32 start
         return 0;
     }
     do {
-        if (get_offset_map_cell_value_and_flags(x, y, direction, &flags) != 0 && (flags & TILE_CAN_FADE)) {
+        if (get_offset_map_cell_value_and_flags(x, y, direction, &flags) != CELL_KIND_EMPTY &&
+            (flags & TILE_CAN_FADE)) {
             count++;
             if (mark_tiles_beside_direction(direction, x, y) >= 2) {
                 break;
@@ -150,12 +151,13 @@ void mark_tiles_in_view_direction(void) {
     game_work = &g_game_work;
     direction_work = &game_work->view;
     if (sync_saved_view_vectors() != 0) {
-        facing = 2 - ((game_work->view.camera_rotation.parts.viewAngle + ANGLE_STEP / 2) >> DIRECTION_SHIFT);
+        facing = DIRECTION_QUARTER_TURN - ((game_work->view.camera_rotation.parts.viewAngle + ANGLE_STEP / 2) >>
+                                           DIRECTION_SHIFT);
         clear_listed_tile_flags();
         coord_x = (u16) direction_work->camera_position.vx >> 6;
         coord_y = (u16) direction_work->camera_position.vy >> 6;
         direction = facing & DIRECTION_MASK;
-        if (facing & 1) {
+        if (facing & DIRECTION_DIAGONAL_BIT) {
             diagonal_x = coord_x;
             mark_fading_tiles_along_direction((direction + 1) & DIRECTION_MASK, diagonal_x, coord_y);
             mark_fading_tiles_along_direction((direction - 1) & DIRECTION_MASK, diagonal_x, coord_y);
@@ -170,13 +172,13 @@ void mark_tiles_in_view_direction(void) {
         } else {
             axis_index = direction;
             mark_fading_tiles_along_direction(axis_index, coord_x, coord_y);
-            next_axis_direction = axis_index + 2;
+            next_axis_direction = axis_index + DIRECTION_QUARTER_TURN;
             next_axis_direction &= DIRECTION_MASK;
             mark_fading_tiles_along_direction(next_axis_direction, coord_x, coord_y);
-            last_direction = axis_index - 2;
+            last_direction = axis_index - DIRECTION_QUARTER_TURN;
             last_direction &= DIRECTION_MASK;
             mark_fading_tiles_along_direction(last_direction, coord_x, coord_y);
-            next_direction = axis_index + 4;
+            next_direction = axis_index + DIRECTION_HALF_TURN;
             next_direction &= DIRECTION_MASK;
             x_step = dir_step_x;
             x_step = &x_step[axis_index];

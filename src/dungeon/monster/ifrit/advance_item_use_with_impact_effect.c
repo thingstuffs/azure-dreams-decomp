@@ -27,6 +27,7 @@
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/spell_ids.h"
 
 enum { SPELL_ELEMENT_COUNT = 3 };
 
@@ -38,6 +39,17 @@ enum { SPELL_ELEMENT_COUNT = 3 };
     (image)->scale_x = (image)->scale_y = ONE; \
     (image)->flags = (caster)->flags; \
 }
+
+/* The sprite frame that cues spell release for Ifrit. */
+enum IfritSpellFrame {
+    IFRIT_SPELL_RELEASE_FRAME = 3, /* Pause the pose, release the spell and start visible impact sparks */
+};
+
+/* Initial values of action_timer during the Ifrit spell release. */
+enum IfritSpellTimer {
+    IFRIT_SPELL_HOLD_TICKS = 6, /* Hold the pose and impact sparks briefly after releasing the spell */
+    IFRIT_PRE_RELEASE_TIMER = 30000, /* Keep the countdown positive until the animation reaches the release cue */
+};
 
 /* Starts a targeted spell with two rows of effects, emits impact particles at the sprite attachment, then
  * restores idle. */
@@ -51,30 +63,30 @@ void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
     ObjectNodeHeader *effect;
     ActorImpactEffectBody *effect_state;
     struct SpriteFrameState *target_or_effect_sprite;
-    ActorRecord *special_target;
+    ActorRecord *combined_target;
     s32 abs_x;
     s32 abs_y;
-    s32 flags;
+    s32 cast_state_flags;
 
-    combined_cast = 0;
+    combined_cast = SPELL_CAST_NORMAL;
     switch (body->action_phase) {
     case ACTOR_HELD_SPELL_CAST:
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
             /* fallthrough */
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
             /* fallthrough */
             case TURN_ACTION_ABILITY_2:
                 ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
             /* fallthrough */
             case TURN_ACTION_ABILITY_1:
                 ability = &actor->creature.abilities[0];
@@ -99,12 +111,12 @@ void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
                 break;
             }
         }
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
-            if (combined_cast != 0) {
-                special_target = primary_actor_record;
-                actor->creature.target = special_target;
-                target_or_effect_sprite = NODE_HEADER(special_target)->sprite;
+            if (combined_cast != SPELL_CAST_NORMAL) {
+                combined_target = primary_actor_record;
+                actor->creature.target = combined_target;
+                target_or_effect_sprite = NODE_HEADER(combined_target)->sprite;
                 actor->creature.target_tile_x = target_or_effect_sprite->tile_x;
                 actor->creature.target_tile_y = target_or_effect_sprite->tile_y;
             } else {
@@ -132,7 +144,7 @@ void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
                 play_sound_if_enabled(AUDIO_SPELL_CAST);
                 create_two_row_object_group(&pos, (ability->id - 1) % SPELL_ELEMENT_COUNT);
-                body->action_timer = 30000; body->action_phase++;
+                body->action_timer = IFRIT_PRE_RELEASE_TIMER; body->action_phase++;
                 return;
             }
             return;
@@ -160,14 +172,14 @@ void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
         if (get_sprite_attachment_offset(sprite->source, sprite, &delta, 0) == 0) {
             delta.vx = delta.vy = delta.vz = 0;
         }
-        if ((sprite->frame_index == 3 && (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+        if ((sprite->frame_index == IFRIT_SPELL_RELEASE_FRAME && (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
-            body->action_timer = 6;
+            body->action_timer = IFRIT_SPELL_HOLD_TICKS;
             body->action_state_flags |= ACTION_SPELL_RELEASED;
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
-                flags = body->action_state_flags;
-                body->action_state_flags = flags | IFRIT_IMPACT_SPARKS;
+                cast_state_flags = body->action_state_flags;
+                body->action_state_flags = cast_state_flags | IFRIT_IMPACT_SPARKS;
                 effect = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
                 if (effect != 0) {
                     register_node(effect, project_sprite_chain);
@@ -213,7 +225,7 @@ void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
                         -(rand() & 0xFF) << 12;
                     effect_state = NODE_BODY(effect);
                     INIT_IFRIT_IMPACT(effect_state, 7, target_or_effect_sprite, effect, sprite);
-                    target_or_effect_sprite->clut = sprite->clut - CLUT_ROWS(2);
+                    target_or_effect_sprite->clut = sprite->clut - CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
                     target_or_effect_sprite->tpage_abr = BLEND_ADD_QUARTER;
                     target_or_effect_sprite->color.word = COLOR_NEUTRAL;
                     target_or_effect_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;

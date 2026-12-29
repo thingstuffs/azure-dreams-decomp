@@ -24,7 +24,7 @@ ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head)
     if (free_node != 0) {
         node = free_node;
         free_node_list_head = node->next;
-        zero_words(node, 0x49);
+        zero_words(node, SCENE_NODE_WORDS);
 
         node->next = *list_head;
         *list_head = node;
@@ -38,19 +38,19 @@ ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head)
         payload_end = NODE_BODY(node) + SCENE_NODE_BODY_SIZE;
         payload_cursor = payload_end;
         if (flags & NODE_ANIMATION) {
-            payload_cursor = payload_end - 0x30;
+            payload_cursor = payload_end - NODE_ANIMATION_BYTES;
             node->sprite = payload_cursor;
         } else if (flags & NODE_SPRITE_MASK) {
-            payload_cursor = payload_end - 0x24;
+            payload_cursor = payload_end - NODE_SPRITE_BYTES;
             node->sprite = payload_cursor;
         } else if (flags & NODE_PLAIN_SPRITE_MASK) {
-            payload_cursor = payload_end - 0x18;
+            payload_cursor = payload_end - NODE_PLAIN_SPRITE_BYTES;
             node->sprite = payload_cursor;
         }
 
         if (flags & NODE_POSITION_MASK) {
             u8 *position_end = payload_cursor;
-            payload_cursor = position_end - 0x18;
+            payload_cursor = position_end - NODE_POSITION_BYTES;
             node->position = payload_cursor;
         }
 

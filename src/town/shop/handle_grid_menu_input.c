@@ -26,20 +26,20 @@ void handle_grid_menu_input(GridMenuObject *menu) {
     if (menu->entry_count == 0) {
         if (pad_state->controller.pressed & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
-            runtime_script_state.variables[14] = 0;
+            runtime_script_state.script_data.variables[SHOP_RESULT_VARIABLE] = 0;
             close_twin_shop(NODE_HEADER(menu));
         }
         return;
     }
     if (pad_state->controller.pressed & PAD_CIRCLE) {
         SD_Call(AUDIO_CANCEL);
-        runtime_script_state.variables[14] = 0;
+        runtime_script_state.script_data.variables[SHOP_RESULT_VARIABLE] = 0;
         close_twin_shop(NODE_HEADER(menu));
         return;
     }
     if (pad_state->controller.pressed & PAD_CROSS) {
         SD_Call(AUDIO_ACCEPT);
-        runtime_script_state.variables[14] = 1;
+        runtime_script_state.script_data.variables[SHOP_RESULT_VARIABLE] = 1;
         close_twin_shop(NODE_HEADER(menu));
         menu->entry_base[menu->selected_index].flags |= SHOP_ENTRY_SELECTED;
         return;

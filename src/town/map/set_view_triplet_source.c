@@ -4,7 +4,7 @@
 #include "town/map/camera.h"
 #include "town/map.h"
 
-/* Apply the setting and store its current value. */
+/* Bind the view to the supplied position and retain its pointer as the town view source. */
 void set_view_triplet_source(IntVector3 *source) {
     bind_view_triplet_source(source);
     town_view_triplet_source = source;

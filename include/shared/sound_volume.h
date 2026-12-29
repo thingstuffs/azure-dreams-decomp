@@ -1,17 +1,18 @@
 #ifndef SHARED_SOUND_VOLUME_H
 #define SHARED_SOUND_VOLUME_H
 
-/* g_volume_scale: three Q15 volume scale factors of the sound code. reset_audio_status sets all three to
- * 0x7FFF. sound_set_voice_gain_scale, sound_set_sequence_volume_scale and sound_set_cd_playback_volume_scale (and
- * set_volume_scale_by_selector with selector 2, 1 or 4) store the option words saved_voice_gain_scale,
- * saved_sequence_volume_scale and saved_cd_playback_volume_scale into [0], [1] and [2] at boot and when the options
- * change; get_volume_scale_by_selector reads them back by the same selector. Each is used as level * g_volume_scale[i]
- * / 32767. [0]: start_scaled_effect_voices, the gain it passes to start_sound_effect_program_voices (starts voices for
- * a program's tones); a second gain, from the audio meter and with twice [0], is taken off the first. [1]:
- * apply_scaled_sound_slot_volume, the level of sound_sequence_task, passed to set_sequence_slot_gains (two 7-bit values
- * for sound_playback_state.sequence_slot). [2]: apply_scaled_cd_stream_volume, the level of sound_stream_task, passed
- * to set_spu_cd_or_ext_volume (mode 0, value * 256). The size [8] is on purpose: it must be more than 8 bytes or the
- * program does not match. The true extent is not known. */
+/* reset_audio_status sets three Q15 scales in g_volume_scale to 0x7FFF. At boot and on option changes,
+ * sound_set_voice_gain_scale, sound_set_sequence_volume_scale and sound_set_cd_playback_volume_scale store
+ * saved_voice_gain_scale, saved_sequence_volume_scale and saved_cd_playback_volume_scale in [0], [1] and [2]
+ * respectively. set_volume_scale_by_selector and get_volume_scale_by_selector use 2, 1 and 4 in that order. Each
+ * uses level * g_volume_scale[i] / 32767. With [0], start_scaled_effect_voices calls
+ * start_sound_effect_program_voices for the program's tones. If 2 * floor * g_volume_scale[0] / 32767 is nonzero,
+ * it subtracts this share from the gain and calls again with that share for reverb. The floor is capped at 40 in
+ * dungeons and zero elsewhere. With [1], apply_scaled_sound_slot_volume passes two 7-bit gains for
+ * sound_playback_state.sequence_slot to set_sequence_slot_gains. With [2], apply_scaled_cd_stream_volume calls
+ * set_spu_cd_or_ext_volume (mode 0, value * 256). Both use fade and ramp from sound_sequence_task and
+ * sound_stream_task respectively. The [8] declaration keeps the array over 8 bytes for a matching build. Its true
+ * size is unknown. */
 extern short g_volume_scale[8];
 
 /* The kinds of sound: the argument of read_sound_mode_blocking_status and of the volume routines
@@ -46,7 +47,8 @@ enum SoundPlaybackFlags {
 /* SoundPlaybackState.flags04. */
 enum SoundPendingFlags {
     SOUND_SEQUENCE_WAITS_FOR_BANK = 0x2, /* start_pending_selection runs again until bank slot 0 is loaded */
-    SOUND_STREAM_STARTING = 0x200,       /* from the seek to the first data of the stream */
+    /* Set during muted stream setup and cleared when the CD driver signals that reading has started. */
+    SOUND_STREAM_STARTING = 0x200,
     SOUND_BANK_LOAD_PENDING = 0x01000000 /* of bank slot 0; the bit of slot n is SOUND_BANK_LOAD_PENDING << n */
 };
 
@@ -79,6 +81,11 @@ typedef struct SoundPlaybackState {
     /* 0x32 */ unsigned char stream_xa_file;
     /* 0x33 */ unsigned char pending_xa_file;
 } SoundPlaybackState;
+
+/* SoundPlaybackState.pending_selection holds a packed request or the empty marker. */
+enum SoundSelection {
+    SOUND_SELECTION_NONE = -1, /* Leave no pending sequence to start */
+};
 
 /* Both D_80084858 and D_800848F8 are passed to the same initializer. Their
  * +00 callback is installed by sound init, then called by the update routine.
@@ -114,5 +121,20 @@ typedef struct SoundTask {
     /* 0x16 */ unsigned short fade_in_step; /* primary fade increase per active update */
     /* 0x18 */ unsigned short fade_out_step; /* primary fade decrease per active update */
 } SoundTask;
+
+/* The sequence SoundTask uses this default level and fade target. */
+enum SequenceFadeLevel {
+    SEQUENCE_DEFAULT_VOLUME = 0x64, /* Level after a reset, and when no bank header is at hand */
+};
+
+/* The CD stream task starts its fade at the level selected by the cue. */
+enum StreamFadeLevel {
+    STREAM_ATTENUATED_LEVEL = 0x5F, /* Use the reduced stream level for attenuation mode one */
+};
+
+/* Each g_volume_scale entry is a gain factor with the same unity divisor. */
+enum VolumeScale {
+    VOLUME_SCALE_UNITY = 0x7FFF, /* Preserve the input level when applying the saved volume scale */
+};
 
 #endif

@@ -25,7 +25,20 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/player/action_handlers_data.h"
 #include "sdk/libgpu.h"
+#include "town/player/overlay_height_data.h"
+#include "shared/monster_ids.h"
+#include "dungeon/player.h"
 
+
+/* Values of ReturnMagicAscentBody.phase. */
+enum ReturnAscentPhase {
+    /* Build up streaks until the counter reaches 33, then start the return pose for the player */
+    RETURN_ASCENT_WAIT = 0,
+    /* Dim, narrow and rise faster each tick, saving the party and requesting town when the player pose ends */
+    RETURN_ASCENT_RISE = 1,
+    /* Keep drawing streaks after requesting town without repeating the ascent or transition */
+    RETURN_ASCENT_TOWN_REQUESTED = 2,
+};
 
 /* Draws the Return Magic streaks as the sprite rises; when the player's pose ends, saves inventory and familiars and
  * goes to town. */
@@ -46,7 +59,7 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
     area = render_state->packetCursor;
     render_state->packetCursor = area + 1;
     use_alt_buffer = render_state != upper_draw_context;
-    prim_list = &render_state->orderTag[528];
+    prim_list = &render_state->orderTag[GPU_ORDER_BEFORE_SCENE];
     SetDrawArea(area, &g_game_work.draw_buffer->draw.clip);
     AddPrim(prim_list, area);
 
@@ -62,8 +75,8 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
         prim->y0 = 0x180 - y_offset;
         prim->y1 = 0x1BF - y_offset;
         if (use_alt_buffer) {
-            prim->y0 -= 0xE0;
-            prim->y1 -= 0xE0;
+            prim->y0 -= OVERLAY_BUFFER_HEIGHT;
+            prim->y1 -= OVERLAY_BUFFER_HEIGHT;
         }
         *(s32 *)&prim->r0 = 0;
         SetLineF2(prim);
@@ -79,27 +92,28 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
     AddPrim(prim_list, area);
     draw_data.screen_x = 0x360;
     draw_data.screen_y = 0x1B8;
-    draw_transformed_sprite_with_clip_rect(obj->owner, &draw_data.clip, &draw_data.screen_x, 1, 0);
+    draw_transformed_sprite_with_clip_rect(obj->owner, &draw_data.clip, &draw_data.screen_x, CLIP_CLEAR_BACKGROUND,
+                                           CLIP_KEEP_PRIORITY);
 
     obj->counter++;
     index_or_phase = obj->phase;
-    if (index_or_phase == 0) {
+    if (index_or_phase == RETURN_ASCENT_WAIT) {
         if (obj->counter >= 0x21) {
-            if (obj->owner->creature.species == 0) {
+            if (obj->owner->creature.species == MONSTER_PLAYER) {
                 begin_deferred_player_item_effect(obj->owner, &view_reference_entity, &reference_tile_object, 0);
-                dungeon_player_actor->action_phase = PLAYER_ITEM_EFFECT_HOLD;
+                dungeon_player_actor->actor.action_phase = PLAYER_ITEM_EFFECT_HOLD;
                 reference_tile_object.frameTable = return_magic_frames;
                 set_sprite_animation_frame(
                     &reference_tile_object,
-                    return_magic_frames[VIEW_DIRECTION(dungeon_player_actor->creature.facing)],
+                    return_magic_frames[VIEW_DIRECTION(dungeon_player_actor->actor.creature.facing)],
                     1,
-                    1);
+                    PLAYER_SPRITE_SLOT);
             }
             obj->phase++;
         } else {
             return;
         }
-    } else if (index_or_phase == 1) {
+    } else if (index_or_phase == RETURN_ASCENT_RISE) {
         ObjectPosition *node_position;
         sprite->color.c.r -= sprite->color.c.r >> 3;
         sprite->color.c.g -= sprite->color.c.g >> 3;
@@ -109,7 +123,7 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
         motion->z.v += motion->velocity_z.v;
         node_position->z.v = motion->z.v;
         motion->velocity_z.v -= WORLD_UNITS(4);
-        if (obj->owner->creature.species == 0 &&
+        if (obj->owner->creature.species == MONSTER_PLAYER &&
             (NODE_HEADER(dungeon_player_actor)->sprite->flags & SPRITE_ANIM_DONE)) {
             s16 entry_index = reserve_transition_slot(SCREEN_FADE_OUT, 0x20);
             transition_runtime_slot_index = entry_index;

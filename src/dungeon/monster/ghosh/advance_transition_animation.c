@@ -48,7 +48,7 @@ void update_ghosh_attack_and_low_hp_scene(ActorRecord *body, ObjectPosition *mot
     case ACTOR_STAGED_ATTACK_STRIKE:
         body->action_timer++;
         if (body->action_timer == 10 || (animation->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, ATTACK_ADJACENT_TILE);
             body->action_timer = 0;
             body->action_phase++;
         }
@@ -58,7 +58,7 @@ void update_ghosh_attack_and_low_hp_scene(ActorRecord *body, ObjectPosition *mot
         break;
     case ACTOR_STAGED_ATTACK_FINISH:
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            if (dungeon_player_actor->creature.hp < 2) {
+            if (dungeon_player_actor->actor.creature.hp < 2) {
                 s32 familiar_index;
                 u8 *script;
 
@@ -76,12 +76,12 @@ void update_ghosh_attack_and_low_hp_scene(ActorRecord *body, ObjectPosition *mot
                 for (;;) {
                     ActorRecord *familiar;
 
-                    familiar = dungeon_player_actor->tail.player.familiars[familiar_index];
+                    familiar = dungeon_player_actor->actor.tail.player.familiars[familiar_index];
                     if (familiar != 0) {
                         ObjectNodeHeader *familiar_node;
 
                         clear_actor_action_markers(familiar);
-                        familiar_node = NODE_HEADER(dungeon_player_actor->tail.player.familiars[familiar_index]);
+                        familiar_node = NODE_HEADER(dungeon_player_actor->actor.tail.player.familiars[familiar_index]);
                         *(u32 *)&familiar_node->update_callback |= NODE_CALLBACK_RUNS;
                     }
                     familiar_index++;

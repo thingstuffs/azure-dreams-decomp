@@ -22,7 +22,7 @@ void copy_save_between_slots_and_refresh(CardSaveOperationBody *menu) {
         if (card_dev_write_save_via_temporary_path(*selected, save) != 0) {
             card_dev_no_op_save(CARD_DEV_SAVE_WORK);
             card_dev_cache_slot_summary();
-            for (index = 0; index < 5; index++) {
+            for (index = 0; index < CARD_SLOT_COUNT; index++) {
                 card_dev_refresh_slot_window_display(menu->windows[index]);
             }
             refresh_save_slot_selection_and_resume_menu_input(menu);

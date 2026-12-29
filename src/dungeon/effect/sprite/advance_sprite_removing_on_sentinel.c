@@ -11,7 +11,7 @@
  * the sprite's animation and textures. */
 void advance_sprite_removing_on_sentinel(SentinelSpriteEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
-    if (body->removal_sentinel == 0xFF) {
+    if (body->removal_sentinel == SENTINEL_SPRITE_REMOVE) {
         NODE_MARK_REMOVE(body);
     }
     advance_sprite_animation_and_textures(sprite);

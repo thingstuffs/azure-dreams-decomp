@@ -23,7 +23,7 @@ void set_player_z_and_sync_collision(ObjectPosition *motion, s32 z) {
     copy_z_to_collision_motion(motion);
 }
 
-/* Update the record to the computed upper bound when the global state permits. */
+/* For a negative Z offset, clamp Z to the fixed-point ceiling value minus one and stop vertical motion at the limit. */
 void update_position_upper_bound(ObjectPosition *position) {
     s32 upper_bound;
 

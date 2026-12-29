@@ -112,4 +112,21 @@ enum KdtCommand {
     KDT_END_OF_TRACK = 127
 };
 
+/* MIDI notes, velocities and other event data occupy the low seven bits. */
+enum MidiDataMask {
+    MIDI_DATA_MASK = 0x7F, /* Extract a seven-bit value from a note or event data byte */
+};
+
+/* MIDI event readers separate the status marker, message group and channel. */
+enum MidiStatusMask {
+    MIDI_CHANNEL_MASK = 0xF, /* Select the channel in the low nibble of a MIDI or compact event */
+    MIDI_STATUS_BIT = 0x80, /* Read a new status when set and reuse running status when clear */
+    MIDI_STATUS_GROUP_MASK = 0xF0, /* Keep the message group and discard the channel for dispatch */
+};
+
+/* Switch controls turn on at a common MIDI data threshold. */
+enum MidiSwitchThreshold {
+    MIDI_SWITCH_ON_MIN = 0x40, /* Enable the selected switch for values in the upper half of its range */
+};
+
 #endif

@@ -26,7 +26,7 @@ s32 try_move_actor_to_valid_position(ActorRecord *actor, ObjectPosition *positio
         old_x = sprite->tile_x;
         old_y = sprite->tile_y;
         move_result = move_actor_off_occupied_tile(sprite, entity);
-        if (move_result != 0) {
+        if (move_result != OVERLAP_NO_CHANGE) {
             entity_flags = entity->creature.state_flags | ACTOR_REFRESH_GROUND;
             entity->creature.state_flags = entity_flags;
             update_map_cell_flags_with_item_limit(old_x, old_y, (entity_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
@@ -35,7 +35,7 @@ s32 try_move_actor_to_valid_position(ActorRecord *actor, ObjectPosition *positio
                           sprite->tile_y,
                           (post_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
 
-            if (move_result == 1) {
+            if (move_result == OVERLAP_RELOCATED) {
                 begin_actor_settle(actor, position, sprite, entity);
                 return 1;
             } else {

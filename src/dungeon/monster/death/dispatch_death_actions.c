@@ -33,7 +33,7 @@ static __inline__ void carry_out_death_action(enum TurnActionCode action,
     switch (action) {
     case TURN_ACTION_ATTACK:
     case TURN_ACTION_SPECIAL:
-        if (try_death_attack(body, position, sprite, actor) == 0) {
+        if (try_death_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             begin_death_attack(body, position, sprite, actor);
         }
         return;

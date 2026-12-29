@@ -16,6 +16,7 @@ typedef struct DungeonMenuAction {
 /* DungeonMenuItemSelection.request: what the player chose in a menu, for process_dungeon_menu_selection; 0 when there is nothing to do. Most names are the
  * words of the menu. */
 enum DungeonMenuRequest {
+    MENU_REQUEST_NONE = 0, /* Clear the pending menu action */
     MENU_REQUEST_EQUIP = 1,
     MENU_REQUEST_TAKE_OFF = 2,
     MENU_REQUEST_USE = 3,
@@ -28,6 +29,7 @@ enum DungeonMenuRequest {
     MENU_REQUEST_FUSE = 10,
     MENU_REQUEST_COMMAND = 12, /* subject holds familiar_slot, the place of the familiar, not an item */
     MENU_REQUEST_EAT = 14, /* nothing asks for it */
+    MENU_REQUEST_CLEAR_ONLY = 15, /* Fall through to the default handler and clear the pending request */
     MENU_REQUEST_HEAT_UP = 16, /* an egg is hatched */
     MENU_REQUEST_PICK_UP = 17,
     MENU_REQUEST_PUT_IN = 18,
@@ -40,7 +42,7 @@ enum DungeonMenuRequest {
 enum { MENU_ACTOR_PLAYER = 2 };
 extern DungeonMenuAction dungeon_menu_action_state;
 
-/* Item selection at the tail of the reference tile object. */
+/* The menu stores its subject, second item and request in a separate selection record. */
 typedef struct DungeonMenuItemSelection {
     /* UNION: request 12 passes the slot of a familiar to process_dungeon_menu_selection; the item requests pass an item, and
      * request 19 passes 0. */

@@ -8,6 +8,17 @@ enum { VAB_DECAY_MASK = 0xF0 };
 
 
 
+/* AudioChannelControl.tone_value controls envelope rates and sustain direction. */
+enum ToneControlRange {
+    TONE_SUSTAIN_RISE_MIN = 0x41, /* Select rising sustain at this value and above by clearing the direction bit */
+    TONE_RATE_INPUT_MAX = 0x7F, /* Invert the seven-bit rate before packing the requested envelope field */
+};
+
+/* The low nibble of AudioChannelControl.nrpn_high selects a tone within a program. */
+enum VabToneSelector {
+    VAB_TONE_INDEX_MASK = 0xF, /* Keep the tone index used to look up the record for a parameter change */
+};
+
 /*
  * Changes a selected tone's fields and envelope bits, or configures SPU reverb from a channel command.
  */
@@ -15,7 +26,7 @@ void apply_tone_parameter_command(AudioChannelControl *command) {
     VagAtr *tone;
     SpuReverbAttr attributes;
 
-    tone = audio_get_current_bank_tone_record(command, command->nrpn_high & 0xF);
+    tone = audio_get_current_bank_tone_record(command, command->nrpn_high & VAB_TONE_INDEX_MASK);
     switch (command->tone_operation) {
     case TONE_SET_MODE:
         tone->mode = command->tone_value;
@@ -27,10 +38,11 @@ void apply_tone_parameter_command(AudioChannelControl *command) {
         tone->max = command->tone_value;
         break;
     case TONE_SET_ATTACK_LINEAR:
-        tone->adsr1 = (tone->adsr1 & 0xFF) | ((0x7F - command->tone_value) << 8);
+        tone->adsr1 = (tone->adsr1 & 0xFF) | ((TONE_RATE_INPUT_MAX - command->tone_value) << 8);
         break;
     case TONE_SET_ATTACK_EXPONENTIAL:
-        tone->adsr1 = (tone->adsr1 & 0xFF) | ((0x7F - command->tone_value) << 8) | 0x8000;
+        tone->adsr1 = (tone->adsr1 & 0xFF) | ((TONE_RATE_INPUT_MAX - command->tone_value) << 8) |
+            VAB_EXP_ATTACK_WRITE_BIT;
         break;
     case TONE_SET_DECAY:
         tone->adsr1 = (tone->adsr1 & 0xFF0F) | ((command->tone_value << 1) & VAB_DECAY_MASK);
@@ -39,19 +51,19 @@ void apply_tone_parameter_command(AudioChannelControl *command) {
         tone->adsr1 = (tone->adsr1 & 0xFFF0) | (command->tone_value >> 3);
         break;
     case TONE_SET_SUSTAIN_LINEAR:
-        tone->adsr2 = (tone->adsr2 & 0x603F) | ((0x7F - command->tone_value) << 6);
+        tone->adsr2 = (tone->adsr2 & 0x603F) | ((TONE_RATE_INPUT_MAX - command->tone_value) << 6);
         break;
     case TONE_SET_SUSTAIN_EXPONENTIAL:
-        tone->adsr2 = (tone->adsr2 & 0x603F) | ((0x7F - command->tone_value) << 6) | 0x8000;
+        tone->adsr2 = (tone->adsr2 & 0x603F) | ((TONE_RATE_INPUT_MAX - command->tone_value) << 6) | 0x8000;
         break;
     case TONE_SET_RELEASE_LINEAR:
-        tone->adsr2 = (tone->adsr2 & 0xFFC0) | ((0x7F - command->tone_value) >> 3);
+        tone->adsr2 = (tone->adsr2 & 0xFFC0) | ((TONE_RATE_INPUT_MAX - command->tone_value) >> 3);
         break;
     case TONE_SET_RELEASE_EXPONENTIAL:
-        tone->adsr2 = ((tone->adsr2 & 0xFFC0) | ((0x7F - command->tone_value) >> 3)) | 0x20;
+        tone->adsr2 = ((tone->adsr2 & 0xFFC0) | ((TONE_RATE_INPUT_MAX - command->tone_value) >> 3)) | 0x20;
         break;
     case TONE_SET_SUSTAIN_DIRECTION:
-        if (command->tone_value < 0x41) {
+        if (command->tone_value < TONE_SUSTAIN_RISE_MIN) {
             tone->adsr2 |= 0x4000;
         } else {
             tone->adsr2 &= 0xBFFF;
@@ -61,7 +73,7 @@ void apply_tone_parameter_command(AudioChannelControl *command) {
         if (SpuGetReverb() == SPU_ON) {
             SpuSetReverb(SPU_OFF);
         }
-        if (command->tone_value != 0) {
+        if (command->tone_value != SPU_REV_MODE_OFF) {
             attributes.mask = SPU_REV_MODE;
             attributes.mode = command->tone_value;
             sound_ram_reserve_mode[0] = command->tone_value;

@@ -6,6 +6,7 @@
 #include "shared/game_state.h"
 
 #include "engine/item.h"
+#include "engine/text.h"
 
 /* Species records share the twenty-byte item-category layout. ID zero is a
  * special sentinel. */
@@ -24,7 +25,7 @@ const char *get_item_label_and_text_style(DungeonItemEntry *item, s32 *out_mode)
     ItemCategory *category;
     const char *item_text;
     u8 kind;
-    *out_mode = 0;
+    *out_mode = GLYPH_BASE_STYLE;
     if (runtime_dispatch_mode_alias[0] != SCENE_CATEGORY_TOWN) {
         if (item->kind == ITEM_KIND_FAMILIAR) {
             item_text = get_familiar_item_actor(item)->creature.name;
@@ -41,7 +42,7 @@ const char *get_item_label_and_text_style(DungeonItemEntry *item, s32 *out_mode)
                     item_text =
                         itemCategoryTable[item->kind].records.full[item->subtype].unidentified_name;
                 }
-                *out_mode = 4;
+                *out_mode = GLYPH_IDENTIFICATION_STYLE;
             }
             else {
                 categories = itemCategoryTable;
@@ -59,7 +60,7 @@ const char *get_item_label_and_text_style(DungeonItemEntry *item, s32 *out_mode)
         else {
             ItemCategory *category_table;
             if (item->kind == ITEM_KIND_SHOP_BUTTON) {
-                *out_mode = 7;
+                *out_mode = GLYPH_SHOP_BUTTON_STYLE;
             }
             category_table = itemCategoryTable;
             category = category_table + item->kind;

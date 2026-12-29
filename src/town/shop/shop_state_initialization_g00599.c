@@ -10,7 +10,7 @@
 
 /* Save the address in variable 14 and the window's return stack. */
 void save_shop_script_state(ShopMenu *shop) {
-    shop->resume_script = script_address_from_word(runtime_script_state.variables[14]);
+    shop->resume_script = script_address_from_word(runtime_script_state.script_data.variables[14]);
     shop->returns = runtime_script_state.window.returns;
 }
 
@@ -59,6 +59,6 @@ void close_shop(ShopMenu *shop) {
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     set_shop_fade_out_callback(list_node);
     set_advance_inner_value_callback(shop->grid.money_widget);
-    runtime_script_state.variables[13] = shop->grid.selected_index;
+    runtime_script_state.script_data.variables[SHOP_SELECTION_VARIABLE] = shop->grid.selected_index;
     restore_shop_script_state(shop);
 }

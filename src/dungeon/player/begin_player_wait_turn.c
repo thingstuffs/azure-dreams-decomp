@@ -18,7 +18,8 @@
 
 
 
-/* Reset state, update control flags, and select the entity's directional sprite. */
+/* Log a wait and select carry or wait frames. Enable fast turns on restore or when Circle is held and fast turns
+ * are allowed. */
 void begin_player_wait_turn(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
     u8 *direction_table;
     void *entity_arg;
@@ -43,5 +44,5 @@ void begin_player_wait_turn(ActorRecord *body, ObjectPosition *unused_position, 
     }
     sprite->frameTable = direction_table;
 
-    set_sprite_animation_frame(sprite, direction_table[VIEW_DIRECTION(entity->creature.facing)], 0, 1);
+    set_sprite_animation_frame(sprite, direction_table[VIEW_DIRECTION(entity->creature.facing)], 0, PLAYER_SPRITE_SLOT);
 }

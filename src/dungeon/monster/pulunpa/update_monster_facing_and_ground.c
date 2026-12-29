@@ -36,12 +36,12 @@ void update_monster_facing_and_ground(ActorRecord *body, ObjectPosition *motion,
     s16 direction_index;
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        ActorActionHandler special_callback;
+        ActorActionHandler early_callback;
 
-        special_callback = body->action_callback.handler;
-        if (special_callback == dispatch_monster_actions_without_special ||
-            special_callback == update_pulunpa_behavior) {
-            special_callback(body, motion, sprite, body);
+        early_callback = body->action_callback.handler;
+        if (early_callback == dispatch_monster_actions_without_special ||
+            early_callback == update_pulunpa_behavior) {
+            early_callback(body, motion, sprite, body);
         } else {
             body->creature.movement_queue_state &= PATH_LENGTH_MASK;
         }

@@ -19,10 +19,11 @@
 
 
 
-/* Process an entity's item, deferring the primary entity's handling and cleaning up completed uses. */
+/* Defer the player's use, drop a refused item and otherwise try to put the target to sleep. Play the sleep sound on
+ * success. */
 s32 apply_sleep_item(ActorRecord *entity, DungeonItemEntry *item, s16 use_type) {
-    if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = item;
+    if (entity == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
@@ -35,7 +36,7 @@ s32 apply_sleep_item(ActorRecord *entity, DungeonItemEntry *item, s16 use_type) 
             return 1;
         }
     }
-    if (try_apply_sleep_effect(entity, 0x400, 8) != 0) {
+    if (try_apply_sleep_effect(entity, STATUS_ROLL_FORCED, 8) != 0) {
         play_sound_if_enabled(AUDIO_FALL_ASLEEP);
     }
     clear_item_slot(item);

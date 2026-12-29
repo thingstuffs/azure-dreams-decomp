@@ -36,7 +36,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         body->action_phase++;
         if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            if (body->tail.scratch.ghosh.mode != 0) {
+            if (body->tail.scratch.ghosh.mode != GHOSH_END_NOT_PENDING) {
                 body->action_phase = 0;
                 body->action_callback.handler = update_main_actor_action_and_facing;
                 return;
@@ -106,7 +106,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            if (body->tail.scratch.ghosh.mode == 0) {
+            if (body->tail.scratch.ghosh.mode == GHOSH_END_NOT_PENDING) {
                 body->action_phase = 0;
                 begin_actor_defeat_with_frames(body, motion, sprite, ghosh_defeat_direction_frames);
                 return;
@@ -118,7 +118,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             }
         }
         if (sprite->frameTable == ghosh_hurt_direction_frames) {
-            if (body->tail.scratch.ghosh.phase == 0) {
+            if (body->tail.scratch.ghosh.phase == GHOSH_INITIAL_STANCE) {
                 if (sprite->frameTable != ghosh_idle_direction_frames) {
                     SELECT_VIEW_FRAMES(sprite, ghosh_idle_direction_frames, actor->creature.facing);
                 }

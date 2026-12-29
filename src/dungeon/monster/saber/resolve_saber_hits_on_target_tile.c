@@ -14,7 +14,8 @@
 
 
 
-/* Process nodes at the target tile and height, triggering type-specific effects. */
+/* On the target tile within height reach, destroy walls and rocks with an impact effect. For other actors, resolve
+ * Saber's prepared attack. */
 void strike_actors_and_obstacles_on_tile(ActorRecord *actor, s32 target_x, s32 target_y, s32 target_height)
 {
     s32 sound;
@@ -55,7 +56,7 @@ void strike_actors_and_obstacles_on_tile(ActorRecord *actor, s32 target_x, s32 t
                         start_camera_shake(6, 0xC);
                         sound = AUDIO_IMPACT_1;
                         if (current->creature.species == MONSTER_WALL_OF_ICE) {
-                            sound = 0x80B;
+                            sound = AUDIO_ICE_BREAK;
                         }
                         play_sound_if_enabled(sound);
 
@@ -70,7 +71,7 @@ void strike_actors_and_obstacles_on_tile(ActorRecord *actor, s32 target_x, s32 t
                             angle);
                     } else {
                         resolve_attack_damage_and_effects(owner, owner_sprite,
-                            owner->creature.facing, 1);
+                            owner->creature.facing, ATTACK_ADJACENT_TILE);
                     }
                 }
             }

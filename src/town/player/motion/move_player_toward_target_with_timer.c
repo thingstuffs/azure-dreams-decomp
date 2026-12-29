@@ -8,7 +8,7 @@
 #include "shared/sprite_frame_state.h"
 
 
-/* Move toward the target position and advance the motion state when the countdown ends. */
+/* Approach the saved X and Y over the remaining ticks, then snap there, restore facing and stand. */
 void move_player_toward_target_with_timer(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 steps_left;
 

@@ -26,7 +26,7 @@ static s32 allocate_item_menu_display_parts(ItemMenuObject *object, s32 entry_co
         object->part_vector.words.rotation_xy = display_vector_defaults.rotation_xy;
         object->part_vector.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
         object->part_vector.words.offset_yz = display_vector_defaults.offset_yz;
-        set_menu_part_vectors(parts, &object->part_vector, 40);
+        set_menu_part_vectors(parts, &object->part_vector, ITEM_PART_COUNT);
         success = 1;
     }
     return success;
@@ -41,7 +41,7 @@ ItemMenuObjectNode *create_item_menu_child_object(ObjectNodeHeader *owner)
     object = (ItemMenuObjectNode *)allocate_flagged_object_node(0);
     menu = &object->menu;
     if (object != 0) {
-        if (allocate_item_menu_display_parts(menu, 0x28) != 0) {
+        if (allocate_item_menu_display_parts(menu, ITEM_PART_COUNT) != 0) {
             object->header.sprite = (struct SpriteFrameState *)&object->menu.links;
             menu->links.next = link_item_menu_object_entries(menu->parts);
             initialize_item_menu_state(menu, owner);

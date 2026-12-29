@@ -5,8 +5,8 @@
 #include "town/scene/object.h"
 
 
-/* Set the current object's inner values to 1696 and 1184. */
+/* Set the scene position to X 1696, Y 1184. */
 void set_library_corner_walk_target(void) {
-    town_scene_root->position->x = 1696;
-    town_scene_root->position->y = 1184;
+    town_scene_root->position->variables[TOWN_VAR_X] = 1696;
+    town_scene_root->position->variables[TOWN_VAR_Y] = 1184;
 }

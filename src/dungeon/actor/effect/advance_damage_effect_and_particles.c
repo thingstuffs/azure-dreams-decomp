@@ -40,14 +40,14 @@ void update_salaman_dive_attack(ActorRecord *body, ObjectPosition *position, Spr
     s32 restore_green;
     u8 restore_red;
     u8 red_2;
-    void *node;
+    ObjectNodeHeader *node;
     s32 green;
 
     switch (body->action_phase) {
     case FLAME_DIVE_BEGIN:
         body->tail.scratch.salaman.fade_complete = 1;
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 0);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_OWN_TILE);
             body->action_phase = FLAME_DIVE_FINISH;
             return;
         }
@@ -81,7 +81,7 @@ void update_salaman_dive_attack(ActorRecord *body, ObjectPosition *position, Spr
         if (--body->action_timer > 0) {
             return;
         }
-        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 0);
+        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_OWN_TILE);
         next_duration = 4;
         body->action_timer = next_duration; body->action_phase++;
         return;

@@ -17,7 +17,7 @@ void spawn_ghosh_item(void)
     s32 direction_x;
     s32 world_x;
     s32 direction_y;
-    void *owner_node;
+    ObjectNodeHeader *owner_node;
     ObjectPosition *source_pos;
     ActorRecord *owner_state;
     ConditionalSourceEffectBody *object_state;

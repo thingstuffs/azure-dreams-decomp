@@ -12,6 +12,13 @@ typedef struct {
     u16 counter2;
     u16 flags;
 } SlusCdDriverPrefix;
+
+/* SlusCdDriverPrefix.status reports completion and stream readiness. */
+enum CdDriverStatus {
+    CD_DRIVER_STATUS_CLEAR = 0, /* No command has been completed */
+    CD_DRIVER_COMPLETE = 2, /* Report completion of a no-op, data read, pause or seek */
+    CD_DRIVER_STREAM_READY = 4, /* Publish the start of a stream and preserve it while the stream latch is set */
+};
 extern SlusCdDriverPrefix cd_driver_prefix[];
 
 /* The block copy at queue offset 8 includes the last byte checked by
@@ -25,10 +32,9 @@ typedef struct CdCommandParameters {
  * argument. */
 typedef struct CdQueueEntry {
     u8 command;
-    /* UNION: enqueue_cd_command_record stores every argument through value, as it gets it; command selects the member that
-     * is read: service_cd_command_queue passes sector to CdIntToPos for CdlSetloc, CdlSeekL and CdlReadS and unpacks read
-     * for CdlReadN, and cancel_or_buffer_cd_queue_entry copies read when command is CdlReadN. For CD_QUEUE_CALLBACK the
-     * service calls callback with the pointer that the parameters hold. */
+    /* UNION: Enqueue stores the argument through value. The service uses sector for Setloc, SeekL and ReadS, read
+     * for a ReadN descriptor, and callback for a function called with the payload pointer. Cancellation buffers
+     * only a ReadN at the queue head and drops other entries. */
     union {
         void *value;
         u32 sector;

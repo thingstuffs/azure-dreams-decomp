@@ -4,7 +4,7 @@
 #include "common.h"
 struct SceneObjectSet;
 
-void *func_8001793C(struct SceneObjectSet *entry, s32 entry_index, s32 context);
+u8 *func_8001793C(struct SceneObjectSet *entry, s32 entry_index, s32 context);
 s32 check_record_flag_if_unblocked(const struct SceneObjectSet *set);
 s32 find_first_eligible_entry(struct SceneObjectSet *set);
 

@@ -3,9 +3,11 @@
 #include "script_symbols.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
-#include "town/scene/resource.h"
 #include "shared/town_root.h"
 #include "town/player/state.h"
+#include "town/scene/event.h"
+#include "shared/audio_commands.h"
+#include "town/map/resource.h"
 
 /* Return 1, clearing F_sbs32_pad25, if that flag, which carrying the Blue Cape clears first, and the entry check
  * pass; else reserve town stream 14 and return 0. */
@@ -21,6 +23,6 @@ s32 try_okami_cape_choice_or_reserve_sequence(SceneObjectSet *set, s32 entry_ind
         }
     }
 
-    town_scene_root->services->town_seq_reserve(0xE, 0x200);
+    town_scene_root->services->town_seq_reserve(TOWN_STREAM_BAR, AUDIO_PLAY_SEQUENCE);
     return 0;
 }

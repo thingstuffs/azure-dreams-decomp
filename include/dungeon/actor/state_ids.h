@@ -52,14 +52,15 @@ enum ActorChargedSpellPhase {
     ACTOR_CHARGED_SPELL_WAIT_CD = 1, /* wait until the CD queue is empty */
     ACTOR_CHARGED_SPELL_CHARGE = 2, /* hold the pose for a count, or play the first frames */
     ACTOR_CHARGED_SPELL_RELEASE = 3, /* let the spell go at a frame */
-    ACTOR_CHARGED_SPELL_FINISH = 4, /* wait until the spell has ended, then end the pose and give control back */
+    /* Finish the pose and return to the turn handler once the spell has also finished. */
+    ACTOR_CHARGED_SPELL_FINISH = 4,
 };
 
 /* ActorRecord.action_phase of the action with which Saber and Snowman break what is on the tile ahead. */
 enum ActorBreakObstaclesPhase {
     ACTOR_BREAK_OBSTACLES_BEGIN = 0, /* stop and set the ticks */
-    ACTOR_BREAK_OBSTACLES_STRIKE = 1, /* hit the actors on the tile, then the tile itself */
-    ACTOR_BREAK_OBSTACLES_PLAY_OUT = 2, /* wait for the end of the frames */
+    ACTOR_BREAK_OBSTACLES_STRIKE = 1, /* Prepare the attack, then damage actors or break obstacles on the tile ahead. */
+    ACTOR_BREAK_OBSTACLES_PLAY_OUT = 2, /* Wait for the animation to finish unless offscreen. */
     ACTOR_BREAK_OBSTACLES_FINISH = 3, /* spend MP, give control back */
 };
 
@@ -90,7 +91,8 @@ enum ActorHeldSpellPhase {
     ACTOR_HELD_SPELL_CAST = 0, /* start the spell, or end when the ability slot is empty */
     ACTOR_HELD_SPELL_WAIT_CD = 1, /* wait until the CD queue is empty */
     ACTOR_HELD_SPELL_RELEASE = 2, /* wait for a count, a frame or the end of the frames, then let the spell go */
-    ACTOR_HELD_SPELL_FINISH = 3, /* wait until the spell has ended, then end the pose and give control back */
+    /* Finish any remaining pose, skipping the animation wait offscreen. Return control once the action slot is free. */
+    ACTOR_HELD_SPELL_FINISH = 3,
 };
 
 /* ActorRecord.action_phase of ACTOR_STATE_DEFEAT for the monsters that jump first. */
@@ -126,7 +128,7 @@ enum PlayerHopPhase {
 
 /* ActorRecord.action_phase of the sleep of the player. */
 enum PlayerSleepPhase {
-    PLAYER_SLEEP_BEGIN = 0, /* wait for the end of the running frames (update_player_frog_sleep does not wait) */
+    PLAYER_SLEEP_BEGIN = 0, /* Wait for the current frames to end unless offscreen or in frog form. */
     PLAYER_SLEEP_WAIT = 1, /* wait asleep, pass the turns */
     PLAYER_SLEEP_WAKE = 2, /* get up, give control back (update_player_frog_sleep does not wait for the frames) */
 };
@@ -136,7 +138,8 @@ enum ActorLateSpellPhase {
     ACTOR_LATE_SPELL_CAST = 0, /* start the spell, or end when the ability slot is empty */
     ACTOR_LATE_SPELL_WAIT_CD = 1, /* wait until the CD queue is empty */
     ACTOR_LATE_SPELL_WAIT_FRAMES = 2, /* wait for a frame or the end of the frames, then create an effect or start the next frames */
-    ACTOR_LATE_SPELL_FINISH = 3, /* let the spell go; when it has ended, end the pose and give control back */
+    /* Release the spell and finish the pose. Return control when the action slot is free. */
+    ACTOR_LATE_SPELL_FINISH = 3,
 };
 
 /* ActorRecord.action_phase of the attacks that end with phase 0xFF. */
@@ -191,7 +194,7 @@ enum ActorRecoilPhase {
     ACTOR_RECOIL_SETTLE = 2, /* stop at the tile centre */
 };
 
-/* ActorRecord.action_phase of ACTOR_STATE_RECOIL for the monsters that are knocked off their tile and return. */
+/* Recoil phases for monsters that move away from their tile centre and glide back. */
 enum ActorRecoilReturnPhase {
     ACTOR_RECOIL_RETURN_HIT = 0, /* apply the damage; off screen go to SETTLE */
     ACTOR_RECOIL_RETURN_KNOCK_BACK = 1, /* fly back from the hit */
@@ -203,7 +206,7 @@ enum ActorRecoilReturnPhase {
 enum ActorReplacementPhase {
     ACTOR_REPLACE_DELAY = 0, /* wait one frame */
     ACTOR_REPLACE_LOAD_IMAGES = 1, /* ask for the images */
-    ACTOR_REPLACE_TURN_AND_WAIT = 2, /* turn to face and wait for them */
+    ACTOR_REPLACE_TURN_AND_WAIT = 2, /* Turn to face the camera and wait for the images to load. */
     ACTOR_REPLACE_TINT_VIEW = 3, /* tint the view */
     ACTOR_REPLACE_CREATE_OVERLAY = 4, /* create the overlay sprite */
     ACTOR_REPLACE_PLAY_OVERLAY = 5, /* play it, in some routines also remove the old actor */
@@ -214,7 +217,7 @@ enum ActorReplacementPhase {
 
 /* ActorRecord.action_phase of ACTOR_STATE_ASLEEP and ACTOR_STATE_OUT_OF_MP. */
 enum ActorRestPhase {
-    ACTOR_REST_BEGIN = 0, /* wait for the end of the running frames */
+    ACTOR_REST_BEGIN = 0, /* Wait for the current animation to end unless offscreen. */
     ACTOR_REST_WAIT = 1, /* wait asleep or out of MP */
     ACTOR_REST_END = 2, /* end the rest with the last frames or a fade and give control back */
 };
@@ -223,14 +226,15 @@ enum ActorRestPhase {
 enum ActorScaledHopPhase {
     ACTOR_SCALED_HOP_BEGIN = 0, /* set the ticks and the scale step; a restored game goes straight to the end */
     ACTOR_SCALED_HOP_MOVE = 1, /* glide in an arc and change the scale */
-    ACTOR_SCALED_HOP_DONE = 2, /* at the end of the hop */
+    ACTOR_SCALED_HOP_DONE = 2, /* Report arrival, or hide the recalled familiar and mark shrinking complete. */
 };
 
 /* ActorRecord.action_phase of ACTOR_STATE_SPELL. */
 enum ActorSpellPhase {
     ACTOR_SPELL_CAST = 0, /* start the spell, or end when the ability slot is empty */
     ACTOR_SPELL_WAIT_CD = 1, /* wait until the CD queue is empty */
-    ACTOR_SPELL_FINISH = 2, /* wait until the spell has ended, then end the pose and give control back */
+    /* Release the spell and finish the pose. Wait for the action slot to clear before returning control. */
+    ACTOR_SPELL_FINISH = 2,
 };
 
 /* ActorRecord.action_phase of a removal in two phases. */
@@ -251,7 +255,7 @@ enum ActorStagedAttackPhase {
 enum ActorTimedAttackPhase {
     ACTOR_TIMED_ATTACK_BEGIN = 0, /* start the count; off screen do the damage at once and go to FINISH */
     ACTOR_TIMED_ATTACK_WIND_UP = 1, /* hold the first frame */
-    ACTOR_TIMED_ATTACK_SWING = 2, /* hold the next one, in Barong only one tick */
+    ACTOR_TIMED_ATTACK_SWING = 2, /* Hold the next frame. Barong starts counting toward the strike immediately. */
     ACTOR_TIMED_ATTACK_STRIKE = 3, /* do the damage */
     ACTOR_TIMED_ATTACK_FINISH = 4, /* end the animation, spend MP, give control back */
 };
@@ -261,7 +265,8 @@ enum ActorWindUpSpellPhase {
     ACTOR_WIND_UP_SPELL_CAST = 0, /* start the spell, or end when the ability slot is empty */
     ACTOR_WIND_UP_SPELL_WIND_UP = 1, /* play the first frames */
     ACTOR_WIND_UP_SPELL_WAIT_CD = 2, /* wait until the CD queue is empty */
-    ACTOR_WIND_UP_SPELL_FINISH = 3, /* let the spell go; when it has ended, end the pose and give control back */
+    /* Release the spell, finish the pose and return control once the action slot clears. */
+    ACTOR_WIND_UP_SPELL_FINISH = 3,
 };
 
 /* Result of choose_creature_action_unless_blocked and select_creature_action_and_target. */

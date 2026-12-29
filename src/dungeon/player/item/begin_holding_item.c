@@ -94,7 +94,7 @@ print_message:
     attachment = NODE_BODY(result);
     /* BYTES: Copy the packed item in one word, as in the carried slot. */
     item_word = *(s32 *)item;
-    attachment->expiry_mode = 1;
+    attachment->expiry_mode = HELD_EXPIRE_CARRY;
     attachment->source_sprite = sprite;
     attachment->target_position = position;
     attachment->lifetime = 6;
@@ -106,14 +106,14 @@ print_message:
     player->carried_or_pushed_object = NULL;
     *(s32 *)&held_item_record = held_word;
     player->actor.action_id = PLAYER_STATE_LIFT;
-    player->actor.action_phase = 0;
+    player->actor.action_phase = PLAYER_LIFT_BEGIN;
     sprite->frameTable = player_carry_frames;
 
     set_sprite_animation_frame(
         sprite,
         player_carry_frames[VIEW_DIRECTION(actor_state->creature.facing)],
         0,
-        1);
+        PLAYER_SPRITE_SLOT);
     play_sound_if_enabled(AUDIO_PICK_UP);
     actor_state->creature.state_flags |= ACTOR_CARRYING;
     clear_item_slot(item);

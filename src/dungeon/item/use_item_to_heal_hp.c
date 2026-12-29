@@ -25,18 +25,26 @@
 #include "shared/actor_property_flags.h"
 
 
-/* Applies an item effect, selects its amount, and displays the result. */
+/* effect_state selects the HP item popup and recovery message. */
+enum HealItemResult {
+    HEAL_ITEM_ALREADY_FULL = -1, /* HP is full and the item gives no bonus. Show the fallback message */
+    HEAL_ITEM_RECOVERY = 0, /* Missing HP come back; above this the maximum rises */
+    HEAL_ITEM_MAX_HP_BONUS = 1, /* Try to raise maximum HP and flash the bonus popup */
+};
+
+/* Queue 32 to 39 HP up to the amount missing. At full HP, the max-HP herb raises the level's HP limit by one up to
+ * 255 and requests one HP. */
 s32 use_item_to_heal_or_raise_max_hp(ActorRecord *actor, DungeonItemEntry *item, s16 action_type) {
     s16 effect_state;
     s32 amount;
     s16 remaining;
     u8 level_max_hp;
-    void *message_start;
+    u8 *message_start;
     u16 *kind_flags;
 
-    effect_state = 0;
-    if (actor == dungeon_player_actor) {
-        ((PlayerRecord *)actor)->pending_item_action = item;
+    effect_state = HEAL_ITEM_RECOVERY;
+    if (actor == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(actor, &view_reference_entity, &reference_tile_object, actor);
         return 0;
     }
@@ -50,20 +58,20 @@ s32 use_item_to_heal_or_raise_max_hp(ActorRecord *actor, DungeonItemEntry *item,
     }
     create_timed_paired_particle_emitter(NODE_HEADER(actor)->position, 0x20E020, actor);
     amount = (generate_random_value() & 7) + 0x20;
-    if (amount >= 0x100) {
-        amount = 0xFF;
+    if (amount >= ACTOR_STAT_LIMIT) {
+        amount = ACTOR_STAT_MAX;
     }
     actor->creature.hp_delta = amount;
     if (actor->creature.hp == actor->creature.max_hp) {
-        effect_state = -1;
+        effect_state = HEAL_ITEM_ALREADY_FULL;
         if (item->subtype == ITEM_MEDICINAL_HERB_MAX_HP) {
             level_max_hp = actor->creature.level_max_hp;
-            if (level_max_hp < 0xFFU) {
+            if (level_max_hp < ACTOR_STAT_MAX) {
                 actor->creature.level_max_hp = level_max_hp + 1;
                 apply_entity_effects(&actor->creature);
             }
             actor->creature.hp_delta = 1;
-            effect_state = 1;
+            effect_state = HEAL_ITEM_MAX_HP_BONUS;
         }
     } else {
         remaining = actor->creature.max_hp - actor->creature.hp;
@@ -77,17 +85,17 @@ s32 use_item_to_heal_or_raise_max_hp(ActorRecord *actor, DungeonItemEntry *item,
         s32 display_mode;
 
         display_mode = POPUP_HP_RESTORED;
-        if (effect_state > 0) {
+        if (effect_state > HEAL_ITEM_RECOVERY) {
             display_mode = POPUP_FLASHING | POPUP_HP_RESTORED;
         }
-        create_actor_value_popup(display_mode, actor, actor->creature.hp_delta, 1);
+        create_actor_value_popup(display_mode, actor, actor->creature.hp_delta, POPUP_SHRINK_OUT);
     }
     if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
         message_start = get_unused_text_buffer();
-        if (effect_state > 0) {
+        if (effect_state > HEAL_ITEM_RECOVERY) {
             clear_byte_and_advance(expand_text_control_codes(&healing_item_period[0], format_fullwidth_decimal(actor->creature.hp_delta, expand_text_control_codes(&healing_item_full_hp_bonus_lead_text[0],
                 append_entity_display_text(actor, message_start)))));
-        } else if (effect_state == 0) {
+        } else if (effect_state == HEAL_ITEM_RECOVERY) {
             clear_byte_and_advance(expand_text_control_codes(&healing_item_period[0], format_fullwidth_decimal(actor->creature.hp_delta, expand_text_control_codes(&healing_item_recovery_lead_text[0],
                 append_entity_display_text(actor, message_start)))));
         } else {

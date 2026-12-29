@@ -3,7 +3,8 @@
 
 #include "engine/entity.h"
 
-/* Reset global state and initialize default parameters. */
+/* Enable blending, clear town and dungeon money and tower entries, and reset story mode, item flags, map view and
+ * camera settings. */
 void reset_money_and_view_defaults(void)
 {
     GameState *globals_base = GAME_STATE;

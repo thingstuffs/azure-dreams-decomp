@@ -47,7 +47,7 @@ void advance_kewne_uncached_trail_attack(ActorRecord *body, ObjectPosition *moti
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = KEWNE_TRAIL_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
 
@@ -89,7 +89,7 @@ void advance_kewne_uncached_trail_attack(ActorRecord *body, ObjectPosition *moti
 
     case KEWNE_TRAIL_ATTACK_STRIKE:
         if (body->action_timer == 10) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         }
         x_table_2 = dir_step_x;
         direction = FACING_DIRECTION(actor->creature.facing);

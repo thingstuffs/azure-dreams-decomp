@@ -12,7 +12,7 @@
 
 /* If the Blue Cape is held, sets the cape flags and returns Okami's event; else returns a later part of it once
  * F_sbs32_pad06 is set, or NULL. */
-void *select_response_and_set_sbs32_flags(void) {
+u8 *select_response_and_set_sbs32_flags(void) {
     if (is_held_item(ITEM_KIND_TOWN_ITEM, ITEM_BLUE_CAPE) != 0) {
         town_scene_root->services->plt_carry_item_del_ext(0);
         set_script_flag_bit(F_sbs32_pad02);

@@ -3,6 +3,8 @@
 #include "town/scene.h"
 #include "town/player/state.h"
 #include "shared/audio_commands.h"
+#include "town/shop/home_rank.h"
+#include "town/map/resource.h"
 
 enum { HOME_RANK_RESULT_COUNT = 4 };
 
@@ -19,10 +21,10 @@ void initialize_event_selection_state(s32 unused, s32 unused_second)
     town_event_state->entry_index = 0xFF;
     if (count_enabled_town_entries() != 0) {
         town_event_state->selected_entry = reset_event_selection_and_advance();
-        town_event_state->selection_mode = 2;
+        town_event_state->selection_mode = HOME_EVENT_SELECTED;
         town_selected_valid_entry[0] = choose_valid_entry_or_fallback(town_event_state->selected_entry);
     } else {
-        town_event_state->selection_mode = 1;
+        town_event_state->selection_mode = HOME_EVENT_NO_SELECTION;
     }
 }
 
@@ -34,18 +36,18 @@ s32 start_event_or_init_selection(s32 fallback_first, s32 fallback_second) {
 
     if (get_script_flag_mask(F_end_ending_step0) != 0) {
         if (get_script_flag_mask(F_sbs01_pad19) == 0) {
-            town_event_state->dispatchState = 1;
+            town_event_state->dispatchState = HOME_DISPATCH_PENDING;
         } else {
-            town_event_state->dispatchState = 2;
+            town_event_state->dispatchState = HOME_DISPATCH_COMPLETE;
         }
     }
 
-    if (town_event_state->dispatchState == 0) {
+    if (town_event_state->dispatchState == HOME_DISPATCH_READY) {
         town_scene_root->services->town_rain_in(indexed_values[town_scene_root->services->get_player_homerank(0)], 0x100);
-        town_scene_root->services->town_seq_reserve(0x27, AUDIO_PLAY_SEQUENCE);
+        town_scene_root->services->town_seq_reserve(TOWN_STREAM_STARTUP, AUDIO_PLAY_SEQUENCE);
         town_scene_root->position->default_script = home_default_script;
 
-        if (town_scene_root->services->get_player_homerank(0) == 2) {
+        if (town_scene_root->services->get_player_homerank(0) == HOME_RANK_FULLY_EXPANDED) {
             *town_scene_root->services->town_map_mod_read_p(0xC20, 0x4A0) = 0x25;
             *town_scene_root->services->town_map_mod_read_p(0xD20, 0x4A0) = 0x25;
         }

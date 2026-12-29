@@ -9,6 +9,6 @@ void select_encounter_action_script(s32 table_index) {
     ghosh_script_repeat_count = 0;
     actor = NODE_BODY(ghosh_actor_node);
     ghosh_script_cursor = ghosh_encounter_action_scripts[table_index];
-    actor->tail.scratch.ghosh.script_active = 1;
+    actor->tail.scratch.ghosh.script_active = GHOSH_SCRIPT_ACTIVE;
     actor->tail.scratch.ghosh.script_index = table_index;
 }

@@ -12,7 +12,7 @@
  * named here is the one source of the wind-up and of the attack; this file is linked with the copy for the attack,
  * update_town_attack. */
 void begin_town_attack(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    SD_Call(0x510);
+    SD_Call(AUDIO_ATTACK_OR_REACTION);
     dispatch_selected_entry_if_nonzero(attack_direction_frames, player, sprite);
     player->action_callback = update_timed_ground_action;
     player->timer = 0xC;

@@ -8,6 +8,16 @@
 #include "dungeon/level/movement_limits.h"
 
 
+/* Values of TossedItemMotionBody.phase. */
+enum BarongTossPhase {
+    /* The tossed item flies in an arc until it reaches the ground and checks for a landing spot */
+    BARONG_TOSS_FLY = 0,
+    /* Move to the chosen tile center and height, place the replacement item and remove the sprite */
+    BARONG_TOSS_SETTLE = 1,
+    /* If no tile can hold the item, bounce it upward and shrink it until it hits the floor and disappears */
+    BARONG_TOSS_SHRINK_AND_FALL = 2,
+};
+
 /* Moves an item through terrain checks, settles it using four saved item bytes, or shrinks its falling
  * sprite. */
 void update_tossed_item_motion(TossedItemMotionBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
@@ -20,15 +30,15 @@ void update_tossed_item_motion(TossedItemMotionBody *motion, ObjectPosition *pos
     s32 dy;
     s32 cell_y;
     s16 frames_left;
-    u16 height;
-    u16 height_2;
+    u16 fall_probe_z;
+    u16 flight_probe_z;
     u32 tile_distance;
     SignedPair16 *direction;
     SignedPair16 *directions;
     s32 target_cell_y;
 
 settle:
-    if (motion->phase == 1) {
+    if (motion->phase == BARONG_TOSS_SETTLE) {
         if (motion->settle_started == 0) {
             motion->settle_started++;
             cell_y = motion->cell_y;
@@ -83,7 +93,7 @@ settle:
         }
     }
 fall:
-    if (motion->phase == 2) {
+    if (motion->phase == BARONG_TOSS_SHRINK_AND_FALL) {
         s32 fall_cell_x;
         s32 fall_cell_y;
 
@@ -92,10 +102,10 @@ fall:
         sprite->scale_x = sprite->scale_y = (sprite->scale_y - 0xC8);
         fall_cell_x = motion->cell_x;
         fall_cell_y = motion->cell_y;
-        height = position->z.w.i;
+        fall_probe_z = position->z.w.i;
         fall_height = position->z.w.i;
         if ((sample_terrain_surface_height(tile_origin(fall_cell_x), tile_origin(fall_cell_y),
-                           height - HEIGHT_STEP) - 7) < fall_height) {
+                           fall_probe_z - HEIGHT_STEP) - 7) < fall_height) {
             position->z.w.i = sample_terrain_surface_height(tile_origin(motion->cell_x), tile_origin(motion->cell_y),
                 position->z.w.i - HEIGHT_STEP);
             position->z.w.frac = 0;
@@ -111,7 +121,7 @@ fall:
         s32 velocity_y;
         s32 accel_y;
 
-        if (motion->phase != 0) {
+        if (motion->phase != BARONG_TOSS_FLY) {
             return;
         }
         position->x.v += motion->velocity_x;
@@ -144,10 +154,10 @@ fall:
         }
         position->z.v += motion->velocity_z;
         motion->velocity_z += motion->acceleration_z;
-        height_2 = position->z.w.i;
+        flight_probe_z = position->z.w.i;
         flight_height = position->z.w.i;
         if ((sample_terrain_surface_height(tile_origin(motion->cell_x), tile_origin(motion->cell_y),
-                           height_2 - HEIGHT_STEP) - 0x10) < flight_height) {
+                           flight_probe_z - HEIGHT_STEP) - 0x10) < flight_height) {
             position->z.w.i = sample_terrain_surface_height(tile_origin(motion->cell_x), tile_origin(motion->cell_y),
                 position->z.w.i - HEIGHT_STEP);
             position->z.w.frac = 0;
@@ -161,7 +171,7 @@ fall:
                                &position->velocity_x.w.i,
                                &position->velocity_y.w.i,
                                &position->velocity_z.w.i) == 0) {
-                motion->phase = 2;
+                motion->phase = BARONG_TOSS_SHRINK_AND_FALL;
                 motion->velocity_z = -0x80000;
             }
         }

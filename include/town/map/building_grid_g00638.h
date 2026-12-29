@@ -9,7 +9,8 @@
 extern u16 town_tile_grid[];
 
 
-/* Tile blocks of the buildings and a texture layout. */
+/* Lots 16, 18 and 31 select tile overlays for map variants. The variant's tile entry indexes the texture page,
+ * palette and UV coordinates. */
 
 
 

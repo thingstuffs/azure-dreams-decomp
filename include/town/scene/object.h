@@ -15,7 +15,8 @@
  * predicate at +0, call the text selector at +4, and read the flag at +12. */
 typedef struct SceneObjectSet SquareSceneEntry;
 typedef s32 (*TownChoicePredicate)(SquareSceneEntry *, s32);
-typedef void *(*TownChoiceText)(SquareSceneEntry *, s32, s32);
+/* A choice returns the script cursor for the message VM, or null. */
+typedef u8 *(*TownChoiceText)(SquareSceneEntry *, s32, s32);
 typedef struct {
     TownChoicePredicate predicate;
     TownChoiceText select_response;
@@ -58,8 +59,8 @@ typedef struct SceneObjectSet {
     TownSpawnEntry *object_record;
     /* +0x08 the CD header of the row's data; non-zero means +0x10 is a choice table. */
     struct CdReadDescriptor *cd_header;
-    /* +0x0C the row's data inside the scene image; on the first use its offset in the image plus four becomes
-     * byte_count of cd_header. */
+    /* On first use of a key, the CD byte count is the distance from the scene's CD header offset base to this
+     * pointer plus four. */
     s8 *cd_load_end;
     /* UNION: a row with a CD header has a table of choices, and a row without one has its spawn entries here. */
     union {
@@ -78,7 +79,7 @@ typedef struct SceneObjectSet {
 struct FlagPairObjectSet;
 typedef struct FlagPairChoice {
     s32 (*predicate)(struct FlagPairObjectSet *set, s32 choice_index);
-    void *(*text)(struct FlagPairObjectSet *set, s32 choice_index, s32 slot);
+    u8 *(*text)(struct FlagPairObjectSet *set, s32 choice_index, s32 slot);
     TownSpawnEntry *spawn_entries; /* what the choice puts into the scene */
     s16 script_flag;
     s16 reserved;
@@ -108,9 +109,7 @@ struct TextGlyphBody;
 void init_lit_mesh_sprite(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 
-/* Functions and data declared for other files. */
-void unlink_scene_list_node(void *node_record);
-
+/* Collider list operations, object-set builders and resource lookups. */
 
 void build_object_set_and_select_lists(struct SceneObjectSet *records, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w);
 void build_object_set_and_select_lists_rev_b(FlagPairObjectSet *entries, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w);

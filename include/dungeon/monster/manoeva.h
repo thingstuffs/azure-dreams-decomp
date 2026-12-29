@@ -50,6 +50,8 @@ typedef struct ManoevaParticleBurstBody {
     s16 lifetime;
 } ManoevaParticleBurstBody;
 typedef struct TimedColorTransitionState {
+    /* PAD: Bytes 0x00-0x03, 0x08-0x1D keep the body layout. The one routine that uses the record leaves them alone; no
+     * reference to that routine was found, and it was not observed in play. */
     u8 pad_00[4];
     u8 *watch;
     u8 pad_08[0x16];
@@ -108,6 +110,16 @@ enum ManoevaState {
     MANOEVA_STATE_TRANSFORM = 0x17, /* turn into the actor or item on the tile ahead */
     MANOEVA_STATE_TRANSFORMED = 0x18, /* hidden while the replacement acts; its entry does nothing */
     MANOEVA_STATE_REAPPEAR = 0x19, /* fade in again after the link */
+};
+
+/* Sprite groups for the split, attack and attached effects of Manoeva. */
+enum ManoevaEffectGroup {
+    MANOEVA_FRAGMENT_GROUP = 0x41, /* Use the fragment clip for both the traveling split and loose particles */
+    MANOEVA_TRAVEL_GROUP = 0x42, /* Change the flying fragment clip when six travel ticks remain */
+    MANOEVA_LAND_GROUP = 0x43, /* Play the landing clip before trying to spawn the new Manoeva */
+    MANOEVA_ATTACK_GROUP = 0x44, /* Select the sprite animated by the attack effect */
+    MANOEVA_OFFSET_GROUP = 0x45, /* Animate the particle positioned at a sprite attachment */
+    MANOEVA_TERRAIN_GROUP = 0x46, /* Select the sprite scaled by the distance to the ground */
 };
 
 #endif

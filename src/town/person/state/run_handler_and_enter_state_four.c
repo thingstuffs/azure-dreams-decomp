@@ -6,7 +6,7 @@
 
 
 
-/* Call func_800CEB00, clear person_slot_reset_byte, and set the object state to 4. */
+/* Call func_800CEB00, clear person_slot_reset_byte and set work_90 to 4. */
 void run_handler_and_enter_state_four(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     func_800CEB00(object, position, sprite);
     person_slot_reset_byte = 0;

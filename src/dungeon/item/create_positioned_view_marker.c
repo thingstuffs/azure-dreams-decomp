@@ -67,6 +67,8 @@
 #include "dungeon/level/tile.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "dungeon/effect/projected_quad_scratch.h"
+#include "dungeon/level/generation_cell.h"
+#include "dungeon/effect.h"
 
 /* Advances sprite animation and textures for the third argument, leaving the first two unused. */
 void animate_view_marker_sprite(ObjectNodeHeader *unused_first, ObjectPosition *unused_position, SpriteFrameState *sprite) {
@@ -103,38 +105,61 @@ void create_positioned_view_marker(s16 x, s16 y) {
 
 
 
+/* Byte size and final action log index of the door transition script. */
+enum MarkerScriptSize {
+    MARKER_SCRIPT_END_INDEX = 4, /* Set the final script index and wait for the playback cursor to reach it */
+    MARKER_SCRIPT_BYTES = 10, /* Copy the complete door script into the action log */
+};
+
+/* SlotViewMarkerBody.slot selects one of the two tower door leaves. */
+enum MarkerSlot {
+    MARKER_CUE_SLOT = 0, /* Only this leaf seeks and plays the tower door sound */
+    MARKER_OPPOSITE_SLOT = 1, /* The opposite leaf rests half a turn away and starts each reverse scan */
+};
+
+/* SlotViewMarkerBody.state controls door rotation, sound and shaking. */
+enum MarkerState {
+    MARKER_IDLE = 0, /* At rest, until the player has passed the doorway */
+    MARKER_WAIT_CD = 1, /* Wait for the CD queue to empty before playing the lead cue and turning */
+    MARKER_WAIT_RETURN_CD = 2, /* Wait for the CD queue before turning back to the rest angle */
+    MARKER_TURN = 3, /* Move toward the target angle and wait for the script and any first-visit sound */
+    MARKER_SEEK_AND_SHAKE = 4, /* Seek the door cue and start shaking before the return turn */
+    MARKER_SNAP_QUARTER_TURN = 17, /* Set the target and mesh to a quarter turn immediately, then idle */
+    MARKER_RETURN_FAST = 20, /* Select the rest angle without starting a new seek or shake */
+};
+
 /* Turns and shakes the marker, with slot zero handling the CD cues. If it stops off its rest angle and the player's
  * tile Y is below 61, starts the return turn and blocks tile (31, 62). */
 void update_view_marker_turn_and_block_cell(SlotViewMarkerBody *body, ObjectPosition *position, LitMeshSprite *mesh) {
     GameWork *work = &g_game_work;
     MapGrid *map = &work->map;
-    TerrainMapCell *cells = map->cells;
+    DungeonGenerationCell *cells = map->cells;
     GameState *game;
     s32 height;
 
     switch (body->state) {
-    case 1:
-    case 2:
+    case MARKER_WAIT_CD:
+    case MARKER_WAIT_RETURN_CD:
         if (get_cd_command_queue_depth() != 0) {
             return;
         }
-        if (body->slot == 0) {
+        if (body->slot == MARKER_CUE_SLOT) {
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         }
-        body->state = 3;
+        body->state = MARKER_TURN;
         break;
-    case 17:
+    case MARKER_SNAP_QUARTER_TURN:
         body->target_angle = ANGLE_QUARTER_TURN;
         mesh->rotation[2] = body->target_angle;
-        body->state = 0;
+        body->state = MARKER_IDLE;
         break;
-    case 3:
+    case MARKER_TURN:
         if (body->turn_steps > 0) {
             mesh->rotation[2] += (body->target_angle - mesh->rotation[2]) / body->turn_steps;
         }
         body->turn_steps--;
         game = GAME_STATE;
-        if (game->log.head.cursor < 4U) {
+        if (game->log.head.cursor < MARKER_SCRIPT_END_INDEX) {
             if (body->turn_steps < 0) {
                 body->turn_steps = 0;
             }
@@ -156,18 +181,18 @@ void update_view_marker_turn_and_block_cell(SlotViewMarkerBody *body, ObjectPosi
             }
         }
         mesh->rotation[2] = body->target_angle;
-        body->state = 0;
+        body->state = MARKER_IDLE;
         break;
-    case 4:
-        if (body->slot == 0) {
-            sound_set_cd_cue_parameters(0, cd_cue_base, TOWER_SOUND_DOOR_FROM, TOWER_SOUND_DOOR_TO);
+    case MARKER_SEEK_AND_SHAKE:
+        if (body->slot == MARKER_CUE_SLOT) {
+            sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, cd_cue_base, TOWER_SOUND_DOOR_FROM, TOWER_SOUND_DOOR_TO);
             Control_CD(CdlSeekL, (void *)get_stream_cue_seek_sector(), 0);
         }
         body->turn_steps = 0x60;
         body->shake_timer = 0x60;
         /* fallthrough */
-    case 20:
-        body->state = 2;
+    case MARKER_RETURN_FAST:
+        body->state = MARKER_WAIT_RETURN_CD;
         body->target_angle = body->rest_angle;
         break;
     }
@@ -183,7 +208,7 @@ void update_view_marker_turn_and_block_cell(SlotViewMarkerBody *body, ObjectPosi
             position->z.w.i = body->base_z;
         }
     }
-    if (body->state != 0) {
+    if (body->state != MARKER_IDLE) {
         return;
     }
     if (reference_tile_object.tile_y >= 0x3D) {
@@ -192,7 +217,7 @@ void update_view_marker_turn_and_block_cell(SlotViewMarkerBody *body, ObjectPosi
     if (body->target_angle == body->rest_angle) {
         return;
     }
-    body->state = 4;
+    body->state = MARKER_SEEK_AND_SHAKE;
     cells[(0x3E << map->shiftX) + 0x1F].flags |= TILE_BLOCKED;
 }
 
@@ -201,6 +226,11 @@ const PackedDirectionOffsets dungeon_7ce800_directions = {{
 }};
 
 struct ObjectPosition;
+
+/* LitMeshSprite.mesh_index used for both tower door leaves. */
+enum MarkerMesh {
+    MESH_TOWER_DOOR = 0x70, /* Draw each rotating leaf of the tower entrance with this mesh */
+};
 
 /* Creates a turning lit mesh 0xC0 above the ground at this point and stores it in its slot; the one of slot 1 is
  * turned half around. */
@@ -221,7 +251,7 @@ void create_slot_positioned_effect(s32 x, s32 y, s32 slot) {
         mesh->scale[0] = mesh->scale[1] = mesh->scale[2] = ONE;
         mesh->depth_bias = 4;
         mesh->color.word = color;
-        mesh->mesh_index = 0x70;
+        mesh->mesh_index = MESH_TOWER_DOOR;
         position = object->position;
         position->x.w.i = x;
         position->y.w.i = y;
@@ -230,7 +260,7 @@ void create_slot_positioned_effect(s32 x, s32 y, s32 slot) {
         position->z.w.i = height;
         body->base_z = height;
         body->slot_copy = slot;
-        if (slot != 0) {
+        if (slot != MARKER_CUE_SLOT) {
             mesh->rotation[2] = body->rest_angle = ANGLE_HALF_TURN;
         }
         view_marker_slots[slot] = body;
@@ -249,16 +279,16 @@ void trigger_view_marker_rotation(MarkerTransitionBody *transition)
     DungeonGlobalStatus *dungeon_status;
 
     if (GAME_STATE->log.head.repeat == 3 && GAME_STATE->log.head.cursor == 0) {
-        slot_index = 1;
+        slot_index = MARKER_OPPOSITE_SLOT;
         dungeon_status = &g_dungeon_status;
         state_table = view_marker_slots;
-        state_slot = state_table + 1;
+        state_slot = state_table + MARKER_OPPOSITE_SLOT;
         while (slot_index >= 0) {
             marker = *state_slot;
             if (marker != 0) {
-                state = 4;
+                state = MARKER_SEEK_AND_SHAKE;
                 if (dungeon_status->flags & TURN_FAST) {
-                    state = 0x14;
+                    state = MARKER_RETURN_FAST;
                 }
                 marker->state = state;
             }
@@ -273,7 +303,7 @@ void trigger_view_marker_rotation(MarkerTransitionBody *transition)
 void start_view_marker_transition(void) {
     SlotViewMarkerBody **state_slot;
     SlotViewMarkerBody *marker;
-    TerrainMapCell *cells;
+    DungeonGenerationCell *cells;
     s32 index;
     GameWork *world_state;
     MapGrid *map_grid;
@@ -285,10 +315,10 @@ void start_view_marker_transition(void) {
     world_state = &g_game_work;
     map_grid = &world_state->map;
     cells = world_state->map.cells;
-    index = 1;
-    state_code = 0x11;
+    index = MARKER_OPPOSITE_SLOT;
+    state_code = MARKER_SNAP_QUARTER_TURN;
     state_table = view_marker_slots;
-    state_slot = state_table + 1;
+    state_slot = state_table + MARKER_OPPOSITE_SLOT;
     dispatch = &runtime_dispatch_state;
     dispatch->spawn_x = 0x1F;
     dispatch->spawn_y = 0x3E;
@@ -310,10 +340,10 @@ void start_view_marker_transition(void) {
         transition->transition_parameter = 0x38;
         status = GAME_STATE;
         if (!(status->log.head.flags & LOG_PLAYBACK)) {
-            __builtin_memcpy(status->log.entries, view_marker_transition_log_script, 10);
+            __builtin_memcpy(status->log.entries, view_marker_transition_log_script, MARKER_SCRIPT_BYTES);
             status->log.head.cursor = 0;
             status->log.head.repeat = 0;
-            status->log.head.write_index = 4;
+            status->log.head.write_index = MARKER_SCRIPT_END_INDEX;
             status->log.head.flags |= LOG_PLAYBACK;
         }
     }
@@ -328,7 +358,7 @@ void mark_selfi_actors(void) {
     void *first_entity;
     ActorRecord *entity;
 
-    entity = dungeon_player_actor;
+    entity = &dungeon_player_actor->actor;
     first_entity = entity;
     do {
         if (entity->creature.species == MONSTER_SELFI) {
@@ -339,33 +369,41 @@ void mark_selfi_actors(void) {
     reference_tile_object.tile_x = 0x1F;
 }
 
+/* The mode of lift_scripted_map_boundary. */
+enum BoundaryLiftMode {
+    /* Leave the boundary in place while the reference tile is outside the two trigger positions */
+    BOUNDARY_LIFT_NONE = 0,
+    BOUNDARY_LIFT_RIGHT = 1, /* The right trigger at (32, 36) starts playback at entry 0 and opens the boundary */
+    BOUNDARY_LIFT_LEFT = 2, /* The left trigger at (31, 36) starts playback at entry 1 and opens the boundary */
+};
+
 /* Lift the scripted boundary: pick the mode from the reference tile position, unblock the listed tiles and remove the
  * owner. */
 void lift_scripted_map_boundary(void *body) {
     MapGrid *map = &scene_geometry;
-    TerrainMapCell *cells = map->cells;
+    DungeonGenerationCell *cells = map->cells;
     GameState *game;
     ActorRecord *player;
     ActorRecord *familiar;
-    s16 mode = 0;
+    s16 mode = BOUNDARY_LIFT_NONE;
     s32 i;
     s32 row;
 
     if (!(g_dungeon_status.flags & TURN_COUNT_DUE)) {
         return;
     }
-    if (dungeon_player_actor->creature.property_flags & ACTOR_MOTION_HELD) {
+    if (dungeon_player_actor->actor.creature.property_flags & ACTOR_MOTION_HELD) {
         return;
     }
     if (reference_tile_object.tile_y != 0x24) {
         return;
     }
     if (reference_tile_object.tile_x == 0x1F) {
-        mode = 2;
+        mode = BOUNDARY_LIFT_LEFT;
     } else if (reference_tile_object.tile_x == 0x20) {
-        mode = 1;
+        mode = BOUNDARY_LIFT_RIGHT;
     }
-    if (mode == 0) {
+    if (mode == BOUNDARY_LIFT_NONE) {
         return;
     }
 
@@ -420,7 +458,7 @@ void create_boundary_lift_updater(void) {
 void mark_scripted_map_boundary(void)
 {
     MapGrid *dungeon;
-    TerrainMapCell *cells;
+    DungeonGenerationCell *cells;
     RuntimeDispatchState *dispatch;
     s32 coord;
 
@@ -462,30 +500,30 @@ void mark_scripted_map_boundary(void)
 s32 get_direction_to_player(ObjectPosition *target)
 {
     if (view_reference_entity.x.w.i == target->x.w.i && view_reference_entity.y.w.i == target->y.w.i) {
-        return 9;
+        return MAP_DIR_COINCIDENT;
     }
 
     if (view_reference_entity.x.w.i < target->x.w.i) {
         if (view_reference_entity.y.w.i < target->y.w.i) {
-            return 5;
+            return MAP_DIR_NEG_X_NEG_Y;
         }
         if (target->y.w.i < view_reference_entity.y.w.i) {
-            return 3;
+            return MAP_DIR_NEG_X_POS_Y;
         }
-        return 4;
+        return MAP_DIR_NEG_X;
     }
 
     if (target->x.w.i < view_reference_entity.x.w.i) {
         if (view_reference_entity.y.w.i < target->y.w.i) {
-            return 7;
+            return MAP_DIR_POS_X_NEG_Y;
         }
         return target->y.w.i < view_reference_entity.y.w.i;
     }
 
     if (view_reference_entity.y.w.i >= target->y.w.i) {
-        return (target->y.w.i < view_reference_entity.y.w.i) * 2;
+        return (target->y.w.i < view_reference_entity.y.w.i) * MAP_DIR_POS_Y;
     }
-    return 6;
+    return MAP_DIR_NEG_Y;
 }
 /* Return the base of the next Pulunpa in the ring, or null if absent. */
 ObjectNodeHeader *find_pulunpa_in_ring(ActorRecord *entity)
@@ -527,7 +565,7 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, Objec
     scratch->position.vy = origin->y.w.i;
     projection_flags = &PACKED_SHADED_QUAD_SCRATCH->gte_flag;
     scratch->position.vz = origin->z.w.i;
-    for (; particle_index < 32; particle_index++) {
+    for (; particle_index < LINKED_PARTICLE_COUNT; particle_index++) {
         s16 random;
         s16 intensity;
         s8 level;
@@ -535,7 +573,7 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, Objec
 
         body->levels[particle_index] += 4;
         if (body->levels[particle_index] >= 48) {
-            if (body->hold_levels != 0) {
+            if (body->hold_levels != LINKED_PARTICLES_RECYCLE_LEVELS) {
                 body->levels[particle_index] = 48;
                 continue;
             }
@@ -592,16 +630,22 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, Objec
         AddPrim(scratch->ordering_table + scratch->sort_depth,
             packet_cursor);
         packet_cursor += sizeof(POLY_G4);
-        SetDrawMode(packet_cursor, 0, 0, BLEND_ADD_QUARTER, 0);
+        SetDrawMode(packet_cursor, 0, GPU_DITHER_OFF, BLEND_ADD_QUARTER, 0);
         AddPrim(scratch->ordering_table + scratch->sort_depth,
             packet_cursor);
-        packet_cursor += 12;
+        packet_cursor += DR_MODE_BYTES;
         body->drawn_count++;
     }
     game_work->draw_buffer->packetCursor = packet_cursor;
     return 0;
 }
 
+
+/* LinkedParticleEffectBody.state controls the particle controller update. */
+enum LinkedParticleState {
+    LINKED_PARTICLES_INIT = 0, /* Seed random levels and register the draw callback before the first update */
+    LINKED_PARTICLES_RUN = 1, /* Advance the cycle and progress counter until no particles are drawn */
+};
 
 /* Sets random levels on the first update, advances the cycle and level count, and removes itself once nothing
  * was drawn. */
@@ -611,8 +655,8 @@ void advance_linked_particle_effect_state(LinkedParticleEffectBody *body)
     s16 buf_index;
 
     state = body->state;
-    if (state != 0) {
-        if (state != 1) {
+    if (state != LINKED_PARTICLES_INIT) {
+        if (state != LINKED_PARTICLES_RUN) {
             return;
         }
     } else {
@@ -620,8 +664,8 @@ void advance_linked_particle_effect_state(LinkedParticleEffectBody *body)
             body->levels[buf_index] = rand() & 0x1F;
         }
         body->cycle = 0;
-        body->hold_levels = 0;
-        body->levels[0x20] = 0;
+        body->hold_levels = LINKED_PARTICLES_RECYCLE_LEVELS;
+        body->levels[LINKED_PROGRESS_INDEX] = 0;
         body->drawn_count = 1;
         register_node(NODE_HEADER(body), draw_linked_particle_effect_primitives);
         body->state++;
@@ -631,10 +675,10 @@ void advance_linked_particle_effect_state(LinkedParticleEffectBody *body)
         body->cycle = 0;
     }
 
-    body->levels[0x20]++;
-    if (body->levels[0x20] >= 0x41) {
-        body->levels[0x20] = 0x40;
-        body->hold_levels = 1;
+    body->levels[LINKED_PROGRESS_INDEX]++;
+    if (body->levels[LINKED_PROGRESS_INDEX] >= 0x41) {
+        body->levels[LINKED_PROGRESS_INDEX] = 0x40;
+        body->hold_levels = LINKED_PARTICLES_HOLD_LEVELS;
     }
 
     if (body->drawn_count == 0) {
@@ -727,6 +771,12 @@ void create_converging_color_particle(ObjectNodeHeader *list_head, ObjectPositio
     }
 }
 
+/* OwnerAttachedColorBody.phase controls the elemental glow on the owner. */
+enum OwnerColorPhase {
+    OWNER_COLOR_BRIGHTEN = 0, /* Raise the elemental channels toward 192 and emit converging particles */
+    OWNER_COLOR_FADE = 1, /* Fade the glow over eight ticks and remove it */
+};
+
 /* Position the effect and fade its selected color channels in, then out. */
 void update_owner_attached_color_effect(OwnerAttachedColorBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
@@ -744,7 +794,7 @@ void update_owner_attached_color_effect(OwnerAttachedColorBody *effect, ObjectPo
     position->y.w.i = source_pos->y.w.i + offset.y;
     position->z.w.i = source_pos->z.w.i + offset.z;
 
-    if (effect->phase == 0) {
+    if (effect->phase == OWNER_COLOR_BRIGHTEN) {
         intensity = sprite->color.c.b | (sprite->color.c.r | sprite->color.c.g);
         intensity += (0xC0 - intensity) / effect->ticks_left;
 
@@ -818,7 +868,8 @@ void create_owner_attached_color_effect(ActorRecord *owner) {
         child_data->ticks_left = 0x30;
         texture_rect.words[1] = RECT_WORD(0x20, 0x20);
         texture_rect.words[0] = rect_origin;
-        draw_textured_ellipse(owner_attached_color_effect_ellipse_parameters, rect_ptr, 1, 0);
+        draw_textured_ellipse(owner_attached_color_effect_ellipse_parameters, rect_ptr, ELLIPSE_CLEAR_RECT,
+                              ELLIPSE_OPAQUE);
     }
 }
 
@@ -873,7 +924,7 @@ void begin_kewne_scripted_event(void) {
     ActorRecord *actor = NODE_BODY(active_action_object);
 
     actor->tail.scratch.kewne_uncached.event_state = KEWNE_TALK_RUNS;
-    spell_effect_selector_cache = -1;
+    spell_effect_selector_cache = SPELL_CACHE_INVALID;
     g_dungeon_status.activity_counts.parts.pending_action_count++;
     GAME_STATE->log.head.flags |= LOG_SCRIPTED_SCENE;
 }
@@ -946,7 +997,7 @@ s32 move_actor_beside_player(void) {
             }
             direction++;
             if (direction >= DIRECTION_COUNT) {
-                direction = 0;
+                direction = MAP_DIR_POS_X;
             }
         }
 
@@ -968,13 +1019,13 @@ s32 move_actor_beside_player(void) {
         entity->creature.ground_height += position->velocity_z.w.i;
         position->velocity_z.v = 0;
         if (position->velocity_x.v == 0) {
-            direction = position->velocity_y.v > 0 ? 2 : 6;
+            direction = position->velocity_y.v > 0 ? MAP_DIR_POS_Y : MAP_DIR_NEG_Y;
         } else if (position->velocity_y.v == 0) {
-            direction = position->velocity_x.v > 0 ? 0 : 4;
+            direction = position->velocity_x.v > 0 ? MAP_DIR_POS_X : MAP_DIR_NEG_X;
         } else if (position->velocity_x.v > 0) {
-            direction = position->velocity_y.v > 0 ? 1 : 7;
+            direction = position->velocity_y.v > 0 ? MAP_DIR_POS_X_POS_Y : MAP_DIR_POS_X_NEG_Y;
         } else {
-            direction = position->velocity_y.v > 0 ? 3 : 5;
+            direction = position->velocity_y.v > 0 ? MAP_DIR_NEG_X_POS_Y : MAP_DIR_NEG_X_NEG_Y;
         }
         entity->creature.facing = direction << DIRECTION_SHIFT;
         actor->action_timer--;
@@ -1029,6 +1080,11 @@ void create_terrain_particle_emitter(s16 tile_x, s16 tile_y, s16 facing) {
 }
 
 
+/* Shared tint of the terrain emitter's animated particles and flame vertices. */
+enum TerrainFlameColor {
+    TERRAIN_FLAME_RGB = 0xA0A0A0, /* Use the same gray for the scattered sprites and the bright end of the flame */
+};
+
 /* Spawn a particle near the emitter with randomized motion every other update. */
 void emit_scattered_animated_particles(TerrainParticleEmitterBody *emitter) {
     SpriteFrameState *sprite;
@@ -1054,12 +1110,24 @@ void emit_scattered_animated_particles(TerrainParticleEmitterBody *emitter) {
             source = scattered_particle_sprite_source.source;
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
-            sprite->color.word = 0xA0A0A0;
+            sprite->color.word = TERRAIN_FLAME_RGB;
             sprite->source = source;
         }
     }
 }
 
+
+/* Where the frame of the flame stands in its texture, for draw_particle_emitter_quads. */
+enum FlameFrameLayout {
+    FLAME_ROW_SHIFT = 2, /* Discard the two column bits to select the top or bottom row of flame frames */
+    FLAME_COLUMN_MASK = 3, /* The low two frame bits select one of four texture columns */
+    FLAME_FRAME_MASK = 7, /* The flame cycles through eight texture frames as the tick counter advances */
+    FLAME_FRAME_SIZE = 32, /* Each flame frame spans 32 texels horizontally and vertically */
+    /* The flame's upper vertices use the last V coordinate of the selected texture row, 223 or 255 */
+    FLAME_V_END_OFFSET = 0x21,
+    /* The flame's lower vertices use the first V coordinate of the selected texture row, 192 or 224 */
+    FLAME_V_START_OFFSET = 0x40,
+};
 
 /* Builds and queues textured and shaded quads for an effect and advances to the next object. */
 s32 draw_particle_emitter_quads(TerrainParticleEmitterBody *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
@@ -1067,47 +1135,47 @@ s32 draw_particle_emitter_quads(TerrainParticleEmitterBody *body, ObjectPosition
     SVECTOR *corners = scratch->corners;
     SpriteColor *colors = scratch->colors;
     s32 *screen_xy = scratch->screen;
-    GameWork *work = &g_game_work;
+    GameWork *game_work = &g_game_work;
     TerrainParticleEmitterBody *effect;
     ObjectNodeHeader *next_node;
     ShadedTexturedQuad *flame;
     ProjectedShadedQuad *glow;
     DR_MODE *draw_mode;
-    s32 index_or_flag;
+    s32 pair_index_or_unused_out;
     s32 depth;
     s32 i;
-    s32 right_u_or_v;
-    s32 left_or_point;
+    s32 texture_coord;
+    s32 corner_point_or_left_u;
     SVECTOR *pair;
     SVECTOR *vertex;
     s32 x;
-    s32 start_or_y;
-    u32 frame_v_or_color;
+    s32 pair_start_or_origin_y;
+    u32 frame_v_or_glow_color;
 
     do {
         effect = body;
-        if ((effect->facing >> 10) & 1) {
+        if ((effect->facing >> ANGLE_QUADRANT_SHIFT) & 1) {
             for (i = 0; i < 2; i++) {
                 s32 height;
 
                 pair = &corners[i * 2];
-                start_or_y = i * 2;
+                pair_start_or_origin_y = i * 2;
                 pair[0].vx = pair[1].vx = effect->origin_x;
-                index_or_flag = start_or_y;
+                pair_index_or_unused_out = pair_start_or_origin_y;
                 vertex = &pair[1];
-                start_or_y = effect->origin_y;
+                pair_start_or_origin_y = effect->origin_y;
                 if (i < 2) {
-                    vertex->vy = start_or_y - 0x20;
+                    vertex->vy = pair_start_or_origin_y - 0x20;
                 } else {
-                    vertex->vy = start_or_y + 0x20;
+                    vertex->vy = pair_start_or_origin_y + 0x20;
                 }
                 pair[0].vy = vertex->vy;
                 height = effect->height;
-                corners[index_or_flag + 1].vz = height;
-                corners[index_or_flag].vz = height + effect->tick_count % 5 - 0x36;
+                corners[pair_index_or_unused_out + 1].vz = height;
+                corners[pair_index_or_unused_out].vz = height + effect->tick_count % 5 - 0x36;
             }
         } else {
-            for (i = 0; i < 4; i += 2) {
+            for (i = 0; i < FLAME_CORNER_COUNT; i += 2) {
                 s32 height;
 
                 vertex = &corners[i] + 1;
@@ -1126,41 +1194,41 @@ s32 draw_particle_emitter_quads(TerrainParticleEmitterBody *body, ObjectPosition
         }
 
         depth = 0;
-        for (i = 0; i < 4; i++) {
-            depth += RotTransPers(&corners[i], &screen_xy[i], &index_or_flag, &index_or_flag) - 8;
+        for (i = 0; i < FLAME_CORNER_COUNT; i++) {
+            depth += RotTransPers(&corners[i], &screen_xy[i], &pair_index_or_unused_out, &pair_index_or_unused_out) - 8;
         }
-        depth /= 4;
+        depth /= FLAME_CORNER_COUNT;
 
-        flame = work->draw_buffer->packetCursor;
-        work->draw_buffer->packetCursor = flame + 1;
+        flame = game_work->draw_buffer->packetCursor;
+        game_work->draw_buffer->packetCursor = flame + 1;
         flame->color0.word = flame->color2.word = 0;
-        flame->color1.word = flame->color3.word = 0xA0A0A0;
+        flame->color1.word = flame->color3.word = TERRAIN_FLAME_RGB;
         SetPolyGT4(flame);
-        SetSemiTrans(flame, 1);
+        SetSemiTrans(flame, GPU_SEMITRANS_ON);
         flame->uv1.halves.attr = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x280, 0x100);
-        flame->uv0.halves.attr = GetClut(0x90, 0x1F7);
-        left_or_point = screen_xy[0];
-        flame->xy0.word = left_or_point;
+        flame->uv0.halves.attr = GetClut(0x90, DUNGEON_EFFECT_CLUT_Y);
+        corner_point_or_left_u = screen_xy[0];
+        flame->xy0.word = corner_point_or_left_u;
         flame->xy1.word = screen_xy[1];
         flame->xy2.word = screen_xy[2];
         flame->xy3.word = screen_xy[3];
 
-        frame_v_or_color = (u16)effect->tick_count;
-        frame_v_or_color &= 7;
-        right_u_or_v = (frame_v_or_color & 3) * 32;
-        left_or_point = right_u_or_v - 0x80;
-        right_u_or_v -= 0x61;
-        frame_v_or_color >>= 2;
-        frame_v_or_color *= 32;
-        flame->uv2.bytes.u = flame->uv3.bytes.u = right_u_or_v;
-        right_u_or_v = frame_v_or_color - 0x40;
-        frame_v_or_color -= 0x21;
-        flame->uv1.bytes.v = flame->uv3.bytes.v = right_u_or_v;
-        flame->uv0.bytes.u = flame->uv1.bytes.u = left_or_point;
-        flame->uv0.bytes.v = flame->uv2.bytes.v = frame_v_or_color;
+        frame_v_or_glow_color = (u16)effect->tick_count;
+        frame_v_or_glow_color &= FLAME_FRAME_MASK;
+        texture_coord = (frame_v_or_glow_color & FLAME_COLUMN_MASK) * FLAME_FRAME_SIZE;
+        corner_point_or_left_u = texture_coord - 0x80;
+        texture_coord -= 0x61;
+        frame_v_or_glow_color >>= FLAME_ROW_SHIFT;
+        frame_v_or_glow_color *= FLAME_FRAME_SIZE;
+        flame->uv2.bytes.u = flame->uv3.bytes.u = texture_coord;
+        texture_coord = frame_v_or_glow_color - FLAME_V_START_OFFSET;
+        frame_v_or_glow_color -= FLAME_V_END_OFFSET;
+        flame->uv1.bytes.v = flame->uv3.bytes.v = texture_coord;
+        flame->uv0.bytes.u = flame->uv1.bytes.u = corner_point_or_left_u;
+        flame->uv0.bytes.v = flame->uv2.bytes.v = frame_v_or_glow_color;
 
         if ((u32)depth < GPU_ORDER_DEPTH_COUNT) {
-            addPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], flame);
+            addPrim(&game_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], flame);
         }
 
         for (i = 3; i >= 0; i--) {
@@ -1170,11 +1238,11 @@ s32 draw_particle_emitter_quads(TerrainParticleEmitterBody *body, ObjectPosition
             } else {
                 corners[i].vx = x + 0x20;
             }
-            start_or_y = effect->origin_y;
+            pair_start_or_origin_y = effect->origin_y;
             if (i & 1) {
-                corners[i].vy = start_or_y + 0x20;
+                corners[i].vy = pair_start_or_origin_y + 0x20;
             } else {
-                corners[i].vy = start_or_y - 0x20;
+                corners[i].vy = pair_start_or_origin_y - 0x20;
             }
             corners[i].vz = effect->height;
             colors[i].c.r = colors[i].c.g = colors[i].c.b = ((u8)effect->tick_count & 3) * 8;
@@ -1199,29 +1267,29 @@ s32 draw_particle_emitter_quads(TerrainParticleEmitterBody *body, ObjectPosition
             break;
         }
         for (i = 3; i >= 0; i--) {
-            RotTransPers(&corners[i], &screen_xy[i], &index_or_flag, &index_or_flag);
+            RotTransPers(&corners[i], &screen_xy[i], &pair_index_or_unused_out, &pair_index_or_unused_out);
         }
 
         if ((u32)depth < GPU_ORDER_DEPTH_COUNT) {
-            glow = work->draw_buffer->packetCursor;
-            frame_v_or_color = colors[0].word;
-            work->draw_buffer->packetCursor = glow + 1;
-            glow->color0.word = frame_v_or_color;
+            glow = game_work->draw_buffer->packetCursor;
+            frame_v_or_glow_color = colors[0].word;
+            game_work->draw_buffer->packetCursor = glow + 1;
+            glow->color0.word = frame_v_or_glow_color;
             glow->color1.word = colors[1].word;
             glow->color2.word = colors[2].word;
             glow->color3.word = colors[3].word;
             SetPolyG4((POLY_G4 *)glow);
-            SetSemiTrans(glow, 1);
+            SetSemiTrans(glow, GPU_SEMITRANS_ON);
             glow->xy0.word = screen_xy[0];
             glow->xy1.word = screen_xy[1];
             glow->xy2.word = screen_xy[2];
             glow->xy3.word = screen_xy[3];
-            addPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], glow);
+            addPrim(&game_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], glow);
 
-            draw_mode = work->draw_buffer->packetCursor;
-            work->draw_buffer->packetCursor = draw_mode + 1;
-            SetDrawMode(draw_mode, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
-            addPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], draw_mode);
+            draw_mode = game_work->draw_buffer->packetCursor;
+            game_work->draw_buffer->packetCursor = draw_mode + 1;
+            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
+            addPrim(&game_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], draw_mode);
         }
 
         next_node = NODE_HEADER(body)->chain_next;

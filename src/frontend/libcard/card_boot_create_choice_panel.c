@@ -9,7 +9,8 @@
 #include "slus.h"
 #include "frontend/libcard.h"
 
-/* Creates or resets the shared object and initializes its data and callbacks. */
+/* Create or reset the shared choice panel, initialize four display nodes, set the selection and install the update
+ * for both cursors. */
 ObjectNodeHeader *card_boot_create_choice_panel(ObjectNodeHeader *owner, s32 selection)
 {
     ObjectNodeHeader *object;

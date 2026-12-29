@@ -7,8 +7,8 @@
 #include "engine/audio/sequence.h"
 #include "engine/resource.h"
 #include "frontend/libcard.h"
+#include "engine/text.h"
 
-enum { MONEY_WIDGET_LABEL = 3 };
 enum { MONEY_WIDGET_PART_COUNT = 4 };
 
 /*
@@ -17,20 +17,21 @@ enum { MONEY_WIDGET_PART_COUNT = 4 };
  */
 void initialize_panel_content_and_positions(FloatingNumberWidgetBody *widget)
 {
-    widget->parts[0]->handler = money_panel_heading_sprite_commands;
-    widget->parts[0]->position->x = 0;
-    widget->parts[0]->position->y = 0;
+    widget->parts[MONEY_WIDGET_HEADING]->handler = money_panel_heading_sprite_commands;
+    widget->parts[MONEY_WIDGET_HEADING]->position->x = 0;
+    widget->parts[MONEY_WIDGET_HEADING]->position->y = 0;
 
-    widget->parts[1]->handler = widget->text_buffer;
-    widget->parts[1]->position->x = 0;
-    widget->parts[1]->position->y = 0xF;
+    widget->parts[MONEY_WIDGET_FRAME]->handler = widget->text_buffer;
+    widget->parts[MONEY_WIDGET_FRAME]->position->x = 0;
+    widget->parts[MONEY_WIDGET_FRAME]->position->y = 0xF;
 
-    widget->parts[MONEY_WIDGET_LABEL]->handler = decode_fullwidth_text(widget->label_buffer, money_label_text, 0);
+    widget->parts[MONEY_WIDGET_LABEL]->handler = decode_fullwidth_text(widget->label_buffer, money_label_text,
+                                                                       GLYPH_BASE_STYLE);
     widget->parts[MONEY_WIDGET_LABEL]->position->x = 0x43;
     widget->parts[MONEY_WIDGET_LABEL]->position->y = 0x88;
 
-    widget->parts[2]->position->x = 0x67;
-    widget->parts[2]->position->y = 0x88;
+    widget->parts[MONEY_WIDGET_AMOUNT]->position->x = 0x67;
+    widget->parts[MONEY_WIDGET_AMOUNT]->position->y = 0x88;
 
     refresh_money_display(widget);
     func_800B18F8(&widget->text_buffer->frame);
@@ -42,7 +43,8 @@ void set_widget_owner_and_target_x(FloatingNumberWidgetBody *widget, ObjectNodeH
     widget->target_x = target_x;
 }
 
-/* Set up the object, update its embedded records, and finalize it. */
+/* Save the owner and target X, start the panel 128 units to the right at the requested Y and fill in the money
+ * display. */
 void initialize_floating_number_widget_part(FloatingNumberWidgetBody *widget, ObjectNodeHeader *owner, s32 x, s32 y) {
     MenuPartCoordinate part_y;
 
@@ -77,6 +79,11 @@ void initialize_four_anchored_nodes(FloatingNumberWidgetBody *widget)
     }
 }
 
+/* The money widget allocates two equally sized packet buffers. */
+enum MoneyWidgetBufferSize {
+    MONEY_WIDGET_BUFFER_BYTES = 0xCC, /* Allocate space for the frame and amount, or for the decoded currency label */
+};
+
 /* Create a floating number widget; if its buffers cannot be allocated the node is marked for removal but still
  * returned. */
 ObjectNodeHeader *create_floating_number_widget(ObjectNodeHeader *owner, s32 x, s32 y)
@@ -89,8 +96,8 @@ ObjectNodeHeader *create_floating_number_widget(ObjectNodeHeader *owner, s32 x, 
     object = allocate_flagged_object_node(0);
     if (object != 0) {
         widget = NODE_BODY(object);
-        widget->text_buffer = allocate_node_body(0xCC);
-        label_buffer = allocate_node_body(0xCC);
+        widget->text_buffer = allocate_node_body(MONEY_WIDGET_BUFFER_BYTES);
+        label_buffer = allocate_node_body(MONEY_WIDGET_BUFFER_BYTES);
         widget->label_buffer = label_buffer;
 
         if (widget->text_buffer != 0 && label_buffer != 0) {

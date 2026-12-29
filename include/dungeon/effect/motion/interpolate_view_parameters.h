@@ -40,7 +40,8 @@ typedef struct ScreenFlashBody {
     TargetedDamageSpell *owner;
 } ScreenFlashBody;
 
-/* The blue sprite follows its copied launch path until its lifetime expires. */
+/* The blue sprite rises two units per tick from the spell's position. It slows along the caster's initial heading,
+ * then steps back once before removal. */
 typedef struct DeceleratingSpriteEffect {
     TargetedDamageSpell *owner;
     s16 elapsed_ticks;
@@ -49,7 +50,7 @@ typedef struct DeceleratingSpriteEffect {
     s16 heading;
 } DeceleratingSpriteEffect;
 
-/* Creates an object, initializes its visual state, and copies the initial data. */
+/* The particle reports each update and the end of its animation to the owning spell. */
 typedef struct TargetCompletionEffectBody {
     TargetedDamageSpell *owner;
     u16 completion_count;

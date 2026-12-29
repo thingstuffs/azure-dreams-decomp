@@ -8,8 +8,8 @@
 #include "shared/object_node.h"
 #include "town/data.h"
 
-/* Select the first unmarked row and report the shop state before and after selection. Load its scene data, run the
- * indexed operation and return the selected row. */
+/* Report the shop state before and after row selection, load scene data with a mode 2 override, run the indexed
+ * operation and return the stored row index. */
 s32 select_flag_row_and_load_scene_data(void) {
     s32 selected_row;
 

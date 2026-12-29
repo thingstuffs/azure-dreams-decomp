@@ -9,6 +9,7 @@
 #include "sdk/libc.h"
 #include "slus.h"
 #include "dungeon/monster/ghosh.h"
+#include "dungeon/effect.h"
 
 enum { GHOSH_PARTICLE_GRAY = 0x16 };
 
@@ -57,8 +58,8 @@ void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32
         display = object->sprite;
         display->scale_x = display->scale_y = ONE / 4;
         display->color.c.r = display->color.c.g = display->color.c.b = GHOSH_PARTICLE_GRAY;
-        display->clut = CLUT_ID(240, 503);
+        display->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         display->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(display, effect_sprite_sources, 0);
+        select_record_entry_and_value(display, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
     }
 }

@@ -10,8 +10,8 @@
 #include "town/person.h"
 #include "town/system.h"
 
-/* Creates a race result sprite at X = the magnitude of signed_position, turned the other way for a negative value;
- * palette_index picks its source. */
+/* Create a race result sprite from source_index at the absolute value of signed_position. Negate the rotation angle
+ * for negative input. */
 void create_keima_result_sprite(s32 signed_position, s32 source_index, KeimaState *settings, s32 scale_enabled)
 {
     KeimaResultSpriteSources result_sources = race_track_result_sprite_sources;
@@ -44,6 +44,6 @@ void create_keima_result_sprite(s32 signed_position, s32 source_index, KeimaStat
         primitive->source = result_sources.source[source_index];
         primitive->frame_index = 0;
         primitive->frame_ticks = 0;
-        primitive->color.word = 0xC0C0C0;
+        primitive->color.word = COLOR_BRIGHT_GRAY;
     }
 }

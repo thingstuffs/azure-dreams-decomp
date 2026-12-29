@@ -3,7 +3,7 @@
 #include "shared/object_node.h"
 #include "dungeon/effect/particle.h"
 
-/* Decrement the record count and set record and global flags when it reaches zero. */
+/* Count down the ribbon segment's lifetime and request removal when it expires. */
 void expire_ribbon_segment(RibbonSegmentBody *segment) {
     segment->ticks_left--;
     if ((s16)segment->ticks_left <= 0) {

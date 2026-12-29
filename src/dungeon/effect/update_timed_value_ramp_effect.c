@@ -3,6 +3,12 @@
 #include "shared/object_node.h"
 #include "dungeon/effect/particle/get_a_random_sign_either.h"
 
+/* OrbChildEffect.row_count limits how many wave amplitudes increase on each update. */
+enum OrbRampLimit {
+    ORB_RAMP_ACTIVE_MAX = 32, /* At most this many rows gain amplitude each update */
+    ORB_RAMP_FIRST_EXCESS = 33, /* Clamp the count when the next row would exceed the active range */
+};
+
 /*
  * Counts down the effect lifetime, advances an eight-step byte pattern, and grows a value trail up
  * to 32 entries. Increases trail values by two each update and flags removal when the timer
@@ -12,15 +18,15 @@ void update_timed_value_ramp_effect(OrbChildEffect *effect)
 {
     s32 value_index;
 
-    pulsing_orb_part_updated = 1; effect->ticks--;
+    pulsing_orb_part_updated = ORB_PART_UPDATED; effect->ticks--;
     effect->wave_phase += 200;
     effect->interval++;
     if (effect->interval >= 2) {
         effect->interval = 0;
         effect->row_count++;
     }
-    if (effect->row_count >= 33) {
-        effect->row_count = 32;
+    if (effect->row_count >= ORB_RAMP_FIRST_EXCESS) {
+        effect->row_count = ORB_RAMP_ACTIVE_MAX;
     }
 
     value_index = 0;
@@ -30,24 +36,24 @@ void update_timed_value_ramp_effect(OrbChildEffect *effect)
     }
 
     switch (effect->frame) {
-    case 0:
-    case 1:
-    case 2:
-    case 4:
-    case 5:
-    case 6:
+    case ORB_CELL_TOP_LEFT:
+    case ORB_CELL_TOP_INNER_LEFT:
+    case ORB_CELL_TOP_INNER_RIGHT:
+    case ORB_CELL_LOWER_LEFT:
+    case ORB_CELL_LOWER_INNER_LEFT:
+    case ORB_CELL_LOWER_INNER_RIGHT:
         effect->frame++;
-        effect->parts[0].u0 += 0x10;
+        effect->parts[0].rect.u0 += 0x10;
         break;
-    case 3:
+    case ORB_CELL_TOP_RIGHT:
         effect->frame++;
-        effect->parts[0].u0 -= 0x30;
-        effect->parts[0].v0 += 0x20;
+        effect->parts[0].rect.u0 -= 0x30;
+        effect->parts[0].rect.v0 += 0x20;
         break;
-    case 7:
-        effect->parts[0].u0 -= 0x30;
-        effect->parts[0].v0 -= 0x20;
-        effect->frame = 0;
+    case ORB_CELL_LOWER_RIGHT:
+        effect->parts[0].rect.u0 -= 0x30;
+        effect->parts[0].rect.v0 -= 0x20;
+        effect->frame = ORB_CELL_TOP_LEFT;
         break;
     }
 

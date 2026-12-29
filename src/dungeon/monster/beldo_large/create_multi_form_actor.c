@@ -53,7 +53,7 @@ ActorRecord *create_multi_form_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s1
             sprite->flags |= SPRITE_DOUBLE_OFFSETS;
             initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
             actor->action_id = ACTOR_STATE_NONE;
-            actor->route_room = -1;
+            actor->route_room = ROUTE_ROOM_NONE;
             actor->action_callback.handler = update_multi_form_actor_control;
             actor->tail.scratch.beldo_large.shake_step = 0;
             sprite->flags |= SPRITE_HIDDEN;

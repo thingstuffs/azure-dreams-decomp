@@ -8,10 +8,11 @@
 #include "town/player/state.h"
 #include "town/scene/motion.h"
 #include "town/scene.h"
+#include "town/scene/position_entries.h"
 
 
 /* Looks up an entry and applies conditional overrides for variants 45 through 47. */
-void *lookup_variant_with_flag_overrides(SceneObjectSet *set, s32 unused, s32 person_id)
+u8 *lookup_variant_with_flag_overrides(SceneObjectSet *set, s32 unused, s32 person_id)
 {
     void *default_result;
 

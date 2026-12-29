@@ -9,6 +9,19 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7F241800: r101_rc2_func_80EF84E8, r101_rc2_func_80EF9D14, r101_rc2_func_80EF9FB0, r101_rc2_res_F176D8_F184E8, r101_rc2_res_F18A4C_F19D14, r101_rc2_res_F1A534_F1B640 (+2 more); symbol map: r121 obj_screen bindings of the placements in this image (rule 5)",
   "entries": [
     {
+      "row": "dungeon/func_80EF7000",
+      "tu": "src/dungeon/monster/weadog/update_weadog_flight.c",
+      "home": "dungeon/func_80EDF000",
+      "foff": "0xF170BC",
+      "vma": "0x801588BC",
+      "size": 1564,
+      "bindings": {
+        "0x80170808": "0x80158808",
+        "0x80170828": "0x80158828"
+      },
+      "evidence": "placement: every monster is one program linked once for each slot; the words here equal those of the home or are moved by the distance of the slots"
+    },
+    {
       "row": "dungeon/func_80EF78B8",
       "tu": "src/dungeon/monster/weadog/steer_effect_toward_target_g00278.c",
       "home": "dungeon/func_80EDF8B8",
@@ -86,8 +99,12 @@
       "vma": "0x80159ce8",
       "size": 1380,
       "bindings": {
+        "0x80171810": "0x8015A490",
+        "0x80171DA0": "0x8015AC44",
+        "0x80171F64": "0x8015AE08",
         "0x80172384": "0x8015A24C",
         "0x801725C8": "0x8015A490",
+        "0x80172628": "0x8015AF20",
         "0x80172D74": "0x8015AC44",
         "0x80172F38": "0x8015AE08",
         "0x80173050": "0x8015AF20",
@@ -97,10 +114,7 @@
         "0x801753C4": "0x8015CEC0",
         "0x801753F4": "0x8015CEF0",
         "0x801753FC": "0x8015CEF8",
-        "0x80175404": "0x8015CF00",
-        "0x80171DA0": "0x8015AC44",
-        "0x80171F64": "0x8015AE08",
-        "0x80172628": "0x8015AF20"
+        "0x80175404": "0x8015CF00"
       },
       "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
     },
@@ -118,35 +132,13 @@
     },
     {
       "row": "dungeon/func_80EF8C90",
-      "tu": "src/dungeon/modules/ovl_cd7000.c",
-      "home": "dungeon/func_80CB8010",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C94010",
       "foff": "0xf18c90",
       "vma": "0x8015a490",
       "size": 1864,
       "bindings": {
-        "0x8006CCD8": "0x8006CCD8",
-        "0x8006CCE8": "0x8006CCE8",
-        "0x8006CD00": "0x8006CD00",
-        "0x800814A8": "0x800814A8",
-        "0x80082E80": "0x80082E80",
-        "0x80083460": "0x80083460",
-        "0x8009A180": "0x8009A180",
-        "0x8009A21C": "0x8009A21C",
-        "0x8009A3D0": "0x8009A3D0",
-        "0x8009A540": "0x8009A540",
-        "0x8009A66C": "0x8009A66C",
-        "0x8009FD7C": "0x8009FD7C",
-        "0x800A0134": "0x800A0134",
-        "0x800A02AC": "0x800A02AC",
-        "0x800A04F0": "0x800A04F0",
-        "0x800A0818": "0x800A0818",
-        "0x800A0E6C": "0x800A0E6C",
-        "0x800A19E4": "0x800A19E4",
-        "0x800A6D30": "0x800A6D30",
-        "0x800A9A0C": "0x800A9A0C",
-        "0x800BCB04": "0x800BCB04",
-        "0x800E2970": "0x800E2970",
-        "0x8014DFBC": "0x8015AC44"
+        "0x80171FBC": "0x8015AC44"
       },
       "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required"
     },

@@ -55,4 +55,18 @@ void spin_object_until_outside_bounds(TownObjectRecord *object, ObjectPosition *
 /* fade_sprite_until_animation_ends.c */
 void fade_sprite_until_animation_ends(void *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
+/* The pair_index argument chooses a row of tile_pairs for the home layout. */
+enum TilePairIndex {
+    HOME_LAYOUT_ORIGINAL = 0, /* The home as it is at the start */
+    HOME_LAYOUT_EXPANDED = 1, /* The home after the first extension */
+    HOME_LAYOUT_LARGE = 2, /* The home after the last extension */
+    TILE_PAIR_FIXED_INDEX = 3, /* Use the final pair of tiles for the fixed furnishing */
+};
+
+/* The mode passed to fill_wrapped_tile_pair selects a fixed or home-dependent pair. */
+enum TilePairMode {
+    TILE_PAIR_FIXED = 1, /* Write the fixed pair only in the original home */
+    TILE_PAIR_BY_HOME = 2, /* Use the incoming home layout index to select both tiles */
+};
+
 #endif

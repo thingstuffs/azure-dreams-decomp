@@ -44,6 +44,12 @@ typedef struct LinkedObjectChainBody {
     u16 steps_left;
 } LinkedObjectChainBody;
 
+/* LinkedObjectChainBody.last_frame limits the current transform sequence. */
+enum LinkedChainFrameLimit {
+    LINKED_CHAIN_APPEAR_LAST_FRAME = 7, /* Play only the opening transforms while the chain rises */
+    LINKED_CHAIN_ATTACK_LAST_FRAME = 0xF, /* Allow the second group of transforms through its final frame */
+};
+
 struct SpriteFrameState;
 void step_entry_index_within_bounds(struct SpriteFrameState *sprite, s16 *step, s32 lower, s32 upper);
 

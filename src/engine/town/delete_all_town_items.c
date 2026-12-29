@@ -7,7 +7,7 @@
 #include "town/shop.h"
 
 
-/* Process the global value repeatedly until it becomes zero. */
+/* Delete the first town item repeatedly until the list is empty. */
 void delete_all_town_items(void) {
     if (GAME_STATE->item_list[0] != 0) {
         DungeonItemEntry **entry_slot = &GAME_STATE->item_list[0];

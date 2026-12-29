@@ -19,7 +19,7 @@ void update_slot_pay_line_indicators(PairedIndicators *indicators, struct Object
     s32 child_index;
 
     switch (indicators->state) {
-    case 0:
+    case PAY_LINE_SETUP:
         indicators->second.vx = 0x410;
         indicators->first.vx = 0x340;
         indicators->second.vy = 0x348;
@@ -28,23 +28,23 @@ void update_slot_pay_line_indicators(PairedIndicators *indicators, struct Object
         indicators->first.vz = -0x60;
 
         switch (indicators->pay_line) {
-        case 0:
+        case PAY_LINE_MIDDLE:
             indicators->second_target_z = -0x60;
             indicators->first_target_z = -0x60;
             break;
-        case 1:
+        case PAY_LINE_UPPER:
             indicators->second_target_z = -0x98;
             indicators->first_target_z = -0x98;
             break;
-        case 2:
+        case PAY_LINE_LOWER:
             indicators->second_target_z = -0x30;
             indicators->first_target_z = -0x30;
             break;
-        case 3:
+        case PAY_LINE_FIRST_HIGH:
             indicators->first_target_z = -0xB0;
             indicators->second_target_z = -0x10;
             break;
-        case 4:
+        case PAY_LINE_SECOND_HIGH:
             indicators->first_target_z = -0x10;
             indicators->second_target_z = -0xB0;
         }
@@ -66,10 +66,10 @@ void update_slot_pay_line_indicators(PairedIndicators *indicators, struct Object
                 child_state->use_first = child_index;
             }
         }
-        indicators->state = 1;
+        indicators->state = PAY_LINE_UPDATE;
         break;
 
-    case 1:
+    case PAY_LINE_UPDATE:
         break;
 
     default:
@@ -79,12 +79,12 @@ void update_slot_pay_line_indicators(PairedIndicators *indicators, struct Object
     indicators->blink_ticks++;
     if (((indicators->blink_ticks >> 2) & 1) != 0) {
         if ((indicators->owner->win_flags & indicator_blink_flag_masks[indicators->pay_line]) != 0) {
-            indicators->blink_color = 0;
+            indicators->blink_color = PAY_LINE_BLACK;
         } else {
-            indicators->blink_color = 0x00FFFFFF;
+            indicators->blink_color = COLOR_WHITE;
         }
     } else {
-        indicators->blink_color = 0x00FFFFFF;
+        indicators->blink_color = COLOR_WHITE;
     }
     if (indicators->owner->bet >= indicators->threshold) {
         s32 first_step = (indicators->first_target_z - indicators->first.vz) >> 1;

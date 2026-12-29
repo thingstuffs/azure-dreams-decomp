@@ -1,6 +1,5 @@
 #ifndef TOWN_EVENT_STATE_H
 #define TOWN_EVENT_STATE_H
-/* Prototypes of the functions defined in src/town/event/state/. */
 
 #include "common.h"
 #include "shared/town_object.h"
@@ -35,7 +34,7 @@ void set_actor_drop_state(TownObjectRecord *object, struct MovingCollider *colli
 
 /* spawn_and_flag_object_parts_g01128.c */
 void break_object_into_queued_item(struct TownObjectRecord *object, s32 unused, ObjectPosition *position);
-void unlink_and_remove_scene_object(TownObjectRecord *object, struct MovingCollider *unused_owner, ObjectPosition *unused_position, s32 unused_dispatch_param);
+void unlink_and_remove_scene_object(TownObjectRecord *object, struct MovingCollider *unused_owner, ObjectPosition *unused_position, struct SpriteFrameState *unused_dispatch_param);
 struct ObjectNodeHeader *create_town_effect_object(struct ObjectNodeHeader *parent, ObjectPosition *position, void (*update_callback)(), TownStateHandler state_callback);
 void run_object_secondary_callback(struct TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_timed_object_to_height_limit(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite);

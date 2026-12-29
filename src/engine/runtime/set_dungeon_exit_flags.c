@@ -4,7 +4,7 @@
 #include "engine/object.h"
 #include "engine/runtime.h"
 
-/* Selects which runtime call receives 1000 and which receives 10. */
+/* On success set the return flag and clear the death flag. On defeat do the reverse. */
 void set_dungeon_exit_flags(s32 successful) {
     if (successful != 0) {
         set_resident_bitmap_bit(sn_return_successful);

@@ -21,7 +21,7 @@ void decode_and_upload_image_array(DispatchImage *images)
         image_bytes = width * column_bytes;
         if (gpu_scratch_buffer_base + gpu_scratch_ring_size >= gpu_scratch_write_pointer + image_bytes) {
             gpu_scratch_write_pointer = gpu_scratch_buffer_base;
-            DrawSync(0);
+            DrawSync(GPU_SYNC_WAIT);
         }
         decompress_lz(entry->compressed_pixels, gpu_scratch_write_pointer);
         LoadImage(&entry->rect, gpu_scratch_write_pointer);

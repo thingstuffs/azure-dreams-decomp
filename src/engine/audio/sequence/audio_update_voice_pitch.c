@@ -33,7 +33,8 @@ void audio_update_voice_pitch(SoundVoiceRecord *voice, s32 force_update) {
         coarse_pitch <<= 8;
         packed_pitch |= coarse_pitch;
         if (voice->center_fine != 0) {
-            audio_voice_request.sample_note = ((voice->center_note - 1) << 8) | (0x7F - voice->center_fine);
+            audio_voice_request.sample_note = ((voice->center_note - 1) << 8) |
+                (SPU_FINE_NOTE_MAX - voice->center_fine);
         } else {
             audio_voice_request.sample_note = voice->center_fine | (voice->center_note << 8);
         }

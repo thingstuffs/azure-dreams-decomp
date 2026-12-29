@@ -1,7 +1,6 @@
 #ifndef FRONTEND_LIBCARD_CARD_BOOT_STOP_TIMER_AND_INIT_SERVER_G01041_H
 #define FRONTEND_LIBCARD_CARD_BOOT_STOP_TIMER_AND_INIT_SERVER_G01041_H
 struct ObjectNodeHeader;
-/* Card boot stop timer and init server. Shared declarations. */
 
 #include "common.h"
 #include "frontend/libcard/interfaces.h"

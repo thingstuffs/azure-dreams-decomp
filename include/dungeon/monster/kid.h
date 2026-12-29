@@ -7,29 +7,13 @@
 #include "sdk/libgte_matrix.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-
-/* Body of the trail particle of Kid's staged movement: update_kid_leap_attack allocates the node, fills
- * translation and rotation and installs update_effect_trajectory_and_sprite. That moves a vertex along a parabola (its
- * Z grows by 10 an update, X follows from the square of Z), transforms it into the particle's position and removes the
- * node when the sprite has faded (phase 1). */
-typedef struct KidTrailParticleBody {
-    u8 pad_00[0x4];
-    SVECTOR vertex; /* transformed in each frame */
-    SVECTOR translation;
-    SVECTOR rotation;
-    u8 pad_1C[0x2C];
-    s16 trail_parameter;
-    u8 pad_4A[0x2];
-    s16 phase;
-} KidTrailParticleBody;
-
+#include "shared/fade_effect.h"
 
 
 void advance_stored_actor_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void wait_for_hovering_monster_mp_and_restart_bob(ActorRecord *action, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 void update_sleeping_kid(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-
 
 
 /* The spawner stands once in each load slot. */
@@ -74,9 +58,8 @@ extern s32 kid_fade_effect_image_offsets[];
 extern u8 kid_ray_sprite_source[12];
 extern u8 kid_hurt_direction_frames[];
 
-/* Trail update and its entry in the movement image. */
 struct ObjectPosition;
-void update_effect_trajectory_and_sprite(KidTrailParticleBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_effect_trajectory_and_sprite(BankEffectFadeBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 s32 project_replacement_sprite_chain(MonsterTintTransition *initial_payload, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
@@ -93,5 +76,11 @@ void update_kid_motion_and_facing(struct ActorRecord *actor, struct ObjectPositi
 
 /* ActorRecord.action_state_flags of this monster. */
 #define KID_CLIP_ENDED 0x8000 /* the hover clip ended; the other of the pair starts */
+
+/* BankEffectFadeBody.phase selects the update of a particle that Kid leaves behind. */
+enum KidTrailParticlePhase {
+    KID_TRAIL_MOVE_AND_FADE = 0, /* Follow the curved path and loop the sprite as its color fades */
+    KID_TRAIL_REMOVE = 1, /* Mark the spent particle for removal on the next update */
+};
 
 #endif

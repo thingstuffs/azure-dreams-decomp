@@ -38,7 +38,7 @@ void project_and_enqueue_shaded_quad(SVECTOR vertex_0, SVECTOR vertex_1, SVECTOR
     quad_packet->green1 = 0;
     quad_packet->red1 = 0;
     SetPolyG4(quad_packet);
-    SetSemiTrans(quad_packet, 1);
+    SetSemiTrans(quad_packet, GPU_SEMITRANS_ON);
 
     depth_or_page = RotTransPers4(&vertex_0, &vertex_1, &vertex_2, &vertex_3,
                           (s32 *)&screen_0, (s32 *)&screen_1, (s32 *)&screen_2, (s32 *)&screen_3,
@@ -54,7 +54,7 @@ void project_and_enqueue_shaded_quad(SVECTOR vertex_0, SVECTOR vertex_1, SVECTOR
     quad_packet->y3 = screen_3.screen_y;
 
     if (depth_or_page >= GPU_ORDER_DEPTH_COUNT) {
-        depth_or_page = 0x1DF;
+        depth_or_page = GPU_ORDER_LAST_DEPTH;
     }
     if (depth_or_page < 0) {
         depth_or_page = 0;
@@ -66,7 +66,7 @@ void project_and_enqueue_shaded_quad(SVECTOR vertex_0, SVECTOR vertex_1, SVECTOR
     draw_mode = draw_ctx->packetCursor;
     draw_ctx->packetCursor = draw_mode + 1;
     depth_or_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x140, 0);
-    SetDrawMode(draw_mode, 0, 0, depth_or_page, 0);
+    SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, depth_or_page, 0);
 
     AddPrim(&g_game_work.draw_buffer->orderTag[26], draw_mode);
 }

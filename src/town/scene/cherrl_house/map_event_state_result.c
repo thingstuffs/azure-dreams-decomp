@@ -6,25 +6,26 @@
 typedef s32 Callback(s32);
 
 
-/* Puts the player's facing plus one into script variable 14 for the facings 0 to 2, else 0. */
+/* Request the player's direction, then set variable 14 to variable 0 plus one for values 0 through 2, or zero
+ * otherwise. */
 void set_var_14_from_player_angle(void)
 {
-    TownPositionState *state_one;
-    TownPositionState *state_two;
-    TownPositionState *state_zero;
+    ScriptVariableBlock *state_one;
+    ScriptVariableBlock *state_two;
+    ScriptVariableBlock *state_zero;
 
     town_scene_root->services->player_now_ang_get(0);
-    town_scene_root->position->script_var_14 = 0;
+    town_scene_root->position->variables[14] = 0;
     state_zero = town_scene_root->position;
-    if (state_zero->script_var_0 == 0) {
-        state_zero->script_var_14 = 1;
+    if (state_zero->variables[0] == 0) {
+        state_zero->variables[14] = 1;
     }
     state_one = town_scene_root->position;
-    if (state_one->script_var_0 == 1) {
-        state_one->script_var_14 = 2;
+    if (state_one->variables[0] == 1) {
+        state_one->variables[14] = 2;
     }
     state_two = town_scene_root->position;
-    if (state_two->script_var_0 == 2) {
-        state_two->script_var_14 = 3;
+    if (state_two->variables[0] == 2) {
+        state_two->variables[14] = 3;
     }
 }

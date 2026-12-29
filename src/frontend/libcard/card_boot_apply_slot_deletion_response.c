@@ -17,7 +17,7 @@ void card_boot_apply_slot_deletion_response(CardSlotMenuState *menu) {
 
     if (card_boot_erase_slot_file(menu->selected_slot) != 0) {
         NODE_HEADER(menu)->update_callback = card_boot_handle_slot_selection_input;
-        for (entry_index = 0; entry_index < 5; entry_index++) {
+        for (entry_index = 0; entry_index < CARD_SLOT_COUNT; entry_index++) {
             card_boot_refresh_slot_window(menu->slots[entry_index]);
         }
     } else {

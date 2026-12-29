@@ -7,6 +7,8 @@
 #include "town/scene/record_actions.h"
 #include "town/player/state.h"
 #include "town/scene/flags/event_checks.h"
+#include "shared/audio_commands.h"
+#include "town/map/resource.h"
 
 /* Return 1, clearing F_sbs32_pad25, if that flag is set and the entry check passes; else reserve town stream 15 and
  * return 0. */
@@ -23,6 +25,6 @@ s32 update_and_test_pending_entry_flags(SceneObjectSet *set, s32 entry_index) {
     }
 
     root = town_scene_root;
-    root->services->town_seq_reserve(0xF, 0x200);
+    root->services->town_seq_reserve(TOWN_STREAM_BAR_ALTERNATE, AUDIO_PLAY_SEQUENCE);
     return 0;
 }

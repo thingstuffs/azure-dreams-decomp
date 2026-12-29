@@ -3,14 +3,7 @@
 #include "shared/menu_display.h"
 #include "shared/object_node.h"
 #include "shared/timed_stream.h"
-/* Display node of the card panels: a MenuDisplayNode whose vector is a copy of display_vector_defaults and whose
- * chain links item-menu parts. */
-typedef struct CardChoiceDisplayNode {
-    void *draw_commands; /* template or generated command list; null hides the node */
-    MenuDisplayBlock *block;
-    DisplayPositionWords *vector;
-    struct ItemMenuPart *next;
-} CardChoiceDisplayNode;
+#include "frontend/libcard/display_node.h"
 
 /* card_boot_create_choice_panel clears 0xF0 bytes and initializes four display nodes. */
 typedef struct CardChoiceOwner {

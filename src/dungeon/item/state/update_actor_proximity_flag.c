@@ -15,7 +15,7 @@ s32 update_actor_proximity_flag(SpriteFrameState *sprite, ActorRecord *actor, s3
         if (flags & ACTOR_BLIND) {
             actor->creature.state_flags = flags & ~ACTOR_PLAYER_AWARE;
             actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
-            *route_room = -1;
+            *route_room = ROUTE_ROOM_NONE;
             return (actor->creature.state_flags >> 17) & 1;
         }
         room_index = sprite->room_index;
@@ -23,7 +23,7 @@ s32 update_actor_proximity_flag(SpriteFrameState *sprite, ActorRecord *actor, s3
             if ((get_tile_chebyshev_distance(&reference_tile_object, sprite) << 16) >= (upper_limit << 16)) {
                 actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
                 actor->creature.state_flags &= ~ACTOR_PLAYER_AWARE;
-                *route_room = -1;
+                *route_room = ROUTE_ROOM_NONE;
                 return (actor->creature.state_flags >> 17) & 1;
             }
         }

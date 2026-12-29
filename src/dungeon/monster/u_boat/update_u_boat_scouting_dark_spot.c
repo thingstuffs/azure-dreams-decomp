@@ -4,13 +4,13 @@
 #include "shared/object_node.h"
 #include "shared/direction.h"
 
-/* Turns the dark spot and keeps it below U-Boat while it scouts. The spot fades out where the trip ends, and fades
- * in and out once more where the actor comes up. */
+/* Rotate the spot at U-Boat's position. On a normal finish, fade it out at the end of the route, then fade it in
+ * and out at the return point. An offscreen stop skips the departure fade. */
 void update_u_boat_scouting_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ActorRecord *owner_data;
     ObjectPosition *source_position;
-    u16 depth_bias;
+    s16 depth_bias;
     u16 angle;
     u16 next_phase;
     u16 reset_ticks;
@@ -66,7 +66,7 @@ void update_u_boat_scouting_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition 
         if (owner_data->tail.scratch.u_boat.phase != U_BOAT_WALL_FINISH) {
             break;
         }
-        if (owner_data->tail.scratch.u_boat.step != 2) {
+        if (owner_data->tail.scratch.u_boat.step != U_BOAT_FINISH_HIDE) {
             break;
         }
         effect->phase = U_BOAT_SCOUT_SPOT_LEAVE;

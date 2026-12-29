@@ -12,5 +12,5 @@ void script_copy_variable_reversed(MessageWindow *window) {
     destination = *cursor++;
     window->cursor = cursor;
 
-    window->controller->variables[destination] = window->controller->variables[source];
+    window->controller->script_data.variables[destination] = window->controller->script_data.variables[source];
 }

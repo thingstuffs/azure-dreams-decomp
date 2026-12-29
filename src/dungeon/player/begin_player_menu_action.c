@@ -14,7 +14,8 @@
 #include "shared/action_log_codes.h"
 #include "shared/audio_commands.h"
 
-/* Initialize the actor action state or signal that the action is blocked. */
+/* Outside playback, save the menu opener and hide the map. If menus are blocked, sound refusal only on a new Square
+ * press. */
 void begin_player_menu_action(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
     struct ObjectNodeHeader *(*open)(struct ObjectNodeHeader *owner, s32 argument)) {
     if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
@@ -29,7 +30,7 @@ void begin_player_menu_action(ActorRecord *actor, ObjectPosition *unused_positio
             dungeon_menu_action_state.open = open;
             actor->action_phase = 0;
             actor->action_callback.handler = 0;
-            selected_item_record_alias.request = 0;
+            selected_item_record_alias.request = MENU_REQUEST_NONE;
             dungeon_floor_flags |= FLOOR_MAP_VIEW_HIDDEN;
         }
     }

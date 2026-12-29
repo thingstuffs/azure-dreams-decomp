@@ -24,7 +24,7 @@ void spawn_ground_burst_for_tile(ObjectPosition *origin)
 
     tile_x = origin->x.w.i / TILE_SIZE - 1;
     tile_y = origin->y.w.i / TILE_SIZE;
-    get_offset_map_cell_value_and_flags(tile_x, tile_y, 0, &flags);
+    get_offset_map_cell_value_and_flags(tile_x, tile_y, MAP_DIR_POS_X, &flags);
     if (flags & TILE_HOVER_ONLY) {
         spawn_randomized_radial_burst(origin);
         return;

@@ -19,11 +19,11 @@ void draw_hud_number_short(s32 first_number, s32 second_number, u16 width, s16 d
         s32 glyph_u;
         u8 char_code;
 
-        if (mode != 0 &&
+        if (mode != HUD_NUMBER_PAD_SEPARATE &&
             (numeric_character_flags[char_code = *cursor] & CHARACTER_IS_DIGIT) == 0) {
             glyph_u = 0x1C0;
             record.x = glyph_u;
-        } else if (mode != 0 ||
+        } else if (mode != HUD_NUMBER_PAD_SEPARATE ||
                    (numeric_character_flags[char_code = *cursor] & CHARACTER_IS_DIGIT) != 0) {
             glyph_u = (char_code << 2) + 0x100;
             record.x = glyph_u;

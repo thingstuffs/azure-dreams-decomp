@@ -1,7 +1,7 @@
 #ifndef TOWN_PLAYER_SELECTION_OBJECT_ACTION_G00534_H
 #define TOWN_PLAYER_SELECTION_OBJECT_ACTION_G00534_H
 struct TownPlayerRecord;
-/* shared declarations for selection object action. */
+/* Checks whether the player can take the selected inventory item out and carry it. */
 
 #include "shared/town_handler.h"
 #include "common.h"

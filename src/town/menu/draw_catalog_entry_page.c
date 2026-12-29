@@ -26,9 +26,9 @@ void draw_catalog_entry_page(CatalogDisplay *display) {
     draw_rect.h = 0x60;
     ClearImage(&draw_rect, 0, 0, 0);
     draw_cached_catalog_text(catalog_page_footer_text, 0x192, 0xD0);
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
     slot = 0;
-    if (display->page_index == 3) {
+    if (display->page_index == CATALOG_FINAL_PAGE) {
         entry_id = display->page_index * CATALOG_PAGE_ENTRIES;
         if (is_catalog_entry_available(entry_id & 0xF0) & 0xFF) {
             entry_table = catalog_glyphs;
@@ -39,7 +39,7 @@ void draw_catalog_entry_page(CatalogDisplay *display) {
             entry_table_2 = catalog_glyphs;
             draw_vram_glyph_text(entry_table_2[entry_id].label_text, 0x1A4, 0xA0);
         }
-        DrawSync(0);
+        DrawSync(GPU_SYNC_WAIT);
         return;
     }
     group = display->page_index;
@@ -48,11 +48,12 @@ void draw_catalog_entry_page(CatalogDisplay *display) {
     entry = &entry_table_3[entry_id];
     do {
         if (is_catalog_entry_available(entry_id & 0xFF) & 0xFF) {
-            draw_vram_glyph_text(entry->label_text, ((slot % 3) * 0x12) + 0x180, ((slot / 3) * 0x10) + 0x80);
+            draw_vram_glyph_text(entry->label_text, ((slot % CATALOG_TEXTURE_COLUMNS) * 0x12) + 0x180,
+                                 ((slot / CATALOG_TEXTURE_COLUMNS) * 0x10) + 0x80);
         }
         slot += 1;
         entry += 1;
         entry_id += 1;
     } while (slot < CATALOG_PAGE_ENTRIES);
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
 }

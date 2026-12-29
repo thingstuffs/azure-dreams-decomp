@@ -9,7 +9,7 @@
 
 // Returns the person's response from the initial or started table; anyone but the aunt switches later calls to the
 // started one.
-void *select_response_by_start_state(SceneObjectSet *set, s32 unused, s32 person_id) {
+u8 *select_response_by_start_state(SceneObjectSet *set, s32 unused, s32 person_id) {
     ScenePositionEntry *response_entries;
 
     if (scene_dispatch_started != 0) {

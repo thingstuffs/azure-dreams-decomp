@@ -26,7 +26,7 @@ struct ShopWindow;
 struct ShopWindowWidgets;
 
 
-/* Functions and data declared for other files. */
+/* Shop, inventory, storage and monster status menu operations. */
 s32 is_in_monster_hut_map(void);
 
 struct ObjectNodeHeader;
@@ -162,5 +162,10 @@ void del_t_item_w_ptr(DungeonItemEntry *item_ptr);
 #include "shared/game_state.h"
 void itm_mon_koyaw_set(s32 slot, DungeonItemEntry *entry, TownSlotSnapshot *snapshot, s8 taken_from_hut);
 s32 find_first_vacant_record(const TownSlotSnapshot *records, s32 count);
+
+/* collect_selected_record_values writes into an equipment pointer array supplied by each caller. */
+enum StatusEquipmentCapacity {
+    STATUS_EQUIPMENT_CAPACITY = 3, /* Allow a weapon, a shield and the player’s additional display item */
+};
 
 #endif

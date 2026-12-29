@@ -3,6 +3,7 @@
 #include "common.h"
 #include "dungeon/effect/shade.h"
 #include "engine/node.h"
+#include "dungeon/effect.h"
 
 /* Allocate and initialize a node with the directed spell and its motion. */
 void *create_motion_copy_sprite(DirectedMovementSpell *owner, ObjectPosition *origin)
@@ -21,7 +22,7 @@ void *create_motion_copy_sprite(DirectedMovementSpell *owner, ObjectPosition *or
         quad->owner = owner;
         quad->timer = 0;
         quad->unk_06 = 0;
-        quad->clut = CLUT_ID(240, 503);
+        quad->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         quad->intensity = 0;
 
         display = node->sprite;

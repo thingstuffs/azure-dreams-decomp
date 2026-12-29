@@ -11,7 +11,7 @@
 
 void D_8010C460(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
-/* Periodically spawns an effect and retires the source when its countdown expires. */
+/* Spawn an effect on odd ages below 23 and retire the emitter when its countdown ends. */
 void spawn_periodic_source_effect(TimedParticleEmitter *emitter, ObjectPosition *origin, SpriteFrameState *sprite) {
     ObjectPosition *effect_position;
     EmitterParticleNode *effect;

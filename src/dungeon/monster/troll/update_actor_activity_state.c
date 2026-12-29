@@ -13,13 +13,14 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/troll.h"
 #include "dungeon/actor/state.h"
+#include "dungeon/actor/awareness.h"
 
 /* Runs Troll's sleep and waking with the frames of its weapon. */
 void update_sleeping_troll(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_in) {
     u8 *next_anim_table;
     u8 *old_anim_table;
     ActorRecord *actor;
-    s32 flags;
+    s32 actor_flags;
     s32 weapon_subtype;
     s8 room_index;
 
@@ -103,12 +104,12 @@ void update_sleeping_troll(ActorRecord *body, ObjectPosition *position, SpriteFr
             if (has_pending_actor_or_turn_action(actor) != 0) {
                 return;
             }
-            flags = actor->creature.state_flags;
-            if (flags & ACTOR_PUSH_PENDING) {
+            actor_flags = actor->creature.state_flags;
+            if (actor_flags & ACTOR_PUSH_PENDING) {
                 begin_pushed_actor_move(body, position, sprite, actor);
                 return;
             }
-            if (flags & ACTOR_LIFTED) {
+            if (actor_flags & ACTOR_LIFTED) {
                 begin_carried_actor_state(body, position, sprite, actor);
                 update_troll_parent_motion(body, position, sprite, actor);
                 return;
@@ -124,11 +125,11 @@ void update_sleeping_troll(ActorRecord *body, ObjectPosition *position, SpriteFr
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
             if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
-                SpriteFrameState *player;
-                player = &reference_tile_object;
+                SpriteFrameState *player_sprite;
+                player_sprite = &reference_tile_object;
                 room_index = sprite->room_index;
-                if ((room_index == player->room_index && room_index >= 0) || get_tile_chebyshev_distance(player, sprite) < 2) {
-                    if (!(generate_random_value() & 7)) {
+                if ((room_index == player_sprite->room_index && room_index >= 0) || get_tile_chebyshev_distance(player_sprite, sprite) < WAKE_RANGE_TILES) {
+                    if (!(generate_random_value() & SLEEP_WAKE_ROLL_MASK)) {
                         end_actor_status_effects(actor, STATUS_SLEEP);
                     }
                 }

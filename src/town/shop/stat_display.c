@@ -5,10 +5,11 @@
 #include "engine/text.h"
 #include "engine/effect.h"
 #include "town/shop.h"
+#include "town/shop/object.h"
 
 enum { STATUS_EQUIPMENT_ROWS = 3 };
 
-/* Builds a formatted marker string for the object's value, including an odd remainder. */
+/* Build the experience gauge with one full marker per two units of progress and a half marker for an odd unit. */
 char *format_gauge_text(char *text, ActorRecord *actor)
 {
     s16 fill;
@@ -16,7 +17,7 @@ char *format_gauge_text(char *text, ActorRecord *actor)
     s32 i;
 
     memcpy(text, stat_gauge_text_prefix, sizeof(stat_gauge_text_prefix));
-    strcat(text, uint_to_dec_str(1, format_buf));
+    strcat(text, uint_to_dec_str(GLYPH_LABEL_STYLE, format_buf));
     fill = calc_gauge_fill(actor);
     for (i = 0; i < fill / 2; i++) {
         strcat(text, stat_gauge_full_unit_marker);
@@ -25,7 +26,7 @@ char *format_gauge_text(char *text, ActorRecord *actor)
         strcat(text, stat_gauge_half_unit_marker);
     }
     strcat(text, stat_gauge_text_suffix);
-    strcat(text, uint_to_dec_str(0, format_buf));
+    strcat(text, uint_to_dec_str(GLYPH_BASE_STYLE, format_buf));
     return text;
 }
 
@@ -33,17 +34,18 @@ char *format_gauge_text(char *text, ActorRecord *actor)
 s32 compare_values_to_display_code(s32 left, s32 right) {
     s32 result;
 
-    result = 0;
+    result = STAT_UNCHANGED;
     if (left != right) {
-        result = 3;
+        result = STAT_DECREASED;
         if (left < right) {
-            result = 4;
+            result = STAT_INCREASED;
         }
     }
     return result;
 }
 
-/* Formats two pairs of stat values with comparison indicators. */
+/* Show current attack and defense with indicators for changes from base, followed by the two base values on a new
+ * line. */
 char *format_compared_stat_pairs(char *text, ActorRecord *actor) {
     char format_buf[12];
     s32 attack_code;
@@ -51,7 +53,7 @@ char *format_compared_stat_pairs(char *text, ActorRecord *actor) {
 
     memcpy(text, compared_stats_text_prefix, sizeof(compared_stats_text_prefix));
     attack_code = compare_values_to_display_code(actor->creature.base_attack, actor->creature.current_attack);
-    if (attack_code != 0) {
+    if (attack_code != STAT_UNCHANGED) {
         strcat(text, stat_text_format_separator);
         strcat(text, uint_to_dec_str(attack_code, format_buf));
     }
@@ -59,17 +61,17 @@ char *format_compared_stat_pairs(char *text, ActorRecord *actor) {
     format_int_space_padded(actor->creature.current_attack, 3, format_buf);
     strcat(text, format_buf);
     strcat(text, stat_text_format_separator);
-    strcat(text, uint_to_dec_str(0, format_buf));
+    strcat(text, uint_to_dec_str(GLYPH_BASE_STYLE, format_buf));
     strcat(text, attack_defense_value_separator);
     defense_code = compare_values_to_display_code(actor->creature.base_defense, actor->creature.current_defense);
-    if (defense_code != 0) {
+    if (defense_code != STAT_UNCHANGED) {
         strcat(text, stat_text_format_separator);
         strcat(text, uint_to_dec_str(defense_code, format_buf));
     }
     format_int_space_padded(actor->creature.current_defense, 3, format_buf);
     strcat(text, format_buf);
     strcat(text, stat_text_format_separator);
-    strcat(text, uint_to_dec_str(0, format_buf));
+    strcat(text, uint_to_dec_str(GLYPH_BASE_STYLE, format_buf));
     strcat(text, stat_text_newline);
     strcat(text, stat_value_default_prefix_text);
     format_int_space_padded(actor->creature.base_attack, 3, format_buf);
@@ -80,7 +82,7 @@ char *format_compared_stat_pairs(char *text, ActorRecord *actor) {
     return text;
 }
 
-/* Format and display numeric stats and descriptive text. */
+/* Display level, current and maximum HP, the attack and defense labels and the experience gauge. */
 void format_and_display_entity_stats(ActorRecord *actor, ItemMenuPart **panels) {
     u8 digits[64];
     u8 text[64];
@@ -100,11 +102,11 @@ void format_and_display_entity_stats(ActorRecord *actor, ItemMenuPart **panels) 
     format_int_space_padded(actor->creature.max_hp, 3, digits);
     strcat(text, digits);
 
-    set_menu_part_text_at(panels[4], text, 0, 0x6C, 0x98);
-    set_menu_part_text_at(panels[19], attack_defense_labels, 0, 0x48,
+    set_menu_part_text_at(panels[PLAYER_PANEL_VITALS], text, GLYPH_BASE_STYLE, 0x6C, 0x98);
+    set_menu_part_text_at(panels[STATUS_PART_STAT_LABELS], attack_defense_labels, GLYPH_BASE_STYLE, 0x48,
                   0xB8);
-    set_menu_part_text_at(panels[5],
-                  format_gauge_text(text, actor), 0, 0x48, 0xC0);
+    set_menu_part_text_at(panels[PLAYER_PANEL_GAUGE],
+                  format_gauge_text(text, actor), GLYPH_BASE_STYLE, 0x48, 0xC0);
 }
 
 /* Collect equipped items and the player's additional display item. */
@@ -172,12 +174,13 @@ void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display) {
         if (entry == NULL) {
             break;
         }
-        set_display_entry_text_and_position(row_display[6], get_item_label_and_text_style(entry, &scratch.text_style), scratch.text_style, 0x58, 0xD8 + row_index * 0x10);
-        set_menu_part_text_at(row_display[9], format_optional_signed_value(scratch.entries[row_index], scratch.detail_text), 0, 0xA0, 0xD8 + row_index * 0x10);
+        set_display_entry_text_and_position(row_display[PLAYER_PANEL_ITEM_NAMES], get_item_label_and_text_style(entry, &scratch.text_style), scratch.text_style, 0x58, 0xD8 + row_index * 0x10);
+        set_menu_part_text_at(row_display[PLAYER_PANEL_ITEM_VALUES], format_optional_signed_value(scratch.entries[row_index], scratch.detail_text), GLYPH_BASE_STYLE, 0xA0, 0xD8 + row_index * 0x10);
         entry_info = scratch.entries[row_index];
-        row_display[12]->handler = lookup_item_category_mapped_value(entry_info->kind, entry_info->subtype);
-        row_display[12]->position->x = -0x30;
-        icon = row_display[12]->position;
+        row_display[PLAYER_PANEL_ITEM_ICONS]->handler =
+            lookup_item_category_mapped_value(entry_info->kind, entry_info->subtype);
+        row_display[PLAYER_PANEL_ITEM_ICONS]->position->x = -0x30;
+        icon = row_display[PLAYER_PANEL_ITEM_ICONS]->position;
         icon->y = 0x66 + row_index * 0x10;
     }
 }

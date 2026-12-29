@@ -38,26 +38,27 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
 {
     s32 slot_index;
     ActorRecord *slot_object;
-    void *rectangle_node;
+    ObjectNodeHeader *rectangle_node;
     DungeonMenuAction *menu_action;
-    ObjectNodeHeader *created_object;
-    s16 *type_values;
-    s32 command;
-    s32 zero_arg_1;
-    s32 zero_arg_2;
-    u32 zero_arg_3;
+    ObjectNodeHeader *exit_prompt_node;
+    s16 *class_hues;
+    s32 destination_scene;
+    s32 town_spawn_x;
+    s32 town_spawn_y;
+    u32 town_spawn_z;
 
     switch (player->actor.action_phase) {
     case FLOOR_EXIT_BEGIN:
         slot_index = 1;
         player->actor.action_timer = 0;
         create_floor_exit_platform(tile_origin(sprite->tile_x) | TILE_SIZE / 2, tile_origin(sprite->tile_y) | TILE_SIZE / 2);
-        type_values = &teleport_hue_by_class;
+        class_hues = &teleport_hue_by_class;
         actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
         do {
             slot_object = player->actor.tail.player.familiars[slot_index];
             if (slot_object != 0) {
-                create_orbiting_teleport_effect(slot_object, type_values[get_entity_class(slot_object)], slot_index, 0);
+                create_orbiting_teleport_effect(slot_object, class_hues[get_entity_class(slot_object)], slot_index,
+                                                TELEPORT_HOLD_ORBIT);
             }
             slot_index -= 1;
         } while (slot_index >= 0);
@@ -99,7 +100,7 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
         play_sound_if_enabled(AUDIO_ACCEPT);
         menu_action = &dungeon_menu_action_state;
         menu_action->open = create_floor_exit_message;
-        selected_item_record_alias.request = 0;
+        selected_item_record_alias.request = MENU_REQUEST_NONE;
         dungeon_floor_flags |= FLOOR_MAP_VIEW_HIDDEN;
         player->actor.action_phase++;
         break;
@@ -113,16 +114,16 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
         break;
     case FLOOR_EXIT_OPEN_MENU:
         menu_action = &dungeon_menu_action_state;
-        created_object = menu_action->open(menu_action->owner, menu_action->argument);
-        player->wait_object = created_object;
-        if (created_object == NULL) {
+        exit_prompt_node = menu_action->open(menu_action->owner, menu_action->argument);
+        player->wait_object = exit_prompt_node;
+        if (exit_prompt_node == NULL) {
             return;
         }
         player->actor.action_phase++;
     /* fallthrough */
     case FLOOR_EXIT_WAIT_MENU:
-        created_object = player->wait_object;
-        if (!(created_object->flags & NODE_REMOVE)) {
+        exit_prompt_node = player->wait_object;
+        if (!(exit_prompt_node->flags & NODE_REMOVE)) {
             break;
         }
         request_scene_dispatch_state(current_scene);
@@ -142,19 +143,19 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
         snapshot_inventory_and_familiars(player);
         snapshot_inventory_familiar_records();
 
-        command = SCENE_TOWN_ENTRY;
-        zero_arg_1 = 0;
-        zero_arg_2 = zero_arg_1;
-        zero_arg_3 = zero_arg_1;
+        destination_scene = SCENE_TOWN_ENTRY;
+        town_spawn_x = 0;
+        town_spawn_y = town_spawn_x;
+        town_spawn_z = town_spawn_x;
         (&runtime_dispatch_state)->entry_flags = TOWN_ENTRY_FROM_DUNGEON;
-        request_scene_state_with_parameters(command, zero_arg_1, zero_arg_2, zero_arg_3, TOWN_ENTRY_FROM_DUNGEON);
+        request_scene_state_with_parameters(destination_scene, town_spawn_x, town_spawn_y, town_spawn_z, TOWN_ENTRY_FROM_DUNGEON);
         player->actor.action_phase++;
     /* fallthrough */
     case FLOOR_EXIT_DONE:
     default:
         break;
     }
-    g_game_work.view.slot[0].callback = 0;
-    g_game_work.view.slot[2].callback = 0;
+    g_game_work.view.slot[VIEW_SLOT_POSITION].callback = 0;
+    g_game_work.view.slot[VIEW_SLOT_ROTATION].callback = 0;
     dungeon_floor_flags |= FLOOR_CAMERA_LOCKED;
 }

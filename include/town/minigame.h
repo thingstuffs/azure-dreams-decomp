@@ -46,6 +46,20 @@ typedef struct MinigameImageAnimationObject {
     /* 0x5E */ s16 timer;
 } MinigameImageAnimationObject;
 
+/* MinigameImageAnimationObject.state controls the slot jackpot palette cycle. */
+enum JackpotState {
+    JACKPOT_START = 0, /* Start the 120-tick cycle and draw its first frame */
+    JACKPOT_CYCLE = 1, /* Alternate palettes and rotate image strips until the timer expires */
+};
+
+/* The order of the two strips of the jackpot sign, timer % 3. */
+enum SlotStripPhase {
+    SLOT_STRIPS_LAST_FIRST = 0, /* Put strip three at the left and strips one and two beside it */
+    SLOT_STRIPS_FIRST_LAST = 1, /* Put strips two and three at the left and strip one at the right */
+    SLOT_STRIPS_ORIGINAL = 2, /* Upload all three strips in their original order */
+    SLOT_STRIP_PHASE_COUNT = 3, /* Cycle through the three arrangements using the countdown remainder */
+};
+
 struct KeimaState;
 
 /* Body of the race-track grid and marker sprites: start_race_track_minigame allocates twelve
@@ -94,8 +108,7 @@ s32 initialize_casino_minigame(void);
 /* Update callbacks that it installs. */
 void update_wheel_betting_round(BettingGame *game);
 void update_wheel_bet_field(BettingPanel *digit, ObjectPosition *position, LitMeshSprite *display);
-/* Data of the casino game: its banner text, the collision bounds of its models and the mesh ids of the wheel bet
- * fields. */
+/* Casino banner glyph buffer, wheel and panel collision bounds, and mesh IDs for the betting panels. */
 #include "town/data.h"
 extern SpritePartTexture casino_banner_glyph_buffer[];
 extern CollisionBounds casino_main_model_bounds[]; /* bounds of the betting model's scene node */
@@ -106,7 +119,7 @@ struct KeimaPathActor;
 struct KeimaPathActor;
 void update_racer_sprite_direction(struct KeimaPathActor *orientation, struct KeimaPathActor *actor, SpriteFrameState *sprite);
 
-/* Functions and data declared for other files. */
+/* Shared minigame effects, object updates and module loaders. */
 void create_timed_sound(s16 timer);
 void draw_scrolling_column(s16 column, s16 tile_index, s16 scroll_y);
 
@@ -117,7 +130,12 @@ void update_turning_mesh_and_move_player(struct TurningMeshBody *object, ObjectP
 void create_tako_projectile(TakoProjectileBody *init_data, s32 pos_y, s32 unused_effect_arg);
 s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
 
-struct EffectPhaseTimer16;
+/* Effect state number and timer; these two halves are not a coordinate pair. */
+typedef struct EffectPhaseTimer16 {
+    short state;
+    short timer;
+} EffectPhaseTimer16;
+
 void create_snowball_targets(struct TownCollectionSequence *owner);
 void create_rotating_layered_line_cage(struct TownCollectionSequence *effect);
 void load_race_track_resource(void);
@@ -125,7 +143,7 @@ void load_casino_module(void);
 void load_minigame_module(void);
 /* The town copy of retire_finished_sprite_effect: it plays the animation once and then removes the node. */
 void retire_finished_town_sprite_effect(void *body, ObjectPosition *position, SpriteFrameState *sprite);
-void update_pool_cleaning_effect(struct EffectPhaseTimer16 *effect, ObjectPosition *motion, SpriteFrameState *sprite_data);
+void update_pool_cleaning_effect(struct EffectPhaseTimer16 *effect, ObjectPosition *motion, SpriteFrameState *effect_sprite);
 
 /* The callers pass four arguments to each of these, but none is used. */
 s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
@@ -138,8 +156,8 @@ void update_gym_lane_selection(struct TownPlayerRecord *unused, ObjectPosition *
 extern u8 mogura_horizontal_frames[];
 extern u8 mogura_vertical_frames[];
 
-/* Three text addresses, one per column, that initialize_mole_minigame copies and stores into its column text
- * sprites (refresh_mogura_counter_text writes the counters' digits into the second table's texts). */
+/* The texts of the three columns in both mole games, once for the headings and once for the counters: score, moles
+ * that came up, and spawns left. The counters write their digits into the texts of the second table. */
 typedef struct MoleColumnTexts {
     char *texts[3];
 } MoleColumnTexts;
@@ -180,5 +198,18 @@ void count_down_then_remove_glyph(struct TextGlyphBody *object);
 
 struct GymTimerBody;
 void old_gym_count_up(struct GymTimerBody *body);
+
+/* The mole counter column selects the label, value and backdrop for one statistic. */
+enum MoleColumn {
+    MOLE_COLUMN_HITS = 0, /* Show the number of moles hit */
+    MOLE_COLUMN_EMERGED = 1, /* Show how many moles have surfaced */
+    MOLE_COLUMN_REMAINING = 2, /* Show how many spawns remain in the regular round */
+};
+
+/* RECT.w counts palette colors in each jackpot image transfer. */
+enum JackpotPaletteWidth {
+    JACKPOT_PAIR_COLORS = 0x20, /* Save the flashing pair or reload two adjacent strips when rotating the sign */
+    JACKPOT_TRIO_COLORS = 0x30, /* Save or restore all three strips in the original order */
+};
 
 #endif

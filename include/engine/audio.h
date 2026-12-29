@@ -1,6 +1,6 @@
 #ifndef ENGINE_AUDIO_H
 #define ENGINE_AUDIO_H
-/* Prototypes of the functions defined in src/engine/audio/. */
+/* Audio playback, stream control and speaker resource lookup. */
 
 #include "engine/audio/slots.h"
 #include "common.h"
@@ -184,5 +184,35 @@ void fade_sequence_and_wait_until_idle(void);
 
 /* Data declarations. */
 extern s8 loaded_sound_set_index;
+
+/* Sound set selected by the mode argument of load_sound_stream_and_sound_set. */
+enum SoundSetIndex {
+    SOUND_SET_TOWN = 0, /* Load the sound resources used by town and scene transitions */
+    SOUND_SET_DUNGEON = 1, /* Select the dungeon sound resources when changing the stream */
+};
+
+/* Both sound stream loaders report whether the requested stream was already current. */
+enum SoundStreamResult {
+    /* The loader processed the alternate buffer, which may already hold the requested stream */
+    SOUND_STREAM_PROCESSED = 0,
+    SOUND_STREAM_CURRENT = 1, /* The requested stream is already current, so leave the buffers alone */
+};
+
+/* The low byte of an effect selector supplies the program and note indices. */
+enum EffectSelectorField {
+    EFFECT_PROGRAM_SHIFT = 4, /* Use the upper nibble of the selector byte as the program index */
+    EFFECT_NOTE_INDEX_MASK = 0xF, /* Use the low nibble to choose a pitch within the program */
+};
+
+/* Bank zero offsets the program number when selecting sound effects. */
+enum SequenceBankProgram {
+    SEQUENCE_BANK_EFFECT_BASE = 0x10, /* Skip the sequence programs when addressing an effect in bank zero */
+};
+
+/* The first argument selects the SPU input for volume, mixing and reverb. */
+enum AudioInput {
+    AUDIO_INPUT_CD = 0, /* Set the volume or mixing controls for the CD input */
+    AUDIO_INPUT_EXTERNAL = 1, /* Any nonzero selector controls the external input */
+};
 
 #endif

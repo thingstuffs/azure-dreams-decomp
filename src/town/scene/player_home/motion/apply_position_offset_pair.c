@@ -15,7 +15,7 @@ void apply_position_offset_pair(SignedPair16 *offsets)
 
     town_scene_root->services->anyone_now_pos_get(TOWN_PERSON_PLAYER);
     root = town_scene_root;
-    root->position->x += offsets->x;
+    root->position->variables[TOWN_VAR_X] += offsets->x;
     second_offset = offsets->y;
-    root->position->y += second_offset / 2 - 0x40;
+    root->position->variables[TOWN_VAR_Y] += second_offset / 2 - 0x40;
 }

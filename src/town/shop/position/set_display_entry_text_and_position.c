@@ -15,5 +15,5 @@ void set_display_entry_text_and_position(ItemMenuPart *part, const char *text, s
     part->position->x = x;
     part->position->y = y;
     part->handler = create_label_glyph_entries(text, text_style);
-    part->position->type = 2;
+    part->position->type = MENU_PART_LABEL_GLYPHS;
 }

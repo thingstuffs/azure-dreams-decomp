@@ -20,13 +20,13 @@
  * particle bursts, restores the color and ends the action. */
 void update_player_breath_burst_against_beldo(EncounterBurstBody *effect) {
     ActorRecord *beldo;
-    s16 center[4];
+    s16 draw_origin[4];
     RECT clip = { 832, 256, 64, 64 };
     ObjectNodeHeader *player_node;
     ActorRecord *player_body;
     SpriteFrameState *reference_sprite;
     s32 timer_snapshot;
-    ActorRecord * actor;
+    ActorRecord * player;
     s16 state;
     u16 old_timer;
     u16 phase;
@@ -39,7 +39,7 @@ void update_player_breath_burst_against_beldo(EncounterBurstBody *effect) {
     s32 ramp_count;
     s32 late_count;
     s32 early_count;
-    u32 flag_mask;
+    u32 no_tint_mask;
 
     player_node = &scene_object_list_anchor;
     state = effect->phase;
@@ -47,23 +47,23 @@ void update_player_breath_burst_against_beldo(EncounterBurstBody *effect) {
 
     switch (state) {
     case ENCOUNTER_BURST_WAIT:
-        actor = dungeon_player_actor;
-        if (actor->action_id != ACTOR_STATE_ATTACK) {
+        player = &dungeon_player_actor->actor;
+        if (player->action_id != ACTOR_STATE_ATTACK) {
             return;
         }
-        actor->action_timer += 0x3C;
+        player->action_timer += 0x3C;
         effect->ticks = 0;
         effect->phase++;
-        actor->tail.player.attack_spell_id = SPELL_BREATH;
+        player->tail.player.attack_spell_id = SPELL_BREATH;
         beldo = NODE_BODY(beldo_actor_node);
         beldo->creature.current_defense = 0;
         return;
     case ENCOUNTER_BURST_BRIGHTEN:
         effect->ticks++;
         if (effect->ticks == 6) {
-            center[0] = clip.x + (clip.w >> 1);
-            center[1] = clip.y + 0x30;
-            draw_transformed_sprite_with_clip_rect(primary_actor_record, &clip, center, 1, state);
+            draw_origin[0] = clip.x + (clip.w >> 1);
+            draw_origin[1] = clip.y + 0x30;
+            draw_transformed_sprite_with_clip_rect(primary_actor_record, &clip, draw_origin, CLIP_CLEAR_BACKGROUND, state);
         }
         if (effect->ticks >= 7) {
             if ((effect->ticks & 3) == 3) {
@@ -74,10 +74,10 @@ void update_player_breath_burst_against_beldo(EncounterBurstBody *effect) {
                     (s16)((rand() & 0x7F) - 0x40));
             }
         }
-        flag_mask = ACTOR_NO_STATUS_TINT;
+        no_tint_mask = ACTOR_NO_STATUS_TINT;
         reference_sprite = &reference_tile_object;
         red = reference_sprite->color.c.r;
-        player_body->creature.state_flags |= flag_mask;
+        player_body->creature.state_flags |= no_tint_mask;
         if (red < 0xFC) {
             shade = reference_sprite->color.c.b + 3;
             reference_sprite->color.c.r = reference_sprite->color.c.g = reference_sprite->color.c.b = shade;

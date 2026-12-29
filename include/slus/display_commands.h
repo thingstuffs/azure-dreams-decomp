@@ -20,7 +20,9 @@ enum DisplayCommandCode {
 enum DisplayCommandFlags {
     DISPLAY_MIRROR_X = 0x1,
     DISPLAY_MIRROR_Y = 0x2,
-    DISPLAY_REVERSE_WINDING = 0x4, /* this and the next only in transform_linked_quad_batches: the quad faces the other way */
+    /* Reverse the quad's winding and invert its facing test. The glyph setup helper also negates X offsets for this
+     * flag. */
+    DISPLAY_REVERSE_WINDING = 0x4,
     DISPLAY_FACING_TEST = 0x8,     /* the quad is left out when its back is seen; not tested on a command with DISPLAY_LAST */
     DISPLAY_32_SEGMENTS = 0x10,    /* this and the next two only in ellipses: 32 or 64 segments in place of 16 */
     DISPLAY_64_SEGMENTS = 0x20,
@@ -28,9 +30,8 @@ enum DisplayCommandFlags {
     DISPLAY_LAST = 0x80            /* the list ends here */
 };
 
-/* Every display command is twelve bytes and begins with the same frame.  draw_tinted_node_sprites and
- * transform_linked_quad_batches place every kind from x/y and width/height before they dispatch on the
- * code; the bytes between hold the kind's own data (the records below). */
+/* Each command starts with flags and a code. Both renderers use the common geometry fields for quads. The tinted
+ * renderer skips projection when the third word is zero. Other fields depend on the command. */
 typedef struct DisplayCommand {
     /* 0x00 */ u8 flags;  /* enum DisplayCommandFlags */
     /* 0x01 */ u8 code;   /* GPU primitive code (0x28, 0x2C, 0x38, 0x3C, 0x48), or 0x80 plus an escape */
@@ -63,7 +64,8 @@ typedef struct EllipseFanCommand {
     /* 0x02 */ s8 x;            /* left edge, relative to the node position */
     /* 0x03 */ s8 y;            /* top edge, relative to the node position */
     /* 0x04 */ s32 center_color; /* packed RGB of the fan centre */
-    /* 0x08 */ s32 extent;      /* s8 centre offset x / y, then u8 width / height; zero draws nothing */
+    /* 0x08 */ s32 extent;      /* Signed X and Y centre offsets followed by unsigned width and height, one byte
+                                 * each. A zero projected radius on either axis suppresses the fan. */
 } EllipseFanCommand;
 
 /* Draw-mode command (opcode 0x81): SetDrawMode with drawing to the display area allowed. */
@@ -123,11 +125,17 @@ typedef struct ShadedQuadCommand {
     /* 0x0C */ PacketColorWords colors;
 } ShadedQuadCommand;
 
-/* Two-colour panel (build_panel_rectangle_packets): a draw mode, the left and right halves of the
- * rectangle as shaded quads with swapped colours, and the draw mode that ends the list. */
+/* Panel of two colors behind a town shop or a dungeon menu (build_panel_rectangle_packets): a draw mode, the left
+ * and right halves of the rectangle as shaded quads with swapped colors, and the draw mode that ends the list. */
 typedef struct PanelRectangleCommands {
     CommandSlot slots[6];
 } PanelRectangleCommands;
+
+/* PanelRectangleCommands.slots ends with a draw mode after two shaded halves. */
+enum PanelRectangleSlot {
+    /* The closing draw mode restores dithering and takes DISPLAY_LAST on a standalone panel */
+    PANEL_RECT_END_MODE_SLOT = 5,
+};
 
 /* Tinted gradient rectangle (build_tinted_gradient_rect): a shaded top band and its colours, a flat middle band, a
  * shaded bottom band and its colours, and the draw mode that ends the list. */
@@ -152,5 +160,20 @@ typedef struct ShopPanelCommands {
     /* 0x00 */ PanelRectangleCommands frame;
     /* 0x48 */ FlatQuadCommands shade;
 } ShopPanelCommands;
+
+/* CommandSlot stride of a shaded display command. */
+enum DisplayCommandSize {
+    DISPLAY_SHADED_SLOTS = 2, /* Step over the command and the following slot of additional vertex colors */
+};
+
+/* The backdrop quad uses this VRAM row for its color table. */
+enum BackdropPalette {
+    BACKDROP_CLUT_ROW = 0x1F5, /* Read the eight-bit backdrop palette at x zero on this row */
+};
+
+/* Display command opcodes use the high bit for extended commands. */
+enum DisplayOpcodeMask {
+    DISPLAY_OPCODE_MASK = 0x7F, /* Strip the extension bit while retaining the GPU option bits */
+};
 
 #endif

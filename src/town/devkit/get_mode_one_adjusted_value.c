@@ -7,7 +7,8 @@
 
 #include "town/devkit/work_trace_data.h"
 
-/* Picks the selected table value (or a fixed table's address) and returns it plus the global offset after a mode-one call. */
+/* Use the selected row's offset in mode zero or the fallback address otherwise. Check entry 1 for the step flag and
+ * add the image base. */
 s32 get_mode_one_adjusted_value(void) {
     s32 entry_offset;
 

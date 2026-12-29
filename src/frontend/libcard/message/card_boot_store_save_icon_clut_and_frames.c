@@ -21,5 +21,5 @@ void card_boot_store_save_icon_clut_and_frames(CardSaveImage *save, s32 record_i
         descriptor.x += 4;
         entry += 0x20;
     } while (++entry_index < 3);
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
 }

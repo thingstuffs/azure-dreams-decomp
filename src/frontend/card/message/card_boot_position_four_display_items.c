@@ -2,6 +2,7 @@
 #include "common.h"
 #include "frontend/card/message.h"
 #include "frontend/card/server_imports.h"
+#include "engine/text.h"
 
 /* Position and update four display items using the selected table row. */
 void card_boot_position_four_display_items(CardDevDialogDisplay *dialog)
@@ -16,6 +17,6 @@ void card_boot_position_four_display_items(CardDevDialogDisplay *dialog)
         item->draw_commands = func_80051B50(
             dialog->text_buffers[item_index],
             card_layout_text_items[dialog->layout_index][item_index],
-            1);
+            CARD_TEXT_NORMAL);
     }
 }

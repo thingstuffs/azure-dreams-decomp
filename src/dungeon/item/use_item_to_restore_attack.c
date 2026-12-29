@@ -24,8 +24,8 @@
 /* Uses an attack restoring item: sets current attack back to base. The player's use is deferred; a refused item is
  * dropped. */
 s32 use_item_to_restore_attack(ActorRecord *target, DungeonItemEntry *item, s16 use_type) {
-    if (target == dungeon_player_actor) {
-        ((PlayerRecord *)target)->pending_item_action = item;
+    if (target == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }

@@ -17,7 +17,7 @@ own code is C. The rest is Sony's library and a few bytes of hand-written assemb
 and casts.
 
 <!-- generated:status -->
-As of landing 294, from [STATUS.md](STATUS.md):
+As of landing 295, from [STATUS.md](STATUS.md):
 
 | Measurement | Result |
 | --- | --- |
@@ -34,7 +34,7 @@ they are counted apart: every byte of the five game files has a class or is list
 
 | Where the bytes belong | Bytes |
 | --- | --- |
-| Disc census, 50,952,192 bytes | **7,967,175** with C, **42,627,941** in checked classes, including **94,571** in bounded reads with opaque contents, **170,221** in declared classes, **186,855** unclassed |
+| Disc census, 50,952,192 bytes | **7,967,567** with C, **42,627,781** in checked classes, including **94,571** in bounded reads with opaque contents, **169,989** in declared classes, **186,855** unclassed |
 
 [What the check proves](docs/BUILD.md#what-the-check-proves), [the quality levels](docs/PLAN.md) and the
 [disc census](docs/evidence/physical_coverage.md) explain these figures.
@@ -102,17 +102,17 @@ to the adrando randomizer guide and the Azure Dreams community.
 ## Remaining work
 
 <!-- generated:remaining-work -->
-As of landing 294, from [its account](docs/landings/accuracy_294.md):
+As of landing 295, from [its account](docs/landings/accuracy_295.md):
 
 | What is open | Count |
 | --- | ---: |
-| Pointer casts | 116 |
-| Prototypes | 52 |
-| Record types | 30 |
+| Pointer casts | 24 |
+| Prototypes | 14 |
+| Record types | 15 |
 | Unions | 0 |
-| Data types | 33 |
+| Data types | 16 |
 | Casts in macros | 2 |
-| Together | **233** |
+| Together | **71** |
 | Unclassed disc bytes | 186,855 |
 <!-- /generated -->
 

@@ -19,11 +19,11 @@ void old_slots_cycle_jackpot_palettes(MinigameImageAnimationObject *anim)
     rect.h = 1;
 
     switch (anim->state) {
-    case 0:
+    case JACKPOT_START:
         anim->timer = 0x78;
         anim->state++;
         break;
-    case 1:
+    case JACKPOT_CYCLE:
         break;
     default:
         return;
@@ -45,27 +45,27 @@ void old_slots_cycle_jackpot_palettes(MinigameImageAnimationObject *anim)
     }
 
     rect.y = 0x1F8;
-    phase = anim->timer % 3;
+    phase = anim->timer % SLOT_STRIP_PHASE_COUNT;
     switch (phase) {
-    case 0:
+    case SLOT_STRIPS_LAST_FIRST:
         image = town_hud_image_data_third_segment_alias;
         rect.x = 0xC0;
         LoadImage_8006E854(&rect, image);
         rect.x = 0xD0;
-        rect.w = 0x20;
+        rect.w = JACKPOT_PAIR_COLORS;
         LoadImage_8006E854(&rect, image - 0x40);
         break;
-    case 1:
+    case SLOT_STRIPS_FIRST_LAST:
         rect.x = 0xE0;
         LoadImage_8006E854(&rect, old_slots_three_phase_strip_backup);
         image = old_slots_three_phase_strip_backup;
         rect.x = 0xC0;
-        rect.w = 0x20;
+        rect.w = JACKPOT_PAIR_COLORS;
         LoadImage_8006E854(&rect, image + 0x20);
         break;
-    case 2:
+    case SLOT_STRIPS_ORIGINAL:
         rect.x = 0xC0;
-        rect.w = 0x30;
+        rect.w = JACKPOT_TRIO_COLORS;
         LoadImage_8006E854(&rect, old_slots_three_phase_strip_backup);
         break;
     default:

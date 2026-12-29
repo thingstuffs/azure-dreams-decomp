@@ -22,9 +22,9 @@ extern u8 hal_house_slot_override_response[9];
 extern u8 hal_house_slot_pad19_override_response[9];
 extern u8 hal_house_record_7_override_response[9];
 extern u8 grandpa_variant_45_pad03_clear_response[];
-extern char bar_casino_build_response_text[];
-extern char bar_state_flags_selector_18_message[];
-extern char bar_status_flags_selector_18_message[];
+extern u8 bar_casino_build_response_text[];
+extern u8 bar_state_flags_selector_18_message[];
+extern u8 bar_status_flags_selector_18_message[];
 extern u8 carpenter_action_flag_response[];
 extern u8 town_map_selfi_kenka_override_response[];
 /* The entry-index image of the devkit, linked at address zero, has its own table of this kind. */

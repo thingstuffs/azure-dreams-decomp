@@ -42,7 +42,7 @@ void update_baloon_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = BALOON_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
         if (body->height_offset.parts.high !=
@@ -67,7 +67,7 @@ void update_baloon_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrame
             s32 duration = 10;
             u16 timer = ++body->action_timer;
             if ((s16)timer == duration || (sprite->flags & SPRITE_OFFSCREEN)) {
-                resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+                resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
                 body->action_timer = duration;
                 body->action_phase++;
                 sprite->flags |= SPRITE_ANIM_PAUSED;

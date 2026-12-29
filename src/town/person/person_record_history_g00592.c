@@ -52,7 +52,7 @@ void load_position_history_entry(Fixed1616 *destination, s32 entry_index) {
     destination[2].w.i = entry->z;
 }
 
-/* Copy the indexed table entry's 16-bit value into the record. */
+/* Copy the saved heading from the selected history entry to the object. */
 void copy_history_entry_heading(TownObjectRecord *object, s32 entry_index) {
     object->heading = town_position_history[entry_index].heading;
 }

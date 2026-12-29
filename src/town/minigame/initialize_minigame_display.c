@@ -9,6 +9,7 @@
 #include "town/minigame/object.h"
 #include "town/map/display_fade_g00643.h"
 #include "main/data.h"
+#include "engine/text.h"
 
 
 /* Initializes display resources and creates rectangle and image objects. */
@@ -22,7 +23,7 @@ void initialize_minigame_display(SpritePartTexture *glyphs)
     void *reward_text;
 
     create_positioned_callback_object(&banner_positions.text, noop_minigame_display_callback,
-                  &decode_fullwidth_text(glyphs, minigame_display_banner_message_address, 0)->part);
+                  &decode_fullwidth_text(glyphs, minigame_display_banner_message_address, GLYPH_BASE_STYLE)->part);
     create_positioned_callback_object(&banner_positions.sprite, noop_minigame_display_callback, banner_sprite_commands);
 
     rect_obj = allocate_flagged_object_node(NODE_PLAIN_SPRITE);
@@ -47,7 +48,7 @@ void initialize_minigame_display(SpritePartTexture *glyphs)
         label->y = 0x20;
         label->blend_mode = BLEND_RATE_ADD_QUARTER;
         reward_text = minigame_reward_total_text;
-        label->clut = CLUT_ID(0, 498);
+        label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
         label->color = COLOR_NEUTRAL;
         label->text = reward_text;
     }

@@ -6,7 +6,7 @@
 #include "main/data.h"
 
 
-/* Process the record data, run the follow-up routine, and set its header pointer. */
+/* Refresh the slot selection, recheck the card and resume load and management input. */
 void card_dev_update_save_slot_selection(CardSaveOperationBody *menu) {
     card_devkit_refresh_save_slot_selection(menu);
     card_dev_recheck_selected_channel();

@@ -9,22 +9,22 @@ void layout_menu_backdrop_display_entries(SevenEntryMenuBackdropBody *host)
     s16 right_x;
     s16 bottom_y;
 
-    slot = host->node_pointers[0];
+    slot = host->node_pointers[BACKDROP_ELLIPSE];
     slot->block->fields.x = 6;
     slot->block->fields.y = 0x10;
     slot->draw_commands = host->ellipse_glow;
 
-    slot = host->node_pointers[5];
+    slot = host->node_pointers[BACKDROP_LEFT_GLOW];
     slot->block->fields.x = 0;
     slot->block->fields.y = 0;
     slot->draw_commands = host->left_glow;
 
-    slot = host->node_pointers[6];
+    slot = host->node_pointers[BACKDROP_RIGHT_GLOW];
     slot->block->fields.x = 0x68;
     slot->block->fields.y = 0;
     slot->draw_commands = host->right_glow;
 
-    slot = host->node_pointers[1];
+    slot = host->node_pointers[BACKDROP_BOTTOM_RIGHT];
     right_x = 0xA0;
     bottom_y = 0x70;
     slot->block->fields.x = right_x;
@@ -32,17 +32,17 @@ void layout_menu_backdrop_display_entries(SevenEntryMenuBackdropBody *host)
     slot->block->fields.y = bottom_y;
     slot->draw_commands = shared_buffer;
 
-    slot = host->node_pointers[2];
+    slot = host->node_pointers[BACKDROP_BOTTOM_LEFT];
     slot->block->fields.x = 0;
     slot->block->fields.y = bottom_y;
     slot->draw_commands = shared_buffer;
 
-    slot = host->node_pointers[3];
+    slot = host->node_pointers[BACKDROP_TOP_RIGHT];
     slot->block->fields.x = right_x;
     slot->block->fields.y = 0;
     slot->draw_commands = shared_buffer;
 
-    slot = host->node_pointers[4];
+    slot = host->node_pointers[BACKDROP_TOP_LEFT];
     slot->block->fields.x = 0;
     slot->block->fields.y = 0;
     slot->draw_commands = shared_buffer;

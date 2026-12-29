@@ -41,7 +41,7 @@ struct ActorHopMotion;
 struct ActorHopParams;
 struct ActorHopExtra;
 
-void update_salaman_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *part);
+void update_salaman_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
@@ -94,7 +94,6 @@ void *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source_
 
 void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data);
 
-/* Functions and data declared for other files. */
 s32 update_linked_actor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 extern ActorActionHandler actor_brightness_callbacks[];

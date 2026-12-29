@@ -18,8 +18,8 @@ s32 clear_paired_flags_and_install_handler(void) {
     return -1;
 }
 
-/* Mirror each town monster slot in its two resident flags: the first while its monster is in the hut, the second
- * while its familiar is taken from the hut. */
+/* Clear both flags for an empty hut slot. Set only the second for a familiar taken from the hut, and only the first
+ * for any other occupied slot. */
 void sync_resident_flags_with_hut_familiars(void)
 {
     s32 i = 0;
@@ -44,7 +44,7 @@ void sync_resident_flags_with_hut_familiars(void)
     }
 }
 
-/* Processes paired array entries until the first array's zero terminator. */
+/* Clear both resident flags in each pair until the first list reaches zero. */
 void clear_paired_resident_flags(void) {
 
     if (paired_scene_flag_ids[0] != 0) {

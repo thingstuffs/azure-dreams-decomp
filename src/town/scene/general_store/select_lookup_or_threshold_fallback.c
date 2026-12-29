@@ -7,7 +7,7 @@
  * Returns fur_shop_below_threshold_response on the negative-threshold check; otherwise queries fur_shop_threshold_fallback_response_entries with
  * fur_shop_response_required_flags and substitutes fur_shop_flagged_entry_response when the follow-up check succeeds.
  */
-void *select_lookup_or_threshold_fallback(SceneObjectSet *set, s32 entry_index, s32 person_id) {
+u8 *select_lookup_or_threshold_fallback(SceneObjectSet *set, s32 entry_index, s32 person_id) {
     void *result;
 
     if (is_scene_anchor_z_below_minus_47() != 0) {

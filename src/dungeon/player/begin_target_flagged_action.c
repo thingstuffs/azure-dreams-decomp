@@ -13,16 +13,17 @@ struct ObjectPosition;
 #include "dungeon/player/action_handlers_data.h"
 #include "dungeon/effect/camera_follow.h"
 #include "shared/action_log_codes.h"
+#include "shared/item_ids.h"
 
-/* Start the egg hatch action and log the item use, unless the player already carries something, which shows a
- * message. Return 1 if it started. */
+/* Show a message and return 0 if the held or temporary floor slot is occupied. Otherwise start hatching, log the
+ * use and return 1. */
 s32 begin_player_egg_hatch(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
-    if ((held_item_kind_alias != 0) || (temporary_item_record.kind != 0)) {
-        if (temporary_item_record.kind != 0) {
+    if ((held_item_kind_alias != ITEM_KIND_NONE) || (temporary_item_record.kind != ITEM_KIND_NONE)) {
+        if (temporary_item_record.kind != ITEM_KIND_NONE) {
             display_formatted_context_message(dungeon_carry_blocked_temporary_item_message);
             return 0;
         }
-        display_message_after_actor_name(dungeon_player_actor, dungeon_already_carrying_item_suffix_text);
+        display_message_after_actor_name(&dungeon_player_actor->actor, dungeon_already_carrying_item_suffix_text);
         return 0;
     }
     actor->creature.state_flags |= ACTOR_CARRYING;

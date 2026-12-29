@@ -38,7 +38,7 @@ void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, S
         init_anim->frameTable = player_carry_jump_direction_frames;
 
         init_entry = VIEW_DIRECTION(entity->creature.facing);
-        set_sprite_animation_frame(init_anim, player_carry_jump_direction_frames[init_entry], 0, 1);
+        set_sprite_animation_frame(init_anim, player_carry_jump_direction_frames[init_entry], 0, PLAYER_SPRITE_SLOT);
         player->actor.action_phase++;
         return;
 
@@ -48,7 +48,8 @@ void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, S
             return;
         }
 
-        throw_distance = measure_distance_and_check_barong_catch(entity->creature.facing, motion, animation, 8);
+        throw_distance = measure_distance_and_check_barong_catch(entity->creature.facing, motion, animation,
+                                                                 PLAYER_THROW_SCAN_TILES);
         if (throw_distance == 0) {
             player->actor.action_phase++;
             return;
@@ -62,7 +63,7 @@ void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, S
         CLEAR_ITEM_ENTRY(&held_item_record);
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         animation->frameTable = player_throw_release_direction_frames;
-        set_sprite_animation_frame(animation, player_throw_release_direction_frames[VIEW_DIRECTION(entity->creature.facing)], 5, 1);
+        set_sprite_animation_frame(animation, player_throw_release_direction_frames[VIEW_DIRECTION(entity->creature.facing)], PLAYER_THROW_RELEASE_FRAME, PLAYER_SPRITE_SLOT);
         player->actor.action_phase++;
         return;
 
@@ -83,7 +84,7 @@ void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, S
             next_anim->frameTable = player_throw_followup_frames;
 
             next_entry = VIEW_DIRECTION(entity->creature.facing);
-            set_sprite_animation_frame(next_anim, player_throw_followup_frames[next_entry], 0, 1);
+            set_sprite_animation_frame(next_anim, player_throw_followup_frames[next_entry], 0, PLAYER_SPRITE_SLOT);
             player->actor.action_phase++;
             return;
         }
@@ -104,7 +105,7 @@ void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, S
         }
         direction = VIEW_DIRECTION(entity->creature.facing);
         frames = animation->frameTable;
-        set_sprite_animation_frame(animation, frames[direction], 0, 1);
+        set_sprite_animation_frame(animation, frames[direction], 0, PLAYER_SPRITE_SLOT);
         player->actor.action_phase++;
     }
 }

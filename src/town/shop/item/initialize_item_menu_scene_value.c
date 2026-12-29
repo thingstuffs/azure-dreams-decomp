@@ -9,5 +9,5 @@
 s32 set_item_menu_state_seven(struct DungeonItemEntry *item) {
     item_menu_scene_state.item = item;
     item_menu_scene_state.phase = 7;
-    return 1;
+    return ITEM_REQUEST_RELEASE_CHILD;
 }

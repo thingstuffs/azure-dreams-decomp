@@ -30,7 +30,7 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
     s32 state;
     s32 held_item_word;
     ActorRecord *target;
-    ActorRecord *carried_actor;
+    ActorRecord *carried_object;
 
     state = action->actor.action_phase;
     if (state != PLAYER_PUT_DOWN_FINISH) {
@@ -45,8 +45,8 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
                 if ((s8)target->creature.species <= 0) {
                     player_put_down_target = 0;
                 }
-                carried_actor = action->carried_or_pushed_object;
-                carried_actor->creature.state_flags &= ~ACTOR_LIFTED;
+                carried_object = action->carried_or_pushed_object;
+                carried_object->creature.state_flags &= ~ACTOR_LIFTED;
                 actor->creature.state_flags &= ~ACTOR_CARRYING;
                 get_offset_map_cell_value_and_flags(sprite->tile_x,
                     sprite->tile_y, FACING_DIRECTION(actor->creature.facing), &tile_flags);

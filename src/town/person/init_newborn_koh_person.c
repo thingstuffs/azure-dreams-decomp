@@ -4,7 +4,7 @@
 #include "town/scene.h"
 
 
-/* Registers the object as TOWN_PERSON_PLAYER using the four local setup tables. */
+/* Registers newborn Koh in the player slot with the slot 1 tables. */
 #include "town/scene/object_slots.h"
 #include "town/person/object.h"
 

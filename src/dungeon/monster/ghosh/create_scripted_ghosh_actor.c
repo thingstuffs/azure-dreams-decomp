@@ -20,7 +20,7 @@
 #include "dungeon/level/map_cell_flags.h"
 
 
-/* Create and initialize an object with offset coordinates and directional animation. */
+/* Start the scripted U-Boat hidden and submerged at offset (+9, -9) from the player's tile, outside the turn order. */
 void create_scripted_u_boat_actor(void) {
     SpriteFrameState *sprite;
     ActorRecord *actor;

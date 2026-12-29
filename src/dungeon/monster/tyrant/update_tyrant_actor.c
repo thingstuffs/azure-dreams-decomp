@@ -6,6 +6,7 @@
 #include "engine/entity.h"
 #include "dungeon/item.h"
 #include "dungeon/monster/tyrant/actions.h"
+#include "shared/audio_commands.h"
 
 /* Updates entity callbacks, directional animation, movement, and ground contact. */
 void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
@@ -17,19 +18,19 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     s32 direction_index;
     void *call_entity;
     void *call_motion;
-    void *call_sprite;
+    SpriteFrameState *call_sprite;
     void *call_self;
     s32 previous_turn_updates;
     s8 turn_updates;
     ActorActionHandler callback;
-    s32 view_angle;
+    s32 biased_view_facing;
     s16 ground_height;
     s16 base_height;
     s32 previous_direction;
     s32 entity_flags;
     s32 current_turn_updates;
     s32 wobble;
-    s32 wobble_base;
+    s32 wobble_clut;
     u16 sprite_flags;
     u16 new_sprite_flags;
 
@@ -71,16 +72,16 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         body->tail.scratch.tyrant.wobble++;
         if ((body->tail.scratch.tyrant.wobble >> 2) >= 2) {
             body->tail.scratch.tyrant.wobble = -8;
-            play_sound_if_enabled(0x60B);
+            play_sound_if_enabled(AUDIO_TYRANT_WOBBLE);
         }
         wobble = (unsigned short)body->tail.scratch.tyrant.wobble;
-        wobble_base = (unsigned short)body->action_data.halves.high;
+        wobble_clut = (unsigned short)body->action_data.halves.high;
         wobble = (s16)wobble >> 2;
         if (wobble < 0) {
             wobble = -wobble;
         }
-        wobble_base += wobble;
-        sprite->clut = wobble_base;
+        wobble_clut += wobble;
+        sprite->clut = wobble_clut;
     } else if ((body->creature.property_flags & ACTOR_ELEMENT_MASK) != body->tail.scratch.tyrant.element) {
         set_monster_sprite_clut_by_class(body);
         body->tail.scratch.tyrant.element = body->creature.property_flags & ACTOR_ELEMENT_MASK;
@@ -88,8 +89,8 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
     sprite_flags = sprite->flags;
     if (!(sprite_flags & SPRITE_OFFSCREEN)) {
-        view_angle = g_game_work.view.camera_rotation.parts.viewAngle + entity->creature.facing + ANGLE_STEP / 2;
-        view_direction = (view_angle >> DIRECTION_SHIFT) & DIRECTION_MASK;
+        biased_view_facing = g_game_work.view.camera_rotation.parts.viewAngle + entity->creature.facing + ANGLE_STEP / 2;
+        view_direction = (biased_view_facing >> DIRECTION_SHIFT) & DIRECTION_MASK;
         previous_direction = body->sprite_direction;
         direction_index = (u16)view_direction;
         if (previous_direction != view_direction) {

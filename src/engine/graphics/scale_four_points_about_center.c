@@ -16,18 +16,18 @@ void copy_and_scale_screen_outline_points(void)
     const s16 *outline_z = &state->view.outline[0].vz;
     s32 z_index = 2;
 
-    while (record_count < 6) {
+    while (record_count < VIEW_OUTLINE_POINTS) {
         u16 coordinate = src_first->vx;
         src_first++;
         record_count++;
         *dst_first = coordinate;
         coordinate = outline_z[-1];
-        dst_first += 4;
+        dst_first += OUTLINE_POINT_HALFWORDS;
         dst_base[z_index - 1] = coordinate;
         coordinate = *outline_z;
         outline_z += sizeof(SVECTOR) / sizeof(s16);
         dst_base[z_index] = coordinate;
-        z_index += 4;
+        z_index += OUTLINE_POINT_HALFWORDS;
     }
 
     scale_quad_points_about_center(scaled_window_quad_points, 6, 4);

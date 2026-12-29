@@ -34,7 +34,7 @@ void update_saber_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = SABER_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
         motion->velocity_z.v = 0;
@@ -57,7 +57,7 @@ void update_saber_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     case SABER_ATTACK_STRIKE:
         if (++body->action_timer == 9 ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             body->action_timer = 0;
             body->action_phase++;
         }

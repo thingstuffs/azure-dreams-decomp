@@ -21,12 +21,12 @@ s16 *get_cached_catalog_glyph(u16 char_code)
     s16 *glyph_data;
 
     glyph_id = char_code;
-    if (Krom2RawAdd(glyph_id) == -1) {
+    if (Krom2RawAdd(glyph_id) == KROM_GLYPH_MISSING) {
         return 0;
     }
 
     if (catalog_lookup_count >= 30) {
-        DrawSync(0);
+        DrawSync(GPU_SYNC_WAIT);
         catalog_lookup_count = 0;
     }
 

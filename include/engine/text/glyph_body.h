@@ -14,9 +14,10 @@ typedef struct TextGlyphBody {
     s16 timer;      /* ticks until the text shows, or until its node goes */
     u8 *text;
     s16 *number;     /* the number the update routine writes into the text */
-    void *owner;    /* body of the game or scene that made the text. The maker stores it and installs an update routine
-                     * that knows its type; only that routine reads it, for the number to show and for when the text goes.
-                     * TownCollectionSequence, MoleGameController, GymState, TakoMinigameState, KeimaSelectionMenu */
+    /* The maker stores a game or scene body. Only its installed update routine reads it and knows its type. Owner
+     * state controls removal. Scores use *number or a separate array. Owners include TownCollectionSequence,
+     * MoleGameController, GymState, TakoMinigameState and KeimaSelectionMenu. */
+    void *owner;
     s32 color;
     s16 x;
     s16 y;

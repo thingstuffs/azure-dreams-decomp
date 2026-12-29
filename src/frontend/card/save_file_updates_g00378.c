@@ -32,7 +32,7 @@ s32 card_boot_write_save_via_temporary_path(s32 slot, CardSaveImage *save) {
     s32 result;
 
     card_boot_build_slot_path(slot_name, slot);
-    card_boot_build_slot_path(temporary_name, 5);
+    card_boot_build_slot_path(temporary_name, CARD_TEMPORARY_SUFFIX);
     slot_table = card_save_slot_metadata;
     slot_entry = &slot_table[slot];
     if (slot_entry->marker != 0) {
@@ -40,7 +40,7 @@ s32 card_boot_write_save_via_temporary_path(s32 slot, CardSaveImage *save) {
     }
     save->checksum = 0;
     card_boot_store_save_xor_checksum(save);
-    result = card_boot_write_file_units_128(temporary_name, save, 0xC0, 0, slot_entry->marker);
+    result = card_boot_write_file_units_128(temporary_name, save, CARD_SAVE_FILE_UNITS, 0, slot_entry->marker);
     if (result != 0) {
         card_boot_cache_save_header(slot, save);
         card_boot_refresh_directory_summary();
@@ -59,7 +59,7 @@ s32 card_boot_load_save_and_clear_marker(s32 entry_index, CardSaveImage *save, s
     s32 result;
 
     card_boot_build_slot_path(slot_path, entry_index);
-    result = card_boot_read_file_units_128(slot_path, save, 0xC0, 0);
+    result = card_boot_read_file_units_128(slot_path, save, CARD_SAVE_FILE_UNITS, 0);
     if (result != 0) {
         result = card_boot_verify_save_xor_checksum(save);
         if (result != 0) {
@@ -72,7 +72,7 @@ s32 card_boot_load_save_and_clear_marker(s32 entry_index, CardSaveImage *save, s
                 entry = &entry_table[entry_index];
                 entry->saved_mode.parts.dungeon_save_marker = 0;
                 entry->checksum = save->checksum;
-                card_boot_write_file_units_128(slot_path, entry, 1, 4, entry->marker);
+                card_boot_write_file_units_128(slot_path, entry, 1, CARD_SLOT_HEADER_UNIT, entry->marker);
                 result = card_boot_write_file_units_128(slot_path, save, 1, 0, entry->marker);
                 save->data.fields.load_marker = saved_load_marker;
             } else {

@@ -20,8 +20,8 @@ void poll_item_action_confirmation(CachedItemActionMenu *menu)
 {
     s32 result = poll_window_switch_flags();
 
-    if (result != 0) {
-        if (result == 1) {
+    if (result != WINDOW_SWITCH_NONE) {
+        if (result == WINDOW_SWITCH_FIRST) {
             close_item_action_menus(NODE_HEADER(menu));
             enqueue_script_message_command();
             selected_item_record_alias.subject.item = 0;
@@ -40,10 +40,10 @@ void initialize_item_action(CachedItemActionMenu *menu, ObjectNodeHeader *owner)
     DungeonItemEntry *selected = get_selected_item_data();
 
     menu->owner = owner;
-    if (held_item_record.kind != 0) {
+    if (held_item_record.kind != ITEM_KIND_NONE) {
         menu->held_item = &held_item_record;
     }
-    if (selected->kind != 0) {
+    if (selected->kind != ITEM_KIND_NONE) {
         menu->selected_item = selected;
     }
     if (menu->held_item != 0) {
@@ -65,12 +65,12 @@ ObjectNodeHeader *create_item_action_dialog(ObjectNodeHeader *owner, s32 unused_
         initialize_item_action(menu, owner);
         if (menu->selected_item != 0 && menu->selected_slot == 1 &&
             menu->selected_item->kind == ITEM_KIND_ELEVATOR) {
-            set_message_mode(0);
+            set_message_mode(MESSAGE_MODE_EXIT_PROMPT);
             call_message_mode_handler();
             dispatch_two_choice_message_with_suffix(itemCategoryTable[ITEM_KIND_ELEVATOR].records.brief[menu->selected_item->subtype].description);
             callback = poll_item_action_confirmation;
         } else {
-            set_message_mode(1);
+            set_message_mode(MESSAGE_MODE_MENU);
             call_message_mode_handler();
             show_cached_action_unavailable();
             callback = check_action_close_signal;
@@ -84,8 +84,8 @@ void poll_item_action_notice(CachedItemActionMenu *menu)
 {
     s32 result = poll_window_switch_flags();
 
-    if (result != 0) {
-        if (result == 1) {
+    if (result != WINDOW_SWITCH_NONE) {
+        if (result == WINDOW_SWITCH_FIRST) {
             enqueue_script_message_command();
             selected_item_record_alias.subject.item = 0;
             selected_item_record_alias.request = MENU_REQUEST_FLOOR_EXIT;
@@ -105,7 +105,7 @@ ObjectNodeHeader *create_cached_elevator_notice(ObjectNodeHeader *unused_owner, 
 
     if (node != 0) {
         clear_win_sw0_resident_bit();
-        set_message_mode(0);
+        set_message_mode(MESSAGE_MODE_EXIT_PROMPT);
         call_message_mode_handler();
         dispatch_two_choice_message_with_suffix(itemCategoryTable[ITEM_KIND_ELEVATOR].records.brief[item->subtype].description);
         node->update_callback = poll_item_action_notice;

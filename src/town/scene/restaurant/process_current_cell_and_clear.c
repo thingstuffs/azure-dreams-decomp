@@ -11,7 +11,8 @@
 #include "town/scene/service.h"
 #include "town/scene/state_data.h"
 
-/* Process the current cell value and clear it when the handler returns nonzero. */
+/* Cache the progress state and try the choice. On success clear both state copies and set the rescan flag. On
+ * failure hide object set 2 and reserve the sound command (-1, -5). */
 s32 process_current_cell_and_clear(SceneObjectSet *set, s32 entry_index) {
     u8 hidden_indices[2] = { 2, 0xFF };
     s32 result;

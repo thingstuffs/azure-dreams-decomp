@@ -4,6 +4,7 @@
 /* Numbers of the spells: the rows of spell_definitions, ActorAbility.id, SpellEffectHeader.spell_id. Every spell comes in
  * three forms, fire, water and wind, one after the other: (id - 1) / 3 is the spell and (id - 1) % 3 its element. */
 enum SpellId {
+    SPELL_NONE = 0, /* An empty slot or unenchanted attack has no spell to apply */
     SPELL_BREATH = 1,
     SPELL_NEABREATH = 2,
     SPELL_NOABREATH = 3,
@@ -55,6 +56,13 @@ enum SpellId {
     SPELL_ACID_RAIN = 49,
     SPELL_ACID_RAIN_2 = 50,
     SPELL_ACID_RAIN_3 = 51,
+};
+
+/* One-based element positions within each group of three spell IDs. */
+enum SpellElementPosition {
+    SPELL_FIRE_POSITION = 1, /* The first of a spell's three forms */
+    SPELL_WATER_POSITION = 2, /* Select the water form in the middle of the group */
+    SPELL_WIND_POSITION = 3, /* Select the wind form at the end of the group */
 };
 
 #endif

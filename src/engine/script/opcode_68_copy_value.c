@@ -13,5 +13,5 @@ void script_copy_variable_b(MessageWindow *window) {
     source = *script_ptr;
     script_ptr += 1;
     window->cursor = script_ptr;
-    window->controller->variables[destination] = window->controller->variables[source];
+    window->controller->script_data.variables[destination] = window->controller->script_data.variables[source];
 }

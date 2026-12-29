@@ -14,7 +14,7 @@ struct ObjectPosition;
 struct TownRectangle;
 struct TownObjectRecord;
 
-/* Script command for the player sound effect. */
+/* Ask the town sound service to fade out the music sequence. */
 void start_town_sequence_fade(void);
 
 /* get_linked_record_field.c */
@@ -42,7 +42,7 @@ void no_op_scene_callback_b(void);
  * its position and sprite (dispatch_state_callback_by_mode, dispatch_deferred_callback). */
 extern void (*town_player_action_callback)(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
-/* Functions and data declared for other files. */
+/* Shared player movement, collision and action routines and data. */
 #include "shared/entity.h"
 /* Adds the gravity step to the position's vertical increment. */
 void add_vertical_gravity(struct ObjectPosition *position);
@@ -109,7 +109,7 @@ u32 view_relative_angle_sector(s32 angle);
 
 void start_timed_player_walk_along_x(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-s32 has_pending_building(s32 target_value);
+s32 has_pending_building(s32 building_id);
 void complete_player_action(TownPlayerRecord *actor, ObjectPosition *motionState, struct SpriteFrameState *sprite);
 
 
@@ -145,7 +145,7 @@ void update_player_slide_until_actions_resume(struct TownPlayerRecord *player, O
 
 extern struct RECT player_overlay_draw_rect;
 /* The collider face tested for each eighth of the facing angle; the diagonals hold -1. */
-extern s32 facing_collider_faces[8]; /* the collider face in front of the player for each eighth of a turn, -1 on a diagonal */
+extern s32 facing_collider_faces[8];
 
 extern u8 player_block_value_script[];
 extern s32 player_target_y_offsets[3];
@@ -163,5 +163,25 @@ s16 evaluate_position_entry_samples(struct IntVector3 *, s32);
 
 void update_actor_movement_actions(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void set_flagged_entry_values(SpritePartCommand **recordLists, SpritePartCallback callback);
+
+/* select_adjacent_source_entry returns the carry or pickup action for Cross. */
+enum AdjacentResult {
+    ADJACENT_NONE = 0, /* Clear the carried object when no eligible contact is found */
+    ADJACENT_PICKUP = 1, /* Select a facing object that can be picked up */
+    ADJACENT_OVERHEAD = 2, /* Carry the object already touching the top of the player */
+};
+
+/* select_entry_by_input_direction and its status query return the kind of contact ahead. */
+enum DirectionEntryResult {
+    DIRECTION_ENTRY_SCRIPT = -1, /* The contact has mode 1 and can run its object script */
+    DIRECTION_ENTRY_NONE = 0, /* No contact matches the input direction */
+    DIRECTION_ENTRY_MOVE = 1, /* A matching contact of another mode allows the movement action */
+};
+
+/* set_player_sprite_group_callback installs an attachment callback in a player animation group. */
+enum TownAnimGroup {
+    TOWN_ANIM_GROUP_COURSE = 0xE4, /* Attach pending sprite commands to the player in the course minigame */
+    TOWN_ANIM_GROUP_BICYCLE = 0xE5, /* Attach pending bicycle commands to the rider’s sprite */
+};
 
 #endif

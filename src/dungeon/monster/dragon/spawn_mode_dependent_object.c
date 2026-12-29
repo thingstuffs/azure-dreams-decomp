@@ -31,6 +31,7 @@
 #include "dungeon/monster/path_choice.h"
 #include "dungeon/monster/spell_turn.h"
 #include "dungeon/monster/turn_handler.h"
+#include "shared/spell_ids.h"
 
 ActorRecord *(*const resource03_slot0_entry0)(s16 kind_flags, s16 byte_24, s16 byte_25, s16 value_0a) = spawn_dragon;
 void (*const resource03_slot0_entry1)(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part) = update_monster_motion_and_facing;
@@ -78,7 +79,7 @@ ActorRecord *spawn_dragon(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
 
         initialize_actor_sprite_and_animation(node, position, sprite, spawn_flags);
         body->action_id = ACTOR_STATE_NONE;
-        body->route_room = -1;
+        body->route_room = ROUTE_ROOM_NONE;
         body->action_callback.handler = dispatch_monster_actions_without_special;
         try_move_actor_to_valid_position(body, position, sprite, actor);
     }
@@ -93,10 +94,10 @@ void update_monster_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
     s16 previous_turn_updates;
     s32 view_direction;
     s16 direction_index;
-    s16 direction_copy;
+    s16 frame_direction;
     void *call_entity;
     void *call_motion;
-    void *call_sprite;
+    SpriteFrameState *call_sprite;
     void *call_self;
     ActorActionHandler callback;
     s16 ground_height;
@@ -139,12 +140,12 @@ void update_monster_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
     if (!(sprite_flags & SPRITE_OFFSCREEN)) {
         view_direction = VIEW_DIRECTION(entity->creature.facing);
         direction_index = view_direction;
-        direction_copy = view_direction;
-        if (entity->sprite_direction != direction_copy) {
+        frame_direction = view_direction;
+        if (entity->sprite_direction != frame_direction) {
             if (sprite->frameTable != 0) {
                 u8 *facing_frames = sprite->frameTable;
                 set_sprite_group_frame(sprite,
-                              facing_frames[direction_copy],
+                              facing_frames[frame_direction],
                               sprite->frame_index);
             }
             entity->sprite_direction = view_direction;
@@ -434,7 +435,7 @@ void choose_dragon_move(ActorRecord *body, ObjectPosition *position,
 
     if ((g_dungeon_status.flags & TURN_ACTORS_DONE) || path_choice_closed(actor)) {
         if (actor->creature.ai_mode >= FAMILIAR_SUPPORTS ||
-            try_monster_attack(body, position, sprite, actor) == 0) {
+            try_monster_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             update_actor_status_and_mp(actor);
         } else {
             order_attack_if_active(actor);
@@ -563,27 +564,27 @@ s16 try_monster_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
 
     close_path_choice(actor);
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
 
     neighbor = probe_directional_neighbor(actor, sprite->tile_x,
                            sprite->tile_y, actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
-        return 0;
+        return MONSTER_ATTACK_REJECTED;
     }
 
     status_flags = g_dungeon_status.flags;
     if (status_flags & TURN_ACTORS_CHOOSE) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
     if (!action_pending(actor) && (status_flags & TURN_PLAYER_STEP)) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
     if ((u16)(-get_actor_height_difference(neighbor, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
-        return 0;
+        return MONSTER_ATTACK_REJECTED;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
 
     apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
@@ -595,10 +596,10 @@ s16 try_monster_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         actor->creature.attack_bonus = 0;
         SELECT_VIEW_FRAMES(sprite, dragon_direction_frames, actor->creature.facing);
         actor->creature.pending_turn_updates--;
-        prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
-        return 1;
+        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+        return MONSTER_ATTACK_STARTED;
     }
-    return -1;
+    return MONSTER_ATTACK_DEFERRED;
 }
 
 /* Once it can claim the action slot, puts the monster into the attack state, facing its way, and prepares the
@@ -613,7 +614,7 @@ void begin_monster_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
             body->action_phase = 0;
             SELECT_VIEW_FRAMES(sprite, dragon_direction_frames, actor->creature.facing);
             actor->creature.pending_turn_updates--;
-            prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
+            prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
             actor->creature.accuracy = ACCURACY_NORMAL;
             actor->creature.attack_bonus = 0;
         }
@@ -803,6 +804,17 @@ enum DragonAttackPhase {
     DRAGON_ATTACK_FINISH = 0xFF, /* wait for the end of the frames, spend MP, give control back */
 };
 
+/* MP charged by DRAGON_ATTACK_FINISH. */
+enum DragonAttackCost {
+    DRAGON_ATTACK_MP_COST = 0x180, /* Spend one and a half MP when the attack finishes */
+};
+
+/* Sprite frame cues in the wind-up and strike clips of Dragon. */
+enum DragonAttackFrame {
+    DRAGON_ATTACK_EFFECT_FRAME = 2, /* Create the extra animated sprite on the wind-up frame */
+    DRAGON_STRIKE_FRAME = 2, /* Play the strike sound and apply damage in the strike clip */
+};
+
 /* Chooses an attack animation with an optional sprite effect, applies damage, spends MP, and restores
  * movement. */
 void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
@@ -818,7 +830,7 @@ void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = DRAGON_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
 
@@ -840,7 +852,7 @@ void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         return;
 
     case DRAGON_ATTACK_CREATE_EFFECT:
-        if ((sprite->frame_index == 2) &&
+        if ((sprite->frame_index == DRAGON_ATTACK_EFFECT_FRAME) &&
             (sprite->flags & SPRITE_ANIM_STEPPED)) {
             allocated_effect = (SentinelSpriteNode *)allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
             body->action_data.nodes[0] = &allocated_effect->header;
@@ -852,7 +864,7 @@ void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
                 effect->header.update_callback = advance_sprite_removing_on_sentinel;
                 effect_transform = effect->header.position;
                 *effect_transform = *position;
-                effect->body.removal_sentinel = 0;
+                effect->body.removal_sentinel = SENTINEL_SPRITE_ACTIVE;
                 effect->body.facing = actor->creature.facing;
 
                 effect_sprite = effect->header.sprite;
@@ -885,7 +897,7 @@ void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
             if (active_effect != 0) {
                 SentinelSpriteEffectBody *effect_body = NODE_BODY(active_effect);
 
-                effect_body->removal_sentinel = 0xFF;
+                effect_body->removal_sentinel = SENTINEL_SPRITE_REMOVE;
                 body->action_data.nodes[0] = 0;
             }
             body->action_phase++;
@@ -893,11 +905,11 @@ void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
 
     /* fallthrough */
     case DRAGON_ATTACK_STRIKE:
-        if (((sprite->frame_index == 2) &&
+        if (((sprite->frame_index == DRAGON_STRIKE_FRAME) &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             body->action_phase = DRAGON_ATTACK_FINISH;
         }
         return;
@@ -907,7 +919,7 @@ void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
             return;
         }
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        spend_actor_mp(actor, 0x180);
+        spend_actor_mp(actor, DRAGON_ATTACK_MP_COST);
         body->action_callback.handler = dispatch_monster_actions_without_special;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
@@ -930,14 +942,14 @@ enum {
  * animation end or an offscreen update. The release tick counts toward the hold. */
 void cast_dragon_targeted_spell(ActorRecord *body, ObjectPosition *position,
                                 SpriteFrameState *sprite, ActorRecord *actor) {
-    s16 combined_cast = 0;
+    s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {
     case ACTOR_SPELL_CAST: {
         ActorAbility *ability;
 
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             aim_spell(body, actor, sprite, ability, combined_cast);
             try_cast_with_rows_and_advance(body, position, sprite, actor, ability,
                                            combined_cast);
@@ -979,7 +991,7 @@ void update_dragon_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrame
 {
     s16 timer;
     s32 direction;
-    s32 speed_limit;
+    s32 decel_threshold;
     ObjectNodeHeader *owner_node;
     s32 x_velocity;
     s32 y_velocity;
@@ -1010,9 +1022,9 @@ void update_dragon_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrame
             return;
         }
 
-        timer = 5;
+        timer = RECOIL_DRAGON_TICKS;
         if (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
-            timer = 8;
+            timer = ACTOR_RECOIL_FALLBACK_TICKS;
         }
         body->action_timer = timer;
 
@@ -1023,12 +1035,12 @@ void update_dragon_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrame
                         /* fall through */
 
     case ACTOR_RECOIL_SLIDE:
-        speed_limit = 0x7FFF;
+        decel_threshold = 0x7FFF;
         velocity_x = motion->velocity_x.v;
         x_speed = velocity_x;
 
         x_speed = abs(x_speed);
-        if (speed_limit < x_speed) {
+        if (decel_threshold < x_speed) {
             motion->velocity_x.v = velocity_x -
                 (dir_step_x[direction] << 15);
         }
@@ -1036,39 +1048,39 @@ void update_dragon_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         y_speed = velocity_y;
 
         y_speed = abs(y_speed);
-        if (speed_limit < y_speed) {
+        if (decel_threshold < y_speed) {
             motion->velocity_y.v = velocity_y -
                 (dir_step_y[direction] << 15);
         }
 
-        if (body->action_timer > 0) {
+        if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
         } else {
             if (sprite->flags & SPRITE_ANIM_DONE) {
-                body->action_timer = 0;
+                body->action_timer = RECOIL_WAIT_DONE;
             }
 
             if (actor->creature.hp != 0) {
-                s32 tile_pos;
-                s32 current_x;
-                s32 tile_pos_3;
-                s32 current_pos_3;
+                s32 tile_origin_x;
+                s32 current_origin_x;
+                s32 slide_origin_y;
+                s32 slide_current_origin_y;
 
-                tile_pos = tile_origin(sprite->tile_x);
-                current_x = motion->x.w.i - TILE_SIZE / 2;
+                tile_origin_x = tile_origin(sprite->tile_x);
+                current_origin_x = motion->x.w.i - TILE_SIZE / 2;
 
-                motion->velocity_x.v = (tile_pos - current_x) << 15;
-                tile_pos_3 = tile_origin(sprite->tile_y);
-                current_pos_3 = motion->y.w.i - TILE_SIZE / 2;
+                motion->velocity_x.v = (tile_origin_x - current_origin_x) << 15;
+                slide_origin_y = tile_origin(sprite->tile_y);
+                slide_current_origin_y = motion->y.w.i - TILE_SIZE / 2;
 
-                motion->velocity_y.v = (tile_pos_3 - current_pos_3) << 15;
+                motion->velocity_y.v = (slide_origin_y - slide_current_origin_y) << 15;
             } else {
                 motion->velocity_x.v = 0;
                 motion->velocity_y.v = 0;
             }
         }
 
-        if (body->action_timer != 0) {
+        if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
         if (actor->creature.hp == 0) {
@@ -1082,19 +1094,19 @@ void update_dragon_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrame
 
     case ACTOR_RECOIL_SETTLE:
         if (body->action_timer != 0) {
-            s32 tile_pos;
-            s32 current_x;
-            s32 tile_pos_2;
-            s32 current_y;
+            s32 tile_origin_x;
+            s32 current_origin_x;
+            s32 settle_origin_y;
+            s32 current_origin_y;
 
-            tile_pos = tile_origin(sprite->tile_x);
-            current_x = motion->x.w.i - TILE_SIZE / 2;
+            tile_origin_x = tile_origin(sprite->tile_x);
+            current_origin_x = motion->x.w.i - TILE_SIZE / 2;
 
-            motion->velocity_x.v = (tile_pos - current_x) << 16;
-            tile_pos_2 = tile_origin(sprite->tile_y);
-            current_y = motion->y.w.i - TILE_SIZE / 2;
+            motion->velocity_x.v = (tile_origin_x - current_origin_x) << 16;
+            settle_origin_y = tile_origin(sprite->tile_y);
+            current_origin_y = motion->y.w.i - TILE_SIZE / 2;
 
-            motion->velocity_y.v = (tile_pos_2 - current_y) << 16;
+            motion->velocity_y.v = (settle_origin_y - current_origin_y) << 16;
         }
 
         body->action_timer--;
@@ -1224,8 +1236,8 @@ void update_sleeping_monster(ActorRecord *body, ObjectPosition *position, Sprite
                 room_index = sprite->room_index;
                 if ((((room_index == origin->room_index) &&
                     (room_index >= 0)) ||
-                    (get_tile_chebyshev_distance(origin, sprite) < 2)) &&
-                    ((generate_random_value() & 7) == 0)) {
+                    (get_tile_chebyshev_distance(origin, sprite) < WAKE_RANGE_TILES)) &&
+                    ((generate_random_value() & SLEEP_WAKE_ROLL_MASK) == 0)) {
                     end_actor_status_effects(actor, STATUS_SLEEP);
                 }
             }
@@ -1408,7 +1420,7 @@ void finish_dragon_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFram
  * returns positive.
  */
 void finish_dragon_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    if (resolve_actor_floor_trap_once(body, motion, sprite, actor) > 0) {
+    if (resolve_actor_floor_trap_once(body, motion, sprite, actor) > TRAP_RESULT_PENDING) {
         body->action_callback.handler = dispatch_monster_actions_without_special;
     }
 }

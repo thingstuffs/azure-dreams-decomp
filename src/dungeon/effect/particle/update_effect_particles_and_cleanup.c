@@ -37,8 +37,9 @@
 enum MirroredSpellPhase {
     MIRRORED_SPELL_BEGIN = 0,
     MIRRORED_SPELL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
-    MIRRORED_SPELL_FLY = 2, /* fly to the target and hold it unless it is a wall or rock monster; if the way is
-                             * blocked or there is no target, go to the end */
+    /* Fly to the target and hold it unless it is a wall or rock monster. Without a target, finish at a floor gap or
+     * when flight time runs out. */
+    MIRRORED_SPELL_FLY = 2,
     MIRRORED_SPELL_CAPTURE = 3, /* draw the target into two images, create the sprites after four ticks */
     MIRRORED_SPELL_TURN = 4, /* turn at the target for 100 ticks */
     MIRRORED_SPELL_ADJUST = 5, /* wait for the end of the fade, then try to halve the target's attack */
@@ -54,7 +55,7 @@ static __inline__ void turn_ladown_sprite(SpriteFrameState *sprite) {
 }
 
 #define PLACE_LADOWN_CHILD(child, dest, caster, target_pos) { \
-    (child)->bob_phase = 0; \
+    (child)->bob_phase = BOB_NEXT_UP; \
     (child)->unk_0C = 0; \
     (target_pos) = NODE_HEADER((caster)->creature.target)->position; \
     (dest)->x.v = (target_pos)->x.v; \
@@ -69,20 +70,21 @@ static __inline__ s32 ladown_brightness(ParticleCleanupWork *effect)
     return elapsed_tick * elapsed_tick * 0x6C / effect->ticks_squared + 0x14;
 }
 
-/* Updates an effect's movement, particles, target effects, and cleanup state. */
+/* Run LaDown's mirrored flight and target capture. After the fade, try to halve the target's attack, then release
+ * it and wait for the effects to finish. */
 void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     SpritePartTexture *source_part;
     s32 part_tpage;
     SVECTOR offset;
     ActorRecord *parent = effect->spell.caster;
     RECT texture_rect = tiled_fade_sprite_clip_rect;
-    SignedPair16 center;
+    SignedPair16 draw_origin;
     SignedPair16 direction_steps[DIRECTION_COUNT] = {
         { 32, 0 }, { 32, 32 }, { 0, 32 }, { -32, 32 }, { -32, 0 }, { -32, -32 }, { 0, -32 }, { 32, -32 }
     };
     s32 hidden_flags;
     ActorRecord *follow_target;
-    s32 launch_particle;
+    s32 trail_index;
     s32 impact_particle;
     s32 tile_distance;
     s16 cleanup_tick;
@@ -95,19 +97,19 @@ void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *motion, Sp
     SpriteFrameState *parent_sprite;
     ObjectPosition *target_position;
     ObjectNodeHeader *parent_object;
-    SpriteFrameState *first_sprite;
+    SpriteFrameState *still_sprite;
     SpriteFrameState *child_sprite;
     ParticleCleanupEffectBody *child_effect;
     ObjectPosition *parent_position;
-    ObjectNodeHeader *third_object;
-    ObjectNodeHeader *fourth_object;
-    ObjectNodeHeader *first_object;
-    ObjectNodeHeader *second_object;
+    ObjectNodeHeader *animated_node;
+    ObjectNodeHeader *fade_node;
+    ObjectNodeHeader *still_node;
+    ObjectNodeHeader *bobbing_node;
     SpriteFrameState *target_sprite;
-    ObjectPosition *first_position;
-    ObjectPosition *second_position;
-    ObjectPosition *third_position;
-    ObjectPosition *fourth_position;
+    ObjectPosition *still_pos;
+    ObjectPosition *bobbing_pos;
+    ObjectPosition *animated_pos;
+    ObjectPosition *fade_pos;
     ActorRecord *flight_target;
     ActorRecord *impact_target;
     s16 phase = effect->spell.phase;
@@ -187,7 +189,7 @@ void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *motion, Sp
         create_owner_linked_mirrored_sprite(&effect->spell, motion, sprite);
         return;
     case MIRRORED_SPELL_FLY:
-        for (launch_particle = 0; launch_particle < 4; launch_particle++) {
+        for (trail_index = 0; trail_index < 4; trail_index++) {
             spawn_jittered_child_effect(NODE_HEADER(effect), effect->direction, 0x2020E0, (rand() & 0xFF) | 0x80,
                 0, 0, 0);
         }
@@ -244,7 +246,7 @@ void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *motion, Sp
         hit_tick = ++effect->timer;
         if (hit_tick == 1) {
             rect_start = &texture_rect;
-            capture_center = &center;
+            capture_center = &draw_origin;
             rect_left = 0x340;
             texture_rect.x = rect_left;
             texture_rect.y = 0x154;
@@ -252,53 +254,55 @@ void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *motion, Sp
             rect_height = 0x54;
             center_x = 0x370;
             texture_rect.h = rect_height;
-            center.x = center_x;
-            center.y = 0x19A;
-            draw_transformed_sprite_with_clip_rect(parent->creature.target, rect_start, capture_center, 1, hit_tick);
+            draw_origin.x = center_x;
+            draw_origin.y = 0x19A;
+            draw_transformed_sprite_with_clip_rect(parent->creature.target, rect_start, capture_center,
+                                                   CLIP_CLEAR_BACKGROUND, hit_tick);
             texture_rect.x = rect_left;
             texture_rect.y = 0x1A8;
             rect_width = 0x60;
             texture_rect.w = rect_width;
             texture_rect.h = rect_height;
-            center.x = center_x;
-            center.y = 0x1EF;
-            draw_transformed_sprite_with_clip_rect(parent->creature.target, rect_start, capture_center, 1, hit_tick);
+            draw_origin.x = center_x;
+            draw_origin.y = 0x1EF;
+            draw_transformed_sprite_with_clip_rect(parent->creature.target, rect_start, capture_center,
+                                                   CLIP_CLEAR_BACKGROUND, hit_tick);
         }
         if (effect->timer != 4) {
             return;
         }
-        first_object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-        child_effect = NODE_BODY(first_object);
-        if (first_object != NULL) {
+        still_node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+        child_effect = NODE_BODY(still_node);
+        if (still_node != NULL) {
             child_effect->timer = 0x78;
-            first_object->update_callback = expire_effect_at_unit_scale;
-            register_node(first_object, project_sprite_chain);
-            first_sprite = first_object->sprite;
-            first_sprite->depth_bias = 0;
-            first_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            first_sprite->tpage_abr = BLEND_SUBTRACT;
-            hidden_flags = first_sprite->flags | SPRITE_HIDDEN;
-            first_sprite->flags = hidden_flags;
-            first_position = first_object->position;
-            PLACE_LADOWN_CHILD(child_effect, first_position, parent, target_position);
-            first_sprite = first_object->sprite;
-            first_sprite->scale_y = first_sprite->scale_x = 0x1004;
-            first_sprite->offset_y = ((0
+            still_node->update_callback = expire_effect_at_unit_scale;
+            register_node(still_node, project_sprite_chain);
+            still_sprite = still_node->sprite;
+            still_sprite->depth_bias = 0;
+            still_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            still_sprite->tpage_abr = BLEND_SUBTRACT;
+            hidden_flags = still_sprite->flags | SPRITE_HIDDEN;
+            still_sprite->flags = hidden_flags;
+            still_pos = still_node->position;
+            PLACE_LADOWN_CHILD(child_effect, still_pos, parent, target_position);
+            still_sprite = still_node->sprite;
+            still_sprite->scale_y = still_sprite->scale_x = 0x1004;
+            still_sprite->offset_y = ((0
                 - entity_height_offsets[parent->creature.target->creature.species]) / 2);
-            first_sprite->color.c.r = first_sprite->color.c.g = first_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+            still_sprite->color.c.r = still_sprite->color.c.g = still_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             child_effect->part = particle_cleanup_still_child_command;
-            first_sprite->source = &child_effect->part;
+            still_sprite->source = &child_effect->part;
             part_tpage = GetTPage(TEXTURE_16BIT, BLEND_RATE_SUBTRACT, 0x340, 0x154);
-            source_part = first_sprite->source;
+            source_part = still_sprite->source;
             source_part->tpage = part_tpage;
         }
-        second_object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-        child_effect = NODE_BODY(second_object);
-        if (second_object != NULL) {
+        bobbing_node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+        child_effect = NODE_BODY(bobbing_node);
+        if (bobbing_node != NULL) {
             child_effect->timer = 0x78;
-            second_object->update_callback = &bob_substitute_sprite_over_target;
-            register_node(second_object, project_sprite_chain);
-            child_sprite = second_object->sprite;
+            bobbing_node->update_callback = &bob_substitute_sprite_over_target;
+            register_node(bobbing_node, project_sprite_chain);
+            child_sprite = bobbing_node->sprite;
             child_sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             child_sprite->tpage_abr = BLEND_ADD;
             child_sprite->flags |= SPRITE_HIDDEN;
@@ -307,9 +311,9 @@ void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *motion, Sp
             child_effect->spawner = effect;
             child_effect->target = follow_target;
             child_sprite->depth_bias = 0;
-            second_position = second_object->position;
-            PLACE_LADOWN_CHILD(child_effect, second_position, parent, target_position);
-            child_sprite = second_object->sprite;
+            bobbing_pos = bobbing_node->position;
+            PLACE_LADOWN_CHILD(child_effect, bobbing_pos, parent, target_position);
+            child_sprite = bobbing_node->sprite;
             child_sprite->scale_x = child_sprite->scale_y = ONE;
             child_sprite->color.c.r = child_sprite->color.c.g = child_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             child_effect->part = particle_cleanup_bobbing_child_command;
@@ -318,46 +322,46 @@ void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *motion, Sp
             source_part = child_sprite->source;
             source_part->tpage = part_tpage;
         }
-        third_object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-        child_effect = NODE_BODY(third_object);
-        if (third_object != NULL) {
+        animated_node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+        child_effect = NODE_BODY(animated_node);
+        if (animated_node != NULL) {
             child_effect->timer = 0x78;
-            third_object->update_callback = update_eight_frame_animation_effect;
-            register_node(third_object, project_sprite_chain);
-            child_sprite = third_object->sprite;
+            animated_node->update_callback = update_eight_frame_animation_effect;
+            register_node(animated_node, project_sprite_chain);
+            child_sprite = animated_node->sprite;
             child_sprite->depth_bias = 0;
             child_sprite->flags = child_sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
             child_sprite->tpage_abr = BLEND_ADD;
             hidden_flags = child_sprite->flags | SPRITE_HIDDEN;
             child_sprite->flags = hidden_flags;
-            third_position = third_object->position;
-            PLACE_LADOWN_CHILD(child_effect, third_position, parent, target_position);
-            child_sprite = third_object->sprite;
+            animated_pos = animated_node->position;
+            PLACE_LADOWN_CHILD(child_effect, animated_pos, parent, target_position);
+            child_sprite = animated_node->sprite;
             child_sprite->color.c.r = child_sprite->color.c.g = child_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             child_sprite->scale_x = child_sprite->scale_y = 0;
             child_effect->part = particle_cleanup_animated_child_command;
             child_sprite->source = &child_effect->part;
         }
-        fourth_object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-        child_effect = NODE_BODY(fourth_object);
-        if (fourth_object != NULL) {
+        fade_node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+        child_effect = NODE_BODY(fade_node);
+        if (fade_node != NULL) {
             child_effect->owner = parent;
             child_effect->target = parent->creature.target;
             child_effect->spawner = effect;
-            child_effect->still_child = NODE_BODY(first_object);
-            child_effect->animated_child = NODE_BODY(third_object);
-            child_effect->bobbing_child = NODE_BODY(second_object);
-            fourth_object->update_callback = &update_tiled_fade_effect;
-            register_node(fourth_object, project_sprite_chain);
-            child_sprite = fourth_object->sprite;
+            child_effect->still_child = NODE_BODY(still_node);
+            child_effect->animated_child = NODE_BODY(animated_node);
+            child_effect->bobbing_child = NODE_BODY(bobbing_node);
+            fade_node->update_callback = &update_tiled_fade_effect;
+            register_node(fade_node, project_sprite_chain);
+            child_sprite = fade_node->sprite;
             child_sprite->depth_bias = 0;
             child_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             child_sprite->tpage_abr = BLEND_ADD;
             hidden_flags = child_sprite->flags | SPRITE_HIDDEN;
             child_sprite->flags = hidden_flags;
-            fourth_position = fourth_object->position;
-            PLACE_LADOWN_CHILD(child_effect, fourth_position, parent, target_position);
-            child_sprite = fourth_object->sprite;
+            fade_pos = fade_node->position;
+            PLACE_LADOWN_CHILD(child_effect, fade_pos, parent, target_position);
+            child_sprite = fade_node->sprite;
             child_sprite->scale_x = child_sprite->scale_y = ONE;
             child_sprite->color.c.r = child_sprite->color.c.g = child_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             child_effect->part = particle_cleanup_tiled_fade_command;
@@ -395,7 +399,8 @@ void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *motion, Sp
             return;
         }
         try_halve_actor_attack(parent->creature.target,
-            current_spell_effect_variant != 0xFF ? effect->spell.variant : 0xFF, parent);
+            current_spell_effect_variant != SPELL_VARIANT_MAGIC_BALL ? effect->spell.variant :
+                SPELL_VARIANT_MAGIC_BALL, parent);
         effect->timer = 0;
         effect->spell.phase++;
         return;

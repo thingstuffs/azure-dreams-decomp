@@ -9,13 +9,14 @@
 #include "dungeon/actor.h"
 #include "shared/spell_ids.h"
 
-/* Apply effect flags and value bonuses based on the effect and attached record data. */
+/* Apply the spell's element to the attack. Breath and Brid variants also boost attack power, with weapon bonuses
+ * for Brid. */
 void apply_spell_element_bonus(s16 spell_id, ActorRecord *unused_target, ActorRecord *actor) {
     s32 bonus_base;
     s32 updated_flags;
-    DungeonItemEntry *fire_weapon;
-    DungeonItemEntry *water_weapon;
-    DungeonItemEntry *wind_weapon;
+    DungeonItemEntry *brid_weapon;
+    DungeonItemEntry *neabrid_weapon;
+    DungeonItemEntry *noabrid_weapon;
 
     switch ((s16)get_weapon_spell_id(spell_id)) {
     case SPELL_BREATH:
@@ -49,10 +50,10 @@ void apply_spell_element_bonus(s16 spell_id, ActorRecord *unused_target, ActorRe
         return;
     }
     case SPELL_BRID:
-        fire_weapon = actor->creature.weapon;
+        brid_weapon = actor->creature.weapon;
         actor->creature.property_flags |= ACTOR_ELEMENT_FIRE;
-        if (fire_weapon->kind == ITEM_KIND_WAND) {
-            if (fire_weapon->subtype == (ITEM_SCARLET_WAND)) {
+        if (brid_weapon->kind == ITEM_KIND_WAND) {
+            if (brid_weapon->subtype == (ITEM_SCARLET_WAND)) {
                 actor->creature.attack_power += actor->creature.attack_power * current_spell_effect_variant * 2 /
                     (current_spell_effect_variant + 1);
                 return;
@@ -75,10 +76,10 @@ void apply_spell_element_bonus(s16 spell_id, ActorRecord *unused_target, ActorRe
         }
         return;
     case SPELL_NEABRID:
-        water_weapon = actor->creature.weapon;
+        neabrid_weapon = actor->creature.weapon;
         actor->creature.property_flags |= ACTOR_ELEMENT_WATER;
-        if (water_weapon->kind == ITEM_KIND_WAND) {
-            if (water_weapon->subtype == (ITEM_STREAM_WAND)) {
+        if (neabrid_weapon->kind == ITEM_KIND_WAND) {
+            if (neabrid_weapon->subtype == (ITEM_STREAM_WAND)) {
                 actor->creature.attack_power += actor->creature.attack_power * current_spell_effect_variant * 2 /
                     (current_spell_effect_variant + 1);
                 return;
@@ -101,10 +102,10 @@ void apply_spell_element_bonus(s16 spell_id, ActorRecord *unused_target, ActorRe
         }
         return;
     case SPELL_NOABRID:
-        wind_weapon = actor->creature.weapon;
+        noabrid_weapon = actor->creature.weapon;
         actor->creature.property_flags |= ACTOR_ELEMENT_WIND;
-        if (wind_weapon->kind == ITEM_KIND_WAND) {
-            if (wind_weapon->subtype == (ITEM_GULF_WAND)) {
+        if (noabrid_weapon->kind == ITEM_KIND_WAND) {
+            if (noabrid_weapon->subtype == (ITEM_GULF_WAND)) {
                 actor->creature.attack_power += actor->creature.attack_power * current_spell_effect_variant * 2 /
                     (current_spell_effect_variant + 1);
                 return;

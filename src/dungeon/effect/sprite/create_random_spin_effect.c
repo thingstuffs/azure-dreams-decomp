@@ -7,10 +7,12 @@
 #include "dungeon/effect/sprite.h"
 #include "engine/node.h"
 #include "dungeon/data.h"
+#include "dungeon/effect.h"
 
 
 
-/* Allocate and initialize a randomized object from the source and initial data. */
+/* Create a quarter-size sprite at the origin with the spell's target and duration and random starting color step,
+ * orbit angle and rotation. */
 ObjectNodeHeader *create_random_spin_effect(FacingTravelSpell *spell, ObjectPosition *origin)
 {
     ObjectNodeHeader *object;
@@ -38,7 +40,7 @@ ObjectNodeHeader *create_random_spin_effect(FacingTravelSpell *spell, ObjectPosi
 
         sprite = object->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        sprite->clut = CLUT_ID(16, 504);
+        sprite->clut = CLUT_ID(16, EFFECT_PALETTE_ROW_Y);
         sprite->source = tinted_sprite_entries;
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         sprite->tpage_abr |= BLEND_ADD;

@@ -8,6 +8,7 @@
 #include "engine/menu.h"
 #include "dungeon/menu/selection.h"
 #include "shared/monster_ids.h"
+#include "shared/item_ids.h"
 
 /* Closes an item view and releases its children and panels; a text entered for Kewne is saved as Kewne's name. */
 void release_entity_children(ItemViewBody *view) {
@@ -22,7 +23,7 @@ void release_entity_children(ItemViewBody *view) {
     if (runtime_dispatch_state.mode != SCENE_CATEGORY_TOWN) {
         set_menu_display_flag_unless_switched_off();
     }
-    if (view->item_category == 0x13) {
+    if (view->item_category == ITEM_KIND_FAMILIAR) {
         species = view->item_index;
         if (species == MONSTER_KEWNE || species == MONSTER_KEWNE_FIRST_VISIT) {
             strcpy(GAME_STATE->kewne_name, view->item_text);

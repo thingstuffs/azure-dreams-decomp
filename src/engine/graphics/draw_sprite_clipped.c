@@ -16,13 +16,13 @@
     {                                                        \
         (start) = (origin);                                  \
         (extent) = (size);                                   \
-        if ((start) + (extent) >= 0x100 || (angle) != 0) {   \
+        if ((start) + (extent) >= SPRITE_UV_OVERFLOW_BIT || (angle) != 0) {   \
             (extent)--;                                      \
         }                                                    \
     }
 
-/* Draws the parts of a sprite as quads, keeping each quad with a corner near the screen, and marks the sprite
- * offscreen if none is. */
+/* Draw quads with a valid ordering depth and at least one corner near the screen. Mark the sprite offscreen if none
+ * qualify. */
 void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
 {
     s32 translation_z;
@@ -115,8 +115,8 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
 
                     scratchpad->uv_u_extent += scratchpad->uv_u_start;
                     scratchpad->uv_v_extent += scratchpad->uv_v_start;
-                    scratchpad->uv_v_start <<= 8;
-                    scratchpad->uv_v_extent <<= 8;
+                    scratchpad->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
+                    scratchpad->uv_v_extent <<= SPRITE_UV_COMPONENT_BITS;
 
                     if (scratchpad->sprite_flags & SPRITE_OWN_CLUT) {
                         packet->tex0.halves.attr = sprite->clut;
@@ -131,10 +131,10 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
                     packet->tex2.halves.uv = scratchpad->uv_v_extent + scratchpad->uv_u_start;
                     packet->tex3.halves.uv = scratchpad->uv_v_extent + scratchpad->uv_u_extent;
 
-                    if (scratchpad->matrix_50.m[0][0] >= 0x1800) {
+                    if (scratchpad->matrix_50.m[0][0] >= SPRITE_UV_TRIM_SCALE) {
                         packet->tex1.bytes.u = packet->tex3.bytes.u--;
                     }
-                    if (scratchpad->matrix_50.m[1][1] >= 0x1800) {
+                    if (scratchpad->matrix_50.m[1][1] >= SPRITE_UV_TRIM_SCALE) {
                         packet->tex2.bytes.v = packet->tex3.bytes.v--;
                     }
                     if (packet->xy0.parts.x > packet->xy3.parts.x) {
@@ -146,12 +146,12 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
                         packet->tex3.bytes.v--;
                     }
 
-                    sprite->color.c.code = entry->code;
+                    sprite->color.c.cd = entry->code;
                     if (scratchpad->sprite_flags & SPRITE_SET_SEMI_TRANS) {
                         if (scratchpad->sprite_flags & SPRITE_SEMI_TRANS) {
-                            sprite->color.c.code |= GPU_CODE_SEMI_TRANS;
+                            sprite->color.c.cd |= GPU_CODE_SEMI_TRANS;
                         } else {
-                            sprite->color.c.code &= ~GPU_CODE_SEMI_TRANS;
+                            sprite->color.c.cd &= ~GPU_CODE_SEMI_TRANS;
                         }
                     }
                     packet->color = sprite->color;

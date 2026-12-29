@@ -70,7 +70,7 @@ ActorRecord *spawn_tyrant_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 sp
         initialize_actor_sprite_and_animation(object, motion, sprite, spawn_flags);
 
         actor->action_id = ACTOR_STATE_NONE;
-        actor->route_room = -1;
+        actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = update_tyrant_behavior;
         sprite_flags = sprite->flags;
         sprite_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;

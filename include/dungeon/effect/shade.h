@@ -24,7 +24,6 @@ struct RadialEffectSegmentBody;
 int build_sorted_effect_quads(struct RotatingFadeQuadBody *quad_entry, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void advance_damped_effect_and_expire(struct DampedFadeBody *effect, ObjectPosition *motion);
 
-/* Functions and data declared for other files. */
 short check_forward_collision_and_height(ObjectPosition *position, ActorRecord *actor);
 
 #include "shared/object_node.h"
@@ -91,9 +90,9 @@ typedef struct FadingMotionParticleBody {
     SpritePartTexture command;
 } FadingMotionParticleBody;
 
-void init_fading_particle_from_emitter(ObjectNodeHeader *object, struct TimedParticleEmitter *emitter, ObjectPosition *position, s32 unused_sprite);
-void emit_randomized_relative_particles(struct TimedParticleEmitter *emitter, ObjectPosition *position, s32 sprite);
-void emit_particles_then_expire(struct TimedParticleEmitter *emitter, ObjectPosition *position, s32 sprite);
+void init_fading_particle_from_emitter(ObjectNodeHeader *object, struct TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *unused_sprite);
+void emit_randomized_relative_particles(struct TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite);
+void emit_particles_then_expire(struct TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite);
 void create_colored_effect_with_event(ObjectNodeHeader *anchor, s32 color, unsigned short sound_id);
 
 s32 draw_linked_effect_quads(struct RadialEffectSegmentBody *segment, struct ObjectPosition *position, struct SpriteFrameState *render_state);

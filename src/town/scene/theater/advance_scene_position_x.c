@@ -8,8 +8,8 @@
 
 /* Moves the scene position 0x20 along X. */
 void advance_scene_position_x(void) {
-    TownPositionState *position;
+    ScriptVariableBlock *position;
 
     position = town_scene_root->position;
-    position->x += 0x20;
+    position->variables[TOWN_VAR_X] += 0x20;
 }

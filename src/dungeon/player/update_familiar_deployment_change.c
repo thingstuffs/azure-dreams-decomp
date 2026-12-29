@@ -41,16 +41,17 @@ struct Entity;
 
 
 
-/* Advances the object replacement sequence, including animation, messages, and cleanup. */
+/* Recall the current familiar if present, deploy the requested replacement if any, then finish the pose and end the
+ * turn. */
 void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
 
     u8 *remove_text;
     u8 *create_text;
     void *remove_message;
-    void *load_resource;
-    void *spawn_resource;
+    MonsterResourceSlot *load_resource;
+    MonsterResourceSlot *spawn_resource;
     u8 *create_message;
-    u16 start_ticks;
+    u16 recall_ticks_left;
     s16 selected_slot;
     ActorRecord *new_object;
     ActorRecord *selected_object;
@@ -66,7 +67,8 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
             return;
         }
         sprite->frameTable = familiar_save_restore_frames;
-        set_sprite_animation_frame(sprite, familiar_save_restore_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
+        set_sprite_animation_frame(sprite, familiar_save_restore_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+                                   PLAYER_SPRITE_SLOT);
         create_familiar_deployment_effect_with_owner_state(&player->actor, position, sprite);
         create_familiar_deployment_overlay(&player->actor, position, sprite);
         familiar_removed_during_change = 0;
@@ -79,8 +81,8 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
         player->actor.action_phase++;
         return;
     case FAMILIAR_CHANGE_RECALL:
-        start_ticks = --player->actor.action_timer;
-        if ((start_ticks << 0x10) > 0) {
+        recall_ticks_left = --player->actor.action_timer;
+        if ((recall_ticks_left << 0x10) > 0) {
             return;
         }
         if (actor->creature.target != NULL) {
@@ -96,7 +98,7 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
         }
         message_text = get_unused_text_buffer();
         remove_message = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_text);
-        if (familiar_deployment_slot != 0) {
+        if (familiar_deployment_slot != COLLAR_SLOT_RED) {
             remove_text = dungeon_familiar_blue_collar_label_message;
         } else {
             remove_text = dungeon_familiar_red_collar_label_message;
@@ -126,7 +128,8 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
         load_resource = find_or_retain_sprite_resource_slot(selected_item_record_alias.subject.item->subtype, MONSTER_SLOT_FAMILIAR);
         if (load_resource != 0) {
             loaded_entity_sprite_resource = begin_sprite_resource_load(selected_item_record_alias.subject.item->subtype, &sprite_resource_completion_flag);
-            load_monster_code_module(selected_item_record_alias.subject.item->subtype, load_resource, 0);
+            load_monster_code_module(selected_item_record_alias.subject.item->subtype, load_resource,
+                                     MONSTER_MODULE_QUEUE);
             entity_resource_read_complete = 0;
             Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &entity_resource_read_complete);
         }
@@ -145,7 +148,7 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
         spawn_resource = find_or_retain_sprite_resource_slot(selected_item_record_alias.subject.item->subtype, MONSTER_SLOT_FAMILIAR);
         if (spawn_resource != 0) {
             map_familiar_spawn_variant_code(selected_item_record_alias.subject.item);
-            new_object = load_monster_code_module(selected_item_record_alias.subject.item->subtype, spawn_resource, 1)(MONSTER_SPAWN_FAMILIAR,
+            new_object = load_monster_code_module(selected_item_record_alias.subject.item->subtype, spawn_resource, MONSTER_MODULE_WAIT)(MONSTER_SPAWN_FAMILIAR,
                 actor->creature.target_tile_x, actor->creature.target_tile_y,
                 actor->creature.ground_height - 0x20);
             if (new_object != NULL) {
@@ -167,7 +170,7 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
                 if (familiar_removed_during_change == 0) {
                     create_message = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, create_message);
                 }
-                if (familiar_deployment_slot != 0) {
+                if (familiar_deployment_slot != COLLAR_SLOT_RED) {
                     create_text = dungeon_familiar_blue_collar_label_message;
                 } else {
                     create_text = dungeon_familiar_red_collar_label_message;
@@ -190,7 +193,8 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
             return;
         }
         sprite->frameTable = familiar_save_frames;
-        set_sprite_animation_frame(sprite, familiar_save_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
+        set_sprite_animation_frame(sprite, familiar_save_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+                                   PLAYER_SPRITE_SLOT);
         player->actor.action_phase++;
         return;
     case FAMILIAR_CHANGE_FINISH:

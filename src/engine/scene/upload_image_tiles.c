@@ -20,9 +20,9 @@ SpriteBundle *upload_image_tiles(SpriteBundle *bundle, s32 texture_page, s32 clu
     upload_tile_image_blocks(image->pixels, page, 4);
     palette = get_image_palette_address(image);
     upload_vram_row_and_cache(palette, clut_id, 0x10, PALETTES_NOT_KEPT);
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
     set_palette_stp_bits(palette, 0x10, 0);
-    upload_vram_row_and_cache(palette, clut_id - CLUT_ROWS(2), 0x10, PALETTES_NOT_KEPT);
+    upload_vram_row_and_cache(palette, clut_id - CLUT_ROWS(SPRITE_STP_PALETTE_ROWS), 0x10, PALETTES_NOT_KEPT);
     relocate_sprite_metadata_pointers(bundle);
     offset_sprite_part_chains(&bundle->parts, page, clut_id, alternate_page);
     return bundle;

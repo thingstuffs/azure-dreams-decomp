@@ -1,6 +1,6 @@
 #ifndef TOWN_SHOP_OBJECT_COMPONENT_REFRESH_G00626_H
 #define TOWN_SHOP_OBJECT_COMPONENT_REFRESH_G00626_H
-/* Release of the paired part objects of a storage menu: shared declarations. */
+/* Mark both label objects for each of the five storage commands for removal. */
 
 #include "common.h"
 #include "shared/object_flags.h"

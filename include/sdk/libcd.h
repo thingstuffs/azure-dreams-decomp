@@ -54,4 +54,23 @@ extern u32 StCdIntrFlag; /* a disc interrupt waits for StCdInterrupt */
 /* Functions and data declared for other files. */
 s32 CdMix(void *);
 
+/* The mode byte sent to CdlSetmode and CdRead2 configures XA audio reads. */
+enum CdReadMode {
+    /* Play real-time XA audio at double speed with the file and channel filter enabled */
+    CD_MODE_XA_FILTERED_DOUBLE = 0xC8,
+};
+
+/* These bits and masks test the first result byte returned by CdControl. */
+enum CdDriveStatus {
+    CD_STATUS_READ = 0x20, /* Advance a pending stream command once the drive reports reading */
+    CD_STATUS_SEEK = 0x40, /* Keep the stream command pending while the drive seeks */
+    CD_STATUS_PLAY = 0x80, /* Return the stream command to idle if the drive reports playback */
+    CD_STATUS_EXCEPT_MOTOR = 0xFD, /* Accept a drive status of zero or the motor bit alone after a pause or seek */
+};
+
+/* The first argument to CdSync and CdReadSync selects how to wait. */
+enum CdSyncMode {
+    CD_SYNC_POLL = 1, /* Poll the drive without waiting for the operation to finish */
+};
+
 #endif

@@ -9,7 +9,7 @@
 #include "dungeon/effect/particle/vertex_transform.h"
 
 /* Move Kid's trail particle along its arc while looping and fading it, then mark it for removal once it has faded. */
-void update_effect_trajectory_and_sprite(KidTrailParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
+void update_effect_trajectory_and_sprite(BankEffectFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     VertexTransformRequest transform;
     SVECTOR transformed_position;
@@ -17,7 +17,7 @@ void update_effect_trajectory_and_sprite(KidTrailParticleBody *effect, ObjectPos
     u16 angle;
 
     switch (effect->phase) {
-    case 0:
+    case KID_TRAIL_MOVE_AND_FADE:
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & SPRITE_ANIM_DONE) {
             sprite->frame_index = 0;
@@ -28,24 +28,24 @@ void update_effect_trajectory_and_sprite(KidTrailParticleBody *effect, ObjectPos
             effect->phase++;
         }
 
-        angle = effect->vertex.vz + 10;
+        angle = effect->offset.vz + 10;
         quarter_z = (angle << 16) >> 18;
-        effect->vertex.vz = angle;
-        effect->vertex.vx = -(quarter_z * quarter_z) >> 4;
+        effect->offset.vz = angle;
+        effect->offset.vx = -(quarter_z * quarter_z) >> 4;
 
-        transform.source = &effect->vertex;
+        transform.source = &effect->offset;
         transform.destination = &transformed_position;
         transform.rotation = effect->rotation;
-        transform.translation = effect->translation;
+        transform.translation = effect->origin;
         transform.count = 1;
-        transform.rotation_mode = 1;
+        transform.rotation_mode = VERTEX_ROT_X_THEN_Y_THEN_Z;
         transform_rotated_vertices(&transform);
         position->x.w.i = transformed_position.vx;
         position->y.w.i = transformed_position.vy;
         position->z.w.i = transformed_position.vz;
 
         break;
-    case 1:
+    case KID_TRAIL_REMOVE:
         NODE_MARK_REMOVE(effect);
         break;
     }

@@ -7,12 +7,12 @@
 
 /* Restore saved values to the entries in slots sixteen through twenty-seven. */
 void restore_catalog_detail_handlers(struct CatalogDisplay *unused_display) {
-    s32 i = 16;
+    s32 i = CATALOG_SECONDARY_CONTENT;
     void **backup = catalog_handler_backup;
     ItemMenuPart **slots = catalog_display_node_slots;
-    ItemMenuPart **slot = slots + 16;
+    ItemMenuPart **slot = slots + CATALOG_SECONDARY_CONTENT;
 
-    for (; i < 28; slot++, i++, backup++) {
+    for (; i < CATALOG_GRID_BASE; slot++, i++, backup++) {
         (*slot)->handler = *backup;
     }
 }

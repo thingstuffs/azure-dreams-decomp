@@ -6,8 +6,8 @@
 #include "main/data.h"
 
 
-/* Return to card selection on a nonzero format answer. On zero, show formatting progress, mark the notice active and
- * start a one-tick countdown. */
+/* On a nonzero answer, resume card selection. On zero, show the active formatting notice and start a two-tick
+ * countdown. */
 void card_dev_handle_format_answer(CardChooserBody *chooser) {
     if (chooser->format_answer != 0) {
         NODE_HEADER(chooser)->update_callback = card_boot_handle_menu_selection_input;

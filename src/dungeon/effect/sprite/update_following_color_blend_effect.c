@@ -21,7 +21,7 @@
 
 static __inline__ u16 segment_angle_bits(u16 raw_angle)
 {
-    return (raw_angle & ANGLE_HALF_TURN) ? (raw_angle | 0xF800) : (raw_angle & 0x7FF);
+    return (raw_angle & ANGLE_HALF_TURN) ? (raw_angle | 0xF800) : (raw_angle & ANGLE_HALF_TURN_MASK);
 }
 
 /* Across the half-turn boundary keep the current angle's upper four bits. */
@@ -117,9 +117,9 @@ void update_following_color_blend_effect(FollowingColorEffect *body, ObjectPosit
                     ObjectPosition *base = &view_reference_entity;
                     angles_or_target.x = base->x.w.i;
                     angles_or_target.y = base->y.w.i;
-                    angles_or_target.z = dungeon_player_actor->creature.ground_height - TRAIL_TARGET_HEIGHT;
+                    angles_or_target.z = dungeon_player_actor->actor.creature.ground_height - TRAIL_TARGET_HEIGHT;
                     get_sprite_attachment_offset(
-                        actor_direction_sprites[VIEW_DIRECTION(dungeon_player_actor->creature.facing)],
+                        actor_direction_sprites[VIEW_DIRECTION(dungeon_player_actor->actor.creature.facing)],
                         &reference_tile_object,
                         &offset,
                         0);

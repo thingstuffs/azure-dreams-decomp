@@ -102,4 +102,9 @@ struct AnimationFrameEntry *init_slot_end_record(struct SpriteFrameState *sprite
 /* texture_set_the_active_entries_matching_id_in_type_table_slots.c */
 void set_animation_part_draw_callback_by_id(SpriteFrameState *sprite, SpritePartCallback callback, s32 entry_id);
 
+/* The unflagged parts in queued and registered bundles use a common texture page offset. */
+enum SpriteDefaultPageOffset {
+    SPRITE_DEFAULT_PAGE_OFFSET = 0xD, /* Add this page offset to parts without SPRITE_PART_OTHER_PAGE */
+};
+
 #endif

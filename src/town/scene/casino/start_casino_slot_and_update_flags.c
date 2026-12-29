@@ -8,7 +8,8 @@
 #include "town/data.h"
 #include "town/scene.h"
 
-/* Initialize callback data, invoke the owner callback, and dispatch conditional updates. */
+/* Select the casino slot objects and start the slot display. If sbs32 pad24 is set, make sbs43 pad12 reflect the
+ * theater. Set pad11 only for pad24 with either no theater or pad13 clear, and clear it otherwise. */
 #include "modules/town_ovl_5ff1d0.h"
 #include "shared/town_building_ids.h"
 

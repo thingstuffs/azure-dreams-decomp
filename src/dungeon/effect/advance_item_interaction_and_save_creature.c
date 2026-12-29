@@ -56,6 +56,7 @@
 #include "shared/action_log_codes.h"
 #include "shared/audio_commands.h"
 #include "shared/pad_state.h"
+#include "shared/monster_ids.h"
 
 
 
@@ -78,21 +79,21 @@ enum PlayerHatchPhase {
 #define GET_EGG_SPAWN_OFFSET(frame, offset) { \
     if (get_sprite_attachment_offset((frame)->source, (frame), &(offset), 0) == 0) { \
         (offset).vx = (offset).vy = 0; \
-        (offset).vz = -entity_height_offsets[0]; \
+        (offset).vz = -entity_height_offsets[MONSTER_PLAYER]; \
     } \
 }
 
 /* Runs the player's egg hatching: turns are spent on the egg until it hatches or the player stops; the hatchling is
  * stored as a familiar in the egg's slot. */
 void update_player_egg_hatching(
-    PlayerRecord *action,
+    PlayerRecord *player,
     ObjectPosition *position,
     SpriteFrameState *sprite,
     ActorRecord *actor)
 {
     SVECTOR spawn_offset;
     s16 spawn_height;
-    void *resource_slot;
+    MonsterResourceSlot *resource_slot;
     void *message_start;
     s32 wear;
     s32 floor_flags;
@@ -108,8 +109,8 @@ void update_player_egg_hatching(
     u8 species;
     ObjectPosition *creature_pos;
     DungeonItemEntry *item_entry;
-    ActorRecord *finished_creature;
-    ActorRecord *saved_familiar;
+    ActorRecord *shrinking_actor;
+    FamiliarRecord *saved_familiar;
     ActionLogEntry *input_command;
     ObjectNodeHeader *item_effect;
     HeldItemAttachment *item_state;
@@ -123,37 +124,37 @@ void update_player_egg_hatching(
     s32 circle_pressed;
     PlayerActionHandler input_callback;
 
-    switch (action->actor.action_phase) {
+    switch (player->actor.action_phase) {
     case PLAYER_HATCH_TURN:
         if (VIEW_DIRECTION(actor->creature.facing) == VIEW_DIRECTION_FRONT) {
             sprite->frameTable = item_interaction_start_direction_frames;
-            set_sprite_animation_frame(sprite, item_interaction_start_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
-            action->actor.action_timer = 0x12;
-            action->actor.action_phase++;
+            set_sprite_animation_frame(sprite, item_interaction_start_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
+            player->actor.action_timer = 0x12;
+            player->actor.action_phase++;
             return;
         }
         actor->creature.facing += ANGLE_STEP;
         return;
     case PLAYER_HATCH_RAISE_EGG:
-        action->actor.action_timer--;
-        if (action->actor.action_timer == 0) {
-            play_sound_if_enabled(0x701);
+        player->actor.action_timer--;
+        if (player->actor.action_timer == 0) {
+            play_sound_if_enabled(AUDIO_VERTICAL_MOTION);
         }
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->frameTable = item_interaction_followup_direction_frames;
-        set_sprite_animation_frame(sprite, item_interaction_followup_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
-        action->actor.action_phase++;
+        set_sprite_animation_frame(sprite, item_interaction_followup_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
+        player->actor.action_phase++;
         if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
-            build_hud_button_label_widget(0x22, 0xF2, 0xBA, 0x105, 0, 8);
-            build_hud_button_label_widget(0x23, 0xE0, 0xCE, 0x104, 1, 8);
+            build_hud_button_label_widget(HUD_BUTTON_CIRCLE, 0xF2, 0xBA, HUD_STYLE_HATCH_STOP, HUD_LAYOUT_NORMAL, 8);
+            build_hud_button_label_widget(HUD_BUTTON_CROSS, 0xE0, 0xCE, HUD_STYLE_HATCH_TURN, HUD_LAYOUT_MIRRORED, 8);
         }
-        action->saved_summoning_item = action->action_item;
+        player->saved_summoning_item = player->action_item;
         /* BYTES: The held item is read with an aligned word load. */
-        item_word = *(s32 *)action->action_item;
+        item_word = *(s32 *)player->action_item;
         dispatch_callback = &check_player_damage_and_sleep;
-        action->actor.action_callback.player_handler = dispatch_callback;
+        player->actor.action_callback.player_handler = dispatch_callback;
         /* BYTES: this slot is copied with an aligned word store. */
         *(s32 *)&held_item_record = item_word;
         return;
@@ -172,8 +173,10 @@ void update_player_egg_hatching(
         if (GAME_STATE->log.head.flags & LOG_PLAYBACK) {
             input_command = read_next_action_log_entry();
             if (input_command == NULL) {
-                build_hud_button_label_widget(0x22, 0xF2, 0xBA, 0x105, 0, 8);
-                build_hud_button_label_widget(0x23, 0xE0, 0xCE, 0x104, 1, 8);
+                build_hud_button_label_widget(HUD_BUTTON_CIRCLE, 0xF2, 0xBA, HUD_STYLE_HATCH_STOP, HUD_LAYOUT_NORMAL,
+                                              8);
+                build_hud_button_label_widget(HUD_BUTTON_CROSS, 0xE0, 0xCE, HUD_STYLE_HATCH_TURN, HUD_LAYOUT_MIRRORED,
+                                              8);
                 return;
             }
             command = input_command->action & LOG_ACTION_CODE_MASK;
@@ -182,10 +185,10 @@ void update_player_egg_hatching(
                 step_back_action_log();
                 sprite->frameTable = familiar_save_alt_frames;
                 set_sprite_animation_frame(sprite, familiar_save_alt_frames[VIEW_DIRECTION(actor->creature.facing)],
-                    0, 1);
+                    0, PLAYER_SPRITE_SLOT);
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
-                action->actor.action_callback.handler = NULL;
-                action->actor.action_phase = PLAYER_HATCH_STOP;
+                player->actor.action_callback.handler = NULL;
+                player->actor.action_phase = PLAYER_HATCH_STOP;
                 return;
             }
             use_item = 1;
@@ -194,21 +197,22 @@ void update_player_egg_hatching(
         }
         if (use_item != 0) {
             append_packed_action_record(actor, LOG_ACTION_HATCH_TURN, 0, 0);
-            play_sound_if_enabled(0x500);
+            play_sound_if_enabled(AUDIO_HATCH_TURN);
             sprite->flags = sprite->flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_PAUSED));
-            action->actor.action_phase = PLAYER_HATCH_SPEND_TURN;
+            player->actor.action_phase = PLAYER_HATCH_SPEND_TURN;
             wear = (generate_random_value() & 3) + 1;
-            action->action_item->amount -= wear;
-            if (action->action_item->amount <= 0) {
-                action->action_item->amount = 0;
+            player->action_item->amount -= wear;
+            if (player->action_item->amount <= 0) {
+                player->action_item->amount = 0;
                 sprite->frameTable = familiar_save_alt_frames;
                 set_sprite_animation_frame(sprite, familiar_save_alt_frames[VIEW_DIRECTION(actor->creature.facing)],
-                    0, 1);
+                    0, PLAYER_SPRITE_SLOT);
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
-                action->actor.action_phase = PLAYER_HATCH_HOLD_UP;
-                actor->creature.action_param = find_table_value_index(action->action_item);
+                player->actor.action_phase = PLAYER_HATCH_HOLD_UP;
+                actor->creature.action_param = find_table_value_index(player->action_item);
             }
-            create_actor_value_popup(POPUP_PERCENT | 4, actor, 0x64 - action->action_item->amount, 0);
+            create_actor_value_popup(POPUP_PERCENT | POPUP_PALETTE_HEAL_OR_EGG, actor,
+                                     0x64 - player->action_item->amount, POPUP_FADE_OUT);
             return;
         }
         playback_flag = GAME_STATE->log.head.flags & LOG_PLAYBACK;
@@ -221,11 +225,12 @@ void update_player_egg_hatching(
         }
         append_packed_action_record(actor, LOG_ACTION_HATCH_STOP, 0, 0);
         sprite->frameTable = familiar_save_alt_frames;
-        set_sprite_animation_frame(sprite, familiar_save_alt_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
+        set_sprite_animation_frame(sprite, familiar_save_alt_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+                                   PLAYER_SPRITE_SLOT);
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         play_sound_if_enabled(AUDIO_CANCEL);
-        action->actor.action_callback.handler = NULL;
-        action->actor.action_phase = PLAYER_HATCH_STOP;
+        player->actor.action_callback.handler = NULL;
+        player->actor.action_phase = PLAYER_HATCH_STOP;
         return;
     case PLAYER_HATCH_SPEND_TURN:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -236,7 +241,7 @@ void update_player_egg_hatching(
             advance_non_party_turn_fractions(actor->creature.next_actor_header);
             g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
         }
-        action->actor.action_phase = PLAYER_HATCH_WAIT_INPUT;
+        player->actor.action_phase = PLAYER_HATCH_WAIT_INPUT;
         return;
     case PLAYER_HATCH_STOP:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -245,18 +250,18 @@ void update_player_egg_hatching(
         clear_item_slot(&held_item_record);
         input_callback = handle_player_input;
         floor_flags = dungeon_floor_flags & ~FLOOR_MENU_BLOCKED;
-        action->actor.action_callback.player_handler = input_callback;
+        player->actor.action_callback.player_handler = input_callback;
         dungeon_floor_flags = floor_flags;
         return;
     case PLAYER_HATCH_HOLD_UP:
-        item_effect = begin_holding_item(action, position, sprite, &held_item_record);
+        item_effect = begin_holding_item(player, position, sprite, &held_item_record);
         if (item_effect == NULL) {
             return;
         }
         item_state = NODE_BODY(item_effect);
-        item_state->expiry_mode = 2;
-        action->actor.action_id = PLAYER_STATE_HATCH_EGG;
-        action->actor.action_phase = PLAYER_HATCH_BURST;
+        item_state->expiry_mode = HELD_EXPIRE_REMOVE;
+        player->actor.action_id = PLAYER_STATE_HATCH_EGG;
+        player->actor.action_phase = PLAYER_HATCH_BURST;
         return;
     case PLAYER_HATCH_BURST:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -265,19 +270,19 @@ void update_player_egg_hatching(
         GET_EGG_SPAWN_OFFSET(sprite, spawn_offset);
         spawn_directed_and_scattered_particles(position->x.w.i + spawn_offset.vx, position->y.w.i + spawn_offset.vy,
             position->z.w.i + spawn_offset.vz);
-        action->actor.action_phase++;
+        player->actor.action_phase++;
         return;
     case PLAYER_HATCH_CREATE_MONSTER:
-        spawn_item = action->saved_summoning_item;
+        spawn_item = player->saved_summoning_item;
         entity_spawn_variant_code = 1;
         resource_slot = find_or_retain_sprite_resource_slot(spawn_item->subtype, MONSTER_SLOT_SUMMONED);
-        summoned = load_monster_code_module(action->saved_summoning_item->subtype, resource_slot, 1)(MONSTER_SPAWN_HELPER, sprite->tile_x, sprite->tile_y,
+        summoned = load_monster_code_module(player->saved_summoning_item->subtype, resource_slot, MONSTER_MODULE_WAIT)(MONSTER_SPAWN_HELPER, sprite->tile_x, sprite->tile_y,
             actor->creature.ground_height - 0x20);
         if (summoned == NULL) {
             return;
         }
-        set_packed_2bit_flag(summoned->creature.species, 0);
-        unmark_selected_item(action->saved_summoning_item);
+        set_packed_2bit_flag(summoned->creature.species, CATALOG_MARK_AVAILABLE);
+        unmark_selected_item(player->saved_summoning_item);
         creature_sprite = NODE_HEADER(summoned)->sprite;
         update_map_cell_flags_with_item_limit(creature_sprite->tile_x, creature_sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         GET_EGG_SPAWN_OFFSET(sprite, spawn_offset);
@@ -297,10 +302,10 @@ void update_player_egg_hatching(
         linked_creature = actor->creature.target;
         linked_creature->action_state_flags |= ACTION_NO_GRAVITY | ACTION_NO_LANDING;
         strcpy(summoned->creature.name, get_default_creature_name(summoned->creature.species));
-        experience = level_experience_table[dungeon_player_actor->creature.level];
+        experience = level_experience_table[dungeon_player_actor->actor.creature.level];
         summoned->creature.experience = experience;
         while (level_experience_table[summoned->creature.level + 1] <= (u32) summoned->creature.experience) {
-            raise_entity_level(summoned, 0);
+            raise_entity_level(summoned, LEVEL_UP_NO_MESSAGE);
         }
         summoned->creature.hp = summoned->creature.max_hp;
         summoned->creature.current_attack = summoned->creature.base_attack;
@@ -318,8 +323,8 @@ void update_player_egg_hatching(
         }
         clear_byte_and_advance(message_end);
         display_text_with_fullwidth_adjustment(message_start);
-        action->actor.action_timer = 0x20;
-        action->actor.action_phase++;
+        player->actor.action_timer = 0x20;
+        player->actor.action_phase++;
         if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
             if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count < 2) {
                 return;
@@ -336,8 +341,8 @@ void update_player_egg_hatching(
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
-        action->actor.action_timer--;
-        if (action->actor.action_timer > 0) {
+        player->actor.action_timer--;
+        if (player->actor.action_timer > 0) {
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 if (work->controller.pressed == 0) {
                     return;
@@ -345,22 +350,24 @@ void update_player_egg_hatching(
             }
         }
         sprite->frameTable = familiar_summon_frames;
-        set_sprite_animation_frame(sprite, familiar_summon_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
-        action->actor.action_phase++;
+        set_sprite_animation_frame(sprite, familiar_summon_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+                                   PLAYER_SPRITE_SLOT);
+        player->actor.action_phase++;
         return;
     case PLAYER_HATCH_STORE:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         sprite->frameTable = familiar_save_restore_frames;
-        set_sprite_animation_frame(sprite, familiar_save_restore_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
+        set_sprite_animation_frame(sprite, familiar_save_restore_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+                                   PLAYER_SPRITE_SLOT);
         sprite->flags |= SPRITE_UPLOAD_ALWAYS;
-        create_familiar_deployment_effect_with_owner_state(action, position, sprite);
-        create_familiar_deployment_overlay(action, position, sprite);
+        create_familiar_deployment_effect_with_owner_state(player, position, sprite);
+        create_familiar_deployment_overlay(player, position, sprite);
         save_slot = find_free_familiar_record_slot();
         item_entry = GAME_STATE->item_list[actor->creature.action_param];
         item_entry->kind = ITEM_KIND_FAMILIAR;
-        species = action->saved_summoning_item->subtype;
+        species = player->saved_summoning_item->subtype;
         item_entry->flags = save_slot;
         item_entry->amount = 0;
         item_entry->subtype = species;
@@ -369,23 +376,24 @@ void update_player_egg_hatching(
         actor->creature.target->creature.state_flags |= ACTOR_LEAVE_PENDING;
         actor->creature.target->creature.property_flags &= ~ACTOR_MOTION_HELD;
         play_sound_if_enabled(AUDIO_FAMILIAR_MAGIC);
-        action->actor.action_phase++;
+        player->actor.action_phase++;
         return;
     case PLAYER_HATCH_WAIT_SHRINK:
-        finished_creature = actor->creature.target;
-        if (!(finished_creature->creature.state_flags & ACTOR_SHRINK_DONE)) {
+        shrinking_actor = actor->creature.target;
+        if (!(shrinking_actor->creature.state_flags & ACTOR_SHRINK_DONE)) {
             return;
         }
-        unlink_entity_node(finished_creature);
+        unlink_entity_node(shrinking_actor);
         item_entry = GAME_STATE->item_list[actor->creature.action_param];
         saved_familiar = familiar_record_slots[item_entry->flags & FAMILIAR_RECORD_MASK];
-        saved_familiar->creature.property_flags &= ~ACTOR_PARTY_MEMBER;
+        saved_familiar->property_flags &= ~ACTOR_PARTY_MEMBER;
         NODE_HEADER(actor->creature.target)->flags |= NODE_REMOVE;
         object_removal_flags |= OBJECT_REMOVE_PENDING;
         sprite->frameTable = familiar_save_frames;
-        set_sprite_animation_frame(sprite, familiar_save_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
+        set_sprite_animation_frame(sprite, familiar_save_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+                                   PLAYER_SPRITE_SLOT);
 read_next_state:
-        action->actor.action_phase++;
+        player->actor.action_phase++;
         return;
     case PLAYER_HATCH_FINISH:
         final_flags = sprite->flags;
@@ -393,7 +401,7 @@ read_next_state:
             return;
         }
         sprite->flags = final_flags & ~SPRITE_UPLOAD_ALWAYS;
-        action->actor.action_callback.player_handler = handle_player_input;
+        player->actor.action_callback.player_handler = handle_player_input;
         return;
     default:
         return;

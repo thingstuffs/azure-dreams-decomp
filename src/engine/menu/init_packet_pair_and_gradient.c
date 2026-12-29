@@ -6,7 +6,7 @@
 #include "slus/display_commands.h"
 
 
-/* Initializes a subrecord pair with shared data and the default color entry. */
+/* Outline the rectangle with two lines and fill it with a gradient tinted by the shared color. */
 void init_packet_pair_and_gradient(OutlinedGradientCommands *commands, const RECT *rect)
 {
     init_paired_packet_records(commands->outline, rect);

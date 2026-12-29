@@ -11,7 +11,7 @@
 void set_ultima_egg_pickup_flag(u16 *body) {
     if (serch_item_plown(MONSTER_HIKEWNE, ITEM_KIND_EGG) != 0) {
         set_resident_bitmap_bit(F_ultima_egg_pickup);
-        body[-1] |= 0x8000;
+        body[-1] |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

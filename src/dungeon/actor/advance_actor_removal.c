@@ -51,21 +51,22 @@ enum ActorRemovalPhase {
 s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFrameState *visual, ActorRecord *actor) {
     ActorRecord *familiar;
     s32 tile_mask;
-    s16 actor_slot16;
-    s32 actor_slot4;
+    s16 store_familiar_slot;
+    s32 fade_familiar_slot;
     s32 store_record_index;
     s32 fade_record_index;
-    void *text_cursor;
+    u8 *text_cursor;
     s32 actor_flags;
     void *message_start;
-    u8 state_or_type;
+    u8 removal_phase;
+    u8 town_monster_slot;
     u8 tile_x;
     u8 tile_y;
     s16 town_slot;
     TownSlotSnapshot *town_monsters;
     s32 effect_actor_flags;
-    void *removed_message;
-    void *text_end;
+    u8 *removed_message;
+    u8 *text_end;
     s32 was_party_member;
 
     actor_flags = actor->creature.property_flags;
@@ -75,8 +76,8 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         return 0;
     }
 
-    state_or_type = body->action_phase;
-    switch (state_or_type) {
+    removal_phase = body->action_phase;
+    switch (removal_phase) {
     case ACTOR_REMOVAL_WAIT:
     {
 
@@ -85,7 +86,7 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
                 break;
             }
         } else {
-            ((PlayerRecord *)dungeon_player_actor)->pending_item_action = 0;
+            dungeon_player_actor->pending_item_action = 0;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         body->action_phase = ACTOR_REMOVAL_BEGIN;
@@ -98,13 +99,13 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         }
         if (actor->creature.town_monster_slot < TOWN_MONSTER_COUNT) {
             create_orbiting_teleport_effect(actor, teleport_hue_by_class[get_entity_class(actor)],
-                actor == dungeon_player_actor->tail.player.familiars[0], 2);
+                actor == dungeon_player_actor->actor.tail.player.familiars[COLLAR_SLOT_RED], TELEPORT_RISE_AWAY);
             body->action_timer = 0;
             body->action_phase = ACTOR_REMOVAL_STORE;
             break;
         }
         if (visual->clut == 0) {
-            visual->clut = -CLUT_ROWS(2);
+            visual->clut = -CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
         }
         visual->tpage_abr = BLEND_ADD;
         visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -129,13 +130,13 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         }
         message_start = get_unused_text_buffer();
         text_cursor = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start);
-        state_or_type = actor->creature.town_monster_slot;
-        if (state_or_type == TOWN_MONSTER_NONE) {
+        town_monster_slot = actor->creature.town_monster_slot;
+        if (town_monster_slot == TOWN_MONSTER_NONE) {
             text_end = append_entity_display_text(actor, text_cursor);
             removed_message = summoned_creature_removed_message;
             clear_byte_and_advance(expand_text_control_codes(removed_message, text_end));
             display_text_with_fullwidth_adjustment(message_start);
-        } else if (state_or_type == TOWN_MONSTER_EGG_BOMB) {
+        } else if (town_monster_slot == TOWN_MONSTER_EGG_BOMB) {
             text_end = append_entity_display_text(actor, text_cursor);
             removed_message = egg_bomb_monster_removed_message;
             clear_byte_and_advance(expand_text_control_codes(removed_message, text_end));
@@ -145,21 +146,21 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
         mark_linked_manoevas_to_leave(actor);
-        actor_slot4 = find_player_familiar_slot(actor);
-        if (actor_slot4 >= 0) {
+        fade_familiar_slot = find_player_familiar_slot(actor);
+        if (fade_familiar_slot >= 0) {
 
-            dungeon_player_actor->tail.player.familiars[actor_slot4] = 0;
-            ((PlayerRecord *)dungeon_player_actor)->familiar_items[actor_slot4] = 0;
+            dungeon_player_actor->actor.tail.player.familiars[fade_familiar_slot] = 0;
+            dungeon_player_actor->familiar_items[fade_familiar_slot] = 0;
         }
-        if (((PlayerRecord *)dungeon_player_actor)->pending_item_action != NULL) {
+        if (dungeon_player_actor->pending_item_action != NULL) {
             decrement_monster_entry_count(actor->creature.species, MONSTER_SLOT_FAMILIAR);
             fade_record_index =
-                ((PlayerRecord *)dungeon_player_actor)->pending_item_action->flags & FAMILIAR_RECORD_MASK;
+                dungeon_player_actor->pending_item_action->flags & FAMILIAR_RECORD_MASK;
             familiar = familiar_record_slots[fade_record_index];
             familiar->creature.species = 0;
             familiar_record_storage[fade_record_index].species = 0;
             familiar_record_slots[fade_record_index] = NULL;
-            clear_item_slot(((PlayerRecord *)dungeon_player_actor)->pending_item_action);
+            clear_item_slot(dungeon_player_actor->pending_item_action);
         } else {
             decrement_monster_entry_count(actor->creature.species, MONSTER_SLOT_SUMMONED);
         }
@@ -200,19 +201,19 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         town_monsters = GAME_STATE->town_monsters;
         build_entity_slot_snapshot(&town_monsters[town_slot], actor);
         decrement_monster_entry_count(actor->creature.species, MONSTER_SLOT_FAMILIAR);
-        actor_slot16 = find_player_familiar_slot(actor);
-        if (actor_slot16 >= 0) {
+        store_familiar_slot = find_player_familiar_slot(actor);
+        if (store_familiar_slot >= 0) {
 
-            dungeon_player_actor->tail.player.familiars[actor_slot16] = 0;
-            ((PlayerRecord *)dungeon_player_actor)->familiar_items[actor_slot16] = 0;
+            dungeon_player_actor->actor.tail.player.familiars[store_familiar_slot] = 0;
+            dungeon_player_actor->familiar_items[store_familiar_slot] = 0;
         }
         store_record_index =
-            ((PlayerRecord *)dungeon_player_actor)->pending_item_action->flags & FAMILIAR_RECORD_MASK;
+            dungeon_player_actor->pending_item_action->flags & FAMILIAR_RECORD_MASK;
         familiar = familiar_record_slots[store_record_index];
         familiar->creature.species = 0;
         familiar_record_storage[store_record_index].species = 0;
         familiar_record_slots[store_record_index] = NULL;
-        clear_item_slot(((PlayerRecord *)dungeon_player_actor)->pending_item_action);
+        clear_item_slot(dungeon_player_actor->pending_item_action);
         if (get_entity_effect_value(&actor->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
             effect_actor_flags = actor->creature.state_flags;
             tile_x = visual->tile_x;

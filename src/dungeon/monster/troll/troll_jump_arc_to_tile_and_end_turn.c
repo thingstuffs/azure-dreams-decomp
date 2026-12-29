@@ -8,7 +8,8 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Animate movement to the target tile and finalize the actor when the timer expires. */
+/* Steer Troll along a sine arc to the tile centre. When the action timer expires, pay the step cost, advance
+ * statuses and check for a trap. */
 void troll_jump_arc_to_tile_and_end_turn(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 arc_ticks;
     s32 target_x;

@@ -16,8 +16,8 @@ void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPos
     TownObjectRecord *watched;
 
     switch (anim->transition) {
-    case 0:
-        if (anim->resource_index == 0) {
+    case STRIP_SCROLL_STEADY:
+        if (anim->resource_index == STRIP_WAVE_ADD) {
             next_offset = (s16)(anim->offset + 0x1BC0);
             anim->phase += 2;
             next_offset %= 0x1C00;
@@ -31,10 +31,10 @@ void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPos
         anim->frame++;
         watched = NODE_BODY(town_menu_watched_actor);
         if (watched->handler == &accelerate_to_lower_limit) {
-            anim->transition = 1;
+            anim->transition = STRIP_SCROLL_ACCELERATE;
         }
         break;
-    case 1:
+    case STRIP_SCROLL_ACCELERATE:
         offset = town_strip_display_offset_y;
         if (offset < -0x1FFF) {
             town_strip_display_offset_y = -0x2000;
@@ -49,7 +49,7 @@ void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPos
         if (anim->strip_scroll_step < 0x200) {
             anim->strip_scroll_step += 0x20;
         }
-        if (anim->resource_index == 0) {
+        if (anim->resource_index == STRIP_WAVE_ADD) {
             next_offset = (s16)(anim->offset + 0x1C00 - anim->strip_scroll_step);
             anim->phase += 2;
             next_offset %= 0x1C00;

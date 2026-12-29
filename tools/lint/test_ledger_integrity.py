@@ -3,6 +3,7 @@
     python3 -m unittest tools.lint.test_ledger_integrity
 """
 from contextlib import redirect_stdout
+import hashlib
 import io
 import json
 import os
@@ -12,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -754,6 +756,155 @@ class DeveloperNameTests(unittest.TestCase):
         twin = '0x800909A0\tfunc_800909A0\tdungeon_camera_reset\tthe dungeon function at this address\n'
         self.names([decided] + self.base_rows[1:] + [twin])
         self.assertEqual(I.check_developer_names(self.root, self.base), [])
+
+
+class PlacedDataRows(unittest.TestCase):
+    """Data rows of a placed copy against the rows of its home."""
+
+    def check(self, home_row=None, **changes):
+        def row(at, **values):
+            return dict(func_vram=at, row_kind='data', **values)
+        home = [('D_0', 0, 4, 'typed_function_pointer', 'func_10'), ('D_4', 4, 8, 'switch_table', 'func_20'),
+                ('D_C', 12, 4, 'alignment', 'func_20')]
+        members = [('dungeon/D_0', 'dungeon/D_100'), ('dungeon/D_4', 'dungeon/D_104'), ('dungeon/D_C', 'dungeon/D_10C'),
+                   ('dungeon/func_10', 'dungeon/func_110'), ('dungeon/func_20', 'dungeon/func_120')]
+        copy = [row('D_100', owner='dungeon/func_110', data_kind='entry', ownership_status='evidenced'),
+                row('D_104', owner='dungeon/func_120', data_kind='jump_table', ownership_status='evidenced'),
+                row('D_10C', owner='dungeon/func_120', data_kind='alignment', ownership_status='evidenced')]
+        copy[1].update(changes)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'config/overlays').mkdir(parents=True)
+            self.assertEqual(I.placed_data_row_problems(root), (0, []))
+            (root / 'ledger/splits').mkdir(parents=True)
+            (root / 'config/overlays/modules.json').write_text(json.dumps(dict(modules=[dict(
+                key='m', container='dungeon', owned_data=[dict(foff=foff, size=size, kind=kind) for _, foff, size, kind, _ in home],
+                data_members=[dict(id='dungeon/' + name, foff=foff, size=size) for name, foff, size, _, _ in home])])))
+            (root / 'config/overlays/module_placements.json').write_text(json.dumps(dict(placements=[dict(
+                module='m', members=[dict(home=a, row=b) for a, b in members])])))
+            rows = [row(name, owner='dungeon/' + owner, data_kind='native_prefix', ownership_status='evidenced')
+                    for name, _, _, _, owner in home]
+            rows[1].update(home_row or {})
+            (root / 'ledger/splits/dungeon.jsonl').write_text(''.join(json.dumps(r) + '\n' for r in rows + copy))
+            return I.placed_data_row_problems(root)
+
+    def test_right_rows_pass(self):
+        self.assertEqual(self.check(), (3, []))
+
+    def test_wrong_owner_kind_and_status(self):
+        for field, value in (('owner', 'dungeon/func_110'), ('owner', 'dungeon/func_20'), ('data_kind', 'alignment'),
+                             ('ownership_status', 'guess')):
+            count, problems = self.check(**{field: value})
+            self.assertEqual((count, len(problems)), (3, 1), (field, value))
+            self.assertIn(f'dungeon/D_104: {field} is {value}', problems[0])
+
+    def test_missing_row(self):
+        self.assertIn('is missing', self.check(func_vram='D_999')[1][0])
+
+    def test_wrong_row_of_the_home(self):
+        for field, value in (('data_kind', 'entry'), ('ownership_status', 'owner-unresolved')):
+            count, problems = self.check(home_row={field: value})
+            self.assertEqual((count, len(problems)), (3, 1), (field, value))
+            self.assertIn('dungeon/D_4: the row of the home', problems[0])
+
+
+class DataOwners(unittest.TestCase):
+    """The owner of a data row stands in two files."""
+
+    def test_both_files_agree(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'config/overlays').mkdir(parents=True)
+            (root / 'ledger').mkdir()
+            row = dict(id='dungeon/D_0', owner='dungeon/func_10', ownership_status='evidenced')
+            (root / 'ledger/rows.jsonl').write_text(json.dumps(row) + '\n')
+            for changes, want in (({}, 0), (dict(owner=None), 1), (dict(owner=None, ownership_status='owner-unresolved'), 2)):
+                (root / 'config/overlays/dungeon.rodata_owners.jsonl').write_text(
+                    json.dumps(dict(row, **changes)) + '\n' + json.dumps(dict(row, id='dungeon/D_retired', owner=None)) + '\n')
+                count, problems = I.data_owner_problems(root)
+                self.assertEqual((count, len(problems)), (1, want), changes)
+
+
+class SwitchRecords(unittest.TestCase):
+    """Records of the constants that a routine brings along."""
+
+    def check(self, line='0x18\t0x20\town:data\tx\ty', disc=True, more=(), data=bytes(range(64)), entry=True, true_name=None, **changes):
+        record = dict(owner='dungeon/func_40', foff='0x8', vma='0x80100008', size=16, rows=['dungeon/D_8'],
+                      sha256=hashlib.sha256(data[8:24]).hexdigest())
+        record.update(changes)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in ('config/overlays', 'config/closure', 'ledger', I.placed_copies.CONTAINER_DIR):
+                (root / name).mkdir(parents=True)
+            self.assertEqual(I.switch_record_problems(root), (0, 0, 0, []))
+            if disc:
+                (root / I.placed_copies.CONTAINER_DIR / I.placed_copies.CONTAINERS['dungeon']).write_bytes(data)
+            (root / 'config/overlays/dungeon.switch_tables.jsonl').write_text(
+                ''.join(json.dumps(r) + '\n' for r in (record, *more)))
+            (root / 'config/closure/dungeon.000.tsv').write_text('# text\n' + line + '\n')
+            (root / 'ledger/rows.jsonl').write_text(json.dumps(dict(id='dungeon/D_0')) + '\n' + json.dumps(
+                dict(id='dungeon/func_40', true_name=true_name, foff=0x40)) + '\n')
+            entries = {'dungeon/func_40': dict(foff=0x40, vma=0x80100040)} if entry else {}
+            with mock.patch.object(I.linklist, 'load', return_value=({}, {}, entries, {})):
+                return I.switch_record_problems(root)
+
+    def test_right_record_passes(self):
+        self.assertEqual(self.check(), (1, 1, 1, []))
+        self.assertEqual(self.check(disc=False), (1, 0, 1, []))
+
+    def test_owner_without_a_link_list(self):
+        self.assertEqual(self.check(entry=False, true_name='func_80100040'), (1, 1, 0, []))
+        self.assertIn('its owner gives 0x80100108', self.check(entry=False, true_name='func_80100140')[3][0])
+        for name in (None, 'update_actor'):
+            self.assertIn('no row and no link list', self.check(entry=False, true_name=name)[3][0])
+        self.assertIn('no row and no link list', self.check(owner='dungeon/func_DEAD')[3][0])
+
+    def test_padding_in_a_record(self):
+        data = bytes(range(20)) + bytes(4) + bytes(40)
+        digest = hashlib.sha256(data[8:24]).hexdigest()
+        self.assertIn('last word is zero', self.check(data=data, sha256=digest)[3][0])
+        with mock.patch.object(I, 'ZERO_LAST_WORD', {('dungeon', 8)}):
+            self.assertEqual(self.check(data=data, sha256=digest)[3], [])
+
+    def test_a_record_that_is_gone_needs_something_that_holds_its_bytes(self):
+        def record(foff, size):
+            return json.dumps(dict(owner='dungeon/func_40', foff=hex(foff), size=size)) + '\n'
+        for name, now, row, line, module, want in (
+                ('still there', record(8, 16), '', '', [], 0), ('shorter', record(8, 12), '', '', [], 1), ('gone', '', '', '', [], 1),
+                ('taken in by a longer record', record(4, 20), '', '', [], 0), ('half of it', record(4, 12), '', '', [], 1),
+                ('a data row and a line', '', dict(id='dungeon/D_8', container='dungeon', func='D_8', foff=8, size=8),
+                 '0x10\t0x18\town:data\tx\ty\n', [], 0),
+                ('a routine is no data', '', dict(id='dungeon/func_8', container='dungeon', func='func_8', foff=8, size=16), '', [], 1),
+                ('constants of a module', '', '', '', [dict(section='.rodata', foff=8, size=16)], 0),
+                ('code of a module', '', '', '', [dict(section='.text.*', foff=8, size=16)], 1)):
+            with tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                for part in ('config/overlays', 'config/closure', 'ledger'):
+                    (root / part).mkdir(parents=True)
+                records = root / 'config/overlays/dungeon.switch_tables.jsonl'
+                records.write_text(record(8, 16))
+                git(root, 'init', '-q')
+                git(root, 'add', '-A')
+                git(root, 'commit', '-qm', 'base')
+                records.write_text(now)
+                (root / 'ledger/rows.jsonl').write_text(json.dumps(row) + '\n' if row else '')
+                (root / 'config/closure/dungeon.000.tsv').write_text(line)
+                (root / 'config/overlays/modules.json').write_text(json.dumps(dict(modules=[
+                    dict(key='m', container='dungeon', allocations=module)])))
+                (root / 'config/overlays/module_placements.json').write_text(json.dumps(dict(placements=[])))
+                self.assertEqual(len(I.lost_record_problems(root, 'HEAD')), want, name)
+
+    def test_each_fault_is_named(self):
+        data = bytes(range(64))
+        second = dict(owner='dungeon/func_40', foff='0x10', vma='0x80100010', size=8, rows=[],
+                      sha256=hashlib.sha256(data[16:24]).hexdigest())
+        for changes, text in ((dict(sha256='0' * 64), 'digest'), (dict(size=12), 'digest'), (dict(vma='0x8010000C'), 'loaded at'),
+                              (dict(rows=['dungeon/D_0']), 'retired row'), (dict(more=[second]), 'shares bytes'),
+                              (dict(line='0x17\t0x20\town:data\tx\ty'), 'ownership line'),
+                              (dict(line='0x0\t0x9\town:untyped\tx\ty'), 'ownership line')):
+            problems = self.check(**changes)[3]
+            self.assertEqual(len(problems), 1, (changes, problems))
+            self.assertIn(text, problems[0])
 
 
 if __name__ == '__main__':

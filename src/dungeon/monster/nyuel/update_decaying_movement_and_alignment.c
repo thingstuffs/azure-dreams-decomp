@@ -41,9 +41,9 @@ void update_monster_recoil_fast(ActorRecord *body, ObjectPosition *motion, Sprit
             return;
         }
         if (actor_data->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
-            timer = 8;
+            timer = ACTOR_RECOIL_FALLBACK_TICKS;
         } else {
-            timer = -1;
+            timer = RECOIL_WAIT_FOR_ANIMATION;
         }
         body->action_timer = timer;
                         /* fall through */
@@ -53,12 +53,12 @@ void update_monster_recoil_fast(ActorRecord *body, ObjectPosition *motion, Sprit
         motion->velocity_x.v = velocity_x - velocity_x / 4;
         velocity_y = motion->velocity_y.v;
         motion->velocity_y.v = velocity_y - velocity_y / 4;
-        if (body->action_timer > 0) {
+        if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
-            body->action_timer = 0;
+            body->action_timer = RECOIL_WAIT_DONE;
         }
-        if (body->action_timer != 0) {
+        if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
         if (actor_data->creature.hp != 0) {

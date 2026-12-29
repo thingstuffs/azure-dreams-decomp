@@ -23,6 +23,8 @@
 struct DroppedObjectMotionBody;
 #include "dungeon/player/state.h"
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
+#include "shared/audio_commands.h"
+#include "dungeon/player.h"
 
 /* Uses a charging item: adds a charge, up to 99, to the selected ball. A monster eats it instead, and a thrown one
  * attacks. */
@@ -33,12 +35,12 @@ s32 use_item_to_increase_ball_charges(ActorRecord *target, DungeonItemEntry *ite
     void *message;
     void *message_end;
 
-    if (action_type == 13) {
+    if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
     }
 
-    if (target == dungeon_player_actor) {
-        ((PlayerRecord *)target)->pending_item_action = item;
+    if (target == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
@@ -59,7 +61,7 @@ s32 use_item_to_increase_ball_charges(ActorRecord *target, DungeonItemEntry *ite
                 copy_selected_text_without_terminator(
                     selection->secondary_item,
                     expand_text_control_codes(ball_charge_gain_lead_text, message)));
-            play_sound_if_enabled(0x80F);
+            play_sound_if_enabled(AUDIO_ITEM_AND_MAP_EFFECT);
             if (selection->secondary_item->amount < 99) {
                 selection->secondary_item->amount++;
             }

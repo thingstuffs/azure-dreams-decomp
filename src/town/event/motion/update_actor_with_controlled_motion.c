@@ -38,7 +38,7 @@ void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingC
         || ((player = NODE_BODY(&scene_object_list_anchor)),
             (town_callback = &player->action_callback),
             (*town_callback != update_actor_input_actions))) {
-        set_actor_motion_and_height_sprite(actor, subject, motion, sprite);
+        set_actor_motion_and_height_sprite(actor, &subject->head, motion, sprite);
     } else {
         scene_node = &scene_object_list_anchor;
         x_deltas = selected_face_motion_x_deltas;
@@ -51,7 +51,7 @@ void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingC
     surface_height = get_min_surface_probe_capped(motion, &position_query_scratch);
     apply_bound_adjustments(subject, motion);
     resolve_collider_overlaps(subject, motion);
-    if (subject->contact_counts[1] == 0) {
+    if (subject->contact_counts[CONTACT_MAX_Z] == 0) {
         if (surface_height - motion->z.w.i >= 4) {
             set_actor_drop_state(actor, subject, motion, sprite);
         } else {

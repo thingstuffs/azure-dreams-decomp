@@ -19,7 +19,7 @@ void create_blinking_cursor_object(struct ObjectNodeHeader *node_addr, WindowMod
     SpriteFrameState *display;
     ObjectNodeHeader *node;
 
-    node = initialize_runtime_node_storage(NODE_WITH_PLAIN_SPRITE, node_addr, 0x49, &window_node_list_storage.task.header.next);
+    node = initialize_runtime_node_storage(NODE_WITH_PLAIN_SPRITE, node_addr, SCENE_NODE_WORDS, &window_node_list_storage.task.header.next);
     node->update_callback = &update_blinking_cursor_with_bright_idle;
     register_node(node, &draw_linked_sprite_nodes);
     cursor = NODE_BODY(node);
@@ -35,7 +35,7 @@ void create_blinking_cursor_object(struct ObjectNodeHeader *node_addr, WindowMod
     cursor->head.draw.render.image = 0;
     cursor->head.draw.render.draw_callback = 0;
     prepend_embedded_object_node(owner, &cursor->head);
-    display->color.word = 0xC0C0C0;
+    display->color.word = COLOR_BRIGHT_GRAY;
     copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, &blinking_cursor_texture_template_0, &blinking_cursor_texture_descriptor_0.part);
     copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, &blinking_cursor_texture_template_1, &blinking_cursor_texture_descriptor_1.part);
     copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, &blinking_cursor_texture_template_2, &blinking_cursor_texture_descriptor_2.part);

@@ -8,6 +8,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "shared/audio_commands.h"
+#include "shared/item_ids.h"
 
 /*
  * Waits for pending actions, then defeats Picket: shows and removes any carried item, plays the defeat sound and runs
@@ -25,14 +26,14 @@ void update_picket_defeat(ActorRecord *body, ObjectPosition *position, SpriteFra
         body->action_phase = ACTOR_FADE_DEFEAT_BEGIN;
     /* fallthrough */
     case ACTOR_FADE_DEFEAT_BEGIN:
-        if (entity->creature.carried_item.kind != 0) {
+        if (entity->creature.carried_item.kind != ITEM_KIND_NONE) {
             create_picket_held_item_sprite(position, sprite, entity);
             entity->creature.carried_item.subtype = 0;
-            entity->creature.carried_item.kind = 0;
+            entity->creature.carried_item.kind = ITEM_KIND_NONE;
         }
 
         sprite->tpage_abr = BLEND_ADD;
-        sprite->clut -= CLUT_ROWS(2);
+        sprite->clut -= CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         entity->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         sprite->color.word = COLOR_NEUTRAL;

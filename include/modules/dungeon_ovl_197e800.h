@@ -83,9 +83,9 @@ struct BrighteningFadeBody;
 void update_brightening_fading_effect(struct BrighteningFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void *create_brightening_fading_effect(ObjectPosition *origin, ActorRecord *source_body);
 void update_shaking_tile_mesh(SettlingTileMeshBody *body, ObjectPosition *motion);
-void *create_settling_tile_object(s16 world_x, s16 world_y, s16 world_z, s16 height_offset);
+struct ObjectNodeHeader *create_settling_tile_object(s16 world_x, s16 world_y, s16 world_z, s16 height_offset);
 void animate_tile_heights_and_attack_actors(TileGridBody *body, ObjectPosition *origin);
-void project_height_grid_object_quad(SpritePartTexture *tile_command, ObjectPosition *origin, struct SpriteFrameState *sprite, s16 tile_x, s16 tile_y);
+void project_height_grid_object_quad(SpritePartTexture *unused_tile_part, ObjectPosition *origin, struct SpriteFrameState *sprite, s16 tile_x, s16 tile_y);
 s32 draw_seven_by_seven_tile_grid(TileGridBody *body, ObjectPosition *position, struct SpriteFrameState *sprite);
 void create_animated_tile_grid(s16 x, s16 y, s16 z);
 struct BallisticTileFragmentBody;
@@ -107,7 +107,15 @@ extern void *bright_effect_source_actor;
 extern void *bright_effect_attacker_actor;
 extern struct DungeonParameters brightening_effect_ellipse_data;
 extern s16 terrain_effect_height_grid[8][8];
-extern LitMeshFace *terrain_effect_cell_surfaces[7][8];
+/* The Mt Burn tile grid is centered on the same tile for drawing, damage and map restoration. */
+enum MtBurnGridGeometry {
+    MT_BURN_CENTER_TILE = 3, /* Offset grid coordinates by the middle tile index on each axis */
+    MT_BURN_LAST_TILE = 6, /* Use the last active tile index when clearing rows and shortening texture edges */
+    MT_BURN_GRID_SIDE = 7, /* Cover this many tiles per side in the affected region */
+    MT_BURN_ROW_STRIDE = 8, /* Step over the padding at the end of each row of saved heights or faces */
+};
+
+extern LitMeshFace *terrain_effect_cell_surfaces[MT_BURN_GRID_SIDE][MT_BURN_ROW_STRIDE];
 extern s32 brightening_effect_fade_tick;
 extern s16 brightening_effect_quad_refs;
 extern u8 bright_effect_power_bonus;

@@ -1,4 +1,3 @@
-/* Advances actor activation states from proximity checks and plays activation sounds. */
 #include "common.h"
 
 #include "shared/entity_objects.h"
@@ -28,7 +27,7 @@ void advance_actor_state_nearby_activation(TownObjectRecord *actor, ObjectPositi
             is_runtime_script_or_map_change_pending() == 0 || check_town_target_and_callback(actor) == 0) {
             return;
         }
-        SD_Call(0x50B);
+        SD_Call(AUDIO_PUSH);
         actor->timer = 0x20;
         actor->phase++;
         break;
@@ -37,7 +36,7 @@ void advance_actor_state_nearby_activation(TownObjectRecord *actor, ObjectPositi
         if (is_runtime_script_or_map_change_pending() != 0 && check_town_target_and_callback(actor) != 0) {
             return;
         }
-        actor->phase = (actor->phase + 1) & 3;
+        actor->phase = (actor->phase + 1) & NEARBY_PHASE_MASK;
         break;
     }
 }

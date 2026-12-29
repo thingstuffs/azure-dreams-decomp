@@ -49,6 +49,6 @@ void SetPolyGT4(void *);
 
 s32 draw_background_cylinder(ObjectPhaseBody *shape, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
 /* packet_buffer holds the two quads of each visible strip; returns the next free packet, or null when none was drawn. */
-ShadedTexturedQuad *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameState *unused_sprite, DepthStripScratch *scratch, ShadedTexturedQuad *packet_buffer, s16 texture_arg);
+ShadedTexturedQuad *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameState *unused_sprite, DepthStripScratch *scratch, ShadedTexturedQuad *packet_buffer, s16 texture_bank);
 
 #endif

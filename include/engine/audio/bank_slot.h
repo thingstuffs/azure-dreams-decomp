@@ -25,4 +25,14 @@ typedef struct SoundBankSlot {
     SoundSlotTransfer transfer;
 } SoundBankSlot;
 
+/* SoundBankSlot.slot_id distinguishes a free bank record from an occupied one. */
+enum SoundBankSlotId {
+    SOUND_BANK_FREE = -1, /* Mark the bank record unused so a loader can claim it */
+};
+
+/* A sound bank reference is a slot index or a marker for no assigned bank. */
+enum AudioBankReference {
+    AUDIO_BANK_NONE = -1, /* Mark a bank reference as unassigned so voice setup skips the lookup */
+};
+
 #endif

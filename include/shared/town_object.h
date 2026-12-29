@@ -148,4 +148,36 @@ typedef struct TownObjectRecord {
     /* 0xB0 */ u8 pad_B0[0xC];
 } TownObjectRecord;                               /* 0xBC: ObjectPosition follows at +0xBC, SpriteFrameState at +0xD4 */
 
+/* TownObjectRecord.sequence_step tracks progress in either timed heading turn. */
+enum PersonTurnStep {
+    PERSON_TURN_START = 0, /* Face the first side and start the turn timer */
+    PERSON_TURN_OPPOSITE = 1, /* Wait for the timer and set the heading to half a turn */
+    PERSON_TURN_OTHER_SIDE = 2, /* Wait and face the side opposite the first one */
+    PERSON_TURN_RETURN = 3, /* Return to heading zero, reset the step and advance the phase */
+};
+
+/* TownObjectRecord.phase wraps after the return signal in the nearby interaction cycle. */
+enum NearbyPhaseCycle {
+    NEARBY_PHASE_MASK = 3, /* Return to waiting for the outward trip after the return signal clears */
+};
+
+/* TownObjectRecord.phase cycles the white points through four changes in radius and height. */
+enum WhitePointsPhase {
+    WHITE_POINTS_EXPAND_RISE = 0, /* Increase both the ring radius and the vertical spread of the points */
+    WHITE_POINTS_WIDE_FALL = 1, /* Hold the wide radius while reducing the vertical spread */
+    WHITE_POINTS_CONTRACT_RISE = 2, /* Reduce the radius while increasing the vertical spread */
+    WHITE_POINTS_NARROW_FALL = 3, /* Hold the narrow radius while reducing the vertical spread, then restart */
+};
+
+/* The low bit of TownObjectRecord.phase signals a trip to the linked child. */
+enum NearbyPhaseBit {
+    NEARBY_ACTIVE_BIT = 1, /* Start the outward or return trip while the parent holds an odd phase */
+};
+
+/* For item objects, TownObjectRecord.state_index chooses the item data and handlers. */
+enum TownItemState {
+    TOWN_ITEM_NO_HANDLERS = -1, /* Use a noncarryable item with no handlers and omit it from the respawn queue */
+    TOWN_ITEM_STANDARD = 0, /* Use the spawn’s kind and subtype with the standard item handlers */
+};
+
 #endif

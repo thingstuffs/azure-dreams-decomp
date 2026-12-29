@@ -34,22 +34,22 @@ void update_weadog_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrame
             return;
         }
 
-        timer_init = -1;
+        timer_init = RECOIL_WAIT_FOR_ANIMATION;
         if (entity_data->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
-            timer_init = 8;
+            timer_init = ACTOR_RECOIL_FALLBACK_TICKS;
         }
         body->action_timer = timer_init;
     /* fallthrough */
     case ACTOR_RECOIL_IN_PLACE_WAIT:
         timer_signed = body->action_timer;
         timer_unsigned = (u16)body->action_timer;
-        if (timer_signed > 0) {
+        if (timer_signed > RECOIL_WAIT_DONE) {
             body->action_timer = timer_unsigned - 1;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
-            body->action_timer = 0;
+            body->action_timer = RECOIL_WAIT_DONE;
         }
 
-        if (body->action_timer != 0) {
+        if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
         if (entity_data->creature.hp == 0) {

@@ -1,6 +1,7 @@
 #include "dungeon/monster/spell_turn.h"
 #include "dungeon/monster/tyrant/update_tyrant_actor.h"
 #include "dungeon/monster/tyrant_frames.h"
+#include "shared/spell_ids.h"
 
 enum {
     TYRANT_SPELL_RELEASE_FRAME = 8,
@@ -10,14 +11,14 @@ enum {
 /* Tyrant scans ahead for every ordinary spell, even one with a chosen target. */
 void advance_tyrant_spell_action(ActorRecord *body, ObjectPosition *position,
                                  SpriteFrameState *sprite, ActorRecord *actor) {
-    s16 combined_cast = 0;
+    s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {
     case ACTOR_SPELL_CAST: {
         ActorAbility *ability;
 
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             if (combined_cast) {
                 actor->creature.target = primary_actor_record;

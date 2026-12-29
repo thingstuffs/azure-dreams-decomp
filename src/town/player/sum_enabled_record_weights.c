@@ -21,11 +21,11 @@ s32 sum_enabled_building_weights(void) {
     record_index = total_weight;
     do {
         game = town_scene_root->town_state;
-        flags = type_table[game->building_slots[record_index][0]].weight_flags;
+        flags = type_table[game->building_slots[record_index][BUILDING_SLOT_CURRENT]].weight_flags;
         if (flags & 1) {
             total_weight += weights[(flags >> 3) & TOWN_WEIGHT_INDEX_MASK];
         }
         record_index++;
-    } while (record_index < 0x22);
+    } while (record_index < TOWN_LOT_COUNT);
     return total_weight;
 }

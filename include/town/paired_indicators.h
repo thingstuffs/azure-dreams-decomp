@@ -25,6 +25,26 @@ typedef struct PairedIndicators {
     u16 flags;
 } PairedIndicators;
 
+/* PairedIndicators.state separates endpoint creation from regular updates. */
+enum PayLineState {
+    PAY_LINE_SETUP = 0, /* Choose the line heights and create both endpoint sprites */
+    PAY_LINE_UPDATE = 1, /* Blink the line and move its ends according to the current bet */
+};
+
+/* PairedIndicators.blink_color sets the line color and controls the brightness of its ends. */
+enum PayLineColor {
+    PAY_LINE_BLACK = 0, /* Draw a black line during the dark part of the blink */
+};
+
+/* PairedIndicators.pay_line selects the two target heights and the win flag for one line. */
+enum PayLine {
+    PAY_LINE_MIDDLE = 0, /* Keep both ends at the middle row */
+    PAY_LINE_UPPER = 1, /* Raise both ends to the upper row */
+    PAY_LINE_LOWER = 2, /* Lower both ends to the bottom row */
+    PAY_LINE_FIRST_HIGH = 3, /* Raise the first end and lower the second */
+    PAY_LINE_SECOND_HIGH = 4, /* Lower the first end and raise the second */
+};
+
 /* ObjectNodeHeader precedes this body; nonzero selects the first indicator. */
 typedef struct IndicatorChild {
     PairedIndicators *source;

@@ -36,7 +36,7 @@ void update_kraken_recoil(ActorRecord *actor, ObjectPosition *motion, SpriteFram
     s32 velocity_x;
     s32 velocity_y;
     s32 speed_work;
-    s32 flags_or_component;
+    s32 flags_position_or_velocity;
     s32 clut;
     KrakenParticleBody *particle_work;
 
@@ -66,13 +66,13 @@ void update_kraken_recoil(ActorRecord *actor, ObjectPosition *motion, SpriteFram
 
                 particle_work->lifetime = 10;
                 animation_resource = sprite->animation_resource;
-                flags_or_component = particle_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+                flags_position_or_velocity = particle_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                 particle_sprite->scale_x = particle_sprite->scale_y = ONE * 3 / 2;
                 particle_sprite->animation_resource = animation_resource;
-                particle_sprite->flags = flags_or_component;
+                particle_sprite->flags = flags_position_or_velocity;
                 clut = sprite->clut;
                 particle_sprite->tpage_abr = BLEND_ADD;
-                particle_sprite->clut = clut - CLUT_ROWS(2);
+                particle_sprite->clut = clut - CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
                 select_sprite_entry(particle_sprite, KRAKEN_RECOIL_PARTICLE_GROUP, 0);
                 particle_sprite->color.word = COLOR_NEUTRAL;
             }
@@ -98,9 +98,9 @@ void update_kraken_recoil(ActorRecord *actor, ObjectPosition *motion, SpriteFram
         motion->velocity_x.v = dir_step_x[particle_or_dir_index] << 18;
         motion->velocity_y.v = dir_step_y[particle_or_dir_index] << 18;
         actor->action_phase++;
-        state_timer = -1;
+        state_timer = RECOIL_WAIT_FOR_ANIMATION;
         if (entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
-            state_timer = 8;
+            state_timer = ACTOR_RECOIL_FALLBACK_TICKS;
         }
         actor->action_timer = state_timer;
         velocity_x = motion->velocity_x.v;
@@ -112,14 +112,14 @@ void update_kraken_recoil(ActorRecord *actor, ObjectPosition *motion, SpriteFram
     case ACTOR_RECOIL_SLIDE:
         motion->velocity_x.v -= dir_step_x[particle_or_dir_index] << 14;
         motion->velocity_y.v -= dir_step_y[particle_or_dir_index] << 14;
-        if (actor->action_timer > 0) {
+        if (actor->action_timer > RECOIL_WAIT_DONE) {
             actor->action_timer--;
         } else {
             if (sprite->flags & SPRITE_ANIM_DONE) {
-                actor->action_timer = 0;
+                actor->action_timer = RECOIL_WAIT_DONE;
             }
         }
-        if (actor->action_timer != 0) {
+        if (actor->action_timer != RECOIL_WAIT_DONE) {
             break;
         }
         if (entity->creature.hp == 0) {
@@ -137,28 +137,28 @@ void update_kraken_recoil(ActorRecord *actor, ObjectPosition *motion, SpriteFram
     case ACTOR_RECOIL_SETTLE:
         if (actor->action_timer != 0) {
             speed_work = sprite->tile_x;
-            flags_or_component = motion->x.w.i;
+            flags_position_or_velocity = motion->x.w.i;
             speed_work <<= TILE_SHIFT;
-            flags_or_component -= TILE_SIZE / 2;
-            speed_work -= flags_or_component;
+            flags_position_or_velocity -= TILE_SIZE / 2;
+            speed_work -= flags_position_or_velocity;
             speed_work <<= 15;
             speed_work >>= 1;
             motion->velocity_x.v = speed_work;
 
             speed_work = sprite->tile_y;
-            flags_or_component = motion->y.w.i;
+            flags_position_or_velocity = motion->y.w.i;
             speed_work <<= TILE_SHIFT;
-            flags_or_component -= TILE_SIZE / 2;
-            speed_work -= flags_or_component;
+            flags_position_or_velocity -= TILE_SIZE / 2;
+            speed_work -= flags_position_or_velocity;
             speed_work <<= 15;
-            flags_or_component = motion->velocity_x.v;
+            flags_position_or_velocity = motion->velocity_x.v;
             speed_work >>= 1;
             motion->velocity_y.v = speed_work;
-            velocity_y = flags_or_component >> 1;
-            flags_or_component += velocity_y;
-            motion->velocity_x.v = flags_or_component;
-            flags_or_component = speed_work >> 1;
-            speed_work += flags_or_component;
+            velocity_y = flags_position_or_velocity >> 1;
+            flags_position_or_velocity += velocity_y;
+            motion->velocity_x.v = flags_position_or_velocity;
+            flags_position_or_velocity = speed_work >> 1;
+            speed_work += flags_position_or_velocity;
             motion->velocity_y.v = speed_work;
         }
         actor->action_timer--;

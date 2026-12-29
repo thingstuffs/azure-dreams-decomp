@@ -16,7 +16,7 @@ struct ItemMenuObject;
 struct ShopWindow;
 s32 allocate_shop_window_widgets(struct ShopWindow *, s32);
 
-/* Functions and data declared for other files. */
+/* Shared town object, menu, catalog and effect routines. */
 struct ObjectPosition;
 struct IntVector3;
 s32 classify_object_by_spawn_flags_and_window(struct TownObjectRecord *object, struct ObjectPosition *position);
@@ -81,5 +81,12 @@ void bind_catalog_detail_parts_turned_away(void);
 void restore_catalog_detail_handlers(struct CatalogDisplay *unused_display);
 void save_and_hide_catalog_detail_handlers(struct CatalogDisplay *unused_display);
 void reset_catalog_lookup_count(void);
+
+/* Both town object classifiers report whether spawn flags or visibility exclude an object. */
+enum TownBoundsResult {
+    TOWN_BOUNDS_KEEP = 0, /* Keep the object when the spawn test passes and the view permits it or is bypassed */
+    TOWN_BOUNDS_SPAWN_DISABLED = 1, /* Report that the resident bit no longer allows this object to spawn */
+    TOWN_BOUNDS_OUT_OF_VIEW = 2, /* Report that both the object and its origin are outside the view */
+};
 
 #endif

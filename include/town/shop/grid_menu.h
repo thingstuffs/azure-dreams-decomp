@@ -12,6 +12,7 @@ typedef struct GridMenuObject {
     /* 0x08 */ s32 entry_count;
     /* 0x0C */ s32 page;
     /* 0x10 */ s32 last_page;
+    /* counts six updates down before the input starts, then the repeat while a direction is held */
     /* 0x14 */ s32 repeat_ticks;
     /* 0x18 */ s32 price_mode;
     /* 0x1C */ s32 dispatch_mode;
@@ -20,5 +21,11 @@ typedef struct GridMenuObject {
     /* 0x28 */ ObjectNodeHeader *window_node;
     /* 0x2C */ ObjectNodeHeader *money_widget;
 } GridMenuObject;
+
+/* The second open_shop argument sets GridMenuObject.price_mode for listings and totals. */
+enum ShopPriceMode {
+    SHOP_PRICE_BUY = 0, /* Prices at which the player buys */
+    SHOP_PRICE_SELL = 1, /* Prices at which the player sells */
+};
 
 #endif

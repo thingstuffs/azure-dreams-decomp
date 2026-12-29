@@ -19,21 +19,6 @@ typedef struct {
     s16 remaining;
     s16 unk_04;
 } OffsetPalettedSpriteBody;
-typedef struct MotionState {
-    unsigned char pad_00[2];
-    s16 frames_left;
-    unsigned char pad_04[20];
-    s16 mode;
-    s16 period;
-    s16 tick;
-    unsigned char pad_1E[0x3a];
-    s32 velocity_x;
-    s32 velocity_y;
-    s32 velocity_z;
-    s32 accel_x;
-    s32 accel_y;
-    s32 accel_z;
-} MotionState;
 
 /* Spell state for projectile travel, impact particles, and the delayed attack. */
 typedef struct ProjectileBurstImpactBody {
@@ -58,7 +43,7 @@ extern s16 textured_effect_update_flag;
 void animate_sprite_until_countdown_expires(OffsetPalettedSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void create_offset_paletted_sprite(ProjectileBurstImpactBody *unused_context, ObjectPosition *origin, SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z);
 s32 draw_shaded_point_chain(PointRecord *first_point, struct ObjectPosition *first_position, struct SpriteFrameState *unused_sprite);
-void move_and_animate_sprite_until_expired(MotionState *motion, ObjectPosition *position, SpriteFrameState *sprite);
+void move_and_animate_sprite_until_expired(SparkMotionBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 void advance_scattered_directional_particle(PointRecord *point, ObjectPosition *position);
 void spawn_scattered_point_particle(ObjectNodeHeader *parent, s16 direction, s32 point_color, s16 brightness, s16 offset_x, s16 offset_y, s16 offset_z);
 void cycle_moving_effect_phase(struct CyclingOffsetParticleBody *object, ObjectPosition *position, SpriteFrameState *sprite);

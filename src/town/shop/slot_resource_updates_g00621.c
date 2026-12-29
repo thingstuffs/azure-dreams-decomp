@@ -65,20 +65,20 @@ s32 select_choice_from_input_flags(StorageMenuObject *menu)
     s32 pressed_buttons;
     s32 choice_ticks;
 
-    choice = -1;
+    choice = STORAGE_CHOICE_NONE;
     if (g_game_work.controller.held != 0) {
         pressed_buttons = g_game_work.controller.pressed;
         if (pressed_buttons & PAD_CROSS) {
-            choice = 2;
+            choice = STORAGE_CHOICE_CROSS;
         } else if (pressed_buttons & PAD_TRIANGLE) {
-            choice = 3;
+            choice = STORAGE_CHOICE_TRIANGLE;
         } else if (pressed_buttons & PAD_CIRCLE) {
-            choice = 4;
+            choice = STORAGE_CHOICE_CIRCLE;
         }
     }
     choice_ticks = 4;
-    if (choice != -1) {
-        *(menu->choice_ticks + (choice - 2)) = choice_ticks;
+    if (choice != STORAGE_CHOICE_NONE) {
+        *(menu->choice_ticks + (choice - STORAGE_CHOICE_CROSS)) = choice_ticks;
     }
     return choice;
 }
@@ -87,11 +87,11 @@ s32 select_choice_from_input_flags(StorageMenuObject *menu)
 void fade_choice_slot_colors(StorageMenuObject *menu) {
     s32 slot;
 
-    for (slot = 2; slot < 5; slot++) {
-        if (menu->choice_ticks[slot - 2] == 0) {
+    for (slot = STORAGE_CHOICE_CROSS; slot < STORAGE_CHOICE_END; slot++) {
+        if (menu->choice_ticks[slot - STORAGE_CHOICE_CROSS] == 0) {
             move_color_channels_toward_neutral(&menu->parts[slot]->position->color);
         } else {
-            menu->choice_ticks[slot - 2]--;
+            menu->choice_ticks[slot - STORAGE_CHOICE_CROSS]--;
         }
     }
 }

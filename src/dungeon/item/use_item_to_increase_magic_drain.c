@@ -23,12 +23,14 @@ struct ObjectNodeHeader;
 
 
 #include "shared/dungeon_floor.h"
+#include "shared/audio_commands.h"
 
-/* Applies an item effect with randomized duration and handles item consumption. */
+/* After a successful feed, try to double the monster's MP drain for 32-63 turns. Resumed player use only displays a
+ * message before consuming the item. */
 s32 use_item_to_increase_magic_drain(ActorRecord *target, DungeonItemEntry *item, s16 message_kind)
 {
-    if (target == dungeon_player_actor) {
-        ((PlayerRecord *)target)->pending_item_action = item;
+    if (target == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
@@ -45,7 +47,7 @@ s32 use_item_to_increase_magic_drain(ActorRecord *target, DungeonItemEntry *item
         if (target->creature.property_flags & ACTOR_PARTY_MEMBER) {
             display_message_after_actor_name(target, magic_drain_increase_message);
         }
-        create_colored_effect_with_event(NODE_HEADER(target), 0x804040, 0x612);
+        create_colored_effect_with_event(NODE_HEADER(target), 0x804040, AUDIO_STATUS_GIVEN);
     } else {
         display_formatted_context_message(magic_drain_increase_fallback_message);
     }

@@ -11,6 +11,15 @@
 #include "dungeon/level/unlink_entity_node_api.h"
 
 
+/* Values of OwnerLinkedPulseBody.phase. */
+enum OwnerPulsePhase {
+    OWNER_PULSE_GROW = 0, /* Grow to full size, then claim the action as soon as it is free */
+    /* Wait for the active actor to clear, then unlink the temporary caster and start its 16-tick shrink */
+    OWNER_PULSE_WAIT_FOR_SPELL = 1,
+    /* Shrink to zero over 16 ticks, decrement the pending action count and remove the pulse */
+    OWNER_PULSE_SHRINK = 2,
+};
+
 /* Updates a pulsing effect through growth, activation, and shrinkage before marking it for removal. */
 void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s8 brightness;
@@ -38,7 +47,7 @@ void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosi
 
     phase = effect->phase;
     effect->pulse_tick++;
-    if (phase == 0) {
+    if (phase == OWNER_PULSE_GROW) {
         effect->height_offset -= 8;
         if (effect->height_offset < -0x80) {
             effect->height_offset = -0x80;
@@ -75,7 +84,7 @@ void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosi
         return;
     }
 
-    if (phase == 1) {
+    if (phase == OWNER_PULSE_WAIT_FOR_SPELL) {
         if (g_dungeon_status.active_actor != 0) {
             return;
         }

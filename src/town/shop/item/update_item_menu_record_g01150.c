@@ -21,7 +21,7 @@ ObjectNodeHeader *open_selected_item_display(ItemMenuObject *menu) {
     s32 x_pos;
     s32 page_slot;
 
-    page_slot = menu->menu->position % 10;
+    page_slot = menu->menu->position % ITEM_MENU_PAGE_SIZE;
     x_pos = -0xB4;
     if ((page_slot / 5) != 0) {
         x_pos = 0x28;
@@ -40,7 +40,8 @@ void retry_open_item_display(ItemMenuObject *menu) {
     }
 }
 
-/* Handles town menu actions, selection movement, and scrolling between bands. */
+/* Circle closes the menu, Cross opens the selection and Triangle sorts. Move by one row or five entries and refresh
+ * on a page change. */
 void update_item_menu_selection(ItemMenuObject *obj)
 {
     s32 held_buttons;
@@ -133,7 +134,7 @@ void update_item_menu_selection(ItemMenuObject *obj)
     }
     SD_Call(AUDIO_CURSOR_MOVE);
     obj->menu->position = next_position;
-    next_page = obj->menu->position / 10;
+    next_page = obj->menu->position / ITEM_MENU_PAGE_SIZE;
     position_item_menu_cursors(obj);
     refreshed_inner = obj->menu;
     submit_item_description(refreshed_inner->entries[refreshed_inner->position]);
@@ -141,9 +142,9 @@ void update_item_menu_selection(ItemMenuObject *obj)
         return;
     }
     if (next_page < obj->menu->page) {
-        obj->parts[38]->position->color.word = item_menu_page_indicator_flash_color;
+        obj->parts[ITEM_PART_PREVIOUS_PAGE]->position->color.word = item_menu_page_indicator_flash_color;
     } else {
-        obj->parts[39]->position->color.word = item_menu_page_indicator_flash_color;
+        obj->parts[ITEM_PART_NEXT_PAGE]->position->color.word = item_menu_page_indicator_flash_color;
     }
     obj->menu->page = next_page;
     refresh_item_menu_page(obj);
@@ -152,8 +153,8 @@ void update_item_menu_selection(ItemMenuObject *obj)
 /* Advance the cursor stream, ease both side indicators toward grey, then handle input. */
 void update_item_menu_frame(ItemMenuObject *entity) {
     advance_timed_tagged_stream(&entity->cursor);
-    fade_color_to_gray(entity->parts[38], 0);
-    fade_color_to_gray(entity->parts[39], 0);
+    fade_color_to_gray(entity->parts[ITEM_PART_PREVIOUS_PAGE], 0);
+    fade_color_to_gray(entity->parts[ITEM_PART_NEXT_PAGE], 0);
     update_item_menu_selection(entity);
 }
 

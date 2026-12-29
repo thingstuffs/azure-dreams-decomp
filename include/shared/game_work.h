@@ -28,6 +28,24 @@ typedef struct ViewSlotWork {
     /* 0x038 */ unsigned char pad_38[0x8];
 } ViewSlotWork;
 
+/* Values of ViewSlotWork.phase. */
+enum ViewApproachPhase {
+    /* Tracking setup clears the phase, and the opening camera moves in before following the player */
+    VIEW_MOVE_IN = 0,
+    VIEW_START_FOLLOWING = 1, /* Start following the player and release the pending camera action */
+};
+
+/* Values of ViewSlotWork.mode. */
+enum ViewTrackingMode {
+    /* Approach the target from a random point over 64 frames, then switch to player tracking */
+    VIEW_OPENING_APPROACH = 1,
+    /* Follow a nearby target using terrain height and save its last position if its node is removed */
+    VIEW_FOLLOW_TARGET = 9,
+    /* The camera eases toward the moving Leograve spell while adjusting its view offset */
+    VIEW_FOLLOW_LEOGRAVE = 0xC,
+    VIEW_FOLLOW_SNOW_SHOOT = 0xD, /* The camera follows the leading Snow Shoot projectile as it moves */
+};
+
 typedef struct ViewSlot {
     /* 0x000 */ void (*callback)(ViewSlotWork *work); /* active view callback; null when idle */
     /* UNION: the callback of the slot says which record the words hold: advance_camera_interpolation, installed by
@@ -39,6 +57,11 @@ typedef struct ViewSlot {
         CameraInterpolationBody interpolation;
     } work;
 } ViewSlot;
+
+/* GameView.outline stores the projected corners, the closing point and the transformed camera origin. */
+enum ViewOutlineSize {
+    VIEW_OUTLINE_POINTS = 6, /* Reserve four corners, a repeat of the first corner and the camera origin */
+};
 
 /* GameView: g_game_work+0x018..0x1DB (0x1C4 bytes). It is a sub-object of the work block. "View": 0x094..0x0B3 are four
  * x,y,z,pad short vectors (8 bytes each; sync_saved_view_vectors copies them as 8-byte aggregates into
@@ -57,7 +80,7 @@ typedef struct GameView {
     /* 0x002 */ short clip_y; /* vertical origin of the render clipping rectangle, in screen coordinates */
     /* 0x004 */ short clip_width; /* horizontal extent of the render clipping rectangle */
     /* 0x006 */ short clip_height; /* vertical extent of the render clipping rectangle */
-    /* 0x008 */ SVECTOR outline[6]; /* Four corners, a copy of corner 0, and the transformed camera origin. */
+    /* 0x008 */ SVECTOR outline[VIEW_OUTLINE_POINTS]; /* Four corners, a copy of corner 0, and the transformed camera origin. */
     /* 0x038 */ MATRIX light_matrix; /* Psy-Q 3x3 light matrix plus translation words, passed to SetLightMatrix */
     /* 0x058 */ MATRIX color_matrix; /* Psy-Q 3x3 color matrix plus translation words, passed to SetColorMatrix */
     /* 0x078 */ int far_color_r;
@@ -102,7 +125,12 @@ typedef struct GameView {
 } GameView;
 
 /* GameView.slot: the active slot of each pair; the queued one stands behind it. */
-enum { VIEW_SLOT_POSITION = 0, VIEW_SLOT_ROTATION = 2 };
+enum ViewSlotIndex {
+    VIEW_SLOT_POSITION = 0, /* The active camera position */
+    VIEW_SLOT_POSITION_QUEUED = 1, /* The camera position that waits until the active one is idle */
+    VIEW_SLOT_ROTATION = 2, /* The active camera rotation */
+    VIEW_SLOT_ROTATION_QUEUED = 3, /* The camera rotation that waits until the active one is idle */
+};
 
 /* One corner of the map geometry (MapGrid.vertices).
  * UNION: the renderers and the height queries copy x and y as one word; the queries and the terrain preview also read them
@@ -164,5 +192,20 @@ extern GameWork g_game_work;
 extern MapGrid scene_geometry; /* g_game_work.map, reached by its own address */
 
 #include "shared/direction.h"
+
+/* Tracking routines return change_flags describing the previous ViewSlotWork target and mode. */
+enum ViewChangeFlags {
+    VIEW_TARGET_CHANGED = 1, /* The target pointer changed, so restart the camera transition timer */
+    /* The previous mode differed from VIEW_FOLLOW_TARGET regardless of the new mode */
+    VIEW_WAS_NOT_FOLLOW_TARGET = 2,
+};
+
+/* Town MapGrid axes share the same tile count, wrapping and world span. */
+enum TownGridLayout {
+    TOWN_GRID_SHIFT = 7, /* The map of the town is 128 tiles wide and high */
+    TOWN_GRID_MASK = 0x7F, /* Wrap either tile coordinate into the town grid */
+    TOWN_GRID_SIDE = 128, /* Clear every tile along each axis of the square grid */
+    TOWN_GRID_SPAN = 0x2000, /* Cover 128 tiles of 64 world units along each axis */
+};
 
 #endif

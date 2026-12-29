@@ -16,9 +16,9 @@ void map_familiar_spawn_variant_code(DungeonItemEntry *item)
         u8 mappedCode;
 
         if (carried_subtype == ITEM_TROLL_SWORD) {
-            mappedCode = 0xF;
+            mappedCode = TROLL_SWORD_SPAWN_VARIANT;
         } else if (carried_subtype == ITEM_BOW_GUN) {
-            mappedCode = 0xA;
+            mappedCode = TROLL_BOW_GUN_MIN_VARIANT;
         } else {
             return;
         }

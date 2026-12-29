@@ -28,7 +28,7 @@ void card_boot_animate_command_panel_selection(CardCommandPanelBody *panel)
     step += 10;
     panel->entries[CARD_COMMAND_MARKER]->block->fields.y = start * 16 + step;
 
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < CARD_COMMAND_ROWS; i++) {
         old_offset = panel->row_offsets[i];
         panel->row_offsets[i] = i == panel->selected_entry
             ? old_offset + (8 - old_offset) / (panel->animation_frames - panel->animation_tick + 1)
@@ -38,9 +38,12 @@ void card_boot_animate_command_panel_selection(CardCommandPanelBody *panel)
         panel->entries[CARD_COMMAND_LABELS + i]->block->fields.x = offset + 0x8F;
         panel->entries[CARD_COMMAND_LEFT + i]->block->fields.x = offset + 9;
         panel->entries[CARD_COMMAND_RIGHT + i]->block->fields.x = offset + 0x42;
-        panel->entries[CARD_COMMAND_HIGHLIGHT + i]->block->fields.color.c.r = panel->row_offsets[i] * 3 + 0x68;
-        panel->entries[CARD_COMMAND_HIGHLIGHT + i]->block->fields.color.c.g = panel->row_offsets[i] * 3 + 0x68;
-        panel->entries[CARD_COMMAND_HIGHLIGHT + i]->block->fields.color.c.b = panel->row_offsets[i] * 4 + 0x60;
+        panel->entries[CARD_COMMAND_HIGHLIGHT + i]->block->fields.color.c.r =
+            panel->row_offsets[i] * 3 + MENU_ROW_IDLE_RED_GREEN;
+        panel->entries[CARD_COMMAND_HIGHLIGHT + i]->block->fields.color.c.g =
+            panel->row_offsets[i] * 3 + MENU_ROW_IDLE_RED_GREEN;
+        panel->entries[CARD_COMMAND_HIGHLIGHT + i]->block->fields.color.c.b =
+            panel->row_offsets[i] * 4 + MENU_ROW_IDLE_BLUE;
     }
 
     if (panel->animation_tick < panel->animation_frames) {

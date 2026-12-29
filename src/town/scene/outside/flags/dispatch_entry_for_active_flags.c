@@ -5,8 +5,8 @@
 #include "town/scene/entry_requests.h"
 #include "town/scene/flags.h"
 
-/* Both Sero start flags enable the set's choice. Quickstart bypasses the scene gate, otherwise try the choice with
- * the usual gate check. */
+/* Either Sero start flag sets the entry flag. Quickstart skips this choice immediately. Otherwise the scene gate
+ * must be clear for the entry flag to skip it. */
 s32 dispatch_entry_for_active_flags(SceneObjectSet *set, s32 entry_index) {
     if (get_script_flag_mask(F_s34_sero_quickstart) != 0) {
         set_script_flag_bit(set->entry_flag);

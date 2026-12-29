@@ -5,8 +5,8 @@
 #include "town/data.h"
 
 
-/* Runs the callbacks of the town camera and the view brightness; outside SCENE_PLACE sets map_wide_culling while the
- * view's Y is below 0x600. */
+/* Run the camera and view offset callbacks, then update brightness. Outside SCENE_PLACE, enable wide culling when
+ * the view's Y is below 0x600 and disable it otherwise. */
 void update_town_camera_and_view(void)
 {
     TownCameraState *camera;

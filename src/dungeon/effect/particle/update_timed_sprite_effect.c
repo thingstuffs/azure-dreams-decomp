@@ -19,6 +19,7 @@
 #include "shared/actor_property_flags.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "shared/spell_ids.h"
+#include "dungeon/effect.h"
 
 enum {
     BRID_PART_DELAY = 0,
@@ -62,7 +63,7 @@ void update_brid_spell(TimedSpriteSpellBody *effect, ObjectPosition *motion, Spr
     s32 range;
     s32 facing_or_tile;
     s32 abs_dy;
-    s32 coord_or_offset;
+    s32 tile_x_probe_y_or_dy;
     s32 distance;
 
     s32 direction_index;
@@ -140,16 +141,16 @@ void update_brid_spell(TimedSpriteSpellBody *effect, ObjectPosition *motion, Spr
         motion->z.v = caster_obj->position->z.v + (launch_offset.vz << 16);
         register_node(NODE_HEADER(effect), draw_animated_projectile_quads);
         range = get_spell_range(SPELL_BRID);
-        coord_or_offset = caster_sprite->tile_x;
-        target = scan_actor_along_heading(caster, coord_or_offset,
+        tile_x_probe_y_or_dy = caster_sprite->tile_x;
+        target = scan_actor_along_heading(caster, tile_x_probe_y_or_dy,
                                        caster_sprite->tile_y,
                                        caster->creature.facing, range);
         caster->creature.target = target;
         if (target == 0) {
             for (distance = 0; distance < get_spell_range(SPELL_BRID); distance++) {
                 index_or_x = (caster_sprite->tile_x + step_x * distance) * TILE_SIZE + TILE_SIZE / 2;
-                coord_or_offset = (caster_sprite->tile_y + step_y * distance) * TILE_SIZE + TILE_SIZE / 2;
-                if (check_enabled_neighbor_height((u16)index_or_x, (u16)coord_or_offset, sample_terrain_surface_height((u16)index_or_x, (u16)coord_or_offset, caster_obj->position->z.w.i - 128),
+                tile_x_probe_y_or_dy = (caster_sprite->tile_y + step_y * distance) * TILE_SIZE + TILE_SIZE / 2;
+                if (check_enabled_neighbor_height((u16)index_or_x, (u16)tile_x_probe_y_or_dy, sample_terrain_surface_height((u16)index_or_x, (u16)tile_x_probe_y_or_dy, caster_obj->position->z.w.i - 128),
                     caster->creature.facing, caster->creature.target) != 0) {
                     break;
                 }
@@ -176,15 +177,15 @@ void update_brid_spell(TimedSpriteSpellBody *effect, ObjectPosition *motion, Spr
         }
         target_pos.z.w.i -= 48;
         index_or_x = target_pos.x.w.i - motion->x.w.i;
-        coord_or_offset = target_pos.y.w.i - motion->y.w.i;
+        tile_x_probe_y_or_dy = target_pos.y.w.i - motion->y.w.i;
         distance = abs(index_or_x);
-        abs_dy = abs(coord_or_offset);
+        abs_dy = abs(tile_x_probe_y_or_dy);
         if (distance < abs_dy) {
             distance = abs_dy;
         }
         effect->travel_ticks = distance / 8 + 1;
         motion->velocity_x.v = (index_or_x << 16) / effect->travel_ticks;
-        motion->velocity_y.v = (coord_or_offset << 16) / effect->travel_ticks;
+        motion->velocity_y.v = (tile_x_probe_y_or_dy << 16) / effect->travel_ticks;
         motion->velocity_z.v = (target_pos.z.v - motion->z.v) /
                                  effect->travel_ticks;
         effect->phase_ticks = 8;
@@ -293,9 +294,9 @@ next_record:
         render_state->draw_buffer->packetCursor = poly + 1;
         poly->color.word = COLOR_NEUTRAL;
         SetPolyFT4(poly);
-        SetSemiTrans(poly, 1);
-        poly->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x2C0, 0x100);
-        poly->clut = GetClut(0, 0x1F8);
+        SetSemiTrans(poly, GPU_SEMITRANS_ON);
+        poly->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, PARTICLE_PAGE_X, PARTICLE_PAGE_Y);
+        poly->clut = GetClut(EFFECT_PALETTE_BASE_X, EFFECT_PALETTE_ROW_Y);
 
         half_width = height >> 1;
         poly->x0 = poly->x1 = screen[0].vx + half_width;
@@ -306,10 +307,10 @@ next_record:
         tex_u = frame_record->frame;
         tex_u = (tex_u & BRID_COLUMN_MASK) << 5;
         poly->u0 = poly->u1 = tex_u;
-        poly->u2 = poly->u3 = tex_u + 31;
+        poly->u2 = poly->u3 = tex_u + EFFECT_STRIP_CELL_SPAN;
         tex_v = (frame_record->frame >> 2) * 32 - 128;
         poly->v0 = poly->v2 = tex_v;
-        poly->v1 = poly->v3 = tex_v + 31;
+        poly->v1 = poly->v3 = tex_v + EFFECT_STRIP_CELL_SPAN;
 
         addPrim(&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], poly);
     }

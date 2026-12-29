@@ -6,8 +6,8 @@
 
 #include "shared/item_menu.h"
 
-/* Runs one of the three casino fields: it rises, a player with 100 money or more chooses it by stepping on it, and
- * it sinks if another is chosen. */
+/* Raise the betting field. If the player has at least 100 in town money and no field is selected, overlap with the
+ * player's active attachment box selects this field. Lower it if another field is chosen. */
 #include "town/minigame.h"
 #include "town/scene/animation.h"
 

@@ -2,7 +2,7 @@
 #include "frontend/card/save_operation.h"
 #include "frontend/card.h"
 
-/* Retain the request node while the save menu is active. */
+/* Keep the request so the load and management screen can return to the card chooser. */
 void card_dev_set_object_value(CardSaveOperationBody *menu, struct ObjectNodeHeader *request) {
     menu->request = request;
 }

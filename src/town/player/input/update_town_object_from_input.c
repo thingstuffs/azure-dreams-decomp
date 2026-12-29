@@ -19,7 +19,7 @@ void steer_rising_player_and_check_throw(TownPlayerRecord *player, ObjectPositio
     store_input_angle(player);
     accelerate_toward_input_with_speed_cap(motion);
 
-    if (town_actor_control.collider.contact_counts[0] != 0) {
+    if (town_actor_control.collider.contact_counts[CONTACT_MIN_Z] != 0) {
         motion->velocity_z.v = 0;
         copy_z_to_collision_motion(motion);
     } else {

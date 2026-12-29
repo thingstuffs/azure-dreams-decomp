@@ -7,6 +7,11 @@
 
 
 
+/* The SEQ reader starts at the timing division within the file header. */
+enum SeqHeaderOffset {
+    SEQ_DIVISION_OFFSET = 8, /* Skip the file identifier and version to read the timing division */
+};
+
 /* Reads the sequence header for the current format and sets track count, timing and limits. Returns 0 if the MIDI
  * header tag is not found, else 1. */
 s32 init_sequence_playback(void)
@@ -32,15 +37,15 @@ s32 init_sequence_playback(void)
         audio_sequence_multitrack_mode = read_sequence_halfword(slot) & 0xFFFF;
         audio_sequence_track_count = read_sequence_halfword(slot) & 0xFFFF;
         audio_sequence_timing_division = read_sequence_halfword(slot) & 0xFFFF;
-        if (audio_sequence_multitrack_mode == 0) {
+        if (audio_sequence_multitrack_mode == SEQUENCE_SINGLE_TRACK) {
             s32 first_entry_offset;
-            audio_sequence_stream_limit = 0x10000;
+            audio_sequence_stream_limit = SEQUENCE_MARKER_SCAN_LIMIT;
             first_entry_offset = find_sequence_entry_marker(0);
             audio_sequence_stream_limit = first_entry_offset;
             slot->end_position = first_entry_offset;
         } else {
             entry_index = 0;
-            audio_sequence_stream_limit = 0x10000;
+            audio_sequence_stream_limit = SEQUENCE_MARKER_SCAN_LIMIT;
             if ((u32)stream_offset < audio_sequence_track_count) {
                 do {
                     stream_offset = find_sequence_entry_marker(stream_offset);
@@ -52,11 +57,11 @@ s32 init_sequence_playback(void)
         }
         break;
     case SEQUENCE_FORMAT_SEQ:
-        slot->position = 8;
+        slot->position = SEQ_DIVISION_OFFSET;
         audio_sequence_timing_division = read_sequence_halfword(slot) & 0xFFFF;
-        audio_sequence_multitrack_mode = 0;
+        audio_sequence_multitrack_mode = SEQUENCE_SINGLE_TRACK;
         audio_sequence_track_count = 1;
-        audio_sequence_stream_limit = 0x10000;
+        audio_sequence_stream_limit = SEQUENCE_MARKER_SCAN_LIMIT;
         audio_sequence_stream_limit = find_sequence_entry_marker(0);
         timing_divisor = read_big_endian_word(slot) >> 8;
         playback_rate = 60000000 / timing_divisor;
@@ -69,18 +74,18 @@ s32 init_sequence_playback(void)
             slot->tick_step = 0xFF;
         }
         switch (audio_sequence_timing_division) {
-        case 0x18:
-        case 0x3C:
+        case SEQ_HALF_STEP_24_PPQN:
+        case SEQ_HALF_STEP_60_PPQN:
             slot->tick_step >>= 1;
             break;
-        case 0x1E:
+        case SEQ_QUARTER_STEP_30_PPQN:
             slot->tick_step >>= 2;
             break;
         }
         read_sequence_byte(slot);
         break;
     case SEQUENCE_FORMAT_KDT:
-        audio_sequence_multitrack_mode = 1;
+        audio_sequence_multitrack_mode = SEQUENCE_MULTI_TRACK;
         header = &audio_sequence_data_base->packed;
         audio_sequence_timing_division = header->timing_division;
         audio_sequence_track_count = header->track_count;

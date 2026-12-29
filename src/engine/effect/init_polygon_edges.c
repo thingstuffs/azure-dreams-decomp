@@ -15,7 +15,7 @@ s16 init_polygon_edges(SVECTOR *vertices, ScanEdge *edges, u16 *edge_count) {
         s32 dy = vertices[i].vy - vertices[i + 1].vy;
 
         if (dy == 0) {
-            edge->state = -1;
+            edge->state = SCAN_EDGE_INACTIVE;
             *edge_count -= 1;
         } else {
             s32 top;
@@ -47,7 +47,7 @@ s16 init_polygon_edges(SVECTOR *vertices, ScanEdge *edges, u16 *edge_count) {
             }
             edge->remaining_x += 0x20;
             edge->pad_24 = edge->remaining_x;
-            edge->state = 0;
+            edge->state = SCAN_EDGE_WAITING;
         }
     }
 

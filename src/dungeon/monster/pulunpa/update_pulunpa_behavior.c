@@ -41,7 +41,7 @@ static __inline__ void set_map(SpriteFrameState *sprite, ActorRecord *actor, u8 
 /* Dispatches alternate Pulunpa's movement and target actions, handles turn processing, and restores its
  * idle frames. */
 void update_pulunpa_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    u16 direction_aux;
+    u16 facing_flags;
     s32 status_flags;
     s8 room_index;
     u16 action_flags;
@@ -156,7 +156,7 @@ void update_pulunpa_behavior(ActorRecord *body, ObjectPosition *position, Sprite
             if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
-                    sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux);
+                    sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
             }
         }
     }

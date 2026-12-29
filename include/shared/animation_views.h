@@ -28,4 +28,11 @@ typedef struct AnimationFrameEntry {
     } source;
 } AnimationFrameEntry;
 
+/* AnimationFrameEntry.kind determines how to read the frame source. */
+enum AnimationEntryKind {
+    ANIM_ENTRY_END = 0, /* Stop advancing and mark the sequence as ended */
+    ANIM_ENTRY_JUMP = 1, /* Continue at source.jump and reset the frame index */
+    ANIM_ENTRY_PARTS = 2, /* Read source.commands as a chain of sprite parts */
+};
+
 #endif

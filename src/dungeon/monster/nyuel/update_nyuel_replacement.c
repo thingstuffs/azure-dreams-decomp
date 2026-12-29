@@ -39,14 +39,14 @@ typedef struct S_8003E2D8 S_8003E2D8;
 #include "shared/disc_layout.h"
 
 
-/* Replaces Nyuel by the staged monster: turns it, tints the view, plays the overlay, removes the old actor and loads
- * the new one with the old facing. */
+/* Turn Nyuel toward the camera, tint the view, play the overlay and unlink Nyuel. The replacement inherits the
+ * facing after the turn. */
 void update_nyuel_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
     ActorRecord *actor) {
     s16 direction;
     u16 previous_ticks;
     u8 cue_seek_done;
-    ActorEffectColor *target_color;
+    CVECTOR *target_color;
     GameWork *game_work = &g_game_work;
     SpriteFrameState *new_sprite;
     u8 *direction_frames;
@@ -59,7 +59,7 @@ void update_nyuel_replacement(ActorRecord *body, ObjectPosition *position, Sprit
         body->action_phase++;
         return;
     case ACTOR_REPLACE_LOAD_IMAGES:
-        run_cd_image_commands(&nyuel_image_commands, nyuel_image_load_done, 0);
+        run_cd_image_commands(&nyuel_image_commands, nyuel_image_load_done, IMAGE_QUEUE_READ);
         body->tail.scratch.nyuel.unk_A8 = 0;
         body->action_phase++;
         actor->creature.action_param = actor->creature.facing;
@@ -74,8 +74,8 @@ void update_nyuel_replacement(ActorRecord *body, ObjectPosition *position, Sprit
             return;
         }
 
-        run_cd_image_commands(&nyuel_image_commands, nyuel_image_load_done, 1);
-        sound_set_cd_cue_parameters(0, cd_cue_base, TOWER_SOUND_REPLACE_FROM, TOWER_SOUND_REPLACE_TO);
+        run_cd_image_commands(&nyuel_image_commands, nyuel_image_load_done, IMAGE_EXECUTE_STREAM);
+        sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, cd_cue_base, TOWER_SOUND_REPLACE_FROM, TOWER_SOUND_REPLACE_TO);
         Control_CD(CdlSeekL, (void *)get_stream_cue_seek_sector(), NULL);
         nyuel_cue_seek_done[0] = 0;
         Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &nyuel_cue_seek_done);
@@ -122,7 +122,7 @@ void update_nyuel_replacement(ActorRecord *body, ObjectPosition *position, Sprit
         effect_sprite->color.word = COLOR_NEUTRAL;
         effect_index = get_actor_element_index(actor) - 1;
         if (effect_index < 0) {
-            effect_index = rand() % 3;
+            effect_index = rand() % REPLACEMENT_EFFECT_COUNT;
         }
         select_record_entry_and_value(effect_sprite, &dungeon_resource_buffer.image_pack[(&nyuel_cd_effect_resource_offsets)[effect_index]], 0);
         sprite->flags |= SPRITE_HIDDEN;

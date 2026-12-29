@@ -45,7 +45,8 @@ void spawn_odd_tick_emitter_effects(struct TimedParticleEmitter *emitter, struct
 void spawn_young_emitter_particles(struct TimedParticleEmitter *emitter, struct ObjectPosition *origin, struct SpriteFrameState *sprite);
 void emit_scattered_particles_then_wait_to_expire(struct TimedParticleEmitter *self, struct ObjectPosition *origin, struct SpriteFrameState *sprite);
 
-/* Particle update callbacks: the first code of each sector, which the source does not hold. */
+/* Particle callbacks at the start of each sector. The first sector's orbit and fade routine is present as
+ * advance_centered_fading_effect. */
 void D_8010AA44(struct FadingMotionParticleBody *, struct ObjectPosition *, struct SpriteFrameState *);
 void D_8010B008(struct FadingMotionParticleBody *, struct ObjectPosition *, struct SpriteFrameState *);
 void D_8010B4EC(struct FadingMotionParticleBody *, struct ObjectPosition *, struct SpriteFrameState *);

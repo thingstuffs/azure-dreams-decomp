@@ -3,6 +3,7 @@
 #include "frontend/libcard/message.h"
 #include "slus/display_commands.h"
 #include "main/data.h"
+#include "sdk/libgpu.h"
 
 /* Build four shaded quads of half the given width and height between draw mode commands; return the next command
  * slot. */
@@ -18,12 +19,12 @@ void *card_boot_build_shaded_panel_packets(CommandSlot *start, u32 width, u32 he
 
     start->mode.opcode = DISPLAY_DRAW_MODE;
     start->mode.tpage = BLEND_ADD;
-    start->mode.dither = 0;
+    start->mode.dither = GPU_DITHER_OFF;
     slot++;
     packet_index = 0;
     opcode = GPU_POLY_G4;
-    main_color = 0x9CBCBC;
-    dark_color = 0x8C9C9C;
+    main_color = CARD_PANEL_MAIN_RGB;
+    dark_color = CARD_PANEL_DARK_RGB;
     half_width = (s32) ((width >> 0x1F) + width) >> 1;
     half_height = (s32) ((height >> 0x1F) + height) >> 1;
     do {
@@ -37,11 +38,11 @@ void *card_boot_build_shaded_panel_packets(CommandSlot *start, u32 width, u32 he
         slot->color.width = half_width;
         slot->color.height = half_height;
         slot->color.flags = *table_entry;
-        slot += 2;
-    } while (packet_index < 4);
+        slot += DISPLAY_SHADED_SLOTS;
+    } while (packet_index < CARD_PANEL_QUADS);
     slot->mode.opcode = DISPLAY_DRAW_MODE;
     slot->mode.tpage = BLEND_ADD;
-    slot->mode.dither = 1;
+    slot->mode.dither = GPU_DITHER_ON;
     slot->mode.flags = DISPLAY_LAST;
     return slot + 1;
 }

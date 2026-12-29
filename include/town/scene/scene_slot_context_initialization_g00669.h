@@ -1,6 +1,6 @@
 #ifndef TOWN_SCENE_SCENE_SLOT_CONTEXT_INITIALIZATION_G00669_H
 #define TOWN_SCENE_SCENE_SLOT_CONTEXT_INITIALIZATION_G00669_H
-/* Scene slot context initialization shared declarations. */
+/* The KM brothers share their state, action, animation and descriptor tables. */
 
 #include "common.h"
 #include "shared/town_object.h"

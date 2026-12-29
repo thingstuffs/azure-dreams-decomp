@@ -75,7 +75,7 @@ void prepend_embedded_object_node(struct ScriptController *controller, struct Wi
 void prepend_owner_list_node(struct ScriptController *controller, struct RuntimeLinkedNode *node);
 
 /* draw_sprites_with_dimmed_copies.c */
-s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, SpriteFrameState *render_state);
+s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, SpriteFrameState *current_sprite);
 
 /* runtime_set_record_byte_three.c */
 void runtime_set_record_byte_three(struct ScriptController *controller, s32 text_speed);

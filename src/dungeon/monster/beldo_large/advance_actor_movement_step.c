@@ -1,5 +1,6 @@
 #include "dungeon/monster/path_choice.h"
 #include "dungeon/monster/beldo_large.h"
+#include "dungeon/monster/dragon/transition_effect.h"
 
 /* Under the Beldo script flag a Beldo that knows the player heads for a formation tile, whichever side it is on,
  * unless an action is pending or it is blind or confused. */
@@ -13,7 +14,7 @@ void advance_actor_movement_step(ActorRecord *body, ObjectPosition *position,
 
     if ((g_dungeon_status.flags & TURN_ACTORS_DONE) || path_choice_closed(actor)) {
         if (actor->creature.ai_mode >= FAMILIAR_SUPPORTS ||
-            try_actor_attack(body, position, sprite, actor) == 0) {
+            try_actor_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             update_actor_status_and_mp(actor);
         } else {
             order_attack_if_active(actor);

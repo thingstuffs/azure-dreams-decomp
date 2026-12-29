@@ -5,7 +5,8 @@
 /* The people of the town: slot of a person, index of speaker_name_table and key of the entry tables. Names as the game shows them. */
 enum TownPersonId {
     TOWN_PERSON_PLAYER = 1,
-    TOWN_PERSON_KEWNE = 2, /* name from the code: mascot_anime_chg moves this slot */
+    /* The mascot occupies slot 2. mascot_anime_chg selects its handler at the supplied index plus one. */
+    TOWN_PERSON_KEWNE = 2,
     TOWN_PERSON_GUY = 3,
     TOWN_PERSON_WREATH = 4,
     TOWN_PERSON_WEEDY = 5,
@@ -55,10 +56,10 @@ enum TownPersonId {
     TOWN_PERSON_KIKKA = 50,
     TOWN_PERSON_BUNNY = 51,
     TOWN_PERSON_HUNTER_52 = 52, /* several persons have this name in the game; the number keeps them apart */
-    TOWN_PERSON_HUNTER_53 = 53, /* several persons have this name in the game; the number keeps them apart */
-    TOWN_PERSON_HUNTER_54 = 54, /* several persons have this name in the game; the number keeps them apart */
-    TOWN_PERSON_HUNTER_55 = 55, /* several persons have this name in the game; the number keeps them apart */
-    TOWN_PERSON_HUNTER_56 = 56, /* several persons have this name in the game; the number keeps them apart */
+    TOWN_PERSON_HUNTER_53 = 53,
+    TOWN_PERSON_HUNTER_54 = 54,
+    TOWN_PERSON_HUNTER_55 = 55,
+    TOWN_PERSON_HUNTER_56 = 56,
     TOWN_PERSON_BIG_BROTHER = 57,
     TOWN_PERSON_LITTLE_BROTHER = 58,
     TOWN_PERSON_SEE = 59,
@@ -72,14 +73,14 @@ enum TownPersonId {
     TOWN_PERSON_CAT = 68,
     TOWN_PERSON_MAN = 69,
     TOWN_PERSON_DANCER_70 = 70, /* several persons have this name in the game; the number keeps them apart */
-    TOWN_PERSON_DANCER_71 = 71, /* several persons have this name in the game; the number keeps them apart */
-    TOWN_PERSON_DANCER_72 = 72, /* several persons have this name in the game; the number keeps them apart */
-    TOWN_PERSON_DANCER_73 = 73, /* several persons have this name in the game; the number keeps them apart */
+    TOWN_PERSON_DANCER_71 = 71,
+    TOWN_PERSON_DANCER_72 = 72,
+    TOWN_PERSON_DANCER_73 = 73,
     TOWN_PERSON_AUNT_74 = 74, /* several persons have this name in the game; the number keeps them apart */
     TOWN_PERSON_HORSE_75 = 75, /* several persons have this name in the game; the number keeps them apart */
-    TOWN_PERSON_HORSE_76 = 76, /* several persons have this name in the game; the number keeps them apart */
-    TOWN_PERSON_HORSE_77 = 77, /* several persons have this name in the game; the number keeps them apart */
-    TOWN_PERSON_HORSE_78 = 78, /* several persons have this name in the game; the number keeps them apart */
+    TOWN_PERSON_HORSE_76 = 76,
+    TOWN_PERSON_HORSE_77 = 77,
+    TOWN_PERSON_HORSE_78 = 78,
     TOWN_PERSON_SHIELA = 79,
     TOWN_PERSON_BUTLER = 80,
     TOWN_PERSON_BUNNY2 = 81,

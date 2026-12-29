@@ -24,7 +24,7 @@ void script_load_table_word_by_variable(MessageWindow *window) {
     address_bytes = operands + 1;
     window->cursor = address_bytes;
 
-    table_offset = controller->variables[src_index];
+    table_offset = controller->script_data.variables[src_index];
     address_byte_2 = address_bytes[2];
     table_offset <<= 2;
     entry = (u8 *)(operands[1] + (address_bytes[1] << 8)
@@ -33,11 +33,11 @@ void script_load_table_word_by_variable(MessageWindow *window) {
     window->cursor = operands + 5;
 
     value = entry[0];
-    controller->variables[dst_index] = value;
+    controller->script_data.variables[dst_index] = value;
     value += entry[1] << 8;
-    controller->variables[dst_index] = value;
+    controller->script_data.variables[dst_index] = value;
     value += entry[2] << 16;
-    controller->variables[dst_index] = value;
+    controller->script_data.variables[dst_index] = value;
     value += (u32)entry[3] << 24;
-    controller->variables[dst_index] = value;
+    controller->script_data.variables[dst_index] = value;
 }

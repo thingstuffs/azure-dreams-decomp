@@ -1,5 +1,5 @@
 #include "shared/entity.h"
-/* Actor path dispatch and its file-private helper. */
+/* Dispatch the actor's turn and advance queued steps during movement. */
 #include "common.h"
 #include "shared/game_state.h"
 #include "shared/sys_flags.h"

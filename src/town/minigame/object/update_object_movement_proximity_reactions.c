@@ -34,16 +34,17 @@ void update_tako_shot(TakoProjectileBody *projectile, ObjectPosition *position, 
     TakoHitSparkBody *effect_state;
     ObjectPosition *effect_position;
     SpriteFrameState *effect_sprite;
-    SpriteFrameState *color_state;
+    SpriteFrameState *reference_sprite;
 
     target = projectile->target;
     target->flags |= TAKO_TARGET_SHOT_ALIVE;
     owner = target->parent;
 
-    if (target->deflect_count == 9 && projectile->phase == TAKO_SHOT_FLIGHT && position->x.v <= 0x4DFFFFF) {
+    if (target->deflect_count == TAKO_BONUS_READY && projectile->phase == TAKO_SHOT_FLIGHT &&
+        position->x.v <= 0x4DFFFFF) {
         switch (target->throw_index) {
-        case 0:
-            sprite->color.c.r = 0xFF;
+        case TAKO_THROW_RED_TRAIL:
+            sprite->color.c.r = COLOR_CHANNEL_MAX;
             remaining = 3;
 loop_0:
             create_randomized_trail_particle(position);
@@ -51,13 +52,13 @@ loop_0:
             if (remaining >= 0)
                 goto loop_0;
             break;
-        case 1:
+        case TAKO_THROW_BRIEF_PARTICLES:
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             for (remaining = 2; remaining >= 0; remaining--) {
                 create_brief_randomized_particle(position);
             }
             break;
-        case 2:
+        case TAKO_THROW_GROW:
             sprite->scale_y += ONE / 8;
             sprite->scale_x = sprite->scale_y;
             break;
@@ -75,7 +76,7 @@ loop_0:
         if (projectile->timer > 0) {
             break;
         }
-        SD_Call(0x518);
+        SD_Call(AUDIO_LAUNCH);
         target->parent->shots_launched++;
         projectile->phase = TAKO_SHOT_FLIGHT;
         sprite->flags &= ~SPRITE_HIDDEN;
@@ -87,9 +88,9 @@ loop_0:
         position->x.v = next_x;
         if (next_x <= 0x427FFFF) {
             projectile->timer = 6;
-            color_state = &reference_tile_object;
-            if (color_state->color.c.r >= 9) {
-                color_state->color.word -= 0x80808;
+            reference_sprite = &reference_tile_object;
+            if (reference_sprite->color.c.r >= 9) {
+                reference_sprite->color.word -= 0x80808;
             }
             sprite->flags |= SPRITE_HIDDEN;
             SD_Call(AUDIO_REFUSED);
@@ -101,24 +102,24 @@ loop_0:
         if (y_distance > 0x200000 || next_x > 0x43FFFFF || (projectile->flags & TAKO_SHOT_ANSWERED)) {
             break;
         }
-        press_age = owner->press_ticks - 3;
-        if (press_age < 3) {
-            SD_Call(0x513);
+        press_age = owner->press_ticks - TAKO_RESPONSE_START;
+        if (press_age < TAKO_DEFLECT_WINDOW) {
+            SD_Call(AUDIO_BURST_OR_DEFLECT);
             projectile->velocity_x = 0x180000;
             projectile->phase = TAKO_SHOT_DEFLECTED;
             projectile->flags |= TAKO_SHOT_ANSWERED;
             target->deflect_count++;
-            target->parent->score += 2;
-            if (target->deflect_count == 10) {
-                target->parent->score += 10;
+            target->parent->score += TAKO_DEFLECT_POINTS;
+            if (target->deflect_count == TAKO_BONUS_DEFLECTIONS) {
+                target->parent->score += TAKO_BONUS_POINTS;
             }
             break;
         }
-        if (press_age >= 7) {
+        if (press_age >= TAKO_RESPONSE_WINDOW) {
             break;
         }
 
-        SD_Call(0x510);
+        SD_Call(AUDIO_ATTACK_OR_REACTION);
         remaining = 1;
         projectile->flags |= TAKO_SHOT_ANSWERED;
         target->parent->score++;
@@ -156,7 +157,7 @@ loop_0:
         for (remaining = 7; remaining >= 0; remaining--) {
             x_jitter = (rand() & 0xFF) - 0x80;
             particle_x = position->x.v + (x_jitter << 14);
-            create_tinted_animated_particle(0, particle_x, position->y.v + 0x80000,
+            create_tinted_animated_particle(TAKO_BURST_PARTICLE_COLOR, particle_x, position->y.v + 0x80000,
                 ((rand() % 80) << 16) - (80 << 16));
         }
         goto common_countdown;
@@ -177,7 +178,7 @@ loop_0:
         for (remaining = 7; remaining >= 0; remaining--) {
             burst_x = (((rand() & 0xFF) - 0x80) << 14) + 0x5600000;
             burst_z = ((rand() & 0x3F) << 16) - (64 << 16);
-            create_tinted_animated_particle(0, burst_x, position->y.v + 0x80000, burst_z);
+            create_tinted_animated_particle(TAKO_BURST_PARTICLE_COLOR, burst_x, position->y.v + 0x80000, burst_z);
         }
 common_countdown:
         projectile->timer--;

@@ -21,9 +21,9 @@ typedef struct SceneFileCommand {
 typedef struct SmallSceneData {
     /* 0x00 */ TownSpawnEntry no_entries; /* the end entry of a list alone, as is no_more_entries */
     /* 0x14 */ s32 unk_14; /* never accessed */
-    /* 0x18 */ s32 shared_response[1]; /* get_scene_shared_buffer_ab returns it */
+    /* 0x18 */ u8 shared_response[4]; /* get_scene_shared_buffer_ab returns it */
     /* 0x1C */ TownSpawnEntry no_more_entries;
-    /* 0x30 */ s32 exit_response[2];
+    /* 0x30 */ u8 exit_response[8];
     /* 0x38 */ s16 exit_required_flags[2]; /* ends at once: no flag is required */
     /* 0x3C */ SceneFileCommand exit_scene_file; /* the descriptor of the exit's InputRecord */
 } SmallSceneData;
@@ -68,9 +68,9 @@ typedef struct RoomSceneData {
     /* 0x090 */ CdReadDescriptor cd_header;
     /* 0x098 */ TownSpawnEntry no_entries;
     /* 0x0AC */ s32 unk_0AC; /* never accessed */
-    /* 0x0B0 */ s32 shared_response[1]; /* get_scene_entry_buffer_n returns it */
+    /* 0x0B0 */ u8 shared_response[4]; /* get_scene_entry_buffer_n returns it */
     /* 0x0B4 */ TownSpawnEntry no_more_entries;
-    /* 0x0C8 */ s32 exit_response[2];
+    /* 0x0C8 */ u8 exit_response[8];
     /* 0x0D0 */ s16 exit_required_flags[2]; /* ends at once: no flag is required */
     /* 0x0D4 */ CdReadCommand exit_scene_file;
     /* 0x0DC */ SceneObjectSet *active_object_sets;

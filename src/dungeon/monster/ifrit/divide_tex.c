@@ -64,7 +64,7 @@ s32 render_linked_textured_strips(IfritStripEffectBody *body, struct ObjectPosit
         request.rotation.vz = -game->view.camera_rotation.parts.viewAngle;
         request.translation = strip->origin;
         request.count = 4;
-        request.rotation_mode = 0;
+        request.rotation_mode = VERTEX_ROT_MATRIX;
         transform_rotated_vertices(&request);
         low.parts.x = low.parts.y = 30000;
         high.parts.x = high.parts.y = -30000;
@@ -100,7 +100,7 @@ s32 render_linked_textured_strips(IfritStripEffectBody *body, struct ObjectPosit
                 }
                 prim->color.c.r = prim->color.c.g = prim->color.c.b = n;
                 SetPolyFT4(prim);
-                SetSemiTrans(prim, 1);
+                SetSemiTrans(prim, GPU_SEMITRANS_ON);
                 prim->tpage = GetTPage(TEXTURE_16BIT, BLEND_RATE_ADD, 0x340, 0x100);
                 u = i * texture.w / IFRIT_STRIP_COUNT;
                 prim->u0 = prim->u1 = u;

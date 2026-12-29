@@ -15,13 +15,12 @@ struct TownPlayerRecord;
 #include "town.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 #include "shared/pad_state.h"
+#include "town/map/surface_queries.h"
 
-/* Resolve the floor and slope before choosing a player action.
- * A pending collision suppresses both the height correction and the
- * drop response. Otherwise a drop of four units starts the action at
- * once. The interaction button checks adjacent entries before testing
- * attack availability. Without it, directional input can select an
- * entry before the fallback action. */
+/* Check the floor before choosing an action. A lower-face contact (contact_counts[1]) skips both height and slope
+ * adjustment and the drop response. Otherwise a drop of at least four units starts a fall at once. Triangle jumps
+ * first. Cross checks adjacent entries before attack availability. Without Cross, a positive direction match skips
+ * the fallback. */
 void update_actor_input_actions(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite)
 {
     GameWork *game_work = &g_game_work;
@@ -33,12 +32,12 @@ void update_actor_input_actions(TownPlayerRecord *player, ObjectPosition *positi
     apply_velocity_friction(position);
     ground_height = query_capped_surface_height(position, &position_query_scratch);
     if ((ground_height - position->z.w.i) >= 4) {
-        if (town_actor_control.collider.contact_counts[1] == 0) {
+        if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
             initialize_action_object(player, position, sprite);
             return;
         }
     }
-    else if (town_actor_control.collider.contact_counts[1] == 0) {
+    else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
         set_height_and_slope_velocity(position, ground_height, &position_query_scratch);
     }
 
@@ -49,8 +48,8 @@ void update_actor_input_actions(TownPlayerRecord *player, ObjectPosition *positi
     }
     if (state_flags & PAD_CROSS) {
         check_result = select_adjacent_source_entry(player, &town_actor_control.collider);
-        if (check_result != 0) {
-            if (check_result == 2) {
+        if (check_result != ADJACENT_NONE) {
+            if (check_result == ADJACENT_OVERHEAD) {
                 begin_town_player_carry(player, position, sprite);
                 return;
             }
@@ -65,7 +64,7 @@ void update_actor_input_actions(TownPlayerRecord *player, ObjectPosition *positi
     else {
         if (game_work->controller.held & PAD_DIRECTIONS) {
             store_input_angle(player);
-            if (select_entry_by_input_direction(&town_actor_control.collider) > 0) {
+            if (select_entry_by_input_direction(&town_actor_control.collider) > DIRECTION_ENTRY_NONE) {
                 return;
             }
         }

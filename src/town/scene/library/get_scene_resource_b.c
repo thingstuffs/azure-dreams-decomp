@@ -5,7 +5,7 @@
 #include "town/scene.h"
 
 /* Call set_indexed_entry_flag, then return scene_flagged_resource_words. */
-s32 *mark_choice_and_get_resource_words(SceneObjectSet *set, s32 entry_index) {
+u8 *mark_choice_and_get_resource_words(SceneObjectSet *set, s32 entry_index) {
     set_indexed_entry_flag(set, entry_index);
     return scene_flagged_resource_words;
 }

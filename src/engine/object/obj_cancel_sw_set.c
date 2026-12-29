@@ -66,11 +66,11 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
     SpritePartCommand *part;
     SpriteQuadPacket *primitive;
     GpuContext *render_state;
-    GameWork *work;
+    GameWork *game_work;
     ObjectNodeHeader *next_node;
     MATRIX *matrix;
     VECTOR *translation;
-    MATRIX *work_matrix;
+    MATRIX *offset_matrix;
     DRAW_DESC *node; /* the bodies without an extra drawer keep the room of its two rectangles unused */
     void (*callback)(struct WindowDrawDescriptor *);
     u8 left_u;
@@ -78,16 +78,16 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
     s32 coord;
     s32 third_visible;
     s32 corner_visible;
-    s32 context_flags;
+    s32 sprite_flags;
     SpriteQuadPacket *prim_cursor;
     s32 visible;
-    s32 visible_corners;
+    s32 any_first_three;
 
     node = first_node;
     transform = first_transform;
     current_sprite = sprite;
 
-    work = &g_game_work;
+    game_work = &g_game_work;
     scratch = LINKED_SPRITE_SCRATCH;
     if (object_render_cancel_switch != 0) {
         return 0;
@@ -95,7 +95,7 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
 
     matrix = &scratch->matrix.transform;
     translation = &scratch->translation;
-    work_matrix = &scratch->work_matrix;
+    offset_matrix = &scratch->work_matrix;
 
     render_state = g_game_work.draw_buffer;
     prim_cursor = render_state->packetCursor;
@@ -113,9 +113,9 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
         model = node->render.model;
         callback = node->render.draw_callback;
         scratch->ordering_depth = model->ordering_depth;
-        context_flags = current_sprite->flags;
+        sprite_flags = current_sprite->flags;
         part = current_sprite->source;
-        scratch->context_flags = context_flags;
+        scratch->context_flags = sprite_flags;
         scratch->scale.vx = model->scale.vx;
         scratch->scale.vy = model->scale.vy;
         scratch->scale.vz = model->scale.vz;
@@ -128,14 +128,14 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
             RotMatrix(&model->rotation, matrix);
             ScaleMatrix(matrix, &scratch->scale);
 
-            SET_LINKED_VIEW(model, scratch, matrix, work_matrix, translation);
+            SET_LINKED_VIEW(model, scratch, matrix, offset_matrix, translation);
         } else {
             TransMatrix(matrix, &model->translation);
             RotMatrix(&model->rotation, matrix);
             ScaleMatrix(matrix, &scratch->scale);
             CompMatrix(&model->parent->matrix.transform, matrix, matrix);
 
-            SET_LINKED_VIEW(model, scratch, matrix, work_matrix, &scratch->translation);
+            SET_LINKED_VIEW(model, scratch, matrix, offset_matrix, &scratch->translation);
         }
 
         while (part != NULL) {
@@ -148,10 +148,10 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
             scratch->uv_v_start = part->data.texture.v0;
             scratch->uv_u_extent = part->data.texture.width;
             scratch->uv_v_extent = part->data.texture.height;
-            if (left_u + part->data.texture.width >= 0x100) {
+            if (left_u + part->data.texture.width >= SPRITE_UV_OVERFLOW_BIT) {
                 scratch->uv_u_extent--;
             }
-            if (top_v + part->data.texture.height >= 0x100) {
+            if (top_v + part->data.texture.height >= SPRITE_UV_OVERFLOW_BIT) {
                 scratch->uv_v_extent--;
             }
 
@@ -192,10 +192,10 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
             visible |= corner_visible;
             CHECK_LINKED_CORNER(third_visible, scratch->projected_vertices[2].corner.point);
             corner_visible = 0;
-            visible_corners = visible | third_visible;
+            any_first_three = visible | third_visible;
             CHECK_LINKED_CORNER(corner_visible, scratch->projected_vertices[3].corner.point);
 
-            if ((visible_corners | corner_visible) != 0) {
+            if ((any_first_three | corner_visible) != 0) {
                 primitive->xy0.word = scratch->projected_vertices[0].corner.word;
                 primitive->xy1.word = scratch->projected_vertices[1].corner.word;
                 primitive->xy2.word = scratch->projected_vertices[2].corner.word;
@@ -204,16 +204,16 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
                 current_sprite->flags &= ~SPRITE_OFFSCREEN;
 
                 scratch->uv_u_extent += scratch->uv_u_start;
-                if (scratch->uv_u_extent & 0x100) {
+                if (scratch->uv_u_extent & SPRITE_UV_OVERFLOW_BIT) {
                     scratch->uv_u_extent--;
                 }
                 scratch->uv_v_extent += scratch->uv_v_start;
-                if (scratch->uv_v_extent & 0x100) {
+                if (scratch->uv_v_extent & SPRITE_UV_OVERFLOW_BIT) {
                     scratch->uv_v_extent--;
                 }
 
-                scratch->uv_v_extent <<= 8;
-                scratch->uv_v_start <<= 8;
+                scratch->uv_v_extent <<= SPRITE_UV_COMPONENT_BITS;
+                scratch->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
                 primitive->tex0.word = scratch->uv_v_start + scratch->uv_u_start + ((current_sprite->clut != 0 ? current_sprite->clut : part->clut) << 16);
 
                 primitive->tex1.halves.uv = scratch->uv_v_start + scratch->uv_u_extent;
@@ -233,27 +233,27 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
                     primitive->tex2.bytes.v--;
                     primitive->tex3.bytes.v--;
                 }
-                if (scratch->scale.vx >= 0x1800) {
+                if (scratch->scale.vx >= SPRITE_UV_TRIM_SCALE) {
                     primitive->tex1.bytes.u--;
                     primitive->tex3.bytes.u--;
                 }
-                if (scratch->scale.vy >= 0x1800) {
+                if (scratch->scale.vy >= SPRITE_UV_TRIM_SCALE) {
                     primitive->tex2.bytes.v--;
                     primitive->tex3.bytes.v--;
                 }
 
-                current_sprite->color.c.code = part->code;
+                current_sprite->color.c.cd = part->code;
                 if (scratch->context_flags & SPRITE_SET_SEMI_TRANS) {
                     if (scratch->context_flags & SPRITE_SEMI_TRANS) {
-                        current_sprite->color.c.code |= GPU_CODE_SEMI_TRANS;
+                        current_sprite->color.c.cd |= GPU_CODE_SEMI_TRANS;
                     } else {
-                        current_sprite->color.c.code &= ~GPU_CODE_SEMI_TRANS;
+                        current_sprite->color.c.cd &= ~GPU_CODE_SEMI_TRANS;
                     }
                 }
                 if (scratch->context_flags & SPRITE_SHADE_TEXTURE) {
-                    current_sprite->color.c.code &= ~GPU_CODE_RAW_TEXTURE;
+                    current_sprite->color.c.cd &= ~GPU_CODE_RAW_TEXTURE;
                 } else {
-                    current_sprite->color.c.code |= GPU_CODE_RAW_TEXTURE;
+                    current_sprite->color.c.cd |= GPU_CODE_RAW_TEXTURE;
                 }
 
                 primitive->color.word = current_sprite->color.word;
@@ -268,11 +268,11 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
             part++;
         }
 
-        work->draw_buffer->packetCursor = scratch->packet_cursor;
+        game_work->draw_buffer->packetCursor = scratch->packet_cursor;
         if (callback != 0) {
             callback(node);
         }
-        scratch->packet_cursor = work->draw_buffer->packetCursor;
+        scratch->packet_cursor = game_work->draw_buffer->packetCursor;
 
         next_node = NODE_HEADER(node)->chain_next;
         if (next_node == NULL) {
@@ -284,6 +284,6 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
     }
 
     PopMatrix();
-    work->draw_buffer->packetCursor = scratch->packet_cursor;
+    game_work->draw_buffer->packetCursor = scratch->packet_cursor;
     return 0;
 }

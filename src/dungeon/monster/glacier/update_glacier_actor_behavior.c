@@ -23,7 +23,6 @@
 
 
 
-#include "dungeon/monster/dragon/transition_effect.h"
 #include "dungeon/monster/grineut/path_motion.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/monster/glacier/direction_frames.h"
@@ -40,6 +39,8 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/room_flags.h"
+#include "dungeon/monster/action_entries.h"
+#include "dungeon/monster/dragon/transition_effect.h"
 
 
 
@@ -143,7 +144,7 @@ void update_glacier_actor_behavior(ActorRecord *actor, ObjectPosition *motion, S
 
         switch (entity->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
         case TURN_ACTION_ATTACK:
-            if (try_monster_attack(actor, motion, sprite, entity) != 0) {
+            if (try_monster_attack(actor, motion, sprite, entity) != MONSTER_ATTACK_REJECTED) {
                 return;
             }
             begin_monster_attack(actor, motion, sprite, entity);
@@ -221,34 +222,34 @@ void update_glacier_actor_behavior(ActorRecord *actor, ObjectPosition *motion, S
     if (sprite->frameTable == glacier_direction_frames) {
         s16 idle_timer = actor->action_count++;
         if (idle_timer >= actor->action_work.parts.ticks) {
-            ObjectNodeHeader *object;
+            ObjectNodeHeader *idle_effect;
             GlacierProjectedDepthBody *depth_body;
 
             SELECT_VIEW_FRAMES(sprite, glacier_alt_direction_frames, entity->creature.facing);
             advance_sprite_animation_and_textures(sprite);
 
-            object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-            if (object != 0) {
+            idle_effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+            if (idle_effect != 0) {
                 SpriteFrameState *actor_sprite;
                 SpriteFrameState *object_sprite;
 
-                initialize_depth_sprite_object(object, actor, motion);
-                object->update_callback = apply_relative_projected_depth;
-                depth_body = NODE_BODY(object);
+                initialize_depth_sprite_object(idle_effect, actor, motion);
+                idle_effect->update_callback = apply_relative_projected_depth;
+                depth_body = NODE_BODY(idle_effect);
                 depth_body->reference_position = motion;
                 depth_body->facing = entity->creature.facing;
 
                 actor_sprite = NODE_HEADER(actor)->sprite;
 
                 if (get_sprite_attachment_offset(
-                        actor_sprite->source, actor_sprite, &spawn_offset, 0xF)) {
-                    ObjectPosition *object_position = object->position;
+                        actor_sprite->source, actor_sprite, &spawn_offset, GLACIER_DEPTH_ATTACHMENT)) {
+                    ObjectPosition *object_position = idle_effect->position;
 
                     object_position->x.w.i += spawn_offset.vx;
                     object_position->y.w.i += spawn_offset.vy;
                     object_position->z.w.i += spawn_offset.vz;
                 }
-                object_sprite = object->sprite;
+                object_sprite = idle_effect->sprite;
                 object_sprite->flags |= SPRITE_HIDDEN;
                 select_record_entry_and_value(object_sprite, &secondary_sprite, 0);
             }

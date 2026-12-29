@@ -25,7 +25,7 @@ void handle_catalog_grid_input(CatalogDisplay *display)
     u8 alternate_entry;
     u8 selected_entry;
     s32 part_index;
-    ItemMenuPart **reset_entries;
+    ItemMenuPart **display_parts;
 
     input_flags = input_state->controller.pressed;
     if (input_flags & PAD_CROSS) {
@@ -34,7 +34,7 @@ void handle_catalog_grid_input(CatalogDisplay *display)
         if (!is_catalog_entry_available(display->selected_entry)) {
             return;
         }
-        SD_Call(0x702);
+        SD_Call(AUDIO_CATALOG_PAGE_TURN);
         slot_index = display->active_detail_slot;
         selected_entry = display->selected_entry;
         active_entry = display->loaded_detail_entries[slot_index];
@@ -54,25 +54,25 @@ void handle_catalog_grid_input(CatalogDisplay *display)
             display->transition_duration = 0x19;
             return;
         }
-        if (active_entry != 0xFF && alternate_entry == 0xFF) {
+        if (active_entry != CATALOG_EMPTY_SLOT && alternate_entry == CATALOG_EMPTY_SLOT) {
             display->active_detail_slot = slot_index;
             select_active_and_alternate_catalog_values(display);
             display->phase = CATALOG_LOAD_DETAIL;
-            display->texture_load_phase = 0;
+            display->texture_load_phase = CATALOG_TEXTURE_REQUEST;
             return;
         }
         display->phase = CATALOG_LOAD_DETAIL;
-        display->texture_load_phase = 0;
+        display->texture_load_phase = CATALOG_TEXTURE_REQUEST;
         return;
     }
 
     if (input_flags & PAD_CIRCLE) {
-        SD_Call(0x700);
+        SD_Call(AUDIO_CATALOG_CLOSE);
         if (current_scene == SCENE_PLACE_RUN) {
             create_deferred_resource_transition_task(0, 0, 0, 0);
-            reset_entries = catalog_display_node_slots;
+            display_parts = catalog_display_node_slots;
             for (part_index = 0; part_index < CATALOG_PART_COUNT; part_index++) {
-                reset_entries[part_index]->handler = 0;
+                display_parts[part_index]->handler = 0;
             }
             display->owner->flags |= NODE_TASK_DONE;
             release_null_terminated_entries(display->allocations);
@@ -85,35 +85,35 @@ void handle_catalog_grid_input(CatalogDisplay *display)
 
     input_flags = input_state->controller.pressed;
     if (input_flags & PAD_LEFT) {
-        u8 selection_group;
-        s32 group;
+        u8 left_page;
+        s32 unwrapped_page;
 
         if (display->column_index == 0) {
             display->page_index += 3;
-            group = display->page_index;
-            display->page_index = group & 3;
+            unwrapped_page = display->page_index;
+            display->page_index = unwrapped_page & CATALOG_PAGE_MASK;
         }
-        selection_group = display->page_index;
+        left_page = display->page_index;
         display->column_index ^= 1;
-        if ((selection_group == 3) && (display->final_page_locked != 0)) {
-            display->page_index = 2;
+        if ((left_page == CATALOG_FINAL_PAGE) && (display->final_page_locked != 0)) {
+            display->page_index = CATALOG_LAST_FULL_PAGE;
         }
         display->phase = CATALOG_GRID_BEGIN;
         return;
     }
     if (input_flags & PAD_RIGHT) {
-        u8 selection_group;
-        s32 group;
+        u8 right_page;
+        s32 unwrapped_page;
 
         if (display->column_index != 0) {
             display->page_index += 1;
-            group = display->page_index;
-            display->page_index = group & 3;
+            unwrapped_page = display->page_index;
+            display->page_index = unwrapped_page & CATALOG_PAGE_MASK;
         }
-        selection_group = display->page_index;
+        right_page = display->page_index;
         display->column_index ^= 1;
-        if ((selection_group == 3) && (display->final_page_locked != 0)) {
-            display->page_index = 0;
+        if ((right_page == CATALOG_FINAL_PAGE) && (display->final_page_locked != 0)) {
+            display->page_index = CATALOG_FIRST_PAGE;
         }
         display->phase = CATALOG_GRID_BEGIN;
         return;
@@ -121,21 +121,21 @@ void handle_catalog_grid_input(CatalogDisplay *display)
 
     input_flags = input_state->controller.held;
     if (input_flags & PAD_UP) {
-        if (display->page_index != 3) {
+        if (display->page_index != CATALOG_FINAL_PAGE) {
             u32 frame_or_row;
-            s32 previous_selection;
+            s32 old_up_row;
             s32 raw_row;
 
             frame_or_row = 1;
             display->transition_frame = frame_or_row;
             frame_or_row = display->row_index;
-            previous_selection = frame_or_row;
+            old_up_row = frame_or_row;
             frame_or_row += 7;
             display->row_index = frame_or_row;
             display->transition_duration = 4;
             raw_row = display->row_index;
-            display->row_index = raw_row & 7;
-            display->previous_row_index = previous_selection;
+            display->row_index = raw_row & CATALOG_ROW_MASK;
+            display->previous_row_index = old_up_row;
             if (display->row_index != 7) {
                 display->phase = CATALOG_GRID_MOVE;
                 return;
@@ -150,19 +150,19 @@ void handle_catalog_grid_input(CatalogDisplay *display)
             return;
         }
         first_frame = 1;
-        if (display->page_index != 3) {
+        if (display->page_index != CATALOG_FINAL_PAGE) {
             u32 row;
-            s32 previous_selection;
+            s32 old_down_row;
             s32 raw_row;
 
             row = display->row_index;
-            previous_selection = row;
+            old_down_row = row;
             row += 1;
             display->row_index = row;
             display->transition_frame = first_frame;
             raw_row = display->row_index;
-            display->row_index = raw_row & 7;
-            display->previous_row_index = previous_selection;
+            display->row_index = raw_row & CATALOG_ROW_MASK;
+            display->previous_row_index = old_down_row;
             display->transition_duration = 4;
             if (display->row_index == 0) {
                 column = display->column_index;

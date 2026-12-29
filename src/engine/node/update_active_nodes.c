@@ -17,7 +17,7 @@ void update_nodes_and_render_frame(void)
 {
     GameWork *game_work = &g_game_work;
     s32 mode;
-    if ((node_update_mode == 0) && (game_work->map.cells != 0)) {
+    if ((node_update_mode == NODE_UPDATE_NORMAL) && (game_work->map.cells != 0)) {
         build_screen_outline(&game_work->view, game_work->view.outline, 0);
         copy_and_scale_screen_outline_points();
     }
@@ -27,7 +27,7 @@ void update_nodes_and_render_frame(void)
     }
     mode = node_update_mode;
     object_removal_flags = 0;
-    if (mode == 0) {
+    if (mode == NODE_UPDATE_NORMAL) {
         integrate_active_node_vectors();
         run_view_callbacks();
         if (game_work->map.cells != 0) {

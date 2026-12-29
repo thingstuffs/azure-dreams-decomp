@@ -25,8 +25,8 @@ void advance_building_texture_frame(BuildingSelectionHandlerBody *body)
         upload_data = building_texture_frame_zero;
         building_upload_rect.x = 808;
         rect->y = 128;
-        rect->w = 8;
-        rect->h = 32;
+        rect->w = BUILDING_FRAME_WORDS;
+        rect->h = BUILDING_FRAME_ROWS;
         LoadImage(rect, upload_data);
         break;
     case 4:
@@ -35,8 +35,8 @@ void advance_building_texture_frame(BuildingSelectionHandlerBody *body)
         upload_data = building_texture_frame_one;
         building_upload_rect.x = 808;
         rect->y = 128;
-        rect->w = 8;
-        rect->h = 32;
+        rect->w = BUILDING_FRAME_WORDS;
+        rect->h = BUILDING_FRAME_ROWS;
         LoadImage(rect, upload_data);
         break;
     case 8:
@@ -45,8 +45,8 @@ void advance_building_texture_frame(BuildingSelectionHandlerBody *body)
         upload_data = building_texture_frame_two;
         building_upload_rect.x = 808;
         rect->y = 128;
-        rect->w = 8;
-        rect->h = 32;
+        rect->w = BUILDING_FRAME_WORDS;
+        rect->h = BUILDING_FRAME_ROWS;
         LoadImage(rect, upload_data);
         break;
     case 12:
@@ -54,8 +54,8 @@ void advance_building_texture_frame(BuildingSelectionHandlerBody *body)
         upload_data = building_texture_frame_three;
         building_upload_rect.x = 808;
         rect->y = 128;
-        rect->w = 8;
-        rect->h = 32;
+        rect->w = BUILDING_FRAME_WORDS;
+        rect->h = BUILDING_FRAME_ROWS;
         LoadImage(rect, upload_data);
     }
 
@@ -66,7 +66,7 @@ void advance_building_texture_frame(BuildingSelectionHandlerBody *body)
         upload_data = building_palette_frame_zero;
         building_upload_rect.x = 16;
         rect->y = 449;
-        rect->w = 16;
+        rect->w = BUILDING_CLUT_COLORS;
         rect->h = 1;
         LoadImage(rect, upload_data);
         return;
@@ -75,7 +75,7 @@ void advance_building_texture_frame(BuildingSelectionHandlerBody *body)
         upload_data = building_palette_frame_one;
         building_upload_rect.x = 16;
         rect->y = 449;
-        rect->w = 16;
+        rect->w = BUILDING_CLUT_COLORS;
         rect->h = 1;
         LoadImage(rect, upload_data);
         return;
@@ -84,7 +84,7 @@ void advance_building_texture_frame(BuildingSelectionHandlerBody *body)
         upload_data = building_palette_frame_two;
         building_upload_rect.x = 16;
         rect->y = 449;
-        rect->w = 16;
+        rect->w = BUILDING_CLUT_COLORS;
         rect->h = 1;
         LoadImage(rect, upload_data);
     /* fallthrough */

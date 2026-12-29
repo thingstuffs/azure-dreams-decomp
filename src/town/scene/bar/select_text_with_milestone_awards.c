@@ -13,7 +13,7 @@
  * Selects dialogue for IDs 18/19 and milestone awards for IDs 52 through 54; ID 12 chooses between
  * bar_theater_unnoticed_message and bar_theater_dream_message using F_sbs32_pad32, with scene_string_fallback for other IDs.
  */
-char *select_text_with_milestone_awards(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
+u8 *select_text_with_milestone_awards(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
 {
     switch (person_id) {
     case TOWN_PERSON_BARTEN:

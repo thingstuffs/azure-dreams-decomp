@@ -13,9 +13,10 @@ enum { MAP_CURSOR_SECONDARY_COUNT = 33 };
  * Y. */
 void select_building_and_request_scene(s32 building_index)
 {
-    town_map_selection_state[6] = building_index;
-    request_scene_state_with_parameters(SCENE_PLACE, ((town_map_selection_state[0] + 1) << TILE_SHIFT) | 0x20,
-                  ((town_map_selection_state[1] + 1) << TILE_SHIFT) | 0x20, -0x100,
+    town_map_selection_state[MAP_SELECTION_BUILDING] = building_index;
+    request_scene_state_with_parameters(SCENE_PLACE, ((town_map_selection_state[MAP_SELECTION_X] + 1) << TILE_SHIFT) |
+                                        MAP_TILE_MIDPOINT,
+                  ((town_map_selection_state[MAP_SELECTION_Y] + 1) << TILE_SHIFT) | MAP_TILE_MIDPOINT, -0x100,
                   runtime_dispatch_state.entry_flags);
 }
 
@@ -24,7 +25,7 @@ void update_map_cursor_from_input(void) {
     GameWork *input_state = &g_game_work;
     u32 input_flags = input_state->controller.pressed;
     const u32 left_button = PAD_LEFT;
-    u32 index_or_buttons;
+    u32 building_index_or_buttons;
     s32 masked_buttons;
 
     if (input_flags & PAD_SECOND(left_button)) {
@@ -40,11 +41,11 @@ void update_map_cursor_from_input(void) {
     if (input_flags & PAD_SECOND(PAD_UP)) {
         town_map_cursor_building_index++;
     }
-    index_or_buttons = town_map_cursor_building_index;
-    index_or_buttons -= index_or_buttons / 67 * 67;
-    town_map_cursor_building_index = index_or_buttons;
-    index_or_buttons = input_state->controller.held;
-    masked_buttons = index_or_buttons & PAD_SECOND(PAD_TRIANGLE | PAD_CROSS);
+    building_index_or_buttons = town_map_cursor_building_index;
+    building_index_or_buttons -= building_index_or_buttons / 67 * 67;
+    town_map_cursor_building_index = building_index_or_buttons;
+    building_index_or_buttons = input_state->controller.held;
+    masked_buttons = building_index_or_buttons & PAD_SECOND(PAD_TRIANGLE | PAD_CROSS);
     if (masked_buttons == PAD_SECOND(PAD_TRIANGLE | PAD_CROSS)) {
         select_building_and_request_scene(town_map_cursor_building_index);
     }

@@ -14,7 +14,7 @@ enum { CATALOG_UNUSED_NUMBER_PARTS = 21 };
 /* Returns the number of an entry on the page: each column holds eight rows. */
 static __inline__ s32 menu_entry_index(s16 column, s16 row)
 {
-    return (column << 3) + row;
+    return (column << CATALOG_COLUMN_SHIFT) + row;
 }
 
 /* Updates the numbered menu entries and selection sprite. */
@@ -31,17 +31,17 @@ void refresh_catalog_entry_grid(CatalogDisplay *menu)
     ItemMenuPartPosition *display_sprite;
 
     draw_catalog_entry_page(menu);
-    menu->parts[28]->handler = catalog_slot_28_commands;
+    menu->parts[CATALOG_GRID_BASE]->handler = catalog_slot_28_commands;
     menu->parts[29]->handler = catalog_slot_29_commands;
-    menu->parts[30]->handler = catalog_detail_pages[menu->page_index];
+    menu->parts[CATALOG_GRID_PAGE_PART]->handler = catalog_detail_pages[menu->page_index];
     menu->parts[31]->handler = catalog_slot_31_page_commands[menu->page_index];
     menu->parts[32]->handler = catalog_slot_32_commands;
 
-    if (menu->page_index == 3) {
+    if (menu->page_index == CATALOG_FINAL_PAGE) {
         sprite_slot = 33;
         entry_index = 0;
         selected_digits = catalog_selected_digits;
-        digit_base = menu->page_index << 4;
+        digit_base = menu->page_index << CATALOG_PAGE_SHIFT;
         normal_digits = catalog_normal_digits;
         entry_id = digit_base;
         entry_number = digit_base | 1;
@@ -71,13 +71,13 @@ void refresh_catalog_entry_grid(CatalogDisplay *menu)
         menu->parts[CATALOG_CURSOR_PART]->position->x = catalog_cursor_column_x[menu->column_index];
         menu->parts[CATALOG_CURSOR_PART]->position->y = catalog_cursor_row_y[0];
         if (menu->column_index != 0) {
-            menu->parts[30]->handler = catalog_detail_fallback;
+            menu->parts[CATALOG_GRID_PAGE_PART]->handler = catalog_detail_fallback;
         }
     } else {
         sprite_slot = 33;
         entry_index = 0;
         selected_digits = catalog_selected_digits;
-        digit_base = menu->page_index << 4;
+        digit_base = menu->page_index << CATALOG_PAGE_SHIFT;
         normal_digits = catalog_normal_digits;
         entry_id = digit_base;
         entry_number = digit_base | 1;

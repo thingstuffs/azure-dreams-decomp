@@ -29,6 +29,11 @@ typedef struct MenuLinePanel {
     u16 flags; /* enum MenuLineFlags */
 } MenuLinePanel;
 
+/* MenuLinePanel.color sets the tint behind minigame text. */
+enum MinigamePanelColor {
+    MINIGAME_PANEL_GRAY = 0x00404040, /* Gray of the subtractive panel behind the text of a minigame */
+};
+
 enum MenuLineFlags {
     MENU_LINE_SEMI_TRANS = 0x1, /* the tile is blended with what lies behind it */
     MENU_LINE_HIDDEN = 0x2      /* the packets are built but not put into the ordering table */
@@ -39,9 +44,10 @@ enum MenuLineFlags {
 typedef struct MenuLineBody {
     s16 state;
     s16 timer;      /* ticks until the panel shows, or until its node goes */
-    void *owner;    /* body of the game or scene that made the panel. The maker stores it and installs an update routine
-                     * that knows its type; only that routine reads it, for the place and for when the panel goes.
-                     * The same games as in TextGlyphBody, and TitleMenuBody */
+    /* The maker stores context for the update routine it installs. Only that routine reads it by type. For
+     * placement or removal it uses a TextGlyphBody owner or TitleMenuBody. Race markers use a runner's
+     * ObjectPosition ** for position and size. */
+    void *owner;
     MenuLinePanel panel;
     u8 pad_18[0x10]; /* the copied start values are 0x28 bytes long */
 } MenuLineBody;
@@ -68,6 +74,17 @@ typedef struct SevenEntryMenuBackdropBody {
     /* 0x23C */ AnimatedPanelLink nodes[7];
     /* 0x2AC */ MenuDisplayBlock blocks[7];
 } SevenEntryMenuBackdropBody;
+
+/* SevenEntryMenuBackdropBody.node_pointers indexes the glows and background tiles. */
+enum BackdropEntry {
+    BACKDROP_ELLIPSE = 0, /* The full ellipse */
+    BACKDROP_BOTTOM_RIGHT = 1, /* Draw the shared tile at the bottom right */
+    BACKDROP_BOTTOM_LEFT = 2, /* Draw the shared tile at the bottom left */
+    BACKDROP_TOP_RIGHT = 3, /* Draw the shared tile at the top right */
+    BACKDROP_TOP_LEFT = 4, /* Draw the shared tile at the top left */
+    BACKDROP_LEFT_GLOW = 5, /* Show the left corner glow when the selection flag is clear */
+    BACKDROP_RIGHT_GLOW = 6, /* Show the mirrored glow on the right when the selection flag is set */
+};
 
 /* advance_index_with_directional_clamp.c */
 s32 advance_index_with_directional_clamp(s32 index, s32 step, s32 count);
@@ -175,7 +192,6 @@ void update_menu_backdrop_variant(SevenEntryMenuBackdropBody *backdrop);
 /* Data declarations. */
 extern u8 menu_element_order[ 4 ];
 
-/* Functions and data declared for other files. */
 struct AnimatedMenuPanelBody;
 void init_menu_panel_blocks(struct AnimatedMenuPanelBody *panel, s32 x, s32 y, s16 extent);
 

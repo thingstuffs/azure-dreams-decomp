@@ -29,7 +29,7 @@ void confirm_selected_entry(GridMenuObject *grid) {
             return;
         }
         SD_Call(AUDIO_REFUSED);
-        if (grid->price_mode == 1) {
+        if (grid->price_mode == SHOP_PRICE_SELL) {
             submit_script_with_registered_context(shop_confirm_locked_item_script);
             return;
         }

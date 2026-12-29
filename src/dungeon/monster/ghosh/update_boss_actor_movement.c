@@ -41,11 +41,13 @@ void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
     u8 *frame_entry;
     u8 *flip_entry;
     u16 sprite_flags;
+    u16 offscreen_flag;
     u16 updated_flags;
+    u16 pause_flag;
     s32 previous_direction;
     u8 *direction_frames;
     s32 slot_index;
-    void *familiar;
+    ActorRecord *familiar;
 
     if (entity->creature.property_flags & ACTOR_EVENT_PENDING) {
         entity->creature.property_flags &= ~ACTOR_EVENT_PENDING;
@@ -57,7 +59,7 @@ void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
 
     if (system_update_flags & LOG_SCRIPTED_SCENE) {
         for (slot_index = 1; slot_index >= 0; slot_index--) {
-            familiar = dungeon_player_actor->tail.player.familiars[slot_index];
+            familiar = dungeon_player_actor->actor.tail.player.familiars[slot_index];
             if (familiar != 0) {
                 (NODE_HEADER(familiar)->sprite)->flags &= ~SPRITE_UPDATED_THIS_FRAME;
             }
@@ -90,8 +92,8 @@ void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
     }
 
     sprite_flags = sprite->flags;
-    updated_flags = sprite_flags & SPRITE_OFFSCREEN;
-    if (updated_flags == 0) {
+    offscreen_flag = sprite_flags & SPRITE_OFFSCREEN;
+    if (offscreen_flag == 0) {
         view_direction = VIEW_DIRECTION(actor->creature.facing);
         previous_direction = entity->sprite_direction;
         direction_value = view_direction;
@@ -123,8 +125,8 @@ void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
 
         apply_actor_status_tint(actor->creature.state_flags, &sprite->color);
     } else {
-        updated_flags = sprite_flags & SPRITE_ANIM_PAUSED;
-        if (updated_flags != 0) {
+        pause_flag = sprite_flags & SPRITE_ANIM_PAUSED;
+        if (pause_flag != 0) {
             updated_flags = sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
         } else {
             updated_flags = sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);

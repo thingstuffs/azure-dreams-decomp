@@ -259,12 +259,12 @@ static __inline__ void fill_mesh_packet(SpriteQuadPacket *quad, OrientedMeshScra
     }
 
     /* Apply any sprite transparency override to this part's GPU command. */
-    sprite->color.c.code = part->code;
+    sprite->color.c.cd = part->code;
     if (scratch->sprite_flags & SPRITE_SET_SEMI_TRANS) {
         if (scratch->sprite_flags & SPRITE_SEMI_TRANS) {
-            sprite->color.c.code |= GPU_CODE_SEMI_TRANS;
+            sprite->color.c.cd |= GPU_CODE_SEMI_TRANS;
         } else {
-            sprite->color.c.code &= ~GPU_CODE_SEMI_TRANS;
+            sprite->color.c.cd &= ~GPU_CODE_SEMI_TRANS;
         }
     }
 

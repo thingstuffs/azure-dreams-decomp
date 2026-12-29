@@ -3,6 +3,8 @@
 #include "engine/entity.h"
 #include "slus/data.h"
 #include "slus.h"
+#include "shared/monster_ids.h"
+#include "shared/actor_status_ids.h"
 
 /* Indexes display_icon_commands through patterned_icon_indices. */
 SpritePartCommand *lookup_patterned_display_icon(s32 index) {
@@ -35,7 +37,7 @@ s32 get_actor_element_priority(ActorRecord *actor)
 {
     int priority = 3;
 
-    if (actor->creature.species != 0) {
+    if (actor->creature.species != MONSTER_PLAYER) {
         priority = get_low_flag_priority(actor->creature.property_flags);
     }
 
@@ -55,7 +57,7 @@ s32 select_mapped_object_status_code(struct ActorRecord *actor) {
     }
 
     query_id = status_code_query_effect_ids[query_index];
-    if ((query_id == 7) && (get_entity_effect_value(&actor->creature, (s8) query_id) > 0)) {
+    if ((query_id == STATUS_SPEED) && (get_entity_effect_value(&actor->creature, (s8) query_id) > 0)) {
         query_index--;
     }
 

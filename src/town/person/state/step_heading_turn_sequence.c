@@ -14,13 +14,13 @@ void step_heading_turn_sequence(TownObjectRecord *sequence)
 
     state = (s16)sequence->sequence_step;
     switch (state) {
-    case 0:
+    case PERSON_TURN_START:
         heading = 3 * ANGLE_QUARTER_TURN;
         sequence->heading = heading;
         sequence->timer = 3;
         sequence->sequence_step++;
         return;
-    case 1:
+    case PERSON_TURN_OPPOSITE:
         ticks_left = --sequence->timer;
         if (ticks_left != 0) {
             return;
@@ -30,7 +30,7 @@ void step_heading_turn_sequence(TownObjectRecord *sequence)
         sequence->timer = 3;
         sequence->sequence_step++;
         return;
-    case 2:
+    case PERSON_TURN_OTHER_SIDE:
         ticks_left = --sequence->timer;
         if (ticks_left != 0) {
             return;
@@ -40,7 +40,7 @@ void step_heading_turn_sequence(TownObjectRecord *sequence)
         sequence->timer = 3;
         sequence->sequence_step++;
         return;
-    case 3:
+    case PERSON_TURN_RETURN:
         ticks_left = --sequence->timer;
         if ((ticks_left << 16) != 0) {
             return;
@@ -48,7 +48,7 @@ void step_heading_turn_sequence(TownObjectRecord *sequence)
         next_phase = (u16)sequence->phase;
         sequence->heading = 0;
         sequence->timer = 3;
-        sequence->sequence_step = 0;
+        sequence->sequence_step = PERSON_TURN_START;
         next_phase++;
         sequence->phase = next_phase;
         return;

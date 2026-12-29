@@ -11,7 +11,7 @@ s32 has_sleep_protection(ActorRecord *entity)
     if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
         s32 index;
         for (index = 1; index >= 0; index--) {
-            ActorRecord *linked = dungeon_player_actor->tail.player.familiars[index];
+            ActorRecord *linked = dungeon_player_actor->actor.tail.player.familiars[index];
             if (linked != 0 && (linked->creature.talent_flags & TALENT_SLEEP_PROOF)) {
                 return 1;
             }

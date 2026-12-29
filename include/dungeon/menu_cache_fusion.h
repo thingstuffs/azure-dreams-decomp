@@ -19,10 +19,15 @@ void schedule_fusion_close(ObjectNodeHeader *node);
 struct CachedFusionMenu;
 void poll_fusion_cancel(struct CachedFusionMenu *menu);
 
+/* Part indices of CachedFusionResult for the three animated fusion arrows. */
+enum FusionIndicatorPart {
+    FUSION_PART_COUNT = 4, /* Initialize and link the origin and all three arrow parts */
+};
+
 typedef struct CachedFusionResult {
-    MenuDisplayBlock blocks[4];
-    ItemMenuDisplayPosition vectors[4];
-    ItemMenuPart parts[4];
+    MenuDisplayBlock blocks[FUSION_PART_COUNT];
+    ItemMenuDisplayPosition vectors[FUSION_PART_COUNT];
+    ItemMenuPart parts[FUSION_PART_COUNT];
     s32 phase;
     s32 tick;
 } CachedFusionResult;

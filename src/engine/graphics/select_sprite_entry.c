@@ -7,7 +7,7 @@
 #include "slus/animation_tick_data.h"
 #include "slus.h"
 
-/* Select an entry and reset the state's entry flags and value. */
+/* Select the indexed sprite source, copy the first entry's tick count and clear SPRITE_ANIM_DONE. */
 void select_record_entry_and_value(void *sprite_alias, void *entry_table, short index) {
     SpriteFrameState *sprite = sprite_alias;
     SpriteSourceEntry *frames = entry_table;

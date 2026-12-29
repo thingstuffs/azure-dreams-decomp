@@ -5,7 +5,7 @@
 
 struct SceneObjectSet;
 
-void *apply_uncle_house_entry(struct SceneObjectSet *, s32, s32);
+u8 *apply_uncle_house_entry(struct SceneObjectSet *, s32, s32);
 
 extern ScenePositionEntry scene_dispatch_first_response_entries[];
 #endif

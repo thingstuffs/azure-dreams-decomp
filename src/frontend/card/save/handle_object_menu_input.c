@@ -7,6 +7,7 @@
 #include "frontend/card/server_imports.h"
 #include "frontend/card/server_aliases.h"
 #include "shared/pad_buttons.h"
+#include "shared/audio_commands.h"
 
 extern s32 boot_pad_state;
 extern s32 boot_pressed_buttons;
@@ -31,13 +32,13 @@ void card_dev_handle_load_and_manage_input(CardSaveOperationBody *menu)
     if (held_buttons != 0) {
         pressed_buttons = boot_pressed_buttons;
         if (pressed_buttons & PAD_CROSS) {
-            SD_Call_80063FF8(0x515);
+            SD_Call_80063FF8(AUDIO_CANCEL);
             release_card_screen_parts(NODE_HEADER(menu));
             create_card_dev_chooser(menu->request, 0);
             return;
         } else if (pressed_buttons & PAD_CIRCLE) {
-            SD_Call_80063FF8(0x514);
-            if (menu->slot_mode == 0) {
+            SD_Call_80063FF8(AUDIO_ACCEPT);
+            if (menu->slot_mode == CARD_FOCUS_OPTIONS) {
                 card_dev_set_save_menu_slot_mode(menu);
                 needs_refresh = 1;
             } else {
@@ -66,19 +67,21 @@ void card_dev_handle_load_and_manage_input(CardSaveOperationBody *menu)
             }
         } else if (held_buttons & (PAD_RIGHT | PAD_LEFT)) {
             if (held_buttons & PAD_RIGHT) {
-                menu->slot_mode = 1;
+                menu->slot_mode = CARD_FOCUS_SLOTS;
             } else {
-                menu->slot_mode = 0;
+                menu->slot_mode = CARD_FOCUS_OPTIONS;
             }
             needs_refresh = 1;
         }
 
         if (direction != 0) {
-            SD_Call_80063FF8(0x502);
-            if (menu->slot_mode == 1) {
-                menu->entry_index = advance_index_with_single_wrap_80058FF0(menu->entry_index, direction, 5);
+            SD_Call_80063FF8(AUDIO_CURSOR_MOVE);
+            if (menu->slot_mode == CARD_FOCUS_SLOTS) {
+                menu->entry_index = advance_index_with_single_wrap_80058FF0(menu->entry_index, direction,
+                                                                            CARD_SLOT_COUNT);
             } else {
-                menu->option_index = advance_index_with_single_wrap_80058FF0(menu->option_index, direction, 4);
+                menu->option_index = advance_index_with_single_wrap_80058FF0(menu->option_index, direction,
+                                                                             CARD_OPTION_COUNT);
             }
             card_devkit_refresh_save_slot_selection(menu);
         }

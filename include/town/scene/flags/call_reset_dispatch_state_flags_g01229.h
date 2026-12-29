@@ -2,7 +2,7 @@
 #define TOWN_SCENE_FLAGS_CALL_RESET_DISPATCH_STATE_FLAGS_G01229_H
 
 #include "town/player/state.h"
-/* Call reset dispatch state flags. Shared declarations. */
+/* Run home event phases until one returns the object sets to display. */
 
 #include "common.h"
 #include "shared/town_event_state.h"

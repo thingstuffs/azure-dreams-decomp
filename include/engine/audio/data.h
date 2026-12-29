@@ -37,4 +37,18 @@ extern s32 audio_queue_drain_count[];
 void *read_sound_payload_slot(void);
 void set_sound_payload_slot(void *payload);
 
+/* scene_music_hold controls whether a scene change may fade or replace the music. */
+enum SceneMusicHold {
+    SCENE_MUSIC_FREE = 0, /* The music may change or stop with the scene */
+    SCENE_MUSIC_HOLD = 1, /* The scene leaves the music alone until the hold is cleared */
+};
+
+/* The bank slot indexes audio_bank_owner_payloads and the parallel staging and load tables. */
+enum AudioBankSlot {
+    AUDIO_BANK_SEQUENCE = 0, /* Sequences use this bank and effects in group 0x800 use its upper programs */
+    AUDIO_BANK_COMMON = 1, /* Play the common effects shared by town and dungeon, including menu sounds */
+    AUDIO_BANK_SCENE = 2, /* Play the scene-dependent effects in group 0x600 */
+    AUDIO_BANK_SPECIAL = 3, /* Play the effects in group 0x700, including spell casts in the dungeon */
+};
+
 #endif

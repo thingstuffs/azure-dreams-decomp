@@ -1,5 +1,4 @@
 #include "shared/dungeon_item_entries.h"
-#include "town/scene/motion/coordinate_entries.h"
 #include "town/shop/grid_menu.h"
 #include "shared/object_node.h"
 /* Item lists for the shop menu, opened through open_shop, and the read of what was selected. */
@@ -88,17 +87,17 @@ DungeonItemEntry *build_furniture_and_gift_shop_list(DungeonItemEntry *unused)
 /* Opens the shop with the entries of build_furniture_and_gift_shop_list, furniture and gifts; keeps and returns its
  * handle. */
 ObjectNodeHeader *open_furniture_and_gift_shop(void) {
-    clear_bytes(town_event_records, 0x100);
+    clear_bytes(town_event_records, TOWN_EVENT_BUFFER_BYTES);
     build_furniture_and_gift_shop_list(town_event_records);
-    return fur_shop_menu_node = town_scene_root->services->open_shop(0, 0, 1, town_event_records);
+    return fur_shop_menu_node = town_scene_root->services->open_shop(0, SHOP_PRICE_BUY, 1, town_event_records);
 }
 
 /* Open the shop in mode 1 with a copy of the inventory, marking zero-price items unavailable. Save and return the
  * menu node. */
 ObjectNodeHeader *open_shop_with_inventory_items(void) {
-    clear_bytes(town_event_records, 0x100);
+    clear_bytes(town_event_records, TOWN_EVENT_BUFFER_BYTES);
     copy_item_list_and_mark_unavailable(town_event_records);
-    return fur_shop_menu_node = town_scene_root->services->open_shop(0, 1, 1, town_event_records);
+    return fur_shop_menu_node = town_scene_root->services->open_shop(0, SHOP_PRICE_SELL, 1, town_event_records);
 }
 
 /* Keep the shop menu's selected index in fur_shop_cached_selected_index and return the menu's result. */

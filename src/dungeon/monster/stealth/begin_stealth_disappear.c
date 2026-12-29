@@ -40,15 +40,15 @@ void begin_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position,
         body->action_id = STEALTH_STATE_DISAPPEAR;
         body->action_callback.handler = 0;
         body->action_phase = 0;
-        body->action_data.halves.high = 1;
+        body->action_data.halves.high = STEALTH_HIDDEN;
         body->action_timer = 0;
 
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        sprite->clut -= CLUT_ROWS(2);
+        sprite->clut -= CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         actor->creature.pending_turn_updates--;
         sprite->frameTable = stealth_disappear_direction_frames;
-        sprite->color.word = 0xFFFFFF;
+        sprite->color.word = COLOR_WHITE;
         sprite->tpage_abr = BLEND_ADD_QUARTER;
         play_sound_if_enabled(AUDIO_STEALTH_VANISH);
         facing_frames = sprite->frameTable;

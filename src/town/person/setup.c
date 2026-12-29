@@ -9,7 +9,7 @@
 #include "town/person/position.h"
 struct ObjectNodeHeader;
 
-/* Creates an object, initializes its render data, and runs its callback. */
+/* Create an octopus dumplings sprite linked to the owner and place it immediately. */
 void *create_owner_following_sprite(TownObjectRecord *linked_object) {
     ObjectPosition *position;
     SpriteFrameState *sprite;

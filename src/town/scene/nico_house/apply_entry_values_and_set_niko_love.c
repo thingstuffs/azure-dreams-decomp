@@ -4,7 +4,8 @@
 #include "town/scene.h"
 #include "town/player/state.h"
 
-/* Run the follow-up handlers when apply_choice_flag_if_unblocked returns a nonzero result. */
+/* Try the gated choice. On success set Ft_niko_love and write 3 to the two-bit field at F_sbs34_pad16. Return the
+ * choice result. */
 s32 apply_entry_values_and_set_nico_love(struct SceneObjectSet *set, s32 entry_index) {
     s32 handler_result;
 

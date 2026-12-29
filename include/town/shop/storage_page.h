@@ -18,7 +18,8 @@ typedef struct StoragePage {
 /* get_zero_based_group_index.c: sets the last page from the count. */
 void set_group_last_page_index(StoragePage *group);
 
-/* ShopWindow.page_edge_flags and StorageOwner.edge_flags: no further page on that side, so its arrow fades to grey */
+/* First and last page bits mark unavailable directions. The shop hides those arrows at grey. Storage hides them
+ * immediately. */
 #define SHOP_PAGE_IS_LAST 1
 #define SHOP_PAGE_IS_FIRST 2
 

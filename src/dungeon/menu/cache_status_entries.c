@@ -33,7 +33,7 @@ ItemMenuPart *join_status_display_entries(ItemMenuPart **entries, ShopFirstCallb
 /* Choose the actor display layout using the slot index. */
 void build_status_display(ShopFirstCallbackObject *status)
 {
-    if (status->slot_index != 0) {
+    if (status->slot_index != CACHED_STATUS_PLAYER_SLOT) {
         initialize_party_display(status->actor, status->parts, status->texture);
     } else {
         initialize_actor_status_display(status->actor, status->parts, status->texture);
@@ -45,11 +45,11 @@ void reset_status_parts(ShopFirstCallbackObject *status)
 {
     s32 slot;
 
-    for (slot = 21; slot < 23; slot++) {
+    for (slot = DUNGEON_STATUS_ICON_BASE; slot < DUNGEON_STATUS_ICON_END; slot++) {
         status->parts[slot]->handler = 0;
     }
-    status->parts[24]->handler = status->pad_18;
-    set_monster_status_panel_height(status->parts[24]->handler, 0);
+    status->parts[DUNGEON_STATUS_PANEL]->handler = status->pad_18;
+    set_monster_status_panel_height(status->parts[DUNGEON_STATUS_PANEL]->handler, 0);
 }
 
 /* Lay out both icons during the five-step opening sequence. */
@@ -61,9 +61,9 @@ void layout_cached_opening_icons(ItemMenuPart **parts, s32 display_mode) {
     ItemMenuPart *entry;
 
     for (index = 0; index < CACHED_STATUS_ICON_COUNT; index++) {
-        entry = parts[index + 21];
+        entry = parts[index + DUNGEON_STATUS_ICON_BASE];
         entry_id = select_opening_icon_frame(display_mode, menu_opening_icon_order[index]);
-        if (index == 0 && display_mode == 4) {
+        if (index == 0 && display_mode == STATUS_LAST_SPACING_STEP) {
             entry_id--;
         }
         entry->handler = get_opening_icon_handler(entry_id);
@@ -79,7 +79,7 @@ void layout_cached_opening_icons(ItemMenuPart **parts, s32 display_mode) {
     if (total_height != 0) {
         spacing = total_height - 0x14;
     }
-    set_monster_status_panel_height(parts[24]->handler, spacing);
+    set_monster_status_panel_height(parts[DUNGEON_STATUS_PANEL]->handler, spacing);
 }
 
 /* Finish opening the status panel and leave its display chain idle. */
@@ -87,7 +87,7 @@ void advance_status_opening(ShopFirstCallbackObject *status)
 {
     s16 step = status->opening_step;
 
-    if (step < 5) {
+    if (step < STATUS_SPACING_STEP_COUNT) {
         layout_cached_opening_icons(status->parts, step);
         status->opening_step++;
         return;
@@ -104,20 +104,20 @@ void release_status_entries(ItemMenuPart **entries) {
     ItemMenuPart *entry;
     ItemMenuPartPosition *position;
 
-    for (entry_index = 0; entry_index < 25; entry_index++) {
+    for (entry_index = 0; entry_index < CACHED_STATUS_PART_COUNT; entry_index++) {
         entry = entries[entry_index];
         position = entry->position;
         entry_type = position->type;
-        if (entry_type == 2) {
+        if (entry_type == MENU_PART_LABEL_GLYPHS) {
             flag_optional_object_for_removal(entry->handler);
             entries[entry_index]->handler = 0;
             position = entries[entry_index]->position;
-            position->type = 0;
-        } else if (entry_type == 1) {
+            position->type = MENU_PART_NO_OWNED_TEXT;
+        } else if (entry_type == MENU_PART_PARSED_STRING) {
             flag_object_for_removal(entry->handler);
             entries[entry_index]->handler = 0;
             position = entries[entry_index]->position;
-            position->type = 0;
+            position->type = MENU_PART_NO_OWNED_TEXT;
         }
     }
 }
@@ -127,7 +127,7 @@ void initialize_status_state(ShopFirstCallbackObject *status, ActorRecord *actor
     status->slot_index = slot_index;
     status->actor = actor;
     status->unk_0C = 0;
-    status->opening_step = 0;
+    status->opening_step = STATUS_FIRST_SPACING_STEP;
     status->first_callback = advance_status_opening;
     status->texture = get_monster_status_type_data(status->slot_index);
     queue_monster_status_reload(status);

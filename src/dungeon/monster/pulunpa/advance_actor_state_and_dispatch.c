@@ -25,7 +25,7 @@
  * routine. */
 void wait_pulunpa_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    u8 *facing_frames_2;
+    u8 *active_frames;
 
     switch (body->action_phase) {
     case ACTOR_REST_BEGIN:
@@ -115,10 +115,10 @@ void wait_pulunpa_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
                 sprite->frameTable = pulunpa_default_active_frames;
             }
         }
-        facing_frames_2 = sprite->frameTable;
+        active_frames = sprite->frameTable;
         select_sprite_entry(
             sprite,
-            facing_frames_2[
+            active_frames[
                 VIEW_DIRECTION(actor->creature.facing)],
             0);
 

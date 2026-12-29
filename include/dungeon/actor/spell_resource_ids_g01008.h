@@ -7,7 +7,6 @@
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
 struct ObjectPosition;
-/* spell resource ids g01008. Shared declarations. */
 
 /* Spell resource ids. */
 /* Spell resource ids shared declarations. */

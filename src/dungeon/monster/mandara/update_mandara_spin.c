@@ -35,6 +35,7 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/audio_commands.h"
 
 /* ActorRecord.action_phase of the spin. */
 enum MandaraSpinPhase {
@@ -55,14 +56,14 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     ObjectPosition *particle_pos;
     ObjectNodeHeader *effect_alloc;
     void *effect_body;
-    MandaraWavyStripBody *effect_data;
+    MandaraWavyStripBody *strip_state;
     u8 *direction_table;
     SpriteFrameState *target_or_particle;
-    void *start;
+    void *message_start;
     s32 random;
-    void *end;
+    void *message_cursor;
     s16 height;
-    void *actor_alias;
+    ActorRecord *actor_alias;
 
     switch (body->action_phase) {
     case MANDARA_SPIN_BEGIN:
@@ -82,20 +83,20 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             return;
         }
 
-        end = get_unused_text_buffer();
-        start = end;
-        end = append_entity_display_text(actor, end);
-        end = expand_text_control_codes(dungeon_mandara_merry_dance_tail_message, end);
-        clear_byte_and_advance(end);
-        display_text_with_fullwidth_adjustment(start);
-        play_sound_if_enabled(0x60A);
+        message_cursor = get_unused_text_buffer();
+        message_start = message_cursor;
+        message_cursor = append_entity_display_text(actor, message_cursor);
+        message_cursor = expand_text_control_codes(dungeon_mandara_merry_dance_tail_message, message_cursor);
+        clear_byte_and_advance(message_cursor);
+        display_text_with_fullwidth_adjustment(message_start);
+        play_sound_if_enabled(AUDIO_MANDARA_SPIN);
 
         target_or_particle = NODE_HEADER(actor->creature.target)->sprite;
         actor->creature.target_tile_x = target_or_particle->tile_x;
         actor->creature.target_tile_y = target_or_particle->tile_y;
         center.x = clip_rect.x + (clip_rect.w >> 1);
         center.y = clip_rect.y + (clip_rect.h >> 1);
-        draw_transformed_sprite_with_clip_rect(body, &clip_rect, &center, 1, 0);
+        draw_transformed_sprite_with_clip_rect(body, &clip_rect, &center, CLIP_CLEAR_BACKGROUND, CLIP_KEEP_PRIORITY);
 
         effect_alloc = allocate_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (effect_alloc == 0) {
@@ -104,9 +105,9 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         register_node(effect_alloc, draw_layered_wavy_object_strips);
         effect_alloc->update_callback = fade_out_timed_effect;
         effect_body = NODE_BODY(effect_alloc);
-        effect_data = effect_body;
-        effect_data->position.vx = tile_center(sprite->tile_x);
-        effect_data->position.vy = tile_center(sprite->tile_y);
+        strip_state = effect_body;
+        strip_state->position.vx = tile_center(sprite->tile_x);
+        strip_state->position.vy = tile_center(sprite->tile_y);
         {
             u32 color;
             s32 countdown;
@@ -114,9 +115,9 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             color = COLOR_NEUTRAL;
             start_z = motion->z.w.i;
             countdown = 0x3C;
-            effect_data->color = color;
-            effect_data->ticks_remaining = countdown;
-            effect_data->position.vz = start_z;
+            strip_state->color = color;
+            strip_state->ticks_remaining = countdown;
+            strip_state->position.vz = start_z;
             body->action_timer = countdown;
             return;
         }
@@ -192,7 +193,7 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
         target = actor->creature.target;
         if (target != 0) {
-            try_apply_confusion_status(target, 0x28, 0x10);
+            try_apply_confusion_status(target, CONFUSION_MANDARA_THRESHOLD, 0x10);
         }
 
         return;

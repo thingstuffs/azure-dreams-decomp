@@ -47,14 +47,14 @@ void begin_multi_form_directional_script(void)
     encounter_script_cursor = beldo_directional_action_scripts[FACING_DIRECTION(heading)];
 
     for (slot = 0; slot < 2; slot++) {
-        ActorRecord *familiar = dungeon_player_actor->tail.player.familiars[slot];
+        ActorRecord *familiar = dungeon_player_actor->actor.tail.player.familiars[slot];
 
         if (familiar != 0) {
             ObjectNodeHeader *familiar_node;
 
             func_80164BA4(familiar);
-            unlink_entity_node(dungeon_player_actor->tail.player.familiars[slot]);
-            familiar_node = NODE_HEADER(dungeon_player_actor->tail.player.familiars[slot]);
+            unlink_entity_node(dungeon_player_actor->actor.tail.player.familiars[slot]);
+            familiar_node = NODE_HEADER(dungeon_player_actor->actor.tail.player.familiars[slot]);
             *(u32 *)&familiar_node->update_callback |= NODE_CALLBACK_RUNS;
         }
     }

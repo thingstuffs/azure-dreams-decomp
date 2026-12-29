@@ -20,23 +20,25 @@ typedef struct SpellEffectHeader {
  * so the spell is removed only after an update in which no part has set it. */
 #define SPELL_PART_ALIVE 0x8000
 
-/* Body of the spells that count a tick halfword down and share a flag halfword with the particles they spawn
- * (bit 0x8000: set by every particle update, cleared by the spell). */
+/* Body of the spells that time their phases with one countdown and wait for the sprites, trails and particles that
+ * they start: each of these sets bit 0x8000 in the spell on every update, and the spell clears it and looks again. */
 typedef struct TimedSpellBody {
+    /* PAD: Bytes 0x0C-0x4F keep the body layout. Nothing uses them after the node is cleared: traces show it for the
+     * ground trail and two spells with a delayed attack, the source alone for the others. */
     SpellEffectHeader effect;
     u8 reserved_0c[0x44];
-    s16 ticks_left;
-    s16 particle_flags;
+    s16 ticks_left; /* ticks left in the phase; some spells pass it on as the flight time of a sprite or trail */
+    s16 particle_flags; /* bit 0x8000: a child was updated since the spell last cleared it */
 } TimedSpellBody;
 
-/* Body of the fading projectile spells: the common prefix, a wait counter and a flag halfword (bit 0x8000 is set by
- * every projectile particle's update and cleared by the spell; the staged variant also counts in its low bits). */
+/* Body of the spells whose projectiles fade, and of Thunder Wave: one countdown for every phase, and a flag that
+ * each child effect sets on its update, so that the spell can wait for the last one. */
 typedef struct FadingProjectileSpellBody {
     /* PAD: Bytes 0x0C-0x4F keep the body layout. Nothing uses them after the node is cleared. */
     SpellEffectHeader spell;
     u8 pad_0C[0x44];
-    s16 wait_ticks;
-    u16 flags;
+    s16 wait_ticks; /* ticks left in the phase */
+    u16 flags; /* bit 0x8000: a child was updated since the spell last cleared it; one spell counts flashes in the low bits */
 } FadingProjectileSpellBody;
 
 /* Body of the bolt and strip spells that travel to a target tile and pulse in flight. */
@@ -105,19 +107,10 @@ typedef struct BoltBurst {
     ObjectPosition position_snapshot;
 } BoltBurst;
 
-/* Body of the directional spell: a timer counted down each update and a flag halfword (bit 0x8000 is set by
- * every delayed sprite's update and cleared by the spell). */
-typedef struct DirectionalSpell {
-    SpellEffectHeader effect;
-    u8 reserved_0c[0x44];
-    s16 timer;
-    s16 flags;
-} DirectionalSpell;
-
 /* Body of the sprites the directional spell leaves along its path: the spell, a delay before the sprite is
  * drawn, the phase and the animation interval. */
 typedef struct DelayedSpellSprite {
-    DirectionalSpell *owner;
+    TimedSpellBody *owner;
     u8 reserved_04[0x44];
     s16 delay;
     s16 reserved_4a;
@@ -125,7 +118,13 @@ typedef struct DelayedSpellSprite {
     s16 interval;
 } DelayedSpellSprite;
 
-void update_sled_spell(struct DirectionalSpell *spell, ObjectPosition *position, SpriteFrameState *sprite);
+/* DelayedSpellSprite.phase controls when a Sled spark appears and animates. */
+enum SledSpritePhase {
+    SLED_SPRITE_WAIT = 0, /* Count down the delay before registering the sprite for drawing */
+    SLED_SPRITE_ANIMATE = 1, /* Advance at the chosen interval and remove the sprite at the end of the animation */
+};
+
+void update_sled_spell(struct TimedSpellBody *spell, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Body of the spell node: a pulsing sprite that flies from the caster to the caster's target. */
 typedef struct PulsingOrbSpell {
@@ -183,17 +182,30 @@ typedef struct OrbChildEffect {
     s16 row_phase_step; /* ramp: 200 from the creator; not read by these updaters */
 } OrbChildEffect;
 
-/* Body of the placed effect spell: it finds an actor up to eight tiles ahead of the player (or the free tile there),
- * draws a line to it, then acts on that actor. */
+/* OrbChildEffect.frame selects a cell in two rows of four animation frames. */
+enum OrbCell {
+    ORB_CELL_TOP_LEFT = 0, /* From the top left cell, move right */
+    ORB_CELL_TOP_INNER_LEFT = 1, /* From the top inner left cell, move right */
+    ORB_CELL_TOP_INNER_RIGHT = 2, /* From the top inner right cell, move right */
+    ORB_CELL_TOP_RIGHT = 3, /* From the top right cell, move to the lower left */
+    ORB_CELL_LOWER_LEFT = 4, /* From the lower left cell, move right */
+    ORB_CELL_LOWER_INNER_LEFT = 5, /* From the lower inner left cell, move right */
+    ORB_CELL_LOWER_INNER_RIGHT = 6, /* From the lower inner right cell, move right */
+    ORB_CELL_LOWER_RIGHT = 7, /* From the lower right cell, wrap to the top left */
+};
+
+/* Body of the two wave spells. Each looks for an actor up to eight tiles ahead of the player and else takes the
+ * last free tile: Snow Wave draws a line there, Heat Wave sends emitters with circling sprites. A hit tints the
+ * actor. */
 typedef struct PlacedEffectSpellBody {
     SpellEffectHeader spell;
     u8 pad0C[2];
-    u16 angle;
-    u16 counter;
+    u16 angle; /* facing of the player, for the hit */
+    u16 counter; /* updates since the first phase; not read */
     u8 pad12[2];
-    ActorRecord *target;
-    s16 timer;
-    s16 child_updates; /* updates of the line effects and linked sprites since the spell last cleared it; 0: none ran */
+    ActorRecord *target; /* the actor found, or null */
+    s16 timer; /* ticks left in the phase */
+    s16 child_updates; /* updates of lines, emitters and sprites since the spell last cleared it; 0: none is left */
 } PlacedEffectSpellBody;
 
 /* Body of the spell that lifts and shades a seven-by-seven tile area: it creates the brightening effect at the
@@ -236,9 +248,64 @@ enum PulsingSpellPhase {
     PULSING_SPELL_TRAVEL = 2, /* travel */
     PULSING_SPELL_IMPACT_DELAY = 3, /* count four frames at the target, in one routine then create the effect of the impact */
     PULSING_SPELL_APPLY = 4, /* apply the status */
+    LEDOWN_PHASE_SPIN = 4, /* LeDown spins and dims its sprite before it waits for the burst */
     PULSING_SPELL_WAIT_BURST = 5, /* wait until the burst of the bolt (burst_done) or the rectangle of the orb (flash_done) is over */
     PULSING_SPELL_DELAY = 6, /* wait 11 ticks */
     PULSING_SPELL_END = 8, /* remove */
+};
+
+/* Scratch of a spell that is launched at an actor or, without a target, at the last tile that it can reach along
+ * the facing of the caster. */
+typedef struct ReachableTileWork {
+    ObjectPosition destination; /* end of the flight when there is no target */
+    SVECTOR offset; /* where the sprite starts, then the distances to the target that give the flight time */
+} ReachableTileWork;
+
+/* Body of the healing spells that fly to the selected actor, or straight ahead when there is none. They heal only
+ * an actor that they reach, and wait at the end until no child sprite is updated any more. */
+typedef struct FacingTravelSpell {
+    SpellEffectHeader spell;
+    u8 pad_0C[2];
+    s16 direction; /* facing of the caster, for the search of the last free tile */
+    s16 timer; /* ticks since the phase began */
+    s16 duration; /* ticks of the flight, also given to the child sprites */
+    s16 child_updates; /* updates of child sprites since the spell last cleared it; 0: none is left */
+    u8 pad_16[2];
+    ActorRecord *target; /* the selected actor, or null */
+} FacingTravelSpell;
+
+/* Body of the blade spells: an arc starts at the caster and waits for the release bit in the context of the spell,
+ * then the target flashes (Thunder Blade) or darkens (Burning Blade) and gets its color back. */
+typedef struct TargetTintWork {
+    SpellEffectHeader spell;
+    u8 pad_0C[8];
+    u16 facing; /* facing of the player at the release; only Burning Blade uses it */
+    u16 elapsed; /* updates of the spell; not read */
+    s16 timer; /* ticks left in the phase */
+} TargetTintWork;
+
+/* Spells without a target use these limits to choose a reachable endpoint ahead of the caster. */
+enum SpellAstrayLimit {
+    SPELL_ASTRAY_TILE_LIMIT = 8, /* Tiles that a spell without a target flies */
+    /* Allow this much rise above the caster as smaller height coordinates mean higher ground */
+    SPELL_ASTRAY_MAX_RISE = 0x3F,
+};
+
+/* The shrinking field of pulsing spell bodies selects the scale change for this half cycle. */
+enum PulseDirection {
+    PULSE_EXPAND = 0, /* Increase both scales during the growing half of the pulse */
+    PULSE_SHRINK = 1, /* Toggle this bit each half period. While set, both sprite scales decrease */
+};
+
+/* The flags byte of a pulsing projectile records registration of its sprite. */
+enum PulsingSpellFlags {
+    PULSING_SPRITE_REGISTERED = 4, /* Set after registering the sprite to prevent a second registration */
+};
+
+/* Summoned walls use the same limits for creature.hp and creature.max_hp. */
+enum SpellWallHpLimit {
+    SPELL_WALL_HP_MAX = 255, /* Store at most this many hit points in either field */
+    SPELL_WALL_HP_OVERFLOW = 256, /* Clamp a computed total at or above this threshold to the maximum */
 };
 
 #endif

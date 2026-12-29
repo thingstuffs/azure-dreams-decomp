@@ -20,7 +20,7 @@ enum { TITLE_PART_TRANSITION = 21 };
 void create_title_menu(void) {
     TitleLensFlareBody *visual;
     TitleMenuBody *parent_state = NULL;
-    SpritePartCommand *sources[3] = {
+    SpritePartCommand *sources[TITLE_ITEM_COUNT] = {
         &title_screen_sprite_parts[TITLE_PART_TRANSITION], &title_screen_sprite_parts[TITLE_PART_NEW_GAME], &title_screen_sprite_parts[TITLE_PART_SETTINGS]
     };
     s32 child_index;
@@ -44,7 +44,7 @@ void create_title_menu(void) {
         parent_state->fade.elapsed_frames = 0;
         parent_state->fade.duration = 0x40;
     }
-    child_index = 2;
+    child_index = TITLE_LAST_ITEM;
     start_delay = 0x3C;
     sprite_y = 0xC8;
     unit_scale = ONE;
@@ -90,7 +90,7 @@ void create_title_menu(void) {
         selection_bar->state = 0;
         selection_bar->owner = parent_state;
     }
-    for (child_index = 1; child_index >= 0; child_index--) {
+    for (child_index = TITLE_CURSOR_LEFT; child_index >= 0; child_index--) {
         object = allocate_flagged_object_node(NODE_WITH_PLAIN_SPRITE | NODE_ANIMATION);
         parent_state->cursors[child_index] = object;
         if (object != NULL) {
@@ -99,7 +99,7 @@ void create_title_menu(void) {
             object->update_callback = update_title_menu_cursor;
             register_node(object, &draw_linked_sprites);
             object->position->y.w.i = 0xE9;
-            if (child_index != 0) {
+            if (child_index != TITLE_CURSOR_RIGHT) {
                 object->position->x.w.i = -0x15;
                 object->position->velocity_x.v = WORLD_UNITS(22);
                 select_record_entry_and_value(sprite, title_cursor_left_frames, 0);

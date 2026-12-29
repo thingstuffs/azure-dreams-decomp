@@ -14,6 +14,7 @@
 
 #include "dungeon/effect/sprite/shared_entries.h"
 #include "shared/direction.h"
+#include "dungeon/effect.h"
 
 
 /* Spawn a particle with randomized position, rotation, and direction-based velocity. */
@@ -58,7 +59,7 @@ void spawn_directional_particle(GlacierIceBody *ice, ObjectPosition *origin, Spr
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->flags |= SPRITE_OWN_CLUT;
-        sprite->clut = CLUT_ID(224, 503);
+        sprite->clut = CLUT_ID(DUNGEON_PARTICLE_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         select_record_entry_and_value(sprite, shared_sprite_entries, 0);
     }
 }

@@ -4,8 +4,9 @@
 #include "town/scene.h"
 #include "town/scene/flags.h"
 
-/* Selects event response data, using progress-based dialogue overrides when the object's flag is set. */
-void *select_event_response_with_flag_overrides(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
+/* Above Z -47 return the fallback. Otherwise look up the reply. On repeats use the unflagged reply if the set flag
+ * is clear, or check the meeting override before floor progress if set. */
+u8 *select_event_response_with_flag_overrides(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
     void *default_result;
     void *result;
 

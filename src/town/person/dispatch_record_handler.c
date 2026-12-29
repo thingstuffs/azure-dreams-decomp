@@ -7,8 +7,8 @@
 #include "town/scene/collision.h"
 #include "shared/object_index_slots.h"
 
-/* Runs a person's normal state outside scripts, ending the player's selection of it; in a script, runs the motion the
- * slot's motion ID asks for. */
+/* With no script or map change pending, run the normal state and clear this person's selection. Otherwise dispatch
+ * IDs 2 and up, or cancel a negative ID and run the normal state. */
 void run_person_script_motion(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite, int unused_arg) {
     s8 motion_id;
 

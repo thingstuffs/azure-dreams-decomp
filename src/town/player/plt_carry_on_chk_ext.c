@@ -4,7 +4,7 @@
 #include "town/player.h"
 
 
-/* Run plt_carry_on_chk_ext using the global record and its context values. */
+/* Return the global town player's linked carry item data, or null if it does not qualify. */
 struct DungeonItemEntry *plt_carry_on_chk_ext(void) {
     TownPlayerRecord *player = &town_player_record;
     ObjectNodeHeader *node = NODE_HEADER(player);

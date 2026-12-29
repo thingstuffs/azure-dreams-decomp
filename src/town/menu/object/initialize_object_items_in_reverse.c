@@ -25,7 +25,7 @@ s32 initialize_door_transition_parts(struct DoorTransitionEffect *effect, struct
     effect->extent = 0x180;
     effect->intensity = 0;
     effect->timer = 0;
-    effect->brightness = 0xFF;
+    effect->brightness = COLOR_CHANNEL_MAX;
     effect->texture_x = 0x340;
     effect->texture_y = 0;
     effect->texture_width = 0x80;

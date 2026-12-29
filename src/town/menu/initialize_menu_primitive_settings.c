@@ -19,5 +19,5 @@ void initialize_menu_primitive_settings(MenuDisplayNode *node, MenuDisplayBlock 
     node->block->fields.x = -160;
     node->block->fields.y = -120;
     node->block->fields.depth = 512;
-    node->block->fields.order = 4;
+    node->block->fields.order = MENU_DISPLAY_ORDER_DEFAULT;
 }

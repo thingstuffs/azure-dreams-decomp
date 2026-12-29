@@ -7,7 +7,8 @@
 #include "slus/utility_hooks.h"
 
 
-/* Synchronize changed data, consume the pending value, and run the state callback. */
+/* Sync text speed. For a pending script, finish scrolling, reset the return stack and switch scripts. Then run the
+ * window handler. */
 void sync_and_run_message_window(MessageWindow *window)
 {
     ScriptController *window_controller;

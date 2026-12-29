@@ -8,11 +8,10 @@
 #include "shared/town_building_ids.h"
 
 
-/* Selects middle_spawn_offsets and sets F_sbs36_pad08 if building 7 is pending on a lot, and F_sbs36_pad07 if
- * it stands on one. */
+/* Install the museum object sets. Set F_sbs36_pad08 for a pending library and F_sbs36_pad07 for a finished one. */
 void install_table_and_test_entries(void) {
     museum_active_sets = museum_object_sets;
-    if (has_pending_building(7) != 0) {
+    if (has_pending_building(TOWN_BUILDING_LIBRARY) != 0) {
         set_script_flag_bit(F_sbs36_pad08);
     }
     if (is_building_in_slot_first_byte(TOWN_BUILDING_LIBRARY) != 0) {

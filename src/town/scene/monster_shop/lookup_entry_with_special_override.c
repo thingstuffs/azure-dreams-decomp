@@ -4,6 +4,7 @@
 #include "town/scene/flags.h"
 #include "town/scene/motion.h"
 #include "town/data.h"
+#include "town/scene/position_entries.h"
 
 /* Returns the monster shop response for the speaker; the Master gets an override once the entry's flag is set. */
 u8 *lookup_entry_with_special_override(SceneObjectSet *set, s32 unused, s32 person_id) {

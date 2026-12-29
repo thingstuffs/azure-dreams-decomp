@@ -130,7 +130,7 @@ void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPositi
     overlay_quad->green = effect->brightness;
     overlay_quad->blue = effect->brightness;
     SetPolyF4(overlay_quad);
-    SetSemiTrans(overlay_quad, 1);
+    SetSemiTrans(overlay_quad, GPU_SEMITRANS_ON);
     overlay_quad->x0 = scratch->screen[0].point.x;
     overlay_quad->y0 = scratch->screen[0].point.y;
     overlay_quad->x1 = scratch->screen[1].point.x;
@@ -144,14 +144,14 @@ void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPositi
     scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
     draw_mode = render_state->packetCursor;
     render_state->packetCursor = draw_mode + 1;
-    SetDrawMode(draw_mode, 1, 0, texture_page, &sprite_quad_overlay_texture_window);
+    SetDrawMode(draw_mode, 1, GPU_DITHER_OFF, texture_page, &sprite_quad_overlay_texture_window);
     AddPrim(&scratch->ordering_table[scratch->ordering_depth], draw_mode);
     AddPrim(&scratch->ordering_table[scratch->ordering_depth], overlay_quad);
 
     render_state = g_game_work.draw_buffer;
     draw_mode = render_state->packetCursor;
     render_state->packetCursor = draw_mode + 1;
-    SetDrawMode(draw_mode, 1, 0,
+    SetDrawMode(draw_mode, 1, GPU_DITHER_OFF,
         GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x140, 0), 0);
     AddPrim(&scratch->ordering_table[scratch->ordering_depth], draw_mode);
     AddPrim(&scratch->ordering_table[scratch->ordering_depth], textured_quad);
@@ -159,6 +159,6 @@ void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPositi
     render_state = g_game_work.draw_buffer;
     draw_mode = render_state->packetCursor;
     render_state->packetCursor = draw_mode + 1;
-    SetDrawMode(draw_mode, 1, 0, texture_page, &texture_window);
+    SetDrawMode(draw_mode, 1, GPU_DITHER_OFF, texture_page, &texture_window);
     AddPrim(&scratch->ordering_table[scratch->ordering_depth], draw_mode);
 }

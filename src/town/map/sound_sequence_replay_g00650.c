@@ -28,13 +28,13 @@ s32 town_sd_sq_callagain_sub(s32 sequence_flags) {
         town_entries = map_sound_settings;
         town_entry = town_entries + entry_index;
         town_stream = town_entry->stream_index;
-        current_sound[2] = town_stream;
-        if (town_stream != -1) {
-            load_sound_stream_and_sound_set(town_entry->stream_index, 0);
+        current_sound[TOWN_SOUND_STREAM] = town_stream;
+        if (town_stream != TOWN_SOUND_UNSET) {
+            load_sound_stream_and_sound_set(town_entry->stream_index, SOUND_SET_TOWN);
         }
         town_sequence = town_entry->sequence_command;
-        current_sound[3] = town_sequence;
-        if (town_sequence == -1) {
+        current_sound[TOWN_SOUND_SEQUENCE] = town_sequence;
+        if (town_sequence == TOWN_SOUND_UNSET) {
             return 1;
         }
         sequence = town_entry->sequence_command;
@@ -45,10 +45,10 @@ s32 town_sd_sq_callagain_sub(s32 sequence_flags) {
         fallback_entries = fallback_sound_pairs;
         fallback_entry = fallback_entries + (fallback_index * 2);
         fallback_stream = fallback_entry[0];
-        town_saved_sound[2] = fallback_stream;
-        load_sound_stream_and_sound_set(fallback_stream, 0);
+        town_saved_sound[TOWN_SOUND_STREAM] = fallback_stream;
+        load_sound_stream_and_sound_set(fallback_stream, SOUND_SET_TOWN);
         fallback_sequence = fallback_entry[1];
-        town_saved_sound[3] = fallback_sequence;
+        town_saved_sound[TOWN_SOUND_SEQUENCE] = fallback_sequence;
         sequence = fallback_sequence | sequence_flags;
         sequence = (u16)sequence;
                 /* The argument is fully prepared before the shared call, to match the original. */
@@ -59,5 +59,5 @@ s32 town_sd_sq_callagain_sub(s32 sequence_flags) {
 
 /* town_sd_sq_callagain: replay the town sequence with flags 0x9000. */
 s32 town_sd_sq_callagain(void) {
-    return town_sd_sq_callagain_sub(0x9000);
+    return town_sd_sq_callagain_sub(AUDIO_OP_FADE_IN_FAST);
 }

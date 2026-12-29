@@ -14,7 +14,8 @@
 
 
 
-/* Runs the Wall of Fire: its action, motion and landing. It is always marked as asleep. */
+/* During action selection only mask the path length. Otherwise run the Wall of Fire's actions, motion and landing,
+ * then mark it asleep. */
 void update_wall_of_fire(ActorRecord *actor, ObjectPosition *motion_arg, SpriteFrameState *sprite)
 {
     ActorRecord *object = actor;

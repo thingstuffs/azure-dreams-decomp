@@ -110,7 +110,7 @@ static __inline__ void start_other_familiar_orbits(const ActorRecord *baloon)
     s32 slot;
 
     for (slot = 0; slot < DEPLOYED_FAMILIAR_SLOTS; slot++) {
-        ActorRecord *companion = dungeon_player_actor->tail.player.familiars[slot];
+        ActorRecord *companion = dungeon_player_actor->actor.tail.player.familiars[slot];
 
         if (companion != 0 && companion != baloon) {
             create_orbiting_teleport_effect(companion,
@@ -296,7 +296,7 @@ void update_baloon_floor_ascent(ActorRecord *body, ObjectPosition *motion,
             return;
         }
         start_next_ride_phase(body, 0);
-        dungeon_player_actor->creature.property_flags |= ACTOR_MOTION_HELD;
+        dungeon_player_actor->actor.creature.property_flags |= ACTOR_MOTION_HELD;
         play_sound_if_enabled(BALOON_GRAB_SOUND);
         return;
 
@@ -341,7 +341,7 @@ void update_baloon_floor_ascent(ActorRecord *body, ObjectPosition *motion,
         return;
 
     case BALOON_RIDE_REFUSE:
-        release_baloon_passenger(dungeon_player_actor, &scene_object_list_anchor);
+        release_baloon_passenger(&dungeon_player_actor->actor, &scene_object_list_anchor);
         start_next_ride_phase(body, BALOON_RETURN_TICKS);
         show_baloon_refusal(actor);
         /* Fall through to start the return on this tick. */

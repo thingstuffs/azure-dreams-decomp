@@ -1,9 +1,8 @@
-/* Call the handler selects nonzero entry g01123. */
 #include "town/player/call_the_handler_selects_nonzero_entry_g01123.h"
 #include "town/player.h"
 #include "engine/graphics.h"
 
-/* Call the handler when the record selects a nonzero entry. */
+/* If the player's sprite mode has direction frames, store them and show the frame for the current facing. */
 void dispatch_selected_entry_if_nonzero(u8 **entries, TownPlayerRecord *player, SpriteFrameState *sprite) {
     if (entries[player->sprite_mode] != 0) {
         set_sprite_mode_direction_frames(entries, player, sprite);

@@ -123,9 +123,9 @@ void update_casino_wheel(BettingWheel *wheel, ObjectPosition *position, LitMeshS
         break;
 
     case WHEEL_SPIN_PICK_SECTOR:
-        dx_angle_shift_or_index = sprite->rotation[2] & 0x7FF;
+        dx_angle_shift_or_index = sprite->rotation[2] & ANGLE_HALF_TURN_MASK;
         if (dx_angle_shift_or_index >= 0x6AB) {
-            game->result = 0;
+            game->result = WHEEL_FIELD_SIXFOLD;
         } else {
             dy_or_sector_step = 0x155;
             distance_or_sector = 4;
@@ -137,16 +137,16 @@ void update_casino_wheel(BettingWheel *wheel, ObjectPosition *position, LitMeshS
             }
             is_odd_sector = distance_or_sector & 1;
             if (is_odd_sector) {
-                game->result = 1;
+                game->result = WHEEL_FIELD_THREEFOLD;
             } else {
-                game->result = 2;
+                game->result = WHEEL_FIELD_TWOFOLD;
             }
         }
         game->timer = 0;
 
     /* fallthrough */
     case WHEEL_SPIN_SLOWS_DOWN:
-        if (game->selection == 2) {
+        if (game->selection == WHEEL_FIELD_TWOFOLD) {
             dx_angle_shift_or_index = 6;
         } else {
             dx_angle_shift_or_index = 5;
@@ -182,7 +182,7 @@ void update_casino_wheel(BettingWheel *wheel, ObjectPosition *position, LitMeshS
             upload_rect.x = 122 + dx_angle_shift_or_index * 16;
             upload_rect.w = 6;
             icon_frame = (wheel->phase_value >> 1) + dx_angle_shift_or_index;
-            LoadImage(&upload_rect, spin_phase_icon_pixel_frames[icon_frame % 3]);
+            LoadImage(&upload_rect, spin_phase_icon_pixel_frames[icon_frame % WHEEL_ICON_FRAME_COUNT]);
         }
         if (wheel->phase_value++ >= 198) {
             wheel->phase = WHEEL_SPIN_STANDS;
@@ -193,6 +193,6 @@ void update_casino_wheel(BettingWheel *wheel, ObjectPosition *position, LitMeshS
     wrapped_angle = sprite->rotation[2] & ANGLE_MASK;
     sprite->rotation[2] = wrapped_angle;
     if ((prev_angle >> 8) != (wrapped_angle >> 8)) {
-        SD_Call(0x701);
+        SD_Call(AUDIO_WHEEL_TICK);
     }
 }

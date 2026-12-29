@@ -48,4 +48,10 @@ struct ObjectNodeHeader;
 void scatter_landing_sparks_on_grid(struct ObjectNodeHeader *source);
 void create_jittered_landing_spark(struct ObjectNodeHeader *source);
 
+/* Landing spark colors set the starting levels for the fade. */
+enum LandingSparkColor {
+    LANDING_SPARK_GREEN_BLUE = 0x20, /* Start green and blue at this level and fade both from it */
+    LANDING_SPARK_RED = 0xFF, /* Start red at full intensity and fade from that level */
+};
+
 #endif

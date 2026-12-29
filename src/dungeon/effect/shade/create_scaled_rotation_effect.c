@@ -8,6 +8,7 @@
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect/shade.h"
 #include "dungeon/data.h"
+#include "dungeon/effect.h"
 
 
 
@@ -22,7 +23,7 @@ ObjectNodeHeader *create_scaled_rotation_effect(DirectedMovementSpell *owner, Ob
     ScaledRotationEffectBody *effect_state;
     ObjectNodeHeader *effect;
     ObjectPosition *position;
-    void *sprite_entries;
+    SpriteSourceEntry *sprite_entries;
 
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != 0) {
@@ -36,7 +37,7 @@ ObjectNodeHeader *create_scaled_rotation_effect(DirectedMovementSpell *owner, Ob
 
         sprite = effect->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        sprite->clut = CLUT_ID(240, 503);
+        sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= BLEND_ADD;
         sprite->flags |= SPRITE_OWN_CLUT;

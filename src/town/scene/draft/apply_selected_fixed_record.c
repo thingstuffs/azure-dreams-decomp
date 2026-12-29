@@ -6,7 +6,7 @@
 
 /* Copies the selected source flag's old state to its target, then sets the source. Sets the scene entry flag if all
  * required flags are set and returns the selected response. */
-void *apply_flag_test_from_fixed_tables(struct FlagPairObjectSet *set, s32 unused_index, s32 selector)
+u8 *apply_flag_test_from_fixed_tables(struct FlagPairObjectSet *set, s32 unused_index, s32 selector)
 {
     /* Keep the fixed byte imports and their assembly symbol sizes. */
     void *response_entries = flag_test_record_response_entries;

@@ -11,11 +11,11 @@ void reset_menu_row_positions_and_colors(MenuSelectionWidgets *widgets)
     for (slot_index = 0; slot_index < SELECTION_ENTRY_COUNT; slot_index++) {
         widgets->rows[SELECTION_FIRST_ENTRY + slot_index]->block->fields.x = 0;
         widgets->rows[SELECTION_SECONDARY_ENTRY + slot_index]->block->fields.x = 0x1E;
-        widgets->rows[SELECTION_SECONDARY_ENTRY + slot_index]->block->fields.color.c.r = 0x58;
-        widgets->rows[SELECTION_SECONDARY_ENTRY + slot_index]->block->fields.color.c.g = 0x58;
-        widgets->rows[SELECTION_SECONDARY_ENTRY + slot_index]->block->fields.color.c.b = 0x58;
-        widgets->rows[SELECTION_FIRST_ENTRY + slot_index]->block->fields.color.c.r = 0x58;
-        widgets->rows[SELECTION_FIRST_ENTRY + slot_index]->block->fields.color.c.g = 0x58;
-        widgets->rows[SELECTION_FIRST_ENTRY + slot_index]->block->fields.color.c.b = 0x58;
+        widgets->rows[SELECTION_SECONDARY_ENTRY + slot_index]->block->fields.color.c.r = SELECTION_BASE_SHADE;
+        widgets->rows[SELECTION_SECONDARY_ENTRY + slot_index]->block->fields.color.c.g = SELECTION_BASE_SHADE;
+        widgets->rows[SELECTION_SECONDARY_ENTRY + slot_index]->block->fields.color.c.b = SELECTION_BASE_SHADE;
+        widgets->rows[SELECTION_FIRST_ENTRY + slot_index]->block->fields.color.c.r = SELECTION_BASE_SHADE;
+        widgets->rows[SELECTION_FIRST_ENTRY + slot_index]->block->fields.color.c.g = SELECTION_BASE_SHADE;
+        widgets->rows[SELECTION_FIRST_ENTRY + slot_index]->block->fields.color.c.b = SELECTION_BASE_SHADE;
     }
 }

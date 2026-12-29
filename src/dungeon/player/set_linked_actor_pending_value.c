@@ -3,8 +3,8 @@
 #include "shared/record_ptrs.h"
 #include "dungeon/player.h"
 
-/* Store the value with bit 15 set in the indexed entry's linked record. */
+/* Replace the selected familiar's action flags with the requested action and set the pending bit. */
 void set_linked_actor_pending_value(s32 entry_index, s32 value) {
 
-    dungeon_player_actor->tail.player.familiars[(s16)entry_index]->creature.action_flags = value | ACTOR_ACTION_PENDING;
+    dungeon_player_actor->actor.tail.player.familiars[(s16)entry_index]->creature.action_flags = value | ACTOR_ACTION_PENDING;
 }

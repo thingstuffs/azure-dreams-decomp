@@ -38,14 +38,19 @@ static __inline__ void finish_snow_wave(PlacedEffectSpellBody *spell)
     NODE_MARK_REMOVE(spell);
 }
 
-/* Runs the player's water line spell: aims at the first actor up to 8 tiles ahead, draws the line, then tints and
- * hits that actor. */
+/* Snow Wave uses one tile range for its target scan and its fallback line. */
+enum SnowWaveRange {
+    SNOW_WAVE_RANGE_TILES = 8, /* Look ahead this far for an actor or stop at the last clear tile */
+};
+
+/* Scan up to eight tiles ahead of the player for an eligible target, checking height and obstacles. Draw the water
+ * line, then tint and hit the target if one was found. */
 void update_snow_wave_spell(PlacedEffectSpellBody *spell, ObjectPosition *position_out, SpriteFrameState *unused_sprite)
 {
     ObjectPosition *target_pos;
     s32 step_count;
     SpriteFrameState *reference_sprite;
-    SpriteFrameState *tint_data;
+    SpriteFrameState *target_sprite;
     ObjectPosition fallback_pos;
     ActorRecord *scanned_actor;
     ActorRecord *start_player;
@@ -98,7 +103,7 @@ void update_snow_wave_spell(PlacedEffectSpellBody *spell, ObjectPosition *positi
         position_out->y.v = view_reference_entity.y.v;
         position_out->z.v = start_player->creature.ground_height << 16;
         reference_sprite = &reference_tile_object;
-        scanned_actor = scan_actor_along_heading(start_player, reference_sprite->tile_x, reference_sprite->tile_y, start_player->creature.facing, 8);
+        scanned_actor = scan_actor_along_heading(start_player, reference_sprite->tile_x, reference_sprite->tile_y, start_player->creature.facing, SNOW_WAVE_RANGE_TILES);
         spell->target = scanned_actor;
         if (scanned_actor != 0) {
             target_pos = NODE_HEADER(scanned_actor)->position;
@@ -108,7 +113,7 @@ void update_snow_wave_spell(PlacedEffectSpellBody *spell, ObjectPosition *positi
             target_pos->x.w.i = tile_center(reference_sprite->tile_x);
             target_pos->y.w.i = tile_center(reference_sprite->tile_y);
 
-            for (step_count = 0; step_count < 8; step_count++) {
+            for (step_count = 0; step_count < SNOW_WAVE_RANGE_TILES; step_count++) {
                 ActorRecord *step_player;
 
                 step_player = primary_actor_record;
@@ -164,16 +169,16 @@ void update_snow_wave_spell(PlacedEffectSpellBody *spell, ObjectPosition *positi
 
             spell->target->creature.state_flags |= ACTOR_NO_STATUS_TINT;
             tint_timer = spell->timer;
-            tint_data = NODE_HEADER(spell->target)->sprite;
+            target_sprite = NODE_HEADER(spell->target)->sprite;
             if (tint_timer >= 0xC) {
-                tint_data->color.c.b += 8;
-                if (tint_data->color.c.r >= 0xE1) {
-                    tint_data->color.c.r = 0xE0;
+                target_sprite->color.c.b += 8;
+                if (target_sprite->color.c.r >= 0xE1) {
+                    target_sprite->color.c.r = 0xE0;
                 }
             } else {
-                tint_data->color.c.b -= 8;
-                if (tint_data->color.c.b < COLOR_NEUTRAL_LEVEL) {
-                    tint_data->color.c.b = COLOR_NEUTRAL_LEVEL;
+                target_sprite->color.c.b -= 8;
+                if (target_sprite->color.c.b < COLOR_NEUTRAL_LEVEL) {
+                    target_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 }
             }
         }
@@ -190,10 +195,10 @@ void update_snow_wave_spell(PlacedEffectSpellBody *spell, ObjectPosition *positi
             apply_attack_power_and_element_effects(spell->target, 10, spell->spell.variant, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
                           (spell->angle << 9) + ANGLE_HALF_TURN, spell->spell.caster, 1);
             reset_object = spell->target;
-            tint_data = NODE_HEADER(reset_object)->sprite;
+            target_sprite = NODE_HEADER(reset_object)->sprite;
 
             reset_object->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;
-            tint_data->color.word = COLOR_NEUTRAL;
+            target_sprite->color.word = COLOR_NEUTRAL;
         }
         if (spell->child_updates != 0) {
             spell->spell.phase++;

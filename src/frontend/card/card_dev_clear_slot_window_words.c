@@ -13,5 +13,5 @@ void card_dev_release_slot_window_texts(CardDevMenu10 *window)
         func_80051FBC(window->entries[i + 1]->display.draw_commands);
         window->entries[i + 1]->display.draw_commands = 0;
     }
-    window->entries[4]->display.draw_commands = 0;
+    window->entries[DEV_SLOT_TOWER_COUNT]->display.draw_commands = 0;
 }

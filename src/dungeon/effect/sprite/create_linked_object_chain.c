@@ -52,7 +52,7 @@ void *create_linked_object_chain(s16 x, s16 y, s16 z, s16 angle)
             }
             object_state->ticks_left = 0x10;
             object_state->start_angle = angle;
-            object_state->last_frame = 7;
+            object_state->last_frame = LINKED_CHAIN_APPEAR_LAST_FRAME;
         } else {
             for (i--; i >= 0; i--) {
                 obj = objects[i];

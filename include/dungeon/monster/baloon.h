@@ -24,7 +24,7 @@ void update_baloon_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
 void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-/* Directional template constructor used by the Baloon rise effect. */
+/* As Baloon rises during teleport, create a translucent copy that follows it for four updates. */
 void create_baloon_translucent_copy(void *unused, ObjectPosition *source_motion,
     SpriteFrameState *source_sprite, ActorRecord *actor);
 
@@ -98,7 +98,6 @@ void update_baloon_motion_and_facing(ActorRecord *, ObjectPosition *, SpriteFram
 
 extern ActorActionHandler baloon_callbacks[];
 
-/* Functions and data declared for other files. */
 void create_anchored_directional_object(ActorRecord *unused_actor, ObjectPosition *source_motion, SpriteFrameState *source_sprite, ActorRecord *facing_source, s32 duration);
 
 void begin_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);

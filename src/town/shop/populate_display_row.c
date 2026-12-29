@@ -4,6 +4,8 @@
 #include "town/shop.h"
 #include "town/shop/position.h"
 #include "town/shop/stat_display.h"
+#include "engine/text.h"
+#include "town/shop/object.h"
 
 
 
@@ -21,13 +23,14 @@ void populate_display_row(DungeonItemEntry *item, ItemMenuPart **parts, s32 row)
     item_text = get_item_label_and_text_style(item, style_out);
     row_offset = row * 0x10;
     text_y = row_offset + 0xD8;
-    set_display_entry_text_and_position(parts[row + 8], item_text, text_style[0], 0x58, text_y);
-    set_menu_part_text_at(parts[row + 11],
-                  format_optional_signed_value(item, amount_text), 0, 0xA0, text_y);
-    parts[row + 14]->handler = lookup_item_category_mapped_value(
+    set_display_entry_text_and_position(parts[row + MONSTER_PANEL_DETAIL_NAME_BASE], item_text, text_style[0], 0x58,
+                                        text_y);
+    set_menu_part_text_at(parts[row + MONSTER_PANEL_DETAIL_VALUE_BASE],
+                  format_optional_signed_value(item, amount_text), GLYPH_BASE_STYLE, 0xA0, text_y);
+    parts[row + MONSTER_PANEL_DETAIL_ICON_BASE]->handler = lookup_item_category_mapped_value(
         item->kind, item->subtype);
-    parts[row + 14]->position->x = -0x30;
-    parts[row + 14]->position->y =
+    parts[row + MONSTER_PANEL_DETAIL_ICON_BASE]->position->x = -0x30;
+    parts[row + MONSTER_PANEL_DETAIL_ICON_BASE]->position->y =
         (row_offset + 0x66);
 }
 

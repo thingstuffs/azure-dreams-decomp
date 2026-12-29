@@ -27,6 +27,7 @@
 #include "dungeon/data.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/room_flags.h"
+#include "dungeon/monster/dragon/transition_effect.h"
 
 static __inline__ void enter_troll_sleep_wait(ActorRecord *body, ActorRecord *actor)
 {
@@ -191,7 +192,7 @@ void update_troll_behavior(ActorRecord *body, ObjectPosition *position, SpriteFr
         switch (action_code) {
         case TURN_ACTION_ATTACK:
         case TURN_ACTION_SPECIAL:
-            if (try_begin_troll_attack(body, position, sprite, actor) != 0) {
+            if (try_begin_troll_attack(body, position, sprite, actor) != MONSTER_ATTACK_REJECTED) {
                 return;
             }
             begin_troll_attack(body, position, sprite, actor);

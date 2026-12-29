@@ -9,5 +9,5 @@ extern ScenePositionEntry pop_house_selected_position_entries[];
 extern s16 pop_house_entry_required_flags[];
 extern s32 pop_house_rescan_requested;
 
-void *apply_pop_house_entry(struct SceneObjectSet *, s32, s32);
+u8 *apply_pop_house_entry(struct SceneObjectSet *, s32, s32);
 #endif

@@ -8,7 +8,7 @@
 #include "town/minigame.h"
 
 
-/* Update the record for its current direction and set its direction flag. */
+/* Select the racer's camera-relative frames and horizontal flip, restarting a completed animation. */
 void update_racer_sprite_direction(KeimaPathActor *orientation, KeimaPathActor *actor, SpriteFrameState *sprite) {
     s32 direction;
     u8 *direction_data;

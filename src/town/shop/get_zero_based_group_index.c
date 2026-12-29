@@ -8,7 +8,7 @@ void set_group_last_page_index(StoragePage *group) {
     s32 entry_count = group->count;
 
     if (entry_count != 0) {
-        group->last = (entry_count - 1) / 10;
+        group->last = (entry_count - 1) / ITEM_MENU_PAGE_SIZE;
         return;
     }
     group->last = 0;

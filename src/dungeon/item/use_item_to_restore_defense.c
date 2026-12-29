@@ -25,8 +25,8 @@
 /* Uses a defense restoring item: sets current defense back to base. The player's use is deferred; a refused item is
  * dropped. */
 s32 use_item_to_restore_defense(ActorRecord *entity, DungeonItemEntry *item, s16 use_type) {
-    if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = item;
+    if (entity == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }

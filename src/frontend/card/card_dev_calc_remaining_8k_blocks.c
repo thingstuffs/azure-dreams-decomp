@@ -7,14 +7,14 @@ s32 card_dev_calc_remaining_8k_blocks(s32 entry_count) {
     s32 unused_stack[2];
     s32 i;   /* a2 */
     s32 sum; /* v1 */
-    DevCardDirectoryEntry *entry; /* a1 */
+    MainCardDirectoryEntry *entry; /* a1 */
     s32 total_bytes;   /* v0 */
     i = 0;
     sum = 0;
     if (entry_count > 0) {
         entry = dev_card_directory;
         do {
-            sum += (entry++)->file_size;
+            sum += (entry++)->size;
             i += 1;
         } while (i < entry_count);
     }

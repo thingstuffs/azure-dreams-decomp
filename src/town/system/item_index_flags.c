@@ -7,6 +7,7 @@
 #include "town/shop/item.h"
 #include "town/shop.h"
 #include "engine/node.h"
+#include "town/scene/list_setup.h"
 
 
 /*

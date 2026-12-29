@@ -4,12 +4,13 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/monster/pulunpa.h"
 #include "dungeon/actor.h"
+#include "dungeon/level.h"
 
-/* Selects an action from the variant flag when the query returns positive. */
+/* Once the floor trap is resolved, resume alternate Pulunpa behaviour if marked, otherwise the ordinary dispatcher. */
 void finish_pulunpa_floor_trap_check(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorActionHandler selected_action;
 
-    if (resolve_actor_floor_trap_once(body, position, sprite, actor) > 0) {
+    if (resolve_actor_floor_trap_once(body, position, sprite, actor) > TRAP_RESULT_PENDING) {
         if (body->action_data.bytes[3] != 0) {
             selected_action = update_pulunpa_behavior;
         } else {

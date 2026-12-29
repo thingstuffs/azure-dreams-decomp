@@ -1,4 +1,4 @@
-/* Kewne sprite frames and action table. */
+/* Kewne runs the direct handler if present, then calls the table entry for the resulting action ID. */
 #ifndef DUNGEON_MONSTER_KEWNE_FRAMES_H
 #define DUNGEON_MONSTER_KEWNE_FRAMES_H
 

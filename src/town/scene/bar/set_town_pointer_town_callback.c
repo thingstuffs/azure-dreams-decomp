@@ -4,6 +4,8 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 #include "town/player/state.h"
+#include "shared/audio_commands.h"
+#include "town/map/resource.h"
 
 
 
@@ -16,6 +18,6 @@ s32 install_bar_script_unless_sbs32_pad15(void) {
     }
 
     town_scene_root->position->default_script = bar_pad15_clear_default_script;
-    town_scene_root->services->town_seq_reserve(0xF, 0x200);
+    town_scene_root->services->town_seq_reserve(TOWN_STREAM_BAR_ALTERNATE, AUDIO_PLAY_SEQUENCE);
     return 0;
 }

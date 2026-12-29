@@ -4,7 +4,7 @@
 #include "town/scene/collection.h"
 #include "town/minigame/effect.h"
 
-/* Set record and global flags when the record value is zero. */
+/* Mark the line for removal when its state is zero. */
 void retire_transient_line_effect(TownCollectionLine *line) {
     if (line->state == 0) {
         NODE_MARK_REMOVE(line);

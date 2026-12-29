@@ -3,7 +3,8 @@
 #include "town/scene.h"
 #include "town/data.h"
 
-/* Apply each flag dependency, then clear its source flag. */
+/* Clear each repeat flag. Clear its target if scene_dependency_ids[1] is off, otherwise set it if the source is
+ * set. Then clear the source. */
 void update_flag_dependencies_and_clear_sources(const TownFlagDependency *records, s32 record_count)
 {
     s32 index;

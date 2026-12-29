@@ -9,7 +9,7 @@
 void update_title_menu_item(TitleMenuSpriteBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     TitleMenuBody *owner = effect->owner;
 
-    if (owner->flags & 1)
+    if (owner->flags & TITLE_REMOVE_CHILDREN)
         effect->state = TITLE_ENTRY_REMOVED;
     switch (effect->state) {
     case TITLE_ENTRY_WAITS:

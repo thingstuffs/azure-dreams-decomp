@@ -4,7 +4,7 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_types.h"
 
-/* Fill a video-memory rectangle with the specified color. */
+/* Pass the bounds and RGB color to ClearImage. */
 void fill_vram_rect(s16 x, s16 y, s16 width, s16 height, u8 red, u8 green, u8 blue)
 {
     RECT rect;

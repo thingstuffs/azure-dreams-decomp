@@ -8,7 +8,7 @@
 #include "modules/town_ovl_3fe0d0_p00.h"
 
 /* Returns fixed event data for Wreath or Weedy, else the entry for the saved entry number. */
-void *select_saved_entry_event_data_by_person(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
+u8 *select_saved_entry_event_data_by_person(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
 {
     if (person_id == TOWN_PERSON_WREATH) {
         return scene_default_script;

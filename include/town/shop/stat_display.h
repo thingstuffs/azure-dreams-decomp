@@ -2,7 +2,7 @@
 #define TOWN_SHOP_STAT_DISPLAY_H
 #include "engine/util.h"
 struct ActorRecord;
-/* Format compared object statistics and populate display rows. */
+/* Compare current attack and defense with their base values and show equipped items with signed bonuses. */
 
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
@@ -26,10 +26,16 @@ extern char attack_defense_value_separator[];
 #include "sdk/bzero.h"
 #include "town/shop/position.h"
 
-/* Unified declarations, checked against definitions and every merged caller. */
 extern char stat_value_default_prefix_text[];
 
 s32 compare_values_to_display_code(s32 left, s32 right);
 u8 *format_optional_signed_value(DungeonItemEntry *item, u8 *text);
+
+/* compare_values_to_display_code selects a marker for a current stat relative to its base. */
+enum StatComparison {
+    STAT_UNCHANGED = 0, /* Omit the comparison marker when the two values match */
+    STAT_DECREASED = 3, /* Mark a current value below its base */
+    STAT_INCREASED = 4, /* Mark a current value above its base */
+};
 
 #endif

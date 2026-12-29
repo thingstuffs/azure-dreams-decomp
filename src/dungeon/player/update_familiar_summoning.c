@@ -36,17 +36,17 @@
 void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor) {
 
     u8 *animation_table;
-    void *load_resource;
-    void *spawn_resource;
-    u32 object_flags;
+    void *load_slot;
+    void *spawn_slot;
+    u32 familiar_state_flags;
     u16 hold_ticks;
     u16 sprite_flags;
     DungeonItemEntry *item;
     u32 state;
     u32 previous_state;
-    ActorRecord *object;
+    ActorRecord *familiar;
     SpriteFrameState *familiar_sprite;
-    ObjectPosition *object_position;
+    ObjectPosition *familiar_position;
 
     state = body->action_phase;
     item = selected_item_record_alias.subject.item;
@@ -56,7 +56,7 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
             return;
         }
         animation->frameTable = familiar_save_restore_frames;
-        set_sprite_animation_frame(animation, familiar_save_restore_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
+        set_sprite_animation_frame(animation, familiar_save_restore_frames[VIEW_DIRECTION(actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
         animation->flags |= SPRITE_UPLOAD_ALWAYS;
         create_familiar_deployment_effect_with_owner_state(body, position, animation);
         create_familiar_deployment_overlay(body, position, animation);
@@ -64,14 +64,14 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
         body->action_phase = previous_state + 1;
         return;
     case SUMMON_REQUEST:
-        load_resource = find_or_retain_sprite_resource_slot(item->subtype, MONSTER_SLOT_SUMMONED);
-        if (load_resource == 0) {
+        load_slot = find_or_retain_sprite_resource_slot(item->subtype, MONSTER_SLOT_SUMMONED);
+        if (load_slot == 0) {
             previous_state = body->action_phase;
             body->action_phase = previous_state + 1;
             return;
         }
         loaded_entity_sprite_resource = queue_cd_resource(item->subtype);
-        load_monster_code_module(item->subtype, load_resource, 0);
+        load_monster_code_module(item->subtype, load_slot, MONSTER_MODULE_QUEUE);
         entity_resource_read_complete = 0;
         Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &entity_resource_read_complete);
         previous_state = body->action_phase;
@@ -86,35 +86,36 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
         body->action_phase = previous_state + 1;
         return;
     case SUMMON_CREATE:
-        spawn_resource = find_or_retain_sprite_resource_slot(item->subtype, MONSTER_SLOT_SUMMONED);
-        if (spawn_resource == 0) {
+        spawn_slot = find_or_retain_sprite_resource_slot(item->subtype, MONSTER_SLOT_SUMMONED);
+        if (spawn_slot == 0) {
             return;
         }
         map_familiar_spawn_variant_code(selected_item_record_alias.subject.item);
-        object = load_monster_code_module(item->subtype, spawn_resource, 1)(MONSTER_SPAWN_HELPER | MONSTER_SPAWN_READY,
+        familiar = load_monster_code_module(item->subtype, spawn_slot,
+                                          MONSTER_MODULE_WAIT)(MONSTER_SPAWN_HELPER | MONSTER_SPAWN_READY,
             actor->creature.target_tile_x, actor->creature.target_tile_y,
             actor->creature.ground_height - 0x20);
-        if (object != 0) {
-            actor->creature.target = object;
-            familiar_record_slots[item->flags & FAMILIAR_RECORD_MASK] = object;
-            familiar_sprite = NODE_HEADER(object)->sprite;
+        if (familiar != 0) {
+            actor->creature.target = familiar;
+            familiar_record_slots[item->flags & FAMILIAR_RECORD_MASK] = familiar;
+            familiar_sprite = NODE_HEADER(familiar)->sprite;
             familiar_sprite->scale_x = familiar_sprite->scale_y = ONE / 2;
-            object_position = NODE_HEADER(object)->position;
-            object_position->x.w.i = position->x.w.i;
-            object_position->y.w.i = position->y.w.i;
-            object_position->z.w.i = position->z.w.i - 0x10;
-            init_monster_from_stats(object, object->creature.species);
-            apply_actor_template_and_class(object, object->creature.species, item);
-            object_flags = object->creature.state_flags;
-            object_flags |= ACTOR_ARRIVE_PENDING;
-            object_flags |= ACTOR_PLAYER_AWARE;
-            object->creature.state_flags = object_flags;
-            replay_actor_status_slots(object);
+            familiar_position = NODE_HEADER(familiar)->position;
+            familiar_position->x.w.i = position->x.w.i;
+            familiar_position->y.w.i = position->y.w.i;
+            familiar_position->z.w.i = position->z.w.i - 0x10;
+            init_monster_from_stats(familiar, familiar->creature.species);
+            apply_actor_template_and_class(familiar, familiar->creature.species, item);
+            familiar_state_flags = familiar->creature.state_flags;
+            familiar_state_flags |= ACTOR_ARRIVE_PENDING;
+            familiar_state_flags |= ACTOR_PLAYER_AWARE;
+            familiar->creature.state_flags = familiar_state_flags;
+            replay_actor_status_slots(familiar);
             play_sound_if_enabled(AUDIO_FAMILIAR_MAGIC);
-            end_actor_status_effects(object, STATUS_BLIND);
-            end_actor_status_effects(object, STATUS_SLEEP);
-            if (object->creature.mp == 0) {
-                object->creature.mp = 1;
+            end_actor_status_effects(familiar, STATUS_BLIND);
+            end_actor_status_effects(familiar, STATUS_SLEEP);
+            if (familiar->creature.mp == 0) {
+                familiar->creature.mp = 1;
             }
         }
         hold_ticks = 0x10;
@@ -126,7 +127,8 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
             return;
         }
         animation->frameTable = familiar_save_frames;
-        set_sprite_animation_frame(animation, familiar_save_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
+        set_sprite_animation_frame(animation, familiar_save_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+                                   PLAYER_SPRITE_SLOT);
         previous_state = body->action_phase;
         body->action_phase = previous_state + 1;
         return;
@@ -139,7 +141,8 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
         animation->flags = sprite_flags & ~SPRITE_UPLOAD_ALWAYS;
 set_animation:
         animation->frameTable = animation_table;
-        set_sprite_animation_frame(animation, animation_table[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
+        set_sprite_animation_frame(animation, animation_table[VIEW_DIRECTION(actor->creature.facing)], 0,
+                                   PLAYER_SPRITE_SLOT);
 advance_state:
         previous_state = body->action_phase;
 store_next_state:

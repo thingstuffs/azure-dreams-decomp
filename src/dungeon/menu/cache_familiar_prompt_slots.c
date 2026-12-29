@@ -14,23 +14,23 @@ void shade_familiar_slot(ItemMenuPart *part, s32 highlight)
 
 void shade_familiar_assignment_slots(ItemMenuPart **parts, s32 slot)
 {
-    shade_familiar_slot(parts[21], cached_familiar_slot_highlights[slot][0]);
-    shade_familiar_slot(parts[22], cached_familiar_slot_highlights[slot][1]);
+    shade_familiar_slot(parts[PROMPT_R2_BUTTON], cached_familiar_slot_highlights[slot][COLLAR_SLOT_RED]);
+    shade_familiar_slot(parts[PROMPT_L2_BUTTON], cached_familiar_slot_highlights[slot][COLLAR_SLOT_BLUE]);
 }
 
 s32 select_familiar_assignment_slot(ActorRecord *actor, s32 requested_slot, s32 available_mask)
 {
     s32 slot = get_menu_actor_index(actor);
 
-    if (slot == 2) {
+    if (slot == MENU_ACTOR_NO_FAMILIAR_SLOT) {
         s32 active_mask = get_menu_actor_mask();
 
-        slot = 0;
-        if (available_mask == 3) {
-            slot = 1;
-            if (active_mask != 1) {
-                slot = 0;
-                if (active_mask == 0) {
+        slot = COLLAR_SLOT_RED;
+        if (available_mask == PROMPT_BOTH_AVAILABLE) {
+            slot = COLLAR_SLOT_BLUE;
+            if (active_mask != MENU_ACTOR_MASK_R2) {
+                slot = COLLAR_SLOT_RED;
+                if (active_mask == MENU_ACTOR_MASK_EMPTY) {
                     slot = requested_slot;
                 }
             }

@@ -10,7 +10,7 @@
 
 #include "shared/object_node.h"
 #include "shared/direction.h"
-/* Creates a sprite of roses that follows the object in the given slot, and draws and places it at once. */
+/* Create a rose sprite for the given slot, register it for drawing and run its follow update immediately. */
 void present_flower_set(s32 slot) {
     ObjectPosition *position;
     TownObjectRecord *part;
@@ -29,8 +29,8 @@ void present_flower_set(s32 slot) {
     }
 }
 
-/* Keep the part just off its anchor object along the anchor's heading, 46 units above it; mark it for removal once no
- * script or map change is pending. */
+/* While a script or map change is pending, place the roses 46 units above the anchor with an XY offset at its
+ * heading plus 45 degrees. Otherwise retire them. */
 void update_linked_part_position(TownObjectRecord *part, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
     u8 index = part->slot;

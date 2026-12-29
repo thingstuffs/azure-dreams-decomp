@@ -2,8 +2,8 @@
 #define SHARED_TOWN_HANDLER_ENTRIES_H
 #include "shared/action_handler_tables_data.h"
 
-/* Each entry points to a row of eight direction frames. dispatch_selected_entry_if_nonzero selects
- * the entry by the sprite mode and tests it for zero. The table extents are not established. */
+/* Sprite mode selects a row of eight direction frames. Null rows are skipped. Only the reset table has a declared
+ * length of two. */
 extern u8 *walk_direction_frames[];
 extern u8 *run_direction_frames[];
 extern u8 *expiring_movement_direction_frames[];

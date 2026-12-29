@@ -6,6 +6,7 @@
 #include "town/scene/object/unlink_scene_list_node_api.h"
 #include "shared/town_state.h"
 #include "town/event/motion.h"
+#include "town/scene/list_setup.h"
 struct Actor;
 struct Motion;
 struct Subject;

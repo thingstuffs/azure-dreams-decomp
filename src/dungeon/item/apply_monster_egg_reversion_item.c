@@ -34,8 +34,8 @@
 #include "dungeon/level/map_cell_flags.h"
 #include "shared/monster_ids.h"
 
-/* Turns a monster into an egg item and removes it; one that has no egg only gets the item dropped where it stands.
- * For the player it only starts the deferred use. */
+/* Defer player use. Turn monsters from Dragon through Maximum into eggs and remove them. For other species try to
+ * drop the original item at or near the actor. */
 s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item, s16 action_type)
 {
     DungeonItemEntry spawn_data;
@@ -53,8 +53,8 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item
     SpriteFrameState *map_position;
     s32 *entity_table;
 
-    if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = item;
+    if (entity == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
@@ -109,7 +109,7 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item
             entity_index = release_familiar_and_clear_item(linked_entity, 0);
             if (entity_index < TOWN_MONSTER_COUNT) {
                 entity_table = (s32 *)GAME_STATE->town_monster_entries;
-                GAME_STATE->town_monsters[entity_index].species = 0;
+                GAME_STATE->town_monsters[entity_index].species = TOWN_SLOT_EMPTY_SPECIES;
                 entity_table[entity_index] = 0;
             }
         }

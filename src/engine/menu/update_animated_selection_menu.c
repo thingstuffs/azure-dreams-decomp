@@ -1,7 +1,7 @@
 #include "common.h"
 #include "engine/menu.h"
 
-/* Call the object's callback, then run its follow-up routine. */
+/* Animate the menu, then handle selection input. */
 void update_animated_selection_menu(AnimatedSelectionMenuBody *menu) {
     menu->animate(menu);
     handle_animated_selection_menu_input(menu);

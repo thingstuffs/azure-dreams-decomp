@@ -19,7 +19,8 @@ static __inline__ u32 set_flag_bits(u32 flags, u32 mask)
     return flags | mask;
 }
 
-/* Creates and initializes an object at the supplied position plus coordinate offsets. */
+/* Create a half-size, vertically flipped additive sprite at the offset position. It rises until its animation
+ * finishes. */
 void create_offset_half_scale_sprite(ObjectPosition *base_pos, s16 offset_x, s16 offset_y, s16 offset_z) {
     u16 flags;
     s32 blend_or_depth;

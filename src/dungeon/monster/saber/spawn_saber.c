@@ -38,7 +38,7 @@ ActorRecord *spawn_saber(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
     spawned_actor = 0;
     object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != 0) {
-        void *direction_frames;
+        u8 *direction_frames;
 
         body_storage = object + 1;
         spawned_actor = body_storage;
@@ -83,7 +83,7 @@ ActorRecord *spawn_saber(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
 
         initialize_actor_sprite_and_animation(object, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
-        actor->route_room = -1;
+        actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = saber_behavior_entry;
         try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
     }

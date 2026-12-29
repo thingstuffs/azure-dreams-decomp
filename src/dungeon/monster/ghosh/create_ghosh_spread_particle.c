@@ -16,7 +16,7 @@ void create_ghosh_spread_particle(ObjectNodeHeader *parent, s16 angle, s32 color
 {
     PackedDirectionOffsets direction_table = ghosh_effect_direction_vectors;
     ObjectNodeHeader *effect;
-    GhoshTrailFade *fade;
+    DampedFadeBody *fade;
 
     effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (effect != 0) {
@@ -28,7 +28,7 @@ void create_ghosh_spread_particle(ObjectNodeHeader *parent, s16 angle, s32 color
         effect->position->y.w.i += direction_table.pair[FACING_DIRECTION(angle)].y * 0x10;
         effect->sprite->depth_bias = 6;
         fade = NODE_BODY(effect);
-        if (spread_mode == 0) {
+        if (spread_mode == GHOSH_SPREAD_WIDE) {
             effect->position->velocity_x.v = ((rand() & 0x7FFF) - 0x4000) << 7;
             effect->position->velocity_y.v = ((rand() & 0x7FFF) - 0x4000) << 7;
         }
@@ -39,11 +39,11 @@ void create_ghosh_spread_particle(ObjectNodeHeader *parent, s16 angle, s32 color
         effect->position->velocity_z.v = ((rand() & 0x7FFF) - 0x4000) << 5;
         effect->position->velocity_x.v += direction_table.pair[FACING_DIRECTION(angle)].x * 0x160000;
         effect->position->velocity_y.v += direction_table.pair[FACING_DIRECTION(angle)].y * 0x160000;
-        fade->spread_angle = angle;
-        fade->steps = 7;
-        fade->divisor = 7;
+        fade->angle = angle;
+        fade->remaining = 7;
+        fade->total = 7;
         register_node(effect, ghosh_object_callback_2);
-        fade->initial_color.word = color;
+        fade->base_color.word = color;
         fade->color = color;
     }
 }

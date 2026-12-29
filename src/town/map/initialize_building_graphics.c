@@ -26,12 +26,12 @@ void initialize_building_graphics(void)
     image_data = building_texture_frame_zero;
     base = &g_game_work;
     map = &base->map;
-    mask = 0x7F;
-    width = 0x2000;
-    map->shiftX = 7;
+    mask = TOWN_GRID_MASK;
+    width = TOWN_GRID_SPAN;
+    map->shiftX = TOWN_GRID_SHIFT;
     map->maskX = mask;
     map->spanX = width;
-    shift_y = 7;
+    shift_y = TOWN_GRID_SHIFT;
     map->shiftY = shift_y;
     map->maskY = mask;
     map->spanY = width;
@@ -39,25 +39,25 @@ void initialize_building_graphics(void)
 
     building_upload_rect.x = 0x328;
     image_rect->y = 0x80;
-    image_width = 8;
+    image_width = BUILDING_FRAME_WORDS;
     image_rect->w = image_width;
-    image_rect->h = 0x80;
-    status->entry_flags &= 0xFFFE;
+    image_rect->h = BUILDING_STRIP_ROWS;
+    status->entry_flags &= TOWN_ENTRY_CLEAR_PLACE_MAP;
     StoreImage(first_rect, image_data);
 
     building_upload_rect.x = 0x330;
     image_rect->y = 0x80;
     image_rect->w = image_width;
-    image_rect->h = 0x80;
+    image_rect->h = BUILDING_STRIP_ROWS;
     StoreImage(image_rect, building_texture_backup);
 
     palette_rect = &building_upload_rect;
     building_upload_rect.x = 0;
     palette_rect->y = 0x1FB;
-    palette_rect->w = 0x40;
+    palette_rect->w = BUILDING_CYCLE_COLORS;
     palette_rect->h = 1;
     StoreImage(palette_rect, building_palette_backup);
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
 
     cells = town_tile_grid;
     base->map.cells = cells;

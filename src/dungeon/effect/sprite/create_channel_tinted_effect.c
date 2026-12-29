@@ -12,12 +12,13 @@ struct Dst;
 struct Elem;
 
 #include "dungeon/effect/sprite/flash_entries.h"
+#include "dungeon/effect.h"
 
 /* Creates a colored object, copies its transform, and applies a vertical offset. */
 ObjectNodeHeader *create_channel_tinted_effect(ColorCyclingShrinkEffect *source, ObjectPosition *transform, s16 color_index, s32 z_offset) {
     s16 color_channel;
     u16 pos_z;
-    void *sprite;
+    SpriteFrameState *sprite;
     ObjectPosition *transform_ptr;
     SpriteFrameState *visual;
     ObjectNodeHeader *object;
@@ -49,7 +50,7 @@ ObjectNodeHeader *create_channel_tinted_effect(ColorCyclingShrinkEffect *source,
             break;
         }
         sprite = visual;
-        visual->clut = CLUT_ID(240, 503);
+        visual->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         visual->flags = visual->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         visual->tpage_abr |= BLEND_ADD_QUARTER;
         visual->flags |= SPRITE_OWN_CLUT;

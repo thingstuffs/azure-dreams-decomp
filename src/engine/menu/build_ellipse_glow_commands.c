@@ -2,6 +2,7 @@
 #include "slus.h"
 #include "slus/data.h"
 #include "slus/display_commands.h"
+#include "sdk/libgpu.h"
 
 /* Build the menu backdrop's full-ellipse glow: a shaded ellipse fan, then the additive draw-mode command
  * (no dithering) that ends the list.  Returns the next command slot. */
@@ -19,10 +20,10 @@ CommandSlot *build_ellipse_glow_commands(CommandSlot *slot)
     slot->fan.center_color = center_color;
     slot[1].colors.vertex1_color = edge_color;
 
-    slot += 2;
+    slot += DISPLAY_SHADED_SLOTS;
     slot->mode.opcode = DISPLAY_DRAW_MODE;
-    slot->mode.tpage = 0x20;
-    slot->mode.dither = 0;
+    slot->mode.tpage = BLEND_ADD;
+    slot->mode.dither = GPU_DITHER_OFF;
     slot->mode.flags |= DISPLAY_LAST;
     return slot + 1;
 }

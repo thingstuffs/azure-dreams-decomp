@@ -41,4 +41,12 @@ void PopMatrix(void);
 int rsin(int);
 void RotTransSV(struct SVECTOR *, struct SVECTOR *, int *);
 
+/* Word count and translation indexes for a MATRIX stored as an array of s32. */
+enum GteMatrixWord {
+    GTE_MATRIX_TX_WORD = 5, /* Clear the X translation before rotating local vertices */
+    GTE_MATRIX_TY_WORD = 6, /* Clear the Y translation before rotating local vertices */
+    GTE_MATRIX_TZ_WORD = 7, /* Clear the Z translation before rotating local vertices */
+    GTE_MATRIX_WORDS = 8, /* Reserve the rotation matrix, alignment padding and three translation words */
+};
+
 #endif

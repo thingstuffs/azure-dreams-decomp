@@ -11,6 +11,6 @@ typedef void (*Callback)(s32);
 void shift_scene_position(void)
 {
     town_scene_root->services->player_now_pos_get(1);
-    town_scene_root->position->x += 0x40;
-    town_scene_root->position->y += 0x40;
+    town_scene_root->position->variables[TOWN_VAR_X] += 0x40;
+    town_scene_root->position->variables[TOWN_VAR_Y] += 0x40;
 }

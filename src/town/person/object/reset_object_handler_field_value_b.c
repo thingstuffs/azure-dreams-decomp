@@ -1,4 +1,5 @@
-/* Reset object handler field 72 value 400. */
+/* Load descriptor entry 5, clear the motion ID and face a quarter turn. Restore normal setup on the next handler
+ * call. */
 #include "common.h"
 #include "shared/object_index_slots.h"
 

@@ -10,7 +10,8 @@
 #include "dungeon/monster/u_boat.h"
 #include "shared/actor_status_flags.h"
 
-/* Selects a response state or updates the sprite's directional animation. */
+/* Follow the carrier and leave the sleep pose when awake with MP. After placement, resume normal behaviour unless a
+ * trap springs. */
 void update_u_boat_parent_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
 {
     if (update_carried_actor(body, position, sprite, entity) != 0) {

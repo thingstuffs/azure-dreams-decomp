@@ -1,6 +1,7 @@
 #include "town/map/building_grid_g00638.h"
 #include "town/map.h"
 #include "town/map/building_display_data.h"
+#include "shared/game_work.h"
 
 /* Copies the image's tile block into the 128-wide town grid, offset by the block's origin and skipping empty (zero)
  * tiles. */
@@ -27,7 +28,7 @@ void blit_indexed_tile_block_with_origin(s32 dst_x, s32 dst_y, s32 image_id, u16
         while (col < width) {
             tile = *src;
             if (tile != 0) {
-                dst[((row + (s16)dst_y) << 7) + col + (s16)dst_x] = tile;
+                dst[((row + (s16)dst_y) << TOWN_GRID_SHIFT) + col + (s16)dst_x] = tile;
             }
             src++;
             col++;

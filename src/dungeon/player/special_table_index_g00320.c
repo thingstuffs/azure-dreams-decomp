@@ -4,7 +4,7 @@
 
 /* Returns the index of a matching table entry address, or -1. */
 s16 find_item_slot_index(DungeonItemEntry *item) {
-    s32 entry_index = 0x13;
+    s32 entry_index = CARRIED_ITEM_LAST_INDEX;
 
     do {
         if (&GAME_STATE->items[entry_index] != item) {
@@ -29,10 +29,10 @@ s16 get_item_slot_number(DungeonItemEntry *item) {
         return lookupIndex;
     }
     if (item == &held_item_record) {
-        return 0x15;
+        return ITEM_SLOT_HELD;
     }
     if (item == &temporary_item_record) {
-        return 0x16;
+        return ITEM_SLOT_TEMPORARY;
     }
-    return 0;
+    return ITEM_SLOT_UNMATCHED;
 }

@@ -4,7 +4,7 @@
 #include "town/scene.h"
 
 
-/* Registers the object as TOWN_PERSON_CAT using the four local setup tables. */
+/* Register the cat with the state, script, animation and descriptor tables for slot 68. */
 #include "town/scene/object_slots.h"
 #include "town/person/object.h"
 

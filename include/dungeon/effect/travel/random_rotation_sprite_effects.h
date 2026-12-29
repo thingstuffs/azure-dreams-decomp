@@ -23,7 +23,7 @@
 typedef struct LaunchedEffectBody {
     /* PAD: Bytes 0x1D-0x97 keep the body layout. Nothing uses them after the node is cleared. */
     SpellEffectHeader spell;
-    s16 unkC;
+    s16 unused_0C;
     s16 direction;
     s16 timer;
     s16 duration;

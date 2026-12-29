@@ -9,7 +9,8 @@ void create_object_and_brighten(TownObjectRecord *object, struct ObjectPosition 
     reset_object_entry_and_brighten(object, position, sprite);
 }
 
-/* Reset the object's table entry and brighten the packet to a clamped grayscale intensity. */
+/* Clear the motion ID, set the sprite to gray at its previous red level plus 32 capped at 255, then restore its
+ * animation and script handler. */
 void reset_object_entry_and_brighten(TownObjectRecord *object, struct ObjectPosition *position, SpriteFrameState *sprite) {
     u32 intensity;
 
@@ -19,7 +20,7 @@ void reset_object_entry_and_brighten(TownObjectRecord *object, struct ObjectPosi
     intensity = sprite->color.c.r;
     intensity += 0x20;
     if (intensity >= 0x100) {
-        intensity = 0xFF;
+        intensity = COLOR_CHANNEL_MAX;
     }
 
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;

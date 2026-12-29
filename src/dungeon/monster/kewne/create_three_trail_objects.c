@@ -9,9 +9,15 @@
 #include "dungeon/monster/kewne.h"
 #include "engine/node.h"
 #include "dungeon/data.h"
+#include "engine/texture/sprite_part_list.h"
 
 enum { KEWNE_TRAIL_COUNT = 3 };
 
+
+/* Horizontal extent of the palette row loaded for Kewne trails. */
+enum KewneTrailPalette {
+    KEWNE_TRAIL_PALETTE_END_X = 0x100, /* Stop copying palette blocks at the end of the trail row */
+};
 
 /* Creates three linked objects and initializes their shared palette data. */
 void create_three_trail_objects(ObjectNodeHeader *parent, s16 *source_facing) {
@@ -59,14 +65,14 @@ void create_three_trail_objects(ObjectNodeHeader *parent, s16 *source_facing) {
                 }
                 clut_id = texture_entry->clut;
                 palette_rect.h = 1;
-                palette_rect.w = 0x10;
+                palette_rect.w = PALETTE_COLORS;
                 palette_rect.x = 0;
-                palette_rect.y = (u32) (((clut_id & 0xFFC0) - CLUT_ROWS(1)) & 0xFFFF) >> 6;
+                palette_rect.y = (u32) (((clut_id & CLUT_Y_MASK) - CLUT_ROWS(1)) & 0xFFFF) >> CLUT_Y_SHIFT;
                 do {
                     LoadImage(&palette_rect, kewne_palette_colors);
-                    next_palette_x = palette_rect.x + 0x10;
+                    next_palette_x = palette_rect.x + PALETTE_COLORS;
                     palette_rect.x = next_palette_x;
-                } while (next_palette_x < 0x100);
+                } while (next_palette_x < KEWNE_TRAIL_PALETTE_END_X);
             }
             render_state = object->sprite;
             render_state->clut -= CLUT_ROWS(1);

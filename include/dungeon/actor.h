@@ -68,13 +68,13 @@ s16 check_scaled_value_threshold(ActorRecord *actor);
 
 s16 try_apply_magic_bind_status(ActorRecord *entity, s16 threshold, s8 duration);
 
-/* Functions and data declared for other files. */
 s16 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out);
 
 s16 get_floor_marker_kind_at_tile(s16 tile_x, s16 tile_y);
 
 s32 begin_actor_out_of_mp(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord *entity); /* every path returns null; callers store it as the replacement actor */
+/* Always returns null, clearing the caller's target. The loader itself updates the familiar slot. */
+ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord *entity);
 #include "dungeon/actor/status.h"
 void begin_actor_defeat_with_frames(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *display, u8 *facing_variants);
 void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_table, ActorActionHandler next_state);
@@ -93,7 +93,7 @@ s32 has_item_theft_protection(ActorRecord *entity, ActorRecord *unused_actor);
 void on_actor_status_updated(ActorRecord *actor);
 s32 resolve_actor_floor_trap_once(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s16 get_weapon_spell_id(s32 spell_id);
-s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor, s32 lower_limit, s16 upper_limit, s8 *route_room);
+s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor, s32 notice_range, s16 forget_range, s8 *route_room);
 s16 select_highest_level_ability_choice(ActorRecord *actor, u16 element_mask);
 s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *entity_data);
 s32 update_actor_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
@@ -160,5 +160,33 @@ s32 update_actor_random_warp(ActorRecord *body, ObjectPosition *position, Sprite
 void no_op_hook_third(void);
 
 s32 get_ability_slot_range(ActorRecord *actor, s32 slot_index);
+
+/* The prefer_ability argument of choose_usable_ability_or_attack sets the order of attack checks. */
+enum TurnActionPreference {
+    TURN_PREFER_ATTACK = 0, /* Take a valid adjacent attack immediately before considering spells */
+    TURN_PREFER_ABILITY = 1, /* Try spells first and use an adjacent attack if no spell was selected */
+};
+
+/* reserve_tw_mon_load stores the next monster resource request in town_resource_request. */
+enum TownMonsterLoad {
+    TOWN_LOAD_EXTRA_THEN_BASE = 2, /* Load the second resource and schedule the first for the next pass */
+};
+
+/* The mode passed to create_actor_spell_effect selects the cost, name and effect tables. */
+enum SpellCastMode {
+    SPELL_CAST_NORMAL = 0, /* One spell by itself, not a combined one */
+    SPELL_CAST_COMBINED = 1, /* Target the player for a joint cast and use the weapon spell tables */
+};
+
+/* The second argument of apply_bark_to_actor controls the paralysis roll. */
+enum ZuBarkChance {
+    /* Paralyze when the roll modulo the target’s luck falls below this threshold */
+    ZU_BARK_PARALYSIS_CHANCE_LIMIT = 0x10,
+};
+
+/* The third argument of apply_bark_to_actor sets the paralysis timer. */
+enum ZuBarkDuration {
+    ZU_BARK_PARALYSIS_DURATION = 0x10, /* Set the paralysis status timer to this many updates on a successful roll */
+};
 
 #endif

@@ -21,6 +21,7 @@
 #include "dungeon/monster/manoeva/direction_frames.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/spell_ids.h"
 
 typedef __SIZE_TYPE__ uptr;
 
@@ -40,7 +41,7 @@ void update_manoeva_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
     DungeonGlobalStatus *dungeon_status;
 
     state = body->action_phase;
-    combined_cast = 0;
+    combined_cast = SPELL_CAST_NORMAL;
     switch (state) {
     case ACTOR_CHARGED_SPELL_CAST: {
         s16 target_primary;
@@ -51,19 +52,19 @@ void update_manoeva_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_2:
                 ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_1:
                 ability = &actor->creature.abilities[0];
@@ -87,7 +88,7 @@ void update_manoeva_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
                 break;
             }
         }
-        if (ability->id == 0) {
+        if (ability->id == SPELL_NONE) {
             return;
         }
 

@@ -22,23 +22,32 @@ void shade_fusion_indicator(CachedFusionResult *result)
         const u8 intensity = cached_fusion_shade_phase[result->phase][index];
 
         if (intensity == 1) {
-            result->parts[index + 1].handler = menu_right_marker_commands;
-            result->parts[index + 1].position->color.word = COLOR_NEUTRAL;
+            result->parts[index + FUSION_RIGHT_PART].handler = menu_right_marker_commands;
+            result->parts[index + FUSION_RIGHT_PART].position->color.word = COLOR_NEUTRAL;
         } else if (intensity == 2) {
-            result->parts[index + 1].handler = menu_right_marker_commands;
-            result->parts[index + 1].position->color.word = 0x00404040;
+            result->parts[index + FUSION_RIGHT_PART].handler = menu_right_marker_commands;
+            result->parts[index + FUSION_RIGHT_PART].position->color.word = 0x00404040;
         } else {
-            result->parts[index + 1].handler = 0;
+            result->parts[index + FUSION_RIGHT_PART].handler = 0;
         }
     }
 }
+
+/* Values of CachedFusionResult.phase. */
+enum FusionIndicatorPhase {
+    FUSION_OFF = 0, /* All three fusion arrows disappear for this part of the cycle */
+    FUSION_LIGHT_LEFT = 1, /* Light only the left marker at X zero for two ticks */
+    FUSION_LIGHT_CENTER = 2, /* Light the center marker at X four and leave the left marker dim */
+    FUSION_LIGHT_RIGHT = 3, /* Light the right marker at X eight, dim the center and hide the left marker */
+    FUSION_FADE_RIGHT = 4, /* Leave only the right marker dim for two ticks before the sweep goes blank */
+};
 
 void update_fusion_indicator(CachedFusionResult *result)
 {
     result->tick++;
     if (result->tick == 2) {
         result->tick = 0;
-        result->phase = result->phase < 4 ? result->phase + 1 : 0;
+        result->phase = result->phase < FUSION_FADE_RIGHT ? result->phase + 1 : FUSION_OFF;
         shade_fusion_indicator(result);
     }
 }
@@ -87,7 +96,7 @@ ObjectNodeHeader *create_fusion_indicator(void)
     if (node != 0) {
         CachedFusionResult *result = NODE_BODY(node);
 
-        initialize_fusion_result_parts(result, 4);
+        initialize_fusion_result_parts(result, FUSION_PART_COUNT);
         position_fusion_indicator(result);
         node->sprite = (SpriteFrameState *)result->parts;
         node->update_callback = update_fusion_indicator;

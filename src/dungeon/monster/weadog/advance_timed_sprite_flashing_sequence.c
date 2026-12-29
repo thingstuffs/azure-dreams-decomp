@@ -33,7 +33,8 @@ void update_weadog_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrame
             body->action_phase = ACTOR_TIMED_ATTACK_FINISH;
             call_sprite = sprite;
             call_sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(call_actor, call_sprite, call_actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(call_actor, call_sprite, call_actor->creature.facing,
+                                              ATTACK_ADJACENT_TILE);
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
@@ -78,7 +79,8 @@ void update_weadog_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         if (body->action_timer == 1 ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             call_sprite = sprite;
-            resolve_attack_damage_and_effects(call_actor, call_sprite, call_actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(call_actor, call_sprite, call_actor->creature.facing,
+                                              ATTACK_ADJACENT_TILE);
             return;
         }
         return;

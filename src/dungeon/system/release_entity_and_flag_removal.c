@@ -6,7 +6,7 @@
 #include "dungeon/system.h"
 
 
-/* Process an entity and set entity and global flags when the mode or callback permits. */
+/* Release the item view's children. Mark the view for removal in town or if its mode callback succeeds. */
 void release_entity_and_flag_removal(ItemViewBody *view) {
     if (view) {
         release_entity_children(view);

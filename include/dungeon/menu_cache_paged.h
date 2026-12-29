@@ -32,6 +32,20 @@ typedef struct CachedPagedMenu {
     void *resources[8];
 } CachedPagedMenu;
 
+/* CachedPagedMenu.source_mode determines which item actions are available. */
+enum PagedSource {
+    PAGED_SOURCE_INVENTORY = 0, /* Offer inventory actions including hatching eggs and managing familiars */
+    PAGED_SOURCE_HELD = 1, /* Offer Put In for the item held in front of the player and omit Have */
+    PAGED_SOURCE_FLOOR = 2, /* Offer Pick Up for the selected item on the floor */
+};
+
+/* CachedPagedMenu.owner_action selects the callbacks for closing, resuming and releasing its owner. */
+enum PagedOwner {
+    PAGED_OWNER_MENU_PAIR = 0, /* Resume or release the paired item panels and open their item view */
+    PAGED_OWNER_FAMILIAR_PROMPT = 1, /* Resume familiar assignment input and offer the collar action */
+    PAGED_OWNER_ACTION_NODE = 2, /* Release the action node and open its item view */
+};
+
 /* What a menu action returns: zero asks for another try on the next frame, any other value ends the menu.
  * view_paged_item returns the address of the node it opened. */
 #define PAGED_MENU_ACTION_DONE 1
@@ -41,8 +55,8 @@ extern CachedPagedMenuAction cached_paged_menu_actions[19];
 void release_paged_menu(CachedPagedMenu *menu);
 
 void cancel_paged_menu(CachedPagedMenu *menu);
-struct CachedStoragePanelPacket;
-void initialize_cached_compact_panel_rectangle(struct CachedStoragePanelPacket *packet);
+struct PanelRectangleCommands;
+void initialize_cached_compact_panel_rectangle(struct PanelRectangleCommands *packet);
 void initialize_paged_panel_packets(struct OutlinedGradientCommands *packets);
 void initialize_paged_rows(CachedPagedMenu *menu);
 void initialize_paged_request(CachedPagedMenu *menu, s32 list_index, s32 selected_row,

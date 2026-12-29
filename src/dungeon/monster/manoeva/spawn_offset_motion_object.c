@@ -49,9 +49,9 @@ void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin
               coords->velocity_y.w.i = dir_step_y[direction_index],
               motion->remaining_ticks = 0x10,
               motion->facing_source = &parent_data->creature.facing,
-              select_sprite_entry(sprite, 0x45, 0),
+              select_sprite_entry(sprite, MANOEVA_OFFSET_GROUP, 0),
               register_node(object, &draw_linked_record_chain),
-              angle = (VIEW_DIRECTION(*motion->facing_source) + 2) << DIRECTION_SHIFT,
+              angle = (VIEW_DIRECTION(*motion->facing_source) + DIRECTION_QUARTER_TURN) << DIRECTION_SHIFT,
               sprite->angle_y = angle,
               angle == ANGLE_QUARTER_TURN) ||
              (angle == 3 * ANGLE_QUARTER_TURN))) {

@@ -6,7 +6,7 @@
 /* Add 0x20 to the linked object's 32-bit field at offset 8. */
 void advance_scene_position_y(void)
 {
-    TownPositionState *position;
+    ScriptVariableBlock *position;
     position = town_scene_root->position;
-    position->y += 0x20;
+    position->variables[TOWN_VAR_Y] += 0x20;
 }

@@ -8,7 +8,7 @@ s16 has_inventory_item(s32 kind_or_key, s32 item_id) {
 
     /* kind_or_key comes in as the kind */
     kind_or_key = (kind_or_key << 8) | (item_id & 0xFF);
-    entry_index = 0x13;
+    entry_index = CARRIED_ITEM_LAST_INDEX;
     kind_or_key &= 0xFFFF;
     for (; entry_index >= 0; entry_index--) {
         /* BYTES: kind and subtype are compared as one halfword; joined from the two members they are loaded as bytes. */

@@ -8,7 +8,7 @@
 #include "shared/sprite_frame_state.h"
 #include "town/map/object.h"
 
-/* Initializes object data, transform, color, and rendering defaults. */
+/* Set up the player-spun object as mesh 31 at Z -160, unrotated and at unit scale with the view tint. */
 void init_player_spun_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     LitMeshSprite *mesh = (LitMeshSprite *)sprite;
     u8 blue;

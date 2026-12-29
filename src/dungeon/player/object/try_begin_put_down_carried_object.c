@@ -17,9 +17,10 @@
 #include "dungeon/player/action_handlers_data.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/action_log_codes.h"
+#include "dungeon/player.h"
 
 
-/* Updates actor state and animation when the position checks succeed. */
+/* Check clearance ahead for a familiar or find floor space for an item before starting and logging the put-down. */
 void try_begin_put_down_carried_object(ActorRecord *player_actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u32 can_put_down;
     s16 place_x;
@@ -45,7 +46,8 @@ void try_begin_put_down_carried_object(ActorRecord *player_actor, ObjectPosition
         player_actor->action_phase = 0;
         player_actor->action_callback.handler = 0;
         sprite->frameTable = player_put_down_frames;
-        set_sprite_animation_frame(sprite, player_put_down_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
+        set_sprite_animation_frame(sprite, player_put_down_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+                                   PLAYER_SPRITE_SLOT);
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         append_packed_action_record(actor, LOG_ACTION_PUT_DOWN, 0, 0);
     }

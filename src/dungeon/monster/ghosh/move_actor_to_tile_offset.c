@@ -7,7 +7,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/tile.h"
 
-/* Reposition the current object using an indexed offset from the reference coordinates. */
+/* Reveal Ghosh, move it to the selected offset from the player's tile and update both tiles' occupancy. */
 void move_actor_to_tile_offset(s32 offset_index) {
     u8 offsets[6][2] = { { 1, 244 }, { 8, 248 }, { 8, 249 }, { 6, 7 }, { 248, 248 }, { 1, 242 } };
     s32 old_tile_mask;

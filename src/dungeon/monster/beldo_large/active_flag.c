@@ -29,7 +29,7 @@ static __inline__ u16 active_flag(u32 flags)
     return flags & 0x2000;
 }
 
-/* Create and initialize a dungeon object and store it as the active object. */
+/* Create Kewne for the scene, remove him from tile occupancy and the turn order, and save his node for the script. */
 void create_scripted_kewne_actor(void) {
     s32 player_side;
     s32 cell_x;

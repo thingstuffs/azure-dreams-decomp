@@ -5,6 +5,7 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/town_object.h"
+#include "shared/vector.h"
 
 struct SceneObjectSet;
 
@@ -34,9 +35,6 @@ s32 shift_scene_position_in_state_three(void);
 /* old_tako_advance_particle_until_timeout.c */
 void old_tako_advance_particle_until_timeout(ScatteredSeedEffectBody *effect, ObjectPosition *motion);
 
-/* apply_entry_position.c */
-void *update_entry_flags_and_get_response(struct ScenePositionEntry *entries, s16 *required_flags, struct SceneObjectSet *set, s32 selection);
-
 /* blend_position_and_trace.c */
 void blend_position_and_trace(s32 first_person_id, s32 second_person_id, s32 blend_weight, s32 remaining_weight);
 
@@ -51,11 +49,7 @@ s16 min_sampled_position_minus_y_offset(ObjectPosition *motion);
 
 /* copy_callback_value_to_destination.c */
 struct TownSpawnEntry;
-void copy_spawn_offsets_of_home_rank(struct TownSpawnEntry *destination, const void *offset_list);
-
-/* copy_selected_row_to_player_position.c */
-void store_selected_dish_in_script_var(void);
-
+void copy_spawn_offsets_of_home_rank(struct TownSpawnEntry *destination, UnsignedPair16 *const *offset_list);
 
 /* get_box_overlap_axis.c */
 struct CollisionOverlap *get_box_overlap_axis(struct SceneCollider *first_box, struct MovingCollider *second_box);
@@ -97,7 +91,6 @@ void reset_camera_chase_with_repeated_x(void);
 struct SpriteFrameState;
 void old_tako_update_tinted_particle(void *object, ObjectPosition *motion, struct SpriteFrameState *visual);
 
-/* Script command for building on the scene lot. */
 void build_temple_on_temple_lot(void);
 
 void shift_scene_position_left_down(void);

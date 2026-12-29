@@ -14,6 +14,7 @@
 #include "dungeon/monster/barong_action_frames.h"
 #include "shared/actor_action_flags.h"
 #include "shared/actor_property_flags.h"
+#include "shared/audio_commands.h"
 
 
 /* ActorRecord.action_phase of the action with which Barong takes an item and gives another. */
@@ -30,7 +31,7 @@ enum BarongReplaceItemPhase {
  * stretches and tosses a random item (the old one, if no draw fits) before spending MP and releasing the turn. */
 void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_in, ActorRecord *actor_in)
 {
-    void *position_alias = position;
+    ObjectPosition *position_alias = position;
     SpriteFrameState *sprite = sprite_in;
     ActorRecord *actor = actor_in;
 
@@ -60,7 +61,7 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         body->action_timer = 0;
         body->action_phase++;
         SELECT_VIEW_FRAMES(sprite, barong_item_replacement_start_frames, actor->creature.facing);
-        play_sound_if_enabled(0x51E);
+        play_sound_if_enabled(AUDIO_FEED_OR_GRAB);
         return;
     }
 
@@ -100,7 +101,7 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
             scale_y = sprite->scale_y + 0x258;
             sprite->scale_x = scale_x;
             sprite->scale_y = scale_y;
-            play_sound_if_enabled(0x51F);
+            play_sound_if_enabled(AUDIO_BARONG_STRETCH);
         } else if (timer < 7) {
             scale_x = sprite->scale_x;
             scale_y = sprite->scale_y;
@@ -113,7 +114,7 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
             scale_y = sprite->scale_y + 0x258;
             sprite->scale_x = scale_x;
             sprite->scale_y = scale_y;
-            play_sound_if_enabled(0x51F);
+            play_sound_if_enabled(AUDIO_BARONG_STRETCH);
         } else {
             if (timer < 0xF) {
                 scale_x = sprite->scale_x;
@@ -137,7 +138,7 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         body->action_phase++;
         sprite->scale_x = sprite->scale_y = ONE;
         SELECT_VIEW_FRAMES(sprite, barong_item_replacement_restored_scale_frames, actor->creature.facing);
-        play_sound_if_enabled(0x509);
+        play_sound_if_enabled(AUDIO_EAT);
         create_randomized_item_object(body, position_alias, sprite, actor);
         return;
     }

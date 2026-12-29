@@ -18,7 +18,7 @@ void trigger_fade_in_out_effect(ObjectNodeHeader *object) {
     if (object->update_callback == update_fade_in_out_effect) {
         CdCueEffectBody *effect = NODE_BODY(object);
 
-        effect->trigger = 1;
+        effect->trigger = CUE_SIGNAL_SET;
     }
 }
 
@@ -34,8 +34,8 @@ void update_fade_in_out_effect(CdCueEffectBody *body, ObjectPosition *unused_pos
     body->timer = next_tick;
     switch (phase) {
     case CUE_FADE_WAIT:
-        if (body->trigger != 0) {
-            body->trigger = 0;
+        if (body->trigger != CUE_SIGNAL_CLEAR) {
+            body->trigger = CUE_SIGNAL_CLEAR;
             body->timer = 0; body->state++;
         }
         break;
@@ -63,8 +63,8 @@ void update_fade_in_out_effect(CdCueEffectBody *body, ObjectPosition *unused_pos
             break;
         }
         entry_index = ++body->visual_index;
-        if (entry_index != 7) {
-            entry_index = entry_index % 7;
+        if (entry_index != CUE_FADE_VISUAL_COUNT) {
+            entry_index = entry_index % CUE_FADE_VISUAL_COUNT;
             body->visual_index = entry_index;
             visual->source = fade_effect_visual_table[entry_index];
             body->state = 0;

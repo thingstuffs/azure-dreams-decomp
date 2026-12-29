@@ -4,7 +4,7 @@
 #include "shared/object_flags.h"
 #include "dungeon/data.h"
 
-/* Process the object handle, clear the global state, and set the high flag bits. */
+/* Mark the display node array and menu object for removal and clear the global menu pointer. */
 void remove_dungeon_menu_object(ObjectNodeHeader *object)
 {
     u16 object_flags;

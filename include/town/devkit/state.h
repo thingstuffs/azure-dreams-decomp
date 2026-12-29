@@ -1,6 +1,6 @@
 #ifndef TOWN_DEVKIT_STATE_H
 #define TOWN_DEVKIT_STATE_H
-/* Prototypes of the functions defined in src/town/devkit/state/. */
+/* Set flag 0x1F9 when bit 0 of the selected shop entry's step word is set. */
 
 #include "common.h"
 #include "town/devkit.h"

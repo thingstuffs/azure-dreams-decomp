@@ -30,7 +30,7 @@ ObjectNodeHeader *allocate_flagged_object_node(s32 flags)
     if (free_head != 0) {
         node = free_head;
         free_node_list_head = node->next;
-        zero_words(node, 0x49);
+        zero_words(node, SCENE_NODE_WORDS);
 
         active_head = *active_ptr_early;
         active_node_list_head = node;
@@ -44,19 +44,19 @@ ObjectNodeHeader *allocate_flagged_object_node(s32 flags)
         payload_end = NODE_BODY(node) + SCENE_NODE_BODY_SIZE;
         buffer = payload_end;
         if (flags & NODE_ANIMATION) {
-            buffer = payload_end - 0x30;
+            buffer = payload_end - NODE_ANIMATION_BYTES;
             node->sprite = buffer;
         } else if (flags & NODE_SPRITE_MASK) {
-            buffer = payload_end - 0x24;
+            buffer = payload_end - NODE_SPRITE_BYTES;
             node->sprite = buffer;
         } else if (flags & NODE_PLAIN_SPRITE_MASK) {
-            buffer = payload_end - 0x18;
+            buffer = payload_end - NODE_PLAIN_SPRITE_BYTES;
             node->sprite = buffer;
         }
 
         if (flags & NODE_POSITION_MASK) {
             u8 *position_end = buffer;
-            buffer = position_end - 0x18;
+            buffer = position_end - NODE_POSITION_BYTES;
             node->position = buffer;
         }
 

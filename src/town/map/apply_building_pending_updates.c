@@ -10,11 +10,11 @@ void apply_building_pending_updates(void) {
     u8 pending_value;
     u8 building_id;
 
-    for (entry_index = 0; entry_index < 0x22; entry_index++) {
-        pending_value = GAME_STATE->building_slots[entry_index][1];
+    for (entry_index = 0; entry_index < TOWN_LOT_COUNT; entry_index++) {
+        pending_value = GAME_STATE->building_slots[entry_index][BUILDING_SLOT_PENDING];
         if (pending_value != 0) {
-            GAME_STATE->building_slots[entry_index][0] = pending_value;
-            GAME_STATE->building_slots[entry_index][1] = 0;
+            GAME_STATE->building_slots[entry_index][BUILDING_SLOT_CURRENT] = pending_value;
+            GAME_STATE->building_slots[entry_index][BUILDING_SLOT_PENDING] = 0;
         }
     }
     for (byte_index = 0; byte_index < 2; byte_index++) {

@@ -8,6 +8,12 @@
 
 
 
+/* GrowingCollidingEffectBody.phase_latch guards one-time work within each particle phase. */
+enum BlumeParticleLatch {
+    BLUME_PARTICLE_LATCH_ARMED = 0, /* Ground contact may still change the timer */
+    BLUME_PARTICLE_LATCH_USED = 1, /* Keep later contacts or updates from resetting the timer in this phase */
+};
+
 /* Update effect motion, collisions, sprite growth, and timed fading.
  * BUG: the velocity is already cut to two thirds when a hit takes the step back in x or y, so a third of the step
  * stays and the sprite ends less than six units nearer the wall. */
@@ -17,7 +23,7 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
     s32 phase;
     s32 fade_level;
 
-    if (effect->phase == 0) {
+    if (effect->phase == BLUME_PARTICLE_MOVE) {
         position->x.v += effect->velocity_x;
         effect->velocity_x = (effect->velocity_x * 2) / 3;
         if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
@@ -44,8 +50,8 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
                 position->z.w.i - 4)
             - 0x11;
             position->z.w.frac = 0;
-            if (effect->phase_latch == 0) {
-                effect->phase_latch = 1;
+            if (effect->phase_latch == BLUME_PARTICLE_LATCH_ARMED) {
+                effect->phase_latch = BLUME_PARTICLE_LATCH_USED;
                 effect->ticks_left = 0;
             }
         }
@@ -63,7 +69,7 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
         }
         effect->ticks_left--;
         if (effect->ticks_left <= 0) {
-            effect->phase_latch = 0;
+            effect->phase_latch = BLUME_PARTICLE_LATCH_ARMED;
             effect->phase++;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -72,8 +78,8 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
         }
     }
     phase = effect->phase;
-    if (phase == 1) {
-        if (effect->phase_latch == 0) {
+    if (phase == BLUME_PARTICLE_FADE) {
+        if (effect->phase_latch == BLUME_PARTICLE_LATCH_ARMED) {
             effect->phase_latch = phase;
             effect->ticks_left = 0x14;
             effect->tick_count = 0x14;
@@ -97,7 +103,7 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
                 position->z.w.i - 4)
             - 0x11;
             position->z.w.frac = 0;
-            if (effect->phase_latch == 0) {
+            if (effect->phase_latch == BLUME_PARTICLE_LATCH_ARMED) {
                 effect->phase_latch = phase;
                 effect->ticks_left = 0;
             }

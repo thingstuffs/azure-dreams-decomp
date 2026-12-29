@@ -14,6 +14,7 @@
 
 #include "shared/dungeon_floor.h"
 #include "shared/entity_action_selectors.h"
+#include "shared/audio_commands.h"
 
 /* Feeds the actor: restores MP by gain mode and item, up to its maximum, and returns the mode used (0 if anorexia
  * refuses the food). */
@@ -76,14 +77,14 @@ s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) 
         display_text_with_fullwidth_adjustment(base_message);
     }
     if (old_meter != meter) {
-        play_sound_if_enabled(0x51E);
+        play_sound_if_enabled(AUDIO_FEED_OR_GRAB);
     }
     /*
      * BUG: exactly 0x10000 is not saturated and becomes zero in the u16 MP store. The overflow check should
      * include equality so feeding fills MP instead of emptying it.
      */
-    if (meter > 0x10000) {
-        meter = 0xFFFF;
+    if (meter > MP_FIXED_LIMIT) {
+        meter = MP_FIXED_MAX;
     }
     *(u16 *)&actor->creature.mp_fraction = meter;
     if (actor->creature.mp != 0) {
@@ -91,7 +92,7 @@ s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) 
     }
     if (actor->creature.max_mp < actor->creature.mp) {
         actor->creature.mp = actor->creature.max_mp;
-        actor->creature.mp_fraction = 0xFF;
+        actor->creature.mp_fraction = MP_FRACTION_MAX;
     }
     return mode;
 }

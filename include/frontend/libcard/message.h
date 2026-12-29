@@ -79,13 +79,6 @@ typedef struct CardShadedPanelPackets {
     CommandSlot slots[10];
 } CardShadedPanelPackets;
 
-/* Display entries of the panel that shows the details of the selected slot; they share its position vector. */
-typedef struct CardBootSlotDetailsEntry {
-    CardMenuDisplayNode display;
-    DisplayPositionWords *vector;
-    struct ItemMenuPart *next;
-} CardBootSlotDetailsEntry;
-
 /* Body of card_boot_slot_details_object. The heading holds its own display block
  * and vector. Its chain links the four window, seven text and ten icon entries. */
 typedef struct CardBootSlotDetails {
@@ -98,10 +91,35 @@ typedef struct CardBootSlotDetails {
     /* 0xB14 */ DisplayPositionWords heading_vector;
     /* 0xB20 */ DisplayPositionWords vector;
     /* 0xB2C */ CardChoiceDisplayNode heading;
-    /* 0xB3C */ CardBootSlotDetailsEntry *pointers[21];
-    /* 0xB90 */ CardBootSlotDetailsEntry nodes[21];
+    /* 0xB3C */ CardChoiceDisplayNode *pointers[21];
+    /* 0xB90 */ CardChoiceDisplayNode nodes[21];
     /* 0xCE0 */ MenuDisplayBlock blocks[21];
 } CardBootSlotDetails;
+
+/* CardBootSlotDetails.pointers and CardDevSlotDetails.entries share the same display indices. */
+enum CardDetailEntry {
+    CARD_DETAIL_CENTER_TRIM = 0, /* Place the middle frame piece above the detail panel */
+    CARD_DETAIL_RIGHT_TRIM = 1, /* Place the right frame piece above the detail panel */
+    CARD_DETAIL_LEFT_TRIM = 2, /* Place the left frame piece above the detail panel */
+    CARD_DETAIL_PANEL = 3, /* Draw the shaded panel behind the details */
+    /* Start the text rows with the numbered save title or the first line of empty slot guidance */
+    CARD_DETAIL_TITLE = 4,
+    CARD_DETAIL_FIXED_TEXT = 5, /* Show the fixed line supplied with the panel */
+    CARD_DETAIL_FLOOR = 6, /* Show the dungeon floor for a dungeon save */
+    CARD_DETAIL_MONEY = 7, /* Show the money from the selected save */
+    CARD_DETAIL_PLAY_TIME = 8, /* Show elapsed play time in hours, minutes and seconds */
+    CARD_DETAIL_TOWER_COUNT = 9, /* Show how often the tower has been entered */
+    CARD_DETAIL_FOOTER = 10, /* Show the building total on boot or the fixed footer on the devkit */
+    CARD_DETAIL_FIRST_ICON = 11, /* Start the status icons selected by the bits of icon_flags */
+};
+
+/* CardBootSlotDetails.mode takes the selected command or the save destination mode. */
+enum CardDetailMode {
+    CARD_DETAILS_LOAD = 0, /* Use the default empty slot text while choosing a game to load */
+    CARD_DETAILS_COPY = 1, /* Show copy guidance and check whether there is a source save */
+    CARD_DETAILS_DELETE = 2, /* Use the default empty slot text while choosing a save to delete */
+    CARD_DETAILS_SAVE = 3, /* Show the free space or low space message for a save destination */
+};
 
 typedef struct CardBootSlotDetailsNode {
     ObjectNodeHeader header;
@@ -127,5 +145,32 @@ void card_boot_position_dialog_selection_marker(CardMessageDialogBody *dialog, s
 
 /* Linked copy of init_card_continue_templates. */
 void func_800271C0(CardChoiceDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector);
+
+/* The saved money line uses the same field width in both detail panels. */
+enum CardMoneyField {
+    CARD_MONEY_DIGITS = 0xA, /* Pad the money field on the left with spaces before converting its digits */
+};
+
+/* CardShadedPanelPackets uses two vertex colours in each quadrant. */
+enum CardPanelColor {
+    CARD_PANEL_DARK_RGB = 0x8C9C9C, /* Shade the last vertex of each quadrant more darkly */
+    CARD_PANEL_MAIN_RGB = 0x9CBCBC, /* Give the first three vertices of each quadrant the same colour */
+};
+
+/* CardShadedPanelPackets contains one shaded quad for each quadrant. */
+enum CardPanelSize {
+    CARD_PANEL_QUADS = 4, /* Build four half-width, half-height quads between the draw mode commands */
+};
+
+/* The detail panels use matching text_buffers indices for their seven lines of glyphs. */
+enum CardDetailTextBuffer {
+    CARD_TEXT_TITLE = 0, /* Store the numbered title or the first line of empty slot guidance */
+    CARD_TEXT_FIXED = 1, /* Store the fixed text or the second line of guidance */
+    CARD_TEXT_FLOOR = 2, /* Store the dungeon floor or the last line of low space guidance */
+    CARD_TEXT_MONEY = 3, /* Store the money digits */
+    CARD_TEXT_PLAY_TIME = 4, /* Store the formatted play time */
+    CARD_TEXT_TOWER_COUNT = 5, /* Store the tower visit count */
+    CARD_TEXT_FOOTER = 6, /* Store the building total or the devkit footer */
+};
 
 #endif

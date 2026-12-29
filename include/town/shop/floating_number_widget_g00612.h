@@ -36,6 +36,14 @@ typedef struct FloatingNumberWidgetBody {
     MenuDisplayBlock part_blocks[4]; /* 0x98 */
 } FloatingNumberWidgetBody;
 
+/* FloatingNumberWidgetBody.parts holds the components of the money display. */
+enum MoneyWidgetPart {
+    MONEY_WIDGET_HEADING = 0, /* Draw the heading sprite */
+    MONEY_WIDGET_FRAME = 1, /* Draw the frame behind the money amount */
+    MONEY_WIDGET_AMOUNT = 2, /* Refresh the formatted town money and gold suffix */
+    MONEY_WIDGET_LABEL = 3, /* Display the decoded money label */
+};
+
 extern void refresh_money_display(FloatingNumberWidgetBody *widget);
 extern void func_800B18F8(PanelRectangleCommands *panel);
 extern s32 money_panel_heading_sprite_commands[4];

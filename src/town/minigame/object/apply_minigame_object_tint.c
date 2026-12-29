@@ -17,10 +17,10 @@ void update_slot_pay_line_indicator_sprite(IndicatorChild *indicator, ObjectPosi
         render_state->flags &= ~SPRITE_HIDDEN;
     }
 
-    if (source->blink_color != 0) {
+    if (source->blink_color != PAY_LINE_BLACK) {
         render_state->color.word = COLOR_NEUTRAL;
     } else {
-        render_state->color.word = 0xFFFFFF;
+        render_state->color.word = COLOR_WHITE;
     }
 
     if (indicator->use_first != 0) {

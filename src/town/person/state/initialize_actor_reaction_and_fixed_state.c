@@ -6,7 +6,7 @@
 #include "town/data.h"
 #include "town/person/motion.h"
 
-/* Pointer arguments follow the matched set_direction_animations body. */
+/* Start the reaction animations and launch the actor upward at 10 units per tick under advance_reaction_rise. */
 
 
 void start_actor_reaction_jump(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {

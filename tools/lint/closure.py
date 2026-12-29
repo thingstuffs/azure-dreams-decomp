@@ -8,7 +8,8 @@ declared line of config/closure/, or is a run of zero bytes. See docs/CLOSURE.md
 never exits 1. There is no other argument: no flag accepts, tightens, rewrites or baselines anything, and no base
 is named by the caller (it is read from git).
 
-Exit codes: 0 no refusal; 1 a refusal (a byte with no owner, an open detector hit, a line that fails its test);
+Exit codes: 0 no refusal; 1 a refusal (a byte with no owner, an open detector hit, a line that fails its test; while
+GATING is off only what ownership_stops names);
 2 an input is missing, stale or malformed (a refusal to look, not a finding).
 
 The tool only reads. Its output holds offsets, sizes, classes and hashes, never bytes.
@@ -34,12 +35,16 @@ import closure_v6 as V6  # noqa: E402
 
 # The tool reports and never fails a landing until the owner flips this in a reviewed one-line change.
 GATING = False
+# Some findings stop a landing even so (ownership_stops): an ownership line over compiled C or an unknown run that this list does not name, ...
+KNOWN_GAPS = 'tools/lint/closure_known.tsv'
+OWNERSHIP_PASS = 'OWNERSHIP: no new line over compiled C, no new unknown run'
 
 FILES = ('main', 'town', 'dungeon', 'ovmovie', 'slus')
 DISC_PATHS = {'main': 'work/disc/containers/MAIN_MAIN.BIN', 'town': 'work/disc/containers/TOWN_TOWN.BIN',
               'dungeon': 'work/disc/containers/DUNGEON_DUNGEON.BIN', 'ovmovie': 'work/disc/containers/OVMOVIE.BIN',
               'slus': 'baserom/slus_006.14'}
 LINE_DIR = 'config/closure'
+SINGLE_FILES = ('streams.tsv', 'disc_files.tsv')     # beside them only NAME.tsv or NAME.NNN.tsv of a program or a decoded image
 SCHEMA = 'closure.v1'
 OWN_CLASSES = ('own:code', 'own:vendor', 'own:stream', 'own:data', 'own:padding', 'own:untyped')
 VERDICTS = {'D1': ('data', 'other_program', 'code_in_c_data'), 'D2': ('data', 'other_program', 'code_in_c_data'),
@@ -610,11 +615,14 @@ def load_lines(root, units, findings):
         return
     by_unit = {u.key: u for u in units.values()}
     groups = defaultdict(list)
-    for path in sorted(directory.glob('*.tsv')):
+    for path in sorted(directory.iterdir()):
+        if path.name in SINGLE_FILES:
+            continue
+        if not path.is_file() or not re.fullmatch(r'\w+(\.\d{3})?\.tsv', path.name):
+            findings.append(('schema', '%s: not a line file (NAME.tsv or NAME.NNN.tsv)' % path.name))
+            continue
         groups[path.stem.split('.')[0]].append(path)     # town.tsv, or town.000.tsv, town.001.tsv in sequence
     for name, paths in groups.items():
-        if name in ('streams', 'disc_files'):
-            continue
         unit = by_unit.get(unit_key(name))
         if unit is None:
             findings.append(('schema', '%s: no such program file or decoded image' % paths[0].name))
@@ -740,6 +748,92 @@ def class_at(unit, ix, pos):
     return 'none'
 
 
+def known_gaps(text):
+    """{(file, start, end, class)} of the text of KNOWN_GAPS; the class of a run without C and without a line is `unknown`."""
+    rows = set()
+    for number, raw in enumerate(text.splitlines(), 1):
+        if not raw.strip() or raw.startswith('#'):
+            continue
+        cells = raw.split('\t')
+        try:
+            unit, start, end, cls = cells
+            row = (unit, int(start, 16), int(end, 16), cls)
+        except ValueError:
+            raise ValueError('%s:%d: not file, start, end, class' % (KNOWN_GAPS, number))
+        if row in rows:
+            raise ValueError('%s:%d: a second row for one line' % (KNOWN_GAPS, number))
+        rows.add(row)
+    return rows
+
+
+def lines_gone(root, base, units, texts, open_hits):
+    """What the lines of config/closure said at the base and no line says now, each with the ruling id that lets it go.
+
+    `own:` lines are not asked: bytes that lose theirs are compiled C or an unknown run. The other lines are asked by what
+    they cover, so that a line can move, be cut or be replaced: a byte under a `region:` line stays under one or becomes C;
+    the hit of an `ack:` line does not open again; a stream and a disc file keep their row."""
+    out = []
+    for key, text in sorted(texts.items(), key=str):
+        old = [ln for ln in parse_lines(text, key, 'base', []) if ln.layer != 'own']
+        unit = units.get(key)
+        if unit is None:
+            out += [('%s %s..%s' % (key, hx(ln.start), hx(ln.end)), 'its %s line' % ln.cls) for ln in old]
+            continue
+        kept = D.merge([[ln.start, ln.end] for ln in unit.lines if ln.layer == 'region'] + unit.c_code + unit.c_data)
+        again = {(a, b, rule) for a, b, rule, *_ in open_hits.get(key, ())}
+        for ln in old:
+            if ln.layer == 'region' and D.subtract([[ln.start, ln.end]], kept):
+                out.append(('%s %s..%s' % (key, hx(ln.start), hx(ln.end)), 'its %s line, or a part of it' % ln.cls))
+            elif ln.layer == 'ack' and (ln.start, ln.end, ln.cls.split(':')[1]) in again:
+                out.append(('%s %s..%s' % (key, hx(ln.start), hx(ln.end)), 'its %s line, and the hit is open again' % ln.cls))
+
+    for name, what, width in (('streams.tsv', 'stream', 2), ('disc_files.tsv', 'file', 1)):
+        path = root / LINE_DIR / name
+        now, old = (dict.fromkeys(' '.join(raw.split('\t')[:width]) for raw in text.splitlines() if raw.strip() and not raw.startswith('#'))
+                    for text in (path.read_text() if path.is_file() else '', git(root, 'show', '%s:%s/%s' % (base, LINE_DIR, name)).stdout))
+        out += [('%s %s' % (what, row), 'its row in ' + name) for row in old if row not in now]
+    rulings = V6.load_rulings(root)
+    return [(what, lost) for what, lost in out if 'gone:' + what not in rulings]
+
+
+def ownership_stops(root, base, units, findings, gone=()):
+    """What stops a landing, whatever GATING says: an ownership line over compiled C or an unknown run that
+    KNOWN_GAPS does not name, a row of that list that is gone or repaired, a row that the list did not have at the base,
+    a list that is missing or cannot be read, a file or line of config/closure that the check cannot use (`schema`), a
+    line whose digest is not the one of its bytes (`sha`), and what `lines_gone` found."""
+    root = Path(root)
+    unusable = ['%s: this line or file is not used by the check' % text for kind, text in findings if kind == 'schema']
+    unusable += [text for kind, text in findings if kind == 'sha']
+    unusable += ['%s has lost %s; if that is meant, config/closure_rulings.tsv needs a row gone:%s' % (what, lost, what) for what, lost in gone]
+    found = {(key, ln.start, ln.end, ln.cls) for key, unit in units.items() for ln in unit.over_c}
+    found |= {(key, start, end, 'unknown') for key, unit in units.items() for start, end in unit.unknown}
+    path = root / KNOWN_GAPS
+    if not path.is_file():
+        return unusable + ['%s is missing' % KNOWN_GAPS]
+    try:
+        known = known_gaps(path.read_text())
+    except ValueError as exc:
+        return unusable + [str(exc)]
+    before = git(root, 'show', '%s:%s' % (base, KNOWN_GAPS)) if base else None
+    show = lambda row: '%s %s..%s %s' % (row[0], hx(row[1]), hx(row[2]), row[3])
+
+    def fault(row):
+        if row[3] != 'unknown':
+            return ' lies over compiled C: cut the line as entry_over_c says'
+        double = D.intersect([[row[1], row[2]]], units[row[0]].double)
+        if not double:
+            return ': no C and no line, it needs an owner'
+        return ': more than one own: line over %s, a byte has one owner%s' % (
+            ', '.join('%s..%s' % (hx(a), hx(b)) for a, b in double), '; the rest has no C and no line' if total(double) < row[2] - row[1] else '')
+    stops = unusable + [show(row) + fault(row) for row in sorted(found - known)]
+    stops += ['%s is no gap any more: take its row out of %s' % (show(row), KNOWN_GAPS)
+              for row in sorted(known - found)]
+    if before is not None and before.returncode == 0:
+        stops += ['%s is a new row of %s, and the list may only shrink' % (show(row), KNOWN_GAPS)
+                  for row in sorted(known - known_gaps(before.stdout))]
+    return stops
+
+
 def account(unit, findings):
     """Ownership of one unit: a class for every byte, unknown bytes, overlaps, own lines over C."""
     n = unit.size
@@ -752,9 +846,12 @@ def account(unit, findings):
     unknown = D.subtract(D.subtract(nonc, union), zero)
     unknown = D.merge(unknown + D.intersect(multi, nonc))
     unit.unknown = unknown
+    unit.double = D.intersect(multi, nonc)
+    unit.over_c = []
     for ln in own:
         over = D.intersect([[ln.start, ln.end]], c_all)
         if over:
+            unit.over_c.append(ln)
             rest = D.subtract([[ln.start, ln.end]], c_all)
             findings.append(('entry_over_c', 'entry_over_c %s %s..%s %s covers %d B of compiled C: replace with %s' % (
                 unit.key, hx(ln.start), hx(ln.end), ln.cls, total(over),
@@ -1261,6 +1358,8 @@ def analyse(root, mode, labels=None, census=None, clock=time.monotonic):
     base, texts = base_texts(root, mode)
     res['base'] = base
     res['disc_files'] = load_disc_files(root, findings)
+    gone = lines_gone(root, base, units, texts, res['open']) if base else ()
+    res['stops'] = ownership_stops(root, base, units, findings, gone)
     res['delta'] = delta(units, base, texts) if base else ([], [], 0)
     res['base_headline'] = headline_from_text(texts)[0] if base and texts else None
     res['region_delta'] = region_delta(root, base)
@@ -1405,8 +1504,12 @@ def main(argv=None):
         landing = shown + V6.landing_lines(res)
         (out / 'landing.txt').write_text('\n'.join(landing) + '\n')
         print('\n'.join(landing))
+    for stop in res['stops']:
+        print('OWNERSHIP STOP ' + stop)
+    if not res['stops']:
+        print('%s; %d known' % (OWNERSHIP_PASS, sum(len(unit.over_c) + len(unit.unknown) for unit in res['units'].values())))
     refused = [f for f in res['findings']]
-    if refused and args.mode != 'report' and GATING:
+    if args.mode != 'report' and (res['stops'] or refused and GATING):
         return 1
     if refused and not GATING:
         print('CLOSURE report only: %d findings, exit 0' % len(refused))

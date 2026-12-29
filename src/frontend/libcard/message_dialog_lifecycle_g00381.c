@@ -54,7 +54,7 @@ void card_boot_bind_message_dialog_record(CardMessageDialogBody *dialog, ObjectN
     card_boot_measure_five_line_message(&card_menu_entry_values[entry_index]);
 }
 
-/* Sets record fields, processes its embedded data, and updates the record. */
+/* Bind and measure the message, then initialize the dialog's display templates and drawing packets. */
 void card_boot_initialize_message_dialog_layout(CardMessageDialogBody *dialog, ObjectNodeHeader *owner, s32 entry_index, s32 mode, s32 *result) {
     card_boot_bind_message_dialog_record(dialog, owner, entry_index, mode, result);
     card_boot_initialize_message_render_templates(&dialog->display, &dialog->frame_block, &dialog->frame_vector);
@@ -70,7 +70,7 @@ void card_boot_activate_message_dialog(CardMessageDialogBody *dialog)
     card_boot_layout_five_entry_list(dialog);
     dialog->selected_choice = card_menu_entry_values[dialog->entry_index].default_choice;
     card_boot_update_message_choice_highlight(dialog);
-    if (dialog->mode == 2) {
+    if (dialog->mode == CARD_DIALOG_PROGRESS) {
         callback = card_boot_close_dialog_when_response_clears;
     } else {
         callback = card_boot_handle_message_dialog_input;
@@ -94,7 +94,7 @@ ObjectNodeHeader *card_boot_create_or_reset_message_dialog(ObjectNodeHeader *own
         base = initialize_scene_object_in_buffer(0, base, 0x27A);
         register_node(base, card_boot_render_panel_hierarchy);
     } else {
-        card_boot_close_message_dialog(dialog->mode != 2);
+        card_boot_close_message_dialog(dialog->mode != CARD_DIALOG_PROGRESS);
         base->flags &= ~NODE_REMOVE;
         bzero(dialog, 0x9C8);
     }

@@ -14,7 +14,7 @@
 /* Set up the fusion error message for a missing second familiar. */
 void show_fusion_need_two(void)
 {
-    set_message_mode(1);
+    set_message_mode(MESSAGE_MODE_MENU);
     call_message_mode_handler();
     show_message_and_wait_button(cached_fusion_need_two_message);
 }
@@ -22,7 +22,7 @@ void show_fusion_need_two(void)
 /* Show the error for a pair of familiars that cannot be fused. */
 void show_fusion_invalid_pair(void)
 {
-    set_message_mode(1);
+    set_message_mode(MESSAGE_MODE_MENU);
     call_message_mode_handler();
     show_message_and_wait_button(fusion_invalid_pair_message);
 }
@@ -30,7 +30,7 @@ void show_fusion_invalid_pair(void)
 /* Open the text prompt for confirming or cancelling a fusion. */
 void show_fusion_confirmation(void)
 {
-    set_message_mode(1);
+    set_message_mode(MESSAGE_MODE_MENU);
     call_message_mode_handler();
     dispatch_two_choice_message(cached_fusion_confirm_message);
 }
@@ -62,8 +62,8 @@ void poll_fusion_confirmation(CachedFusionMenu *menu)
 {
     s32 result = poll_window_switch_flags();
 
-    if (result != 0) {
-        if (result == 1) {
+    if (result != WINDOW_SWITCH_NONE) {
+        if (result == WINDOW_SWITCH_FIRST) {
             selected_item_action_alias = MENU_REQUEST_FUSE;
             SD_Call(AUDIO_MENU_CONFIRM);
             schedule_fusion_cleanup(NODE_HEADER(menu));

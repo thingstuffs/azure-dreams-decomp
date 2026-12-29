@@ -1,4 +1,4 @@
-/* Initialize and resolve event selection with a fallback entry. */
+/* Use mode 1 with no enabled entries. In mode 2, replace an unlisted candidate with the first enabled entry. */
 #ifndef TOWN_SCENE_EVENT_SELECTION_G00721_H
 #define TOWN_SCENE_EVENT_SELECTION_G00721_H
 

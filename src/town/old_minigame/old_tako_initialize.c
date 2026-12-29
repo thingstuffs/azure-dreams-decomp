@@ -10,6 +10,8 @@
 #include "town/scene/object/menu_visual_data.h"
 #include "town/devkit/old_minigame_imports.h"
 #include "town/scene/motion.h"
+#include "engine/text.h"
+#include "engine/util.h"
 
 enum { TAKO_TEXT_LABELS = 0 };
 
@@ -20,7 +22,7 @@ enum { TAKO_TEXT_LABELS = 0 };
 /* Starts the older tako game: its controller, the three targets with their sprites, and the score text. */
 s32 old_tako_initialize(void)
 {
-    RootPair roots[2];
+    RootPair score_text_sets[2];
     TakoMinigameState *controller;
     ObjectNodeHeader *obj;
     s32 label_y;
@@ -34,10 +36,10 @@ s32 old_tako_initialize(void)
     u8 text_char;
 
     controller = 0;
-    roots[TAKO_TEXT_LABELS] = old_tako_score_labels;
-    roots[1] = old_tako_counter_buffers;
+    score_text_sets[TAKO_TEXT_LABELS] = old_tako_score_labels;
+    score_text_sets[1] = old_tako_counter_buffers;
     old_tako_create_timed_sound(0x5A);
-    func_800351A8(0x3B, 0);
+    func_800351A8(0x3B, CATALOG_MARK_AVAILABLE);
 
     obj = allocate_flagged_object_node_800373DC(NODE_SPRITE);
     copy_src = old_tako_counter_text_template;
@@ -45,7 +47,7 @@ s32 old_tako_initialize(void)
     if (obj != 0) {
         controller = NODE_BODY(obj);
         obj->update_callback = old_tako_update_controller;
-        controller->timing_pattern = rand_80071494() & 1;
+        controller->timing_pattern = rand_80071494() & TAKO_SCHEDULE_MASK;
     }
 
     scale = ONE;
@@ -80,20 +82,20 @@ s32 old_tako_initialize(void)
         i--;
     } while (i >= 0);
 
-    i = 1;
+    i = TAKO_ROW_SCORE;
     y = 0x2C;
     while (i >= 0) {
-        obj = allocate_list_node_800374FC(1, &old_minigame_node_list);
+        obj = allocate_list_node_800374FC(NODE_PLAIN_SPRITE, &old_minigame_node_list);
         if (obj != 0) {
             label = NODE_BODY(obj);
             obj->update_callback = old_tako_retire_label_on_exit;
             register_node_8003BC18(obj, build_text_glyph_sprites_8005860C);
             label->x = 0x20;
             label->blend_mode = BLEND_RATE_ADD_QUARTER;
-            label->clut = CLUT_ID(0, 498);
+            label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
             label->y = y;
             label->color = COLOR_NEUTRAL;
-            label->text = roots[TAKO_TEXT_LABELS].entries[i];
+            label->text = score_text_sets[TAKO_TEXT_LABELS].entries[i];
             label->owner = controller;
         }
         i--;
@@ -107,8 +109,8 @@ s32 old_tako_initialize(void)
         char *dst_second;
 
         text_char = copy_src[i];
-        dst_first = roots[1].entries[0];
-        dst_second = roots[1].entries[1];
+        dst_first = score_text_sets[1].entries[TAKO_ROW_SHOTS];
+        dst_second = score_text_sets[1].entries[TAKO_ROW_SCORE];
         dst_first += i;
         dst_second += i;
         i--;
@@ -116,25 +118,25 @@ s32 old_tako_initialize(void)
         *dst_first = text_char;
     }
 
-    i = 1;
+    i = TAKO_ROW_SCORE;
     label_y = 0x2C;
     while (i >= 0) {
-        obj = allocate_list_node_800374FC(1, &old_minigame_node_list);
+        obj = allocate_list_node_800374FC(NODE_PLAIN_SPRITE, &old_minigame_node_list);
         if (obj != 0) {
             label = NODE_BODY(obj);
             obj->update_callback = old_tako_update_value_text;
             register_node_8003BC18(obj, build_text_glyph_sprites_8005860C);
             label->x = 0x50;
             label->blend_mode = BLEND_RATE_ADD_QUARTER;
-            label->clut = CLUT_ID(0, 498);
+            label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
             label->y = label_y;
             label->color = COLOR_NEUTRAL;
-            label->text = roots[1].entries[i];
+            label->text = score_text_sets[1].entries[i];
             switch (i) {
-            case 0:
+            case TAKO_ROW_SHOTS:
                 label->number = &controller->shots_launched;
                 break;
-            case 1:
+            case TAKO_ROW_SCORE:
                 label->number = &controller->score;
                 break;
             }
@@ -144,7 +146,7 @@ s32 old_tako_initialize(void)
         label_y -= 0xC;
     }
 
-    obj = allocate_list_node_800374FC(1, &old_minigame_node_list);
+    obj = allocate_list_node_800374FC(NODE_PLAIN_SPRITE, &old_minigame_node_list);
     if (obj != 0) {
         s32 margin_or_height;
         u32 initial_color;
@@ -152,7 +154,7 @@ s32 old_tako_initialize(void)
         fade = NODE_BODY(obj);
         obj->update_callback = old_tako_fade_tile_on_exit;
         register_node_8003BC18(obj, build_menu_line_tile_packets_8005888C);
-        initial_color = 0x00404040;
+        initial_color = MINIGAME_PANEL_GRAY;
         margin_or_height = 0x1C;
         fade->panel.x = margin_or_height;
         fade->panel.y = margin_or_height;

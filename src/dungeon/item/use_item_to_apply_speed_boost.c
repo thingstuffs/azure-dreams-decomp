@@ -19,15 +19,16 @@
 
 struct Owner_800A48F0;
 #include "shared/dungeon_floor.h"
+#include "shared/audio_commands.h"
 
 
-/* Uses a speed item: raises agility by 1 and hastens the target for 8 turns. The player's use is deferred; a refused
- * item is dropped. */
+/* Defer player use and drop refused items. Raise agility by one up to 255, then cancel slow or try to grant eight
+ * turns of haste. */
 s32 use_item_to_apply_speed_boost(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
     u8 agility;
 
-    if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = item;
+    if (entity == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
@@ -39,14 +40,14 @@ s32 use_item_to_apply_speed_boost(ActorRecord *entity, DungeonItemEntry *item, s
         }
     }
     agility = entity->creature.agility;
-    if (agility < 0xFFU) {
+    if (agility < ACTOR_STAT_MAX) {
         entity->creature.agility = agility + 1;
     }
     set_or_clear_actor_status_slot(entity, STATUS_SPEED, 8);
     if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
         display_message_after_actor_name(entity, speed_boost_message);
     }
-    create_colored_effect_with_sound(NODE_HEADER(entity), 0xF02020, 0x616);
+    create_colored_effect_with_sound(NODE_HEADER(entity), 0xF02020, AUDIO_STAT_GAIN);
     clear_item_slot(item);
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;

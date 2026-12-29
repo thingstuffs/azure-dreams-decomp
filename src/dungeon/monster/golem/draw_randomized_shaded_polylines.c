@@ -11,6 +11,18 @@
 
 #include "dungeon/effect/particle/create_randomly_rotated_sprite_object.h"
 
+/* The line_index in draw_randomized_shaded_polylines selects a midpoint displacement. */
+enum GolemLineIndex {
+    GOLEM_LINE_BEND_POSITIVE_X = 0, /* Bend the midpoint toward positive X and move the ends the opposite way */
+    GOLEM_LINE_BEND_POSITIVE_Y = 1, /* Bend the midpoint toward positive Y and move the ends the opposite way */
+    GOLEM_LINE_BEND_DOWN = 2, /* Bend the midpoint toward positive Z (down) and move the ends the opposite way */
+    GOLEM_LINE_BEND_NEGATIVE_X = 3, /* Bend the midpoint toward negative X and move the ends the opposite way */
+    GOLEM_LINE_BEND_NEGATIVE_Y = 4, /* Bend the midpoint toward negative Y and move the ends the opposite way */
+    GOLEM_LINE_BEND_UP = 5, /* Bend the midpoint toward negative Z (up) and move the ends the opposite way */
+    GOLEM_LINE_STRAIGHT = 6, /* Keep the midpoint halfway between the two endpoints */
+    GOLEM_LINE_COUNT = 7, /* Draw the six bent lines and the straight line */
+};
+
 /*
  * Projects six jittered red three-point lines plus a center line between two positions, and queues
  * them by depth.
@@ -20,7 +32,7 @@ void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition 
     GameWork *render_state = &g_game_work;
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     LINE_G3 *prim;
-    s32 line_index = 0;
+    s32 line_index = GOLEM_LINE_BEND_POSITIVE_X;
     s32 endpoint_red = 0xC0;
 
     GpuContext *initial_context = render_state->draw_buffer;
@@ -57,37 +69,37 @@ void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition 
 
         offset = (rand() % 9) + 4;
         switch (line_index) {
-        case 0:
+        case GOLEM_LINE_BEND_POSITIVE_X:
             scratch->vertices[0].vx -= 2;
             scratch->vertices[1].vx += offset;
             scratch->vertices[2].vx -= offset;
             break;
-        case 1:
+        case GOLEM_LINE_BEND_POSITIVE_Y:
             scratch->vertices[0].vy -= 2;
             scratch->vertices[1].vy += offset;
             scratch->vertices[2].vy -= offset;
             break;
-        case 2:
+        case GOLEM_LINE_BEND_DOWN:
             scratch->vertices[0].vz -= 2;
             scratch->vertices[1].vz += offset;
             scratch->vertices[2].vz -= offset;
             break;
-        case 3:
+        case GOLEM_LINE_BEND_NEGATIVE_X:
             scratch->vertices[0].vx += 2;
             scratch->vertices[1].vx -= offset;
             scratch->vertices[2].vx += offset;
             break;
-        case 4:
+        case GOLEM_LINE_BEND_NEGATIVE_Y:
             scratch->vertices[0].vy += 2;
             scratch->vertices[1].vy -= offset;
             scratch->vertices[2].vy += offset;
             break;
-        case 5:
+        case GOLEM_LINE_BEND_UP:
             scratch->vertices[0].vz += 2;
             scratch->vertices[1].vz -= offset;
             scratch->vertices[2].vz += offset;
             break;
-        case 6:
+        case GOLEM_LINE_STRAIGHT:
             break;
         }
 
@@ -119,5 +131,5 @@ void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition 
         }
 
         line_index++;
-    } while (line_index < 7);
+    } while (line_index < GOLEM_LINE_COUNT);
 }

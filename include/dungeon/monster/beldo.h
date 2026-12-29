@@ -24,7 +24,12 @@ typedef struct AttachedSpriteWithOffsetBody {
     s16 offset_id;
 } AttachedSpriteWithOffsetBody;
 
-void sync_beldo_part_to_owner_copy_a(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos, SpriteFrameState *dst_part);
+/* AttachedSpriteWithOffsetBody.offset_id selects an attachment and its brightness cycle. */
+enum BeldoPartOffset {
+    BELDO_PART_BRIGHTEN_FIRST = 1, /* Brighten the attached part through the first half of the cycle, then dim it */
+    BELDO_PART_DIM_FIRST = 2, /* Dim the attached part through the first half of the cycle, then brighten it */
+};
+
 void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition *output_pos, SpriteFrameState *sprite);
 void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition *base_position, SpriteFrameState *sprite_template, s16 offset_id);
 
@@ -35,8 +40,6 @@ void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position,
 void update_beldo_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_queued_movement_step(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 struct ActorRecord *spawn_beldo_at_tile(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-void sync_beldo_part_to_owner_copy_b(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_out, SpriteFrameState *part_out);
-void sync_beldo_part_to_owner_copy_c(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_data, SpriteFrameState *sprite);
 void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
@@ -63,5 +66,11 @@ extern u8 beldo_effect_pool_script[];
 void remove_scene_actor(void);
 s16 return_zero_beldo_hook(ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor_data);
 void shift_beldo_entity_tile(s32 offset_index);
+
+/* The owner's frame_index determines when each attached part plays its sound. */
+enum BeldoPartCueFrame {
+    BELDO_DIM_FIRST_CUE_FRAME = 0x4, /* The part that dims first is heard at the end of this frame */
+    BELDO_BRIGHTEN_FIRST_CUE_FRAME = 0xC, /* The part that brightens first is heard at the end of this frame */
+};
 
 #endif

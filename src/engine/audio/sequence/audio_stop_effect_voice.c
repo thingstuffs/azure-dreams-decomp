@@ -22,8 +22,8 @@ s32 audio_stop_effect_voice(s16 slot_id)
 
     voice = voices + slot_index;
     active = voice->active;
-    *busy = 1;
-    if (!(active == 0 || voice->channel < 0x10)) {
+    *busy = AUDIO_UPDATE_BUSY;
+    if (!(active == 0 || voice->channel < AUDIO_CHANNEL_COUNT)) {
         voice_mask = audio_voice_masks[slot_index];
         voice->active = 0;
         voice->note = 0;
@@ -38,9 +38,9 @@ s32 audio_stop_effect_voice(s16 slot_id)
             }
         } while (status != SPU_OFF);
     } else {
-        audio_update_guard = 0;
+        audio_update_guard = AUDIO_UPDATE_IDLE;
         return -1;
     }
-    audio_update_guard = 0;
+    audio_update_guard = AUDIO_UPDATE_IDLE;
     return 0;
 }

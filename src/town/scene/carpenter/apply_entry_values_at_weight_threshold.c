@@ -3,7 +3,8 @@
 #include "town/player.h"
 #include "town/scene.h"
 
-/* When the enabled buildings weigh at least 3, apply the choice; returns whether that was done. */
+/* At building weight three or more, try to apply the choice if the scene gate is clear and the entry flag set.
+ * Return whether it succeeded. */
 s32 apply_entry_values_at_weight_threshold(SceneObjectSet *set, s32 entry_index) {
     s32 check_passed;
 

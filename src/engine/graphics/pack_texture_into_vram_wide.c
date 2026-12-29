@@ -2,6 +2,7 @@
 #include "slus/owned_80047338.h"
 
 #include "engine/graphics.h"
+#include "sdk/libgpu.h"
 
 /* Packs and uploads a texture in a 64-word by 256-row VRAM area, resetting on a generation change. */
 void pack_texture_into_vram_wide(SpritePartCommand *part, SpriteBundle *bundle, s32 data_offset)
@@ -44,8 +45,8 @@ void pack_texture_into_vram_wide(SpritePartCommand *part, SpriteBundle *bundle, 
         wide_texture_pack_column_width = width_words;
     }
 
-    rect.x = wide_texture_pack_x + ((part->tpage << 6) & 0x3C0);
-    rect.y = wide_texture_pack_y + ((part->tpage << 4) & 0x100);
+    rect.x = wide_texture_pack_x + ((part->tpage << 6) & TPAGE_VRAM_X_MASK);
+    rect.y = wide_texture_pack_y + ((part->tpage << 4) & TPAGE_VRAM_Y_MASK);
 
     part->data.texture.u0 = wide_texture_pack_x << 2;
     part->data.texture.v0 = wide_texture_pack_y;

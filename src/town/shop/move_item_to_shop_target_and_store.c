@@ -21,6 +21,7 @@
 /* Move halfway toward the hut slot and resolve collisions. On timeout store the item, remove its scene object and
  * sync the hut familiar flags. */
 #include "town/shop_callbacks_api.h"
+#include "town/scene/list_setup.h"
 
 void move_item_into_hut_slot(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion) {
     u16 *flags;

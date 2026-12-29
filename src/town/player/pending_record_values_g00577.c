@@ -1,4 +1,4 @@
-/* Puts a callback into the sprite commands that have flag bit 0x20 set, then clears pending_sprite_part_commands. */
+/* Install callbacks on sprite commands with SPRITE_PART_CALLBACK and clear the first pending command pointer. */
 #include "town/player/pending_record_values_g00577.h"
 #include "town/player.h"
 
@@ -9,7 +9,7 @@ AnimationFrameEntry *get_player_sprite_group_entries(s32 index) {
     return table[index].entries;
 }
 
-/* Walks active records and installs the callback in each command carrying flag 0x20. */
+/* Walks active records and installs the callback in each command with SPRITE_PART_CALLBACK. */
 void set_flagged_sprite_part_callbacks(AnimationFrameEntry *records, SpritePartCallback callback)
 {
     s32 entryIndex;
@@ -21,7 +21,7 @@ void set_flagged_sprite_part_callbacks(AnimationFrameEntry *records, SpritePartC
         entryIndex = 0;
         do {
             /* BYTES: the callback flag is tested in the whole first word; tested as the member it is loaded as a byte. */
-            if (*(u32 *)&records[i].source.commands[entryIndex].flags & 0x20) {
+            if (*(u32 *)&records[i].source.commands[entryIndex].flags & SPRITE_PART_CALLBACK) {
                 records[i].source.commands[entryIndex].data.callback = callback;
             }
             lastEntryFlag = records[i].source.commands[entryIndex].flags & SPRITE_PART_LAST;
@@ -30,8 +30,8 @@ void set_flagged_sprite_part_callbacks(AnimationFrameEntry *records, SpritePartC
     }
 }
 
-/* Set the callback on the flagged sprite commands of the player sprite group picked by the low byte of index,
- * then clear pending_sprite_part_commands. */
+/* Use the low byte of the index to pick the player sprite group, set callbacks on its flagged commands and clear
+ * pending_sprite_part_commands[0]. */
 void set_player_sprite_group_callback(s32 index, SpritePartCallback callback) {
     SpritePartCommand **pending_state;
     set_flagged_sprite_part_callbacks(get_player_sprite_group_entries(index & 0xFF), callback);
@@ -39,7 +39,7 @@ void set_player_sprite_group_callback(s32 index, SpritePartCallback callback) {
     *pending_state = 0;
 }
 
-/* Sets the callback on every flagged part of one loaded town sprite group and clears pending_sprite_part_commands. */
+/* Set the callback on flagged parts in the selected town sprite group and clear pending_sprite_part_commands[0]. */
 void set_town_sprite_group_callback(s32 index, SpritePartCallback callback) {
     s32 group_index = (s16)index;
     SpriteFrameGroup *entries;

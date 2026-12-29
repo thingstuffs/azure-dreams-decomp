@@ -26,7 +26,7 @@ void animate_catalog_two_entry_cursor(CatalogDisplay *obj)
         side_stride16 = index_base << 4;
         side_offset = side_stride16 + side_stride8;
         slot_index = side_offset + 33;
-        index_base = obj->page_index << 4;
+        index_base = obj->page_index << CATALOG_PAGE_SHIFT;
         index_base++;
         entry_index = index_base - obj->column_index;
 

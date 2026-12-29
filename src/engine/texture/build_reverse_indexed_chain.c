@@ -19,7 +19,7 @@ ItemMenuPart *build_reverse_indexed_chain(void *table, const u8 *indices, s32 in
     return head;
 }
 
-/* Append a node to the end of a linked list. */
+/* Link the incoming chain to the last part of the existing list. */
 void append_linked_chain(ItemMenuPart *tail, ItemMenuPart *node) {
     while (tail->next != 0) {
         tail = tail->next;

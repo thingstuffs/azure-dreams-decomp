@@ -13,7 +13,6 @@
 #include "dungeon/monster/blume/directional_action_frames.h"
 
 
-/* Sparse views for fields not covered by the existing record types. */
 
 
 
@@ -23,8 +22,8 @@ struct SpriteFrameState;
 #include "shared/gpu_packets.h"
 #include "dungeon/effect/camera_follow.h"
 
-/* When Blume gets the action slot, start brainwashing with the sprite for its facing and look for a target one tile
- * ahead at its height. */
+/* With the action slot, start Blume's brainwash pose and look one tile ahead for a target less than 64 height units
+ * from Blume. */
 void begin_blume_brainwash(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 direction;
 

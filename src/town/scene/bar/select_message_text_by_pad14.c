@@ -11,8 +11,9 @@
 #include "shared/town_root.h"
 
 
-/* Select dialogue from event state and update flags for the selected interaction. */
-char *select_bar_text_by_person_and_set_pad14(struct SceneObjectSet *unused_set, s32 unused_1, s32 person_id)
+/* Choose bar dialogue by speaker and pad14. With pad14 clear, Okami sets pad13, pad14 and pad35 and clears pad34.
+ * With pad14 and pad35 set, Vivian clears pad35, sets pad34 and chooses a line by Y. */
+u8 *select_bar_text_by_person_and_set_pad14(struct SceneObjectSet *unused_set, s32 unused_1, s32 person_id)
 {
 
     switch (person_id) {
@@ -45,7 +46,7 @@ char *select_bar_text_by_person_and_set_pad14(struct SceneObjectSet *unused_set,
             clear_script_flag_bit(F_sbs32_pad35);
             set_script_flag_bit(F_sbs32_pad34);
             town_scene_root->services->anyone_now_pos_get(TOWN_PERSON_PLAYER);
-            if (town_scene_root->position->y < 0x460) {
+            if (town_scene_root->position->variables[TOWN_VAR_Y] < 0x460) {
                 return bar_pad35_low_y_message;
             }
             return bar_pad35_high_y_message;

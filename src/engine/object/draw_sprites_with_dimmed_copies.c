@@ -186,21 +186,21 @@ static __inline__ void set_sprite_color_and_code(SpriteQuadPacket *prim, const S
                                                  const SpritePartCommand *record, s32 pass)
 {
     /* Force the semi-transparency bit on copies. The original allows a sprite override. */
-    render_state->color.c.code = record->code;
+    render_state->color.c.cd = record->code;
     if (pass != ORIGINAL_PASS) {
-        render_state->color.c.code |= GPU_CODE_SEMI_TRANS;
+        render_state->color.c.cd |= GPU_CODE_SEMI_TRANS;
     } else if (scratch->context_flags & SPRITE_SET_SEMI_TRANS) {
         if (scratch->context_flags & SPRITE_SEMI_TRANS) {
-            render_state->color.c.code |= GPU_CODE_SEMI_TRANS;
+            render_state->color.c.cd |= GPU_CODE_SEMI_TRANS;
         } else {
-            render_state->color.c.code &= ~GPU_CODE_SEMI_TRANS;
+            render_state->color.c.cd &= ~GPU_CODE_SEMI_TRANS;
         }
     }
 
     if (scratch->context_flags & SPRITE_SHADE_TEXTURE) {
-        render_state->color.c.code &= ~GPU_CODE_RAW_TEXTURE;
+        render_state->color.c.cd &= ~GPU_CODE_RAW_TEXTURE;
     } else {
-        render_state->color.c.code |= GPU_CODE_RAW_TEXTURE;
+        render_state->color.c.cd |= GPU_CODE_RAW_TEXTURE;
     }
 
     /* Dim only the copies. Keep the sprite tint intact for later parts and passes. */
@@ -250,32 +250,32 @@ static __inline__ void fill_sprite_packet(SpriteQuadPacket *prim, SpriteLinkedSc
 static __inline__ void draw_sprite_parts_for_pass(SpriteLinkedScratch *scratch,
                                                   SpriteFrameState *render_state, s32 pass)
 {
-    SpritePartCommand *record;
+    SpritePartCommand *part;
 
     /* Callback entries have no texture, but can still end the list. */
-    record = render_state->source;
+    part = render_state->source;
     scratch->context_flags = render_state->flags;
-    for (;; record++) {
-        if (!(record->flags & SPRITE_PART_CALLBACK)) {
+    for (;; part++) {
+        if (!(part->flags & SPRITE_PART_CALLBACK)) {
             SpriteQuadPacket *prim;
 
             /* Even a clipped part consumes a packet. */
             prim = scratch->packet_cursor;
             scratch->packet_cursor = prim + 1;
 
-            build_sprite_vertices(scratch, record);
+            build_sprite_vertices(scratch, part);
             project_sprite_quad(prim, scratch);
 
             if (sprite_has_visible_corner(prim)) {
                 prim->tag.len = GPU_POLY_FT4_LENGTH;
                 render_state->flags &= ~SPRITE_OFFSCREEN;
-                fill_sprite_packet(prim, scratch, render_state, record, pass);
+                fill_sprite_packet(prim, scratch, render_state, part, pass);
                 AddPrim(scratch->ordering_table + scratch->ordering_depth, prim);
             }
         }
 
         /* SPRITE_PART_LAST is the sign bit of the flags byte. */
-        if ((s8)record->flags < 0) {
+        if ((s8)part->flags < 0) {
             break;
         }
     }
@@ -319,7 +319,7 @@ static __inline__ void draw_sprite_passes(SpriteLinkedScratch *scratch, SpriteFr
 }
 
 /* Follow the draw chain even when a sprite fails the depth test. */
-s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, SpriteFrameState *render_state)
+s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, SpriteFrameState *current_sprite)
 {
     GameWork *work = &g_game_work;
     SpriteLinkedScratch *scratch = LINKED_SPRITE_SCRATCH;
@@ -333,12 +333,12 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
     for (;;) {
         ObjectNodeHeader *next_node;
 
-        project_sprite_and_set_depths(scratch, position, render_state,
+        project_sprite_and_set_depths(scratch, position, current_sprite,
                                       &sprite_fixed_transform_matrix, &effect_view_matrix);
 
         /* The unsigned limit also rejects negative buckets. */
         if (scratch->ordering_depth < GPU_ORDER_DEPTH_LIMIT) {
-            draw_sprite_passes(scratch, render_state);
+            draw_sprite_passes(scratch, current_sprite);
         }
 
         next_node = NODE_HEADER(node_data)->chain_next;
@@ -348,7 +348,7 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
 
         node_data = NODE_BODY(next_node);
         position = next_node->position;
-        render_state = next_node->sprite;
+        current_sprite = next_node->sprite;
     }
 
     work->draw_buffer->packetCursor = scratch->packet_cursor;

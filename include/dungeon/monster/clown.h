@@ -150,7 +150,6 @@ void update_clown_overlay_then_restore_tint(MonsterTintTransition *entity, Objec
 
 void update_clown_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *anim, ActorRecord *actor);
 
-/* Functions and data declared for other files. */
 struct ActorRecord *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 

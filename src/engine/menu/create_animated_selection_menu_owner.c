@@ -6,7 +6,7 @@
 
 #include "slus/data.h"
 
-/* Creates a callback node and initializes its result, marking failure if initialization fails. */
+/* Create an owner with a cancel handler. If menu creation fails, mark the owner for removal and return null. */
 ObjectNodeHeader *create_animated_selection_menu_owner(ObjectNodeHeader *actor, s32 initial_id)
 {
     ObjectNodeHeader *node = allocate_flagged_object_node(0);

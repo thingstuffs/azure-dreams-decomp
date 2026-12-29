@@ -17,8 +17,7 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Runs the windup, strike and finish of Kewne's leap. Resolves damage on entering frame 5 or off screen, then spends
- * MP at the finish. */
+/* Run Kewne's ground lunge. Resolve damage on entering frame 5 or offscreen, then spend MP at the finish. */
 void advance_kewne_lunge_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 delta_x;
     s32 delta_y;
@@ -32,7 +31,7 @@ void advance_kewne_lunge_attack(ActorRecord *body, ObjectPosition *motion, Sprit
         if (flags & SPRITE_OFFSCREEN) {
             sprite->flags = flags | SPRITE_ANIM_DONE;
             body->action_phase = ACTOR_QUICK_ATTACK_FINISH;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
         if ((flags & SPRITE_ANIM_DONE) == 0) {
@@ -62,7 +61,7 @@ void advance_kewne_lunge_attack(ActorRecord *body, ObjectPosition *motion, Sprit
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         }
         if ((sprite->frame_index == 5 && (sprite->flags & SPRITE_ANIM_STEPPED)) || (sprite->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         }
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;

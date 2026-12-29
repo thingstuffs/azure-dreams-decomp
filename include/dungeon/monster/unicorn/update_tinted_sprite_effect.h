@@ -54,4 +54,10 @@ void create_tinted_sprite_effect_at(AngularOffsetEffectBody *unused, ObjectPosit
 void update_orbit_height_and_fade_effect(AngularOffsetEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void create_orbiting_tinted_sprite(ActorRecord *unused_body, ObjectPosition *origin, SpriteFrameState *unused_sprite, ActorRecord *unused_actor,
     s16 angle, u16 height_offset);
+
+/* Blue component shared by Unicorn’s orbiting sprite and the sparks it emits. */
+enum UnicornSparkTint {
+    UNICORN_SPARK_BLUE = 0x60, /* Keep blue below red and green to give both sprites a yellow tint */
+};
+
 #endif

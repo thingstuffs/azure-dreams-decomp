@@ -5,7 +5,7 @@
 #include "town/player.h"
 #include "shared/direction.h"
 
-/* Advance the object and motion state, then run the follow-up handler for a nonnegative step. */
+/* Turn a quarter turn, advance Z and apply gravity. Call func_800CE04C if the updated Z velocity is nonnegative. */
 void advance_object_and_run_follow_up(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
     object->heading += ANGLE_QUARTER_TURN;
     motion->z.v += motion->velocity_z.v;

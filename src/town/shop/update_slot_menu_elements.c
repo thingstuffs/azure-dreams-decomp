@@ -3,6 +3,7 @@
 #include "engine/util.h"
 #include "town/shop.h"
 #include "shared/item_menu.h"
+#include "engine/text.h"
 
 /*
  * Updates four display elements in the selected slot from the owner and layout, creating paired
@@ -20,11 +21,11 @@ void update_slot_menu_elements(StorageMenuObject *owner, EntityDisplayLayout *la
     element->position->x = layout->icon_x;
     element->position->y = layout->icon_y;
     element = (owner->parts + slot_index)[6];
-    element->handler = create_label_glyph_entries(layout->label, 1);
+    element->handler = create_label_glyph_entries(layout->label, GLYPH_LABEL_STYLE);
     element->position->x = layout->label_x;
     element->position->y = layout->label_y;
     element = (owner->parts + slot_index)[18];
-    element->handler = create_label_glyph_entries(layout->label, 0x90);
+    element->handler = create_label_glyph_entries(layout->label, GLYPH_LABEL_SHADOW_STYLE);
     element->position->x = layout->label_x - 1;
     element->position->y = layout->label_y + 1;
 }

@@ -10,7 +10,7 @@
 
 
 
-/* Creates an object and initializes its position and sprite data. */
+/* Copy the shot settings and spawn a hidden projectile at the supplied Y, X 0x538 and Z -32. */
 void old_tako_create_projectile(const TakoProjectileBody *init_data, s32 y_position, s32 unused)
 {
     ObjectPosition *position;

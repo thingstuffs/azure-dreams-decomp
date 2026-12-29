@@ -55,7 +55,6 @@ warning	file	function	sites	callees
 -Wincompatible-pointer-types	src/dungeon/effect/travel/tint_and_advance_effect.c	queue_projected_point_primitives	3	RotTransPers,SetDrawMode
 -Wincompatible-pointer-types	src/dungeon/item/create_positioned_view_marker.c	draw_linked_particle_effect_primitives	6	RotTransPers
 -Wincompatible-pointer-types	src/dungeon/item/create_positioned_view_marker.c	draw_particle_emitter_quads	5	RotTransPers,SetPolyG4
--Wincompatible-pointer-types	src/dungeon/level/init_dungeon_view.c	init_dungeon_view	1	SetColorMatrix
 -Wincompatible-pointer-types	src/dungeon/level/setup.c	init_dungeon_view	1	SetColorMatrix
 -Wincompatible-pointer-types	src/dungeon/menu/build_transformed_sprite_quads.c	build_transformed_sprite_quads	13	RotTransSV,ScaleMatrix,SetDrawArea,SetDrawMode,SetPolyF4,SetPolyFT4,copy_words_forward
 -Wincompatible-pointer-types	src/dungeon/menu/copy_cached_hud_rectangle_to_fixed_position.c	copy_cached_hud_rectangle_to_fixed_position	1	MoveImage

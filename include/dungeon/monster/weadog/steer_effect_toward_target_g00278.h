@@ -1,7 +1,6 @@
 #ifndef DUNGEON_MONSTER_WEADOG_STEER_EFFECT_TOWARD_TARGET_G00278_H
 #define DUNGEON_MONSTER_WEADOG_STEER_EFFECT_TOWARD_TARGET_G00278_H
 #include "engine/node/registration.h"
-/* Steer effect toward target. Shared declarations. */
 /* Steers and fades Weadog's effect and initializes randomly offset colored objects. */
 
 #include "common.h"
@@ -31,9 +30,9 @@ typedef struct SteeringEffectWork {
     s32 velocity_x;
     s32 velocity_y;
     s32 velocity_z;
-    /* Each steering step moves by the velocity, adds this acceleration to it, clamps it and then picks a new
-     * acceleration toward the integer halves of the target. The spawner seeds target coordinates from its parent's
-     * position and advances this same work. */
+    /* Move by velocity, add acceleration and clamp each velocity component. Accelerate positively only where the
+     * target's integer coordinate is greater, negatively otherwise. The spawner targets the parent plus any
+     * attachment offset and runs ten steps. */
     s32 accel_x, accel_y, accel_z;
     Fixed1616 target_x, target_y, target_z;
 } SteeringEffectWork;

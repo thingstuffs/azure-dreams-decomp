@@ -6,7 +6,7 @@
 s32 find_first_vacant_record(const TownSlotSnapshot *records, s32 count) {
     s32 index;
     for (index = 0; index < count; index++) {
-        if (records[index].species == 0) {
+        if (records[index].species == TOWN_SLOT_EMPTY_SPECIES) {
             return index;
         }
     }

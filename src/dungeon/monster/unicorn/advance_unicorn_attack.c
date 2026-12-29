@@ -12,7 +12,7 @@
 enum UnicornAttackPhase {
     UNICORN_ATTACK_LAUNCH = 0, /* leave the ground; off screen do the damage at once and go to RETURN */
     UNICORN_ATTACK_RISE = 1, /* rise for four ticks */
-    UNICORN_ATTACK_BRAKE = 2, /* fly on for eight ticks, slower and slower, the last four on the spot */
+    UNICORN_ATTACK_BRAKE = 2, /* Slow for three ticks, stay still for four, then start forward on the eighth tick. */
     UNICORN_ATTACK_DROP = 3, /* drop for four ticks, then do the damage */
     UNICORN_ATTACK_LAND = 4, /* wait for the frames, then stand on the ground */
     UNICORN_ATTACK_RETURN = 0xFF, /* glide back to the tile centre, spend MP, give control back */
@@ -25,15 +25,15 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
     s32 direction_x;
     s32 direction_y;
     s32 direction;
-    s32 shifted_x;
-    s32 shifted_y;
+    s32 launch_step_x;
+    s32 launch_step_y;
     s32 velocity_x;
     s32 velocity_y;
     s32 velocity_z;
     s32 tile_origin_x;
-    s32 position_x;
+    s32 current_origin_x;
     s32 tile_origin_y;
-    s32 position_y;
+    s32 current_origin_y;
 
     direction = FACING_DIRECTION(actor->creature.facing);
     direction_x = dir_step_x[direction];
@@ -45,7 +45,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = UNICORN_ATTACK_RETURN;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
 
@@ -55,10 +55,10 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
             *(unicorn_attack_launch_direction_frames +
               VIEW_DIRECTION(actor->creature.facing)),
             0);
-        shifted_x = direction_x << 19;
-        motion->velocity_x.v = (direction_x << 17) - shifted_x;
-        shifted_y = direction_y << 19;
-        motion->velocity_y.v = (direction_y << 17) - shifted_y;
+        launch_step_x = direction_x << 19;
+        motion->velocity_x.v = (direction_x << 17) - launch_step_x;
+        launch_step_y = direction_y << 19;
+        motion->velocity_y.v = (direction_y << 17) - launch_step_y;
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
         body->action_timer = 4;
@@ -112,7 +112,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         if (body->action_timer > 0) {
             return;
         }
-        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         body->action_phase++;
         return;
 
@@ -136,11 +136,11 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
     case UNICORN_ATTACK_RETURN:
         tile_origin_x = tile_origin(sprite->tile_x);
-        position_x = motion->x.w.i - TILE_SIZE / 2;
-        motion->velocity_x.v = ((tile_origin_x - position_x) << 15) >> 1;
+        current_origin_x = motion->x.w.i - TILE_SIZE / 2;
+        motion->velocity_x.v = ((tile_origin_x - current_origin_x) << 15) >> 1;
         tile_origin_y = tile_origin(sprite->tile_y);
-        position_y = motion->y.w.i - TILE_SIZE / 2;
-        motion->velocity_y.v = ((tile_origin_y - position_y) << 15) >> 1;
+        current_origin_y = motion->y.w.i - TILE_SIZE / 2;
+        motion->velocity_y.v = ((tile_origin_y - current_origin_y) << 15) >> 1;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }

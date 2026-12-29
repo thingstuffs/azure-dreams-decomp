@@ -1,7 +1,7 @@
 #ifndef TOWN_PLAYER_PERIODIC_ACTION_EFFECT_G00533_H
 #define TOWN_PLAYER_PERIODIC_ACTION_EFFECT_G00533_H
 struct TownPlayerRecord;
-/* shared declarations for periodic action effect. */
+/* Spawn radial effects 80 units above the player at random intervals. */
 
 #include "shared/town_handler_entries.h"
 #include "common.h"

@@ -12,7 +12,7 @@ s32 find_active_room_at_tile(s32 point_x, s32 point_y) {
     for (index = 0; index < dungeon_room_count; index++) {
         DungeonRoom *room = &dungeon_rooms[index];
 
-        if (room->active != 0 && (u16)point_x >= room->x && (u16)point_x < room->x + room->w &&
+        if (room->active != ROOM_INACTIVE && (u16)point_x >= room->x && (u16)point_x < room->x + room->w &&
             (u16)point_y >= room->y && (u16)point_y < room->y + room->h) {
             return (s16)index;
         }

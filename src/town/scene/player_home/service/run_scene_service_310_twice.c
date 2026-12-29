@@ -10,7 +10,7 @@
 void load_event08_sound_sequence_2b_twice(void)
 {
     town_scene_root->services->tw_sd_sq_ld_call_sub(
-        0x2B, AUDIO_PLAY_SEQUENCE, 0x9000);
+        0x2B, AUDIO_PLAY_SEQUENCE, AUDIO_OP_FADE_IN_FAST);
     town_scene_root->services->tw_sd_sq_ld_call_sub(
-        0x2B, AUDIO_PLAY_SEQUENCE, 0);
+        0x2B, AUDIO_PLAY_SEQUENCE, AUDIO_OP_PLAY);
 }

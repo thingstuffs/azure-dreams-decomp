@@ -73,6 +73,13 @@ typedef struct DisplayFlatPacket {
     PackedScreenPoint xy3; /* terminator for a three-point line */
 } DisplayFlatPacket;
 
+/* A flat quad and behind it in memory its draw mode. The quad is linked first: AddPrim then puts the mode ahead of it
+ * for the GPU. */
+typedef struct QuadWithDrawMode {
+    DisplayFlatPacket quad;
+    DR_MODE mode;
+} QuadWithDrawMode;
+
 /* apply_command_colors.c */
 union CommandSlot *build_tinted_command_packet(SpriteColor *tint0, SpriteColor *tint1, void *packet, union CommandSlot *command_cursor, union CommandSlot *slot, s32 *count);
 
@@ -323,7 +330,6 @@ extern s32 primitive_pair_primary_color;
 extern s32 primitive_pair_secondary_color;
 extern s32 sprite_command_depth_scale;
 
-/* Functions and data declared for other files. */
 void step_actor_animation(SpriteFrameState *sprite, s32 slot_index);
 
 struct Controller;
@@ -331,5 +337,33 @@ void init_arc_motion_sprite(struct ObjectNodeHeader *object, struct Controller *
 
 
 extern SpritePartCommand shaded_line_render_templates[16];
+
+/* The value argument to convert_hsv_to_rgb sets the brightest channel. */
+enum HsvValue {
+    HSV_VALUE_MAX = 0xFF, /* Full brightness */
+};
+
+/* The use_alt_rect argument of clear_alternate_texture_regions selects the rectangle and palette rows. */
+enum TextureClearRegion {
+    TEXTURE_CLEAR_SHIELD = 0, /* Clear the shield rectangle and both palette rows at CLUT x 16 */
+    TEXTURE_CLEAR_WEAPON = 1, /* Clear the wand or weapon rectangle and both palette rows at CLUT x 0 */
+    TEXTURE_CLEAR_TAKO = 2, /* Tako cleanup selects the same nonzero branch as the weapon rectangle */
+};
+
+/* The shaded argument selects the triangle format for build_elliptical_triangle_fan. */
+enum FanShading {
+    FAN_FLAT = 0, /* One color, so no rim color record follows */
+    FAN_SHADED = 1, /* Use shaded triangles and read an extra record for the rim color */
+};
+
+/* A palette block contains a fixed number of 16-bit colors for four-bit pixels. */
+enum PaletteBlockLayout {
+    PALETTE_BLOCK_SHIFT = 4, /* Convert a palette block count to a color count by shifting left */
+};
+
+/* The id_mode argument selects the elapsed field bits used by the sound service. */
+enum SoundVsyncIdMode {
+    SOUND_VSYNC_WIDE_ID = 2, /* Compare and cache nine bits of elapsed timing when servicing queued sound */
+};
 
 #endif

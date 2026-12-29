@@ -37,7 +37,7 @@ s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *p
                     draw_work->draw_buffer->packetCursor = sprite + 1;
                     sprite->color_code = 0x505050;
                     SetSprt(sprite);
-                    SetSemiTrans(sprite, 1);
+                    SetSemiTrans(sprite, GPU_SEMITRANS_ON);
                     screen_x = tile_col;
                     screen_x <<= 8;
                     screen_x += layer_offset;
@@ -48,19 +48,19 @@ s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *p
                     sprite->tex.halves.uv = 0;
                     screen_y = (tile_y - scroll_y) + layer_offset;
                     sprite->y = screen_y;
-                    sprite->tex.halves.attr = GetClut(0, 0x1F0);
-                    addPrim(&draw_work->draw_buffer->orderTag[495], sprite);
+                    sprite->tex.halves.attr = GetClut(0, TITLE_BACKGROUND_CLUT_Y);
+                    addPrim(&draw_work->draw_buffer->orderTag[TITLE_BACKGROUND_OT], sprite);
 
                     ctx = draw_work->draw_buffer;
                     draw_mode = ctx->packetCursor;
                     ctx->packetCursor = draw_mode + 1;
-                    SetDrawMode(draw_mode, 0, 0,
+                    SetDrawMode(draw_mode, 0, GPU_DITHER_OFF,
                                   GetTPage(TEXTURE_8BIT, BLEND_RATE_ADD_QUARTER, (0x200 + tile_col * 0x80), tile_y) & 0xFFFF, 0);
                     tile_col -= 1;
-                    addPrim(&draw_work->draw_buffer->orderTag[495], draw_mode);
+                    addPrim(&draw_work->draw_buffer->orderTag[TITLE_BACKGROUND_OT], draw_mode);
                 } while (tile_col >= 0);
                 tile_row += 1;
-            } while (tile_row < 2);
+            } while (tile_row < TITLE_BACKGROUND_ROWS);
             layer_offset -= 1;
         } while (layer_offset >= 0);
 

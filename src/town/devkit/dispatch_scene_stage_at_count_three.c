@@ -3,8 +3,8 @@
 #include "town/devkit.h"
 #include "town/scene/hooks.h"
 
-/* If test_page_flag_with_targets_clear(1) passes and the stage count is at least 3, clear the flag that entry 1 of
- * devkit_flag_ids names and run a page 1 callback; else set that flag and return entry. */
+/* If page 1 passes and at least three stages are finished, clear its flag and run its callback. Otherwise set its
+ * flag and return the supplied fallback. */
 s32 dispatch_page_one_from_stage_three(s32 fallback_result)
 {
     DevkitPageState *state;

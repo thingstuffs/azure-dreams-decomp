@@ -4,8 +4,6 @@
 #include "sdk/libc.h"
 #include "town/scene/motion.h"
 
-enum { CONTACT_FACE_COUNT = 6 };
-
 /*
  * Walks the collider ring, rejects disabled or separated boxes, and dispatches overlapping boxes to an axis response
  * using the signed face separations. Prefers the Z response when downward motion covers its penetration and the boxes
@@ -60,28 +58,28 @@ void resolve_collider_overlaps(MovingCollider *collider, ObjectPosition *positio
             continue;
         }
         if (abs(scratch->x_near) < abs(scratch->x_far)) {
-            scratch->suppress_x_response = collider->response_flags[3];
-            scratch->x_face_index = 2;
+            scratch->suppress_x_response = collider->response_flags[CONTACT_MAX_X];
+            scratch->x_face_index = CONTACT_MIN_X;
         } else {
             scratch->x_near = scratch->x_far;
-            scratch->suppress_x_response = collider->response_flags[2];
-            scratch->x_face_index = 3;
+            scratch->suppress_x_response = collider->response_flags[CONTACT_MIN_X];
+            scratch->x_face_index = CONTACT_MAX_X;
         }
         if (abs(scratch->y_near) < abs(scratch->y_far)) {
-            scratch->suppress_y_response = collider->response_flags[5];
-            scratch->y_face_index = 4;
+            scratch->suppress_y_response = collider->response_flags[CONTACT_MAX_Y];
+            scratch->y_face_index = CONTACT_MIN_Y;
         } else {
             scratch->y_near = scratch->y_far;
-            scratch->suppress_y_response = collider->response_flags[4];
-            scratch->y_face_index = 5;
+            scratch->suppress_y_response = collider->response_flags[CONTACT_MIN_Y];
+            scratch->y_face_index = CONTACT_MAX_Y;
         }
         if (abs(scratch->z_near) < abs(scratch->z_far)) {
-            scratch->suppress_z_response = collider->response_flags[1];
-            scratch->z_face_index = 0;
+            scratch->suppress_z_response = collider->response_flags[CONTACT_MAX_Z];
+            scratch->z_face_index = CONTACT_MIN_Z;
         } else {
             scratch->z_near = scratch->z_far;
-            scratch->suppress_z_response = collider->response_flags[0];
-            scratch->z_face_index = 1;
+            scratch->suppress_z_response = collider->response_flags[CONTACT_MIN_Z];
+            scratch->z_face_index = CONTACT_MAX_Z;
         }
         if (scratch->x_near == 0) {
             if (scratch->y_near == 0) {

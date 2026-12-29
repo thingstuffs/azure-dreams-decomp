@@ -9,7 +9,7 @@ void script_call_service(MessageWindow *window) {
     ScriptNative *handlers = controller->service_handlers;
 
     window->cursor = cursor + 1;
-    controller->variables[15] = handlers[index](
-        controller->variables[0], controller->variables[1],
-        controller->variables[2], controller->variables[3]);
+    controller->script_data.variables[SCRIPT_RESULT_SLOT] = handlers[index](
+        controller->script_data.variables[0], controller->script_data.variables[1],
+        controller->script_data.variables[2], controller->script_data.variables[3]);
 }

@@ -9,6 +9,14 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7F175800: img_ffe788_80173f88, sweep_0FFB000; symbol map: r121 obj_screen bindings of the placements in this image (rule 5)",
   "entries": [
     {
+      "row": "dungeon/D_80FDB000",
+      "tu": "src/dungeon/monster/killer/spawn_killer_entry_slot_g.c",
+      "home": "dungeon/D_80FDB000",
+      "foff": "0xFFB000",
+      "vma": "0x80170800",
+      "size": 4
+    },
+    {
       "row": "dungeon/func_80FDB27C",
       "tu": "src/dungeon/monster/dragon/spawn_mode_dependent_object.c",
       "home": "dungeon/func_809C9228",

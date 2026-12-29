@@ -9,7 +9,7 @@ struct Elem;
 #include "town/data.h"
 #include "town/menu/animation.h"
 
-/* Initialize the object's animation data and default behavior. */
+/* Select the first emote sprite and set up the standard event update with a no-op state callback. */
 void initialize_emote_animation(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *animation_state) {
     select_record_entry_and_value(animation_state, &emote_sprite_entries, 0);
     initialize_optional_object_state(object, position, animation_state, 0);

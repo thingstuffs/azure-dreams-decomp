@@ -5,5 +5,5 @@
 s32 is_selfi_command_inactive(void) {
     ActorRecord *boss = NODE_BODY(ghosh_boss_node);
 
-    return (u16)GHOSH_COMMAND_ACTIVE(boss) == 0;
+    return (u16)GHOSH_COMMAND_ACTIVE(boss) == GHOSH_SCRIPT_INACTIVE;
 }

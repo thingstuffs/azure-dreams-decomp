@@ -57,7 +57,7 @@ void draw_random_tinted_triangle_outlines(struct DoorTransitionEffect *effect)
         outline->vertices[3].color.c.g = outline->vertices[0].color.c.g;
         outline->vertices[3].color.c.b = outline->vertices[0].color.c.b;
         SetLineG4(outline);
-        SetSemiTrans(outline, 1);
+        SetSemiTrans(outline, GPU_SEMITRANS_ON);
 
         copy_position_to_vertex(&scratch->vertices[0], &effect->children[vertex_index]->position->x);
         copy_position_to_vertex(&scratch->vertices[1], &effect->children[vertex_index + 1]->position->x);
@@ -76,7 +76,7 @@ void draw_random_tinted_triangle_outlines(struct DoorTransitionEffect *effect)
         outline->vertices[3].x = scratch->screen[3].parts.x;
         outline->vertices[3].y = scratch->screen[3].parts.y;
         if (scratch->depth >= GPU_ORDER_DEPTH_COUNT)
-            scratch->depth = 0x1DF;
+            scratch->depth = GPU_ORDER_LAST_DEPTH;
         if (scratch->depth < 0)
             scratch->depth = 0;
         AddPrim(scratch->ordering_table + scratch->depth, outline);
@@ -84,7 +84,7 @@ void draw_random_tinted_triangle_outlines(struct DoorTransitionEffect *effect)
         render_ctx = *render_ctx_addr;
         draw_mode = render_ctx->packetCursor;
         render_ctx->packetCursor = draw_mode + 1;
-        SetDrawMode(draw_mode, 1, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x140, 0), 0);
+        SetDrawMode(draw_mode, 1, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x140, 0), 0);
         AddPrim(scratch->ordering_table + scratch->depth, draw_mode);
-    } while (vertex_index < 6);
+    } while (vertex_index < DOOR_CHILD_COUNT);
 }

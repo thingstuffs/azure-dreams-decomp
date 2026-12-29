@@ -28,11 +28,11 @@ ObjectNodeHeader *initialize_runtime_node_storage(s32 flags, ObjectNodeHeader *s
     payload_end += word_count << 2;
     payload_cursor = payload_end;
     if (flags & NODE_SPRITE_MASK) {
-        payload_cursor = payload_end - 0x24;
+        payload_cursor = payload_end - NODE_SPRITE_BYTES;
         node->sprite = payload_cursor;
         payload_flags = flags & (NODE_POSITION_MASK & ~NODE_ANIMATION);
     } else if (flags & NODE_PLAIN_SPRITE_MASK) {
-        payload_cursor = payload_end - 0x18;
+        payload_cursor = payload_end - NODE_PLAIN_SPRITE_BYTES;
         node->sprite = payload_cursor;
         payload_flags = flags & (NODE_POSITION_MASK & ~NODE_ANIMATION);
     } else {
@@ -41,7 +41,7 @@ ObjectNodeHeader *initialize_runtime_node_storage(s32 flags, ObjectNodeHeader *s
     if (payload_flags != 0) {
         u8 *position_end = payload_cursor;
 
-        payload_cursor = position_end - 0x18;
+        payload_cursor = position_end - NODE_POSITION_BYTES;
         node->position = payload_cursor;
     }
     return node;

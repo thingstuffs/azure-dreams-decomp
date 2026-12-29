@@ -1,6 +1,6 @@
 #ifndef ENGINE_ITEM_H
 #define ENGINE_ITEM_H
-/* Prototypes of the functions defined in src/engine/item/. */
+/* Item records, values, display, data slots and sorting. */
 
 #include "common.h"
 #include "shared/game_state.h"
@@ -11,10 +11,9 @@ struct ObjectNodeHeader;
 struct ActorRecord;
 const char *get_item_label_and_text_style(struct DungeonItemEntry *item, s32 *out_mode);
 
-/* Twenty-byte category record. Category 19 uses name as the species name
- * and description as its description; other categories select their text by state.
- * unidentified_name is a runtime item-data slot in categories that allocate item state.
- * The last two halfwords are selected by calc_item_value and its callback. */
+/* Twenty-byte item record. Category 19 stores the species name and description. Other categories choose text by
+ * state and may use a runtime data slot for the unknown name. calc_item_value selects and scales the buy or sell
+ * price before any callback adjusts it. */
 typedef struct ItemRecord {
     u16 flags; /* enum ItemRecordFlags; the monsters of category 19 use the bits for their menu commands */
     s16 icon_index;
@@ -32,12 +31,15 @@ enum ItemRecordFlags {
     ITEM_NAME_ALWAYS_KNOWN = 0x200, /* mark_category_items leaves it alone */
     ITEM_NAME_UNKNOWN = 0x400,      /* the player has not found out what it is: the lists show the made-up name of its slot. Kept in GameState.item_mark_bits */
     ITEM_ASKS_SECOND_ITEM = 0x800,  /* using it asks for another item, see ITEM_MARKED */
+    /* Keep the two low bits after dividing the masked flags to get the item's rarity index */
+    ITEM_RARITY_INDEX_MASK = 3,
+    ITEM_RARITY_UNIT = 0x1000, /* Each 0x1000 in the masked field adds one rarity level */
     ITEM_RARITY_MASK = 0x3000,      /* 0 often to 3 almost never: weights 0x80, 0x55, 0x20 and 1 of the floor items */
     ITEM_METAL = 0x8000             /* it rusts, conducts an electric shock, and is fed to a monster as a piece of equipment */
 };
 
-/* Categories with a nonzero record format store three words per entry.
- * The selector returns the encoded address at +4. The name reader uses +8. */
+/* Nonzero record formats use 12-byte entries. The icon index at +2 selects drawing commands. The name and
+ * description pointers are at +4 and +8. */
 typedef struct ShortItemRecord {
     u16 flags;
     s16 icon_index;
@@ -166,7 +168,6 @@ void shuffle_category_item_data(s32 category);
 /* shuffle_enabled_item_categories.c */
 void shuffle_item_data_within_categories(void);
 
-/* Functions and data declared for other files. */
 #include "shared/dungeon_item_entries.h"
 struct ActorRecord *get_familiar_item_actor(DungeonItemEntry *item);
 

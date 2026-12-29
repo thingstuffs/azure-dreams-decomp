@@ -2,7 +2,6 @@
 #define DUNGEON_ACTOR_CALLBACKS_API_H
 #include "common.h"
 
-/* Functions and data declared for other files. */
 struct ObjectPosition;
 struct MovingCollider;
 struct TownObjectRecord;

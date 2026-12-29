@@ -9,6 +9,7 @@
 #include "engine/text.h"
 #include "town/shop/stat_display.h"
 #include "town/shop.h"
+#include "town/shop/object.h"
 
 /* Append experience markers and restore the default text style. */
 char *format_cached_gauge_text(char *output, ActorRecord *actor)
@@ -22,7 +23,7 @@ char *format_cached_gauge_text(char *output, ActorRecord *actor)
     s32 pair_index;
 
     memcpy(output, cached_gauge_prefix, 5);
-    strcat(output, uint_to_dec_str(1, format_buf));
+    strcat(output, uint_to_dec_str(GLYPH_LABEL_STYLE, format_buf));
     gauge_fill = calc_gauge_fill(actor);
     count = gauge_fill;
     pair_test = count / 2;
@@ -39,7 +40,7 @@ char *format_cached_gauge_text(char *output, ActorRecord *actor)
         strcat(output, cached_half_gauge_marker);
     }
     strcat(output, cached_gauge_suffix);
-    strcat(output, uint_to_dec_str(0, format_buf));
+    strcat(output, uint_to_dec_str(GLYPH_BASE_STYLE, format_buf));
     return output;
 }
 
@@ -68,7 +69,7 @@ char *format_cached_attack_defense(char *output, ActorRecord *actor)
 
     memcpy(output, cached_comparison_prefix, 3);
     indicator = compare_values_to_display_code(actor->creature.base_attack, actor->creature.current_attack);
-    if (indicator != 0) {
+    if (indicator != STAT_UNCHANGED) {
         strcat(output, cached_comparison_marker_separator);
         strcat(output, uint_to_dec_str(indicator, digits));
     }
@@ -76,9 +77,9 @@ char *format_cached_attack_defense(char *output, ActorRecord *actor)
     format_int_space_padded(actor->creature.current_attack, 3, digits);
     strcat(output, digits);
     strcat(output, cached_comparison_marker_separator);
-    strcat(output, uint_to_dec_str(0, digits));
+    strcat(output, uint_to_dec_str(GLYPH_BASE_STYLE, digits));
     indicator = compare_values_to_display_code(actor->creature.base_defense, actor->creature.current_defense);
-    if (indicator != 0) {
+    if (indicator != STAT_UNCHANGED) {
         strcat(output, cached_comparison_marker_separator);
         strcat(output, uint_to_dec_str(indicator, digits));
     }
@@ -87,7 +88,7 @@ char *format_cached_attack_defense(char *output, ActorRecord *actor)
     format_int_space_padded(actor->creature.current_defense, 3, digits);
     strcat(output, digits);
     strcat(output, cached_comparison_marker_separator);
-    strcat(output, uint_to_dec_str(0, digits));
+    strcat(output, uint_to_dec_str(GLYPH_BASE_STYLE, digits));
     strcat(output, cached_status_separator);
     strcat(output, cached_comparison_base_separator);
     format_int_space_padded(actor->creature.base_attack, 3, digits);
@@ -119,11 +120,14 @@ void draw_cached_actor_stats(ActorRecord *actor, ItemMenuPart **panels)
     format_int_space_padded(actor->creature.max_hp, 3, digits);
     strcat(text, digits);
 
-    set_menu_part_text_at(panels[4], text, 0, 0x6C, 0x98);
-    set_menu_part_text_at(panels[19], cached_stat_column_labels, 0, 0x48, 0xB8);
-    set_menu_part_text_at(panels[5], format_cached_gauge_text(text, actor), 0, 0x48, 0xC8);
-    set_menu_part_text_at(panels[18], format_cached_attack_defense(text, actor), 0, 0x48, 0xB8);
-    set_menu_part_text_at(panels[2], format_cached_equipment_bonuses(text, actor), 0, 0x48, 0xB0);
+    set_menu_part_text_at(panels[PLAYER_PANEL_VITALS], text, GLYPH_BASE_STYLE, 0x6C, 0x98);
+    set_menu_part_text_at(panels[STATUS_PART_STAT_LABELS], cached_stat_column_labels, GLYPH_BASE_STYLE, 0x48, 0xB8);
+    set_menu_part_text_at(panels[PLAYER_PANEL_GAUGE], format_cached_gauge_text(text, actor), GLYPH_BASE_STYLE, 0x48,
+                          0xC8);
+    set_menu_part_text_at(panels[STATUS_PART_STAT_VALUES], format_cached_attack_defense(text, actor), GLYPH_BASE_STYLE,
+                          0x48, 0xB8);
+    set_menu_part_text_at(panels[PLAYER_PANEL_BONUSES], format_cached_equipment_bonuses(text, actor), GLYPH_BASE_STYLE,
+                          0x48, 0xB0);
 }
 
 /* Draw the party actor version with HP, MP and a species label. */
@@ -157,14 +161,16 @@ void draw_party_actor_stats(ActorRecord *actor, ItemMenuPart **panels)
     format_int_space_padded(actor->creature.max_mp, 3, digits);
     strcat(text, digits);
 
-    set_menu_part_text_at(panels[5], text, 0, 0x6C, 0x98);
+    set_menu_part_text_at(panels[MONSTER_PANEL_VITALS], text, GLYPH_BASE_STYLE, 0x6C, 0x98);
     species_name = monster_get_species_name_text(normalize_monster_status_species_code(actor->creature.species));
-    text_style = 0;
-    if (actor->creature.town_monster_slot >= 0x41) {
-        text_style = 3;
+    text_style = GLYPH_BASE_STYLE;
+    if (actor->creature.town_monster_slot >= TOWN_MONSTER_FREE_THRESHOLD) {
+        text_style = GLYPH_REDUCED_STYLE;
     }
-    set_display_entry_text_and_position(panels[6], species_name, text_style, 0x68, 0x98);
-    set_menu_part_text_at(panels[7], format_cached_gauge_text(text, actor), 0, 0x48, 0xC8);
-    set_menu_part_text_at(panels[19], cached_stat_column_labels, 0, 0x48, 0xB8);
-    set_menu_part_text_at(panels[18], format_cached_attack_defense(text, actor), 0, 0x48, 0xB8);
+    set_display_entry_text_and_position(panels[MONSTER_PANEL_SPECIES], species_name, text_style, 0x68, 0x98);
+    set_menu_part_text_at(panels[MONSTER_PANEL_GAUGE], format_cached_gauge_text(text, actor), GLYPH_BASE_STYLE, 0x48,
+                          0xC8);
+    set_menu_part_text_at(panels[STATUS_PART_STAT_LABELS], cached_stat_column_labels, GLYPH_BASE_STYLE, 0x48, 0xB8);
+    set_menu_part_text_at(panels[STATUS_PART_STAT_VALUES], format_cached_attack_defense(text, actor), GLYPH_BASE_STYLE,
+                          0x48, 0xB8);
 }

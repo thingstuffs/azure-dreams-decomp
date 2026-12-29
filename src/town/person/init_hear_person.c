@@ -4,7 +4,7 @@
 #include "town/scene.h"
 
 
-/* Registers the object as TOWN_PERSON_HEAR using the four local setup tables. */
+/* Registers Hear with the slot 60 context tables. */
 #include "town/scene/object_slots.h"
 #include "town/person/object.h"
 

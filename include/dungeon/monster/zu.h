@@ -50,26 +50,12 @@ struct BankEffectFadeBody;
 void update_zu_effect_fade(struct BankEffectFadeBody *effect, ObjectPosition *position, struct SpriteFrameState *visual);
 struct CylindricalEffectWork;
 
-/* Spin, height drift, and fade phase for a bank effect particle. */
-typedef struct BankEffectFadeBody {
-    u8 pad_00[0x4];
-    SVECTOR offset;
-    SVECTOR origin;
-    SVECTOR rotation;
-    u8 pad_1C[0x2C];
-    s16 countdown;
-    u8 pad_4A[0x2];
-    s16 phase;
-} BankEffectFadeBody;
 
 void begin_zu_bark(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_zu_bark(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *animation_input, ActorRecord *actor);
 void update_blinking_light_beam(struct CylindricalEffectWork *beam);
 extern const u8 zu_action_message_suffix[20];
 
-struct ActorRecord *create_flagged_dungeon_object(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-struct ActorRecord *create_masked_effect_node(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-struct ActorRecord *spawn_zu_slot_d(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 struct ObjectPosition;
 
@@ -88,9 +74,14 @@ enum ZuBarkPhase {
     ZU_BARK_FINISH = 2, /* at the end of the frames or off screen, spend 8 MP and give control back */
 };
 
+/* ActorRecord.action_timer counts down through Zu’s bark hold and target scaling. */
+enum ZuBarkTimer {
+    ZU_BARK_SCALE_BASE = 0x12, /* Subtract the lowest included timer value to index both scale tables */
+    ZU_BARK_APPLY_AT = 0x14, /* Apply the bark to the target when this many ticks remain */
+    ZU_BARK_SCALE_END = 0x17, /* Apply the scale tables only below this exclusive upper bound */
+    ZU_BARK_HOLD_TICKS = 0x1E, /* Start the hold countdown when the bark sounds */
+};
+
 #endif
 
-/* Functions and data declared for other files. */
-struct ActorRecord *spawn_zu_slot_a(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-struct ActorRecord *spawn_zu_slot_e(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 struct ActorRecord *spawn_zu_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);

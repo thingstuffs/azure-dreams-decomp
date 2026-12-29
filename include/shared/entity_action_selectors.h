@@ -1,9 +1,9 @@
 #ifndef SHARED_ENTITY_ACTION_SELECTORS_H
 #define SHARED_ENTITY_ACTION_SELECTORS_H
 
-/* What a monster gains when an item is fed to it: two bits for each group of items, in one halfword for each species
- * (entity_action_selectors, indexed by FamiliarRecord.species). The routine that dungeon_category_action_handlers
- * names for the item takes the two bits of its group and hands them to feed_actor_restore_mp. */
+/* species_feed_gains holds one halfword per monster species, indexed by FamiliarRecord.species. Each item group has
+ * two bits for the gain from feeding. The item's handler in dungeon_category_action_handlers extracts those bits
+ * and passes them to feed_actor_restore_mp. */
 enum FeedGain {
     FEED_GAIN_NONE = 0,   /* no MP; the monster drops the item on the floor */
     FEED_GAIN_SMALL = 1,  /* 3 MP */

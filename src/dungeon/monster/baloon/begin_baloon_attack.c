@@ -31,7 +31,7 @@ void begin_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFram
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             entity->creature.state_flags &= ~ACTOR_HOVERING;
             SELECT_VIEW_FRAMES(sprite, baloon_attack_frames, entity->creature.facing);
-            prepare_directional_attack(entity, sprite, entity->creature.facing, 1, 0);
+            prepare_directional_attack(entity, sprite, entity->creature.facing, ATTACK_ADJACENT_TILE, 0);
             entity->creature.accuracy = ACCURACY_NORMAL;
             entity->creature.attack_bonus = 0;
         }

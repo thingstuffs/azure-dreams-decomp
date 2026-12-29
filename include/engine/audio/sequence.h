@@ -7,6 +7,7 @@
 #include "engine/audio/channel_voice.h"
 #include "engine/audio/midi.h"
 #include "sdk/libsnd.h"
+#include "sdk/libspu.h"
 
 /* The VAB program directory has 128 entries. Only populated programs have
  * tone groups, each with 16 entries. The sample sizes follow the last group. */
@@ -94,7 +95,15 @@ typedef struct AudioChannelControl {
     u8 pad99[0x9C - 0x99];
 } AudioChannelControl;
 
+/* AudioChannelControl.reverb overrides the tone setting for new notes. */
+enum ChannelReverb {
+    CHANNEL_REVERB_USE_TONE = 0, /* Follow the reverb bit in the selected tone */
+    CHANNEL_REVERB_OFF = 1, /* Force reverb off even for a tone that requests it */
+    CHANNEL_REVERB_ON_MIN = 2, /* All controller values from here up force reverb on */
+};
+
 #define AUDIO_CHANNEL_COUNT 16
+#define VOICE_EFFECT_CHANNEL 0x11 /* Keep effect voices outside the channel modulation and sequence reset loops */
 extern AudioChannelControl audio_channel_controls[AUDIO_CHANNEL_COUNT];
 
 void apply_tone_parameter_command(AudioChannelControl *command);
@@ -166,7 +175,21 @@ typedef struct SoundVoiceRecord {
     /* 0x74 */ s32 pitch_bend; /* the pitch bend of the channel when the note starts; copied, not read */
 } SoundVoiceRecord;
 
-extern SoundVoiceRecord audio_voice_records[24];
+/* SoundVoiceRecord.last_pitch_bend caches the channel bend or marks it unknown. */
+enum PitchBend {
+    PITCH_BEND_UNCACHED = -1, /* Force the next pitch update by invalidating the saved bend */
+    PITCH_BEND_CENTER = 0x40, /* Apply no pitch offset at the center of the bend range */
+};
+
+/* SoundVoiceRecord.pan combines bank, program, tone and channel pan on a seven-bit scale. */
+enum AudioPan {
+    AUDIO_PAN_MIN = 0, /* Clamp the pan to the left edge to silence the right channel */
+    AUDIO_PAN_CENTER = 0x40, /* Balance left and right equally before applying the channel gains */
+    AUDIO_PAN_MAX = 0x7F, /* Clamp excessive pan to the rightmost position */
+    AUDIO_PAN_LIMIT = 0x80, /* Clamp pan values at or above this exclusive upper bound */
+};
+
+extern SoundVoiceRecord audio_voice_records[SPU_VOICE_COUNT];
 
 /* One of the 32 sequence tracks of audio_sequence_tracks (0x50 bytes): initialize_audio_sequence_tracks sets up the
  * tracks of the sequence, the reset loop marks all of them finished, dispatch_sequence_event reads the next event
@@ -198,6 +221,19 @@ typedef struct SequenceTrack {
     /* 0x4C */ u8 channel; /* channel of a compact (KDT) track's events; a MIDI event names its own */
     /* 0x4D */ s8 unk_4D[3];
 } SequenceTrack;
+
+/* SequenceTrack.track_finished controls whether the sequencer advances this track. */
+enum TrackCompletion {
+    TRACK_ACTIVE = 0, /* Advance the track clock and read events when their delays expire */
+    TRACK_FINISHED = 1, /* Stop advancing this track until it is restarted or a loop restores its state */
+};
+
+/* SequenceTrack.using_running_status says how the event reader obtained its status. */
+enum RunningStatusUse {
+    RUNNING_STATUS_EXPLICIT = 0, /* The event brings its own status byte, or none has been read yet */
+    RUNNING_STATUS_REUSED = 1, /* Use the previous status and treat the byte just read as data */
+    RUNNING_STATUS_UNINITIALIZED = 0xFF, /* Mark the reader as reset before any event has been decoded */
+};
 
 #define SEQUENCE_TRACK_COUNT 32
 extern SequenceTrack audio_sequence_tracks[SEQUENCE_TRACK_COUNT];
@@ -251,6 +287,16 @@ typedef struct SoundSequenceSlot {
     /* 0x08 */ s16 left_gain;
     /* 0x0A */ s16 right_gain;
 } SoundSequenceSlot;
+
+/* SoundSequenceSlot.bank_slot identifies its bank or marks the sequence slot free. */
+enum SequenceBankSlot {
+    SEQUENCE_BANK_SLOT_FREE = -1, /* No sequence uses this entry */
+};
+
+/* SoundSequenceSlot.left_gain and right_gain scale the two output channels. */
+enum AudioSlotGain {
+    AUDIO_GAIN_FULL = 0x7F, /* Reset a sequence output channel to full gain */
+};
 
 /* Resident table at 0x80086C00: 16 records through 0x80086CBF. */
 extern SoundSequenceSlot audio_sequence_slots[16];
@@ -414,4 +460,32 @@ typedef struct {
 extern AudioMaintenanceCounter audio_maintenance_ticks;
 
 void audio_update_voice_vibrato(SoundVoiceRecord *voice);
+
+/* The seven-bit audio level sets full scale for volume, expression and fades. */
+enum AudioLevel {
+    AUDIO_LEVEL_MAX = 0x7F, /* Use full volume or expression on the seven-bit scale */
+};
+
+/* The high byte of bank_program identifies the sound bank for starting or stopping effects. */
+enum EffectProgramField {
+    EFFECT_BANK_SHIFT = 8, /* Pack the bank above the program or recover it when matching voices */
+};
+
+/* The effect selector maps its note index to the packed note_pitch used to match voices. */
+enum EffectNotePitch {
+    EFFECT_PITCH_SHIFT = 10, /* Advance four notes per index in the packed pitch with eight fractional bits */
+    EFFECT_BASE_PITCH = 0x1C00, /* Start effect pitches at note 28 with no fractional pitch */
+};
+
+/* The result of play_compact_sequence_event tells the track loop how to advance. */
+enum KdtEventResult {
+    KDT_READ_DELAY = 0, /* Read a variable-length delay next unless the track has ended */
+    KDT_CONTINUE = 1, /* Process another event immediately without consuming a delay */
+};
+
+/* Voice selection returns a slot index or a signed failure marker. */
+enum VoiceSlotResult {
+    VOICE_SLOT_NONE = -1, /* Report that no usable voice was selected */
+};
+
 #endif

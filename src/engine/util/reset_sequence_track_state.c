@@ -12,7 +12,7 @@ void reset_sequence_track_state(void) {
     unsigned int entry_count;
 
     if (audio_sequence_track_count != 0) {
-        one = 1;
+        one = TRACK_FINISHED;
         entry_count = audio_sequence_track_count;
         do {
             audio_sequence_tracks[entry_index].track_finished = one;

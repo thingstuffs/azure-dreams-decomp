@@ -10,7 +10,7 @@
 void card_devkit_refresh_save_slot_pair_highlights(CardSaveOperationBody *menu) {
     s32 i;
 
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < CARD_SLOT_COUNT; i++) {
         if (i == menu->saved_entry_index) {
             card_devkit_set_copy_source_marker(menu->windows[i], 1);
         } else if (i == menu->entry_index) {

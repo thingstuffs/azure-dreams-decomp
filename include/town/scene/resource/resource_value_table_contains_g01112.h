@@ -1,6 +1,6 @@
 #ifndef TOWN_SCENE_RESOURCE_RESOURCE_VALUE_TABLE_CONTAINS_G01112_H
 #define TOWN_SCENE_RESOURCE_RESOURCE_VALUE_TABLE_CONTAINS_G01112_H
-/* resource value table contains g01112. Shared declarations. */
+/* Test whether the read command is in the resident resource list. */
 
 #include "common.h"
 #include "town/scene/resource_queue_data.h"

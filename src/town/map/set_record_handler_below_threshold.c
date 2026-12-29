@@ -6,7 +6,8 @@
 #include "town/map/camera.h"
 
 
-/* Goes back to the normal camera Z of 0x400 once the player moves at less than 14 units a tick. */
+/* When the player's estimated horizontal speed falls below 14 units per tick, restore the target view depth to
+ * 0x400 and resume normal view selection. */
 void restore_view_depth_when_player_slows(MapSecondaryCallbackState *view_state) {
     ObjectPosition *reference_position = &town_position_reference_state;
 

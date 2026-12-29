@@ -8,7 +8,7 @@
 
 /* A familiar_record_slots entry points to the live actor or to its saved copy in familiar_record_storage. */
 
-/* Resets slot state and updates slots referenced by records of type 0x13. */
+/* Clear the saved species bytes, then snapshot each familiar referenced by an inventory item with a populated slot. */
 void snapshot_inventory_familiar_records(void)
 {
     TownSlotSnapshot *slot;
@@ -21,7 +21,7 @@ void snapshot_inventory_familiar_records(void)
 
     slot = GAME_STATE->item_monsters;
     for (count = FAMILIAR_RECORD_COUNT - 1; count >= 0; count--) {
-        slot->species = 0;
+        slot->species = TOWN_SLOT_EMPTY_SPECIES;
         slot++;
     }
 

@@ -6,7 +6,7 @@
 #include "engine/menu/selection_menu.h"
 #include "engine/effect.h"
 
-/* Saves the pending value, unlinks the object, and releases and clears its attachment. */
+/* Save and disable any update callback, unlink the draw node and release and clear its attached menu. */
 void release_selection_menu_object(ObjectNodeHeader *object)
 {
     void (*pending_callback)() = object->update_callback;

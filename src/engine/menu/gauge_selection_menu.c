@@ -10,6 +10,7 @@
 #include "engine/texture.h"
 #include "engine/effect.h"
 #include "slus/data.h"
+#include "dungeon/menu/state.h"
 
 /* Step of the open menu: handles its input. */
 void handle_selection_menu_object_input(MenuSelectionBody *menu, struct ObjectPosition *unused_position, MenuDisplayNode *unused_gauge)
@@ -54,7 +55,7 @@ void *create_selection_menu_object(s32 selection)
             menu->gauge.next = link_selection_menu_entries(menu->widgets);
             init_selection_menu_display(menu, selection);
             object->update_callback = invoke_leading_object_callback;
-            resource = create_animated_selection_menu(2);
+            resource = create_animated_selection_menu(MENU_ACTOR_PLAYER);
             menu->attachment = resource;
             if (resource != 0) {
                 enqueue_script_message_command();
@@ -69,7 +70,6 @@ void *create_selection_menu_object(s32 selection)
     return owner;
 }
 
-/* Makes selection both the current and the previous selection of the menu. */
 void set_current_and_previous_menu_selection(ObjectNodeHeader *object, s32 selection) {
     MenuSelectionBody *menu = NODE_BODY(object);
 

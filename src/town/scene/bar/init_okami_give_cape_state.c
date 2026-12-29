@@ -4,7 +4,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 #include "shared/town_pointees.h"
-#include "town/scene/resource.h"
 #include "town/player/state.h"
 #include "town/scene.h"
 #include "town/scene/entry_requests.h"
@@ -12,6 +11,7 @@
 
 
 #include "town/data.h"
+#include "town/scene/event.h"
 
 
 /* If the player carries the Blue Cape, sets up Okami's cape event: sets its flags and makes it the default script. */

@@ -35,7 +35,7 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
 
     beldo_actor = NODE_BODY(beldo_actor_node);
     for (count = 1; count >= 0; count--) {
-        familiar = dungeon_player_actor->tail.player.familiars[count];
+        familiar = dungeon_player_actor->actor.tail.player.familiars[count];
         if (familiar != NULL) {
             familiar_sprite = NODE_HEADER(familiar)->sprite;
             familiar_sprite->flags &= ~SPRITE_UPDATED_THIS_FRAME;
@@ -43,7 +43,7 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
     }
     phase = actor->action_id;
     switch (phase) {
-    case 0:
+    case BELDO_EFFECT_SHRINK:
     {
         s32 shrink_offset_z;
         beldo_actor->creature.facing = get_rounded_facing_and_rounding_flag(
@@ -54,7 +54,7 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
         sprite->scale_x -= 0x14;
         shrink_offset_z = -(sprite->scale_y << 6) / ONE;
         for (count = 0; count < 6; count++) {
-            create_random_velocity_child_effect(NODE_HEADER(actor), 0xFFFFFF, 0xE, 0, 0, shrink_offset_z);
+            create_random_velocity_child_effect(NODE_HEADER(actor), COLOR_WHITE, 0xE, 0, 0, shrink_offset_z);
         }
         if (actor->action_timer == 1)
             play_sound_if_enabled(AUDIO_FADE_SEQUENCE_FAST);
@@ -65,7 +65,7 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
         }
         break;
     }
-    case 1:
+    case BELDO_EFFECT_PARTICLES_AND_SPARKS:
     {
         s32 burst_offset_z;
         beldo_actor->creature.facing = get_rounded_facing_and_rounding_flag(
@@ -73,14 +73,14 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
             reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
         burst_offset_z = -(sprite->scale_y << 6) / ONE;
         for (count = 0; count < 6; count++) {
-            create_random_velocity_child_effect(NODE_HEADER(actor), 0xFFFFFF, 0xE, 0, 0, burst_offset_z);
+            create_random_velocity_child_effect(NODE_HEADER(actor), COLOR_WHITE, 0xE, 0, 0, burst_offset_z);
         }
         actor->action_timer++;
         if (!(actor->action_timer & 1)) {
             create_offset_half_scale_spark(position, (rand() & 0x1F) - 0xF, (rand() & 0x1F) - 0xF, -(rand() & 0x1F) - 0xA);
         }
         if (!(actor->action_timer & 7))
-            play_sound_if_enabled(0x817);
+            play_sound_if_enabled(AUDIO_EXPLOSION);
         phase_active = (actor->action_timer < 20);
         if (phase_active == 0) {
             actor->action_id++;
@@ -88,15 +88,15 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
         }
         break;
     }
-    case 2:
+    case BELDO_EFFECT_SPARKS:
         actor->action_timer++;
         if (!(actor->action_timer & 7))
-            play_sound_if_enabled(0x817);
+            play_sound_if_enabled(AUDIO_EXPLOSION);
         if (!(actor->action_timer & 1)) {
             create_offset_half_scale_spark(position, (rand() & 0x1F) - 0xF, (rand() & 0x1F) - 0xF, -(rand() & 0x1F) - 0xA);
         }
         break;
-    case 4:
+    case BELDO_ENCOUNTER_TURN_AWAY:
         turn_ticks = ++actor->action_timer;
         if ((turn_ticks == 3) || (turn_ticks == 6) || (turn_ticks == 9) || (turn_ticks == 0xC)) {
             angle = beldo_actor->creature.facing;
@@ -116,7 +116,7 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
         table_index = FACING_DIRECTION(beldo_actor->creature.facing);
         position->velocity_y.v = direction_offsets[table_index * 2 + 1] * 0x30000;
         break;
-    case 5:
+    case BELDO_ENCOUNTER_MOVE_AWAY:
         position->x.v += position->velocity_x.v;
         position->y.v += position->velocity_y.v;
         actor->action_timer++;
@@ -125,7 +125,7 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
         actor->action_timer = 0;
         actor->action_id++;
         break;
-    case 7:
+    case BELDO_EFFECT_HIDE:
         sprite->flags |= SPRITE_HIDDEN;
         position->x.w.i = position->y.w.i = 1;
         break;

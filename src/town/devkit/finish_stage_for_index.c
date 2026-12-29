@@ -8,21 +8,21 @@
  * as flags ask; else check entry 0 and return index. */
 s32 finish_stage_for_index(s32 index) {
     if (test_indexed_flag(devkit_stage_flag_pairs[0].target) == 0 &&
-        test_indexed_flag(0x278) != 0 &&
+        test_indexed_flag(DEVKIT_STEP_ARMED) != 0 &&
         test_flag_list_terminator(index) != 0) {
-        if (test_indexed_flag(0x281) != 0) {
+        if (test_indexed_flag(DEVKIT_RESTART_ROWS) != 0) {
             clear_indexed_flag(devkit_stage_row_step_flags[2].flag_id);
             clear_indexed_flag(devkit_stage_row_step_flags[3].flag_id);
             clear_indexed_flag(devkit_stage_row_step_flags[4].flag_id);
-            clear_indexed_flag(0x281);
-            clear_indexed_flag(0x280);
-            clear_indexed_flag(0x278);
+            clear_indexed_flag(DEVKIT_RESTART_ROWS);
+            clear_indexed_flag(DEVKIT_RESTART_COMPANION);
+            clear_indexed_flag(DEVKIT_STEP_ARMED);
             return dispatch_first_clear_flag_row();
         }
 
-        if (test_indexed_flag(0x288) != 0) {
+        if (test_indexed_flag(DEVKIT_COMPLETE_ROW) != 0) {
             set_indexed_flag(devkit_stage_row_step_flags[index].flag_id);
-            clear_indexed_flag(0x278);
+            clear_indexed_flag(DEVKIT_STEP_ARMED);
             return dispatch_first_clear_flag_row();
         }
     }

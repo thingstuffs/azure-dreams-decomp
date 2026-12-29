@@ -1,4 +1,4 @@
-# Bank entry table verified from the two words at the retail bank start.
+# Bank entry table verified from the two words at the retail bank start; the switch tables follow.
 name: dungeon_bank_cbf000_header
 sha1: 27f9fcc384a570a991e349b920881e7070c0e13c
 options:
@@ -20,7 +20,7 @@ standalone_build:
     container_path: work/s3_splat/extract/DUNGEON_DUNGEON.BIN
   window:
     file_start: 0xCBF000
-    file_end: 0xCBF008
+    file_end: 0xCBF07C
     vram_start: 0x80164800
     base_confidence: proven
   split_results: overlays/dungeon/overlay_first_pass_results.json
@@ -36,5 +36,5 @@ segments:
     vram: 0x80164800
     subsegments:
       - [0xCBF000, asm]
-  - [0xCBF008, bin]
+  - [0xCBF07C, bin]
   - [0x1A86800]

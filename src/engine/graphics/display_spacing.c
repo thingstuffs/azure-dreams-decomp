@@ -21,7 +21,7 @@ s32 select_opening_icon_frame(s32 index, s32 count)
     return table[index];
 }
 
-/* Return the indexed global table value. */
+/* Return the drawing commands for the indexed opening icon. */
 void *get_opening_icon_handler(int index)
 {
     return menu_opening_icon_commands[index];

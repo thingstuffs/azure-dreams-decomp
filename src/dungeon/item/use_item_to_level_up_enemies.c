@@ -25,6 +25,7 @@
 struct DroppedObjectMotionBody;
 #include "dungeon/player/state.h"
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
+#include "dungeon/player.h"
 
 
 /* Uses the enemy level up item: enemies and confused or brainwashed allies gain a level, but none if the item's user
@@ -35,12 +36,12 @@ s32 use_item_to_level_up_enemies(ActorRecord *target, DungeonItemEntry *item, s1
     ActorRecord *head;
     ActorRecord *node;
 
-    if (action_type == 13) {
+    if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
     }
 
-    if (target == dungeon_player_actor) {
-        ((PlayerRecord *)target)->pending_item_action = item;
+    if (target == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
@@ -67,15 +68,15 @@ s32 use_item_to_level_up_enemies(ActorRecord *target, DungeonItemEntry *item, s1
                  */
                 if (((node->creature.state_flags & (ACTOR_CONFUSED | ACTOR_PLAYER_SIDE)) != ACTOR_PLAYER_SIDE ||
                      get_entity_effect_value(&node->creature, STATUS_BRAINWASH) != 0) &&
-                    target->creature.level < 99) {
+                    target->creature.level < ACTOR_LEVEL_MAX) {
                     node->creature.experience = entity_level_thresholds[node->creature.level];
-                    raise_entity_level(node, 0);
+                    raise_entity_level(node, LEVEL_UP_NO_MESSAGE);
                     if ((NODE_HEADER(node)->sprite->flags & SPRITE_OFFSCREEN) == 0) {
-                        s32 popup_flags = POPUP_FLASHING | 3;
+                        s32 popup_flags = POPUP_FLASHING | POPUP_PALETTE_DAMAGE;
                         if (node->creature.property_flags & ACTOR_BASE_PLAYER_SIDE) {
-                            popup_flags = POPUP_FLASHING | 2;
+                            popup_flags = POPUP_FLASHING | POPUP_PALETTE_PLAYER_SIDE;
                         }
-                        create_actor_value_popup(popup_flags, node, POPUP_LABEL_LEVEL_UP, 1);
+                        create_actor_value_popup(popup_flags, node, POPUP_LABEL_LEVEL_UP, POPUP_SHRINK_OUT);
                     }
                 }
                 node = NODE_BODY(node->creature.next_actor_header);

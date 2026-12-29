@@ -8,7 +8,7 @@ void script_set_variable_b(MessageWindow *window) {
     u8 index = *cursor++;
 
     window->cursor = cursor;
-    controller->variables[index] = cursor[0] + (cursor[1] << 8) +
+    controller->script_data.variables[index] = cursor[0] + (cursor[1] << 8) +
                                 (cursor[2] << 16) + ((u32)cursor[3] << 24);
     window->cursor += 4;
 }

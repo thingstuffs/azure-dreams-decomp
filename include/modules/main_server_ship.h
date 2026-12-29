@@ -42,7 +42,8 @@ extern void _card_wait(s32 channel);
 extern void exit(s32 status) __attribute__((noreturn));
 #include "sdk/libapi.h"
 
-/* Complete member contracts, one prototype per line. */
+/* The next two headers declare the MAIN card operations and the frontend helpers for counting saves and deleting
+ * files. */
 #include "main.h"
 #include "modules/main_server_ship_interfaces.h"
 #endif

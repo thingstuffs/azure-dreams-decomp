@@ -31,8 +31,19 @@ enum GolemJumpAttackPhase {
     GOLEM_JUMP_ATTACK_RETURN = 4, /* fly back, spend MP, give control back */
 };
 
-/* Runs Golem's jump attack: it jumps a tile ahead, or in place if that tile cannot be entered, strikes, jumps back
- * and spends 2 MP. */
+/* Frame cues during the strike of the Golem jump attack. */
+enum GolemJumpFrame {
+    GOLEM_JUMP_HIT_FRAME = 0xC, /* Resolve damage and create an impact effect on a hit */
+    GOLEM_JUMP_RETURN_FRAME = 0x14, /* Begin the return arc and set the travel timer */
+};
+
+/* ActorRecord.tail.scratch.golem.jumps_in_place selects the jump trajectory. */
+enum GolemJumpMode {
+    GOLEM_JUMP_FORWARD = 0, /* Travel to the target or the next tile and reverse horizontal velocity on return */
+    GOLEM_JUMP_IN_PLACE = 1, /* Jump vertically if there is no target and the next tile is unsuitable */
+};
+
+/* Golem jumps forward or, if untargeted and blocked, in place. It strikes, jumps back and pays a base cost of 2 MP. */
 void update_golem_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     enum {
         FIXED_TILE_SHIFT = TILE_SHIFT + 16,
@@ -48,11 +59,11 @@ void update_golem_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = GOLEM_JUMP_ATTACK_RETURN;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
 
-        body->tail.scratch.golem.jumps_in_place = 0;
+        body->tail.scratch.golem.jumps_in_place = GOLEM_JUMP_FORWARD;
         if (actor->creature.target == 0) {
             direction = FACING_DIRECTION(actor->creature.facing);
             if (is_next_tile_blocked_or_without_floor(tile_origin(sprite->tile_x), tile_origin(sprite->tile_y),
@@ -60,7 +71,7 @@ void update_golem_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteF
                 (u16)(sample_terrain_surface_height(tile_center(sprite->tile_x + dir_step_x[direction]),
                     tile_center(sprite->tile_y + dir_step_y[direction]),
                     actor->creature.ground_height - HEIGHT_STEP) - actor->creature.ground_height + 0x3F) >= 0x7F) {
-                body->tail.scratch.golem.jumps_in_place = 1;
+                body->tail.scratch.golem.jumps_in_place = GOLEM_JUMP_IN_PLACE;
             }
         }
 
@@ -79,7 +90,7 @@ void update_golem_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteF
             return;
         }
 
-        if (body->tail.scratch.golem.jumps_in_place == 0) {
+        if (body->tail.scratch.golem.jumps_in_place == GOLEM_JUMP_FORWARD) {
             direction = FACING_DIRECTION(actor->creature.facing);
             motion->velocity_x.v =
                 (dir_step_x[direction] << FIXED_TILE_SHIFT) / JUMP_TRAVEL_TICKS;
@@ -106,7 +117,7 @@ void update_golem_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteF
                     - body->action_timer)
                     - (((rsin(body->action_timer << 7) >> 4) * (entity_height_offsets[actor->creature.target->creature.species]
                         + 0x20)) << 8);
-            } else if (body->tail.scratch.golem.jumps_in_place != 0) {
+            } else if (body->tail.scratch.golem.jumps_in_place != GOLEM_JUMP_FORWARD) {
 
                 body->action_work.height = -(((rsin(body->action_timer << 7) >> 4) * 3) << 13);
             } else {
@@ -132,7 +143,7 @@ void update_golem_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (body->action_timer > 0) {
             return;
         }
-        play_sound_if_enabled(0x803);
+        play_sound_if_enabled(AUDIO_GOLEM_CHARGE);
         body->action_phase++;
         return;
     }
@@ -141,19 +152,19 @@ void update_golem_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteF
     {
         s32 direction;
 
-        if (((sprite->frame_index == 0xC) &&
+        if (((sprite->frame_index == GOLEM_JUMP_HIT_FRAME) &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            if (resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1) != 0) {
+            if (resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE) != 0) {
                 play_sound_if_enabled(AUDIO_MONSTER_STRIKE_3);
                 create_large_animation_effect(body, motion, sprite);
             }
         }
 
-        if (((sprite->frame_index == 0x14) &&
+        if (((sprite->frame_index == GOLEM_JUMP_RETURN_FRAME) &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            if (body->tail.scratch.golem.jumps_in_place == 0) {
+            if (body->tail.scratch.golem.jumps_in_place == GOLEM_JUMP_FORWARD) {
                 direction = FACING_DIRECTION(actor->creature.facing);
                 motion->velocity_x.v =
                     -((dir_step_x[direction] << FIXED_TILE_SHIFT) / JUMP_TRAVEL_TICKS);
@@ -181,7 +192,7 @@ void update_golem_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteF
                 height_delta = target_position->z.w.i - entity_height_offsets[actor->creature.target->creature.species]
                     - actor->creature.ground_height;
                 body->action_work.height = (height_delta << 13) * body->action_timer - ((arc_sample >> 4) << 13);
-            } else if (body->tail.scratch.golem.jumps_in_place != 0) {
+            } else if (body->tail.scratch.golem.jumps_in_place != GOLEM_JUMP_FORWARD) {
                 s32 arc_sample;
 
                 arc_sample = rsin(body->action_timer << 8) >> 4;

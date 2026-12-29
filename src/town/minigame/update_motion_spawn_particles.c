@@ -29,9 +29,9 @@ enum { POOL_PALETTE_INDEX_MASK = 0xF };
 
 /* Runs the pool cleaning: the thrown object flies in an arc and bursts into up to 16 particles, then the pool's
  * palette brightens, flickers and returns to its backup. */
-void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *motion, SpriteFrameState *sprite_data)
+void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *motion, SpriteFrameState *effect_sprite)
 {
-    u16 colors[16];
+    u16 colors[PALETTE_COLORS];
     s32 index;
     s32 red;
     s32 green;
@@ -55,7 +55,7 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
             break;
         }
 
-        SD_Call(0x519);
+        SD_Call(AUDIO_TOWN_MOVEMENT);
         for (index = 15; index >= 0; index--) {
             particle = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
             if (particle != 0) {
@@ -80,7 +80,7 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
         if (effect->timer > 0) {
             break;
         }
-        sprite_data->flags |= SPRITE_HIDDEN;
+        effect_sprite->flags |= SPRITE_HIDDEN;
         effect->timer = 0x40;
         effect->state++;
         break;
@@ -88,21 +88,21 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
     case POOL_CLEAN_BRIGHTEN:
     {
         s32 channel_max;
-        s32 color_bias;
+        s32 palette_high_bit;
 
         StoreImage(&pool_palette_rect, (u32 *)colors);
-        DrawSync(0);
+        DrawSync(GPU_SYNC_WAIT);
 
         index = 15;
         channel_max = POOL_CHANNEL_MASK;
-        color_bias = -0x8000;
+        palette_high_bit = -PALETTE_STP_BIT;
         while (index >= 0) {
             color = colors[index];
             timer = effect->timer;
             red = channel_max - (((channel_max - (color & POOL_CHANNEL_MASK)) * timer) >> 6);
             green = channel_max - (((channel_max - ((s16)color >> 5 & POOL_CHANNEL_MASK)) * timer) >> 6);
             blue = channel_max - (((channel_max - ((s16)color >> 10 & POOL_CHANNEL_MASK)) * timer) >> 6);
-            colors[index] = (blue << 10) + ((green << 5) + color_bias) + red;
+            colors[index] = (blue << 10) + ((green << 5) + palette_high_bit) + red;
             index--;
         }
 
@@ -113,12 +113,12 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
                 red = (rand() % 3) * 8 + 0xF;
                 green = (rand() % 3) * 8 + 0xF;
                 blue = (rand() % 3) * 8 + 0xF;
-                colors[rand() & POOL_PALETTE_INDEX_MASK] = (blue << 10) + ((green << 5) - 0x8000) + red;
+                colors[rand() & POOL_PALETTE_INDEX_MASK] = (blue << 10) + ((green << 5) - PALETTE_STP_BIT) + red;
             }
         }
 
         LoadImage(&pool_palette_rect_2, (u32 *)colors);
-        DrawSync(0);
+        DrawSync(GPU_SYNC_WAIT);
         if (effect->timer <= 0) {
             effect->timer = 0x1E;
             effect->state++;
@@ -131,10 +131,10 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
             red = (rand() % 3) * 8 + 0xF;
             green = (rand() % 3) * 8 + 0xF;
             blue = (rand() % 3) * 8 + 0xF;
-            colors[index] = (blue << 10) + ((green << 5) - 0x8000) + red;
+            colors[index] = (blue << 10) + ((green << 5) - PALETTE_STP_BIT) + red;
         }
         LoadImage(&pool_palette_rect_2, (u32 *)colors);
-        DrawSync(0);
+        DrawSync(GPU_SYNC_WAIT);
         if (effect->timer <= 0) {
             effect->timer = 0x20;
             effect->state++;
@@ -144,11 +144,11 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
     case POOL_CLEAN_FADE_BACK:
     {
         s32 channel_max;
-        s32 color_bias;
+        s32 palette_high_bit;
 
         index = 15;
         channel_max = POOL_CHANNEL_MASK;
-        color_bias = -0x8000;
+        palette_high_bit = -PALETTE_STP_BIT;
         original_palette = pool_palette_backup;
         do {
             color = original_palette[index];
@@ -159,11 +159,11 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
             red += ((channel_max - red) * timer) >> 5;
             green += ((channel_max - green) * timer) >> 5;
             blue += ((channel_max - blue) * timer) >> 5;
-            colors[index] = (blue << 10) + ((green << 5) + color_bias) + red;
+            colors[index] = (blue << 10) + ((green << 5) + palette_high_bit) + red;
             index--;
         } while (index >= 0);
         LoadImage(&pool_palette_rect_2, (u32 *)colors);
-        DrawSync(0);
+        DrawSync(GPU_SYNC_WAIT);
         if (effect->timer <= 0) {
             effect->state++;
         }
@@ -172,7 +172,7 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
 
     case POOL_CLEAN_RESTORE:
         LoadImage(&pool_palette_rect_2, (u32 *)pool_palette_backup);
-        DrawSync(0);
+        DrawSync(GPU_SYNC_WAIT);
         NODE_MARK_REMOVE(effect);
     }
 }

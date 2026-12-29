@@ -8,7 +8,7 @@
  * positive.
  */
 void run_actor_floor_trap_check(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    if (resolve_actor_floor_trap_once(body, position, sprite, actor) > 0) {
+    if (resolve_actor_floor_trap_once(body, position, sprite, actor) > TRAP_RESULT_PENDING) {
         body->action_callback.handler = update_idle_actor_turn;
     }
 }

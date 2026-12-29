@@ -15,7 +15,7 @@ enum { RIBBON_FRAME_MASK = 3 };
 /* Returns the signed 16-bit value at step/7 along the supplied delta from the start value. */
 static __inline__ s16 interpolate_value(s32 delta, s32 step, u16 start)
 {
-    s16 value = start + delta * step / 7;
+    s16 value = start + delta * step / RIBBON_SEGMENT_COUNT;
     return value;
 }
 
@@ -43,16 +43,16 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, Object
         sprite->color.c.g = effect->base_green * effect->ticks_remaining / 4;
         break;
     }
-    for (i = 1; i < 7; i++) {
-        for (pair = 0; pair < 2; pair++) {
+    for (i = 1; i < RIBBON_LAST_SAMPLE; i++) {
+        for (pair = 0; pair < RIBBON_EDGE_VERTICES; pair++) {
             for (axis = 0; axis < 3; axis++) {
                 ribbon_vertices[effect->segment_index][i][pair][axis] =
-                    ribbon_vertices[effect->segment_index][0][pair][axis] + (ribbon_vertices[effect->segment_index][7][pair][axis] - ribbon_vertices[effect->segment_index][0][pair][axis]) * i / 7;
+                    ribbon_vertices[effect->segment_index][0][pair][axis] + (ribbon_vertices[effect->segment_index][RIBBON_LAST_SAMPLE][pair][axis] - ribbon_vertices[effect->segment_index][0][pair][axis]) * i / RIBBON_SEGMENT_COUNT;
             }
         }
     }
     effect->frame_counter--;
-    for (row = 0; row < 7; row++) {
+    for (row = 0; row < RIBBON_SEGMENT_COUNT; row++) {
         node = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (node != NULL) {
             segment = NODE_BODY(node);
@@ -75,11 +75,11 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, Object
                 segment->colors[i].c.g = sprite->color.c.g;
                 segment->colors[i].c.b = sprite->color.c.b;
             }
-            if (row == 0) {
+            if (row == RIBBON_FIRST_SEGMENT) {
                 segment->colors[1].c.r = segment->colors[1].c.g = segment->colors[1].c.b = 0;
                 segment->colors[0].c.r = segment->colors[0].c.g = segment->colors[0].c.b = 0;
             }
-            if (row == 6) {
+            if (row == RIBBON_LAST_SEGMENT) {
                 segment->colors[3].c.r = segment->colors[3].c.g = segment->colors[3].c.b = 0;
                 segment->colors[2].c.r = segment->colors[2].c.g = segment->colors[2].c.b = 0;
             }
@@ -87,13 +87,14 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, Object
             memcpy(&segment->texture, ribbon_texture_command, sizeof(segment->texture));
             texture = &segment->texture;
             render_data->source = texture;
-            texture->u0 += effect->segment_index * 4;
+            texture->rect.u0 += effect->segment_index * 4;
             texture = render_data->source;
-            texture->v0 += (effect->frame_counter & RIBBON_FRAME_MASK) * 8;
-            for (pair = 0; pair < 2; pair++) {
+            texture->rect.v0 += (effect->frame_counter & RIBBON_FRAME_MASK) * 8;
+            for (pair = 0; pair < RIBBON_EDGE_VERTICES; pair++) {
                 for (axis = 0; axis < 3; axis++) {
                     segment->vertices[pair][axis] = ribbon_vertices[effect->segment_index][row][1 - pair][axis];
-                    segment->vertices[pair + 2][axis] = ribbon_vertices[effect->segment_index][row + 1][1 - pair][axis];
+                    segment->vertices[pair + RIBBON_EDGE_VERTICES][axis] =
+                        ribbon_vertices[effect->segment_index][row + 1][1 - pair][axis];
                 }
             }
         }

@@ -3,7 +3,8 @@
 
 /* movie_frame_control: the number of the last frame in the low 30 bits, two flags above it. */
 #define MOVIE_FULL_HEIGHT 0x80000000 /* 240 lines, the two pictures stand 240 lines apart in video memory; else 224 */
-#define MOVIE_FROM_TOP 0x40000000    /* the picture starts at the top line; else it is shown 16 lines lower */
+/* Start at the top line. With this flag clear, the 24-bit upload places the picture 15 lines lower. */
+#define MOVIE_FROM_TOP 0x40000000
 #define MOVIE_LAST_FRAME 0x3FFFFFFF
 
 /* Index into media_start_sectors, the first sectors of the stream files: those that are movies. */

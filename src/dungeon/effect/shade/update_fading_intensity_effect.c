@@ -1,6 +1,7 @@
 #include "common.h"
 #include "shared/object_flags.h"
 #include "dungeon/effect/shade.h"
+#include "dungeon/effect.h"
 
 enum {
     MOTION_COPY_USE_BASE = 0,
@@ -31,18 +32,18 @@ void update_fading_intensity_effect(MotionCopyQuadBody *obj)
         obj->intensity = -0x80 - ((timer - 0x20) * 8);
     }
 
-    switch (obj->timer % 4) {
+    switch (obj->timer % RAMP_CLUT_PALETTE_COUNT) {
     case MOTION_COPY_USE_BASE:
-        obj->clut = CLUT_ID(240, 503);
+        obj->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         break;
     case MOTION_COPY_USE_LEFT:
-        obj->clut = CLUT_ID(0, 504);
+        obj->clut = CLUT_ID(EFFECT_PALETTE_BASE_X, EFFECT_PALETTE_ROW_Y);
         break;
     case MOTION_COPY_USE_MIDDLE:
-        obj->clut = CLUT_ID(16, 504);
+        obj->clut = CLUT_ID(16, EFFECT_PALETTE_ROW_Y);
         break;
     case MOTION_COPY_USE_RIGHT:
-        obj->clut = CLUT_ID(32, 504);
+        obj->clut = CLUT_ID(32, EFFECT_PALETTE_ROW_Y);
         break;
     }
 }

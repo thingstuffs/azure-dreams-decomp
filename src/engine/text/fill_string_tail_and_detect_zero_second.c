@@ -9,6 +9,6 @@ char *fill_wide_string_tail(char *dst, s32 field_width) {
 
     fill_string_tail_and_detect_zero(dst, field_width);
     field_end = field_end + (field_width << 1);
-    strncpy(field_end, string_tail_fill_pattern, 2);
+    strncpy(field_end, string_tail_fill_pattern, TEXT_CELL_BYTES);
     return field_end;
 }

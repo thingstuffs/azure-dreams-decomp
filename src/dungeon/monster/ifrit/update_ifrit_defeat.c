@@ -93,12 +93,12 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
         body->tail.scratch.ifrit.scatter_height = 0;
         center.x = rect.x + (rect.w >> 1);
         center.y = rect.y + (rect.h >> 1);
-        draw_transformed_sprite_with_clip_rect(body, &rect, &center, 1, 0);
+        draw_transformed_sprite_with_clip_rect(body, &rect, &center, CLIP_CLEAR_BACKGROUND, CLIP_KEEP_PRIORITY);
         entity->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         sprite->tpage_abr = BLEND_ADD_QUARTER;
-        sprite->color.word = 0xC0C0C0;
+        sprite->color.word = COLOR_BRIGHT_GRAY;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        sprite->clut -= CLUT_ROWS(2);
+        sprite->clut -= CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
         body->action_phase++;
         play_sound_if_enabled(AUDIO_DEFEAT_2);
         node = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);

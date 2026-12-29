@@ -44,7 +44,8 @@ enum TargetTintSpellPhase {
     TARGET_TINT_WAIT_PARTS = 4, /* wait until no part is left, then remove */
 };
 
-/* Advances a timed effect sequence, updates the entry tint, and draws the animation. */
+/* Start Thunder Blade's arc at the caster, animate the ellipse after release and flash the player's target green
+ * and black before restoring its color. */
 void update_thunder_blade_spell(TargetTintWork *body)
 {
     GameWork *game_work;
@@ -136,7 +137,7 @@ void update_thunder_blade_spell(TargetTintWork *body)
 
         draw_params.words[0] = RECT_WORD(0x360, 0x100);
         draw_params.words[1] = RECT_WORD(0x20, 0x20);
-        draw_textured_ellipse(parameters, &draw_params, 1, 0);
+        draw_textured_ellipse(parameters, &draw_params, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
         parameters->tex_u += 0x10;
     }
     target_tint_part_updates = 0;
@@ -148,6 +149,16 @@ void update_thunder_blade_spell(TargetTintWork *body)
 
 
 
+
+/* Values of LinkedEffectControllerBody.state. */
+enum DelayedArcState {
+    DELAYED_ARC_TRACK_OWNER = 0, /* The arc tracks its owner until spell release starts the delay */
+    DELAYED_ARC_WAIT = 1, /* Hold the launch position for nine updates after release */
+    /* Trace eight steps to the anchor in one update, leaving a trail and a flash at arrival */
+    DELAYED_ARC_FLY_TO_ANCHOR = 2,
+    /* Mark the controller finished after the flash and queue its removal with no further arc step */
+    DELAYED_ARC_FINISHED = 3,
+};
 
 /* Waits at the caster; nine ticks after release traces an eight-step arc to the player, leaving trail effects,
  * flashes there and removes itself. */
@@ -169,7 +180,7 @@ void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition 
     target_tint_part_updates++;
 
     switch (self->state) {
-    case 0:
+    case DELAYED_ARC_TRACK_OWNER:
         sprite = self->owner_node->sprite;
         if ((sprite->flags & SPRITE_OFFSCREEN) ||
             get_sprite_attachment_offset(sprite->source, sprite, &delta, 0)) {
@@ -192,7 +203,7 @@ void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition 
             self->state++;
         }
         return;
-    case 1:
+    case DELAYED_ARC_WAIT:
         if ((s16)--self->delay_ticks <= 0) {
             self->state++;
         }
@@ -209,7 +220,7 @@ finish:
         object_flag_block.flags = flags_value;
         return;
 
-    case 2:
+    case DELAYED_ARC_FLY_TO_ANCHOR:
         iteration = 0;
         table_end = &arc_trail_part_commands[7];
         trail_commands = arc_trail_part_commands;
@@ -240,7 +251,7 @@ loop_top:
             (arc_height << 7);
 
         created = create_jittering_effect(self->last_node, start_x, start_y, start_z,
-                                coords, self->command, 4,
+                                coords, self->command, TRAIL_BLEND_ADD_QUARTER,
                                 self->last_position, iteration);
         if (created != NULL) {
             self->last_node = created;
@@ -263,7 +274,7 @@ loop_top:
 
 
 
-/* Allocate a node and initialize its child with supplied values and shared source data. */
+/* Set up the delayed arc from the caster to the player, saving the release flags and the player's ground height. */
 void create_delayed_arc_trail(ObjectNodeHeader *owner, u16 *context)
 {
     ObjectNodeHeader *node;

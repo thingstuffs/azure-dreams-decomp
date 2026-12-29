@@ -3,6 +3,7 @@
 #include "dungeon/monster/kraken_frames.h"
 #include "dungeon/effect/particle/create_two_row_object_group.h"
 #include "dungeon/effect/sprite.h"
+#include "shared/spell_ids.h"
 
 enum {
     KRAKEN_SPELL_RELEASE_TICKS = 6,
@@ -12,7 +13,7 @@ enum {
 /* Kraken casts with a second sprite and plays a recovery pose. */
 void update_kraken_spell_cast(ActorRecord *body, ObjectPosition *position,
                                               SpriteFrameState *sprite, ActorRecord *actor) {
-    s16 combined_cast = 0;
+    s16 combined_cast = SPELL_CAST_NORMAL;
     BlockSpriteBody *visual = NODE_BODY(body->action_data.nodes[0]);
     SpriteFrameState *effect_sprite = visual->entries;
 
@@ -21,7 +22,7 @@ void update_kraken_spell_cast(ActorRecord *body, ObjectPosition *position,
         ActorAbility *ability;
 
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             aim_spell(body, actor, sprite, ability, combined_cast);
             visual->flags &= ~BLOCK_SPRITES_HIDDEN;
             SELECT_VIEW_FRAMES(effect_sprite, kraken_spell_effect_direction_frames, actor->creature.facing);

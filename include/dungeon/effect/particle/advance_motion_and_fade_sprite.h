@@ -9,10 +9,16 @@ struct SpriteFrameState;
 #include "modules/dungeon_native_abi.h"
 #include "dungeon/effect/spell_effect.h"
 
+/* The points of FivePointProjectionBody and the quads between them. */
+enum NoariseStripSize {
+    NOARISE_QUAD_COUNT = 4, /* Draw four textured quads between consecutive projected points of each visible strip */
+    NOARISE_POINT_COUNT = 5, /* Build and project five points per strip and average their depths for ordering */
+};
+
 /* The two projectile paths animate or fade a strip of five world points. */
 typedef struct JitteringFivePointEffect {
     FadingProjectileSpellBody *owner;
-    DungeonVertex points[5];
+    DungeonVertex points[NOARISE_POINT_COUNT];
     u8 pad2C[8];
     /* the tint; it fades to black (one callback tests its red part, the other counts ticks) */
     SpriteColor color;
@@ -32,7 +38,7 @@ typedef struct JitteringFivePointEffect {
  * takes only the low byte of each texture coordinate and extent. */
 typedef struct FivePointProjectionBody {
     FadingProjectileSpellBody *owner;
-    SVECTOR points[5];
+    SVECTOR points[NOARISE_POINT_COUNT];
     u8 pad2C[8];
     SpriteColor color; /* Same tint at +0x34, read by project_linked_shape_quads. */
     u8 u0;

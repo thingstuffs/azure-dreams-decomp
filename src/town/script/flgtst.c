@@ -16,7 +16,7 @@ void flgtst(s32 handler_arg0, s32 handler_arg1, s32 handler_arg2, s32 handler_ar
 
     packet.program = FLAG_TEST_PROGRAM;
     packet.event_flags = GAME_STATE->event_flags;
-    packet.variables = controller->variables;
+    packet.variables = controller->script_data.variables;
     packet.draft_records = draft_scene_records;
     packet.handler_arg0 = handler_arg0;
     packet.handler_arg1 = handler_arg1;

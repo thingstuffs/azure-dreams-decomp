@@ -1,6 +1,6 @@
 #include "engine/message.h"
 
-/* Initialize the context and set its next handler and state. */
+/* Read the speaker slot and its cue parameter, then start a five-tick wait. */
 void start_message_countdown(MessageWindow *window) {
     read_message_camera_target_and_cue_param(window);
     window->countdown = 5;

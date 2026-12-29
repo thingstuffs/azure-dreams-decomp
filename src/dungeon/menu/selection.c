@@ -13,9 +13,13 @@
 #include "engine/util.h"
 #include "shared/item_ids.h"
 
-enum { EDITOR_PART_CURSOR = 1 };
-enum { EDITOR_PART_VARIANT = 2 };
-
+enum EditorPart {
+    EDITOR_PART_WINDOW = 0, /* The selected window record list supplies the editor background */
+    EDITOR_PART_CURSOR = 1, /* The selection underline moves eight pixels for each character position */
+    EDITOR_PART_VARIANT = 2, /* Part 2 draws a fixed marker whose width depends on the editor variant */
+    EDITOR_PART_TEXT = 3, /* Display the editable text at (104, 136), replacing the glyph handle after edits */
+    EDITOR_PART_COUNT = 4, /* Allocate, position and link the four parts of the text editor */
+};
 
 /* Sets the x offset of part 1's position to index times eight minus 0x18. */
 void position_text_editor_cursor(ItemMenuPart **parts, s32 index) {
@@ -34,7 +38,7 @@ s32 wrap_text_editor_selection(s32 input_value, s32 selection, s32 lookup_index)
  */
 void rebuild_label_glyphs(ItemMenuPart **parts, char *text) {
     release_menu_part_handle(parts);
-    parts[3]->handler = func_8004DC14(text, 0);
+    parts[EDITOR_PART_TEXT]->handler = func_8004DC14(text, 0);
 }
 
 /* Moves the text cursor back with L1 and forward with R1, repeating while held and wrapping at the ends. */
@@ -95,7 +99,7 @@ void clear_object_buffer_and_state(ObjectNodeHeader *objectAddress)
 
     editor = NODE_BODY(objectAddress);
     memset(editor->text, 0,
-           (text_editor_pair_limits[editor->list_index] * 2) | 1);
+           (text_editor_pair_limits[editor->list_index] * TEXT_CELL_BYTES) | 1);
     rebuild_label_glyphs(editor->parts, editor->text);
     editor->selection = 0;
     position_text_editor_cursor(editor->parts, 0);
@@ -184,7 +188,7 @@ void set_descriptor_fields_and_flag(ColorCommand *packet)
  * and returns its result.
  */
 struct ItemMenuPart *build_menu_selection_chain(struct ItemMenuPart **parts) {
-    return build_reverse_indexed_chain(parts, menu_selection_chain_indices, 4);
+    return build_reverse_indexed_chain(parts, menu_selection_chain_indices, EDITOR_PART_COUNT);
 }
 
 /* Sets up a selection widget's display block and vector from the defaults, placed for the text editor and with no
@@ -213,7 +217,7 @@ void copy_display_defaults_to_menu_parts(void *unused, ItemMenuDisplayLinks *own
     owner->display->y = -112;
     owner->display->depth = 0x200;
     owner->display->scale_y = 0;
-    owner->display->order = 4;
+    owner->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }
 
 /*
@@ -222,13 +226,13 @@ void copy_display_defaults_to_menu_parts(void *unused, ItemMenuDisplayLinks *own
  */
 void initialize_text_editor_display_parts(TextEditorChild *child, ItemMenuPart **parts)
 {
-    parts[0]->handler = text_editor_window_record_lists[child->list_index];
+    parts[EDITOR_PART_WINDOW]->handler = text_editor_window_record_lists[child->list_index];
     parts[EDITOR_PART_CURSOR]->handler = &child->selection_marker;
     position_text_editor_cursor(parts, 0);
     parts[EDITOR_PART_VARIANT]->handler = &child->variant_marker;
-    parts[3]->handler = func_8004DC14(child->text, 0);
-    parts[3]->position->x = 0x68;
-    parts[3]->position->y = 0x88;
+    parts[EDITOR_PART_TEXT]->handler = func_8004DC14(child->text, 0);
+    parts[EDITOR_PART_TEXT]->position->x = 0x68;
+    parts[EDITOR_PART_TEXT]->position->y = 0x88;
 }
 
 /* Stores the selected type and values, initializes both descriptors, and starts the opening animation. */
@@ -260,12 +264,12 @@ s32 allocate_text_editor_parts(TextEditorChild *child)
     DisplayPositionWords *initial_pos;
     s32 success = 0;
 
-    if ((child->parts = func_80048EE4(&child->part_pool, 4)) != 0) {
+    if ((child->parts = func_80048EE4(&child->part_pool, EDITOR_PART_COUNT)) != 0) {
         initial_pos = &display_vector_defaults;
         child->part_vector.words.rotation_xy = initial_pos->rotation_xy;
         child->part_vector.words.rotation_z_offset_x = initial_pos->rotation_z_offset_x;
         child->part_vector.words.offset_yz = initial_pos->offset_yz;
-        set_menu_part_vectors(child->parts, &child->part_vector, 4);
+        set_menu_part_vectors(child->parts, &child->part_vector, EDITOR_PART_COUNT);
         success = 1;
     }
     return success;
@@ -298,10 +302,10 @@ ObjectNodeHeader *create_selection_child_object(ObjectNodeHeader *parent_object,
 void release_menu_part_handle(ItemMenuPart **parts) {
     void *handle;
 
-    handle = parts[3]->handler;
+    handle = parts[EDITOR_PART_TEXT]->handler;
     if (handle != 0) {
         flag_optional_object_for_removal(handle);
-        parts[3]->handler = 0;
+        parts[EDITOR_PART_TEXT]->handler = 0;
     }
 }
 
@@ -334,6 +338,12 @@ u32 is_text_editor_cursor_at_start(ObjectNodeHeader *object) {
     return 0;
 }
 
+/* Maximum pair_count examined by has_text_editor_content. */
+enum EditorPairLimit {
+    EDITOR_FAMILIAR_PAIRS = 6, /* Check the shorter familiar name for nonblank character pairs */
+    EDITOR_ITEM_PAIRS = 9, /* Check the regular item name for nonblank character pairs */
+};
+
 /* Checks whether six or nine byte pairs contain text other than the default pair or two spaces. */
 s32 has_text_editor_content(ObjectNodeHeader *object) {
     s32 has_content = 0;
@@ -343,11 +353,11 @@ s32 has_text_editor_content(ObjectNodeHeader *object) {
 
     if (object != NULL) {
         editor = NODE_BODY(object);
-        pair_count = 9;
+        pair_count = EDITOR_ITEM_PAIRS;
         if (editor->item_category == ITEM_KIND_FAMILIAR) {
-            pair_count = 6;
+            pair_count = EDITOR_FAMILIAR_PAIRS;
         }
-        for (i = 0; i < pair_count * 2; i += 2) {
+        for (i = 0; i < pair_count * TEXT_CELL_BYTES; i += TEXT_CELL_BYTES) {
             if (editor->text[i] == 0) {
                 break;
             }

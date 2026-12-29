@@ -16,7 +16,8 @@ typedef struct MessageWindowImage {
     RECT rect;
 } MessageWindowImage;
 
-/* Script addresses occupy one unsigned 32-bit word in the bytecode and variable bank. */
+/* A script address occupies four bytes in bytecode or one signed variable whose bits are interpreted as a 32-bit
+ * address. */
 static inline void *script_address_from_word(u32 address) {
     return (void *)(unsigned long)address;
 }
@@ -201,5 +202,10 @@ void script_store_system_variable(struct MessageWindow *window);
 
 /* vm_op_subtract_values.c */
 void script_subtract(struct MessageWindow *window);
+
+/* The jump table read by script_jump_by_choice stores consecutive script addresses. */
+enum ScriptChoiceAddressSize {
+    SCRIPT_CHOICE_ADDRESS_BYTES = 4, /* Size of one encoded jump address */
+};
 
 #endif

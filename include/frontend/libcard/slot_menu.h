@@ -2,9 +2,10 @@
 #define FRONTEND_LIBCARD_SLOT_MENU_H
 #include "common.h"
 #include "frontend/libcard/menu_callbacks.h"
+#include "frontend/card/save_slot.h"
 typedef struct CardSlotMenuState {
     struct ObjectNodeHeader *backdrop;
-    struct ObjectNodeHeader *slots[5];
+    struct ObjectNodeHeader *slots[CARD_SLOT_COUNT];
     struct ObjectNodeHeader *command_panel;
     struct ObjectNodeHeader *slot_details;
     struct ObjectNodeHeader *request;

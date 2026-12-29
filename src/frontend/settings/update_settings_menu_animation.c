@@ -21,6 +21,20 @@ enum {
 };
 enum { ATTRACT_INDEX_MASK = 7 };
 
+/* What the attract loop shows, attract_scene_index[0]. */
+enum AttractSlot {
+    /* Play the first attract movie at the start of the cycle, then advance to the first floor demo */
+    ATTRACT_MOVIE_ONE_FIRST = 0,
+    ATTRACT_FLOOR_ONE = 1, /* Request the first recorded floor demo and advance to the first showing of movie two */
+    /* Play the second attract movie for the first time, then advance to the second floor demo */
+    ATTRACT_MOVIE_TWO_FIRST = 2,
+    ATTRACT_FLOOR_TWO = 3, /* Request the second recorded floor demo and advance to the repeat of movie one */
+    ATTRACT_MOVIE_ONE_REPEAT = 4, /* Play the first attract movie again, then advance to the third floor demo */
+    ATTRACT_FLOOR_THREE = 5, /* Request the third recorded floor demo and advance to the repeat of movie two */
+    ATTRACT_MOVIE_TWO_REPEAT = 6, /* Play the second attract movie again, then advance to the fourth floor demo */
+    ATTRACT_FLOOR_FOUR = 7, /* Request the fourth recorded floor demo and wrap the cycle back to movie one */
+};
+
 /* Runs the title screen: scrolls the picture, takes the choice, starts a demo after 1,800 ticks without input. */
 void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
     s16 frames_left;
@@ -41,7 +55,7 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
             return;
         }
         if (render_screen_fade_decreasing_intensity(&menu->fade)) {
-            menu->flags &= ~1;
+            menu->flags &= ~TITLE_REMOVE_CHILDREN;
             menu->state = TITLE_PICTURE_SLIDES;
         }
         return;
@@ -68,11 +82,11 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
         if (frames_left > 0) {
             return;
         }
-        for (slot = 2; slot >= 0; slot--) {
+        for (slot = TITLE_LAST_ITEM; slot >= 0; slot--) {
             item_body = NODE_BODY(menu->items[slot]);
             item_body->state = TITLE_ENTRY_SLIDES;
         }
-        for (slot = 1; slot >= 0; slot--) {
+        for (slot = TITLE_CURSOR_LEFT; slot >= 0; slot--) {
             cursor_body = NODE_BODY(menu->cursors[slot]);
             cursor_body->state = TITLE_MARK_FLIES_IN;
         }
@@ -96,12 +110,12 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
             menu->counter = 1800;
         }
         if (input->controller.pressed & PAD_UP) {
-            menu->selected_item = (menu->selected_item + 2) % 3;
+            menu->selected_item = (menu->selected_item + TITLE_LAST_ITEM) % TITLE_ITEM_COUNT;
         } else if (input->controller.pressed & PAD_DOWN) {
-            menu->selected_item = (menu->selected_item + 1) % 3;
+            menu->selected_item = (menu->selected_item + 1) % TITLE_ITEM_COUNT;
         }
         if (input->controller.pressed & (PAD_CROSS | PAD_START)) {
-            SD_Call(menu->selected_item == TITLE_CHOICE_SETTINGS ? 1314 : 1306);
+            SD_Call(menu->selected_item == TITLE_CHOICE_SETTINGS ? 1314 : AUDIO_TITLE_CONFIRM);
             menu->counter = 96;
             menu->state = TITLE_CHOSEN;
             return;
@@ -133,11 +147,11 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
         return;
 
     case TITLE_SHOW_ENTRIES:
-        for (slot = 2; slot >= 0; slot--) {
+        for (slot = TITLE_LAST_ITEM; slot >= 0; slot--) {
             item_body = NODE_BODY(menu->items[slot]);
             item_body->state = TITLE_ENTRY_STANDS;
         }
-        for (slot = 1; slot >= 0; slot--) {
+        for (slot = TITLE_CURSOR_LEFT; slot >= 0; slot--) {
             cursor_body = NODE_BODY(menu->cursors[slot]);
             cursor_body->state = TITLE_MARK_AT_ENTRY;
         }
@@ -151,7 +165,7 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
         }
         menu_flags = menu->flags;
         animation_tick_scale = 2;
-        menu->flags = menu_flags | 1;
+        menu->flags = menu_flags | TITLE_REMOVE_CHILDREN;
         switch (menu->selected_item) {
         case TITLE_CHOICE_TRANSITION:
             child = allocate_flagged_object_node(NODE_ANIMATION);
@@ -165,9 +179,9 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
         {
             GameState *gs = GAME_STATE;
             reset_game_state_preserving_session_fields();
-            gs->familiar_direction[0] = 5;
+            gs->familiar_direction[COLLAR_SLOT_RED] = 5;
             gs->message_speed = 0;
-            gs->familiar_ai_mode[0] = FAMILIAR_SUPPORTS;
+            gs->familiar_ai_mode[COLLAR_SLOT_RED] = FAMILIAR_SUPPORTS;
             request_scene_dispatch_state(SCENE_TOWN_ENTRY);
             break;
         }
@@ -196,24 +210,24 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
         u16 flags;
         animation_tick_scale = 2;
         switch (attract_scene_index[0] & 7) {
-        case 0:
-        case 4:
+        case ATTRACT_MOVIE_ONE_FIRST:
+        case ATTRACT_MOVIE_ONE_REPEAT:
             request_scene_dispatch_state(SCENE_ATTRACT_MOVIE_1);
             break;
-        case 2:
-        case 6:
+        case ATTRACT_MOVIE_TWO_FIRST:
+        case ATTRACT_MOVIE_TWO_REPEAT:
             request_scene_dispatch_state(SCENE_ATTRACT_MOVIE_2);
             break;
-        case 1:
+        case ATTRACT_FLOOR_ONE:
             request_scene_dispatch_state(SCENE_DEMO_FLOOR_1);
             break;
-        case 3:
+        case ATTRACT_FLOOR_TWO:
             request_scene_dispatch_state(SCENE_DEMO_FLOOR_2);
             break;
-        case 5:
+        case ATTRACT_FLOOR_THREE:
             request_scene_dispatch_state(SCENE_DEMO_FLOOR_3);
             break;
-        case 7:
+        case ATTRACT_FLOOR_FOUR:
             request_scene_dispatch_state(SCENE_DEMO_FLOOR_4);
             break;
         }
@@ -221,7 +235,7 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
         flags = menu->flags;
         menu->state = TITLE_DONE;
         next_demo = (next_demo + 1) & ATTRACT_INDEX_MASK;
-        flags |= 1;
+        flags |= TITLE_REMOVE_CHILDREN;
         attract_scene_index[0] = next_demo;
         menu->flags = flags;
         return;

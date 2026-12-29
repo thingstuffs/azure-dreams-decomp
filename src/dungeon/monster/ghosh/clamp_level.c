@@ -50,8 +50,8 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
     s16 direction_index;
     s16 prior_direction;
     s16 floor_height;
-    ActorRecord *linked_actor;
-    s32 level_seed;
+    ActorRecord *party_familiar;
+    s32 ghosh_count;
     u8 * direction_animations;
     s32 actor_index;
 
@@ -59,7 +59,7 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
     u16 sprite_flags;
     u32 scaled_level;
     ActorRecord *familiar;
-    ObjectNodeHeader *actor_header;
+    ObjectNodeHeader *familiar_header;
     ObjectNodeHeader *fade_node;
 
 
@@ -71,17 +71,17 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
 
     actor = entity;
     if (entity->creature.experience == 0) {
-        level_seed = GAME_STATE->ghosh_counter_low | (GAME_STATE->ghosh_counter_high << 8);
-        scaled_level = (u32) level_seed >> 2;
-        if (level_seed < 0) {
-            scaled_level = (u32) (level_seed + 3) >> 2;
+        ghosh_count = GAME_STATE->ghosh_counter_low | (GAME_STATE->ghosh_counter_high << 8);
+        scaled_level = (u32) ghosh_count >> 2;
+        if (ghosh_count < 0) {
+            scaled_level = (u32) (ghosh_count + 3) >> 2;
         }
         entity->creature.experience = level_experience_table[clamp_level(scaled_level)] + 1;
         while (level_experience_table[actor->creature.level + 1] <= actor->creature.experience) {
-            raise_entity_level(actor, 0);
+            raise_entity_level(actor, LEVEL_UP_NO_MESSAGE);
         }
     }
-    if (entity->tail.scratch.ghosh.mode != 0) {
+    if (entity->tail.scratch.ghosh.mode != GHOSH_END_NOT_PENDING) {
         if ((g_dungeon_status.active_actor != 0) || ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 1)) {
             return;
         }
@@ -91,13 +91,13 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             queue_pool_service_script(ghosh_encounter_end_script);
             actor->creature.pending_turn_updates = 0;
             entity->action_phase = 0;
-            entity->tail.scratch.ghosh.mode = 0;
+            entity->tail.scratch.ghosh.mode = GHOSH_END_NOT_PENDING;
             for (actor_index = 0; actor_index < 2; actor_index++) {
-                linked_actor = dungeon_player_actor->tail.player.familiars[actor_index];
-                if (linked_actor != NULL) {
-                    clear_actor_action_markers(linked_actor);
-                    actor_header = NODE_HEADER(dungeon_player_actor->tail.player.familiars[actor_index]);
-                    *(u32 *)&actor_header->update_callback |= NODE_CALLBACK_RUNS;
+                party_familiar = dungeon_player_actor->actor.tail.player.familiars[actor_index];
+                if (party_familiar != NULL) {
+                    clear_actor_action_markers(party_familiar);
+                    familiar_header = NODE_HEADER(dungeon_player_actor->actor.tail.player.familiars[actor_index]);
+                    *(u32 *)&familiar_header->update_callback |= NODE_CALLBACK_RUNS;
                 }
             }
         }
@@ -105,7 +105,7 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
 
     if (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) {
         for (actor_index = 1; actor_index >= 0; actor_index--) {
-            familiar = dungeon_player_actor->tail.player.familiars[actor_index];
+            familiar = dungeon_player_actor->actor.tail.player.familiars[actor_index];
             if (familiar != NULL) {
                 NODE_HEADER(familiar)->sprite->flags &= ~SPRITE_UPDATED_THIS_FRAME;
             }

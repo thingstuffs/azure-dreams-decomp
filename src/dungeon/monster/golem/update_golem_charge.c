@@ -5,6 +5,7 @@
 #include "dungeon/player/object.h"
 #include "dungeon/system.h"
 #include "shared/actor_property_flags.h"
+#include "shared/audio_commands.h"
 
 /* ActorRecord.action_phase of the charge. */
 enum GolemChargePhase {
@@ -12,7 +13,7 @@ enum GolemChargePhase {
     GOLEM_CHARGE_PLAY = 1, /* play the frames to the end, then keep the charge and give control back */
 };
 
-/* Golem gathers its charge. At the end charge_state is 1, and the next special action is the charged punch. */
+/* Golem finishes with charge_state set to 1. A special action punches only while the charge lasts. */
 void update_golem_charge(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 phase;
 
@@ -31,10 +32,10 @@ void update_golem_charge(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         body->action_phase++;
     }
     if (((sprite->frame_index == 5) && (sprite->flags & SPRITE_ANIM_STEPPED)) || (sprite->flags & SPRITE_OFFSCREEN)) {
-        play_sound_if_enabled(0x803);
+        play_sound_if_enabled(AUDIO_GOLEM_CHARGE);
     }
     if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-        body->tail.scratch.golem.charge_state = 1;
+        body->tail.scratch.golem.charge_state = GOLEM_PUNCH_CHARGED;
         actor->creature.property_flags |= ACTOR_CHARGED;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);

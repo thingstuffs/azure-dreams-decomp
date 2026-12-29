@@ -7,7 +7,8 @@
 #include "town/scene/record_queries.h"
 #include "shared/town_building_ids.h"
 
-/* Processes active entries for the selected variant and updates 2x2 cells for the first group. */
+/* Scan goods history for the pending home variant. For group zero, call the map service for each of four offset
+ * pairs per entry. */
 void update_goods_history_cells(void) {
     GameState *game;
     HistoryVertex *position;

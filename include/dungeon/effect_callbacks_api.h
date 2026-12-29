@@ -4,7 +4,6 @@
 #include "common.h"
 #include "dungeon/effect.h"
 
-/* Functions and data declared for other files. */
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;

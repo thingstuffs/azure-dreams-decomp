@@ -1,4 +1,3 @@
-/* Timed settings-screen color fading and cleanup when the owning object is removed. */
 #include "common.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
@@ -30,37 +29,37 @@ void update_settings_color_cycle(ColorEffect *effect)
     effect->timer = timer;
 
     switch (state) {
-    case 0:
+    case LABEL_HOLD_NEUTRAL:
         if (timer <= 0) {
-            effect->color = 0xC0C0C0;
+            effect->color = COLOR_BRIGHT_GRAY;
             effect->flags |= 1;
             effect->state++;
         }
         break;
-    case 1:
+    case LABEL_DIM:
         effect->color -= 0x101010;
         if (effect->color == 0) {
             effect->timer = 60;
             effect->state++;
         }
         break;
-    case 2:
+    case LABEL_HOLD_BLACK:
         if (timer <= 0) {
             effect->state = initial_state + 1;
         }
         break;
-    case 3:
+    case LABEL_BRIGHTEN:
         effect->color += 0x101010;
-        if (effect->color == 0xC0C0C0) {
+        if (effect->color == COLOR_BRIGHT_GRAY) {
             effect->color = COLOR_NEUTRAL;
             effect->timer = 90;
-            effect->state = 0;
+            effect->state = LABEL_HOLD_NEUTRAL;
             effect->flags &= 0xFFFE;
         }
         break;
     }
 
-    if (((s16)owner->flags & 0x8000) != 0) {
+    if (((s16)owner->flags & SETTINGS_CLOSE_CHILDREN) != 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

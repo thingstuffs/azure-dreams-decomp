@@ -15,9 +15,9 @@ void anyone_now_pos_get(s32 person_id) {
         actor = object_index_slots[person_id].node;
         if (actor != 0) {
             position = actor->position;
-            controller->variables[1] = position->x.w.i;
-            controller->variables[2] = position->y.w.i;
-            controller->variables[3] = position->z.w.i;
+            controller->script_data.variables[1] = position->x.w.i;
+            controller->script_data.variables[2] = position->y.w.i;
+            controller->script_data.variables[3] = position->z.w.i;
         }
     }
 }

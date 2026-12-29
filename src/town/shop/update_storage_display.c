@@ -16,5 +16,5 @@ void update_storage_display(StorageOwner *storage) {
     fill_storage_page_slots(storage);
     refresh_storage_page(storage);
     update_storage_page_indicators(storage);
-    forward_record_fields_to_page_loader(&storage->parts[26], storage);
+    forward_record_fields_to_page_loader(&storage->parts[ITEM_PART_LABEL_BASE], storage);
 }

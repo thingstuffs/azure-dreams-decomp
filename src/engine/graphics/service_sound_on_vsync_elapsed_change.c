@@ -12,12 +12,13 @@ s32 service_sound_on_vsync_elapsed_change(s32 mask_mode) {
     u32 elapsed;
     u32 elapsed_copy;
 
-    vsync_result = VSync(1);
+    vsync_result = VSync(VSYNC_QUERY_ELAPSED);
     previous_elapsed = cached_vsync_elapsed;
     elapsed = vsync_result >> 8;
-    if (mask_mode == 2 ? ((elapsed & 0x1FF) != previous_elapsed) : ((elapsed & 0xFF) != previous_elapsed)) {
+    if (mask_mode == SOUND_VSYNC_WIDE_ID ? ((elapsed & 0x1FF) != previous_elapsed) :
+        ((elapsed & 0xFF) != previous_elapsed)) {
         elapsed_copy = vsync_result >> 8;
-        if (mask_mode == 2) {
+        if (mask_mode == SOUND_VSYNC_WIDE_ID) {
             new_elapsed = elapsed_copy & 0x1FF;
         } else {
             new_elapsed = elapsed_copy & 0xFF;

@@ -14,7 +14,7 @@ void set_animation_part_draw_callback_by_id(SpriteFrameState *sprite, SpritePart
     SpritePartCommand *part;
 
     for (; entry < (*resource)->parts.listEnd.entry; entry++) {
-        if (entry->kind == 2) {
+        if (entry->kind == ANIM_ENTRY_PARTS) {
             part = entry->source.commands;
             do {
                 if ((part->flags & SPRITE_PART_CALLBACK) && (s16)part->clut == entry_id) {

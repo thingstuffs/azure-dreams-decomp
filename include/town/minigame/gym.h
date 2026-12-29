@@ -83,4 +83,13 @@ extern s16 gym_view_reference_x;
 extern char *gym_score_text_buffer_pointers[2];
 extern char *gym_finish_banner_text_pointer;
 void gym_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+
+/* The player lane and the target lane both index gym_lane_positions. */
+enum GymLane {
+    GYM_LANE_LEFT = 0, /* Block further movement to the left */
+    GYM_LANE_CENTER = 1, /* Center the player at the start and aim the last throw at this lane */
+    GYM_LANE_RIGHT = 2, /* Block further movement to the right */
+    GYM_LANE_COUNT = 3, /* Choose the target of a regular throw from all three lanes */
+};
+
 #endif

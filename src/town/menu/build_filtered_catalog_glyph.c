@@ -209,14 +209,14 @@ static __inline__ void blend_glyph_group(FilteredGlyphScratch *scratch, unsigned
 
     scratch->word = *scratch->cell_words++;
     scratch->pixels[0] = (scratch->word >> 4) & 0xF;
-    scratch->pixels[1] = scratch->word & 0xF;
+    scratch->pixels[1] = scratch->word & GLYPH_RIGHT_MASK;
     blend_glyph_edge(scratch, x, 0, 1);
 
     scratch->pixels[2] = scratch->word >> 12;
     middle_index = (scratch->pixels[1] + scratch->pixels[2]) * 2;
     put_glyph_blend(scratch, x + 1, middle_index);
 
-    scratch->pixels[3] = (scratch->word >> 8) & 0xF;
+    scratch->pixels[3] = (scratch->word >> 8) & GLYPH_RIGHT_MASK;
     if (x + 2 < GLYPH_LAST_COLUMN) {
         blend_glyph_edge(scratch, x + 2, 3, 2);
     }
@@ -234,7 +234,7 @@ s16 *build_filtered_catalog_glyph(s32 char_code, s16 *destination)
 
     /* Save the lookup result even on failure. Only a valid code can use the override. */
     scratch->source = (u16 *)glyph_addr;
-    if (glyph_addr == -1) {
+    if (glyph_addr == KROM_GLYPH_MISSING) {
         return 0;
     }
     if (glyph_code == GLYPH_OVERRIDE_CODE) {

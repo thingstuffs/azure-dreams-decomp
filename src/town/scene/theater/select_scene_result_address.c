@@ -8,7 +8,8 @@
 
 #include "shared/object_node.h"
 
-/* Selects the response by the target region of the player, the first visit, and the flag of the object set. */
+/* Return the in-region response immediately. Outside the region update the first dependency, give the first reply
+ * once using F_sbs11_pad30, then choose later replies by the repeat flag. */
 u8 *select_theater_response_by_region_and_visit(SceneObjectSet *set, s32 unused, s32 unused_person_id) {
     const TownFlagDependency *dependency;
 

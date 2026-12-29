@@ -76,7 +76,7 @@ ActorRecord *spawn_mandara(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
         part_index = 0;
         palette = sprite->clut;
         body->action_id = ACTOR_STATE_NONE;
-        body->route_room = -1;
+        body->route_room = ROUTE_ROOM_NONE;
         body->action_callback.handler = update_mandara_behavior;
         body->tail.scratch.mandara.palette = palette;
 
@@ -84,23 +84,23 @@ ActorRecord *spawn_mandara(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
         while (1) {
             if (!(part[part_index].flags & SPRITE_PART_CALLBACK)) {
                 part = sprite->source;
-                palette_strip.y = part[part_index].clut >> 6;
+                palette_strip.y = part[part_index].clut >> CLUT_Y_SHIFT;
                 break;
             }
             part_index++;
         }
         palette_strip.x = 0;
-        palette_strip.w = 0x100;
+        palette_strip.w = MANDARA_PALETTE_COLORS;
         palette_strip.h = 1;
         MoveImage(&palette_strip, 0, palette_strip.y - 1);
 
-        palette_strip.w = 0x10;
-        palette_strip.x = 0x30;
+        palette_strip.w = PALETTE_COLORS;
+        palette_strip.x = MANDARA_SLEEP_COLOR_OFFSET;
         palette_strip.y--;
         do {
-            MoveImage(&palette_strip, palette_strip.x - 0x30, palette_strip.y);
+            MoveImage(&palette_strip, palette_strip.x - MANDARA_SLEEP_COLOR_OFFSET, palette_strip.y);
             palette_strip.x += 0x40;
-        } while (palette_strip.x < 0x100);
+        } while (palette_strip.x < MANDARA_PALETTE_COLORS);
 
         try_move_actor_to_valid_position(body, position, sprite, actor);
     }

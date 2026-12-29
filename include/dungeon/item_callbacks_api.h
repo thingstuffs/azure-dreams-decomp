@@ -16,7 +16,6 @@ typedef struct dungeon_return_magic_object {
     struct ActorRecord *owner;
 } ReturnMagicAscentBody;
 
-/* Functions and data declared for other files. */
 struct OrbitingParticleBody;
 struct ObjectPosition;
 struct RadialParticleBurstBody;

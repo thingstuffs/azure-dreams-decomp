@@ -1,23 +1,19 @@
 #ifndef FRONTEND_CARD_SERVER_IMPORTS_H
 #define FRONTEND_CARD_SERVER_IMPORTS_H
-/*
- * The development-kit memory-card server, loaded at 0x80400000 (its assertion strings name the file
- * c_server.c), and the overlapping TOWN window at 0x80405000. The windows share code at some addresses, and
- * the save callbacks at 0x80405A3C and 0x80405CB8 are present in MAIN. This header declares calls to
- * functions that have no readable name at their address, and the server's library stubs.
- * The 0x804xxxxx entries are server functions, and the address name is the same function as the readable name
- * in the comment. Callers keep the address name because include/frontend/card.h types those prototypes with
- * layouts that the development-kit callers do not use. The named frame and slot helpers use their own
- * addresses.
- * The 0x8003xxxx to 0x8007xxxx entries are not functions of the released SLUS (they fall in the middle of a
- * function or in data): the server was linked against a development build of the executable, so each is
- * declared once here. In a name such as printf_8007C040 the word is the current function that the same calls
- * of the released game reach, and the number is its address in that development build, not its address in the
- * released game. An import whose function is not known has the address of that build alone.
- * foreign-program: main 0x269000-0x275800; town 0x26E000-0x272000
- */
+/* The devkit memory-card server loads at 0x80400000. Its assertions name c_server.c. The TOWN window at 0x80405000
+ * overlaps it and shares code at some addresses. MAIN contains the save callbacks at 0x80405A3C and 0x80405CB8.
+ * This header declares named and numeric server calls, executable imports and library stubs. The 0x804xxxxx names
+ * give server addresses. Where a comment pairs an address with a readable name, both refer to the same function.
+ * The named frame and slot helpers have their own addresses. Numeric calls can use the same layouts as
+ * include/frontend/card.h. For example, func_80402974 takes the same node, block and vector pointers as
+ * card_dev_init_view_defaults. The server linked against a development build of the executable. Its 0x8003xxxx to
+ * 0x8007xxxx imports are declared once per address here. Those addresses fall inside functions or data in the
+ * released SLUS. In printf_8007C040, printf names the function reached by the corresponding calls in the release
+ * and 8007C040 gives its development build address. Unidentified imports use only that build's address.
+ * foreign-program: main 0x269000-0x275800; town 0x26E000-0x272000 */
 #include "shared/gpu_packets.h"
 #include "common.h"
+#include "frontend/libcard/card_chooser.h"
 struct CardDevDialogDisplay;
 struct ColorCommand;
 struct CardDevMenu10;
@@ -30,14 +26,12 @@ struct CardBackgroundBody;
 struct EllipseFanCommand;
 struct ObjectNodeHeader;
 
-typedef struct CardSlotScreenEffect CardSlotScreenEffect;
-
 struct CardChooserBody;
 void release_devkit_node_handles(struct ObjectNodeHeader *node);
 void set_card_chooser_request_and_mode(struct CardChooserBody *menu, struct ObjectNodeHeader *request, s32 mode);
-CardSlotScreenEffect *create_card_dev_chooser(struct ObjectNodeHeader *request, s32 mode);
+CardChooser *create_card_dev_chooser(struct ObjectNodeHeader *request, s32 mode);
 
-/* Card grid mode is set for the whole row before the selected entries. */
+/* The first sets the glyph style of a list of glyphs up to its last one, the second that of one glyph. */
 struct CardDevRowEntry;
 void set_style_for_tagged_glyph_entries_80051DE4(struct CardDevRowEntry *entries, s32 mode);
 void set_glyph_style_index_800514A8(struct CardDevRowEntry *entry, s32 mode);
@@ -71,7 +65,8 @@ void func_80040560(void *, void *);
  * build_reverse_indexed_chain_80047358, which links the parts and returns the head of the chain. */
 extern u8 card_info_panel_draw_order[21];
 struct MenuDisplayNode *build_reverse_indexed_chain_80047358(void *entries, void *template_data, s32 entry_count);
-s32 func_80047938(void *, s32, s32);
+struct SpriteFrameState;
+s32 func_80047938(void *, struct ObjectPosition *, struct SpriteFrameState *);
 s32 find_active_list_node_80047FD8(void *);
 s32 func_800484A4(s32, s32 *);
 s16 draw_tinted_node_sprites_scratch_8004DBDC(void *body, struct ObjectPosition *position, struct MenuDisplayNode *node);
@@ -120,9 +115,9 @@ s32 read_8007CA78(s32 file, void *buffer, s32 size);
 s32 write_8007CA88(s32 file, void *buffer, s32 size);
 void close_8007CA98(s32 file);
 void format_8007CAA8(const char *device);
-struct DevCardDirectoryEntry;
-s32 firstfile2_8007CAB8(const char *pattern, struct DevCardDirectoryEntry *entry);
-struct DevCardDirectoryEntry *nextfile_8007CAC8(struct DevCardDirectoryEntry *entry);
+struct MainCardDirectoryEntry;
+s32 firstfile2_8007CAB8(const char *pattern, struct MainCardDirectoryEntry *entry);
+struct MainCardDirectoryEntry *nextfile_8007CAC8(struct MainCardDirectoryEntry *entry);
 void rename_8007CAD8(const char *old_path, const char *new_path);
 void erase_8007CAE8(const char *path);
 void ChangeClearPAD_8007CB08(s32 mode);

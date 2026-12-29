@@ -1,104 +1,96 @@
 #include "common.h"
 #include "shared/sprite_part_command.h"
 #include "slus/imports.h"
+#include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
 #include "shared/dungeon_moving_views.h"
+#include "dungeon/monster/beldo.h"
 #include "engine/scene.h"
 #include "dungeon/system.h"
-#include "dungeon/monster/beldo.h"
-#include "shared/object_node.h"
+#include "shared/audio_commands.h"
 
-/* Update part position, shading, and flags from its owner. */
-void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition *output_pos, SpriteFrameState *sprite)
+/* Keeps Beldo's sprite part at its owner's position plus the average of the current and previous attachment offsets
+ * when available. Copies scale and flags and shades parts 1 and 2 by the owner's animation frame. */
+void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_out, SpriteFrameState *part_out)
 {
     SVECTOR offset;
-    SpriteFrameState *owner_sprite;
-    SpriteFrameState *target_part = sprite;
+    SpriteFrameState *source_part;
     ObjectNodeHeader *owner;
     SpritePartCommand *command;
     ObjectPosition *owner_position;
     SpriteFrameState *motion_part;
     s8 phase;
-    s16 shade_a;
-    s32 reverse_phase;
 
-    owner = root->owner;
-    owner_sprite = owner->sprite;
+    owner = root_data->owner;
+    source_part = owner->sprite;
     owner_position = owner->position;
 
-    if (!(owner_sprite->flags & SPRITE_HIDDEN)) {
-        target_part->flags &= ~SPRITE_HIDDEN;
+    if (!(source_part->flags & SPRITE_HIDDEN)) {
+        part_out->flags &= ~SPRITE_HIDDEN;
     }
 
-    output_pos->x.w.i = owner_position->x.w.i;
-    output_pos->y.w.i = owner_position->y.w.i;
-    output_pos->z.w.i = owner_position->z.w.i;
+    position_out->x.w.i = owner_position->x.w.i;
+    position_out->y.w.i = owner_position->y.w.i;
+    position_out->z.w.i = owner_position->z.w.i;
 
     motion_part = owner->sprite;
     if (get_sprite_attachment_offset(motion_part->source, motion_part, &offset,
-                      root->offset_id) != 0) {
-        output_pos->x.w.i +=
-            (offset.vx + root->previous_offset_x) / 2;
-        output_pos->y.w.i +=
-            (offset.vy + root->previous_offset_y) / 2;
-        output_pos->z.w.i +=
-            (offset.vz + root->previous_offset_z) / 2;
-        root->previous_offset_x = offset.vx;
-        root->previous_offset_y = offset.vy;
-        root->previous_offset_z = offset.vz;
+                      root_data->offset_id) != 0) {
+        position_out->x.w.i +=
+            (offset.vx + root_data->previous_offset_x) / 2;
+        position_out->y.w.i +=
+            (offset.vy + root_data->previous_offset_y) / 2;
+        position_out->z.w.i +=
+            (offset.vz + root_data->previous_offset_z) / 2;
+        root_data->previous_offset_x = offset.vx;
+        root_data->previous_offset_y = offset.vy;
+        root_data->previous_offset_z = offset.vz;
     }
 
-    command = target_part->source;
-    target_part->scale_x = owner_sprite->scale_x;
-    target_part->scale_y = owner_sprite->scale_y;
-    target_part->flags = owner_sprite->flags;
+    command = part_out->source;
+    part_out->scale_x = source_part->scale_x;
+    part_out->scale_y = source_part->scale_y;
+    part_out->flags = source_part->flags;
     command->code &= ~GPU_CODE_RAW_TEXTURE;
 
-    if (root->offset_id == 1) {
-        phase = owner_sprite->frame_index;
+    if (root_data->offset_id == BELDO_PART_BRIGHTEN_FIRST) {
+        phase = source_part->frame_index;
         if (phase < 8) {
-            shade_a = (phase * 14) + 0x20;
-            target_part->color.c.b = shade_a;
-            target_part->color.c.g = shade_a;
-            target_part->color.c.r = shade_a;
+            s32 brightness = (phase * 14) + 0x20;
+
+            part_out->color.c.r = part_out->color.c.g = part_out->color.c.b = brightness;
         } else {
-            shade_a = ((15 - phase) * 14) + 0x20;
-            target_part->color.c.b = shade_a;
-            target_part->color.c.g = shade_a;
-            target_part->color.c.r = shade_a;
+            s32 brightness = ((15 - phase) * 14) + 0x20;
+
+            part_out->color.c.r = part_out->color.c.g = part_out->color.c.b = brightness;
         }
-        if (!(owner_sprite->flags & SPRITE_OFFSCREEN) &&
-            owner_sprite->frame_index == 0xC && owner_sprite->frame_ticks == 1) {
-            play_sound_if_enabled(0x709);
+        if (!(source_part->flags & SPRITE_OFFSCREEN) &&
+            source_part->frame_index == BELDO_BRIGHTEN_FIRST_CUE_FRAME && source_part->frame_ticks == 1) {
+            play_sound_if_enabled(AUDIO_BELDO_PART);
         }
     }
 
-    if (root->offset_id == 2) {
-        s32 shade;
-
-        phase = owner_sprite->frame_index;
+    if (root_data->offset_id == BELDO_PART_DIM_FIRST) {
+        phase = source_part->frame_index;
         if (phase < 8) {
-            reverse_phase = 7;
-            reverse_phase -= phase;
-        } else {
-            reverse_phase = phase - 8;
-        }
-        shade =
-            ((reverse_phase * 7) * 2) + 0x20;
+            s32 brightness = ((7 - phase) * 14) + 0x20;
 
-        target_part->color.c.b = shade;
-        target_part->color.c.g = shade;
-        target_part->color.c.r = shade;
-        if (!(owner_sprite->flags & SPRITE_OFFSCREEN) &&
-            owner_sprite->frame_index == 0x4 && owner_sprite->frame_ticks == 1) {
-            play_sound_if_enabled(0x709);
+            part_out->color.c.r = part_out->color.c.g = part_out->color.c.b = brightness;
+        } else {
+            s32 brightness = ((phase - 8) * 14) + 0x20;
+
+            part_out->color.c.r = part_out->color.c.g = part_out->color.c.b = brightness;
+        }
+        if (!(source_part->flags & SPRITE_OFFSCREEN) &&
+            source_part->frame_index == BELDO_DIM_FIRST_CUE_FRAME && source_part->frame_ticks == 1) {
+            play_sound_if_enabled(AUDIO_BELDO_PART);
         }
     }
 
-    advance_sprite_animation_and_textures(target_part);
+    advance_sprite_animation_and_textures(part_out);
     if (owner->flags & NODE_REMOVE) {
-        NODE_MARK_REMOVE(root);
+        NODE_MARK_REMOVE(root_data);
     }
 }
 

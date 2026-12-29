@@ -8,7 +8,7 @@
 #include "town/scene/gym_scene_data.h"
 
 
-/* Resolve the scene entry, using its alternate text when its flag is set. */
+/* Look up the gym response. On repeats, substitute alternate text for IDs 16, 41, 42, 45, 52 and 69. */
 u8 *resolve_scene_entry_text(SceneObjectSet *set, s32 unused, s32 person_id)
 {
     u8 *result;

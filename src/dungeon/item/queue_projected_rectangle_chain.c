@@ -7,7 +7,8 @@
 #include "shared/object_node.h"
 #include "dungeon/item/projected_rectangle.h"
 
-/* Build scratch parameters and apply them to each object in a linked chain. */
+/* Project each node, center its rectangle horizontally and add a sideways sine offset. Queue visible copies at the
+ * adjusted depth. */
 s32 queue_projected_rectangle_chain(ProjectedRectangleBody *body, ObjectPosition *position,
                                     SpriteFrameState *sprite)
 {

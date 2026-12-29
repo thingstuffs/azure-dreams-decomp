@@ -41,4 +41,4 @@ void old_tako_create_trail_particle(ObjectPosition *source_motion) {
         sprite->source = source_entry;
     }
 }
-/* page starts as 0x00800000 and has 0x80F0 ORed in later, because the simpler form does not match. */
+/* The sprite color starts at 0x00800000 and is ORed with 0x80F0 before assignment. */

@@ -45,7 +45,7 @@
     (window).w = (size);                                                          \
     (mode) = buffer->packetCursor;                                                \
     buffer->packetCursor = (mode) + 1;                                            \
-    SetDrawMode(mode, 0, 0,                                                       \
+    SetDrawMode(mode, 0, GPU_DITHER_OFF,                                                       \
                 GetTPage((depth), (blend), GLOW_PAGE_X, GLOW_PAGE_Y), &(window)); \
 }
 

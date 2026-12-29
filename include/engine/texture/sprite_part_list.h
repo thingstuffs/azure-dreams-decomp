@@ -36,11 +36,24 @@ static inline AnimationFrameEntry *sprite_list_frame_entries(const SpritePartLis
     return (AnimationFrameEntry *)(parts->list.groups + parts->group_count);
 }
 
+/* Number of colors in one four-bit sprite palette block. */
+enum PaletteBlockSize {
+    PALETTE_COLORS = 16, /* Colors of one 4-bit palette */
+};
+
+/* SpriteSheetImage.pixels holds four blocks arranged in two columns in VRAM. */
+enum ImageBlockLayout {
+    IMAGE_BLOCKS_PER_COLUMN = 2, /* Advance to the second column after the top and bottom blocks */
+    IMAGE_BLOCK_WIDTH = 0x20, /* Move the second column right by one block width measured in 16-bit VRAM words */
+    IMAGE_BLOCK_HEIGHT = 0x80, /* Move odd blocks down by one block height in VRAM rows */
+    IMAGE_BLOCK_WORDS = 0x800, /* Advance the source pointer by one complete block of 32-bit words */
+};
+
 /* A sprite sheet as it is read from the disc (0x11 sectors): four blocks of 32 by 128 halfwords, then sixteen palettes.
  * upload_image_tiles sends both to the video memory. */
 typedef struct SpriteSheetImage {
-    /* 0x0000 */ u32 pixels[4 * 0x800];
-    /* 0x8000 */ u16 palettes[16][16];
+    /* 0x0000 */ u32 pixels[4 * IMAGE_BLOCK_WORDS];
+    /* 0x8000 */ u16 palettes[16][PALETTE_COLORS];
     /* 0x8200 */ u8 pad_8200[0x600];
 } SpriteSheetImage;
 

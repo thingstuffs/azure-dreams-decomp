@@ -16,7 +16,7 @@ void decompress_image_from_vram_blocks(void)
     void *decode_dst = LOADED_IMAGE_BASE;
     s32 i;
 
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
     gpu_scratch_write_pointer = gpu_scratch_buffer_base;
 
     for (i = 0; i < 2; i++) {
@@ -25,7 +25,7 @@ void decompress_image_from_vram_blocks(void)
         rect.w = 0x40;
         rect.h = 0x80;
         StoreImage(&rect, gpu_scratch_buffer_base);
-        DrawSync(0);
+        DrawSync(GPU_SYNC_WAIT);
         decode_dst = decompress_lz(gpu_scratch_write_pointer, decode_dst);
     }
 }

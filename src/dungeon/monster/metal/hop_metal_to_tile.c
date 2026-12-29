@@ -26,7 +26,7 @@ struct SpriteFrameState;
 /* Advance movement to the actor's tile and finish the timed action. */
 void hop_metal_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
-    s32 facing_flags[2];
+    u16 facing_flags[1];
     s32 direction_index;
     u32 entity_flags;
 

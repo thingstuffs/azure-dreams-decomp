@@ -18,6 +18,7 @@ struct ObjectNodeHeader;
 
 #include "dungeon/data.h"
 #include "shared/direction.h"
+#include "shared/monster_ids.h"
 
 /* Creates the reflected cast of a mirroring target: a pulse facing back that casts the active spell. Returns NULL if
  * it fails. */
@@ -52,13 +53,13 @@ void *create_reflected_spell_effect(ObjectPosition *spawn_pos, ActorRecord *sour
         object_state->owner_tile_x = owner_sprite->tile_x;
         object_state->owner_tile_y = owner_sprite->tile_y;
         object_state->ground_height = source_state->creature.ground_height;
-        object_state->species = 0xFF;
+        object_state->species = MONSTER_NON_CREATURE;
         object_state->property_flags = source_state->creature.property_flags;
         object_state->state_flags = source_state->creature.state_flags;
         object_state->facing = owner->creature.facing - ANGLE_HALF_TURN;
         object_state->start_z.v = spawn_pos->z.v;
         /* The pulse body stands in for the casting actor: its id, flags, facing and links lie where the spell reads them. */
-        if (create_actor_spell_effect((ActorRecord *)object_state, &object_state->ability, 0, &object_state->action_flags) == 0) {
+        if (create_actor_spell_effect((ActorRecord *)object_state, &object_state->ability, SPELL_CAST_NORMAL, &object_state->action_flags) == 0) {
             object_flags = object->flags | NODE_REMOVE;
             global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
             object->flags = object_flags;

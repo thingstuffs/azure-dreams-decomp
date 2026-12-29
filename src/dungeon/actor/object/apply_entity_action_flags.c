@@ -26,9 +26,10 @@
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/level/tile.h"
+#include "shared/monster_ids.h"
 
-/* Applies what a status does at once: its actor flag, a change of tile occupancy or the frog reset, then recalculates
- * the stats. */
+/* Apply immediate flags, occupancy changes or frog transformation, then recalculate stats. A stand-in given frog
+ * status fades out instead. */
 void apply_actor_status_effect(ActorRecord *actor, s32 status_type) {
     s32 clear_mask;
     s32 enable_clear_mask;
@@ -112,14 +113,14 @@ void apply_actor_status_effect(ActorRecord *actor, s32 status_type) {
         set_tile_flags_or_count_occupant(tile_x, tile_y, set_mask);
         break;
     case STATUS_FROG:
-        set_packed_2bit_flag(0x2E, 0);
+        set_packed_2bit_flag(MONSTER_FROG, CATALOG_MARK_AVAILABLE);
         if (actor->creature.property_flags & ACTOR_STAND_IN) {
             begin_actor_fade_out(actor, NODE_HEADER(actor)->position, NODE_HEADER(actor)->sprite,
                 actor);
             return;
         }
         turn_actor_into_frog(actor);
-        if (actor->creature.species != 0) {
+        if (actor->creature.species != MONSTER_PLAYER) {
             break;
         }
         restore_player_control_callback(actor, actor);

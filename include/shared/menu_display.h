@@ -21,9 +21,9 @@ typedef struct MenuDisplayNode {
     struct MenuDisplayNode *next; /* next node of the chain, or zero (link_indexed_entry_chain, the card linkers) */
 } MenuDisplayNode;
 
-/* One coordinate of a menu part, passed as a record to the two routines that set a part up at a place
- * (initialize_positioned_display_templates, init_display_blocks_at_position). Both load it from the stack before
- * they copy the default block, as a record argument is; a plain s32 is loaded only where it is stored. */
+/* One coordinate of a menu part, passed as a record to the routines that set a part up at a place: a shop display,
+ * a floating number or a prompt in the dungeon. They load it from the stack before they copy the default block, as
+ * a record argument is; a plain s32 is loaded only where it is stored. */
 typedef struct MenuPartCoordinate {
     s32 value;
 } MenuPartCoordinate;

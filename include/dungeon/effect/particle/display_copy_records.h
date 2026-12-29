@@ -2,6 +2,7 @@
 #define DUNGEON_EFFECT_PARTICLE_DISPLAY_COPY_RECORDS_H
 
 #include "common.h"
+#include "dungeon/effect/particle.h"
 
 /* One rectangle of video memory in the eight-entry texture tables of the display effects. */
 typedef struct {
@@ -12,7 +13,7 @@ typedef struct {
 } Rect16;
 
 typedef struct {
-    Rect16 rect[8];
+    Rect16 rect[AFTERIMAGE_SLOT_COUNT];
 } RectTable;
 
 typedef struct {
@@ -21,8 +22,8 @@ typedef struct {
 
 typedef Rect16 Rect __attribute__((aligned(1)));
 
-/* A particle's 12-byte sprite command template, copied unaligned; the bytes named width and height are its texture
- * corner (u0, v0), which some copies overwrite. */
+/* Packed 12-byte sprite command copied without assuming word alignment. Some particles replace the texture corner
+ * in u0 and v0. */
 typedef struct PackedResource { u8 command_header[8], u0, v0, texture_extents[2]; } __attribute__((packed)) PackedResource;
 
 typedef struct PaletteControl {

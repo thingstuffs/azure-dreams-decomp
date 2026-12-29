@@ -29,7 +29,7 @@ void trigger_sine_motion_effect(ObjectNodeHeader *node)
     if (node->update_callback == update_sine_motion_effect) {
         SineMotionBody *effect = NODE_BODY(node);
 
-        effect->trigger = 1;
+        effect->trigger = CUE_SIGNAL_SET;
     }
 }
 
@@ -42,8 +42,8 @@ static __inline__ void advance_sine_phase(SineMotionBody *effect)
 /* Always test the cue after the normal transition for this tick. */
 static __inline__ void check_exit_cue(SineMotionBody *effect)
 {
-    if (effect->trigger != 0) {
-        effect->trigger = 0;
+    if (effect->trigger != CUE_SIGNAL_CLEAR) {
+        effect->trigger = CUE_SIGNAL_CLEAR;
         effect->timer = 0;
         effect->state = SINE_MOTION_LEAVE;
     }
@@ -79,8 +79,8 @@ void update_sine_motion_effect(
 
     switch (effect->state) {
     case SINE_MOTION_WAIT_TRIGGER:
-        if (effect->trigger != 0) {
-            effect->trigger = 0;
+        if (effect->trigger != CUE_SIGNAL_CLEAR) {
+            effect->trigger = CUE_SIGNAL_CLEAR;
             advance_sine_phase(effect);
         }
         return;

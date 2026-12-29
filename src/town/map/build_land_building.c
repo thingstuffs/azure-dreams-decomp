@@ -15,7 +15,7 @@ void BuildLandBuilding(s32 lot, s16 building_id)
             s32 index = lot_index;
             u8 previous_building;
 
-            game->building_slots[index][1] = building_id;
+            game->building_slots[index][BUILDING_SLOT_PENDING] = building_id;
             previous_building = GAME_STATE->recent_building_ids[1][0];
             GAME_STATE->recent_building_ids[1][0] = building_id;
             GAME_STATE->recent_building_ids[1][1] = previous_building;
@@ -25,7 +25,7 @@ void BuildLandBuilding(s32 lot, s16 building_id)
     case TOWN_BUILDING_PLAYER_HOME_EXPANDED:
     case TOWN_BUILDING_PLAYER_HOME_EXPANDED_2:
         {
-            GAME_STATE->building_slots[(s16)lot][1] = building_id;
+            GAME_STATE->building_slots[(s16)lot][BUILDING_SLOT_PENDING] = building_id;
             return;
         }
     case TOWN_BUILDING_MONSTER_HUT:
@@ -33,7 +33,7 @@ void BuildLandBuilding(s32 lot, s16 building_id)
     case TOWN_BUILDING_HUT_2:
     case TOWN_BUILDING_HUT_3:
     case TOWN_BUILDING_HUT_4:
-        GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][1] = building_id;
+        GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][BUILDING_SLOT_PENDING] = building_id;
         return;
     }
 }

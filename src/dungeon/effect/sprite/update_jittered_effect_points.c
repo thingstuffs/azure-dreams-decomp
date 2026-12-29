@@ -29,6 +29,8 @@
 #include "shared/audio_commands.h"
 #include "shared/actor_property_flags.h"
 #include "shared/game_work.h"
+#include "dungeon/effect.h"
+#include "dungeon/effect/particle.h"
 
 enum {
     TRAIL_EMITTER_START = 0,
@@ -62,7 +64,7 @@ enum { THUNDER_PALETTE_MASK = 0xF };
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
  * follows it, and then the code. */
 
-void (*const dungeon_19c6800_entry)(AttackSequenceController *, ObjectPosition *) = update_thunder_wave_spell;
+void (*const dungeon_19c6800_entry)(FadingProjectileSpellBody *, ObjectPosition *) = update_thunder_wave_spell;
 
 
 /* spell.phase of the spell. */
@@ -75,8 +77,9 @@ enum JitteredPointsPhase {
     JITTERED_POINTS_WAIT_PARTS = 5, /* wait until no part is left, then remove */
 };
 
-/* Runs a timed object creation sequence with visual effects and final cleanup. */
-void update_thunder_wave_spell(AttackSequenceController *sequence, ObjectPosition *out_position)
+/* Scan up to seven tiles ahead of the player. Start the emitter on release, then time the bolt and wind attack. The
+ * hit can be skipped if the player is off screen. */
+void update_thunder_wave_spell(FadingProjectileSpellBody *sequence, ObjectPosition *out_position)
 {
     ActorRecord *owner = sequence->spell.caster;
     SpriteFrameState *owner_sprite = NODE_HEADER(owner)->sprite;
@@ -84,9 +87,9 @@ void update_thunder_wave_spell(AttackSequenceController *sequence, ObjectPositio
     ObjectNodeHeader *owner_object = NODE_HEADER(owner);
     s32 state;
     ActorRecord *target_body;
-    ActorRecord *counter_object;
+    ActorRecord *player;
     SVECTOR position_offset;
-    JitteredPointSequenceBody *effect_data;
+    JitteredPointSequenceBody *emitter;
     SpriteFrameState *sprite;
     s32 sound_status;
     s32 sound;
@@ -96,10 +99,10 @@ void update_thunder_wave_spell(AttackSequenceController *sequence, ObjectPositio
     s16 signed_flags;
     u16 child_activity;
 
-    state = sequence->spell.phase; sequence->phase_timer--;
+    state = sequence->spell.phase; sequence->wait_ticks--;
     switch (state) {
     case JITTERED_POINTS_BEGIN:
-        ((PlayerRecord *)primary_actor_record)->special_attack = 1;
+        ((PlayerRecord *)primary_actor_record)->special_attack = PLAYER_ATTACK_SKIP_NORMAL;
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
 
         out_position->x.v = owner_object->position->x.v;
@@ -128,10 +131,10 @@ void update_thunder_wave_spell(AttackSequenceController *sequence, ObjectPositio
             return;
         }
 
-        counter_object = primary_actor_record;
-        sequence->phase_timer = 10;
-        counter_object->action_data.halves.high--;
-        counter_object->tail.player.attack_spell_id = sequence->spell.spell_id;
+        player = primary_actor_record;
+        sequence->wait_ticks = 10;
+        player->action_data.halves.high--;
+        player->tail.player.attack_spell_id = sequence->spell.spell_id;
         node = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (node != 0) {
             if (get_sprite_attachment_offset(owner_object->sprite->source,
@@ -149,10 +152,10 @@ void update_thunder_wave_spell(AttackSequenceController *sequence, ObjectPositio
             node->position->z.v =
                 owner_object->position->z.v + (position_offset.vz << 16);
 
-            effect_data = NODE_BODY(node);
-            effect_data->origin.vx = node->position->x.w.i;
-            effect_data->origin.vy = node->position->y.w.i;
-            effect_data->origin.vz = node->position->z.w.i;
+            emitter = NODE_BODY(node);
+            emitter->origin.vx = node->position->x.w.i;
+            emitter->origin.vy = node->position->y.w.i;
+            emitter->origin.vz = node->position->z.w.i;
 
             sprite->scale_x = sprite->scale_y = ONE;
             sprite->tpage_abr = BLEND_ADD;
@@ -162,14 +165,14 @@ void update_thunder_wave_spell(AttackSequenceController *sequence, ObjectPositio
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
             sprite->color.word = 0x00606060;
-            effect_data->owner = sequence;
-            effect_data->stage = 0;
+            emitter->owner = sequence;
+            emitter->stage = 0;
         }
         sequence->spell.phase++;
         return;
 
     case JITTERED_POINTS_CHASE:
-        if (sequence->phase_timer > 0) {
+        if (sequence->wait_ticks > 0) {
             return;
         }
         sound_status = read_sound_mode_blocking_status(SOUND_KIND_STREAM);
@@ -180,32 +183,32 @@ void update_thunder_wave_spell(AttackSequenceController *sequence, ObjectPositio
         }
         play_sound_if_enabled(sound);
         ticks = 10;
-        sequence->phase_timer = ticks; sequence->spell.phase++;
+        sequence->wait_ticks = ticks; sequence->spell.phase++;
         return;
 
     case JITTERED_POINTS_HIT:
-        timer_left = sequence->phase_timer;
+        timer_left = sequence->wait_ticks;
         if (timer_left == 7) {
             if (owner->creature.target != 0) {
                 node = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (node != 0) {
-                    SpriteTrailBody *child_data = NODE_BODY(node);
+                    SpriteTrailBody *trail = NODE_BODY(node);
                     ActorRecord *target_object;
                     node->update_callback = update_jittered_effect_points;
                     register_node(node, draw_chained_trail_quads);
                     target_object = owner->creature.target;
-                    child_data->phase = THUNDER_BOLT_HALF_REACH;
-                    child_data->anim_frame = 0;
-                    child_data->tex_width = child_data->tex_height = 0x1F;
-                    child_data->target = target_object;
-                    child_data->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x2C0, 0x100);
-                    child_data->clut = GetClut(0x60, 0x1F8);
-                    child_data->color = 0x00404040;
-                    child_data->owner = sequence;
+                    trail->phase = THUNDER_BOLT_HALF_REACH;
+                    trail->anim_frame = 0;
+                    trail->tex_width = trail->tex_height = EFFECT_STRIP_CELL_SPAN;
+                    trail->target = target_object;
+                    trail->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, PARTICLE_PAGE_X, PARTICLE_PAGE_Y);
+                    trail->clut = GetClut(0x60, EFFECT_PALETTE_ROW_Y);
+                    trail->color = 0x00404040;
+                    trail->owner = sequence;
                 }
             }
         }
-        if (sequence->phase_timer == 4) {
+        if (sequence->wait_ticks == 4) {
             apply_attack_power_and_element_effects(owner->creature.target,
                           10,
                           sequence->spell.variant,
@@ -215,25 +218,25 @@ void update_thunder_wave_spell(AttackSequenceController *sequence, ObjectPositio
                           2);
         }
         if ((reference_tile_object.flags & SPRITE_OFFSCREEN) == 0 &&
-            sequence->phase_timer >= 0) {
+            sequence->wait_ticks >= 0) {
             return;
         }
         cleanup_delay = 20;
-        sequence->phase_timer = cleanup_delay; sequence->spell.phase++;
+        sequence->wait_ticks = cleanup_delay; sequence->spell.phase++;
         return;
 
     case JITTERED_POINTS_HOLD:
-        if (sequence->phase_timer > 0) {
+        if (sequence->wait_ticks > 0) {
             return;
         }
         sequence->spell.phase++;
         return;
 
     case JITTERED_POINTS_WAIT_PARTS:
-        signed_flags = sequence->child_activity;
-        child_activity = sequence->child_activity;
+        signed_flags = sequence->flags;
+        child_activity = sequence->flags;
         if ((signed_flags & SPELL_PART_ALIVE) != 0) {
-            sequence->child_activity = child_activity & ~SPELL_PART_ALIVE;
+            sequence->flags = child_activity & ~SPELL_PART_ALIVE;
             return;
         }
         g_dungeon_status.active_actor = 0;
@@ -264,11 +267,11 @@ void advance_player_attachment_emitter(JitteredPointSequenceBody *body, ObjectPo
     s32 spawn_index;
     SpriteTrailBody *effect_data;
     ObjectNodeHeader *effect;
-    AttackSequenceController *owner;
+    FadingProjectileSpellBody *owner;
 
     owner = body->owner;
     body->stage_ticks--;
-    owner->child_activity |= SPELL_PART_ALIVE;
+    owner->flags |= SPELL_PART_ALIVE;
     phase = body->stage;
     switch (phase) {
     case TRAIL_EMITTER_START:
@@ -295,8 +298,8 @@ void advance_player_attachment_emitter(JitteredPointSequenceBody *body, ObjectPo
                     effect->update_callback = update_randomized_intermediate_points;
                     effect_data->phase = 0;
                     effect_data->anim_frame = (rand() & 3) + 2;
-                    effect_data->tex_width = effect_data->tex_height = 0x1F;
-                    effect_data->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x2C0, 0x100);
+                    effect_data->tex_width = effect_data->tex_height = EFFECT_STRIP_CELL_SPAN;
+                    effect_data->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, PARTICLE_PAGE_X, PARTICLE_PAGE_Y);
                     effect_data->color = 0x404040;
                     /* Keep the source address local for the copy into the trail. */
                     origin = &body->origin;
@@ -339,12 +342,12 @@ void update_jittered_effect_points(SpriteTrailBody *effect) {
     SVECTOR coord_delta;
     s32 point_index;
 
-    AttackSequenceController *owner;
+    FadingProjectileSpellBody *owner;
     ObjectNodeHeader *target;
 
     owner = effect->owner;
     target = NODE_HEADER(effect->target);
-    owner->child_activity |= SPELL_PART_ALIVE;
+    owner->flags |= SPELL_PART_ALIVE;
     effect->points[4].vx = target->position->x.w.i;
     effect->points[4].vy = target->position->y.w.i;
     effect->points[4].vz = target->position->z.w.i - 0x20;
@@ -369,7 +372,7 @@ void update_jittered_effect_points(SpriteTrailBody *effect) {
         effect->points[point_index].vz = ((effect->points[0].vz
             + (coord_delta.vz * point_index)) - (rand() & 0x3F));
     }
-    effect->tex_u = ((effect->anim_frame & TRAIL_COLUMN_MASK) << 5) + 0x80;
+    effect->tex_u = ((effect->anim_frame & TRAIL_COLUMN_MASK) << 5) + EFFECT_STRIP_U_ORIGIN;
     effect->tex_v = (effect->anim_frame >> 2) << 5;
     switch (effect->phase) {
     case THUNDER_BOLT_HALF_REACH:
@@ -435,7 +438,7 @@ s32 draw_chained_trail_quads(SpriteTrailBody *body, ObjectPosition *unused_posit
         transform.translation.vz = 0;
         transform.translation.vy = 0;
         transform.translation.vx = 0;
-        transform.rotation_mode = 0;
+        transform.rotation_mode = VERTEX_ROT_MATRIX;
         transform.count = 1;
         dy = sxy[0].vy - sxy[5].vy;
         probe_or_half_width.vy = abs(dy);
@@ -446,7 +449,7 @@ s32 draw_chained_trail_quads(SpriteTrailBody *body, ObjectPosition *unused_posit
             game_work->draw_buffer->packetCursor = poly + 1;
             poly->color.word = obj->color;
             SetPolyFT4(poly);
-            SetSemiTrans(poly, 1);
+            SetSemiTrans(poly, GPU_SEMITRANS_ON);
             poly->tpage = obj->tpage;
             poly->clut = obj->clut;
             poly->x0 = sxy[i].vx - probe_or_half_width.vx;
@@ -497,12 +500,12 @@ void update_randomized_intermediate_points(SpriteTrailBody *self)
     s16 point_step[3];
     s32 state;
     s32 point_index;
-    void *node;
-    AttackSequenceController *owner;
+    ObjectNodeHeader *node;
+    FadingProjectileSpellBody *owner;
     void *draw_callback;
 
     owner = self->owner;
-    owner->child_activity |= SPELL_PART_ALIVE;
+    owner->flags |= SPELL_PART_ALIVE;
 
     point_step[0] = (self->points[4].vx - self->points[0].vx) >> 2;
     point_step[1] = (self->points[4].vy - self->points[0].vy) >> 2;
@@ -517,7 +520,7 @@ void update_randomized_intermediate_points(SpriteTrailBody *self)
         - (rand() & 0x3F);
     }
 
-    self->tex_u = ((self->anim_frame & TRAIL_COLUMN_MASK) << 5) + 0x80;
+    self->tex_u = ((self->anim_frame & TRAIL_COLUMN_MASK) << 5) + EFFECT_STRIP_U_ORIGIN;
     state = self->phase;
     self->tex_v = (self->anim_frame >> 2) << 5;
 
@@ -531,7 +534,7 @@ void update_randomized_intermediate_points(SpriteTrailBody *self)
     case THUNDER_SPARK_RESHUFFLE:
         self->anim_frame = (rand() & 3) + 2;
         self->color += 0xFFF7F7F8;
-        self->clut = GetClut((rand() & THUNDER_PALETTE_MASK) << 4, 0x1F8);
+        self->clut = GetClut((rand() & THUNDER_PALETTE_MASK) << 4, EFFECT_PALETTE_ROW_Y);
         self->phase++;
         return;
     case THUNDER_SPARK_REMOVE:

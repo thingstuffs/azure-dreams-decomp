@@ -46,7 +46,7 @@ void update_actor_motion_and_brightness(ActorRecord *body, ObjectPosition *motio
     body->height_offset.value += motion->velocity_z.v;
     if (!(body->action_state_flags & ACTION_NO_LANDING) &&
         (ground_height = (ground_height_raw = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                        (entity_ref->creature.ground_height) - HEIGHT_STEP))) < 0x200) {
+                        (entity_ref->creature.ground_height) - HEIGHT_STEP))) < TERRAIN_NO_FLOOR) {
         if (body->height_offset.parts.high + entity_ref->creature.ground_height < ground_height) {
             /* Clears the bit in the 16-bit word action_state_flags, where it is not kept; no effect. */
             body->action_state_flags &= ~ACTOR_GROUNDED;

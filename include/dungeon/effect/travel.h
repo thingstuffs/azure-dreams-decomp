@@ -59,7 +59,7 @@ typedef struct FollowBrightenEffect {
     Fixed1616 height; /* travel height, 16.16 */
 } FollowBrightenEffect;
 
-/* Target and phase counter carried by the red tint effect emitted during travel. */
+/* Target and phase of the red tint and spark effect created on impact. */
 typedef struct BrighteningFollowerEffectBody {
     ActorRecord *target;
     u8 pad_04[0x6];
@@ -88,14 +88,14 @@ typedef struct RisingFadingEmitterBody {
     s16 direction_index;
 } RisingFadingEmitterBody;
 
-void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, SpriteFrameState *part);
+void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, SpriteFrameState *projectile_sprite);
 
 void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, SpriteFrameState *part);
 
 void advance_falling_fading_emitter(RisingFadingEmitterBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
-/* Functions and data declared for other files. */
 #include "shared/dungeon_moving_views.h"
+#include "shared/fade_effect.h"
 void *create_tinted_travel_sprite(ObjectPosition *source_pos, s16 height_limit, s16 direction_index);
 
 extern u8 dungeon_wind_reflect_gained_tail_message[9];
@@ -132,15 +132,8 @@ typedef struct WarpTrailMotion {
 } WarpTrailMotion;
 
 
-/* Body of the trail sprite node created by spawn_warp_trail_sprites. */
-typedef struct WarpTrailSpriteBody {
-    /* PAD: Bytes 0x00-0x2F keep the body layout. Nothing uses them after the node is cleared. */
-    u8 pad_00[0x30];
-    s16 fade_parameter;
-} WarpTrailSpriteBody;
-
 void copy_anim_entry_and_widen_fields(MATRIX *dst, AnimEntry *src);
-void fade_warp_color_by_quarter(WarpTrailSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void fade_warp_color_by_quarter(TrailFadeBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* Work initialized by create_tinted_travel_sprite for its motion and fade callback. */
 typedef struct TravelSpriteEffectBody {

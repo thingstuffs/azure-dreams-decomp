@@ -31,15 +31,15 @@ void select_record_by_four_flags(void)
             }
 
             if (flag_index == 4) {
-                TownPositionState *position = town_scene_root->position;
+                ScriptVariableBlock *position = town_scene_root->position;
 
-                position->script_var_4 = record->script_var_4;
+                position->variables[4] = record->script_var_4;
                 return;
             }
             ri++;
         } while (home_flag_pattern_records[ri].script_var_4 != 0);
     }
 
-    town_scene_root->position->script_var_4 = (s32)home_flag_pattern_fallback_value;
+    town_scene_root->position->variables[4] = (s32)home_flag_pattern_fallback_value;
 }
 

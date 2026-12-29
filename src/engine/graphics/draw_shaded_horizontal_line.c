@@ -5,6 +5,11 @@
 #include "engine/graphics.h"
 #include "sdk/libgpu.h"
 
+/* The centre and both edges of a shaded horizontal line share an ordering table entry. */
+enum ShadedLineOrder {
+    SHADED_LINE_ORDER = 112, /* Queue the centre line and its two dim edges at the same depth */
+};
+
 /* Draw a shaded horizontal line with dimmer translucent lines above and below. */
 void draw_shaded_horizontal_line(s16 x, s16 y, s16 width, s16 shade_step)
 {
@@ -18,7 +23,7 @@ void draw_shaded_horizontal_line(s16 x, s16 y, s16 width, s16 shade_step)
     if (shade_step < 0x11) {
         blue = shade_step * 8 + 0x80;
         if (blue == 0x100) {
-            blue = 0xFF;
+            blue = COLOR_CHANNEL_MAX;
         }
         red_green = shade_step * 8 + 0x40;
     } else {
@@ -44,7 +49,7 @@ void draw_shaded_horizontal_line(s16 x, s16 y, s16 width, s16 shade_step)
         center_line->x1 = x + width - 1;
         center_line->y1 = y;
     }
-    addPrim(&draw_work->draw_buffer->orderTag[112], center_line);
+    addPrim(&draw_work->draw_buffer->orderTag[SHADED_LINE_ORDER], center_line);
 
     blue = blue / 3;
     blue = blue * 2;
@@ -69,7 +74,7 @@ void draw_shaded_horizontal_line(s16 x, s16 y, s16 width, s16 shade_step)
         upper_line->x1 = x + width - 1;
         upper_line->y1 = y - 1;
     }
-    addPrim(&draw_work->draw_buffer->orderTag[112], upper_line);
+    addPrim(&draw_work->draw_buffer->orderTag[SHADED_LINE_ORDER], upper_line);
 
     lower_line = draw_work->draw_buffer->packetCursor;
     draw_work->draw_buffer->packetCursor = lower_line + 1;
@@ -89,5 +94,5 @@ void draw_shaded_horizontal_line(s16 x, s16 y, s16 width, s16 shade_step)
         lower_line->x1 = x + width - 1;
         lower_line->y1 = y + 1;
     }
-    addPrim(&draw_work->draw_buffer->orderTag[112], lower_line);
+    addPrim(&draw_work->draw_buffer->orderTag[SHADED_LINE_ORDER], lower_line);
 }

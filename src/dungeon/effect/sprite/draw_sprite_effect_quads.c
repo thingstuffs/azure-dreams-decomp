@@ -9,27 +9,27 @@
 #include "shared/sprite_part_command.h"
 
 /* Build visible textured quads for the matching sprite and link them into the ordering table. */
-void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *parent, SpritePartCommand *placement, SpriteQuadPacket *packet)
+void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *parent, SpritePartCommand *placement, SpriteQuadPacket *packet)
 {
     SpriteQuadScratch *scratch;
     s32 index;
-    BlockSpriteBody *sprite;
+    BlockSpriteBody *sprite_block;
     SpriteFrameState *entry;
     SpritePartCommand *part_command;
 
-    sprite = NULL;
+    sprite_block = NULL;
     scratch = SPRITE_SCRATCH;
     for (index = 0; index < actor->action_count; index++) {
-        ObjectNodeHeader *sprite_entry = actor->action_data.nodes[index];
-        if (sprite_entry != NULL) {
-            sprite = NODE_BODY(sprite_entry);
-            if (placement->clut == sprite->source_id) {
+        ObjectNodeHeader *block_node = actor->action_data.nodes[index];
+        if (block_node != NULL) {
+            sprite_block = NODE_BODY(block_node);
+            if (placement->clut == sprite_block->source_id) {
                 break;
             }
         }
     }
-    for (index = 0; index < sprite->entry_count; index++) {
-        entry = &sprite->entries[index];
+    for (index = 0; index < sprite_block->entry_count; index++) {
+        entry = &sprite_block->entries[index];
         part_command = entry->source;
         for (;;) {
             if (!(part_command->flags & SPRITE_PART_CALLBACK)) {
@@ -106,15 +106,15 @@ void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, Spr
 
                     setlen(packet, GPU_POLY_FT4_LENGTH);
                     scratch->uv_u_extent += scratch->uv_u_start;
-                    if (scratch->uv_u_extent & 0x100) {
+                    if (scratch->uv_u_extent & SPRITE_UV_OVERFLOW_BIT) {
                         scratch->uv_u_extent -= 1;
                     }
                     scratch->uv_v_extent += scratch->uv_v_start;
-                    if (scratch->uv_v_extent & 0x100) {
+                    if (scratch->uv_v_extent & SPRITE_UV_OVERFLOW_BIT) {
                         scratch->uv_v_extent -= 1;
                     }
-                    scratch->uv_v_extent <<= 8;
-                    scratch->uv_v_start <<= 8;
+                    scratch->uv_v_extent <<= SPRITE_UV_COMPONENT_BITS;
+                    scratch->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
                     packet->tex0.word = (scratch->uv_v_start + scratch->uv_u_start)
                         + ((parent->clut + part_command->clut) << 16);
                     packet->tex1.halves.uv = scratch->uv_v_start + scratch->uv_u_extent;
@@ -134,21 +134,21 @@ void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, Spr
                         packet->tex2.bytes.v--;
                         packet->tex3.bytes.v--;
                     }
-                    entry->color.c.code = part_command->code;
+                    entry->color.c.cd = part_command->code;
                     if (entry->flags & SPRITE_SET_SEMI_TRANS) {
                         if (entry->flags & SPRITE_SEMI_TRANS) {
-                            entry->color.c.code |= GPU_CODE_SEMI_TRANS;
+                            entry->color.c.cd |= GPU_CODE_SEMI_TRANS;
                         } else {
-                            entry->color.c.code &= ~GPU_CODE_SEMI_TRANS;
+                            entry->color.c.cd &= ~GPU_CODE_SEMI_TRANS;
                         }
                     }
                     if (entry->flags & BLOCK_SPRITE_RAW_TEXTURE) {
-                        entry->color.c.code |= GPU_CODE_RAW_TEXTURE;
+                        entry->color.c.cd |= GPU_CODE_RAW_TEXTURE;
                     } else {
-                        entry->color.c.code &= ~GPU_CODE_RAW_TEXTURE;
+                        entry->color.c.cd &= ~GPU_CODE_RAW_TEXTURE;
                     }
                     packet->color.word = entry->color.word;
-                    if (!(sprite->flags & BLOCK_SPRITES_HIDDEN)) {
+                    if (!(sprite_block->flags & BLOCK_SPRITES_HIDDEN)) {
                         addPrim(scratch->ordering_table + scratch->sort_depth, packet);
                     }
                     packet++;

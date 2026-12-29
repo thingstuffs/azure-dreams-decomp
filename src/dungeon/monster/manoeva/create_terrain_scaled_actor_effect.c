@@ -12,7 +12,8 @@
 
 
 
-/* Create an effect using the source object's rendering and transform data. */
+/* Create a sprite that shares the owner's palette and animation resource and tracks its position and action for
+ * terrain scaling. */
 void create_terrain_scaled_actor_effect(ObjectNodeHeader *source, s16 *facing, u8 *action, u16 *flags) {
     void *allocation_head_address;
     ObjectNodeHeader **allocation_head;
@@ -39,7 +40,7 @@ void create_terrain_scaled_actor_effect(ObjectNodeHeader *source, s16 *facing, u
             source->position->y.w.i;
         effect->position->z.w.i =
             source->position->z.w.i;
-        select_sprite_entry(render_data, 0x46, 0);
+        select_sprite_entry(render_data, MANOEVA_TERRAIN_GROUP, 0);
         register_node(effect, draw_linked_sprites_with_zero_depth_adjustment);
         effect_state->owner_facing = facing;
         effect_state->owner_action = action;

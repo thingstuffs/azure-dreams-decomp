@@ -19,7 +19,7 @@ void advance_rotating_spell_vertex_strip(ShadedVertexStripRecord *strip)
     strip->spell->child_updates++;
     strip->phase_ticks++;
     switch (strip->phase) {
-    case 0:
+    case VERTEX_STRIP_SPIN_UP:
         strip->angle_step -= 0xC0;
         if (strip->phase_ticks < 8) {
             break;
@@ -27,28 +27,28 @@ void advance_rotating_spell_vertex_strip(ShadedVertexStripRecord *strip)
         strip->phase_ticks = 0;
         strip->phase++;
         break;
-    case 1:
+    case VERTEX_STRIP_LONG_HOLD:
         if (strip->phase_ticks < 12) {
             break;
         }
         strip->phase_ticks = 0;
         strip->phase++;
         break;
-    case 2:
+    case VERTEX_STRIP_SHORT_HOLD:
         if (strip->phase_ticks < 4) {
             break;
         }
         strip->phase_ticks = 0;
         strip->phase++;
         break;
-    case 3:
+    case VERTEX_STRIP_FADE_OUT:
         if (strip->phase_ticks < 8) {
             break;
         }
         strip->phase_ticks = 0;
         strip->phase++;
         break;
-    case 4:
+    case VERTEX_STRIP_REMOVE:
         NODE_MARK_REMOVE(strip);
         return;
     }
@@ -61,9 +61,9 @@ void advance_rotating_spell_vertex_strip(ShadedVertexStripRecord *strip)
         radius = strip->radius[entry_index];
         radius++;
         strip->angle[entry_index] = angle + increment;
-        radius += entry_index / 6;
+        radius += entry_index / BAND_ROW_POINTS;
         strip->radius[entry_index] = radius;
-        if (entry_index >= 6) {
+        if (entry_index >= BAND_ROW_POINTS) {
             height = strip->height[entry_index];
             if (entry_index < 24) {
                 next_height = height + 5;

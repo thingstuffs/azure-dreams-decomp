@@ -48,13 +48,13 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
     ObjectNodeHeader *actor_header;
     ObjectNodeHeader *particle;
     SpriteFrameState *render_data;
-    DirectionalTrailBody *particle_data;
+    DirectionalTrailBody *trail_body;
     DirectionalActorEffectBody *spark;
     s32 count;
-    s32 phase_count_or_velocity;
+    s32 phase_count_or_velocity_x;
     s32 sample_x;
     s32 sample_y;
-    s32 index_distance_or_height;
+    s32 index_tiles_or_target_coord;
     SVECTOR offset;
     s32 ticks_left;
     s32 delta_y;
@@ -65,19 +65,19 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
 
     actor = effect->spell.caster;
     ticks_left = (u16)effect->ticks_left;
-    phase_count_or_velocity = effect->spell.phase;
+    phase_count_or_velocity_x = effect->spell.phase;
     count = ticks_left - 1;
     caster_sprite = NODE_HEADER(actor)->sprite;
     actor_header = NODE_HEADER(actor);
 
     effect->ticks_left = count;
-    if (phase_count_or_velocity > 0) {
+    if (phase_count_or_velocity_x > 0) {
         actor = effect->spell.caster;
-        switch (phase_count_or_velocity) {
+        switch (phase_count_or_velocity_x) {
         case AIMED_PARALYSIS_FLY:
             ticks_left = (s16)count;
-            phase_count_or_velocity = 20;
-            count = phase_count_or_velocity - ticks_left;
+            phase_count_or_velocity_x = 20;
+            count = phase_count_or_velocity_x - ticks_left;
             break;
         case AIMED_PARALYSIS_ARRIVE:
             count = 8;
@@ -90,8 +90,8 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
             count = -1;
             break;
         }
-        index_distance_or_height = count;
-        while (index_distance_or_height >= 0) {
+        index_tiles_or_target_coord = count;
+        while (index_tiles_or_target_coord >= 0) {
             particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (particle != 0) {
                 s16 flags;
@@ -104,16 +104,16 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
                                                  (rand() & 0x1ff) - 256;
                 particle->position->y.w.i = motion->y.w.i +
                                                  (rand() & 0x1ff) - 256;
-                particle_data = NODE_BODY(particle);
+                trail_body = NODE_BODY(particle);
                 particle->position->z.w.i = motion->z.w.i +
                                                   (rand() & 0xf) - 8;
-                particle_data->motion.target_x = motion->x.v;
-                particle_data->motion.target_y = motion->y.v;
-                particle_data->motion.target_z = motion->z.v;
-                particle_data->motion.vel_x = motion->velocity_x.v;
-                particle_data->motion.vel_y = motion->velocity_y.v;
-                particle_data->motion.vel_z = motion->velocity_z.v;
-                particle_data->motion.ticks_left = effect->ticks_left;
+                trail_body->motion.target_x = motion->x.v;
+                trail_body->motion.target_y = motion->y.v;
+                trail_body->motion.target_z = motion->z.v;
+                trail_body->motion.vel_x = motion->velocity_x.v;
+                trail_body->motion.vel_y = motion->velocity_y.v;
+                trail_body->motion.vel_z = motion->velocity_z.v;
+                trail_body->motion.ticks_left = effect->ticks_left;
 
                 render_data->scale_x = render_data->scale_y = ONE;
                 render_data->tpage_abr = BLEND_ADD;
@@ -125,10 +125,10 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
                 render_data->source = tpl->source;
                 render_data->frame_index = 0;
                 render_data->frame_ticks = 0;
-                particle_data->motion.owner = effect;
-                particle_data->state = 0;
+                trail_body->motion.owner = effect;
+                trail_body->state = 0;
             }
-            index_distance_or_height--;
+            index_tiles_or_target_coord--;
         }
     }
 
@@ -138,7 +138,7 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
     {
         void *target;
         s32 delta_x;
-        s32 coord_or_gap;
+        s32 tile_y_gap_or_target_coord;
         if ((*effect->spell.context & ACTION_SPELL_RELEASED) != 0) {
 
             if (get_sprite_attachment_offset(actor_header->sprite->source, actor_header->sprite, &offset, 0) == 0) {
@@ -166,39 +166,39 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
             register_node(NODE_HEADER(effect), project_linked_vertical_point_quads);
             delta_x = actor->creature.target_tile_x;
             delta_y = caster_sprite->tile_x;
-            coord_or_gap = caster_sprite->tile_y;
+            tile_y_gap_or_target_coord = caster_sprite->tile_y;
             delta_x -= delta_y;
             delta_y = actor->creature.target_tile_y;
-            index_distance_or_height = abs(delta_x);
-            delta_y -= coord_or_gap;
-            coord_or_gap = abs(delta_y);
-            if (index_distance_or_height < coord_or_gap)
-                index_distance_or_height = coord_or_gap;
-            if (index_distance_or_height < 4)
-                index_distance_or_height = 4;
-            frames = index_distance_or_height << 2;
+            index_tiles_or_target_coord = abs(delta_x);
+            delta_y -= tile_y_gap_or_target_coord;
+            tile_y_gap_or_target_coord = abs(delta_y);
+            if (index_tiles_or_target_coord < tile_y_gap_or_target_coord)
+                index_tiles_or_target_coord = tile_y_gap_or_target_coord;
+            if (index_tiles_or_target_coord < 4)
+                index_tiles_or_target_coord = 4;
+            frames = index_tiles_or_target_coord << 2;
             effect->ticks_left = frames;
-            coord_or_gap = actor->creature.target_tile_x;
+            tile_y_gap_or_target_coord = actor->creature.target_tile_x;
             delta_x = motion->x.w.i;
-            coord_or_gap <<= TILE_SHIFT;
-            index_distance_or_height = coord_or_gap + TILE_SIZE / 2;
+            tile_y_gap_or_target_coord <<= TILE_SHIFT;
+            index_tiles_or_target_coord = tile_y_gap_or_target_coord + TILE_SIZE / 2;
             frames = (s16)frames;
-            delta_x = index_distance_or_height - delta_x;
+            delta_x = index_tiles_or_target_coord - delta_x;
             delta_x /= frames;
             velocity_y = actor->creature.target_tile_y;
             velocity_y <<= TILE_SHIFT;
-            coord_or_gap = velocity_y + TILE_SIZE / 2;
+            tile_y_gap_or_target_coord = velocity_y + TILE_SIZE / 2;
             velocity_y = motion->y.w.i;
-            phase_count_or_velocity = delta_x << 16;
-            motion->velocity_x.v = phase_count_or_velocity;
+            phase_count_or_velocity_x = delta_x << 16;
+            motion->velocity_x.v = phase_count_or_velocity_x;
             delta_x = effect->ticks_left;
-            velocity_y = coord_or_gap - velocity_y;
+            velocity_y = tile_y_gap_or_target_coord - velocity_y;
             velocity_y /= delta_x;
             motion->velocity_y.v = velocity_y << 16;
             sample_x = tile_origin(actor->creature.target_tile_x);
             sample_y = tile_origin(actor->creature.target_tile_y);
-            index_distance_or_height = sample_terrain_surface_height(sample_x, sample_y, actor_header->position->z.w.i - 48) - 192;
-            motion->velocity_z.v = ((index_distance_or_height - motion->z.w.i) / effect->ticks_left) << 16;
+            index_tiles_or_target_coord = sample_terrain_surface_height(sample_x, sample_y, actor_header->position->z.w.i - 48) - 192;
+            motion->velocity_z.v = ((index_tiles_or_target_coord - motion->z.w.i) / effect->ticks_left) << 16;
             effect->frame = 0;
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             effect->spell.phase++;
@@ -239,14 +239,14 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
                     register_node(particle, directional_particle_node_callback);
                     particle->update_callback = directional_particle_callback;
                     coordinate = actor->creature.target_tile_x;
-                    particle_data = NODE_BODY(particle);
+                    trail_body = NODE_BODY(particle);
                     spark = NODE_BODY(particle);
                     spark->x = coordinate << TILE_SHIFT;
                     coordinate = actor->creature.target_tile_y;
                     spark->y = coordinate << TILE_SHIFT;
                     spark->z = motion->z.w.i;
                     spark->owner = effect;
-                    spark->state = 0;
+                    spark->state = LOBIND_IMPACT_INIT;
                 }
             }
         }
@@ -273,7 +273,8 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, 
         select_target_sprite_scale(actor->creature.target, effect->ticks_left);
         if (effect->ticks_left == 6 && try_reflect_spell_with_mirror(actor->creature.target, ACTOR_ELEMENT_WIND, actor) == 0 &&
             actor->creature.target != 0) {
-            try_apply_paralysis_effect(actor->creature.target, current_spell_effect_variant == 255 ? 255 : 16, 4);
+            try_apply_paralysis_effect(actor->creature.target,
+                                       current_spell_effect_variant == SPELL_VARIANT_MAGIC_BALL ? 255 : 16, 4);
         }
         if (effect->ticks_left > 0)
             break;

@@ -25,7 +25,7 @@ void begin_u_boat_surface(ActorRecord *entity, ObjectPosition *unused_position, 
     raw_mode = initial_mode;
     initial_mode = (s16)initial_mode;
     entity->creature.movement_queue_state = queue_state;
-    if (initial_mode != 2) {
+    if (initial_mode != U_BOAT_SURFACE_FOR_COMBINED) {
         DungeonGlobalStatus *dungeon_status = &g_dungeon_status;
 
         state_or_flags = dungeon_status->flags;
@@ -52,7 +52,7 @@ void begin_u_boat_surface(ActorRecord *entity, ObjectPosition *unused_position, 
 
     mode = raw_mode;
 
-    if (mode == 0) {
+    if (mode == U_BOAT_SURFACE_ONLY) {
         DungeonGlobalStatus *dungeon_status = &g_dungeon_status;
         dungeon_status->activity_counts.parts.pending_action_count++;
     }
@@ -61,10 +61,10 @@ void begin_u_boat_surface(ActorRecord *entity, ObjectPosition *unused_position, 
     entity->action_phase = 0;
     entity->action_timer = 0;
     entity->tail.scratch.u_boat.phase = 0;
-    entity->tail.scratch.u_boat.step = 0;
+    entity->tail.scratch.u_boat.step = U_BOAT_RISE_BEGIN;
     entity->tail.scratch.u_boat.substep = 0;
     entity->tail.scratch.u_boat.mode = raw_mode;
-    if (mode == 0) {
+    if (mode == U_BOAT_SURFACE_ONLY) {
         advance_status_timers(saved_entity);
         saved_entity->creature.pending_turn_updates = saved_entity->creature.pending_turn_updates - 1;
     }

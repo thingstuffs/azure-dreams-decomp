@@ -11,6 +11,13 @@
 
 #include "dungeon/effect/sprite_effect_count_data.h"
 
+/* Values of FollowingColorBlendEffectBody.stage. */
+enum RingStage {
+    RING_EASE_IN = 0, /* The ring sprite eases to full height and brightness at its target position */
+    RING_SPAWN = 1, /* Let the first member retry creating the chain and spawn the screen copy ring before fading */
+    RING_FADE = 2, /* The sprite dims to black over 16 ticks and disappears */
+};
+
 /* Eases a sprite into place and brightness, then fades and removes it. With radius_scale 0, the ring's first sprite
  * also starts a linked chain and ring sparks. */
 void update_ring_effect(FollowingColorBlendEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -26,7 +33,7 @@ void update_ring_effect(FollowingColorBlendEffectBody *body, ObjectPosition *pos
     sprite_effect_update_count++;
     stateId = body->stage;
     switch (stateId) {
-    case 0:
+    case RING_EASE_IN:
         scale_y = sprite->scale_y;
         byteValue = sprite->color.c.r;
         sprite->scale_y = scale_y + ((ONE - scale_y) / body->stage_ticks);
@@ -45,16 +52,16 @@ void update_ring_effect(FollowingColorBlendEffectBody *body, ObjectPosition *pos
             sprite->scale_y = ONE;
             sprite->color.word = COLOR_NEUTRAL;
             if (body->radius_scale != 0) {
-                body->stage = 2;
+                body->stage = RING_FADE;
             } else {
                 body->stage++;
             }
         }
         break;
-    case 1:
+    case RING_SPAWN:
         if (body->ring_index == 0) {
             if (create_linked_object_chain(body->spawn_x, body->spawn_y,
-                body->spawn_z, dungeon_player_actor->creature.facing) == 0) {
+                body->spawn_z, dungeon_player_actor->actor.creature.facing) == 0) {
                 break;
             }
             spawn_screen_copy_ring(body->spawn_x, body->spawn_y,
@@ -63,7 +70,7 @@ void update_ring_effect(FollowingColorBlendEffectBody *body, ObjectPosition *pos
         body->stage_ticks = 0x10;
         body->stage++;
         break;
-    case 2:
+    case RING_FADE:
         brightness = sprite->color.c.r;
         brightness -= brightness / body->stage_ticks;
         sprite->color.c.r = brightness;

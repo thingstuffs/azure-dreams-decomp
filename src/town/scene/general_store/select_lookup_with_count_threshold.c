@@ -6,7 +6,7 @@
 
 /* Returns a fallback when the scene anchor's Z is below -47; else the Fur shop reply, overridden from floor 10 and by
  * the entry's clear flag. */
-void *select_fur_shop_response_by_floor_ten(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
+u8 *select_fur_shop_response_by_floor_ten(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
     void *response;
 
     if (is_scene_anchor_z_below_minus_47() != 0) {

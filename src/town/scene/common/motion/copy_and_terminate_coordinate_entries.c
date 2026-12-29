@@ -1,9 +1,9 @@
 #include "shared/dungeon_item_entries.h"
-#include "town/scene/motion/coordinate_entries.h"
 #include "shared/town_pointees.h"
 #include "shared/town_root.h"
 #include "engine/item.h"
 #include "shared/record_ptrs.h"
+#include "town/scene/active_object_records_g00710.h"
 
 
 /* Copy the sell list header and inventory items, flag items with zero base sell price as unavailable and append a

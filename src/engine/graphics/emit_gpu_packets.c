@@ -12,10 +12,10 @@ void *emit_gpu_packets(u32 *ot, SpriteFrameState *sprite, CommandSlot **command_
     u32 *packet = &quad->tag;
     CommandSlot descriptor;
     s32 packets_left;
-    CommandSlot *command_or_null;
+    CommandSlot *output_command;
 
     packets_left = 1;
-    /* Only the common frame is copied, not the whole slot. */
+    /* Copy the full 12-byte command slot through its common member. */
     descriptor.common = (*command_cursor)->common;
     *command_cursor = build_tinted_command_packet(&sprite->color, &shared_primitive_color, packet, *command_cursor, &descriptor, &packets_left);
 
@@ -25,11 +25,11 @@ void *emit_gpu_packets(u32 *ot, SpriteFrameState *sprite, CommandSlot **command_
     }
 
     if (descriptor.common.flags & DISPLAY_LAST) {
-        command_or_null = 0;
+        output_command = 0;
     } else {
-        command_or_null = *command_cursor;
-        *command_cursor = command_or_null + 1;
+        output_command = *command_cursor;
+        *command_cursor = output_command + 1;
     }
-    *command_cursor = command_or_null;
+    *command_cursor = output_command;
     return packet;
 }

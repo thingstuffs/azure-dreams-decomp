@@ -2,6 +2,8 @@
 #include "engine/audio.h"
 #include "slus.h"
 #include "engine/audio/sequence_control.h"
+#include "engine/audio/data.h"
+#include "engine/audio/sequence.h"
 
 /* Decode the packed sound selector and skip unloaded banks. Stop matching effect voices if bit 0x1000 is set,
  * otherwise start them. */
@@ -13,32 +15,32 @@ void start_or_stop_effect_voices(s32 selector) {
     s32 note_pitch;
 
     saved_selector = selector;
-    switch (selector & 0xF00) {
-    case 0x500:
-        selected_bank = 1;
+    switch (selector & AUDIO_GROUP_MASK) {
+    case AUDIO_GROUP_COMMON_EFFECT:
+        selected_bank = AUDIO_BANK_COMMON;
         break;
-    case 0x600:
-        selected_bank = 2;
+    case AUDIO_GROUP_SCENE_EFFECT:
+        selected_bank = AUDIO_BANK_SCENE;
         break;
-    case 0x700:
-        selected_bank = 3;
+    case AUDIO_GROUP_SPECIAL_EFFECT:
+        selected_bank = AUDIO_BANK_SPECIAL;
         break;
-    case 0x800:
-        selected_bank = 0;
+    case AUDIO_GROUP_SEQUENCE_EFFECT:
+        selected_bank = AUDIO_BANK_SEQUENCE;
         break;
     default:
-        selected_bank = 1;
+        selected_bank = AUDIO_BANK_COMMON;
         break;
     }
     bank_slot = selected_bank;
 
     if (is_sound_bank_loaded(bank_slot) != 0) {
-        bank_program = (bank_slot << 8) | ((saved_selector & 0xFF) >> 4);
-        note_pitch = ((saved_selector & 0xF) << 0xA) + 0x1C00;
-        if (bank_slot == 0) {
-            bank_program += 0x10;
+        bank_program = (bank_slot << EFFECT_BANK_SHIFT) | ((saved_selector & 0xFF) >> EFFECT_PROGRAM_SHIFT);
+        note_pitch = ((saved_selector & EFFECT_NOTE_INDEX_MASK) << EFFECT_PITCH_SHIFT) + EFFECT_BASE_PITCH;
+        if (bank_slot == AUDIO_BANK_SEQUENCE) {
+            bank_program += SEQUENCE_BANK_EFFECT_BASE;
         }
-        if (saved_selector & 0x1000) {
+        if (saved_selector & AUDIO_OP_STOP) {
             stop_matching_effect_voices(bank_program, note_pitch);
             return;
         }

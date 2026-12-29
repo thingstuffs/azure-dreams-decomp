@@ -32,6 +32,12 @@ typedef struct TitleMenuSpriteBody {
     /* 0x0C */ s16 index;
 } TitleMenuSpriteBody;
 
+/* TitleMenuSpriteBody.index identifies the side of a title menu cursor. */
+enum TitleCursorSide {
+    TITLE_CURSOR_RIGHT = 0, /* Fly in from the right and rest at X 232 */
+    TITLE_CURSOR_LEFT = 1, /* Fly in from the left and rest at X 88 */
+};
+
 /* TitleMenuBody.state: the title screen from its first fade to the choice. */
 enum TitleState {
     TITLE_FADE_IN = 0,
@@ -49,10 +55,16 @@ enum TitleState {
     TITLE_DONE = 255         /* nothing more is done; reached after a scene is asked for, also when the chosen entry cannot be started */
 };
 
+/* TitleMenuBody.items and the title selection wrap use the same menu size. */
+enum TitleMenuSize {
+    TITLE_LAST_ITEM = 2, /* Start reverse item loops at the last entry and wrap upward by adding its index */
+    TITLE_ITEM_COUNT = 3, /* Create one sprite per choice and wrap the selection across all choices */
+};
+
 /* The title screen with its menu of three items. After 1,800 ticks without input it starts a demo. */
 typedef struct TitleMenuBody {
     unsigned char pad_00[4];
-    ObjectNodeHeader *items[3];
+    ObjectNodeHeader *items[TITLE_ITEM_COUNT];
     ObjectNodeHeader *cursors[2];
     TransitionSlot fade;
     short state; /* enum TitleState */
@@ -60,4 +72,10 @@ typedef struct TitleMenuBody {
     short selected_item;
     unsigned short flags;
 } TitleMenuBody;
+
+/* TitleMenuBody.flags tells the title child objects when to close. */
+enum TitleMenuFlags {
+    /* Retire the title sprites, highlight and flare after a choice or when a demo starts */
+    TITLE_REMOVE_CHILDREN = 1,
+};
 #endif

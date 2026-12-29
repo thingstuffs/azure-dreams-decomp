@@ -33,8 +33,8 @@
 s32 use_item_to_apply_poison(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
     SpriteFrameState *sprite;
 
-    if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = item;
+    if (entity == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
@@ -47,7 +47,7 @@ s32 use_item_to_apply_poison(ActorRecord *entity, DungeonItemEntry *item, s16 ac
     }
     sprite = NODE_HEADER(entity)->sprite;
     spawn_randomized_particle_burst(tile_origin(sprite->tile_x) | TILE_SIZE / 2, tile_origin(sprite->tile_y) | TILE_SIZE / 2,
-        entity->creature.ground_height, 0x802080, BLEND_ADD, 1);
+        entity->creature.ground_height, POISON_PARTICLE_RGB, BLEND_ADD, BURST_SOUND_ON);
     /*
      * BUG: set_or_clear_actor_status_slot returns a slot index (0..3), or -1 when
      * insertion fails. This nonzero test suppresses feedback for success in slot 0 and gives

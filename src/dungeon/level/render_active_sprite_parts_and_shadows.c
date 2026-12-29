@@ -26,7 +26,7 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
     MATRIX *view_matrix;
 
     GameWork *game_base = &g_game_work;
-    MATRIX *matrix_base;
+    MATRIX *projection_matrix;
 
     SpriteQuadScratch *scr;
     SVECTOR camera;
@@ -56,7 +56,7 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
     entry_index = 0;
     rotation_matrix = &scr->matrix_D0;
     view_matrix = &scr->matrix_50;
-    matrix_base = &sprite_projection_matrix;
+    projection_matrix = &sprite_projection_matrix;
     do {
         if ((!(floor_objects[entry_index].flags & TRAP_HIDDEN) || (dungeon_floor_flags & FLOOR_TRAPS_VISIBLE)) &&
             floor_objects[entry_index].kind != ITEM_KIND_NONE && floor_objects[entry_index].subtype != 0) {
@@ -94,14 +94,14 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                     SetRotMatrix(view_matrix);
                     for (;;) {
                         if (!(part_header->flags & SPRITE_PART_CALLBACK)) {
-                            scr->uv_u_start = part_header->u0;
-                            scr->uv_u_extent = part_header->width;
-                            if (scr->uv_u_start + scr->uv_u_extent >= 0x100) {
+                            scr->uv_u_start = part_header->rect.u0;
+                            scr->uv_u_extent = part_header->rect.width;
+                            if (scr->uv_u_start + scr->uv_u_extent >= SPRITE_UV_OVERFLOW_BIT) {
                                 scr->uv_u_extent--;
                             }
-                            scr->uv_v_start = part_header->v0;
-                            scr->uv_v_extent = part_header->height;
-                            if (scr->uv_v_start + scr->uv_v_extent >= 0x100) {
+                            scr->uv_v_start = part_header->rect.v0;
+                            scr->uv_v_extent = part_header->rect.height;
+                            if (scr->uv_v_start + scr->uv_v_extent >= SPRITE_UV_OVERFLOW_BIT) {
                                 scr->uv_v_extent--;
                             }
                             corner_x = part_header->offset_x;
@@ -124,8 +124,8 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                                     SPRITE_ON_SCREEN(quad->x3, quad->y3)) {
                                     scr->uv_u_extent += scr->uv_u_start;
                                     scr->uv_v_extent += scr->uv_v_start;
-                                    scr->uv_v_start <<= 8;
-                                    scr->uv_v_extent <<= 8;
+                                    scr->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
+                                    scr->uv_v_extent <<= SPRITE_UV_COMPONENT_BITS;
                                     quad->clut = part_header->clut;
                                     /* BYTES: Separate U and V stores change the texture setup. */
                                     *(s16 *)&quad->u0 = scr->uv_v_start + scr->uv_u_start;
@@ -139,7 +139,7 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
 
                                     quad->color.word = sprite->color.word;
                                     SetPolyFT4(quad);
-                                    quad->color.c.code |= GPU_CODE_SEMI_TRANS;
+                                    quad->color.c.cd |= GPU_CODE_SEMI_TRANS;
                                     AddPrim(scr->ordering_table + scr->sort_depth, quad);
                                 }
                             }
@@ -155,7 +155,7 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                     scr->matrix_D0.t[1] = 0;
                     scr->matrix_D0.t[2] = 0;
                     scr->sort_depth = RotTransPers(&scr->position, &scr->screen_origin.word, &scr->depth_cue, &scr->gte_flag);
-                    matrix_base->t[2] = scr->sort_depth * 4;
+                    projection_matrix->t[2] = scr->sort_depth * 4;
                     scr->sort_depth -= 4;
                     if (scr->sort_depth >= GPU_ORDER_DEPTH_LIMIT) {
                         continue;
@@ -173,10 +173,10 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                     SetRotMatrix(view_matrix);
                     for (;;) {
                         if (!(part_header->flags & SPRITE_PART_CALLBACK)) {
-                            scr->uv_u_start = part_header->u0;
-                            scr->uv_v_start = part_header->v0;
-                            scr->uv_u_extent = part_header->width;
-                            scr->uv_v_extent = part_header->height;
+                            scr->uv_u_start = part_header->rect.u0;
+                            scr->uv_v_start = part_header->rect.v0;
+                            scr->uv_u_extent = part_header->rect.width;
+                            scr->uv_v_extent = part_header->rect.height;
                             sprite_corner_x = part_header->offset_x;
                             scr->vertices[0].vx = scr->vertices[2].vx = sprite_corner_x;
                             sprite_corner_x += scr->uv_u_extent;
@@ -203,15 +203,15 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                                 SPRITE_ON_SCREEN(quad->x3, quad->y3)) {
                                 setlen(quad, GPU_POLY_FT4_LENGTH);
                                 scr->uv_u_extent += scr->uv_u_start - 1;
-                                if (scr->uv_u_extent & 0x100) {
+                                if (scr->uv_u_extent & SPRITE_UV_OVERFLOW_BIT) {
                                     scr->uv_u_extent--;
                                 }
                                 scr->uv_v_extent += scr->uv_v_start - 1;
-                                if (scr->uv_v_extent & 0x100) {
+                                if (scr->uv_v_extent & SPRITE_UV_OVERFLOW_BIT) {
                                     scr->uv_v_extent--;
                                 }
-                                scr->uv_v_start <<= 8;
-                                scr->uv_v_extent <<= 8;
+                                scr->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
+                                scr->uv_v_extent <<= SPRITE_UV_COMPONENT_BITS;
                                 /* BYTES: Separate U and V stores change the texture setup. */
                                 *(s16 *)&quad->u0 = scr->uv_v_start + scr->uv_u_start;
                                 quad->clut = part_header->clut;
@@ -232,17 +232,17 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                                 }
 
                                 quad->color.word = sprite->color.word;
-                                quad->color.c.code = GPU_POLY_FT4;
+                                quad->color.c.cd = GPU_POLY_FT4;
                                 if ((dungeon_floor_flags & FLOOR_TRAPS_VISIBLE) && (floor_objects[entry_index].flags & TRAP_HIDDEN)) {
-                                    quad->color.c.code = GPU_POLY_FT4 | GPU_CODE_SEMI_TRANS;
+                                    quad->color.c.cd = GPU_POLY_FT4 | GPU_CODE_SEMI_TRANS;
                                 }
                                 AddPrim(scr->ordering_table + scr->sort_depth, quad);
-                                if (!(quad->color.c.code & GPU_CODE_SEMI_TRANS)) {
+                                if (!(quad->color.c.cd & GPU_CODE_SEMI_TRANS)) {
                                     SetTransMatrix(&saved_matrix);
                                     SetRotMatrix(&saved_matrix);
                                     scr->position.vz = sample_terrain_surface_height(scr->position.vx, scr->position.vy, shadow_scale.vz = scr->position.vz - 4);
                                     scr->sort_depth = RotTransPers(&scr->position, &scr->screen_origin.word, &scr->depth_cue, &scr->gte_flag);
-                                    matrix_base->t[2] = scr->sort_depth * 4;
+                                    projection_matrix->t[2] = scr->sort_depth * 4;
                                     scr->sort_depth -= 3;
                                     scr->screen_origin.point.x -= 0xA0;
                                     scr->screen_origin.point.y -= 0x78;
@@ -277,7 +277,7 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                                     quad->y3 = scr->projected_vertices[3].point.y + scr->screen_origin.point.y;
                                     setlen(quad, GPU_POLY_FT4_LENGTH);
                                     /* BYTES: Writing the palette separately changes the UV transfer. */
-                                    *(s32 *)&quad->u0 = scr->uv_v_start + scr->uv_u_start + 0x7FC00000;
+                                    *(s32 *)&quad->u0 = scr->uv_v_start + scr->uv_u_start + SHADOW_CLUT_PACKED;
                                     /* BYTES: Writing the texture page separately changes the UV transfer. */
                                     *(s32 *)&quad->u1 = scr->uv_v_start + scr->uv_u_extent + ((s16)part_header->tpage << 0x10);
                                     /* BYTES: Separate U and V stores change the texture setup. */
@@ -294,7 +294,7 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                                     }
 
                                     quad->color.word = sprite->color.word;
-                                    quad->color.c.code = GPU_POLY_FT4;
+                                    quad->color.c.cd = GPU_POLY_FT4;
                                     AddPrim(scr->ordering_table + scr->sort_depth, quad);
                                 }
                             }

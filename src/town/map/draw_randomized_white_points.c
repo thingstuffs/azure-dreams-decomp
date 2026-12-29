@@ -37,9 +37,9 @@ s32 draw_randomized_white_points(TownObjectRecord *object, ObjectPosition *coord
             arena->packetCursor = packet + 1;
             setlen(packet, GPU_TILE_1_LENGTH);
             packet->code = GPU_TILE_1;
-            packet->r0 = 0xFF;
-            packet->g0 = 0xFF;
-            packet->b0 = 0xFF;
+            packet->r0 = COLOR_CHANNEL_MAX;
+            packet->g0 = COLOR_CHANNEL_MAX;
+            packet->b0 = COLOR_CHANNEL_MAX;
 
             random_value = rand();
             angle = random_value % 0x1000;

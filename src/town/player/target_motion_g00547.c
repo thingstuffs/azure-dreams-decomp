@@ -1,11 +1,12 @@
-/* Move player motion toward target coordinates. */
+/* Approach the target height first, then spin toward the target X and Y and start falling. */
 #include "town/player/target_motion_g00547.h"
 #include "town/player.h"
 #include "town/player/object.h"
 #include "town/player/record.h"
 #include "shared/direction.h"
 
-/* Move the object toward its target and advance the state when the timer expires. */
+/* Set vertical speed to half the remaining Z difference. When the timer turns negative, snap to the target height
+ * and start the X/Y approach. */
 void move_player_toward_target(TownPlayerRecord *player, ObjectPosition *motion) {
     motion->velocity_z.v = (player_target_position.z.v - motion->z.v) / 2;
     player->timer--;

@@ -1,6 +1,6 @@
 #ifndef FRONTEND_LIBCARD_MESSAGE_CARD_BOOT_MEASURE_DIALOG_CHOICE_WORD_G01029_H
 #define FRONTEND_LIBCARD_MESSAGE_CARD_BOOT_MEASURE_DIALOG_CHOICE_WORD_G01029_H
-/* The builder of the highlight packet of a dialog choice. */
+/* Build a solid 19-pixel-high highlight eight pixels wide per glyph plus four pixels, and return the next packet. */
 
 #include "common.h"
 #include "frontend/libcard/message.h"

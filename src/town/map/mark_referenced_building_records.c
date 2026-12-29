@@ -11,9 +11,9 @@ void mark_referenced_building_records(void) {
     for (i = 0x42; i >= 0; i--) {
         town_building_records[i].marked = 0;
     }
-    for (i = 0; i < 34; i++) {
-        if (GAME_STATE->building_slots[i][0] != 0) {
-            town_building_records[GAME_STATE->building_slots[i][0]].marked = 1;
+    for (i = 0; i < TOWN_LOT_COUNT; i++) {
+        if (GAME_STATE->building_slots[i][BUILDING_SLOT_CURRENT] != 0) {
+            town_building_records[GAME_STATE->building_slots[i][BUILDING_SLOT_CURRENT]].marked = 1;
         }
     }
 }

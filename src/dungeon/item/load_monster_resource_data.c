@@ -30,15 +30,15 @@ MonsterFactory load_monster_code_module(s32 resource_id, MonsterResourceSlot *en
             entry->resource_id = asset_id;
         }
     }
-    if (entry->resource_id == 0) {
+    if (entry->resource_id == MONSTER_RESOURCE_FREE) {
         if (asset_id == MONSTER_BELDO_LARGE) {
             module = monster_slot_e_module_base;
             sector = DISC_BELDO_LARGE_CODE;
-            sector_count = 0x24;
+            sector_count = MONSTER_CODE_BELDO_LARGE_SECTORS;
         } else if (asset_id == MONSTER_GHOSH) {
             module = monster_slot_f_module_base;
             sector = DISC_GHOSH_CODE;
-            sector_count = 0x18;
+            sector_count = MONSTER_CODE_GHOSH_SECTORS;
         } else {
             slot = entry->cache_index;
             sector_count = MONSTER_CODE_SECTORS;
@@ -49,7 +49,7 @@ MonsterFactory load_monster_code_module(s32 resource_id, MonsterResourceSlot *en
         }
         pack_tagged_resource_descriptor(sector_count, module, &monster_module_read_descriptor, sector);
         Control_CD(CdlReadN, &monster_module_read_descriptor, 0);
-        if ((s16)wait != 0) {
+        if ((s16)wait != MONSTER_MODULE_QUEUE) {
             drain_cd_command_queue();
             if (entry->type != MONSTER_SLOT_SUMMONED) {
                 monster_resource_cache_ids[entry->cache_index] = asset_id;

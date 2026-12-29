@@ -3,6 +3,6 @@
 #include "town/scene/motion.h"
 
 void set_ghosh_shop_exit_target(void) {
-    town_scene_root->position->x = 864;
-    town_scene_root->position->y = 1056;
+    town_scene_root->position->variables[TOWN_VAR_X] = 864;
+    town_scene_root->position->variables[TOWN_VAR_Y] = 1056;
 }

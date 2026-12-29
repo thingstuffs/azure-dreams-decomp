@@ -2,7 +2,8 @@
 #include "engine/item.h"
 #include "engine/util.h"
 
-/* Check the watched value and then decrement the same node counter. */
+/* Mark the node if the watched value is zero, then decrement the count and mark the node if the new count is
+ * nonzero. */
 void update_node_removal_counter(void *body, struct NodeRemovalCounter *counter)
 {
     flag_removal_when_value_zero(body, counter);

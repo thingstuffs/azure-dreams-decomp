@@ -33,7 +33,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
 {
     void *call_owner;
     ObjectPosition *call_motion;
-    void *call_sprite;
+    SpriteFrameState *call_sprite;
     ActorRecord *actor = body;
     s16 previous_turn_updates;
     s16 direction;
@@ -60,7 +60,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
 
     if (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) {
         for (slot_index = 1; slot_index >= 0; slot_index--) {
-            familiar = dungeon_player_actor->tail.player.familiars[slot_index];
+            familiar = dungeon_player_actor->actor.tail.player.familiars[slot_index];
             if (familiar != NULL) {
                 familiar_sprite = NODE_HEADER(familiar)->sprite;
                 familiar_sprite->flags &= ~SPRITE_UPDATED_THIS_FRAME;
@@ -68,7 +68,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
         }
     }
 
-    if (body->tail.scratch.beldo_large.state == 1) {
+    if (body->tail.scratch.beldo_large.state == BELDO_SPEED_UP) {
         set_or_clear_actor_status_slot(actor, STATUS_SPEED, 1);
     } else {
         end_actor_status_effects(actor, STATUS_SPEED);

@@ -26,13 +26,7 @@
 #include "main/data.h"
 #include "shared/direction.h"
 #include "script_symbols.h"
-
-enum { GYM_LANE_COUNT = 3 };
-
-
-
-
-
+#include "engine/text.h"
 
 #define INIT_GYM_SCORE(node, body, image) { \
     (body) = NODE_BODY(node); \
@@ -54,10 +48,10 @@ void update_gym_minigame(GymState *state_obj) {
     s32 state;
     s16 timer;
     ObjectNodeHeader *obj;
-    TextGlyphBody *sprite;
+    TextGlyphBody *text_body;
     GymScoreObject *thrown_object;
     ObjectPosition *position;
-    SpriteFrameState *image;
+    SpriteFrameState *object_sprite;
 
     state = state_obj->state;
     timer = state_obj->timer - 1;
@@ -69,7 +63,7 @@ void update_gym_minigame(GymState *state_obj) {
             s32 angle;
 
             angle = player->facing;
-            angle = (angle + ANGLE_FULL_TURN) & 0xFE00;
+            angle = (angle + ANGLE_FULL_TURN) & FACING_STEP_MASK;
             player->facing = angle;
             SD_Call(AUDIO_FADE_SEQUENCE_FAST);
             clear_resident_bit(F_sbs08_pad02);
@@ -137,7 +131,7 @@ void update_gym_minigame(GymState *state_obj) {
                 node_flags = NODE_PLAIN_SPRITE;
                 list_head = &NODE_HEADER(player)->next;
                 player->sub_callback = apply_gravity_and_clamp_to_surface;
-                gym_lane = 1;
+                gym_lane = GYM_LANE_CENTER;
                 motion->y.v = WORLD_UNITS(0x380);
                 {
                     s32 *velocity_y = &motion->velocity_y.v;
@@ -158,32 +152,32 @@ void update_gym_minigame(GymState *state_obj) {
                     tile->panel.height = 0x1C;
                     tile->panel.blend_mode = BLEND_RATE_SUBTRACT;
                     tile->panel.flags = MENU_LINE_SEMI_TRANS;
-                    tile->panel.color = 0x404040;
+                    tile->panel.color = MINIGAME_PANEL_GRAY;
                     tile->owner = state_obj;
                 }
 
                 for (row_or_interval = 1; row_or_interval >= 0; row_or_interval--) {
                     obj = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
                     if (obj != NULL) {
-                        sprite = NODE_BODY(obj);
+                        text_body = NODE_BODY(obj);
 
                         obj->update_callback = update_linked_four_column_number;
                         register_node(obj, build_text_glyph_sprites);
-                        sprite->x = 0xCC;
-                        sprite->blend_mode = BLEND_RATE_ADD_QUARTER;
-                        sprite->y = 0xA4 + row_or_interval * 0xC;
-                        sprite->clut = CLUT_ID(0, 498);
-                        sprite->color = COLOR_NEUTRAL;
-                        sprite->owner = state_obj;
-                        sprite->number = row_or_interval ? &state_obj->score : &GAME_STATE->gym_high_score;
-                        sprite->text = gym_score_text_buffer_pointers[row_or_interval];
+                        text_body->x = 0xCC;
+                        text_body->blend_mode = BLEND_RATE_ADD_QUARTER;
+                        text_body->y = 0xA4 + row_or_interval * 0xC;
+                        text_body->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
+                        text_body->color = COLOR_NEUTRAL;
+                        text_body->owner = state_obj;
+                        text_body->number = row_or_interval ? &state_obj->score : &GAME_STATE->gym_high_score;
+                        text_body->text = gym_score_text_buffer_pointers[row_or_interval];
                     }
                 }
 
                 obj = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
                 if (obj != NULL) {
 
-                    INIT_GYM_SCORE(obj, thrown_object, image);
+                    INIT_GYM_SCORE(obj, thrown_object, object_sprite);
                     position = obj->position;
                     position->x.v = WORLD_UNITS(0x380);
                     position->y.v = WORLD_UNITS(0x3C0);
@@ -238,11 +232,11 @@ void update_gym_minigame(GymState *state_obj) {
             obj = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
 
             if (obj != NULL) {
-                s32 random;
+                s32 lane_roll;
 
-                INIT_GYM_SCORE(obj, thrown_object, image);
-                random = rand();
-                thrown_object->target = random % GYM_LANE_COUNT;
+                INIT_GYM_SCORE(obj, thrown_object, object_sprite);
+                lane_roll = rand();
+                thrown_object->target = lane_roll % GYM_LANE_COUNT;
                 thrown_object->timer = (rand() & 0x1F) + 0x20;
                 position = obj->position;
                 position->x.v = WORLD_UNITS(0x2A0);
@@ -261,7 +255,7 @@ void update_gym_minigame(GymState *state_obj) {
             player->sub_callback = apply_gravity_and_clamp_to_surface;
             set_player_direction_frames(throw_direction_frames);
             gym_lane_delay = 0;
-            gym_lane = 1;
+            gym_lane = GYM_LANE_CENTER;
             view_reference_entity.velocity_x.v = 0;
             state_obj->timer = 0x40;
             state_obj->state++;
@@ -281,8 +275,8 @@ void update_gym_minigame(GymState *state_obj) {
 
             if (obj != NULL) {
 
-                INIT_GYM_SCORE(obj, thrown_object, image);
-                thrown_object->target = 1;
+                INIT_GYM_SCORE(obj, thrown_object, object_sprite);
+                thrown_object->target = GYM_LANE_CENTER;
                 thrown_object->timer = 0x20;
                 position = obj->position;
                 position->x.v = WORLD_UNITS(0x2A0);
@@ -309,7 +303,7 @@ void update_gym_minigame(GymState *state_obj) {
                 tile->panel.height = 0x10;
                 tile->panel.blend_mode = BLEND_RATE_SUBTRACT;
                 tile->panel.flags = MENU_LINE_SEMI_TRANS;
-                tile->panel.color = 0x404040;
+                tile->panel.color = MINIGAME_PANEL_GRAY;
                 tile->owner = state_obj;
             }
 
@@ -318,7 +312,7 @@ void update_gym_minigame(GymState *state_obj) {
                 s32 label_x;
                 s32 label_y;
 
-                sprite = NODE_BODY(obj);
+                text_body = NODE_BODY(obj);
 
                 obj->update_callback = remove_gym_text_when_gym_state_clears;
                 register_node(obj, build_text_glyph_sprites);
@@ -326,14 +320,14 @@ void update_gym_minigame(GymState *state_obj) {
                  * allocation succeeds, retail reads through the null tile pointer; the low 64 KB is mapped on the
                  * console, so the load does not fault. */
                 label_x = tile->panel.x + 4;
-                sprite->x = label_x;
+                text_body->x = label_x;
                 label_y = (u16)tile->panel.y + 4;
-                sprite->blend_mode = BLEND_RATE_ADD_QUARTER;
-                sprite->clut = CLUT_ID(0, 498);
-                sprite->color = COLOR_NEUTRAL;
-                sprite->owner = state_obj;
-                sprite->text = gym_finish_banner_text_pointer;
-                sprite->y = label_y;
+                text_body->blend_mode = BLEND_RATE_ADD_QUARTER;
+                text_body->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
+                text_body->color = COLOR_NEUTRAL;
+                text_body->owner = state_obj;
+                text_body->text = gym_finish_banner_text_pointer;
+                text_body->y = label_y;
             }
             state_obj->state++;
         }

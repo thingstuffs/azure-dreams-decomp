@@ -1,6 +1,7 @@
 #ifndef TOWN_PLAYER_PENDING_RECORD_VALUES_G00577_H
 #define TOWN_PLAYER_PENDING_RECORD_VALUES_G00577_H
-/* Puts a callback into the sprite commands that have flag bit 0x20 set, then clears pending_sprite_part_commands. */
+/* The group setters install the callback on sprite commands with flag 0x20, then clear
+ * pending_sprite_part_commands[0]. */
 
 #include "common.h"
 #include "shared/tile_object.h"

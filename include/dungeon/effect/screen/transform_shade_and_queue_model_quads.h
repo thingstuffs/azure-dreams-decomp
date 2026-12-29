@@ -24,8 +24,8 @@ typedef struct MotionRecord {
     s16 direction;      /* 0x36 */
 } MotionRecord;
 
-/* Body of a ring spark (spawn_screen_copy_ring): the copy rectangle the drawer queues, and the updates left; the
- * spark is removed earlier when its damped motion has nearly stopped. */
+/* A ring spark stores its screen copy and ticks left. It expires early if the signed integer X and Y velocities sum
+ * to a value between -3 and 3. */
 typedef struct RingSparkBody {
     /* PAD: Bytes 0x08-0x2F keep the body layout. Nothing uses them after the node is cleared. */
     RectangleCopy copy;
@@ -46,29 +46,6 @@ typedef struct ShadedModelQuad {
     u8 type;
     s8 end;
 } ShadedModelQuad;
-
-/* SetPolyGT4 and the packet cursor use 52 bytes per projected face.
- * NormalColorCol writes one color at each corner and RotAverage4 writes
- * the packed XY words also consumed by the winding test. */
-typedef struct ShadedModelPacket {
-    u32 tag;
-    CVECTOR color0;
-    s32 xy0;
-    u8 u0, v0;
-    u16 clut;
-    CVECTOR color1;
-    s32 xy1;
-    u8 u1, v1;
-    u16 tpage;
-    CVECTOR color2;
-    s32 xy2;
-    u16 uv2;
-    u8 pad_26[2];
-    CVECTOR color3;
-    s32 xy3;
-    u16 uv3;
-    u8 pad_32[2];
-} ShadedModelPacket;
 
 /* The first three words of a model source select its face, position and normal arrays. */
 typedef struct ShadedModel {

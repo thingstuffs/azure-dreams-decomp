@@ -57,7 +57,7 @@ void update_player_landing_recovery(PlayerRecord *player, ObjectPosition *motion
         sprite->frameTable = player_landing_direction_frames;
         set_sprite_animation_frame(sprite,
             player_landing_direction_frames[VIEW_DIRECTION(entity->creature.facing)],
-            0, 1);
+            0, PLAYER_SPRITE_SLOT);
         sprite->flags |= SPRITE_ANIM_PAUSED;
         player->actor.action_phase++;
         return;

@@ -5,10 +5,11 @@
 #include "town/scene.h"
 #include "town/scene/flags.h"
 #include "town/scene/motion.h"
+#include "town/scene/position_entries.h"
 
 
-/* Returns a direct lookup result or a table entry, with a special case for type 0xB. */
-void *select_nico_house_response_with_nico_override(struct SceneObjectSet *set, s32 unused, s32 person_id)
+/* Prefer the high-anchor reply. Otherwise look up the speaker and use Nico's override if his repeat flag is set. */
+u8 *select_nico_house_response_with_nico_override(struct SceneObjectSet *set, s32 unused, s32 person_id)
 {
     void *result;
     ScenePositionEntry *entry_table;

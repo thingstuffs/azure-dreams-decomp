@@ -1,6 +1,7 @@
 #ifndef TOWN_PLAYER_POSITION_UPPER_BOUND_G00540_H
 #define TOWN_PLAYER_POSITION_UPPER_BOUND_G00540_H
-/* shared declarations for position upper bound. */
+/* For a negative Z offset, use the greatest of four surface Z values minus one fixed-point step. If the player's Z
+ * is at most that limit, set it to the limit and stop vertical motion. */
 
 #include "common.h"
 #include "shared/entity.h"

@@ -1,4 +1,4 @@
-/* Card slot menu request and its file-private helper. */
+/* Store the caller's request node on the slot menu. */
 #include "common.h"
 #include "frontend/card.h"
 #include "frontend/libcard/slot_menu.h"

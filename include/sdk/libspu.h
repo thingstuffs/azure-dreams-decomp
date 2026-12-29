@@ -105,6 +105,12 @@ typedef struct SpuReverbAttr {
     /* 0x14 */ s32 unk_14;
 } SpuReverbAttr;
 
+/* SpuReverbAttr.mode selects the reverb preset and its work area. */
+enum SpuReverbMode {
+    SPU_REV_MODE_OFF = 0, /* No reverb */
+    SPU_REV_MODE_STUDIO_C = 4, /* Select the Studio C reverb preset and its sound RAM work area */
+};
+
 typedef struct {
     SpuVolume volume;
     s32 reverb;
@@ -149,5 +155,16 @@ void SpuGetVoiceAttr(SpuVoiceAttr *attributes);
 s32 SpuSetTransferStartAddr(s32 address);
 s32 SpuWrite(void *data, u32 size);
 s32 SpuIsTransferCompleted(s32 wait);
+
+/* The SPU voice count bounds hardware voice indices and the driver voice tables. */
+enum SpuVoiceLimit {
+    SPU_VOICE_COUNT = 0x18, /* The sound chip can play this many voices at once */
+};
+
+/* The low byte of SpuVoiceAttr.sample_note carries the fine pitch. */
+enum SpuFineNote {
+    /* Subtract a nonzero tuning offset from the maximum fine pitch before packing the note */
+    SPU_FINE_NOTE_MAX = 0x7F,
+};
 
 #endif

@@ -5,6 +5,26 @@
 #include "sdk/libgte.h"
 
 
+/* The trail animation loops relative to trailing_effect_frame_limit. */
+enum TrailFrameLoop {
+    TRAIL_FRAME_REWIND = 6, /* Rewind six entries from the last frame to restart the inclusive loop */
+};
+
+/* ActorTrailWork.state controls the head when the trail has no preceding link. */
+enum TrailHeadState {
+    TRAIL_APPROACH_TARGET = 0, /* Brighten the trail head and move it to its target along a curved path */
+    /* Pulse the owner if present and remove the head when its brightness falls below 17 */
+    TRAIL_FADE_AND_FLASH_OWNER = 1,
+};
+
+/* The trail update reads and shifts selected samples of ActorTrailWork.history. */
+enum TrailHistoryIndex {
+    TRAIL_CURRENT_SAMPLE = 0, /* Store the current position before moving the link */
+    TRAIL_FOLLOW_SAMPLE = 2, /* Position a follower at this older sample of the preceding link */
+    TRAIL_JITTER_SAMPLE = 4, /* Offset this older position randomly for the other end of the drawn segment */
+    TRAIL_LAST_SHIFTED_SAMPLE = 6, /* Shift the preceding sample into the last history entry updated each tick */
+};
+
 /* Update a trailing effect's position, brightness, and animation frame. */
 void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *transform, SpriteFrameState *sprite)
 {
@@ -24,21 +44,21 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
     SpriteFrameState *related_sprite;
     ActorTrailWork *linked_data;
 
-    for (history_index = 6; history_index > 0; history_index--) {
+    for (history_index = TRAIL_LAST_SHIFTED_SAMPLE; history_index > 0; history_index--) {
         effect->history[history_index].x = effect->history[history_index - 1].x;
         effect->history[history_index].y = effect->history[history_index - 1].y;
         effect->history[history_index].z = effect->history[history_index - 1].z;
     }
 
-    effect->history[0].x = transform->x.w.i;
-    effect->history[0].y = transform->y.w.i;
-    effect->history[0].z = transform->z.w.i;
+    effect->history[TRAIL_CURRENT_SAMPLE].x = transform->x.w.i;
+    effect->history[TRAIL_CURRENT_SAMPLE].y = transform->y.w.i;
+    effect->history[TRAIL_CURRENT_SAMPLE].z = transform->z.w.i;
 
     related = effect->follow;
     if (related == 0) {
         phase = effect->state;
         switch (phase) {
-        case 0:
+        case TRAIL_APPROACH_TARGET:
             transform->x.w.i += ((effect->target->x.w.i - transform->x.w.i) * 4) /
                                effect->timer;
             transform->y.w.i += ((effect->target->y.w.i - transform->y.w.i) * 4) /
@@ -66,7 +86,7 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
                 effect->state++;
             }
             break;
-        case 1:
+        case TRAIL_FADE_AND_FLASH_OWNER:
             related = effect->owner;
             if (related != 0) {
                 related = NODE_HEADER(related)->sprite;
@@ -91,9 +111,9 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
     } else {
         related = NODE_BODY(related);
         linked_data = related;
-        transform->x.w.i = linked_data->history[2].x;
-        transform->y.w.i = linked_data->history[2].y;
-        transform->z.w.i = linked_data->history[2].z;
+        transform->x.w.i = linked_data->history[TRAIL_FOLLOW_SAMPLE].x;
+        transform->y.w.i = linked_data->history[TRAIL_FOLLOW_SAMPLE].y;
+        transform->z.w.i = linked_data->history[TRAIL_FOLLOW_SAMPLE].z;
 
         parent = effect->follow;
         related = parent->sprite;
@@ -114,15 +134,15 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
     }
 
-    transform->velocity_x.w.i = effect->history[4].x + (rand() & 0xF) - 8;
-    transform->velocity_y.w.i = effect->history[4].y + (rand() & 0xF) - 8;
-    transform->velocity_z.w.i = effect->history[4].z + (rand() & 0xF) - 8;
+    transform->velocity_x.w.i = effect->history[TRAIL_JITTER_SAMPLE].x + (rand() & 0xF) - 8;
+    transform->velocity_y.w.i = effect->history[TRAIL_JITTER_SAMPLE].y + (rand() & 0xF) - 8;
+    transform->velocity_z.w.i = effect->history[TRAIL_JITTER_SAMPLE].z + (rand() & 0xF) - 8;
 
     next_frame = sprite->source;
     next_frame++;
     sprite->source = next_frame;
     if (trailing_effect_frame_limit < next_frame) {
-        sprite->source = trailing_effect_frame_limit - 6;
+        sprite->source = trailing_effect_frame_limit - TRAIL_FRAME_REWIND;
     }
     effect->ticks++;
 }

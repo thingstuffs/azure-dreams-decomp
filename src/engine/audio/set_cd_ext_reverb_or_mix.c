@@ -7,7 +7,7 @@
  */
 void set_cd_ext_reverb_or_mix(u8 external_input, u8 use_reverb, u8 enabled) {
     SpuCommonAttr attributes;
-    if (external_input == 0) {
+    if (external_input == AUDIO_INPUT_CD) {
         if (use_reverb == 0) {
             attributes.mask = SPU_COMMON_CDMIX;
             attributes.cd.mix = enabled;

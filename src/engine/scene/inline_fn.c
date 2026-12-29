@@ -6,7 +6,6 @@
 
 
 
-/* Returns the current value of value. */
 inline s32 inline_fn(s32 value)
 {
     return value;
@@ -33,14 +32,14 @@ void *initialize_scene_object_in_buffer(s32 flags, void *buffer, s16 word_count)
     tail = buffer;
     tail += word_count;
     if (flags & NODE_SPRITE_MASK) {
-        tail -= 0x24 / 4;
+        tail -= NODE_SPRITE_BYTES / 4;
         node->sprite = tail;
     } else if (flags & NODE_PLAIN_SPRITE_MASK) {
-        tail -= 0x18 / 4;
+        tail -= NODE_PLAIN_SPRITE_BYTES / 4;
         node->sprite = tail;
     }
     if (0x57 & flags) {
-        tail -= 0x18 / 4;
+        tail -= NODE_POSITION_BYTES / 4;
         node->position = tail;
     }
     return node;

@@ -1,4 +1,4 @@
-/* The carpenter's order: one call saves the chosen lot, the other builds the chosen building on it */
+/* Save the selected lot and close the map, then place a building order in a separate call. */
 #include "town/scene/service.h"
 #include "town/scene/service/selected_building_data.h"
 
@@ -13,11 +13,11 @@ typedef void (*Callback)(s32);
 
 /* Keeps the chosen lot, script variable 15, in carpenter_selected_lot and calls the town service town_map_del. */
 void save_selected_lot_and_close_town_map(void) {
-    carpenter_selected_lot = town_scene_root->position->script_var_15;
+    carpenter_selected_lot = town_scene_root->position->variables[15];
     town_scene_root->services->town_map_del(0);
 }
 
-/* Orders the chosen building for the saved lot. */
+/* Order the selected building for the saved lot, using the monster hut lot for huts. */
 void build_land_building_from_saved_values(void) {
     town_scene_root->services->BuildLandBuilding(carpenter_selected_lot, carpenter_selected_building_id);
 }

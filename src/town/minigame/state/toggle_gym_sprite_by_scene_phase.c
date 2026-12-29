@@ -4,7 +4,7 @@
 #include "shared/entity.h"
 #include "town/minigame/gym.h"
 
-/* Toggle the phase sprite as the gym controller changes state. */
+/* Hide the gym sprite at pickup and show it again at the end. */
 void toggle_gym_sprite_by_scene_phase(GymPhaseSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     GymState *controller = body->controller;
 

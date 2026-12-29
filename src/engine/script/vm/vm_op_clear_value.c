@@ -5,6 +5,6 @@
 void script_clear_variable(MessageWindow *window) {
     u8 *cursor = window->cursor;
 
-    window->controller->variables[*cursor] = 0;
+    window->controller->script_data.variables[*cursor] = 0;
     window->cursor = cursor + 1;
 }

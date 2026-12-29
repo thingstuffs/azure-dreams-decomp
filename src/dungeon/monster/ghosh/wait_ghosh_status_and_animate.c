@@ -29,6 +29,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "shared/action_log_codes.h"
+#include "dungeon/actor/awareness.h"
 
 /* Run Ghosh's sleep: get a 1 in 8 chance to wake on turns taken near the player, then return to its turn routine. */
 void update_sleeping_ghosh(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
@@ -59,7 +60,8 @@ void update_sleeping_ghosh(ActorRecord *actor, ObjectPosition *position, SpriteF
             if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
                 return;
             }
-            if (actor->tail.scratch.ghosh.mode == 0 && !(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) {
+            if (actor->tail.scratch.ghosh.mode == GHOSH_END_NOT_PENDING &&
+                !(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) {
                 if (entity->creature.hp_delta != 0) {
                     if (apply_healing_or_begin_recoil(actor, position, sprite, ghosh_hurt_direction_frames) != 0) {
                         return;
@@ -103,8 +105,8 @@ void update_sleeping_ghosh(ActorRecord *actor, ObjectPosition *position, SpriteF
                 reference_pos = &reference_tile_object;
                 room_id = sprite->room_index;
                 if (((room_id == reference_pos->room_index && room_id >= 0) ||
-                     get_tile_chebyshev_distance(reference_pos, sprite) < 2) &&
-                    (generate_random_value() & 7) == 0) {
+                     get_tile_chebyshev_distance(reference_pos, sprite) < WAKE_RANGE_TILES) &&
+                    (generate_random_value() & SLEEP_WAKE_ROLL_MASK) == 0) {
                     end_actor_status_effects(entity, STATUS_SLEEP);
                 }
             }

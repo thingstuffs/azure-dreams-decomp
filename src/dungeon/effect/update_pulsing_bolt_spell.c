@@ -45,7 +45,7 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
     };
     ObjectNodeHeader *caster_node;
     ObjectPosition *caster_position;
-    ObjectNodeHeader *node;
+    ObjectNodeHeader *burst_node;
     ObjectPosition *target_position;
     ObjectPosition *burst_position;
     SpriteFrameState *burst_sprite;
@@ -68,7 +68,7 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
         pulsing_bolt_ellipse_parameters.outer_color.c.b = 0;
         rect.words[0] = RECT_WORD(0x340, 0x140);
         rect.words[1] = RECT_WORD(0x40, 0x40);
-        draw_textured_ellipse(&pulsing_bolt_ellipse_parameters, &rect, 1, 0);
+        draw_textured_ellipse(&pulsing_bolt_ellipse_parameters, &rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
         pulsing_bolt_effect_updated = 1;
         spell->effect.phase++;
     /* fallthrough */
@@ -90,13 +90,13 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
         if (!(*spell->effect.context & ACTION_SPELL_RELEASED)) {
             break;
         }
-        if (!(spell->flags & 4)) {
+        if (!(spell->flags & PULSING_SPRITE_REGISTERED)) {
             register_node(NODE_HEADER(spell), project_sprite_chain);
             sprite->tpage_abr = BLEND_ADD;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sprite->scale_x = sprite->scale_y = 2000;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            spell->flags |= 4;
+            spell->flags |= PULSING_SPRITE_REGISTERED;
         }
         if (caster->creature.target) {
             ActorRecord *target = caster->creature.target;
@@ -118,7 +118,7 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
         position->velocity_y.v = WORLD_UNITS(steps[spell->direction][1]);
         position->velocity_z.v = (WORLD_UNITS(spell->target_height) - position->z.v) / spell->flight_ticks;
         spell->timer = 0;
-        spell->shrinking = 0;
+        spell->shrinking = PULSE_EXPAND;
         spell->pulse_ticks = 0;
         spell->pulse_half_period = 5;
         spell->pulse_step = 200;
@@ -151,7 +151,7 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
         }
         if (++spell->pulse_ticks >= spell->pulse_half_period) {
             spell->pulse_ticks = 0;
-            spell->shrinking ^= 1;
+            spell->shrinking ^= PULSE_SHRINK;
         }
         if (--spell->flight_ticks <= 0) {
             if (caster->creature.target) {
@@ -163,21 +163,21 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
                 position->x.w.i = target_position->x.w.i;
                 position->y.w.i = target_position->y.w.i;
                 position->z.w.i = target_position->z.w.i - entity_height_offsets[caster->creature.target->creature.species];
-                node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-                if (node) {
-                    burst = NODE_BODY(node);
+                burst_node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+                if (burst_node) {
+                    burst = NODE_BODY(burst_node);
                     burst->ticks_left = 120;
                     burst->caster = caster;
                     burst->target = caster->creature.target;
                     burst->spell = spell;
-                    node->update_callback = update_bobbing_target_bolt_burst;
-                    register_node(node, draw_linked_bolt_bursts);
-                    burst_sprite = node->sprite;
+                    burst_node->update_callback = update_bobbing_target_bolt_burst;
+                    register_node(burst_node, draw_linked_bolt_bursts);
+                    burst_sprite = burst_node->sprite;
                     burst_sprite->tpage_abr = BLEND_ADD;
                     burst_sprite->depth_bias = 0;
                     burst_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     target_position = NODE_HEADER(caster->creature.target)->position;
-                    burst_position = node->position;
+                    burst_position = burst_node->position;
                     burst_position->x.v = target_position->x.v;
                     burst_position->y.v = target_position->y.v;
                     burst_position->z.v = target_position->z.v - WORLD_UNITS(20);
@@ -187,7 +187,7 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
                     }
                     burst_position->z.v += target_position->z.v;
                     burst->base_height = target_position->z.v;
-                    burst_sprite = node->sprite;
+                    burst_sprite = burst_node->sprite;
                     burst_sprite->color.c.r = burst_sprite->color.c.g = burst_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                     burst_sprite->scale_x = burst_sprite->scale_y = 0;
                     burst->part = pulsing_bolt_burst_part_texture;
@@ -215,14 +215,14 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
     case PULSING_SPELL_APPLY:
         if ((s16)++spell->timer == 100) {
             if (!try_reflect_spell_with_mirror(caster->creature.target, ACTOR_ELEMENT_WATER, caster)) {
-                int amount = (spell->effect.variant >> 2) + 2 + (generate_random_value() & 3);
-                int chance = 16;
+                int sleep_duration = (spell->effect.variant >> 2) + 2 + (generate_random_value() & 3);
+                int chance = SLEEP_CHANCE_SPELL;
 
 
-                if (current_spell_effect_variant == 0xFF) {
-                    chance = 0xFF;
+                if (current_spell_effect_variant == SPELL_VARIANT_MAGIC_BALL) {
+                    chance = SLEEP_CHANCE_MAGIC_BALL;
                 }
-                try_apply_sleep_effect(caster->creature.target, chance, amount);
+                try_apply_sleep_effect(caster->creature.target, chance, sleep_duration);
             }
             caster->creature.target->creature.property_flags &= ~ACTOR_MOTION_HELD;
         }

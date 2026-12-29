@@ -5,7 +5,7 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-/* Monster-owned imports; preserve their registered declaration contracts. */
+/* Killer's default directional frames at spawn and on return to idle. */
 extern u8 killer_direction_frames[];
 
 
@@ -17,12 +17,7 @@ void update_killer_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
 
 void update_killer_get_serious(ActorRecord *body, ObjectPosition *motion_data, SpriteFrameState *sprite, ActorRecord *entity_data);
 
-/* Functions and data declared for other files. */
 struct ActorRecord *spawn_killer(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-struct ActorRecord *spawn_killer_slot_b(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-struct ActorRecord *spawn_killer_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-struct ActorRecord *spawn_killer_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-struct ActorRecord *spawn_killer_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void begin_killer_attack_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_killer_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s16 try_killer_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -42,8 +37,6 @@ extern u8 killer_hurt_direction_frames[];
 extern u8 killer_spell_direction_frames[];
 
 
-struct ActorRecord *spawn_killer_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-struct ActorRecord *spawn_killer_slot_e(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 
 /* ActorRecord.action_state_flags of this monster. */

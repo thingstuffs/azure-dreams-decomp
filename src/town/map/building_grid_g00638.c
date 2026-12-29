@@ -1,14 +1,15 @@
 /* Building grid. */
 #include "town/map/building_grid_g00638.h"
 #include "town/map.h"
+#include "shared/game_work.h"
 
 /* Writes zero to all 16,384 consecutive halfwords in row-major order. */
 void clear_building_grid(u16 *grid) {
     s16 row;
     s16 column;
 
-    for (row = 0; row < 0x80; row++) {
-        for (column = 0; column < 0x80; column++) {
+    for (row = 0; row < TOWN_GRID_SIDE; row++) {
+        for (column = 0; column < TOWN_GRID_SIDE; column++) {
             *grid++ = 0;
         }
     }

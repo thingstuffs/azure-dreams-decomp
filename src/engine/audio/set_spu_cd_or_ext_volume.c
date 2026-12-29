@@ -9,7 +9,7 @@ void set_spu_cd_or_ext_volume(s32 external_input, s16 left_volume, s16 right_vol
     s32 scaled_left = (left_volume << 16) >> 8;
     s32 scaled_right = (right_volume << 16) >> 8;
 
-    if ((s16)external_input == 0) {
+    if ((s16)external_input == AUDIO_INPUT_CD) {
         command.mask = SPU_COMMON_CDVOLL | SPU_COMMON_CDVOLR;
         command.cd.volume.left = scaled_left;
         command.cd.volume.right = scaled_right;

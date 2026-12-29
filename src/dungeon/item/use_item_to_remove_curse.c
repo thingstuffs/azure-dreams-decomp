@@ -20,6 +20,9 @@ struct DroppedObjectMotionBody;
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
 #include "shared/dungeon_floor.h"
+#include "shared/audio_commands.h"
+#include "dungeon/player.h"
+#include "shared/item_ids.h"
 
 /* Applies a curse-removal item effect and reports changes to equipped items. */
 s32 use_item_to_remove_curse(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
@@ -29,12 +32,12 @@ s32 use_item_to_remove_curse(ActorRecord *target, DungeonItemEntry *item, s16 ac
     void *message_buf;
     s32 uncursed;
 
-    if (action_type == 13) {
+    if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
     }
 
-    if (target == dungeon_player_actor) {
-        ((PlayerRecord *)target)->pending_item_action = item;
+    if (target == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
@@ -48,16 +51,16 @@ s32 use_item_to_remove_curse(ActorRecord *target, DungeonItemEntry *item, s16 ac
             return 1;
         }
     } else {
-        create_view_color_flash(0xC0C0C0, 0);
-        play_sound_if_enabled(0x702);
+        create_view_color_flash(COLOR_BRIGHT_GRAY, 0);
+        play_sound_if_enabled(AUDIO_ITEM_BENEFIT);
         /* BUG: cursed equipment sets the curse effect without a status slot. Clearing the slots of type STATUS_CURSE
          * leaves that effect active; clear the effect flag too. Found and documented by the Azure Dreams community
          * (adrando.com/guide/bugs.html). */
         end_actor_status_effects(target, STATUS_CURSE);
 
         uncursed = 0;
-        equipment = dungeon_player_actor->creature.weapon;
-        if (equipment->kind != 0 && (equipment->flags & ITEM_CURSED) != 0) {
+        equipment = dungeon_player_actor->actor.creature.weapon;
+        if (equipment->kind != ITEM_KIND_NONE && (equipment->flags & ITEM_CURSED) != 0) {
             equipment->flags &= ~ITEM_CURSED;
             message_buf = get_unused_text_buffer();
             clear_byte_and_advance(expand_text_control_codes(uncurse_first_equipment_message,
@@ -66,8 +69,8 @@ s32 use_item_to_remove_curse(ActorRecord *target, DungeonItemEntry *item, s16 ac
             uncursed = 1;
         }
 
-        equipment = dungeon_player_actor->creature.shield;
-        if (equipment->kind != 0 && (equipment->flags & ITEM_CURSED) != 0) {
+        equipment = dungeon_player_actor->actor.creature.shield;
+        if (equipment->kind != ITEM_KIND_NONE && (equipment->flags & ITEM_CURSED) != 0) {
             equipment->flags &= ~ITEM_CURSED;
             message_buf = get_unused_text_buffer();
             clear_byte_and_advance(expand_text_control_codes(uncurse_second_equipment_message,

@@ -16,16 +16,16 @@
 
 
 
-/* Selects a person's reply in the bar. Okami, when no reply of the cape event is left, gives the Blue Cape if
- * F_sbs32_pad23 is set and the player has none. */
-char *select_scene_event_text(struct SceneObjectSet *set, s32 index, s32 person_id)
+/* Choose the speaker's reply. If Okami has no cape event reply, pad23 is set and the inventory lacks a Blue Cape,
+ * try to add one. */
+u8 *select_scene_event_text(struct SceneObjectSet *set, s32 index, s32 person_id)
 {
     SquareSceneEntry *barten_entry = set;
 
     switch (person_id) {
     case TOWN_PERSON_BARTEN:
     {
-        char *text = get_bar_message_if_sbs32_pad06(barten_entry, index);
+        u8 *text = get_bar_message_if_sbs32_pad06(barten_entry, index);
         scene_event_results[0] = text;
         if (text != 0) {
             return text;
@@ -34,7 +34,7 @@ char *select_scene_event_text(struct SceneObjectSet *set, s32 index, s32 person_
     }
     case TOWN_PERSON_OKAMI:
     {
-        char *text = select_response_and_set_sbs32_flags();
+        u8 *text = select_response_and_set_sbs32_flags();
         scene_event_results[0] = text;
         if (text != 0) {
             return text;

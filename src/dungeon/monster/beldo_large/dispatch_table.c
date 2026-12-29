@@ -1,4 +1,3 @@
-/* Encounter action dispatch and directional animation setup. */
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
@@ -33,16 +32,20 @@ void begin_large_beldo_ribbon_knockback(ActorRecord *body, ObjectPosition *unuse
     body->action_phase = 0;
     switch (pose) {
     case BELDO_FORM_FIRST:
-        select_view_direction_frame(sprite, actor, beldo_initial_form_spell_direction_frames + 0);
+        select_view_direction_frame(sprite, actor, beldo_initial_form_spell_direction_frames +
+                                    BELDO_FIRST_FRAME_OFFSET);
         break;
     case BELDO_FORM_UNUSED:
-        select_view_direction_frame(sprite, actor, beldo_initial_form_spell_direction_frames + 8);
+        select_view_direction_frame(sprite, actor, beldo_initial_form_spell_direction_frames +
+                                    BELDO_UNUSED_FRAME_OFFSET);
         break;
     case BELDO_FORM_SECOND:
-        select_view_direction_frame(sprite, actor, beldo_initial_form_spell_direction_frames + 16);
+        select_view_direction_frame(sprite, actor, beldo_initial_form_spell_direction_frames +
+                                    BELDO_SECOND_FRAME_OFFSET);
         break;
     case BELDO_FORM_THIRD:
-        select_view_direction_frame(sprite, actor, beldo_initial_form_spell_direction_frames + 24);
+        select_view_direction_frame(sprite, actor, beldo_initial_form_spell_direction_frames +
+                                    BELDO_THIRD_FRAME_OFFSET);
         break;
     }
     advance_status_timers(actor);

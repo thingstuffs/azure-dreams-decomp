@@ -18,10 +18,10 @@ void draw_hud_number_tall(s32 first_number, s32 second_number, u16 width, s16 de
     for (; *char_ptr != 0; char_ptr++, dest_x -= 4) {
         u8 character;
 
-        if (mode != 0 &&
+        if (mode != HUD_NUMBER_PAD_SEPARATE &&
             (numeric_character_flags[character = *char_ptr] & CHARACTER_IS_DIGIT) == 0) {
             record.x = 0x1C0;
-        } else if (mode != 0 ||
+        } else if (mode != HUD_NUMBER_PAD_SEPARATE ||
                    (numeric_character_flags[character = *char_ptr] & CHARACTER_IS_DIGIT) != 0) {
             record.x = (character << 2) + 0x100;
         } else {

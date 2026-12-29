@@ -5,7 +5,7 @@
 #include "town/data.h"
 #include "slus/data.h"
 
-/* sarch_koyaw_free: search for a free entry using the selected capacity. */
+/* Return the first empty monster slot within the current hut's capacity, or -1 if full. */
 s32 sarch_koyaw_free(void) {
     s32 capacity_index;
 

@@ -31,7 +31,7 @@ void build_visible_tile_quads(MeshEffectObjectBody *tiles, struct ObjectPosition
     scratch->ordering_table = &globals->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
 
     while (tiles->x != 0) {
-        if (tiles->height != 0x8000) {
+        if (tiles->height != MESH_TILE_SKIP_HEIGHT) {
             x = tiles->x << TILE_SHIFT;
             scratch->vertices[0].vx = scratch->vertices[2].vx = x;
             x += TILE_SIZE;
@@ -67,7 +67,7 @@ void build_visible_tile_quads(MeshEffectObjectBody *tiles, struct ObjectPosition
 
                 if ((u32)depth < GPU_ORDER_DEPTH_COUNT) {
                     gte_stsxy(&prim->xy3);
-                    NormalColorCol(&scratch->rotation.vector, &globals->view.tint.parts, (CVECTOR *)&prim->color);
+                    NormalColorCol(&scratch->rotation.vector, &globals->view.tint.parts, &prim->color.c);
                     prim->uv_clut.word = style->uv_clut;
                     prim->uv_page.word = style->uv_page;
                     prim->uv2 = style->normal_uv2.halves.uv2;

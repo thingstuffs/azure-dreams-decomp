@@ -36,19 +36,19 @@ void (*const dungeon_ovl_18ca83c_entry)(TargetTravelStatusBody *effect, ObjectPo
 /* Unless a mirror catches it, restores a random amount of the target's HP (an eighth more when HP bit 1 is set), up
    to the maximum, with a popup. */
 void apply_large_random_water_hp_gain(ActorRecord *target, s32 amount_input, ActorRecord *owner) {
-    s32 gain_or_flags;
+    s32 hp_gain_or_popup_flags;
     s32 adjusted_amount;
 
     if (try_reflect_spell_with_mirror(target, ACTOR_ELEMENT_WATER, owner) == 0) {
-        gain_or_flags = get_random_scaled_value(amount_input & 0xFF) + 16;
-        adjusted_amount = gain_or_flags;
+        hp_gain_or_popup_flags = get_random_scaled_value(amount_input & 0xFF) + 16;
+        adjusted_amount = hp_gain_or_popup_flags;
         if (target->creature.hp & 2) {
-            adjusted_amount = gain_or_flags + ((s16)gain_or_flags >> 3);
+            adjusted_amount = hp_gain_or_popup_flags + ((s16)hp_gain_or_popup_flags >> 3);
         }
         target->creature.hp_delta += adjusted_amount;
         cap_hp_delta_at_max_hp(target);
-        gain_or_flags = POPUP_FLASHING | 4;
-        create_actor_value_popup(gain_or_flags, target, target->creature.hp_delta, 1);
+        hp_gain_or_popup_flags = POPUP_FLASHING | POPUP_PALETTE_HEAL_OR_EGG;
+        create_actor_value_popup(hp_gain_or_popup_flags, target, target->creature.hp_delta, POPUP_SHRINK_OUT);
         apply_actor_hp_delta(target);
     }
 }
@@ -202,10 +202,10 @@ ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *owner,
         body->offset_z = body->target_z - start->z.v;
 
         sprite = obj->sprite;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0xFF;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_CHANNEL_MAX;
         sprite->scale_x = sprite->scale_y = 0x300;
         sprite->angle_z = rand() % ANGLE_FULL_TURN;
-        sprite->clut = CLUT_ID(96, 504);
+        sprite->clut = CLUT_ID(96, EFFECT_PALETTE_ROW_Y);
         sprite->source = randomized_target_effect_sprite_source;
         sprite->flags |= SPRITE_OWN_CLUT;
         sprite->tpage_abr |= BLEND_ADD_QUARTER;
@@ -240,7 +240,7 @@ void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *motion,
     s32 target_x_dist;
     s32 index;
     s32 origin_z;
-    SpriteFrameState *source_info;
+    SpriteFrameState *source_sprite;
     ObjectNodeHeader *source_record;
     ActorRecord *source;
     ActorRecord *target;
@@ -257,8 +257,8 @@ void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *motion,
     /* fallthrough */
     case TARGET_TRAVEL_AT_CASTER:
         source_record = NODE_HEADER(source);
-        source_info = source_record->sprite;
-        if (get_sprite_attachment_offset(source_info->source, source_info, &offset, 0) == 0 &&
+        source_sprite = source_record->sprite;
+        if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &offset, 0) == 0 &&
             !(source_record->sprite->flags & SPRITE_OFFSCREEN)) {
             effect->active_children = 0;
             return;
@@ -317,7 +317,7 @@ void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *motion,
             path_x = source_record->sprite->tile_x;
             saved_y = path_y;
             last_x = path_x;
-            while (index < 8) {
+            while (index < SPELL_ASTRAY_TILE_LIMIT) {
                 grid_x = path_x;
                 grid_y = path_y;
                 if (is_next_tile_blocked_or_without_floor(tile_origin(grid_x), tile_origin(grid_y),
@@ -329,7 +329,7 @@ void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *motion,
                     + dir_step_x[effect->direction]), tile_center(grid_y
                     + dir_step_y[effect->direction]), source->creature.ground_height - HEIGHT_STEP);
                 if (floor_height > TERRAIN_NO_FLOOR ||
-                    (s16)(floor_height - source->creature.ground_height) < -63) {
+                    (s16)(floor_height - source->creature.ground_height) < -SPELL_ASTRAY_MAX_RISE) {
                     break;
                 }
                 index++;

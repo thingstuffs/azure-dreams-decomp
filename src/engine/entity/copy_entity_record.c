@@ -18,7 +18,7 @@ void copy_entity_record(ActorRecord *dst_record, FamiliarRecord *src_record)
     dst_record->creature.level_max_mp = src_record->level_max_mp;
     dst_record->creature.level_max_hp = src_record->level_max_hp;
     dst_record->creature.exp_reward = src_record->exp_reward;
-    for (index = 2; index >= 0; index--) {
+    for (index = ACTOR_LAST_ABILITY_SLOT; index >= 0; index--) {
         dst_record->creature.abilities[index].id = src_record->abilities[index].id;
         dst_record->creature.abilities[index].stored_level = src_record->abilities[index].stored_level;
     }
@@ -36,7 +36,7 @@ void copy_entity_record(ActorRecord *dst_record, FamiliarRecord *src_record)
     dst_record->creature.current_defense = src_record->current_defense;
     dst_record->creature.hp = src_record->hp;
     dst_record->creature.facing = src_record->facing;
-    for (index = 3; index >= 0; index--) {
+    for (index = ACTOR_LAST_STATUS_SLOT; index >= 0; index--) {
         dst_record->creature.status[index] = src_record->status[index];
     }
     for (index = 12; index >= 0; index--) {
@@ -44,7 +44,7 @@ void copy_entity_record(ActorRecord *dst_record, FamiliarRecord *src_record)
     }
     dst_record->creature.town_monster_slot = src_record->town_monster_slot;
     dst_record->creature.taken_from_hut = src_record->taken_from_hut;
-    if (dst_record->creature.carried_item.kind == 0) {
+    if (dst_record->creature.carried_item.kind == ITEM_KIND_NONE) {
         __builtin_memcpy(&dst_record->creature.carried_item, &src_record->carried_item, sizeof(DungeonItemEntry));
     }
     if (src_record->carried_item.kind == ITEM_KIND_SWORD) {

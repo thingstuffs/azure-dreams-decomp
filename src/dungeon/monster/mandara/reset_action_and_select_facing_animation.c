@@ -14,7 +14,7 @@ typedef struct Ent Ent;
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/effect/camera_follow.h"
 
-/* When Mandara may act, moves the camera to it and starts its spin or its normal attack, which uses up one turn
+/* Request camera tracking ahead of nearby Mandara, then start the chosen spin or ordinary attack and spend one turn
  * update. */
 void begin_mandara_attack_or_spin(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -38,6 +38,6 @@ void begin_mandara_attack_or_spin(ActorRecord *body, ObjectPosition *position, S
 
         SELECT_VIEW_FRAMES(sprite, mandara_direction_frames, actor->creature.facing);
         actor->creature.pending_turn_updates--;
-        prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
+        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
     }
 }

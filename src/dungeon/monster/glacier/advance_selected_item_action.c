@@ -18,7 +18,7 @@
 #include "engine/node/allocation.h"
 #include "dungeon/player/object.h"
 
-/* Sparse views for fields not covered by the existing record types. */
+/* Glacier uses the shared spell effect record for its lifetime, facing and reference position. */
 
 #include "dungeon/monster/glacier.h"
 
@@ -29,6 +29,7 @@
 #include "shared/actor_action_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/spell_ids.h"
 
 
 
@@ -40,7 +41,7 @@ static __inline__ void start_glacier_spell_effect(SpriteFrameState *sprite)
     sprite->frameTable = glacier_spell_effect_frames;
     select_sprite_entry(sprite, first_frame, 0);
     sprite->tpage_abr = BLEND_ADD;
-    sprite->clut = -CLUT_ROWS(2);
+    sprite->clut = -CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
     sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 }
 
@@ -50,33 +51,33 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
 {
     SVECTOR position_delta;
     s16 is_combined;
-    void *target;
+    ActorRecord *target;
     SpriteFrameState *target_sprite;
     u32 spell_aim;
     ActorAbility *ability;
     ObjectNodeHeader *owner_object;
     ObjectNodeHeader *effect_object;
 
-    is_combined = 0;
+    is_combined = SPELL_CAST_NORMAL;
     owner_object = NODE_HEADER(body);
     switch (body->action_phase) {
     case ACTOR_HELD_SPELL_CAST:
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
-                is_combined = 1;
+                is_combined = SPELL_CAST_COMBINED;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
-                is_combined = 1;
+                is_combined = SPELL_CAST_COMBINED;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_2:
                 ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
-                is_combined = 1;
+                is_combined = SPELL_CAST_COMBINED;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_1:
                 ability = &actor->creature.abilities[0];
@@ -102,10 +103,10 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
             }
         }
 
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
 
-            if (is_combined != 0) {
+            if (is_combined != SPELL_CAST_NORMAL) {
                 target = primary_actor_record;
                 (actor->creature.target) = target;
                 target_sprite = NODE_HEADER(target)->sprite;
@@ -184,7 +185,8 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
 
             owner_sprite = owner_object->sprite;
             effect_position = effect_object->position;
-            if (get_sprite_attachment_offset(owner_sprite->source, owner_sprite, &position_delta, 0) != 0) {
+            if (get_sprite_attachment_offset(owner_sprite->source, owner_sprite, &position_delta,
+                                             GLACIER_SPELL_ATTACHMENT) != 0) {
                 effect_position->x.w.i = position->x.w.i;
                 effect_position->y.w.i = position->y.w.i;
                 effect_position->z.w.i = position->z.w.i;

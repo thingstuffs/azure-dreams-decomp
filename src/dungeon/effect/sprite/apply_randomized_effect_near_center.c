@@ -22,7 +22,7 @@ void try_poison_nearby_actors(s16 center_x, s16 center_y, ActorRecord *source, s
     ActorRecord *target;
     SpriteFrameState *target_sprite;
 
-    target = dungeon_player_actor;
+    target = &dungeon_player_actor->actor;
     base_duration = ((u32)(power & 0xFF) >> 2) + 0x10;
     do {
         if (check_entity_interaction_compatibility(source, target) != 0) {
@@ -39,9 +39,9 @@ void try_poison_nearby_actors(s16 center_x, s16 center_y, ActorRecord *source, s
                 if (distance_y < 3) {
                     if (check_actor_targetable(target) != 0) {
                         duration = base_duration + (generate_random_value() & 3);
-                        chance = 0x20;
-                        if (current_spell_effect_variant == 0xFF) {
-                            chance = 0xFF;
+                        chance = POISON_SPIRAL_THRESHOLD;
+                        if (current_spell_effect_variant == SPELL_VARIANT_MAGIC_BALL) {
+                            chance = POISON_BYPASS_LUCK;
                         }
                         try_apply_poison_effect(target, chance, duration);
                     }
@@ -49,6 +49,6 @@ void try_poison_nearby_actors(s16 center_x, s16 center_y, ActorRecord *source, s
             }
         }
         target = NODE_BODY(target->creature.next_actor_header);
-    } while (target != dungeon_player_actor);
+    } while (target != &dungeon_player_actor->actor);
 }
 

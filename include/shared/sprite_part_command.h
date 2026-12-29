@@ -1,5 +1,10 @@
 #ifndef SHARED_SPRITE_PART_COMMAND_H
 #define SHARED_SPRITE_PART_COMMAND_H
+/* Texture corner and size in texels, also filled on its own by glyph_id_to_rect. */
+typedef struct SpritePartTextureRect {
+    unsigned char u0, v0, width, height;
+} SpritePartTextureRect;
+
 /* Twelve-byte sprite part command: SpriteFrameState.source points at a list of them, and the sprite part
  * renderers (draw_transformed_sprite_parts, draw_sprite_parts_as_quad_grid, draw_wave_distorted_sprite,
  * render_rotated_effect_quads) advance by 12. */
@@ -17,7 +22,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 struct SpritePartCommand;
 
-/* Attachment callback of a flag-0x20 sprite part command, called as callback(context, position, sprite, part,
+/* Attachment callback of a sprite part command with SPRITE_PART_CALLBACK, called as callback(context, position, sprite, part,
  * packet) with the drawing node's body, its ObjectPosition and SpriteFrameState, the command and the next free
  * packet.  It returns an address: the next free packet (a KSEG0 address, negative as an int), or the
  * physical (positive) address of the command after which to go on.  draw_transformed_sprite_parts,
@@ -30,13 +35,13 @@ typedef void *(*SpritePartCallback)();
 typedef struct SpritePartCommand {
     unsigned char flags, code;
     signed char offset_x, offset_y; /* signed offsets of the part from the sprite origin */
-    unsigned short tpage, clut; /* with flag 0x20, clut is the number of the attachment point (find_flagged_record_by_id) */
-    /* UNION: flag 0x20 of the command says which member it holds. draw_transformed_sprite_parts,
+    unsigned short tpage, clut; /* with SPRITE_PART_CALLBACK, clut is the number of the attachment point (find_flagged_record_by_id) */
+    /* UNION: SPRITE_PART_CALLBACK in the flags of the command says which member it holds. draw_transformed_sprite_parts,
      * draw_sprite_parts_as_quad_grid, draw_wave_distorted_sprite and render_rotated_effect_quads walk the command list
      * of a sprite, test the flag of each command first, and read the texture bytes when it is clear and the callback
      * when it is set. */
     union {
-        struct { unsigned char u0, v0, width, height; } texture; /* texture page coordinates of the part and its size */
+        SpritePartTextureRect texture;
         SpritePartCallback callback;
     } data;
 } SpritePartCommand;
@@ -53,15 +58,21 @@ typedef struct SpritePartTexture {
     unsigned char code;
     signed char offset_x, offset_y;
     unsigned short tpage, clut;
-    unsigned char u0, v0, width, height;
+    SpritePartTextureRect rect;
 } SpritePartTexture;
 
 /* Flags, code and offsets of the one part of a terrain tile effect: the last part of its list, a textured quad 8 units left of
  * and above the origin. The three creators store it as one number; a store for each of the four members gives other code. */
 #define TILE_PART_HEAD 0xF8F82CC0
 
-/* Texture corner and size of a part on its own, as glyph_id_to_rect writes them. */
-typedef struct SpritePartTextureRect {
-    unsigned char u0, v0, width, height;
-} SpritePartTextureRect;
+/* The texture byte offset selects the code field of SpritePartCommand. */
+enum SpritePartByte {
+    SPRITE_PART_CODE_OFFSET = 1, /* Read the drawing command byte immediately after the sprite part flags */
+};
+
+/* Byte stride of a SpritePartCommand in a sprite source list. */
+enum SpritePartSize {
+    SPRITE_PART_COMMAND_BYTES = 12, /* Copy or skip one complete sprite part command */
+};
+
 #endif

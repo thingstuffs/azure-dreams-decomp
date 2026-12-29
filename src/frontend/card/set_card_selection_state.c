@@ -3,11 +3,9 @@
 #include "frontend/card/server_imports.h"
 #include "frontend/card/server_aliases.h"
 
-/*
- * Devkit card server: settle both card channels, select the second channel (16) or the first (0), and wait on the
- * selected one.  Sibling of card_dev_recheck_selected_channel (apply the stored channel) and toggle_card_selection_state
- * (switch to the other channel).
- */
+/* The devkit card server waits on both ports, selects the second channel (16) or first (0) and retries the info
+ * request until accepted, leaving it pending. card_dev_recheck_selected_channel reuses the selection.
+ * toggle_card_selection_state switches it. */
 void set_card_selection_state(s32 select_second)
 {
     card_dev_drain_software_events();

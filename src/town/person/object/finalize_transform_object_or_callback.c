@@ -5,6 +5,7 @@
 #include "town/menu.h"
 #include "town/person/object.h"
 #include "town/scene/object.h"
+#include "town/scene/list_setup.h"
 
 typedef void (*Callback)(TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
 
@@ -12,7 +13,7 @@ typedef void (*Callback)(TownObjectRecord *, ObjectPosition *, struct SpriteFram
 void retire_person_or_run_state_callback(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
     TownSpawnEntry *spawn_entry;
 
-    if (classify_object_by_spawn_flags_and_window(object, position) != 0) {
+    if (classify_object_by_spawn_flags_and_window(object, position) != TOWN_BOUNDS_KEEP) {
         unlink_scene_list_node(object);
         spawn_entry = object->spawn_entry;
         if (spawn_entry != 0) {

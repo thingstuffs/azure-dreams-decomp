@@ -6,7 +6,8 @@
 
 #include "engine/menu.h"
 
-/* Animates a dropped item falling and growing, then places it on the floor. Off screen it skips the fall. */
+/* Animate the item rising, falling and growing for 12 ticks unless it starts off screen. Then try to place it on
+ * the floor. */
 void animate_item_drop_effect(ItemDropEffectBody *body, ObjectPosition *motion, SpriteFrameState *display)
 {
     s32 velocity;

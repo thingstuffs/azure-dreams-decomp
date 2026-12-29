@@ -28,7 +28,7 @@ void spawn_minigame_player(void) {
     ObjectNodeHeader *player_node;
 
     town_scene_init_callback = 0;
-    player_node = initialize_scene_object_in_buffer(0, &scene_object_list_anchor.next, 0x22);
+    player_node = initialize_scene_object_in_buffer(0, &scene_object_list_anchor.next, TOWN_PLAYER_NODE_WORDS);
     player_node->update_callback = &init_minigame_player_actor;
     player_node->sprite = &reference_tile_object;
     player_node->position = &view_reference_entity;

@@ -17,11 +17,5 @@ extern u8 tyrant_slot_f_sleep_direction_frames[];
 
 extern u8 tyrant_direction_frames[8];
 extern u8 tyrant_landing_direction_frames[];
-extern u8 tyrant_slot_a_direction_frames[];
-extern u8 tyrant_slot_a_sleep_direction_frames[];
-extern u8 tyrant_slot_c_direction_frames[];
-extern u8 tyrant_slot_c_sleep_direction_frames[];
-extern u8 tyrant_slot_d_direction_frames[];
-extern u8 tyrant_slot_d_sleep_direction_frames[];
 
 #endif

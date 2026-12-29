@@ -8,5 +8,5 @@
 /* Initializes the object's scene collider with the position and bounds, and sets its mode to 2. */
 void init_scene_node_mode_2(struct SceneCollider *collider, struct ObjectPosition *position, struct CollisionBounds *bounds) {
     init_scene_list_node(collider, position, bounds);
-    collider->mode = 2;
+    collider->mode = COLLIDER_FACE_AND_STAND;
 }

@@ -15,7 +15,13 @@ typedef union QueuedTownItem {
     DungeonItemEntry item;
     s32 word;
 } QueuedTownItem;
-extern QueuedTownItem town_item_respawn_queue[20];
+/* town_item_respawn_queue holds loose town items between spawns. */
+enum TownRespawnQueueSize {
+    TOWN_RESPAWN_QUEUE_LAST_INDEX = 19, /* Clear through the final slot and stop shifts before reading past it */
+    TOWN_RESPAWN_QUEUE_CAPACITY = 20, /* Discard the oldest item when every respawn slot is occupied */
+};
+
+extern QueuedTownItem town_item_respawn_queue[TOWN_RESPAWN_QUEUE_CAPACITY];
 
 struct SpriteFrameState;
 void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *collider_owner, ObjectPosition *position, struct SpriteFrameState *unused_sprite);

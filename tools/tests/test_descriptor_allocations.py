@@ -46,6 +46,14 @@ class DescriptorOwnership(unittest.TestCase):
   (self.root/'include').mkdir(exist_ok=True);(self.root/'include/entry.h').write_text('' if near else define)
   (self.root/'owner.h').write_text('#include "entry.h"\n'+(define if near else '')+old.replace('typedef u8 *Data; ','').replace('Data value',field))
   slot=copy.deepcopy(self.slot);slot['fields'][2].update(type=kind,name=name);return slot
+ def test_callback_may_return_bytes_but_no_other_pointer(self):
+  old=(self.root/'owner.h').read_text()
+  for result,good in [('u8 *',True),('u8*',True),('void *',True),('s32 ',True),('u8 ',False),('u8 **',False),('s16 *',False),('Entry *',False)]:
+   (self.root/'owner.h').write_text(old.replace('typedef void *(*Text)','typedef '+result+'(*Text)'))
+   with self.subTest(result=result):
+    if good:D.validate(self.slot,self.m,self.root)
+    else:
+     with self.assertRaisesRegex(ValueError,'typed callback contract'):D.source_words(self.slot,self.root)
  def test_pointer_to_a_named_record_is_a_data_field(self):
   for case in [dict(),dict(near=True),dict(field='Entry*value'),dict(field='const Entry *value',kind='const Entry *'),dict(field='struct Entry *value',kind='struct Entry *')]:
    slot=self.with_record(**case)

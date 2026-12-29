@@ -24,11 +24,11 @@
 
 
 
-/* Processes an entity event, handling the player separately and completing other events. */
+/* Defer player use and drop a refused feed. Otherwise clear sleep and consume the item. */
 s32 use_item_to_wake_actor(ActorRecord *entity, DungeonItemEntry *item, s16 action_type)
 {
-    if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = item;
+    if (entity == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
@@ -42,7 +42,7 @@ s32 use_item_to_wake_actor(ActorRecord *entity, DungeonItemEntry *item, s16 acti
         }
     }
 
-    create_timed_paired_particle_emitter(NODE_HEADER(entity)->position, 0xC0C0C0, entity);
+    create_timed_paired_particle_emitter(NODE_HEADER(entity)->position, COLOR_BRIGHT_GRAY, entity);
     if ((entity->creature.property_flags & ACTOR_PARTY_MEMBER) &&
         !(entity->creature.state_flags & ACTOR_ASLEEP)) {
         display_formatted_context_message(wake_actor_fallback_message);

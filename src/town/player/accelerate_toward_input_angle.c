@@ -4,7 +4,7 @@
 #include "town/player.h"
 #include "town/system.h"
 
-/* Passes the valid shared angle, fixed value 0x120000, and context to accelerate_toward_angle_capped. */
+/* When a direction is held, accelerate along its camera-relative angle with a speed cap of 18 world units per tick. */
 void accelerate_toward_input_angle(ObjectPosition *position)
 {
     s16 angle = input_angle_with_offset(g_game_work.controller.held, g_game_work.view.camera_rotation.parts.viewAngle);

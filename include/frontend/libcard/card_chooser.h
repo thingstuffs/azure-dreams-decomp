@@ -26,13 +26,15 @@ typedef struct CardChooserBody {
     s32 format_countdown;
 } CardChooserBody;
 
-struct CardSlotScreenEffect {
-    ObjectNodeHeader node;
-    CardChooserBody body;
-};
-
 extern const char card_memory_assert_format[];
 
 extern const char card_memory_assert_filename[];
+
+/* Node that lets the player choose a memory card. The boot menu and the devkit menu each keep one, and it makes
+ * its backdrop and its panels on the first update after a request. */
+typedef struct CardChooser {
+    ObjectNodeHeader header;
+    CardChooserBody body;
+} CardChooser;
 
 #endif

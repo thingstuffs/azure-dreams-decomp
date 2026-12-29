@@ -2,6 +2,7 @@
 #include "frontend/card.h"
 #include "slus/display_commands.h"
 #include "main/data.h"
+#include "sdk/libgpu.h"
 
 /* Build the shaded fan followed by its terminating draw mode. */
 CommandSlot *card_background_init_selected_prims(CommandSlot *slot) {
@@ -16,10 +17,10 @@ CommandSlot *card_background_init_selected_prims(CommandSlot *slot) {
     slot->fan.flags |= DISPLAY_QUARTER_ELLIPSE | DISPLAY_MIRROR_X;
     slot->fan.center_color = center_color;
     slot[1].colors.vertex1_color = edge_color;
-    slot += 2;
+    slot += DISPLAY_SHADED_SLOTS;
     slot->mode.opcode = DISPLAY_DRAW_MODE;
-    slot->mode.tpage = 0x20;
-    slot->mode.dither = 0;
+    slot->mode.tpage = BLEND_ADD;
+    slot->mode.dither = GPU_DITHER_OFF;
     slot->mode.flags |= DISPLAY_LAST;
     return slot + 1;
 }

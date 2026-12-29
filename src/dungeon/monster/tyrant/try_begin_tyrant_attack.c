@@ -10,6 +10,7 @@
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/player/object.h"
 #include "dungeon/player/object/action_state.h"
+#include "dungeon/monster/dragon/transition_effect.h"
 
 /* Starts Tyrant's attack on the faced neighbor (any one when wild) if height allows. Returns 1 if started, 0 without
  * a target, -1 if it has to wait. */
@@ -21,7 +22,7 @@ s16 try_begin_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteF
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
 
     target = probe_directional_neighbor(actor, sprite->tile_x,
@@ -30,29 +31,29 @@ s16 try_begin_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteF
     if ((body->action_state_flags & TYRANT_WILD)
         ? target == 0
         : check_entity_interaction_compatibility(actor, target) == 0) {
-        return 0;
+        return MONSTER_ATTACK_REJECTED;
     }
 
     status_flags = g_dungeon_status.flags;
     if (status_flags & TURN_ACTORS_CHOOSE) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
     if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
         if (status_flags & TURN_PLAYER_STEP) {
-            return -1;
+            return MONSTER_ATTACK_DEFERRED;
         }
     }
 
     if ((u16)(-get_actor_height_difference(target, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
-        return 0;
+        return MONSTER_ATTACK_REJECTED;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
 
     apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     if (try_claim_dungeon_action_slot(actor) != 0) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
     body->action_id = ACTOR_STATE_ATTACK;
     body->action_phase = 0;
@@ -69,6 +70,6 @@ s16 try_begin_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteF
         tyrant_direction_frames[VIEW_DIRECTION(actor->creature.facing)],
         0);
     actor->creature.pending_turn_updates--;
-    prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
-    return 1;
+    prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+    return MONSTER_ATTACK_STARTED;
 }

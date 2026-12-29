@@ -18,13 +18,13 @@ void advance_sprite_unless_held(TownObjectRecord *object, struct SpriteFrameStat
 
 
 /* End the animation hold and select the sprite frame.
- * source_or_index holds the frames or, when the object has shared_animation, the number of a sprite group. */
+ * frames_or_group holds the frames or, when the object has shared_animation, the number of a sprite group. */
 void clear_animation_hold_and_select_sprite_frame(TownObjectRecord *object, struct SpriteFrameState *sprite,
-                                             TownAnimationSource source_or_index, s16 frame_index) {
+                                             TownAnimationSource frames_or_group, s16 frame_index) {
     object->animation_hold = 0;
     if (object->shared_animation == 0) {
-        select_record_entry_and_value(sprite, source_or_index.frames, frame_index);
+        select_record_entry_and_value(sprite, frames_or_group.frames, frame_index);
         return;
     }
-    select_sprite_entry(sprite, source_or_index.group, frame_index);
+    select_sprite_entry(sprite, frames_or_group.group, frame_index);
 }

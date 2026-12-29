@@ -27,9 +27,11 @@ struct SpriteFrameState;
 #include "dungeon/level/tile.h"
 #include "shared/action_log_codes.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/player.h"
 
 
-/* Attempts a move and updates the actor position, animation, and movement state. */
+/* Move the carrying player one tile. Walk on level or fast moves, use the step action for other height changes and
+ * resume carrying input if blocked. */
 void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data) {
     GameWork *game_work;
     s16 move_result;
@@ -66,7 +68,7 @@ void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, Spri
             if (sprite->frameTable != player_carry_move_frames) {
                 sprite->frameTable = player_carry_move_frames;
                 direction_index = VIEW_DIRECTION(actor_data->creature.facing);
-                set_sprite_animation_frame(sprite, player_carry_move_frames[direction_index], 0, 1);
+                set_sprite_animation_frame(sprite, player_carry_move_frames[direction_index], 0, PLAYER_SPRITE_SLOT);
             }
             advance_party_turn_fractions(actor_data->creature.next_actor_header);
             advance_non_party_turn_fractions(actor_data->creature.next_actor_header);
@@ -90,7 +92,7 @@ void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, Spri
     } else {
         sprite->frameTable = player_carry_frames;
         direction_index = NEAREST_DIRECTION(game_work->view.camera_rotation.parts.viewAngle + actor_data->creature.facing);
-        set_sprite_animation_frame(sprite, player_carry_frames[direction_index], 0, 1);
+        set_sprite_animation_frame(sprite, player_carry_frames[direction_index], 0, PLAYER_SPRITE_SLOT);
         player->actor.action_callback.player_handler = handle_carrying_player_input;
         return;
     }

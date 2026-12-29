@@ -55,10 +55,10 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
         if (flags & SPRITE_OFFSCREEN) {
             body->action_phase = GOLEM_CHARGED_PUNCH_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
-            if (body->tail.scratch.golem.charge_state != 2) {
+            if (body->tail.scratch.golem.charge_state != GOLEM_PUNCH_TARGET_LOCKED) {
                 return;
             }
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
         if (sprite->frame_index != 2) {
@@ -92,7 +92,7 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
             return;
         }
         SELECT_VIEW_FRAMES(sprite, golem_direction_frames, actor->creature.facing);
-        body->tail.scratch.golem.charge_state = 0;
+        body->tail.scratch.golem.charge_state = GOLEM_PUNCH_UNCHARGED;
         actor->creature.property_flags &= ~ACTOR_CHARGED;
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
@@ -109,7 +109,7 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
             return;
         }
         SELECT_VIEW_FRAMES(sprite, golem_direction_frames, actor->creature.facing);
-        body->tail.scratch.golem.charge_state = 0;
+        body->tail.scratch.golem.charge_state = GOLEM_PUNCH_UNCHARGED;
         actor->creature.property_flags &= ~ACTOR_CHARGED;
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;

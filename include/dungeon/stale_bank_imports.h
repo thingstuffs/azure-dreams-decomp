@@ -11,7 +11,6 @@
 #include "common.h"
 #include "shared/vector.h"
 
-/* --- imports: one declaration per address --- */
 struct ActorRecord;
 struct SpritePartCommand;
 struct SpriteFrameState;

@@ -9,8 +9,8 @@
 #include "town/person/mother_event_motion_g00670.h"
 #include "town/scene/motion.h"
 
-/* While no script runs and the player does not block the person, count down; then start orbiting or one other setup,
- * picked at random. */
+/* Pause the countdown for a pending script, a map change or side contact with the player. At expiry, randomly
+ * choose initialize_orbiting_object or func_800CDE4C. */
 void count_down_and_select_next_setup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     CollisionOverlap *overlap;
     s16 ticks_left;

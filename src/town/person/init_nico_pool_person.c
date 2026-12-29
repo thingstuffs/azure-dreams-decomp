@@ -4,7 +4,7 @@
 #include "town/scene.h"
 
 
-/* Registers the object as TOWN_PERSON_NICO using the four local setup tables. */
+/* Registers Nico in slot 11 with the pool tables. */
 #include "town/scene/object_slots.h"
 #include "town/person/object.h"
 

@@ -262,4 +262,25 @@ struct SpriteFrameState;
 void update_owner_attached_color_effect(struct OwnerAttachedColorBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 struct DungeonItemEntry *select_item_record_pointer(s32 selector_id);
 
+/* spawn_floor_monster_from_table uses spawn_mode to select placement or a table entry to preload. */
+enum FloorSpawnMode {
+    FLOOR_SPAWN_TIMED = 0, /* Place a random monster at least 33 tiles from the player by Manhattan distance */
+    FLOOR_SPAWN_INITIAL = 1, /* Place a random monster during floor setup without the distance check */
+    FLOOR_SPAWN_FIXED_BASE = 2, /* Add the table index to create that entry and remove its monster immediately */
+};
+
+/* Values of LinkedParticleEffectBody.hold_levels. */
+enum LinkedParticleLevelMode {
+    /* Restart particles at level zero when they reach 48 so they keep rising in cycles */
+    LINKED_PARTICLES_RECYCLE_LEVELS = 0,
+    /* After 64 updates, hold finished particles at 48 and skip drawing them until the effect disappears */
+    LINKED_PARTICLES_HOLD_LEVELS = 1,
+};
+
+/* Layout of particle levels and progress in LinkedParticleEffectBody.levels. */
+enum LinkedParticleLayout {
+    LINKED_PARTICLE_COUNT = 32, /* Levels of particles, one for each step of the timer */
+    LINKED_PROGRESS_INDEX = 0x20, /* Use the byte after the drawn levels to count updates before recycling stops */
+};
+
 #endif

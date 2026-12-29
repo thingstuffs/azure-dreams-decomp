@@ -13,8 +13,8 @@ s32 snap_player_beside_actor(void) {
     TownResourceContext *root;
     TownServiceTable *methods;
     TownResourceContext **root_ptr;
-    TownPositionState *position;
-    TownPositionState *same_position;
+    ScriptVariableBlock *position;
+    ScriptVariableBlock *same_position;
     s32 target_x;
     s32 player_x;
 
@@ -24,20 +24,20 @@ s32 snap_player_beside_actor(void) {
     root = *root_ptr;
     methods = root->services;
     position = root->position;
-    target_x = position->x;
+    target_x = position->variables[TOWN_VAR_X];
     methods->player_now_pos_get(1);
 
     (*root_ptr)->services->player_now_ang_get(1);
 
     same_position = (*root_ptr)->position;
-    if (same_position->script_var_0 != 3) {
+    if (same_position->variables[0] != 3) {
         return 0;
     }
 
-    player_x = same_position->x;
+    player_x = same_position->variables[TOWN_VAR_X];
     target_x -= 0x40;
     if ((target_x < player_x) && (player_x < target_x + 0x80)) {
-        same_position->x = target_x;
+        same_position->variables[TOWN_VAR_X] = target_x;
         return 1;
     }
     return 0;

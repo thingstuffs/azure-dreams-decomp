@@ -23,6 +23,7 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "shared/direction.h"
+#include "shared/audio_commands.h"
 
 
 
@@ -40,7 +41,7 @@ enum BaloonDefeatPhase {
  * the actor. */
 void update_baloon_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    s32 tile_flags;
+    s32 occupant_mask;
     ActorDirectionStep direction;
     ActorDirectionStep direction_table[DIRECTION_COUNT];
     s16 facing_angle;
@@ -56,7 +57,7 @@ void update_baloon_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
     u8 tile_x;
     u8 tile_y;
     u16 height;
-    s32 height_offset;
+    s32 rebased_z;
     s16 angle;
     s32 lateral_speed;
 
@@ -79,14 +80,14 @@ void update_baloon_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         actor->creature.state_flags &= ~ACTOR_HOVERING;
         body->height_offset.parts.high += actor->creature.ground_height;
         actor->creature.ground_height = 0;
-        height_offset = (u16)body->height_offset.parts.high;
+        rebased_z = (u16)body->height_offset.parts.high;
         body->action_work.height = 0;
         body->action_phase++;
         height = motion->z.w.i;
-        height += height_offset;
+        height += rebased_z;
         body->tail.scratch.baloon.height = height;
         dungeon_floor_flags |= FLOOR_CAMERA_REFRESH;
-        play_sound_if_enabled(0x807);
+        play_sound_if_enabled(AUDIO_BALOON_DEFEAT);
 
     /* fallthrough */
     case BALOON_DEFEAT_SHRINK:
@@ -255,11 +256,11 @@ void update_baloon_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
     tile_x = sprite->tile_x;
     tile_y = sprite->tile_y;
     if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
-        tile_flags = TILE_PLAYER_SIDE_COUNT_MASK;
+        occupant_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     } else {
-        tile_flags = TILE_OTHER_SIDE_COUNT_MASK;
+        occupant_mask = TILE_OTHER_SIDE_COUNT_MASK;
     }
-    update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_flags);
+    update_map_cell_flags_with_item_limit(tile_x, tile_y, occupant_mask);
     unlink_entity_node(actor);
     NODE_MARK_REMOVE(actor);
 }

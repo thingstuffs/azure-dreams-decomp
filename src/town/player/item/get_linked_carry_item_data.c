@@ -9,7 +9,7 @@ DungeonItemEntry *get_linked_carry_item_data(TownPlayerRecord *player, struct Ob
     TownObjectRecord *linked_record = player->carried_object;
 
     if (linked_record != 0) {
-        s32 type = 4;
+        s32 type = COLLIDER_ITEM;
 
         if ((linked_record->collider.head.mode == type) || (linked_record->item.kind == ITEM_KIND_TOWN_ITEM)) {
             return &linked_record->item;

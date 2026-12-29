@@ -19,7 +19,7 @@ struct ObjectNodeHeader;
 void reset_ghosh_and_relink_familiars(void)
 {
     s32 i;
-    void *familiar;
+    ActorRecord *familiar;
     ActorRecord *actor;
     SpriteFrameState *sprite;
 
@@ -29,14 +29,14 @@ void reset_ghosh_and_relink_familiars(void)
     actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     GAME_STATE->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
     restore_action_log_data_pointer();
-    actor->tail.scratch.ghosh.phase = 1;
-    actor->tail.scratch.ghosh.script_active = 0;
+    actor->tail.scratch.ghosh.phase = GHOSH_POST_SCENE_STANCE;
+    actor->tail.scratch.ghosh.script_active = GHOSH_SCRIPT_INACTIVE;
     if (sprite->frameTable != ghosh_post_scene_idle_direction_frames) {
         SELECT_VIEW_FRAMES(sprite, ghosh_post_scene_idle_direction_frames, actor->creature.facing);
     }
 
     for (i = 0; i < 2; i++) {
-        familiar = dungeon_player_actor->tail.player.familiars[i];
+        familiar = dungeon_player_actor->actor.tail.player.familiars[i];
         if (familiar != 0) {
             insert_node_before_primary_actor(NODE_HEADER(familiar));
         }

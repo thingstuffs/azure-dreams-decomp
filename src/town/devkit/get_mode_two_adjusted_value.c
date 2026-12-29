@@ -1,4 +1,3 @@
-/* The same code as get_mode_three_adjusted_value, but with mode 2 instead of 3. */
 #include "town/devkit/state.h"
 #include "town/scene/data_access.h"
 #include "common.h"
@@ -8,7 +7,7 @@
 
 #include "town/devkit/work_trace_data.h"
 
-/* Return the selected table value plus the global offset after mode-two calls. */
+/* Check entry 2 for the step flag, trace kind 2 and return the image base plus the selected row's offset. */
 s32 get_mode_two_adjusted_value(void) {
     s32 entry_index;
     s32 entry_offset;

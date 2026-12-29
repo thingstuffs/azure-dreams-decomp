@@ -25,8 +25,23 @@ void advance_centered_fading_effect(struct FadingMotionParticleBody *effect, Obj
 void create_offset_half_scale_spark(ObjectPosition *source_position, s16 x_offset, s16 y_offset, s16 z_offset);
 void update_neabreath_spell(struct ProjectileBurstImpactBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
+/* The rows of a ribbon in ribbon_vertices. */
+enum RibbonSegmentCount {
+    RIBBON_SEGMENT_COUNT = 7, /* Join each successive pair of sample rows to make seven ribbon segments */
+    RIBBON_FIRST_SEGMENT = 0, /* Darken the incoming edge of the first span */
+    RIBBON_LAST_SEGMENT = 6, /* Darken the outgoing edge of the final span */
+    RIBBON_LAST_SAMPLE = 7, /* The far end of the ribbon; the rows between it and row zero are interpolated */
+    /* Store eight pairs of endpoints per ribbon, from the head at row zero through row seven */
+    RIBBON_SAMPLE_COUNT = 8,
+};
+
+/* Each ribbon_vertices sample has one endpoint pair shared by neighboring segments. */
+enum RibbonRowLayout {
+    RIBBON_EDGE_VERTICES = 2, /* Copy this many endpoints per edge and start the far edge after the near pair */
+};
+
 /* Per ribbon, eight samples of two XYZ endpoints. */
-extern s16 ribbon_vertices[][8][2][3];
+extern s16 ribbon_vertices[][RIBBON_SAMPLE_COUNT][RIBBON_EDGE_VERTICES][3];
 
 /* Transient segments emitted by the ribbon updates, consumed by the quad and center-line drawers. */
 typedef struct RibbonSegmentBody {
@@ -68,20 +83,22 @@ typedef struct TwoRowObjectGroupBody {
 void create_two_row_object_group(SVECTOR *origin, s16 palette_index);
 void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data);
 s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+/* Body of an emitter that flies toward the target and leaves particles behind: a link in the chain of the fire
+ * attack, or the single shot that can confuse the target. */
 typedef struct DirectionalParticleChainBody {
-    s16 state;
-    s16 timer;
+    s16 state; /* 0: in flight; then the phases at the target */
+    s16 timer; /* in flight the ticks left, afterwards the ticks since the phase began */
     u8 pad_04[0x4];
-    s16 has_target;
-    s16 chain_index;
+    s16 has_target; /* 0: it flies straight ahead and ends without a hit */
+    s16 chain_index; /* place in the chain of the fire attack; the confusion shot has none */
     u8 pad_0C[0x9];
-    u8 spell_variant;
-    u16 direction;
+    u8 spell_variant; /* strength of the spell */
+    u16 direction; /* facing at launch */
     u8 pad_18[0x14];
-    ActorRecord *caster;
-    ActorRecord *target;
+    ActorRecord *caster; /* source of the hit */
+    ActorRecord *target; /* actor that the spell was launched at, or null */
     u8 pad_34[0x24];
-    s32 velocity_x;
+    s32 velocity_x; /* 16.16 step per update, like the next two */
     s32 velocity_y;
     s32 velocity_z;
 } DirectionalParticleChainBody;
@@ -138,9 +155,19 @@ typedef struct DirectionalActorEffectBody {
     s16 timer;
 } DirectionalActorEffectBody;
 
+/* Values of DirectionalActorEffectBody.state. */
+enum LobindImpactState {
+    /* Reset the timer and frame, set the texture spans and start growing the strips immediately */
+    LOBIND_IMPACT_INIT = 0,
+    LOBIND_IMPACT_GROW = 1, /* Extend the four strips by 48 units in Z per update until the fourth frame */
+    /* Keep cycling the texture at full height and mark the child for removal when the timer reaches 15 */
+    LOBIND_IMPACT_WAIT_REMOVE = 2,
+};
+
 /* Countdown, owning slot, and source record for a linked display sprite. */
 typedef struct FreeSlotDisplayEffectBody {
-    /* PAD: The 106 padding bytes preserve body offsets. Source and traces show no use after the node clear. */
+    /* PAD: The 104 padding bytes (and two at the end) preserve body offsets. Source and traces show no use after the
+     * node clear. */
     u8 pad_00[0x2A];
     u16 remaining;
     s16 fade_duration;
@@ -153,17 +180,28 @@ typedef struct FreeSlotDisplayEffectBody {
                              * that of the slot's rectangle, 0x40 less in X */
 } FreeSlotDisplayEffectBody;
 
+/* Each afterimage spawner tracks one slot per texture rectangle. */
+enum AfterimageSlotCount {
+    AFTERIMAGE_SLOT_COUNT = 8, /* Limit the simultaneous copies of the player to the available texture rectangles */
+};
+
 /* Timer, slot flags, source owner, and copied sprite data for the high display updater. */
 typedef struct DisplaySpawnerEffectBody {
     u8 pad_00[0x2A];
     s16 timer;
     u8 pad_2C[0x1A];
-    s16 slot_flags[8];
+    s16 slot_flags[AFTERIMAGE_SLOT_COUNT];
     u8 pad_56[0xA];
     SpellEffectHeader *source_owner;
     u8 pad_64[0xE];
     SpritePartTexture part; /* the sprite's one part command (the sprite source points here) */
 } DisplaySpawnerEffectBody;
+
+/* DisplaySpawnerEffectBody.slot_flags records the use of each afterimage rectangle. */
+enum AfterimageSlotState {
+    AFTERIMAGE_SLOT_FREE = 0, /* A fading copy has released this rectangle or it has never been used */
+    AFTERIMAGE_SLOT_RESERVED = 1, /* The spawner has claimed the rectangle for a player copy */
+};
 
 /* The spell owns the sprite command at +0x96. Its tiled fade child signals completion at +0x90. */
 typedef struct ParticleCleanupWork {
@@ -188,7 +226,9 @@ typedef struct ParticleCleanupWork {
     s8 next_tile_y;
 } ParticleCleanupWork;
 
-extern struct RECT tiled_fade_sprite_clip_rect; /* clip rectangle of the animated child in bob_substitute_sprite_over_target, which also places the child by it; update_ladown_spell copies it and overwrites all four fields */
+/* update_tiled_fade_effect uses this rectangle to place and clip the animated child. update_ladown_spell replaces
+ * all four fields of its copy. */
+extern struct RECT tiled_fade_sprite_clip_rect;
 
 /* Shared countdown, phase, position toggle, and linked child records for staged effects. */
 typedef struct ParticleCleanupEffectBody {
@@ -208,6 +248,12 @@ typedef struct ParticleCleanupEffectBody {
     struct ParticleCleanupEffectBody *animated_child;
     struct ParticleCleanupEffectBody *bobbing_child;
 } ParticleCleanupEffectBody;
+
+/* ParticleCleanupEffectBody.bob_phase selects the next vertical step. */
+enum BobPhase {
+    BOB_NEXT_UP = 0, /* Move the sprite up two world units and switch to the downward step */
+    BOB_NEXT_DOWN = 1, /* Move the sprite down two world units and switch to the upward step */
+};
 
 /* Indexed parent state and segment shape used by the animated ribbon updater. */
 typedef struct EightPartTexturedRibbonBody {
@@ -241,13 +287,13 @@ typedef struct GrowingTargetRipple {
     s16 unk_12; /* set to 1 by the creator, read by neither callback */
 } GrowingTargetRipple;
 
-/* Functions and data declared for other files. */
-/* Node body of the timed particle: its tick count and the texture part its sprite draws. */
+/* Node body of a sprite with a life of a few ticks that holds its own texture command: the particles of the
+ * Loblind spell turn and fade, those of the item that Barong uses grow and shrink. */
 typedef struct TimedEffectBody {
     u8 pad_00[2];
-    s16 ticks_left;
+    s16 ticks_left; /* the sprite goes at zero, or when it leaves the screen */
     u8 pad_04[0x1C];
-    SpritePartTexture image_data;
+    SpritePartTexture image_data; /* the texture command that the sprite draws */
 } TimedEffectBody;
 
 #include "shared/dungeon_effect_views.h"
@@ -328,6 +374,12 @@ typedef struct TargetedRibbonBody {
     s32 acceleration_z;
     s16 vertices[4][3];
 } TargetedRibbonBody;
+
+/* TargetedRibbonBody.phase controls motion and particle spacing. */
+enum TargetedRibbonPhase {
+    TARGETED_RIBBON_START = 0, /* Start the ribbon. A targeted trail slows and emits three particles per step */
+    TARGETED_RIBBON_STRIKE = 1, /* Accelerate toward the target, emit ten particles per step and trigger the hit */
+};
 
 void create_ribbon_head_sprite(TargetedRibbonBody *ribbon, ObjectPosition *origin, SpriteFrameState *unused_sprite);
 
@@ -426,5 +478,48 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
 struct PointRecord;
 void update_eight_frame_animation_effect(ParticleCleanupEffectBody *anim_state, ObjectPosition *unused_position, SpriteFrameState *render_state);
 void update_randomized_motion_and_completion(struct PointRecord *point, ObjectPosition *position, SpriteFrameState *sprite);
+
+/* Body of a sprite that flies with an acceleration of its own on each axis: the sparks of the fire attack and the
+ * parts of a textured impact. It goes when its time is up or when it leaves the screen. */
+typedef struct SparkMotionBody {
+    u8 pad_00[2];
+    s16 remaining_ticks; /* updates left */
+    u8 pad_04[0x14];
+    s16 anim_mode; /* 0: one animation step per update, 1: anim_count steps, 2: one step every anim_count updates */
+    s16 anim_count;
+    s16 anim_tick; /* updates since the last step in mode 2 */
+    u8 pad_1E[0x3A];
+    s32 velocity_x; /* 16.16 step per update, like the next two */
+    s32 velocity_y;
+    s32 velocity_z;
+    s32 accel_x; /* added to the velocity on each update, like the next two */
+    s32 accel_y;
+    s32 accel_z;
+} SparkMotionBody;
+
+/* Dungeon effects sample animated strips from a shared four-bit texture page. */
+enum EffectStripTexture {
+    EFFECT_STRIP_CELL_SPAN = 0x1F, /* Add the inclusive texel span to reach the far edge of a 32-texel cell */
+    EFFECT_STRIP_U_ORIGIN = 0x80, /* The strips stand in the right half of the texture page */
+    EFFECT_STRIP_CLUT_X = 0xA0, /* Use this VRAM X coordinate for the strip palette */
+};
+
+/* Both layered sprite pulse constructors use this many increasing scales. */
+enum SpritePulseSize {
+    SPRITE_PULSE_LAYERS = 0x10, /* Try to create this many overlapping sprites of increasing size */
+};
+
+/* create_targeted_ribbon_trail saves input_color_mode as TargetedRibbonBody.ribbon_index. */
+enum TargetRibbonColor {
+    TARGET_RIBBON_RED = 0, /* Boost red and start the strike with 70 ticks left */
+    TARGET_RIBBON_GREEN = 1, /* Boost green and start the strike with 50 ticks left */
+    TARGET_RIBBON_BLUE = 2, /* Boost blue and start the strike with 30 ticks left */
+};
+
+/* The variant argument of create_rotating_clipped_sprite selects a rotation callback. */
+enum ClippedSpriteRotation {
+    CLIPPED_SPRITE_INCREASE_ANGLE = 0, /* Add to the sprite's Z angle on each update */
+    CLIPPED_SPRITE_DECREASE_ANGLE = 1, /* Subtract from the sprite's Z angle and wrap it around a full turn */
+};
 
 #endif

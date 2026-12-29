@@ -4,6 +4,7 @@
 #include "common.h"
 #include "engine/node.h"
 #include "dungeon/effect/sprite.h"
+#include "dungeon/effect.h"
 
 
 /* Creates a ramping color effect at the origin, shifted in Z by three quarters of the offset, that grows up to that
@@ -27,7 +28,7 @@ ObjectNodeHeader *create_offset_color_effect(ColorCyclingShrinkEffect *source_ef
         init_state->reserved_06 = 0;
         init_state->extent = 0;
         init_state->max_extent = offset;
-        init_state->clut = CLUT_ID(240, 503);
+        init_state->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         init_state->brightness = 0;
 
         scale_state = obj->sprite;

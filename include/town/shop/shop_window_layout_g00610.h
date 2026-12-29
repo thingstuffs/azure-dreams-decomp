@@ -25,8 +25,7 @@ typedef struct ShopWindowWidgets {
 } ShopWindowWidgets;
 
 
-/* Shop window state passed by the setup routine to its positioning and row
- * population helpers. Only fields used by those helpers are described here. */
+/* Shop window state for setup, display layout, item rows and buffer management. */
 typedef struct ShopWindow {
     /* 0x00 */ u8 pad_00[4];
     /* 0x04 */ s32 active; /* set to 1 by initialize_shop_window_state */
@@ -56,5 +55,14 @@ void initialize_shop_parts(ItemMenuDisplayLinks *owner, MenuDisplayBlock *displa
 
 void initialize_shop_window_layout(ShopWindow *ui);
 void initialize_shop_window_state(ShopWindow *window, ObjectNodeHeader *owner, s32 selected_entry, s32 entry_count, s32 page, s32 last_page, DungeonItemEntry *items, s32 price_mode);
+
+/* The first index of ShopWindowWidgets.rows selects the component of each shop row. */
+enum ShopRowPart {
+    SHOP_ROW_ICON = 0, /* Draw the item category icon */
+    SHOP_ROW_SELECTION = 1, /* Show the price mode’s marker for a selected item */
+    SHOP_ROW_NAME = 2, /* Display the item label in its text style */
+    SHOP_ROW_PRICE = 3, /* Display the formatted buy or sell price and suffix */
+    SHOP_ROW_ITEM_DETAILS = 4, /* Show equipment bonuses, curses or a ball’s remaining amount */
+};
 
 #endif

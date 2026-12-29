@@ -1,6 +1,6 @@
 #ifndef ENGINE_ENTITY_H
 #define ENGINE_ENTITY_H
-/* Prototypes of the functions defined in src/engine/entity/. */
+/* Entity operations and shared audio, display and resource helpers. */
 
 #include "common.h"
 
@@ -79,7 +79,6 @@ void mark_scripted_boundary_cells(void);
 /* update_owner_class_bits.c */
 void set_monster_sprite_clut_by_class(struct ActorRecord *entity);
 
-/* Functions and data declared for other files. */
 #include "shared/entity.h"
 
 void map_familiar_spawn_variant_code(DungeonItemEntry *item);

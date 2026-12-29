@@ -8,7 +8,7 @@
 #include "shared/vector.h"
 #include "town/map/object.h"
 
-/* Creates an object at the given position and initializes its graphics. */
+/* Create a sprite at the supplied position with the given update, neutral color, unit scale and frame zero. */
 struct ObjectNodeHeader *create_town_prop_graphic_object(const ObjectPosition *position, void (*update)(), struct SpriteSourceEntry *frames) {
     SpriteFrameState *render_data;
     ObjectNodeHeader *object;

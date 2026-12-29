@@ -18,7 +18,7 @@ CardDevSlotWindow *init_card_window_slot_object(ObjectNodeHeader *owner, s32 slo
     record = &card_dev_window_slot_objects[slot_index];
     body = &record->body;
 
-    if (slot_index >= 5) {
+    if (slot_index >= CARD_SLOT_COUNT) {
         printf_8007C040(card_window_slot_assert_format, card_window_slot_assert_filename, 0x12B);
         exit_8007BEF0(1);
     }

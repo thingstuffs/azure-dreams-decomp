@@ -4,7 +4,7 @@
 #include "town/scene.h"
 
 
-/* Registers the object as TOWN_PERSON_CHERO using the four local setup tables. */
+/* Register Chero with the cellist's state, script, animation and descriptor tables. */
 #include "town/scene/object_slots.h"
 #include "town/person/object.h"
 

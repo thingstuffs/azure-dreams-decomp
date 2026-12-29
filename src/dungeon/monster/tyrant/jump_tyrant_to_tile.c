@@ -26,7 +26,8 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Updates a jump toward the destination tile and completes movement when its timer expires. */
+/* Wait for the animation before launching, but count down even while waiting. At timeout, centre Tyrant, pay the
+ * step cost, advance statuses and check for a trap. */
 void jump_tyrant_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 facing_aux;
     s32 frames_left;

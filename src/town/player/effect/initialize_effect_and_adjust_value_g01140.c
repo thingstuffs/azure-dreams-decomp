@@ -128,7 +128,7 @@ void update_object_view_transition(TownPlayerRecord *player, ObjectPosition *mot
     s32 shifted_ticks;
     s32 ticks_left;
     s16 threshold;
-    s32 velocity_or_pitch;
+    s32 velocity_z_or_pitch;
     s16 yaw;
     s32 target_yaw;
     s32 yaw_delta;
@@ -143,7 +143,7 @@ void update_object_view_transition(TownPlayerRecord *player, ObjectPosition *mot
     if (motion->z.w.i >= threshold) {
         set_height_and_slope_velocity(motion, threshold, &position_query_scratch);
     } else {
-        if (town_actor_control.collider.contact_counts[1] != 0) {
+        if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] != 0) {
             motion->velocity_z.v = 0;
             copy_z_to_collision_motion(motion);
         } else {
@@ -152,8 +152,8 @@ void update_object_view_transition(TownPlayerRecord *player, ObjectPosition *mot
     }
     coords = &view_reference_entity;
     if (get_cell_height_limit_group(read_map_cell_at_world_position(coords->x.w.i, coords->y.w.i) & 0xFFFF) != 0) {
-        velocity_or_pitch = motion->velocity_z.v - compute_height_based_offset(motion);
-        motion->velocity_z.v = velocity_or_pitch;
+        velocity_z_or_pitch = motion->velocity_z.v - compute_height_based_offset(motion);
+        motion->velocity_z.v = velocity_z_or_pitch;
     }
     apply_velocity_friction(motion);
     apply_velocity_friction(motion);
@@ -167,13 +167,13 @@ void update_object_view_transition(TownPlayerRecord *player, ObjectPosition *mot
     ticks = --player->timer;
     shifted_ticks = ticks << 16;
     ticks_left = shifted_ticks >> 16;
-    velocity_or_pitch = -0x2B0;
+    velocity_z_or_pitch = -0x2B0;
     if (ticks_left <= 0) {
         player->timer = 0;
     }
     pitch = ticks_left > 0
-        ? (velocity_or_pitch -= town->view.camera_rotation.parts.camera_rotation_x, velocity_or_pitch /= ticks_left,
-           (u16)town->view.camera_rotation.parts.camera_rotation_x + velocity_or_pitch)
+        ? (velocity_z_or_pitch -= town->view.camera_rotation.parts.camera_rotation_x, velocity_z_or_pitch /= ticks_left,
+           (u16)town->view.camera_rotation.parts.camera_rotation_x + velocity_z_or_pitch)
     : -0x2B0;
     town->view.camera_rotation.parts.camera_rotation_x = pitch;
     if ((player->timer == 0) && (town->view.camera_rotation.parts.viewAngle == target_yaw)) {
@@ -181,6 +181,12 @@ void update_object_view_transition(TownPlayerRecord *player, ObjectPosition *mot
         player->action_callback = update_camera_steered_bicycle;
     }
 }
+
+/* TownPlayerRecord.state chooses what follows the bicycle camera reset. */
+enum BicycleCameraExit {
+    BICYCLE_KEEP_RIDING = 0, /* Restore directional steering after Select levels the camera */
+    BICYCLE_DISMOUNT = 1, /* Triangle makes the player jump off once the camera levels */
+};
 
 /* Rides the bicycle steered with the camera: Left and Right turn it, Circle drives, Triangle brakes and gets off,
  * Select changes to riding by direction. */
@@ -221,7 +227,7 @@ void update_camera_steered_bicycle(TownPlayerRecord *player, ObjectPosition *mot
     height_limit = query_capped_surface_height(motion, &position_query_scratch);
     if (motion->z.w.i >= height_limit) {
         set_height_and_slope_velocity((motion), height_limit, &position_query_scratch);
-    } else if (town_actor_control.collider.contact_counts[1] != 0) {
+    } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] != 0) {
         motion->velocity_z.v = 0;
         copy_z_to_collision_motion((motion));
     } else {
@@ -238,7 +244,7 @@ void update_camera_steered_bicycle(TownPlayerRecord *player, ObjectPosition *mot
         speed_delta = town_movement_speed - speed;
         sound_period = (((speed_delta < 0 ? -speed_delta : speed_delta) * 7) / town_movement_speed) + 2;
         if ((input->frame_counter % sound_period) == 0) {
-            SD_Call(0x60A);
+            SD_Call(AUDIO_TOWN_BICYCLE_RIDE);
         }
     }
 
@@ -275,17 +281,18 @@ void update_camera_steered_bicycle(TownPlayerRecord *player, ObjectPosition *mot
         spawn_directional_effects(motion, (u16)scale_random_by_limit(1));
     }
 
-    if ((input->controller.pressed & PAD_TRIANGLE) && (town_actor_control.collider.contact_counts[0] == 0)) {
+    if ((input->controller.pressed & PAD_TRIANGLE) && (town_actor_control.collider.contact_counts[CONTACT_MIN_Z] ==
+                                                       0)) {
         player->action_callback = level_bicycle_camera_then_switch_controls;
         player->timer = 8;
-        player->state = 1;
+        player->state = BICYCLE_DISMOUNT;
         return;
     }
 
     if (input->controller.pressed & PAD_SELECT) {
         player->action_callback = level_bicycle_camera_then_switch_controls;
         player->timer = 8;
-        player->state = 0;
+        player->state = BICYCLE_KEEP_RIDING;
     }
 }
 
@@ -295,7 +302,7 @@ void level_bicycle_camera_then_switch_controls(TownPlayerRecord *player, ObjectP
     s32 shifted_ticks;
     s32 ticks;
     s16 threshold;
-    s32 velocity_or_pitch;
+    s32 velocity_z_or_pitch;
     s16 angle;
     s32 pitch;
     u16 ticks_left;
@@ -308,7 +315,7 @@ void level_bicycle_camera_then_switch_controls(TownPlayerRecord *player, ObjectP
     threshold = query_capped_surface_height(motion, slope_vector);
     if (motion->z.w.i >= threshold) {
         set_height_and_slope_velocity((motion), threshold, slope_vector);
-    } else if (town_actor_control.collider.contact_counts[1] != 0) {
+    } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] != 0) {
         motion->velocity_z.v = 0;
         copy_z_to_collision_motion((motion));
     } else {
@@ -316,8 +323,8 @@ void level_bicycle_camera_then_switch_controls(TownPlayerRecord *player, ObjectP
     }
 
     if (get_cell_height_limit_group(read_map_cell_at_world_position(view_reference_entity.x.w.i, view_reference_entity.y.w.i) & 0xFFFF) != 0) {
-        velocity_or_pitch = motion->velocity_z.v - compute_height_based_offset((motion));
-        motion->velocity_z.v = velocity_or_pitch;
+        velocity_z_or_pitch = motion->velocity_z.v - compute_height_based_offset((motion));
+        motion->velocity_z.v = velocity_z_or_pitch;
     }
     apply_velocity_friction((motion));
     apply_velocity_friction((motion));
@@ -329,18 +336,18 @@ void level_bicycle_camera_then_switch_controls(TownPlayerRecord *player, ObjectP
     ticks_left = --player->timer;
     shifted_ticks = ticks_left << 16;
     ticks = shifted_ticks >> 16;
-    velocity_or_pitch = -0x280;
+    velocity_z_or_pitch = -0x280;
     if (ticks <= 0) {
         player->timer = 0;
     }
     pitch = ticks > 0
-        ? (velocity_or_pitch -= scene_state->view.camera_rotation.parts.camera_rotation_x, velocity_or_pitch /= ticks,
-           (u16)scene_state->view.camera_rotation.parts.camera_rotation_x + velocity_or_pitch)
+        ? (velocity_z_or_pitch -= scene_state->view.camera_rotation.parts.camera_rotation_x, velocity_z_or_pitch /= ticks,
+           (u16)scene_state->view.camera_rotation.parts.camera_rotation_x + velocity_z_or_pitch)
     : -0x280;
     scene_state->view.camera_rotation.parts.camera_rotation_x = pitch;
     if ((player->timer == 0) &&
         (scene_state->view.camera_rotation.parts.viewAngle == 0)) {
-        if (player->state != 0) {
+        if (player->state != BICYCLE_KEEP_RIDING) {
             dismount_bicycle_with_jump(player, (motion), sprite);
         } else {
             player->timer = 0;
@@ -394,7 +401,7 @@ void update_town_movement_and_actions(TownPlayerRecord *player, ObjectPosition *
     ground_height = query_capped_surface_height(motion, &position_query_scratch);
     if (motion->z.w.i >= ground_height) {
         set_height_and_slope_velocity((motion), ground_height, &position_query_scratch);
-    } else if (town_actor_control.collider.contact_counts[1] != 0) {
+    } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] != 0) {
         motion->velocity_z.v = 0;
         copy_z_to_collision_motion((motion));
     } else {
@@ -412,7 +419,7 @@ void update_town_movement_and_actions(TownPlayerRecord *player, ObjectPosition *
         speed_delta = abs(town_movement_speed - speed);
         sound_interval = (s32)(speed_delta * 7U) / town_movement_speed;
         if ((globals->frame_counter % (sound_interval + 2)) == 0) {
-            SD_Call(0x60A);
+            SD_Call(AUDIO_TOWN_BICYCLE_RIDE);
         }
     }
 
@@ -432,7 +439,7 @@ void update_town_movement_and_actions(TownPlayerRecord *player, ObjectPosition *
     }
 
     if ((globals->controller.pressed & PAD_TRIANGLE) &&
-        (town_actor_control.collider.contact_counts[0] == 0)) {
+        (town_actor_control.collider.contact_counts[CONTACT_MIN_Z] == 0)) {
         dismount_bicycle_with_jump(player, motion, sprite);
         return;
     }

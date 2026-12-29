@@ -12,7 +12,9 @@ void update_noise_behavior(struct ActorRecord *body, struct ObjectPosition *posi
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum NoiseState {
-    NOISE_STATE_PLAY_FLUTE = 0x17, /* send an effect sprite to the actor ahead and try to bind its magic */
+    /* Show the flute effect above the actor ahead and try to bind its magic. With no target, show the effect at
+     * Noise. */
+    NOISE_STATE_PLAY_FLUTE = 0x17,
 };
 struct ActorRecord *spawn_noise(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 

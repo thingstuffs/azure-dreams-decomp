@@ -12,7 +12,7 @@
 
 
 /* Select event response data and set flags when using fallback responses. */
-void *select_message_text_marking_pad02(struct SceneObjectSet *set, s32 entry_index, s32 person_id)
+u8 *select_message_text_marking_pad02(struct SceneObjectSet *set, s32 entry_index, s32 person_id)
 {
     void *response;
 

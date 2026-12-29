@@ -1,5 +1,6 @@
 /* Unicorn effect completion, tinted sprite creation, orbiting, and fading. */
 #include "engine/graphics/sprite_animation.h"
+#include "dungeon/effect.h"
 #include "shared/direction.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
@@ -44,14 +45,14 @@ void create_tinted_sprite_effect_at(AngularOffsetEffectBody *unused, ObjectPosit
         effect_pos->z.w.i = position_data->z.w.i;
         sprite = effect->sprite;
         sprite->scale_x = sprite->scale_y = ONE / 2;
-        sprite->color.c.b = 0x60;
-        sprite->color.c.g = 0xFF;
-        sprite->color.c.r = 0xFF;
-        effect_state->red = 0xFF;
+        sprite->color.c.b = UNICORN_SPARK_BLUE;
+        sprite->color.c.g = COLOR_CHANNEL_MAX;
+        sprite->color.c.r = COLOR_CHANNEL_MAX;
+        effect_state->red = COLOR_CHANNEL_MAX;
         effect_state->green = sprite->color.c.g;
         effect_state->blue = sprite->color.c.b;
         select_record_entry_and_value(sprite, &shared_sprite_entries, rand() & 1);
-        sprite->clut = CLUT_ID(240, 503);
+        sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         sprite->flags |= SPRITE_OWN_CLUT;
     }
 }
@@ -119,15 +120,15 @@ void create_orbiting_tinted_sprite(ActorRecord *unused_body, ObjectPosition *ori
 
         sprite = effect->sprite;
         sprite->scale_x = sprite->scale_y = ONE / 4;
-        sprite->color.c.b = 0x60;
-        sprite->color.c.g = 0xFF;
-        sprite->color.c.r = 0xFF;
-        effect_state->red = 0xFF;
+        sprite->color.c.b = UNICORN_SPARK_BLUE;
+        sprite->color.c.g = COLOR_CHANNEL_MAX;
+        sprite->color.c.r = COLOR_CHANNEL_MAX;
+        effect_state->red = COLOR_CHANNEL_MAX;
         effect_state->green = sprite->color.c.g;
         effect_state->blue = sprite->color.c.b;
 
         select_record_entry_and_value(sprite, directional_sprite_entries, rand() & 1);
-        sprite->clut = CLUT_ID(240, 503);
+        sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         sprite->flags |= SPRITE_OWN_CLUT;
     }
 }

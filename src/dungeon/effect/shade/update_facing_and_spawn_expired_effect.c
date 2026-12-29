@@ -59,7 +59,7 @@ void update_facing_and_spawn_sprite_on_expiry(UBoatSpellEffectBody *body, Object
                 effect_pos->y.w.i += delta.vy;
                 effect_pos->z.w.i += delta.vz;
             }
-            select_record_entry_and_value(effect->sprite, effect_sprite_sources, 0);
+            select_record_entry_and_value(effect->sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
         }
         NODE_MARK_REMOVE(body);
     }

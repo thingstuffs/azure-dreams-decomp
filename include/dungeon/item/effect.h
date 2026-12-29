@@ -75,6 +75,12 @@ typedef struct OrbitingParticleBody {
     ObjectPosition *orbit_center; /* the emitter source position (create_timed_paired_particle_emitter -> tick_paired_particle_emitter) */
 } OrbitingParticleBody;
 
+/* OrbitingParticleBody.flickering selects the two particles emitted as a pair. */
+enum OrbitParticleLight {
+    ORBIT_PARTICLE_STEADY = 0, /* The larger particle keeps a steady dim glow with quarter additive blending */
+    ORBIT_PARTICLE_FLICKER = 1, /* The smaller particle flashes at random with full additive blending */
+};
+
 /* create_linked_actor_fade_effect.c */
 struct ObjectNodeHeader *create_return_magic_ascent_effect(struct ObjectNodeHeader *source);
 
@@ -112,5 +118,13 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
 extern u8 orbiting_particle_sprite_source[];
 
 extern EffectDirectionOffsets resolved_item_direction_table;
+
+/* create_orbiting_teleport_effect stores its last argument in OrbitingTeleportEffectBody.exit_mode. */
+enum TeleportExitMode {
+    TELEPORT_HOLD_ORBIT = 0, /* Play lift-off and keep circling without counting down to an exit */
+    TELEPORT_ARRIVE = 1, /* Skip the lift-off delay and land on the restored familiar’s tile after orbiting */
+    TELEPORT_RISE_AWAY = 2, /* Orbit, play the launch sound and lift the departing actor away */
+    TELEPORT_RELOCATE = 3, /* Play lift-off, orbit and land on the tile chosen near the player */
+};
 
 #endif

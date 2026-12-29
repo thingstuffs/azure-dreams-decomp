@@ -3,6 +3,7 @@
 #include "engine/audio/slots.h"
 #include "engine/audio/spu.h"
 #include "engine/audio/bank_table.h"
+#include "engine/audio/sequence.h"
 
 /* Reserves a sound slot and transfers sample data to the requested sound RAM address. */
 s32 upload_sample_to_sound_slot(void *samples, s32 sound_addr, s32 size, s16 requested_slot)
@@ -16,7 +17,7 @@ s32 upload_sample_to_sound_slot(void *samples, s32 sound_addr, s32 size, s16 req
     slot_id = 0;
     if (requested_slot == -1) {
         while (1) {
-            if (audio_bank_slots[slot_id].slot_id == -1) {
+            if (audio_bank_slots[slot_id].slot_id == SOUND_BANK_FREE) {
                 break;
             }
             slot_id++;
@@ -26,7 +27,7 @@ s32 upload_sample_to_sound_slot(void *samples, s32 sound_addr, s32 size, s16 req
         }
     } else {
         slot_id = requested_slot;
-        if (audio_bank_slots[slot_id].slot_id != -1) {
+        if (audio_bank_slots[slot_id].slot_id != SOUND_BANK_FREE) {
             release_sound_ram_block(audio_bank_slots[slot_id].transfer.spu_address);
         }
     }
@@ -36,8 +37,8 @@ s32 upload_sample_to_sound_slot(void *samples, s32 sound_addr, s32 size, s16 req
     slot->slot_id = slot_id;
     slot->source = samples;
     slot->data_size = size;
-    slot->transfer.volume = 0x7F;
-    slot->transfer.pan = 0x40;
+    slot->transfer.volume = AUDIO_LEVEL_MAX;
+    slot->transfer.pan = AUDIO_PAN_CENTER;
     slot->transfer.spu_address = sound_addr;
     reserved_addr = reserve_sound_ram_block(sound_addr, slot->transfer.body_size);
     slot->transfer.spu_address = reserved_addr;

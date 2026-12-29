@@ -19,11 +19,11 @@ void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *
     step_perpendicular_to_input(position);
     surface_height = query_capped_surface_height(position, &position_query_scratch);
     if ((surface_height - position->z.w.i) >= 4) {
-        if (town_actor_control.collider.contact_counts[1] == 0) {
+        if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
             initialize_action_object(actor, position, sprite);
             return;
         }
-    } else if (town_actor_control.collider.contact_counts[1] == 0) {
+    } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
         set_height_and_slope_velocity(position, surface_height, &position_query_scratch);
     }
     effect_timer = actor->timer - 1;

@@ -9,5 +9,5 @@ void set_packed_2bit_flag(s32 field_index, s32 flag) {
     u8 old_byte = game->catalog_flags[byte_index];
     u16 shift = (field_index & 3) * 2;
 
-    game->catalog_flags[byte_index] = old_byte | (((s16)flag != 0 ? 3 : 1) << shift);
+    game->catalog_flags[byte_index] = old_byte | (((s16)flag != CATALOG_MARK_AVAILABLE ? 3 : 1) << shift);
 }

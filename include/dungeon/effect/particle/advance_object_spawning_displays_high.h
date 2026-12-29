@@ -14,13 +14,6 @@ struct ObjectNodeHeader;
 #include "dungeon/effect/spell_effect.h"
 #include "sdk/libgte.h"
 #include "dungeon/effect/particle/display_copy_records.h"
-typedef struct RotatingCountdownSpriteBody {
-    /* PAD: Bytes 0x00-0x29, 0x2C-0x71 keep the body layout. Nothing uses them after the node is cleared. */
-    u8 pad_00[0x2A];
-    s16 ticks_remaining;
-    u8 pad_2C[0x46];
-    SpritePartTexture part; /* single command installed in this node's sprite */
-} RotatingCountdownSpriteBody;
 
 
 typedef struct TintAnimationBody {
@@ -28,10 +21,12 @@ typedef struct TintAnimationBody {
     u8 pad_00[0x2A];
     s16 timer;
 } TintAnimationBody;
+/* Body of a timed sprite that holds its one texture command: the two layers of the image that the spell draws into
+ * one texture, and the flash that grows and turns over it. */
 typedef struct PackedSpriteEffectBody {
     /* PAD: Bytes 0x00-0x29, 0x2C-0x71 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x2A];
-    s16 remaining;
+    s16 remaining; /* updates left until the sprite is removed */
     u8 pad_2C[0x46];
     SpritePartTexture part; /* the sprite's one part command (the sprite source points here) */
 } PackedSpriteEffectBody;
@@ -50,7 +45,7 @@ void create_red_player_afterimage_spawner(SpellEffectHeader *owner, ObjectPositi
 s32 draw_brightness_scaled_point_chain(PointRecord *first_point, struct ObjectPosition *first_position, struct SpriteFrameState *unused_sprite);
 void raise_and_fade_point(PointRecord *point, ObjectPosition *position);
 void spawn_rising_point_near_parent(struct ObjectNodeHeader *parent_node, s32 direction, s32 color, s32 brightness, s16 x_offset, s16 y_offset, s16 z_offset);
-void expand_rotating_countdown_sprite(RotatingCountdownSpriteBody *countdown_state, ObjectPosition *unused_position, SpriteFrameState *animation_state);
+void expand_rotating_countdown_sprite(PackedSpriteEffectBody *countdown_state, ObjectPosition *unused_position, SpriteFrameState *animation_state);
 void advance_timed_effect_animation(TintAnimationBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void tick_packed_sprite_countdown(PackedSpriteEffectBody *body);
 PackedSpriteEffectBody *create_packed_sprite_effect(SpellEffectHeader *source, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, const SpritePartTexture *packed_data, s32 blend_mode, s32 scale_x, s32 scale_y, s32 red);

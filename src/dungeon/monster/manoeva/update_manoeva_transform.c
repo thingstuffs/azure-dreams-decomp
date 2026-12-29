@@ -50,9 +50,9 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
 {
     ActorRecord *target;
     ObjectNodeHeader *spawned_node;
-    ObjectNodeHeader *object;
+    ObjectNodeHeader *original_node;
     ObjectNodeHeader *node;
-    void *own_node;
+    ObjectNodeHeader *own_node;
     s32 target_x;
     s32 target_y;
     s32 direction;
@@ -80,7 +80,7 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
             return;
         }
         if (!(sprite_flags & SPRITE_OFFSCREEN)) {
-            play_sound_if_enabled(0x80D);
+            play_sound_if_enabled(AUDIO_MONSTER_ABILITY);
         }
         body->action_phase++;
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -166,11 +166,11 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
         body->action_data.nodes[0] = spawned_node;
         if (spawned_node != 0) {
             own_node = NODE_HEADER(body);
-            object = own_node;
-            unlink_node(object);
-            register_node(object, draw_linked_sprites_with_zero_depth_adjustment);
-            sprite->color.c.code = 0;
-            sprite->clut -= CLUT_ROWS(2);
+            original_node = own_node;
+            unlink_node(original_node);
+            register_node(original_node, draw_linked_sprites_with_zero_depth_adjustment);
+            sprite->color.c.cd = 0;
+            sprite->clut -= CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             unlink_entity_node(actor);
             node = own_node;
@@ -191,23 +191,23 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
         return;
 
     case MANOEVA_TRANSFORM_FADE_OUT:
-        fade_step = sprite->color.c.code;
+        fade_step = sprite->color.c.cd;
         if (fade_step < 7U) {
-            sprite->color.c.code = fade_step + 1;
-            sprite->color.c.r += -sprite->color.c.r / (8 - sprite->color.c.code);
-            sprite->color.c.g += -sprite->color.c.g / (8 - sprite->color.c.code);
-            sprite->color.c.b += -sprite->color.c.b / (8 - sprite->color.c.code);
+            sprite->color.c.cd = fade_step + 1;
+            sprite->color.c.r += -sprite->color.c.r / (8 - sprite->color.c.cd);
+            sprite->color.c.g += -sprite->color.c.g / (8 - sprite->color.c.cd);
+            sprite->color.c.b += -sprite->color.c.b / (8 - sprite->color.c.cd);
             return;
         }
 
         own_node = NODE_HEADER(body);
-        object = own_node;
-        unlink_node(object);
-        retire_first_tracked_effect_by_owner(object);
-        sprite->color.c.code = 0;
+        original_node = own_node;
+        unlink_node(original_node);
+        retire_first_tracked_effect_by_owner(original_node);
+        sprite->color.c.cd = 0;
         sprite->color.word = COLOR_NEUTRAL;
         sprite->flags |= SPRITE_ANIM_PAUSED;
-        sprite->clut += CLUT_ROWS(2);
+        sprite->clut += CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
         sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         body->action_phase++;
         return;

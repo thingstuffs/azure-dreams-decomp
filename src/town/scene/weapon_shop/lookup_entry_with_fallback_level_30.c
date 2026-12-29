@@ -6,10 +6,11 @@
 #include "town/scene/motion.h"
 #include "town/data.h"
 #include "town/scene/weapon_shop_scene_data.h"
+#include "town/scene/position_entries.h"
 
 
-/* Looks up the weapon shop response, replaced by the level thirty one if the entry's clear flag is set; from floor 30
- * calls func_800179A0 first. */
+/* From deepest floor 30, call func_800179A0 first. Look up the response and substitute the level 30 fallback if the
+ * repeat flag is set. */
 u8 *lookup_entry_with_fallback_level_30(SceneObjectSet *set, s32 unused, s32 selection) {
     u8 *result;
 

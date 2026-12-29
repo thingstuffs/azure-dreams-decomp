@@ -157,7 +157,7 @@ typedef struct MenuFadeRect {
 } MenuFadeRect;
 
 void update_selection_menu_shade(MenuFadeRect *effect, ObjectPosition *position);
-s32 render_three_by_three_terrain_grid(Objects *objects, struct ObjectPosition *position, struct LitMeshSprite *mesh);
+s32 render_three_by_three_terrain_grid(Objects *formation_menu, struct ObjectPosition *position, struct LitMeshSprite *mesh);
 void render_camera_facing_sprite(ObjectPosition *position, SpriteFrameState *sprite, s16 world_z, s32 depth_bias);
 s32 queue_four_shaded_quadrants(MenuFadeRect *rect, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 

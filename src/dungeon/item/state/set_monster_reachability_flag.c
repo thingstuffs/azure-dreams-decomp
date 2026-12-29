@@ -6,12 +6,19 @@
 #include "shared/record_ptrs.h"
 #include "dungeon/item/state.h"
 #include "dungeon/data.h"
+/* check_floor_collapse_limits tests the turn and action log counters. */
+enum FloorCollapseLimit {
+    FLOOR_COLLAPSE_TURN_LIMIT = 0x400, /* A higher player turn count triggers floor collapse */
+    FLOOR_COLLAPSE_LOG_LIMIT = 0xC00, /* A higher action log write index triggers floor collapse */
+};
+
 /* Sets flag 0x400000 once when the blocking flag is clear and either threshold is met. */
 s16 check_floor_collapse_limits(void) {
     if (!(dungeon_floor_flags & FLOOR_NO_SPAWNS)
-        && (((PlayerRecord *)dungeon_player_actor)->floor_turns > 0x400 || GAME_STATE->log.head.write_index > 0xC00)
-        && !(dungeon_floor_flags & 0x400000)) {
-        dungeon_floor_flags |= 0x400000;
+        && (dungeon_player_actor->floor_turns > FLOOR_COLLAPSE_TURN_LIMIT ||
+            GAME_STATE->log.head.write_index > FLOOR_COLLAPSE_LOG_LIMIT)
+        && !(dungeon_floor_flags & FLOOR_COLLAPSE_TRIGGERED)) {
+        dungeon_floor_flags |= FLOOR_COLLAPSE_TRIGGERED;
         return 1;
     }
     return 0;

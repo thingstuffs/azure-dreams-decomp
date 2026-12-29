@@ -30,6 +30,7 @@ typedef s32 (*Callback)();
 #include "shared/actor_status_flags.h"
 #include "shared/action_log_codes.h"
 #include "engine/scene.h"
+#include "town/player/overlay_height_data.h"
 
 /* Updates and cleans the nodes, moves them and the view in update mode 0, and draws; in that mode a log restore
  * skips the drawing. */
@@ -40,7 +41,7 @@ void update_active_nodes_and_render_frame(void) {
         remove_marked_active_nodes();
     }
     object_flag_block.flags = 0;
-    if (node_update_mode == 0) {
+    if (node_update_mode == NODE_UPDATE_NORMAL) {
         integrate_active_node_vectors();
         if (system_update_flags & LOG_RESTORE) {
             return;
@@ -81,15 +82,15 @@ void queue_framebuffer_strip_quads(void) {
     packet = g_game_work.draw_buffer->packetCursor;
     SetDrawArea(packet, &g_game_work.draw_buffer->draw.clip);
     AddPrim(&g_game_work.draw_buffer->orderTag[464], packet);
-    packet += 0xC;
+    packet += DR_AREA_BYTES;
     SetDrawArea(packet, &g_game_work.draw_buffer->draw.clip);
     AddPrim(&g_game_work.draw_buffer->orderTag[496], packet);
-    packet += 0xC;
+    packet += DR_AREA_BYTES;
     SetPriority(packet, 0, 0);
     AddPrim(&g_game_work.draw_buffer->orderTag[496], packet);
-    packet += 0xC;
+    packet += DR_PRIO_BYTES;
     quad = packet;
-    color_or_x = GPU_COLOR_WORD(GPU_POLY_F4 | GPU_CODE_SEMI_TRANS, 0);
+    color_or_x = GPU_COLOR_WORD(GPU_POLY_F4 | GPU_CODE_SEMI_TRANS, GPU_RGB_BLACK);
     *(u32 *)&quad->red = color_or_x; /* BYTES: Channel stores change the quad setup. */
     color_or_x = 1;
     quad->x2 = color_or_x;
@@ -100,7 +101,7 @@ void queue_framebuffer_strip_quads(void) {
     saved_alternate = alternate_buffer != 0;
     quad_6 = packet;
     if (saved_alternate != 0) {
-        quad_6->y1 = 0xE0;
+        quad_6->y1 = OVERLAY_BUFFER_HEIGHT;
     } else {
         quad_6->y1 = 0x1C0;
     }
@@ -113,7 +114,7 @@ void queue_framebuffer_strip_quads(void) {
     AddPrim(&work->draw_buffer->orderTag[496], packet);
     packet += sizeof(POLY_F4);
     quad_4 = packet;
-    color_or_x_2 = GPU_COLOR_WORD(GPU_POLY_F4 | GPU_CODE_SEMI_TRANS, 0);
+    color_or_x_2 = GPU_COLOR_WORD(GPU_POLY_F4 | GPU_CODE_SEMI_TRANS, GPU_RGB_BLACK);
     *(u32 *)&quad_4->red = color_or_x_2; /* BYTES: Channel stores change the quad setup. */
     color_or_x_2 = 1;
     quad_4->x2 = color_or_x_2;
@@ -123,7 +124,7 @@ void queue_framebuffer_strip_quads(void) {
     quad_3 = packet;
     use_alternate = saved_alternate;
     if (use_alternate != 0) {
-        quad_3->y1 = 0xE0;
+        quad_3->y1 = OVERLAY_BUFFER_HEIGHT;
     } else {
         quad_3->y1 = 0x1C0;
     }
@@ -137,23 +138,28 @@ void queue_framebuffer_strip_quads(void) {
     packet += sizeof(POLY_F4);
     SetPriority(packet, 0, 1);
     AddPrim(&work->draw_buffer->orderTag[496], packet);
-    packet += 0xC;
-    SetDrawMode(packet, 0, 0, BLEND_ADD, 0);
+    packet += DR_PRIO_BYTES;
+    SetDrawMode(packet, 0, GPU_DITHER_OFF, BLEND_ADD, 0);
     AddPrim(&work->draw_buffer->orderTag[464], packet);
-    packet += 0xC;
-    SetDrawMode(packet, 0, 0, BLEND_ADD, 0);
+    packet += DR_MODE_BYTES;
+    SetDrawMode(packet, 0, GPU_DITHER_OFF, BLEND_ADD, 0);
     AddPrim(&work->draw_buffer->orderTag[496], packet);
-    packet += 0xC;
+    packet += DR_MODE_BYTES;
     draw_area.words[0] = RECT_WORD(0x0, 0x1C0);
     draw_area.words[1] = RECT_WORD(0x100, 0x10);
     SetDrawArea(packet, &draw_area.rect);
     AddPrim(&work->draw_buffer->orderTag[464], packet);
-    packet += 0xC;
+    packet += DR_AREA_BYTES;
     SetDrawArea(packet, &draw_area.rect);
     AddPrim(&work->draw_buffer->orderTag[496], packet);
-    packet += 0xC;
+    packet += DR_AREA_BYTES;
     work->draw_buffer->packetCursor = packet;
 }
+
+/* Starting index in filtered_render_draw_callbacks for a covered scene. */
+enum DrawCallbackOffset {
+    COVERED_DRAW_CALLBACK_OFFSET = 9, /* Look up the callbacks allowed to draw while the scene is covered */
+};
 
 /* Run the node draw callbacks. With the scene covered or the player blind only listed ones run; else all, until the
  * packet buffer overflows. */
@@ -172,7 +178,7 @@ void dispatch_object_renderers(void)
                 if (node != 0) {
                     if (!(node->flags & NODE_SKIP_DRAW)) {
                         for (i = 0; ; i++) {
-                            if (filtered_render_draw_callbacks[i + 9] == callback) {
+                            if (filtered_render_draw_callbacks[i + COVERED_DRAW_CALLBACK_OFFSET] == callback) {
                                 callback(node + 1, node->position, node->sprite);
                                 break;
                             }

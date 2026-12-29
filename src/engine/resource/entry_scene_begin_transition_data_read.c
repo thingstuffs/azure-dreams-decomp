@@ -13,7 +13,7 @@
 void load_transition_image_and_begin_data_read(struct ResourceTransitionBody *record) {
     if (record->image_ready != 0) {
         run_image_load_commands(IMAGE_LOAD_BUFFER, gpu_scratch_write_pointer);
-        DrawSync(0);
+        DrawSync(GPU_SYNC_WAIT);
         scene_begin_transition_data_read(&record->data_ready);
         NODE_HEADER(record)->update_callback = &report_task_done_and_remove_node;
     }

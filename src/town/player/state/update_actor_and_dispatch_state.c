@@ -13,14 +13,14 @@
 #include "town/player/position.h"
 
 
-/* Steers and moves the player in the air; once the Z velocity is zero or downward, starts the threshold interaction
- * action. */
+/* Steer the jumping player, apply gravity unless blocked above and start the post-jump fall once vertical velocity
+ * is nonnegative. */
 void steer_player_jump_to_apex(TownPlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
     update_position_upper_bound(motion);
     resolve_collision_axis_order(motion);
     store_input_angle(actor);
     accelerate_toward_input_with_speed_cap(motion);
-    if (town_actor_control.collider.contact_counts[0] != 0) {
+    if (town_actor_control.collider.contact_counts[CONTACT_MIN_Z] != 0) {
         motion->velocity_z.v = 0;
         copy_z_to_collision_motion((motion));
     } else {

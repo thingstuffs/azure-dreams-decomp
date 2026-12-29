@@ -142,6 +142,7 @@
       "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH",
       "bindings": {
         "0x80171570": "0x8014DCD8",
+        "0x80171810": "0x8014DF1C",
         "0x80171DA0": "0x8014E6D0",
         "0x80171F64": "0x8014E894",
         "0x80172628": "0x8014E9AC"
@@ -164,35 +165,13 @@
     },
     {
       "row": "dungeon/func_80D3671C",
-      "tu": "src/dungeon/modules/ovl_cd7000.c",
-      "home": "dungeon/func_80CB8010",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C94010",
       "foff": "0xd5671c",
       "vma": "0x8014df1c",
       "size": 1864,
       "bindings": {
-        "0x8006CCD8": "0x8006CCD8",
-        "0x8006CCE8": "0x8006CCE8",
-        "0x8006CD00": "0x8006CD00",
-        "0x800814A8": "0x800814A8",
-        "0x80082E80": "0x80082E80",
-        "0x80083460": "0x80083460",
-        "0x8009A180": "0x8009A180",
-        "0x8009A21C": "0x8009A21C",
-        "0x8009A3D0": "0x8009A3D0",
-        "0x8009A540": "0x8009A540",
-        "0x8009A66C": "0x8009A66C",
-        "0x8009FD7C": "0x8009FD7C",
-        "0x800A0134": "0x800A0134",
-        "0x800A02AC": "0x800A02AC",
-        "0x800A04F0": "0x800A04F0",
-        "0x800A0818": "0x800A0818",
-        "0x800A0E6C": "0x800A0E6C",
-        "0x800A19E4": "0x800A19E4",
-        "0x800A6D30": "0x800A6D30",
-        "0x800A9A0C": "0x800A9A0C",
-        "0x800BCB04": "0x800BCB04",
-        "0x800E2970": "0x800E2970",
-        "0x8014DFBC": "0x8014E6D0"
+        "0x80171FBC": "0x8014E6D0"
       },
       "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required"
     },
@@ -388,33 +367,16 @@
     },
     {
       "row": "dungeon/func_80D386FC",
-      "tu": "src/dungeon/modules/ovl_cd7000.c",
-      "home": "dungeon/func_80CB9B9C",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C95B9C",
       "foff": "0xd586fc",
       "vma": "0x8014fefc",
       "size": 912,
       "bindings": {
-        "0x80042900": "0x80042900",
-        "0x80042B68": "0x80042B68",
-        "0x80047784": "0x80047784",
-        "0x800814A8": "0x800814A8",
-        "0x80082E80": "0x80082E80",
-        "0x80083160": "0x80083160",
-        "0x80083460": "0x80083460",
-        "0x8009A180": "0x8009A180",
-        "0x8009FD40": "0x8009FD40",
-        "0x800A2C34": "0x800A2C34",
-        "0x800A6D30": "0x800A6D30",
-        "0x800A9A04": "0x800A9A04",
-        "0x800A9A0C": "0x800A9A0C",
-        "0x800AA258": "0x800AA258",
-        "0x800AA6B4": "0x800AA6B4",
-        "0x800AA79C": "0x800AA79C",
-        "0x800AA888": "0x800AA888",
-        "0x8014D02C": "0x8014D760",
-        "0x8014FA38": "0x80150598",
-        "0x801512FC": "0x80150EF0",
-        "0x80151304": "0x80150EF8"
+        "0x8017102C": "0x8014D760",
+        "0x80173A38": "0x80150598",
+        "0x801752FC": "0x80150EF0",
+        "0x80175304": "0x80150EF8"
       },
       "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required"
     },
@@ -534,14 +496,13 @@
     },
     {
       "row": "dungeon/func_80D39648",
-      "tu": "src/dungeon/modules/ovl_cd7000.c",
-      "home": "dungeon/func_80CBBA74",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C97A74",
       "foff": "0xd59648",
       "vma": "0x80150e48",
       "size": 56,
       "bindings": {
-        "0x800AC7EC": "0x800AC7EC",
-        "0x8014D02C": "0x8014D760"
+        "0x8017102C": "0x8014D760"
       },
       "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required"
     }

@@ -28,7 +28,7 @@ void update_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_LONG_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
         if (body->action_state_flags & TYRANT_WILD) {
@@ -48,7 +48,7 @@ void update_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
         if (ticks_left > 0)
             return;
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_3);
-        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         body->action_phase = ACTOR_LONG_ATTACK_FINISH;
         return;
     case ACTOR_LONG_ATTACK_FINISH:

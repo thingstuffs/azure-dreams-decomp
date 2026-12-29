@@ -36,7 +36,7 @@ void submit_item_description_or_fallback(DungeonItemEntry *item, char *const *fa
     submit_script_with_registered_context(item_text);
 }
 
-/* Process an object using the fixed global table. */
+/* Submit the item description using the default fallback texts. */
 void submit_item_description(struct DungeonItemEntry *item) {
     submit_item_description_or_fallback(item, item_description_fallback_texts);
 }

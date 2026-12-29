@@ -58,7 +58,7 @@ void update_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position,
         } else if (actor->creature.target->creature.property_flags & ACTOR_PARTY_MEMBER) {
             show_entity_message(0, actor);
         }
-        play_sound_if_enabled(0x708);
+        play_sound_if_enabled(AUDIO_CYCLONE_APPETITE);
         timer = 0x20;
         body->action_timer = timer;
         body->action_phase++;

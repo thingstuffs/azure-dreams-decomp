@@ -4,10 +4,7 @@
 #include "town/person.h"
 
 
-/*
- * Registers the object as TOWN_PERSON_GRANDPA using the four local setup tables and sets the context
- * halfword at offset 0x12 to 0x40.
- */
+/* Registers Grandpa in slot 47 and sets the sprite's palette offset to 0x40. */
 #include "town/person/object_slots.h"
 #include "town/person/object.h"
 

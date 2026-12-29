@@ -9,12 +9,12 @@
 void update_actors_player_awareness(s16 near_limit, s16 far_limit) {
     ActorRecord *actor;
 
-    actor = NODE_BODY(dungeon_player_actor->creature.next_actor_header);
-    if (actor != dungeon_player_actor) {
+    actor = NODE_BODY(dungeon_player_actor->actor.creature.next_actor_header);
+    if (actor != &dungeon_player_actor->actor) {
         do {
             update_actor_proximity_flag(NODE_HEADER(actor)->sprite, actor, near_limit, far_limit,
                 &actor->route_room);
             actor = NODE_BODY(actor->creature.next_actor_header);
-        } while (actor != dungeon_player_actor);
+        } while (actor != &dungeon_player_actor->actor);
     }
 }

@@ -1,6 +1,7 @@
 #include "dungeon/monster/spell_turn.h"
 #include "dungeon/monster/unicorn.h"
 #include "dungeon/data.h"
+#include "shared/spell_ids.h"
 
 /* ActorRecord.action_phase of ACTOR_STATE_SPELL. */
 enum UnicornSpellPhase {
@@ -22,14 +23,14 @@ enum {
 /* Unicorn skips the rise offscreen, but still goes through recovery. */
 void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *position,
                               SpriteFrameState *sprite, ActorRecord *actor) {
-    s16 combined_cast = 0;
+    s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {
     case UNICORN_SPELL_CAST: {
         ActorAbility *ability;
 
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             aim_spell(body, actor, sprite, ability, combined_cast);
             try_cast_with_rows_and_advance(body, position, sprite, actor, ability, combined_cast);
             return;

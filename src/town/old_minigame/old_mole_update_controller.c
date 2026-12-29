@@ -13,12 +13,13 @@
 #include "shared/object_node_flags.h"
 #include "script_symbols.h"
 #include "shared/object_flags.h"
+#include "engine/text.h"
 
 
 /* Runs the older mole game: lets the moles appear, shows the result and keeps the best score. */
 void old_mole_update_controller(MoleGameController *self) {
     char *finish_text;
-    s16 level_period;
+    s16 raw_spawn_period;
     s16 spawn_period;
     s32 *player_y;
     ObjectNodeHeader *obj;
@@ -27,10 +28,10 @@ void old_mole_update_controller(MoleGameController *self) {
     TextGlyphBody *label;
     MenuLineBody *panel;
 
-    level_period = 42 - self->moles_surfaced / 6;
-    spawn_period = level_period;
+    raw_spawn_period = 42 - self->moles_surfaced / 6;
+    spawn_period = raw_spawn_period;
     finish_text = timed_round_finish_label;
-    if (level_period < 16) {
+    if (raw_spawn_period < 16) {
         spawn_period = 16;
     }
     player_y = &town_motion_state.y.v;
@@ -43,7 +44,7 @@ void old_mole_update_controller(MoleGameController *self) {
         if (self->timer % spawn_period == 0) {
             if (self->spawns_left > 0 ||
                 (self->state == MOLE_GAME_SURVIVAL && (self->flags & MOLE_GAME_NONE_MISSED))) {
-                self->hole_index = (self->hole_index + 1) & 3;
+                self->hole_index = (self->hole_index + 1) & MOLE_PATH_INDEX_MASK;
                 self->timer = 0;
                 if (self->state == MOLE_GAME_ROUND) {
                     self->spawns_left--;
@@ -78,19 +79,19 @@ void old_mole_update_controller(MoleGameController *self) {
             self->state = MOLE_GAME_BEGIN_SURVIVAL;
             break;
         }
-        obj = allocate_list_node_800374FC(1, &old_minigame_node_list);
+        obj = allocate_list_node_800374FC(NODE_PLAIN_SPRITE, &old_minigame_node_list);
         if (obj != 0) {
             label = NODE_BODY(obj);
             obj->update_callback = old_mole_retire_on_countdown;
             register_node_8003BC18(obj, build_text_glyph_sprites_8005860C);
             label->x = 0x7C;
             label->y = 0x78;
-            label->clut = CLUT_ID(0, 498);
+            label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
             label->color = COLOR_NEUTRAL;
             label->text = finish_text;
             label->timer = 0x96;
         }
-        obj = allocate_list_node_800374FC(1, &old_minigame_node_list);
+        obj = allocate_list_node_800374FC(NODE_PLAIN_SPRITE, &old_minigame_node_list);
         if (obj != 0) {
             panel = NODE_BODY(obj);
             obj->update_callback = D_8052BC80;
@@ -99,7 +100,7 @@ void old_mole_update_controller(MoleGameController *self) {
             panel->panel.y = 0x74;
             panel->panel.width = 0x58;
             panel->panel.height = 0x10;
-            panel->panel.color = 0x00101010;
+            panel->panel.color = MOLE_NOTICE_BACKGROUND;
             panel->timer = 0x96;
             panel->panel.flags |= MENU_LINE_SEMI_TRANS;
         }
@@ -108,19 +109,19 @@ void old_mole_update_controller(MoleGameController *self) {
         break;
 
     case MOLE_GAME_BEGIN_SURVIVAL:
-        obj = allocate_list_node_800374FC(1, &old_minigame_node_list);
+        obj = allocate_list_node_800374FC(NODE_PLAIN_SPRITE, &old_minigame_node_list);
         if (obj != 0) {
             label = NODE_BODY(obj);
             obj->update_callback = old_mole_retire_on_countdown;
             register_node_8003BC18(obj, build_text_glyph_sprites_8005860C);
             label->x = 0x80;
             label->y = 0x78;
-            label->clut = CLUT_ID(0, 498);
+            label->clut = CLUT_ID(0, GLYPH_CLUT_ROW);
             label->text = old_mole_second_round_label;
             label->color = COLOR_NEUTRAL;
             label->timer = 0x96;
         }
-        obj = allocate_list_node_800374FC(1, &old_minigame_node_list);
+        obj = allocate_list_node_800374FC(NODE_PLAIN_SPRITE, &old_minigame_node_list);
         if (obj != 0) {
             panel = NODE_BODY(obj);
             obj->update_callback = D_8052BC80;
@@ -129,7 +130,7 @@ void old_mole_update_controller(MoleGameController *self) {
             panel->panel.y = 0x74;
             panel->panel.width = 0x50;
             panel->panel.height = 0x10;
-            panel->panel.color = 0x00101010;
+            panel->panel.color = MOLE_NOTICE_BACKGROUND;
             panel->timer = 0x96;
             panel->panel.flags |= MENU_LINE_SEMI_TRANS;
         }

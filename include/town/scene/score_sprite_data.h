@@ -9,7 +9,7 @@
 #include "shared/object_node.h"
 #include "town/scene/animation.h"
 
-extern TakoRoundTiming old_tako_timing_table[][10];
+extern TakoRoundTiming old_tako_timing_table[][TAKO_ROUND_COUNT];
 
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -23,7 +23,7 @@ void old_tako_update_value_text(TextGlyphBody *text_display);
 /* Source word of the frame entry selected by the bounce and slot-machine sprites. */
 extern void *score_sprite_initial_value[];
 /* The three kind-indexed sources in the Town score image table. */
-extern void *score_object_images[3];
+extern void *score_object_images[WHEEL_COIN_KIND_COUNT];
 
 extern u8 old_tako_target_throw_frames[];
 /* Start position of the player object that initialize_global_player_object_8024A884 makes. */

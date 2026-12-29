@@ -15,6 +15,7 @@
 #include "shared/direction.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "dungeon/actor/awareness.h"
+#include "dungeon/monster/path_choice.h"
 
 /* Chooses the actor's heading and, unless it must stay, moves it one tile, records the old tile in its path and
  * spends a turn update. */
@@ -29,7 +30,7 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
     u16 turn_flags;
     s16 turn_or_height;
     s32 direction;
-    ActorRecord *blocker;
+    ActorRecord *neighbor;
 
     if ((dungeon_flags & TURN_ACTORS_DONE) || (s8)actor->creature.movement_queue_state >= 0) {
         if (actor->creature.ai_mode >= FAMILIAR_SUPPORTS ||
@@ -50,14 +51,14 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
     actor_flags = actor->creature.state_flags;
     if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
         if (actor_flags & ACTOR_CONFUSED) {
-            blocker = func_8009F09C(actor, sprite->tile_x,
+            neighbor = func_8009F09C(actor, sprite->tile_x,
                                   sprite->tile_y);
-            if (blocker != 0) {
-                SpriteFrameState *blocker_sprite = NODE_HEADER(blocker)->sprite;
+            if (neighbor != 0) {
+                SpriteFrameState *neighbor_sprite = NODE_HEADER(neighbor)->sprite;
                 s16 target_angle = func_8009F608(
                     sprite->tile_x, sprite->tile_y,
-                    blocker_sprite->tile_x,
-                    blocker_sprite->tile_y,
+                    neighbor_sprite->tile_x,
+                    neighbor_sprite->tile_y,
                     &body->action_state_flags);
                 actor->creature.facing = target_angle;
                 actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -119,12 +120,12 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
                beldo_old_dungeon_rooms[sprite->room_index].flags & ROOM_HOLY_BEAM) {
         func_8009FB34(sprite, body->route_room, actor, &body->action_state_flags);
     } else if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
-        blocker = func_8009F2E0(actor, sprite->tile_x,
+        neighbor = func_8009F2E0(actor, sprite->tile_x,
                               sprite->tile_y,
                               actor->creature.facing);
-        if (blocker != 0 &&
-            (blocker->creature.state_flags & ACTOR_PLAYER_SIDE) &&
-            func_8009EF24(blocker, actor) < 0x81) {
+        if (neighbor != 0 &&
+            (neighbor->creature.state_flags & ACTOR_PLAYER_SIDE) &&
+            func_8009EF24(neighbor, actor) < PATH_STOP_DROP_LIMIT) {
             if (func_80099330(
                     (actor->creature.facing >> DIRECTION_SHIFT) & 0xFFFF,
                     sprite->tile_x, sprite->tile_y,
@@ -135,14 +136,14 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
         }
 
         if (actor->creature.state_flags & ACTOR_PLAYER_AWARE) {
-            SpriteFrameState *target_position = &beldo_old_reference_tile_object;
+            SpriteFrameState *reference_sprite = &beldo_old_reference_tile_object;
             actor->creature.facing = func_8009F608(
                 sprite->tile_x, sprite->tile_y,
-                target_position->tile_x, target_position->tile_y, &body->action_state_flags);
+                reference_sprite->tile_x, reference_sprite->tile_y, &body->action_state_flags);
             if (func_8009EB6C(
                     sprite->tile_x, sprite->tile_y,
-                    target_position->tile_x, target_position->tile_y) != 0) {
-                if (func_8009EF24(beldo_old_target_actor, actor) < 0x81) {
+                    reference_sprite->tile_x, reference_sprite->tile_y) != 0) {
+                if (func_8009EF24(beldo_old_target_actor, actor) < PATH_STOP_DROP_LIMIT) {
                     if (func_80099330(
                             (actor->creature.facing >> DIRECTION_SHIFT) & 0xFFFF,
                             sprite->tile_x,
@@ -172,7 +173,7 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
         if (func_800996B0(trial_angle, sprite, actor, HEIGHT_STEP) > MOVE_BLOCKED) {
             s16 *x_step;
 
-            if (turn_or_height >= 3 && limit_detour != 0) {
+            if (turn_or_height >= NEAR_PLAYER_OPTIONS && limit_detour != 0) {
                 actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }

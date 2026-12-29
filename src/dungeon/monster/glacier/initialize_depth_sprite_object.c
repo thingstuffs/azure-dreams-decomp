@@ -6,7 +6,7 @@
 #include "engine/node.h"
 #include "dungeon/monster/glacier/projected_depth.h"
 
-/* Initialize object rendering and copy the three supplied parameter fields. */
+/* Set up a full-size additive sprite at the origin's integer coordinates. */
 void initialize_depth_sprite_object(ObjectNodeHeader *object, ActorRecord *owner, ObjectPosition *origin)
 {
     SpriteFrameState *render_state;

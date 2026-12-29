@@ -41,8 +41,8 @@ s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *effect, const
     } else {
         effect->intensity = wave_value >> 4;
     }
-    if (effect->intensity >= 0xFF)
-        effect->intensity = 0xFF;
+    if (effect->intensity >= COLOR_CHANNEL_MAX)
+        effect->intensity = COLOR_CHANNEL_MAX;
 
     effect->extent -= 6;
     if (effect->extent < 0)

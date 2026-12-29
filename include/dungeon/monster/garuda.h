@@ -23,7 +23,6 @@ void dispatch_garuda_actions(ActorRecord *body, ObjectPosition *position, Sprite
 
 void begin_garuda_abduct(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *part, ActorRecord *actor);
 struct ActorRecord *spawn_garuda(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-struct ActorRecord *spawn_garuda_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 struct ActorRecord *spawn_garuda_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
@@ -33,8 +32,6 @@ extern u8 garuda_spell_direction_frames[];
 
 extern ActorActionHandler garuda_callbacks[];
 
-struct ActorRecord *spawn_garuda_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-struct ActorRecord *spawn_garuda_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 struct ActorRecord;
 struct ObjectPosition;

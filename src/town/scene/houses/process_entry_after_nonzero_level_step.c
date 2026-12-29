@@ -2,7 +2,7 @@
 #include "common.h"
 #include "town/scene.h"
 #include "town/player.h"
-/* Run the optional pre-step when the guard passes, then the main step. */
+/* Call func_80016A78 if the deepest floor is nonzero. Then try to move the set's entry flag to the chosen row. */
 s32 apply_flagged_choice_after_any_floor_step(SceneObjectSet *set, s32 entry_index)
 {
     if (get_deepest_floor() != 0) {

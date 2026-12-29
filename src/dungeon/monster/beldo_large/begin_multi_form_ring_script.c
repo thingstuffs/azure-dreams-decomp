@@ -39,10 +39,10 @@ void begin_multi_form_ring_script(void) {
     encounter_script_cursor = multi_form_action_scripts[0];
     script_actor->tail.scratch.beldo_large.script_index = 0;
     do {
-        familiar = dungeon_player_actor->tail.player.familiars[slot_index];
+        familiar = dungeon_player_actor->actor.tail.player.familiars[slot_index];
         if (familiar != 0) {
             unlink_entity_node(familiar);
-            familiar_node = NODE_HEADER(dungeon_player_actor->tail.player.familiars[slot_index]);
+            familiar_node = NODE_HEADER(dungeon_player_actor->actor.tail.player.familiars[slot_index]);
             *(u32 *)&familiar_node->update_callback |= NODE_CALLBACK_RUNS;
         }
         slot_index += 1;

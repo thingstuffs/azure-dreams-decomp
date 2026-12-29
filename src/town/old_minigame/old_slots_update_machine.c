@@ -70,7 +70,7 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
     switch (machine->state) {
     case SLOTS_RESET:
         machine->win_flags = 0;
-        machine->bet = 0;
+        machine->bet = SLOTS_NO_BET;
         initialize_town_context_action_802441A4();
         machine->state = SLOTS_WAIT_FOR_PLAYER;
     /* fallthrough */
@@ -134,7 +134,7 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
             return;
         }
 
-        if ((input->pressed_buttons & PAD_CIRCLE) == 0 || machine->bet == 0) {
+        if ((input->pressed_buttons & PAD_CIRCLE) == 0 || machine->bet == SLOTS_NO_BET) {
             return;
         }
         machine->ticks = SLOTS_LEVER_DELAY;
@@ -228,7 +228,7 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
         }
 
         if (machine->payout == 0) {
-            machine->bet = 0;
+            machine->bet = SLOTS_NO_BET;
             begin_slot_close(machine);
             return;
         }
@@ -280,7 +280,7 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
             if ((machine->win_flags & SLOTS_COIN_ALIVE) == 0) {
                 ObjectNodeHeader *bet_effect = slot_machine_bet_effect[0];
 
-                machine->bet = 0;
+                machine->bet = SLOTS_NO_BET;
                 set_advance_inner_value_callback_80232A08(bet_effect);
                 begin_slot_close(machine);
             }

@@ -17,6 +17,12 @@ static __inline__ u8 *read_request_destination(s32 packed_target)
     return (u8 *)(packed_target & CD_READ_ADDRESS_MASK);
 }
 
+/* The scene loader issues two full reads per batch before the final descriptor. */
+enum SceneReadSize {
+    SCENE_READ_SECTORS = 0x100, /* Advance the source and destination by the number of sectors in one full read */
+    SCENE_READ_PAIR_SECTORS = 0x200, /* Issue another pair of full reads only while more than a pair remains */
+};
+
 /* Loads the entry's resource data and selects its working buffer. */
 void load_scene_resource_group(s16 entry_index)
 {
@@ -28,7 +34,7 @@ void load_scene_resource_group(s16 entry_index)
     CdReadCommand request_b;
     entry = &dispatch_resource_records[entry_index];
     scene_category = entry->mode;
-    node_update_mode = 0;
+    node_update_mode = NODE_UPDATE_NORMAL;
     scene_geometry.cells = 0;
     if (scene_category != 0) {
         if (scene_category != SCENE_CATEGORY_MOVIE) {
@@ -41,23 +47,23 @@ void load_scene_resource_group(s16 entry_index)
                 block_count = scene_resource_group_counts[scene_category];
                 resource_info = scene_resource_group_records[scene_category].read_descriptor;
                 block_offset = 0;
-                if ((block_count - 0x200) > 0) {
+                if ((block_count - SCENE_READ_PAIR_SECTORS) > 0) {
                     do {
-                        pack_tagged_resource_descriptor(0x100,
+                        pack_tagged_resource_descriptor(SCENE_READ_SECTORS,
                             read_request_destination(resource_info->sectors_and_destination) + (block_offset << 11),
                             &request_a,
                             resource_info->location + block_offset);
                         Control_CD(CdlReadN, &request_a, 0);
-                        block_offset += 0x100;
-                        pack_tagged_resource_descriptor(0x100,
+                        block_offset += SCENE_READ_SECTORS;
+                        pack_tagged_resource_descriptor(SCENE_READ_SECTORS,
                             read_request_destination(resource_info->sectors_and_destination) + (block_offset << 11),
                             &request_b,
                             resource_info->location + block_offset);
                         Control_CD(CdlReadN, &request_b, 0);
                         drain_cd_command_queue();
-                        block_offset += 0x100;
+                        block_offset += SCENE_READ_SECTORS;
                     }
-                    while (block_offset < (block_count - 0x200));
+                    while (block_offset < (block_count - SCENE_READ_PAIR_SECTORS));
                 }
                 packed_info = resource_info->sectors_and_destination;
                 block_count = packed_info >> CD_READ_SECTOR_SHIFT;

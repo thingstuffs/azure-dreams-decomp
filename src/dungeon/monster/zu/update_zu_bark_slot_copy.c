@@ -21,6 +21,7 @@
 #include "engine/scene.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/monster/zu.h"
+#include "shared/audio_commands.h"
 
 
 /* Runs Zu's bark: applies it to the target, without the show if Zu is off screen, then spends a base 8 MP and ends
@@ -43,7 +44,7 @@ void update_zu_bark_slot_f(ActorRecord *body, ObjectPosition *motion, SpriteFram
         if (animation_flags & SPRITE_OFFSCREEN) {
             target = actor->creature.target;
             if (target != 0) {
-                apply_bark_to_actor(target, 0x10, 0x10);
+                apply_bark_to_actor(target, ZU_BARK_PARALYSIS_CHANCE_LIMIT, ZU_BARK_PARALYSIS_DURATION);
                 body->action_phase = ZU_BARK_FINISH;
             } else {
                 body->action_phase = ZU_BARK_FINISH;
@@ -67,31 +68,31 @@ void update_zu_bark_slot_f(ActorRecord *body, ObjectPosition *motion, SpriteFram
             spawned_data->origin.vx = motion->x.w.i + spawn_offset.vx;
             spawned_data->origin.vy = motion->y.w.i + spawn_offset.vy;
             spawned_data->origin.vz = motion->z.w.i + spawn_offset.vz;
-            spawned_data->shade = 0x80;
+            spawned_data->shade = ZU_BEAM_INITIAL_RED;
             spawned_data->timer = 1;
         }
-        play_sound_if_enabled(0x815);
+        play_sound_if_enabled(AUDIO_ZU_BARK);
 
-        body->action_timer = 0x1E; body->action_phase++;
+        body->action_timer = ZU_BARK_HOLD_TICKS; body->action_phase++;
         return;
     case ZU_BARK_HOLD:
         target = actor->creature.target;
         if (target != 0) {
             timer = body->action_timer;
-            if (timer >= 0x12) {
+            if (timer >= ZU_BARK_SCALE_BASE) {
                 node = NODE_HEADER(target);
-                if (timer < 0x17) {
-                    node->sprite->scale_x = scale_x_steps.scales[timer - 0x12];
+                if (timer < ZU_BARK_SCALE_END) {
+                    node->sprite->scale_x = scale_x_steps.scales[timer - ZU_BARK_SCALE_BASE];
                     node->sprite->scale_y = scale_y_steps.scales[body->action_timer
-                        - 0x12];
+                        - ZU_BARK_SCALE_BASE];
                 }
             }
         }
 
-        if (body->action_timer == 0x14) {
+        if (body->action_timer == ZU_BARK_APPLY_AT) {
             target = actor->creature.target;
             if (target != 0) {
-                apply_bark_to_actor(target, 0x10, 0x10);
+                apply_bark_to_actor(target, ZU_BARK_PARALYSIS_CHANCE_LIMIT, ZU_BARK_PARALYSIS_DURATION);
             }
         }
 

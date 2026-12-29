@@ -24,7 +24,8 @@ enum TownBuildingId {
     TOWN_BUILDING_HUT_2 = 0x27,
     TOWN_BUILDING_HUT_3 = 0x28,
     TOWN_BUILDING_HUT_4 = 0x29,
-    TOWN_BUILDING_FIRST_VACANT_LOT = 0x2d, /* name from the code: ids from here on are places without a building */
+    /* Lower bound for vacant-lot candidates when listing sites for a building. */
+    TOWN_BUILDING_FIRST_VACANT_LOT = 0x2d,
     TOWN_BUILDING_CLOSED_LOT = 0x30, /* name from the code: the lot that both land lists leave out */
 };
 
@@ -36,7 +37,7 @@ enum TownLotId {
     TOWN_LOT_FOUNTAIN = 16,
     TOWN_LOT_HOSPITAL = 17,
     TOWN_LOT_LIBRARY = 18,
-    TOWN_LOT_VIVIAN_WALK = 31, /* a vacant lot, seen on the walk with Vivian */
+    TOWN_LOT_VIVIAN_WALK = 31, /* The building on this lot affects Vivian's outing. */
     TOWN_LOT_MONSTER_HUT = 33,
 };
 

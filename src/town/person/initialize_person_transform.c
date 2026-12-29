@@ -10,6 +10,6 @@
  * reset_matching_transform_object its state callback. */
 void initialize_person_transform(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     init_secondary_list_record(&object->collider.head, position, person_transform_defaults[(u8)object->state_index]);
-    object->collider.head.mode = 1;
+    object->collider.head.mode = COLLIDER_SCRIPT;
     object->state_callback = reset_matching_transform_object;
 }

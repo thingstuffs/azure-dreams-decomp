@@ -15,7 +15,7 @@ void update_shrinking_homing_effect(NaplassHomingParticleBody *effect, ObjectPos
     position->z.v += ((effect->target_z - position->z.w.i) / 4) << 0x10;
     advance_sprite_animation_and_textures(sprite);
     switch (effect->phase) {
-    case 0:
+    case NAPLASS_PARTICLE_SHRINK:
         sprite->scale_x = sprite->scale_y = (sprite->scale_y - 0x80);
         effect->frames_left--;
         if (effect->frames_left <= 0) {
@@ -23,7 +23,7 @@ void update_shrinking_homing_effect(NaplassHomingParticleBody *effect, ObjectPos
             return;
         }
         return;
-    case 1:
+    case NAPLASS_PARTICLE_REMOVE:
         NODE_MARK_REMOVE(effect);
         break;
     }

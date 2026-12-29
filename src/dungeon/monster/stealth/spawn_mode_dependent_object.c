@@ -65,17 +65,17 @@ ActorRecord *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         }
         initialize_actor_sprite_and_animation(object, position, sprite, flags);
         actor->action_id = ACTOR_STATE_NONE;
-        actor->route_room = -1;
+        actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = dispatch_monster_actions_with_special;
-        actor->action_data.halves.low = -1;
+        actor->action_data.halves.low = STEALTH_REVEAL_INACTIVE;
         if (visibility_roll != 0) {
-            actor->action_data.halves.high = 0;
+            actor->action_data.halves.high = STEALTH_VISIBLE;
         } else {
             node = NODE_HEADER(actor);
-            actor->action_data.halves.high = 1;
+            actor->action_data.halves.high = STEALTH_HIDDEN;
             sprite->tpage_abr = BLEND_ADD_QUARTER;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            sprite->clut -= CLUT_ROWS(2);
+            sprite->clut -= CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
             unlink_node(node);
             retire_first_tracked_effect_by_owner(node);
         }

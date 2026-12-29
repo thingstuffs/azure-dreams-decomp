@@ -9,6 +9,7 @@ typedef struct ParticleOrigin ParticleOrigin;
 #include "dungeon/effect.h"
 #include "dungeon/effect/travel_callbacks_api.h"
 #include "dungeon/effect/sprite/create_radial_effect_from_source.h"
+#include "dungeon/effect/shade/row_quad_colors.h"
 
 
 
@@ -39,7 +40,7 @@ void *create_fading_particle_ring(void *owner_body, ObjectPosition *origin, s32 
         do {
             create_radial_shaded_line_segment(child, step << 8, 0x40, -0x100, &NODE_HEADER(owner_body)->next);
             step += 1;
-        } while (step < 0x10);
+        } while (step < PARTICLE_GRID_COLUMNS);
     }
     return object;
 }

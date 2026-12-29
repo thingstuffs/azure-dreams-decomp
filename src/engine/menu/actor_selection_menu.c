@@ -57,7 +57,8 @@ void initialize_menu_record_value(AnimatedSelectionMenuBody *menu) {
     menu->count = list_menu_actor_records_with_primary(menu->actors);
 }
 
-/* Initializes items using the selected table row, then activates and updates the state. */
+/* Place each actor's entry using the selected row, then set up a one-frame transition and reorder the entries.
+ * Return zero if allocation fails. */
 s32 create_animated_selection_menu_entries(AnimatedSelectionMenuBody *menu) {
     ObjectNodeHeader *entry;
     s32 entry_index;

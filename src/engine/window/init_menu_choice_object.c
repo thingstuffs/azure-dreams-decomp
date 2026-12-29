@@ -5,7 +5,7 @@
 #include "engine/window.h"
 #include "engine/window/cursor_init.h"
 
-/* Initializes the object from its linked message window and sets the next callback. */
+/* Place the cursor using the message's selection and first choice row, then enable wrapping navigation. */
 void init_menu_choice_object(WindowOverlayBody *overlay) {
     MessageWindow *message;
     u8 selection;

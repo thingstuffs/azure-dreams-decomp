@@ -22,6 +22,8 @@ struct DungeonItemEntry;
 
 #include "shared/dungeon_floor.h"
 #include "shared/actor_property_flags.h"
+#include "shared/audio_commands.h"
+#include "shared/item_ids.h"
 
 
 /* Uses the item that fixes a monster's appearance: a monster carrying nothing keeps it and gains that talent, else it
@@ -29,13 +31,13 @@ struct DungeonItemEntry;
 s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
     s16 stored;
     void *call_entity;
-    void *message_start;
+    u8 *message_start;
     s32 stored_copy;
     void *text_cursor;
 
     stored = 0;
-    if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = item;
+    if (entity == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
@@ -50,7 +52,7 @@ s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *item, s
          */
         if (entity->creature.species >= MONSTER_KEWNE) {
             if (!(entity->creature.talent_flags & TALENT_KEEPS_APPEARANCE)) {
-                if (entity->creature.carried_item.kind == 0) {
+                if (entity->creature.carried_item.kind == ITEM_KIND_NONE) {
                     if (feed_actor_restore_mp(entity,
                             (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
                             0) == 0) {
@@ -64,7 +66,7 @@ s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *item, s
                     entity->creature.carried_item.amount = item->amount;
                     entity->creature.carried_item.flags = item->flags;
                     entity->creature.talent_flags |= TALENT_KEEPS_APPEARANCE;
-                    create_colored_effect_with_event(NODE_HEADER(entity), 0x20A0A0, 0x702);
+                    create_colored_effect_with_event(NODE_HEADER(entity), 0x20A0A0, AUDIO_ITEM_BENEFIT);
                     stored = 1;
                     if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
                         display_message_after_actor_name(entity, fusion_appearance_fix_message);
@@ -78,7 +80,7 @@ s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *item, s
     if (stored_copy == 0 &&
         ((entity->creature.species < MONSTER_KEWNE) ||
          (entity->creature.talent_flags & TALENT_KEEPS_APPEARANCE) ||
-         (entity->creature.carried_item.kind != 0))) {
+         (entity->creature.carried_item.kind != ITEM_KIND_NONE))) {
         text_cursor = get_unused_text_buffer();
         call_entity = entity;
         message_start = text_cursor;

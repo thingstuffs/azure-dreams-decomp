@@ -3,6 +3,8 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 #include "town/player/state.h"
+#include "shared/audio_commands.h"
+#include "town/map/resource.h"
 
 
 
@@ -20,6 +22,6 @@ s32 check_hospital_scene06_prerequisites(void)
         return 1;
     }
 
-    town_scene_root->services->town_seq_reserve(0x10, 0x200);
+    town_scene_root->services->town_seq_reserve(TOWN_STREAM_HOSPITAL, AUDIO_PLAY_SEQUENCE);
     return 0;
 }

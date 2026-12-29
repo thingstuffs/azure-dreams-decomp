@@ -7,7 +7,6 @@ struct TownObjectRecord;
 
 #include "town/map/body.h"
 struct TownObjectRecord;
-/* Prototypes of the town map routines. */
 
 #include "common.h"
 #include "shared/dungeon_delay_views.h"
@@ -271,7 +270,7 @@ void p_came_rotset(s32 turn_lock);
 void p_came_set(s32 height_mode);
 
 /* paired_actor_motion_g00645.c */
-void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, s32 update_mode);
+void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, s32 unused_fourth);
 void init_wandering_tori(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 struct EventToriInBody;
 void update_tori_pair_motion(struct EventToriInBody *pair);
@@ -349,7 +348,7 @@ s32 tw_sd_sq_ld_call(s32 effect_id, s32 sequence_command);
 s32 town_sd_sq_callagain_sub(s32 sequence_flags);
 s32 town_sd_sq_callagain(void);
 
-/* State stored in the body of a burst-particle spawner node. */
+/* The spawner draws particles inward until F_selfy_magic_trg, emits an outward burst, then counts down to removal. */
 typedef struct BurstParticleSpawnerObject {
     /* PAD: Bytes 0x00-0x47, 0x4A-0x4B keep the body layout.
      * Nothing uses them after the node is cleared. Observed from creation to removal. */
@@ -392,8 +391,8 @@ struct MenuAnimationPhaseObject;
 struct ObjectPosition;
 struct SpriteFrameState;
 s32 emit_linked_segment_chain(struct MenuAnimationPhaseObject *anim, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-s32 emit_bidirectional_angular_segments(struct MenuAnimationPhaseObject *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void *project_visible_textured_strips(struct MenuAnimationPhaseObject *anim, struct SpriteFrameState *sprite, struct SpriteQuadScratch *draw_state, void *prim_buffer, u16 texture_index);
+s32 emit_bidirectional_angular_segments(struct MenuAnimationPhaseObject *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void *project_visible_textured_strips(struct MenuAnimationPhaseObject *anim, struct SpriteFrameState *sprite, struct SpriteQuadScratch *draw_state, void *prim_buffer, u16 texture_group);
 void create_animated_strip_display(s16 resource_index);
 
 /* town_map_mod_yorozu_item.c */
@@ -424,7 +423,7 @@ void update_angle_driven_offset(TownObjectRecord *object, ObjectPosition *positi
 void update_current_and_saved_coordinates(struct MapSecondaryCallbackState *view_state);
 
 /* update_random_idle_wander.c */
-void update_random_idle_wander(struct TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, s32 update_context);
+void update_random_idle_wander(struct TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, s32 unused_context);
 
 /* cycle_prop_output_values.c */
 struct LitMeshSprite;
@@ -447,5 +446,11 @@ void update_tori_child_sprite(struct EventToriChildBody *actor, struct ObjectPos
 
 void func_800B7B48(s16 x, s16 y, u8 entry_index);
 void advance_town_map_countdown_callback(TownMapBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+
+/* The first argument to tw_sd_sq_ld_call selects music for play or the end of a minigame. */
+enum TownMinigameSequence {
+    TOWN_SEQUENCE_AFTER_GAME = 0x20, /* Play the closing sequence as the mole, Tako or snowball game ends */
+    TOWN_SEQUENCE_MINIGAME = 0x24, /* Play the game sequence when the mole, Tako or snowball game begins */
+};
 
 #endif

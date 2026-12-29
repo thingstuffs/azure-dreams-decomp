@@ -52,7 +52,7 @@ ActorRecord *create_kewne_actor_at_tile(s16 spawn_flags, s16 tile_x, s16 tile_y,
         entity->creature.state_flags |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
         initialize_actor_sprite_and_animation(node, position, tile_state, spawn_flags);
         entity->action_id = ACTOR_STATE_NONE;
-        entity->route_room = -1;
+        entity->route_room = ROUTE_ROOM_NONE;
         entity->action_callback.handler = dispatch_kewne_uncached_actions;
         entity->height_offset.parts.high = HOVER_HEIGHT;
         entity->creature.species = MONSTER_KEWNE_FIRST_VISIT;
@@ -137,8 +137,8 @@ static __inline__ void update_kewne_conversation(ActorRecord *body, ObjectPositi
     if (kewne_previous_player_action_id != kewne_player_action_id) {
         kewne_previous_player_action_id = kewne_player_action_id;
     }
-    if (kewne_player_action_id != dungeon_player_actor->action_id) {
-        kewne_player_action_id = dungeon_player_actor->action_id;
+    if (kewne_player_action_id != dungeon_player_actor->actor.action_id) {
+        kewne_player_action_id = dungeon_player_actor->actor.action_id;
     }
 
     /* Keep facing the player during the introduction. Only an idle player turns back. */
@@ -147,8 +147,8 @@ static __inline__ void update_kewne_conversation(ActorRecord *body, ObjectPositi
 
         body->creature.facing = direction << DIRECTION_SHIFT;
         if (kewne_talk_state(body) == KEWNE_TALK_FACES_PLAYER &&
-            dungeon_player_actor->action_id == ACTOR_STATE_NO_OP) {
-            dungeon_player_actor->creature.facing =
+            dungeon_player_actor->actor.action_id == ACTOR_STATE_NO_OP) {
+            dungeon_player_actor->actor.creature.facing =
                 opposite_direction[direction & DIRECTION_MASK] << DIRECTION_SHIFT;
         }
     }
@@ -295,8 +295,8 @@ static __inline__ void check_control_lessons(ActorRecord *body, ActorRecord *act
     if (kewne_talk_state(body) == KEWNE_TALK_NONE &&
         !lesson_was_queued(body, KEWNE_TOLD_LIFT)) {
         queue_lesson_if_on_tile(body, actor, KEWNE_TOLD_LIFT);
-        if (dungeon_player_actor->action_id != PLAYER_STATE_MENU &&
-            dungeon_player_actor->action_id != PLAYER_STATE_LIFT &&
+        if (dungeon_player_actor->actor.action_id != PLAYER_STATE_MENU &&
+            dungeon_player_actor->actor.action_id != PLAYER_STATE_LIFT &&
             (kewne_previous_player_action_id == PLAYER_STATE_LIFT ||
              kewne_previous_player_action_id == PLAYER_STATE_PUT_DOWN ||
              kewne_previous_player_action_id == PLAYER_STATE_THROW ||
@@ -310,7 +310,7 @@ static __inline__ void check_control_lessons(ActorRecord *body, ActorRecord *act
     if (kewne_talk_state(body) == KEWNE_TALK_NONE &&
         !lesson_was_queued(body, KEWNE_TOLD_WAIT)) {
         queue_lesson_if_on_tile(body, actor, KEWNE_TOLD_WAIT);
-        if (dungeon_player_actor->action_id == PLAYER_STATE_WAIT_TURN) {
+        if (dungeon_player_actor->actor.action_id == PLAYER_STATE_WAIT_TURN) {
             queue_lesson(body, actor, KEWNE_TOLD_WAIT);
         }
     }
@@ -322,7 +322,7 @@ static __inline__ void check_control_lessons(ActorRecord *body, ActorRecord *act
     if (kewne_talk_state(body) == KEWNE_TALK_NONE &&
         !lesson_was_queued(body, KEWNE_TOLD_RUN)) {
         queue_lesson_if_on_tile(body, actor, KEWNE_TOLD_RUN);
-        if (dungeon_player_actor->action_id != PLAYER_STATE_MENU &&
+        if (dungeon_player_actor->actor.action_id != PLAYER_STATE_MENU &&
             (game_work->controller.pressed & PAD_CIRCLE)) {
             queue_lesson(body, actor, KEWNE_TOLD_RUN);
         }
@@ -331,7 +331,7 @@ static __inline__ void check_control_lessons(ActorRecord *body, ActorRecord *act
     if (kewne_talk_state(body) == KEWNE_TALK_NONE &&
         !lesson_was_queued(body, KEWNE_TOLD_TURN)) {
         queue_lesson_if_on_tile(body, actor, KEWNE_TOLD_TURN);
-        if (dungeon_player_actor->action_id != PLAYER_STATE_MENU &&
+        if (dungeon_player_actor->actor.action_id != PLAYER_STATE_MENU &&
             (game_work->controller.held & PAD_TRIANGLE)) {
             queue_lesson(body, actor, KEWNE_TOLD_TURN);
         }
@@ -345,7 +345,7 @@ static __inline__ void check_inventory_lesson(ActorRecord *body, ActorRecord *ac
 
     if (kewne_talk_state(body) != KEWNE_TALK_NONE ||
         lesson_was_queued(body, topic) ||
-        dungeon_player_actor->action_id == PLAYER_STATE_PICKUP) {
+        dungeon_player_actor->actor.action_id == PLAYER_STATE_PICKUP) {
         return;
     }
 
@@ -392,8 +392,8 @@ static __inline__ void update_kewne_tutorial(ActorRecord *body, ObjectPosition *
         (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) ||
         has_pending_actor_or_turn_action(actor) != 0 ||
         !player_centered_x() || !player_centered_y() ||
-        dungeon_player_actor->action_id == PLAYER_STATE_MENU ||
-        dungeon_player_actor->action_id == PLAYER_STATE_LIFT ||
+        dungeon_player_actor->actor.action_id == PLAYER_STATE_MENU ||
+        dungeon_player_actor->actor.action_id == PLAYER_STATE_LIFT ||
         (actor->creature.state_flags & ACTOR_LIFTED)) {
         return;
     }
@@ -411,8 +411,8 @@ static __inline__ void update_kewne_tutorial(ActorRecord *body, ObjectPosition *
 
         direction = get_direction_to_player(motion);
         actor->creature.facing = direction << DIRECTION_SHIFT;
-        if (dungeon_player_actor->action_id == ACTOR_STATE_NO_OP) {
-            dungeon_player_actor->creature.facing =
+        if (dungeon_player_actor->actor.action_id == ACTOR_STATE_NO_OP) {
+            dungeon_player_actor->actor.creature.facing =
                 opposite_direction[direction & DIRECTION_MASK] << DIRECTION_SHIFT;
         }
         kewne_event_pulunpa_node = find_pulunpa_in_ring(actor);

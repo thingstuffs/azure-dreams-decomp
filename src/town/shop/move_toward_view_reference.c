@@ -28,6 +28,6 @@ void move_item_to_player_and_try_pickup(TownObjectRecord *actor, MovingCollider 
     if ((actor->timer <= 0) &&
         (pick_up_item_if_inventory_has_room(actor, collider, motion, sprite, work) == 0)) {
         motion->z.v = view_reference_entity.z.v + town_target_height_offset;
-        set_actor_motion_and_height_sprite(actor, collider, motion, sprite);
+        set_actor_motion_and_height_sprite(actor, &collider->head, motion, sprite);
     }
 }

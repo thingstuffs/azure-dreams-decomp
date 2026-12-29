@@ -39,15 +39,15 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
     UBoatDarkSpotBody *effect_state;
     ObjectPosition *effect_position;
 
-    s32 global_flags;
+    s32 floor_flags;
 
     switch (body->action_phase) {
     case U_BOAT_SCOUTING_SINK:
         if (sprite->flags & SPRITE_OFFSCREEN) {
             pack_and_submit_cell_height_levels();
-            global_flags = dungeon_floor_flags;
+            floor_flags = dungeon_floor_flags;
             body->action_timer = U_BOAT_SCOUTING_FINISH_TICKS;
-            dungeon_floor_flags = global_flags | FLOOR_MAP_VIEW_HOLD;
+            dungeon_floor_flags = floor_flags | FLOOR_MAP_VIEW_HOLD;
             body->action_phase = U_BOAT_SCOUTING_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
             return;
@@ -121,8 +121,8 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
         next_phase = body->action_phase;
         body->action_timer = 0x1E;
         body->tail.scratch.u_boat.ticks = 0;
-        body->tail.scratch.u_boat.step = 0;
-        body->tail.scratch.u_boat.substep = 0;
+        body->tail.scratch.u_boat.step = U_BOAT_SEARCH_SCAN;
+        body->tail.scratch.u_boat.substep = U_BOAT_SCAN_CHECK;
         body->tail.scratch.u_boat.mode = 0;
         body->tail.scratch.u_boat.phase = U_BOAT_WALL_SEARCH;
         next_phase += 1;
@@ -134,7 +134,7 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
     case U_BOAT_SCOUTING_RETURN:
         restore_phase = body->tail.scratch.u_boat.step;
         switch (restore_phase) {
-        case 0:
+        case U_BOAT_RETURN_RESTORE:
             body->action_timer++;
             if (body->action_timer == 1) {
                 u8 *facing_frames;
@@ -156,7 +156,7 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
             body->tail.scratch.u_boat.step++;
             sprite->flags &= ~(SPRITE_HIDDEN | SPRITE_ANIM_DONE);
             return;
-        case 1:
+        case U_BOAT_RETURN_PAUSE:
             pause_timer = body->action_timer++;
             if (pause_timer < 4) {
                 return;
@@ -167,7 +167,7 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
             sprite->flags &= ~(SPRITE_HIDDEN | SPRITE_ANIM_DONE);
             play_sound_if_enabled(AUDIO_SURFACE);
             return;
-        case 2:
+        case U_BOAT_RETURN_SURFACE:
             if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
                 return;
             }

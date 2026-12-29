@@ -24,7 +24,7 @@ void card_boot_check_copy_destination(CardSlotMenuState *menu)
         free_blocks = card_boot_get_remaining_block_summary();
         header_context = 0;
         header_context = NODE_HEADER(menu);
-        if (free_blocks < 3) {
+        if (free_blocks < CARD_SAVE_BLOCKS) {
             menu->saved_callback = card_boot_resume_menu_after_slot_refresh;
             card_boot_show_no_space_card_notice(header_context);
         } else {

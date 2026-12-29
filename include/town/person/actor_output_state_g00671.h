@@ -1,6 +1,6 @@
 #ifndef TOWN_PERSON_ACTOR_OUTPUT_STATE_G00671_H
 #define TOWN_PERSON_ACTOR_OUTPUT_STATE_G00671_H
-/* shared declarations for actor output state. */
+/* Bob 76 units above the ground and drift eight units along positive Y per tick while the timer runs. */
 
 #include "common.h"
 #include "shared/entity.h"

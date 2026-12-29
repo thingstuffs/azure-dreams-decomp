@@ -17,12 +17,12 @@ void drain_audio_commands_and_service_channels(void) {
     while (1) {
         command = pop_audio_queue();
         command_code = command & 0xFFFF;
-        command_type = command & 0xF00;
-        if (command_code == 0) {
+        command_type = command & AUDIO_GROUP_MASK;
+        if (command_code == AUDIO_QUEUE_EMPTY) {
             break;
         }
         switch (command_type) {
-        case 0x0:
+        case AUDIO_GROUP_EVENT:
             dispatch_audio_event(command_code);
             break;
         case AUDIO_PLAY_CD_CUE:
@@ -31,10 +31,10 @@ void drain_audio_commands_and_service_channels(void) {
         case AUDIO_PLAY_SEQUENCE:
             dispatch_audio_command(command_code);
             break;
-        case 0x500:
-        case 0x700:
-        case 0x800:
-        case 0x600:
+        case AUDIO_GROUP_COMMON_EFFECT:
+        case AUDIO_GROUP_SPECIAL_EFFECT:
+        case AUDIO_GROUP_SEQUENCE_EFFECT:
+        case AUDIO_GROUP_SCENE_EFFECT:
             start_or_stop_effect_voices(command & 0xFFFF);
             break;
         }

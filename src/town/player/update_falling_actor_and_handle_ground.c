@@ -7,6 +7,7 @@
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"
 #include "town/player/initialize_record_with_handler_table_api.h"
 #include "shared/sprite_frame_state.h"
+#include "town/map/surface_queries.h"
 
 
 /* Let the player fall under gravity and, on reaching the surface, land and return to standing. */

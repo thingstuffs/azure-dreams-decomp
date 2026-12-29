@@ -18,8 +18,9 @@ void update_slot_value_label(SlotValueLabel *label)
     machine = label->machine;
 
     switch (state) {
-    case 0:
-        format_decimal_field_space_padded((*label->units) * SLOTS_BET_UNIT, SLOT_LABEL_DIGITS, label->text + 4);
+    case SLOT_LABEL_SHOW:
+        format_decimal_field_space_padded((*label->units) * SLOTS_BET_UNIT, SLOT_LABEL_DIGITS,
+                                          label->text + SLOT_LABEL_VALUE_OFFSET);
 
         if (machine->state != SLOTS_CLOSE) {
             return;
@@ -33,7 +34,7 @@ void update_slot_value_label(SlotValueLabel *label)
         label->state++;
         break;
 
-    case 1:
+    case SLOT_LABEL_EXIT:
         label->y += label->step_y;
         label->y += label->step_y >> 2;
         if (label->y < -8 || label->y > 240) {

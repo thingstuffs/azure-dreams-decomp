@@ -11,7 +11,7 @@
 
 /* Copies the record's source flag to its target, sets the set's entry flag if all condition flags are set, and
  * returns the record's result. */
-void *copy_flag_pair_and_get_record_result(ScenePositionEntry *records, s16 *condition_ids, FlagPairObjectSet *set, s32 record_selector)
+u8 *copy_flag_pair_and_get_record_result(ScenePositionEntry *records, s16 *condition_ids, FlagPairObjectSet *set, s32 record_selector)
 {
     s32 record_index = find_entry_index_or_assert(records, record_selector);
     FlagTestTargetPair16 *pairs = set->flag_pairs;

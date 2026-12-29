@@ -39,7 +39,7 @@ void update_active_entry_and_notify_handlers(ItemMenuInputObject *menu, s32 curs
     if (index_result != entry->position) {
         entry->position = index_result;
         active_slot = menu->preset;
-        next_page = index_result / 10;
+        next_page = index_result / ITEM_MENU_PAGE_SIZE;
         dispatch_entry_change_handler(nodes[active_slot], active_slot);
         if (next_page != entry->current) {
             entry->current = next_page;
@@ -62,7 +62,7 @@ void clamp_selection_and_refresh_menus(ItemMenuInputObject *menu) {
     entry = &menu->groups[menu->preset];
     selection = advance_index_with_directional_clamp(entry->position - 1, 1, entry->count);
     entry->position = selection;
-    entry->current = selection / 10;
+    entry->current = selection / ITEM_MENU_PAGE_SIZE;
     selected_index = menu->preset;
     dispatch_entry_change_handler(nodes[selected_index], selected_index);
     refresh_index = menu->preset;

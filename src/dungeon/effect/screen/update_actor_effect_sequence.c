@@ -22,7 +22,7 @@ ScreenTransitionEffectBody *create_screen_ellipse_effect(ObjectPosition *origin,
     if (object != NULL) {
         rect.words[0] = RECT_WORD(0x340, 0x100);
         rect.words[1] = RECT_WORD(0x20, 0x20);
-        draw_textured_ellipse(&shared_effect_ellipse_parameters, &rect, 1, 0);
+        draw_textured_ellipse(&shared_effect_ellipse_parameters, &rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
 
         position = object->position;
         object->update_callback = advance_linked_segment_flash;

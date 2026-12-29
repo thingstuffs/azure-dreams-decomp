@@ -20,16 +20,16 @@ s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *
     PlayerRecord *player = actor_arg;
     s16 target_x;
     s16 target_y;
-    s16 result_or_index;
+    s16 result_or_familiar_index;
     void *text;
     u8 record_number;
     void *msg;
-    void *text_end;
-    void *collar_label;
+    u8 *text_end;
+    const u8 *collar_label;
 
     player->actor.creature.action_param = slot;
     if (reject_forbidden_familiar_recall(0) == 0) {
-        if (player->familiar_slot_state[(s16)slot] == 2) {
+        if (player->familiar_slot_state[(s16)slot] == COLLAR_HELD_BY_PULUNPA) {
             display_formatted_context_message(dungeon_familiar_collar_holder_blocks_takeout_message);
             return 1;
         }
@@ -38,7 +38,7 @@ s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *
                 /* Format the selected outcome, then terminate the message. */
                 msg = get_unused_text_buffer();
                 text = expand_text_control_codes(dungeon_familiar_lost_request_first_lead_message, msg);
-                if (player->actor.creature.action_param != 0) {
+                if (player->actor.creature.action_param != COLLAR_SLOT_RED) {
                     collar_label = dungeon_familiar_blue_collar_label_message;
                 } else {
                     collar_label = dungeon_familiar_red_collar_label_message;
@@ -54,18 +54,18 @@ s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *
                 player->actor.creature.target = NULL;
             }
         } else {
-            result_or_index = check_familiar_deployment_placement(player, position, display, &target_x, &target_y, item);
-            if (result_or_index != 0) {
+            result_or_familiar_index = check_familiar_deployment_placement(player, position, display, &target_x, &target_y, item);
+            if (result_or_familiar_index != 0) {
                 msg = get_unused_text_buffer();
-                if (result_or_index == 1) {
-                    result_or_index = item->flags & FAMILIAR_RECORD_MASK;
+                if (result_or_familiar_index == 1) {
+                    result_or_familiar_index = item->flags & FAMILIAR_RECORD_MASK;
                     text = expand_text_control_codes(dungeon_familiar_no_place_lead_message, msg);
                     text = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, text);
-                    text_end = append_entity_display_text(familiar_record_slots[result_or_index], text);
+                    text_end = append_entity_display_text(familiar_record_slots[result_or_familiar_index], text);
                     text = expand_text_control_codes(dungeon_familiar_no_place_period_message, text_end);
-                } else if (result_or_index == 2) {
+                } else if (result_or_familiar_index == 2) {
                     text = expand_text_control_codes(dungeon_familiar_lost_request_second_lead_message, msg);
-                    if ((s16)slot != 0)
+                    if ((s16)slot != COLLAR_SLOT_RED)
                         collar_label = dungeon_familiar_blue_collar_label_message;
                     else
                         collar_label = dungeon_familiar_red_collar_label_message;

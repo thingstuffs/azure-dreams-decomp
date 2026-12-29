@@ -29,7 +29,7 @@ void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition
     ObjectPosition *source_pos;
     ObjectPosition *target_pos;
     ActorRecord *player;
-    void *node;
+    ObjectNodeHeader *node;
     s32 z_offset;
     u16 source_z;
     u8 brightness;

@@ -40,8 +40,9 @@ enum HealSpellPhase {
     } \
 }
 
-/* Updates an owner-directed movement sequence and its timed action states. */
-void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion, SpriteFrameState *aux_sprite)
+/* Send Deoforth to the target, create a copy after 12 ticks and attempt to heal 49 ticks later. Without a target,
+ * fly ahead and skip healing. */
+void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion, SpriteFrameState *spell_sprite)
 {
     ObjectNodeHeader *owner_node;
     ActorRecord *owner;
@@ -51,8 +52,8 @@ void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion
     ObjectPosition destination;
     SVECTOR offset;
     /* Position and direction entries occupy this register at different times. */
-    void *owner_position;
-    void *step_entry;
+    ObjectPosition *owner_position;
+    s16 *step_entry;
     ObjectPosition *position;
     s16 *step_x;
     dispatch_state = action->spell.phase;
@@ -63,7 +64,7 @@ void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion
         action->timer = 0;
         action->spell.phase++;
         action->direction = FACING_DIRECTION(owner->creature.facing);
-        aux_sprite->color.word = COLOR_NEUTRAL;
+        spell_sprite->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
     case HEAL_SPELL_AT_CASTER:
@@ -123,7 +124,7 @@ void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion
                 path_y = owner_node->sprite->tile_y;
                 last_x = path_x;
                 saved_y = path_y;
-                while (index < 8) {
+                while (index < SPELL_ASTRAY_TILE_LIMIT) {
                     grid_x = path_x;
                     grid_y = path_y;
                     if (is_next_tile_blocked_or_without_floor(tile_origin(grid_x), tile_origin(grid_y), owner->creature.ground_height,
@@ -134,7 +135,8 @@ void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion
                     step_x = step_entry;
                     floor_height = sample_terrain_surface_height(tile_center(grid_x + *step_x),
                         tile_center(grid_y + *(&dir_step_y[action->direction])), owner->creature.ground_height - HEIGHT_STEP);
-                    if (floor_height > TERRAIN_NO_FLOOR || (s16)(floor_height - owner->creature.ground_height) < -63) {
+                    if (floor_height > TERRAIN_NO_FLOOR ||
+                        (s16)(floor_height - owner->creature.ground_height) < -SPELL_ASTRAY_MAX_RISE) {
                         break;
                     }
                     index++;

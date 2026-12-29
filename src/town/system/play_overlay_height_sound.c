@@ -10,5 +10,5 @@ void play_overlay_height_sound(void) {
         SD_Call(AUDIO_SPLASH);
         return;
     }
-    SD_Call(0x508);
+    SD_Call(AUDIO_LANDING);
 }

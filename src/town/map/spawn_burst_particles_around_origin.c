@@ -14,6 +14,14 @@
 #include "script_symbols.h"
 
 
+/* Values of BurstParticleSpawnerObject.state. */
+enum TownBurstState {
+    /* Spawn up to eight particles per tick that converge on the origin until Selfi's magic trigger is set */
+    TOWN_BURST_GATHER = 0,
+    TOWN_BURST_SCATTER = 1, /* Launch up to 101 particles with random velocities and start the removal timer */
+    TOWN_BURST_WAIT_REMOVAL = 2, /* Count down from 16 and remove the spawner when the timer goes negative */
+};
+
 /* Spawns particles that draw in to the origin until F_selfy_magic_trg is set, then spawns a burst outward and
  * retires. */
 void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, ObjectPosition *origin)
@@ -34,7 +42,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
     state = self->state;
     self->timer = timer;
     switch (state) {
-    case 0:
+    case TOWN_BURST_GATHER:
         spawn_index = 7;
         update_callback = update_effect_motion_size_and_brightness;
         sprite_type_2 = town_burst_particle_sprite_sources;
@@ -77,7 +85,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
         }
         return;
 
-    case 1:
+    case TOWN_BURST_SCATTER:
     {
         void (*burst_callback)();
         SpriteSourceEntry *sprite_type;
@@ -115,7 +123,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
                 sprite->tpage_abr = BLEND_ADD;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 particle->ticks_left = 0xF;
-                particle->phase = 1;
+                particle->phase = BURST_PARTICLE_SCATTER;
                 sprite->frame_entry = sprite_type;
                 sprite->source = sprite_type->source;
                 sprite->frame_index = 0;
@@ -128,7 +136,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
         return;
 
     }
-    case 2:
+    case TOWN_BURST_WAIT_REMOVAL:
         if (timer < 0) {
             NODE_MARK_REMOVE(self);
         }

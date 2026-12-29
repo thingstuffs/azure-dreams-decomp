@@ -8,17 +8,17 @@ void town_sd_se_load_init(void) {
     s16 *load_slots;
     TownPendingSound *pending;
 
-    town_saved_sound[0] = -1;
+    town_saved_sound[TOWN_SOUND_BANK] = TOWN_SOUND_UNSET;
     load_slots = town_saved_sound;
-    load_slots[1] = -1;
-    load_slots[2] = -1;
-    load_slots[3] = -1;
+    load_slots[TOWN_SOUND_COMMAND] = TOWN_SOUND_UNSET;
+    load_slots[TOWN_SOUND_STREAM] = TOWN_SOUND_UNSET;
+    load_slots[TOWN_SOUND_SEQUENCE] = TOWN_SOUND_UNSET;
 
-    town_pending_sound.sound_effect_bank = -1;
+    town_pending_sound.sound_effect_bank = TOWN_SOUND_UNSET;
     pending = &town_pending_sound;
-    pending->sound_command = -1;
-    pending->stream_index = -1;
-    pending->sequence_command = -1;
+    pending->sound_command = TOWN_SOUND_UNSET;
+    pending->stream_index = TOWN_SOUND_UNSET;
+    pending->sequence_command = TOWN_SOUND_UNSET;
 
-    scene_music_hold = 0;
+    scene_music_hold = SCENE_MUSIC_FREE;
 }

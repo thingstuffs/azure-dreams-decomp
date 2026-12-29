@@ -15,7 +15,7 @@ void init_carried_object_and_play_music_box(TownObjectRecord *object, struct Mov
     motion->velocity_z.v = 0;
     object->state_callback = position_carried_object_and_dispatch;
     if (is_music_box_item(&object->item) != 0) {
-        load_sound_stream_and_sound_set(0x26, 0);
+        load_sound_stream_and_sound_set(0x26, SOUND_SET_TOWN);
         SD_Call(AUDIO_PLAY_SEQUENCE);
     }
 }

@@ -9,6 +9,15 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7F18D800: img_fc5270_80152a70_rc5_FC5E70_FC7240, img_fc5270_80152a70_rc5_FC7700_FC925C, r101_rc5_func_80FA5938, r101_rc5_func_80FA7240, sweep_0FC5000",
   "entries": [
     {
+      "row": "dungeon/D_80FA5000",
+      "tu": "src/dungeon/monster/zu/spawn_zu_entry_slot_f.c",
+      "home": "dungeon/D_80F8D000",
+      "foff": "0xFC5000",
+      "vma": "0x80152800",
+      "size": 4,
+      "evidence": "placement: every monster is one program linked once for each slot; the object here equals the one of the home, or its addresses are moved by the distance of the slots"
+    },
+    {
       "row": "dungeon/func_80FA5000",
       "tu": "src/dungeon/monster/zu/update_zu_movement.c",
       "home": "dungeon/func_80F87000",

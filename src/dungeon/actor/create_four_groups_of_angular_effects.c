@@ -36,7 +36,7 @@ void *create_four_groups_of_angular_effects(s16 pos_x, s16 pos_y, s16 pos_z, s32
     facing = angle << DIRECTION_SHIFT;
     sprite = angular_effect_ellipse_source;
     scratch = &rect;
-    draw_textured_ellipse(sprite, scratch, 1, 0);
+    draw_textured_ellipse(sprite, scratch, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
     base_angle = angle << DIRECTION_SHIFT;
     group_index = 0;
 next_group:

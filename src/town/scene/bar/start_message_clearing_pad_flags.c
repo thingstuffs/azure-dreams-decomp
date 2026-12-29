@@ -7,6 +7,8 @@
 #include "town/scene/event.h"
 #include "town/player/state.h"
 #include "town/scene/event/bar_messages.h"
+#include "shared/audio_commands.h"
+#include "town/map/resource.h"
 
 
 
@@ -17,6 +19,6 @@ s32 start_message_clearing_pad_flags(void) {
     clear_script_flag_bit(F_sbs32_pad11);
     clear_script_flag_bit(F_sbs32_pad12);
     town_scene_root->position->default_script = bar_event_message_script;
-    town_scene_root->services->town_seq_reserve(0xE, 0x200);
+    town_scene_root->services->town_seq_reserve(TOWN_STREAM_BAR, AUDIO_PLAY_SEQUENCE);
     return 0;
 }

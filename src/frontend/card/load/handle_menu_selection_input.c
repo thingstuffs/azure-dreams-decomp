@@ -6,6 +6,7 @@
 #include "frontend/card/server_imports.h"
 #include "shared/pad_state.h"
 #include "frontend/card/server_aliases.h"
+#include "shared/audio_commands.h"
 
 
 extern s32 boot_pressed_buttons;
@@ -28,13 +29,13 @@ void handle_menu_selection_input(CardDevSaveDestinationScreen *screen)
         buttons_or_ticks = &boot_pressed_buttons;
         pressed_buttons = buttons_or_ticks[0];
         if (pressed_buttons & PAD_CROSS) {
-            SD_Call_80063FF8(0x515);
+            SD_Call_80063FF8(AUDIO_CANCEL);
             card_dev_release_save_destination_parts(NODE_HEADER(screen));
             create_card_dev_chooser(screen->request, screen->mode);
             return;
         }
         if (pressed_buttons & PAD_CIRCLE) {
-            SD_Call_80063FF8(0x514);
+            SD_Call_80063FF8(AUDIO_ACCEPT);
             route_save_destination_choice(screen);
         } else if (held_buttons & (PAD_UP | PAD_DOWN)) {
             if (pressed_buttons & (PAD_UP | PAD_DOWN)) {
@@ -65,9 +66,9 @@ void handle_menu_selection_input(CardDevSaveDestinationScreen *screen)
             }
         }
         if (direction != 0) {
-            SD_Call_80063FF8(0x502);
+            SD_Call_80063FF8(AUDIO_CURSOR_MOVE);
             screen->selection =
-                advance_index_with_single_wrap_80058FF0(screen->selection, direction, 5);
+                advance_index_with_single_wrap_80058FF0(screen->selection, direction, CARD_SLOT_COUNT);
             card_devkit_highlight_save_destination(screen);
         }
     }

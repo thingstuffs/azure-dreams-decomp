@@ -89,7 +89,7 @@ static __inline__ s32 distance_from_edge(s32 actor_y, s32 slope_times_x, u32 int
 /* Resolve one runner against the course. The offsets accumulate 16.16 impulses.
  * Corrections touch only the integer halves of X and Y. The caller sets the
  * runner's speed to zero on either nonzero result. */
-s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offset_x, s32 *offset_y) {
+s32 resolve_actor_zone_collisions(ObjectPosition *runner_motion, s16 *zone_id, s32 *impulse_x, s32 *impulse_y) {
     s32 candidate = 0;
     /* These three carry several values in turn. */
     s32 zone_or_box;       /* BYTES: Separate locals for the zone and the box compile to other code. */
@@ -99,7 +99,7 @@ s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offs
     /* Try next, current, previous. On a shared boundary the first match wins. */
     for (zone_or_box = *zone_id + 1; zone_or_box >= *zone_id - 1; zone_or_box--) {
         candidate = (zone_or_box + KEIMA_ZONE_COUNT) % KEIMA_ZONE_COUNT;
-        if (IN_TRACK_ZONE(actor, race_track_collision_zones[candidate])) {
+        if (IN_TRACK_ZONE(runner_motion, race_track_collision_zones[candidate])) {
             *zone_id = candidate;
             candidate = KEIMA_ZONE_FOUND;
             break;
@@ -118,15 +118,15 @@ s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offs
          * are clear. Z decreases on a jump: a runner above the box top passes over. */
         zone_or_box = race_track_collision_zones[*zone_id].box_index;
         /* BYTES: The loop never repeats. A plain if compiles to other code. */
-        while (zone_or_box >= 0 && actor->z.w.i >= KEIMA_BOX_TOP_Z) {
+        while (zone_or_box >= 0 && runner_motion->z.w.i >= KEIMA_BOX_TOP_Z) {
             s32 box_test_x, box_x;
 
-            box_test_x = actor->x.w.i;
+            box_test_x = runner_motion->x.w.i;
             box_x = race_track_linked_boxes[zone_or_box].x;
             if (box_test_x < box_x) {
                 break;
             }
-            test_y_or_x = actor->y.w.i;
+            test_y_or_x = runner_motion->y.w.i;
             box_y_or_zone = race_track_linked_boxes[zone_or_box].y;
             if (test_y_or_x < box_y_or_zone ||
                 box_x + race_track_linked_boxes[zone_or_box].w < box_test_x ||
@@ -136,11 +136,11 @@ s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offs
 
             /* A box stops Y only on a Y straight. All other kinds stop X. */
             if (race_track_collision_zones[*zone_id].kind == KEIMA_STRAIGHT_Y) {
-                STOP_AT_BOX_EDGE(actor->y.w.i, actor->velocity_y.v, offset_y,
+                STOP_AT_BOX_EDGE(runner_motion->y.w.i, runner_motion->velocity_y.v, impulse_y,
                                  race_track_linked_boxes[zone_or_box].y,
                                  race_track_linked_boxes[zone_or_box].h);
             } else {
-                STOP_AT_BOX_EDGE(actor->x.w.i, actor->velocity_x.v, offset_x,
+                STOP_AT_BOX_EDGE(runner_motion->x.w.i, runner_motion->velocity_x.v, impulse_x,
                                  race_track_linked_boxes[zone_or_box].x,
                                  race_track_linked_boxes[zone_or_box].w);
             }
@@ -157,16 +157,16 @@ s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offs
             s32 zone_x, cut_y;
             s32 edge_test_y, neg_actor_x;
 
-            edge_test_y = actor->y.w.i;
+            edge_test_y = runner_motion->y.w.i;
             zone_y_or_address = race_track_collision_zones[*zone_id].y;
             zone_x = race_track_collision_zones[*zone_id].x;
             cut_y = zone_y_or_address + KEIMA_OUTER_CUT;
             intercept_or_zone = zone_x + cut_y;
-            neg_actor_x = -actor->x.w.i;
+            neg_actor_x = -runner_motion->x.w.i;
             edge_distance = distance_from_edge(edge_test_y, neg_actor_x, intercept_or_zone);
             bend_bound = zone_y_or_address - KEIMA_INNER_CUT;
             if (edge_distance < 0) {
-                PUSH_RUNNER(actor, offset_x, offset_y, KEIMA_LIGHT_PUSH, KEIMA_LIGHT_PUSH);
+                PUSH_RUNNER(runner_motion, impulse_x, impulse_y, KEIMA_LIGHT_PUSH, KEIMA_LIGHT_PUSH);
                 break;
             }
 
@@ -176,7 +176,7 @@ s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offs
             intercept_or_zone = width_or_partial_intercept + box_y_or_zone;
             edge_distance = distance_from_edge(edge_test_y, neg_actor_x, intercept_or_zone);
             if (edge_distance > 0) {
-                PUSH_RUNNER(actor, offset_x, offset_y, -KEIMA_MEDIUM_PUSH, -KEIMA_MEDIUM_PUSH);
+                PUSH_RUNNER(runner_motion, impulse_x, impulse_y, -KEIMA_MEDIUM_PUSH, -KEIMA_MEDIUM_PUSH);
                 break;
             }
             return KEIMA_CLEAR;
@@ -188,8 +188,8 @@ s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offs
             s32 zone_y, actor_y;
 
             box_y_or_zone = *zone_id;
-            test_y_or_x = actor->x.w.i;
-            actor_y = actor->y.w.i;
+            test_y_or_x = runner_motion->x.w.i;
+            actor_y = runner_motion->y.w.i;
             bend_bound = race_track_collision_zones[box_y_or_zone].x;
             zone_y = race_track_collision_zones[box_y_or_zone].y;
             right_edge = bend_bound + race_track_collision_zones[box_y_or_zone].w;
@@ -198,7 +198,7 @@ s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offs
             line_distance = distance_from_edge(actor_y, test_y_or_x, intercept_or_zone);
             bend_bound += KEIMA_INNER_CUT;
             if (line_distance < 0) {
-                PUSH_RUNNER(actor, offset_x, offset_y, -KEIMA_LIGHT_PUSH, KEIMA_LIGHT_PUSH);
+                PUSH_RUNNER(runner_motion, impulse_x, impulse_y, -KEIMA_LIGHT_PUSH, KEIMA_LIGHT_PUSH);
                 break;
             }
 
@@ -206,7 +206,7 @@ s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offs
                                 - bend_bound;
             line_distance = distance_from_edge(actor_y, test_y_or_x, intercept_or_zone);
             if (line_distance > 0) {
-                PUSH_RUNNER(actor, offset_x, offset_y, KEIMA_MEDIUM_PUSH, -KEIMA_MEDIUM_PUSH);
+                PUSH_RUNNER(runner_motion, impulse_x, impulse_y, KEIMA_MEDIUM_PUSH, -KEIMA_MEDIUM_PUSH);
                 break;
             }
             return KEIMA_CLEAR;
@@ -220,8 +220,8 @@ s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offs
             s32 outer_distance, inner_distance;
 
             zone_index = *zone_id;
-            actor_x = actor->x.w.i;
-            actor_y = actor->y.w.i;
+            actor_x = runner_motion->x.w.i;
+            actor_y = runner_motion->y.w.i;
             zone_y_or_address = race_track_collision_zones[zone_index].y;
             zone_x = race_track_collision_zones[zone_index].x;
             zone_max_y = zone_y_or_address + race_track_collision_zones[zone_index].h;
@@ -230,7 +230,7 @@ s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offs
             outer_distance = distance_from_edge(actor_y, actor_x, intercept_or_zone);
             bend_bound = zone_y_or_address + KEIMA_INNER_CUT;
             if (outer_distance > 0) {
-                PUSH_RUNNER(actor, offset_x, offset_y, KEIMA_MEDIUM_PUSH, -KEIMA_MEDIUM_PUSH);
+                PUSH_RUNNER(runner_motion, impulse_x, impulse_y, KEIMA_MEDIUM_PUSH, -KEIMA_MEDIUM_PUSH);
                 break;
             }
 
@@ -238,7 +238,7 @@ s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offs
             intercept_or_zone = bend_bound - right_edge;
             inner_distance = distance_from_edge(actor_y, actor_x, intercept_or_zone);
             if (inner_distance < 0) {
-                PUSH_RUNNER(actor, offset_x, offset_y, -KEIMA_HEAVY_PUSH, KEIMA_HEAVY_PUSH);
+                PUSH_RUNNER(runner_motion, impulse_x, impulse_y, -KEIMA_HEAVY_PUSH, KEIMA_HEAVY_PUSH);
                 break;
             }
             return KEIMA_CLEAR;
@@ -259,11 +259,11 @@ s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offs
             corner_sum += collision_x;
             /* This limit uses width twice and never reads height. */
             intercept_or_zone = corner_sum + zone_width;
-            neg_actor_x = -actor->x.w.i;
-            actor_y = actor->y.w.i;
+            neg_actor_x = -runner_motion->x.w.i;
+            actor_y = runner_motion->y.w.i;
             outer_distance = distance_from_edge(actor_y, neg_actor_x, intercept_or_zone);
             if (outer_distance > 0) {
-                PUSH_RUNNER(actor, offset_x, offset_y, -KEIMA_MEDIUM_PUSH, -KEIMA_MEDIUM_PUSH);
+                PUSH_RUNNER(runner_motion, impulse_x, impulse_y, -KEIMA_MEDIUM_PUSH, -KEIMA_MEDIUM_PUSH);
                 break;
             }
 
@@ -271,7 +271,7 @@ s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offs
             intercept_or_zone = origin_sum + KEIMA_INNER_CUT;
             inner_distance = distance_from_edge(actor_y, neg_actor_x, intercept_or_zone);
             if (inner_distance < 0) {
-                PUSH_RUNNER(actor, offset_x, offset_y, KEIMA_HEAVY_PUSH, KEIMA_HEAVY_PUSH);
+                PUSH_RUNNER(runner_motion, impulse_x, impulse_y, KEIMA_HEAVY_PUSH, KEIMA_HEAVY_PUSH);
                 break;
             }
             return KEIMA_CLEAR;
@@ -285,8 +285,8 @@ s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offs
             break;
         }
 
-        *offset_x -= actor->velocity_x.v * KEIMA_RECOIL;
-        *offset_y -= actor->velocity_y.v * KEIMA_RECOIL;
+        *impulse_x -= runner_motion->velocity_x.v * KEIMA_RECOIL;
+        *impulse_y -= runner_motion->velocity_y.v * KEIMA_RECOIL;
         return KEIMA_BOUNCED;
     }
 
@@ -294,12 +294,12 @@ s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offs
      * cross-track axis on a straight, both axes on a bend. */
     intercept_or_zone = *zone_id;
     if (race_track_collision_zones[intercept_or_zone].kind != KEIMA_STRAIGHT_X) {
-        RECOVER_AXIS(actor->x.w.i, actor->velocity_x.v, offset_x,
+        RECOVER_AXIS(runner_motion->x.w.i, runner_motion->velocity_x.v, impulse_x,
                      race_track_collision_zones[intercept_or_zone].x,
                      race_track_collision_zones[intercept_or_zone].w);
     }
     if (race_track_collision_zones[intercept_or_zone].kind != KEIMA_STRAIGHT_Y) {
-        RECOVER_AXIS(actor->y.w.i, actor->velocity_y.v, offset_y,
+        RECOVER_AXIS(runner_motion->y.w.i, runner_motion->velocity_y.v, impulse_y,
                      race_track_collision_zones[intercept_or_zone].y,
                      race_track_collision_zones[intercept_or_zone].h);
     }
@@ -314,7 +314,7 @@ s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offs
             RaceTrackZone *candidate_zones = (RaceTrackZone *)zone_y_or_address;
 
             candidate = (zone_or_box + KEIMA_ZONE_COUNT) % KEIMA_ZONE_COUNT;
-            if (IN_TRACK_ZONE(actor, candidate_zones[candidate])) {
+            if (IN_TRACK_ZONE(runner_motion, candidate_zones[candidate])) {
                 *zone_id = candidate;
             }
             zone_or_box--;

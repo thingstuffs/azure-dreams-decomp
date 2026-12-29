@@ -11,7 +11,7 @@
 
 
 /* Returns the person's response; the aunt and grandpa get a special one when resolve_entry_flag succeeds for them. */
-void *lookup_variant_with_special_overrides(SceneObjectSet *set, s32 unused, s32 person_id)
+u8 *lookup_variant_with_special_overrides(SceneObjectSet *set, s32 unused, s32 person_id)
 {
     void *entry;
 

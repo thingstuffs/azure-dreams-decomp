@@ -62,4 +62,35 @@ void SetDrawArea(void *, struct RECT *);
 /* Functions and data declared for other files. */
 void SetTexWindow(void *, struct RECT *);
 
+/* Byte advances past the GPU commands stored at the packet cursor. */
+enum DrawCommandBytes {
+    DR_AREA_BYTES = 0xC, /* Advance past the tag and two drawing area commands written by SetDrawArea */
+    DR_MODE_BYTES = 0xC, /* Advance past the draw mode packet written by SetDrawMode */
+    DR_PRIO_BYTES = 0xC, /* Advance past the tag, mask command and padding written by SetPriority */
+};
+
+/* The third argument of SetDrawMode controls dithering. */
+enum GpuDitherMode {
+    GPU_DITHER_OFF = 0, /* Disable dithering for this draw mode */
+    GPU_DITHER_ON = 1, /* Enable dithering for this draw mode */
+};
+
+/* The second argument of SetSemiTrans switches primitive blending on or off. */
+enum GpuSemiTransparency {
+    GPU_SEMITRANS_OFF = 0, /* Clear the primitive's semi-transparency bit */
+    GPU_SEMITRANS_ON = 1, /* Set the primitive's semi-transparency bit so the texture page controls blending */
+};
+
+/* The DrawSync argument selects a blocking wait or a queue status check. */
+enum GpuSyncMode {
+    GPU_SYNC_WAIT = 0, /* Wait for queued GPU work to finish before continuing */
+    GPU_SYNC_POLL = 1, /* Return the queue status immediately so the caller can poll until it clears */
+};
+
+/* Texture page bits select the VRAM origin added to texture coordinates for LoadImage. */
+enum TexturePageVramMask {
+    TPAGE_VRAM_Y_MASK = 0x100, /* Keep the page row in VRAM scan lines after shifting the page bits left */
+    TPAGE_VRAM_X_MASK = 0x3C0, /* Keep the page column in VRAM word coordinates after shifting the page bits left */
+};
+
 #endif

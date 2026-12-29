@@ -37,7 +37,8 @@ typedef struct DungeonGlobalStatus {
 /* The mark in DungeonGlobalStatus.pending_display_owner. Every RAM address of the game has bit 31 set, so the plain address
  * of the owner says that its display work is still running (busy), and the address without the bit that the work is done;
  * the turn controller then drops the owner. DISPLAY_OWNER_DONE gives the owner without the bit. */
-#define DISPLAY_OWNER_BUSY 0x80000000UL /* as wide as a pointer: a port with longer addresses keeps their upper bits */
+/* Bit 31 marks a busy display owner. The mask assumes unsigned long can hold the pointer. */
+#define DISPLAY_OWNER_BUSY 0x80000000UL
 #define DISPLAY_OWNER_DONE(owner) ((struct ObjectNodeHeader *)((unsigned long)(owner) & ~DISPLAY_OWNER_BUSY))
 #define DISPLAY_OWNER_IS_DONE(owner) ((int)(owner) > 0) /* neither busy nor null */
 
@@ -71,5 +72,16 @@ extern signed char dungeon_event_pending_flag;
 /* g_dungeon_status.active_actor declared again as its own word: the troll targeted-action update clears and
  * tests it apart from the g_dungeon_status address it also takes, and the member form does not match. */
 extern void *dungeon_status_active_actor_alias;
+
+/* Limits on DungeonGlobalStatus.monster_count when adding monsters to a floor. */
+enum FloorMonsterLimit {
+    FLOOR_MONSTER_LIMIT = 0x20, /* Most monsters that a floor holds at once */
+    FLOOR_MONSTER_OVER_LIMIT = 0x21, /* Trim a den request if the proposed count reaches the first disallowed total */
+};
+
+/* Index mask for DungeonGlobalStatus.monster_spawn_table. */
+enum FloorSpawnIndex {
+    FLOOR_SPAWN_INDEX_MASK = 0xF, /* Select one of the sixteen species and level pairs for the current floor */
+};
 
 #endif

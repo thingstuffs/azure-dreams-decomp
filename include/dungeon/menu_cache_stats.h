@@ -57,4 +57,18 @@ void release_status_entries(ItemMenuPart **entries);
 void initialize_status_state(struct ShopFirstCallbackObject *status, ActorRecord *actor, s32 slot_index);
 void change_status_display_target(ObjectNodeHeader *entry, ActorRecord *actor, s16 slot_index);
 
+/* Size and draw order terminator of the dungeon status part list. */
+enum CachedStatusPartCount {
+    /* Allocate and release all dungeon status parts and end each draw order at this index */
+    CACHED_STATUS_PART_COUNT = 25,
+};
+
+/* Opening parts in the dungeon status display built by reset_status_parts. */
+enum DungeonStatusPart {
+    DUNGEON_STATUS_ICON_BASE = 21, /* Begin the pair of animated opening icons */
+    DUNGEON_STATUS_SECOND_ICON = 22, /* Draw the other opening icon alongside the first */
+    DUNGEON_STATUS_ICON_END = 23, /* Stop clearing the opening icons before this index */
+    DUNGEON_STATUS_PANEL = 24, /* Attach the panel whose height follows the combined icon spacing */
+};
+
 #endif

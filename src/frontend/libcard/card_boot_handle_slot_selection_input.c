@@ -8,6 +8,7 @@
 #include "slus.h"
 #include "main.h"
 #include "shared/pad_state.h"
+#include "frontend/card/save_operation.h"
 
 
 /* Handle menu selection, directional repeat, and closing from controller input and update status. */
@@ -34,7 +35,7 @@ void card_boot_handle_slot_selection_input(CardSlotMenuState *menu)
         }
         if (pressed_buttons & PAD_CROSS) {
             SD_Call(AUDIO_MENU_CONFIRM);
-            if (menu->slot_focus == 0) {
+            if (menu->slot_focus == CARD_FOCUS_OPTIONS) {
                 card_boot_focus_slot_list(menu);
                 needs_refresh = 1;
             } else {
@@ -64,21 +65,21 @@ void card_boot_handle_slot_selection_input(CardSlotMenuState *menu)
             }
         } else if (held_buttons & (PAD_RIGHT | PAD_LEFT)) {
             if (held_buttons & PAD_RIGHT) {
-                menu->slot_focus = 1;
+                menu->slot_focus = CARD_FOCUS_SLOTS;
             } else {
-                menu->slot_focus = 0;
+                menu->slot_focus = CARD_FOCUS_OPTIONS;
             }
             needs_refresh = 1;
         }
 
         if (selection_step != 0) {
             SD_Call(AUDIO_CURSOR_MOVE);
-            if (menu->slot_focus == 1) {
+            if (menu->slot_focus == CARD_FOCUS_SLOTS) {
                 menu->selected_slot =
-                    advance_index_with_single_wrap(menu->selected_slot, selection_step, 5);
+                    advance_index_with_single_wrap(menu->selected_slot, selection_step, CARD_SLOT_COUNT);
             } else {
                 menu->selected_command =
-                    advance_index_with_single_wrap(menu->selected_command, selection_step, 3);
+                    advance_index_with_single_wrap(menu->selected_command, selection_step, CARD_COMMAND_ROWS);
             }
             card_boot_refresh_five_slot_selection(menu);
         }

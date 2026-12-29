@@ -41,6 +41,7 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "dungeon/monster/path_choice.h"
 #include "dungeon/monster/spell_turn.h"
+#include "shared/spell_ids.h"
 
 ActorRecord *(*const resource12_slot0_entry0)(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) = spawn_arachne;
 void (*const resource12_slot0_entry1)(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part) = update_arachne_motion_and_facing;
@@ -87,7 +88,7 @@ ActorRecord *spawn_arachne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
 
         initialize_actor_sprite_and_animation(node, position, sprite, spawn_flags);
         body->action_id = ACTOR_STATE_NONE;
-        body->route_room = -1;
+        body->route_room = ROUTE_ROOM_NONE;
         body->action_callback.handler = dispatch_monster_actions_without_special_wait_on_level_up;
         try_move_actor_to_valid_position(body, position, sprite, actor);
     }
@@ -343,7 +344,7 @@ void dispatch_monster_actions_without_special_wait_on_level_up(ActorRecord *enti
         switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
         case TURN_ACTION_ATTACK:
         case TURN_ACTION_SPECIAL:
-            if (try_arachne_attack(entity, position, sprite, actor) != 0) {
+            if (try_arachne_attack(entity, position, sprite, actor) != MONSTER_ATTACK_REJECTED) {
                 return;
             }
             begin_arachne_attack(entity, position, sprite, actor);
@@ -498,7 +499,7 @@ void choose_arachne_move(ActorRecord *body, ObjectPosition *position,
 
     if ((g_dungeon_status.flags & TURN_ACTORS_DONE) || path_choice_closed(actor)) {
         if (actor->creature.ai_mode >= FAMILIAR_SUPPORTS ||
-            try_arachne_attack(body, position, sprite, actor) == 0) {
+            try_arachne_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             update_actor_status_and_mp(actor);
         } else {
             order_attack_if_active(actor);
@@ -627,26 +628,26 @@ s16 try_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
 
     close_path_choice(actor);
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
 
     neighbor = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
-        return 0;
+        return MONSTER_ATTACK_REJECTED;
     }
 
     status_flags = g_dungeon_status.flags;
     if (status_flags & TURN_ACTORS_CHOOSE) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
     if (!action_pending(actor) && (status_flags & TURN_PLAYER_STEP)) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
     if ((u16)(-get_actor_height_difference(neighbor, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
-        return 0;
+        return MONSTER_ATTACK_REJECTED;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
 
     apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
@@ -658,10 +659,10 @@ s16 try_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         actor->creature.attack_bonus = 0;
         SELECT_VIEW_FRAMES(sprite, arachne_direction_frames, actor->creature.facing);
         actor->creature.pending_turn_updates--;
-        prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
-        return 1;
+        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+        return MONSTER_ATTACK_STARTED;
     }
-    return -1;
+    return MONSTER_ATTACK_DEFERRED;
 }
 
 
@@ -677,7 +678,7 @@ void begin_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
             body->action_phase = 0;
             SELECT_VIEW_FRAMES(sprite, arachne_direction_frames, actor->creature.facing);
             actor->creature.pending_turn_updates--;
-            prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
+            prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
             actor->creature.accuracy = ACCURACY_NORMAL;
             actor->creature.attack_bonus = 0;
         }
@@ -863,6 +864,11 @@ enum ArachneAttackPhase {
                                    * center, spend MP and give control back */
 };
 
+/* The attack checks SpriteFrameState.frame_index in the shooting animation. */
+enum ArachneWebFrame {
+    ARACHNE_WEB_FRAME = 4, /* Pause the shooting animation and create the web at the sprite attachment */
+};
+
 /* Animates a backward step and wireframe attack, applies damage, then recenters the actor and spends MP. */
 void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     SVECTOR effect_offset;
@@ -889,7 +895,8 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ARACHNE_ATTACK_RETURN;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(action_actor, sprite, action_actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(action_actor, sprite, action_actor->creature.facing,
+                                              ATTACK_ADJACENT_TILE);
             return;
         }
         position->velocity_x.v = (-dir_x) << 17;
@@ -908,7 +915,7 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
         body->action_phase++;
         return;
     case ARACHNE_ATTACK_SHOOT:
-        if (((sprite->frame_index == 4) &&
+        if (((sprite->frame_index == ARACHNE_WEB_FRAME) &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
@@ -926,7 +933,7 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
                 effect_data->origin.vx = position->x.w.i + effect_offset.vx;
                 effect_data->origin.vy = position->y.w.i + effect_offset.vy;
                 effect_data->origin.vz = position->z.w.i + effect_offset.vz;
-                effect_data->color = 0xC0C0C0;
+                effect_data->color = COLOR_BRIGHT_GRAY;
                 effect_data->expand_ticks_left = 8;
                 effect_data->ground_delta =
                     sample_terrain_surface_height(tile_origin(sprite->tile_x + dir_x),
@@ -940,8 +947,8 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
         return;
     case ARACHNE_ATTACK_HIT:
         if (timer == 0xA) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
-            play_sound_if_enabled(0x813);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
+            play_sound_if_enabled(AUDIO_ARACHNE_STRIKE);
         }
         if (body->action_timer > 0)
             return;
@@ -992,14 +999,14 @@ enum {
  * animation end or an offscreen update. */
 void update_arachne_spell_cast(ActorRecord *body, ObjectPosition *position,
                                    SpriteFrameState *sprite, ActorRecord *actor) {
-    s16 combined_cast = 0;
+    s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {
     case ACTOR_SPELL_CAST: {
         ActorAbility *ability;
 
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             aim_spell(body, actor, sprite, ability, combined_cast);
             try_cast_with_rows_and_advance(body, position, sprite, actor, ability, combined_cast);
             return;
@@ -1065,9 +1072,9 @@ void update_arachne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             return;
         }
         if (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
-            timer = 8;
+            timer = ACTOR_RECOIL_FALLBACK_TICKS;
         } else {
-            timer = -1;
+            timer = RECOIL_WAIT_FOR_ANIMATION;
         }
         body->action_timer = timer;
         motion->velocity_x.v -= motion->velocity_x.v / 4;
@@ -1079,12 +1086,12 @@ void update_arachne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
             dir_step_x[direction] << 14;
         motion->velocity_y.v -=
             dir_step_y[direction] << 14;
-        if (body->action_timer > 0) {
+        if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
-            body->action_timer = 0;
+            body->action_timer = RECOIL_WAIT_DONE;
         }
-        if (body->action_timer != 0) {
+        if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
         if (actor->creature.hp == 0) {
@@ -1132,6 +1139,11 @@ void update_arachne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
     }
 }
 
+/* The defeat animation tests SpriteFrameState.frame_index while the sprite fades. */
+enum ArachneDefeatFrame {
+    ARACHNE_DEFEAT_LOOP_FRAME = 2, /* Restart the defeat sequence for the current facing when this frame begins */
+};
+
 /* Fades and flashes the defeated actor, awards experience, clears tile occupancy, and unlinks it. */
 void update_arachne_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 object_status;
@@ -1162,7 +1174,7 @@ void update_arachne_defeat(ActorRecord *body, ObjectPosition *position, SpriteFr
         play_sound_if_enabled(AUDIO_DEFEAT);
         sprite->tpage_abr = BLEND_ADD;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        sprite->clut -= CLUT_ROWS(2);
+        sprite->clut -= CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
         actor->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         sprite->color.word = COLOR_NEUTRAL;
         body->action_phase++;
@@ -1198,7 +1210,7 @@ void update_arachne_defeat(ActorRecord *body, ObjectPosition *position, SpriteFr
             body->action_data.halves.low = timer;
             body->action_timer = timer >> 8;
         }
-        if ((sprite->frame_index == 2) && (sprite->flags & SPRITE_ANIM_STEPPED)) {
+        if ((sprite->frame_index == ARACHNE_DEFEAT_LOOP_FRAME) && (sprite->flags & SPRITE_ANIM_STEPPED)) {
             u8 *facing_frames;
 
             direction_index = VIEW_DIRECTION(actor->creature.facing);
@@ -1327,8 +1339,8 @@ void advance_arachne_status_action(ActorRecord *body, ObjectPosition *position, 
                 room_index = sprite->room_index;
                 if ((((room_index == origin->room_index) &&
                     (room_index >= 0)) ||
-                    (get_tile_chebyshev_distance(origin, sprite) < 2)) &&
-                    ((generate_random_value() & 7) == 0)) {
+                    (get_tile_chebyshev_distance(origin, sprite) < WAKE_RANGE_TILES)) &&
+                    ((generate_random_value() & SLEEP_WAKE_ROLL_MASK) == 0)) {
                     end_actor_status_effects(actor, STATUS_SLEEP);
                 }
             }
@@ -1515,10 +1527,16 @@ void finish_arachne_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFra
     }
 }
 
+/* ArachneActionEffectBody.dim_phase controls the lifetime of the web. */
+enum ArachneWebPhase {
+    ARACHNE_WEB_EXPAND = 0, /* Expand the web as its remaining expansion time falls to zero */
+    ARACHNE_WEB_DIM = 1, /* Dim the lines on each update and remove the web when they are faint */
+};
+
 /* Waits for the effect delay, then dims its color until it can be removed. */
 void dim_effect_after_delay(ArachneActionEffectBody *effect) {
     switch (effect->dim_phase) {
-    case 0:
+    case ARACHNE_WEB_EXPAND:
         effect->expand_ticks_left--;
         if (effect->expand_ticks_left > 0) {
             return;
@@ -1526,7 +1544,7 @@ void dim_effect_after_delay(ArachneActionEffectBody *effect) {
         effect->dim_phase++;
         return;
 
-    case 1:
+    case ARACHNE_WEB_DIM:
         if ((u8)effect->color < 0x11) {
             ObjectFlagBlock *flags = &object_flag_block;
 
@@ -1540,6 +1558,15 @@ void dim_effect_after_delay(ArachneActionEffectBody *effect) {
     }
 }
 
+/* The web renderer indexes the flattened rows of ArachneGridFrame.points. */
+enum ArachneWebLayout {
+    ARACHNE_WEB_COLUMN_MASK = 7, /* Wrap the next point of a ring back to its first column */
+    ARACHNE_WEB_LAST_COLUMN = 7, /* Start each backward sweep at the final point of the row */
+    ARACHNE_WEB_LAST_RING_OFFSET = 48, /* Start circular links at the last interior row and omit the end rows */
+    ARACHNE_WEB_LAST_ROW_OFFSET = 56, /* First point of the last row */
+    ARACHNE_WEB_POINT_COUNT = 64, /* Transform and project all points of the web together */
+};
+
 /* Projects the curved grids of linked effects and queues each line segment whose depth index is in range. */
 s32 build_linked_curved_wireframe_grid(ArachneActionEffectBody *body, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
@@ -1547,7 +1574,7 @@ s32 build_linked_curved_wireframe_grid(ArachneActionEffectBody *body, ObjectPosi
     s32 row_y;
     ArachneActionEffectBody *effect;
     s16 *vertex_depths;
-    u16 *transform_work;
+    u16 *discarded_outputs;
     s16 *depth_base;
     s32 *xy_base;
     s32 *xy_row;
@@ -1572,8 +1599,8 @@ s32 build_linked_curved_wireframe_grid(ArachneActionEffectBody *body, ObjectPosi
 
     screen_xy = POINT_LIST_SCRATCH->screen_xy;
     vertex_depths = POINT_LIST_SCRATCH->depths;
-    transform_work = POINT_LIST_SCRATCH->gte_discard;
-    addr_mask = 0x00FFFFFF;
+    discarded_outputs = POINT_LIST_SCRATCH->gte_discard;
+    addr_mask = OT_ADDRESS_MASK;
 
     for (;;) {
         SVECTOR *point;
@@ -1596,7 +1623,7 @@ s32 build_linked_curved_wireframe_grid(ArachneActionEffectBody *body, ObjectPosi
         frame.transform.rotation.vx = ((s16)ratan2(body->ground_delta, TILE_SIZE));
         row = 0;
 grid_row:
-        col = 7;
+        col = ARACHNE_WEB_LAST_COLUMN;
 grid_loop:
         row_y = row * ((8 - effect->expand_ticks_left) << 4);
         point_base = &frame.points[0][0];
@@ -1606,7 +1633,7 @@ grid_loop:
         point = (SVECTOR *)((u8 *)point_base + point_offset);
 
         point->vy = row_y / 8;
-        angle = col * (ANGLE_FULL_TURN / 8);
+        angle = col * (ANGLE_FULL_TURN / ARACHNE_WEB_COLUMNS);
         sin_angle = rsin(angle);
         point->vx = (sin_angle * rsin(
             ((point->vy << 16) >> 12) + ANGLE_HALF_TURN)) >> 18;
@@ -1618,26 +1645,26 @@ grid_loop:
             goto grid_loop;
         }
         row++;
-        if (row < 8) {
+        if (row < ARACHNE_WEB_ROWS) {
             goto grid_row;
         }
 
-        frame.transform.count = 0x40;
+        frame.transform.count = ARACHNE_WEB_POINT_COUNT;
         frame.transform.translation = effect->origin;
-        frame.transform.rotation_mode = 1;
+        frame.transform.rotation_mode = VERTEX_ROT_X_THEN_Y_THEN_Z;
         transform_rotated_vertices(&frame.transform);
 
-        RotTransPersN(&frame.points[0][0], (DVECTOR *)screen_xy, (u16 *)vertex_depths, transform_work, transform_work, frame.transform.count);
-        row = 0x38;
-        vertical_xy_row = screen_xy + 56;
-        vertical_depth_row = vertex_depths + 56;
+        RotTransPersN(&frame.points[0][0], (DVECTOR *)screen_xy, (u16 *)vertex_depths, discarded_outputs, discarded_outputs, frame.transform.count);
+        row = ARACHNE_WEB_LAST_ROW_OFFSET;
+        vertical_xy_row = screen_xy + ARACHNE_WEB_LAST_ROW_OFFSET;
+        vertical_depth_row = vertex_depths + ARACHNE_WEB_LAST_ROW_OFFSET;
         while (row > 0) {
-            col = 7;
-            xy = vertical_xy_row + 7;
-            vertex_depth = vertical_depth_row + 7;
+            col = ARACHNE_WEB_LAST_COLUMN;
+            xy = vertical_xy_row + ARACHNE_WEB_LAST_COLUMN;
+            vertex_depth = vertical_depth_row + ARACHNE_WEB_LAST_COLUMN;
             while (col >= 0) {
                 ot_index = (vertex_depth[0] +
-                    vertex_depth[-8]) >> 3;
+                    vertex_depth[-ARACHNE_WEB_COLUMNS]) >> 3;
                 if ((u32)ot_index < GPU_ORDER_DEPTH_COUNT) {
                     display = display_root->draw_buffer;
                     line = display->packetCursor;
@@ -1647,44 +1674,44 @@ grid_loop:
                     mode_packet = display->packetCursor;
                     display->packetCursor = mode_packet + 1;
 
-                    SetDrawMode(mode_packet, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
+                    SetDrawMode(mode_packet, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
 
                     line->color0 = effect->color;
                     line->color1 = effect->color;
                     SetLineG2(line);
-                    SetSemiTrans(line, 1);
+                    SetSemiTrans(line, GPU_SEMITRANS_ON);
 
                     line->xy0 = xy[0];
-                    line->xy1 = xy[-8];
+                    line->xy1 = xy[-ARACHNE_WEB_COLUMNS];
 
-                    line->tag = (line->tag & 0xFF000000) |
+                    line->tag = (line->tag & OT_LENGTH_MASK) |
                         ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & addr_mask);
                     OT_SETADDR(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE), line, -0x1000000, addr_mask);
 
-                    mode_packet->tag = (mode_packet->tag & 0xFF000000) |
+                    mode_packet->tag = (mode_packet->tag & OT_LENGTH_MASK) |
                         ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & addr_mask);
-                    OT_SETADDR(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE), mode_packet, 0xFF000000, addr_mask);
+                    OT_SETADDR(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE), mode_packet, OT_LENGTH_MASK, addr_mask);
                 }
                 xy--;
                 vertex_depth--;
                 col--;
             }
-            vertical_depth_row -= 8;
-            vertical_xy_row -= 8;
-            row -= 8;
+            vertical_depth_row -= ARACHNE_WEB_COLUMNS;
+            vertical_xy_row -= ARACHNE_WEB_COLUMNS;
+            row -= ARACHNE_WEB_COLUMNS;
         }
 
-        row = 0x30;
-        xy_row = screen_xy + 48;
-        ring_depth_row = vertex_depths + 48;
+        row = ARACHNE_WEB_LAST_RING_OFFSET;
+        xy_row = screen_xy + ARACHNE_WEB_LAST_RING_OFFSET;
+        ring_depth_row = vertex_depths + ARACHNE_WEB_LAST_RING_OFFSET;
         while (row > 0) {
             depth_base = ring_depth_row;
-            ring_xy = xy_row + 7;
+            ring_xy = xy_row + ARACHNE_WEB_LAST_COLUMN;
             xy_base = xy_row;
-            col = 7;
-            ring_depth = ring_depth_row + 7;
+            col = ARACHNE_WEB_LAST_COLUMN;
+            ring_depth = ring_depth_row + ARACHNE_WEB_LAST_COLUMN;
             while (col >= 0) {
-                s32 next_col = (col + 1) & 7;
+                s32 next_col = (col + 1) & ARACHNE_WEB_COLUMN_MASK;
                 ot_index = (ring_depth[0] +
                     depth_base[next_col]) >> 3;
                 if ((u32)ot_index < GPU_ORDER_DEPTH_COUNT) {
@@ -1696,31 +1723,31 @@ grid_loop:
                     mode_packet = display->packetCursor;
                     display->packetCursor = mode_packet + 1;
 
-                    SetDrawMode(mode_packet, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
+                    SetDrawMode(mode_packet, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
 
                     line->color0 = effect->color;
                     line->color1 = effect->color;
                     SetLineG2(line);
-                    SetSemiTrans(line, 1);
+                    SetSemiTrans(line, GPU_SEMITRANS_ON);
 
                     line->xy0 = ring_xy[0];
                     line->xy1 = xy_base[next_col];
 
-                    line->tag = (line->tag & 0xFF000000) |
+                    line->tag = (line->tag & OT_LENGTH_MASK) |
                         ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & addr_mask);
                     OT_SETADDR(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE), line, -0x1000000, addr_mask);
 
-                    mode_packet->tag = (mode_packet->tag & 0xFF000000) |
+                    mode_packet->tag = (mode_packet->tag & OT_LENGTH_MASK) |
                         ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & addr_mask);
-                    OT_SETADDR(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE), mode_packet, 0xFF000000, addr_mask);
+                    OT_SETADDR(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE), mode_packet, OT_LENGTH_MASK, addr_mask);
                 }
                 ring_xy--;
                 ring_depth--;
                 col--;
             }
-            xy_row -= 8;
-            ring_depth_row -= 8;
-            row -= 8;
+            xy_row -= ARACHNE_WEB_COLUMNS;
+            ring_depth_row -= ARACHNE_WEB_COLUMNS;
+            row -= ARACHNE_WEB_COLUMNS;
         }
 
         next = NODE_HEADER(body)->chain_next;
@@ -1832,17 +1859,17 @@ void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectP
     if (flags & SPRITE_SET_SEMI_TRANS) {
         u8 color_code;
         if (flags & SPRITE_SEMI_TRANS) {
-            color_code = sprite->color.c.code | GPU_CODE_SEMI_TRANS;
+            color_code = sprite->color.c.cd | GPU_CODE_SEMI_TRANS;
         } else {
-            color_code = sprite->color.c.code & ~GPU_CODE_SEMI_TRANS;
+            color_code = sprite->color.c.cd & ~GPU_CODE_SEMI_TRANS;
         }
-        sprite->color.c.code = color_code;
+        sprite->color.c.cd = color_code;
     }
 
     color_word = sprite->color.word;
     line_packet->tag.len = GPU_LINE_F2_LENGTH;
     line_packet->color.word = color_word;
-    line_packet->color.c.code = GPU_LINE_F2;
+    line_packet->color.c.cd = GPU_LINE_F2;
     flags = scratch->render_flags;
     if (flags & SPRITE_SET_SEMI_TRANS) {
         s32 line_code = flags & SPRITE_SEMI_TRANS;
@@ -1851,7 +1878,7 @@ void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectP
         } else {
             line_code = GPU_LINE_F2;
         }
-        line_packet->color.c.code = line_code;
+        line_packet->color.c.cd = line_code;
     }
 
     addPrim(&scratch->ordering_table[scratch->ot_index], line_packet);
@@ -1859,7 +1886,7 @@ void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectP
     draw_context = work_base->draw_buffer;
     draw_packet = draw_context->packetCursor;
     draw_context->packetCursor = draw_packet + 1;
-    SetDrawMode(draw_packet, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
+    SetDrawMode(draw_packet, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
 
     addPrim(&scratch->ordering_table[scratch->ot_index], draw_packet);
 
@@ -1894,14 +1921,32 @@ void count_down_lifetime_and_flag_removal(ArachneLineSegmentBody *segment) {
     }
 }
 
+/* Values of WireframeSphereBody.phase. */
+enum ArachneSpherePhase {
+    /* Spread the rings from one pole to form the wire sphere and hold it until fewer than 22 ticks remain */
+    ARACHNE_SPHERE_OPEN = 0,
+    ARACHNE_SPHERE_CLOSE = 1, /* The rings close toward the opposite pole during the last 20 ticks */
+    /* The unused case skips vertex setup but would still emit line segments using the local vertex array */
+    ARACHNE_SPHERE_SKIP_VERTEX_BUILD = 2,
+};
+
+/* The vertices array stores a ring of sector points at each latitude of the sphere. */
+enum ArachneSphereGeometry {
+    ARACHNE_SPHERE_LAST_SECTOR = 5, /* Join this last vertex to the first vertex on the same ring */
+    ARACHNE_SPHERE_SECTORS = 6, /* Place this many vertices around each latitude */
+    ARACHNE_SPHERE_LAST_INNER_RING = 8, /* Begin working back from the row just inside the closing pole */
+    ARACHNE_SPHERE_LAST_RING = 9, /* Anchor the closing angles here and stop short of this row when linking forward */
+    ARACHNE_SPHERE_RINGS = 10, /* Allocate and compute a row of points for each latitude, including the ends */
+};
+
 /* Builds opening and closing spherical wireframe segments and expires the effect when its timer runs out. */
 void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosition *origin, SpriteFrameState *sprite) {
-    s16 ring_angles[10];
-    ArachneVertex vertices[10][6];
+    s16 ring_angles[ARACHNE_SPHERE_RINGS];
+    ArachneVertex vertices[ARACHNE_SPHERE_RINGS][ARACHNE_SPHERE_SECTORS];
     s16 i;
     s16 j;
     s16 k;
-    s16 sector_radius;
+    s16 ring_radius;
     s32 radius;
     s32 scale;
     s32 angle_sine;
@@ -1911,23 +1956,23 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
     ObjectPosition *position;
 
     switch (effect->phase) {
-    case 0:
+    case ARACHNE_SPHERE_OPEN:
         scale = 0x1E;
         ring_angles[0] = -effect->angular_progress + ANGLE_QUARTER_TURN;
-        for (i = 1; i < 10; i++) {
+        for (i = 1; i < ARACHNE_SPHERE_RINGS; i++) {
             ring_angles[i] = ring_angles[i - 1] + 0xCC;
             if (ring_angles[i] > ANGLE_QUARTER_TURN) {
                 ring_angles[i] = ANGLE_QUARTER_TURN;
             }
         }
-        for (i = 0; i < 10; i++) {
-            for (j = 0; j < 6; j++) {
+        for (i = 0; i < ARACHNE_SPHERE_RINGS; i++) {
+            for (j = 0; j < ARACHNE_SPHERE_SECTORS; j++) {
                 angle_sine = rsin(ring_angles[i]);
                 radius = scale;
                 vertices[i][j].z = (radius * angle_sine) >> 12;
-                sector_radius = (radius * rcos(ring_angles[i])) >> 12;
-                vertices[i][j].x = (sector_radius * rcos(j * 682)) >> 12;
-                vertices[i][j].y = (sector_radius * rsin(j * 682)) >> 12;
+                ring_radius = (radius * rcos(ring_angles[i])) >> 12;
+                vertices[i][j].x = (ring_radius * rcos(j * 682)) >> 12;
+                vertices[i][j].y = (ring_radius * rsin(j * 682)) >> 12;
             }
         }
         effect->angular_progress += 0x64;
@@ -1939,23 +1984,23 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
             effect->phase++;
         }
         break;
-    case 1:
+    case ARACHNE_SPHERE_CLOSE:
         scale = 0x1E;
-        ring_angles[9] = -effect->angular_progress + ANGLE_QUARTER_TURN;
-        for (i = 8; i != 0; i--) {
+        ring_angles[ARACHNE_SPHERE_LAST_RING] = -effect->angular_progress + ANGLE_QUARTER_TURN;
+        for (i = ARACHNE_SPHERE_LAST_INNER_RING; i != 0; i--) {
             ring_angles[i] = ring_angles[i + 1] - 0xCC;
             if (ring_angles[i] < -ANGLE_QUARTER_TURN) {
                 ring_angles[i] = -ANGLE_QUARTER_TURN;
             }
         }
-        for (i = 0; i < 10; i++) {
-            for (j = 0; j < 6; j++) {
+        for (i = 0; i < ARACHNE_SPHERE_RINGS; i++) {
+            for (j = 0; j < ARACHNE_SPHERE_SECTORS; j++) {
                 angle_sine = rsin(ring_angles[i]);
                 radius = scale;
                 vertices[i][j].z = (radius * angle_sine) >> 12;
-                sector_radius = (radius * rcos(ring_angles[i])) >> 12;
-                vertices[i][j].x = (sector_radius * rcos(j * 682)) >> 12;
-                vertices[i][j].y = (sector_radius * rsin(j * 682)) >> 12;
+                ring_radius = (radius * rcos(ring_angles[i])) >> 12;
+                vertices[i][j].x = (ring_radius * rcos(j * 682)) >> 12;
+                vertices[i][j].y = (ring_radius * rsin(j * 682)) >> 12;
             }
         }
         effect->angular_progress += 0x64;
@@ -1963,11 +2008,11 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
             effect->angular_progress = ANGLE_HALF_TURN;
         }
         break;
-    case 2:
+    case ARACHNE_SPHERE_SKIP_VERTEX_BUILD:
         break;
     }
-    for (k = 0; k < 6; k++) {
-        for (j = 0; j < 9; j++) {
+    for (k = 0; k < ARACHNE_SPHERE_SECTORS; k++) {
+        for (j = 0; j < ARACHNE_SPHERE_LAST_RING; j++) {
             object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (object != NULL) {
                 line = NODE_BODY(object);
@@ -1996,8 +2041,8 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
             }
         }
     }
-    for (j = 1; j < 9; j++) {
-        for (k = 0; k < 6; k++) {
+    for (j = 1; j < ARACHNE_SPHERE_LAST_RING; j++) {
+        for (k = 0; k < ARACHNE_SPHERE_SECTORS; k++) {
             object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (object != NULL) {
                 line = NODE_BODY(object);
@@ -2017,7 +2062,7 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
                 render->color.c.r = sprite->color.c.r;
                 render->color.c.g = sprite->color.c.g;
                 render->color.c.b = sprite->color.c.b;
-                if (k != 5) {
+                if (k != ARACHNE_SPHERE_LAST_SECTOR) {
                     line->first.x = vertices[j][k + 1].x;
                     line->first.y = vertices[j][k + 1].y;
                     line->first.z = vertices[j][k + 1].z;
@@ -2084,7 +2129,7 @@ void wait_to_begin_arachne_replacement(ActorRecord *entity_data, ObjectPosition 
         entity_data->action_callback.handler = 0;
         entity_data->action_id = replacement_action;
         entity_data->action_phase = ACTOR_REPLACE_DELAY;
-        entity_load_phase = 0;
+        entity_load_phase = ENTITY_LOAD_BEGIN;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
 }
@@ -2095,7 +2140,7 @@ void update_arachne_overlay_then_restore_tint(MonsterTintTransition *entity, Obj
     GameWork *game_work = &g_game_work;
     u16 elapsed_ticks;
 
-    if (entity->phase == 0) {
+    if (entity->phase == MONSTER_TINT_PLAY_OVERLAY) {
         arachne_transition_sprite_source[0] = sprite->source;
         advance_sprite_animation_and_textures(sprite);
 
@@ -2129,7 +2174,7 @@ void update_arachne_replacement(ActorRecord *body, ObjectPosition *position,
     s16 direction;
     u16 previous_ticks;
     u8 cue_seek_done;
-    ActorEffectColor *target_color;
+    CVECTOR *target_color;
     GameWork *game_work = &g_game_work;
     SpriteFrameState *new_sprite;
     u8 *direction_frames;
@@ -2142,7 +2187,7 @@ void update_arachne_replacement(ActorRecord *body, ObjectPosition *position,
         body->action_phase++;
         return;
     case ACTOR_REPLACE_LOAD_IMAGES:
-        run_cd_image_commands(&arachne_image_commands, arachne_image_load_done, 0);
+        run_cd_image_commands(&arachne_image_commands, arachne_image_load_done, IMAGE_QUEUE_READ);
         body->tail.scratch.arachne.unk_AC = 0;
         body->action_phase++;
         actor->creature.action_param = actor->creature.facing;
@@ -2157,8 +2202,8 @@ void update_arachne_replacement(ActorRecord *body, ObjectPosition *position,
             return;
         }
 
-        run_cd_image_commands(&arachne_image_commands, arachne_image_load_done, 1);
-        sound_set_cd_cue_parameters(0, cd_cue_base, TOWER_SOUND_REPLACE_FROM, TOWER_SOUND_REPLACE_TO);
+        run_cd_image_commands(&arachne_image_commands, arachne_image_load_done, IMAGE_EXECUTE_STREAM);
+        sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, cd_cue_base, TOWER_SOUND_REPLACE_FROM, TOWER_SOUND_REPLACE_TO);
         Control_CD(CdlSeekL, (void *)get_stream_cue_seek_sector(), NULL);
         arachne_cue_seek_done[0] = 0;
         Control_CD(CD_QUEUE_CALLBACK, set_byte_one, arachne_cue_seek_done);
@@ -2207,7 +2252,7 @@ void update_arachne_replacement(ActorRecord *body, ObjectPosition *position,
         effect_sprite->color.word = COLOR_NEUTRAL;
         effect_index = get_actor_element_index(actor) - 1;
         if (effect_index < 0) {
-            effect_index = rand() % 3;
+            effect_index = rand() % REPLACEMENT_EFFECT_COUNT;
         }
         select_record_entry_and_value(effect_sprite, dungeon_resource_buffer.image_pack
             + arachne_transition_effect_offsets[effect_index], 0);
@@ -2244,7 +2289,6 @@ void update_arachne_replacement(ActorRecord *body, ObjectPosition *position,
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         unlink_entity_node(actor);
         node = NODE_HEADER(actor);
-        /* Active node dispatch tests the sign bit of this callback word. */
         *(u32 *)&node->update_callback |= NODE_CALLBACK_RUNS;
         return;
     case ACTOR_REPLACE_LOAD_NEW:
@@ -2279,7 +2323,7 @@ void update_arachne_replacement(ActorRecord *body, ObjectPosition *position,
  * returns positive.
  */
 void finish_arachne_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    if (resolve_actor_floor_trap_once(body, motion, sprite, actor) > 0) {
+    if (resolve_actor_floor_trap_once(body, motion, sprite, actor) > TRAP_RESULT_PENDING) {
         body->action_callback.handler = dispatch_monster_actions_without_special_wait_on_level_up;
     }
 }

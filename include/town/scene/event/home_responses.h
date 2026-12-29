@@ -4,12 +4,12 @@
 #include "common.h"
 
 struct SceneObjectSet;
-void *select_home_response_first_or_repeat(struct SceneObjectSet *object_set, s32 entry_index, s32 person_id);
-void *select_home_event_response_by_person(struct SceneObjectSet *set, s32 entry_index, s32 person_id);
+u8 *select_home_response_first_or_repeat(struct SceneObjectSet *object_set, s32 entry_index, s32 person_id);
+u8 *select_home_event_response_by_person(struct SceneObjectSet *set, s32 entry_index, s32 person_id);
 
 extern u8 *town_first_response_values[];
-extern void *home_first_event_response_pointers[];
-extern void *home_repeat_event_response_pointers[];
+extern u8 *home_first_event_response_pointers[];
+extern u8 *home_repeat_event_response_pointers[];
 
 extern u8 home_default_dialogue_response[];
 extern u8 home_mam_pan_give_response[];

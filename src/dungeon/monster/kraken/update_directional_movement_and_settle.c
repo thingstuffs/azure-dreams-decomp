@@ -50,7 +50,7 @@ void update_kraken_charge_attack(ActorRecord *body, ObjectPosition *motion, Spri
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = KRAKEN_CHARGE_RETURN;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
         SELECT_VIEW_FRAMES(sprite, kraken_charge_windup_direction_frames, actor->creature.facing);
@@ -62,13 +62,13 @@ void update_kraken_charge_attack(ActorRecord *body, ObjectPosition *motion, Spri
             motion->velocity_x.v = (dir_x << 18) + (dir_x << 17);
             motion->velocity_y.v = (dir_y << 18) + (dir_y << 17);
             body->action_timer = 8;
-            play_sound_if_enabled(0x607);
+            play_sound_if_enabled(AUDIO_KRAKEN_CHARGE);
             body->action_phase++;
         }
         return;
     case KRAKEN_CHARGE_CHARGE:
         if (ticks_left <= 0) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             body->action_phase = KRAKEN_CHARGE_RETURN;
         }
         return;

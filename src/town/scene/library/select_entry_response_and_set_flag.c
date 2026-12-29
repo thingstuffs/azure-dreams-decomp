@@ -9,7 +9,7 @@
 
 /* Greets on the first library visit and sets the set's flag; later, sets the row's flag and returns the pass response
  * only if Eye Glasses are held. */
-void *select_entry_response_and_set_flag(SceneObjectSet *set, s32 entry_index) {
+u8 *select_entry_response_and_set_flag(SceneObjectSet *set, s32 entry_index) {
     void *response;
 
     if (get_script_flag_mask(set->entry_flag) == 0) {

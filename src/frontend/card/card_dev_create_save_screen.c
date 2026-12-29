@@ -18,7 +18,7 @@ CardSaveScreenState *card_dev_create_load_and_manage_screen(ObjectNodeHeader *re
     card_dev_run_init_hook(body, request);
     card_dev_erase_temp_slot_file();
     card_dev_cache_slot_summary();
-    body->slot_mode = 1;
+    body->slot_mode = CARD_FOCUS_SLOTS;
     body->background = init_card_background_object(&save_screen->node, &body->slot_mode);
     body->options = init_card_options_object(&save_screen->node);
     body->information = init_card_info_object(&save_screen->node, body->entry_index);

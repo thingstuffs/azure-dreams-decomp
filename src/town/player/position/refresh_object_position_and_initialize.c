@@ -6,14 +6,15 @@
 #include "town/player/position.h"
 #include "shared/sprite_frame_state.h"
 #include "town/scene/collision.h"
+#include "town/map/surface_queries.h"
 
 
 /* Conditionally refreshes object data before passing it to stand_player_and_schedule_mode_dispatch. */
 void refresh_object_position_and_initialize(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectPosition *collider_position;
 
-    if (town_actor_control.collider.contact_counts[1] != 0) {
-        collider_position = town_actor_control.collider.slots[1]->position;
+    if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] != 0) {
+        collider_position = town_actor_control.collider.slots[CONTACT_MAX_Z]->position;
         if ((collider_position->velocity_x.v != 0) ||
             (collider_position->velocity_y.v != 0) ||
             (collider_position->velocity_z.v != 0)) {

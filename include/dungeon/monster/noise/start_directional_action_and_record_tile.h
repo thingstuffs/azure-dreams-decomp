@@ -34,6 +34,12 @@ typedef struct TimedActorVisualEffectBody {
     ObjectPosition *reference_position;
 } TimedActorVisualEffectBody;
 
+/* TimedActorVisualEffectBody.use_linked_position selects the flute effect anchor. */
+enum NoiseAnchor {
+    NOISE_ANCHOR_CASTER = 0, /* Use the caster position and compute depth bias relative to the caster */
+    NOISE_ANCHOR_TARGET = 1, /* Use the target position and a fixed depth bias when a target exists */
+};
+
 
 #include "modules/dungeon_engine_tile_map_fragment_b5d50.h"
 

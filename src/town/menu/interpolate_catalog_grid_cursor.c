@@ -10,10 +10,10 @@ void interpolate_catalog_grid_cursor(CatalogDisplay *obj) {
     s32 sprite_slot;
     s32 entry_id;
 
-    column_base = obj->column_index << 3;
-    slot_offset = (column_base + obj->previous_row_index) * 3;
+    column_base = obj->column_index << CATALOG_COLUMN_SHIFT;
+    slot_offset = (column_base + obj->previous_row_index) * CATALOG_NUMBER_PARTS;
     sprite_slot = slot_offset + 33;
-    entry_id = (obj->page_index << 4) + column_base + obj->previous_row_index;
+    entry_id = (obj->page_index << CATALOG_PAGE_SHIFT) + column_base + obj->previous_row_index;
     if (is_catalog_entry_available(entry_id) != 0) {
         s32 entry_number = entry_id + 1;
 
@@ -24,7 +24,8 @@ void interpolate_catalog_grid_cursor(CatalogDisplay *obj) {
         obj->parts[sprite_slot]->handler = catalog_normal_digits[entry_number % 10];
     }
     obj->parts[CATALOG_CURSOR_PART]->position->y =
-        catalog_cursor_row_y[obj->previous_row_index & 7]
-        + (((catalog_cursor_row_y[obj->row_index & 7]
-        - catalog_cursor_row_y[obj->previous_row_index & 7]) / obj->transition_duration) * obj->transition_frame);
+        catalog_cursor_row_y[obj->previous_row_index & CATALOG_ROW_MASK]
+        + (((catalog_cursor_row_y[obj->row_index & CATALOG_ROW_MASK]
+        - catalog_cursor_row_y[obj->previous_row_index & CATALOG_ROW_MASK]) / obj->transition_duration) *
+            obj->transition_frame);
 }

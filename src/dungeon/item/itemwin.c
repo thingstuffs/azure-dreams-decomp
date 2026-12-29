@@ -256,7 +256,7 @@ void init_item_window_display_defaults(ItemWindowBody *unused, ItemMenuDisplayLi
     owner->display->y = -8;
     owner->display->depth = 0x200;
     owner->display->scale_y = 0;
-    owner->display->order = 4;
+    owner->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }
 
 /* Gives the name editor's parts their graphics and positions, among them the cursor marks, the command labels and

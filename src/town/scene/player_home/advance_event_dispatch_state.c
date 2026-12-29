@@ -9,7 +9,7 @@ void advance_event_dispatch_state(void) {
     u8 counter;
 
     counter = town_event_state->dispatchState;
-    if (counter < 2U) {
+    if (counter < HOME_DISPATCH_COMPLETE) {
         town_event_state->dispatchState = counter + 1;
     }
 }

@@ -4,7 +4,8 @@
 #include "slus/data.h"
 #include "slus/gp_shared_8099c.h"
 
-/* Sets up the script controller for a mode: text row scale, no pending script or speaker, and the default CD cue. */
+/* Recompute row count and height for the current mode, store the given mode, clear the pending script and speaker
+ * ID and restore the default cue attenuation. */
 void reset_script_controller_for_mode(ScriptController *controller, s32 mode)
 {
     u8 cd_cue_param;

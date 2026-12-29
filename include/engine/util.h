@@ -68,10 +68,23 @@ void decrement_and_flag_removal_if_nonzero(void *body, struct NodeRemovalCounter
 /* uint_to_dec_str.c */
 char *uint_to_dec_str(u32 num, char *buf);
 
-/* Functions and data declared for other files. */
 #include "shared/entity.h"
 s32 take_status_slot_value(ActorRecord *actor, s8 type);
 
 s32 compare_record_sort_weights(void *left, void *right);
+
+/* The first argument of set_packed_2bit_flag selects a pair of bits in GameState.catalog_flags. */
+enum CatalogFlagIndex {
+    CATALOG_FLAG_TAKO = 0x3C, /* Unlock the Tako entry when the game starts */
+    CATALOG_FLAG_SNOWBALL_FIRST = 0x3D, /* Unlock the first of the two entries marked at snowball startup */
+    CATALOG_FLAG_SNOWBALL_SECOND = 0x3E, /* Unlock the second of the two entries marked at snowball startup */
+    CATALOG_FLAG_MOLE = 0x3F, /* Unlock the mole entry when the game starts */
+};
+
+/* The second argument of set_packed_2bit_flag controls which bits are added to a catalog entry. */
+enum CatalogMark {
+    CATALOG_MARK_AVAILABLE = 0, /* Set the availability bit and preserve the other bit */
+    CATALOG_MARK_REGISTERED = 1, /* Mark a monster as available and registered when it joins the town roster */
+};
 
 #endif

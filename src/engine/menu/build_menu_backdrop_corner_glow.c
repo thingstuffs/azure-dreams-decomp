@@ -2,6 +2,7 @@
 #include "slus.h"
 #include "slus/data.h"
 #include "slus/display_commands.h"
+#include "sdk/libgpu.h"
 
 /* Build one of the menu backdrop's two corner glows (update_menu_backdrop_variant shows this one or the
  * mirrored list of build_menu_backdrop_corner_glow_mirrored): a shaded quarter-ellipse fan, then the additive draw-mode
@@ -21,10 +22,10 @@ CommandSlot *build_menu_backdrop_corner_glow(CommandSlot *slot)
     slot->fan.center_color = center_color;
     slot[1].colors.vertex1_color = edge_color;
 
-    slot += 2;
+    slot += DISPLAY_SHADED_SLOTS;
     slot->mode.opcode = DISPLAY_DRAW_MODE;
-    slot->mode.tpage = 0x20;
-    slot->mode.dither = 1;
+    slot->mode.tpage = BLEND_ADD;
+    slot->mode.dither = GPU_DITHER_ON;
     slot->mode.flags |= DISPLAY_LAST;
     return slot + 1;
 }

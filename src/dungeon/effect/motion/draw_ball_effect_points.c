@@ -9,7 +9,7 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 
-/* Mark the ball effect active and queue its brightness-scaled point tiles. */
+/* Mark the Breath particle chain active and queue its in-range points as brightness-scaled additive pixels. */
 s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_position)
 {
     PointRecord *point;
@@ -24,9 +24,9 @@ s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_posi
     s32 color_value;
     u16 draw_page;
     ObjectNodeHeader *next_node;
-    void *next_point;
+    PointRecord *next_point;
 
-    particle_effect_active = 1;
+    particle_effect_active = PARTICLE_ACTIVITY_SEEN;
     point = first_point;
     position = first_position;
     render_state = &g_game_work;
@@ -56,17 +56,17 @@ s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_posi
             if (color_value < 0) { color_value += 255; }
             tile->color.c.b = color_value >> 8;
             setlen(tile, GPU_TILE_1_LENGTH);
-            tile->color.c.code = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
+            tile->color.c.cd = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
             addPrim(&scratch->ordering_table[scratch->sort_depth], tile);
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
             draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
-            SetDrawMode(draw_mode, 0, 0, draw_page, 0);
+            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, draw_page, 0);
             addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
         }
         next_node = NODE_HEADER(point)->chain_next;
         if (next_node != 0) {
-            next_point = next_node + 1;
+            next_point = NODE_BODY(next_node);
             point = next_point;
             position = next_node->position;
             continue;

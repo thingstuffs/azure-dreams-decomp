@@ -90,6 +90,12 @@ void steer_effect_toward_target(SteeringEffectWork *motion, ObjectPosition *posi
 
 }
 
+/* SteeringEffectWork.state controls the path and color of Weadog’s moving point. */
+enum WeadogPointState {
+    WEADOG_POINT_STEER = 0, /* Steer twice per tick and keep the original color */
+    WEADOG_POINT_COAST_AND_FADE = 1, /* Move at the last velocity and fade until the point is removed */
+};
+
 /* Advance the effect, then move and fade it until its timer expires. */
 void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosition *position, struct SpriteFrameState *sprite)
 {
@@ -98,7 +104,7 @@ void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosit
     state = effect->state;
     effect->timer--;
     switch (state) {
-    case 0:
+    case WEADOG_POINT_STEER:
         steer_effect_toward_target(effect, position, sprite);
         steer_effect_toward_target(effect, position, sprite);
         if (effect->timer == 0) {
@@ -108,7 +114,7 @@ void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosit
         }
         effect->draw_color = effect->color;
         break;
-    case 1:
+    case WEADOG_POINT_COAST_AND_FADE:
         position->x.v += effect->velocity_x;
         position->y.v += effect->velocity_y;
         position->z.v += effect->velocity_z;

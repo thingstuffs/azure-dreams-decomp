@@ -15,7 +15,7 @@ void release_carried_kewne_familiars(void) {
     entry = GAME_STATE->items;
     for (entry_index = 0; entry_index < CARRIED_ITEM_COUNT; entry_index++) {
         if ((entry->kind == ITEM_KIND_FAMILIAR) && (entry->subtype == MONSTER_KEWNE)) {
-            release_familiar_and_clear_item(entry, 1);
+            release_familiar_and_clear_item(entry, RELEASE_SLOT_DETACH);
         }
         entry += 1;
     }

@@ -81,18 +81,21 @@ void update_beldo_ribbon_strike(ActorRecord *body, ObjectPosition *transform, Sp
             }
             break;
         case BELDO_FORM_UNUSED:
-            if (sprite->frameTable != beldo_initial_form_direction_frames + 0x8) {
-                SELECT_VIEW_FRAMES(sprite, beldo_initial_form_direction_frames + 0x8, actor->creature.facing);
+            if (sprite->frameTable != beldo_initial_form_direction_frames + BELDO_UNUSED_FRAME_OFFSET) {
+                SELECT_VIEW_FRAMES(sprite, beldo_initial_form_direction_frames + BELDO_UNUSED_FRAME_OFFSET,
+                                   actor->creature.facing);
             }
             break;
         case BELDO_FORM_SECOND:
-            if (sprite->frameTable != beldo_initial_form_direction_frames + 0x10) {
-                SELECT_VIEW_FRAMES(sprite, beldo_initial_form_direction_frames + 0x10, actor->creature.facing);
+            if (sprite->frameTable != beldo_initial_form_direction_frames + BELDO_SECOND_FRAME_OFFSET) {
+                SELECT_VIEW_FRAMES(sprite, beldo_initial_form_direction_frames + BELDO_SECOND_FRAME_OFFSET,
+                                   actor->creature.facing);
             }
             break;
         case BELDO_FORM_THIRD:
-            if (sprite->frameTable != beldo_initial_form_direction_frames + 0x18) {
-                SELECT_VIEW_FRAMES(sprite, beldo_initial_form_direction_frames + 0x18, actor->creature.facing);
+            if (sprite->frameTable != beldo_initial_form_direction_frames + BELDO_THIRD_FRAME_OFFSET) {
+                SELECT_VIEW_FRAMES(sprite, beldo_initial_form_direction_frames + BELDO_THIRD_FRAME_OFFSET,
+                                   actor->creature.facing);
             }
             break;
         }

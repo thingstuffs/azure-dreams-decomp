@@ -40,7 +40,7 @@ void *create_wall_of_ice_actor(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 heigh
     if (object != NULL) {
         actor = NODE_BODY(object);
         actor->creature.species = MONSTER_WALL_OF_ICE;
-        if (spawn_kind == 1) {
+        if (spawn_kind == WALL_SPAWN_PLAYER_SIDE) {
             actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
             actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
         }
@@ -69,7 +69,7 @@ void *create_wall_of_ice_actor(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 heigh
         }
         set_tile_flags_or_count_occupant(flag_tile_x, flag_tile_y, tile_flags);
         actor->action_id = ACTOR_STATE_NO_OP;
-        actor->route_room = -1;
+        actor->route_room = ROUTE_ROOM_NONE;
         actor->creature.state_flags |= ACTOR_REFRESH_GROUND | ACTOR_ASLEEP;
     }
     return actor;

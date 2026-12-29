@@ -1,6 +1,6 @@
 #ifndef TOWN_MENU_OBJECT_CREATE_POSITIONED_SPRITE_OBJECT_G01142_H
 #define TOWN_MENU_OBJECT_CREATE_POSITIONED_SPRITE_OBJECT_G01142_H
-/* Create positioned sprite object. Shared declarations. */
+/* Emote sprites share initial X and Y speeds and select a Z speed for each launch. */
 
 #include "common.h"
 #include "town/menu/object_setup.h"

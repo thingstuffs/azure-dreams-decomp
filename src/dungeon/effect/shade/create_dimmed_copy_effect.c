@@ -12,7 +12,7 @@
  * set to 0xC0. Returns it, or null. */
 ObjectNodeHeader *create_dimmed_copy_effect(ColorCyclingBurstEffect *source, ObjectPosition *origin, SpriteFrameState *visual_template) {
     u16 angle;
-    void *draw_callback;
+    s32 (*draw_callback)(void *, struct ObjectPosition *, SpriteFrameState *);
     SpriteFrameState *visual;
     ObjectNodeHeader *object;
     DimmedCopyBody *object_state;

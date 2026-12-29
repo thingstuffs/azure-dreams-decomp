@@ -4,7 +4,7 @@
 #include "slus/data.h"
 #include "slus/runtime_saved_state_data.h"
 
-/* Saves the game options or, if a restore was asked for, puts them back and clears the request. */
+/* Save the option color, draw mode and toggle flags, or restore those three fields and clear the restore request. */
 void save_or_restore_game_options(void)
 {
     if (runtime_state_restore_requested != 0) {

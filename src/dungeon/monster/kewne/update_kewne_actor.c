@@ -43,15 +43,15 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
     s16 height_offset;
     s16 ground_height;
     u16 anim_flags;
-    u32 clear_mask;
+    u32 unground_mask;
     s32 actor_flags;
     s16 ground_offset;
     s32 bob_offset;
     s32 offscreen_or_hovering;
     FamiliarRecord *creature = &actor->creature;
     ActorActionHandler callback;
-    u32 initial_flags = g_dungeon_status.flags;
-    if (initial_flags & TURN_ACTORS_CHOOSE) {
+    u32 turn_flags = g_dungeon_status.flags;
+    if (turn_flags & TURN_ACTORS_CHOOSE) {
         callback = actor->action_callback.handler;
         if (callback == dispatch_kewne_actions) {
             callback(actor, position, sprite, actor);
@@ -131,9 +131,9 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
     default:
         if (offscreen_or_hovering) {
             sprite->flags = (anim_flags & SPRITE_ANIM_PAUSED) ? (anim_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (anim_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
-            clear_mask = ~ACTOR_GROUNDED;
+            unground_mask = ~ACTOR_GROUNDED;
             actor_flags = creature->state_flags;
-            actor_flags &= clear_mask;
+            actor_flags &= unground_mask;
             creature->state_flags = actor_flags;
             actor_flags &= ACTOR_HOVERING;
             offscreen_or_hovering = actor_flags;

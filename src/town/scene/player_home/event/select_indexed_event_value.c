@@ -9,7 +9,8 @@
 
 #include "modules/town_ovl_3fe0d0_p00.h"
 
-/* Selects the event data of a person, or the response of the selected entry; the first response comes from its own table. */
+/* Weedy and Wreath get fixed replies. The player uses the selected entry's regular reply. Other speakers share one
+ * first reply before switching to regular replies. */
 u8 *select_indexed_event_value(struct SceneObjectSet *unused_0, s32 unused_1, s32 person_id)
 {
     if (person_id == TOWN_PERSON_WEEDY) {

@@ -25,6 +25,9 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/floor_flags.h"
 #include "shared/item_ids.h"
+#include "dungeon/level/generation_cell.h"
+#include "shared/audio_commands.h"
+#include "dungeon/player.h"
 
 
 struct DroppedObjectMotionBody;
@@ -33,7 +36,7 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *item, s16 actio
     struct DroppedObjectMotionBody *thrown) {
     GameWork *work = &g_game_work;
     MapGrid *grid_info;
-    TerrainMapCell *cells;
+    DungeonGenerationCell *cells;
     ActorRecord *entity;
     ActorRecord *first_entity;
     DungeonFloorObjectPosition *positions;
@@ -49,11 +52,11 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *item, s16 actio
     grid_info = &g_game_work.map;
     cells = work->map.cells;
     action_type_copy = action_type;
-    if (action_type_copy == 13) {
+    if (action_type_copy == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
     }
-    if (target == dungeon_player_actor) {
-        ((PlayerRecord *)target)->pending_item_action = item;
+    if (target == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
@@ -64,9 +67,9 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *item, s16 actio
             return 1;
         }
     } else if (dungeon_floor_flags & FLOOR_CAN_FLATTEN) {
-        create_fullscreen_fade(1, 8);
-        play_sound_if_enabled(0x80F);
-        entity = dungeon_player_actor;
+        create_fullscreen_fade(FULLSCREEN_FADE_WHITE, 8);
+        play_sound_if_enabled(AUDIO_ITEM_AND_MAP_EFFECT);
+        entity = &dungeon_player_actor->actor;
         first_entity = entity;
         do {
             entity->creature.ground_height = 0;
@@ -86,18 +89,18 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *item, s16 actio
             }
         }
         y = 1;
-        cleared_tile = 0x68;
-        while (y < 0x3F) {
+        cleared_tile = CELL_KIND_CORRIDOR;
+        while (y < DUNGEON_INTERIOR_END) {
             x = 1;
             do {
-                if (cells[x + (y << grid_info->shiftX)].face_index >= 0xBU) {
-                    cells[x + (y << grid_info->shiftX)].face_index = cleared_tile;
+                if (cells[x + (y << grid_info->shiftX)].kind >= CELL_KIND_ROOM_TOP_RIGHT) {
+                    cells[x + (y << grid_info->shiftX)].kind = cleared_tile;
                     cells[x + (y << grid_info->shiftX)].flags &= ~(TILE_BLOCKED | TILE_HOVER_ONLY | TILE_CHECK_HEIGHT | TILE_FADE_MASK | TILE_SHOWS_NEIGHBOR_SIDES);
                 }
                 cell_index = x + (y << grid_info->shiftX);
                 x += 1;
-                cells[cell_index].height_offset = 0;
-            } while (x < 0x3F);
+                cells[cell_index].height = 0;
+            } while (x < DUNGEON_INTERIOR_END);
             y += 1;
         }
         refresh_packed_grid_nibbles();

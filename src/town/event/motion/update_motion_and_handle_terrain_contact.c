@@ -36,7 +36,7 @@ void update_motion_and_handle_terrain_contact(TownObjectRecord *object, struct M
     if (motion->z.w.i >= contact_height_ext) {
         stop_at_max_z(collision, motion, contact_height_ext);
         object->state_handlers[MOVABLE_LANDED](object, collision, motion, sprite);
-    } else if (collision->contact_counts[1] != 0) {
+    } else if (collision->contact_counts[CONTACT_MAX_Z] != 0) {
         motion->velocity_z.v = 0;
         object->state_handlers[MOVABLE_LANDED](object, collision, motion, sprite);
     }

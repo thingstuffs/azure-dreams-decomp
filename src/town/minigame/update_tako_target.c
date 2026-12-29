@@ -79,7 +79,7 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
     {
         s32 timer_left = --entity->timer;
         if ((s16)timer_left <= 0) {
-            if (entity->throw_index == 0) {
+            if (entity->throw_index == TAKO_THROW_RED_TRAIL) {
                 create_timed_sound(90);
             }
             motion->velocity_z.v = WORLD_UNITS(4);

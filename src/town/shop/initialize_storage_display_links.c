@@ -35,5 +35,5 @@ void initialize_storage_display_links(ItemMenuDisplayLinks *links, MenuDisplayBl
     links->display->depth = 0x228;
     links->display->scale_y = 0;
     links->position->position.offset_y = 0x30;
-    links->display->order = 4;
+    links->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }

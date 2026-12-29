@@ -8,6 +8,8 @@
 #include "town/menu/catalog_glyph_data.h"
 
 #include "sdk/libgpu_types.h"
+#include "engine/text.h"
+#include "engine/town.h"
 
 /* Clears the detail areas and draws the selected entry's text, habitat, description lines and number. */
 void draw_catalog_primary_detail(CatalogDisplay *entry_state)
@@ -53,7 +55,7 @@ void draw_catalog_primary_detail(CatalogDisplay *entry_state)
         do {
             draw_vram_glyph_text(image_lists[entry_index].text_lines[pos], 0x340, pos * 0x10);
             if ((pos & 1) || (pos < (image_lists[entry_state->selected_entry].count - 1))) {
-                DrawSync(0);
+                DrawSync(GPU_SYNC_WAIT);
             }
             pos++;
             entry_index = entry_state->selected_entry;
@@ -69,12 +71,12 @@ void draw_catalog_primary_detail(CatalogDisplay *entry_state)
     }
 
     strcat(label, catalog_number_prefix);
-    number_text[0] = 0x82;
-    number_text[1] = ((entry_state->selected_entry + 1) / 10) + 0x4F;
-    number_text[2] = 0x82;
-    number_text[3] = ((entry_state->selected_entry + 1) % 10) + 0x4F;
+    number_text[0] = FULLWIDTH_ALNUM_LEAD;
+    number_text[1] = ((entry_state->selected_entry + 1) / 10) + SJIS_DIGIT_ZERO_TRAIL;
+    number_text[2] = FULLWIDTH_ALNUM_LEAD;
+    number_text[3] = ((entry_state->selected_entry + 1) % 10) + SJIS_DIGIT_ZERO_TRAIL;
     number_text[4] = 0;
     strcat(label, number_text);
     draw_cached_catalog_text(label, 0x1DB, 0x80);
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
 }

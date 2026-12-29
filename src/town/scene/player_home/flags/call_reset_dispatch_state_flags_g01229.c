@@ -83,7 +83,7 @@ void run_event_opcode_script(void) {
 
 /* Resets the town event dispatch state and response latch and clears five script flags. */
 void reset_dispatch_state_and_flags(void) {
-    town_event_state->dispatchState = 0;
+    town_event_state->dispatchState = HOME_DISPATCH_READY;
     town_event_state->response_latch = 0;
     clear_script_flag_bit(F_sbs01_pad11);
     clear_script_flag_bit(F_sbs01_pad12);

@@ -16,6 +16,13 @@
 
 enum { ANGLE_QUARTER_TURN_ALIGN_MASK = 0xFC00 };
 
+/* bike_saved_position and bike_default_position share the same coordinate order. */
+enum BikePositionIndex {
+    BIKE_POSITION_X = 0, /* Read or store the bicycle's X coordinate in fixed point */
+    BIKE_POSITION_Y = 1, /* Read or store the bicycle's Y coordinate in fixed point */
+    BIKE_POSITION_Z = 2, /* Read or store the bicycle's Z coordinate in fixed point */
+};
+
 /* Creates the player's bicycle in town if it is owned, with the speed and frames of the booster if that is owned
  * too, at its saved place or, if the height there is out of range, at the default one. */
 void create_owned_bicycle(void) {
@@ -43,22 +50,22 @@ void create_owned_bicycle(void) {
             position = object->position;
             sprite = object->sprite;
             saved_position = bike_saved_position;
-            position->x.v = bike_saved_position[0];
+            position->x.v = bike_saved_position[BIKE_POSITION_X];
             bicycle = NODE_BODY(object);
-            position->y.v = saved_position[1];
-            position->z.v = saved_position[2];
+            position->y.v = saved_position[BIKE_POSITION_Y];
+            position->z.v = saved_position[BIKE_POSITION_Z];
             position->z.w.i = query_ground_height(position);
 
             if (position->z.v < WORLD_UNITS(-48) || position->z.v > WORLD_UNITS(16)) {
                 default_position = bike_default_position;
-                coordinate = default_position[0];
-                bike_saved_position[0] = coordinate;
+                coordinate = default_position[BIKE_POSITION_X];
+                bike_saved_position[BIKE_POSITION_X] = coordinate;
                 position->x.v = coordinate;
-                coordinate = default_position[1];
-                saved_position[1] = coordinate;
+                coordinate = default_position[BIKE_POSITION_Y];
+                saved_position[BIKE_POSITION_Y] = coordinate;
                 position->y.v = coordinate;
-                default_z = default_position[2];
-                saved_position[2] = default_z;
+                default_z = default_position[BIKE_POSITION_Z];
+                saved_position[BIKE_POSITION_Z] = default_z;
                 position->z.v = default_z;
             }
 
@@ -72,7 +79,8 @@ void create_owned_bicycle(void) {
     }
 }
 
-/* Update the bicycle's sprite, and flash it white with an effect whenever it crosses Y 0x650. */
+/* Update the bicycle sprite and flash white with an effect on crossing to Y at or below 0x650, or on crossing back
+ * after two samples on that side. */
 void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ObjectPosition effect_pos;
@@ -97,14 +105,14 @@ void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *
         advance_sprite_animation_and_textures(sprite);
 
         if (position->y.v <= WORLD_UNITS(0x650) && entity->tail.bicycle.previous_y > WORLD_UNITS(0x650)) {
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0xFF;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_CHANNEL_MAX;
             effect_pos.x.v = position->x.v;
             effect_pos.y.v = WORLD_UNITS(0x640);
             effect_pos.z.v = position->z.v - WORLD_UNITS(40);
             create_colored_scaled_effect(&effect_pos);
         } else if (position->y.v > WORLD_UNITS(0x650) && entity->tail.bicycle.previous_y <= WORLD_UNITS(0x650) &&
             entity->tail.bicycle.older_y <= WORLD_UNITS(0x650)) {
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0xFF;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_CHANNEL_MAX;
             effect_pos.x.v = position->x.v;
             effect_pos.y.v = WORLD_UNITS(0x660);
             effect_pos.z.v = position->z.v - WORLD_UNITS(40);
@@ -142,7 +150,7 @@ void start_bicycle_at_view_reference(TownObjectRecord *object, TownObjectRecord 
     motion->x.v = view_reference_entity.x.v;
     motion->y.v = view_reference_entity.y.v;
     motion->z.v = view_reference_entity.z.v;
-    set_player_sprite_group_callback(0xE5, take_pending_sprite_command);
+    set_player_sprite_group_callback(TOWN_ANIM_GROUP_BICYCLE, take_pending_sprite_command);
     set_flagged_entry_values(bicycle_flagged_entry_lists, store_pending_value_and_get_source);
     update_bicycle_position_and_heading(object, same_object, motion, sprite);
 }
@@ -160,10 +168,10 @@ void update_bicycle_position_and_heading(TownObjectRecord *object, TownObjectRec
         set_flagged_entry_values(bicycle_flagged_entry_lists, 0);
         *bike_saved_position = position->x.v;
         saved_position = bike_saved_position;
-        saved_position[1] = position->y.v;
-        saved_position[2] = position->z.v;
+        saved_position[BIKE_POSITION_Y] = position->y.v;
+        saved_position[BIKE_POSITION_Z] = position->z.v;
         set_direction_animations(object, sprite, bicycle_update_entries);
-        set_actor_motion_and_height_sprite(object, same_object, position, sprite);
+        set_actor_motion_and_height_sprite(object, &same_object->collider.head, position, sprite);
         heading = (u16)object->heading;
         heading += ANGLE_STEP;
         heading &= ANGLE_QUARTER_TURN_ALIGN_MASK;

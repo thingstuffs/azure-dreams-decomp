@@ -37,7 +37,7 @@ void advance_turn_animation_and_restore_heading(ActorRecord *body, ObjectPositio
     case KEWNE_IDLE_POSE_TURN:
         heading = actor_alias->creature.facing & ANGLE_MASK;
         actor_alias->creature.facing = heading;
-        if (((ANGLE_QUARTER_TURN - (((u16)scene_state->view.camera_rotation.parts.viewAngle + ANGLE_STEP / 2) & 0xE00)) & 0xE00) != heading) {
+        if (((ANGLE_QUARTER_TURN - (((u16)scene_state->view.camera_rotation.parts.viewAngle + ANGLE_STEP / 2) & ANGLE_OCTANT_MASK)) & ANGLE_OCTANT_MASK) != heading) {
             actor_alias->creature.facing = heading + ANGLE_STEP;
             return;
         }
@@ -84,7 +84,7 @@ void advance_turn_animation_and_restore_heading(ActorRecord *body, ObjectPositio
             body->action_phase++;
             return;
         }
-        if (dungeon_player_actor->action_id != PLAYER_STATE_IDLE_POSE) {
+        if (dungeon_player_actor->actor.action_id != PLAYER_STATE_IDLE_POSE) {
             u8 *frame;
             u8 *animation_table = kewne_idle_pose_direction_frames;
             animation->frameTable = animation_table;

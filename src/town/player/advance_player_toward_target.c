@@ -9,7 +9,8 @@
 
 
 
-/* Updates motion toward the target and advances the state when the countdown expires. */
+/* Set Y velocity to close the adjusted gap over the remaining ticks. On expiry snap Y, stop, face a quarter turn
+ * and select standing frames if available. Set the timer to 10 and switch to forward_player_state_update. */
 #include "town/player_callbacks_api.h"
 #include "shared/direction.h"
 

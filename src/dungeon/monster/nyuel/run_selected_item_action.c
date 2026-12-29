@@ -1,6 +1,7 @@
 #include "dungeon/monster/spell_turn.h"
 #include "dungeon/monster/nyuel.h"
 #include "dungeon/monster/nyuel_frames.h"
+#include "shared/spell_ids.h"
 
 enum {
     NYUEL_SPELL_RELEASE_FRAME = 3,
@@ -10,14 +11,14 @@ enum {
 /* The one-tick hold ends on the same update that releases the spell. */
 void update_nyuel_spell_cast(ActorRecord *body, ObjectPosition *position,
                               SpriteFrameState *sprite, ActorRecord *actor) {
-    s16 combined_cast = 0;
+    s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {
     case ACTOR_SPELL_CAST: {
         ActorAbility *ability;
 
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             aim_spell(body, actor, sprite, ability, combined_cast);
             try_cast_linked_and_advance(body, actor, ability, combined_cast);
             return;

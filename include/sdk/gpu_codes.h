@@ -44,6 +44,8 @@ enum GpuPacketLength {
 /* Bits that every one of them can have. */
 #define GPU_CODE_RAW_TEXTURE 0x1 /* the texture is drawn as it is, the colour of the packet does not shade it */
 #define GPU_CODE_SEMI_TRANS 0x2  /* drawn semi-transparent, blended as the texture page says */
+/* Clear the blending bit of the command byte while preserving all other bits */
+#define GPU_CODE_CLEAR_SEMI_TRANS 0xFD
 
 /* The first two arguments of GetTPage. The blend rate is also bits 5 and 6 of the texture page (BLEND_ADD and the others
  * in shared/sprite_frame_state.h) and counts only for packets with GPU_CODE_SEMI_TRANS. */
@@ -55,8 +57,25 @@ enum TextureDepth {
 enum BlendRate {
     BLEND_RATE_HALF = 0,       /* background / 2 + sprite / 2 */
     BLEND_RATE_ADD = 1,        /* background + sprite */
+    CYLINDER_OPAQUE = 4, /* Draw the cylinder without setting the semi-transparency bit */
     BLEND_RATE_SUBTRACT = 2,   /* background - sprite */
     BLEND_RATE_ADD_QUARTER = 3 /* background + sprite / 4 */
+};
+
+/* Packed RGB argument of GPU_COLOR_WORD. */
+enum GpuRgb {
+    /* No color of its own; a translucent black shape darkens the background or leaves it as it is */
+    GPU_RGB_BLACK = 0,
+};
+
+/* The GPU command byte holds the primitive type above its two option bits. */
+enum GpuPrimitiveMask {
+    GPU_PRIMITIVE_MASK = 0xFC, /* Ignore raw texture and transparency options when identifying a primitive */
+};
+
+/* The high bit of a 16-bit palette colour controls textured semi-transparency. */
+enum PaletteColorFlag {
+    PALETTE_STP_BIT = 0x8000, /* Allow this texel to blend when the primitive requests semi-transparency */
 };
 
 #endif

@@ -2,15 +2,16 @@
 #include "common.h"
 #include "engine/audio.h"
 #include "engine/audio/sequence.h"
+#include "shared/audio_commands.h"
 
 /* Dispatches an audio action by its low byte: 1 mono mix, 2 stereo mix, 3 resets the CD stream state, 4 keys off the
  * voices and resets the reverb; 0 and values above 4 do nothing. */
 void dispatch_audio_mix_action(s32 action) {
     u16 action_value = action;
     action &= 0xFF;
-    if (action != 3) {
-        if (action >= 4) {
-            if (action != 4) {
+    if (action != AUDIO_RESET_CD_STREAM) {
+        if (action >= AUDIO_RESET_VOICES_AND_REVERB) {
+            if (action != AUDIO_RESET_VOICES_AND_REVERB) {
                 return;
             }
         } else {

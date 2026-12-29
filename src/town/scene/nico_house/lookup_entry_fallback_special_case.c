@@ -7,11 +7,12 @@
 #include "town/player/state.h"
 #include "town/scene/flags.h"
 #include "town/scene/motion.h"
+#include "town/scene/position_entries.h"
 
 
 /* Returns the person's special data if any; else sets F_sb34_00 and looks up a fallback response, with an override
  * for Nico's dad. */
-void *select_nico_house_response_with_dad_override(SceneObjectSet *set, s32 unused, s32 person_id) {
+u8 *select_nico_house_response_with_dad_override(SceneObjectSet *set, s32 unused, s32 person_id) {
     void *entry;
 
     entry = get_nico_house_response_for_high_anchor(person_id);

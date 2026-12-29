@@ -12,34 +12,34 @@ void set_camera_targets(s16 *target_position, Vec3s *target_rotation, u16 durati
     u16 heading;
 
     if (target_position != 0) {
-        initialize_three_component_interpolation(&view->slot[0].work.interpolation, target_position, duration, &view->camera_position.vx);
+        initialize_three_component_interpolation(&view->slot[VIEW_SLOT_POSITION].work.interpolation, target_position, duration, &view->camera_position.vx);
     }
     if (target_rotation != 0) {
         /* Both angles are taken to -0x800..0x7FF; if they lie more than half a turn apart, the target goes to the turn of the present angle. */
-        target_rotation->x = target_rotation->x & ANGLE_HALF_TURN ? target_rotation->x | 0xF800 : target_rotation->x & 0x7FF;
+        target_rotation->x = target_rotation->x & ANGLE_HALF_TURN ? target_rotation->x | 0xF800 : target_rotation->x & ANGLE_HALF_TURN_MASK;
         heading = view->camera_rotation.parts.camera_rotation_x & ANGLE_HALF_TURN
             ? view->camera_rotation.parts.camera_rotation_x | 0xF800
-            : view->camera_rotation.parts.camera_rotation_x & 0x7FF;
+            : view->camera_rotation.parts.camera_rotation_x & ANGLE_HALF_TURN_MASK;
         view->camera_rotation.parts.camera_rotation_x = heading;
         if (abs(target_rotation->x - view->camera_rotation.parts.camera_rotation_x) > ANGLE_HALF_TURN) {
             target_rotation->x = (heading & 0xF000) | (target_rotation->x & ANGLE_MASK);
         }
-        target_rotation->y = target_rotation->y & ANGLE_HALF_TURN ? target_rotation->y | 0xF800 : target_rotation->y & 0x7FF;
+        target_rotation->y = target_rotation->y & ANGLE_HALF_TURN ? target_rotation->y | 0xF800 : target_rotation->y & ANGLE_HALF_TURN_MASK;
         heading = view->camera_rotation.parts.camera_rotation_y & ANGLE_HALF_TURN
             ? view->camera_rotation.parts.camera_rotation_y | 0xF800
-            : view->camera_rotation.parts.camera_rotation_y & 0x7FF;
+            : view->camera_rotation.parts.camera_rotation_y & ANGLE_HALF_TURN_MASK;
         view->camera_rotation.parts.camera_rotation_y = heading;
         if (abs(target_rotation->y - view->camera_rotation.parts.camera_rotation_y) > ANGLE_HALF_TURN) {
             target_rotation->y = (heading & 0xF000) | (target_rotation->y & ANGLE_MASK);
         }
-        target_rotation->z = target_rotation->z & ANGLE_HALF_TURN ? target_rotation->z | 0xF800 : target_rotation->z & 0x7FF;
+        target_rotation->z = target_rotation->z & ANGLE_HALF_TURN ? target_rotation->z | 0xF800 : target_rotation->z & ANGLE_HALF_TURN_MASK;
         heading = view->camera_rotation.parts.viewAngle & ANGLE_HALF_TURN
             ? view->camera_rotation.parts.viewAngle | 0xF800
-            : view->camera_rotation.parts.viewAngle & 0x7FF;
+            : view->camera_rotation.parts.viewAngle & ANGLE_HALF_TURN_MASK;
         view->camera_rotation.parts.viewAngle = heading;
         if (abs(target_rotation->z - view->camera_rotation.parts.viewAngle) > ANGLE_HALF_TURN) {
             target_rotation->z = (heading & 0xF000) | (target_rotation->z & ANGLE_MASK);
         }
-        initialize_three_component_interpolation(&view->slot[2].work.interpolation, &target_rotation->x, duration, &view->camera_rotation.parts.camera_rotation_x);
+        initialize_three_component_interpolation(&view->slot[VIEW_SLOT_ROTATION].work.interpolation, &target_rotation->x, duration, &view->camera_rotation.parts.camera_rotation_x);
     }
 }

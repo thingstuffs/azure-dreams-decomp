@@ -5,9 +5,9 @@
 /* Call the town service player_now_pos_get with 0, then add 0x20 to the scene position's X and return it. */
 s32 shift_player_x(void)
 {
-    TownPositionState *position;
+    ScriptVariableBlock *position;
     town_scene_root->services->player_now_pos_get(0);
     position = town_scene_root->position;
-    position->x += 0x20;
-    return position->x;
+    position->variables[TOWN_VAR_X] += 0x20;
+    return position->variables[TOWN_VAR_X];
 }

@@ -7,7 +7,7 @@
 #include "shared/object_flags.h"
 #include "engine/node.h"
 
-/* Initialize the object state, shared counter, context resource, and callback. */
+/* Start the dish count and sprite index at 20, register the sprite and install select_washed_dish_record_or_retire. */
 #include "town/menu/object_setup.h"
 #include "shared/slus_callbacks.h"
 
@@ -27,7 +27,7 @@ void select_washed_dish_record_or_retire(TownObjectRecord *object, ObjectPositio
 {
     TownSpawnEntry *spawn_entry;
 
-    if (classify_object_by_spawn_flags_and_window(object, position) != 0) {
+    if (classify_object_by_spawn_flags_and_window(object, position) != TOWN_BOUNDS_KEEP) {
         spawn_entry = object->spawn_entry;
         if (spawn_entry != 0) {
             spawn_entry->active = 0;

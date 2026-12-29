@@ -48,9 +48,10 @@ void update_player_frog_attack(PlayerRecord *player, ObjectPosition *motion, Spr
             player->actor.action_timer--;
         }
         if (player->actor.action_timer == 0) {
-            if (player->special_attack == 0) {
+            if (player->special_attack == PLAYER_ATTACK_NORMAL) {
                 actor->creature.attack_power = 1;
-                if (resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1) == 0) {
+                if (resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing,
+                                                      ATTACK_ADJACENT_TILE) == 0) {
                     target = actor->creature.target;
                     if (target != 0) {
                         actor->creature.target = 0;

@@ -13,8 +13,10 @@
 
 #include "shared/sprite_source.h"
 #include "dungeon/system.h"
+#include "dungeon/effect.h"
 
-/* Creates a colored effect at the source object's position. */
+/* Create a 50-tick colored particle emitter attached to the source, play the optional sound and count a pending
+ * action. */
 void create_colored_effect_with_event(ObjectNodeHeader *anchor, s32 color, unsigned short sound_id)
 {
     DungeonGlobalStatus *dungeon_status;
@@ -24,7 +26,7 @@ void create_colored_effect_with_event(ObjectNodeHeader *anchor, s32 color, unsig
     SpriteFrameState *sprite;
     SpriteFrameState *render_data;
     TimedParticleEmitter *effect_data;
-    void *sprite_entries;
+    SpriteSourceEntry *sprite_entries;
     ObjectNodeHeader *effect;
     ObjectPosition *position;
     color_ptr = &color;
@@ -47,7 +49,7 @@ void create_colored_effect_with_event(ObjectNodeHeader *anchor, s32 color, unsig
         render_data->scale_x = render_data->scale_y = ONE;
         render_data->color.word = effect_color;
         effect_data->color = effect_color;
-        render_data->clut = CLUT_ID(224, 503);
+        render_data->clut = CLUT_ID(DUNGEON_PARTICLE_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         sprite_entries = fading_sprite_entries;
         render_data->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render_data, sprite_entries, 0);

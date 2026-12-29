@@ -3,7 +3,7 @@
 #include "main/data.h"
 #include "frontend/card/service/selected_channel_data.h"
 
-/* Selects a block summary using the selected channel. */
+/* Return the cached number of free 8 KiB blocks for the selected card. */
 s32 card_dev_get_remaining_block_summary(void) {
     s32 *entry = dev_card_remaining_8k_blocks;
 

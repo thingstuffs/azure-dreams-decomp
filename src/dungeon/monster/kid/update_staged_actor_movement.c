@@ -48,7 +48,7 @@ void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
     s32 index;
     s32 return_x_speed;
     s32 particle_y_offset;
-    u16 flags;
+    u16 actor_sprite_flags;
     s32 vertical_speed;
     s32 tilt_or_origin_x;
     s32 x_speed;
@@ -62,7 +62,7 @@ void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
     s32 particle_y;
     s32 heading_raw;
     ObjectNodeHeader *particle;
-    KidTrailParticleBody *particle_motion;
+    BankEffectFadeBody *particle_motion;
     SpriteFrameState *sprite;
 
     index = FACING_DIRECTION(actor->creature.facing);
@@ -81,7 +81,7 @@ void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
                 particle->update_callback = update_effect_trajectory_and_sprite;
                 sprite = particle->sprite;
                 if (body->action_phase < KID_ATTACK_STRIKE) {
-                    particle_motion->translation.vx = motion->x.w.i + (rand() & 0xF) - 8;
+                    particle_motion->origin.vx = motion->x.w.i + (rand() & 0xF) - 8;
                     particle_y_offset = rand();
                     tilt_or_origin_x = -0x500;
                     particle_y = (u16) motion->y.w.i;
@@ -90,7 +90,7 @@ void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
                     particle_y += particle_y_offset;
                     particle_y -= 8;
                 } else {
-                    particle_motion->translation.vx = motion->x.w.i + (rand() & 0xF) + particle_x_offset;
+                    particle_motion->origin.vx = motion->x.w.i + (rand() & 0xF) + particle_x_offset;
                     particle_y_offset = rand();
                     tilt_or_origin_x = -ANGLE_STEP;
                     particle_y = (u16) motion->y.w.i;
@@ -100,12 +100,12 @@ void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
                     particle_y_offset = (y_step << 5) - 8;
                     particle_y += particle_y_offset;
                 }
-                particle_motion->translation.vy = particle_y;
-                particle_motion->translation.vz = motion->z.w.i + 8;
+                particle_motion->origin.vy = particle_y;
+                particle_motion->origin.vz = motion->z.w.i + 8;
                 particle_motion->rotation.vx = rand();
                 heading_raw = (u16)actor->creature.facing;
-                particle_motion->phase = 0;
-                particle_motion->trail_parameter = 0;
+                particle_motion->phase = KID_TRAIL_MOVE_AND_FADE;
+                particle_motion->countdown = 0;
                 particle_motion->rotation.vz = heading_raw;
                 sprite->scale_x = sprite->scale_y = ONE;
                 sprite->tpage_abr = BLEND_ADD_QUARTER;
@@ -113,7 +113,7 @@ void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
                 sprite->frame_entry = sprite_data;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 sprite_source = sprite_data->source;
-                color = 0x00C0C0C0;
+                color = COLOR_BRIGHT_GRAY;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 sprite->color.word = color;
@@ -125,14 +125,14 @@ void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
     switch (body->action_phase) {
     case KID_ATTACK_WAIT_FRAMES:
-        flags = actor_sprite->flags;
-        if (flags & SPRITE_OFFSCREEN) {
+        actor_sprite_flags = actor_sprite->flags;
+        if (actor_sprite_flags & SPRITE_OFFSCREEN) {
             body->action_phase = KID_ATTACK_RETURN;
             actor_sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, actor_sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, actor_sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
-        if (flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+        if (actor_sprite_flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             SELECT_VIEW_FRAMES(actor_sprite, kid_backward_leap_direction_frames, actor->creature.facing);
             motion->velocity_x.v = (-x_step) << 0x12;
             motion->velocity_y.v = (-y_step) << 0x12;
@@ -182,7 +182,7 @@ void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
             motion->velocity_x.v = motion->velocity_y.v = 0;
         }
         if (body->action_timer == 1) {
-            resolve_attack_damage_and_effects(actor, actor_sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, actor_sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         }
         if (body->action_timer <= 0) {

@@ -11,8 +11,10 @@
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect.h"
-#include "shared/sprite_frame_state.h"/* Faces Cyclone's target and starts the appetite change if it can claim the
-                                       * action slot, outside turn choice and the player's step. */
+#include "shared/sprite_frame_state.h"
+
+/* Faces Cyclone's target and starts the appetite change if it can claim the action slot, outside turn choice and the
+ * player's step. */
 void face_target_and_begin_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 facing_flags;
     void *actor_base;
@@ -137,8 +139,8 @@ s16 try_begin_cyclone_appetite_change_ahead(ActorRecord *body, ObjectPosition *p
     return 1;
 }
 
-/* Start Cyclone's appetite gesture, which cures or inflicts anorexia by its side, once it gets the action slot, and
- * use up a turn. */
+/* Claim the action slot and spend a turn starting the appetite gesture. A party member cures anorexia, while other
+ * Cyclones try to inflict it. */
 void begin_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {

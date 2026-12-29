@@ -6,8 +6,8 @@
 
 #include "town/data.h"
 
-/* Saves the theater choice, sets F_sbs11_pad26, and clears F_sbs11_pad25 if both the set's flag and the action flag
- * are set, else sets it. */
+/* Save the theater choice. Clear F_sbs11_pad25 if both the entry and action flags are set, otherwise set it. Then
+ * set F_sbs11_pad26. */
 s32 store_pair_and_test_entry_flags(SceneObjectSet *set, s32 entry_index) {
     s32 status;
 

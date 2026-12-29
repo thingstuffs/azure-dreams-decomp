@@ -8,19 +8,27 @@
 #include "engine/cd_commands.h"
 #include "town/shop/stat_panel_callbacks_api.h"
 
-/* Initialize an entry with a mode-dependent value offset and a fixed data offset. */
+/* fill_cd_read_descriptor adds a bias to the cached address of the status picture. */
+enum StatusPictureRead {
+    /* Cancel the RAM segment bit and set the one-sector count above the destination */
+    STATUS_PICTURE_ONE_SECTOR_BIAS = 0x80800000,
+};
+
+/* Set up a one-sector picture read into the supplied buffer. Add the species code to sector 0x42DB for mode 0 or
+ * 0x42E6 otherwise. */
 void fill_cd_read_descriptor(s32 mode, s32 species_code, CdReadCommand *descriptor, s32 data_base) {
     s32 sector;
 
     sector = species_code + 0x42E6;
-    if (mode == 0) {
+    if (mode == CACHED_STATUS_PLAYER_SLOT) {
         sector = species_code + 0x42DB;
     }
     descriptor->location = sector;
-    descriptor->sectors_and_destination = data_base + 0x80800000;
+    descriptor->sectors_and_destination = data_base + STATUS_PICTURE_ONE_SECTOR_BIAS;
 }
 
-/* Returns a mapped code for the object, or its fallback value when the code is zero. */
+/* For species zero use the actor's status effects. Otherwise return 47 for frog form or the species code with
+ * first-visit Kewne mapped to Kewne. */
 s32 get_monster_status_species_code(ActorRecord *actor) {
     s32 code = actor->creature.species;
 
@@ -49,17 +57,17 @@ void clear_monster_status_texture(SpritePartCommand *texture) {
 
     clear_data = alloc_gpu_scratch_ring(0x200);
     bzero(clear_data, 0x200);
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
 
     rect.x = (texture->data.texture.u0 >> 2)
-    + ((texture->tpage << 6) & 0x3C0);
-    rect.y = ((texture->tpage << 4) & 0x100)
+    + ((texture->tpage << 6) & TPAGE_VRAM_X_MASK);
+    rect.y = ((texture->tpage << 4) & TPAGE_VRAM_Y_MASK)
     + texture->data.texture.v0;
     rect.w = texture->data.texture.width >> 2;
     rect.h = texture->data.texture.height;
 
     LoadImage(&rect, clear_data);
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
 }
 
 /* Invalidates changed cached state and starts the corresponding CD operations. */
@@ -75,14 +83,14 @@ s32 queue_monster_status_reload(ShopFirstCallbackObject *status) {
         status->palette_index = 0;
     }
     if (release_monster_status_request_handles(status) != 0) {
-        display_resource_cache_keys[status->slot_index * 2] = -1;
+        display_resource_cache_keys[status->slot_index * STATUS_KEY_STRIDE] = -1;
     }
-    cached_state = (status->slot_index * 2) + display_resource_cache_keys;
-    if ((cached_state[0] != status->species_code)
-        || (cached_state[1] != status->palette_index)) {
-        cached_state[0] = -1;
-        cache_row = &display_resource_cache_keys[status->slot_index * 2];
-        cache_row[1] = -1;
+    cached_state = (status->slot_index * STATUS_KEY_STRIDE) + display_resource_cache_keys;
+    if ((cached_state[STATUS_KEY_SPECIES] != status->species_code)
+        || (cached_state[STATUS_KEY_PALETTE] != status->palette_index)) {
+        cached_state[STATUS_KEY_SPECIES] = -1;
+        cache_row = &display_resource_cache_keys[status->slot_index * STATUS_KEY_STRIDE];
+        cache_row[STATUS_KEY_PALETTE] = -1;
         clear_monster_status_texture(status->texture);
         status->read_descriptor.location = 0;
         set_monster_status_cd_read_target(status);

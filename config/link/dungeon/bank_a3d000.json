@@ -9,6 +9,14 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7F733800: img_a40fa8_801747a8, r101_rc1_func_80A1D684, sweep_0A3D000_rc1_A3D000_A3D684, sweep_0A3D000_rc1_A3DBCC_A40FA8; symbol map: r121 obj_screen bindings of the placements in this image (rule 5)",
   "entries": [
     {
+      "row": "dungeon/D_80A1D000",
+      "tu": "src/dungeon/monster/ifrit/spawn_ifrit_entry_slot_g.c",
+      "home": "dungeon/D_80A1D000",
+      "foff": "0xA3D000",
+      "vma": "0x80170800",
+      "size": 4
+    },
+    {
       "row": "dungeon/func_80A1D000",
       "tu": "src/dungeon/monster/ifrit/spawn_ifrit_slot_g.c",
       "home": "dungeon/func_80A1D000",

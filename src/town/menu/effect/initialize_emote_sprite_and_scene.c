@@ -10,7 +10,8 @@
 #include "town/data.h"
 #include "town/menu/effect.h"
 
-/* Initialize the object's sprite, scene data, and behavior. */
+/* Select the first emote sprite, add its collider to the scene using flat_object_bounds and install the common
+ * state handlers. */
 void initialize_emote_sprite_and_scene(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
     select_record_entry_and_value(sprite, &emote_sprite_entries, 0);
     init_scene_list_node(&object->collider.head, position, &flat_object_bounds);

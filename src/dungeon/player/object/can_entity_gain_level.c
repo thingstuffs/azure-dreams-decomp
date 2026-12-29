@@ -37,6 +37,7 @@
 #include "dungeon/monster/tyrant/actions.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/audio_commands.h"
+#include "shared/spell_ids.h"
 
 enum { PENDING_EXP_MASK = 0xFFFF };
 
@@ -56,7 +57,7 @@ s16 can_entity_gain_level(struct ActorRecord *entity) {
      * Found and documented by the Azure Dreams community
      * (adrando.com/guide/bugs.html).
      */
-    if (entity->creature.level >= 0x63) {
+    if (entity->creature.level >= ACTOR_LEVEL_MAX) {
         return 0;
     }
     if (get_entity_effect_value(&entity->creature,  STATUS_FROG) != 0) {
@@ -65,8 +66,8 @@ s16 can_entity_gain_level(struct ActorRecord *entity) {
     if (entity->creature.state_flags & ACTOR_LIFTED) {
         return can_level_up;
     }
-    if (entity->creature.species == 0) {
-        if (dungeon_player_actor->action_id == PLAYER_STATE_HATCH_EGG) {
+    if (entity->creature.species == MONSTER_PLAYER) {
+        if (dungeon_player_actor->actor.action_id == PLAYER_STATE_HATCH_EGG) {
             return can_level_up;
         }
     }
@@ -86,22 +87,43 @@ s16 can_entity_gain_level(struct ActorRecord *entity) {
 
 
 
+/* SpellDefinition.element_flags stores the level adjustment elements above the low nibble. */
+enum SpellLevelElementField {
+    SPELL_LEVEL_ELEMENT_SHIFT = 4, /* Align the spell element bits with the actor properties for a level change */
+};
+
+/* Upper bound for FamiliarRecord.exp_reward. */
+enum ExpRewardLimit {
+    EXP_REWARD_MAX = 0xFFFF, /* Cap the experience for defeating this actor before any party bonuses */
+};
+
+/* Indices into SpeciesGrowthEntry.growth used when an actor gains or loses a level. */
+enum GrowthIndex {
+    GROWTH_ATTACK = 0, /* Scale the change in attack with level */
+    GROWTH_DEFENSE = 1, /* Scale the change in defense with level */
+    GROWTH_AGILITY = 2, /* Scale the change in agility with level */
+    GROWTH_LUCK = 3, /* Scale the change in luck with level */
+    GROWTH_MP = 4, /* Scale the change in maximum MP with level */
+    GROWTH_HP = 5, /* Scale the change in maximum HP with level */
+    GROWTH_EXP_REWARD = 6, /* Adjust the experience for defeating this actor as its level changes */
+};
+
 /* Raise the entity one level, update its stats, XP reward and spell levels, and optionally show a message. */
-s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
-    u8 ability_gained[3];
+s32 raise_entity_level(ActorRecord *actor, s32 notify_level_gain) {
+    u8 spell_raised[ACTOR_ABILITY_COUNT];
     u8 *stat_growth;
     const MonsterInitialStats *initial_stats;
-    s32 level;
+    s32 old_level;
     s32 old_growth_step;
     s32 species_id;
-    s32 product_or_slot;
+    s32 growth_product_or_slot;
     void *message;
     void *text_end;
     s32 old_stat;
     s32 level_product;
     s32 level_squared;
 
-    if (actor->creature.level < 99U) {
+    if (actor->creature.level < ACTOR_LEVEL_MAX) {
         s32 old_base;
         s32 curve_value;
         s32 old_linear;
@@ -116,7 +138,7 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
         s32 old_max_hp;
         s32 base_mp;
         s32 mp_scaled;
-        s32 new_scaled;
+        s32 new_mp_product;
         s32 new_mp;
         s32 max_mp;
         s32 old_max_mp;
@@ -124,9 +146,9 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
         s32 new_attack;
         s32 old_attack;
         s32 prev_step;
-        s32 base_stat_2;
+        s32 species_stat;
         s32 growth_term;
-        s32 stat_2;
+        s32 adjusted_stat;
         s32 old_defense;
         s16 base_xp;
         u32 linear_xp;
@@ -134,32 +156,32 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
         s32 xp_sum;
         s32 growth_product;
         u32 xp_given;
-        s32 gain_term_or_flags;
-        level = actor->creature.level;
+        s32 gain_term_or_popup_flags;
+        old_level = actor->creature.level;
         species_id = actor->creature.species;
-        actor->creature.level = level + 1;
+        actor->creature.level = old_level + 1;
         stat_growth = species_growth_table[species_id].growth;
-        old_growth_step = level - 1;
+        old_growth_step = old_level - 1;
         initial_stats = &species_base_stats[species_id];
 
-        curve_value = SquareRoot12((old_growth_step * stat_growth[5]) << 0xB);
+        curve_value = SquareRoot12((old_growth_step * stat_growth[GROWTH_HP]) << 0xB);
         old_base = initial_stats->hp;
-        old_linear = stat_growth[5] * old_growth_step;
+        old_linear = stat_growth[GROWTH_HP] * old_growth_step;
         if (old_linear < 0) {
             old_linear += 0xF;
         }
-        old_curve = stat_growth[5] * curve_value;
+        old_curve = stat_growth[GROWTH_HP] * curve_value;
         old_sum = old_base + (old_linear >> 4);
         old_stat = old_sum + (old_curve / 32768);
 
-        level_product = level * stat_growth[5];
+        level_product = old_level * stat_growth[GROWTH_HP];
         curve_value = SquareRoot12(level_product << 0xB);
         new_base = initial_stats->hp;
-        new_linear = stat_growth[5] * level;
+        new_linear = stat_growth[GROWTH_HP] * old_level;
         if (new_linear < 0) {
             new_linear += 0xF;
         }
-        new_curve = stat_growth[5] * curve_value;
+        new_curve = stat_growth[GROWTH_HP] * curve_value;
         new_sum = new_base + (new_linear >> 4);
         if (new_curve < 0) {
             new_curve += 0x7FFF;
@@ -171,169 +193,169 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
         max_hp = actor->creature.level_max_hp;
         old_max_hp = max_hp;
         max_hp += new_stat - old_stat;
-        if ((u32) max_hp >= 0x100) {
-            max_hp = 0xFF;
+        if ((u32) max_hp >= ACTOR_STAT_LIMIT) {
+            max_hp = ACTOR_STAT_MAX;
         }
-        gain_term_or_flags = max_hp - old_max_hp;
+        gain_term_or_popup_flags = max_hp - old_max_hp;
         actor->creature.level_max_hp = max_hp;
         /*
          * BUG: HP growth is added directly to a byte even when doubled HP is already 255. It wraps instead
          * of saturating; a full-health Naplass can reach zero HP on leveling up.
          */
-        actor->creature.hp += gain_term_or_flags;
+        actor->creature.hp += gain_term_or_popup_flags;
 
-        mp_scaled = stat_growth[4];
+        mp_scaled = stat_growth[GROWTH_MP];
         base_mp = initial_stats->mp;
-        product_or_slot = mp_scaled * base_mp;
-        mp_scaled = product_or_slot * old_growth_step;
+        growth_product_or_slot = mp_scaled * base_mp;
+        mp_scaled = growth_product_or_slot * old_growth_step;
         if (mp_scaled < 0) {
             mp_scaled += 0x3FF;
         }
-        new_scaled = product_or_slot * level;
+        new_mp_product = growth_product_or_slot * old_level;
         old_stat = initial_stats->mp + (mp_scaled >> 0xA);
-        new_mp = initial_stats->mp + (new_scaled / 1024);
+        new_mp = initial_stats->mp + (new_mp_product / 1024);
         max_mp = actor->creature.level_max_mp;
         old_max_mp = max_mp;
         max_mp += new_mp - old_stat;
-        if ((u32) max_mp >= 0x100) {
-            max_mp = 0xFF;
+        if ((u32) max_mp >= ACTOR_STAT_LIMIT) {
+            max_mp = ACTOR_STAT_MAX;
         }
-        gain_term_or_flags = max_mp - old_max_mp;
+        gain_term_or_popup_flags = max_mp - old_max_mp;
         actor->creature.level_max_mp = max_mp;
-        actor->creature.mp += gain_term_or_flags;
+        actor->creature.mp += gain_term_or_popup_flags;
 
-        attack_scaled = stat_growth[0];
-        product_or_slot = attack_scaled * initial_stats->attack;
-        attack_scaled = product_or_slot * old_growth_step;
+        attack_scaled = stat_growth[GROWTH_ATTACK];
+        growth_product_or_slot = attack_scaled * initial_stats->attack;
+        attack_scaled = growth_product_or_slot * old_growth_step;
         new_attack = actor->creature.attack;
         old_attack = new_attack;
         if (attack_scaled < 0) {
             attack_scaled += 0x3F;
         }
-        gain_term_or_flags = product_or_slot * level;
+        gain_term_or_popup_flags = growth_product_or_slot * old_level;
         old_stat = initial_stats->attack + (attack_scaled >> 6);
-        if (gain_term_or_flags < 0) {
-            gain_term_or_flags += 0x3F;
+        if (gain_term_or_popup_flags < 0) {
+            gain_term_or_popup_flags += 0x3F;
         }
-        new_attack += (initial_stats->attack + (gain_term_or_flags >> 6)) - old_stat;
-        if ((u32) new_attack >= 0x100) {
-            new_attack = 0xFF;
+        new_attack += (initial_stats->attack + (gain_term_or_popup_flags >> 6)) - old_stat;
+        if ((u32) new_attack >= ACTOR_STAT_LIMIT) {
+            new_attack = ACTOR_STAT_MAX;
         }
-        gain_term_or_flags = new_attack - old_attack;
+        gain_term_or_popup_flags = new_attack - old_attack;
         actor->creature.attack = new_attack;
         /*
          * BUG: doubled attack can already be 255 while base attack still grows. This byte addition wraps;
          * a full-strength Arachne can reach zero attack on leveling up.
          */
-        actor->creature.current_attack += gain_term_or_flags;
+        actor->creature.current_attack += gain_term_or_popup_flags;
 
-        prev_step = level - 1;
+        prev_step = old_level - 1;
 
-        growth_term = stat_growth[1];
-        base_stat_2 = initial_stats->defense;
-        product_or_slot = growth_term * base_stat_2;
-        growth_term = product_or_slot * prev_step;
-        stat_2 = actor->creature.defense;
-        old_defense = stat_2;
+        growth_term = stat_growth[GROWTH_DEFENSE];
+        species_stat = initial_stats->defense;
+        growth_product_or_slot = growth_term * species_stat;
+        growth_term = growth_product_or_slot * prev_step;
+        adjusted_stat = actor->creature.defense;
+        old_defense = adjusted_stat;
         if (growth_term < 0) {
             growth_term += 0x3F;
         }
-        gain_term_or_flags = product_or_slot * level;
-        old_stat = base_stat_2 + (growth_term >> 6);
-        if (gain_term_or_flags < 0) {
-            gain_term_or_flags += 0x3F;
+        gain_term_or_popup_flags = growth_product_or_slot * old_level;
+        old_stat = species_stat + (growth_term >> 6);
+        if (gain_term_or_popup_flags < 0) {
+            gain_term_or_popup_flags += 0x3F;
         }
-        growth_term = gain_term_or_flags >> 6;
-        new_stat = base_stat_2 + growth_term;
-        stat_2 += new_stat - old_stat;
-        if ((u32) stat_2 >= 0x100) {
-            stat_2 = 0xFF;
+        growth_term = gain_term_or_popup_flags >> 6;
+        new_stat = species_stat + growth_term;
+        adjusted_stat += new_stat - old_stat;
+        if ((u32) adjusted_stat >= ACTOR_STAT_LIMIT) {
+            adjusted_stat = ACTOR_STAT_MAX;
         }
-        gain_term_or_flags = stat_2 - old_defense;
-        actor->creature.defense = stat_2;
+        gain_term_or_popup_flags = adjusted_stat - old_defense;
+        actor->creature.defense = adjusted_stat;
         /*
          * BUG: doubled defense can already be 255 while base defense still grows. This byte addition
          * wraps; a full-strength Metal can drop to 1 defense on leveling up.
          */
-        actor->creature.current_defense += gain_term_or_flags;
+        actor->creature.current_defense += gain_term_or_popup_flags;
 
-        growth_term = stat_growth[2];
-        base_stat_2 = initial_stats->agility;
-        product_or_slot = growth_term * base_stat_2;
-        growth_term = product_or_slot * prev_step;
-        stat_2 = actor->creature.agility;
+        growth_term = stat_growth[GROWTH_AGILITY];
+        species_stat = initial_stats->agility;
+        growth_product_or_slot = growth_term * species_stat;
+        growth_term = growth_product_or_slot * prev_step;
+        adjusted_stat = actor->creature.agility;
         if (growth_term < 0) {
             growth_term += 0x3F;
         }
-        gain_term_or_flags = product_or_slot * level;
-        old_stat = base_stat_2 + (growth_term >> 6);
-        if (gain_term_or_flags < 0) {
-            gain_term_or_flags += 0x3F;
+        gain_term_or_popup_flags = growth_product_or_slot * old_level;
+        old_stat = species_stat + (growth_term >> 6);
+        if (gain_term_or_popup_flags < 0) {
+            gain_term_or_popup_flags += 0x3F;
         }
-        growth_term = gain_term_or_flags >> 6;
-        new_stat = base_stat_2 + growth_term;
-        stat_2 += new_stat - old_stat;
-        if ((u32) stat_2 >= 0x100) {
-            stat_2 = 0xFF;
+        growth_term = gain_term_or_popup_flags >> 6;
+        new_stat = species_stat + growth_term;
+        adjusted_stat += new_stat - old_stat;
+        if ((u32) adjusted_stat >= ACTOR_STAT_LIMIT) {
+            adjusted_stat = ACTOR_STAT_MAX;
         }
-        actor->creature.agility = stat_2;
+        actor->creature.agility = adjusted_stat;
 
-        growth_term = stat_growth[3];
-        base_stat_2 = initial_stats->luck;
-        product_or_slot = growth_term * base_stat_2;
-        growth_term = product_or_slot * prev_step;
-        stat_2 = actor->creature.luck;
+        growth_term = stat_growth[GROWTH_LUCK];
+        species_stat = initial_stats->luck;
+        growth_product_or_slot = growth_term * species_stat;
+        growth_term = growth_product_or_slot * prev_step;
+        adjusted_stat = actor->creature.luck;
         if (growth_term < 0) {
             growth_term += 0x3FF;
         }
-        gain_term_or_flags = product_or_slot * level;
-        old_stat = base_stat_2 + (growth_term >> 0xA);
-        if (gain_term_or_flags < 0) {
-            gain_term_or_flags += 0x3FF;
+        gain_term_or_popup_flags = growth_product_or_slot * old_level;
+        old_stat = species_stat + (growth_term >> 0xA);
+        if (gain_term_or_popup_flags < 0) {
+            gain_term_or_popup_flags += 0x3FF;
         }
-        growth_term = gain_term_or_flags >> 0xA;
-        new_stat = base_stat_2 + growth_term;
-        stat_2 += new_stat - old_stat;
-        if ((u32) stat_2 >= 0x100) {
-            stat_2 = 0xFF;
+        growth_term = gain_term_or_popup_flags >> 0xA;
+        new_stat = species_stat + growth_term;
+        adjusted_stat += new_stat - old_stat;
+        if ((u32) adjusted_stat >= ACTOR_STAT_LIMIT) {
+            adjusted_stat = ACTOR_STAT_MAX;
         }
-        actor->creature.luck = stat_2;
+        actor->creature.luck = adjusted_stat;
 
         base_xp = initial_stats->exp_reward;
-        linear_xp = level * base_xp;
-        xp_growth = stat_growth[6] * level;
-        level_squared = level * level;
+        linear_xp = old_level * base_xp;
+        xp_growth = stat_growth[GROWTH_EXP_REWARD] * old_level;
+        level_squared = old_level * old_level;
         xp_sum = base_xp + xp_growth;
         growth_product = level_squared * xp_sum;
         xp_given = base_xp + linear_xp;
         xp_given += (growth_product / 512);
-        if (xp_given > 0xFFFFU) {
-            xp_given = 0xFFFF;
+        if (xp_given > EXP_REWARD_MAX) {
+            xp_given = EXP_REWARD_MAX;
         }
         actor->creature.exp_reward = xp_given;
 
-        if (actor->creature.species != 0) {
+        if (actor->creature.species != MONSTER_PLAYER) {
             u8 *gained_base;
             s32 gained_flag;
             SpellDefinition *ability_table;
             s32 bonus_divisor;
             u8 *ability_base;
             u8 *gained;
-            s32 id_or_level;
+            s32 spell_id_or_level;
 
-            product_or_slot = 2;
-            gained_base = ability_gained;
+            growth_product_or_slot = ACTOR_LAST_ABILITY_SLOT;
+            gained_base = spell_raised;
             ability_table = spell_definitions;
             gained_flag = 1;
-            bonus_divisor = 100 - level;
+            bonus_divisor = ACTOR_LEVEL_LIMIT - old_level;
             /* BYTES: A loop over the ability array changes the order of the values set before it. */
             ability_base = ((u8 *)actor) + 6;
 loop_0:
-            gained = gained_base + product_or_slot;
+            gained = gained_base + growth_product_or_slot;
             *gained = 0;
-            id_or_level = ability_base[8];
-            if (id_or_level != 0) {
-                s32 type_mask = ability_table[id_or_level].element_flags >> 4;
+            spell_id_or_level = ability_base[8];
+            if (spell_id_or_level != SPELL_NONE) {
+                s32 type_mask = ability_table[spell_id_or_level].element_flags >> SPELL_LEVEL_ELEMENT_SHIFT;
                 if ((type_mask & actor->creature.property_flags) || !(type_mask & ACTOR_ELEMENT_MASK)) {
                     s32 ability_level = ability_base[10];
                     if ((u32) ability_level < 99U) {
@@ -341,11 +363,11 @@ loop_0:
                         s32 level_bonus;
                         ability_base[10] = ability_level + 1;
                         *gained = gained_flag;
-                        id_or_level = ability_base[10];
+                        spell_id_or_level = ability_base[10];
                         level_bonus = 99;
-                        level_bonus -= id_or_level;
+                        level_bonus -= spell_id_or_level;
                         level_bonus = level_bonus / bonus_divisor;
-                        new_level = level_bonus + id_or_level;
+                        new_level = level_bonus + spell_id_or_level;
                         if (new_level >= 100) {
                             new_level = 99;
                         }
@@ -353,24 +375,24 @@ loop_0:
                     }
                 }
             }
-            product_or_slot -= 1;
+            growth_product_or_slot -= 1;
             ability_base -= 3;
-            if (product_or_slot >= 0)
+            if (growth_product_or_slot >= 0)
                 goto loop_0;
         }
 
         apply_entity_effects(&actor->creature);
 
-        if ((s16)show_message != 0) {
+        if ((s16)notify_level_gain != LEVEL_UP_NO_MESSAGE) {
             if (!(system_update_flags & LOG_PLAYBACK)) {
                 dungeon_event_pending_flag = 1;
                 g_dungeon_status.activity_counts.parts.pending_action_count++;
             }
-            gain_term_or_flags = POPUP_FLASHING | 3;
+            gain_term_or_popup_flags = POPUP_FLASHING | POPUP_PALETTE_DAMAGE;
             if ((actor->creature.property_flags & ACTOR_BASE_PLAYER_SIDE) != 0) {
-                gain_term_or_flags = POPUP_FLASHING | 2;
+                gain_term_or_popup_flags = POPUP_FLASHING | POPUP_PALETTE_PLAYER_SIDE;
             }
-            create_actor_value_popup(gain_term_or_flags, actor, POPUP_LABEL_LEVEL_UP, 1);
+            create_actor_value_popup(gain_term_or_popup_flags, actor, POPUP_LABEL_LEVEL_UP, POPUP_SHRINK_OUT);
 
             message = get_unused_text_buffer();
             text_end = expand_text_control_codes(dungeon_level_up_banner_message, message);
@@ -380,11 +402,12 @@ loop_0:
             text_end = format_fullwidth_decimal(actor->creature.level, text_end);
             text_end = expand_text_control_codes(fullwidth_period, text_end);
 
-            if (actor->creature.species != 0 && ((actor->creature.property_flags & ACTOR_PARTY_MEMBER) != 0)) {
-                for (product_or_slot = 0; product_or_slot < 3; product_or_slot++) {
-                    if (ability_gained[product_or_slot] != 0) {
+            if (actor->creature.species != MONSTER_PLAYER &&
+                ((actor->creature.property_flags & ACTOR_PARTY_MEMBER) != 0)) {
+                for (growth_product_or_slot = 0; growth_product_or_slot < ACTOR_ABILITY_COUNT; growth_product_or_slot++) {
+                    if (spell_raised[growth_product_or_slot] != 0) {
                         text_end = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, text_end);
-                        text_end = expand_text_control_codes(spell_definitions[actor->creature.abilities[product_or_slot].id].normal_name, text_end);
+                        text_end = expand_text_control_codes(spell_definitions[actor->creature.abilities[growth_product_or_slot].id].normal_name, text_end);
                         text_end = expand_text_control_codes(dungeon_level_stat_level_infix_message, text_end);
                         text_end = expand_text_control_codes(dungeon_level_increased_tail_message, text_end);
                     }
@@ -405,7 +428,7 @@ loop_0:
 
 
 /* Lower an entity by one level, adjust its stats and spells, and optionally show a message. */
-s32 lower_entity_level(ActorRecord *body, s32 show_message) {
+s32 lower_entity_level(ActorRecord *body, s32 notify_level_loss) {
     s32 base_hp;
     s32 hp_curve;
     s32 lower_hp_growth;
@@ -418,24 +441,24 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     s32 new_max_hp;
     s32 lower_growth;
     s32 upper_mp;
-    s32 mp_work;
+    s32 max_mp_calc;
     s32 upper_attack;
     s32 new_attack;
     s32 stat_level_offset;
-    s32 base_stat_2;
-    s32 upper_stat_2;
-    s32 stat_value_2;
-    u8 spell_lowered[3];
+    s32 species_stat;
+    s32 upper_level_stat;
+    s32 adjusted_stat;
+    u8 spell_lowered[ACTOR_ABILITY_COUNT];
     u8 *stat_growth;
     const MonsterInitialStats *initial_stats;
     s32 level;
     s32 level_offset;
     s32 monster_id;
-    s32 product_or_slot;
+    s32 growth_product_or_slot;
     void *message_start;
     void *message_end;
     s32 lower_stat;
-    s32 term_or_spell_id;
+    s32 growth_or_spell_id;
     s32 level_squared;
     s32 *xp_table;
     s16 base_xp;
@@ -463,27 +486,27 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     level_offset = level - 1;
     initial_stats = &species_base_stats[monster_id];
 
-    hp_curve = SquareRoot12((level_offset * stat_growth[5]) << 0xB);
+    hp_curve = SquareRoot12((level_offset * stat_growth[GROWTH_HP]) << 0xB);
     base_hp = initial_stats->hp;
-    term_or_spell_id = stat_growth[5];
-    lower_hp_growth = term_or_spell_id * level_offset;
+    growth_or_spell_id = stat_growth[GROWTH_HP];
+    lower_hp_growth = growth_or_spell_id * level_offset;
     if (lower_hp_growth < 0) {
         lower_hp_growth += 0xF;
     }
-    lower_hp_curve = term_or_spell_id * hp_curve;
+    lower_hp_curve = growth_or_spell_id * hp_curve;
     lower_hp_base = base_hp + (lower_hp_growth >> 4);
     if (lower_hp_curve < 0) {
         lower_hp_curve += 0x7FFF;
     }
     lower_stat = lower_hp_base + (lower_hp_curve >> 0xF);
 
-    hp_curve = SquareRoot12((level * term_or_spell_id) << 0xB);
+    hp_curve = SquareRoot12((level * growth_or_spell_id) << 0xB);
     upper_hp_base = initial_stats->hp;
-    upper_hp_growth = stat_growth[5] * level;
+    upper_hp_growth = stat_growth[GROWTH_HP] * level;
     if (upper_hp_growth < 0) {
         upper_hp_growth += 0xF;
     }
-    upper_hp_curve = stat_growth[5] * hp_curve;
+    upper_hp_curve = stat_growth[GROWTH_HP] * hp_curve;
     upper_hp_growth = upper_hp_base + (upper_hp_growth >> 4);
     upper_hp = upper_hp_growth + (upper_hp_curve / 32768);
 
@@ -493,37 +516,37 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     }
     body->creature.level_max_hp = new_max_hp;
 
-    lower_growth = stat_growth[4];
+    lower_growth = stat_growth[GROWTH_MP];
     lower_stat = lower_growth * initial_stats->mp;
     lower_growth = lower_stat * level_offset;
     if (lower_growth < 0) {
         lower_growth += 0x3FF;
     }
-    mp_work = lower_stat * level;
+    max_mp_calc = lower_stat * level;
     lower_stat = initial_stats->mp + (lower_growth >> 0xA);
-    if (mp_work < 0) {
-        mp_work += 0x3FF;
+    if (max_mp_calc < 0) {
+        max_mp_calc += 0x3FF;
     }
-    upper_mp = initial_stats->mp + (mp_work >> 0xA);
-    mp_work = body->creature.level_max_mp + (lower_stat - upper_mp);
-    if (mp_work == 0) {
-        mp_work = 1;
+    upper_mp = initial_stats->mp + (max_mp_calc >> 0xA);
+    max_mp_calc = body->creature.level_max_mp + (lower_stat - upper_mp);
+    if (max_mp_calc == 0) {
+        max_mp_calc = 1;
     }
-    body->creature.level_max_mp = mp_work;
+    body->creature.level_max_mp = max_mp_calc;
 
-    lower_growth = stat_growth[0];
-    product_or_slot = lower_growth * initial_stats->attack;
-    lower_growth = product_or_slot * level_offset;
+    lower_growth = stat_growth[GROWTH_ATTACK];
+    growth_product_or_slot = lower_growth * initial_stats->attack;
+    lower_growth = growth_product_or_slot * level_offset;
     new_attack = body->creature.attack;
     if (lower_growth < 0) {
         lower_growth += 0x3F;
     }
-    term_or_spell_id = product_or_slot * level;
+    growth_or_spell_id = growth_product_or_slot * level;
     lower_stat = initial_stats->attack + (lower_growth >> 6);
-    if (term_or_spell_id < 0) {
-        term_or_spell_id += 0x3F;
+    if (growth_or_spell_id < 0) {
+        growth_or_spell_id += 0x3F;
     }
-    upper_attack = initial_stats->attack + (term_or_spell_id >> 6);
+    upper_attack = initial_stats->attack + (growth_or_spell_id >> 6);
     new_attack += lower_stat - upper_attack;
     if (new_attack == 0) {
         new_attack = 1;
@@ -531,101 +554,101 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     body->creature.attack = new_attack;
 
     stat_level_offset = level - 1;
-    lower_growth = stat_growth[1];
-    base_stat_2 = initial_stats->defense;
-    product_or_slot = lower_growth * base_stat_2;
-    lower_growth = product_or_slot * stat_level_offset;
-    stat_value_2 = body->creature.defense;
+    lower_growth = stat_growth[GROWTH_DEFENSE];
+    species_stat = initial_stats->defense;
+    growth_product_or_slot = lower_growth * species_stat;
+    lower_growth = growth_product_or_slot * stat_level_offset;
+    adjusted_stat = body->creature.defense;
     if (lower_growth < 0) {
         lower_growth += 0x3F;
     }
-    term_or_spell_id = product_or_slot * level;
-    lower_stat = base_stat_2 + (lower_growth >> 6);
-    if (term_or_spell_id < 0) {
-        term_or_spell_id += 0x3F;
+    growth_or_spell_id = growth_product_or_slot * level;
+    lower_stat = species_stat + (lower_growth >> 6);
+    if (growth_or_spell_id < 0) {
+        growth_or_spell_id += 0x3F;
     }
-    upper_stat_2 = base_stat_2 + (term_or_spell_id >> 6);
-    stat_value_2 += lower_stat - upper_stat_2;
-    if (stat_value_2 == 0) {
-        stat_value_2 = 1;
+    upper_level_stat = species_stat + (growth_or_spell_id >> 6);
+    adjusted_stat += lower_stat - upper_level_stat;
+    if (adjusted_stat == 0) {
+        adjusted_stat = 1;
     }
-    body->creature.defense = stat_value_2;
+    body->creature.defense = adjusted_stat;
 
-    lower_growth = stat_growth[2];
-    base_stat_2 = initial_stats->agility;
-    product_or_slot = lower_growth * base_stat_2;
-    lower_growth = product_or_slot * stat_level_offset;
-    stat_value_2 = body->creature.agility;
+    lower_growth = stat_growth[GROWTH_AGILITY];
+    species_stat = initial_stats->agility;
+    growth_product_or_slot = lower_growth * species_stat;
+    lower_growth = growth_product_or_slot * stat_level_offset;
+    adjusted_stat = body->creature.agility;
     if (lower_growth < 0) {
         lower_growth += 0x3F;
     }
-    term_or_spell_id = product_or_slot * level;
-    lower_stat = base_stat_2 + (lower_growth >> 6);
-    if (term_or_spell_id < 0) {
-        term_or_spell_id += 0x3F;
+    growth_or_spell_id = growth_product_or_slot * level;
+    lower_stat = species_stat + (lower_growth >> 6);
+    if (growth_or_spell_id < 0) {
+        growth_or_spell_id += 0x3F;
     }
-    upper_stat_2 = base_stat_2 + (term_or_spell_id >> 6);
-    stat_value_2 += lower_stat - upper_stat_2;
-    if (stat_value_2 == 0) {
-        stat_value_2 = 1;
+    upper_level_stat = species_stat + (growth_or_spell_id >> 6);
+    adjusted_stat += lower_stat - upper_level_stat;
+    if (adjusted_stat == 0) {
+        adjusted_stat = 1;
     }
-    body->creature.agility = stat_value_2;
+    body->creature.agility = adjusted_stat;
 
-    lower_growth = stat_growth[3];
-    base_stat_2 = initial_stats->luck;
-    product_or_slot = lower_growth * base_stat_2;
-    lower_growth = product_or_slot * stat_level_offset;
-    stat_value_2 = body->creature.luck;
+    lower_growth = stat_growth[GROWTH_LUCK];
+    species_stat = initial_stats->luck;
+    growth_product_or_slot = lower_growth * species_stat;
+    lower_growth = growth_product_or_slot * stat_level_offset;
+    adjusted_stat = body->creature.luck;
     if (lower_growth < 0) {
         lower_growth += 0x3FF;
     }
-    term_or_spell_id = product_or_slot * level;
-    lower_stat = base_stat_2 + (lower_growth >> 0xA);
-    if (term_or_spell_id < 0) {
-        term_or_spell_id += 0x3FF;
+    growth_or_spell_id = growth_product_or_slot * level;
+    lower_stat = species_stat + (lower_growth >> 0xA);
+    if (growth_or_spell_id < 0) {
+        growth_or_spell_id += 0x3FF;
     }
-    upper_stat_2 = base_stat_2 + (term_or_spell_id >> 0xA);
-    stat_value_2 += lower_stat - upper_stat_2;
-    if (stat_value_2 == 0) {
-        stat_value_2 = 1;
+    upper_level_stat = species_stat + (growth_or_spell_id >> 0xA);
+    adjusted_stat += lower_stat - upper_level_stat;
+    if (adjusted_stat == 0) {
+        adjusted_stat = 1;
     }
-    body->creature.luck = stat_value_2;
+    body->creature.luck = adjusted_stat;
 
     base_xp = initial_stats->exp_reward;
     linear_xp = level * base_xp;
-    xp_growth = stat_growth[6] * level;
+    xp_growth = stat_growth[GROWTH_EXP_REWARD] * level;
     level_squared = level * level;
     xp_factor = base_xp + xp_growth;
     growth_product = level_squared * xp_factor;
     xp_given = base_xp + linear_xp;
     xp_given += (growth_product / 512);
-    if (xp_given > 0xFFFFU) {
-        xp_given = 0xFFFF;
+    if (xp_given > EXP_REWARD_MAX) {
+        xp_given = EXP_REWARD_MAX;
     }
     body->creature.exp_reward = xp_given;
 
-    if (body->creature.species != 0) {
-        u8 *spell_flags;
+    if (body->creature.species != MONSTER_PLAYER) {
+        u8 *lowered_by_slot;
         SpellDefinition *spell_table;
         u8 *lowered_flag;
-        s32 lowered_value;
+        s32 lowered_marker;
 
-        product_or_slot = 2;
-        spell_flags = spell_lowered;
+        growth_product_or_slot = ACTOR_LAST_ABILITY_SLOT;
+        lowered_by_slot = spell_lowered;
         spell_table = spell_definitions;
-        lowered_value = 1;
-        while (product_or_slot >= 0) {
-            lowered_flag = spell_flags + product_or_slot;
+        lowered_marker = 1;
+        while (growth_product_or_slot >= 0) {
+            lowered_flag = lowered_by_slot + growth_product_or_slot;
             *lowered_flag = 0;
-            term_or_spell_id = body->creature.abilities[product_or_slot].id;
-            if (term_or_spell_id != 0 && (((spell_table[term_or_spell_id].element_flags >> 4) & body->creature.property_flags) != 0)) {
-                u8 spell_level = body->creature.abilities[product_or_slot].stored_level;
+            growth_or_spell_id = body->creature.abilities[growth_product_or_slot].id;
+            if (growth_or_spell_id != SPELL_NONE && (((spell_table[growth_or_spell_id].element_flags >> SPELL_LEVEL_ELEMENT_SHIFT) & body->creature.property_flags) != 0)) {
+                u8 spell_level = body->creature.abilities[growth_product_or_slot].stored_level;
                 if (spell_level >= 2U) {
-                    body->creature.abilities[product_or_slot].stored_level = spell_level - 1;
-                    *lowered_flag = lowered_value;
+                    body->creature.abilities[growth_product_or_slot].stored_level = spell_level - 1;
+                    *lowered_flag = lowered_marker;
                 }
             }
-            product_or_slot -= 1;
+            growth_product_or_slot -= 1;
         }
     }
 
@@ -636,7 +659,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     }
     if (body->creature.max_mp < body->creature.mp) {
         body->creature.mp = body->creature.max_mp;
-        body->creature.mp_fraction = 0xFF;
+        body->creature.mp_fraction = MP_FRACTION_MAX;
     }
     if (body->creature.base_attack < body->creature.current_attack) {
         body->creature.current_attack = body->creature.base_attack;
@@ -645,14 +668,14 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         body->creature.current_defense = body->creature.base_defense;
     }
 
-    if ((s16)show_message == 0) {
+    if ((s16)notify_level_loss == 0) {
         return 1;
     }
     if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
         dungeon_event_pending_flag = 1;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
-    create_actor_value_popup(POPUP_FLASHING | 3, body, POPUP_LABEL_LEVEL_DOWN, 1);
+    create_actor_value_popup(POPUP_FLASHING | POPUP_PALETTE_DAMAGE, body, POPUP_LABEL_LEVEL_DOWN, POPUP_SHRINK_OUT);
     play_sound_if_enabled(AUDIO_HARM);
 
     message_start = get_unused_text_buffer();
@@ -663,16 +686,16 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     message_end = format_fullwidth_decimal(body->creature.level, message_end);
     message_end = expand_text_control_codes(fullwidth_period, message_end);
 
-    if (body->creature.species != 0 && ((body->creature.property_flags & ACTOR_PARTY_MEMBER) != 0)) {
-        product_or_slot = 0;
+    if (body->creature.species != MONSTER_PLAYER && ((body->creature.property_flags & ACTOR_PARTY_MEMBER) != 0)) {
+        growth_product_or_slot = 0;
         do {
-            if (spell_lowered[product_or_slot] != 0) {
+            if (spell_lowered[growth_product_or_slot] != 0) {
                 message_end = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, message_end);
-                message_end = expand_text_control_codes(spell_definitions[body->creature.abilities[product_or_slot].id].normal_name, message_end);
+                message_end = expand_text_control_codes(spell_definitions[body->creature.abilities[growth_product_or_slot].id].normal_name, message_end);
                 message_end = expand_text_control_codes(dungeon_level_stat_decrease_level_infix_message, message_end);
                 message_end = expand_text_control_codes(dungeon_level_decreased_tail_message, message_end);
             }
-        } while (++product_or_slot < 3);
+        } while (++growth_product_or_slot < ACTOR_ABILITY_COUNT);
     }
 
     if (!(system_update_flags & LOG_PLAYBACK)) {
@@ -792,6 +815,11 @@ s16 check_entity_interaction_compatibility(ActorRecord *entity, ActorRecord *oth
     return side_differs;
 }
 
+/* The pending experience total spans pending_experience_high and pending_experience_low. */
+enum PendingExperienceLimit {
+    PENDING_EXP_MAX = 0xFFFF, /* Cap the accumulated award before splitting it into two saved bytes */
+};
+
 /* Adds experience to the actor's pending total, capped at 0xFFFF, and sets FLOOR_LEVEL_UP_PENDING. */
 void accumulate_experience_award(ActorRecord *actor, u16 amount)
 {
@@ -799,8 +827,8 @@ void accumulate_experience_award(ActorRecord *actor, u16 amount)
 
     pending_experience = (actor->creature.pending_experience_high << 8) | actor->creature.pending_experience_low;
     pending_experience += amount;
-    if (pending_experience > 0xFFFF) {
-        pending_experience = 0xFFFF;
+    if (pending_experience > PENDING_EXP_MAX) {
+        pending_experience = PENDING_EXP_MAX;
     }
     actor->creature.pending_experience_high = pending_experience >> 8;
     actor->creature.pending_experience_low = pending_experience;
@@ -842,7 +870,7 @@ s32 distribute_experience_awards(ActorRecord *defeated_actor)
         recipient_count = 1;
 
         for (member_index = 1; member_index >= 0; member_index--) {
-            member = dungeon_player_actor->tail.player.familiars[member_index];
+            member = dungeon_player_actor->actor.tail.player.familiars[member_index];
             if (member != NULL && member->creature.hp != 0) {
                 recipient_count++;
             }
@@ -852,7 +880,7 @@ s32 distribute_experience_awards(ActorRecord *defeated_actor)
 
         if (defeated_actor->creature.target->creature.property_flags & ACTOR_PARTY_MEMBER) {
             for (member_index = 1; member_index >= 0; member_index--) {
-                member = dungeon_player_actor->tail.player.familiars[member_index];
+                member = dungeon_player_actor->actor.tail.player.familiars[member_index];
                 if ((member != NULL) && (member->creature.hp != 0)) {
                     level_delta = member->creature.level - defeated_actor->creature.level;
                     award = experience;
@@ -864,7 +892,8 @@ s32 distribute_experience_awards(ActorRecord *defeated_actor)
                         bonus_shift = level_delta < 2 ? 0 : 1;
                         award = experience + (experience >> bonus_shift);
                     }
-                    create_actor_value_popup(POPUP_EXPERIENCE | 2, member, award, 1);
+                    create_actor_value_popup(POPUP_EXPERIENCE | POPUP_PALETTE_PLAYER_SIDE, member, award,
+                                             POPUP_SHRINK_OUT);
                     /*
                      * BUG: masking the award to 16 bits wraps EXP above 65535 before the accumulator can
                      * saturate it. Clamp the wide award first.
@@ -875,7 +904,7 @@ s32 distribute_experience_awards(ActorRecord *defeated_actor)
                 }
             }
 
-            global_member = dungeon_player_actor;
+            global_member = &dungeon_player_actor->actor;
             if (global_member->creature.hp == 0) {
                 return 0;
             }
@@ -896,13 +925,14 @@ s32 distribute_experience_awards(ActorRecord *defeated_actor)
              * (adrando.com/guide/bugs.html).
              */
             accumulate_experience_award(global_member, award & PENDING_EXP_MASK);
-            create_actor_value_popup(POPUP_EXPERIENCE | 2, dungeon_player_actor, award, 1);
+            create_actor_value_popup(POPUP_EXPERIENCE | POPUP_PALETTE_PLAYER_SIDE, &dungeon_player_actor->actor, award,
+                                     POPUP_SHRINK_OUT);
             return award;
         }
 
         experience = defeated_actor->creature.exp_reward;
         accumulate_experience_award(defeated_actor->creature.target, experience);
-        create_actor_value_popup((defeated_actor->creature.target->creature.property_flags & ACTOR_BASE_PLAYER_SIDE) ? POPUP_EXPERIENCE | 2 : POPUP_EXPERIENCE | 3, defeated_actor->creature.target, defeated_actor->creature.exp_reward, 1);
+        create_actor_value_popup((defeated_actor->creature.target->creature.property_flags & ACTOR_BASE_PLAYER_SIDE) ? POPUP_EXPERIENCE | POPUP_PALETTE_PLAYER_SIDE : POPUP_EXPERIENCE | POPUP_PALETTE_DAMAGE, defeated_actor->creature.target, defeated_actor->creature.exp_reward, POPUP_SHRINK_OUT);
     }
     return experience;
 }
@@ -911,9 +941,9 @@ s32 distribute_experience_awards(ActorRecord *defeated_actor)
 /* Awards experience when source and target flags permit it and displays the defeat and experience
    messages. */
 void distribute_experience_and_report_gains(ActorRecord *entity) {
-    void *target_message;
-    void *message_start;
-    void *party_message;
+    u8 *target_message;
+    u8 *message_start;
+    u8 *party_message;
     s32 party_bit;
     s32 flags14;
     s32 xp_award;
@@ -981,7 +1011,7 @@ void mark_linked_manoevas_to_leave(ActorRecord *owner_entity) {
     if (owner_entity->creature.species == MONSTER_MANOEVA) {
         if (owner_entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
             if (owner_entity->tail.scratch.manoeva.linked_child_count != 0) {
-                sentinel = dungeon_player_actor;
+                sentinel = &dungeon_player_actor->actor;
                 node = NODE_BODY(sentinel->creature.next_actor_header);
                 if (node != sentinel) {
                     do {
@@ -999,7 +1029,7 @@ void mark_linked_manoevas_to_leave(ActorRecord *owner_entity) {
                             node->creature.state_flags = node_status;
                         }
                         node = NODE_BODY(node->creature.next_actor_header);
-                    } while (node != dungeon_player_actor);
+                    } while (node != &dungeon_player_actor->actor);
                 }
             }
         }

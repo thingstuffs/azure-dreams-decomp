@@ -17,10 +17,10 @@ void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, Spr
 {
     TakoMinigameState *controller;
     TakoProjectileBody projectile;
-    TakoRoundTiming *cell;
-    TakoThrowTiming *record;
-    u16 bits;
-    s32 dispatch;
+    TakoRoundTiming *round;
+    TakoThrowTiming *effect_entry;
+    u16 controller_flags;
+    s32 target_mode;
     s32 i;
     s32 rise_z;
     s32 sink_z;
@@ -29,7 +29,7 @@ void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, Spr
     u32 random;
     s32 rise_y_offset;
     s32 sink_y_offset;
-    s32 position_base;
+    s32 sink_base_x;
     s32 particle_y;
     s32 target_y;
 
@@ -41,10 +41,10 @@ void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, Spr
         }
     }
 
-    bits = controller->flags;
-    controller->flags = bits | TAKO_GAME_TARGET_ALIVE;
+    controller_flags = controller->flags;
+    controller->flags = controller_flags | TAKO_GAME_TARGET_ALIVE;
     if (target->flags & TAKO_TARGET_SHOT_ALIVE) {
-        controller->flags = bits | TAKO_GAME_TARGET_ALIVE | TAKO_GAME_SHOT_ALIVE;
+        controller->flags = controller_flags | TAKO_GAME_TARGET_ALIVE | TAKO_GAME_SHOT_ALIVE;
     }
 
     advance_sprite_animation_and_textures_8003EA54(sprite);
@@ -59,8 +59,8 @@ void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, Spr
         select_record_entry_and_value_80034A1C(sprite, old_tako_idle_sprite_entries, 0);
     }
 
-    dispatch = target->state;
-    switch (dispatch) {
+    target_mode = target->state;
+    switch (target_mode) {
     case TAKO_TARGET_COME_UP:
         rise_z = position->z.v;
         if (rise_z > 0) {
@@ -90,11 +90,11 @@ void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, Spr
         if (!(controller->flags & TAKO_GAME_THROW)) {
             break;
         }
-        cell = &old_tako_timing_table[controller->timing_pattern][controller->round];
-        record = &cell->throws[target->throw_index];
-        projectile.timer = record->timer;
-        projectile.velocity_x = record->velocity_x;
-        projectile.acceleration_x = record->acceleration_x;
+        round = &old_tako_timing_table[controller->timing_pattern][controller->round];
+        effect_entry = &round->throws[target->throw_index];
+        projectile.timer = effect_entry->timer;
+        projectile.velocity_x = effect_entry->velocity_x;
+        projectile.acceleration_x = effect_entry->acceleration_x;
         projectile.phase = TAKO_SHOT_WIND_UP;
         projectile.flags = 0;
         projectile.target = target;
@@ -106,7 +106,7 @@ void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, Spr
         if (target->timer > 0) {
             break;
         }
-        if (target->throw_index == 0) {
+        if (target->throw_index == TAKO_THROW_RED_TRAIL) {
             old_tako_create_timed_sound(0x5A);
         }
         position->velocity_z.v = WORLD_UNITS(4);
@@ -120,7 +120,7 @@ void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, Spr
             position->z.v = next_z;
             if (next_z <= 0x3FFFFF) {
                 i = 3;
-                position_base = 0x05600000;
+                sink_base_x = 0x05600000;
                 sink_y_offset = 0x80000;
                 for (; i >= 0; i--) {
                     u32 colour;
@@ -130,7 +130,7 @@ void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, Spr
                     x = rand_80071494() & 0xFF;
                     x -= 0x80;
                     x <<= 14;
-                    x += position_base;
+                    x += sink_base_x;
                     random = rand_80071494();
                     colour = COLOR_NEUTRAL;
                     pos_x = x;

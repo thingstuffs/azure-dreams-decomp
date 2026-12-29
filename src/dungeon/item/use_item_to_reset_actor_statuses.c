@@ -23,14 +23,14 @@
  * attack and defense and clear statuses. */
 s32 use_item_to_revive_and_reset_statuses(ActorRecord *actor, DungeonItemEntry *item, s16 action_type)
 {
-    void *text_cursor;
+    u8 *text_cursor;
     void *message_start;
     u8 *msg;
-    void *buffer;
+    u8 *buffer;
     DungeonGlobalStatus *counters;
     s32 status_type;
-    if (actor == dungeon_player_actor) {
-        ((PlayerRecord *)actor)->pending_item_action = item;
+    if (actor == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(actor, &view_reference_entity, &reference_tile_object, actor);
         return 0;
     }

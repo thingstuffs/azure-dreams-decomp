@@ -1,4 +1,3 @@
-/* Move flag object until timer expiry. */
 #include "town/person/motion/move_flag_object_until_timer_expiry_g01192.h"
 
 /* Moves the object by fixed steps until its timer expires, then advances the state. */
@@ -38,12 +37,12 @@ void move_flag_object_toward_negative_y(TownObjectRecord *object, TownCf814Obj *
     move_flag_object_until_timer_expiry(object, position, sprite, 0x20, 0, -4);
 }
 
-/* Forward three inputs with fixed parameters 16, -4, and 8. */
+/* Count down from 16, stepping by (-4, 8) on the 15 ticks before expiry. */
 void move_flag_object_by_step_16_minus_4_plus_8(TownObjectRecord *object, TownCf814Obj *position, struct SpriteFrameState *sprite) {
     move_flag_object_until_timer_expiry(object, position, sprite, 0x10, -4, 8);
 }
 
-/* Forward three inputs with fixed parameters 16, 8, and -4. */
+/* Count down from 16, stepping by (8, -4) on the 15 ticks before expiry. */
 void move_flag_object_by_step_16_plus_8_minus_4(TownObjectRecord *object, TownCf814Obj *position, struct SpriteFrameState *sprite) {
     move_flag_object_until_timer_expiry(object, position, sprite, 16, 8, -4);
 }
@@ -53,12 +52,12 @@ void move_flag_object_by_step_16_minus_8(TownObjectRecord *object, TownCf814Obj 
     move_flag_object_until_timer_expiry(object, obj, sprite, 0x10, -8, 0);
 }
 
-/* Forward three inputs with fixed parameters 16, 8, and 4. */
+/* Count down from 16, stepping by (8, 4) on the 15 ticks before expiry. */
 void move_flag_object_by_step_16_plus_8_plus_4(TownObjectRecord *object, TownCf814Obj *position, struct SpriteFrameState *sprite) {
     move_flag_object_until_timer_expiry(object, position, sprite, 16, 8, 4);
 }
 
-/* Forward three inputs with fixed parameters 16, -4, and -8. */
+/* Count down from 16, stepping by (-4, -8) on the 15 ticks before expiry. */
 void move_flag_object_by_step_16_minus_4_minus_8(TownObjectRecord *object, TownCf814Obj *position, struct SpriteFrameState *sprite) {
     move_flag_object_until_timer_expiry(object, position, sprite, 0x10, -4, -8);
 }

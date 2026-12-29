@@ -27,7 +27,7 @@ void start_kewne_attack_action(ActorRecord *body, ObjectPosition *position, Spri
             SELECT_VIEW_FRAMES(sprite, kewne_ellipse_attack_start_direction_frames, actor->creature.facing);
             actor->creature.pending_turn_updates--;
             body->action_state_flags |= ACTION_NO_GRAVITY;
-            prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
+            prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
             actor->creature.accuracy = ACCURACY_NORMAL;
             actor->creature.attack_bonus = 0;
         }

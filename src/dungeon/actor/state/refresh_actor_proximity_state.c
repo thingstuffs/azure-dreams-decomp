@@ -9,12 +9,13 @@
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/item.h"
 #include "dungeon/actor/awareness.h"
+#include "shared/monster_ids.h"
 
 
-/* Finds the actor's room again and updates whether it notices the player; for the player, or without an actor, finds
- * the player's room and updates the notice of all actors. */
+/* Refresh this actor's room and awareness of the player. For the player or a null argument, refresh the player's
+ * room and every other actor's awareness. */
 void refresh_actor_proximity_state(ActorRecord *actor) {
-    if ((actor == 0) || (actor->creature.species == 0)) {
+    if ((actor == 0) || (actor->creature.species == MONSTER_PLAYER)) {
         SpriteFrameState *sprite = &reference_tile_object;
 
         sprite->room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);

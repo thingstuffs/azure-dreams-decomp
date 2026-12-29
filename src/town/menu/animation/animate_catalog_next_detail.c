@@ -14,7 +14,7 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
 
     switch ((s16)obj->transition_frame) {
     case 1:
-        obj->parts[28]->handler = 0;
+        obj->parts[CATALOG_GRID_BASE]->handler = 0;
         bind_catalog_detail_parts_facing_front();
         refresh_catalog_secondary_detail(obj);
         store_cached_value_at_pointer();
@@ -24,19 +24,19 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
     case 8:
     case 9:
     case 10:
-        for (i = 14; i < 28; i++) {
+        for (i = CATALOG_SECONDARY_BASE; i < CATALOG_GRID_BASE; i++) {
             catalog_display_node_slots[i]->vector->position.rotation_y += 0x100;
         }
         break;
     case 11:
-        for (i = 16; i < 28; i++) {
+        for (i = CATALOG_SECONDARY_CONTENT; i < CATALOG_GRID_BASE; i++) {
             catalog_display_node_slots[i]->handler = 0;
         }
     /* fallthrough */
     case 12:
     case 13:
     case 14:
-        for (i = 14; i < 28; i++) {
+        for (i = CATALOG_SECONDARY_BASE; i < CATALOG_GRID_BASE; i++) {
             catalog_display_node_slots[i]->vector->position.rotation_y += 0x100;
         }
         break;
@@ -48,18 +48,18 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
         ItemMenuPart *entry;
         ItemMenuDisplayPosition *vector;
 
-        entry_index = 14;
+        entry_index = CATALOG_SECONDARY_BASE;
         entries = catalog_display_node_slots;
-        while (entry_index < 28) {
+        while (entry_index < CATALOG_GRID_BASE) {
             entry = entries[entry_index];
             vector = entry->vector;
             vector->position.rotation_y += 0x100;
             entry_index++;
         }
 
-        entry_index = 14;
+        entry_index = CATALOG_SECONDARY_BASE;
         entries = catalog_display_node_slots;
-        while (entry_index < 16) {
+        while (entry_index < CATALOG_SECONDARY_CONTENT) {
             entries[entry_index]->handler = 0;
             entry_index++;
         }

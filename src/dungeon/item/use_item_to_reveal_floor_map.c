@@ -22,17 +22,19 @@
 struct DroppedObjectMotionBody;
 #include "dungeon/player/state.h"
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
+#include "shared/audio_commands.h"
+#include "dungeon/player.h"
 
 /* Applies an item to the target and removes it when consumed. */
 s32 use_item_to_reveal_floor_map(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
     struct DroppedObjectMotionBody *thrown)
 {
-    if (action_type == 13) {
+    if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
     }
 
-    if (target == dungeon_player_actor) {
-        ((PlayerRecord *)target)->pending_item_action = item;
+    if (target == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
@@ -49,7 +51,7 @@ s32 use_item_to_reveal_floor_map(ActorRecord *target, DungeonItemEntry *item, s1
         display_formatted_context_message(floor_map_reveal_message);
         pack_and_submit_cell_height_levels();
         dungeon_floor_flags |= FLOOR_MAP_VIEW_HOLD;
-        play_sound_if_enabled(0x80F);
+        play_sound_if_enabled(AUDIO_ITEM_AND_MAP_EFFECT);
     }
 
     g_dungeon_status.activity_counts.parts.pending_action_count--;

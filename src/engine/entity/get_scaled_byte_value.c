@@ -6,7 +6,7 @@ int get_coin_value(DungeonItemEntry *item) {
     int scale = item->flags & 0x1F;
     int amount = item->amount;
 
-    if (scale != 0) {
+    if (scale != COIN_VALUE_UNITS) {
         amount = amount * (10 * scale);
     }
     return amount;

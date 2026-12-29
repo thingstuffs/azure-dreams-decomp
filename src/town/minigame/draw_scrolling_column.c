@@ -21,7 +21,7 @@ void draw_scrolling_column(s16 column, s16 tile_index, s16 scroll_y)
     dest_x = (column * 0x10) + 0x180;
     rect.w = 0x10;
     rect.h = 0x20;
-    for (row = -1; row < 3; row++) {
+    for (row = -1; row < SLOTS_ROWS; row++) {
         if ((row >= 0) || (scroll_y != 0)) {
             tile = slot_machine_column_tiles[column][(base_index + row) % 12];
             row_y = ((2 - row) << 5) - scroll_y;

@@ -12,17 +12,17 @@ void sound_assign_bank_payload(s32 selector) {
     payload = read_sound_payload_slot();
     bank_command = selector & 0xFFFF;
     switch (bank_command) {
-    case 17:
-        audio_bank_owner_payloads[0] = payload;
+    case AUDIO_LOAD_BANK_0:
+        audio_bank_owner_payloads[AUDIO_BANK_SEQUENCE] = payload;
         return;
-    case 18:
-        audio_bank_owner_payloads[1] = payload;
+    case AUDIO_LOAD_BANK_1:
+        audio_bank_owner_payloads[AUDIO_BANK_COMMON] = payload;
         return;
-    case 20:
-        audio_bank_owner_payloads[2] = payload;
+    case AUDIO_LOAD_BANK_2:
+        audio_bank_owner_payloads[AUDIO_BANK_SCENE] = payload;
         return;
-    case 24:
-        audio_bank_owner_payloads[3] = payload;
+    case AUDIO_LOAD_BANK_3:
+        audio_bank_owner_payloads[AUDIO_BANK_SPECIAL] = payload;
         return;
     }
 }

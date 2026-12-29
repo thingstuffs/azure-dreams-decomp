@@ -4,7 +4,7 @@
 
 #include "shared/object_node.h"
 
-/* Registers the object as TOWN_PERSON_OKAMI using the four local setup tables. */
+/* Registers Okami with the Okami handlers, animations and descriptor. */
 #include "town/person/object_slots.h"
 #include "town/person/object.h"
 

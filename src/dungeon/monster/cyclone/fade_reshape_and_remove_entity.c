@@ -18,6 +18,7 @@
 #include "dungeon/level/map_cell_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "shared/audio_commands.h"
+#include "shared/item_ids.h"
 
 
 /* Waits for other actions, fades and squashes the defeated actor, then gives experience and removes it; one not in
@@ -35,7 +36,7 @@ void update_cyclone_defeat(ActorRecord *body, ObjectPosition *position, SpriteFr
 
         body->action_phase = ACTOR_SHORT_DEFEAT_REMOVE;
         sprite->tpage_abr = BLEND_ADD;
-        sprite->clut -= CLUT_ROWS(2);
+        sprite->clut -= CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         entity->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         play_sound_if_enabled(AUDIO_DEFEAT);
@@ -74,7 +75,7 @@ void update_cyclone_defeat(ActorRecord *body, ObjectPosition *position, SpriteFr
     if ((entity->creature.property_flags & ACTOR_PARTY_MEMBER) == 0) {
         distribute_experience_and_report_gains(entity);
         detach_record_and_update_slot_state(entity);
-        if (entity->creature.carried_item.kind != 0 &&
+        if (entity->creature.carried_item.kind != ITEM_KIND_NONE &&
             (entity->creature.carried_item.flags & ITEM_IN_USE) == 0) {
             create_item_drop_effect(position->x.w.i, position->y.w.i,
                           entity->creature.ground_height, &entity->creature.carried_item);
@@ -111,5 +112,5 @@ void update_cyclone_defeat(ActorRecord *body, ObjectPosition *position, SpriteFr
     }
     unlink_entity_node(entity);
     NODE_MARK_REMOVE(entity);
-    play_sound_if_enabled(0x609);
+    play_sound_if_enabled(AUDIO_FAMILIAR_DEFEAT);
 }

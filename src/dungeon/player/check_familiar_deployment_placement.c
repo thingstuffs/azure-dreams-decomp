@@ -12,6 +12,7 @@
 #include "dungeon/player/familiar_record.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/tile.h"
+#include "shared/monster_ids.h"
 
 
 /* Check a familiar change: return 3 if the one to send out is out of action, 1 if there is no room, 2 if the deployed
@@ -25,7 +26,7 @@ s16 check_familiar_deployment_placement(PlayerRecord *actor, ObjectPosition *unu
     s32 direction;
     s32 blocked_result;
     ActorRecord *actor_base;
-    ActorRecord *carried_actor;
+    ActorRecord *carried_object;
     ActorRecord *familiar;
 
     actor_base = &actor->actor;
@@ -41,8 +42,8 @@ s16 check_familiar_deployment_placement(PlayerRecord *actor, ObjectPosition *unu
         next_y = sprite->tile_y + dir_step_y[direction];
         if (((probe_result = find_valid_nearby_position(0, next_x, next_y, out_x, out_y)) == 0) ||
             ((actor->actor.creature.state_flags & ACTOR_CARRYING) &&
-             (carried_actor = actor->carried_or_pushed_object, (carried_actor != NULL)) &&
-             ((s8)carried_actor->creature.species > 0) && /* carried kind byte: -1 on a dropped-item body, read signed */
+             (carried_object = actor->carried_or_pushed_object, (carried_object != NULL)) &&
+             ((s8)carried_object->creature.species > MONSTER_PLAYER) && /* carried kind byte: -1 on a dropped-item body, read signed */
              (saved_x = *out_x, saved_y = *out_y,
               set_tile_flags_or_count_occupant(saved_x, saved_y, TILE_BLOCKED),
               probe_result = find_valid_nearby_position(0, next_x, next_y, out_x, out_y),

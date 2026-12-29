@@ -8,7 +8,7 @@
 s32 count_dev_card_entries_matching_search_path(void) {
     char search_path[32];
     const char **path_prefix;
-    DevCardDirectoryEntry *entry;
+    MainCardDirectoryEntry *entry;
     s32 entry_count;
 
     entry_count = 0;

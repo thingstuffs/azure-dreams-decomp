@@ -20,6 +20,7 @@
 #include "shared/monster_ids.h"
 #include "shared/item_menu.h"
 #include "engine/util.h"
+#include "shared/item_ids.h"
 
 
 /* Hide the grid cursor and its decoration. */
@@ -34,6 +35,14 @@ void show_grid_cursor_and_decoration(ItemMenuPart **parts, ColorCommand *command
     parts[MENU_PART_GRID_OUTLINE]->handler = commands;
 }
 
+/* These dimensions describe the grid and the allocation of MenuPanelResource.page_text. */
+enum NamePageLayout {
+    NAME_PAGE_ROWS = 8, /* Each page holds up to this many names */
+    NAME_PAGE_COLUMNS = 9, /* Moving vertically advances the cursor by one row of cells */
+    NAME_PAGE_CELLS = 72, /* Cells on one page of the name entry */
+    NAME_PAGE_BUFFER_BYTES = 0x91, /* Allocate space for all eight rows and a trailing null byte */
+};
+
 /* Positions the menu cursor and its decoration at the selected cell in a nine-column page. */
 void position_menu_grid_entries(ItemMenuPart **parts, s32 cell_index) {
     s32 row_y;
@@ -43,9 +52,9 @@ void position_menu_grid_entries(ItemMenuPart **parts, s32 cell_index) {
     ItemMenuPartPosition *position;
     ColorCommand *commands;
 
-    column_x = ((cell_index % 72) % 9) * 0xB;
+    column_x = ((cell_index % NAME_PAGE_CELLS) % NAME_PAGE_COLUMNS) * 0xB;
     parts[MENU_PART_GRID_MARKER]->position->x = column_x - 0x2B;
-    row_y = ((cell_index % 72) / 9) * 0x10;
+    row_y = ((cell_index % NAME_PAGE_CELLS) / NAME_PAGE_COLUMNS) * 0x10;
     parts[MENU_PART_GRID_MARKER]->position->y = row_y + 0xF;
     decoration = parts[MENU_PART_GRID_OUTLINE];
     commands = (ColorCommand *)decoration->handler;
@@ -60,9 +69,9 @@ void position_menu_grid_entries(ItemMenuPart **parts, s32 cell_index) {
 char *allocate_name_entry_character_page(s32 page_index, s32 page_start) {
     char *buffer;
 
-    buffer = allocate_node_body(0x91);
+    buffer = allocate_node_body(NAME_PAGE_BUFFER_BYTES);
     if (buffer != 0) {
-        buffer = copy_indexed_menu_string(buffer, page_index, page_start, 0x48);
+        buffer = copy_indexed_menu_string(buffer, page_index, page_start, NAME_PAGE_CELLS);
     }
     return buffer;
 }
@@ -178,21 +187,27 @@ char *pack_selected_menu_entries(s32 target_type, s32 position, s32 entry_count)
     s32 entry;
     s32 i;
 
-    position /= 72;
-    buffer = allocate_node_body(0x91);
+    position /= NAME_PAGE_CELLS;
+    buffer = allocate_node_body(NAME_PAGE_BUFFER_BYTES);
     if (buffer != NULL) {
-        entry_count -= position * 8;
-        if (entry_count > 8) {
-            entry_count = 8;
+        entry_count -= position * NAME_PAGE_ROWS;
+        if (entry_count > NAME_PAGE_ROWS) {
+            entry_count = NAME_PAGE_ROWS;
         }
-        entry = find_menu_entry_occurrence(target_type, position * 8);
+        entry = find_menu_entry_occurrence(target_type, position * NAME_PAGE_ROWS);
         for (i = 0; i < entry_count; i++) {
-            strncpy(buffer + i * 0x12, GAME_STATE->text_records[entry].text, 0x12);
+            strncpy(buffer + i * NAME_PAGE_ROW_BYTES, GAME_STATE->text_records[entry].text, TEXT_RECORD_COPY_BYTES);
             entry = find_menu_entry_from_index(target_type, entry + 1);
         }
     }
     return buffer;
 }
+/* Byte strides in the species and name dimensions of name_entry_preset_names. */
+enum FamiliarPresetLayout {
+    FAMILIAR_PRESET_NAME_BYTES = 0xD, /* Advance to the next preset name within a species row */
+    FAMILIAR_PRESET_SPECIES_BYTES = 0x41, /* Advance past all preset names for a species */
+};
+
 void *get_name_entry_preset_name(s32 row_id, s32 entry_index)
 {
     s32 row;
@@ -201,7 +216,7 @@ void *get_name_entry_preset_name(s32 row_id, s32 entry_index)
     if (row_id != MONSTER_KEWNE_FIRST_VISIT) {
         row = row_id;
     }
-    return name_entry_preset_names + (row * 0x41) + (entry_index * 0xD);
+    return name_entry_preset_names + (row * FAMILIAR_PRESET_SPECIES_BYTES) + (entry_index * FAMILIAR_PRESET_NAME_BYTES);
 }
 
 /* Builds the page of eight names at a scroll position: on the first page five preset names
@@ -211,26 +226,30 @@ char *build_menu_text_page(s32 target_type, s32 position, s32 entry_count, s32 l
     s32 entry;
     s32 slot;
 
-    position /= 72;
-    buffer = allocate_node_body(0x91);
+    position /= NAME_PAGE_CELLS;
+    buffer = allocate_node_body(NAME_PAGE_BUFFER_BYTES);
     if (buffer != NULL) {
-        entry_count -= position * 8;
-        if (entry_count > 8) {
-            entry_count = 8;
+        entry_count -= position * NAME_PAGE_ROWS;
+        if (entry_count > NAME_PAGE_ROWS) {
+            entry_count = NAME_PAGE_ROWS;
         }
         if (position == 0) {
-            for (slot = 0; slot < 5; slot++) {
-                strncpy(buffer + slot * 0x12, get_name_entry_preset_name(list_type, slot + position * 8), 0x12);
+            for (slot = 0; slot < FAMILIAR_PRESET_COUNT; slot++) {
+                strncpy(buffer + slot * NAME_PAGE_ROW_BYTES,
+                        get_name_entry_preset_name(list_type, slot + position * NAME_PAGE_ROWS), NAME_PAGE_ROW_BYTES);
             }
             entry = find_menu_entry_pair_occurrence(target_type, list_type, 0);
             for (; slot < entry_count; slot++) {
-                strncpy(buffer + slot * 0x12, GAME_STATE->text_records[entry].text, 0x12);
+                strncpy(buffer + slot * NAME_PAGE_ROW_BYTES, GAME_STATE->text_records[entry].text,
+                        TEXT_RECORD_COPY_BYTES);
                 entry = find_menu_entry_by_pair_from_index(target_type, list_type, entry + 1);
             }
         } else {
-            entry = find_menu_entry_pair_occurrence(target_type, list_type, position * 8 - 5);
+            entry = find_menu_entry_pair_occurrence(target_type, list_type,
+                                                    position * NAME_PAGE_ROWS - FAMILIAR_PRESET_COUNT);
             for (slot = 0; slot < entry_count; slot++) {
-                strncpy(buffer + slot * 0x12, GAME_STATE->text_records[entry].text, 0x12);
+                strncpy(buffer + slot * NAME_PAGE_ROW_BYTES, GAME_STATE->text_records[entry].text,
+                        TEXT_RECORD_COPY_BYTES);
                 entry = find_menu_entry_by_pair_from_index(target_type, list_type, entry + 1);
             }
         }
@@ -270,21 +289,27 @@ void *refresh_menu_derived_value(MenuPanelResource *resource, s32 page_start, s3
     s32 entry_count;
 
     flag_object_for_removal(resource->page_text);
-    entry_count = count_menu_entry_pair_matches(resource->kind, target_subtype) + 5;
+    entry_count = count_menu_entry_pair_matches(resource->kind, target_subtype) + FAMILIAR_PRESET_COUNT;
     resource->count = entry_count;
     resource->page_text = build_menu_text_page(resource->kind, page_start, entry_count, target_subtype);
     return resource;
 }
 
+/* MenuProgressState.page_mode selects the page loader and input callbacks. */
+enum NameMenuMode {
+    NAME_MENU_CHARACTERS = 0, /* Load a character page and let the player move between individual cells */
+    NAME_MENU_RECORDS = 1, /* Load saved or preset names and let the player select a row */
+};
+
 /* Reloads the character page in mode zero. Other modes reload the record page, except that kind 0x13 rebuilds the
  * derived text page. */
 void reload_name_entry_page(MenuPanelResource *resource, s32 mode, s32 page_start, s32 target_subtype)
 {
-    if (mode == 0) {
+    if (mode == NAME_MENU_CHARACTERS) {
         reload_name_entry_character_page(resource, page_start);
         return;
     }
-    if (resource->kind != 0x13) {
+    if (resource->kind != ITEM_KIND_FAMILIAR) {
         reload_name_entry_record_page(resource, page_start);
         return;
     }
@@ -327,10 +352,10 @@ void handle_menu_grid_input(MenuProgressState *menu) {
     if (input->controller.pressed & PAD_CROSS) {
         SD_Call(AUDIO_MENU_CONFIRM);
         reload_name_entry_page(&menu->resource, menu->page_mode,
-                      (menu->cell_index / 72) * 72, menu->record_subtype);
+                      (menu->cell_index / NAME_PAGE_CELLS) * NAME_PAGE_CELLS, menu->record_subtype);
         write_text_and_advance_selection(get_item_view_selection_child(menu->parent),
-                      menu->resource.page_text + ((menu->cell_index % 72) * 2));
-        if (menu->page_mode == 1 ||
+                      menu->resource.page_text + ((menu->cell_index % NAME_PAGE_CELLS) * TEXT_CELL_BYTES));
+        if (menu->page_mode == NAME_MENU_RECORDS ||
             is_text_editor_cursor_at_start(menu->parent_body->children[ITEM_VIEW_SELECTION]) != 0) {
             reset_menu_countdown_object(menu);
             select_item_view_final_action(menu->parent);
@@ -346,9 +371,9 @@ void handle_menu_grid_input(MenuProgressState *menu) {
             } else if (input->controller.pressed & PAD_RIGHT) {
                 index_step = 1;
             } else if (input->controller.pressed & PAD_UP) {
-                index_step = -9;
+                index_step = -NAME_PAGE_COLUMNS;
             } else if (input->controller.pressed & PAD_DOWN) {
-                index_step = 9;
+                index_step = NAME_PAGE_COLUMNS;
             }
         } else {
             repeat_ticks = menu->repeat_ticks;
@@ -359,9 +384,9 @@ void handle_menu_grid_input(MenuProgressState *menu) {
                 } else if (input->controller.held & PAD_RIGHT) {
                     index_step = 1;
                 } else if (input->controller.held & PAD_UP) {
-                    index_step = -9;
+                    index_step = -NAME_PAGE_COLUMNS;
                 } else if (input->controller.held & PAD_DOWN) {
-                    index_step = 9;
+                    index_step = NAME_PAGE_COLUMNS;
                 }
             } else {
                 menu->repeat_ticks = repeat_ticks + 1;
@@ -379,7 +404,7 @@ void handle_menu_grid_input(MenuProgressState *menu) {
     if (!(remaining_items > 0 && item_count >= remaining_items))
         return;
     menu->cell_index = next_index;
-    if ((next_index - index_step) / 72 == next_index / 72) {
+    if ((next_index - index_step) / NAME_PAGE_CELLS == next_index / NAME_PAGE_CELLS) {
         position_menu_grid_entries(menu->entries, next_index);
         return;
     }
@@ -422,11 +447,11 @@ void handle_menu_button_input(MenuProgressState *menu) {
     if (input->controller.pressed & PAD_CROSS) {
         SD_Call(AUDIO_MENU_CONFIRM);
         reload_name_entry_page(&menu->resource, menu->page_mode,
-                      (menu->cell_index / 72) * 72,
+                      (menu->cell_index / NAME_PAGE_CELLS) * NAME_PAGE_CELLS,
                       menu->record_subtype);
         copy_string_to_object_buffer(get_item_view_selection_child(menu->parent),
                       menu->resource.page_text +
-                      (menu->cell_index % 72) * 2);
+                      (menu->cell_index % NAME_PAGE_CELLS) * TEXT_CELL_BYTES);
         return;
     }
 
@@ -434,18 +459,18 @@ void handle_menu_button_input(MenuProgressState *menu) {
         if (input->controller.pressed & (PAD_UP | PAD_DOWN)) {
             menu->repeat_ticks = 0;
             if (input->controller.pressed & PAD_UP) {
-                cursor_step = -9;
+                cursor_step = -NAME_PAGE_COLUMNS;
             } else if (input->controller.pressed & PAD_DOWN) {
-                cursor_step = 9;
+                cursor_step = NAME_PAGE_COLUMNS;
             }
         } else {
             repeat_count = menu->repeat_ticks;
             if (repeat_count >= 9) {
                 menu->repeat_ticks = repeat_count - 1;
                 if (input->controller.held & PAD_UP) {
-                    cursor_step = -9;
+                    cursor_step = -NAME_PAGE_COLUMNS;
                 } else if (input->controller.held & PAD_DOWN) {
-                    cursor_step = 9;
+                    cursor_step = NAME_PAGE_COLUMNS;
                 }
             } else {
                 menu->repeat_ticks = repeat_count + 1;
@@ -460,14 +485,14 @@ void handle_menu_button_input(MenuProgressState *menu) {
     SD_Call(AUDIO_CURSOR_MOVE);
     new_offset = menu->cell_index + cursor_step;
     row_count = menu->resource.count;
-    rows_left = row_count - new_offset / 9;
+    rows_left = row_count - new_offset / NAME_PAGE_COLUMNS;
     if (rows_left <= 0 || row_count < rows_left) {
         return;
     }
 
     old_offset = new_offset - cursor_step;
     menu->cell_index = new_offset;
-    if (new_offset / 72 != old_offset / 72) {
+    if (new_offset / NAME_PAGE_CELLS != old_offset / NAME_PAGE_CELLS) {
         hide_grid_cursor_and_decoration(menu->entries);
         NODE_HEADER(menu)->update_callback = advance_menu_page_switch;
         menu->transition_step = menu->transition_steps;
@@ -558,7 +583,7 @@ void refresh_menu_entry_resources(ItemMenuPart **parts, char *resource_names)
 
         if (row_y >= 0x79) {
             if (entry->handler == 0) {
-                strncat(name, resource_names + name_offset, 0x12);
+                strncat(name, resource_names + name_offset, NAME_PAGE_ROW_BYTES);
                 (*entry_slot)->handler = func_8004DC14(name, 1);
             }
         } else if (entry->handler != 0) {
@@ -567,7 +592,7 @@ void refresh_menu_entry_resources(ItemMenuPart **parts, char *resource_names)
         }
         entry_slot += 1;
         entry_index += 1;
-        name_offset += 0x12;
+        name_offset += NAME_PAGE_ROW_BYTES;
         if (entry_index >= MENU_PART_BOTTOM_ROW) {
             break;
         }
@@ -635,7 +660,7 @@ void advance_menu_page_switch(MenuProgressState *progress) {
     progress->transition_step--;
     if (progress->transition_step < 0) {
         progress->transition_step = 0;
-        reload_name_entry_page(&progress->resource, progress->page_mode, (progress->cell_index / 72) * 72, progress->record_subtype);
+        reload_name_entry_page(&progress->resource, progress->page_mode, (progress->cell_index / NAME_PAGE_CELLS) * NAME_PAGE_CELLS, progress->record_subtype);
         NODE_HEADER(progress)->update_callback = advance_menu_list_opening;
     }
     invoke_enabled_menu_callback(progress);
@@ -670,7 +695,7 @@ ItemMenuPart *build_menu_entry_chain(ItemMenuPart **parts) { return build_revers
  */
 void *initialize_menu_record_for_mode(MenuProgressCommands *commands, s32 mode) {
     copy_menu_record_template(commands->lines);
-    if (mode == 1) {
+    if (mode == NAME_MENU_RECORDS) {
         commands->lines[0].command.x = -0x31;
         commands->lines[1].command.x = -0x31;
         commands->lines[0].command.width = 0x63;
@@ -705,7 +730,7 @@ void initialize_menu_header_records(MenuProgressState *unused, ItemMenuDisplayLi
     header->display->depth = 0x200;
     header->position->position.rotation_y = ANGLE_QUARTER_TURN;
     header->position->position.offset_x = -0x50;
-    header->display->order = 4;
+    header->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }
 
 /* Assigns panel widgets, initializes the progress bar, and positions eight text rows. */
@@ -793,7 +818,7 @@ void open_name_entry_grid(ObjectNodeHeader *node, s32 resource_kind) {
     MenuProgressState *progress;
 
     progress = NODE_BODY(node);
-    progress->page_mode = 0;
+    progress->page_mode = NAME_MENU_CHARACTERS;
     progress->display_binding.position->position.rotation_y = 0;
     progress->resource.kind = resource_kind;
     progress->cell_index = 0;
@@ -811,7 +836,7 @@ void open_menu_list_for_parent_item(ObjectNodeHeader *node) {
     MenuProgressState *progress;
 
     progress = NODE_BODY(node);
-    progress->page_mode = 1;
+    progress->page_mode = NAME_MENU_RECORDS;
     progress->display_binding.position->position.rotation_y = 0;
     progress->cell_index = 0;
     progress->record_subtype = progress->parent_body->item_index;

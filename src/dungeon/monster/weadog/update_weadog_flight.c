@@ -1,9 +1,6 @@
 #include "shared/object_flags.h"
 #include "dungeon/level.h"
 #include "shared/dungeon_height_query.h"
-#include "shared/actor_status_flags.h"
-#include "shared/actor_property_flags.h"
-#include "shared/actor_status_ids.h"
 #include "common.h"
 #include "shared/object_links.h"
 #include "dungeon/actor/effect.h"
@@ -20,16 +17,17 @@ void advance_item_flight_to_floor(WeadogFlightBody *motion, ObjectPosition *posi
 {
     s32 first_pass;
     DungeonItemEntry meat;
-    SignedPair16 tile_steps[DIRECTION_COUNT];
+    SignedPair16 tile_steps[DIRECTION_COUNT] = {
+        { 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 1 }, { -1, 0 }, { -1, -1 }, { 0, -1 }, { 1, -1 }
+    };
     s32 fall_height;
     s32 move_height;
     u16 travel_frames;
     u32 tile_distance;
 
-    __builtin_memcpy(tile_steps, weadog_slot_g_direction_steps, sizeof(tile_steps));
 
 interpolate:
-    if (motion->phase == 1) {
+    if (motion->phase == WEADOG_FLIGHT_LAND) {
         if (motion->travel_started == 0) {
             motion->travel_started++;
 
@@ -57,8 +55,10 @@ interpolate:
         }
 
         if (--motion->travel_frames != 0) {
-            position->x.w.i += (position->velocity_x.w.i * TILE_SIZE + 32 - position->x.w.i) / motion->travel_frames;
-            position->y.w.i += (position->velocity_y.w.i * TILE_SIZE + 32 - position->y.w.i) / motion->travel_frames;
+            position->x.w.i += (position->velocity_x.w.i * TILE_SIZE + TILE_CENTER_OFFSET - position->x.w.i) /
+                motion->travel_frames;
+            position->y.w.i += (position->velocity_y.w.i * TILE_SIZE + TILE_CENTER_OFFSET - position->y.w.i) /
+                motion->travel_frames;
             position->z.w.i += (position->velocity_z.w.i - position->z.w.i) / motion->travel_frames;
         }
         if (motion->travel_frames <= 0) {
@@ -68,7 +68,7 @@ interpolate:
             meat.flags = 0;
             place_item_at_valid_floor_position(position->velocity_x.w.i, position->velocity_y.w.i,
                           position->velocity_z.w.i, sprite->source, &meat);
-            motion->owner->action_data.halves.low = 0;
+            motion->owner->action_data.halves.low = WEADOG_THROW_COMPLETE;
             NODE_MARK_REMOVE(motion);
             return;
         }
@@ -76,7 +76,7 @@ interpolate:
             goto interpolate;
     }
 fall:
-    if (motion->phase == 2) {
+    if (motion->phase == WEADOG_FLIGHT_SHRINK_AND_FALL) {
         position->z.v += motion->velocity_z;
         motion->velocity_z += motion->gravity;
         sprite->scale_x = sprite->scale_y -= 0xC8;
@@ -88,7 +88,7 @@ fall:
                 tile_origin(motion->tile_y),
                 position->z.w.i - HEIGHT_STEP);
             position->z.w.frac = 0;
-            motion->owner->action_data.halves.low = 0;
+            motion->owner->action_data.halves.low = WEADOG_THROW_COMPLETE;
             NODE_MARK_REMOVE(motion);
             return;
         }
@@ -96,7 +96,7 @@ fall:
             goto fall;
     }
     for (first_pass = 1; first_pass || (sprite->flags & SPRITE_OFFSCREEN); first_pass = 0) {
-        if (motion->phase != 0)
+        if (motion->phase != WEADOG_FLIGHT_FLY)
             return;
         position->x.v += motion->velocity_x;
         motion->velocity_x += motion->acceleration_x;
@@ -139,7 +139,7 @@ fall:
                                &position->velocity_x.w.i, &position->velocity_y.w.i,
                                &position->velocity_z.w.i) != 0)
                 return;
-            motion->phase = 2;
+            motion->phase = WEADOG_FLIGHT_SHRINK_AND_FALL;
             motion->velocity_z = -0x80000;
             return;
         }

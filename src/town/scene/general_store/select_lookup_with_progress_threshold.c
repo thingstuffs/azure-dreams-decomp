@@ -4,9 +4,9 @@
 #include "town/player.h"
 #include "town/scene/flags.h"
 
-/* Returns a fallback if the table result is below -47; else a response, replaced from deepest floor 5 and by the
+/* Returns a fallback if the z of the scene anchor is below -47; else a response, replaced from deepest floor 5 and by the
  * entry flag's override. */
-void *select_lookup_with_progress_threshold(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
+u8 *select_lookup_with_progress_threshold(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
     void *result;
 
     if (is_scene_anchor_z_below_minus_47() != 0) {

@@ -10,7 +10,7 @@
 /* Changes equipped items unless blocked, displays the result, and updates actor sprites and palettes. */
 void equip_or_remove_weapon(ActorRecord *actor, DungeonItemEntry *item) {
     s32 current_flags;
-    void *message_start;
+    u8 *message_start;
     s32 item_index;
     s16 sound;
     s16 weapon_index;
@@ -35,7 +35,7 @@ void equip_or_remove_weapon(ActorRecord *actor, DungeonItemEntry *item) {
             display_text_with_fullwidth_adjustment(message_start);
             return;
         }
-        selected_item = register_item_object_in_free_slot(selected_item, equip_bag_full_lead_text, equip_bag_full_suffix_text, 0);
+        selected_item = register_item_object_in_free_slot(selected_item, equip_bag_full_lead_text, equip_bag_full_suffix_text, BAG_SUPPRESS_SUCCESS_MESSAGE);
         if (selected_item == NULL) {
             return;
         }
@@ -94,7 +94,7 @@ void equip_or_remove_weapon(ActorRecord *actor, DungeonItemEntry *item) {
         actor->creature.attack_bonus = attack_bonus;
     }
     actor->creature.weapon = selected_item;
-    play_sound_if_enabled(0x508);
+    play_sound_if_enabled(AUDIO_LANDING);
     weapon_index = item_index;
     /* BUG: process_dungeon_menu_selection unequips with a null item, so selected_item is null here and retail
      * reads its kind through address 1 (kind is at +1). Harmless on the console: the low 64 KB is mapped kernel
@@ -103,7 +103,7 @@ void equip_or_remove_weapon(ActorRecord *actor, DungeonItemEntry *item) {
         actor->creature.accuracy = wand_accuracy_table[weapon_index];
         actor->creature.attack_bonus = wand_attack_bonus_table[weapon_index];
         if (weapon_index == 0) {
-            clear_alternate_texture_regions(1);
+            clear_alternate_texture_regions(TEXTURE_CLEAR_WEAPON);
             return;
         }
         load_wand_palette(weapon_index);
@@ -111,13 +111,13 @@ void equip_or_remove_weapon(ActorRecord *actor, DungeonItemEntry *item) {
         actor->creature.accuracy = weapon_accuracy_table[weapon_index];
         actor->creature.attack_bonus = weapon_attack_bonus_table[weapon_index];
         if (weapon_index == 0) {
-            clear_alternate_texture_regions(1);
+            clear_alternate_texture_regions(TEXTURE_CLEAR_WEAPON);
             return;
         }
         load_default_object_palette(weapon_index);
     }
     if (item_index == 0) {
-        clear_alternate_texture_regions(1);
+        clear_alternate_texture_regions(TEXTURE_CLEAR_WEAPON);
     }
 }
 
@@ -131,14 +131,15 @@ void equip_or_remove_shield(ActorRecord *actor, DungeonItemEntry *requested_item
     s16 item_id;
     s32 had_equipped;
     u8 *text_cursor;
-    void *message_start;
+    u8 *message_start;
     s16 equipped;
 
     item = requested_item;
     equipped = 0;
 
     if (item != 0) {
-        item = register_item_object_in_free_slot(item, equip_bag_full_lead_text, equip_bag_full_suffix_text, 0);
+        item = register_item_object_in_free_slot(item, equip_bag_full_lead_text, equip_bag_full_suffix_text,
+                                                 BAG_SUPPRESS_SUCCESS_MESSAGE);
         if (item == 0) {
             return;
         }
@@ -200,11 +201,11 @@ void equip_or_remove_shield(ActorRecord *actor, DungeonItemEntry *requested_item
     }
 
     actor->creature.shield = item;
-    play_sound_if_enabled(0x508);
+    play_sound_if_enabled(AUDIO_LANDING);
     actor->creature.defense_bonus = shield_defense_bonus_table[item_id];
     if (item_id != 0) {
         load_equipment_change_palette(item_id);
         return;
     }
-    clear_alternate_texture_regions(0);
+    clear_alternate_texture_regions(TEXTURE_CLEAR_SHIELD);
 }

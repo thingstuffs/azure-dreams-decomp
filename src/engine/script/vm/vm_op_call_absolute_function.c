@@ -9,5 +9,5 @@ void script_call_native(MessageWindow *window) {
     ScriptNative handler = read_script_address(window->cursor);
 
     window->cursor += 4;
-    controller->variables[15] = handler(controller->variables[0], controller->variables[1], controller->variables[2], controller->variables[3]);
+    controller->script_data.variables[SCRIPT_RESULT_SLOT] = handler(controller->script_data.variables[0], controller->script_data.variables[1], controller->script_data.variables[2], controller->script_data.variables[3]);
 }

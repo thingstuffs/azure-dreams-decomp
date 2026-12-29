@@ -17,12 +17,12 @@ void advance_sprite_frame_sequence(SpriteFrameState *sprite)
         AnimationFrameEntry *entry = sprite->frame_entry;
         AnimationFrameEntry *next;
 
-        if (entry->kind != 0) {
+        if (entry->kind != ANIM_ENTRY_END) {
             next = entry + 1;
-            if (next->kind == 0) {
+            if (next->kind == ANIM_ENTRY_END) {
                 flags |= SPRITE_ANIM_ENDED | SPRITE_ANIM_STEPPED;
             } else {
-                if (next->kind == 1) {
+                if (next->kind == ANIM_ENTRY_JUMP) {
                     /* A kind 1 entry points at the entry to continue with. */
                     next = next->source.jump;
                     flags |= SPRITE_ANIM_LOOPED;

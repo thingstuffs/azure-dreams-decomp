@@ -51,13 +51,13 @@ void restore_inventory_and_familiars(PlayerRecord *player, ActorRecord *actor, u
     player->dungeon_money = GAME_STATE->carry.dungeon_money;
     for (i = 0; i < CARRIED_ITEM_COUNT; i++) {
         GAME_STATE->items[i] = GAME_STATE->carry.items[i];
-        if (GAME_STATE->carry.item_list[i] != 0xFF) {
+        if (GAME_STATE->carry.item_list[i] != CARRY_INDEX_NONE) {
             GAME_STATE->item_list[i] = &GAME_STATE->items[GAME_STATE->carry.item_list[i]];
         } else {
             GAME_STATE->item_list[i] = NULL;
         }
         familiar_record_storage[i] = GAME_STATE->carry.familiar_records[i];
-        if (GAME_STATE->carry.familiar_slots[i] != 0xFF) {
+        if (GAME_STATE->carry.familiar_slots[i] != CARRY_INDEX_NONE) {
             familiar_record_slots[i] = &familiar_record_storage[GAME_STATE->carry.familiar_slots[i]];
         } else {
             familiar_record_slots[i] = NULL;
@@ -65,19 +65,19 @@ void restore_inventory_and_familiars(PlayerRecord *player, ActorRecord *actor, u
     }
     GAME_STATE->item_list[i] = NULL;
     for (i = 0; i < 2; i++) {
-        if (GAME_STATE->carry.familiar_items[i] != 0xFF) {
+        if (GAME_STATE->carry.familiar_items[i] != CARRY_INDEX_NONE) {
             player->familiar_items[i] = &GAME_STATE->items[GAME_STATE->carry.familiar_items[i]];
         } else {
             player->familiar_items[i] = NULL;
         }
     }
-    if (GAME_STATE->carry.player.weapon_index != 0xFF) {
+    if (GAME_STATE->carry.player.weapon_index != CARRY_INDEX_NONE) {
         item = &GAME_STATE->items[GAME_STATE->carry.player.weapon_index];
     } else {
         item = NULL;
     }
     equip_or_remove_weapon(actor, item);
-    if (GAME_STATE->carry.player.shield_index != 0xFF) {
+    if (GAME_STATE->carry.player.shield_index != CARRY_INDEX_NONE) {
         item = &GAME_STATE->items[GAME_STATE->carry.player.shield_index];
     } else {
         item = NULL;
@@ -101,7 +101,7 @@ void restore_inventory_and_familiars(PlayerRecord *player, ActorRecord *actor, u
                         place_x = rand_x;
                         place_y = rand_y;
                     }
-                    familiar = load_monster_code_module(item->subtype, resource, 1)(MONSTER_SPAWN_FAMILIAR, place_x, place_y,
+                    familiar = load_monster_code_module(item->subtype, resource, MONSTER_MODULE_WAIT)(MONSTER_SPAWN_FAMILIAR, place_x, place_y,
                                                                       actor->creature.ground_height);
                     player->actor.tail.player.familiars[slot] = familiar;
                     if (familiar != NULL) {
@@ -118,7 +118,7 @@ void restore_inventory_and_familiars(PlayerRecord *player, ActorRecord *actor, u
                         retain_spawn_resource(item->subtype, MONSTER_SLOT_FAMILIAR);
                         replay_actor_status_slots(familiar);
                         create_orbiting_teleport_effect(familiar, teleport_hue_by_class[get_entity_class(familiar)],
-                                                        slot, 1);
+                                                        slot, TELEPORT_ARRIVE);
                     }
                 }
             }

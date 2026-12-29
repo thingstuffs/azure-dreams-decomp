@@ -3,13 +3,15 @@
 #include "script_symbols.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
-#include "town/scene/resource.h"
 #include "shared/town_root.h"
 #include "town/player/state.h"
 #include "town/scene/service.h"
+#include "town/scene/event.h"
+#include "shared/audio_commands.h"
+#include "town/map/resource.h"
 
-/* Prepare Okami's cape event and apply the choice: set F_sbs32_pad07 and return 1, or reserve a town sound and stream
- * 14 and return 0. */
+/* Check for Okami's cape event and apply the choice. On success set F_sbs32_pad07 and return 1. Otherwise suppress
+ * the sound effect, reserve stream 14 and return 0. */
 s32 prepare_cape_event_and_apply_choice_flags(SceneObjectSet *set, s32 entry_index)
 {
     s32 result;
@@ -19,7 +21,7 @@ s32 prepare_cape_event_and_apply_choice_flags(SceneObjectSet *set, s32 entry_ind
     func_80019988();
     if (apply_choice_flag_if_unblocked(set, entry_index) == 0) {
         reserve_no_town_sound_command();
-        town_scene_root->services->town_seq_reserve(0xE, 0x200);
+        town_scene_root->services->town_seq_reserve(TOWN_STREAM_BAR, AUDIO_PLAY_SEQUENCE);
         result = 0;
     } else {
         set_script_flag_bit(F_sbs32_pad07);

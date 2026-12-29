@@ -46,8 +46,8 @@ void create_jittered_landing_spark(ObjectNodeHeader *source)
         sprite->flags =
             (sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS)));
         scale = ONE / (func_80167088(5) + 6);
-        sprite->color.c.r = 0xFF;
-        sprite->color.c.g = sprite->color.c.b = 0x20;
+        sprite->color.c.r = LANDING_SPARK_RED;
+        sprite->color.c.g = sprite->color.c.b = LANDING_SPARK_GREEN_BLUE;
         sprite->scale_x = sprite->scale_y = scale;
         effect_state = NODE_BODY(effect);
         effect_state->sprite_template = particle_sprite_template;

@@ -36,8 +36,8 @@ void load_scene_resource_and_clear_views(void)
     runtime_dispatch_state.transition_requested = 0;
     runtime_dispatch_state.next_entry = 0;
 
-    g_game_work.view.slot[2].callback = 0;
-    g_game_work.view.slot[3].callback = 0;
-    g_game_work.view.slot[0].callback = 0;
-    g_game_work.view.slot[1].callback = 0;
+    g_game_work.view.slot[VIEW_SLOT_ROTATION].callback = 0;
+    g_game_work.view.slot[VIEW_SLOT_ROTATION_QUEUED].callback = 0;
+    g_game_work.view.slot[VIEW_SLOT_POSITION].callback = 0;
+    g_game_work.view.slot[VIEW_SLOT_POSITION_QUEUED].callback = 0;
 }

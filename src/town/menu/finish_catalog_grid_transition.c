@@ -1,7 +1,7 @@
 #include "common.h"
 #include "town/menu/catalog.h"
 
-/* Advance the counter and reset it and the state when the limit is reached. */
+/* Advance the transition frame. At the end, clear the timing and restart grid setup. */
 void finish_catalog_grid_transition(CatalogDisplay *controller) {
     controller->transition_frame++;
     if (controller->transition_frame == controller->transition_duration) {

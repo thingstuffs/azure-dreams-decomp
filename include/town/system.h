@@ -31,12 +31,12 @@ s32 check_all_flags_set(s16 *flag_ids);
 
 /* flag_test_pair_actions.c */
 struct ScenePositionEntry;
-void *copy_flag_pair_and_get_record_result(struct ScenePositionEntry *records, s16 *condition_ids, struct FlagPairObjectSet *set, s32 record_selector);
+u8 *copy_flag_pair_and_get_record_result(struct ScenePositionEntry *records, s16 *condition_ids, struct FlagPairObjectSet *set, s32 record_selector);
 void clear_listed_flag_pairs(const FlagTestTargetPair16 *pairs, s32 pair_count);
 
 /* person_idle_dispatch.c */
 void advance_sprite_unless_held(TownObjectRecord *object, struct SpriteFrameState *sprite, s32 unused_a, s32 unused_b);
-void clear_animation_hold_and_select_sprite_frame(TownObjectRecord *object, struct SpriteFrameState *sprite, TownAnimationSource source_or_index, s16 frame_index);
+void clear_animation_hold_and_select_sprite_frame(TownObjectRecord *object, struct SpriteFrameState *sprite, TownAnimationSource frames_or_group, s16 frame_index);
 
 /* person_timers.c */
 void run_setup_on_timer_expiry(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);

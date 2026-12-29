@@ -45,7 +45,7 @@ extern CardSaveCountPrompt card_dev_remaining_saves_lead_message;
 
 void card_dev_release_slot_detail_texts(CardDevSlotDetails *details);
 
-extern struct CardSlotScreenEffect card_slot_screen_effect_node;
+extern struct CardChooser card_slot_screen_effect_node;
 
 extern u8 card_dev_slot_details_piece_0_parts[];
 

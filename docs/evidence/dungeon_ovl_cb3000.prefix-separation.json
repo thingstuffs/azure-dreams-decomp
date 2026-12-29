@@ -1,0 +1,20 @@
+{
+  "schema": "native-prefix-separation-v1",
+  "module": "dungeon_ovl_cb3000",
+  "membership_evidence": "docs/evidence/dungeon_ovl_cb3000.membership.json",
+  "original_member": {
+    "id": "dungeon/func_80C93000",
+    "foff": 13316096,
+    "size": 288,
+    "function": "func_8017087C",
+    "source": "src/dungeon/monster/block/block.c",
+    "vma": 2148993024,
+    "body_offset": 124
+  },
+  "basis": [
+    "The 39 functions, the recipe, the imports, the bytes of the prefix and the membership evidence stay as they are.",
+    "Six data rows divide the prefix exactly: two typed pointers, three compiler switch tables and the alignment between them.",
+    "The first routine keeps its identity; its start and size are those of its body.",
+    "A copy of the whole program in another slot can be placed only when the tables are rows of their own."
+  ]
+}

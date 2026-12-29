@@ -19,7 +19,7 @@ void create_colored_scaled_effect(ObjectPosition *position) {
         mesh->scale[2] = 0xC00;
         mesh->scale[1] = ONE * 3 / 4;
         mesh->scale[0] = ONE * 3 / 4;
-        mesh->color.c.r = mesh->color.c.g = mesh->color.c.b = 0xFF;
+        mesh->color.c.r = mesh->color.c.g = mesh->color.c.b = COLOR_CHANNEL_MAX;
         mesh->flags |= SPRITE_SHADE_TEXTURE | SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
     }
 }

@@ -1,7 +1,6 @@
 #include "common.h"
 #include "shared/entity.h"
 
-#include "modules/dungeon_ovl_cb9000.h"
 #include "shared/actor_property_flags.h"
 #include "engine/texture.h"
 

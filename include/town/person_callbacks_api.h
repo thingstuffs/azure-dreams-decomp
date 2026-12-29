@@ -1,7 +1,7 @@
 #ifndef TOWN_PERSON_CALLBACKS_API_H
 #define TOWN_PERSON_CALLBACKS_API_H
 
-/* Functions and data declared for other files. */
+/* Person script motion and the reaction callbacks for Selfi and Nico. */
 struct ObjectPosition;
 struct SpriteFrameState;
 struct TownObjectRecord;

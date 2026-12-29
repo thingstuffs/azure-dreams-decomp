@@ -24,7 +24,7 @@ void tick_paired_particle_emitter(PairedParticleEmitterState *emitter) {
     random_values[0] = rand();
     random_values[1] = rand();
     random_values[2] = rand();
-    for (effect_index = 1; effect_index >= 0; effect_index--) {
+    for (effect_index = ORBIT_PARTICLE_FLICKER; effect_index >= ORBIT_PARTICLE_STEADY; effect_index--) {
         effect_item = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
         if (effect_item != 0) {
             effect_item->update_callback = animate_orbiting_effect_particle;
@@ -41,7 +41,7 @@ void tick_paired_particle_emitter(PairedParticleEmitterState *emitter) {
             sprite = effect_item->sprite;
             sprite->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             sprite->source = orbiting_particle_sprite_source;
-            if (effect_index != 0) {
+            if (effect_index != ORBIT_PARTICLE_STEADY) {
                 sprite->tpage_abr = BLEND_ADD;
             } else {
                 sprite->tpage_abr = BLEND_ADD_QUARTER;

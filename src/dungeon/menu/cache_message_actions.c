@@ -6,7 +6,7 @@
 #include "slus.h"
 #include "shared/pad_state.h"
 
-/* Queue a script message and install the panel-specific continuation. */
+/* Queue the script message and schedule removal of the familiar behavior panel on the next update. */
 void queue_menu_message(ObjectNodeHeader *node)
 {
     if (node != 0) {

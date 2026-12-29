@@ -13,7 +13,8 @@ void set_water_medal_sold_flag(DungeonItemEntry *item) {
     }
 }
 
-/* Processes flagged four-byte entries according to the mode, skipping kind ITEM_KIND_FURNITURE. */
+/* Skip furniture and unselected entries. In mode 0 add the items to inventory. Otherwise flag any Water Medal sale
+ * and remove the items. Compact the inventory list afterward. */
 void apply_shop_transaction(DungeonItemEntry *entries, s32 entry_mode)
 {
     s32 mode_or_kind;

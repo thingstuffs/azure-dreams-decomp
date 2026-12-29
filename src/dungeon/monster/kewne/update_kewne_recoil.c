@@ -36,9 +36,9 @@ void update_kewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             (-dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)]) << 15;
         motion->velocity_y.v =
             (-dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)]) << 15;
-        motion_frames = -1;
+        motion_frames = RECOIL_WAIT_FOR_ANIMATION;
         if (actor->creature.state_flags & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY)) {
-            motion_frames = 8;
+            motion_frames = ACTOR_RECOIL_FALLBACK_TICKS;
         }
         body->action_timer = motion_frames;
 
@@ -47,12 +47,12 @@ void update_kewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     case ACTOR_RECOIL_SLIDE:
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
-        if (body->action_timer > 0) {
+        if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
-            body->action_timer = 0;
+            body->action_timer = RECOIL_WAIT_DONE;
         }
-        if (body->action_timer != 0) {
+        if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
         if (actor->creature.hp == 0) {

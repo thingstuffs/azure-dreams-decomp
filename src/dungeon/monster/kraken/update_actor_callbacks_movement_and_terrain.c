@@ -65,14 +65,14 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
     s16 floor_offset;
     s16 view_direction;
     s16 tile_height;
-    s32 animated_flags;
-    s32 static_flags;
+    s32 onscreen_actor_flags;
+    s32 offscreen_actor_flags;
     s32 actor_flags;
     s16 previous_turn_updates;
     u16 sprite_flags;
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        void *actor = body;
+        ActorRecord *actor = body;
         handler = body->action_callback.handler;
         if (handler == &update_actor_animation_and_dispatch) {
             handler(actor, motion, sprite, actor);
@@ -131,9 +131,9 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                 sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
                 actor_base->creature.state_flags &= ~ACTOR_HOVERING;
             }
-            animated_flags = actor_base->creature.state_flags & ~ACTOR_GROUNDED;
-            actor_base->creature.state_flags = animated_flags;
-            if (animated_flags & ACTOR_HOVERING) {
+            onscreen_actor_flags = actor_base->creature.state_flags & ~ACTOR_GROUNDED;
+            actor_base->creature.state_flags = onscreen_actor_flags;
+            if (onscreen_actor_flags & ACTOR_HOVERING) {
                 UPDATE_KRAKEN_HOVER(body, motion, sprite, actor_base->creature.ground_height);
             } else {
                 s32 height_adjustment = body->tail.scratch.kraken.height_offset.v;
@@ -158,9 +158,9 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
             } else {
                 sprite->flags = sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
             }
-            static_flags = actor_base->creature.state_flags & ~ACTOR_GROUNDED;
-            actor_base->creature.state_flags = static_flags;
-            if (!(static_flags & ACTOR_HOVERING)) {
+            offscreen_actor_flags = actor_base->creature.state_flags & ~ACTOR_GROUNDED;
+            actor_base->creature.state_flags = offscreen_actor_flags;
+            if (!(offscreen_actor_flags & ACTOR_HOVERING)) {
 
                 s32 height_adjustment = body->tail.scratch.kraken.height_offset.v;
                 body->tail.scratch.kraken.unk_A8 = 0;

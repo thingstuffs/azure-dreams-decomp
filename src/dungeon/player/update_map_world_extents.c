@@ -32,20 +32,21 @@ enum PlayerItemUsePhase {
     PLAYER_ITEM_COMPLETE = 2,
 };
 
-/* Advances a directional animation, spawns its effect and message, and handles completion. */
+/* Select the item-use pose, show the item and message unless carrying, then start any deferred effect or end the
+ * turn. */
 void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_position, SpriteFrameState *sprite, ActorRecord *actor) {
     SVECTOR offset;
     ObjectNodeHeader *effect_obj;
     ObjectPosition *effect_position;
     HeldItemAttachment *effect;
     DungeonItemEntry *pending_item;
-    void *text;
+    void *message_end;
     void *text_root;
     u8 *text_cursor;
     s16 timer;
-    s32 base_angle;
+    s32 camera_angle;
     s32 signed_angle;
-    s32 angle;
+    s32 step_facing;
     s32 item_z; /* The height of the item is computed in this local because the original does it so. */
 
     switch (body->actor.action_phase) {
@@ -54,24 +55,23 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
             SpriteFrameState *anim_sprite = sprite;   /* This local is needed to match the original. */
             u8 *anim_table = player_carry_frames;
 
-                           /* The locals here are needed to match the original. */
             anim_sprite->frameTable = anim_table;
             set_sprite_animation_frame(
                 anim_sprite,
                 anim_table[VIEW_DIRECTION(actor->creature.facing)],
                 0,
-                1);
+                PLAYER_SPRITE_SLOT);
             body->actor.action_phase++;
             return;
         }
 
                    /* The locals here are needed to match the original. */
-        base_angle = g_game_work.view.camera_rotation.parts.viewAngle;
+        camera_angle = g_game_work.view.camera_rotation.parts.viewAngle;
         signed_angle = actor->creature.facing;
 
-                       /* angle holds facing read as a u16 to match the original. */
-        angle = (u16)actor->creature.facing;
-        if (NEAREST_DIRECTION(base_angle + signed_angle) == VIEW_DIRECTION_FRONT) {
+                       /* BYTES: The facing is read as a u16. */
+        step_facing = (u16)actor->creature.facing;
+        if (NEAREST_DIRECTION(camera_angle + signed_angle) == VIEW_DIRECTION_FRONT) {
             u8 *anim_table;
             SpriteFrameState *anim_sprite = sprite;
             anim_table = player_carry_frames;   /* anim_table is a separate local to match the original. */
@@ -81,12 +81,12 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
                 anim_sprite,
                 anim_table[VIEW_DIRECTION(actor->creature.facing)],
                 0,
-                1);
+                PLAYER_SPRITE_SLOT);
             body->actor.action_phase++;
             return;
         }
 
-        actor->creature.facing = angle + ANGLE_STEP;
+        actor->creature.facing = step_facing + ANGLE_STEP;
         return;
     case PLAYER_ITEM_DISPLAY:
         if (get_sprite_attachment_offset(sprite->source, sprite, &offset, 0) == 0 &&
@@ -132,12 +132,12 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
             text_cursor = append_entity_display_text(actor, write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, text_root));
             text_cursor = expand_text_control_codes(dungeon_map_item_used_infix_message, text_cursor);
             text_cursor = append_item_name_with_value(body->pending_item_action, text_cursor);
-            text = expand_text_control_codes(dungeon_map_item_used_period_message, text_cursor);
+            message_end = expand_text_control_codes(dungeon_map_item_used_period_message, text_cursor);
             pending_item = body->pending_item_action;
             if (pending_item->kind != ITEM_KIND_BALL) {
-                text = identify_item_and_append_reveal_text(pending_item, text);
+                message_end = identify_item_and_append_reveal_text(pending_item, message_end);
             }
-            clear_byte_and_advance(text);
+            clear_byte_and_advance(message_end);
             display_text_with_fullwidth_adjustment(text_root);
         }
 
@@ -150,7 +150,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
              body->actor.action_timer = timer,
              timer <= 0)) {
             if (body->pending_item_action != 0) {
-                begin_deferred_player_item_effect(body, target_position, sprite, actor);
+                begin_deferred_player_item_effect(&body->actor, target_position, sprite, actor);
                 return;
             }
             advance_party_turn_fractions(actor->creature.next_actor_header);

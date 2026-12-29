@@ -25,6 +25,7 @@
 #include "dungeon/monster/path_choice.h"
 #include "dungeon/monster/dragon/transition_effect.h"
 #include "dungeon/player/object/experience.h"
+#include "dungeon/monster/action_entries.h"
 
 /* One update of a monster that is not busy with an action. Every handler asks in the same
  * order: a queued path to follow, no MP left, asleep, pushed, idle pose, hurt, lifted, a level
@@ -153,7 +154,7 @@ static __inline__ s32 defer_turn_choice(ActorRecord *actor) {
 /* A nonzero result is final, including a blocked attack. */
 static __inline__ void handle_attack(ActorRecord *body, ObjectPosition *position,
                                      SpriteFrameState *sprite, ActorRecord *actor) {
-    if (try_monster_attack(body, position, sprite, actor) == 0) {
+    if (try_monster_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
         begin_monster_attack(body, position, sprite, actor);
     }
 }

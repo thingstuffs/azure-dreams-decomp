@@ -35,27 +35,27 @@ s32 scr_func_sn_ball(void) {
 }
 
 
-/* start_gym_func: Prepare and start the gym event. */
+/* Load the minigame module and initialize the gym game with four zero arguments. */
 void start_gym_func(void) {
     load_minigame_module();
     initialize_gym_minigame(0, 0, 0, 0);
 }
 
-/* Pass the keima resource to handler 6 and finalize the operation. */
+/* Queue the race track module read and wait for the CD queue to empty. */
 void load_race_track_resource(void) {
     Control_CD(CdlReadN, &race_track_module_read_descriptor, 0);
     drain_cd_command_queue();
 }
 
 
-/* start_keima_func: Prepare and start the keima event. */
+/* Load the race track module and call func_80020300 with four zero arguments. */
 void start_keima_func(void) {
     load_race_track_resource();
     func_80020300(0, 0, 0, 0);
 }
 
 
-/* start_keima2_func: Prepare and start the second keima event. */
+/* Load the race track module and start the timed race with four zero arguments. */
 void start_keima2_func(void) {
     load_race_track_resource();
     start_race_track_minigame(0, 0, 0, 0);
@@ -90,19 +90,25 @@ s32 change_map_of(s32 map_index) {
 }
 
 
-/* Dispatches each table pair's second value according to the test of its first value. */
+/* For each pair up to the -1 terminator, set the second flag if the first is set and clear it otherwise. */
+
+/* Each resident_flag_sync_pairs record copies one resident bit to another. */
+enum ResidentSyncPair {
+    RESIDENT_SYNC_END = -1, /* Stop before treating the terminator as another source bit */
+    RESIDENT_SYNC_DESTINATION = 1, /* Set or clear this destination bit to match the source */
+};
 
 void sync_resident_flag_pairs(void) {
     s16 *test_id;
 
     test_id = resident_flag_sync_pairs;
-    if (*test_id != -1) {
-        s32 sentinel = -1;
+    if (*test_id != RESIDENT_SYNC_END) {
+        s32 sentinel = RESIDENT_SYNC_END;
         do {
             if (test_resident_bitmap_bit(*test_id) != 0) {
-                set_resident_bitmap_bit(test_id[1]);
+                set_resident_bitmap_bit(test_id[RESIDENT_SYNC_DESTINATION]);
             } else {
-                clear_resident_bitmap_bit(test_id[1]);
+                clear_resident_bitmap_bit(test_id[RESIDENT_SYNC_DESTINATION]);
             }
             test_id += 2;
         } while (*test_id != sentinel);

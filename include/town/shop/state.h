@@ -21,7 +21,7 @@ struct ShopWindow;
 /* update_shop_page_edge_flags.c */
 void update_shop_page_edge_flags(struct ShopWindow *window);
 
-/* Functions and data declared for other files. */
+/* Inventory, storage, monster status and shop window helpers. */
 s32 count_selected_inventory_items(struct DungeonItemEntry *entries);
 struct StorageMenuObject;
 s32 initialize_storage_window_resources(struct StorageMenuObject *menu, s32 entry_count);

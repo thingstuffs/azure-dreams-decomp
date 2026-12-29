@@ -20,5 +20,5 @@ s32 find_value_index_or_count(DungeonItemEntry **items, DungeonItemEntry *target
 /* del_t_item_w_ptr: Find the town item pointer and delete its table entry. */
 void del_t_item_w_ptr(DungeonItemEntry *item_ptr) {
     DungeonItemEntry **items = GAME_STATE->item_list;
-    remove_selected_entry_from_list(items, find_value_index_or_count(items, item_ptr, 0x14));
+    remove_selected_entry_from_list(items, find_value_index_or_count(items, item_ptr, CARRIED_ITEM_COUNT));
 }

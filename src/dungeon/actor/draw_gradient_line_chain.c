@@ -36,7 +36,7 @@ s32 draw_gradient_line_chain(FallingParticleEffectBody *body, struct ObjectPosit
         game_work->draw_buffer->packetCursor = line + 1;
         init_line_colors(line, 0x202020, 0);
         SetLineG2(line);
-        SetSemiTrans(line, 1);
+        SetSemiTrans(line, GPU_SEMITRANS_ON);
         endpoint.vx = body->pos_x.w.i;
         endpoint.vy = body->pos_y.w.i;
         endpoint.vz = body->pos_z.w.i;
@@ -49,7 +49,7 @@ s32 draw_gradient_line_chain(FallingParticleEffectBody *body, struct ObjectPosit
             render = game_work->draw_buffer;
             draw_mode = render->packetCursor;
             render->packetCursor = draw_mode + 1;
-            SetDrawMode(draw_mode, 0, 0, GetTPage(zero, BLEND_RATE_ADD, zero, zero) & 0xFFFF, 0);
+            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, GetTPage(zero, BLEND_RATE_ADD, zero, zero) & 0xFFFF, 0);
             addPrim(&game_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + mean_depth], draw_mode);
         }
         next_node = NODE_HEADER(body)->chain_next;

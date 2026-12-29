@@ -163,7 +163,7 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *mot
                 request.translation.vy = 0;
                 request.translation.vz = 0;
                 request.count = 1;
-                request.rotation_mode = 0;
+                request.rotation_mode = VERTEX_ROT_MATRIX;
                 transform_rotated_vertices(&request);
                 object->position->x.v = motion->x.v + (((rand() & 0x1FF) - 0xFF) << 9);
                 object->position->y.v = motion->y.v + (((rand() & 0x1FF) - 0xFF) << 9);
@@ -214,7 +214,7 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *mot
             sprite->source = shared_effect_sprite_entries->source;
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
-            sprite->color.word = 0xC0C0C0;
+            sprite->color.word = COLOR_BRIGHT_GRAY;
             sprite->tpage_abr = BLEND_ADD;
             motion->x.w.i = tile_center(owner->creature.target_tile_x);
             motion->y.w.i = tile_center(owner->creature.target_tile_y);

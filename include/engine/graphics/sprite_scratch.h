@@ -49,7 +49,8 @@ typedef struct SpriteQuadScratch {
     /* 0x024 */ u16 sprite_flags;
     /* 0x026 */ u16 pad_26;
     /* 0x028 */ RotatedCorner rotation; /* The angles for RotMatrix, the normal of a tile for NormalColorCol, or a position for RotTransPers. */
-    /* 0x030 */ VECTOR input; /* camera angles, then the ScaleMatrix scale */
+    /* camera angles, then the ScaleMatrix scale; an attachment point then takes x and z for angles */
+    /* 0x030 */ VECTOR input;
     /* 0x040 */ VECTOR translation;
     /* 0x050 */ MATRIX matrix_50; /* composed matrix set into the GTE in most renderers, and RotMatrix writes it directly in several */
     /* 0x070 */ SVECTOR vertices[4]; /* RotTransPers4/RotAverage4 inputs */
@@ -152,7 +153,8 @@ enum SpriteQuadConstant {
     SPRITE_GEOM_OFFSET_Y = 120,
     SPRITE_Z_PER_OTZ = 4,
     SPRITE_UV_COMPONENT_BITS = 8,
-    SPRITE_UV_OVERFLOW_BIT = 1 << SPRITE_UV_COMPONENT_BITS
+    SPRITE_UV_OVERFLOW_BIT = 1 << SPRITE_UV_COMPONENT_BITS,
+    SPRITE_UV_LIMIT = 0x100 /* First coordinate past the texture page */
 };
 
 /* A projected corner counts as on screen up to 32 dots outside the 320 x 224 picture. */
@@ -166,5 +168,17 @@ static __inline__ void mesh_extent_to_last_texel(s32 *extent, s32 first)
         (*extent)--;
     }
 }
+
+/* The upper half of the first shadow UV word carries the palette id. */
+enum ShadowClutPacked {
+    /* Select the shadow palette on row 510 when the texture page has its 8-bit flag set */
+    SHADOW_CLUT_PACKED_WIDE = 0x7F800000,
+    SHADOW_CLUT_PACKED = 0x7FC00000, /* Select the shadow palette at VRAM column zero on row 511 */
+};
+
+/* The sprite renderers adjust the far texture edge when its axis reaches the scale threshold. */
+enum SpriteUvTrim {
+    SPRITE_UV_TRIM_SCALE = 0x1800, /* From this axis scale on the last corner is drawn one texel shorter */
+};
 
 #endif

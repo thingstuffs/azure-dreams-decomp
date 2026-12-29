@@ -19,10 +19,10 @@ s32 town_sd_se_callagain(void) {
     if (town_state->scene_selector == SCENE_PLACE) {
         entries = map_sound_settings;
         entry = &entries[entry_index];
-        if (entry->sound_effect_bank != -1) {
+        if (entry->sound_effect_bank != TOWN_SOUND_UNSET) {
             audio_load_sound_effect_bank(entry->sound_effect_bank);
         }
-        if ((s16)entry->sound_command != -1) {
+        if ((s16)entry->sound_command != TOWN_SOUND_UNSET) {
             SD_Call(entry->sound_command);
         }
     }

@@ -109,7 +109,8 @@ enum ScriptOpcode {
 enum MessageControlByte {
     MESSAGE_SHOW_VARIABLE = -3, /* var: the variable as a decimal number */
     MESSAGE_SHOW_STRING = -2,   /* index: an entry of message_control_string_table */
-    MESSAGE_SHOW_TEXT_AT = -1   /* addr32: the text whose address stands there */
+    MESSAGE_SHOW_TEXT_AT = -1,   /* addr32: the text whose address stands there */
+    MESSAGE_TEXT_RETURN = 0 /* Pop the saved script cursor and continue the calling text */
 };
 
 #endif

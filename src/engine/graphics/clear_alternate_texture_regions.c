@@ -23,5 +23,5 @@ void clear_alternate_texture_regions(s16 use_alt_rect)
         upload_vram_row_and_cache(clear_buf, CLUT_ID(16, 489), 1, PALETTES_NOT_KEPT);
         upload_vram_row_and_cache(clear_buf, CLUT_ID(16, 487), 1, PALETTES_NOT_KEPT);
     }
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
 }

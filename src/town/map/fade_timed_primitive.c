@@ -6,7 +6,7 @@
 #include "slus.h"
 #include "town/map.h"
 
-/* Fades the primitive and sets completion flags when the countdown expires. */
+/* Animate and dim the sprite, then mark the node for removal when its timer expires. */
 void fade_timed_primitive(TimedPrimitiveBody *body, struct ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u8 brightness;
     advance_sprite_animation_and_textures(sprite);

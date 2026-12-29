@@ -18,7 +18,7 @@ struct TownObjectRecord;
 struct MenuLineBody;
 void old_tako_fade_tile_on_exit(struct MenuLineBody *effect);
 
-/* Functions and data declared for other files. */
+/* Particle effects for the older minigame and the callback for reloading town resources. */
 struct ObjectPosition;
 void old_tako_create_trail_particle(struct ObjectPosition *source_motion);
 void old_tako_create_brief_particle(struct ObjectPosition *source_motion);

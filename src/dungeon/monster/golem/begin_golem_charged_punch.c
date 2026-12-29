@@ -20,8 +20,21 @@ struct ObjectPosition;
 #include "shared/direction.h"
 
 
-/* Looks up to eight tiles ahead for a target, as far as the floor stays level, and starts the punch, with a target or
- * without. Returns 0 when it started and -1 otherwise. */
+/* Combat parameters for begin_golem_charged_punch. */
+enum GolemPunchParameters {
+    GOLEM_PUNCH_ATTACK_BONUS = 8, /* Add the charged punch bonus to the attack */
+    GOLEM_PUNCH_RANGE_TILES = 8, /* Stop looking for a punch target after this many tiles */
+    GOLEM_PUNCH_ACCURACY = 0x7E, /* Set the hit baseline before preparing damage for the charged punch */
+};
+
+/* Return values of begin_golem_charged_punch. */
+enum GolemPunchResult {
+    GOLEM_PUNCH_DEFERRED = -1, /* Defer the punch while the turn or the action slot is unavailable */
+    GOLEM_PUNCH_STARTED = 0, /* Enter the charged punch state even if the scan found no target */
+};
+
+/* Scan up to eight open tiles ahead within 63 height units of Golem's floor. Start the punch with or without a
+ * target. Return 0 on success and -1 if busy. */
 s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u32 dir_index;
     s32 step_count;
@@ -38,19 +51,19 @@ s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, Sprit
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        return -1;
+        return GOLEM_PUNCH_DEFERRED;
     }
     if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING) && (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
-        return -1;
+        return GOLEM_PUNCH_DEFERRED;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
-        return -1;
+        return GOLEM_PUNCH_DEFERRED;
     }
     apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     check_result = try_claim_dungeon_action_slot(actor);
     step_count = 0;
     if (check_result != 0) {
-        return -1;
+        return GOLEM_PUNCH_DEFERRED;
     }
 
     dir_index = FACING_DIRECTION(actor->creature.facing);
@@ -87,7 +100,7 @@ s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, Sprit
         next_tile_y = (u16)(tile_y + next_tile_y);
         target = find_eligible_entry_at_coordinates(actor, next_tile_x, next_tile_y);
         if (target != 0) {
-            body->tail.scratch.golem.charge_state = 2;
+            body->tail.scratch.golem.charge_state = GOLEM_PUNCH_TARGET_LOCKED;
             body->tail.scratch.golem.punch_distance = step_count + 1;
             actor->creature.target = target;
             break;
@@ -98,22 +111,22 @@ s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, Sprit
         tile_y += dir_step_y[dir_index];
         body->tail.scratch.golem.tile_y = tile_y;
         body->tail.scratch.golem.tile_x = tile_x;
-    } while (step_count < 8);
+    } while (step_count < GOLEM_PUNCH_RANGE_TILES);
 
     body->action_id = GOLEM_STATE_CHARGED_PUNCH;
     body->action_phase = 0;
     body->action_callback.handler = 0;
     body->action_timer = 8;
-    actor->creature.accuracy = 0x7E;
-    actor->creature.attack_bonus = 8;
+    actor->creature.accuracy = GOLEM_PUNCH_ACCURACY;
+    actor->creature.attack_bonus = GOLEM_PUNCH_ATTACK_BONUS;
     advance_status_timers(actor);
     actor->creature.pending_turn_updates--;
     actor_node = NODE_HEADER(actor);
-    if (body->tail.scratch.golem.charge_state == 2) {
+    if (body->tail.scratch.golem.charge_state == GOLEM_PUNCH_TARGET_LOCKED) {
         prepare_directional_attack(actor, sprite, actor->creature.facing,
                       (s16)(step_count + 1), actor->creature.target);
     } else {
         start_camera_tracking_if_near(actor_node, position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     }
-    return 0;
+    return GOLEM_PUNCH_STARTED;
 }

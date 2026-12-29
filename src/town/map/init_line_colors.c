@@ -34,10 +34,10 @@ s32 draw_depth_sorted_gradient_lines(TownMapFallingObject *body, struct ObjectPo
         town->draw_buffer->packetCursor = line + 1;
         init_line_colors(line, 0x202020, 0);
         SetLineG2(line);
-        SetSemiTrans(line, 1);
-        endpoint.vx = (u32)body->motion.fixed.x.v >> 16;
-        endpoint.vy = (u32)body->motion.fixed.y.v >> 16;
-        endpoint.vz = (u32)body->motion.fixed.z.v >> 16;
+        SetSemiTrans(line, GPU_SEMITRANS_ON);
+        endpoint.vx = (u32)body->motion.x.v >> 16;
+        endpoint.vy = (u32)body->motion.y.v >> 16;
+        endpoint.vz = (u32)body->motion.z.v >> 16;
         start_depth = RotTransPers(&endpoint, &line->xy0, &projection_param, &projection_flags);
         mean_depth = (start_depth + RotTransPers(&body->tail, &line->xy1, &projection_param,
                                                  &projection_flags)) >> 1;
@@ -47,7 +47,7 @@ s32 draw_depth_sorted_gradient_lines(TownMapFallingObject *body, struct ObjectPo
             render = town->draw_buffer;
             draw_mode = render->packetCursor;
             render->packetCursor = draw_mode + 1;
-            SetDrawMode(draw_mode, 0, 0, GetTPage(zero, BLEND_RATE_ADD, zero, zero) & 0xFFFF, 0);
+            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, GetTPage(zero, BLEND_RATE_ADD, zero, zero) & 0xFFFF, 0);
             addPrim(&town->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + mean_depth], draw_mode);
         }
         next_node = NODE_HEADER(body)->chain_next;

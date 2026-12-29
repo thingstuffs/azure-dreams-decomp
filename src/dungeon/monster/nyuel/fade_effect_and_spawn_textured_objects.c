@@ -79,7 +79,7 @@ void fade_effect_and_spawn_textured_objects(RingSegmentBody *body, ObjectPositio
                 color_index++;
             } while (color_index < STRIP_VERTEX_COUNT);
 
-            if (object_index == 3) {
+            if (object_index == RING_STRIP_TOP) {
                 effect_data->colors[0].c.r = effect_data->colors[0].c.g =
                     effect_data->colors[0].c.b = effect_data->colors[1].c.r =
                     effect_data->colors[1].c.g = effect_data->colors[1].c.b = 0;
@@ -90,12 +90,12 @@ void fade_effect_and_spawn_textured_objects(RingSegmentBody *body, ObjectPositio
             row = 0;
             render->source = &effect_data->texture_entry;
             texture = render->source;
-            texture->u0 += body->texture_offset * 4;
+            texture->rect.u0 += body->texture_offset * RING_STRIP_COLUMN_STRIDE;
             texture = render->source;
-            texture->v0 += (body->texture_tick & 3) * 8;
+            texture->rect.v0 += (body->texture_tick & 3) * RING_STRIP_ROW_STRIDE;
 
             do {
-                for (column = 0; column < 3; column++) {
+                for (column = 0; column < STRIP_COORD_COUNT; column++) {
                     effect_data->vertices[row][column] =
                         body->vertices[row][column];
                 }
@@ -104,10 +104,10 @@ void fade_effect_and_spawn_textured_objects(RingSegmentBody *body, ObjectPositio
 
             next_offset = -((object_index + 1) * 0x10);
             current_offset = -(object_index * 0x10);
-            effect_data->vertices[1][2] = next_offset;
-            effect_data->vertices[0][2] = next_offset;
-            effect_data->vertices[3][2] = current_offset;
-            effect_data->vertices[2][2] = current_offset;
+            effect_data->vertices[1][STRIP_COORD_Z] = next_offset;
+            effect_data->vertices[0][STRIP_COORD_Z] = next_offset;
+            effect_data->vertices[3][STRIP_COORD_Z] = current_offset;
+            effect_data->vertices[2][STRIP_COORD_Z] = current_offset;
         }
     }
 

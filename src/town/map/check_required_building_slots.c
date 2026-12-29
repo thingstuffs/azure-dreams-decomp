@@ -11,7 +11,8 @@
 enum { REQUIRED_VENUE_COUNT = 4 };
 enum { VENUE_LOT_COUNT = 5 };
 
-/* Checks fixed value pairs and requires all four table values among five indexed pairs. */
+/* Require the fully expanded home and hut, library and circuit on their lots, plus the casino, gym, theater and
+ * bowling alley among five candidate lots. Pending orders qualify. */
 s32 check_required_building_slots(void)
 {
     TownFiveWords slot_indices = building_pair_indices;
@@ -21,22 +22,24 @@ s32 check_required_building_slots(void)
     s32 i;
     s32 j;
 
-    if (GAME_STATE->building_slots[TOWN_LOT_PLAYER_HOME][0] != TOWN_BUILDING_PLAYER_HOME_EXPANDED_2 && GAME_STATE->building_slots[TOWN_LOT_PLAYER_HOME][1] != TOWN_BUILDING_PLAYER_HOME_EXPANDED_2) {
+    if (GAME_STATE->building_slots[TOWN_LOT_PLAYER_HOME][BUILDING_SLOT_CURRENT] != TOWN_BUILDING_PLAYER_HOME_EXPANDED_2 && GAME_STATE->building_slots[TOWN_LOT_PLAYER_HOME][BUILDING_SLOT_PENDING] != TOWN_BUILDING_PLAYER_HOME_EXPANDED_2) {
         return 0;
     }
-    if (GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][0] != TOWN_BUILDING_HUT_4 && GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][1] != TOWN_BUILDING_HUT_4) {
+    if (GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][BUILDING_SLOT_CURRENT] != TOWN_BUILDING_HUT_4 && GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][BUILDING_SLOT_PENDING] != TOWN_BUILDING_HUT_4) {
         return 0;
     }
-    if (GAME_STATE->building_slots[TOWN_LOT_LIBRARY][0] != TOWN_BUILDING_LIBRARY && GAME_STATE->building_slots[TOWN_LOT_LIBRARY][1] != TOWN_BUILDING_LIBRARY) {
+    if (GAME_STATE->building_slots[TOWN_LOT_LIBRARY][BUILDING_SLOT_CURRENT] != TOWN_BUILDING_LIBRARY && GAME_STATE->building_slots[TOWN_LOT_LIBRARY][BUILDING_SLOT_PENDING] != TOWN_BUILDING_LIBRARY) {
         return 0;
     }
-    if (GAME_STATE->building_slots[TOWN_LOT_CIRCUIT][0] != TOWN_BUILDING_CIRCUIT && GAME_STATE->building_slots[TOWN_LOT_CIRCUIT][1] != TOWN_BUILDING_CIRCUIT) {
+    if (GAME_STATE->building_slots[TOWN_LOT_CIRCUIT][BUILDING_SLOT_CURRENT] != TOWN_BUILDING_CIRCUIT && GAME_STATE->building_slots[TOWN_LOT_CIRCUIT][BUILDING_SLOT_PENDING] != TOWN_BUILDING_CIRCUIT) {
         return 0;
     }
     for (i = 0; i < REQUIRED_VENUE_COUNT; i++) {
         for (j = 0; j < VENUE_LOT_COUNT; j++) {
-            if (GAME_STATE->building_slots[slot_indices.lot_indices[j]][0] == required_buildings[i] ||
-                GAME_STATE->building_slots[slot_indices.lot_indices[j]][1] == required_buildings[i]) {
+            if (GAME_STATE->building_slots[slot_indices.lot_indices[j]][BUILDING_SLOT_CURRENT] ==
+                required_buildings[i] ||
+                GAME_STATE->building_slots[slot_indices.lot_indices[j]][BUILDING_SLOT_PENDING] ==
+                    required_buildings[i]) {
                 break;
             }
         }

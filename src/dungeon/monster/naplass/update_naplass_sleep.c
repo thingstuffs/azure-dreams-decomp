@@ -11,7 +11,6 @@
 #include "engine/graphics.h"
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
-#include "dungeon/monster/dragon/transition_effect.h"
 struct SpriteFrameState;
 #include "common.h"
 #include "engine/node/registration.h"
@@ -36,6 +35,9 @@ struct SpriteFrameState;
 
 #include "dungeon/monster/naplass/allocate_actor_effect_object.h"
 #include "dungeon/monster/naplass.h"
+#include "dungeon/monster/action_entries.h"
+#include "shared/audio_commands.h"
+#include "dungeon/actor/awareness.h"
 
 /* ActorRecord.action_phase of ACTOR_STATE_ASLEEP. */
 enum NaplassSleepPhase {
@@ -89,7 +91,7 @@ void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFr
                 sprite->flags = sprite_flags & ~SPRITE_ANIM_DONE;
                 body->action_timer++;
                 if (body->action_timer & 1) {
-                    play_sound_if_enabled(0x51B);
+                    play_sound_if_enabled(AUDIO_NAPLASS_SLEEP);
                 }
             }
         }
@@ -151,8 +153,8 @@ void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFr
             player_sprite = &reference_tile_object;
             region_id = sprite->room_index;
             if ((region_id == player_sprite->room_index && region_id >= 0) ||
-                get_tile_chebyshev_distance(player_sprite, sprite) < 2) {
-                if (!(generate_random_value() & 7)) {
+                get_tile_chebyshev_distance(player_sprite, sprite) < WAKE_RANGE_TILES) {
+                if (!(generate_random_value() & SLEEP_WAKE_ROLL_MASK)) {
                     end_actor_status_effects(actor_state, STATUS_SLEEP);
                 }
             }
@@ -195,7 +197,7 @@ void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFr
         effect_transform = effect_node->header.position;
         effect_node->header.update_callback = advance_sprite_removing_on_sentinel;
         *effect_transform = *transform;
-        effect_node->body.removal_sentinel = 0;
+        effect_node->body.removal_sentinel = SENTINEL_SPRITE_ACTIVE;
         effect_sprite = effect_node->header.sprite;
         effect_node->body.facing = actor_state->creature.facing;
         effect_sprite->animation_resource = sprite->animation_resource;
@@ -210,7 +212,7 @@ void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFr
             return;
         active_effect = body->action_work.effect_node;
         if (active_effect != NULL) {
-            active_effect->body.removal_sentinel = 0xFF;
+            active_effect->body.removal_sentinel = SENTINEL_SPRITE_REMOVE;
             body->action_work.effect_node = NULL;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;

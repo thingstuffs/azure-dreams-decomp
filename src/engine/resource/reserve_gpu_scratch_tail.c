@@ -18,7 +18,7 @@ u8 *reserve_gpu_scratch_tail(s32 byte_count)
     buffer_end = buffer_base + gpu_scratch_ring_size;
     if (gpu_scratch_write_pointer + byte_count >= buffer_end) {
         gpu_scratch_write_pointer = buffer_base;
-        DrawSync(0);
+        DrawSync(GPU_SYNC_WAIT);
     }
     current_base = gpu_scratch_buffer_base;
     remaining_size = gpu_scratch_ring_size;

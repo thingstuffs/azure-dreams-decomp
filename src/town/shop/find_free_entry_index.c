@@ -1,5 +1,6 @@
 #include "common.h"
 #include "town/shop.h"
+#include "shared/item_ids.h"
 
 /* Return the first free four-byte entry index, or -1 if none is available. */
 s32 find_free_entry_index(const DungeonItemEntry *item, s32 entry_count) {
@@ -7,7 +8,7 @@ s32 find_free_entry_index(const DungeonItemEntry *item, s32 entry_count) {
 
     if (entry_count > 0) {
         do {
-            if (item[entry_index].kind == 0) {
+            if (item[entry_index].kind == ITEM_KIND_NONE) {
                 return entry_index;
             }
             entry_index++;

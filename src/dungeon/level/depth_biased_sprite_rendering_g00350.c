@@ -43,17 +43,17 @@ s32 draw_sprite_shadows(TrackedSpriteEffect *body, ObjectPosition *unused_positi
     return 0;
 }
 
-/* Draws the sprite's shadow on the plane world_z, smaller the higher the sprite is; depth_bias shifts its drawing
+/* Draws the sprite's shadow on the plane shadow_z, smaller the higher the sprite is; depth_bias shifts its drawing
  * order. */
-void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 world_z, s32 depth_bias)
+void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 shadow_z, s32 depth_bias)
 {
     SpriteQuadScratch *scratch_view = SPRITE_SCRATCH;
-    GameWork *state;
+    GameWork *game_work;
     MATRIX *matrix;
     SpriteQuadPacket *packet;
     PriorityAndQuad *change;
     SpritePartCommand *part;
-    GpuContext *root;
+    GpuContext *draw_buffer;
     u32 biased_depth;
     u32 ot_index;
     s32 scale;
@@ -64,9 +64,9 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
     s16 base_z;
     u32 projected_depth;
 
-    root = g_game_work.draw_buffer;
-    packet = root->packetCursor;
-    scratch_view->ordering_table = &root->orderTag[GPU_ORDER_DEPTH_BASE];
+    draw_buffer = g_game_work.draw_buffer;
+    packet = draw_buffer->packetCursor;
+    scratch_view->ordering_table = &draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch_view->matrix_D0.t[2] = 0;
     scratch_view->matrix_D0.t[1] = 0;
     scratch_view->matrix_D0.t[0] = 0;
@@ -78,9 +78,9 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
     part = sprite->source;
     scratch_view->sprite_flags = sprite->flags;
     scratch_view->position.vx = position->x.w.i;
-    state = &g_game_work;
+    game_work = &g_game_work;
     scratch_view->position.vy = position->y.w.i;
-    scratch_view->position.vz = world_z;
+    scratch_view->position.vz = shadow_z;
 
     projected_depth = RotTransPers(&scratch_view->position, &scratch_view->screen_origin.word,
                                    &scratch_view->depth_cue, &scratch_view->gte_flag);
@@ -120,14 +120,14 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
 
         for (;;) {
             if (!(part->flags & SPRITE_PART_CALLBACK)) {
-                u16 bottom_y;
-                u16 screen_y;
+                u16 projected_y3;
+                u16 origin_dy;
                 s32 bottom_right_uv;
                 s32 u_right;
-                s32 right_x;
+                s32 x3;
                 s32 bottom_left_uv;
                 s32 u_left;
-                s32 left_x;
+                s32 x0;
 
                 scratch_view->uv_u_start = part->data.texture.u0;
                 scratch_view->uv_v_start = part->data.texture.v0;
@@ -184,19 +184,19 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
                     + scratch_view->screen_origin.point.y;
                 packet->xy3.parts.x = scratch_view->projected_vertices[3].point.x
                     + scratch_view->screen_origin.point.x;
-                bottom_y = scratch_view->projected_vertices[3].point.y;
-                screen_y = scratch_view->screen_origin.point.y;
+                projected_y3 = scratch_view->projected_vertices[3].point.y;
+                origin_dy = scratch_view->screen_origin.point.y;
 
                 setlen(packet, GPU_POLY_FT4_LENGTH);
-                packet->xy3.parts.y = bottom_y + screen_y;
+                packet->xy3.parts.y = projected_y3 + origin_dy;
 
                 scratch_view->uv_u_extent += scratch_view->uv_u_start;
                 scratch_view->uv_v_extent = (scratch_view->uv_v_start
-                    + scratch_view->uv_v_extent) << 8;
-                scratch_view->uv_v_start <<= 8;
+                    + scratch_view->uv_v_extent) << SPRITE_UV_COMPONENT_BITS;
+                scratch_view->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
                 uv_word = scratch_view->uv_v_start + scratch_view->uv_u_start;
 
-                uv_word += (part->tpage & 0x80) ? 0x7F800000U : 0x7FC00000U;
+                uv_word += (part->tpage & 0x80) ? SHADOW_CLUT_PACKED_WIDE : SHADOW_CLUT_PACKED;
                 packet->tex0.word = uv_word;
                 packet->tex1.word = scratch_view->uv_v_start +
                                     scratch_view->uv_u_extent +
@@ -204,17 +204,17 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
 
                 bottom_left_uv = (u16)scratch_view->uv_v_extent;
                 u_left = (u16)scratch_view->uv_u_start;
-                left_x = packet->xy0.parts.x;
+                x0 = packet->xy0.parts.x;
                 bottom_left_uv += u_left;
                 packet->tex2.halves.uv = bottom_left_uv;
 
                 bottom_right_uv = (u16)scratch_view->uv_v_extent;
                 u_right = (u16)scratch_view->uv_u_extent;
-                right_x = packet->xy3.parts.x;
+                x3 = packet->xy3.parts.x;
                 bottom_right_uv += u_right;
                 packet->tex3.halves.uv = bottom_right_uv;
 
-                if (right_x < left_x) {
+                if (x3 < x0) {
                     packet->tex1.bytes.u--;
                     packet->tex3.bytes.u--;
                 }
@@ -224,7 +224,7 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
                 }
 
                 packet->color.word = sprite->color.word;
-                packet->color.c.code = GPU_POLY_FT4 | GPU_CODE_SEMI_TRANS;
+                packet->color.c.cd = GPU_POLY_FT4 | GPU_CODE_SEMI_TRANS;
                 AddPrim(scratch_view->ordering_table + scratch_view->sort_depth, packet);
                 packet++;
                 change = (PriorityAndQuad *)packet;
@@ -243,5 +243,5 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
         PopMatrix();
     }
 
-    state->draw_buffer->packetCursor = packet;
+    game_work->draw_buffer->packetCursor = packet;
 }

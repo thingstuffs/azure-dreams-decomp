@@ -23,16 +23,18 @@ void request_town_below_selected_building(void)
 
     for (; entry_index > 0; entry_index--) {
         entry = entries + entry_index;
-        if (GAME_STATE->building_slots[entry_index][0] == selection_state[6]) {
-            request_scene_state_with_parameters(SCENE_TOWN, ((entry->x + (entry->width >> 1)) << 6) | 0x20, ((entry->y + entry->height) << 6) | 0x20,
-                0, dispatch_state->entry_flags ^ 1);
-            selection_state[6] = 0;
+        if (GAME_STATE->building_slots[entry_index][BUILDING_SLOT_CURRENT] == selection_state[MAP_SELECTION_BUILDING]) {
+            request_scene_state_with_parameters(SCENE_TOWN, ((entry->x + (entry->width >> 1)) << 6) | MAP_TILE_MIDPOINT, ((entry->y + entry->height) << 6) | MAP_TILE_MIDPOINT,
+                0, dispatch_state->entry_flags ^ TOWN_ENTRY_PLACE_MAP);
+            selection_state[MAP_SELECTION_BUILDING] = 0;
             return;
         }
     }
     fallback_entries = town_building_slot_rectangles;
     entry = fallback_entries + entry_index;
-    request_scene_state_with_parameters(SCENE_TOWN, ((entry->x + (entry->width >> 1)) << TILE_SHIFT) | 0x20,
-        ((entry->y + entry->height) << TILE_SHIFT) | 0x20, 0, runtime_dispatch_state.entry_flags ^ 1);
+    request_scene_state_with_parameters(SCENE_TOWN, ((entry->x + (entry->width >> 1)) << TILE_SHIFT) |
+                                        MAP_TILE_MIDPOINT,
+        ((entry->y + entry->height) << TILE_SHIFT) |
+            MAP_TILE_MIDPOINT, 0, runtime_dispatch_state.entry_flags ^ TOWN_ENTRY_PLACE_MAP);
     town_map_variant = 0;
 }

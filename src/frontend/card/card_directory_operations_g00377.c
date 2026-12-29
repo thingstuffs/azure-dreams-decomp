@@ -31,7 +31,7 @@ s32 count_entries_matching_search_path(void)
     return file_count;
 }
 
-/* Returns the blocks remaining after summing the entry sizes in 8192-byte units. */
+/* Sum the file sizes in bytes and subtract the number of whole 8192-byte blocks from 15. */
 s32 card_boot_calc_remaining_8k_blocks(s32 entry_count) {
     const MainCardDirectoryEntry *entry;
     s32 total_size;
@@ -116,7 +116,7 @@ s32 card_boot_format_card_and_wait(s32 card_slot) {
     do {
         status = card_boot_take_hardware_status();
         if (status == 0) {
-            VSync(0);
+            VSync(VSYNC_WAIT_NEXT);
         }
     } while (status == 0);
     if (status != CARD_EVENT_DONE) {

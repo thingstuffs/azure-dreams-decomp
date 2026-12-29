@@ -5,6 +5,8 @@
 #include "town/scene.h"
 #include "shared/town_root.h"
 #include "town/player/state.h"
+#include "shared/audio_commands.h"
+#include "town/map/resource.h"
 
 
 // Clears F_hos_first_cheriru and F_hos_first_hush, makes Cherrl's scene the hospital's default script if
@@ -16,7 +18,7 @@ s32 reset_hospital_flags_for_cherrl_scene03(void) {
         town_scene_root->position->default_script =
             hospital_cherrl_scene_default_script;
     }
-    town_scene_root->services->town_seq_reserve(0x10,
-        0x200);
+    town_scene_root->services->town_seq_reserve(TOWN_STREAM_HOSPITAL,
+        AUDIO_PLAY_SEQUENCE);
     return 0;
 }

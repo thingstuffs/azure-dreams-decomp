@@ -30,13 +30,14 @@ struct Entity;
 #include "shared/object_node.h"
 #include "dungeon/level/map_cell_flags.h"
 #include "dungeon/actor.h"
+#include "shared/item_ids.h"
 
 enum { MERGE_SOURCE_COUNT = 2 };
 enum { MERGE_CANDIDATE_COUNT = 6 };
 
 /* Which of one creature's three ability slots the merge has already taken. */
 typedef struct AbilitySeenRow {
-    u8 seen[3];
+    u8 seen[ACTOR_ABILITY_COUNT];
 } AbilitySeenRow;
 
 enum FusionSide { RESULT_SIDE, DONOR_SIDE };
@@ -59,6 +60,11 @@ static __inline__ s32 spell_variant(s32 id, enum SpellForm form)
     return (id - 1) / 3 * 3 + form;
 }
 
+/* Fusion starts with a reduced ability_limit. */
+enum FusionAbilityLimit {
+    FUSION_DEFAULT_ABILITY_LIMIT = 2, /* Keep at most two spells unless one parent already uses the final slot */
+};
+
 /* Fuse two familiars. A destination receives a preview. With no destination,
  * change the chosen familiar in place and remove the donor. Return zero if
  * the two familiars cannot fuse. */
@@ -66,7 +72,7 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
                                                 ActorRecord *destination)
 {
     AbilitySeenRow used[MERGE_SOURCE_COUNT];
-    ActorAbility merged[3];
+    ActorAbility merged[ACTOR_ABILITY_COUNT];
     u16 merged_element;
     u16 ability_limit;
     s32 match_slot;
@@ -76,7 +82,7 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
     ActorRecord *result;
     ActorRecord *donor;
 
-    ability_limit = 2;
+    ability_limit = FUSION_DEFAULT_ABILITY_LIMIT;
     result = choose_fusion_form_and_element(first, second, &merged_element);
     if (result == 0) {
         return 0;
@@ -99,8 +105,8 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
 
     /* Clear all three slots because even empty slots will be written back. */
     /* BYTES: An index of its own for this loop compiles to other code. */
-    for (next_slot = 2; next_slot >= 0; next_slot--) {
-        merged[next_slot].id = 0;
+    for (next_slot = ACTOR_LAST_ABILITY_SLOT; next_slot >= 0; next_slot--) {
+        merged[next_slot].id = SPELL_NONE;
         merged[next_slot].stored_level = 0;
         used[RESULT_SIDE].seen[next_slot] = used[DONOR_SIDE].seen[next_slot] = 0;
     }
@@ -155,8 +161,9 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
     }
 
     /* Keep the two-slot limit unless either third slot is occupied. */
-    if (result->creature.abilities[2].id != 0 || donor->creature.abilities[2].id != 0) {
-        ability_limit = 3;
+    if (result->creature.abilities[ACTOR_LAST_ABILITY_SLOT].id != SPELL_NONE ||
+        donor->creature.abilities[ACTOR_LAST_ABILITY_SLOT].id != SPELL_NONE) {
+        ability_limit = ACTOR_ABILITY_COUNT;
     }
 
     /* Fill the remaining slots. For each slot, visit the result before the donor. */
@@ -176,7 +183,7 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
             }
             source = source_actor(side, result, donor);
             slot = i >> 1; /* BYTES: With slot in place of each i >> 1 below the code differs. */
-            if (source->creature.abilities[slot].id != 0
+            if (source->creature.abilities[slot].id != SPELL_NONE
                 && seen_rows[side].seen[slot] == 0) {
                 ActorRecord *other;
                 ActorAbility *merged_entry;
@@ -209,7 +216,7 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
 
                 /* Only the first Dark Wave ID is cleared. Its slot still counts. */
                 if (merged_entry->id == SPELL_DARK_WAVE) {
-                    merged_entry->id = 0;
+                    merged_entry->id = SPELL_NONE;
                     merged_entry->stored_level = 0;
                 }
                 next_slot += 1;
@@ -227,8 +234,8 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
 
     /* Change mismatched spells within their group. The three consecutive
      * IDs are the fire, water and wind forms, in that order. */
-    for (i = 2; i >= 0; i--) {
-        if (merged[i].id != 0) {
+    for (i = ACTOR_LAST_ABILITY_SLOT; i >= 0; i--) {
+        if (merged[i].id != SPELL_NONE) {
             if (!(spell_definitions[merged[i].id].element_flags
                   & ACTOR_ELEMENT_MASK & result->creature.property_flags)) {
                 if (result->creature.property_flags & ACTOR_ELEMENT_FIRE) {
@@ -267,7 +274,7 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
     if (result->creature.max_mp < result->creature.mp) {
         result->creature.mp = result->creature.max_mp;
     }
-    result->creature.mp_fraction = 0xFF;
+    result->creature.mp_fraction = MP_FRACTION_MAX;
     if (result->creature.mp != 0) {
         result->creature.state_flags &= ~ACTOR_MP_EMPTY;
     }
@@ -275,7 +282,7 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
     if (destination == 0) {
         set_monster_sprite_clut_by_class(result);
     }
-    if (result->creature.carried_item.kind != 0 && !(result->creature.carried_item.flags & ITEM_IN_USE)) {
+    if (result->creature.carried_item.kind != ITEM_KIND_NONE && !(result->creature.carried_item.flags & ITEM_IN_USE)) {
         CLEAR_ITEM_ENTRY(&result->creature.carried_item);
     }
 

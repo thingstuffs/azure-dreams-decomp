@@ -8,26 +8,26 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7F379800: r101_rc4_func_80DB3668, r101_rc4_func_80DB5070, r101rc4_res_DD323C_DD3668, r101rc4_res_DD3B88_DD5070, r101rc4_res_DD5524_DD5FF4, r121_followup_DD58A4 (+1 more); symbol map: r121 obj_screen bindings of the placements in this image (rule 5)",
   "entries": [
     {
+      "row": "dungeon/D_80DB3000",
+      "tu": "src/dungeon/monster/dreamin/spawn_dreamin_entry_slot_f.c",
+      "home": "dungeon/D_80D95000",
+      "foff": "0xDD3000",
+      "vma": "0x8014C800",
+      "size": 4,
+      "evidence": "placement: every monster is one program linked once for each slot; the object here equals the one of the home, or its addresses are moved by the distance of the slots"
+    },
+    {
       "row": "dungeon/func_80DB3000",
-      "tu": "src/dungeon/monster/dreamin/spawn_dreamin_slot_d.c",
-      "home": "dungeon/func_80DA1000",
+      "tu": "src/dungeon/monster/dreamin/spawn_dreamin_slot_f.c",
+      "home": "dungeon/func_80D95000",
       "foff": "0xDD3074",
-      "vma": "0x8014c874",
+      "vma": "0x8014C874",
       "size": 456,
       "bindings": {
-        "0x80083498": "0x80083498",
-        "0x8003FD64": "0x8003FD64",
-        "0x80045340": "0x80045340",
-        "0x8015EA3C": "0x8014CA3C",
-        "0x8004491C": "0x8004491C",
-        "0x8016186C": "0x8014F86C",
-        "0x800A6D30": "0x800A6D30",
-        "0x800A48F0": "0x800A48F0",
-        "0x800A9C18": "0x800A9C18",
-        "0x8015EE68": "0x8014CE68",
-        "0x800AA36C": "0x800AA36C"
+        "0x8016AA3C": "0x8014CA3C",
+        "0x8016D86C": "0x8014F86C"
       },
-      "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_80DA1000 onto dungeon/func_80D95000; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_80DB323C",
@@ -50,14 +50,15 @@
       "size": 1312,
       "bindings": {
         "0x80171388": "0x8014D388",
+        "0x80171570": "0x8014D388",
         "0x801715CC": "0x8014D5CC",
+        "0x80171810": "0x8014D5CC",
         "0x80171D80": "0x8014DD80",
         "0x80171F90": "0x8014DF90",
         "0x801720E0": "0x8014E0E0",
+        "0x80172628": "0x8014E0E0",
         "0x80173478": "0x8014F478",
-        "0x8017389C": "0x8014F89C",
-        "0x80171570": "0x8014D388",
-        "0x80172628": "0x8014E0E0"
+        "0x8017389C": "0x8014F89C"
       },
       "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
     },
@@ -75,35 +76,13 @@
     },
     {
       "row": "dungeon/func_80DB3DCC",
-      "tu": "src/dungeon/modules/ovl_cd7000.c",
-      "home": "dungeon/func_80CB8010",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C94010",
       "foff": "0xdd3dcc",
       "vma": "0x8014d5cc",
       "size": 1864,
       "bindings": {
-        "0x8006CCD8": "0x8006CCD8",
-        "0x8006CCE8": "0x8006CCE8",
-        "0x8006CD00": "0x8006CD00",
-        "0x800814A8": "0x800814A8",
-        "0x80082E80": "0x80082E80",
-        "0x80083460": "0x80083460",
-        "0x8009A180": "0x8009A180",
-        "0x8009A21C": "0x8009A21C",
-        "0x8009A3D0": "0x8009A3D0",
-        "0x8009A540": "0x8009A540",
-        "0x8009A66C": "0x8009A66C",
-        "0x8009FD7C": "0x8009FD7C",
-        "0x800A0134": "0x800A0134",
-        "0x800A02AC": "0x800A02AC",
-        "0x800A04F0": "0x800A04F0",
-        "0x800A0818": "0x800A0818",
-        "0x800A0E6C": "0x800A0E6C",
-        "0x800A19E4": "0x800A19E4",
-        "0x800A6D30": "0x800A6D30",
-        "0x800A9A0C": "0x800A9A0C",
-        "0x800BCB04": "0x800BCB04",
-        "0x800E2970": "0x800E2970",
-        "0x8014DFBC": "0x8014DD80"
+        "0x80171FBC": "0x8014DD80"
       },
       "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required"
     },

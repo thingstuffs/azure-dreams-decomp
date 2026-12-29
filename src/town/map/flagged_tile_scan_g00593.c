@@ -56,8 +56,8 @@ s16 mark_see_through_cells_both_ways(s32 dir, s16 start_x, s16 start_y) {
     step_x = dir_step_x;
     rev_count = 0;
     fwd_count = 0;
-    reverse_dir = (dir - 2) & DIRECTION_MASK;
-    forward_dir = (dir + 2) & DIRECTION_MASK;
+    reverse_dir = (dir - DIRECTION_QUARTER_TURN) & DIRECTION_MASK;
+    forward_dir = (dir + DIRECTION_QUARTER_TURN) & DIRECTION_MASK;
     forward_offset = forward_dir * 2;
     forward_x = &step_x[forward_dir];
     reverse = dir;
@@ -160,6 +160,11 @@ void clear_see_through_cells_and_list(void) {
     tile_coordinate_records->tile_x = 0;
 }
 
+/* The fade scan rotates indices into the eight direction steps. */
+enum FadeScanTurn {
+    FADE_SCAN_HALF_STEPS = 4, /* Reverse the scan direction for the opposite camera angles */
+};
+
 /* Clears the see-through marks, then, unless the view angle is a multiple of a quarter turn, marks anew from the tile
  * of the camera position in direction 0 or 4, by the angle. */
 void refresh_see_through_tiles_from_camera(void) {
@@ -174,7 +179,8 @@ void refresh_see_through_tiles_from_camera(void) {
     controlAngle = (u16)view->camera_rotation.parts.viewAngle;
     if (controlAngle & FADE_SCAN_QUARTER_MASK) {
         mark_see_through_rows_along_direction(
-            (((ANGLE_QUARTER_TURN - controlAngle) & ANGLE_MASK) - ANGLE_QUARTER_TURN <= ANGLE_HALF_TURN) * 4,
+            (((ANGLE_QUARTER_TURN - controlAngle) & ANGLE_MASK) - ANGLE_QUARTER_TURN <= ANGLE_HALF_TURN) *
+                FADE_SCAN_HALF_STEPS,
             tile_x,
             tile_y);
     }

@@ -60,10 +60,16 @@ struct ObjectPosition;
 
 
 
+/* The size of the web, ArachneGridFrame.points. */
+enum ArachneWebGeometry {
+    ARACHNE_WEB_COLUMNS = 8, /* Each ring of Arachne's web has eight equally spaced points */
+    ARACHNE_WEB_ROWS = 8, /* Arachne's web has eight rows of eight points each */
+};
+
 typedef struct ArachneGridFrame {
     VertexTransformRequest transform;
     s32 pad_1C;
-    SVECTOR points[8][8];
+    SVECTOR points[ARACHNE_WEB_ROWS][ARACHNE_WEB_COLUMNS];
 } ArachneGridFrame;
 typedef struct {
     u32 tag;

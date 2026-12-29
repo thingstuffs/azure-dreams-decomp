@@ -3,7 +3,7 @@
 struct ActorRecord;
 struct ObjectPosition;
 
-/* Prototypes of the functions defined in src/dungeon/actor/state/. */
+/* Actor action transitions, status checks and related callbacks. */
 #include "common.h"
 #include "shared/entity.h"
 
@@ -31,7 +31,6 @@ struct SpriteFrameState;
 
 void refresh_actor_proximity_state(struct ActorRecord *actor);
 
-/* Functions and data declared for other files. */
 s32 try_apply_confusion_status(struct ActorRecord *actor, s32 threshold_input, s32 duration);
 
 struct ActorRecord *merge_creature_abilities_and_state(struct ActorRecord *first, struct ActorRecord *second, struct ActorRecord *destination);
@@ -49,7 +48,7 @@ u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target);
 
 /* Body of a render effect that retires itself once the status byte it points at is set. */
 typedef struct StatusLinkedRenderBody {
-    u8 *status; /* byte whose nonzero value retires the effect */
+    u8 *status;
     u8 pad_04[4];
     s16 vertex_y_offset;
 } StatusLinkedRenderBody;
@@ -67,8 +66,23 @@ extern u8 poisoned_message[];
 extern u8 species_default_ability[];
 extern s8 loaded_resource_package_index;
 
-void *build_actor_talent_name_list(struct ActorRecord *actor, u8 *fallback);
+void *build_actor_talent_name_list(struct ActorRecord *actor, u8 *list_dst);
 
 extern s8 loaded_resource_package_index;
+
+/* Roll cutoffs for threshold_input in try_apply_confusion_status. */
+enum ConfusionThreshold {
+    CONFUSION_SPELL_THRESHOLD = 0x10, /* Test the ordinary LaBlind or LeBlind roll against this cutoff */
+    CONFUSION_MANDARA_THRESHOLD = 0x28, /* Use the Mandara spin cutoff */
+    CONFUSION_ALWAYS = 0xFF, /* Allow the confusion attempt regardless of the roll for the special variant */
+    CONFUSION_LIGHT_THRESHOLD = 0x100, /* Use the Malicious Light tile cutoff */
+};
+
+/* The chance in try_apply_poison_effect and the trap limit both feed roll_poison_effect. */
+enum PoisonChance {
+    POISON_AREA_THRESHOLD = 0x10, /* Use the normal Neapoison and Noapoison threshold for the area roll */
+    POISON_SPIRAL_THRESHOLD = 0x20, /* Use the higher threshold for the spiral attack */
+    POISON_BYPASS_LUCK = 0xFF, /* Poison whatever the target's luck */
+};
 
 #endif

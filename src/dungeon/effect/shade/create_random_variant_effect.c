@@ -8,6 +8,7 @@
 #include "engine/node.h"
 #include "dungeon/data.h"
 #include "dungeon/effect/shade.h"
+#include "dungeon/effect.h"
 
 /* Creates an additive burst sprite for a spell at the origin, with a random color step and rotation and a size set by
  * the spell's duration. */
@@ -31,7 +32,7 @@ ObjectNodeHeader *create_random_variant_effect(DirectedMovementSpell *owner, Obj
         burst->duration = owner->duration;
         render_data = object->sprite;
         render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = COLOR_NEUTRAL_LEVEL;
-        render_data->clut = CLUT_ID(240, 503);
+        render_data->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         render_data->flags = render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         render_data->tpage_abr |= BLEND_ADD;
         render_data->flags |= SPRITE_OWN_CLUT;

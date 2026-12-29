@@ -9,6 +9,11 @@
 
 struct CachedFamiliarPromptPackets;
 
+/* CachedFamiliarPrompt.resources holds the allocations for the parts and packet buffer. */
+enum FamiliarPromptResources {
+    PROMPT_RESOURCE_SLOTS = 9, /* Pointers in the prompt's list of resources */
+};
+
 /* The prompt creator allocates the 27 part pointers and their backing resources. */
 typedef struct CachedFamiliarPrompt {
     s32 opening_step;
@@ -30,9 +35,36 @@ typedef struct CachedFamiliarPrompt {
     ItemMenuDisplayPosition part_common;
     ItemMenuDisplayLinks links;
     ItemMenuPart **parts;
-    void *resources[9];
+    void *resources[PROMPT_RESOURCE_SLOTS];
     void (*previous_update)();
 } CachedFamiliarPrompt;
+
+/* CachedFamiliarPrompt.available_slot_mask records which collar slots can be selected. */
+enum PromptAvailableSlots {
+    PROMPT_R2_AVAILABLE = 1, /* Allow selection of the first collar with R2 */
+    PROMPT_L2_AVAILABLE = 2, /* Allow selection of the second collar with L2 */
+    PROMPT_BOTH_AVAILABLE = 3, /* Choose between both collars using occupancy and the requested slot */
+};
+
+/* CachedFamiliarPrompt.parts holds the opening graphics, familiar rows and collar controls. */
+enum FamiliarPromptPart {
+    PROMPT_OPENING_PART = 0, /* Draw the current opening icon as the familiar list expands */
+    PROMPT_PANEL = 1, /* Draw the list panel at the height set by the opening animation */
+    PROMPT_CURSOR_PART = 2, /* Point to the selected familiar with the fixed cursor */
+    PROMPT_ROW_CURSOR = 3, /* The wide cursor follows the selected row */
+    PROMPT_ICONS = 4, /* The five familiar species icons start here */
+    PROMPT_NAMES = 9, /* First of the five names */
+    PROMPT_FAINTED_BASE = 14, /* First marker of a familiar without HP */
+    PROMPT_PREVIOUS_PAGE = 19, /* Arrow to the page before */
+    PROMPT_NEXT_PAGE = 20, /* Show the right arrow when another page follows */
+    PROMPT_R2_BUTTON = 21, /* Show the R2 button when the first collar slot is available */
+    PROMPT_L2_BUTTON = 22, /* Show the L2 button when the second collar slot is available */
+    PROMPT_R2_MARKER = 23, /* Mark the R2 familiar's row or show the empty slot by its button */
+    PROMPT_L2_MARKER = 24, /* Mark the L2 familiar's row or show the empty slot by its button */
+    PROMPT_LEAF = 25, /* The leaf decoration */
+    PROMPT_BACKDROP = 26, /* Draw the outlined backdrop beside the leaf */
+    PROMPT_PART_COUNT = 27, /* The pool and vector list use this size, which also terminates both draw orders */
+};
 
 typedef struct CachedFamiliarPromptFlow {
     CachedMenuOwnerLink owner_link;
@@ -59,17 +91,13 @@ ObjectNodeHeader *get_familiar_prompt_actor_status(ObjectNodeHeader *node);
 void enable_familiar_prompt_flow_input(ObjectNodeHeader *node);
 void disable_familiar_prompt_flow_input(ObjectNodeHeader *node);
 
-typedef struct CachedFamiliarPromptCoordinate {
-    s32 coordinate;
-} CachedFamiliarPromptCoordinate;
-
 s32 find_familiar_prompt_actor(ActorRecord **actors, ActorRecord *actor, s32 count);
 s32 prepare_familiar_prompt(CachedFamiliarPrompt *prompt, s32 count);
 void initialize_familiar_prompt_request(CachedFamiliarPrompt *prompt, ObjectNodeHeader *owner, ActorRecord *actor);
 void populate_familiar_prompt_parts(CachedFamiliarPrompt *prompt, ItemMenuPart **parts);
 void configure_familiar_prompt_links(CachedFamiliarPrompt *prompt, ItemMenuDisplayLinks *links,
                                           MenuDisplayBlock *block, ItemMenuDisplayPosition *vector,
-                                          CachedFamiliarPromptCoordinate x, CachedFamiliarPromptCoordinate y);
+                                          MenuPartCoordinate x, MenuPartCoordinate y);
 void setup_familiar_prompt(CachedFamiliarPrompt *prompt, ObjectNodeHeader *owner, ActorRecord *actor, s32 x, s32 y);
 
 typedef struct CachedFamiliarCursorShape {

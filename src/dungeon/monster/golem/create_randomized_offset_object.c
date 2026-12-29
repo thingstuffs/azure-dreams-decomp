@@ -56,7 +56,7 @@ void *create_golem_punch_line_effect(ActorRecord *actor, ObjectPosition *origin,
 
         delta.vx = delta.vy = delta.vz = 0;
         source = effect->owner_sprite;
-        if (get_sprite_attachment_offset(source->source, source, &delta, 3) != 0) {
+        if (get_sprite_attachment_offset(source->source, source, &delta, GOLEM_LINE_ATTACHMENT) != 0) {
             effect_position->x.w.i += delta.vx;
             effect_position->y.w.i += delta.vy;
             effect_position->z.w.i += delta.vz;

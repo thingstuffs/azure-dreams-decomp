@@ -8,6 +8,7 @@
 #include "sdk/libgte.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/direction.h"
 
 
 
@@ -47,7 +48,7 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Object
             return;
         }
 
-        if ((s8)owner->creature.speed_scale != -1) {
+        if ((s8)owner->creature.speed_scale != ACTOR_SPEED_SCALE_PREVIEW) {
             ObjectPosition *sample_position = effect->owner_position;
 
             sampled_height = sample_terrain_surface_height(sample_position->x.w.i, sample_position->y.w.i,
@@ -113,13 +114,13 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Object
             effect->corner0_scale_y =
                 (rsin(effect->wobble_phase << 8) >> 3) + ONE;
             effect->corner1_scale_x =
-                (rcos((effect->wobble_phase << 8) + 0x200) >> 3) + ONE;
+                (rcos((effect->wobble_phase << 8) + ANGLE_STEP) >> 3) + ONE;
             effect->corner1_scale_xy =
-                (rsin((effect->wobble_phase << 8) + 0x200) >> 3) + ONE;
+                (rsin((effect->wobble_phase << 8) + ANGLE_STEP) >> 3) + ONE;
             effect->corner2_scale_x =
-                (rcos((effect->wobble_phase << 8) + 0x400) >> 3) + ONE;
+                (rcos((effect->wobble_phase << 8) + ANGLE_QUARTER_TURN) >> 3) + ONE;
             effect->corner2_scale_y =
-                (rsin((effect->wobble_phase << 8) + 0x400) >> 3) + ONE;
+                (rsin((effect->wobble_phase << 8) + ANGLE_QUARTER_TURN) >> 3) + ONE;
             effect->corner3_scale_x =
                 (rcos((effect->wobble_phase << 8) + 0x600) >> 3) + ONE;
             effect->corner3_scale_xy =

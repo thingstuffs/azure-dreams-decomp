@@ -10,7 +10,8 @@
 #include "town/scene/object/active_sets.h"
 
 
-/* Initializes town resources and stores their pointers in the runtime. */
+/* Update scene flags, initialize the town map and build its spawn and selection lists. Attach the spawn, resource
+ * and cache buffers to the scene. */
 void init_object_set_runtime_pointers(void) {
     s16 *dependency_ids;
     TownResourceContext *runtime;

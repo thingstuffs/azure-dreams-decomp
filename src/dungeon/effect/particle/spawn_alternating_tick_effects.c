@@ -10,7 +10,7 @@
 
 void D_8010CEE0(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
-/* Spawn effects on alternating early ticks and expire the source when its lifetime ends. */
+/* Spawn a 30-tick effect on odd ages 1 through 21 and remove the emitter when its lifetime ends. */
 void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition *origin, SpriteFrameState *sprite) {
     EmitterParticleNode *spawned_effect;
     SpriteFrameState *particle_sprite;

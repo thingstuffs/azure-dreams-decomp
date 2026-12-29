@@ -10,7 +10,7 @@ enum { STORAGE_COMMAND_COUNT = 5 };
 enum { STORAGE_LONG_STRIP_PART = 30 };
 enum { STORAGE_TEXTURE_ARRAY_PART = 31 };
 
-/* Initializes two child entries with data addresses and coordinate offsets. */
+/* Position the storage menu's long strip at (-32, -24) and its texture array at (-112, -24). */
 void initialize_storage_menu_parts(StorageMenuObject *owner) {
     owner->parts[STORAGE_LONG_STRIP_PART]->handler = &owner->strips->long_list;
     owner->parts[STORAGE_LONG_STRIP_PART]->position->x = -0x20;
@@ -20,7 +20,7 @@ void initialize_storage_menu_parts(StorageMenuObject *owner) {
     owner->parts[STORAGE_TEXTURE_ARRAY_PART]->position->y = -0x18;
 }
 
-/* Processes three data blocks and five table entries for the object. */
+/* Prepare the storage menu graphics and palette, lay out five commands and position parts 30 and 31. */
 void load_entity_display_data(StorageMenuObject *object) {
     EntityDisplayLayout *entry_data;
     s32 entry_index;

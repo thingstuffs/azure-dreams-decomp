@@ -30,13 +30,13 @@ s32 use_item_to_upgrade_shield(ActorRecord *target_addr, DungeonItemEntry *item,
     u8 *text_start;
 
 
-    if (action_type == 0xD) {
+    if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
     }
 
-    if (target_addr == dungeon_player_actor) {
-        ((PlayerRecord *)dungeon_player_actor)->pending_item_action = item;
-        begin_mode_selected_item_action(dungeon_player_actor, &view_reference_entity, &reference_tile_object, dungeon_player_actor);
+    if (target_addr == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
+        begin_mode_selected_item_action(&dungeon_player_actor->actor, &view_reference_entity, &reference_tile_object, &dungeon_player_actor->actor);
         item->flags &= ~ITEM_IN_USE;
         return 0;
     }
@@ -52,14 +52,14 @@ s32 use_item_to_upgrade_shield(ActorRecord *target_addr, DungeonItemEntry *item,
         return 1;
     }
 
-    linked_item = dungeon_player_actor->creature.shield;
+    linked_item = dungeon_player_actor->actor.creature.shield;
     if (linked_item != 0) {
         u8 *text_end;
         u8 *name_start;
 
         if (!(item->flags & ITEM_IN_USE)) {
-            ((PlayerRecord *)dungeon_player_actor)->upgrade_effect_color = 0x802020;
-            begin_player_directed_pose((PlayerRecord *)dungeon_player_actor, &view_reference_entity, &reference_tile_object, equipment_upgrade_action_sequence, 0);
+            dungeon_player_actor->upgrade_effect_color = 0x802020;
+            begin_player_directed_pose(dungeon_player_actor, &view_reference_entity, &reference_tile_object, equipment_upgrade_action_sequence, 0);
             item->flags |= ITEM_IN_USE;
             return 0;
         }

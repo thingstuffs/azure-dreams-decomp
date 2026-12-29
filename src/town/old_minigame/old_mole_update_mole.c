@@ -45,10 +45,10 @@ static __inline__ s32 reroll_mole_duration(s32 roll, s32 short_limit, s32 long_l
 /* The last tunnel leg and the escape share a direction. Only hole 3 takes a positive step. */
 static __inline__ void set_mole_hole_velocity(ObjectPosition *motion, s16 hole, s32 step)
 {
-    if (hole & 1) {
+    if (hole & MOLE_PATH_ENDS_ALONG_X) {
         s32 x_speed = step;
 
-        if (hole != 1) {
+        if (hole != MOLE_PATH_LEFT_HORIZONTAL) {
             x_speed = -step;
         }
         motion->velocity_x.v = x_speed;
@@ -109,10 +109,10 @@ void old_mole_update_mole(MoleActorBody *mole, ObjectPosition *motion, SpriteFra
 
         /* Start along Y. The two holes on the negative X side use the mirrored sprite. */
         motion->velocity_y.v = WORLD_UNITS(-64) / mole->ticks;
-        if (mole->hole < 2) {
+        if (mole->hole < MOLE_FIRST_RIGHT_PATH) {
             sprite->flags |= SPRITE_FLIP_X;
         }
-        if (mole->hole & 1) {
+        if (mole->hole & MOLE_PATH_ENDS_ALONG_X) {
             sprite->depth_bias = -256;
             motion->velocity_y.v = -motion->velocity_y.v;
         } else {
@@ -128,7 +128,7 @@ void old_mole_update_mole(MoleActorBody *mole, ObjectPosition *motion, SpriteFra
             motion->velocity_y.v = 0;
             mole->ticks = mole->duration * 2;
             motion->velocity_x.v = WORLD_UNITS(128) / mole->ticks;
-            if (mole->hole < 2) {
+            if (mole->hole < MOLE_FIRST_RIGHT_PATH) {
                 motion->velocity_x.v = -motion->velocity_x.v;
             }
             select_record_entry_and_value_80034A1C(sprite, old_mole_horizontal_frames, 0);
@@ -136,7 +136,7 @@ void old_mole_update_mole(MoleActorBody *mole, ObjectPosition *motion, SpriteFra
         }
         break;
 
-    /* Turn toward the hole for the last leg. */
+    /* For the last leg, turn toward negative Y for even holes and continue along X for odd holes. */
     case MOLE_TUNNEL_2:
         if (mole->ticks <= 0) {
             mole->ticks = mole->duration;
@@ -214,7 +214,7 @@ void old_mole_update_mole(MoleActorBody *mole, ObjectPosition *motion, SpriteFra
             break;
         }
 
-        if (mole->hole & 1) {
+        if (mole->hole & MOLE_PATH_ENDS_ALONG_X) {
             select_record_entry_and_value_80034A1C(sprite, old_mole_horizontal_frames, 0);
         } else {
             sprite->depth_bias = 64;

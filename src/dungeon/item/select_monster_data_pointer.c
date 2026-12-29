@@ -12,7 +12,7 @@ struct DungeonItemEntry *select_item_record_pointer(s32 selector_id) {
     if (selector_index < CARRIED_ITEM_COUNT) {
         result = &GAME_STATE->items[selector_index];
     } else if (selector_index != CARRIED_ITEM_COUNT) {
-        result = ((PlayerRecord *)dungeon_player_actor)->selected_floor_entry;
+        result = dungeon_player_actor->selected_floor_entry;
     } else {
         result = &held_item_record;
     }

@@ -9,7 +9,7 @@
 void remove_race_track_menu_tile_on_close(MenuLineBody *tile) {
     KeimaSelectionMenu *menu = tile->owner;
 
-    if (menu->flags & 0x8000) {
+    if (menu->flags & KEIMA_MENU_DISMISS) {
         NODE_MARK_REMOVE(tile);
     }
 }

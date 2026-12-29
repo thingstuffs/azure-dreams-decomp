@@ -146,9 +146,33 @@ extern u8 paired_sequence_ellipse_parameters[];
 extern u8 paired_sequence_link_text[];
 extern u8 paired_sequence_second_line_text[];
 extern u8 paired_sequence_target_suffix_text[];
-extern u8 shuffled_clear_column_order[48];
-extern u32 shuffled_clear_pixel_block[4];
-extern u8 shuffled_clear_row_order[44];
+/* Shuffled column and row tables cover the captured LoDown sprite in square blocks. */
+enum LodownClearGrid {
+    LODOWN_CLEAR_BLOCK_SIDE = 2, /* Use square erase blocks and advance by their side length along each axis */
+    LODOWN_CLEAR_LAST_ROW = 0x2B, /* Fill the row order backward from its last slot */
+    LODOWN_CLEAR_ROWS = 0x2C, /* Rows of blocks, and the ticks that clearing them takes */
+    LODOWN_CLEAR_LAST_COLUMN = 0x2F, /* Fill the column order backward from its last slot */
+    LODOWN_CLEAR_COLUMNS = 0x30, /* Columns of blocks, cleared in shuffled order */
+};
 
+extern u8 shuffled_clear_column_order[LODOWN_CLEAR_COLUMNS];
+extern u32 shuffled_clear_pixel_block[4];
+extern u8 shuffled_clear_row_order[LODOWN_CLEAR_ROWS];
+
+/* particle_effect_active records whether the particle chain or a child ran since the last check. */
+enum ParticleActivity {
+    PARTICLE_ACTIVITY_IDLE = 0, /* Release the actor and retire the chain if the signal stays clear */
+    PARTICLE_ACTIVITY_SEEN = 1, /* Postpone removal until a check finds no more particle updates */
+};
+
+/* select_target_sprite_scale bounds pair_index by the number of scale pairs. */
+enum TargetScaleTableSize {
+    TARGET_SCALE_PAIR_COUNT = 6, /* Pairs of scales for a target that is hit, one for each tick */
+};
+
+/* Initial packed shade of the bark beam in CylindricalEffectWork.shade. */
+enum ZuBeamShade {
+    ZU_BEAM_INITIAL_RED = 0x80, /* Start the beam with red at the center and black at the edges */
+};
 
 #endif

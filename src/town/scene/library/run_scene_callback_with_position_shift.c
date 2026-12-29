@@ -13,6 +13,6 @@ void store_shifted_player_position_and_facing(void)
 {
     town_scene_root->services->player_now_pos_get(1);
     town_scene_root->services->player_now_ang_get(1);
-    town_scene_root->position->x += 0x20;
-    town_scene_root->position->y -= 0x10;
+    town_scene_root->position->variables[TOWN_VAR_X] += 0x20;
+    town_scene_root->position->variables[TOWN_VAR_Y] -= 0x10;
 }

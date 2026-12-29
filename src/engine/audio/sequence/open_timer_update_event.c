@@ -17,7 +17,7 @@ void open_timer_2_update_event(void)
         SetRCnt(RCntCNT2, 0x1C00, 0x1000);
         StartRCnt(RCntCNT2);
         ExitCriticalSection();
-        audio_update_guard = 0;
+        audio_update_guard = AUDIO_UPDATE_IDLE;
         audio_timer_setup_guard = 0;
     }
 }

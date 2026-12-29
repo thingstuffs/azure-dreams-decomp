@@ -37,6 +37,11 @@ typedef struct MoleGameController {
     /* 0x0C */ u16 flags; /* enum MoleGameFlag */
 } MoleGameController;
 
+/* MoleGameController.spawns_left starts with the regular round quota. */
+enum MoleRoundSize {
+    MOLE_ROUND_SIZE = 0x1E, /* Set the number of moles to spawn before survival play can begin */
+};
+
 /* Body of a mole node: update_mole_game_controller allocates it, stores its hole and the controller and
  * installs update_actor_movement_animation_collision, which runs it through its phases. Only the members
  * the two routines use are named; the node is a scene list node (init_scene_node_mode_1). */
@@ -57,6 +62,14 @@ typedef struct MoleActorBody {
     MoleGameController *controller;
 } MoleActorBody;
 
+/* MoleActorBody.hole chooses the side of the tunnel and the direction of its last leg. */
+enum MolePath {
+    MOLE_PATH_LEFT_VERTICAL = 0, /* Move toward negative X in the middle leg and finish along negative Y */
+    MOLE_PATH_LEFT_HORIZONTAL = 1, /* Continue toward negative X on the last leg and on escape */
+    MOLE_FIRST_RIGHT_PATH = 2, /* The first path that runs to the right */
+    MOLE_PATH_RIGHT_HORIZONTAL = 3, /* Move toward positive X on both the middle and final tunnel legs */
+};
+
 /* Body of a mesh that one interaction turns and the next turns back: update_turning_mesh_and_move_player and
  * update_turning_mesh_and_swap_picture count the phases. */
 typedef struct TurningMeshBody {
@@ -68,6 +81,19 @@ typedef struct TurningMeshBody {
     /* 0x6A */ u8 pad_6A[2];
     /* 0x6C */ s16 countdown;
 } TurningMeshBody;
+
+/* Values of TurningMeshBody.phase. */
+enum TurningMeshPhase {
+    /* Wait for the first nearby interaction, refreshing the picture in the variant that has one */
+    TURNING_MESH_REFRESH_AND_WAIT = 0,
+    /* Subtract 32 from the angle for 32 ticks and push the player toward the Y limit by four units per tick */
+    TURNING_MESH_TURN_NEGATIVE = 1,
+    TURNING_MESH_WAIT_RELEASE = 2, /* Wait for the first interaction to end before accepting a return turn */
+    TURNING_MESH_WAIT_RETURN = 3, /* Wait for another nearby interaction to start turning the mesh back */
+    TURNING_MESH_TURN_POSITIVE = 4, /* Turn the mesh back by 32 units per tick for 32 ticks */
+    TURNING_MESH_WAIT_RESET = 5, /* Wait for the return interaction to end and wrap to the first wait */
+    TURNING_MESH_PHASES = 6, /* The six phases cover two interactions, each with a wait, a turn and a release */
+};
 
 /* Body of the object advanced through bounded horizontal and vertical phases. */
 typedef struct BoundedMovementObject {
@@ -123,5 +149,16 @@ extern u8 spawn_survival_label[];
 void update_actor_movement_animation_collision(MoleActorBody *, ObjectPosition *, SpriteFrameState *);
 struct TakoHitSparkBody;
 void drift_and_shrink_reaction_effect(struct TakoHitSparkBody *effect, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
+
+/* Masks on hole_index and hole select the route and its final axis. */
+enum MolePathMask {
+    MOLE_PATH_ENDS_ALONG_X = 1, /* Odd holes use horizontal frames and finish the tunnel along X */
+    MOLE_PATH_INDEX_MASK = 3, /* One of the four holes */
+};
+
+/* The mole game uses the same panel color for both timed round notices. */
+enum MoleNoticeColor {
+    MOLE_NOTICE_BACKGROUND = 0x00101010, /* Shade the panel behind the finish or survival message */
+};
 
 #endif

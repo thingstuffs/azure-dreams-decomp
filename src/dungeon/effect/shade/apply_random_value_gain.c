@@ -22,8 +22,8 @@ void apply_large_random_wind_hp_gain(ActorRecord *target, s32 variant, ActorReco
         }
         target->creature.hp_delta += adjusted_amount;
         cap_hp_delta_at_max_hp(target);
-        gain_or_flags = POPUP_FLASHING | 4;
-        create_actor_value_popup(gain_or_flags, target, target->creature.hp_delta, 1);
+        gain_or_flags = POPUP_FLASHING | POPUP_PALETTE_HEAL_OR_EGG;
+        create_actor_value_popup(gain_or_flags, target, target->creature.hp_delta, POPUP_SHRINK_OUT);
         apply_actor_hp_delta(target);
     }
 }

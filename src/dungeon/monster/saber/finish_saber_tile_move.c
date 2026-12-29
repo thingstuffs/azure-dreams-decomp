@@ -9,10 +9,9 @@
 #include "dungeon/monster/saber.h"
 #include "dungeon/actor/spell_resource_ids_g01008.h"
 
-/* Walks Saber to its tile; on arrival spends the step's MP, ticks its statuses and, after the floor trap check,
- * returns it to its behavior. */
+/* Walk Saber to its tile, pay the step cost and advance status timers. Resume behaviour unless a floor trap springs. */
 void walk_monster_to_tile_and_reset_height(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_arg) {
-    void *sprite_alias = sprite;
+    SpriteFrameState *sprite_alias = sprite;
     void *actor = actor_arg;
 
     if (update_actor_movement_to_tile(entity, motion, sprite_alias, actor_arg) != 0) {

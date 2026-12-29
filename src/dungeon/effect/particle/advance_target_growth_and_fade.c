@@ -45,6 +45,12 @@ enum ParalysisSpellPhase {
     PARALYSIS_SPELL_WAIT_PARTS = 5, /* wait until no part is left, then remove */
 };
 
+/* GrowingTargetBurstBody.state controls each LaBind burst sprite. */
+enum LabindBurstState {
+    LABIND_BURST_GROW = 0, /* Grow and reset the sprite scale until its timer runs out */
+    LABIND_BURST_FADE = 1, /* Dim the sprite and remove it near black */
+};
+
 /* The LaBind spell: flies to the target ahead, or bursts on the caster's tile if there is none; tries to paralyze a
  * wind-element target unless a mirror reflects it, then waits for its parts to end. */
 void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
@@ -149,7 +155,7 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
                 prim_flags = target_or_burst_sprite->flags;
                 target_or_burst_sprite->frame_entry = ribbon_sprite_entries;
                 target_or_burst_sprite->scale_x = 0;
-                target_or_burst_sprite->color.word = 0x00C0C0C0;
+                target_or_burst_sprite->color.word = COLOR_BRIGHT_GRAY;
                 prim_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 target_or_burst_sprite->flags = prim_flags;
                 entry = target_or_burst_sprite->frame_entry;
@@ -160,7 +166,7 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
                 child_state->parent_effect = effect_state;
                 child_state->timer =
                     actor->creature.target ? 0x20 : 0xA;
-                child_state->state = 0;
+                child_state->state = LABIND_BURST_GROW;
             }
         }
         if (actor->creature.target != 0) {
@@ -213,7 +219,7 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
             (actor->creature.target->creature.property_flags & ACTOR_ELEMENT_WIND) != 0) {
             try_apply_paralysis_effect(
                 actor->creature.target,
-                current_spell_effect_variant == 0xFF ? 0xFF : 0x10,
+                current_spell_effect_variant == SPELL_VARIANT_MAGIC_BALL ? 0xFF : 0x10,
                 2);
         }
         effect_state->ticks_left = 10;
@@ -254,7 +260,7 @@ void grow_and_fade_target_burst_sprite(GrowingTargetBurstBody *burst, ObjectPosi
     }
 
     switch ((s16)burst->state) {
-    case 0:
+    case LABIND_BURST_GROW:
         sprite->scale_x += ONE / 8;
         sprite->scale_y += ONE / 8;
         if (sprite->scale_y >= ONE * 7 / 4) {
@@ -267,7 +273,7 @@ void grow_and_fade_target_burst_sprite(GrowingTargetBurstBody *burst, ObjectPosi
             burst->state++;
         }
         break;
-    case 1:
+    case LABIND_BURST_FADE:
         if ((u8)sprite->color.word < 9) {
             sprite->color.word = 0;
             NODE_MARK_REMOVE(burst);

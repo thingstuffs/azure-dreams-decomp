@@ -9,9 +9,8 @@
 /* apply_entity_effects: post-init fixup on the struct just filled in (still
  * nonmatching elsewhere; only the arg setup here needs to match). */
 
-/* Initialize a monster object from its initial-stats record and run the post-init fixup. */
-/* Detail: copies the first 20 bytes of the initial stats, ORs in the record's flags, sets species, HP, MP, attack,
- * defense and native talents, then applies effects. */
+/* Copy the first 20 bytes of the initial stats, set the species, merge the flags, initialize HP, MP, attack,
+ * defense and talents, then apply effects. */
 void init_monster_from_stats(ActorRecord *actor, s16 monsterId)
 {
     EntityInitialStats *stats = &initialStatsTable[monsterId];
@@ -27,7 +26,7 @@ void init_monster_from_stats(ActorRecord *actor, s16 monsterId)
 
     actor->creature.hp = stats->hp;
     actor->creature.mp = stats->mp;
-    actor->creature.mp_fraction = 0xFF;
+    actor->creature.mp_fraction = MP_FRACTION_MAX;
     actor->creature.current_attack = stats->attack;
     actor->creature.current_defense = stats->defense;
     actor->creature.approach_direction = 6;

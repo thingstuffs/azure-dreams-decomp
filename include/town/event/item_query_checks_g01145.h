@@ -1,6 +1,6 @@
 #ifndef TOWN_EVENT_ITEM_QUERY_CHECKS_G01145_H
 #define TOWN_EVENT_ITEM_QUERY_CHECKS_G01145_H
-/* item query checks g01145. Shared declarations. */
+/* Tables for choosing a person's item response by progress flags, item kind and price band. */
 
 #include "common.h"
 #include "shared/object_node.h"

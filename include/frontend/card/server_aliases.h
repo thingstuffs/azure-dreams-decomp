@@ -1,10 +1,7 @@
 #ifndef FRONTEND_CARD_SERVER_ALIASES_H
 #define FRONTEND_CARD_SERVER_ALIASES_H
-/*
- * Development-kit memory-card server: the prototypes here are other names for server functions. The comment
- * above each gives the function's own name where it has one, and the address at which the server's callers
- * reach it.
- */
+/* Devkit memory-card server declarations include named functions and aliases. Some comments give the server call
+ * address or link an alias to its function. Some names carry the address themselves. */
 #include "common.h"
 #include "frontend/card/service/selected_channel_data.h"
 struct ObjectNodeHeader;
@@ -22,8 +19,8 @@ struct CardSaveOperationBody;
 void card_dev_poll_save_result_and_resume_menu_input(struct CardSaveOperationBody *record_data);
 void func_80405A64(void *record_data);   /* second name of card_dev_poll_save_result_and_resume_menu_input, which the save slot callbacks install. */
 void card_dev_enter_copying_progress(void *record_data);
-void card_dev_set_save_menu_slot_mode(void *menu);         /* server call for Circle in the save menu while slot_mode
-                                                            * is 0 */
+/* Called on Circle in the devkit load and management menu when slot_mode is zero. */
+void card_dev_set_save_menu_slot_mode(void *menu);
 void card_dev_enter_saving_progress(void *record_data);
 void card_dev_enter_overwrite_confirmation(void *record_data);
 void install_pending_load_completion_callback(void *record_data);
@@ -36,7 +33,7 @@ void card_dev_refresh_slot_window(struct CardDevSlotWindow *window);
 struct CardDevSaveDestinationNode;
 void card_dev_prepare_save_heading_layout(struct CardDevMenu4 *state, struct CardDevSaveDestinationNode *owner); /* the server copy of prepare_save_heading_layout */
 
-/* the card UI dirty word (0x8008DAB4) as the server's load-screen release reads and writes it: one scalar word */
+/* The save destination screen sets the pending removal bit in this shared word when releasing its nodes. */
 extern s32 card_ui_dirty_flags;
 
 #endif

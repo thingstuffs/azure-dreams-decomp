@@ -1,6 +1,6 @@
 #ifndef TOWN_SCENE_CONTEXT_CALLBACK_G00713_H
 #define TOWN_SCENE_CONTEXT_CALLBACK_G00713_H
-/* Dispatch context callbacks and initialize entry tables. */
+/* Run the current entry's next step or install the initial object sets, script and next step. */
 
 #include "modules/town_ovl_3fe0d0_p00.h"
 

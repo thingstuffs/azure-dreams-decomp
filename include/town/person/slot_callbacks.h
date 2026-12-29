@@ -4,7 +4,7 @@
 #include "common.h"
 #include "shared/town_object.h"
 
-/* Scene object callbacks that register fixed scene slots. */
+/* Person initializers register fixed slots. The transform initializer takes its slot from the variant. */
 void init_cherrl_in_bed_person(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void init_pen_person(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void init_barry_person(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);

@@ -27,10 +27,10 @@ struct SpriteFrameState;
 /* Update entity callbacks, appearance, movement, and floor contact. */
 void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
-    void *call_body;
+    ActorRecord *call_body;
     void *call_motion;
-    void *call_sprite;
-    void *call_entity;
+    SpriteFrameState *call_sprite;
+    ActorRecord *call_entity;
     ActorActionHandler callback;
     s16 previous_turn_updates;
     s16 direction;
@@ -75,23 +75,23 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
         try_move_actor_to_valid_position(body, motion, sprite, body);
     }
 
-    if ((dungeon_floor_flags & FLOOR_MONSTERS_VISIBLE) && (body->action_data.halves.low < 0)) {
-        if (body->action_data.halves.high != 0) {
-            body->action_data.halves.low = 0;
-            body->action_data.halves.high = 0;
+    if ((dungeon_floor_flags & FLOOR_MONSTERS_VISIBLE) && (body->action_data.halves.low < STEALTH_REVEAL_START)) {
+        if (body->action_data.halves.high != STEALTH_VISIBLE) {
+            body->action_data.halves.low = STEALTH_REVEAL_START;
+            body->action_data.halves.high = STEALTH_VISIBLE;
             sprite->color.word = 0;
             register_node(NODE_HEADER(body), project_sprite_chain);
         }
     }
 
-    if (body->action_data.halves.low >= 0) {
+    if (body->action_data.halves.low >= STEALTH_REVEAL_START) {
         sprite->color.word += 0x101010;
         fade_frame = body->action_data.halves.low++;
-        if (fade_frame >= 9) {
+        if (fade_frame >= STEALTH_REVEAL_LAST) {
             sprite->color.word = COLOR_NEUTRAL;
             sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-            sprite->clut += CLUT_ROWS(2);
-            body->action_data.halves.low = -1;
+            sprite->clut += CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
+            body->action_data.halves.low = STEALTH_REVEAL_INACTIVE;
         }
     }
 

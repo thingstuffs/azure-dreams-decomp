@@ -9,7 +9,7 @@ void record_race_track_finisher_after_four_laps(KeimaState *course, MinigameProg
     s32 slot_index;
 
     for (slot_index = 0; slot_index < 2; slot_index++) {
-        if (course->finishers[slot_index] < 0 && progress->lap_count >= 4) {
+        if (course->finishers[slot_index] < 0 && progress->lap_count >= KEIMA_LAPS) {
             course->finishers[slot_index] = lane;
         }
     }

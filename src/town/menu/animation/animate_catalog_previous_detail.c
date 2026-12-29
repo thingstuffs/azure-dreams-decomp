@@ -25,7 +25,7 @@ void animate_catalog_previous_detail(CatalogDisplay *display)
 
     switch (display->transition_frame) {
     case 1:
-        display->parts[28]->handler = 0;
+        display->parts[CATALOG_GRID_BASE]->handler = 0;
         bind_catalog_detail_parts_turned_away();
         refresh_catalog_secondary_detail(display);
         store_cached_value_at_pointer();
@@ -33,25 +33,25 @@ void animate_catalog_previous_detail(CatalogDisplay *display)
         swap_catalog_paired_entries(display);
         save_and_hide_catalog_detail_handlers(display);
 
-        clear_index = 14;
+        clear_index = CATALOG_SECONDARY_BASE;
         clear_base = catalog_display_node_slots;
-        clear_cursor = &clear_base[14];
-        while (clear_index < 16) {
+        clear_cursor = &clear_base[CATALOG_SECONDARY_BASE];
+        while (clear_index < CATALOG_SECONDARY_CONTENT) {
             clear_entry = *clear_cursor++;
             clear_index += 1;
             clear_entry->handler = 0;
         }
         return;
     case 8:
-        for (object_index = 14; object_index < 16; object_index++) {
+        for (object_index = CATALOG_SECONDARY_BASE; object_index < CATALOG_SECONDARY_CONTENT; object_index++) {
             target_object = catalog_display_node_slots[object_index];
-            target_object->handler = catalog_grid_layout[object_index - 14].draw_commands;
+            target_object->handler = catalog_grid_layout[object_index - CATALOG_SECONDARY_BASE].draw_commands;
         }
     /* fallthrough */
     case 9:
     case 10:
     case 11:
-        for (object_index = 14; object_index < 28; object_index++) {
+        for (object_index = CATALOG_SECONDARY_BASE; object_index < CATALOG_GRID_BASE; object_index++) {
             vector = catalog_display_node_slots[object_index]->vector;
             vector->position.rotation_y -= 0x100;
         }
@@ -62,7 +62,7 @@ void animate_catalog_previous_detail(CatalogDisplay *display)
     case 13:
     case 14:
     case 15:
-        for (object_index = 14; object_index < 28; object_index++) {
+        for (object_index = CATALOG_SECONDARY_BASE; object_index < CATALOG_GRID_BASE; object_index++) {
             vector = catalog_display_node_slots[object_index]->vector;
             vector->position.rotation_y -= 0x100;
         }
@@ -70,10 +70,10 @@ void animate_catalog_previous_detail(CatalogDisplay *display)
     case 17:
         swap_catalog_paired_entries(display);
 
-        clear_index = 14;
+        clear_index = CATALOG_SECONDARY_BASE;
         clear_base_2 = catalog_display_node_slots;
-        clear_cursor = &clear_base_2[14];
-        while (clear_index < 28) {
+        clear_cursor = &clear_base_2[CATALOG_SECONDARY_BASE];
+        while (clear_index < CATALOG_GRID_BASE) {
             clear_entry_2 = *clear_cursor++;
             clear_index += 1;
             clear_entry_2->handler = 0;

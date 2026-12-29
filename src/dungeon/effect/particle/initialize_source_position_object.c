@@ -4,6 +4,7 @@
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/effect/emission_data.h"
+#include "dungeon/effect.h"
 
 /* Sets up an emitter's particle: links it to the emitter and gives it the position, the emitter's color and a half
  * size additive sprite. */
@@ -28,7 +29,7 @@ void initialize_emitter_colored_particle(EmitterParticleNode *node, TimedParticl
     display_state->scale_x = display_state->scale_y = ONE / 2;
     node->body.color.word = emitter->color;
     color = emitter->color;
-    display_state->clut = CLUT_ID(240, 503);
+    display_state->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
     display_state->color.word = color;
     display_state->flags |= SPRITE_OWN_CLUT;
     func_7003A7C4(display_state, positioned_effect_source, 0);

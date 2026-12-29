@@ -1,6 +1,7 @@
 #include "dungeon/monster/spell_turn.h"
 #include "dungeon/monster/golem.h"
 #include "dungeon/monster/golem_frames.h"
+#include "shared/spell_ids.h"
 
 enum {
     GOLEM_SPELL_RELEASE_FRAME = 4,
@@ -11,14 +12,14 @@ enum {
 /* The effect and release normally land on consecutive frames. */
 void update_golem_spell_cast(ActorRecord *body, ObjectPosition *position,
                                      SpriteFrameState *sprite, ActorRecord *actor) {
-    s16 combined_cast = 0;
+    s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {
     case ACTOR_LATE_SPELL_CAST: {
         ActorAbility *ability;
 
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             aim_spell(body, actor, sprite, ability, combined_cast);
             try_cast_linked_and_advance(body, actor, ability, combined_cast);
             return;

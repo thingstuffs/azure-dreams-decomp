@@ -49,15 +49,20 @@ static __inline__ void step_pushed_actor_height(ActorRecord *actor, SpriteFrameS
     }
 }
 
+/* Base power of the ice block hit against a trapped actor. */
+enum GlacierCrushPower {
+    GLACIER_CRUSH_BASE_POWER = 7, /* Apply water damage when the ice can no longer push its victim */
+};
+
 /* Runs Glacier's ice: it slides tile by tile, taking actors along, and breaks when the way is blocked. An actor
  * pushed ahead is hit if that actor cannot go on. */
 void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     u16 collision_flags;
     ActorRecord *owner;
-    ObjectNodeHeader *object;
-    SpriteFrameState *display;
-    ObjectPosition *transform;
+    ObjectNodeHeader *pushed_actor_node;
+    SpriteFrameState *pushed_actor_sprite;
+    ObjectPosition *pushed_actor_position;
     s32 blocked;
     s32 probe_x;
     ActorRecord *carried_actor;
@@ -134,16 +139,16 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
                     effect->timer = 0;
                     motion->velocity_y.v = 0;
                     motion->velocity_x.v = 0;
-                    object = effect->start_tile_actor;
-                    if (object == 0) {
+                    pushed_actor_node = effect->start_tile_actor;
+                    if (pushed_actor_node == 0) {
                         return;
                     }
-                    carried_actor = NODE_BODY(object);
-                    display = object->sprite;
-                    transform = object->position;
+                    carried_actor = NODE_BODY(pushed_actor_node);
+                    pushed_actor_sprite = pushed_actor_node->sprite;
+                    pushed_actor_position = pushed_actor_node->position;
                     carried_actor->creature.property_flags &= ~ACTOR_MOTION_HELD;
-                    set_record_integer_tile_center(transform, display->tile_x, display->tile_y);
-                    set_tile_flags_or_count_occupant(display->tile_x, display->tile_y,
+                    set_record_integer_tile_center(pushed_actor_position, pushed_actor_sprite->tile_x, pushed_actor_sprite->tile_y);
+                    set_tile_flags_or_count_occupant(pushed_actor_sprite->tile_x, pushed_actor_sprite->tile_y,
                                   (carried_actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
                     refresh_actor_proximity_state(carried_actor);
                     return;
@@ -155,40 +160,40 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
                                 (u16)effect->tile_y,
                                 motion->z.w.i);
                     if (effect->actor_ahead != 0) {
-                        object = effect->actor_ahead;
-                        carried_actor = NODE_BODY(object);
-                        display = object->sprite;
+                        pushed_actor_node = effect->actor_ahead;
+                        carried_actor = NODE_BODY(pushed_actor_node);
+                        pushed_actor_sprite = pushed_actor_node->sprite;
                         carried_actor->creature.property_flags |= ACTOR_MOTION_HELD;
-                        update_map_cell_flags_with_item_limit(display->tile_x, display->tile_y,
+                        update_map_cell_flags_with_item_limit(pushed_actor_sprite->tile_x, pushed_actor_sprite->tile_y,
                                       (carried_actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
                     }
                 }
             }
         }
         if (effect->actor_ahead != 0) {
-            object = effect->actor_ahead;
-            display = object->sprite;
-            transform = object->position;
-            carried_actor = NODE_BODY(object);
-            if (tile_center(display->tile_x) == transform->x.w.i) {
-                if (tile_center(display->tile_y) == transform->y.w.i) {
-                    get_offset_map_cell_value_and_flags(display->tile_x, display->tile_y,
+            pushed_actor_node = effect->actor_ahead;
+            pushed_actor_sprite = pushed_actor_node->sprite;
+            pushed_actor_position = pushed_actor_node->position;
+            carried_actor = NODE_BODY(pushed_actor_node);
+            if (tile_center(pushed_actor_sprite->tile_x) == pushed_actor_position->x.w.i) {
+                if (tile_center(pushed_actor_sprite->tile_y) == pushed_actor_position->y.w.i) {
+                    get_offset_map_cell_value_and_flags(pushed_actor_sprite->tile_x, pushed_actor_sprite->tile_y,
                                   effect->direction, &collision_flags);
                     blocked = (collision_flags & (TILE_BLOCKED | TILE_HOVER_ONLY)) != 0;
-                    display->tile_x += glacier_direction_offsets[effect->direction].x;
-                    display->tile_y += glacier_direction_offsets[effect->direction].y;
-                    probe_x = tile_center(display->tile_x);
-                    probe_y = tile_center(display->tile_y);
+                    pushed_actor_sprite->tile_x += glacier_direction_offsets[effect->direction].x;
+                    pushed_actor_sprite->tile_y += glacier_direction_offsets[effect->direction].y;
+                    probe_x = tile_center(pushed_actor_sprite->tile_x);
+                    probe_y = tile_center(pushed_actor_sprite->tile_y);
 
                     if (!blocked) {
                         if (is_position_blocked_or_without_floor(probe_x, probe_y,
-                                           transform->z.w.i) != 0) {
+                                           pushed_actor_position->z.w.i) != 0) {
                             blocked = 1;
                         }
                     }
                     if (!blocked) {
-                        if (find_wall_or_rock_on_tile(owner, display->tile_x,
-                                          display->tile_y,
+                        if (find_wall_or_rock_on_tile(owner, pushed_actor_sprite->tile_x,
+                                          pushed_actor_sprite->tile_y,
                                           motion->z.w.i) != 0) {
                             blocked = 1;
                         }
@@ -205,70 +210,70 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
                         }
                     }
 
-                    if (find_eligible_actor_on_tile(carried_actor, display->tile_x,
-                                      display->tile_y, carried_actor->creature.ground_height) != 0) {
+                    if (find_eligible_actor_on_tile(carried_actor, pushed_actor_sprite->tile_x,
+                                      pushed_actor_sprite->tile_y, carried_actor->creature.ground_height) != 0) {
                         blocked = 1;
                     }
                     if (blocked == 1) {
                         carried_actor->creature.property_flags &= ~ACTOR_MOTION_HELD;
-                        display->tile_x -=
+                        pushed_actor_sprite->tile_x -=
                             glacier_direction_offsets[effect->direction].x;
-                        display->tile_y -=
+                        pushed_actor_sprite->tile_y -=
                             glacier_direction_offsets[effect->direction].y;
-                        set_record_integer_tile_center(transform, display->tile_x, display->tile_y);
-                        set_tile_flags_or_count_occupant(display->tile_x, display->tile_y,
+                        set_record_integer_tile_center(pushed_actor_position, pushed_actor_sprite->tile_x, pushed_actor_sprite->tile_y);
+                        set_tile_flags_or_count_occupant(pushed_actor_sprite->tile_x, pushed_actor_sprite->tile_y,
                                       (carried_actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
                         refresh_actor_proximity_state(carried_actor);
                         effect->phase = ICE_BLOCK_BREAK;
                         effect->timer = 0;
                         motion->velocity_y.v = 0;
                         motion->velocity_x.v = 0;
-                        apply_attack_power_and_element_effects(carried_actor, 7, owner->creature.level, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
+                        apply_attack_power_and_element_effects(carried_actor, GLACIER_CRUSH_BASE_POWER, owner->creature.level, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
                                       owner->creature.facing, ATTACKER_WITH_IMPACT_1(owner), 2);
 
                         if (effect->start_tile_actor == 0) {
                             return;
                         }
-                        object = effect->start_tile_actor;
-                        carried_actor = NODE_BODY(object);
-                        display = object->sprite;
-                        transform = object->position;
+                        pushed_actor_node = effect->start_tile_actor;
+                        carried_actor = NODE_BODY(pushed_actor_node);
+                        pushed_actor_sprite = pushed_actor_node->sprite;
+                        pushed_actor_position = pushed_actor_node->position;
                         carried_actor->creature.property_flags &= ~ACTOR_MOTION_HELD;
-                        set_record_integer_tile_center(transform, display->tile_x, display->tile_y);
-                        set_tile_flags_or_count_occupant(display->tile_x, display->tile_y,
+                        set_record_integer_tile_center(pushed_actor_position, pushed_actor_sprite->tile_x, pushed_actor_sprite->tile_y);
+                        set_tile_flags_or_count_occupant(pushed_actor_sprite->tile_x, pushed_actor_sprite->tile_y,
                                       (carried_actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
                         refresh_actor_proximity_state(carried_actor);
                         return;
                     }
                 }
             }
-            if ((display->tile_x - glacier_direction_offsets[effect->direction].x) * TILE_SIZE + TILE_SIZE / 2 !=
-                transform->x.w.i ||
-                (display->tile_y - glacier_direction_offsets[effect->direction].y) * TILE_SIZE + TILE_SIZE / 2 !=
-                transform->y.w.i) {
-                step_pushed_actor_height(carried_actor, display, transform);
+            if ((pushed_actor_sprite->tile_x - glacier_direction_offsets[effect->direction].x) * TILE_SIZE + TILE_SIZE / 2 !=
+                pushed_actor_position->x.w.i ||
+                (pushed_actor_sprite->tile_y - glacier_direction_offsets[effect->direction].y) * TILE_SIZE + TILE_SIZE / 2 !=
+                pushed_actor_position->y.w.i) {
+                step_pushed_actor_height(carried_actor, pushed_actor_sprite, pushed_actor_position);
             }
-            transform->x.v += motion->velocity_x.v;
-            transform->y.v += motion->velocity_y.v;
+            pushed_actor_position->x.v += motion->velocity_x.v;
+            pushed_actor_position->y.v += motion->velocity_y.v;
 
         }
 
         if (effect->start_tile_actor != 0) {
-            object = effect->start_tile_actor;
-            display = object->sprite;
-            transform = object->position;
-            carried_actor = NODE_BODY(object);
-            if (tile_center(display->tile_x) == transform->x.w.i &&
-                tile_center(display->tile_y) == transform->y.w.i) {
-                display->tile_x +=
+            pushed_actor_node = effect->start_tile_actor;
+            pushed_actor_sprite = pushed_actor_node->sprite;
+            pushed_actor_position = pushed_actor_node->position;
+            carried_actor = NODE_BODY(pushed_actor_node);
+            if (tile_center(pushed_actor_sprite->tile_x) == pushed_actor_position->x.w.i &&
+                tile_center(pushed_actor_sprite->tile_y) == pushed_actor_position->y.w.i) {
+                pushed_actor_sprite->tile_x +=
                     glacier_direction_offsets[effect->direction].x;
-                display->tile_y +=
+                pushed_actor_sprite->tile_y +=
                     glacier_direction_offsets[effect->direction].y;
             } else {
-                step_pushed_actor_height(carried_actor, display, transform);
+                step_pushed_actor_height(carried_actor, pushed_actor_sprite, pushed_actor_position);
             }
-            transform->x.v += motion->velocity_x.v;
-            transform->y.v += motion->velocity_y.v;
+            pushed_actor_position->x.v += motion->velocity_x.v;
+            pushed_actor_position->y.v += motion->velocity_y.v;
         }
 
         tile_x = effect->tile_x;
@@ -297,7 +302,7 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
         for (burst_index = 0; burst_index < 16; burst_index++) {
             spawn_brief_directional_particle(effect, motion, sprite);
         }
-        play_sound_if_enabled(0x80B);
+        play_sound_if_enabled(AUDIO_ICE_BREAK);
         effect->timer = 0;
         effect->phase++;
         sprite->flags |= SPRITE_HIDDEN;
@@ -313,7 +318,7 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
         return;
 
     case ICE_BLOCK_REMOVE:
-        effect_owner->tail.scratch.glacier.mode = 0x4D;
+        effect_owner->tail.scratch.glacier.mode = GLACIER_ICE_REMOVED;
         NODE_MARK_REMOVE(effect);
 
     /* fallthrough */

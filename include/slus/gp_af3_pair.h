@@ -10,7 +10,7 @@
 #include "engine/audio.h"
 #include "engine/scene/command_words.h"
 
-/* Array of 8-byte entries, indexed by state. */
+/* Each sound set has an eight-byte entry with two CD command pointers. The loader reads the second field first. */
 typedef struct {
     CdReadCommand *second_cd_command;
     CdReadCommand *first_cd_command; /* read before the other */

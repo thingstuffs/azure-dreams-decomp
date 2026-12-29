@@ -42,7 +42,7 @@ void choose_selfi_move(ActorRecord *body, ObjectPosition *unused_position, Sprit
     s32 target_x;
     s16 trial_heading;
     s16 target_heading;
-    u16 *heading_state;
+    u16 *rounding_flags;
     s32 flags_turn_or_result;
     s32 state_flags;
     s32 heading;
@@ -100,16 +100,16 @@ void choose_selfi_move(ActorRecord *body, ObjectPosition *unused_position, Sprit
                 target_y = reference_tile_object.tile_y + (u16)dir_step_y[dir_index];
                 if ((sprite->tile_x != (target_x & 0xFFFFU))
                     || (sprite->tile_y != (target_y & 0xFFFFU))) {
-                    heading_state = &body->action_state_flags;
+                    rounding_flags = &body->action_state_flags;
                     target_heading = get_rounded_facing_and_rounding_flag(sprite->tile_x,
                         sprite->tile_y, target_x, target_y,
-                        heading_state);
+                        rounding_flags);
                     actor->creature.facing = target_heading;
                     if (check_movement_clearance_and_height(target_heading, sprite, actor, HEIGHT_STEP) <= MOVE_BLOCKED) {
                         actor->creature.facing =
                             get_rounded_facing_and_rounding_flag(sprite->tile_x,
                             sprite->tile_y, reference_tile_object_initial.tile_x, reference_tile_object_initial.tile_y,
-                            heading_state);
+                            rounding_flags);
                     }
                     flags_turn_or_result = are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x,
                         sprite->tile_y, reference_tile_object_initial.tile_x, reference_tile_object_initial.tile_y);

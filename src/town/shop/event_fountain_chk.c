@@ -3,7 +3,7 @@
 #include "shared/menu_display.h"
 #include "town/shop/monster_status_initialization_g00634.h"
 
-/* Initialize the owner's instances from defaults and set their position. */
+/* Attach the default display block and vector, clear the part's handler and set its X, Y, depth and drawing order 4. */
 void initialize_positioned_display_templates(ItemMenuPart *owner, MenuDisplayBlock *display, ItemMenuDisplayPosition *vector,
                                             s32 x, MenuPartCoordinate y_arg, MenuPartCoordinate z_arg) {
     MenuDisplayBlock *display_defaults = &display_block_defaults;
@@ -29,5 +29,5 @@ void initialize_positioned_display_templates(ItemMenuPart *owner, MenuDisplayBlo
     owner->position->x = x;
     owner->position->y = y;
     owner->position->depth = z;
-    owner->position->order = 4;
+    owner->position->order = MENU_DISPLAY_ORDER_DEFAULT;
 }

@@ -6,5 +6,5 @@
 
 /* Open question 5 for the owner; the answer goes to result. */
 void card_boot_show_overwrite_confirmation(ObjectNodeHeader *owner, s32 *result) {
-    card_boot_create_or_reset_message_dialog(owner, 5, 1, result);
+    card_boot_create_or_reset_message_dialog(owner, 5, CARD_DIALOG_CONFIRM, result);
 }

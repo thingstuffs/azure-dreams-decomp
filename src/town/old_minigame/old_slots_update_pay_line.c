@@ -22,7 +22,7 @@ void old_slots_update_pay_line(PairedIndicators *hud, struct ObjectPosition *unu
     s32 init_kind;
 
     switch (hud->state) {
-    case 0:
+    case PAY_LINE_SETUP:
         hud->second.vx = 0x410;
         hud->first.vx = 0x340;
         hud->second.vy = 0x348;
@@ -32,28 +32,28 @@ void old_slots_update_pay_line(PairedIndicators *hud, struct ObjectPosition *unu
 
         init_kind = hud->pay_line;
         switch (init_kind) {
-        case 0:
+        case PAY_LINE_MIDDLE:
             target_z = -0x60;
             hud->second_target_z = target_z;
             hud->first_target_z = target_z;
             break;
-        case 1:
+        case PAY_LINE_UPPER:
             target_z = -0x98;
             hud->second_target_z = target_z;
             hud->first_target_z = target_z;
             break;
-        case 2:
+        case PAY_LINE_LOWER:
             target_z = -0x30;
             hud->second_target_z = target_z;
             hud->first_target_z = target_z;
             break;
-        case 3:
+        case PAY_LINE_FIRST_HIGH:
             target_z = -0xB0;
             hud->first_target_z = target_z;
             target_z = -0x10;
             hud->second_target_z = target_z;
             break;
-        case 4:
+        case PAY_LINE_SECOND_HIGH:
             target_z = -0x10;
             hud->first_target_z = target_z;
             target_z = -0xB0;
@@ -76,10 +76,9 @@ void old_slots_update_pay_line(PairedIndicators *hud, struct ObjectPosition *unu
                 child->use_first = i;
             }
         }
-        hud->state = 1;
-        /* State zero continues with the per-frame update. */
+        hud->state = PAY_LINE_UPDATE;
     /* fallthrough */
-    case 1:
+    case PAY_LINE_UPDATE:
         break;
     default:
         return;
@@ -89,12 +88,12 @@ void old_slots_update_pay_line(PairedIndicators *hud, struct ObjectPosition *unu
     if ((hud->blink_ticks >> 2) & 1) {
         if ((hud->owner->win_flags &
              hud_indicator_win_flags[hud->pay_line]) != 0) {
-            hud->blink_color = 0x00FFFFFF;
+            hud->blink_color = COLOR_WHITE;
         } else {
-            hud->blink_color = 0;
+            hud->blink_color = PAY_LINE_BLACK;
         }
     } else {
-        hud->blink_color = 0;
+        hud->blink_color = PAY_LINE_BLACK;
     }
 
     if (hud->owner->bet >= hud->threshold) {

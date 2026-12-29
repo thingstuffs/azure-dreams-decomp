@@ -1,6 +1,7 @@
 #include "common.h"
 #include "town/map.h"
 #include "town/map/building_grid_g00638.h"
+#include "shared/game_work.h"
 
 /* Copies nonzero tiles into the town tilemap, selecting variants by map coordinate parity. */
 void copy_variant_building_tiles(s16 x, s16 y, u16 *src_tiles)
@@ -15,7 +16,7 @@ void copy_variant_building_tiles(s16 x, s16 y, u16 *src_tiles)
     height = *src_tiles++;
     for (row = 0; row < height; row++) {
         for (col = 0; col < width; col++) {
-            index = ((row + y) << 7) + col + x;
+            index = ((row + y) << TOWN_GRID_SHIFT) + col + x;
             switch (*src_tiles) {
             case 0:
                 break;

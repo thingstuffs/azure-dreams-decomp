@@ -28,5 +28,5 @@ void script_load_indirect(MessageWindow *window) {
     table_entry = script_address_from_word(table_addr + table_offset);
 
     source = read_script_address(table_entry);
-    window->controller->variables[dst_index] = *source;
+    window->controller->script_data.variables[dst_index] = *source;
 }

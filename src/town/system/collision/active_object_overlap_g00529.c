@@ -47,7 +47,7 @@ SceneCollider *find_overlapping_active_node(SceneCollider *origin) {
             node_position = node->position;
             node_bounds = node->bounds;
             if (node->active != 0) {
-                if (node->mode < 2 || node->mode > 3 ||
+                if (node->mode < COLLIDER_FACE_AND_STAND || node->mode > COLLIDER_FACE_NO_CARRY ||
                     (is_angle_within_tolerance(node->angle, origin->angle) != 0)) {
                     if (offset_boxes_overlap(origin_bounds, origin_position, node_bounds, node_position) != 0) {
                         return node;

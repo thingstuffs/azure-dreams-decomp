@@ -9,6 +9,7 @@
 #include "town.h"
 #include "town/data.h"
 #include "shared/town_building_ids.h"
+#include "town/scene/position_entries.h"
 
 
 /* Return the weapon shop response; once the entry's flag is set, the gym response, which also sets F_gym_build, or

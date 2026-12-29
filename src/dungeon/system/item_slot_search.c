@@ -3,6 +3,7 @@
 #include "common.h"
 #include "dungeon/system.h"
 #include "shared/game_state.h"
+#include "shared/item_ids.h"
 
 
 
@@ -14,7 +15,7 @@ s32 find_last_zero_entry_run_start(void) {
 
     run_start = -1;
     for (entry_index = CARRIED_ITEM_COUNT - 1; entry_index >= 0; entry_index--) {
-        if (GAME_STATE->items[entry_index].kind == 0) {
+        if (GAME_STATE->items[entry_index].kind == ITEM_KIND_NONE) {
             run_start = entry_index;
         } else if (run_start >= 0) {
             break;

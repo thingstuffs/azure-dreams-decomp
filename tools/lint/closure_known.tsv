@@ -1,0 +1,3 @@
+# Faults of config/closure that are known: file, start, end, class (tools/lint/closure.py). A line that says "not C" (own:) over
+# compiled C stands here with its class, a run of bytes without C and without a line with the class unknown. One that is not here
+# stops a landing. The list may only shrink: make the line right and take the row out.

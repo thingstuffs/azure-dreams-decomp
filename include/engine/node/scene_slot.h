@@ -15,4 +15,9 @@ typedef struct SceneNodeSlot {
 
 extern SceneNodeSlot scene_node_pool[0x100];
 
+/* A complete scene node includes the object header and the body with its optional tail. */
+enum SceneNodeSize {
+    SCENE_NODE_WORDS = 0x49, /* Size of a whole scene node in words */
+};
+
 #endif

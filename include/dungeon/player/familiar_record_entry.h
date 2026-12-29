@@ -8,6 +8,12 @@
 struct ActorRecord;
 struct ObjectNodeHeader;
 
+/* FamiliarRecord.status holds timed effects in these slots. */
+enum ActorStatusSlots {
+    ACTOR_LAST_STATUS_SLOT = 3, /* Last of the four status slots */
+    ACTOR_STATUS_SLOT_COUNT = 4, /* Allow one status id and timer per slot */
+};
+
 /* Recall saves the first 0x8C bytes of an actor, ending before the action
  * handler. Fusion copies into an equally sized preview. The slot table
  * can point at this common prefix of a live actor or at a saved entry.
@@ -20,7 +26,7 @@ typedef struct FamiliarRecord {
     /* 0x004 */ unsigned char level_max_mp; /* maximum MP from level growth; apply_entity_effects copies it to max_mp, doubled (capped at 255) under TALENT_MP_INCREASED */
     /* 0x005 */ unsigned char level_max_hp; /* maximum HP from level growth; apply_entity_effects copies it to max_hp, doubled (capped at 255) under TALENT_HP_INCREASED */
     /* 0x006 */ unsigned short exp_reward; /* experience awarded for defeating this actor: init_monster_from_stats copies the species base, raise_entity_level and lower_entity_level recompute it (clamped to 0xFFFF), distribute_experience_awards shares it out */
-    /* 0x008 */ ActorAbility abilities[3]; /* ability slots for action codes 1..3 (action_flags & ACTOR_ACTION_CODE_MASK) */
+    /* 0x008 */ ActorAbility abilities[ACTOR_ABILITY_COUNT]; /* ability slots for action codes 1..3 (action_flags & ACTOR_ACTION_CODE_MASK) */
     /* 0x011 */ unsigned char level; /* experience level; indexes the level experience table */
     /* 0x012 */ unsigned char ai_mode; /* enum FamiliarBehavior; movement handlers skip adjacent attacks from FAMILIAR_SUPPORTS on */
     /* 0x013 */ unsigned char species; /* monster species id (shared/monster_ids.h); init_monster_from_stats and the spawn factories store it */
@@ -36,7 +42,7 @@ typedef struct FamiliarRecord {
     /* 0x028 */ unsigned char hp; /* current HP; damage may first accumulate in the signed delta at +0x64 */
     /* 0x029 */ unsigned char max_hp; /* effective maximum HP: level_max_hp, doubled by TALENT_HP_INCREASED and capped at 255 */
     /* 0x02A */ short facing; /* actor angle; 0x1000 units per turn, direction = (facing >> 9) & 7 */
-    /* 0x02C */ ActorStatusSlot status[4]; /* status id (ActorStatusId, 0 = empty) and signed duration/value per slot; zero value does not expire; advance_status_timers moves a nonzero value toward zero and clears the id on expiry */
+    /* 0x02C */ ActorStatusSlot status[ACTOR_STATUS_SLOT_COUNT]; /* status id (ActorStatusId, 0 = empty) and signed duration/value per slot; zero value does not expire; advance_status_timers moves a nonzero value toward zero and clears the id on expiry */
     /* 0x034 */ char name[13]; /* the creature's name text, 13 bytes: copy_entity_record copies all 13 between actor records, build_entity_slot_snapshot takes them into the town monster record, party-member message text and the town status text print it from +0x34 */
     /* 0x041 */ unsigned char pending_experience_high; /* high byte of a pending experience award */
     /* 0x042 */ unsigned char pending_experience_low; /* low byte of a pending experience award */
@@ -76,5 +82,41 @@ typedef struct FamiliarRecord {
     /* 0x088 */ short ground_height; /* terrain height sampled beneath the actor, in world units */
     /* 0x08A */ short action_param; /* a value the current action keeps for itself. movement code keeps an index into path_x and path_y in it; others keep the facing to return to, a familiar slot, an item index, the steps of a throw, a height or an input mode */
 } FamiliarRecord;
+
+/* FamiliarRecord.speed_scale gives the speed multiplier or marks a menu preview. */
+enum ActorSpeedScale {
+    ACTOR_SPEED_SCALE_PREVIEW = -1, /* Use the preview actor’s height instead of sampling the terrain */
+    ACTOR_SPEED_SCALE_NORMAL = 0x10, /* Start at normal speed before applying Quick, haste or slow */
+};
+
+/* FamiliarRecord.level determines whether the actor can level up and how fast its abilities grow. */
+enum ActorLevelLimit {
+    ACTOR_LEVEL_MAX = 99, /* The highest level */
+    ACTOR_LEVEL_LIMIT = 100, /* One above the highest level */
+};
+
+/* FamiliarRecord.mp_fraction and mp form one unsigned 8.8 current MP value. */
+enum MpFixedLimit {
+    MP_FRACTION_MAX = 0xFF, /* Fill the low byte with the largest fraction of a point */
+    MP_FIXED_MAX = 0xFFFF, /* Saturate the combined current MP bytes to their largest value */
+    MP_FIXED_LIMIT = 0x10000, /* Upper end of the MP in fixed point */
+};
+
+/* Ability lookups return an index into FamiliarRecord.abilities or a failure marker. */
+enum AbilitySlotResult {
+    ABILITY_SLOT_NOT_FOUND = -1, /* No occupied slot matches the requested spell group or status effect */
+};
+
+/* The menus compare FamiliarRecord.town_monster_slot with this threshold. */
+enum TownMonsterMenuLimit {
+    /* At or above this slot, offer Free and use the alternate species name style */
+    TOWN_MONSTER_FREE_THRESHOLD = 0x41,
+};
+
+/* Bounds for the byte stats of FamiliarRecord. */
+enum ActorStatLimit {
+    ACTOR_STAT_MAX = 0xFF, /* Highest value of HP, MP, attack, defense, agility and luck */
+    ACTOR_STAT_LIMIT = 0x100, /* One above the largest value of a stat or of a gain */
+};
 
 #endif

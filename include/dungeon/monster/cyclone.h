@@ -6,7 +6,7 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 
-/* Monster-owned imports; preserve their registered declaration contracts. */
+/* Cyclone's sleep frames and the map from view direction to sprite entry. */
 extern u8 cyclone_sleep_direction_frames[];
 extern u8 cyclone_view_direction_entries[];
 
@@ -50,7 +50,6 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
 s32 try_inflict_anorexia(ActorRecord *actor);
 void *create_randomized_motion_object(ActorRecord *owner, ObjectPosition *origin);
 
-/* Functions and data declared for other files. */
 void advance_path_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_radial_motion_or_complete(RandomizedMotionObjectBody *motion, ObjectPosition *position, SpriteFrameState *sprite);

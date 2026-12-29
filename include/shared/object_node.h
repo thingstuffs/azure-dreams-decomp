@@ -70,4 +70,21 @@ extern ObjectNodeHeader *registered_draw_objects[DRAW_CALLBACK_COUNT];
 /* Returns pool storage containing this header and a flag-selected body. */
 ObjectNodeHeader *allocate_flagged_object_node(int flags);
 
+/* Byte distance between ObjectNodeHeader and the body used by its callbacks. */
+enum NodeLayout {
+    NODE_HEADER_BYTES = 0x20, /* Step past the header to reach the body or back from the body to its header */
+};
+
+/* The node allocation flags determine how many bytes of SpriteFrameState to reserve. */
+enum NodeSpriteSize {
+    NODE_PLAIN_SPRITE_BYTES = 0x18, /* A sprite record without its last rotation angles */
+    NODE_SPRITE_BYTES = 0x24, /* Reserve the sprite fields including rotation and scale */
+    NODE_ANIMATION_BYTES = 0x30, /* Reserve the entire animated sprite record */
+};
+
+/* The optional ObjectPosition occupies this many bytes ahead of the sprite tail. */
+enum NodePositionSize {
+    NODE_POSITION_BYTES = 0x18, /* Reserve the position record ahead of any sprite data */
+};
+
 #endif

@@ -22,7 +22,8 @@ typedef struct FlagTestProgram {
     void (*run)(struct SceneFlagTestCall *call);
 } FlagTestProgram;
 
-/* The draft scene program that the CD queue read last. */
+/* The draft scene program that the CD queue read last. flgtst takes the first word there as the address of its
+ * routine; a released town program has its resource context at that place. */
 #define FLAG_TEST_PROGRAM ((FlagTestProgram *)LOADED_IMAGE_BASE)
 
 typedef struct SceneFlagTestCall {

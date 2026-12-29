@@ -13,9 +13,9 @@ void set_troll_spawn_variant_code(ActorRecord *entity)
     if (entity->creature.species == MONSTER_TROLL) {
         u8 carried_subtype = entity->creature.carried_item.subtype;
         if (carried_subtype == ITEM_TROLL_SWORD) {
-            entity_spawn_variant_code = 0xF;
+            entity_spawn_variant_code = TROLL_SWORD_SPAWN_VARIANT;
         } else if (carried_subtype == ITEM_BOW_GUN) {
-            entity_spawn_variant_code = 0xA;
+            entity_spawn_variant_code = TROLL_BOW_GUN_MIN_VARIANT;
         }
     }
 }

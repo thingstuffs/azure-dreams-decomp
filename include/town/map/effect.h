@@ -1,6 +1,5 @@
 #ifndef TOWN_MAP_EFFECT_H
 #define TOWN_MAP_EFFECT_H
-/* Prototypes of the functions defined in src/town/map/effect/. */
 
 #include "common.h"
 #include "shared/entity.h"

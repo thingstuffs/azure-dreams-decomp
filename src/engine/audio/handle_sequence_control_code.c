@@ -18,7 +18,7 @@ void handle_sequence_control_code(u8 code) {
         sound_playback_state.flags00 &= ~SOUND_SEQUENCE_PLAYING;
         sound_playback_state.flags00 &= ~SOUND_SEQUENCE_PAUSED;
         sound_playback_state.flags04 &= ~SOUND_SEQUENCE_WAITS_FOR_BANK;
-        if (sound_playback_state.pending_selection != -1) {
+        if (sound_playback_state.pending_selection != SOUND_SELECTION_NONE) {
             start_pending_selection();
         }
         break;

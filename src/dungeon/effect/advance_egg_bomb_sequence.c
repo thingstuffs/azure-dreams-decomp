@@ -59,19 +59,19 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
         held_x = spawn_x;
         held_y = spawn_y;
         monster = load_monster_code_module(egg_bomb->item.subtype,
-            find_or_retain_sprite_resource_slot(egg_bomb->item.subtype, MONSTER_SLOT_SUMMONED), 1)(MONSTER_SPAWN_HELPER, held_x, held_y, position->z.w.i - 0x20);
+            find_or_retain_sprite_resource_slot(egg_bomb->item.subtype, MONSTER_SLOT_SUMMONED), MONSTER_MODULE_WAIT)(MONSTER_SPAWN_HELPER, held_x, held_y, position->z.w.i - 0x20);
         egg_bomb->monster = monster;
         if (monster != NULL) {
             void *body;
             ActorRecord *actor;
             s32 uncapped_level;
-            void *text_start;
+            u8 *text_start;
             s32 clear_opcode;
-            void * text_cursor;
+            u8 *text_cursor;
             ActorRecord *summoned_actor;
             ActorRecord *player;
 
-            set_packed_2bit_flag(monster->creature.species, 0);
+            set_packed_2bit_flag(monster->creature.species, CATALOG_MARK_AVAILABLE);
             unmark_selected_item(egg_bomb);
             init_monster_from_stats(monster, monster->creature.species);
             apply_actor_template_and_class(monster, monster->creature.species, 0);
@@ -80,10 +80,10 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
             actor = body;
 
             set_or_clear_actor_status_slot(actor, STATUS_NO_TILE_OCCUPANCY, 0);
-            uncapped_level = dungeon_player_actor->creature.level + 0x32;
+            uncapped_level = dungeon_player_actor->actor.creature.level + 0x32;
             egg_bomb_level = uncapped_level;
-            if (uncapped_level >= 0x64) {
-                egg_bomb_level = 0x63;
+            if (uncapped_level >= ACTOR_LEVEL_LIMIT) {
+                egg_bomb_level = ACTOR_LEVEL_MAX;
             }
             /*
              * BUG: level-99 EXP still satisfies the loop test, but raise_entity_level stops changing
@@ -96,7 +96,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
             if ((u32) target_experience >= (u32) entity_level_thresholds[monster->creature.level]) {
                 s32 *level_thresholds = entity_level_thresholds;
                 do {
-                    raise_entity_level(monster, 0);
+                    raise_entity_level(monster, LEVEL_UP_NO_MESSAGE);
                 } while ((u32) level_thresholds[monster->creature.level]
                     <= (u32) monster->creature.experience);
             }
@@ -109,7 +109,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
                 expand_text_control_codes(egg_bomb_spawn_prefix_text, text_cursor)))));
             display_text_with_fullwidth_adjustment(message_start);
             summoned_actor = monster;
-            player = dungeon_player_actor;
+            player = &dungeon_player_actor->actor;
             egg_bomb->frames_left = 0x10;
             move_actor_after_in_turn_order(summoned_actor, player);
             egg_bomb->phase++;
@@ -132,14 +132,14 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
             action_target = monster->creature.target;
             monster->creature.action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_WAIT;
             if (action_target != 0) {
-                action_id = choose_usable_ability_or_attack(monster, action_target, &facing, 1);
+                action_id = choose_usable_ability_or_attack(monster, action_target, &facing, TURN_PREFER_ABILITY);
                 monster->creature.facing = facing;
                 if (action_id >= 0) {
                     monster->creature.action_flags = action_id | ACTOR_ACTION_PENDING;
                 }
             }
         }
-        ((PlayerRecord *)dungeon_player_actor)->pending_item_action = 0;
+        dungeon_player_actor->pending_item_action = 0;
         monster->creature.state_flags |= ACTOR_LEAVE_PENDING;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         (NODE_HEADER(egg_bomb)->flags) = NODE_HEADER(egg_bomb)->flags | NODE_REMOVE;

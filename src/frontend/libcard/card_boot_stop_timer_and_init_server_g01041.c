@@ -1,6 +1,5 @@
 
 struct ObjectNodeHeader;
-/* Card boot stop timer and init server. */
 #include "frontend/libcard/card_boot_stop_timer_and_init_server_g01041.h"
 #include "dungeon/system.h"
 #include "shared/object_flags.h"
@@ -40,7 +39,7 @@ CardChooser *card_boot_open_request_mode_two(ObjectNodeHeader *request) {
     return init_card_boot_request_object(request, 2);
 }
 
-/* Set up the request with scale 512 and center (160, 120), then dispatch in mode 0. */
+/* Set the projection distance to 512 and the screen centre to (160, 120), then open the chooser in mode 0. */
 CardChooser *card_boot_open_request_at_screen_center(ObjectNodeHeader *request) {
     card_boot_stop_timer_and_init_server();
     g_game_work.view.projection_distance = 0x200;

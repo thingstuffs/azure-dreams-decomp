@@ -16,6 +16,8 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/effect/camera_follow.h"
 #include "shared/actor_property_flags.h"
+#include "dungeon/effect.h"
+#include "town/player/overlay_height_data.h"
 
 enum {
     GROWING_ORBIT_RISE = 0,
@@ -82,14 +84,14 @@ s32 begin_view_parameter_transition(ObjectNodeHeader *unused, ObjectPosition *ta
     tracker->vector = target_vector;
     saved_transition_frames = transition_frames_left;
     change_flags = previous_target != target_position;
-    if (tracker->mode != 9) {
-        change_flags |= 2;
+    if (tracker->mode != VIEW_FOLLOW_TARGET) {
+        change_flags |= VIEW_WAS_NOT_FOLLOW_TARGET;
     }
-    tracker->mode = 0xC;
+    tracker->mode = VIEW_FOLLOW_LEOGRAVE;
     tracker->phase = 0;
     tracker->target_view_offset_z = view_offset_z;
     view->slot[VIEW_SLOT_POSITION].callback = interpolate_view_parameters;
-    if (change_flags & 1) {
+    if (change_flags & VIEW_TARGET_CHANGED) {
         camera_transition_timer = saved_transition_frames;
     }
     tracker->transition_frames_left = transition_frames_left;
@@ -137,7 +139,7 @@ void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition
         visual = object->sprite;
         visual->color.c.r = visual->color.c.g = 0x30;
         visual->color.c.b = 0xC0;
-        visual->clut = CLUT_ID(240, 503);
+        visual->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         visual->tpage_abr |= BLEND_ADD;
         visual->flags |= SPRITE_OWN_CLUT;
@@ -167,7 +169,7 @@ void queue_screen_flash_tile(ScreenFlashBody *flash, ObjectPosition *unused_posi
     prim->w = 0x140;
     prim->x0 = 0;
     prim->y0 = 0;
-    prim->h = 0xE0;
+    prim->h = OVERLAY_BUFFER_HEIGHT;
     step = sprite->frame_ticks;
     prim->b0 = 0xC0;
     prim->r0 = prim->g0 = (-0x40 - step * 0x30);
@@ -237,7 +239,7 @@ void *create_rotating_particle_sprite(OrbitProjectileBody *projectile, ObjectPos
         body->completion_count = 0;
         body->owner = owner;
         render_state->color.word = COLOR_NEUTRAL;
-        render_state->clut = CLUT_ID(240, 503);
+        render_state->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         render_state->flags = render_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         render_state->tpage_abr |= BLEND_ADD_QUARTER;
         render_state->flags |= SPRITE_OWN_CLUT;
@@ -292,7 +294,7 @@ ObjectNodeHeader *create_orbit_projectile_trail(OrbitProjectileBody *source, Obj
         part->color.c.g = -0x60 - ((step_word >> 16) << 6);
         part->color.c.r = -0x60 - ((step_word >> 16) << 6);
         part->color.c.b = 0xC0;
-        part->clut = CLUT_ID(240, 503);
+        part->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         part->source = &orbit_projectile_trail_commands;
 
         part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -359,6 +361,12 @@ void burst_orbit_projectile(OrbitProjectileBody *projectile, ObjectPosition *pos
     create_rotating_particle_sprite(projectile, position);
 }
 
+/* OrbitProjectileBody.phase selects flight or the impact animation. */
+enum OrbitShotPhase {
+    ORBIT_SHOT_FLY = 0, /* Fly toward the saved point until the next step brings it no nearer */
+    ORBIT_SHOT_EXPAND_FADE = 1, /* Expand and dim the burst until its animation ends */
+};
+
 /* Moves a rotating sprite along its radial direction, then scatters, expands, and fades it at its
    travel limit. */
 void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -382,8 +390,8 @@ void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *positi
     owner->child_updates++;
     phase = motion->phase;
     switch (phase) {
-    case 0:
-        sprite->angle_z += 0x200;
+    case ORBIT_SHOT_FLY:
+        sprite->angle_z += ANGLE_STEP;
         sin_a = rsin(motion->polar_angle);
         direction_scale = (sin_a >> 4) * (rsin(motion->azimuth) >> 4);
         position->x.v += direction_scale * 0x1C;
@@ -417,7 +425,7 @@ void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *positi
         burst_orbit_projectile(motion, position, sprite);
         motion->phase++;
         break;
-    case 1:
+    case ORBIT_SHOT_EXPAND_FADE:
         if (sprite->color.c.r != 0) {
             intensity = sprite->color.c.b - 0x20;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
@@ -457,11 +465,11 @@ void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, ObjectPositi
         effect->update_callback = update_orbit_projectile;
         projectile = NODE_BODY(effect);
         projectile->owner = owner->owner;
-        projectile->phase = 0;
+        projectile->phase = ORBIT_SHOT_FLY;
 
         render = effect->sprite;
         render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
-        render->clut = CLUT_ID(240, 503);
+        render->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         render->source = orbit_projectile_sprite_source;
         render->flags |= SPRITE_OWN_CLUT;
 
@@ -510,7 +518,7 @@ void update_growing_radial_sprite(AttachedRandomAngleEffectBody *effect, ObjectP
     effect->owner->child_updates++;
     advance_sprite_animation_and_textures(visual);
     effect->timer++;
-    visual->angle_z += 0x200;
+    visual->angle_z += ANGLE_STEP;
 
     switch (effect->phase) {
     case GROWING_ORBIT_RISE:
@@ -572,7 +580,7 @@ void *create_growing_radial_sprite(TargetedDamageSpell *owner, ObjectPosition *s
         body->target_z = src_transform->velocity_z.v;
         sprite = effect->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x20;
-        sprite->clut = CLUT_ID(240, 503);
+        sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= BLEND_ADD;
         sprite->flags |= SPRITE_OWN_CLUT;
@@ -607,7 +615,7 @@ void update_leograve_spell(TargetedDamageSpell *action, ObjectPosition *motion, 
     ActorRecord *actor;
     ActorRecord *target;
     ObjectNodeHeader *node;
-    ObjectPosition *target_motion;
+    ObjectPosition *aim_position;
     ObjectPosition *actor_motion;
     SpriteFrameState *actor_visual;
     SpriteFrameState *scan_visual;
@@ -655,10 +663,10 @@ void update_leograve_spell(TargetedDamageSpell *action, ObjectPosition *motion, 
         steps_or_index = 0;
         target = actor->creature.target;
         if (target) {
-            target_motion = NODE_HEADER(target)->position;
-            motion->velocity_x.v = target_motion->x.v;
-            motion->velocity_y.v = target_motion->y.v;
-            motion->velocity_z.v = target_motion->z.v - (entity_height_offsets[actor->creature.target->creature.species] << 15);
+            aim_position = NODE_HEADER(target)->position;
+            motion->velocity_x.v = aim_position->x.v;
+            motion->velocity_y.v = aim_position->y.v;
+            motion->velocity_z.v = aim_position->z.v - (entity_height_offsets[actor->creature.target->creature.species] << 15);
         } else {
             scan_visual = node->sprite;
             tile_x = scan_visual->tile_x;
@@ -672,20 +680,20 @@ void update_leograve_spell(TargetedDamageSpell *action, ObjectPosition *motion, 
                 height = sample_terrain_surface_height(tile_center(tile_x + dir_step_x[action->direction]),
                     tile_center(tile_y + dir_step_y[action->direction]),
                                      actor->creature.ground_height - HEIGHT_STEP);
-                if (height > TERRAIN_NO_FLOOR || (s16)(height - actor->creature.ground_height) < -0x3F)
+                if (height > TERRAIN_NO_FLOOR || (s16)(height - actor->creature.ground_height) < -SPELL_ASTRAY_MAX_RISE)
                     break;
                 steps_or_index++;
                 tile_x += dir_step_x[action->direction];
                 tile_y += dir_step_y[action->direction];
                 dest_tile_y = tile_y;
                 dest_tile_x = tile_x;
-            } while (steps_or_index < 8);
-            target_motion = &destination;
-            target_motion->x.w.i = (dest_tile_x * TILE_SIZE) + ((dir_step_x[action->direction] + 1) * (TILE_SIZE / 2));
-            target_motion->y.w.i = (dest_tile_y * TILE_SIZE) + ((dir_step_y[action->direction] + 1) * (TILE_SIZE / 2));
-            target_motion->z.w.i = motion->z.w.i;
-            motion->velocity_x.v = target_motion->x.v;
-            motion->velocity_y.v = target_motion->y.v;
+            } while (steps_or_index < SPELL_ASTRAY_TILE_LIMIT);
+            aim_position = &destination;
+            aim_position->x.w.i = (dest_tile_x * TILE_SIZE) + ((dir_step_x[action->direction] + 1) * (TILE_SIZE / 2));
+            aim_position->y.w.i = (dest_tile_y * TILE_SIZE) + ((dir_step_y[action->direction] + 1) * (TILE_SIZE / 2));
+            aim_position->z.w.i = motion->z.w.i;
+            motion->velocity_x.v = aim_position->x.v;
+            motion->velocity_y.v = aim_position->y.v;
             motion->velocity_z.v = motion->z.v - 0x200000;
         }
         create_blue_decelerating_sprite(action, motion, actor);
@@ -716,10 +724,10 @@ void update_leograve_spell(TargetedDamageSpell *action, ObjectPosition *motion, 
         create_translucent_screen_quad(action);
         target = actor->creature.target;
         if (target) {
-            target_motion = NODE_HEADER(target)->position;
-            motion->velocity_x.v = (target_motion->x.v - motion->x.v) / 32;
-            motion->velocity_y.v = (target_motion->y.v - motion->y.v) / 32;
-            motion->velocity_z.v = (target_motion->z.v -
+            aim_position = NODE_HEADER(target)->position;
+            motion->velocity_x.v = (aim_position->x.v - motion->x.v) / 32;
+            motion->velocity_y.v = (aim_position->y.v - motion->y.v) / 32;
+            motion->velocity_z.v = (aim_position->z.v -
                 (entity_height_offsets[actor->creature.target->creature.species] << 15) - motion->z.v) / 32;
         } else {
             motion->velocity_x.v = (motion->velocity_x.v - motion->x.v) / 32;

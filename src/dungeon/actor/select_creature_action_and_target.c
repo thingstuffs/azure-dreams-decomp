@@ -50,6 +50,7 @@
 
 #include "dungeon/level/map_cell_flags.h"
 #include "dungeon/monster/manoeva.h"
+#include "dungeon/level/generation_cell.h"
 
 enum {
     HEAL_EFFECT = 0x1E, /* SpellDefinition.status_effect_id */
@@ -136,8 +137,8 @@ static __inline__ void consume_floor_item_at_meat_tile(ActorRecord *actor, s16 t
          * feed_actor_restore_mp adds MP_POINTS(10) for the same meat before it clamps. */
         s32 mp_fixed = *(u16 *)&actor->creature.mp_fraction;
 
-        if (0x10000 < mp_fixed) {
-            mp_fixed = 0xFFFF;
+        if (MP_FIXED_LIMIT < mp_fixed) {
+            mp_fixed = MP_FIXED_MAX;
         }
         *(u16 *)&actor->creature.mp_fraction = mp_fixed;
         if (actor->creature.mp != 0) {
@@ -146,7 +147,7 @@ static __inline__ void consume_floor_item_at_meat_tile(ActorRecord *actor, s16 t
         max_mp = actor->creature.max_mp;
         if (max_mp < actor->creature.mp) {
             actor->creature.mp = max_mp;
-            actor->creature.mp_fraction = 0xFF;
+            actor->creature.mp_fraction = MP_FRACTION_MAX;
         }
         /* BUG: Clearing an entry that the player has not selected leaves TILE_HAS_ITEM set, and the empty tile
          * still blocks items. remove_floor_items_at_tile clears the flag too. */
@@ -289,40 +290,40 @@ static __inline__ void choose_dreamin_hypnosis(ActorRecord *actor, SpriteFrameSt
 static __inline__ void get_manoeva_front_tile(ActorRecord *actor, SpriteFrameState *sprite,
                                               u16 *direction, s16 *front_x, s16 *front_y)
 {
-    u16 copy_direction = FACING_DIRECTION(actor->creature.facing);
+    u16 forward_dir = FACING_DIRECTION(actor->creature.facing);
 
-    *direction = copy_direction;
+    *direction = forward_dir;
     /* BYTES: The same three lines in the selector itself compile to other code. */
-    *front_x = sprite->tile_x + dir_step_x[copy_direction];
-    *front_y = sprite->tile_y + dir_step_y[copy_direction];
+    *front_x = sprite->tile_x + dir_step_x[forward_dir];
+    *front_y = sprite->tile_y + dir_step_y[forward_dir];
 }
 
 /* Check immediate needs before following familiar orders or trying a species special.
  * An ordinary target search handles turns left open by the species switch.
  * The return value describes the turn. A queued action has its own code in action_flags. */
 s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFrameState *sprite,
-                                      ActorRecord *actor, s32 lower_limit, s16 upper_limit,
+                                      ActorRecord *actor, s32 notice_range, s16 forget_range,
                                       s8 *route_room)
 {
     u8 species;
-    s16 saved_lower_limit;
-    s16 tile_x_or_dx;
-    s16 tile_y_or_dy;
+    s16 saved_notice_range;
+    s16 item_x_or_probe_x;
+    s16 item_y_or_probe_y;
     s16 slot_or_facing_flags; /* The heal slot, or the rounding flags of a facing. */
     u16 direction; /* Full angle for attacks, direction index for tile lookups. */
     s16 action_or_flags; /* An action code, rounding flags or Volcano tile flags. */
-    u16 default_action;
+    u16 default_choice;
     s16 distance; /* to the player, a familiar or an egg, in tiles */
     s32 scan_index;
-    ActorRecord *neighbor;
+    ActorRecord *nearby_actor;
     void *actor_or_item; /* A neighbor or the one-based floor item index. */
     ActorRecord *target_actor;
     SpriteFrameState *target_pos;
-    ActorRecord *move_target;
+    ActorRecord *combat_target;
     ActorRecord *ally;
 
-    default_action = TURN_CHOICE_MOVE;
-    saved_lower_limit = lower_limit;
+    default_choice = TURN_CHOICE_MOVE;
+    saved_notice_range = notice_range;
     actor->creature.action_flags |= ACTOR_ACTION_AUTOMATIC;
     /* Scripted scenes close path choice. Outside TURN_ACTORS_CHOOSE and TURN_ACTORS_DUE,
      * drain updates without MP or status ticks, clear the pending action and refresh awareness. */
@@ -331,33 +332,33 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
         return TURN_CHOICE_BLOCKED;
     }
     if (actor->creature.mp == 0) {
-        default_action = TURN_CHOICE_WAIT;
+        default_choice = TURN_CHOICE_WAIT;
         goto return_default;
     }
 
     /* The room search still runs for Weadog, which ignores the meat. */
     if (has_low_actor_mp(actor) &&
-        find_nearest_floor_item_in_room(sprite, (ITEM_MEAT << 8) | ITEM_KIND_GOODS, &tile_x_or_dx, &tile_y_or_dy) &&
+        find_nearest_floor_item_in_room(sprite, (ITEM_MEAT << 8) | ITEM_KIND_GOODS, &item_x_or_probe_x, &item_y_or_probe_y) &&
         actor->creature.species != MONSTER_WEADOG) {
         if (has_pending_actor_or_turn_action(actor)) {
             return TURN_CHOICE_BLOCKED;
         }
-        if (tile_x_or_dx == sprite->tile_x && tile_y_or_dy == sprite->tile_y) {
-            consume_floor_item_at_meat_tile(actor, tile_x_or_dx, tile_y_or_dy);
+        if (item_x_or_probe_x == sprite->tile_x && item_y_or_probe_y == sprite->tile_y) {
+            consume_floor_item_at_meat_tile(actor, item_x_or_probe_x, item_y_or_probe_y);
             return TURN_CHOICE_WAIT;
         }
         actor->creature.facing = get_rounded_facing_and_rounding_flag(
-            sprite->tile_x, sprite->tile_y, tile_x_or_dx, tile_y_or_dy, &slot_or_facing_flags);
+            sprite->tile_x, sprite->tile_y, item_x_or_probe_x, item_y_or_probe_y, &slot_or_facing_flags);
         return queue_move(actor);
     }
 
     /* Losing track of the player can invalidate the route to the next room. */
-    update_actor_proximity_flag(sprite, actor, saved_lower_limit, upper_limit, route_room);
+    update_actor_proximity_flag(sprite, actor, saved_notice_range, forget_range, route_room);
 
     /* Sighted, unconfused allies follow the order selected by the player. */
     if ((actor->creature.state_flags & (ACTOR_BLIND | ACTOR_CONFUSED | ACTOR_PLAYER_SIDE)) == ACTOR_PLAYER_SIDE) {
         /* dungeon_player_actor and primary_actor_record both point to this player. */
-        ActorRecord *player_anchor = dungeon_player_actor;
+        ActorRecord *player_anchor = &dungeon_player_actor->actor;
         u8 behavior = actor->creature.ai_mode;
         s32 ally_index;
         /* BYTES: A single action result merges the two different pursuit tests. */
@@ -382,7 +383,7 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
                 find_heal_slot(actor, &slot_or_facing_flags)) {
                 if ((actor->creature.state_flags & ACTOR_PLAYER_AWARE) &&
                     in_healing_range(actor, &slot_or_facing_flags, sprite, &reference_tile_object) &&
-                    check_scaled_value_threshold(dungeon_player_actor)) {
+                    check_scaled_value_threshold(&dungeon_player_actor->actor)) {
                     return queue_player_heal(actor, sprite, &reference_tile_object,
                                              &slot_or_facing_flags);
                 }
@@ -413,13 +414,13 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
                 }
             }
 
-            move_target = choose_and_store_target(sprite, actor, USES_ALL_TARGET_LIMIT);
-            if (move_target != NULL) {
-                s32 action_code = choose_usable_ability_or_attack(actor, move_target, &direction, 0);
+            combat_target = choose_and_store_target(sprite, actor, USES_ALL_TARGET_LIMIT);
+            if (combat_target != NULL) {
+                s32 uses_all_result = choose_usable_ability_or_attack(actor, combat_target, &direction, TURN_PREFER_ATTACK);
 
-                action_or_flags = action_code;
+                action_or_flags = uses_all_result;
                 actor->creature.facing = direction;
-                uses_all_action = action_code;
+                uses_all_action = uses_all_result;
                 return queue_familiar_action(actor, uses_all_action, 0);
             }
             break;
@@ -462,13 +463,13 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
                 }
             }
 
-            move_target = choose_and_store_target(sprite, actor, ATTACKS_TARGET_LIMIT);
-            if (move_target != NULL) {
-                s32 action_code = choose_usable_ability_or_attack(actor, move_target, &direction, 0);
+            combat_target = choose_and_store_target(sprite, actor, ATTACKS_TARGET_LIMIT);
+            if (combat_target != NULL) {
+                s32 attacks_result = choose_usable_ability_or_attack(actor, combat_target, &direction, TURN_PREFER_ATTACK);
 
-                action_or_flags = action_code;
+                action_or_flags = attacks_result;
                 actor->creature.facing = direction;
-                attack_action = action_code;
+                attack_action = attacks_result;
                 return queue_familiar_action(actor, attack_action, TURN_ACTION_ABILITY_3 + 1);
             }
             break;
@@ -523,7 +524,8 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
                     if (player->action_id == ACTOR_STATE_ATTACK &&
                         player->creature.target != NULL && !(player->creature.target->creature.property_flags & ACTOR_BASE_PLAYER_SIDE)) {
                         action_or_flags = select_highest_level_ability_choice(actor,
-                            get_actor_and_equipment_elements(player->creature.target, ACTOR_ELEMENT_MASK, 0));
+                            get_actor_and_equipment_elements(player->creature.target, ACTOR_ELEMENT_MASK,
+                                                             ELEMENTS_WITH_SHIELD));
                         if (action_or_flags >= 0) {
                             return queue_combined_attack(actor, sprite, &action_or_flags);
                         }
@@ -540,11 +542,11 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
             if (has_pending_actor_or_turn_action(actor) != 0) {
                 return TURN_CHOICE_BLOCKED;
             }
-            move_target = find_compatible_adjacent_actor(actor, sprite->tile_x, sprite->tile_y);
-            default_action = TURN_CHOICE_WAIT;
-            actor->creature.target = move_target;
-            if (move_target != NULL) {
-                s32 action_code = choose_usable_ability_or_attack(actor, move_target, &direction, 0);
+            combat_target = find_compatible_adjacent_actor(actor, sprite->tile_x, sprite->tile_y);
+            default_choice = TURN_CHOICE_WAIT;
+            actor->creature.target = combat_target;
+            if (combat_target != NULL) {
+                s32 action_code = choose_usable_ability_or_attack(actor, combat_target, &direction, TURN_PREFER_ATTACK);
 
                 action_or_flags = action_code;
                 if ((s16)action_code < 0) {
@@ -559,7 +561,7 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
 
         /* FAMILIAR_FOLLOWS comes straight here. Support may check a second time. */
         if (has_pending_actor_or_turn_action(actor) == 0) {
-            return default_action;
+            return default_choice;
         }
         return TURN_CHOICE_BLOCKED;
     }
@@ -569,10 +571,10 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
         return TURN_CHOICE_BLOCKED;
     }
     if (actor->creature.state_flags & ACTOR_BLIND) {
-        return default_action;
+        return default_choice;
     }
     if (sprite->room_index >= 0 && (dungeon_rooms[sprite->room_index].flags & ROOM_HOLY_BEAM)) {
-        return default_action;
+        return default_choice;
     }
 
     /* Outside familiar orders a heal can only target its caster. */
@@ -591,9 +593,9 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
         if (!special_roll_won(actor, 16)) {
             break;
         }
-        neighbor = find_forward_neighbor(actor, sprite, &direction);
+        nearby_actor = find_forward_neighbor(actor, sprite, &direction);
         /* BUG: The neighbor is not tested for null, although the tile ahead can be empty. */
-        if (neighbor->creature.species != 0 ||
+        if (nearby_actor->creature.species != MONSTER_PLAYER ||
             check_scaled_value_threshold(actor) == 0) {
             break;
         }
@@ -609,7 +611,7 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
         player_pos = &reference_tile_object;
         if (get_tile_chebyshev_distance(player_pos, sprite) > BOW_GUN_MAX_TILES ||
             check_row_column_or_diagonal_alignment(sprite, player_pos) == 0 ||
-            check_tile_path_clear(actor, dungeon_player_actor) == 0) {
+            check_tile_path_clear(actor, &dungeon_player_actor->actor) == 0) {
             break;
         }
         actor->creature.action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_ATTACK;
@@ -628,7 +630,7 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
         distance = get_tile_chebyshev_distance(player_pos, sprite);
         if (!in_line_special_range(distance) ||
             !check_row_column_or_diagonal_alignment(sprite, player_pos) ||
-            !within_height_step(actor, dungeon_player_actor)) {
+            !within_height_step(actor, &dungeon_player_actor->actor)) {
             break;
         }
 
@@ -642,13 +644,13 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
     }
 
     case MONSTER_TYRANT: {
-        u16 flags;
+        u16 tyrant_flags;
 
         roll_actor_flag_once(actor, 32);
-        flags = actor->action_state_flags;
-        if (!(flags & ACTION_ROLL_WON) ||
+        tyrant_flags = actor->action_state_flags;
+        if (!(tyrant_flags & ACTION_ROLL_WON) ||
             !(actor->creature.state_flags & ACTOR_PLAYER_AWARE) ||
-            (flags & TYRANT_WILD)) {
+            (tyrant_flags & TYRANT_WILD)) {
             break;
         }
         return queue_special_facing(actor, sprite, &reference_tile_object, &action_or_flags);
@@ -662,7 +664,7 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
             break;
         }
         for (scan_index = 0; scan_index < DEPLOYED_FAMILIAR_SLOTS; scan_index++) {
-            ally = dungeon_player_actor->tail.player.familiars[scan_index];
+            ally = dungeon_player_actor->actor.tail.player.familiars[scan_index];
             if (ally != NULL && has_low_actor_mp(ally)) {
                 return queue_special_facing(actor, sprite, &reference_tile_object, &action_or_flags);
             }
@@ -676,7 +678,7 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
             break;
         }
         for (scan_index = 0; scan_index < DEPLOYED_FAMILIAR_SLOTS; scan_index++) {
-            ActorRecord *scan_target = dungeon_player_actor->tail.player.familiars[scan_index];
+            ActorRecord *scan_target = dungeon_player_actor->actor.tail.player.familiars[scan_index];
 
             if (scan_target == NULL || !within_height_step(actor, scan_target) ||
                 !check_actor_targetable(scan_target)) {
@@ -714,27 +716,27 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
         if (!special_roll_won(actor, 2)) {
             break;
         }
-        neighbor = find_forward_neighbor(actor, sprite, &direction);
-        if (neighbor == NULL || !check_entity_interaction_compatibility(actor, neighbor) ||
-            get_entity_effect_value(&neighbor->creature, STATUS_PARALYSIS)) {
+        nearby_actor = find_forward_neighbor(actor, sprite, &direction);
+        if (nearby_actor == NULL || !check_entity_interaction_compatibility(actor, nearby_actor) ||
+            get_entity_effect_value(&nearby_actor->creature, STATUS_PARALYSIS)) {
             break;
         }
         return queue_special(actor);
 
     case MONSTER_MANDARA: {
-        u16 flags;
+        u16 mandara_flags;
 
         roll_actor_flag_once(actor, 16);
-        flags = actor->action_state_flags;
-        actor->action_state_flags = flags & ~MANDARA_SPIN_CHOSEN;
-        if (!(flags & ACTION_ROLL_WON)) {
+        mandara_flags = actor->action_state_flags;
+        actor->action_state_flags = mandara_flags & ~MANDARA_SPIN_CHOSEN;
+        if (!(mandara_flags & ACTION_ROLL_WON)) {
             break;
         }
-        neighbor = find_forward_neighbor(actor, sprite, &direction);
+        nearby_actor = find_forward_neighbor(actor, sprite, &direction);
         /* BYTES: Removing this shared null check changes the later Manoeva search. */
-        actor_or_item = neighbor;
-        if (actor_or_item == NULL || !check_entity_interaction_compatibility(actor, neighbor) ||
-            get_entity_effect_value(&neighbor->creature, STATUS_CONFUSION)) {
+        actor_or_item = nearby_actor;
+        if (actor_or_item == NULL || !check_entity_interaction_compatibility(actor, nearby_actor) ||
+            get_entity_effect_value(&nearby_actor->creature, STATUS_CONFUSION)) {
             break;
         }
         actor->creature.action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
@@ -747,8 +749,8 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
             if (!special_roll_won(actor, 2)) {
                 break;
             }
-            neighbor = find_forward_neighbor(actor, sprite, &direction);
-            if (neighbor != dungeon_player_actor) {
+            nearby_actor = find_forward_neighbor(actor, sprite, &direction);
+            if (nearby_actor != &dungeon_player_actor->actor) {
                 break;
             }
             return queue_special(actor);
@@ -767,21 +769,21 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
     case MONSTER_VIPER:
         actor->action_state_flags &= ~VIPER_EGG_SEEN;
         if (actor->creature.carried_item.kind != ITEM_KIND_NONE ||
-            !find_nearest_floor_item_in_room(sprite, ITEM_KIND_EGG, &tile_x_or_dx, &tile_y_or_dy)) {
+            !find_nearest_floor_item_in_room(sprite, ITEM_KIND_EGG, &item_x_or_probe_x, &item_y_or_probe_y)) {
             break;
         }
 
         /* Face the egg and save its tile. Distance is the larger absolute offset. */
         actor->creature.facing = get_rounded_facing_and_rounding_flag(
-            sprite->tile_x, sprite->tile_y, tile_x_or_dx, tile_y_or_dy, &actor->action_state_flags);
-        actor->tail.scratch.viper_egg.tile_x = tile_x_or_dx;
-        actor->tail.scratch.viper_egg.tile_y = tile_y_or_dy;
+            sprite->tile_x, sprite->tile_y, item_x_or_probe_x, item_y_or_probe_y, &actor->action_state_flags);
+        actor->tail.scratch.viper_egg.tile_x = item_x_or_probe_x;
+        actor->tail.scratch.viper_egg.tile_y = item_y_or_probe_y;
         actor->action_state_flags |= VIPER_EGG_SEEN;
-        tile_x_or_dx = abs(sprite->tile_x - tile_x_or_dx);
-        tile_y_or_dy = abs(sprite->tile_y - tile_y_or_dy);
-        distance = tile_x_or_dx;
-        if (tile_x_or_dx < tile_y_or_dy) {
-            distance = tile_y_or_dy;
+        item_x_or_probe_x = abs(sprite->tile_x - item_x_or_probe_x);
+        item_y_or_probe_y = abs(sprite->tile_y - item_y_or_probe_y);
+        distance = item_x_or_probe_x;
+        if (item_x_or_probe_x < item_y_or_probe_y) {
+            distance = item_y_or_probe_y;
         }
         if (distance == 1) {
             return queue_special(actor);
@@ -800,12 +802,12 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
             !actor->tail.scratch.u_boat.submerged && special_roll_won(actor, 8)) {
             return queue_special_2(actor);
         }
-        if (actor->tail.scratch.u_boat.submerged == 0) {
+        if (actor->tail.scratch.u_boat.submerged == U_BOAT_SURFACED) {
             break;
         }
-        neighbor = find_eligible_actor_at_tile_and_height(actor, sprite->tile_x, sprite->tile_y,
+        nearby_actor = find_eligible_actor_at_tile_and_height(actor, sprite->tile_x, sprite->tile_y,
                                                           actor->creature.ground_height);
-        if (neighbor == NULL) {
+        if (nearby_actor == NULL) {
             break;
         }
         if (actor->creature.state_flags & ACTOR_PLAYER_AWARE) {
@@ -834,20 +836,20 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
          * Only level ground and drops of at most one step are allowed. */
         height = actor->creature.ground_height;
         direction = FACING_DIRECTION(facing_to(sprite, player_pos, &action_or_flags));
-        tile_x_or_dx = sprite->tile_x;
-        tile_y_or_dy = sprite->tile_y;
+        item_x_or_probe_x = sprite->tile_x;
+        item_y_or_probe_y = sprite->tile_y;
         for (scan_index = 0; scan_index < distance; scan_index++) {
             s16 next_height;
             s16 step_direction = direction;
 
-            tile_x_or_dx += dir_step_x[step_direction];
-            tile_y_or_dy += dir_step_y[step_direction];
-            if (is_position_blocked_or_without_floor(tile_origin(tile_x_or_dx), tile_origin(tile_y_or_dy),
+            item_x_or_probe_x += dir_step_x[step_direction];
+            item_y_or_probe_y += dir_step_y[step_direction];
+            if (is_position_blocked_or_without_floor(tile_origin(item_x_or_probe_x), tile_origin(item_y_or_probe_y),
                                                   height + HEIGHT_STEP) != 0) {
                 break;
             }
             next_height = sample_terrain_surface_height(
-                tile_center(tile_x_or_dx), tile_center(tile_y_or_dy), height - HEIGHT_STEP);
+                tile_center(item_x_or_probe_x), tile_center(item_y_or_probe_y), height - HEIGHT_STEP);
             if (next_height < height || next_height - height > HEIGHT_STEP) {
                 break;
             }
@@ -867,7 +869,7 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
             break;
         }
         for (scan_index = 0; scan_index < DEPLOYED_FAMILIAR_SLOTS; scan_index++) {
-            ActorRecord *scan_target = dungeon_player_actor->tail.player.familiars[scan_index];
+            ActorRecord *scan_target = dungeon_player_actor->actor.tail.player.familiars[scan_index];
 
             if (scan_target == NULL || !within_height_step(actor, scan_target) ||
                 !check_actor_targetable(scan_target)) {
@@ -889,13 +891,13 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
     case MONSTER_SABER:
     case MONSTER_SNOWMAN:
         /* Both can break walls and rocks. */
-        neighbor = find_adjacent_actor(actor, sprite->tile_x, sprite->tile_y);
-        if (neighbor == NULL ||
-            (u32)(neighbor->creature.species - MONSTER_WALL_OF_FIRE) > MONSTER_ROCK - MONSTER_WALL_OF_FIRE) {
+        nearby_actor = find_adjacent_actor(actor, sprite->tile_x, sprite->tile_y);
+        if (nearby_actor == NULL ||
+            (u32)(nearby_actor->creature.species - MONSTER_WALL_OF_FIRE) > MONSTER_ROCK - MONSTER_WALL_OF_FIRE) {
             break;
         }
         actor->creature.action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
-        target_pos = NODE_HEADER(neighbor)->sprite;
+        target_pos = NODE_HEADER(nearby_actor)->sprite;
         actor->creature.facing = facing_to(sprite, target_pos, &action_or_flags);
         return TURN_CHOICE_SPECIAL;
 
@@ -903,10 +905,10 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
         if (!special_roll_won(actor, 16)) {
             break;
         }
-        neighbor = find_forward_neighbor(actor, sprite, &direction);
-        if (neighbor == NULL ||
-            !(neighbor->creature.property_flags & ACTOR_PARTY_MEMBER) ||
-            neighbor == dungeon_player_actor) {
+        nearby_actor = find_forward_neighbor(actor, sprite, &direction);
+        if (nearby_actor == NULL ||
+            !(nearby_actor->creature.property_flags & ACTOR_PARTY_MEMBER) ||
+            nearby_actor == &dungeon_player_actor->actor) {
             break;
         }
         return queue_special(actor);
@@ -924,7 +926,7 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
         player_pos = &reference_tile_object;
         direction = FACING_DIRECTION(facing_to(sprite, player_pos, flags_out));
         if (get_offset_map_cell_value_and_flags(sprite->tile_x, sprite->tile_y,
-                                                direction, flags_out) == 0 ||
+                                                direction, flags_out) == CELL_KIND_EMPTY ||
             (action_or_flags & VOLCANO_BLOCKING_FLAGS) ||
             get_tile_chebyshev_distance(player_pos, sprite) != 2) {
             break;
@@ -940,14 +942,14 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
         if (!special_roll_won(actor, 8)) {
             break;
         }
-        neighbor = find_forward_neighbor(actor, sprite, &direction);
-        target_actor = neighbor;
+        nearby_actor = find_forward_neighbor(actor, sprite, &direction);
+        target_actor = nearby_actor;
         if (target_actor == NULL ||
             !(target_actor->creature.property_flags & ACTOR_PARTY_MEMBER)) {
             break;
         }
         target_species = target_actor->creature.species;
-        if (target_species == 0 ||
+        if (target_species == MONSTER_PLAYER ||
             get_entity_effect_value(&target_actor->creature, STATUS_PARALYSIS) != 0) {
             break;
         }
@@ -957,8 +959,8 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
     case MONSTER_PULUNPA:
         /* The top byte is set at spawn for the variant that has the special action. */
         if (actor->action_data.bytes[3] && !actor->tail.scratch.pulunpa.recalled_slot_plus_one) {
-            neighbor = find_forward_neighbor(actor, sprite, &direction);
-            if (neighbor != NULL && neighbor == dungeon_player_actor) {
+            nearby_actor = find_forward_neighbor(actor, sprite, &direction);
+            if (nearby_actor != NULL && nearby_actor == &dungeon_player_actor->actor) {
                 return queue_special_facing(actor, sprite, &reference_tile_object, &action_or_flags);
             }
         }
@@ -966,9 +968,9 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
     }
 
     /* Prefer an ability even at close range. Keep the chosen angle on a move as well. */
-    move_target = choose_and_store_target(sprite, actor, ORDINARY_TARGET_LIMIT);
-    if (move_target != NULL) {
-        s32 chosen_action = choose_usable_ability_or_attack(actor, move_target, &direction, 1);
+    combat_target = choose_and_store_target(sprite, actor, ORDINARY_TARGET_LIMIT);
+    if (combat_target != NULL) {
+        s32 chosen_action = choose_usable_ability_or_attack(actor, combat_target, &direction, TURN_PREFER_ABILITY);
 
         action_or_flags = chosen_action;
         actor->creature.facing = direction;
@@ -985,20 +987,20 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
         if (sprite->room_index >= 0) {
             return TURN_CHOICE_MOVE;
         }
-        return default_action;
+        return default_choice;
     }
 
     /* Keep the tile ahead for the item search even when this mode skips the actor search. */
-    get_manoeva_front_tile(actor, sprite, &direction, &tile_x_or_dx, &tile_y_or_dy);
+    get_manoeva_front_tile(actor, sprite, &direction, &item_x_or_probe_x, &item_y_or_probe_y);
     actor_or_item = NULL;
     if (actor->tail.scratch.manoeva.transform_mode == MANOEVA_COPY_ACTOR_OR_ITEM) {
         actor_or_item = find_eligible_actor_at_tile_and_height(
-            actor, (u16)tile_x_or_dx, (u16)tile_y_or_dy, actor->creature.ground_height);
+            actor, (u16)item_x_or_probe_x, (u16)item_y_or_probe_y, actor->creature.ground_height);
         if (actor_or_item != NULL) {
             ActorRecord *candidate = actor_or_item;
-            u8 target_kind = candidate->creature.species;
+            u8 candidate_species = candidate->creature.species;
 
-            if (target_kind == 0 || target_kind > MONSTER_MAXIMUM || target_kind == species) {
+            if (candidate_species == 0 || candidate_species > MONSTER_MAXIMUM || candidate_species == species) {
                 actor_or_item = NULL;
             }
         }
@@ -1008,7 +1010,7 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
     if (actor->tail.scratch.manoeva.transform_mode <= MANOEVA_COPY_ITEM_ONLY &&
         actor_or_item == NULL) {
         actor_or_item = (u8 *)(find_floor_item_at_tile_and_height(
-            tile_x_or_dx, tile_y_or_dy, actor->creature.ground_height) + 1);
+            item_x_or_probe_x, item_y_or_probe_y, actor->creature.ground_height) + 1);
     }
     if (actor_or_item != NULL) {
         return queue_special(actor);
@@ -1017,5 +1019,5 @@ s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
         return TURN_CHOICE_MOVE;
     }
 return_default:
-    return default_action;
+    return default_choice;
 }

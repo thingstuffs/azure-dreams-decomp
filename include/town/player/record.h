@@ -50,8 +50,23 @@ typedef struct TownPlayerRecord {
     /* 0x60 */ u8 pad_60[8];
 } TownPlayerRecord;
 
+/* TownPlayerRecord.sprite_mode selects the player’s clothes and movement animations. */
+enum TownSpriteMode {
+    TOWN_SPRITE_NORMAL = 0, /* Use the normal player sprites and running actions */
+    TOWN_SPRITE_SWIMSUIT = 1, /* Use the swimsuit bundle and water movement controls */
+};
+
+/* TownPlayerRecord.facing_sector caches the last camera-relative sprite direction. */
+enum TownFacingSector {
+    TOWN_SECTOR_UNSET = -1, /* Force a direction frame update on the first tick */
+};
+
 /* The scene object anchor's own body: the town player. */
 #include "shared/town_handler.h"
 
+/* The town player node stores an ObjectNodeHeader followed by a TownPlayerRecord. */
+enum TownPlayerNodeSize {
+    TOWN_PLAYER_NODE_WORDS = 0x22, /* Clear the complete player node in both town and course setup */
+};
 
 #endif

@@ -1,10 +1,10 @@
 #include "common.h"
 #include "town/shop.h"
 
-/* Return the computed value for mode 1 or 0x14 for other modes. */
+/* In mode 1 return the storage capacity for the current home rank. Otherwise return 20. */
 s32 get_item_list_capacity(s32 mode) {
     if (mode != 1) {
-        return 0x14;
+        return CARRIED_ITEM_COUNT;
     }
     return get_storage_capacity_by_home_rank();
 }

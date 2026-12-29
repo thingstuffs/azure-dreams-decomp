@@ -10,10 +10,7 @@
 #include "town/minigame/column_tiles_data.h"
 
 enum {
-    SLOTS_MIN_BET = 1,
-    SLOTS_MAX_BET = 3,
     SLOTS_REELS = 3,
-    SLOTS_ROWS = 3,
     SLOTS_STRIP_LENGTH = 12,
     SLOTS_JACKPOT_SYMBOL = 0,
 

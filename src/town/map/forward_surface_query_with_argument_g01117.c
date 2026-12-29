@@ -18,17 +18,17 @@ s32 find_smallest_surface_x_at(const FixedVector3 *record) {
     return find_smallest_surface_x_across_tiles(record->x.w.i, record->y.w.i, record->z.w.i);
 }
 
-/* Evaluate the three signed components stored in the input record. */
+/* Use the integer parts of the position to find the greatest qualifying wall X. */
 s32 find_greatest_cell_intersection_at(const FixedVector3 *components) {
     return find_greatest_cell_intersection(components->x.w.i, components->y.w.i, components->z.w.i);
 }
 
-/* Evaluate the three signed components stored in the input record. */
+/* Use the integer parts of the position to find the smallest qualifying wall Y. */
 s32 find_smallest_surface_y_at(const FixedVector3 *components) {
     return find_smallest_surface_y_across_tiles(components->x.w.i, components->y.w.i, components->z.w.i);
 }
 
-/* Evaluate the three signed components stored in the input record. */
+/* Use the integer parts of the position to find the greatest qualifying wall Y. */
 s32 find_greatest_surface_y_at(const FixedVector3 *components) {
     return find_greatest_surface_y_across_tiles(components->x.w.i, components->y.w.i, components->z.w.i);
 }
@@ -282,7 +282,8 @@ s16 find_lowest_surface_within_range(s32 world_x, s32 world_y, s16 height)
     return scratch->plane_best;
 }
 
-/* Finds the smallest eligible surface X coordinate across neighboring grid tiles. */
+/* Return the smallest X at least query X minus 20 where a nearby unblended face pointing toward negative X covers
+ * the given Y and Z, or 0x7FFF. */
 s16 find_smallest_surface_x_across_tiles(s32 query_x, s32 query_y, s32 query_z)
 {
     ScratchQuad *scratch;
@@ -292,7 +293,7 @@ s16 find_smallest_surface_x_across_tiles(s32 query_x, s32 query_y, s32 query_z)
     MapVertex *vertices;
     LitMeshFace *face;
     s16 block_base;
-    s16 tile;
+    s16 cell_index;
     s16 candidate_x;
     s16 x;
     s16 y;
@@ -303,7 +304,7 @@ s16 find_smallest_surface_x_across_tiles(s32 query_x, s32 query_y, s32 query_z)
     x = query_x;
     y = query_y;
     scratch = (ScratchQuad *)0x1F800000;
-    scratch->x_range.best = 0x7FFF;
+    scratch->x_range.best = TOWN_NO_WALL_X;
     block_base = query_x & -TILE_SIZE;
     scratch->x_range.base = block_base;
     scratch->x_range.bound = (s16)query_x - block_base - TOWN_WALL_MARGIN;
@@ -358,10 +359,10 @@ s16 find_smallest_surface_x_across_tiles(s32 query_x, s32 query_y, s32 query_z)
 
             scratch->cell_index = grid->maskX &
                 (x / TILE_SIZE);
-            tile = scratch->cell_index +
+            cell_index = scratch->cell_index +
                 ((grid->maskY & (y / TILE_SIZE)) << grid->shiftX);
-            scratch->cell_index = tile;
-            if (cell_entries[tile] != 0) {
+            scratch->cell_index = cell_index;
+            if (cell_entries[cell_index] != 0) {
                 scratch->x_cell_offset = scratch->scan.inner_offset;
                 face = grid->cell_faces[cell_entries[scratch->cell_index] & TOWN_CELL_MODEL_MASK];
                 for (;;) {
@@ -414,8 +415,8 @@ s16 find_smallest_surface_x_across_tiles(s32 query_x, s32 query_y, s32 query_z)
         scratch->scan.outer_count++;
         scratch->scan.outer_offset += scratch->scan.y_step;
     }
-    if (scratch->x_range.best == 0x7FFF)
-        return 0x7FFF;
+    if (scratch->x_range.best == TOWN_NO_WALL_X)
+        return TOWN_NO_WALL_X;
     return scratch->x_range.base + scratch->x_range.best;
 }
 
@@ -429,19 +430,19 @@ s16 find_greatest_cell_intersection(s32 x, s32 y, s32 z)
     ScratchQuad *scratch = (ScratchQuad *)0x1F800000;
     s16 scan_y;
     s16 scan_x;
-    s32 block = query_x & -TILE_SIZE;
-    GameWork *global = &g_game_work;
+    s32 base_x = query_x & -TILE_SIZE;
+    GameWork *game_work = &g_game_work;
     MapGrid *map;
     u16 *tiles;
     MapVertex *vertices;
 
     scan_x = query_x;
     scan_y = query_y;
-    map = &global->map;
+    map = &game_work->map;
 
-    scratch->x_range.bound = (query_x - block) + TOWN_WALL_MARGIN;
+    scratch->x_range.bound = (query_x - base_x) + TOWN_WALL_MARGIN;
     scratch->x_range.best = 0;
-    scratch->x_range.base = block;
+    scratch->x_range.base = base_x;
     query_y &= TILE_SIZE - 1;
     scratch->y = query_y;
     scratch->z = query_z;
@@ -549,7 +550,7 @@ s16 find_greatest_cell_intersection(s32 x, s32 y, s32 z)
     return scratch->x_range.base + scratch->x_range.best;
 }
 
-/* Read the vertex index for each component in the X,Z projection. */
+/* Store the vector from the probe to this vertex in the XZ plane. */
 #define SET_WALL_CORNER(s, n, vertex) { \
     (s)->corners[n].vx = (vertex).xy.parts.x - (s)->x; \
     (s)->corners[n].vy = (vertex).z - (s)->z; \
@@ -565,7 +566,7 @@ s16 find_smallest_surface_y_across_tiles(s32 world_x, s32 world_y, s32 z)
     s16 scan_x;
     s16 scan_y;
     s32 base_y;
-    GameWork *work;
+    GameWork *game_work;
     MapGrid *map;
 
     scan_x = world_x;
@@ -578,8 +579,8 @@ s16 find_smallest_surface_y_across_tiles(s32 world_x, s32 world_y, s32 z)
     scratch->z = z;
     scratch->y = world_y & (TILE_SIZE - 1);
     scratch->base_x = world_x & (TILE_SIZE - 1);
-    work = &g_game_work;
-    map = &work->map;
+    game_work = &g_game_work;
+    map = &game_work->map;
     scratch->planes = map->surface_planes;
     grid = map->cells;
     vertices = map->vertices;
@@ -695,14 +696,14 @@ s16 find_greatest_surface_y_across_tiles(s32 world_x, s32 world_y, s32 world_z)
     s16 scan_y = world_y;
     s16 query_z = world_z;
     s32 y_base;
-    s32 tile_mask;
-    GameWork *global = &g_game_work;
-    MapGrid *map = &global->map;
+    s32 negative_tile_size;
+    GameWork *game_work = &g_game_work;
+    MapGrid *map = &game_work->map;
     u16 *tiles;
     MapVertex *vertices;
 
-    tile_mask = -TILE_SIZE;
-    y_base = (s32)((u32)(world_y & tile_mask) << 16) >> 16;
+    negative_tile_size = -TILE_SIZE;
+    y_base = (s32)((u32)(world_y & negative_tile_size) << 16) >> 16;
     scratch->y_range.bound = ((s16)world_y - y_base) + TOWN_WALL_MARGIN;
     scratch->y_range.best = 0;
     scratch->y_range.base = y_base;
@@ -717,7 +718,7 @@ s16 find_greatest_surface_y_across_tiles(s32 world_x, s32 world_y, s32 world_z)
     if ((world_x & (TILE_SIZE - 1)) >= TILE_SIZE / 2) {
         scratch->scan.x_step = TILE_SIZE;
     } else {
-        scratch->scan.x_step = tile_mask;
+        scratch->scan.x_step = negative_tile_size;
     }
 
     if (scratch->y < TILE_SIZE / 2) {
@@ -746,7 +747,7 @@ s16 find_greatest_surface_y_across_tiles(s32 world_x, s32 world_y, s32 world_z)
         scratch->y_cell_offset = scratch->scan.outer_offset;
 
         while (scratch->scan.inner_count < TOWN_CELLS_PER_AXIS) {
-            s32 grid_x;
+            s32 scan_world_x;
             s32 scan_world_y;
 
             scan_x = scratch->scan.start_x + scratch->scan.inner_offset;
@@ -758,8 +759,8 @@ s16 find_greatest_surface_y_across_tiles(s32 world_x, s32 world_y, s32 world_z)
                 break;
             }
 
-            grid_x = scan_x;
-            scratch->cell_index = map->maskX & (grid_x / TILE_SIZE);
+            scan_world_x = scan_x;
+            scratch->cell_index = map->maskX & (scan_world_x / TILE_SIZE);
 
             scan_world_y = scan_y;
             scratch->cell_index +=

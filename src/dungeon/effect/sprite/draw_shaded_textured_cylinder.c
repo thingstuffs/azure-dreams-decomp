@@ -10,6 +10,7 @@
 #include "dungeon/effect/orbit_burst_spell.h"
 #include "sdk/libgpu_packets.h"
 #include "engine/graphics/sprite_scratch.h"
+#include "dungeon/effect.h"
 
 
 static inline s32 wrap_angle(s32 angle) {
@@ -46,7 +47,7 @@ s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, ObjectPosition *center
         setlen(prim, GPU_POLY_GT4_LENGTH);
         prim->code = GPU_POLY_GT4;
 
-        if (blend_mode == 4) {
+        if (blend_mode == CYLINDER_OPAQUE) {
             prim->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0x280, 0x100);
         } else {
             prim->code = GPU_POLY_GT4 | GPU_CODE_SEMI_TRANS;
@@ -54,7 +55,7 @@ s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, ObjectPosition *center
                 GetTPage(TEXTURE_4BIT, blend_mode, 0x280, 0x100);
         }
 
-        prim->clut = CLUT_ID(0, 504);
+        prim->clut = CLUT_ID(EFFECT_PALETTE_BASE_X, EFFECT_PALETTE_ROW_Y);
         {
             s32 texture_u_max = 0x3F;
 

@@ -80,7 +80,7 @@ void move_familiar_prompt_selection(CachedFamiliarPrompt *prompt, s32 index)
             position_familiar_prompt_cursors(prompt->parts, prompt->selected_actor_index);
         }
         change_status_display_target(get_familiar_prompt_actor_status(prompt->owner),
-                                     prompt->selected_actor, 3);
+                                     prompt->selected_actor, CACHED_STATUS_PREVIEW_SLOT);
         update_familiar_prompt_description(prompt);
     }
 }
@@ -111,7 +111,7 @@ void initialize_familiar_prompt_request(CachedFamiliarPrompt *prompt, ObjectNode
     build_familiar_backdrop(&prompt->packets->backdrop);
     set_item_panel_height(prompt->packets, 0);
     prompt->assignment_slot = select_familiar_assignment_slot(prompt->actors[prompt->selected_actor_index],
-                                                                    0, prompt->available_slot_mask);
+                                                                    COLLAR_SLOT_RED, prompt->available_slot_mask);
     prompt->owner = owner;
     NODE_HEADER(prompt)->update_callback = advance_familiar_prompt_opening;
 }
@@ -181,11 +181,11 @@ void poll_familiar_prompt_input(CachedFamiliarPrompt *prompt)
             SD_Call(AUDIO_CURSOR_MOVE);
             slot = prompt->assignment_slot;
             if (work->controller.pressed & PAD_L2) {
-                if (prompt->available_slot_mask & 2) {
-                    slot = 1;
+                if (prompt->available_slot_mask & PROMPT_L2_AVAILABLE) {
+                    slot = MENU_ACTOR_L2_FAMILIAR;
                 }
-            } else if (prompt->available_slot_mask & 1) {
-                slot = 0;
+            } else if (prompt->available_slot_mask & PROMPT_R2_AVAILABLE) {
+                slot = MENU_ACTOR_R2_FAMILIAR;
             }
             index = find_familiar_assignment_actor(slot, prompt->selected_actor_index, prompt->actor_count,
                                                           prompt->actors);

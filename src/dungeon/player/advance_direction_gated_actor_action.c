@@ -29,7 +29,8 @@ void update_player_directed_pose(PlayerRecord *controller, ObjectPosition *posit
             animation_table = controller->action_frames;
             sprite->frameTable = animation_table;
             direction = VIEW_DIRECTION(actor->creature.facing);
-            set_sprite_animation_frame(sprite, animation_table[direction], controller->action_frame_index, 1);
+            set_sprite_animation_frame(sprite, animation_table[direction], controller->action_frame_index,
+                                       PLAYER_SPRITE_SLOT);
             controller->actor.action_phase++;
         } else {
             actor->creature.facing += ANGLE_STEP;
@@ -52,11 +53,11 @@ void update_player_directed_pose(PlayerRecord *controller, ObjectPosition *posit
     case DIRECTED_POSE_WAIT_ACTIONS:
         if ((sprite->flags & SPRITE_OFFSCREEN) || ((s16)g_dungeon_status.activity_counts.parts.pending_action_count < 2)) {
             if (controller->pending_item_action != 0) {
-                begin_deferred_player_item_effect(controller, position, sprite, actor);
+                begin_deferred_player_item_effect(&controller->actor, position, sprite, actor);
                 return;
             }
             sprite->frameTable = player_facing_camera_end_direction_frames;
-            set_sprite_animation_frame(sprite, player_facing_camera_end_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 2, 1);
+            set_sprite_animation_frame(sprite, player_facing_camera_end_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 2, PLAYER_SPRITE_SLOT);
             controller->actor.action_callback.player_handler = handle_player_input;
         }
         break;

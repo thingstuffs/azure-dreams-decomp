@@ -26,7 +26,8 @@ typedef struct FadingSpriteSequenceBody {
 
 /* Timer, origin, and local offset that create_origin_following_fade_sprite stores for follow_origin_and_fade_sprite. */
 typedef struct OriginFollowingFadeSpriteBody {
-    /* PAD: The 118 padding bytes preserve body offsets. Source and traces show no use after the node clear. */
+    /* PAD: The 116 padding bytes (and two at the end) preserve body offsets. Source and traces show no use after the
+     * node clear. */
     u8 pad_00[0x38];
     s16 ticks_remaining;
     s16 fade_divisor;

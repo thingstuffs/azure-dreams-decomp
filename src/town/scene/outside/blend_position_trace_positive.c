@@ -13,8 +13,8 @@ void blend_position_trace_negative(void) {
     blend_position_and_trace(7, 1, -1, 2);
 }
 
-/* Set the current record's linked state fields to 0x15 and 0x12. */
+/* Set the scene position to X 0x15, Y 0x12. */
 void set_scene_xy_to_fixed_spot(void) {
-    town_scene_root->position->x = 0x15;
-    town_scene_root->position->y = 0x12;
+    town_scene_root->position->variables[TOWN_VAR_X] = 0x15;
+    town_scene_root->position->variables[TOWN_VAR_Y] = 0x12;
 }

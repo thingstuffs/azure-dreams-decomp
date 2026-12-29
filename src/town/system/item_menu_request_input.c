@@ -1,4 +1,3 @@
-/* Item menu request input and its file-private helper. */
 #include "shared/audio_commands.h"
 #include "common.h"
 #include "town/shop/item_menu_actions.h"
@@ -17,11 +16,11 @@ static void dispatch_item_menu_request_result(ItemMenuInput *request) {
     s32 result_code;
 
     result_code = invoke_item_menu_object_callback(request->list_node, request->callback_arg);
-    if (result_code == 1) {
+    if (result_code == ITEM_REQUEST_RELEASE_CHILD) {
         set_item_menu_secondary_handler(request->owner);
         return;
     }
-    if (result_code == 2) {
+    if (result_code == ITEM_REQUEST_RELEASE_MENU) {
         set_item_menu_release_callback(request->owner);
         return;
     }

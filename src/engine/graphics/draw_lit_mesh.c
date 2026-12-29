@@ -65,9 +65,9 @@ void draw_lit_mesh(void *unused, ObjectPosition *position, LitMeshSprite *mesh, 
         scratch->scale.vy = -scratch->scale.vy;
     }
     ScaleMatrix(&scratch->transform, &scratch->scale);
-    CompMatrix(&view_matrix, &scratch->transform, &scratch->view_transform);
-    SetTransMatrix(&scratch->view_transform);
-    SetRotMatrix(&scratch->view_transform);
+    CompMatrix(&view_matrix, &scratch->transform, &scratch->composed_transform);
+    SetTransMatrix(&scratch->composed_transform);
+    SetRotMatrix(&scratch->composed_transform);
     scratch->ordering_table = &work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     prim = work->draw_buffer->packetCursor;
     mesh->flags |= SPRITE_OFFSCREEN;
@@ -114,11 +114,11 @@ void draw_lit_mesh(void *unused, ObjectPosition *position, LitMeshSprite *mesh, 
         }
         if (scratch->clip > 0) {
             scratch->depth -= depth_bias;
-            if (scratch->depth < GPU_ORDER_DEPTH_COUNT) {
+            if (scratch->depth < GPU_ORDER_DEPTH_LIMIT) {
                 NormalColorCol(
                     &normal_table[face->normal_uv2.halves.normal_index],
-                    (CVECTOR *)&mesh->color,
-                    (CVECTOR *)&prim->color);
+                    &mesh->color.c,
+                    &prim->color.c);
                 prim->uv_clut.word = face->uv_clut;
                 prim->uv_clut.halves.attr += mesh->clut;
                 prim->uv_page.word = face->uv_page;
@@ -131,7 +131,7 @@ void draw_lit_mesh(void *unused, ObjectPosition *position, LitMeshSprite *mesh, 
                 flags = mesh->flags;
                 if (flags & SPRITE_SET_SEMI_TRANS) {
                     if (flags & SPRITE_SEMI_TRANS) {
-                        prim->color.c.code |= GPU_CODE_SEMI_TRANS;
+                        prim->color.c.cd |= GPU_CODE_SEMI_TRANS;
                     }
                 }
                 AddPrim(&scratch->ordering_table[scratch->depth], prim);
@@ -139,7 +139,7 @@ void draw_lit_mesh(void *unused, ObjectPosition *position, LitMeshSprite *mesh, 
                 mesh->flags &= ~SPRITE_OFFSCREEN;
             }
         }
-        if (face->uv3_flags.parts.group_counts == 1 && face->uv3_flags.parts.flags < 0) {
+        if (face->uv3_flags.parts.group_counts == LIT_FACE_LAST_WITHOUT_SKIP && face->uv3_flags.parts.flags < 0) {
             break;
         }
         face++;

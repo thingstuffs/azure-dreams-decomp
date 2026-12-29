@@ -1,4 +1,4 @@
-/* Imported u boat sprite frame tables. */
+/* U-Boat switches from the dive frames to the periscope frames after at most two dive updates. */
 #ifndef DUNGEON_MONSTER_U_BOAT_FRAMES_H
 #define DUNGEON_MONSTER_U_BOAT_FRAMES_H
 

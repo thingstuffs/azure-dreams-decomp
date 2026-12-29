@@ -6,6 +6,7 @@
 #include "town/data.h"
 #include "town/scene/dialogue.h"
 #include "town/devkit/old_minigame_imports.h"
+#include "town/minigame.h"
 
 /* The indicator pair in an object node's body. */
 static inline PairedIndicators *paired_indicators(ObjectNodeHeader *node) {
@@ -86,7 +87,7 @@ void old_slots_initialize(void) {
         func_8023FA58(&lever->scene, object->position, town_hud_gauge_collision_bounds);
     }
 
-    for (i = 4; i >= 0; i--) {
+    for (i = PAY_LINE_SECOND_HIGH; i >= 0; i--) {
         object = allocate_flagged_object_node_800373DC(NODE_ANIMATION);
         if (object != NULL) {
             indicator = NODE_BODY(object);
@@ -95,28 +96,28 @@ void old_slots_initialize(void) {
             object->update_callback = old_slots_update_pay_line;
             indicator->pay_line = i;
             switch (i) {
-            case 0:
-                indicator->threshold = 1;
+            case PAY_LINE_MIDDLE:
+                indicator->threshold = SLOTS_MIN_BET;
                 break;
-            case 1:
-            case 2:
-                indicator->threshold = 2;
+            case PAY_LINE_UPPER:
+            case PAY_LINE_LOWER:
+                indicator->threshold = SLOTS_OUTER_BET;
                 break;
-            case 3:
-            case 4:
-                indicator->threshold = 3;
+            case PAY_LINE_FIRST_HIGH:
+            case PAY_LINE_SECOND_HIGH:
+                indicator->threshold = SLOTS_MAX_BET;
                 break;
             }
         }
     }
     rect.x = 0x40;
     rect.y = 0x1D0;
-    rect.w = 0x20;
+    rect.w = JACKPOT_PAIR_COLORS;
     rect.h = 1;
     StoreImage_8006E8B8(&rect, old_slots_two_phase_strip_backup);
     rect.x = 0xC0;
     rect.y = 0x1F8;
-    rect.w = 0x30;
+    rect.w = JACKPOT_TRIO_COLORS;
     rect.h = 1;
     StoreImage_8006E8B8(&rect, old_slots_three_phase_strip_backup);
 }

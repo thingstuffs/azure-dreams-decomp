@@ -9,6 +9,14 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7EEAB800: w4d1_12c5000_bank; symbol map: r121 obj_screen bindings of the placements in this image (rule 5)",
   "entries": [
     {
+      "row": "dungeon/func_812A67A4",
+      "tu": "src/dungeon/monster/kewne_uncached/dispatch_kewne_uncached_actions.c",
+      "home": "dungeon/func_812A67A4",
+      "foff": "0x12C67A4",
+      "vma": "0x80171FA4",
+      "size": 1388
+    },
+    {
       "row": "dungeon/func_812A6D10",
       "tu": "src/dungeon/monster/kewne/advance_actor_path_and_facing.c",
       "home": "dungeon/func_8099FE9C",
@@ -144,6 +152,15 @@
       "foff": "0x12C8E10",
       "vma": "0x80174610",
       "size": 672
+    },
+    {
+      "row": "dungeon/func_812A90B0",
+      "tu": "src/dungeon/actor/forward_actor_defeat_removal.c",
+      "home": "dungeon/func_8097DD68",
+      "foff": "0x12C90B0",
+      "vma": "0x801748B0",
+      "size": 32,
+      "evidence": "placement: every monster is one program linked once for each slot; the words here equal those of the home or are moved by the distance of the slots"
     },
     {
       "row": "dungeon/func_812A90D0",

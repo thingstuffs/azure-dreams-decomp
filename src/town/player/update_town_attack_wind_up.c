@@ -7,6 +7,7 @@
 #include "town/player.h"
 #include "town/player/position.h"
 #include "shared/sprite_frame_state.h"
+#include "town/map/surface_queries.h"
 
 /* Moves the player over the ground until the timer runs out, then begins the attack; a fall starts where the ground drops away. */
 void update_timed_ground_action(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -16,12 +17,12 @@ void update_timed_ground_action(TownPlayerRecord *player, ObjectPosition *positi
     apply_velocity_friction(position);
     ground_height = query_capped_surface_height(position, &position_query_scratch);
     if (ground_height - position->z.w.i >= 4) {
-        if (town_actor_control.collider.contact_counts[1] == 0) {
+        if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
             initialize_action_object(player, position, sprite);
             return;
         }
     } else {
-        if (town_actor_control.collider.contact_counts[1] == 0) {
+        if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
             set_height_and_slope_velocity(position, ground_height, &position_query_scratch);
         }
     }

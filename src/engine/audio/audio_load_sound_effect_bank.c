@@ -27,14 +27,14 @@ void audio_load_sound_effect_bank(s16 record_id)
     if (*processed_id != record_id + 1) {
         drain_audio_commands_and_service_channels();
         *processed_id = record_id + 1;
-        DrawSync(0);
+        DrawSync(GPU_SYNC_WAIT);
         gpu_scratch_write_pointer = gpu_scratch_buffer_base;
         Control_CD(CdlReadN, record->header_read, 0);
         Control_CD(CdlReadN, record->body_read, 0);
         drain_cd_command_queue();
         ready_value = 1;
         set_sound_payload_slot(gpu_scratch_buffer_base);
-        SD_Call(((2 << slot) | 0x10) & 0xFFFF);
+        SD_Call(((AUDIO_FIRST_EFFECT_BANK_BIT << slot) | AUDIO_LOAD_BANK_GROUP) & 0xFFFF);
         drain_audio_commands_and_service_channels();
         do {
             available = is_sound_bank_loaded(record->bank_slot);

@@ -10,15 +10,21 @@
 #include "engine/util.h"
 #include "sdk/libc.h"
 
+/* The temporary text for item amounts and status marks includes a terminating byte. */
+enum ItemModifierBuffer {
+    /* Reserve the modifier string and fill it with spaces before placing digits and marks */
+    ITEM_MODIFIER_TEXT_BYTES = 0x20,
+};
+
 /* Builds the text glyphs for an item's amount, percent, gold, plus or minus and status marks. Returns 0 for items
  * that get none. */
 CommandSlot *format_item_amount_and_marks(SpritePartTexture *glyphs, DungeonItemEntry *item)
 {
-    u8 text[0x20];
+    u8 text[ITEM_MODIFIER_TEXT_BYTES];
     s32 category;
     s32 name_format;
 
-    memset(text, ' ', 0x20);
+    memset(text, ' ', ITEM_MODIFIER_TEXT_BYTES);
     text[0x1F] = 0;
 
     if ((runtime_dispatch_mode_alias[0] == SCENE_CATEGORY_DUNGEON) && (get_dungeon_item_identification_flags(item) != 0)) {
@@ -83,5 +89,5 @@ CommandSlot *format_item_amount_and_marks(SpritePartTexture *glyphs, DungeonItem
         }
     }
 
-    return build_positioned_text_glyphs(glyphs, text, 0);
+    return build_positioned_text_glyphs(glyphs, text, GLYPH_BASE_STYLE);
 }

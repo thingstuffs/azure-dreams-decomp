@@ -28,7 +28,7 @@ void end_beldo_script_and_restore_familiars(void) {
     restore_action_log_data_pointer();
     body->tail.scratch.beldo_large.script_active = 0;
     do {
-        familiar = dungeon_player_actor->tail.player.familiars[familiar_index];
+        familiar = dungeon_player_actor->actor.tail.player.familiars[familiar_index];
         if (familiar != 0) {
             insert_node_before_primary_actor(NODE_HEADER(familiar));
         }

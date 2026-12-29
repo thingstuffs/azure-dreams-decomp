@@ -22,7 +22,7 @@ s32 are_pool_events_clear(void) {
 void clear_pool_event_flags(void) {
     s32 rule_index;
 
-    for (rule_index = 0; rule_index < 7; rule_index++) {
+    for (rule_index = 0; rule_index < POOL_EVENT_RULE_COUNT; rule_index++) {
         s32 event_flag = pool_event_dispatch_rules[rule_index].event_flag;
 
         clear_script_flag_bit(event_flag);
@@ -43,11 +43,11 @@ void advance_town_events_and_dispatch_entry(void)
 
     event_state = &town_scene_root->event_data[TOWN_EVENT_CURSOR_ENTRY];
     event_state->progress.event_index += 1;
-    event_state->progress.event_index %= 7;
+    event_state->progress.event_index %= POOL_EVENT_RULE_COUNT;
     clear_pool_event_flags();
 
     if (are_pool_events_clear() != 0) {
-        for (checked_count = 0; checked_count < 7; checked_count++) {
+        for (checked_count = 0; checked_count < POOL_EVENT_RULE_COUNT; checked_count++) {
             if ((get_script_flag_mask(pool_event_dispatch_rules[event_state->progress.event_index].condition_flag) == 0) !=
                 (pool_event_dispatch_rules[event_state->progress.event_index].require_set != 0)) {
                 event_entry = &pool_event_dispatch_rules[event_state->progress.event_index];
@@ -56,7 +56,7 @@ void advance_town_events_and_dispatch_entry(void)
             }
 
             event_state->progress.event_index += 1;
-            event_state->progress.event_index %= 7;
+            event_state->progress.event_index %= POOL_EVENT_RULE_COUNT;
         }
 
         if (event_state->progress.event_index != 5) {

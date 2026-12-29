@@ -5,6 +5,7 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level.h"
 
 /* Springs the floor trap under an actor once it can claim the dungeon action. Returns 0 while the trap is not done. */
 s32 resolve_actor_floor_trap_once(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -13,20 +14,20 @@ s32 resolve_actor_floor_trap_once(ActorRecord *body, ObjectPosition *position, S
     if (body->action_phase == ACTOR_FLOOR_TRAP_SPRING) {
         actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
         if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-            return 0;
+            return TRAP_RESULT_PENDING;
         }
         if (try_claim_dungeon_action_slot(actor) != 0) {
-            return 0;
+            return TRAP_RESULT_PENDING;
         }
 
         result = trigger_actor_floor_trap(sprite, actor);
-        if ((s16)result != 0) {
+        if ((s16)result != TRAP_RESULT_PENDING) {
             g_dungeon_status.active_actor = 0;
             g_dungeon_status.trap_counts.pending_trap_count -= 1;
             body->action_phase = ACTOR_FLOOR_TRAP_DONE;
         }
     } else {
-        result = 1;
+        result = TRAP_RESULT_RESTORE_CONTROL;
     }
     return (s16)result;
 }

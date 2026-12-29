@@ -14,7 +14,7 @@ extern volatile u16 _spu_RQ[];
 extern volatile u16 *_spu_RXX;
 
 /* The note of each voice at which its sample sounds unchanged: key in the high byte, fine part in the low. */
-extern u16 _spu_voice_centerNote[24];
+extern u16 _spu_voice_centerNote[SPU_VOICE_COUNT];
 
 u32 _SpuSetAnyVoice(s32 on_off, u32 voices, s32 low, s32 high);
 s32 _spu_FsetRXXa(s32 index, u32 address);

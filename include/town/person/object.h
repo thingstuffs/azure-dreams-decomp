@@ -22,11 +22,11 @@ void advance_entity_countdown(TownObjectRecord *object, ObjectPosition *position
 /* advance_object_and_run_follow_up.c */
 void advance_object_and_run_follow_up(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite);
 
-/* Slot 18 of the object handler table forwards the dispatch arguments to setup. */
+/* Register the sprite if necessary, clear the slot's motion ID and reset the person's animation and script handler. */
 void register_object_and_apply_setup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* Registers the node if needed, clears the motion ID of its slot and passes the arguments on to
- * reset_person_animation_and_script_handler. */
+/* Restore the second set of direction animations, install the script motion handler and clear the slot's active
+ * flag. */
 void reset_person_animation_and_script_handler(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* init_person_target_move.c */
@@ -193,7 +193,7 @@ void update_person_object(TownObjectRecord *object, ObjectPosition *position, Sp
 /* update_transform_object_on_request.c */
 void remove_current_person_on_script(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 
-/* Functions and data declared for other files. */
+/* Shared person animation, positioning, countdown and effect routines and their data. */
 void set_direction_animations(TownObjectRecord *object, SpriteFrameState *sprite, TownAnimationSource *entries);
 
 void interpolate_person_to_saved_position(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);

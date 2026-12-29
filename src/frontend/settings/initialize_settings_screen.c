@@ -15,6 +15,7 @@
 #include "slus/card_selection_display_data.h"
 #include "slus/saved_volume_scales_data.h"
 #include "frontend/card.h"
+#include "engine/text.h"
 
 enum { SETTINGS_TOP_CHOICES = 2 };
 enum { SETTINGS_TOP_LINES = 2 };
@@ -27,7 +28,7 @@ static inline void copy_rectangle(RECT *output, const void *input) {
 
 /* The saved maximum represents the right endpoint, one step past 255. */
 #define SETTINGS_VOLUME_LEVEL(scale) \
-    ((scale) != 0x7FFF ? (scale) >> 7 : 0x100)
+    ((scale) != VOLUME_SCALE_UNITY ? (scale) >> 7 : SETTINGS_SLIDER_MAX)
 
 static __inline__ void add_settings_label(SettingsLabelTemplate *label, u8 *text)
 {
@@ -56,12 +57,12 @@ void initialize_settings_screen(void) {
     copy_rectangle(&frame.rectangle, settings_palette_rect);
     animation_tick_scale = 1;
     levels = volume_slider_levels;
-    levels[0] = SETTINGS_VOLUME_LEVEL(saved_sequence_volume_scale);
-    levels[1] = SETTINGS_VOLUME_LEVEL(saved_voice_gain_scale);
-    levels[2] = SETTINGS_VOLUME_LEVEL(saved_cd_playback_volume_scale);
+    levels[SLIDER_SEQUENCE] = SETTINGS_VOLUME_LEVEL(saved_sequence_volume_scale);
+    levels[SLIDER_EFFECTS] = SETTINGS_VOLUME_LEVEL(saved_voice_gain_scale);
+    levels[SLIDER_CD] = SETTINGS_VOLUME_LEVEL(saved_cd_playback_volume_scale);
     SD_Call(AUDIO_PLAY_SEQUENCE);
     StoreImage(&frame.rectangle, (u32 *)frame.palette);
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
     index = 0xFF;
     palette_mask = ~0x7FFF;
     while (index >= 0) {
@@ -76,19 +77,19 @@ void initialize_settings_screen(void) {
         settings = NODE_BODY(screen_object);
         screen_object->position->y.w.i = 0xF0;
         settings->fade.duration = 0x20;
-        settings->blend_mode = GAME_STATE->options.draw_mode >> 5;
-        index = 2;
-        settings->color_channels[0] = GAME_STATE->options.option_color & 0xFF;
-        settings->color_channels[1] = (GAME_STATE->options.option_color >> 8) & 0xFF;
-        settings->color_channels[2] = (GAME_STATE->options.option_color >> 16) & 0xFF;
+        settings->blend_mode = GAME_STATE->options.draw_mode >> TPAGE_BLEND_SHIFT;
+        index = CHANNEL_BLUE;
+        settings->color_channels[CHANNEL_RED] = GAME_STATE->options.option_color & 0xFF;
+        settings->color_channels[CHANNEL_GREEN] = (GAME_STATE->options.option_color >> 8) & 0xFF;
+        settings->color_channels[CHANNEL_BLUE] = (GAME_STATE->options.option_color >> 16) & 0xFF;
         do {
             if (settings->color_channels[index] >= 0xFF) {
-                settings->color_channels[index] = 0x100;
+                settings->color_channels[index] = SETTINGS_SLIDER_MAX;
             }
             index -= 1;
         } while (index >= 0);
-        if ((GAME_STATE->options.toggle_flags & 1) == 0) {
-            settings->flags |= 2;
+        if ((GAME_STATE->options.toggle_flags & OPTION_PROTECT_PARTY) == 0) {
+            settings->flags |= SETTINGS_ALLOW_PARTY_ATTACK;
         } else {
             settings->flags &= 0xFFFD;
         }
@@ -101,12 +102,12 @@ void initialize_settings_screen(void) {
     frame.position.y.w.i = 0x44;
     create_settings_sprite_object(&frame.position, set_value_output_position, menu_right_marker_commands, settings);
     frame.label.y = 0xD0;
-    frame.label.blend_mode = 1;
+    frame.label.blend_mode = BLEND_RATE_ADD;
     frame.label.flags = 0;
-    frame.label.clut = 0x7C80;
+    frame.label.clut = GLYPH_BASE_CLUT;
     frame.label.color = COLOR_NEUTRAL;
     frame.label.owner = settings;
-    frame.label.state = 0;
+    frame.label.state = LABEL_HOLD_NEUTRAL;
     for (index = 0x1A; index >= 0; index--) {
         frame.label.x = index * 8 + 48;
         frame.label.text = settings_footer_label_pointers[index];
@@ -144,7 +145,7 @@ void initialize_settings_screen(void) {
         add_settings_label(&frame.label, settings_color_section_label_pointers[item_index]);
     }
     frame.label.x = 0xB2;
-    for (item_index = 2; item_index >= 0; item_index--) {
+    for (item_index = CHANNEL_BLUE; item_index >= 0; item_index--) {
         frame.label.y = item_index * 0xC + 0x7E;
         add_settings_label(&frame.label, settings_color_channel_label_pointers[item_index]);
     }
@@ -167,17 +168,17 @@ void initialize_settings_screen(void) {
     frame.panel.panel.height = 8;
     frame.panel.panel.width = 0x40;
     frame.panel.panel.flags = 0;
-    frame.panel.index = 2;
+    frame.panel.index = CHANNEL_BLUE;
     do {
         frame.panel.panel.color = 0xFF << (frame.panel.index * 8);
         frame.panel.panel.y = (frame.panel.index * 0xC) + 0x7E;
         create_settings_value_entry(update_color_channel_entry, &frame.panel);
     } while (--frame.panel.index >= 0);
     frame.panel.panel.height = 8;
-    frame.panel.panel.color = 0xFFFFFF;
+    frame.panel.panel.color = COLOR_WHITE;
     frame.panel.panel.blend_mode = BLEND_RATE_HALF;
     frame.panel.panel.flags = 0;
-    frame.panel.index = 2;
+    frame.panel.index = SLIDER_CD;
     do {
         frame.panel.panel.y = ((frame.panel.index + 1) * 0xC) + 0x40;
         create_settings_value_entry(update_volume_slider_entry, &frame.panel);

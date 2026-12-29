@@ -13,8 +13,8 @@
 #include "modules/dungeon_ovl_7f43f800_p01.h"
 #include "shared/actor_status_flags.h"
 
-/* Keep a child sprite on the U-Boat of Ghosh's scene: follow its position, facing, size and colors, and remove it
- * with the U-Boat. */
+/* Follow the U-Boat's position, facing, size and palette. Tint the child from the parent's status and remove it on
+ * dive or parent removal. */
 void sync_u_boat_child_sprite_with_parent(ActorRecord *actor_arg, ObjectPosition *position_arg, SpriteFrameState *sprite_arg)
 {
     ActorRecord *actor;

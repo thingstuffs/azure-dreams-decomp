@@ -4,7 +4,7 @@
 #include "town/map.h"
 
 
-/* Writes values 1 through 16 in row order into a wrapped 4x4 grid region. */
+/* Fill the wrapped 4 by 4 region one column at a time, numbering cells from 1 to 16 across rows. */
 void fill_wrapped_four_by_four_grid(s32 start_x, s16 start_y, s16 unused_value) {
     s16 cell_value;
     s32 y;

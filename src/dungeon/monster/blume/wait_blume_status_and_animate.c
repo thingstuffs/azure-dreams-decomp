@@ -27,6 +27,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/actor/awareness.h"
 
 
 /* Run Blume's sleep: lie down, get a 1 in 8 chance to wake on turns taken near the player and return to its action
@@ -109,8 +110,8 @@ void update_sleeping_blume(ActorRecord *body, ObjectPosition *position, SpriteFr
                 s8 room_index = sprite->room_index;
 
                 if (((room_index == origin->room_index) && (room_index >= 0)) ||
-                    (get_tile_chebyshev_distance(origin, sprite) < 2)) {
-                    if (!(generate_random_value() & 7)) {
+                    (get_tile_chebyshev_distance(origin, sprite) < WAKE_RANGE_TILES)) {
+                    if (!(generate_random_value() & SLEEP_WAKE_ROLL_MASK)) {
                         end_actor_status_effects(actor, STATUS_SLEEP);
                     }
                 }

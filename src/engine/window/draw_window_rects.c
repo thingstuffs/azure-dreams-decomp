@@ -97,7 +97,7 @@ void draw_window_rects(DRAW_DESC *desc) {
         gradient_quad = display->packetCursor;
         display->packetCursor = gradient_quad + 1;
         SetPolyG4(gradient_quad);
-        SetSemiTrans(gradient_quad, 1);
+        SetSemiTrans(gradient_quad, GPU_SEMITRANS_ON);
 
         gradient_quad->red0 = gradient_quad->green0 = gradient_quad->blue0 = gradient_quad->red1 = gradient_quad->green1 =
             gradient_quad->red2 = gradient_quad->green2 = gradient_quad->blue2 = gradient_quad->red3 = gradient_quad->green3 = 0;
@@ -116,7 +116,7 @@ void draw_window_rects(DRAW_DESC *desc) {
         display = displays[0];
         draw_mode = display->packetCursor;
         display->packetCursor = draw_mode + 1;
-        SetDrawMode(draw_mode, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0x140, 0), 0);
+        SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0x140, 0), 0);
         AddPrim(&displays[0]->orderTag[model->ordering_depth], draw_mode);
     }
 }

@@ -7,7 +7,7 @@ void script_jump_if_nonnegative(MessageWindow *window) {
     u8 index = *cursor++;
 
     window->cursor = cursor;
-    if (window->controller->variables[index] >= 0) {
+    if (window->controller->script_data.variables[index] >= 0) {
         window->cursor = read_script_address(cursor);
     } else {
         window->cursor = cursor + 4;

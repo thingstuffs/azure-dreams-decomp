@@ -6,7 +6,7 @@
 void reset_matching_transform_object(TownObjectRecord *object) {
     TownObjectRecord *current_object = current_transform_object;
     if (current_object == object) {
-        current_object->collider.head.mode = 0;
+        current_object->collider.head.mode = COLLIDER_DEFAULT;
         current_object->state_callback = &restore_collider_mode_when_not_current;
     }
 }

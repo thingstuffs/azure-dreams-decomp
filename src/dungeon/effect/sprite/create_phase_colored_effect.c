@@ -14,6 +14,7 @@
 #define NORETURN
 
 #include "dungeon/effect/sprite/shared_entries.h"
+#include "dungeon/effect.h"
 
 /* Creates a sprite colored by phase, with random rotation, and stores the center it orbits, offset on Z from the
  * source. */
@@ -51,7 +52,7 @@ void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPositio
         sprite->color.c.g = channel_bit * 128;
         channel_bit = phase % 2;
         sprite->color.c.b = channel_bit * 128;
-        sprite->clut = CLUT_ID(240, 503);
+        sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= BLEND_ADD;
         sprite->flags |= SPRITE_OWN_CLUT;

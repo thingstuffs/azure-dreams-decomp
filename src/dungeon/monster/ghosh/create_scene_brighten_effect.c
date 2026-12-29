@@ -6,8 +6,8 @@
 #include "common.h"
 #include "engine/node.h"
 
-/* Creates a zero-sized black sprite at the origin with a copied 12-byte entry from ghosh_sprite_payload_template and its
- * update callbacks. */
+/* Create a zero-sized black sprite at the origin, copy the 12-byte template and register it for tint updates and
+ * drawing. */
 void create_scene_brighten_effect(void)
 {
     ObjectNodeHeader *object;

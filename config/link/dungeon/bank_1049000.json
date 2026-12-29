@@ -9,6 +9,15 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7F103800: r101_rc7_func_81029858, r101_rc7_func_8102B034, r101_rc7_func_8102C664, r121_followup_104B810, rc7_res_1049DF0_104B034, rc7_res_104B4E0_104C664 (+1 more); symbol map: r121 obj_screen bindings of the placements in this image (rule 5)",
   "entries": [
     {
+      "row": "dungeon/D_81029000",
+      "tu": "src/dungeon/monster/garuda/spawn_garuda_entry_slot_f.c",
+      "home": "dungeon/D_8100B000",
+      "foff": "0x1049000",
+      "vma": "0x8014C800",
+      "size": 4,
+      "evidence": "placement: every monster is one program linked once for each slot; the object here equals the one of the home, or its addresses are moved by the distance of the slots"
+    },
+    {
       "row": "dungeon/func_81029000",
       "tu": "src/dungeon/monster/garuda/spawn_garuda_actor.c",
       "home": "dungeon/func_8100508C",
@@ -47,6 +56,7 @@
       "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH",
       "bindings": {
         "0x8017139C": "0x8014D5F0",
+        "0x80171810": "0x8014D848",
         "0x80171DA0": "0x8014DFF4",
         "0x80172428": "0x8014E1B8",
         "0x80172628": "0x8014E414"
@@ -65,35 +75,13 @@
     },
     {
       "row": "dungeon/func_8102A048",
-      "tu": "src/dungeon/modules/ovl_cd7000.c",
-      "home": "dungeon/func_80CB8010",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C94010",
       "foff": "0x104a048",
       "vma": "0x8014d848",
       "size": 1864,
       "bindings": {
-        "0x8006CCD8": "0x8006CCD8",
-        "0x8006CCE8": "0x8006CCE8",
-        "0x8006CD00": "0x8006CD00",
-        "0x800814A8": "0x800814A8",
-        "0x80082E80": "0x80082E80",
-        "0x80083460": "0x80083460",
-        "0x8009A180": "0x8009A180",
-        "0x8009A21C": "0x8009A21C",
-        "0x8009A3D0": "0x8009A3D0",
-        "0x8009A540": "0x8009A540",
-        "0x8009A66C": "0x8009A66C",
-        "0x8009FD7C": "0x8009FD7C",
-        "0x800A0134": "0x800A0134",
-        "0x800A02AC": "0x800A02AC",
-        "0x800A04F0": "0x800A04F0",
-        "0x800A0818": "0x800A0818",
-        "0x800A0E6C": "0x800A0E6C",
-        "0x800A19E4": "0x800A19E4",
-        "0x800A6D30": "0x800A6D30",
-        "0x800A9A0C": "0x800A9A0C",
-        "0x800BCB04": "0x800BCB04",
-        "0x800E2970": "0x800E2970",
-        "0x8014DFBC": "0x8014DFF4"
+        "0x80171FBC": "0x8014DFF4"
       },
       "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required"
     },

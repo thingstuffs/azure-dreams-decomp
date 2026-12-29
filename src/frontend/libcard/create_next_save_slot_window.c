@@ -15,7 +15,7 @@ void create_next_save_slot_window(CardSaveMenuBody *menu) {
     s32 slot;
 
     slot = menu->window_index;
-    if (slot < 5) {
+    if (slot < CARD_SLOT_COUNT) {
         if (card_boot_load_slot_metadata(slot) != 0) {
             menu->slots[slot] = card_boot_create_slot_window(NODE_HEADER(menu), slot);
             menu->window_index++;
@@ -25,7 +25,7 @@ void create_next_save_slot_window(CardSaveMenuBody *menu) {
             NODE_HEADER(menu)->update_callback = card_boot_restore_save_slot_callback;
         }
     }
-    if (slot == 5) {
+    if (slot == CARD_SLOT_COUNT) {
         NODE_HEADER(menu)->update_callback = enter_save_slot_menu_input;
     }
 }

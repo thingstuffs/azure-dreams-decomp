@@ -22,7 +22,7 @@ ObjectNodeHeader *create_deferred_resource_transition_task(s16 mode, s16 fade_fr
         } else if (mode == 0) {
             payload->slot_index = reserve_transition_slot(SCREEN_FADE_IN, fade_frames);
             unflag_all_active_nodes();
-            node_update_mode = 0;
+            node_update_mode = NODE_UPDATE_NORMAL;
         }
         payload->resource = resource;
         payload->state = mode;

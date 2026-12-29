@@ -31,6 +31,7 @@
 #include "dungeon/actor/awareness.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/monster/path_choice.h"
+#include "dungeon/monster/dragon/transition_effect.h"
 
 
 
@@ -45,7 +46,7 @@ void choose_hovering_monster_move(ActorRecord *body, ObjectPosition *position,
 
     if ((g_dungeon_status.flags & TURN_ACTORS_DONE) || path_choice_closed(actor)) {
         if (actor->creature.ai_mode >= FAMILIAR_SUPPORTS ||
-            try_hikewne_attack(body, position, sprite, actor) == 0) {
+            try_hikewne_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             update_actor_status_and_mp(actor);
         } else {
             order_attack_if_active(actor);

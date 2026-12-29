@@ -6,6 +6,7 @@
 #include "engine/node/allocation.h"
 #include "engine/node/registration.h"
 #include "shared/slus_callbacks.h"
+#include "shared/spell_ids.h"
 
 enum {
     MAXIMUM_SPELL_RELEASE_FRAME = 4,
@@ -17,8 +18,8 @@ enum {
 /* Maximum adds a translucent child sprite above the caster. */
 void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *position,
                                           SpriteFrameState *sprite, ActorRecord *actor) {
-    s16 combined_cast = 0;
-    SentinelSpriteNode *effect;
+    s16 combined_cast = SPELL_CAST_NORMAL;
+    SentinelSpriteNode *child_effect;
     SpriteFrameState *child_sprite;
 
     switch (body->action_phase) {
@@ -26,7 +27,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *pos
         ActorAbility *ability;
 
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             aim_spell(body, actor, sprite, ability, combined_cast);
             copy_unused_spell_origin(position);
 
@@ -37,26 +38,26 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *pos
             body->action_phase++;
 
             /* Allocation failure skips only the child. The spell has already started. */
-            effect = (SentinelSpriteNode *)allocate_list_node(
+            child_effect = (SentinelSpriteNode *)allocate_list_node(
                 NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-            body->action_work.effect_node = effect;
-            if (effect == NULL) {
+            body->action_work.effect_node = child_effect;
+            if (child_effect == NULL) {
                 return;
             }
-            register_node(&effect->header, project_sprite_chain);
-            effect->header.update_callback = advance_sprite_removing_on_sentinel;
-            effect->header.position->x.v = position->x.v;
-            effect->header.position->y.v = position->y.v;
-            effect->header.position->z.v =
+            register_node(&child_effect->header, project_sprite_chain);
+            child_effect->header.update_callback = advance_sprite_removing_on_sentinel;
+            child_effect->header.position->x.v = position->x.v;
+            child_effect->header.position->y.v = position->y.v;
+            child_effect->header.position->z.v =
                 position->z.v - WORLD_UNITS(MAXIMUM_SPELL_CHILD_HEIGHT);
-            effect->body.removal_sentinel = 0;
-            child_sprite = effect->header.sprite;
-            effect->body.facing = actor->creature.facing;
+            child_effect->body.removal_sentinel = SENTINEL_SPRITE_ACTIVE;
+            child_sprite = child_effect->header.sprite;
+            child_effect->body.facing = actor->creature.facing;
 
             child_sprite->animation_resource = sprite->animation_resource;
             child_sprite->scale_x = child_sprite->scale_y = ONE;
             child_sprite->flags = sprite->flags;
-            child_sprite->clut = sprite->clut - CLUT_ROWS(2);
+            child_sprite->clut = sprite->clut - CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
             child_sprite->tpage_abr = 0;
             child_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             child_sprite->color.word = sprite->color.word;
@@ -79,11 +80,11 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *pos
 
     case ACTOR_SPELL_FINISH:
         if (body->action_work.effect_node != NULL) {
-            effect = body->action_work.effect_node;
-            child_sprite = effect->header.sprite;
+            child_effect = body->action_work.effect_node;
+            child_sprite = child_effect->header.sprite;
             if (spell_pose_ended(child_sprite)) {
                 /* The child's update handles removal. */
-                effect->body.removal_sentinel = 0xFF;
+                child_effect->body.removal_sentinel = SENTINEL_SPRITE_REMOVE;
                 body->action_work.effect_node = NULL;
             }
         }

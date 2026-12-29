@@ -20,13 +20,13 @@ static __inline__ void reset_mole_sprite(SpriteFrameState *anim)
     anim->frame_ticks = 0;
 }
 
-/* Updates actor movement, animation, and collision through its timed states. */
+/* Move the mole to its hole, let it surface and score a hit on overlap before it escapes. */
 void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosition *motion, SpriteFrameState *anim)
 {
     MoleGameController *owner = actor->controller;
     u16 scale_x[6] = { 0x200, 0x600, 0xC00, 0x1400, 0x2000, 0x1800 };
     u16 scale_y[6] = { 0x2800, 0x2000, 0x1400, 0xC00, 0x600, 0xA00 };
-    s32 roll_or_speed;
+    s32 delay_roll_or_speed;
 
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
@@ -38,34 +38,34 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
     case MOLE_BEGIN:
     {
         s32 duration;
-        roll_or_speed = rand() & 0xF;
+        delay_roll_or_speed = rand() & 0xF;
         if (owner->spawns_left >= 25) {
-            roll_or_speed = rand() & 7;
+            delay_roll_or_speed = rand() & 7;
         } else if (owner->spawns_left >= 19) {
-            if (roll_or_speed < 3) {
-                roll_or_speed = -rand() & 3;
-            } else if (roll_or_speed < 5) {
-                roll_or_speed = (rand() % 23) + 44;
+            if (delay_roll_or_speed < 3) {
+                delay_roll_or_speed = -rand() & 3;
+            } else if (delay_roll_or_speed < 5) {
+                delay_roll_or_speed = (rand() % 23) + 44;
             }
         } else if (owner->spawns_left >= 7) {
-            if (roll_or_speed < 4) {
-                roll_or_speed = -rand() & 3;
-            } else if (roll_or_speed < 8) {
-                roll_or_speed = (rand() % 23) + 44;
+            if (delay_roll_or_speed < 4) {
+                delay_roll_or_speed = -rand() & 3;
+            } else if (delay_roll_or_speed < 8) {
+                delay_roll_or_speed = (rand() % 23) + 44;
             }
-        } else if (roll_or_speed < 6) {
-            roll_or_speed = -rand() & 3;
-        } else if (roll_or_speed < 7) {
-            roll_or_speed = (rand() % 23) + 44;
+        } else if (delay_roll_or_speed < 6) {
+            delay_roll_or_speed = -rand() & 3;
+        } else if (delay_roll_or_speed < 7) {
+            delay_roll_or_speed = (rand() % 23) + 44;
         }
-        duration = roll_or_speed + 14;
+        duration = delay_roll_or_speed + 14;
         actor->ticks = duration;
         actor->duration = duration;
         motion->velocity_y.v = WORLD_UNITS(-64) / actor->ticks;
-        if (actor->hole < 2) {
+        if (actor->hole < MOLE_FIRST_RIGHT_PATH) {
             anim->flags |= SPRITE_FLIP_X;
         }
-        if (actor->hole & 1) {
+        if (actor->hole & MOLE_PATH_ENDS_ALONG_X) {
             anim->depth_bias = -0x100;
             motion->velocity_y.v = -motion->velocity_y.v;
         } else {
@@ -82,7 +82,7 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
             motion->velocity_y.v = 0;
             actor->ticks = actor->duration * 2;
             motion->velocity_x.v = WORLD_UNITS(128) / actor->ticks;
-            if (actor->hole < 2) {
+            if (actor->hole < MOLE_FIRST_RIGHT_PATH) {
                 motion->velocity_x.v = -motion->velocity_x.v;
             }
             select_record_entry_and_value(anim, mogura_horizontal_frames, 0);
@@ -97,19 +97,19 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
             u16 hole;
             hole = actor->hole;
             actor->ticks = actor->duration;
-            roll_or_speed = WORLD_UNITS(-64) / actor->ticks;
-            if ((hole & 1)) {
+            delay_roll_or_speed = WORLD_UNITS(-64) / actor->ticks;
+            if ((hole & MOLE_PATH_ENDS_ALONG_X)) {
                 s32 x_speed;
-                if ((s16)hole == 1) {
-                    x_speed = roll_or_speed;
+                if ((s16)hole == MOLE_PATH_LEFT_HORIZONTAL) {
+                    x_speed = delay_roll_or_speed;
                 } else {
-                    x_speed = -roll_or_speed;
+                    x_speed = -delay_roll_or_speed;
                 }
                 motion->velocity_x.v = x_speed;
                 motion->velocity_y.v = 0;
             } else {
                 motion->velocity_x.v = 0;
-                motion->velocity_y.v = roll_or_speed;
+                motion->velocity_y.v = delay_roll_or_speed;
             }
             actor->phase = MOLE_TUNNEL_3;
         }
@@ -176,7 +176,7 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
         if (actor->ticks <= 0) {
             u16 hole;
 
-            if (actor->hole & 1) {
+            if (actor->hole & MOLE_PATH_ENDS_ALONG_X) {
                 select_record_entry_and_value(anim, mogura_horizontal_frames, 0);
             } else {
                 anim->depth_bias = 0x40;
@@ -186,19 +186,19 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
             owner->flags &= ~MOLE_GAME_NONE_MISSED;
             actor->ticks = 8;
             hole = actor->hole;
-            roll_or_speed = -0x80000;
-            if (hole & 1) {
+            delay_roll_or_speed = -0x80000;
+            if (hole & MOLE_PATH_ENDS_ALONG_X) {
                 s32 x_speed;
-                if ((s16)hole != 1) {
+                if ((s16)hole != MOLE_PATH_LEFT_HORIZONTAL) {
                     x_speed = 0x80000;
                 } else {
-                    x_speed = roll_or_speed;
+                    x_speed = delay_roll_or_speed;
                 }
                 motion->velocity_x.v = x_speed;
                 motion->velocity_y.v = 0;
             } else {
                 motion->velocity_x.v = 0;
-                motion->velocity_y.v = roll_or_speed;
+                motion->velocity_y.v = delay_roll_or_speed;
             }
             actor->phase = MOLE_LEAVE;
         }

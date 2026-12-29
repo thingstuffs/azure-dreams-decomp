@@ -40,7 +40,7 @@ void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct Ob
     motion_state->velocity_z.v -= WORLD_UNITS(6);
     position->z.v += motion_state->velocity_z.v;
     if ((++trap_state->ticks > 64) || (sprite->flags & SPRITE_OFFSCREEN)) {
-        if (actor == dungeon_player_actor) {
+        if (actor == &dungeon_player_actor->actor) {
             if (GAME_STATE->log.head.flags & LOG_DEMO_FLOOR) {
                 request_scene_dispatch_state(SCENE_TITLE);
             } else {

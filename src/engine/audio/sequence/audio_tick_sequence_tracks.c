@@ -23,7 +23,7 @@ s32 audio_tick_sequence_tracks(void)
     }
     do {
         track = &audio_sequence_tracks[track_index];
-        if (track->track_finished == 0) {
+        if (track->track_finished == TRACK_ACTIVE) {
             step_or_count = (u16)track->tick_step;
             tick_total = track->tick_accumulator;
             tick_total += step_or_count;
@@ -35,16 +35,16 @@ s32 audio_tick_sequence_tracks(void)
                     do {
                         if (audio_sequence_format != SEQUENCE_FORMAT_KDT) {
                             dispatch_sequence_event(track);
-                            if (track->track_finished != 0) {
+                            if (track->track_finished != TRACK_ACTIVE) {
                                 break;
                             }
                             track->delay_ticks = read_base_128_vlq(track);
-                        } else if ((play_compact_sequence_event(track) & 0xFF) == 0) {
-                            if (track->track_finished != 0) {
+                        } else if ((play_compact_sequence_event(track) & 0xFF) == KDT_READ_DELAY) {
+                            if (track->track_finished != TRACK_ACTIVE) {
                                 break;
                             }
                             track->delay_ticks = read_base_128_vlq(track);
-                        } else if (track->track_finished != 0) {
+                        } else if (track->track_finished != TRACK_ACTIVE) {
                             break;
                         }
                         if (track->delay_ticks != 0 && audio_sequence_active_division != 0) {

@@ -12,7 +12,8 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/effect/camera_follow.h"
 
-/* Update actor action state and select its directional animation. */
+/* With the action slot, spend a turn starting hypnosis if selected. Otherwise start a normal attack and prepare its
+ * hit. */
 void begin_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
 
@@ -36,7 +37,7 @@ void begin_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
         actor->creature.pending_turn_updates--;
 
         if (body->action_id == ACTOR_STATE_ATTACK) {
-            prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
+            prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
         }
     }
 }

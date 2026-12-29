@@ -1,4 +1,3 @@
-/* The memory that takes one frame's drawing packets. */
 #include "common.h"
 #include "engine/entity.h"
 #include "slus/data.h"

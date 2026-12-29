@@ -16,7 +16,7 @@ u8 *copy_selected_text_without_terminator(DungeonItemEntry *item, u8 *dest) {
     const char *text;
     s32 length;
 
-    if (dungeon_player_actor->creature.state_flags & ACTOR_BLIND) {
+    if (dungeon_player_actor->actor.creature.state_flags & ACTOR_BLIND) {
         text = blind_item_name_text[0];
     } else {
         text = get_item_label_and_text_style(item, &text_mode);

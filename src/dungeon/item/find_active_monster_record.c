@@ -22,7 +22,7 @@ s16 find_padded_rectangle(s32 pos_x, s32 pos_y) {
         count = initial_count;
         do {
             room = &dungeon_rooms[index];
-            if (room->active != 0) {
+            if (room->active != ROOM_INACTIVE) {
                 u16 left = room->x;
                 if (x >= left - 1 && left + room->w >= x) {
                     u16 top = room->y;

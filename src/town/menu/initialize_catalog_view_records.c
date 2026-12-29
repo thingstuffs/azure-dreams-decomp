@@ -25,7 +25,7 @@ void initialize_catalog_view_records(ItemMenuDisplayLinks *header, MenuDisplayBl
     header->display->x = -0xA0;
     header->display->y = -0x78;
     header->display->depth = 0x200;
-    header->display->order = 8;
+    header->display->order = MENU_DISPLAY_ORDER_CATALOG;
     header->position->position.rotation_x = 0;
     header->position->position.rotation_y = 0;
     header->position->position.rotation_z = 0;

@@ -32,9 +32,13 @@ extern u8 kraken_spell_effect_direction_frames[];
 extern u8 kraken_charge_windup_direction_frames[];
 extern u8 kraken_spell_direction_frames[];
 
-/* Particle updater and its entry in the spawning image. */
 void update_linear_motion_effect(KrakenParticleBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 extern u8 kraken_hop_direction_frames[];
+
+/* Animation group of the hidden child sprite in the Kraken sleep action. */
+enum KrakenChildGroup {
+    KRAKEN_SLEEP_CHILD_GROUP = 0x27, /* Select the same clip at creation and whenever the sleeping child reappears */
+};
 
 #endif

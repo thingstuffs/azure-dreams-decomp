@@ -27,8 +27,8 @@ s32 CheckBuildBuildingLandNo(u8 record_key, u8 *slots_out)
     }
 
     switch (record->kind) {
-    case 4:
-    case 8:
+    case BUILD_KIND_PARTNER:
+    case BUILD_KIND_PARTNER_ALT:
     {
         u32 selected_id;
 
@@ -37,9 +37,9 @@ s32 CheckBuildBuildingLandNo(u8 record_key, u8 *slots_out)
         if (records[selected_id].partner_building_id == 0) {
             break;
         }
-        for (slot = 0; slot < 0x21; slot++) {
-            if ((GAME_STATE->building_slots[slot][0] == records[selected_id].partner_building_id) &&
-                (GAME_STATE->building_slots[slot][1] != selected_id)) {
+        for (slot = 0; slot < TOWN_LOT_MONSTER_HUT; slot++) {
+            if ((GAME_STATE->building_slots[slot][BUILDING_SLOT_CURRENT] == records[selected_id].partner_building_id) &&
+                (GAME_STATE->building_slots[slot][BUILDING_SLOT_PENDING] != selected_id)) {
                 *slots_out++ = slot;
                 slot_count++;
             }
@@ -47,29 +47,30 @@ s32 CheckBuildBuildingLandNo(u8 record_key, u8 *slots_out)
         *slots_out = 0;
         return (u8)slot_count;
     }
-    case 16:
+    case BUILD_KIND_HUT_UPGRADE:
     {
         TownBuildingRecord *records = town_building_records;
         s32 entry_id = record_key & 0xFF;
         partner_id = records[entry_id].partner_building_id;
         if (partner_id == 0)
             break;
-        if (GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][0] == partner_id) {
-            if (GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][1] != entry_id) {
+        if (GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][BUILDING_SLOT_CURRENT] == partner_id) {
+            if (GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][BUILDING_SLOT_PENDING] != entry_id) {
                 *slots_out++ = TOWN_LOT_PLAYER_HOME;
                 slot_count++;
             }
         }
         break;
     }
-    case 1:
+    case BUILD_KIND_VACANT_LOT:
     {
         s32 excluded_id = 0;
         slot = 0;
         do {
             slot_index = slot;
-            current_id = GAME_STATE->building_slots[slot_index][0];
-            if (current_id == record_key || GAME_STATE->building_slots[slot_index][1] == record_key) {
+            current_id = GAME_STATE->building_slots[slot_index][BUILDING_SLOT_CURRENT];
+            if (current_id == record_key || GAME_STATE->building_slots[slot_index][BUILDING_SLOT_PENDING] ==
+                record_key) {
                 slots_out = slots_start;
                 slot_count = 0;
                 break;
@@ -78,13 +79,13 @@ s32 CheckBuildBuildingLandNo(u8 record_key, u8 *slots_out)
                 town_building_slot_rectangles[slot_index].height == town_building_records[record_key].slot_height &&
                 current_id >= TOWN_BUILDING_FIRST_VACANT_LOT) {
                 excluded_id = TOWN_BUILDING_CLOSED_LOT;
-                if (current_id != excluded_id && GAME_STATE->building_slots[slot_index][1] == 0) {
+                if (current_id != excluded_id && GAME_STATE->building_slots[slot_index][BUILDING_SLOT_PENDING] == 0) {
                     *slots_out++ = slot;
                     slot_count++;
                 }
             }
             slot++;
-        } while (slot < 0x21);
+        } while (slot < TOWN_LOT_MONSTER_HUT);
         break;
     }
     case 2:

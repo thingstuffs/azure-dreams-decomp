@@ -3,6 +3,7 @@
 #include "frontend/libcard/interfaces.h"
 #include "engine/audio/sequence.h"
 #include "frontend/libcard.h"
+#include "engine/text.h"
 
 /* Positions five entries in a vertical list and initializes their values from the selected table. */
 void card_boot_layout_five_entry_list(CardMessageDialogBody *dialog)
@@ -15,6 +16,6 @@ void card_boot_layout_five_entry_list(CardMessageDialogBody *dialog)
         entry->block->fields.x = 0x124 - (dialog->width / 2);
         entry->block->fields.y = entry_index * 0x11 - (dialog->height / 2) + 0xFC;
         entry->draw_commands = decode_fullwidth_text(dialog->text_buffers[entry_index],
-                                     card_menu_entry_values[dialog->entry_index].lines[entry_index], 1);
+                                     card_menu_entry_values[dialog->entry_index].lines[entry_index], GLYPH_LABEL_STYLE);
     }
 }

@@ -14,6 +14,6 @@ s32 is_scene_x_in_event_range(void) {
 
     town_scene_root->services->player_now_pos_get(0);
     x =
-        town_scene_root->position->x;
+        town_scene_root->position->variables[TOWN_VAR_X];
     return x >= 0x3E0 ? x < 0x3E5 : x >= 0x3DC;
 }

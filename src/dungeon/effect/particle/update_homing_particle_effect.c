@@ -46,7 +46,7 @@ typedef struct HomingParticleInit {
     s16 unk_4C;
 } HomingParticleInit;
 
-void (*const dungeon_1852800_entry)(DistortionStrikeSpellBody *, ObjectPosition *, SpriteFrameState *) = update_noasled_spell;
+void (*const dungeon_1852800_entry)(TimedSpellBody *, ObjectPosition *, SpriteFrameState *) = update_noasled_spell;
 
 /* SpellEffectHeader.phase of update_noasled_spell. */
 enum DistortionStrikePhase {
@@ -62,7 +62,7 @@ enum DistortionStrikePhase {
 
 /* Moves a particle trail to a directional target, distorts its sprite, applies the attack, and
    restores its scale. */
-void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *position, SpriteFrameState *effect_sprite) {
+void update_noasled_spell(TimedSpellBody *strike, ObjectPosition *position, SpriteFrameState *effect_sprite) {
     ObjectNodeHeader *source_object;
     s32 step_x;
     s32 step_y;
@@ -71,7 +71,7 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
     s32 scale_random;
     s32 jitter_count;
     s32 facing_count_or_distance;
-    u16 spawn_state;
+    u16 strike_phase;
     ActorRecord *target;
     ObjectPosition *target_position;
     SpriteFrameState *source_sprite;
@@ -84,17 +84,17 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
     void *texture_source;
     SpriteSourceEntry *particle_texture;
 
-    source = strike->timed.effect.caster;
+    source = strike->effect.caster;
     source_sprite = NODE_HEADER(source)->sprite;
     facing_count_or_distance = FACING_DIRECTION(source->creature.facing);
     step_x = dir_step_x[facing_count_or_distance];
     step_y = dir_step_y[facing_count_or_distance];
-    spawn_state = strike->timed.effect.phase;
-    strike->timed.ticks_left--;
+    strike_phase = strike->effect.phase;
+    strike->ticks_left--;
     source_object = NODE_HEADER(source);
-    if (spawn_state >= DISTORTION_STRIKE_FLY && spawn_state <= DISTORTION_STRIKE_DISTORT) {
+    if (strike_phase >= DISTORTION_STRIKE_FLY && strike_phase <= DISTORTION_STRIKE_DISTORT) {
         facing_count_or_distance = 3;
-        if ((s16) spawn_state < DISTORTION_STRIKE_DISTORT) {
+        if ((s16) strike_phase < DISTORTION_STRIKE_DISTORT) {
             facing_count_or_distance = 5;
         }
         particle_texture = &secondary_sprite;
@@ -119,7 +119,7 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
                     object->position->z.w.i = position->z.w.i;
                 }
                 position->z.w.i = object->position->z.w.i;
-                color = 0xC0C0C0;
+                color = COLOR_BRIGHT_GRAY;
                 scale = 0x1400;
                 sprite_flags = sprite->flags;
                 sprite->scale_x = sprite->scale_y = scale;
@@ -132,15 +132,15 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 sprite->source = texture_source;
-                particle_data->spell = &strike->timed;
+                particle_data->spell = strike;
                 particle_data->unk_4C = 0;
             }
             facing_count_or_distance -= 1;
         }
     }
-    switch (strike->timed.effect.phase) {
+    switch (strike->effect.phase) {
     case DISTORTION_STRIKE_WAIT_RELEASE:
-        if (*strike->timed.effect.context & ACTION_SPELL_RELEASED) {
+        if (*strike->effect.context & ACTION_SPELL_RELEASED) {
             found_target = scan_actor_along_heading(source, source_sprite->tile_x, source_sprite->tile_y, source->creature.facing,
                 get_spell_range(SPELL_NOASLED));
             source->creature.target = found_target;
@@ -153,7 +153,7 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
                     source->creature.target_tile_x = sprite->tile_x;
                     source->creature.target_tile_y = sprite->tile_y;
                 } else {
-                    strike->timed.effect.phase = DISTORTION_STRIKE_RECOVER;
+                    strike->effect.phase = DISTORTION_STRIKE_RECOVER;
                     return;
                 }
             }
@@ -165,35 +165,35 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
             if (facing_count_or_distance < jitter_count) {
                 facing_count_or_distance = jitter_count;
             }
-            strike->timed.ticks_left = facing_count_or_distance * 4;
+            strike->ticks_left = facing_count_or_distance * 4;
             position->velocity_x.v = step_x << 0x14;
             position->velocity_y.v = step_y << 0x14;
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-            strike->timed.effect.phase += 1;
+            strike->effect.phase += 1;
             return;
         }
         break;
 
     case DISTORTION_STRIKE_FLY:
-        if (strike->timed.ticks_left >= 0) {
+        if (strike->ticks_left >= 0) {
             position->x.v += position->velocity_x.v;
             position->y.v += position->velocity_y.v;
             return;
         }
-        strike->timed.ticks_left = 6;
-        strike->timed.effect.phase += 1;
+        strike->ticks_left = 6;
+        strike->effect.phase += 1;
         return;
 
     case DISTORTION_STRIKE_ARRIVE:
-        if (strike->timed.ticks_left <= 0) {
+        if (strike->ticks_left <= 0) {
             target = source->creature.target;
             if (target == NULL) {
-                strike->timed.effect.phase = DISTORTION_STRIKE_WAIT_PARTS;
+                strike->effect.phase = DISTORTION_STRIKE_WAIT_PARTS;
                 return;
             }
             target->creature.property_flags |= ACTOR_MOTION_HELD;
-            strike->timed.ticks_left = 0x14;
-            strike->timed.effect.phase += 1;
+            strike->ticks_left = 0x14;
+            strike->effect.phase += 1;
             return;
         }
         return;
@@ -223,7 +223,7 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 sprite->source = texture_source;
-                particle_data->spell = &strike->timed;
+                particle_data->spell = strike;
                 particle_data->unk_4C = 0;
             }
         }
@@ -241,33 +241,33 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
             sprite->scale_y = ONE / 2;
         }
         sprite->scale_y = sprite->scale_y - ((rand() & 0xFF) + 0x80);
-        if (strike->timed.ticks_left > 0) {
+        if (strike->ticks_left > 0) {
             return;
         }
         if (source->creature.target == NULL) {
-            strike->timed.effect.phase = DISTORTION_STRIKE_WAIT_PARTS;
+            strike->effect.phase = DISTORTION_STRIKE_WAIT_PARTS;
             return;
         }
-        apply_attack_power_and_element_effects(source->creature.target, 8, strike->timed.effect.variant, ACTOR_ELEMENT_WIND, source->creature.facing, source, 2);
-        strike->timed.ticks_left = 6;
-        strike->timed.effect.phase = DISTORTION_STRIKE_RECOVER;
+        apply_attack_power_and_element_effects(source->creature.target, 8, strike->effect.variant, ACTOR_ELEMENT_WIND, source->creature.facing, source, 2);
+        strike->ticks_left = 6;
+        strike->effect.phase = DISTORTION_STRIKE_RECOVER;
         return;
 
     case DISTORTION_STRIKE_RECOVER:
         sprite = NODE_HEADER(source->creature.target)->sprite;
         sprite->scale_x += (ONE - sprite->scale_x) >> 2;
         sprite->scale_y += (ONE - sprite->scale_y) >> 2;
-        if (strike->timed.ticks_left <= 0) {
+        if (strike->ticks_left <= 0) {
             sprite->scale_x = sprite->scale_y = ONE;
-            strike->timed.effect.phase = DISTORTION_STRIKE_WAIT_PARTS;
+            strike->effect.phase = DISTORTION_STRIKE_WAIT_PARTS;
             source->creature.target->creature.property_flags &= ~ACTOR_MOTION_HELD;
             return;
         }
         return;
 
     case DISTORTION_STRIKE_WAIT_PARTS:
-        if (strike->timed.particle_flags & SPELL_PART_ALIVE) {
-            strike->timed.particle_flags &= ~SPELL_PART_ALIVE;
+        if (strike->particle_flags & SPELL_PART_ALIVE) {
+            strike->particle_flags &= ~SPELL_PART_ALIVE;
             return;
         }
         g_dungeon_status.active_actor = 0;

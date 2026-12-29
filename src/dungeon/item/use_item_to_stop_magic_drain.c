@@ -21,13 +21,14 @@ struct ObjectNodeHeader;
 #include "dungeon/effect/shade.h"
 
 #include "shared/dungeon_floor.h"
+#include "shared/audio_commands.h"
 
 /* Uses an item against MP drain: a monster that takes it is spared the drain for 16 turns. The player's use is
  * deferred. */
 s32 use_item_to_stop_magic_drain(ActorRecord *target, DungeonItemEntry *item, s16 message_kind)
 {
-    if (target == dungeon_player_actor) {
-        ((PlayerRecord *)target)->pending_item_action = item;
+    if (target == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
@@ -51,7 +52,7 @@ s32 use_item_to_stop_magic_drain(ActorRecord *target, DungeonItemEntry *item, s1
                 display_message_after_actor_name(target, magic_drain_stop_message);
             }
         }
-        create_colored_effect_with_event(NODE_HEADER(target), 0xE0E0E0, 0x702);
+        create_colored_effect_with_event(NODE_HEADER(target), 0xE0E0E0, AUDIO_ITEM_BENEFIT);
     } else {
         display_formatted_context_message(magic_drain_stop_fallback_message);
     }

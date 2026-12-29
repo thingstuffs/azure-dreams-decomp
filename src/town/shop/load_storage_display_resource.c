@@ -22,7 +22,7 @@ s32 allocate_monster_status_parts(ShopFirstCallbackObject *status, s32 entry_cou
         status->resource_position.words.rotation_xy = display_vector_defaults.rotation_xy;
         status->resource_position.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
         status->resource_position.words.offset_yz = display_vector_defaults.offset_yz;
-        set_menu_part_vectors(parts, &status->resource_position, 24);
+        set_menu_part_vectors(parts, &status->resource_position, TOWN_STATUS_PART_COUNT);
         success = 1;
     }
     return success;

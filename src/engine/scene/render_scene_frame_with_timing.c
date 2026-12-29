@@ -52,17 +52,17 @@ void render_scene_frame_with_timing(void)
     tick_screen_fade_slots();
     update_active_nodes_and_render_frame();
     if (!(GAME_STATE->log.head.flags & LOG_RESTORE)) {
-        DrawSync(0);
+        DrawSync(GPU_SYNC_WAIT);
     }
     flush_sprite_resource_slots();
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
     frame_ticks = GetRCnt(1) + 0xFF;
     log_flags = GAME_STATE->log.head.flags;
     frame_ticks >>= 8;
     last_frame_ticks = frame_ticks;
     if (!(log_flags & LOG_RESTORE)) {
         if (scene_skip_vsync == 0) {
-            VSync((animation_tick_scale != 1) * 2);
+            VSync((animation_tick_scale != 1) * VSYNC_WAIT_TWO_FIELDS);
         }
     }
     ResetRCnt(1);

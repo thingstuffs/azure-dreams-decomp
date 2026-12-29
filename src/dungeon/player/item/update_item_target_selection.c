@@ -17,7 +17,8 @@ enum ItemTargetPhase {
     ITEM_TARGET_RESTORE_INPUT = 2,
 };
 
-/* Starts an operation, waits for completion, then selects the next action from context flags. */
+/* Open the item target selector. When it is marked for removal, clear the request and restore normal or carrying
+ * input. */
 void update_item_target_selection(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor)
 {
     ObjectNodeHeader *operation;
@@ -39,7 +40,7 @@ void update_item_target_selection(PlayerRecord *player, ObjectPosition *unused_p
         }
         break;
     case ITEM_TARGET_RESTORE_INPUT:
-        selected_item_record_alias.request = 0;
+        selected_item_record_alias.request = MENU_REQUEST_NONE;
         if (actor->creature.state_flags & ACTOR_CARRYING) {
             player->actor.action_callback.player_handler = handle_carrying_player_input;
         } else {

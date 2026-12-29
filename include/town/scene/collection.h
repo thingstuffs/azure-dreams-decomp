@@ -81,17 +81,22 @@ enum SnowballActorState {
     SNOWBALL_ACTOR_REMOVE = 0x109
 };
 
+/* TownCollectionSequence.targets holds one set of targets for a round. */
+enum SnowballTargetLimit {
+    SNOWBALL_LAST_TARGET = 7, /* Start the backward spawn and collision scans at the final target slot */
+    SNOWBALL_TARGET_COUNT = 8, /* A perfect roll hits every target in the round */
+};
+
 /* Collection controllers and their actor callbacks share this body. The snowball
  * initializer stores the actor node at controller +4 and stores the controller
  * body back at actor +0xAC. The paired callbacks exchange flags, angle and state
  * through that link. The collection-round callbacks use the same handshake.
  * The field at +0x28 changes from a countdown to an angular phase.
  * This is an observed extent, not an allocation. */
-
 typedef struct TownCollectionSequence {
     /* 0x00 */ s32 speed;
     /* 0x04 */ struct ObjectNodeHeader *actor_node;
-    /* 0x08 */ struct ObjectNodeHeader *targets[8]; /* populated by create_snowball_targets */
+    /* 0x08 */ struct ObjectNodeHeader *targets[SNOWBALL_TARGET_COUNT]; /* populated by create_snowball_targets */
     /* 0x28 */ s16 timer_or_angle;
     /* 0x2A */ u16 flags; /* Bit zero is set when the terminal countdown expires. */
     /* 0x2C */ s16 angle;
@@ -102,6 +107,11 @@ typedef struct TownCollectionSequence {
     /* 0x36 */ s16 state;
 } TownCollectionSequence;
 
+/* TownCollectionSequence.round_index advances once per completed throw. */
+enum SnowballRoundCount {
+    SNOWBALL_ROUND_COUNT = 8, /* End play after the last round and total the scores */
+};
+
 /* The line factory copies both endpoints and colors into the body. Its
  * renderer projects the endpoints and follows chain_next in the header. */
 typedef struct TownCollectionLine {
@@ -111,6 +121,11 @@ typedef struct TownCollectionLine {
     /* 0x08 */ SVECTOR points[2];
     /* 0x18 */ SpriteColor colors[2];
 } TownCollectionLine;
+
+/* TownCollectionLine.colors holds the colors of the aim line endpoints. */
+enum SnowballAimColor {
+    SNOWBALL_AIM_LINE_GRAY = 0x202020, /* Draw both ends of the direction marker in the same dark gray */
+};
 
 typedef void (*TownCollectionLineUpdate)(TownCollectionLine *);
 void old_snowball_retire_last_line(TownCollectionLine *line);
@@ -141,6 +156,13 @@ typedef struct TownCollectionActor {
     /* 0xAC */ TownCollectionSequence *sequence;
 } TownCollectionActor;
 
+/* TownCollectionActor.flags records whether the previous roll hit every target. */
+enum SnowballActorFlag {
+    /* Clear the perfect roll bit after a miss and preserve every other actor flag */
+    SNOWBALL_CLEAR_PERFECT_ROUND = -2,
+    SNOWBALL_PERFECT_ROUND = 1, /* Make the actor sway on its next approach after a perfect roll */
+};
+
 struct MenuLineBody;
 
 typedef void (*TownCollectionPanelUpdate)(struct MenuLineBody *);
@@ -151,7 +173,7 @@ void old_snowball_update_controller(TownCollectionSequence *sequence);
 typedef void (*TownCollectionTextUpdate)(TextGlyphBody *);
 void old_minigame_create_text(TownCollectionTextUpdate callback, const TextGlyphBody *text_template);
 struct SnowballTargetBody;
-void old_snowball_update_target(struct SnowballTargetBody *obj, ObjectPosition *motion, struct SpriteFrameState *part);
+void old_snowball_update_target(struct SnowballTargetBody *obj, ObjectPosition *motion, struct SpriteFrameState *sprite);
 void old_snowball_create_targets(TownCollectionSequence *owner);
 void old_snowball_create_line(TownCollectionLineUpdate callback, const SVECTOR *points,
                                         const SpriteColor *colors, TownCollectionSequence *owner);
@@ -176,5 +198,11 @@ struct SlotPayoutBody;
 struct ObjectPosition;
 struct MinigameImageAnimationObject;
 void old_snowball_update_actor(struct TownCollectionActor *actor, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
+
+/* The record check compares the sum of the snowball round scores with the maximum. */
+enum SnowballScoreLimit {
+    /* Treat all 64 hits as a record even when the saved best already equals the maximum */
+    SNOWBALL_PERFECT_SCORE = 0x40,
+};
 
 #endif

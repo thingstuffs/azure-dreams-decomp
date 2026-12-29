@@ -19,19 +19,27 @@
 #include "shared/item_ids.h"
 #include "shared/direction.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/spell_ids.h"
+#include "dungeon/level/generation_cell.h"
 
 enum { ABILITY_SCAN_START_MASK = 3 };
 enum { ABILITY_USE_ROLL_MASK = 3 };
 enum { ABILITY_REPEAT_ROLL_MASK = 0xF };
 enum { TARGET_TIE_ROLL_MASK = 3 };
 
+/* copy_species_name_to_actor copies a fixed block and limits the visible species name separately. */
+enum SpeciesNameLayout {
+    SPECIES_NAME_TERMINATOR_INDEX = 8, /* End the default name here even if the copied block contains more text */
+    SPECIES_NAME_COPY_BYTES = 12, /* Copy this many bytes from the species name into the actor record */
+};
+
 /* Copy the species' name into the actor's name and cut it off after eight bytes. */
 void copy_species_name_to_actor(ActorRecord *actor) {
     const char *species_name;
 
     species_name = monster_species_table[0][actor->creature.species].name;
-    __builtin_memcpy(actor->creature.name, species_name, 12);
-    actor->creature.name[8] = 0;
+    __builtin_memcpy(actor->creature.name, species_name, SPECIES_NAME_COPY_BYTES);
+    actor->creature.name[SPECIES_NAME_TERMINATOR_INDEX] = 0;
 }
 
 /* Tells whether HP is at most max HP divided by (half the level, rounded down, plus two). */
@@ -43,12 +51,12 @@ s16 check_scaled_value_threshold(ActorRecord *actor) {
 s32 find_ability_slot_by_status_effect(ActorRecord *actor, u8 status_effect_id) {
     s32 slot_index;
 
-    for (slot_index = 0; slot_index < 3; slot_index++) {
-        if (actor->creature.abilities[slot_index].id != 0 && spell_definitions[actor->creature.abilities[slot_index].id].status_effect_id == status_effect_id) {
+    for (slot_index = 0; slot_index < ACTOR_ABILITY_COUNT; slot_index++) {
+        if (actor->creature.abilities[slot_index].id != SPELL_NONE && spell_definitions[actor->creature.abilities[slot_index].id].status_effect_id == status_effect_id) {
             return (s16)slot_index;
         }
     }
-    return -1;
+    return ABILITY_SLOT_NOT_FOUND;
 }
 
 /* Returns how many tiles the spell in an ability slot of the actor reaches. */
@@ -186,18 +194,18 @@ s32 get_spell_range(s16 spell_id) {
 /* Selects a usable ability or adjacent attack and sets the angle toward the target. */
 s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16 *out_angle, s32 prefer_ability)
 {
-    u16 facing_or_tile_flags;
+    u16 rounding_or_tile_flags;
     s32 slots_checked;
     s16 selected_action;
     s16 best_score;
-    s16 line_valid;
+    s16 tiles_aligned;
     SpriteFrameState *caster_sprite;
     ActorRecord *self;
     SpriteFrameState *target_sprite;
-    SpellDefinition *ability;
+    SpellDefinition *spell_def;
     s8 effect_id;
     s16 target_status_value;
-    s16 obstacles;
+    s16 ally_count_bits;
     s32 state_flags;
     s32 path_flags;
     s32 distance;
@@ -208,7 +216,7 @@ s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16
     s16 x;
     s16 y;
     s32 score;
-    s32 flags;
+    s32 property_flags;
     s16 dir;
 
     selected_action = -1;
@@ -220,19 +228,19 @@ s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16
     if (abs(actor->creature.ground_height - target->creature.ground_height) >= ATTACK_HEIGHT_REACH) {
         return -1;
     }
-    line_valid = check_row_column_or_diagonal_alignment(caster_sprite, target_sprite);
+    tiles_aligned = check_row_column_or_diagonal_alignment(caster_sprite, target_sprite);
     distance = get_tile_chebyshev_distance(target_sprite, caster_sprite);
-    angle = get_rounded_facing_and_rounding_flag(caster_sprite->tile_x, caster_sprite->tile_y, target_sprite->tile_x, target_sprite->tile_y, &facing_or_tile_flags);
+    angle = get_rounded_facing_and_rounding_flag(caster_sprite->tile_x, caster_sprite->tile_y, target_sprite->tile_x, target_sprite->tile_y, &rounding_or_tile_flags);
     *out_angle = angle;
-    if (prefer_ability == 0 && distance == 1) {
+    if (prefer_ability == TURN_PREFER_ATTACK && distance == 1) {
         if (check_diagonal_side_height(angle >> DIRECTION_SHIFT, caster_sprite->tile_x, caster_sprite->tile_y,
                 actor->creature.ground_height - HEIGHT_STEP) != 0) {
             return TURN_ACTION_ATTACK;
         }
     }
-    flags = actor->creature.property_flags;
-    if (!(flags & ACTOR_ABILITY_ROLLED)) {
-        actor->creature.property_flags = flags | ACTOR_ABILITY_ROLLED;
+    property_flags = actor->creature.property_flags;
+    if (!(property_flags & ACTOR_ABILITY_ROLLED)) {
+        actor->creature.property_flags = property_flags | ACTOR_ABILITY_ROLLED;
         if (get_tile_chebyshev_distance(&reference_tile_object, caster_sprite) < 0x11
             && ((actor->creature.property_flags & (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER)) || !(self->action_state_flags & ACTION_ABILITY_WAS_ALLOWED) || !(generate_random_value() & ABILITY_REPEAT_ROLL_MASK))
             && !(generate_random_value() & ABILITY_USE_ROLL_MASK) && get_entity_effect_value(&actor->creature, STATUS_MAGIC_BIND) == 0) {
@@ -243,15 +251,15 @@ s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16
     }
     if (self->action_state_flags & ACTION_ABILITY_ALLOWED) {
         slot = g_dungeon_status.turn_counter & ABILITY_SCAN_START_MASK;
-        for (slots_checked = 0; slots_checked < 3; slots_checked++, slot++) {
-            if (slot == 3) {
+        for (slots_checked = 0; slots_checked < ACTOR_ABILITY_COUNT; slots_checked++, slot++) {
+            if (slot == ACTOR_ABILITY_COUNT) {
                 slot = 0;
             }
-            if (actor->creature.abilities[slot].id == 0) {
+            if (actor->creature.abilities[slot].id == SPELL_NONE) {
                 continue;
             }
-            ability = &spell_definitions[actor->creature.abilities[slot].id];
-            effect_id = ability->status_effect_id;
+            spell_def = &spell_definitions[actor->creature.abilities[slot].id];
+            effect_id = spell_def->status_effect_id;
             if ((u32)effect_id >= STATUS_FIRE_PROTECT) {
                 continue;
             }
@@ -259,36 +267,36 @@ s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16
             if (target_status_value != 0) {
                 continue;
             }
-            if (ability->range < distance) {
+            if (spell_def->range < distance) {
                 continue;
             }
-            score = get_element_advantage(ability->element_flags, actor->creature.property_flags);
+            score = get_element_advantage(spell_def->element_flags, actor->creature.property_flags);
             if ((s16)score <= best_score) {
                 continue;
             }
-            aim_kind = ability->aim;
+            aim_kind = spell_def->aim;
             if (aim_kind != SPELL_AIM_LINE) {
-                if (aim_kind == 0 || aim_kind >= 4) {
+                if (aim_kind == SPELL_AIM_NONE || aim_kind >= SPELL_AIM_LIMIT) {
                     continue;
                 }
             } else {
-                if (line_valid == 0) {
+                if (tiles_aligned == 0) {
                     continue;
                 }
                 x = caster_sprite->tile_x;
                 y = caster_sprite->tile_y;
                 dir = (*out_angle >> DIRECTION_SHIFT) & DIRECTION_MASK;
                 for (steps = 0; steps < distance; steps++) {
-                    get_offset_map_cell_value_and_flags(x, y, dir, &facing_or_tile_flags);
+                    get_offset_map_cell_value_and_flags(x, y, dir, &rounding_or_tile_flags);
                     state_flags = actor->creature.state_flags;
                     if (!(state_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
-                        path_flags = (s16)facing_or_tile_flags;
+                        path_flags = (s16)rounding_or_tile_flags;
                         if (state_flags & ACTOR_PLAYER_SIDE) {
-                            obstacles = path_flags & TILE_PLAYER_SIDE_COUNT_MASK;
+                            ally_count_bits = path_flags & TILE_PLAYER_SIDE_COUNT_MASK;
                         } else {
-                            obstacles = path_flags & TILE_OTHER_SIDE_COUNT_MASK;
+                            ally_count_bits = path_flags & TILE_OTHER_SIDE_COUNT_MASK;
                         }
-                        if (obstacles != 0) {
+                        if (ally_count_bits != 0) {
                             break;
                         }
                     }
@@ -303,7 +311,7 @@ s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16
             selected_action = slot + TURN_ACTION_ABILITY_1;
         }
     }
-    if (prefer_ability != 0 && distance == 1) {
+    if (prefer_ability != TURN_PREFER_ATTACK && distance == 1) {
         if (check_diagonal_side_height((s16)*out_angle >> DIRECTION_SHIFT, caster_sprite->tile_x, caster_sprite->tile_y,
                 actor->creature.ground_height - HEIGHT_STEP) != 0) {
             if (selected_action < 0) {
@@ -357,7 +365,7 @@ ActorRecord *choose_nearest_target_actor(SpriteFrameState *sprite, ActorRecord *
                 if (sprite->room_index == candidate_sprite->room_index) {
                     score = get_tile_chebyshev_distance(candidate_sprite, sprite);
                     if (score < best_score) {
-                        if (candidate == dungeon_player_actor) {
+                        if (candidate == &dungeon_player_actor->actor) {
                             special = candidate;
                             special_score = score;
                         } else {
@@ -371,7 +379,7 @@ ActorRecord *choose_nearest_target_actor(SpriteFrameState *sprite, ActorRecord *
                                               candidate_sprite->tile_x,
                                               candidate_sprite->tile_y,
                                               candidate->creature.ground_height) != 0) {
-                    if (candidate == dungeon_player_actor) {
+                    if (candidate == &dungeon_player_actor->actor) {
                         special = candidate;
                         special_score = 1;
                     } else {
@@ -397,7 +405,7 @@ ActorRecord *choose_nearest_target_actor(SpriteFrameState *sprite, ActorRecord *
         if (special_cmp == best_cmp) {
             if (best->creature.state_flags & ACTOR_MP_EMPTY) {
                 best = special;
-            } else if (!((((PlayerRecord *)dungeon_player_actor)->turn_random + candidate->creature.town_monster_slot) & TARGET_TIE_ROLL_MASK)) {
+            } else if (!((dungeon_player_actor->turn_random + candidate->creature.town_monster_slot) & TARGET_TIE_ROLL_MASK)) {
                 best = special;
             }
         } else if (special_cmp < best_cmp) {
@@ -494,10 +502,10 @@ s16 select_highest_level_ability_choice(ActorRecord *actor, u16 element_mask)
     count = 0;
     index = g_dungeon_status.turn_counter & ABILITY_SCAN_START_MASK;
     do {
-        if (index == 3) {
+        if (index == ACTOR_ABILITY_COUNT) {
             index = 0;
         }
-        if (actor->creature.abilities[index].id != 0) {
+        if (actor->creature.abilities[index].id != SPELL_NONE) {
             effective_level = actor->creature.abilities[index].effective_level;
             score = get_element_advantage(spell_definitions[actor->creature.abilities[index].id].element_flags, element_mask);
             if (best_level < effective_level) {
@@ -515,7 +523,7 @@ s16 select_highest_level_ability_choice(ActorRecord *actor, u16 element_mask)
             count++;
         }
         index++;
-    } while (count < 3);
+    } while (count < ACTOR_ABILITY_COUNT);
     return result;
 }
 
@@ -529,7 +537,7 @@ s16 check_actor_targetable(ActorRecord *actor) {
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             sprite = NODE_HEADER(actor)->sprite;
             get_offset_map_cell_value_and_flags(sprite->tile_x - 1,
-                          sprite->tile_y, 0, &tile_flags);
+                          sprite->tile_y, MAP_DIR_POS_X, &tile_flags);
             if (tile_flags & TILE_HOLY_BEAM) {
                 return 0;
             }
@@ -541,6 +549,11 @@ s16 check_actor_targetable(ActorRecord *actor) {
     }
     return 0;
 }
+
+/* find_familiar_slot_index returns a saved familiar index or a failure marker. */
+enum FamiliarSlotResult {
+    FAMILIAR_SLOT_NOT_FOUND = -1, /* No carried familiar entry points to this actor */
+};
 
 /* Finds the familiar slot referenced by a type-19 inventory record, or returns -1. */
 s32 find_familiar_slot_index(ActorRecord *target) {
@@ -564,7 +577,7 @@ s32 find_familiar_slot_index(ActorRecord *target) {
         recordIndex++;
         record++;
     }
-    return -1;
+    return FAMILIAR_SLOT_NOT_FOUND;
 }
 
 /* Selects for the player what lies on the tile: a floor marker, else a floor object (nothing if it is one that
@@ -580,7 +593,7 @@ void select_floor_entry_under_player(SpriteFrameState *sprite, ActorRecord *acto
     DungeonItemEntry *map_entry;
 
     lookup_code = get_floor_marker_kind_at_tile(sprite->tile_x, sprite->tile_y);
-    if (lookup_code != 0) {
+    if (lookup_code != FLOOR_MARKER_NONE) {
         *(s16 *)&temporary_item_record = lookup_code | 0x1400;
         ((PlayerRecord *)primary_actor_record)->selected_floor_entry = 0;
         return;
@@ -645,14 +658,14 @@ s16 get_floor_marker_kind_at_tile(s16 tile_x, s16 tile_y) {
     for (entryIndex = 0; entryIndex < 4; entryIndex++) {
         marker_kind = dungeon_floor_marker_entries[entryIndex].kind;
         if (marker_kind < FLOOR_MARKER_ELEVATOR) {
-            return 0;
+            return FLOOR_MARKER_NONE;
         }
         if ((tile_x == dungeon_floor_marker_entries[entryIndex].x) &&
             (tile_y == dungeon_floor_marker_entries[entryIndex].y)) {
             return marker_kind;
         }
     }
-    return 0;
+    return FLOOR_MARKER_NONE;
 }
 
 /* Returns 1 if the next tile in the direction has a map face and is blocked or has no floor there; otherwise returns
@@ -668,7 +681,7 @@ s16 is_next_tile_blocked_or_without_floor(u16 x, u16 y, s16 height, s16 directio
     cell_x = x >> TILE_SHIFT;
     cell_y = y >> TILE_SHIFT;
     direction = (direction_bits >> DIRECTION_SHIFT) & DIRECTION_MASK;
-    if (get_offset_map_cell_value_and_flags(cell_x, cell_y, direction, &flags_or_height) == 0) {
+    if (get_offset_map_cell_value_and_flags(cell_x, cell_y, direction, &flags_or_height) == CELL_KIND_EMPTY) {
         return 0;
     }
     if (flags_or_height & TILE_BLOCKED) {
@@ -692,7 +705,7 @@ s16 is_position_blocked_or_without_floor(u16 x, u16 y, s16 z)
 
     grid_x = x >> TILE_SHIFT;
     grid_y = y >> TILE_SHIFT;
-    if (get_offset_map_cell_value_and_flags(grid_x - 1, grid_y, 0, &flags_or_height) == 0) {
+    if (get_offset_map_cell_value_and_flags(grid_x - 1, grid_y, MAP_DIR_POS_X, &flags_or_height) == CELL_KIND_EMPTY) {
         return 0;
     }
     if (flags_or_height & TILE_BLOCKED) {
@@ -731,7 +744,7 @@ s16 check_enabled_neighbor_height(s32 world_x, s32 world_y, s16 world_z, u32 dir
     call_x = tile_x;
     call_y = tile_y;
     sector = sector_arg;
-    if (get_offset_map_cell_value_and_flags(call_x, call_y, sector_arg, &flags_or_height) == 0) {
+    if (get_offset_map_cell_value_and_flags(call_x, call_y, sector_arg, &flags_or_height) == CELL_KIND_EMPTY) {
         return 0;
     }
 
@@ -753,7 +766,7 @@ s16 is_over_floor_gap_without_target(u16 x, u16 y, s32 z, ActorRecord *target) {
     s16 center_result;
     s32 center_delta;
     s32 x_distance;
-    u32 center_x_or_clear;
+    u32 center_x_or_no_floor;
     s16 source_z;
     u32 center_y;
     u16 start_y;
@@ -774,17 +787,17 @@ s16 is_over_floor_gap_without_target(u16 x, u16 y, s32 z, ActorRecord *target) {
         cell_y = y >> TILE_SHIFT;
         start_x = cell;
         start_y = cell_y;
-        if (get_offset_map_cell_value_and_flags(probe_x, cell_y, 0, &flags_or_height) != 0) {
-            center_x_or_clear = tile_center(start_x);
-            probe_x = center_x_or_clear & 0xFFE0;
+        if (get_offset_map_cell_value_and_flags(probe_x, cell_y, MAP_DIR_POS_X, &flags_or_height) != CELL_KIND_EMPTY) {
+            center_x_or_no_floor = tile_center(start_x);
+            probe_x = center_x_or_no_floor & HALF_TILE_COORD_MASK;
             tile_center_y = tile_center(start_y);
-            probe_y = tile_center_y & 0xFFE0;
+            probe_y = tile_center_y & HALF_TILE_COORD_MASK;
             center_y = tile_center_y;
             center_result = sample_terrain_surface_height(probe_x, probe_y, z - HEIGHT_STEP);
             flags_or_height = center_result;
-            z = center_x_or_clear;
+            z = center_x_or_no_floor;
             if (center_result > TERRAIN_NO_FLOOR) {
-                center_delta = (s16) (center_x_or_clear - x);
+                center_delta = (s16) (center_x_or_no_floor - x);
                 x_distance = (s16) center_delta;
                 if (center_delta < 0) {
                     x_distance = 0 - x_distance;
@@ -812,13 +825,18 @@ s16 is_over_floor_gap_without_target(u16 x, u16 y, s32 z, ActorRecord *target) {
                 }
                 flags_or_height = sample_terrain_surface_height((z + x_offset) & 0xFFFF, (center_y + y_offset) & 0xFFFF,
                     source_z - HEIGHT_STEP);
-                center_x_or_clear = flags_or_height > TERRAIN_NO_FLOOR;
-                return center_x_or_clear;
+                center_x_or_no_floor = flags_or_height > TERRAIN_NO_FLOOR;
+                return center_x_or_no_floor;
             }
         }
     }
     return 0;
 }
+
+/* The signed status timer determines whether a new value cancels an existing effect. */
+enum StatusTimerMask {
+    STATUS_VALUE_SIGN_BIT = 0x80, /* Detect a change of sign that clears the matching status */
+};
 
 /* Renews a status in the four slots, or clears it if the value is zero or of opposite sign. A status not yet there
  * is added with any value, zero too. Newly added sleep and paralysis end each other. With no free slot, the lowest
@@ -829,11 +847,11 @@ s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value) {
     s32 status_type;
 
     min_id = 0x100;
-    for (i = 3; i >= 0; i--) {
+    for (i = ACTOR_LAST_STATUS_SLOT; i >= 0; i--) {
         if (owner->creature.status[i].type == id) {
-            if ((((u8)value ^ (u8)owner->creature.status[i].timer) & 0x80) || value == 0) {
+            if ((((u8)value ^ (u8)owner->creature.status[i].timer) & STATUS_VALUE_SIGN_BIT) || value == 0) {
                 end_actor_status_effect(owner, owner->creature.status[i].type);
-                owner->creature.status[i].type = 0;
+                owner->creature.status[i].type = STATUS_NONE;
                 owner->creature.status[i].timer = 0;
             } else {
                 owner->creature.status[i].timer = value;
@@ -842,9 +860,9 @@ s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value) {
             return i;
         }
     }
-    for (i = 3; i >= 0; i--) {
+    for (i = ACTOR_LAST_STATUS_SLOT; i >= 0; i--) {
         status_type = owner->creature.status[i].type;
-        if (status_type == 0) {
+        if (status_type == STATUS_NONE) {
             if (id == STATUS_SLEEP) {
                 end_actor_status_effects(owner, STATUS_PARALYSIS);
             } else if (id == STATUS_PARALYSIS) {
@@ -870,8 +888,8 @@ s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value) {
 s32 has_empty_status_slot(ActorRecord *actor) {
     s32 status_index;
 
-    for (status_index = 3; status_index >= 0; status_index--) {
-        if (actor->creature.status[status_index].type == 0) {
+    for (status_index = ACTOR_LAST_STATUS_SLOT; status_index >= 0; status_index--) {
+        if (actor->creature.status[status_index].type == STATUS_NONE) {
             return 1;
         }
     }
@@ -884,9 +902,9 @@ void advance_status_timers(ActorRecord *actor) {
     s8 status;
     s8 duration;
     s8 expired_status;
-    for (slot_index = 3; slot_index >= 0; slot_index--) {
+    for (slot_index = ACTOR_LAST_STATUS_SLOT; slot_index >= 0; slot_index--) {
         status = actor->creature.status[slot_index].type;
-        if (status != 0) {
+        if (status != STATUS_NONE) {
             if (status == STATUS_POISON) {
                 apply_poison_damage(actor, NODE_HEADER(actor)->position);
             }
@@ -899,7 +917,7 @@ void advance_status_timers(ActorRecord *actor) {
                 }
                 if (actor->creature.status[slot_index].timer == 0) {
                     expired_status = actor->creature.status[slot_index].type;
-                    actor->creature.status[slot_index].type = 0;
+                    actor->creature.status[slot_index].type = STATUS_NONE;
                     end_actor_status_effect(actor, expired_status);
                 }
             }

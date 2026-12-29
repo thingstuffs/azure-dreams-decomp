@@ -30,7 +30,7 @@ ActionLogEntry *read_next_action_log_entry(void)
         log->head.cursor = 0;
         log->head.flags &= LOG_SCRIPTED_SCENE | LOG_DEMO_FLOOR;
         bind_view_triplet_source(&view_reference_entity);
-        g_game_work.view.slot[2].callback = 0;
+        g_game_work.view.slot[VIEW_SLOT_ROTATION].callback = 0;
         queue_view_slot(1);
         set_camera_targets(0, &dungeon_camera_targets.rotation, 8);
         return 0;

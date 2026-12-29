@@ -10,7 +10,8 @@
 #include "dungeon/globals.h"
 
 
-/* Allocate and initialize an object with source direction, render properties, and copied data. */
+/* Create a half-size sprite at the given origin with the source palette and animation, facing relative to the
+ * camera. It grows after a delay. */
 ObjectNodeHeader *create_directional_render_object(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *source_sprite) {
     SpriteFrameState *render_data;
     DirectionalRenderObjectBody *object_state;

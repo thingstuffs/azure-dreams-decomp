@@ -4,7 +4,7 @@
 struct TownObjectRecord;
 struct SpriteFrameState;
 struct TownObjectRecord;
-/* Prototypes of the functions defined in src/town/person/motion/. */
+/* Person movement, roaming, reactions and jumps. */
 
 #include "common.h"
 #include "shared/town_object.h"

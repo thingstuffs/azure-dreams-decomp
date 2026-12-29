@@ -8,15 +8,15 @@
  * lot. */
 void init_default_town_motion_bounds(void) {
 
-    player_motion_bounds[0] = 0x025FFFFF;
-    player_motion_bounds[2] = 0x01000000;
-    player_motion_bounds[1] = 0x1DA00000;
-    player_motion_bounds[3] = 0x1DA00000;
-    player_blocking_rects[0] = 0xF0000000;
-    player_blocking_rects[1] = 0x0FE00000;
-    player_blocking_rects[2] = 0;
-    player_blocking_rects[3] = 0x04000000;
-    player_blocking_rects[4] = 0x10200000;
+    player_motion_bounds[PLAYER_RECT_MIN_X] = 0x025FFFFF;
+    player_motion_bounds[PLAYER_RECT_MIN_Y] = 0x01000000;
+    player_motion_bounds[PLAYER_RECT_MAX_X] = 0x1DA00000;
+    player_motion_bounds[PLAYER_RECT_MAX_Y] = 0x1DA00000;
+    player_blocking_rects[PLAYER_RECT_MIN_X] = 0xF0000000;
+    player_blocking_rects[PLAYER_RECT_MAX_X] = 0x0FE00000;
+    player_blocking_rects[PLAYER_RECT_MIN_Y] = 0;
+    player_blocking_rects[PLAYER_RECT_MAX_Y] = 0x04000000;
+    player_blocking_rects[PLAYER_RECT_WORDS] = 0x10200000;
     player_blocking_rects[5] = 0x30000000;
     player_blocking_rects[6] = 0;
     player_blocking_rects[7] = 0x04000000;
@@ -40,13 +40,13 @@ void init_default_town_motion_bounds(void) {
     player_blocking_rects[25] = 0x30000000;
     player_blocking_rects[26] = 0;
     player_blocking_rects[27] = 0x09EFFFFF;
-    if (GAME_STATE->building_slots[TOWN_LOT_CIRCUIT][0] == TOWN_BUILDING_CIRCUIT) {
+    if (GAME_STATE->building_slots[TOWN_LOT_CIRCUIT][BUILDING_SLOT_CURRENT] == TOWN_BUILDING_CIRCUIT) {
         player_blocking_rects[29] = 0x05F00000;
         player_blocking_rects[28] = 0xF0000000;
         player_blocking_rects[30] = 0;
         player_blocking_rects[31] = 0x09EFFFFF;
-        player_blocking_rects[32] = 0x80000000;
+        player_blocking_rects[32] = PLAYER_RECTS_END;
     } else {
-        player_blocking_rects[28] = 0x80000000;
+        player_blocking_rects[28] = PLAYER_RECTS_END;
     }
 }

@@ -9,17 +9,17 @@
 void init_audio_subsystem(void) {
     audio_reset_sequence_subsystem();
     set_audio_timer_state(1);
-    set_audio_entry_count(0x18);
+    set_audio_entry_count(SPU_VOICE_COUNT);
     noop_audio_init_hook(audio_init_hook_data, 1, 1);
     set_sound_flag_update_suppression(0);
-    set_spu_reverb_mode(4);
-    SpuClearReverbWorkArea(4);
+    set_spu_reverb_mode(SPU_REV_MODE_STUDIO_C);
+    SpuClearReverbWorkArea(SPU_REV_MODE_STUDIO_C);
     enable_spu_reverb();
     set_reverb_depth(0x3C, 0x3C);
-    sound_set_spu_master_volume(0x7F, 0x7F);
-    set_cd_ext_reverb_or_mix(0, 0, 0);
-    set_spu_cd_or_ext_volume(0, 0, 0);
-    set_cd_audio_mix_mode(2);
+    sound_set_spu_master_volume(AUDIO_LEVEL_MAX, AUDIO_LEVEL_MAX);
+    set_cd_ext_reverb_or_mix(AUDIO_INPUT_CD, 0, 0);
+    set_spu_cd_or_ext_volume(AUDIO_INPUT_CD, 0, 0);
+    set_cd_audio_mix_mode(AUDIO_SET_STEREO);
     reset_audio_status();
     init_audio_staging_buffers();
     clear_audio_command_queue();

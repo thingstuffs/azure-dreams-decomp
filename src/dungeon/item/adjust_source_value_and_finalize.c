@@ -6,7 +6,7 @@
 void display_message_after_actor_name(ActorRecord *actor, const u8 *message)
 {
     void *message_start;
-    void *text_cursor;
+    u8 *text_cursor;
     void *text_end;
     text_end = append_entity_display_text(actor, text_cursor = get_unused_text_buffer());
     message_start = text_cursor;

@@ -10,18 +10,16 @@
   "entries": [
     {
       "row": "dungeon/func_8129F098",
-      "tu": "src/dungeon/monster/beldo/update_beldo_part_position.c",
-      "home": "dungeon/func_81275000",
-      "foff": "0x12bf098",
-      "vma": "0x8014b898",
+      "tu": "src/dungeon/monster/beldo/sync_beldo_part_to_owner.c",
+      "home": "dungeon/func_81251000",
+      "foff": "0x12BF098",
+      "vma": "0x8014B898",
       "size": 696,
       "bindings": {
         "0x8003DE58": "0x8003DA40",
-        "0x800478B8": "0x80047454",
-        "0x800814A0": "0x800803D4",
         "0x800A56E0": "0x800A4398"
       },
-      "evidence": "LL4: current home/copy object shape and complete rebound byte equality; canonical address bindings; destination window proof required"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_81275000 onto dungeon/func_81251000; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_8129F350",

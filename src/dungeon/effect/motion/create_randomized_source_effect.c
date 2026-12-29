@@ -14,6 +14,7 @@
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
 #include "dungeon/system.h"
+#include "dungeon/effect.h"
 
 enum {
     ROTATING_LIFT_TRAVEL = 0,
@@ -82,7 +83,7 @@ void *create_random_heading_sprite_at_target(TargetLiftSpellBody *parent)
         render_data = object->sprite;
         render_data->color.c.r = render_data->color.c.g = COLOR_NEUTRAL_LEVEL;
         render_data->color.c.b = 0;
-        render_data->clut = CLUT_ID(240, 503);
+        render_data->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         render_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_data->tpage_abr |= BLEND_ADD;
         render_data->flags |= SPRITE_OWN_CLUT;
@@ -250,7 +251,7 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
 
     s32 x_base;
     s32 y_base;
-    RandomSourceMotionScratch scratch;
+    ReachableTileWork flight_work;
     u16 last_tile_y;
     s16 final_floor;
 
@@ -266,7 +267,7 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
     case TARGET_LIFT_AT_CASTER:
         actor_node = NODE_HEADER(actor);
         if (get_sprite_attachment_offset(actor_node->sprite->source, actor_node->sprite,
-            &scratch.movement_delta, 0) == 0) {
+            &flight_work.offset, 0) == 0) {
             if ((actor_node->sprite->flags & SPRITE_OFFSCREEN) == 0) {
                 break;
             }
@@ -277,9 +278,9 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
         position->z.w.i = origin_pos->z.w.i;
 
         if ((actor_node->sprite->flags & SPRITE_OFFSCREEN) == 0) {
-            position->x.w.i += scratch.movement_delta.vx;
-            position->y.w.i += scratch.movement_delta.vy;
-            position->z.w.i += scratch.movement_delta.vz;
+            position->x.w.i += flight_work.offset.vx;
+            position->y.w.i += flight_work.offset.vy;
+            position->z.w.i += flight_work.offset.vz;
         } else {
             position->z.w.i -= 64;
         }
@@ -295,10 +296,10 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
             effect->target_ground_height = effect->target->creature.ground_height;
             effect->saved_facing = effect->target->creature.facing;
 
-            scratch.movement_delta.vx = abs(destination->x.w.i - position->x.w.i);
-            scratch.movement_delta.vy = abs(destination->y.w.i - position->y.w.i);
-            scratch.movement_delta.vz = abs(actor->creature.target->creature.ground_height - position->z.w.i);
-            SET_LIFT_TRAVEL_FRAMES(effect, scratch.movement_delta, index);
+            flight_work.offset.vx = abs(destination->x.w.i - position->x.w.i);
+            flight_work.offset.vy = abs(destination->y.w.i - position->y.w.i);
+            flight_work.offset.vz = abs(actor->creature.target->creature.ground_height - position->z.w.i);
+            SET_LIFT_TRAVEL_FRAMES(effect, flight_work.offset, index);
             position->velocity_x.v =
                 (destination->x.v - position->x.v) / effect->travel_frames;
             position->velocity_y.v =
@@ -333,7 +334,8 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
                         + dir_step_x[effect->direction]),
                         tile_center(signed_tile_y + dir_step_y[effect->direction]),
                         actor->creature.ground_height - HEIGHT_STEP);
-                    if ((floor <= TERRAIN_NO_FLOOR) && ((s16)(floor - actor->creature.ground_height) >= -63)) {
+                    if ((floor <= TERRAIN_NO_FLOOR) && ((s16)(floor - actor->creature.ground_height) >=
+                                                        -SPELL_ASTRAY_MAX_RISE)) {
                         u16 next_tile_x;
                         s32 next_tile_y;
 
@@ -348,12 +350,12 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
                     }
                 }
                 break;
-            } while (index < 8);
+            } while (index < SPELL_ASTRAY_TILE_LIMIT);
 
-            destination = &scratch.destination;
+            destination = &flight_work.destination;
             x_base = (last_tile_x << 16) >> 10;
             floor_x = (x_base + TILE_SIZE / 2);
-            floor_x &= 0xFFE0;
+            floor_x &= HALF_TILE_COORD_MASK;
 
             y_base = last_tile_y << 16;
             y_base >>= 10;
@@ -361,15 +363,15 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
             x_adjust = dir_step_x[effect->direction];
             destination->x.w.i = x_base + ((x_adjust + 1) << 5);
             y_adjust = dir_step_y[effect->direction];
-            floor_y &= 0xFFE0;
+            floor_y &= HALF_TILE_COORD_MASK;
             destination->y.w.i = y_base + ((y_adjust + 1) << 5);
             final_floor = sample_terrain_surface_height(floor_x, floor_y, TERRAIN_FROM_TOP);
 
             destination->z.w.i = final_floor;
-            scratch.movement_delta.vx = abs(destination->x.w.i - position->x.w.i);
-            scratch.movement_delta.vy = abs(destination->y.w.i - position->y.w.i);
-            scratch.movement_delta.vz = abs(final_floor - position->z.w.i);
-            SET_LIFT_TRAVEL_FRAMES(effect, scratch.movement_delta, index);
+            flight_work.offset.vx = abs(destination->x.w.i - position->x.w.i);
+            flight_work.offset.vy = abs(destination->y.w.i - position->y.w.i);
+            flight_work.offset.vz = abs(final_floor - position->z.w.i);
+            SET_LIFT_TRAVEL_FRAMES(effect, flight_work.offset, index);
             position->velocity_x.v =
                 (destination->x.v - position->x.v) / effect->travel_frames;
             position->velocity_y.v =

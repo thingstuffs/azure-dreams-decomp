@@ -28,8 +28,8 @@ s32 use_item_to_enrage_actor(ActorRecord *actor, DungeonItemEntry *item, s16 act
     void *message;
     void *message_end;
 
-    if (actor == dungeon_player_actor) {
-        ((PlayerRecord *)actor)->pending_item_action = item;
+    if (actor == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(actor, &view_reference_entity, &reference_tile_object, actor);
         return 0;
     }

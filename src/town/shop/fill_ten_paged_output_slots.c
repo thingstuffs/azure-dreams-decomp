@@ -11,13 +11,13 @@ void fill_ten_paged_output_slots(ItemMenuPart **part_table, StoragePage *page_in
 
     slot = 0;
     page = page_info->current;
-    record_index = page * 10;
+    record_index = page * ITEM_MENU_PAGE_SIZE;
 
-    for (; slot < 10 && record_index < page_info->count; slot++, record_index++) {
+    for (; slot < ITEM_MENU_PAGE_SIZE && record_index < page_info->count; slot++, record_index++) {
         record = record_table[record_index];
         part_table[slot]->handler = lookup_item_category_mapped_value(record->kind, record->subtype);
     }
-    for (; slot < 10; slot++) {
+    for (; slot < ITEM_MENU_PAGE_SIZE; slot++) {
         part_table[slot]->handler = 0;
     }
 }

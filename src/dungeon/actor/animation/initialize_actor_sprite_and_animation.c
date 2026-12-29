@@ -43,7 +43,7 @@ void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPositio
         } else {
             sprite->animation_resource = loaded_entity_sprite_resource;
         }
-        spell_effect_selector_cache = -1;
+        spell_effect_selector_cache = SPELL_CACHE_INVALID;
     } else {
         if (entity_data->creature.species != MONSTER_BELDO_LARGE) {
             load_and_upload_sprite_resource(entity_data->creature.species);
@@ -84,7 +84,7 @@ void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPositio
 
     entity_data->creature.movement_queue_state = 0;
     entity_data->creature.state_flags |= ACTOR_REFRESH_GROUND;
-    create_tracked_effect(node, 0, &sprite->frameTable, &entity_data->creature.facing);
+    create_tracked_effect(node, TRACKED_SHADOW_STANDARD, &sprite->frameTable, &entity_data->creature.facing);
 
     if (dir_sprite_flag[
             VIEW_DIRECTION(entity_data->creature.facing)] != 0) {

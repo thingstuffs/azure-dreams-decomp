@@ -31,7 +31,7 @@ void perform_stealth_directional_attack(ActorRecord *body, ObjectPosition *motio
         if (animation->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_ATTACK_FINISH;
             animation->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
@@ -45,7 +45,7 @@ void perform_stealth_directional_attack(ActorRecord *body, ObjectPosition *motio
             return;
         }
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
-        resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, 1);
+        resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, ATTACK_ADJACENT_TILE);
         body->action_phase++;
         return;
     case ACTOR_ATTACK_FINISH:

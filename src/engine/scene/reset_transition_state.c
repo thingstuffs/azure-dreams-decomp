@@ -24,6 +24,6 @@ void reset_runtime_slots_and_load_sounds(void)
     GAME_STATE->log.head.flags = 0;
 
     invalidate_monster_status_cache();
-    load_sound_stream_and_sound_set(0x2A, 0);
+    load_sound_stream_and_sound_set(0x2A, SOUND_SET_TOWN);
     audio_load_sound_effect_bank(0);
 }

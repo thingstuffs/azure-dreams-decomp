@@ -5,7 +5,8 @@
 #include "dungeon/menu.h"
 
 
-/* Swaps paired entry values and node halfwords, toggles the state flag, and updates. */
+/* Swap the two detail panels' handlers and the X positions of parts 8 and 22, then switch slots and refresh the
+ * active and alternate values. */
 void swap_catalog_paired_entries(CatalogDisplay *display) {
     ItemMenuPart **slots;
     ItemMenuPart **right_slot;
@@ -21,9 +22,9 @@ void swap_catalog_paired_entries(CatalogDisplay *display) {
 
     slot_index = 2;
     slots = catalog_display_node_slots;
-    right_slot = slots + 0x10;
+    right_slot = slots + CATALOG_SECONDARY_CONTENT;
     left_slot = slots + 2;
-    for (; slot_index < 0xE; left_slot++, slot_index++, right_slot++) {
+    for (; slot_index < CATALOG_SECONDARY_BASE; left_slot++, slot_index++, right_slot++) {
         left_part = *left_slot;
         saved_handler = left_part->handler;
         left_part->handler = (*right_slot)->handler;

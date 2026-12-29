@@ -48,9 +48,9 @@ void update_hovering_monster_recoil(ActorRecord *body, ObjectPosition *motion, S
         actor->creature.state_flags &= ~ACTOR_HOVERING;
         body->action_phase++;
 
-        flight_timer = -1;
+        flight_timer = RECOIL_WAIT_FOR_ANIMATION;
         if (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
-            flight_timer = 8;
+            flight_timer = ACTOR_RECOIL_FALLBACK_TICKS;
         }
         body->action_timer = flight_timer;
 
@@ -62,12 +62,12 @@ void update_hovering_monster_recoil(ActorRecord *body, ObjectPosition *motion, S
         motion->velocity_x.v -= dir_step_x[direction] << 14;
         motion->velocity_y.v -= dir_step_y[direction] << 14;
 
-        if (body->action_timer > 0) {
+        if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
-            body->action_timer = 0;
+            body->action_timer = RECOIL_WAIT_DONE;
         }
-        if (body->action_timer != 0) {
+        if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
         if (actor->creature.hp == 0) {

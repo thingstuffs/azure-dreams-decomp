@@ -8,17 +8,17 @@ s32 audio_compute_pitch_bend_offset(SoundVoiceRecord *voice, u32 level)
     s32 result;
     s32 delta;
 
-    if (level < 0x40) {
+    if (level < PITCH_BEND_CENTER) {
         if (voice->pitch_bend_down == 0) {
             return 0;
         }
         result = -((voice->pitch_bend_down << 1) * (0x3F - level));
-    } else if (level == 0x40) {
+    } else if (level == PITCH_BEND_CENTER) {
         return 0;
     } else {
         s32 positive_result;
 
-        delta = level - 0x40;
+        delta = level - PITCH_BEND_CENTER;
         if (voice->pitch_bend_up == 0) {
             return 0;
         }

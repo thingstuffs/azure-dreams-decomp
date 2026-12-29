@@ -33,7 +33,7 @@ void begin_cyclone_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
             body->action_state_flags |= ACTION_NO_GRAVITY;
             actor->creature.accuracy = ACCURACY_NORMAL;
             actor->creature.attack_bonus = 0;
-            prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
+            prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
         }
     }
 }

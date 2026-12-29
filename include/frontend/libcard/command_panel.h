@@ -17,17 +17,22 @@ enum {
     CARD_COMMAND_ENTRIES = 18
 };
 
+/* The boot command panel and its cursor use the same number of visible rows. */
+enum CardCommandCount {
+    CARD_COMMAND_ROWS = 3, /* Lay out and navigate the load, copy and delete commands */
+};
+
 typedef struct CardCommandPanelBody {
     struct ObjectNodeHeader *owner;
     OutlinedGradientCommands highlight_packets;
     u8 pad_64[0x18];
-    u8 row_offsets[3];
+    u8 row_offsets[CARD_COMMAND_ROWS];
     u8 pad_7F;
     s32 animation_frames;
     s32 animation_tick;
     s32 selected_entry;
     s32 previous_selection;
-    SpritePartTexture label_text[3][6];
+    SpritePartTexture label_text[CARD_COMMAND_ROWS][6];
     MenuDisplayBlock display_block;
     DisplayPositionWords display_vector;
     DisplayPositionWords node_vector;

@@ -12,22 +12,22 @@ void initialize_catalog_state(CatalogDisplay *display) {
     display->transition_duration = 0;
     display->scroll_blink_timer = 0;
     display->phase = CATALOG_GRID_BEGIN;
-    display->texture_load_phase = 0;
+    display->texture_load_phase = CATALOG_TEXTURE_REQUEST;
     display->scroll_indicator_visible = 1;
     display->texture_load_done = 0;
     display->scroll_direction_mask = 0;
-    display->page_index = 0;
+    display->page_index = CATALOG_FIRST_PAGE;
     display->column_index = 0;
     display->row_index = 0;
     display->previous_row_index = 0;
     display->selected_entry = 0;
     display->previous_entry = 0;
     display->active_detail_slot = 0;
-    display->loaded_detail_entries[0] = 0xFF;
-    display->loaded_detail_entries[1] = 0xFF;
+    display->loaded_detail_entries[0] = CATALOG_EMPTY_SLOT;
+    display->loaded_detail_entries[1] = CATALOG_EMPTY_SLOT;
 
-    if ((is_catalog_entry_available(0x31) & 0xFF) ||
-        (is_catalog_entry_available(0x30) & 0xFF)) {
+    if ((is_catalog_entry_available(CATALOG_LAST_PAGE_RIGHT) & 0xFF) ||
+        (is_catalog_entry_available(CATALOG_LAST_PAGE_LEFT) & 0xFF)) {
         display->final_page_locked = 0;
     } else {
         display->final_page_locked = 1;

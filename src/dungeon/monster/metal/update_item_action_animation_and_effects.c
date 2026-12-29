@@ -3,6 +3,7 @@
 #include "dungeon/monster/death.h"
 #include "dungeon/data.h"
 #include "sdk/rand.h"
+#include "shared/spell_ids.h"
 
 enum {
     METAL_SPELL_RELEASE_FRAME = 4,
@@ -23,14 +24,14 @@ static __inline__ s16 roll_metal_particle_offset(void) {
 void update_metal_spell_cast(ActorRecord *body, ObjectPosition *position,
                                               SpriteFrameState *sprite, ActorRecord *actor) {
     u16 particle;
-    s16 combined_cast = 0;
+    s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {
     case ACTOR_CHARGED_SPELL_CAST: {
         ActorAbility *ability;
 
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             aim_spell(body, actor, sprite, ability, combined_cast);
 
             if (!try_start_spell_effect(body, actor, ability, combined_cast)) {

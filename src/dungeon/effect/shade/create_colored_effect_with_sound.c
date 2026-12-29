@@ -15,6 +15,7 @@
 /* Creates a colored effect at the source position and optionally plays a sound. */
 #include "dungeon/effect/shade.h"
 #include "dungeon/effect/particle.h"
+#include "dungeon/effect.h"
 
 void create_colored_effect_with_sound(ObjectNodeHeader *anchor, s32 color, unsigned short sound_id)
 {
@@ -25,7 +26,7 @@ void create_colored_effect_with_sound(ObjectNodeHeader *anchor, s32 color, unsig
     SpriteFrameState *sprite;
     SpriteFrameState *render_data;
     TimedParticleEmitter *effect_data;
-    void *sprite_entries;
+    SpriteSourceEntry *sprite_entries;
     ObjectNodeHeader *effect;
     ObjectPosition *position;
     color_ptr = &color;
@@ -48,7 +49,7 @@ void create_colored_effect_with_sound(ObjectNodeHeader *anchor, s32 color, unsig
         render_data->scale_x = render_data->scale_y = ONE;
         render_data->color.word = packed_color;
         effect_data->color = packed_color;
-        render_data->clut = CLUT_ID(224, 503);
+        render_data->clut = CLUT_ID(DUNGEON_PARTICLE_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         sprite_entries = fading_sprite_entries;
         render_data->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render_data, sprite_entries, 0);

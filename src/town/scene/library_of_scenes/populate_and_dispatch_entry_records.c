@@ -21,17 +21,17 @@ TownSpawnEntry *populate_and_dispatch_entry_records(TownSpawnEntry *dst, TownSpa
     dst_entry = dst;
     src_entry = src;
     record_flags = flags;
-    half_bits = record_flags >> 8;
+    half_bits = record_flags >> SPAWN_ENTRY_SOURCE_SHIFT;
     packed_word = record_flags & OBJECT_SET_KEY_MASK;
     header_or_addr = SPAWN_WORD_KEY | 0x10;
     header_word = packed_word | header_or_addr;
-    half_bits &= 0x3F;
+    half_bits &= SPAWN_ENTRY_INDEX_MASK;
     flag_bits = SPAWN_KEY_ENTRY(half_bits);
-    set_index &= 0xFF;
+    set_index &= SPAWN_SET_NUMBER_MASK;
     tag_bits = set_index << 16;
     header_or_addr = (unsigned long)dst_entry;
 loop_0:
-    copy_words((s32 *)header_or_addr, src_entry, 5);
+    copy_words((s32 *)header_or_addr, src_entry, TOWN_SPAWN_WORDS);
     if (record_flags != 0) {
         dst_entry->creation_argument.value = header_word;
     }

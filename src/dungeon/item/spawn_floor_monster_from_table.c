@@ -29,6 +29,11 @@ typedef MonsterFactory SpawnFunc;
 #include "shared/actor_property_flags.h"
 #include "shared/item_ids.h"
 
+/* FloorMonsterSpawn.species can mark an empty table entry. */
+enum FloorSpawnSpecies {
+    FLOOR_SPAWN_EMPTY = 0, /* Skip this entry without loading or spawning a monster */
+};
+
 /* Modes 0 and 1 place a random monster of the spawn table and raise it to its level, mode 0 only away from the
  * player. From mode 2 on the monster of a fixed entry is made and removed at once. */
 void spawn_floor_monster_from_table(s32 spawn_mode) {
@@ -56,14 +61,14 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
     if (dungeon_floor_flags & FLOOR_NO_SPAWNS) {
         return;
     }
-    if (g_dungeon_status.monster_count >= 0x20) {
+    if (g_dungeon_status.monster_count >= FLOOR_MONSTER_LIMIT) {
         return;
     }
 
     attempt = 0;
     reference_object = &reference_tile_object;
     mode = (s16)spawn_mode;
-    fixed_entry_offset = (mode - 2) * 2;
+    fixed_entry_offset = (mode - FLOOR_SPAWN_FIXED_BASE) * 2;
 
     for (; attempt < 0x10; ++attempt) {
         FloorMonsterSpawn **spawn_table_addr;
@@ -75,7 +80,7 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
             continue;
         }
 
-        if (mode == 0) {
+        if (mode == FLOOR_SPAWN_TIMED) {
             dx = abs(reference_object->tile_x - tile_x);
             dy = abs(reference_object->tile_y - tile_y);
             distance = dx + dy;
@@ -84,8 +89,8 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
             continue;
         }
 
-        entry_offset = (mode < 2) ?
-                         ((generate_random_value() & 0xF) * 2) : fixed_entry_offset;
+        entry_offset = (mode < FLOOR_SPAWN_FIXED_BASE) ?
+                         ((generate_random_value() & FLOOR_SPAWN_INDEX_MASK) * 2) : fixed_entry_offset;
         spawn_table_addr = &g_dungeon_status.monster_spawn_table;
         spawn_entry = (FloorMonsterSpawn *)(entry_offset + (unsigned long)(*spawn_table_addr));
         raw_variant = spawn_entry->level;
@@ -93,7 +98,7 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
         entity_spawn_variant_code = raw_variant;
         monster_type = spawn_entry->species;
 
-        if (monster_type == 0) {
+        if (monster_type == FLOOR_SPAWN_EMPTY) {
             return;
         }
         resource_slot = find_or_retain_sprite_resource_slot(monster_type, MONSTER_SLOT_FLOOR);
@@ -102,7 +107,7 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
         }
 
         spawn_height = sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y), TERRAIN_FROM_TOP);
-        spawn_monster = load_monster_code_module(monster_type, resource_slot, 1);
+        spawn_monster = load_monster_code_module(monster_type, resource_slot, MONSTER_MODULE_WAIT);
         monster = spawn_monster(MONSTER_SPAWN_WILD, tile_x, tile_y, spawn_height);
         if (monster == 0) {
             return;
@@ -113,7 +118,7 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
         monster->creature.town_monster_slot = generate_random_value();
         monster->creature.ai_mode = FAMILIAR_USES_ALL;
 
-        if (mode >= 2) {
+        if (mode >= FLOOR_SPAWN_FIXED_BASE) {
             SpriteFrameState *sprite = NODE_HEADER(monster)->sprite;
             update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_OTHER_SIDE_COUNT_MASK);
             detach_record_and_update_slot_state(monster);
@@ -136,7 +141,7 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
                  * Found and documented by the Azure Dreams community
                  * (adrando.com/guide/bugs.html).
                  */
-                raise_entity_level(monster, 0);
+                raise_entity_level(monster, LEVEL_UP_NO_MESSAGE);
                 next_level_exp = level_thresholds[monster->creature.level];
             } while ((u32)monster->creature.experience >= next_level_exp);
         }

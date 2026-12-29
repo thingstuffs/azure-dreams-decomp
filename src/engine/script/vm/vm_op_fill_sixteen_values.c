@@ -11,6 +11,6 @@ void script_fill_variables(MessageWindow *window) {
     cursor++;
     window->cursor = cursor;
     for (entry_index = 15; entry_index >= 0; entry_index--) {
-        controller->variables[entry_index] = fill_value;
+        controller->script_data.variables[entry_index] = fill_value;
     }
 }

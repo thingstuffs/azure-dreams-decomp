@@ -33,7 +33,7 @@ void create_tinted_animated_particle(s32 color, s32 x, s32 y, s32 z)
         sprite->source = source;
         if (color == COLOR_NEUTRAL) {
             sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        } else if (color == 0xF0F0F0) {
+        } else if (color == TAKO_RISING_PARTICLE_COLOR) {
             sprite->tpage_abr = BLEND_ADD_QUARTER;
             object->position->velocity_z.v = WORLD_UNITS(-16);
             sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);

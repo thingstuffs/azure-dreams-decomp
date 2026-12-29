@@ -6,6 +6,7 @@
 #include "engine/resource.h"
 #include "shared/game_state.h"
 #include "town/shop/item_lookup.h"
+#include "shared/item_ids.h"
 
 /* Collects pointers to the occupied storage slots and ends the list with 0. */
 void collect_storage_item_pointers(DungeonItemEntry **entries, s32 entry_count) {
@@ -18,7 +19,7 @@ void collect_storage_item_pointers(DungeonItemEntry **entries, s32 entry_count) 
     if (entry_count > 0) {
         storage = GAME_STATE->storage_items;
         do {
-            if (storage[entry_index].kind != 0) {
+            if (storage[entry_index].kind != ITEM_KIND_NONE) {
                 *output = &storage[entry_index];
                 output += 1;
             }
@@ -91,7 +92,7 @@ void init_item_list_group(ItemMenuInputObject *menu) {
     set_group_last_page_index(&menu->groups[0]);
 }
 
-/* Opens the storage transfer screen with its destination, item and source menus; returns its task, or 0 if a part
+/* Open the storage transfer screen with command, carried-item and storage menus. Return the task or null if setup
  * fails. */
 void * open_twin_souko(s32 option) {
     ObjectNodeHeader *destination_menu;

@@ -24,7 +24,8 @@ struct SpriteFrameState;
 
 
 
-/* Updates an actor's jump toward its target tile and completes the landing. */
+/* Wait for the current animation to finish, then hop to the tile centre. When time runs out, pay the step cost,
+ * advance statuses and check for a trap. */
 void hop_naplass_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 facing_flags;
     s32 jump_ticks;

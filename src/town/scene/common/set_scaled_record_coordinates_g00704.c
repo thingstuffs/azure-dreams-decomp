@@ -6,41 +6,41 @@
 void set_scaled_record_coordinates(s32 unused, s32 x, s32 y) {
     TownResourceContext *root = town_scene_root;
 
-    root->position->x = (x << 6) + 0x220;
-    root->position->y = (y << 6) + 0x220;
+    root->position->variables[TOWN_VAR_X] = (x << 6) + 0x220;
+    root->position->variables[TOWN_VAR_Y] = (y << 6) + 0x220;
 }
 
-/* Stores (value + 1) * 16 in the scene position's script_var_0. */
+/* Stores (value + 1) * 16 in script variable 0. */
 void set_scene_var_zero_from_step(s32 value)
 {
-    TownPositionState *position = town_scene_root->position;
-    position->script_var_0 = (value + 1) * 0x10;
+    ScriptVariableBlock *position = town_scene_root->position;
+    position->variables[0] = (value + 1) * 0x10;
 }
 
 /* Sets the position to the center of tile (x, y), counted from the current building's origin. */
 void set_position_from_tile_and_entry_offsets(s32 unused, u32 x, u32 y)
 {
     TownResourceContext *root = town_scene_root;
-    TownPositionState *dest;
+    ScriptVariableBlock *dest;
     TownBuildingRecord **banks = root->banks;
     TownBuildingRecord *entry = &banks[0][root->entry_index];
-    TownPositionState *position = root->position;
+    ScriptVariableBlock *position = root->position;
     s32 x_offset;
     s32 y_offset;
 
     x <<= 6;
     x_offset = (s16)entry->position_entry.origin_x + 0x20;
-    position->x = x + x_offset;
+    position->variables[TOWN_VAR_X] = x + x_offset;
     dest = root->position;
     y <<= 6;
     y_offset = (s16)entry->position_entry.origin_y + 0x20;
-    dest->y = y + y_offset;
+    dest->variables[TOWN_VAR_Y] = y + y_offset;
 }
 
 /* Sets the town position to the given half-tile coordinates: x and y times 32. */
 void set_position_from_half_tiles(s32 unused, s32 half_tile_x, s32 half_tile_y) {
-    town_scene_root->position->x = half_tile_x << 5;
-    town_scene_root->position->y = half_tile_y << 5;
+    town_scene_root->position->variables[TOWN_VAR_X] = half_tile_x << 5;
+    town_scene_root->position->variables[TOWN_VAR_Y] = half_tile_y << 5;
 }
 
 /* Sets the script position to the building's origin plus 32 units for each x and y. */
@@ -49,10 +49,10 @@ void set_scene_xy_from_building_origin(s32 unused, s32 x, s32 y)
     TownResourceContext *root = town_scene_root;
     TownBuildingRecord **banks = root->banks;
     TownBuildingRecord *entry = &banks[0][root->entry_index];
-    TownPositionState *position = root->position;
+    ScriptVariableBlock *position = root->position;
 
-    position->x = (x << 5) + (s16)entry->position_entry.origin_x;
-    root->position->y = (y << 5) + (s16)entry->position_entry.origin_y;
+    position->variables[TOWN_VAR_X] = (x << 5) + (s16)entry->position_entry.origin_x;
+    root->position->variables[TOWN_VAR_Y] = (y << 5) + (s16)entry->position_entry.origin_y;
 }
 
 /* Set destination coordinates from the tile center and scaled offsets. */
@@ -60,8 +60,8 @@ void set_tile_center_destination(s32 unused, s32 x_offset, s32 y_offset) {
     TownResourceContext *ctx;
     TownBuildingRecord **banks;
     TownBuildingRecord *tile;
-    TownPositionState *x_dest;
-    TownPositionState *y_dest;
+    ScriptVariableBlock *x_dest;
+    ScriptVariableBlock *y_dest;
     s32 tile_center_y;
     s32 tile_center_x;
 
@@ -71,12 +71,12 @@ void set_tile_center_destination(s32 unused, s32 x_offset, s32 y_offset) {
     x_dest = ctx->position;
     x_offset = (x_offset << 6) / 10;
     tile_center_x = (s16)tile->position_entry.origin_x + 0x20;
-    x_dest->x = x_offset + tile_center_x;
+    x_dest->variables[TOWN_VAR_X] = x_offset + tile_center_x;
 
     y_dest = ctx->position;
     y_offset = (y_offset << 6) / 10;
     tile_center_y = (s16)tile->position_entry.origin_y + 0x20;
-    y_dest->y = y_offset + tile_center_y;
+    y_dest->variables[TOWN_VAR_Y] = y_offset + tile_center_y;
 }
 
 /* Sets the town position's X and Y to the two arguments times 64/10, plus 544. */
@@ -85,6 +85,6 @@ void set_scaled_destination_coordinates(s32 unused, s32 x, s32 y)
     TownResourceContext *base = town_scene_root;
 
     (void)unused;
-    base->position->x = (x << 6) / 10 + 0x220;
-    base->position->y = (y << 6) / 10 + 0x220;
+    base->position->variables[TOWN_VAR_X] = (x << 6) / 10 + 0x220;
+    base->position->variables[TOWN_VAR_Y] = (y << 6) / 10 + 0x220;
 }

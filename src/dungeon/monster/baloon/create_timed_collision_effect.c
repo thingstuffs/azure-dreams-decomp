@@ -9,6 +9,7 @@
 #include "sdk/libc.h"
 #include "engine/node.h"
 #include "dungeon/monster/baloon.h"
+#include "dungeon/effect.h"
 
 
 /* Creates an effect relative to the origin and initializes its motion and appearance. */
@@ -58,9 +59,9 @@ void create_timed_collision_effect(ActorRecord *unused_actor, ObjectPosition *or
         sprite->scale_x = ONE * 3 / 4;
         sprite->scale_y = ONE * 3 / 4;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        sprite->clut = CLUT_ID(240, 503);
+        sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         sprite->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(sprite, effect_sprite_sources, 0);
+        select_record_entry_and_value(sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
     }
 }
 

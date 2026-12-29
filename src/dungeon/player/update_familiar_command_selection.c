@@ -47,7 +47,7 @@ static __inline__ void focus_on_familiar(ActorRecord *familiar) {
 
 #define OPEN_FAMILIAR_MENU(player, position, sprite, source, open) { \
     s16 slot; \
-    slot = (player)->selected_familiar != (player)->actor.tail.player.familiars[0]; \
+    slot = (player)->selected_familiar != (player)->actor.tail.player.familiars[COLLAR_SLOT_RED]; \
     (source)->creature.action_param = slot; \
     dungeon_menu_action_state.argument = slot; \
     begin_player_menu_action(&(player)->actor, (position), (sprite), (open)); \
@@ -58,16 +58,16 @@ static __inline__ void focus_on_familiar(ActorRecord *familiar) {
 }
 
 static __inline__ void finish_familiar_command(PlayerRecord *player, ActorRecord *actor) {
-    PlayerActionHandler callback;
+    PlayerActionHandler restore_input_handler;
 
     enqueue_script_message_command();
     dungeon_floor_flags &= ~FLOOR_MAP_VIEW_HIDDEN;
     if (actor->creature.state_flags & ACTOR_CARRYING) {
-        callback = handle_carrying_player_input;
+        restore_input_handler = handle_carrying_player_input;
     } else {
-        callback = handle_player_input;
+        restore_input_handler = handle_player_input;
     }
-    player->actor.action_callback.player_handler = callback;
+    player->actor.action_callback.player_handler = restore_input_handler;
 }
 
 /* Runs familiar command selection: turns the chosen familiar and takes its commands, then hands over to player
@@ -82,7 +82,7 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
     ActorRecord **candidate_slot;
     ActorRecord *candidate;
     ActorRecord *preview;
-    ActorRecord *selection_data;
+    ActorRecord *command_familiar;
 
     switch (player->actor.action_phase) {
     case FAMILIAR_COMMAND_OPEN:
@@ -91,10 +91,10 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
         if (marker_node == 0) {
             return;
         }
-        set_message_mode(2);
+        set_message_mode(MESSAGE_MODE_FAMILIAR_COMMAND);
         call_message_mode_handler();
-        if (player->familiar_command_from_menu == 0) {
-            if (GAME_STATE->familiar_slot_state[1] == 0) {
+        if (player->familiar_command_from_menu == FAMILIAR_COMMAND_FROM_PAD) {
+            if (GAME_STATE->familiar_slot_state[COLLAR_SLOT_BLUE] == COLLAR_LOCKED) {
                 submit_script_with_registered_context(dungeon_familiar_command_directional_button_message);
             } else {
                 submit_script_with_registered_context(dungeon_familiar_command_collar_buttons_label_message);
@@ -108,18 +108,19 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
         facing = resolve_player_input_facing(player->actor.action_count, &player->actor.action_work.player.input_flags, &player->selected_familiar->creature.facing);
         if (facing != NO_INPUT_ANGLE) {
             player->selected_familiar->creature.facing = facing;
-            append_packed_action_record(actor, LOG_ACTION_FAMILIAR_FACING, player->selected_familiar == player->actor.tail.player.familiars[1],
+            append_packed_action_record(actor, LOG_ACTION_FAMILIAR_FACING, player->selected_familiar == player->actor.tail.player.familiars[COLLAR_SLOT_BLUE],
                 FACING_DIRECTION(facing));
         }
-        if (player->familiar_command_from_menu == 0) {
+        if (player->familiar_command_from_menu == FAMILIAR_COMMAND_FROM_PAD) {
             ActorRecord *current;
 
-            selection_data = player->selected_familiar;
-            if (selection_data != NULL && (game_work->controller.pressed & PAD_SQUARE)) {
+            command_familiar = player->selected_familiar;
+            if (command_familiar != NULL && (game_work->controller.pressed & PAD_SQUARE)) {
                 if ((reject_forbidden_familiar_recall(0) == 0) && !(actor->creature.state_flags & ACTOR_CARRYING)) {
                     s32 floor_flags;
 
-                    actor->creature.action_param = player->selected_familiar != player->actor.tail.player.familiars[0];
+                    actor->creature.action_param = player->selected_familiar !=
+                        player->actor.tail.player.familiars[COLLAR_SLOT_RED];
                     selected_item_record_alias.subject.item = 0;
                     if (check_familiar_deployment_placement(player, position, sprite, &target_x, &target_y,
                             selected_item_record_alias.subject.item) != 0) {
@@ -138,9 +139,9 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
                 return;
             }
 
-            if (selection_data != NULL) {
+            if (command_familiar != NULL) {
                 if (game_work->controller.pressed & PAD_TRIANGLE) {
-                    focus_on_familiar(selection_data);
+                    focus_on_familiar(command_familiar);
                     OPEN_FAMILIAR_MENU(player, position, sprite, actor, create_linked_actor_submenu);
                     return;
                 }
@@ -149,20 +150,21 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
                     return;
                 }
                 if (game_work->controller.pressed & PAD_CROSS) {
-                    focus_on_familiar(selection_data);
+                    focus_on_familiar(command_familiar);
                     OPEN_FAMILIAR_MENU(player, position, sprite, actor, create_animated_selection_menu_owner);
                     return;
                 }
             }
             /* R2 selects the first familiar and L2 the second. */
             current = player->selected_familiar;
-            if ((current == player->actor.tail.player.familiars[0])
+            if ((current == player->actor.tail.player.familiars[COLLAR_SLOT_RED])
                 ? !(game_work->controller.held & PAD_R2)
-                : ((current != player->actor.tail.player.familiars[1]) || !(game_work->controller.held & PAD_L2))) {
+                : ((current != player->actor.tail.player.familiars[COLLAR_SLOT_BLUE]) ||
+                   !(game_work->controller.held & PAD_L2))) {
                 if (game_work->controller.held & (PAD_L2 | PAD_R2)) {
-                    candidate_slot = &player->actor.tail.player.familiars[0];
+                    candidate_slot = &player->actor.tail.player.familiars[COLLAR_SLOT_RED];
                     if (!(game_work->controller.held & PAD_R2)) {
-                        candidate_slot = &player->actor.tail.player.familiars[1];
+                        candidate_slot = &player->actor.tail.player.familiars[COLLAR_SLOT_BLUE];
                     }
                     candidate = *candidate_slot;
                     if ((candidate != NULL) && (player->selected_familiar != candidate)) {

@@ -27,7 +27,7 @@
 
 /* Position the carried object relative to the player and resolve collisions. The player's action determines whether
  * to run an object handler, remove the object or skip dispatch. */
-void position_carried_object_and_dispatch(TownObjectRecord *object, MovingCollider *collider, ObjectPosition *resolved_pos, s32 sprite)
+void position_carried_object_and_dispatch(TownObjectRecord *object, MovingCollider *collider, ObjectPosition *resolved_pos, struct SpriteFrameState *sprite)
 {
     TownPlayerRecord *player = &town_player_record;
     void *carried_object = player->carried_object;

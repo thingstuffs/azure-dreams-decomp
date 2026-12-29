@@ -63,7 +63,7 @@ ActorRecord *spawn_naplass(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
         }
         initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
-        actor->route_room = -1;
+        actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = dispatch_monster_actions_with_special;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);

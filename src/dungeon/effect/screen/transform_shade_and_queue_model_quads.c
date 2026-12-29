@@ -12,50 +12,34 @@
 #include "sdk/libgpu_packets.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "dungeon/effect/sprite/render_rotated_effect_quads.h"
-
-/* Scratchpad slots transform_shade_and_queue_model_quads works in. */
-typedef struct ModelQuadScratch {
-    /* 0x000 */ u8 pad_000[0x20];
-    /* 0x020 */ u32 *ordering_table;
-    /* 0x024 */ u8 pad_024[0xC];
-    /* 0x030 */ VECTOR scale; /* ScaleMatrix scale; negative on a flipped axis */
-    /* 0x040 */ VECTOR translation;
-    /* 0x050 */ MATRIX model_matrix; /* rotation, scale and place of the model; at the end the matrix set into the GTE */
-    /* 0x070 */ RotatedCorner vertices[4]; /* RotAverage4 inputs */
-    /* 0x090 */ s32 depth_cue;
-    /* 0x094 */ s32 gte_flag;
-    /* 0x098 */ u8 pad_098[0x28];
-    /* 0x0C0 */ s32 sort_depth; /* RotAverage4 result; depth in the ordering table */
-    /* 0x0C4 */ u8 pad_0C4[0xC];
-    /* 0x0D0 */ MATRIX parent_model_matrix; /* CompMatrix of model_matrix and the caller's matrix */
-    /* 0x0F0 */ u8 pad_0F0[0x24];
-    /* 0x114 */ s32 winding; /* NormalClip result of the projected quad */
-} ModelQuadScratch;
+#include "town/player/overlay_height_data.h"
+#include "dungeon/effect/projected_quad_scratch.h"
+#include "engine/graphics/lit_mesh.h"
 
 /* Transform, shade, and enqueue visible textured quads for the model. */
 void transform_shade_and_queue_model_quads(MATRIX *piece_matrix, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
 {
-    ModelQuadScratch *scratch;
+    LitMeshDrawScratch *scratch;
     ShadedModelQuad *face;
     PackedQuadVertex *positions;
     SVECTOR *normals;
-    ShadedModelPacket *packet;
+    ShadedTexturedQuad *packet;
     CVECTOR *base_color;
     GpuContext *draw_buffer;
-    GameWork *work = &g_game_work;
+    GameWork *game_work = &g_game_work;
     ShadedModel *descriptor;
     u32 xy;
-    u32 second;
-    u32 third;
-    u32 fourth;
-    u32 last;
-    s32 flags;
+    u32 index1;
+    u32 index2;
+    u32 xy_index3;
+    u32 z_index3;
+    s32 sprite_flags;
     MATRIX saved_transform;
 
 
     PushMatrix();
 
-    scratch = (ModelQuadScratch *)0x1F800000;
+    scratch = (LitMeshDrawScratch *)0x1F800000;
     scratch->scale.vx = sprite->scale_x;
     scratch->scale.vy = sprite->scale_y;
     scratch->scale.vz = sprite->offset_x;
@@ -65,19 +49,19 @@ void transform_shade_and_queue_model_quads(MATRIX *piece_matrix, ObjectPosition 
 
     ReadRotMatrix(&saved_transform);
 
-    scratch->model_matrix.m[2][2] = ONE;
-    scratch->model_matrix.m[1][1] = ONE;
-    scratch->model_matrix.m[0][0] = ONE;
-    scratch->model_matrix.m[2][1] = 0;
-    scratch->model_matrix.m[2][0] = 0;
-    scratch->model_matrix.m[1][2] = 0;
-    scratch->model_matrix.m[1][0] = 0;
-    scratch->model_matrix.m[0][2] = 0;
-    scratch->model_matrix.m[0][1] = 0;
+    scratch->transform.m[2][2] = ONE;
+    scratch->transform.m[1][1] = ONE;
+    scratch->transform.m[0][0] = ONE;
+    scratch->transform.m[2][1] = 0;
+    scratch->transform.m[2][0] = 0;
+    scratch->transform.m[1][2] = 0;
+    scratch->transform.m[1][0] = 0;
+    scratch->transform.m[0][2] = 0;
+    scratch->transform.m[0][1] = 0;
 
-    RotMatrixX(sprite->angle_x, &scratch->model_matrix);
-    RotMatrixZ(sprite->angle_z, &scratch->model_matrix);
-    RotMatrixY(sprite->angle_y, &scratch->model_matrix);
+    RotMatrixX(sprite->angle_x, &scratch->transform);
+    RotMatrixZ(sprite->angle_z, &scratch->transform);
+    RotMatrixY(sprite->angle_y, &scratch->transform);
 
     if (sprite->flags & SPRITE_FLIP_X) {
         scratch->scale.vx = -scratch->scale.vx;
@@ -86,15 +70,15 @@ void transform_shade_and_queue_model_quads(MATRIX *piece_matrix, ObjectPosition 
         scratch->scale.vy = -scratch->scale.vy;
     }
 
-    ScaleMatrix(&scratch->model_matrix, &scratch->scale);
-    TransMatrix(&scratch->model_matrix, &scratch->translation);
-    CompMatrix(&scratch->model_matrix, piece_matrix, &scratch->parent_model_matrix);
-    CompMatrix(&saved_transform, &scratch->parent_model_matrix, &scratch->model_matrix);
-    SetTransMatrix(&scratch->model_matrix);
-    SetRotMatrix(&scratch->model_matrix);
+    ScaleMatrix(&scratch->transform, &scratch->scale);
+    TransMatrix(&scratch->transform, &scratch->translation);
+    CompMatrix(&scratch->transform, piece_matrix, &scratch->composed_transform);
+    CompMatrix(&saved_transform, &scratch->composed_transform, &scratch->transform);
+    SetTransMatrix(&scratch->transform);
+    SetRotMatrix(&scratch->transform);
 
-    draw_buffer = work->draw_buffer;
-    base_color = (CVECTOR *)&sprite->color;
+    draw_buffer = game_work->draw_buffer;
+    base_color = &sprite->color.c;
     scratch->ordering_table = &draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     packet = draw_buffer->packetCursor;
     sprite->flags |= SPRITE_OFFSCREEN;
@@ -107,71 +91,71 @@ void transform_shade_and_queue_model_quads(MATRIX *piece_matrix, ObjectPosition 
     for (;;) {
         /* BYTES: Each next vertex index is read before the previous x and y word is stored; copying x and y separately changes the loads. */
         xy = positions[face->vertices[0]].xy;
-        second = face->vertices[1];
+        index1 = face->vertices[1];
         scratch->vertices[0].packed.xy = xy;
-        xy = positions[second].xy;
-        third = face->vertices[2];
+        xy = positions[index1].xy;
+        index2 = face->vertices[2];
         scratch->vertices[1].packed.xy = xy;
-        fourth = face->vertices[3];
-        scratch->vertices[2].packed.xy = positions[third].xy;
-        xy = positions[fourth].xy;
+        xy_index3 = face->vertices[3];
+        scratch->vertices[2].packed.xy = positions[index2].xy;
+        xy = positions[xy_index3].xy;
         scratch->vertices[0].packed.z = positions[face->vertices[0]].z;
         scratch->vertices[1].packed.z = positions[face->vertices[1]].z;
         scratch->vertices[2].packed.z = positions[face->vertices[2]].z;
-        last = face->vertices[3];
+        z_index3 = face->vertices[3];
         scratch->vertices[3].packed.xy = xy;
-        scratch->vertices[3].packed.z = positions[last].z;
-        scratch->sort_depth = RotAverage4(&scratch->vertices[0].vector, &scratch->vertices[1].vector,
+        scratch->vertices[3].packed.z = positions[z_index3].z;
+        scratch->depth = RotAverage4(&scratch->vertices[0].vector, &scratch->vertices[1].vector,
                               &scratch->vertices[2].vector, &scratch->vertices[3].vector,
-                              &packet->xy0, &packet->xy1,
-                              &packet->xy2, &packet->xy3,
+                              &packet->xy0.word, &packet->xy1.word,
+                              &packet->xy2.word, &packet->xy3.word,
                               &scratch->depth_cue, &scratch->gte_flag);
 
         switch (sprite->flags & (SPRITE_FLIP_X | SPRITE_FLIP_Y)) {
         case 0:
-            scratch->winding = NormalClip(packet->xy0, packet->xy1, packet->xy2);
+            scratch->clip = NormalClip(packet->xy0.word, packet->xy1.word, packet->xy2.word);
             break;
         case SPRITE_FLIP_X:
-            scratch->winding = NormalClip(packet->xy1, packet->xy0, packet->xy2);
+            scratch->clip = NormalClip(packet->xy1.word, packet->xy0.word, packet->xy2.word);
             break;
         case SPRITE_FLIP_Y:
-            scratch->winding = NormalClip(packet->xy2, packet->xy1, packet->xy0);
+            scratch->clip = NormalClip(packet->xy2.word, packet->xy1.word, packet->xy0.word);
             break;
         default:
-            scratch->winding = NormalClip(packet->xy2, packet->xy0, packet->xy1);
+            scratch->clip = NormalClip(packet->xy2.word, packet->xy0.word, packet->xy1.word);
             break;
         }
-        if (scratch->winding > 0) {
-            scratch->sort_depth -= depth_bias;
-            if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
+        if (scratch->clip > 0) {
+            scratch->depth -= depth_bias;
+            if (scratch->depth < GPU_ORDER_DEPTH_LIMIT) {
                 NormalColorCol(&normals[face->normals[0]],
-                              base_color, &packet->color0);
+                              base_color, &packet->color0.c);
                 NormalColorCol(&normals[face->normals[1]],
-                              base_color, &packet->color1);
+                              base_color, &packet->color1.c);
                 NormalColorCol(&normals[face->normals[2]],
-                              base_color, &packet->color2);
+                              base_color, &packet->color2.c);
                 NormalColorCol(&normals[face->normals[3]],
-                              base_color, &packet->color3);
+                              base_color, &packet->color3.c);
 
-                /* BYTES: The UV pair and palette or texture-page selector are stored together. Separate members split the word store into byte and halfword stores. */
-                *(s32 *)&packet->u0 = face->uv0_clut;
-                packet->clut += sprite->clut;
-                /* BYTES: The UV pair and palette or texture-page selector are stored together. Separate members split the word store into byte and halfword stores. */
-                *(s32 *)&packet->u1 = face->uv1_tpage;
+                /* Keep the UV pair and selector in one word store. */
+                packet->uv0.word = face->uv0_clut;
+                packet->uv0.halves.attr += sprite->clut;
+                /* Keep the UV pair and selector in one word store. */
+                packet->uv1.word = face->uv1_tpage;
                 if (sprite->tpage_abr != 0) {
-                    packet->tpage = (packet->tpage & (0xFFFF & ~BLEND_MASK)) + sprite->tpage_abr;
+                    packet->uv1.halves.attr = (packet->uv1.halves.attr & (0xFFFF & ~BLEND_MASK)) + sprite->tpage_abr;
                 }
-                packet->uv2 = face->uv2;
-                packet->uv3 = face->uv3;
+                packet->uv2.halves.uv = face->uv2;
+                packet->uv3.halves.uv = face->uv3;
 
                 SetPolyGT4(packet);
-                flags = sprite->flags;
-                if (flags & SPRITE_SET_SEMI_TRANS) {
-                    if (flags & SPRITE_SEMI_TRANS) {
-                        packet->color0.cd |= GPU_CODE_SEMI_TRANS;
+                sprite_flags = sprite->flags;
+                if (sprite_flags & SPRITE_SET_SEMI_TRANS) {
+                    if (sprite_flags & SPRITE_SEMI_TRANS) {
+                        packet->color0.c.cd |= GPU_CODE_SEMI_TRANS;
                     }
                 }
-                AddPrim(scratch->ordering_table + scratch->sort_depth,
+                AddPrim(scratch->ordering_table + scratch->depth,
                               packet);
                 packet++;
                 sprite->flags &= ~SPRITE_OFFSCREEN;
@@ -185,7 +169,7 @@ void transform_shade_and_queue_model_quads(MATRIX *piece_matrix, ObjectPosition 
     }
 
     PopMatrix();
-    work->draw_buffer->packetCursor = packet;
+    game_work->draw_buffer->packetCursor = packet;
 }
 
 /* Queues a visible rectangle copy for each node of the linked chain at its projected position less the depth bias,
@@ -262,12 +246,13 @@ void queue_visible_rectangle_copy(RectangleCopy *copy_rect, SpriteQuadScratch *s
             width = copy_rect->width;
             if (((dest_x + width) < 320) && (dest_y >= 0)) {
                 height = copy_rect->height;
-                if (((dest_y + height) < 224) && (source_x >= 0) && ((source_x + width) < 320) && (source_y >= 0)
-                    && ((source_y + height) < 224)) {
+                if (((dest_y + height) < OVERLAY_BUFFER_HEIGHT) && (source_x >= 0) && ((source_x + width) < 320) &&
+                    (source_y >= 0)
+                    && ((source_y + height) < OVERLAY_BUFFER_HEIGHT)) {
                     source_rect.x = scratch->screen_origin.point.x;
                     buffer_y = (s16)scratch->screen_origin.point.y;
                     if ((s16)second_buffer) {
-                        buffer_y += 224;
+                        buffer_y += OVERLAY_BUFFER_HEIGHT;
                     }
                     source_rect.y = buffer_y;
                     source_rect.w = copy_rect->width;

@@ -3,7 +3,7 @@
 #include "common.h"
 struct ObjectPosition;
 
-/* Functions and data declared for other files. */
+/* Place a sprite relative to its owner or move a person toward an offset town target. */
 #include "shared/sprite_frame_state.h"
 #include "shared/vector.h"
 struct ObjectNodeHeader;

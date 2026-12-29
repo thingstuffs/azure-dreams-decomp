@@ -3,7 +3,7 @@
 
 #include "shared/object_flags.h"
 #include "frontend/libcard.h"
-/* Asks for the removal of the object. */
+/* Mark the node for removal and set the global removal-pending flag. */
 void card_boot_mark_node_for_removal(ObjectNodeHeader *object) {
     u16 of = object->flags;
     int gf = object_flag_block.flags;

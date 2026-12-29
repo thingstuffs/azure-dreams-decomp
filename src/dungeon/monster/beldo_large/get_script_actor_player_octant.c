@@ -3,6 +3,7 @@
 #include "shared/object_node.h"
 #include "shared/entity_objects.h"
 #include "dungeon/monster/beldo_large.h"
+#include "shared/direction.h"
 
 
 /* Return the direction from the reference position to the node position. */
@@ -15,24 +16,24 @@ s32 get_script_actor_player_octant(void) {
         s16 ref_y = view_reference_entity.y.w.i;
         s16 node_y = node_pos->y.w.i;
         if (ref_y < node_y)
-            return 1;
+            return MAP_DIR_POS_X_POS_Y;
         if (node_y < ref_y)
-            return 7;
-        return 0;
+            return MAP_DIR_POS_X_NEG_Y;
+        return MAP_DIR_POS_X;
     } else if (node_x < ref_x) {
         s16 ref_y = view_reference_entity.y.w.i;
         s16 node_y = node_pos->y.w.i;
         if (ref_y < node_y)
-            return 3;
+            return MAP_DIR_NEG_X_POS_Y;
         if (node_y < ref_y)
-            return 5;
-        return 4;
+            return MAP_DIR_NEG_X_NEG_Y;
+        return MAP_DIR_NEG_X;
     } else {
         s16 ref_y = view_reference_entity.y.w.i;
         s16 node_y = node_pos->y.w.i;
-        s32 direction = 6;
+        s32 direction = MAP_DIR_NEG_Y;
         if (ref_y < node_y)
-            return 2;
+            return MAP_DIR_POS_Y;
         if (node_y < ref_y)
             return direction;
         return 0;

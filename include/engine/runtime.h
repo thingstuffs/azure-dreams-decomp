@@ -1,7 +1,7 @@
 #ifndef ENGINE_RUNTIME_H
 #define ENGINE_RUNTIME_H
 #include "engine/menu/animated_selection_body.h"
-/* Prototypes of the functions defined in src/engine/runtime/. */
+/* Runtime flags, dungeon exit processing and shared CD, menu and message routines. */
 
 #include "common.h"
 
@@ -34,5 +34,13 @@ void set_dungeon_exit_flags(s32 successful);
 /* test_resident_bit.c */
 s32 func_80033BC0(s16 value);
 s32 test_resident_bit(s16 bit_id);
+
+/* poll_window_switch_flags returns the first pending message switch and clears it. */
+enum WindowSwitchResult {
+    WINDOW_SWITCH_NONE = 0, /* No choice is pending. Keep polling for a choice or cancellation */
+    WINDOW_SWITCH_FIRST = 1, /* Clear the first switch and report the first choice */
+    WINDOW_SWITCH_SECOND = 2, /* Clear the second switch and report the second choice */
+    WINDOW_SWITCH_THIRD = 3, /* Clear the third switch and report the third choice */
+};
 
 #endif

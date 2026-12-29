@@ -4,7 +4,7 @@
 #include "town/map/object_callback.h"
 #include "town/map.h"
 
-/* Set the preceding handler pointer and replace each active table callback. */
+/* Set the node to run map triggers or retire, and arm each active entry to trigger its sound on approach. */
 void replace_active_table_callbacks(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     TownRangeEntry *p;
 

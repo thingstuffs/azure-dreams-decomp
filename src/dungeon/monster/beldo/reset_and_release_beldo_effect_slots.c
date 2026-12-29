@@ -26,13 +26,13 @@ void start_beldo_scene_unlink_familiars(void) {
     actor->tail.scratch.beldo.script_index = 0;
 
     for (slot = 0; slot < 2; slot++) {
-        ActorRecord *familiar = dungeon_player_actor->tail.player.familiars[slot];
+        ActorRecord *familiar = dungeon_player_actor->actor.tail.player.familiars[slot];
 
         if (familiar != 0) {
             ObjectNodeHeader *node;
 
             unlink_entity_node(familiar);
-            node = NODE_HEADER(dungeon_player_actor->tail.player.familiars[slot]);
+            node = NODE_HEADER(dungeon_player_actor->actor.tail.player.familiars[slot]);
             *(u32 *)&node->update_callback |= NODE_CALLBACK_RUNS;
         }
     }

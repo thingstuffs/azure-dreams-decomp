@@ -17,12 +17,13 @@
 #include "dungeon/item.h"
 #include "dungeon/effect/shade.h"
 #include "dungeon/level/floor_flags.h"
+#include "shared/audio_commands.h"
 
 /* Uses a level-up item: the player's use is deferred; another actor is fed it, and if refused it is put down, else
  * it is used up for a level below 99. */
 s32 use_level_gain_item(ActorRecord *entity, DungeonItemEntry *item, s16 action_id) {
-    if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = item;
+    if (entity == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
@@ -33,13 +34,13 @@ s32 use_level_gain_item(ActorRecord *entity, DungeonItemEntry *item, s16 action_
             return 1;
         }
     }
-    if (entity->creature.level < 0x63U) {
+    if (entity->creature.level < ACTOR_LEVEL_MAX) {
         entity->creature.experience = lookup_level_experience_threshold(entity, 0);
         entity->creature.pending_experience_low = 0;
         entity->creature.pending_experience_high = 0;
         dungeon_floor_flags |= FLOOR_LEVEL_UP_PENDING;
     }
-    create_colored_effect_with_sound(NODE_HEADER(entity), 0x20F0F0, 0x616);
+    create_colored_effect_with_sound(NODE_HEADER(entity), 0x20F0F0, AUDIO_STAT_GAIN);
     clear_item_slot(item);
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;

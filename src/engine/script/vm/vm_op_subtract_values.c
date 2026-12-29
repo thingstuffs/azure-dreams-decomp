@@ -12,5 +12,5 @@ void script_subtract(MessageWindow *window) {
     src = *cursor++;
     window->cursor = cursor;
     controller = window->controller;
-    controller->variables[dst] -= controller->variables[src];
+    controller->script_data.variables[dst] -= controller->script_data.variables[src];
 }

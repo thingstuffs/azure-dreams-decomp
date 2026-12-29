@@ -46,4 +46,10 @@ void upload_tile_texture(SpritePackTile *tile, struct SpriteBundle *image, s32 d
 /* Data declarations. */
 #include "engine/texture/gp_split_storage.h"
 
+/* allocate_entry_slots groups StorageVector records into fixed capacity banks. */
+enum MenuVectorBankSize {
+    /* Divide the vector index by this capacity to choose its bank and use the remainder within it */
+    MENU_VECTORS_PER_BANK = 21,
+};
+
 #endif

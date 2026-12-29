@@ -6,7 +6,7 @@
 #include "engine/resource.h"
 #include "slus/data.h"
 
-/* Sets object and global flags and processes the object's two inner values. */
+/* Mark the panel, its template buffer and its label for removal. */
 void flag_object_and_release_inner(AnimatedMenuPanelNode *obj, s32 unused)
 {
     AnimatedMenuPanelBody *inner;

@@ -17,8 +17,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "shared/audio_commands.h"
 
-/* Start the player's pickup: a sprite of the held item appears on the player's tile at ground height and moves to
- * the player, and a sound plays. */
+/* Start the pickup by moving the collected item's sprite from ground level at tile center to the player and playing
+ * the pickup sound. */
 void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_position, SpriteFrameState *sprite, ActorRecord *actor) {
     ObjectNodeHeader *effect;
     ObjectPosition *transform;
@@ -33,10 +33,12 @@ void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_
 
     sprite->frameTable = &player_carry_frames[0];
 
-    set_sprite_animation_frame(sprite, player_carry_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
+    set_sprite_animation_frame(sprite, player_carry_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+                               PLAYER_SPRITE_SLOT);
 
     effect = create_item_render_object(&NODE_HEADER(&player->actor)->next, player->action_item, 0, 0, 0);
-    player->carried_or_pushed_object = (ActorRecord *)effect; /* the held item's node, not an actor */
+    /* This field temporarily stores the pickup sprite's node header. */
+    player->carried_or_pushed_object = (ActorRecord *)effect;
     if (effect != NULL) {
         effect->update_callback = update_held_item_attachment;
         transform = effect->position;
@@ -50,7 +52,7 @@ void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_
         effect_state->target_position = target_position;
         effect_state->item = &effect_state->item_copy;
 
-        sound_id = 0x505;
+        sound_id = AUDIO_PICKUP_OR_PERFECT_ROUND;
         if (player->action_item->kind == ITEM_KIND_COIN) {
             sound_id = AUDIO_COINS;
         }

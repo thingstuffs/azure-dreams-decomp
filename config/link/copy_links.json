@@ -13,25 +13,9 @@
     "source": "src/dungeon/monster/clown/update_clown_actor.c"
    }
   },
-  "dungeon/D_80C09000": {
-   "func_80170878": {
-    "copy": "func_80152878",
-    "source": "src/dungeon/monster/clown/update_clown_actor.c"
-   }
-  },
-  "dungeon/D_80C9F000": {
-   "func_80170A5C": "func_80164A5C",
-   "func_80171320": "func_80164C24"
-  },
   "dungeon/D_80DEF000": {
    "func_80170854": {
     "copy": "func_80164854",
-    "source": "src/dungeon/monster/volcano/volcano_actions.c"
-   }
-  },
-  "dungeon/D_80E01000": {
-   "func_80170854": {
-    "copy": "func_80152854",
     "source": "src/dungeon/monster/volcano/volcano_actions.c"
    }
   },
@@ -290,8 +274,11 @@
    }
   },
   "dungeon/func_80D11F60": {
-   "func_8014D810": "func_80171F1C",
    "func_80171570": "func_80171CD8",
+   "func_80171810": {
+    "copy": "func_80171F1C",
+    "source": "src/dungeon/monster/block/block.c"
+   },
    "func_80171DA0": "func_801726D0",
    "func_80171F64": "func_80172894",
    "func_80172628": "func_801729AC"
@@ -306,8 +293,11 @@
    "func_80172628": "func_801731DC"
   },
   "dungeon/func_80D8F668": {
-   "func_8014D810": "func_801715CC",
    "func_80171570": "func_80171388",
+   "func_80171810": {
+    "copy": "func_801715CC",
+    "source": "src/dungeon/monster/block/block.c"
+   },
    "func_80172628": "func_801720E0",
    "func_80174574": {
     "copy": "func_80173478",
@@ -320,32 +310,6 @@
     "source": "src/dungeon/monster/dreamin/dispatch_dreamin_actions.c"
    }
   },
-  "dungeon/func_80DA1000": {
-   "func_80170E68": {
-    "copy": "func_8015EE68",
-    "source": "src/dungeon/monster/dreamin/dispatch_dreamin_actions.c"
-   }
-  },
-  "dungeon/func_80DA7000": {
-   "func_80170A28": {
-    "copy": "func_80158A3C",
-    "source": "src/dungeon/monster/dragon/spawn_mode_dependent_object.c"
-   },
-   "func_80170E68": {
-    "copy": "func_80158E68",
-    "source": "src/dungeon/monster/dreamin/dispatch_dreamin_actions.c"
-   }
-  },
-  "dungeon/func_80DAD000": {
-   "func_80170A28": {
-    "copy": "func_80152A3C",
-    "source": "src/dungeon/monster/dragon/spawn_mode_dependent_object.c"
-   },
-   "func_80170E68": {
-    "copy": "func_80152E68",
-    "source": "src/dungeon/monster/dreamin/dispatch_dreamin_actions.c"
-   }
-  },
   "dungeon/func_80DBA050": {
    "func_80171320": {
     "copy": "func_80171A18",
@@ -353,7 +317,10 @@
    }
   },
   "dungeon/func_80DBA620": {
-   "func_8014D810": "func_801725C8",
+   "func_80171810": {
+    "copy": "func_801725C8",
+    "source": "src/dungeon/monster/block/block.c"
+   },
    "func_80171DA0": "func_80172D74",
    "func_80171F64": "func_80172F38",
    "func_80172628": "func_80173050"
@@ -386,8 +353,11 @@
    }
   },
   "dungeon/func_80E61EF4": {
-   "func_8014D810": "func_80171EEC",
    "func_80171570": "func_80171CA8",
+   "func_80171810": {
+    "copy": "func_80171EEC",
+    "source": "src/dungeon/monster/block/block.c"
+   },
    "func_80171DA0": "func_801726B0",
    "func_80171F64": "func_80172874",
    "func_80172628": "func_8017298C"
@@ -402,8 +372,11 @@
    }
   },
   "dungeon/func_80E8B8F4": {
-   "func_8014D810": "func_801718DC",
    "func_8017139C": "func_80171684",
+   "func_80171810": {
+    "copy": "func_801718DC",
+    "source": "src/dungeon/monster/block/block.c"
+   },
    "func_80171DA0": "func_80172088",
    "func_80171F64": "func_8017224C",
    "func_80172628": "func_80172364"
@@ -576,8 +549,11 @@
    }
   },
   "dungeon/func_80FB176C": {
-   "func_8014D810": "func_80171B68",
    "func_8017139C": "func_80171910",
+   "func_80171810": {
+    "copy": "func_80171B68",
+    "source": "src/dungeon/monster/block/block.c"
+   },
    "func_80172628": "func_80172658",
    "func_81087200": "func_80175174"
   },
@@ -591,20 +567,29 @@
    }
   },
   "dungeon/func_80FDB6A8": {
-   "func_8014D810": "func_8017167C",
    "func_80171570": "func_80171438",
+   "func_80171810": {
+    "copy": "func_8017167C",
+    "source": "src/dungeon/monster/block/block.c"
+   },
    "func_80172628": "func_80172230"
   },
   "dungeon/func_81005858": {
-   "func_8014D810": "func_80171848",
    "func_8017139C": "func_801715F0",
+   "func_80171810": {
+    "copy": "func_80171848",
+    "source": "src/dungeon/monster/block/block.c"
+   },
    "func_80171DA0": "func_80171FF4",
    "func_80172428": "func_801721B8",
    "func_80172628": "func_80172414"
   },
   "dungeon/func_8102FCB8": {
-   "func_8014D810": "func_80171E80",
    "func_80171570": "func_80171C3C",
+   "func_80171810": {
+    "copy": "func_80171E80",
+    "source": "src/dungeon/monster/block/block.c"
+   },
    "func_80171DA0": "func_8017263C",
    "func_80171F64": "func_80172800",
    "func_80172628": "func_80172918",
@@ -637,32 +622,6 @@
     "source": "src/dungeon/monster/tyrant/update_dungeon_actor_behavior.c"
    }
   },
-  "dungeon/func_8106B000": {
-   "func_80170AA4": {
-    "copy": "func_8015EAA4",
-    "source": "src/dungeon/monster/tyrant/update_tyrant_actor.c"
-   },
-   "func_80170F68": {
-    "copy": "func_8015EF68",
-    "source": "src/dungeon/monster/tyrant/update_dungeon_actor_behavior.c"
-   }
-  },
-  "dungeon/func_81071000": {
-   "func_80170AA4": {
-    "copy": "func_80158AA4",
-    "source": "src/dungeon/monster/tyrant/update_tyrant_actor.c"
-   }
-  },
-  "dungeon/func_8107D000": {
-   "func_80170AA4": {
-    "copy": "func_8014CAA4",
-    "source": "src/dungeon/monster/tyrant/update_tyrant_actor.c"
-   },
-   "func_80170F68": {
-    "copy": "func_8014CF68",
-    "source": "src/dungeon/monster/tyrant/update_dungeon_actor_behavior.c"
-   }
-  },
   "dungeon/func_81083694": {
    "func_80171410": "func_801718F8",
    "func_80171570": "func_801716B4"
@@ -688,45 +647,6 @@
    "func_80171F9C": "func_80172E10",
    "func_80172234": "func_801730A8",
    "func_80172628": "func_801731CC"
-  },
-  "dungeon/func_812AC7A4": {
-   "func_8017169C": "func_8016C510",
-   "func_8017182C": "func_8016C6C8",
-   "func_80171F9C": "func_8016CE10",
-   "func_80172234": "func_8016D0A8",
-   "func_80172628": "func_8016D1CC"
-  },
-  "dungeon/func_812B27A4": {
-   "func_8017169C": "func_80166510",
-   "func_8017182C": "func_801666C8",
-   "func_80171F9C": "func_80166E10",
-   "func_80172234": "func_801670A8",
-   "func_80172628": "func_801671CC"
-  },
-  "dungeon/func_812B87A4": {
-   "func_8017169C": "func_80160510",
-   "func_8017182C": "func_801606C8",
-   "func_80171F9C": "func_80160E10",
-   "func_80172234": "func_801610A8",
-   "func_80172628": "func_801611CC"
-  },
-  "dungeon/func_812BE7A4": {
-   "func_8017169C": "func_8015A510",
-   "func_8017182C": "func_8015A6C8",
-   "func_80171F9C": "func_8015AE10",
-   "func_80172234": "func_8015B0A8",
-   "func_80172628": "func_8015B1CC"
-  },
-  "dungeon/func_812CA7A4": {
-   "func_8017169C": "func_8014E510",
-   "func_8017182C": "func_8014E6C8",
-   "func_80171F9C": "func_8014EE10",
-   "func_80172234": "func_8014F0A8",
-   "func_80172628": "func_8014F1CC",
-   "func_80174574": {
-    "copy": "func_80151078",
-    "source": "src/dungeon/monster/kewne/update_kewne_parent_motion.c"
-   }
   },
   "dungeon/func_81323F78": {
    "func_800DA660": "func_8016DAA4"

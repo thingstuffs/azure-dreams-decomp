@@ -7,8 +7,8 @@
 #include "town/scene/dialogue.h"
 #include "shared/town_root.h"
 
-/* The keeper of the monster hut answers for the selected item: Kewne has a line of its own when no hut is free or in two
- * of the scenes. */
+/* For a selected Kewne familiar, use the capacity message in scene 0x25 or when no slot is free outside scene 0x29.
+ * Otherwise use the default message. */
 u8 *select_monster_hut_capacity_text(void)
 {
     DungeonItemEntry *item;

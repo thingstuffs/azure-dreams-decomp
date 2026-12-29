@@ -10,7 +10,7 @@
   "entries": [
     {
       "row": "dungeon/func_81299098",
-      "tu": "src/dungeon/monster/beldo/update_actor_part_brightness.c",
+      "tu": "src/dungeon/monster/beldo/sync_beldo_part_to_owner.c",
       "home": "dungeon/func_81251000",
       "foff": "0x12b9098",
       "vma": "0x80151898",

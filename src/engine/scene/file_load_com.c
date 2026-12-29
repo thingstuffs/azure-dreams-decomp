@@ -14,20 +14,20 @@
 void file_load_com(CdReadCommand *descriptor)
 {
     s32 destination;
-    void *scratch;
+    u32 *scratch;
     void *offset_base;
     void *scratch_base;
 
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
     destination = descriptor->sectors_and_destination & CD_READ_ADDRESS_MASK;
     if (destination == 0) {
         offset_base = gpu_scratch_buffer_base;
         gpu_scratch_write_pointer = offset_base;
         destination = (s32)offset_base;
-        scratch = offset_base + ((descriptor->sectors_and_destination & 0xFF800000) >> 12);
+        scratch = offset_base + ((descriptor->sectors_and_destination & CD_READ_SECTOR_MASK) >> 12);
     } else {
         scratch_base = gpu_scratch_buffer_base;
-        destination |= 0x80000000;
+        destination |= PSX_KSEG0_BASE;
         gpu_scratch_write_pointer = scratch_base;
         scratch = scratch_base;
     }

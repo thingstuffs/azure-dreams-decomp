@@ -15,7 +15,7 @@ void card_boot_bind_command_panel_resources(CardCommandPanelBody *panel)
     void *heading_commands;
     s32 slot_index;
 
-    heading_commands = get_menu_count_template(3);
+    heading_commands = get_menu_count_template(CARD_COMMAND_ROWS);
     slot_index = 0;
     left_commands = cached_selection_row_left_template;
     right_commands = cached_selection_row_middle_template;
@@ -28,5 +28,5 @@ void card_boot_bind_command_panel_resources(CardCommandPanelBody *panel)
         panel->entries[CARD_COMMAND_HIGHLIGHT + slot_index]->draw_commands = highlight_packets;
         panel->entries[CARD_COMMAND_LABELS + slot_index]->draw_commands = panel->label_text[slot_index];
         slot_index++;
-    } while (slot_index < 3);
+    } while (slot_index < CARD_COMMAND_ROWS);
 }

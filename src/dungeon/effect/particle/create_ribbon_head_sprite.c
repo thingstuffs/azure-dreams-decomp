@@ -14,7 +14,8 @@
 #include "dungeon/effect/sprite/moving_entries.h"
 #include "dungeon/effect/motion.h"
 
-/* Creates a visual object with a source-indexed position offset and appearance. */
+/* Place an additive sprite at the ribbon head using twice the first vertex offset. The ribbon index selects its
+ * animation. */
 void create_ribbon_head_sprite(TargetedRibbonBody *ribbon, ObjectPosition *origin, SpriteFrameState *unused_sprite) {
     ObjectPosition *position;
     SpriteFrameState *render_state;
@@ -35,13 +36,13 @@ void create_ribbon_head_sprite(TargetedRibbonBody *ribbon, ObjectPosition *origi
         render_state = object->sprite;
         render_state->scale_x = render_state->scale_y = ONE;
         render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = COLOR_NEUTRAL_LEVEL;
-        if (ribbon->ribbon_index == 0) {
-            select_record_entry_and_value(render_state, effect_sprite_sources, 0);
+        if (ribbon->ribbon_index == TARGET_RIBBON_RED) {
+            select_record_entry_and_value(render_state, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
         }
-        if (ribbon->ribbon_index == 1) {
+        if (ribbon->ribbon_index == TARGET_RIBBON_GREEN) {
             select_record_entry_and_value(render_state, &moving_sprite_entries, 0);
         }
-        if (ribbon->ribbon_index == 2) {
+        if (ribbon->ribbon_index == TARGET_RIBBON_BLUE) {
             select_record_entry_and_value(render_state, &rising_sprite_entries, 0);
         }
     }

@@ -1,6 +1,6 @@
 #ifndef TOWN_SCENE_BUILD_SELECTED_ENTRY_OUTPUT_G01237_H
 #define TOWN_SCENE_BUILD_SELECTED_ENTRY_OUTPUT_G01237_H
-/* Build selected entry output. Shared declarations. */
+/* Build home spawn lists from the selection or script flags and position them by home rank. */
 
 #include "common.h"
 #include "town/scene/entry_output.h"
@@ -29,5 +29,13 @@ extern TownSpawnEntry home_three_record_output[4];
 TownSpawnEntry *build_four_home_spawn_offsets(void);
 TownSpawnEntry *build_two_home_spawn_offsets(void);
 TownSpawnEntry *build_three_home_spawn_offsets(void);
+
+/* The home selection spawn list reserves fixed slots after its selectable entries. */
+enum HomeSpawnSlot {
+    HOME_SPAWN_FIRST_COMPANION = 8, /* Mark the companion slot for the first entry */
+    HOME_SPAWN_OTHER_COMPANION = 9, /* Mark the alternate companion slot for other entries */
+    HOME_SPAWN_SHARED = 10, /* Place the spawn that uses the shared home offsets */
+    HOME_SPAWN_LARGE_BLOCK = 11, /* Place the spawn that uses the large block offsets */
+};
 
 #endif

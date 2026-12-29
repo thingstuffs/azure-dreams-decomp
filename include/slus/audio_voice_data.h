@@ -6,7 +6,7 @@
 
 /* Resident SLUS voice counts, masks, and current SPU request. */
 extern s32 audio_voice_count;
-extern s32 audio_voice_masks[24];
+extern s32 audio_voice_masks[SPU_VOICE_COUNT];
 extern SpuVoiceAttr audio_voice_request;
 
 #endif

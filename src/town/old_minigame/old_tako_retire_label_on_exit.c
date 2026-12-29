@@ -5,7 +5,7 @@
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
 
-/* Set record and global flags when the display's state is zero and flag 8 of its controller is set. */
+/* Remove the state-zero label when the Tako controller signals game over. */
 void old_tako_retire_label_on_exit(TextGlyphBody *text_display) {
     TakoMinigameState *controller = text_display->owner;
     if (text_display->state == 0) {

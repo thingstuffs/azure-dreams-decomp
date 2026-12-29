@@ -10,7 +10,7 @@
  */
 void scale_value_with_remainder(SequenceTrack *track) {
     switch (audio_sequence_timing_division) {
-    case 0x30:
+    case SEQ_SCALE_DELAY_48_PPQN:
     {
         track->delay_ticks *= 10;
         track->delay_ticks += track->delay_remainder;
@@ -18,7 +18,7 @@ void scale_value_with_remainder(SequenceTrack *track) {
         track->delay_ticks /= 4;
         break;
     }
-    case 0x60:
+    case SEQ_SCALE_DELAY_96_PPQN:
     {
         track->delay_ticks *= 5;
         track->delay_ticks += track->delay_remainder;
@@ -26,30 +26,30 @@ void scale_value_with_remainder(SequenceTrack *track) {
         track->delay_ticks /= 4;
         break;
     }
-    case 0xC0:
-    case 0xF0:
+    case SEQ_HALF_DELAY_192_PPQN:
+    case SEQ_HALF_DELAY_240_PPQN:
     {
         track->delay_ticks += track->delay_remainder;
         track->delay_remainder = track->delay_ticks & 1;
         track->delay_ticks /= 2;
         break;
     }
-    case 0x120:
-    case 0x168:
+    case SEQ_THIRD_DELAY_288_PPQN:
+    case SEQ_THIRD_DELAY_360_PPQN:
     {
         track->delay_ticks /= 3;
         return;
     }
-    case 0x1E0:
-    case 0x180:
+    case SEQ_QUARTER_DELAY_480_PPQN:
+    case SEQ_QUARTER_DELAY_384_PPQN:
     {
         track->delay_ticks += track->delay_remainder;
         track->delay_remainder = track->delay_ticks & 3;
         track->delay_ticks /= 4;
         break;
     }
-    case 0x300:
-    case 0x3C0:
+    case SEQ_EIGHTH_DELAY_768_PPQN:
+    case SEQ_EIGHTH_DELAY_960_PPQN:
     {
         track->delay_ticks += track->delay_remainder;
         track->delay_remainder = track->delay_ticks & 7;

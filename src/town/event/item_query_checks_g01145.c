@@ -47,12 +47,18 @@ s32 test_person_item_response_flag(s32 check_type)
     }
 }
 
+/* The speaker's query_count saturates at the response threshold. */
+enum ItemQueryLimit {
+    ITEM_QUERY_CAP = 3, /* Switch responses at this count and clamp further increments here */
+    ITEM_QUERY_OVERFLOW = 4, /* Clamp the incremented byte when it first exceeds the response threshold */
+};
+
 /* Returns 1 if the slot's person has a query count of three or more, or for slot 3 if flag F_sbs07_pad04 is clear. */
 s32 check_person_query_count_or_flag(s32 slot) {
     s16 *entry_indices;
 
     entry_indices = town_query_group_ids;
-    if (GAME_STATE->speaker_resource_states[entry_indices[slot]].query_count >= 3U) {
+    if (GAME_STATE->speaker_resource_states[entry_indices[slot]].query_count >= ITEM_QUERY_CAP) {
         return 1;
     }
     if (slot == 3) {
@@ -61,20 +67,37 @@ s32 check_person_query_count_or_flag(s32 slot) {
     return 0;
 }
 
+/* The speaker's flags and query count select a row of item responses. */
+enum ItemResponseRow {
+    ITEM_ROW_PERSON_FLAG = 0, /* Use the person-specific flag response when the group flag is clear */
+    ITEM_ROW_DEFAULT = 1, /* Use the ordinary response when all three checks fail */
+    /* Use the capped-count response also for slot three with its override flag clear */
+    ITEM_ROW_THRESHOLD_OR_FLAG = 2,
+    ITEM_ROW_GROUP_FLAG = 3, /* Give the selected resident flag priority over the other checks */
+};
+
 /* Choose item response row 3 for the selected resident flag, then row 0 if the person's response test passes.
  * Otherwise use row 2 if the count or flag test passes and row 1 if it fails. */
 s32 select_item_response_row_by_resident_state(s32 table_index) {
     if (test_selected_resident_flag(table_index) != 0) {
-        return 3;
+        return ITEM_ROW_GROUP_FLAG;
     }
     if (test_person_item_response_flag(table_index) != 0) {
-        return 0;
+        return ITEM_ROW_PERSON_FLAG;
     }
     if (check_person_query_count_or_flag(table_index) != 0) {
-        return 2;
+        return ITEM_ROW_THRESHOLD_OR_FLAG;
     }
-    return 1;
+    return ITEM_ROW_DEFAULT;
 }
+
+/* The item kind and sell price select a column in the response table. */
+enum ItemResponseColumn {
+    ITEM_COLUMN_LOW = 0, /* Use the first price band below the lower sell price limit */
+    ITEM_COLUMN_MIDDLE = 1, /* Use the middle band from the lower limit up to the higher limit */
+    ITEM_COLUMN_HIGH = 2, /* Use the highest band at or above the upper sell price limit */
+    ITEM_COLUMN_OTHER = 3, /* Use the response without a price band for unlisted kinds and Fur's music box */
+};
 
 /* Returns the sell price band (0, 1 or 2) of an item of a listed kind, or 3 if the kind is not listed. */
 s32 get_listed_item_price_band(DungeonItemEntry *item) {
@@ -86,17 +109,17 @@ s32 get_listed_item_price_band(DungeonItemEntry *item) {
             if (town_query_item_types[type_index] == item->kind) {
                 sell_price = get_item_sell_money(item);
                 if (sell_price < town_query_sell_price_limits[0]) {
-                    return 0;
+                    return ITEM_COLUMN_LOW;
                 }
                 if (sell_price < town_query_sell_price_limits[1]) {
-                    return 1;
+                    return ITEM_COLUMN_MIDDLE;
                 }
-                return 2;
+                return ITEM_COLUMN_HIGH;
             }
         }
     }
 
-    return 3;
+    return ITEM_COLUMN_OTHER;
 }
 
 /* Return 0 for a Healing Herb and for town items other than the Music Box and Octopus Dumplings, and 1 for anything
@@ -140,7 +163,7 @@ u8 *get_person_item_response_text(s32 person_id, DungeonItemEntry *item) {
                 }
                 return 0;
             } else {
-                column = 3;
+                column = ITEM_COLUMN_OTHER;
             }
         } else {
             column = get_listed_item_price_band(item);
@@ -158,8 +181,8 @@ void increment_query_group_count_capped_at_three(s32 entry_index) {
     GameState *game = GAME_STATE;
 
     game->speaker_resource_states[entry_index].query_count++;
-    if ((u32) (game->speaker_resource_states[entry_index].query_count & 0xFF) >= 4U) {
-        game->speaker_resource_states[entry_index].query_count = 3;
+    if ((u32) (game->speaker_resource_states[entry_index].query_count & 0xFF) >= ITEM_QUERY_OVERFLOW) {
+        game->speaker_resource_states[entry_index].query_count = ITEM_QUERY_CAP;
     }
 }
 
@@ -198,7 +221,8 @@ void *find_active_node_by_update_callback(void (*update_callback)())
     return result;
 }
 
-/* Deletes the carried item; if it is the music box, first calls retry_sound_sequence_when_ready. */
+/* Detach a carried mode 4 object or town item and schedule its removal. For the Music Box, call
+ * retry_sound_sequence_when_ready first. */
 void delete_carry_item_and_retry_sound(void) {
     TownPlayerRecord *player;
     ObjectNodeHeader *node;
@@ -215,14 +239,15 @@ void delete_carry_item_and_retry_sound(void) {
     plt_carry_item_del_ext();
 }
 
-/* Selects a response for the source and target, storing any associated text. */
+/* Choose a person's response script for a carried object. Wreath has a separate script and Weedy has special text
+ * for the toy duck. Return zero if there is no response. */
 void *select_response_text(struct SceneCollider *person_collider, TownObjectRecord *object) {
     TownObjectRecord *person = (TownObjectRecord *)person_collider;
     s32 person_id;
     void *update;
 
     if ((person_collider != 0) && (object != 0)) {
-        if (((object->collider.head.mode == 4) ||
+        if (((object->collider.head.mode == COLLIDER_ITEM) ||
              (object->item.kind != ITEM_KIND_NONE)) &&
             ((update = NODE_HEADER(person_collider)->update_callback,
               (update == update_object_position_or_cleanup)) ||

@@ -16,7 +16,7 @@ s32 init_sound_slot(VabHdr *sound, s16 requested_slot)
     slot_index = 0;
     if (requested_slot == -1) {
         while (1) {
-            if (audio_bank_slots[slot_index].slot_id == -1) {
+            if (audio_bank_slots[slot_index].slot_id == SOUND_BANK_FREE) {
                 break;
             }
             slot_index++;
@@ -26,7 +26,7 @@ s32 init_sound_slot(VabHdr *sound, s16 requested_slot)
         }
     } else {
         slot_index = requested_slot;
-        if (audio_bank_slots[slot_index].slot_id != -1) {
+        if (audio_bank_slots[slot_index].slot_id != SOUND_BANK_FREE) {
             release_sound_ram_block(audio_bank_slots[slot_index].transfer.spu_address);
         }
     }
@@ -34,7 +34,7 @@ s32 init_sound_slot(VabHdr *sound, s16 requested_slot)
     slot = &audio_bank_slots[result_index];
     slot->slot_id = slot_index;
     slot->source = sound;
-    slot->data_size = (sound->ps << 9) + 0xA20;
+    slot->data_size = (sound->ps << VAB_TONE_BLOCK_SHIFT) + 0xA20;
     slot->transfer.body_size = sound->fsize - slot->data_size;
     slot->transfer.volume = sound->mvol;
     slot->transfer.pan = sound->pan;

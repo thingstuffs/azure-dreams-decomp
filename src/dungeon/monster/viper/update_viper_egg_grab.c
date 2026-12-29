@@ -26,6 +26,7 @@
 #include "shared/actor_action_flags.h"
 #include "shared/item_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "shared/audio_commands.h"
 
 /* ActorRecord.action_phase of the egg theft. */
 enum ViperEggGrabPhase {
@@ -81,7 +82,7 @@ void update_viper_egg_grab(ActorRecord *entity, ObjectPosition *motion, SpriteFr
         motion->velocity_x.v = (dir_step_x[direction_or_distance] << 16) + (dir_step_x[direction_or_distance] << 15);
         motion->velocity_y.v = (dir_step_y[direction_or_distance] << 16) + (dir_step_y[direction_or_distance] << 15);
         SELECT_VIEW_FRAMES(sprite, viper_egg_grab_direction_frames, actor->creature.facing);
-        play_sound_if_enabled(0x51E);
+        play_sound_if_enabled(AUDIO_FEED_OR_GRAB);
         entity->action_timer = 2000;
         entity->action_phase++;
         break;

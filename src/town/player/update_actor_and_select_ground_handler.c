@@ -10,8 +10,10 @@
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"
 #include "shared/sprite_frame_state.h"
 #include "town/player/position.h"
+#include "town/map/surface_queries.h"
 
-/* Lets the player fall; at the ground it sets the height and slope velocity and starts the ground motion. */
+/* Apply gravity until the player reaches the surface, then set ground height and start an upward bounce at four
+ * units per update. */
 void update_actor_and_select_ground_handler(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 threshold;
 

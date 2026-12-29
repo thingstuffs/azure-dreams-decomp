@@ -14,11 +14,11 @@ static inline MenuDisplayNode *menu_entry_display_head(ObjectNodeHeader *entry)
     return (MenuDisplayNode *)entry->sprite;
 }
 
-/* The destructor releases three entries. The constructor lists the actors at
- * +0x10 and fills the node slots according to the selected three-byte row. */
+/* The actor array starts at +0x10. Entries follow actor order and the selected three-byte row sets their positions.
+ * Cleanup releases occupied slots among the three. */
 typedef struct AnimatedSelectionMenuBody {
     void (*animate)(struct AnimatedSelectionMenuBody *);
-    struct ObjectNodeHeader *entries[3]; /* status panels: the sprite slot of each node holds the head of its display chain */
+    struct ObjectNodeHeader *entries[3]; /* Actor status panels. */
     struct ActorRecord *actors[3];
     u8 pad_1C[4];
     s32 spacing;

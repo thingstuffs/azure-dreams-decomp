@@ -7,7 +7,8 @@
 
 
 
-/* Installs object handlers, sets its status, and clears its object and slot state bytes. */
+/* Install call_object_callback and run_person_script_motion, hold the animation and deactivate the collider and
+ * slot. */
 void initialize_object_handlers(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     object->state_callback = call_object_callback;
     object->animation_hold = 1;

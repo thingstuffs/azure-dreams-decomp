@@ -9,7 +9,8 @@
 #include "town/data.h"
 
 
-   /* Select a state value and update the record according to its mode flag. */
+   /* Use default commands and common handlers for state zero. Otherwise use alternate commands, a mode 3 collider
+    * and an idle callback. */
 void select_object_state_by_mode(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 *default_commands,
     s32 *alternate_commands, struct CollisionBounds *bounds) {
     u8 mode = object->state_index;

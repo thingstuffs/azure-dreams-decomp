@@ -17,6 +17,12 @@
 #include "dungeon/effect/motion.h"
 #include "shared/direction.h"
 
+/* AttachedParticleChainSpellBody.lead_marker controls whether Breath follows the first particle. */
+enum BreathLeadMarker {
+    BREATH_NO_LEAD = 0, /* Stop copying the lead particle’s position */
+    BREATH_TRACK_LEAD = 0x63, /* Copy the first particle’s position until it is removed */
+};
+
 /* spell.phase of the spell. */
 enum ParticleChainSpellPhase {
     PARTICLE_CHAIN_BEGIN = 0,
@@ -26,11 +32,11 @@ enum ParticleChainSpellPhase {
 };
 
 #define FOLLOW_BREATH_PARTICLE(chain, dest, node, lead) { \
-    if ((chain)->lead_marker == 0x63) { \
+    if ((chain)->lead_marker == BREATH_TRACK_LEAD) { \
         (node) = (chain)->lead_node; \
         (lead) = (chain)->lead_position; \
         if ((node)->flags & NODE_REMOVE) { \
-            (chain)->lead_marker = 0; \
+            (chain)->lead_marker = BREATH_NO_LEAD; \
         } else { \
             (dest)->x.v = (lead)->x.v; \
             (dest)->y.v = (lead)->y.v; \
@@ -39,7 +45,8 @@ enum ParticleChainSpellPhase {
     } \
 }
 
-/* Updates an effect through attachment, spawning, tracking, and cleanup. */
+/* Launch six Breath particles on alternate ticks from the caster's release point. Follow the first and wait for
+ * particle activity to stop after the end time. */
 void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR offset;
     SpriteDirectionSteps points;
@@ -67,7 +74,7 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
         sprite->scale_x = sprite->scale_y = ONE;
         select_record_entry_and_value(sprite, directional_sprite_entries, 0);
         angle = parent->creature.facing;
-        particle_effect_active = 1;
+        particle_effect_active = PARTICLE_ACTIVITY_SEEN;
         effect->direction = FACING_DIRECTION(angle);
         effect->spell.phase++;
 
@@ -126,7 +133,7 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
 
                 if (parent->creature.target != NULL) {
                     s32 tile_distance;
-                    ObjectPosition *motion;
+                    ObjectPosition *target_pos;
                     s32 z_step;
 
                     body->has_target = 1;
@@ -138,13 +145,13 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
                         body->timer = tile_distance * 2;
                     }
 
-                    motion = NODE_HEADER(parent->creature.target)->position;
+                    target_pos = NODE_HEADER(parent->creature.target)->position;
                     if (effect->phase_timer == 1) {
                         s32 duration;
 
                         duration = body->timer;
                         if (duration != 0) {
-                            z_step = (motion->z.v - position->z.v - WORLD_UNITS(32)) / (duration - 1);
+                            z_step = (target_pos->z.v - position->z.v - WORLD_UNITS(32)) / (duration - 1);
                             body->velocity_z = z_step;
                             position->velocity_z.v = z_step;
                         }
@@ -177,7 +184,7 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
                 if (effect->phase_timer == 1) {
                     effect->lead_node = node;
                     effect->lead_position = spawn_position;
-                    effect->lead_marker = 0x63;
+                    effect->lead_marker = BREATH_TRACK_LEAD;
                 }
             }
         }
@@ -198,11 +205,11 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
             s32 effect_active = particle_effect_active;
 
             effect->phase_timer = old_counter;
-            if (effect_active == 0) {
+            if (effect_active == PARTICLE_ACTIVITY_IDLE) {
                 g_dungeon_status.active_actor = 0;
                 NODE_MARK_REMOVE(effect);
             } else {
-                particle_effect_active = 0;
+                particle_effect_active = PARTICLE_ACTIVITY_IDLE;
             }
         }
 

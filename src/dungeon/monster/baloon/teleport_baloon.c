@@ -34,7 +34,8 @@ enum BaloonTeleportPhase {
     BALOON_TELEPORT_WIND_UP = 2, /* hold them for nine ticks */
     BALOON_TELEPORT_BURST = 3, /* hold the burst frames for four ticks */
     BALOON_TELEPORT_WAIT_BURST = 4, /* wait twelve ticks, then throw particles */
-    BALOON_TELEPORT_VANISH = 5, /* shoot up and leave rings and a copy behind for 47 ticks */
+    /* Rise for 47 ticks, spawning short-lived effects including a copy that follows Baloon for four updates. */
+    BALOON_TELEPORT_VANISH = 5,
     BALOON_TELEPORT_RESTORE_HEIGHT = 6, /* take back the height */
     BALOON_TELEPORT_APPEAR = 7, /* choose a new tile, spend MP, give control back */
 };
@@ -139,7 +140,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         }
         if (body->action_timer == 1) {
             create_anchored_directional_object(body, position, sprite, actor, 1);
-            play_sound_if_enabled(0x80A);
+            play_sound_if_enabled(AUDIO_ICE_OR_TELEPORT);
         }
         if (body->action_timer == 2) {
             create_baloon_translucent_copy(body, position, sprite, actor);

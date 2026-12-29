@@ -35,9 +35,9 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, Spr
     /* fallthrough */
     case KEWNE_ELLIPSE_ATTACK_DRAW_BACK:
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_timer = 0x100;
+            body->action_timer = KEWNE_ELLIPSE_SKIP_WAIT;
             body->action_phase = KEWNE_ELLIPSE_ATTACK_FINISH;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
 
@@ -94,7 +94,7 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, Spr
             return;
         }
 
-        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         SELECT_VIEW_FRAMES(sprite, kewne_ellipse_attack_strike_direction_frames, actor->creature.facing);
 
         motion->velocity_x.v =

@@ -27,7 +27,7 @@ void write_save_and_refresh_slot_windows(CardSlotMenuState *menu) {
         if (card_boot_write_save_via_temporary_path(menu->selected_slot, CARD_SAVE_IMAGE) != 0) {
             no_op_card_hook(CARD_SAVE_IMAGE);
             card_boot_refresh_directory_summary();
-            for (window_index = 0; window_index < 5; window_index++) {
+            for (window_index = 0; window_index < CARD_SLOT_COUNT; window_index++) {
                 window = menu->slots[window_index];
                 card_boot_refresh_slot_window(window);
             }

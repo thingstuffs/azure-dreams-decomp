@@ -5,7 +5,7 @@
 #include "engine/node.h"
 #include "dungeon/monster/beldo_large/encounter_position_data.h"
 
-/* Creates an object at an offset position and initializes its selected variant. */
+/* Create a 30-tick sprite 120 units above the source. A nonzero variant reverses the rotation. */
 void create_rotating_clipped_sprite(ObjectPosition *source_pos, s16 variant) {
     ObjectPosition *position;
     SpriteFrameState *sprite;
@@ -17,7 +17,7 @@ void create_rotating_clipped_sprite(ObjectPosition *source_pos, s16 variant) {
         body = NODE_BODY(object);
         body->ticks_remaining = 0x1E;
         body->unk_1A = 0x1E;
-        if (variant == 0) {
+        if (variant == CLIPPED_SPRITE_INCREASE_ANGLE) {
             object->update_callback = tick_rotating_rect_effect;
         } else {
             object->update_callback = update_reverse_rotating_clipped_sprite;

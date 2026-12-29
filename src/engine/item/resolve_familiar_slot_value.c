@@ -31,7 +31,7 @@ ActorRecord *resolve_familiar_slot_value(int index)
         actor = familiar_record_slots[index];
     }
     menu_index = get_menu_actor_index(actor);
-    if (menu_index != 2) {
+    if (menu_index != MENU_ACTOR_NO_FAMILIAR_SLOT) {
         actor = get_menu_actor(menu_index);
     }
     return actor;

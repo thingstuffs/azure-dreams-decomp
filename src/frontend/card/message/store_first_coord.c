@@ -1,4 +1,4 @@
-/* Card-grid entry positioning and selected-row updates. */
+/* Highlight the selected word in a card dialog. */
 #include "common.h"
 #include "frontend/card.h"
 #include "frontend/card/message.h"
@@ -22,7 +22,7 @@ static __inline__ void store_second_coord(CardChoiceDisplayNode *node, CardDevDi
         ((row * 0x11) - (dialog->height / 2) + 0x7A);
 }
 
-/* Positions the object's record and updates the selected row. */
+/* Position and size the highlight bar and restyle the word's glyphs in the text row. */
 void configure_card_grid_entry(CardDevDialogDisplay *dialog, s32 byte_offset, s32 glyph_count, s32 row, s32 first_glyph)
 {
     u32 column_tripled;

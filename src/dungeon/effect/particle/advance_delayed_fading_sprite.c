@@ -46,6 +46,21 @@ static __inline__ s32 random_drop_offset(void)
     return (sum << 13) >> 1;
 }
 
+/* Values of DelayParticle.phase (brighten_accelerate_and_fade_effect). */
+enum DelayEmitterPhase {
+    DELAY_EMITTER_BRIGHTEN = 0, /* The drop animates and brightens in place before it falls */
+    /* The drop falls faster each tick and sprays particles when its timer expires */
+    DELAY_EMITTER_FALL_AND_BURST = 1,
+    DELAY_EMITTER_FADE = 2, /* The spent emitter dims to black and disappears */
+};
+
+/* Values of DelayParticle.phase. */
+enum DelayParticlePhase {
+    /* Count down the random delay before registering the trail or impact spark for drawing */
+    DELAY_PARTICLE_WAIT = 0,
+    DELAY_PARTICLE_MOVE = 1, /* The spark drifts and fades */
+};
+
 /* Move the effect toward its target, emit particles, and apply the delayed target effect. */
 void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion)
 {
@@ -55,7 +70,7 @@ void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion)
     ObjectNodeHeader *particle;
     DelayParticle *particle_data;
     SpriteFrameState *particle_or_target_sprite;
-    u16 *context;
+    u16 *cast_flags;
     SpriteSourceEntry *particle_entry;
     s16 state;
     s16 timer;
@@ -95,15 +110,15 @@ void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion)
                 particle_data->owner = self;
                 particle_data->timer = rand() & 3;
                 particle_data->fade_step = 24;
-                particle_data->phase = 0;
+                particle_data->phase = DELAY_PARTICLE_WAIT;
             }
         }
     }
 
     switch (self->effect.phase) {
     case DELAYED_SPRITE_WAIT_RELEASE:
-        context = self->effect.context;
-        if ((*context & ACTION_SPELL_RELEASED) == 0)
+        cast_flags = self->effect.context;
+        if ((*cast_flags & ACTION_SPELL_RELEASED) == 0)
             return;
         if ((owner->creature.target = scan_actor_along_heading( owner, owner_sprite->tile_x, owner_sprite->tile_y,
             owner->creature.facing, get_spell_range(SPELL_NEABRID))) == 0) {
@@ -186,7 +201,7 @@ void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion)
                 particle_or_target_sprite->color.word = 0;
                 particle_data->owner = self;
                 particle_data->timer = 8;
-                particle_data->phase = 0;
+                particle_data->phase = DELAY_EMITTER_BRIGHTEN;
             }
         }
         self->ticks_left--;
@@ -233,7 +248,7 @@ void advance_delayed_fading_sprite(DelayParticle *effect, ObjectPosition *motion
     owner = effect->owner;
     owner->particle_flags |= SPELL_PART_ALIVE;
     switch (effect->phase) {
-    case 0:
+    case DELAY_PARTICLE_WAIT:
         effect->timer--;
         if (effect->timer <= 0) {
             register_node(NODE_HEADER(effect), project_sprite_chain);
@@ -241,7 +256,7 @@ void advance_delayed_fading_sprite(DelayParticle *effect, ObjectPosition *motion
         }
         break;
 
-    case 1:
+    case DELAY_PARTICLE_MOVE:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         advance_sprite_animation_and_textures(sprite);
@@ -279,14 +294,14 @@ void brighten_accelerate_and_fade_effect(DelayParticle *effect, ObjectPosition *
     ObjectNodeHeader *particle;
     TimedSpellBody *owner;
     DelayParticle *particle_state;
-    void *update_callback;
+    void (*update_callback)(DelayParticle *, ObjectPosition *, SpriteFrameState *);
 
     owner = effect->owner;
     owner->particle_flags |= SPELL_PART_ALIVE;
     phase = effect->phase;
     effect->timer--;
     switch (phase) {
-    case 0:
+    case DELAY_EMITTER_BRIGHTEN:
         advance_sprite_animation_and_textures(sprite);
         if (sprite->color.c.r < 0x81) {
             bright_level = sprite->color.c.b + 0x20;
@@ -298,7 +313,7 @@ void brighten_accelerate_and_fade_effect(DelayParticle *effect, ObjectPosition *
             return;
         }
         return;
-    case 1:
+    case DELAY_EMITTER_FALL_AND_BURST:
         z_velocity = motion->velocity_z.v + 0x8000;
         motion->velocity_z.v = z_velocity;
         motion->z.v += z_velocity;
@@ -333,7 +348,7 @@ void brighten_accelerate_and_fade_effect(DelayParticle *effect, ObjectPosition *
                     particle_state = NODE_BODY(particle);
                     particle_state->timer = rand() & 3;
                     particle_state->fade_step = 0xC;
-                    particle_state->phase = 0;
+                    particle_state->phase = DELAY_PARTICLE_WAIT;
                     particle_state->owner = effect->owner;
                 }
                 count_or_step -= 1;
@@ -341,7 +356,7 @@ void brighten_accelerate_and_fade_effect(DelayParticle *effect, ObjectPosition *
             return;
         }
         return;
-    case 2:
+    case DELAY_EMITTER_FADE:
         count_or_step = 0x10;
         if (count_or_step >= sprite->color.c.r) {
             sprite->color.word = 0;

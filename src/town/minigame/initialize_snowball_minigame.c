@@ -16,12 +16,13 @@
 
 #include "slus.h"
 #include "script_symbols.h"
+#include "engine/text.h"
 
 /* Sets up the snowball minigame: its controller, actor, score panel and text, with the round scores cleared. */
 /* The dispatcher passes four explicit zero arguments. */
 s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3)
 {
-    void **column_labels;
+    u8 **column_labels;
     TextGlyphBody text_template;
     MenuLineBody menu_tile;
     MenuLineBody *tile_template;
@@ -33,10 +34,10 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     s32 zero_char;
 
     sequence = 0;
-    SD_Call(0x704);
+    SD_Call(AUDIO_FAMILIAR_MAGIC);
     set_resident_bit(F_minigame_tyu);
-    set_packed_2bit_flag(0x3D, 0);
-    set_packed_2bit_flag(0x3E, 0);
+    set_packed_2bit_flag(CATALOG_FLAG_SNOWBALL_FIRST, CATALOG_MARK_AVAILABLE);
+    set_packed_2bit_flag(CATALOG_FLAG_SNOWBALL_SECOND, CATALOG_MARK_AVAILABLE);
 
     object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
     if (object != 0) {
@@ -64,11 +65,11 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
         init_scene_node_mode_2(&actor->scene, object->position, &snowball_actor_collision_bounds);
     }
 
-    index = 7;
+    index = SNOWBALL_LAST_ROUND;
     /* The starting texts of the scores are stored as one number each: "0" and its end here, a blank and "0" below. For the
      * text of four bytes, strcpy, memcpy, the copy of a record and a store for each character give other code; for the
      * text of two bytes, strcpy does. */
-    zero_char = 0x30;
+    zero_char = SNOWBALL_ROUND_TEXT_ZERO;
     do {
         snowball_round_scores[index] = 0;
         *(s16 *)snowball_round_score_text[index] = zero_char;
@@ -76,13 +77,13 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     } while (index >= 0);
 
     tile_template = &menu_tile;
-    *(s32 *)snowball_total_score_text = 0x3020;
+    *(s32 *)snowball_total_score_text = SNOWBALL_TOTAL_TEXT_ZERO;
     menu_tile.panel.x = 0x30;
     menu_tile.panel.y = 0xA0;
     menu_tile.panel.width = 0xE0;
     menu_tile.panel.height = 0x22;
     menu_tile.panel.blend_mode = BLEND_RATE_SUBTRACT;
-    menu_tile.panel.color = 0x404040;
+    menu_tile.panel.color = MINIGAME_PANEL_GRAY;
     menu_tile.state = 0;
     menu_tile.timer = 0x10;
     menu_tile.owner = sequence;
@@ -108,7 +109,7 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     menu_tile.panel.color = COLOR_NEUTRAL;
     menu_tile.state = 0;
     menu_tile.owner = sequence;
-    for (index = 8; index >= 0; index--) {
+    for (index = SNOWBALL_TOTAL_COLUMN; index >= 0; index--) {
         menu_tile.panel.x = 0x60 + index * 0x10;
         create_menu_line_object(show_delayed_scene_tile_until_complete, &menu_tile);
     }
@@ -124,7 +125,7 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     text_template.y = 0xB6;
     text_template.blend_mode = BLEND_RATE_ADD_QUARTER;
     text_template.flags = TEXT_HIDDEN;
-    text_template.clut = CLUT_ID(0, 498);
+    text_template.clut = CLUT_ID(0, GLYPH_CLUT_ROW);
     text_template.state = 0;
     text_template.timer = 0x10;
     text_template.owner = sequence;
@@ -134,7 +135,7 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     column_labels = snowball_scoreboard_column_labels;
 
     text_template.y = 0xA4;
-    for (index = 8; index >= 0; index--) {
+    for (index = SNOWBALL_TOTAL_COLUMN; index >= 0; index--) {
         text_template.text = column_labels[index];
         text_template.x = 0x64 + index * 0x10;
         create_text_sprite_object(retire_delayed_scene_text_on_completion, &text_template);

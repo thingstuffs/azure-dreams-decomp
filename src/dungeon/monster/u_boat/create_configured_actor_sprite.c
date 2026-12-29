@@ -62,7 +62,7 @@ ActorRecord *spawn_u_boat(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
         } else if (spawn_side >= MONSTER_SPAWN_HELPER) {
             spawned_actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
             spawned_actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
-        } else if ((spawn_flags & -4) == 0) {
+        } else if ((spawn_flags & MONSTER_SPAWN_NON_SIDE_MASK) == 0) {
             if ((spawned_actor->creature.property_flags & ACTOR_RESIST_SLEEP) == 0) {
                 if (generate_random_value() & 1) {
                     set_or_clear_actor_status_slot(spawned_actor, STATUS_SLEEP,
@@ -74,13 +74,13 @@ ActorRecord *spawn_u_boat(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
 
         initialize_actor_sprite_and_animation(object, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
-        actor->route_room = -1;
+        actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = update_actor_turn_and_action;
         spawned_actor->creature.state_flags |= ACTOR_HOVERING;
         actor->height_offset.parts.high = HOVER_HEIGHT;
         try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
 
-        actor->tail.scratch.u_boat.submerged = 0;
+        actor->tail.scratch.u_boat.submerged = U_BOAT_SURFACED;
         saved_scale_x = sprite->scale_x;
         saved_scale_y = sprite->scale_y;
         sprite->scale_x = 0;

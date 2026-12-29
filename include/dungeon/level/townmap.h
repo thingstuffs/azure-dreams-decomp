@@ -30,4 +30,12 @@ void lower_town_map_y_rotation_to_input_slowly(TownMapBody *body);
 void lower_town_map_y_rotation_to_input(TownMapBody *body);
 void raise_town_map_x_rotation_to_input(TownMapBody *body);
 void lower_town_map_x_rotation_to_input(TownMapBody *body);
+
+/* town_map_status gates input and selects the callback after a map script. */
+enum TownMapStatus {
+    TOWN_MAP_INPUT = 0, /* Enable the map input handler */
+    TOWN_MAP_SCRIPT = 1, /* Suspend input while the confirm or cancel script runs */
+    TOWN_MAP_CLOSING = 0xFF, /* Switch to the closing countdown when the map is deleted */
+};
+
 #endif

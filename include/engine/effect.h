@@ -2,7 +2,7 @@
 #define ENGINE_EFFECT_H
 struct ResourceTransitionBody;
 struct ObjectPosition;
-/* Prototypes of the functions defined in src/engine/effect/. */
+/* Visual effects, transitions and menu animation helpers. */
 
 #include "common.h"
 #include "engine/effect/data.h"
@@ -27,6 +27,13 @@ typedef struct ScanEdge {
     s32 pad_24;
 } ScanEdge;
 
+/* ScanEdge.state controls when an edge contributes to a raster row. */
+enum ScanEdgeState {
+    SCAN_EDGE_INACTIVE = -1, /* Omit horizontal edges and retire edges after their last row */
+    SCAN_EDGE_WAITING = 0, /* Wait until the scan reaches the top of this edge */
+    SCAN_EDGE_ACTIVE = 1, /* Include this edge in the row bounds and advance its intersection */
+};
+
 /* Map cell vertex to be projected: x and y packed in one word, then z. */
 typedef struct MapCellVertex {
     s32 xy;
@@ -45,6 +52,11 @@ typedef struct CdCueEffectBody {
     s16 visual_index;
     s16 trigger;
 } CdCueEffectBody;
+
+/* CdCueEffectBody.visual_index selects a source from fade_effect_visual_table. */
+enum CueFadeVisualCount {
+    CUE_FADE_VISUAL_COUNT = 7, /* Finish after the last visual and wrap intermediate indexes within the table */
+};
 
 #include "shared/object_node.h"
 
@@ -65,7 +77,7 @@ typedef struct Controller {
 
 
 /* Sprite sources the fade-in-out effect cycles through (seven retail pointers), indexed by its entry index. */
-extern void *fade_effect_visual_table[7];
+extern void *fade_effect_visual_table[CUE_FADE_VISUAL_COUNT];
 
 struct Controller;
 struct SineMotionBody;
@@ -188,7 +200,6 @@ void update_sine_motion_effect(struct SineMotionBody *effect, ObjectPosition *mo
 /* update_staged_motion_effect.c */
 void update_staged_motion_effect(CdCueEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* Functions and data declared for other files. */
 #include "shared/gpu_packets.h"
 #include "shared/menu_display.h"
 void init_selection_menu_display(struct MenuSelectionBody *menu, s32 selection);
@@ -201,5 +212,11 @@ extern u8 color_fade_visual_data[0x10];
 
 void release_selection_menu_object(ObjectNodeHeader *object);
 void fade_color_to_gray(ItemMenuPart *part, s32 stop_at_gray);
+
+/* The cue callbacks latch a signal in trigger until the receiving node consumes it. */
+enum CueSignal {
+    CUE_SIGNAL_CLEAR = 0, /* No cue is pending */
+    CUE_SIGNAL_SET = 1, /* Request the next step of the matching cue effect */
+};
 
 #endif

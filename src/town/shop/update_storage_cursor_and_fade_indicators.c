@@ -6,6 +6,6 @@
 void update_storage_cursor_and_fade_indicators(StorageOwner *storage)
 {
     advance_timed_tagged_stream(&storage->cursor);
-    fade_color_to_gray(storage->parts[38], 0);
-    fade_color_to_gray(storage->parts[39], 0);
+    fade_color_to_gray(storage->parts[ITEM_PART_PREVIOUS_PAGE], 0);
+    fade_color_to_gray(storage->parts[ITEM_PART_NEXT_PAGE], 0);
 }

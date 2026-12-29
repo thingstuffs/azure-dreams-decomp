@@ -12,7 +12,7 @@
 #include "modules/town_ovl_3ef1c8.h"
 #include "shared/town_person_ids.h"
 
-void *select_choice_data_by_kind(s32 unused0, s32 unused1, s32 person_id) {
+u8 *select_choice_data_by_kind(s32 unused0, s32 unused1, s32 person_id) {
     if (person_id == TOWN_PERSON_WEEDY) {
         return paired_scene_kind_five_response;
     }

@@ -6,6 +6,7 @@
 #include "town/devkit/old_minigame_imports.h"
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
+#include "shared/audio_commands.h"
 
 /* Plays sound 0x603 once, counts down, then stops the sound and removes the node. */
 void old_tako_tick_timed_sound(TimedSoundObject *object) {
@@ -18,14 +19,14 @@ void old_tako_tick_timed_sound(TimedSoundObject *object) {
             return;
         }
     } else {
-        SD_Call_80058F88(0x603);
+        SD_Call_80058F88(AUDIO_TOWN_TAKO_TIMED);
         object->state++;
     }
     timer = --object->timer;
     if (timer <= 0) {
         u16 *flags;
 
-        SD_Call_80058F88(0x1603);
+        SD_Call_80058F88(AUDIO_TOWN_STOP_TAKO_TIMED);
         flags = &NODE_HEADER(object)->flags;
         *flags |= NODE_REMOVE;
         scene_object_flags |= OBJECT_REMOVE_PENDING;

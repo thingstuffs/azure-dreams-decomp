@@ -6,8 +6,8 @@
 
 
 /* Resets the event selection mode, marks the event as dispatched and returns the reset response. */
-void *reset_selection_mode_and_get_response(void) {
-    town_event_state->selection_mode = 0;
-    town_event_state->dispatchState = 2;
+u8 *reset_selection_mode_and_get_response(void) {
+    town_event_state->selection_mode = HOME_EVENT_DEFAULT;
+    town_event_state->dispatchState = HOME_DISPATCH_COMPLETE;
     return scene_event_reset_resource;
 }

@@ -2,7 +2,7 @@
 #include "shared/game_work.h"
 #include "shared/pad_state.h"
 
-/* Advance to the next handler when the countdown expires or the global flag permits. */
+/* Resume at timeout or, if skipping is enabled, immediately while Circle is held. */
 void wait_message_countdown(MessageWindow *window) {
     GameWork *game_work = &g_game_work;
 

@@ -16,7 +16,7 @@ void card_devkit_highlight_save_destination(CardDevSaveDestinationScreen *screen
             card_dev_reset_object_tint(screen->windows[i]);
         }
         i++;
-        if (i >= 5) {
+        if (i >= CARD_SLOT_COUNT) {
             break;
         }
     }

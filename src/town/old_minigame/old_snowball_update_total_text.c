@@ -20,7 +20,7 @@ void old_snowball_update_total_text(TextGlyphBody *text) {
     TownCollectionSequence *sequence;
 
     total = 0;
-    remaining = 7;
+    remaining = SNOWBALL_LAST_ROUND;
     round_count = collection_round_item_counts_tail;
     sequence = text->owner;
     do {

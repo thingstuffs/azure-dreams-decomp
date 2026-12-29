@@ -15,7 +15,7 @@
 
 
 
-/* Creates and initializes an object, then sets the caller and global flags. */
+/* Spawn the picture-swapping mesh and always mark the caller for removal. */
 #include "town/minigame/object_setup.h"
 
 void spawn_turning_mesh_with_picture_swap(TownObjectRecord *caller_data, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {

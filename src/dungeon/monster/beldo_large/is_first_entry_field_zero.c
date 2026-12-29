@@ -4,7 +4,7 @@
 
 
 
-/* Return whether the actor script is inactive. */
+/* Test the script flag that Beldo's interpreter clears when it reads command zero. */
 s32 is_large_beldo_script_inactive(void) {
     ActorRecord *actor = NODE_BODY(beldo_actor_node);
 

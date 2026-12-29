@@ -13,7 +13,7 @@ static __inline__ void store_facing(ScriptController *controller, int slot)
 
         if (node != 0) {
             TownPlayerRecord *player = NODE_BODY(node);
-            controller->variables[0] = map_angle_to_cardinal_direction(player->facing);
+            controller->script_data.variables[0] = map_angle_to_cardinal_direction(player->facing);
         }
     }
 }

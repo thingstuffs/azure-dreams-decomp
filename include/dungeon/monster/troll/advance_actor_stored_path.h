@@ -59,4 +59,10 @@ extern u8 troll_sword_hop_start_direction_frames[];
 extern u8 troll_hammer_hop_start_direction_frames[];
 extern u8 troll_bow_gun_hop_start_direction_frames[];
 void begin_troll_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *display, ActorRecord *entity);
+
+/* Tile budget for the initial bow gun scan and its continuation after misses. */
+enum TrollBowGunRange {
+    TROLL_BOW_GUN_RANGE = 10, /* Reach of the bow gun in tiles */
+};
+
 #endif

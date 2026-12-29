@@ -24,7 +24,8 @@ struct SpriteFrameState;
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Updates jump motion and animation, then completes the landing. */
+/* Steer Mandara to the tile centre over the remaining ticks. At timeout, pay the step cost, advance statuses and
+ * check for a trap. */
 void update_mandara_jump_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 facing_flags;
     s32 frames_left;

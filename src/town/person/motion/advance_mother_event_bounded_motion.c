@@ -8,16 +8,17 @@
 #include "town/person.h"
 #include "town/data.h"
 #include "town/person/object.h"
+#include "shared/direction.h"
 
 /* Moves the actor; unless a script takes over, stops it at the edge of its roam range and restarts it, else speeds
  * it up along its heading. */
 void advance_bounded_roaming_motion(TownObjectRecord *entity, ObjectPosition *motion_state, SpriteFrameState *sprite)
 {
     s32 quadrant;
-    s32 speed_or_over;
+    s32 velocity_or_too_fast;
     s32 max_speed;
 
-    quadrant = ((0x400 - entity->heading) / 0x400) & 3;
+    quadrant = ((ANGLE_QUARTER_TURN - entity->heading) / ANGLE_QUARTER_TURN) & 3;
     motion_state->x.v += motion_state->velocity_x.v;
     motion_state->y.v += motion_state->velocity_y.v;
     motion_state->z.w.i = query_ground_height(motion_state);
@@ -57,16 +58,16 @@ void advance_bounded_roaming_motion(TownObjectRecord *entity, ObjectPosition *mo
         break;
     }
     max_speed = 0x20000;
-    speed_or_over = motion_state->velocity_x.v + town_x_acceleration[quadrant];
-    motion_state->velocity_x.v = speed_or_over;
-    speed_or_over = abs(speed_or_over);
-    speed_or_over = max_speed < speed_or_over;
-    if (speed_or_over != 0)
+    velocity_or_too_fast = motion_state->velocity_x.v + town_x_acceleration[quadrant];
+    motion_state->velocity_x.v = velocity_or_too_fast;
+    velocity_or_too_fast = abs(velocity_or_too_fast);
+    velocity_or_too_fast = max_speed < velocity_or_too_fast;
+    if (velocity_or_too_fast != 0)
         motion_state->velocity_x.v = town_x_speed_limits[quadrant];
-    speed_or_over = motion_state->velocity_y.v + town_y_acceleration[quadrant];
-    motion_state->velocity_y.v = speed_or_over;
-    speed_or_over = abs(speed_or_over);
-    speed_or_over = max_speed < speed_or_over;
-    if (speed_or_over != 0)
+    velocity_or_too_fast = motion_state->velocity_y.v + town_y_acceleration[quadrant];
+    motion_state->velocity_y.v = velocity_or_too_fast;
+    velocity_or_too_fast = abs(velocity_or_too_fast);
+    velocity_or_too_fast = max_speed < velocity_or_too_fast;
+    if (velocity_or_too_fast != 0)
         motion_state->velocity_y.v = town_y_speed_limits[quadrant];
 }

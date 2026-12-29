@@ -29,7 +29,6 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 void update_tyrant_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* update_tyrant_behavior at 0x80158F68. */
-void update_a_dungeon_actor_s_behavior_facing_animation_state(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 
 

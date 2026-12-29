@@ -37,7 +37,7 @@ void update_scripted_sword_and_equip_player(ActionOffsetObjectBody *action, Obje
         sword->kind = ITEM_KIND_SWORD;
         sword->amount = 0;
         sword->flags = 0;
-        equip_or_remove_weapon(dungeon_player_actor, sword);
+        equip_or_remove_weapon(&dungeon_player_actor->actor, sword);
         NODE_MARK_REMOVE(action);
     }
 }

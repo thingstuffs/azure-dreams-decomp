@@ -18,7 +18,7 @@ void accumulate_effect_motion(SparkMotionBody *body, ObjectPosition *position, S
     body->velocity_z = body->velocity_z + body->accel_z;
     position->x.v = position->x.v + body->velocity_x;
     position->y.v = position->y.v + body->velocity_y;
-    particle_effect_active = 1;
+    particle_effect_active = PARTICLE_ACTIVITY_SEEN;
     position->z.v = position->z.v + body->velocity_z;
 
     switch (body->anim_mode) {

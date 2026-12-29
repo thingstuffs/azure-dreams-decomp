@@ -25,6 +25,17 @@ typedef struct CardSlotWindow {
     /* 0x324 */ MenuDisplayBlock blocks[10];
 } CardSlotWindow;
 
+/* CardSlotWindow.pointers selects the parts of one slot window. */
+enum BootSlotEntry {
+    BOOT_SLOT_TITLE = 1, /* Show the saved name or the empty slot message */
+    BOOT_SLOT_TOWER_COUNT = 4, /* Show how many times the tower was entered */
+    BOOT_SLOT_GRAPHIC = 5, /* Draw the occupied or empty slot graphic */
+    BOOT_SLOT_DUNGEON_GRAPHIC = 6, /* Add the extra graphic for a dungeon save */
+    BOOT_SLOT_WIDE_PANEL = 7, /* Draw the wide panel behind the slot information */
+    BOOT_SLOT_SMALL_PANEL = 8, /* Draw the small panel for the dungeon label */
+    BOOT_SLOT_MARKER = 9, /* Mark the selected slot or the source of a copy */
+};
+
 typedef struct CardSlotWindowNode {
     ObjectNodeHeader header;
     CardSlotWindow body;

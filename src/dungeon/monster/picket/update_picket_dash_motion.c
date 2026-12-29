@@ -51,9 +51,9 @@ void update_picket_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrame
             return;
         }
 
-        duration = 6;
+        duration = RECOIL_PICKET_TICKS;
         if (entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
-            duration = 8;
+            duration = ACTOR_RECOIL_FALLBACK_TICKS;
         }
         body->action_timer = duration;
 
@@ -67,7 +67,7 @@ void update_picket_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrame
             directions_x[direction] << 0xE;
         motion->velocity_y.v -= *direction_y << 0xE;
 
-        if (body->action_timer != 0) {
+        if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
         if (entity->creature.hp == 0) {

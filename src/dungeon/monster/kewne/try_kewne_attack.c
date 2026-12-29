@@ -35,45 +35,45 @@ s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     queue_state = actor->creature.movement_queue_state;
 
     actor->creature.movement_queue_state = queue_state & PATH_LENGTH_MASK;
-    action_mode = 0;
+    action_mode = KEWNE_ATTACK_NONE;
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        return -1;
+        return KEWNE_ATTACK_BUSY;
     }
 
     target = probe_directional_neighbor(actor, visual_data->tile_x, visual_data->tile_y,
         actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, target) == 0) {
-        return 0;
+        return KEWNE_ATTACK_NONE;
     }
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        return -1;
+        return KEWNE_ATTACK_BUSY;
     }
     if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING) && (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
-        return -1;
+        return KEWNE_ATTACK_BUSY;
     }
 
     target_delta = -get_actor_height_difference(target, actor);
     if (target_delta >= 0x20 && target_delta <= ATTACK_HEIGHT_REACH) {
-        action_mode = 1;
+        action_mode = KEWNE_ATTACK_TRAIL;
     } else if (target_delta >= -0x10 && target_delta <= 0x20) {
-        action_mode = 2;
+        action_mode = KEWNE_ATTACK_ELLIPSE;
     } else if (target_delta < -ATTACK_HEIGHT_REACH || target_delta > -0x10) {
         return action_mode;
     } else {
-        action_mode = 3;
+        action_mode = KEWNE_ATTACK_LUNGE;
     }
 
     if (try_claim_dungeon_action_slot(actor) != 0) {
-        return -1;
+        return KEWNE_ATTACK_BUSY;
     }
     apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     if (try_claim_dungeon_action_slot(actor) != 0) {
-        return -1;
+        return KEWNE_ATTACK_BUSY;
     }
 
     selected_mode = action_mode;
     body->action_phase = 0;
-    if (selected_mode == 1) {
+    if (selected_mode == KEWNE_ATTACK_TRAIL) {
         body->action_callback.handler = 0;
         visual_data->frameTable = kewne_trail_attack_start_direction_frames;
         new_action = ACTOR_STATE_ATTACK;
@@ -81,7 +81,7 @@ s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         body->action_id = new_action;
         actor->creature.accuracy = ACCURACY_NORMAL;
         actor->creature.attack_bonus = 0;
-    } else if (selected_mode == 2) {
+    } else if (selected_mode == KEWNE_ATTACK_ELLIPSE) {
         body->action_callback.handler = 0;
         visual_data->frameTable = kewne_ellipse_attack_start_direction_frames;
         new_action = KEWNE_STATE_ELLIPSE_ATTACK;
@@ -101,7 +101,7 @@ s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     frame_table = visual_data->frameTable;
     select_sprite_entry(visual_data, frame_table[VIEW_DIRECTION(actor->creature.facing)], 0);
     actor->creature.pending_turn_updates--;
-    prepare_directional_attack(actor, visual_data, actor->creature.facing, 1, 0);
+    prepare_directional_attack(actor, visual_data, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
     height_offset = body->height_offset.parts.high;
     bob_offset = body->action_work.parts.high;
     body->action_work.parts.high = 0;

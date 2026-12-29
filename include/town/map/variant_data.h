@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "engine/scene/command_words.h"
+#include "shared/game_state.h"
 
 /* TownSpawnEntry.flags. The lists are data of the scenes. A list may offer several entries for one place: they stand
  * one after the other, a spawn is tried for the first that is not active, whose bit agrees and that passes the view
@@ -89,6 +90,14 @@ typedef struct TownBuildingRecord {
     TownRectangle position_entry;
 } TownBuildingRecord;
 
+/* TownBuildingRecord.kind controls how the building qualifies for a lot. */
+enum TownBuildingKind {
+    BUILD_KIND_VACANT_LOT = 1, /* Stands once in the town, on a free lot of its size */
+    BUILD_KIND_PARTNER = 4, /* Search ordinary lots for the required partner building */
+    BUILD_KIND_PARTNER_ALT = 8, /* Use the same partner and pending order checks on ordinary lots */
+    BUILD_KIND_HUT_UPGRADE = 16, /* Require the partner building on the monster hut lot */
+};
+
 /* The 34 eight-byte slots end where town_map_variants begins. */
 typedef struct TownBuildingSlotRectangle {
     u8 x;
@@ -104,7 +113,7 @@ typedef struct TownBuildingSlotRectangle {
 /* Selected town-map variant byte at 0x800D381A. */
 extern u8 town_map_variant;
 extern TownBuildingRecord town_building_records[67];
-extern TownBuildingSlotRectangle town_building_slot_rectangles[34];
+extern TownBuildingSlotRectangle town_building_slot_rectangles[TOWN_LOT_COUNT];
 extern TownBuildingRecord town_map_variants[];
 
 extern u16 building_map_grid_cells[];
@@ -112,5 +121,17 @@ extern u16 building_map_grid_cells[];
 extern CdReadCommand town_map_kind_5_default_resource;
 
 extern CdReadCommand town_map_shared_second_resource;
+
+/* The spawn list copiers pack an entry ID and an object set number into TownSpawnEntry.callback. */
+enum SpawnKeyField {
+    SPAWN_ENTRY_SOURCE_SHIFT = 8, /* Move the entry ID in the object set flags down to the low bits */
+    SPAWN_ENTRY_INDEX_MASK = 0x3F, /* Keep the six entry bits from the object set before packing the callback key */
+    SPAWN_SET_NUMBER_MASK = 0xFF, /* Keep the low byte of the object set index for the callback key */
+};
+
+/* The two scene list copiers measure a TownSpawnEntry in words. */
+enum TownSpawnSize {
+    TOWN_SPAWN_WORDS = 5, /* Copy one complete twenty-byte spawn record before patching its key */
+};
 
 #endif

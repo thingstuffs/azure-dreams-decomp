@@ -11,7 +11,7 @@
 
 
 
-/* Initialize the record from linked data and apply its update parameters. */
+/* Select direction frame set 9 and set travel timing from the target distance and slot motion parameter. */
 void initialize_player_motion_parameters(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(player->direction_frame_sets[9], player, sprite);
     set_player_travel_timing(player, position, sprite);

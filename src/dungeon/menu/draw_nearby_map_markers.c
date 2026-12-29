@@ -28,20 +28,20 @@ void draw_floor_map_dots(u32 *ordering_table, MapViewportTransition *unused_obje
     long index;
     SpriteFrameState *player;
     GameWork *system;
-    DungeonItemPosition *mapEntry;
-    DungeonFloorMarker *objectEntry;
+    DungeonItemPosition *item_positions;
+    DungeonFloorMarker *floor_markers;
     DungeonItemEntry *ground_items;
     DungeonItemEntry *traps;
-    DungeonFloorObjectPosition *position;
+    DungeonFloorObjectPosition *trap_positions;
     s32 brightness;
     SpriteColor *firstColour;
     s32 distance;
 
     system = &g_game_work;
-    head = dungeon_player_actor;
+    head = &dungeon_player_actor->actor;
 
-    if (dungeon_floor_flags & 0x1000) {
-        dungeon_floor_flags &= ~0x1000;
+    if (dungeon_floor_flags & FLOOR_REDRAW_CELLS) {
+        dungeon_floor_flags &= ~FLOOR_REDRAW_CELLS;
         redraw_map_cell_markers();
     }
     if (dungeon_floor_flags & FLOOR_REVEAL_MONSTERS) {
@@ -64,10 +64,10 @@ void draw_floor_map_dots(u32 *ordering_table, MapViewportTransition *unused_obje
     brightness = (rsin(system->frame_counter << 8) >> 6) + 0x80;
     firstColour = &colour;
     if (brightness >= 0x100) {
-        brightness = 0xff;
+        brightness = COLOR_CHANNEL_MAX;
     }
     player = &reference_tile_object;
-    colour.c.code = GPU_TILE_1;
+    colour.c.cd = GPU_TILE_1;
     colour.c.b = 0;
     colour.c.r = colour.c.g = brightness;
     append_map_dot_tile(player->tile_x, player->tile_y, firstColour, ordering_table);
@@ -76,17 +76,17 @@ void draw_floor_map_dots(u32 *ordering_table, MapViewportTransition *unused_obje
     colour.c.g = 0;
     if (entry != head) {
         for (; entry != head; entry = NODE_BODY(entry->creature.next_actor_header)) {
-            /* UNION: The initialized entryFlag local receives the flag tested for this map entry. */
-            union { s32 value; } entryFlag = {0};
+            /* UNION: The initialized manoeva_disguised local receives the flag tested for this map entry. */
+            union { s32 value; } manoeva_disguised = {0};
             /* UNION: The initialized entryType local holds the current entry type for both comparisons. */
             union { s32 value; } entryType = {0};
             /* UNION: The initialized markerKind local preserves the choice across the drawing call. */
             union { long value; } markerKind = {0};
             /* UNION: The initialized kind local accumulates the marker choice for this entry. */
             union { long value; } kind = {0};
-            /* UNION: The initialized sprite local holds the sprite used for visibility and tile coordinates. */
+            /* UNION: The initialized monster_sprite local holds the sprite used for visibility and tile coordinates. */
             union { SpriteFrameState *value; } monster_sprite = {0};
-            if ((s8)entry->creature.species > 0) {
+            if ((s8)entry->creature.species > MONSTER_PLAYER) {
                 monster_sprite.value = NODE_HEADER(entry)->sprite;
                 if (!(dungeon_floor_flags & FLOOR_MONSTERS_VISIBLE)) {
                     if (monster_sprite.value->room_index < 0 ||
@@ -101,7 +101,7 @@ void draw_floor_map_dots(u32 *ordering_table, MapViewportTransition *unused_obje
 
                 kind.value = 0;
                 if ((entryType.value = entry->creature.species) == MONSTER_MANOEVA) {
-                    if ((entryFlag.value = entry->tail.scratch.manoeva.disguised) != 0) {
+                    if ((manoeva_disguised.value = entry->tail.scratch.manoeva.disguised) != 0) {
                         kind.value = 2;
                     } else {
                         kind.value = 1;
@@ -128,37 +128,37 @@ void draw_floor_map_dots(u32 *ordering_table, MapViewportTransition *unused_obje
         }
     }
     index = 0;
-    mapEntry = dungeon_ground_item_positions;
+    item_positions = dungeon_ground_item_positions;
     ground_items = dungeon_ground_items;
     colour.c.b = brightness;
     colour.c.r = 0;
     do {
         if (ground_items[index].kind != ITEM_KIND_NONE) {
             if ((dungeon_floor_flags & FLOOR_ITEMS_VISIBLE) ||
-                get_packed_tile_height(mapEntry[index].x,
-                              mapEntry[index].y)) {
-                append_map_dot_tile(mapEntry[index].x,
-                              mapEntry[index].y, &colour, ordering_table);
+                get_packed_tile_height(item_positions[index].x,
+                              item_positions[index].y)) {
+                append_map_dot_tile(item_positions[index].x,
+                              item_positions[index].y, &colour, ordering_table);
             }
         }
         index++;
     } while (index < GROUND_ITEM_COUNT);
 
     index = 0;
-    objectEntry = dungeon_floor_marker_entries;
+    floor_markers = dungeon_floor_marker_entries;
     colour.c.b = 0;
     colour.c.g = brightness;
-    for (; index < 4 && objectEntry[index].kind == FLOOR_MARKER_ELEVATOR; index++) {
+    for (; index < 4 && floor_markers[index].kind == FLOOR_MARKER_ELEVATOR; index++) {
         if ((dungeon_floor_flags & FLOOR_ELEVATOR_VISIBLE) ||
-            get_packed_tile_height(objectEntry[index].x,
-                          objectEntry[index].y)) {
-            append_map_dot_tile((u16)objectEntry[index].x,
-                          (u16)objectEntry[index].y, &colour, ordering_table);
+            get_packed_tile_height(floor_markers[index].x,
+                          floor_markers[index].y)) {
+            append_map_dot_tile((u16)floor_markers[index].x,
+                          (u16)floor_markers[index].y, &colour, ordering_table);
         }
     }
 
     index = 0;
-    position = dungeon_floor_object_positions;
+    trap_positions = dungeon_floor_object_positions;
     traps = floor_objects;
     colour.c.g = 0x20;
     colour.c.r = colour.c.b = brightness;
@@ -168,10 +168,10 @@ void draw_floor_map_dots(u32 *ordering_table, MapViewportTransition *unused_obje
             !(traps[index].flags & TRAP_STAYS_HIDDEN)) {
             if ((dungeon_floor_flags & FLOOR_TRAPS_VISIBLE) ||
                 (!(traps[index].flags & TRAP_HIDDEN) &&
-                 get_packed_tile_height(position[index].x,
-                               position[index].y))) {
-                append_map_dot_tile(position[index].x,
-                              position[index].y, &colour, ordering_table);
+                 get_packed_tile_height(trap_positions[index].x,
+                               trap_positions[index].y))) {
+                append_map_dot_tile(trap_positions[index].x,
+                              trap_positions[index].y, &colour, ordering_table);
             }
         }
         index++;

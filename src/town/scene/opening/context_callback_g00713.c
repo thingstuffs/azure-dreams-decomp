@@ -1,5 +1,5 @@
 #include "town/data.h"
-/* Dispatch context callbacks and initialize entry tables. */
+/* Run the current birth event step, or install the initial sets, default script and floor step if none is pending. */
 #include "town/scene/context_callback_g00713.h"
 #include "town/scene.h"
 #include "modules/town_ovl_3fe0d0_p00.h"

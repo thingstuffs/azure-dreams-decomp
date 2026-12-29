@@ -98,7 +98,7 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
         if (ticks_left >= 0) {
             break;
         }
-        SD_Call(0x525);
+        SD_Call(AUDIO_GYM_RETURN);
         obj->timer = 6;
         motion->velocity_x.v = motion->velocity_z.v = motion->velocity_y.v;
         obj->state = GYM_OBJECT_REMOVE;
@@ -135,12 +135,14 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
         }
 
         if (GAME_STATE->gym_high_score == controller->score) {
-            sound_set_cd_cue_parameters(0, DISC_TOWN_SOUND, TOWN_SOUND_RECORD_FROM, TOWN_SOUND_RECORD_TO);
+            sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, DISC_TOWN_SOUND, TOWN_SOUND_RECORD_FROM,
+                                        TOWN_SOUND_RECORD_TO);
             SD_Call(AUDIO_PLAY_CD_CUE);
             obj->timer = 7; obj->state++;
             return;
         }
-        sound_set_cd_cue_parameters(0, DISC_TOWN_SOUND, TOWN_SOUND_NO_RECORD_FROM, TOWN_SOUND_NO_RECORD_TO);
+        sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, DISC_TOWN_SOUND, TOWN_SOUND_NO_RECORD_FROM,
+                                    TOWN_SOUND_NO_RECORD_TO);
         SD_Call(AUDIO_PLAY_CD_CUE);
         obj->timer = 7; obj->state++;
         return;

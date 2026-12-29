@@ -13,6 +13,7 @@
 #include "dungeon/monster/beldo_large_data.h"
 #include "dungeon/effect/sprite/beldo_pulse_data.h"
 #include "shared/actor_action_flags.h"
+#include "shared/audio_commands.h"
 
 enum {
     BELDO_CHANGE_START = 0,
@@ -34,20 +35,26 @@ enum { BELDO_CMD_OPCODE_MASK = 0xF8 };
 
 
 
+/* ActorRecord.action_phase tracks the shake command in Beldo's encounter script. */
+enum BeldoShakePhase {
+    BELDO_SHAKE_BEGIN = 0, /* Clear the shake offset and timer and enter the shaking phase immediately */
+    BELDO_SHAKE_FACE_PLAYER = 1, /* Face the player and alternate the vertical offset on successive ticks */
+};
+
 /* Runs one step of Beldo's scripted scene from timed commands: turns, moves, actions, script jumps and changes of
  * form. */
 s32 run_beldo_large_action_script(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    s32 facing_flags[2];
+    u16 facing_flags[4];
     ActorRecord *actor;
     EncounterScriptStep *script;
     u8 command;
     s32 command_byte;
     s32 opcode;
     EncounterScriptStep *jump_script;
-    u8 duration;
-    s32 state;
-    s32 event_state;
+    u8 repeat_limit;
+    s32 action_phase;
+    s32 final_transform_phase;
     u16 old_flags;
 
     actor = entity;
@@ -62,9 +69,9 @@ top:
         /* Clear the active flag set at script startup. */
         entity->tail.scratch.beldo_large.script_active = 0;
     } else {
-        duration = script->ticks;
+        repeat_limit = script->ticks;
         beldo_script_timer++;
-        if (duration < beldo_script_timer) {
+        if (repeat_limit < beldo_script_timer) {
             encounter_script_cursor = script + 1;
             beldo_script_timer = 0;
         }
@@ -123,8 +130,8 @@ top:
             break;
 
         case BELDO_CMD_TO_SECOND:
-            state = entity->action_phase;
-            switch (state) {
+            action_phase = entity->action_phase;
+            switch (action_phase) {
             case BELDO_CHANGE_START:
             {
                 if (entity->tail.scratch.beldo_large.pose != BELDO_FORM_FIRST) {
@@ -154,8 +161,8 @@ top:
             break;
 
         case BELDO_CMD_TO_THIRD:
-            event_state = entity->action_phase;
-            switch (event_state) {
+            final_transform_phase = entity->action_phase;
+            switch (final_transform_phase) {
             case BELDO_CHANGE_START:
             {
                 if (entity->tail.scratch.beldo_large.pose != BELDO_FORM_SECOND) {
@@ -176,11 +183,11 @@ top:
                 if (entity->action_timer == 0x1A) {
                     advance_blink_effect_phase();
                     advance_multi_form_ring_phase();
-                    beldo_pulse_fade_trigger = event_state;
+                    beldo_pulse_fade_trigger = final_transform_phase;
                     func_80170838();
                 }
                 if (entity->action_timer == 0x24) {
-                    play_sound_if_enabled(0x819);
+                    play_sound_if_enabled(AUDIO_BELDO_TRANSFORM);
                 }
                 if (entity->action_timer < 0x2C) {
                     break;
@@ -194,14 +201,14 @@ top:
             break;
 
         case BELDO_CMD_SHAKE:
-            state = entity->action_phase;
-            switch (state) {
-            case 0:
+            action_phase = entity->action_phase;
+            switch (action_phase) {
+            case BELDO_SHAKE_BEGIN:
                 entity->action_phase++;
                 entity->action_timer = 0;
                 entity->tail.scratch.beldo_large.shake_step = 0;
             /* fallthrough */
-            case 1:
+            case BELDO_SHAKE_FACE_PLAYER:
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, facing_flags);
                 entity->action_timer++;
@@ -215,8 +222,8 @@ top:
             break;
 
         case BELDO_CMD_TO_FIRST:
-            state = entity->action_phase;
-            switch (state) {
+            action_phase = entity->action_phase;
+            switch (action_phase) {
             case BELDO_CHANGE_START:
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, facing_flags);
@@ -224,7 +231,7 @@ top:
                 entity->action_timer = 0;
                 entity->tail.scratch.beldo_large.shake_step = 0;
                 /* The encounter goes to state 2. */
-                entity->tail.scratch.beldo_large.state = 2;
+                entity->tail.scratch.beldo_large.state = BELDO_STAGE_RETURN_TO_FIRST;
                 break;
             case BELDO_CHANGE_WAIT:
             {

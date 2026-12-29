@@ -1,6 +1,6 @@
 #ifndef TOWN_PERSON_ACTOR_SLOT_RENDER_STATE_G00679_H
 #define TOWN_PERSON_ACTOR_SLOT_RENDER_STATE_G00679_H
-/* shared declarations for actor slot render state. */
+/* Naco and Nadia share these animation, descriptor and handler tables. */
 
 #include "common.h"
 #include "shared/town_object.h"

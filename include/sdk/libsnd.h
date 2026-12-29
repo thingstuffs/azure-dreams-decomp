@@ -60,4 +60,26 @@ typedef struct VagAtr {
     s16 reserved[4];
 } VagAtr;
 
+/* VagAtr.mode supplies the default reverb setting for a tone. */
+enum VabToneMode {
+    VAB_TONE_REVERB = 4, /* The tone asks for reverb; a caller may override it */
+};
+
+/* The tone editor and the voice starters use different bits of VagAtr.adsr1 for exponential attack. */
+enum VabAttackBits {
+    VAB_EXP_ATTACK_TEST_BIT = 0x80, /* Choose exponential attack when the voice starter sees this bit in adsr1 */
+    VAB_EXP_ATTACK_WRITE_BIT = 0x8000, /* Set the high attack bit when writing an exponential attack command */
+};
+
+/* The VAB sample size table measures offsets in units of eight bytes. */
+enum VabSampleUnit {
+    VAB_SAMPLE_UNIT_SHIFT = 3, /* Convert accumulated sample lengths to a byte offset in SPU memory */
+};
+
+/* Each populated VAB program reserves a fixed group of VagAtr records. */
+enum VabToneLayout {
+    VAB_TONE_BLOCK_SHIFT = 9, /* Convert the program count to the byte length of the tone groups */
+    VAB_TONES_PER_PROGRAM = 16, /* Step one group of tone records for each program */
+};
+
 #endif

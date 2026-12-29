@@ -32,8 +32,8 @@ s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *item, 
     u8 *message;
     u8 *text;
 
-    if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = item;
+    if (entity == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
     } else {
         u8 *blocked_message;

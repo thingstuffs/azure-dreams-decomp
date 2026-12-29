@@ -1,4 +1,5 @@
 """slot_copies.py: one source for a routine of a monster in all its slots."""
+import collections
 import json
 from pathlib import Path
 import sys
@@ -64,6 +65,48 @@ class SlotCopies(unittest.TestCase):
         (root / 'config/overlays/modules.json').write_text(json.dumps(dict(modules=[
             dict(source='src/m.c', members=[dict(id='dungeon/func_9950E8')])])))
         self.assertEqual(len(S.check(root)[0]), 1)
+
+    def lists(self, root, *lists):
+        """link lists behind the ordinary monsters: (name, start, layout)"""
+        (root / 'config/link/dungeon').mkdir(parents=True)
+        for name, start, layout in lists:
+            (root / 'config/link/dungeon' / (name + '.json')).write_text(json.dumps(dict(
+                image='dungeon/' + name, foff=hex(start), size=0x6000, **(dict(layout=layout) if layout else {}))))
+        return root
+
+    def test_banks_behind_the_ordinary_monsters(self):
+        rows = [(0x12C5040, 'src/a.c', 'func_'), (0x12CB040, 'src/b.c', 'func_')]
+        banks = [('bank_12c5000', 0x12C5000, 'family'), ('bank_12cb000', 0x12CB000, 'family')]
+        problems, _ = S.check(self.lists(self.tree(rows), *banks))
+        self.assertEqual(len(problems), 1)
+        self.assertIn('family, routine that ends at +0x60: one routine, 2 sources: src/a.c (slot bank_12c5000), src/b.c (slot bank_12cb000)',
+                      problems[0])
+        listed = 'monster\tname\toffset\tsources\nfamily\t-\t0x60\tsrc/a.c src/b.c\n'
+        self.assertEqual(S.check(self.lists(self.tree(rows, listed), *banks))[0], [])
+        self.assertEqual(len(S.check(self.lists(self.tree(rows[:1], listed), *banks))[0]), 1)     # the list only shrinks
+
+    def test_banks_that_are_not_one_program(self):
+        rows = [(0x12C5040, 'src/a.c', 'func_'), (0x12CB040, 'src/b.c', 'func_')]
+        for second in ((0x12CB000, 'other'), (0x12CB000, None), (0x12CB020, 'family')):           # layout, no layout, another offset
+            root = self.lists(self.tree(rows), ('bank_12c5000', 0x12C5000, 'family'), ('second',) + second)
+            self.assertEqual(S.check(root)[0], [], second)
+
+    def test_list_of_an_ordinary_monster_counts_once(self):
+        rows = [(0x9950E8, 'src/a.c', 'func_'), (0x99B0E8, 'src/b.c', 'func_')]
+        root = self.lists(self.tree(rows), ('bank_995000', 0x995000, 'family'), ('bank_99b000', 0x99B000, 'family'))
+        self.assertEqual(len(S.check(root)[0]), 1)
+
+    def test_line_of_the_list_that_cannot_be_read(self):
+        rows = [(0x9950E8, 'src/a.c', 'func_')]
+        for line in ('1\thikewne\t0x108\tsrc/a.c src/b.c\textra', '1\thikewne\t0x108', '1\thikewne\there\tsrc/a.c src/b.c'):
+            problems, _ = S.check(self.tree(rows, '# text\nmonster\tname\toffset\tsources\n' + line + '\n'))
+            self.assertEqual(len(problems), 1, line)
+            self.assertIn(S.KNOWN + ' line 3: a row has four columns', problems[0])
+
+    def test_families_of_this_tree(self):
+        """The lists that this tree has: a family that loses its layout would no longer be compared."""
+        lists = collections.Counter(layout for _, _, layout, _ in S.banks(Path(__file__).resolve().parents[2]))
+        self.assertEqual(sorted(lists.values()), [2, 7, 7, 7], lists)
 
     def test_source_with_the_name_of_its_row(self):
         root = self.tree([(0x9950E8, 'src/a.c', 'func_'), (0x99B0E8, None, 'func_')])

@@ -32,7 +32,7 @@ typedef struct TownSlotSnapshot {
     unsigned char  level_max_mp;
     unsigned char  level_max_hp;
     unsigned short exp_reward;
-    ActorAbility   abilities[3];
+    ActorAbility   abilities[ACTOR_ABILITY_COUNT];
     unsigned char  level;
     unsigned char  ai_mode;
     unsigned char  species;
@@ -48,7 +48,7 @@ typedef struct TownSlotSnapshot {
     unsigned char  hp;
     unsigned char  max_hp;
     short          facing;
-    ActorStatusSlot status[4];
+    ActorStatusSlot status[ACTOR_STATUS_SLOT_COUNT];
     unsigned char  name[13];
     unsigned char  pad41[2];
     unsigned char  town_monster_slot;
@@ -91,6 +91,12 @@ typedef struct GameOptions {
     u8 pad_3187;
 } GameOptions;                        /* 0x08 */
 
+/* GameOptions.toggle_flags stores the saved attack restriction and its startup defaults. */
+enum OptionToggleFlags {
+    OPTION_PROTECT_PARTY = 1, /* Block ordinary attacks on party members unless blind, confused or replaying */
+    OPTION_TOGGLE_DEFAULTS = 3, /* Enable party protection and set the other startup bit */
+};
+
 typedef struct MapViewSettings {
     PackedScreenPoint corner; /* 0xD5, 0x38 after a reset: the top left of the viewport */
     PackedScreenPoint size;   /* 0x6B, 0x70: its width and height */
@@ -108,6 +114,7 @@ typedef struct TextRecord {
 
 #define CARRIED_ITEM_COUNT 20
 #define FAMILIAR_RECORD_COUNT CARRIED_ITEM_COUNT /* room for a record of every thing carried */
+#define FAMILIAR_RECORD_LIFTED 20 /* One past the table: the familiar that is being carried */
 #define TOWN_MONSTER_COUNT 64
 
 /* Written at each floor exit (snapshot_inventory_and_familiars), read back by floor setup. */
@@ -122,6 +129,16 @@ typedef struct FloorCarry {
     u8 unk_BC0[4];
     s32 dungeon_money;                            /* 0xBC4 gold picked up in the tower (player +0xFC); added to town_money on return */
 } FloorCarry;                                     /* 0xBC8 */
+
+/* GameState.item_mark_bits stores a row for each item category through eggs. */
+enum ItemMarkLayout {
+    ITEM_MARK_GROUP_COUNT = 0x13, /* Scan all categories whose unknown names are saved in the bitmap */
+};
+
+/* GameState.building_slots and town_building_slot_rectangles share the same lot count. */
+enum TownLotCount {
+    TOWN_LOT_COUNT = 0x22, /* Visit every lot including the monster hut when processing all buildings */
+};
 
 typedef struct GameState {
     u8 card_header[0x200];        /* 0x0000 card file header: magic word, title +0x04, CLUT +0x60, 3 icon frames +0x80 */
@@ -172,7 +189,7 @@ typedef struct GameState {
     s16 old_mole_best_score;      /* 0x339C: only the older town games use this and the next, the released game does not */
     s16 old_tako_best_score;      /* 0x339E */
     s32 tower_display_style;      /* 0x33A0 what the tower screen shows, 0 to 2 (Triangle + R2; advance_wrapped_cycle_index). The older town games keep the snowball record here as an s16 */
-    u8 building_slots[34][2];     /* 0x33A4 */
+    u8 building_slots[TOWN_LOT_COUNT][2];     /* 0x33A4 */
     ItemDataSlotRecord item_data[20]; /* 0x33E8 */
     ResourceCategoryPair item_data_keys[20]; /* 0x3564 */
     s32 keima_best_time;          /* 0x35B4 */
@@ -197,13 +214,65 @@ typedef struct GameState {
     u8 goods_history[16][12];     /* 0x3640 last twelve goods of each group, newest first */
     u8 goods_history_heads[16];   /* 0x3700 per-group counter, wrapped at the group's limit */
     ActionLog log;                /* 0x3710, its entries from 0x3720 */
-    u8 item_mark_bits[0x13][8];   /* 0x5720 one bit per item of each item category group (item flag 0x400) */
+    /* 0x5720 one bit per item of each item category group (item flag 0x400) */
+    u8 item_mark_bits[ITEM_MARK_GROUP_COUNT][8];
     u8 unk_57B8[8];
     TextRecord text_records[TEXT_RECORD_COUNT];  /* 0x57C0 */
     s32 text_record_next;         /* 0x5C80 wraps at 64 */
 } GameState;                                      /* 0x5C84 */
 
+/* GameState.items and its inventory list have the same last usable item index. */
+enum CarriedItemIndex {
+    CARRIED_ITEM_LAST_INDEX = 19, /* Start a reverse inventory scan here or stop shifting when this slot is reached */
+};
+
 /* The newest entry of this goods group picks the town's map entry lists and texture sets (0xB, 0xC or 0xD). */
 #define TOWN_MAP_GOODS_GROUP 10
+
+/* The counters that decide when a floor holds a fruit or an egg: GAME_STATE->fruit_counter and egg_counter. */
+enum FloorDropCounter {
+    /* Vary the increment by zero to three and give each counter a separate one-in-four eligibility roll */
+    DROP_COUNTER_JITTER_MASK = 3,
+    FRUIT_DROP_REMAINDER_MASK = 0xF, /* Keep the low four bits after choosing a fruit override */
+    /* Generating a floor's items adds 51 plus zero to three extra points to each drop counter */
+    DROP_COUNTER_BASE_INCREMENT = 0x33,
+    EGG_DROP_REMAINDER_MASK = 0x3F, /* Keep the low six bits after choosing an egg override */
+    /* A fresh dungeon starts the saved egg and fruit counters at independent values from 0 to 255 */
+    DROP_COUNTER_SEED_MASK = 0xFF,
+    /* On a successful chance roll, allow a fruit or egg override once its counter reaches 257 */
+    DROP_COUNTER_READY = 0x101,
+};
+
+/* A zero species in a stored monster snapshot marks a vacant record. */
+enum TownSlotSpecies {
+    TOWN_SLOT_EMPTY_SPECIES = 0, /* Free the monster snapshot so a later familiar can occupy the slot */
+};
+
+/* TextRecord comparisons and menu page slots span the text bytes and the subtype byte. */
+enum TextRecordWidth {
+    TEXT_RECORD_COPY_BYTES = 18, /* The text of a record up to and with its subtype */
+};
+
+/* Missing entries in the saved FloorCarry inventory and equipment indices. */
+enum CarryIndex {
+    CARRY_INDEX_NONE = 0xFF, /* Leave the corresponding familiar, item or equipment pointer empty */
+};
+
+/* TownSlotSnapshot begins with the actor fields copied in both directions. */
+enum SlotSnapshotSize {
+    /* Copy the common stats before handling equipment indices and talents separately */
+    SLOT_SNAPSHOT_PREFIX_WORDS = 0x13,
+};
+
+/* The second index of GameState.building_slots selects a building ID on the lot. */
+enum BuildingSlotColumn {
+    BUILDING_SLOT_CURRENT = 0, /* Read the building standing on the lot or install the completed order */
+    BUILDING_SLOT_PENDING = 1, /* Hold the ordered building until completion, with zero for no order */
+};
+
+/* A name row copies a fixed span starting at TextRecord.text. */
+enum NamePageRowSize {
+    NAME_PAGE_ROW_BYTES = 0x12, /* One row of the page of saved names */
+};
 
 #endif

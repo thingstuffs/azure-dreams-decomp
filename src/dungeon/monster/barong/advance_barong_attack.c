@@ -30,7 +30,7 @@ void advance_barong_attack(ActorRecord *body, ObjectPosition *motion, SpriteFram
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_TIMED_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
         motion->velocity_z.v = 0;
@@ -63,11 +63,11 @@ void advance_barong_attack(ActorRecord *body, ObjectPosition *motion, SpriteFram
     case ACTOR_TIMED_ATTACK_STRIKE:
         if (++body->action_timer == 7 ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         }
 
         if (body->action_timer == 3) {
-            play_sound_if_enabled(0x814);
+            play_sound_if_enabled(AUDIO_BARONG_IFRIT_ATTACK);
         }
     /* fallthrough */
     case ACTOR_TIMED_ATTACK_FINISH:

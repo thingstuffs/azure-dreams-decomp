@@ -9,6 +9,15 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7FAF7800: xfer_dungeon_51E800",
   "entries": [
     {
+      "row": "dungeon/func_804FE87C",
+      "tu": "src/dungeon/level/setup.c",
+      "home": "dungeon/func_80283000",
+      "foff": "0x51E87C",
+      "vma": "0x8001607C",
+      "size": 348,
+      "evidence": "placement: the level program is in two images at the same address, equal in every word"
+    },
+    {
       "row": "dungeon/func_804FEDB8",
       "tu": "src/dungeon/level/setup.c",
       "home": "dungeon/func_802835B8",
@@ -391,6 +400,15 @@
       "foff": "0x52662C",
       "vma": "0x8001DE2C",
       "size": 732
+    },
+    {
+      "row": "dungeon/func_80506908",
+      "tu": "src/dungeon/level/generate.c",
+      "home": "dungeon/func_8028B108",
+      "foff": "0x526908",
+      "vma": "0x8001E108",
+      "size": 8,
+      "evidence": "placement: the level program is in two images at the same address, equal in every word"
     },
     {
       "row": "dungeon/func_80506910",

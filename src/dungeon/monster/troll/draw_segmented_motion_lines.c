@@ -10,9 +10,8 @@
 #include "dungeon/monster/troll.h"
 #include "dungeon/monster/troll/draw_segmented_motion_lines.h"
 
-/* Draws a line from the effect along its motion vector, in steps of 16 units or more (one step for a shorter vector),
- * and queues a draw-mode packet behind it. SPRITE_SET_SEMI_TRANS and SPRITE_SEMI_TRANS choose whether it is
- * see-through. */
+/* Divide the vector into at least one flat line, one per full 16 units on the longer horizontal axis. Both
+ * transparency flags must be set for blending. Insert the draw mode ahead of the last segment. */
 void draw_segmented_motion_lines(FlashLineBody *body,
     ObjectPosition *position, SpriteFrameState *sprite, s32 depth_bias)
 {
@@ -62,23 +61,23 @@ void draw_segmented_motion_lines(FlashLineBody *body,
             &line->first_xy, &line->second_xy, &scratch->projection,
             &scratch->projection_flags) - saved_depth_bias - 6;
         if (scratch->flags & 8) {
-            if (scratch->flags & 4) sprite->color.c.code |= GPU_CODE_SEMI_TRANS;
-            else sprite->color.c.code &= ~GPU_CODE_SEMI_TRANS;
+            if (scratch->flags & 4) sprite->color.c.cd |= GPU_CODE_SEMI_TRANS;
+            else sprite->color.c.cd &= ~GPU_CODE_SEMI_TRANS;
         }
         color = sprite->color.word;
         setlen(line, GPU_LINE_F2_LENGTH);
         line->color.word = color;
-        line->color.c.code = GPU_LINE_F2;
+        line->color.c.cd = GPU_LINE_F2;
         if (scratch->flags & 8) {
-            if (scratch->flags & 4) line->color.c.code |= GPU_CODE_SEMI_TRANS;
-            else line->color.c.code &= ~GPU_CODE_SEMI_TRANS;
+            if (scratch->flags & 4) line->color.c.cd |= GPU_CODE_SEMI_TRANS;
+            else line->color.c.cd &= ~GPU_CODE_SEMI_TRANS;
         }
         addPrim(&scratch->ordering_table[scratch->depth], line);
     }
     draw_mode = (*context_ref)->packetCursor;
     (*context_ref)->packetCursor = draw_mode + 1;
     draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
-    SetDrawMode(draw_mode, 0, 0, draw_page, 0);
+    SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, draw_page, 0);
     addPrim(&scratch->ordering_table[scratch->depth], draw_mode);
     PopMatrix();
 }

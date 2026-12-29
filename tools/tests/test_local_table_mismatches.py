@@ -66,7 +66,7 @@ class LocalTableContents(unittest.TestCase):
     def tearDown(self):
         self._td.cleanup()
 
-    def _run(self, retail_words, keepalive=False, container_len=0x2000, retail_at=TFOFF):
+    def _run(self, retail_words, keepalive=False, container_len=0x2000, retail_at=TFOFF, compared=None):
         s = self.tmp / "t.s"; o = self.tmp / "t.o"; s.write_text(_asm(keepalive))
         subprocess.run(["mipsel-linux-gnu-as", "-EL", "-march=r3000", "-G0", "-o", str(o), str(s)], check=True)
         cont = bytearray(container_len)
@@ -81,11 +81,22 @@ class LocalTableContents(unittest.TestCase):
         # the placement the gate derives: the %lo site's table address, minus its offset in .rodata
         place = BASE - (8 if keepalive else 0)
         return olg.local_table_mismatches(o, {".rodata": place}, seg, VRAM, cpath, 0x80080000, [],
-                                          self.tmp / "probe", "func_80100000")
+                                          self.tmp / "probe", "func_80100000", compared)
 
     def test_equal_table_passes_and_gnu_as_padding_is_exempt(self):
         # retail's next datum (0x1) follows the 3-entry table directly; GNU as pads .rodata to 8
         self.assertEqual(self._run(CASES + [0x1]), [])
+
+    def test_the_compared_length_leaves_out_padding_that_retail_does_not_have(self):
+        for behind, length in ((0x1, 12), (0x01000000, 12), (0x0, 16)):
+            compared = {}
+            self.assertEqual(self._run(CASES + [behind], compared=compared), [])
+            self.assertEqual(compared, {".rodata": length})
+        compared = {}
+        self.assertTrue(self._run([CASES[0], CASES[2], CASES[1], 0x0], compared=compared))
+        self.assertEqual(compared, {})
+        self.assertEqual(self._run(CASES, container_len=TFOFF + 12, compared=compared), [])      # the file ends behind the table
+        self.assertEqual(compared, {".rodata": 12})
 
     def test_permuted_table_fails(self):
         errs = self._run([CASES[0], CASES[2], CASES[1], 0x1])

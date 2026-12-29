@@ -10,13 +10,13 @@ enum { DEPTH_STRIP_QUADS = 2 };
 s32 draw_background_cylinder(ObjectPhaseBody *shape, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s32 raw_x;
     s32 raw_y;
-    s32 scaled_coord;
+    s32 forward_y;
     s32 end_x;
     s32 raw_y_2;
-    ShadedTexturedQuad *call_previous;
-    s32 scaled_coord_2;
+    ShadedTexturedQuad *reverse_cursor;
+    s32 reverse_y;
     s32 end_x_2;
-    ShadedTexturedQuad *last_result = 0;
+    ShadedTexturedQuad *packet_cursor = 0;
     ShadedTexturedQuad *cursor;
     s16 angle;
     s16 next_angle;
@@ -32,25 +32,25 @@ s32 draw_background_cylinder(ObjectPhaseBody *shape, ObjectPosition *unused_posi
     SpritePartCommand *segment_data;
     s32 rotation;
     u16 flags;
-    s32 segment_byte;
+    s32 primitive_code;
     s32 offset_x;
     s32 offset_y;
 
     draw_buffer = gw->draw_buffer;
-    last_result = draw_buffer->packetCursor;
-    scratch->order_tags = &draw_buffer->orderTag[528];
+    packet_cursor = draw_buffer->packetCursor;
+    scratch->order_tags = &draw_buffer->orderTag[GPU_ORDER_BEFORE_SCENE];
     segment_data = sprite->source;
     scratch->parts = segment_data;
     offset_x = (u16)gw->view.view_offset.parts.vx;
     offset_y = (u16)gw->view.view_offset.parts.vy;
-    segment_byte = segment_data->code;
+    primitive_code = segment_data->code;
     flags = sprite->flags;
-    sprite->color.c.code = segment_byte;
+    sprite->color.c.cd = primitive_code;
     if (flags & SPRITE_SET_SEMI_TRANS) {
         if (flags & SPRITE_SEMI_TRANS) {
-            sprite->color.c.code = segment_byte | GPU_CODE_SEMI_TRANS;
+            sprite->color.c.cd = primitive_code | GPU_CODE_SEMI_TRANS;
         } else {
-            sprite->color.c.code = segment_byte & ~GPU_CODE_SEMI_TRANS;
+            sprite->color.c.cd = primitive_code & ~GPU_CODE_SEMI_TRANS;
         }
     }
 
@@ -62,8 +62,8 @@ s32 draw_background_cylinder(ObjectPhaseBody *shape, ObjectPosition *unused_posi
     start_angle = angle;
 
     start_x = rcos(angle) * 6 - offset_x;
-    scaled_coord = rsin(angle) * 6;
-    edge_y = scaled_coord - offset_y;
+    forward_y = rsin(angle) * 6;
+    edge_y = forward_y - offset_y;
     for (;;) {
         next_angle = segment_angle;
         next_angle += 0x80;
@@ -76,24 +76,24 @@ s32 draw_background_cylinder(ObjectPhaseBody *shape, ObjectPosition *unused_posi
         end_y = (raw_y * 6) - offset_y;
         scratch->vertices[1].vx = scratch->vertices[3].vx = edge_x;
         scratch->vertices[1].vy = scratch->vertices[3].vy = end_y;
-        cursor = project_depth_strips_and_quads(shape, sprite, scratch, last_result, 0);
+        cursor = project_depth_strips_and_quads(shape, sprite, scratch, packet_cursor, 0);
         next_angle += 0x80;
         if (cursor == 0)
             break;
-        last_result = cursor;
+        packet_cursor = cursor;
         segment_angle = next_angle;
         scratch->vertices[0].vx = scratch->vertices[2].vx = edge_x;
         scratch->vertices[0].vy = scratch->vertices[2].vy = end_y;
         end_x = rcos(next_angle) * 6 - offset_x;
         start_x = end_x;
-        scaled_coord = rsin(next_angle) * 6 - offset_y;
-        edge_y = scaled_coord;
+        forward_y = rsin(next_angle) * 6 - offset_y;
+        edge_y = forward_y;
         scratch->vertices[1].vx = scratch->vertices[3].vx = end_x;
-        scratch->vertices[1].vy = scratch->vertices[3].vy = scaled_coord;
-        cursor = project_depth_strips_and_quads(shape, sprite, scratch, last_result, 1);
+        scratch->vertices[1].vy = scratch->vertices[3].vy = forward_y;
+        cursor = project_depth_strips_and_quads(shape, sprite, scratch, packet_cursor, 1);
         if (cursor == 0)
             break;
-        last_result = cursor;
+        packet_cursor = cursor;
     }
 
     angle = start_angle;
@@ -110,33 +110,33 @@ s32 draw_background_cylinder(ObjectPhaseBody *shape, ObjectPosition *unused_posi
         raw_x = rcos(angle);
         edge_x = raw_x * 6 - offset_x;
         raw_y_2 = rsin(angle);
-        call_previous = last_result;
-        scaled_coord_2 = raw_y_2 * 6;
-        segment_end_y = scaled_coord_2 - offset_y;
+        reverse_cursor = packet_cursor;
+        reverse_y = raw_y_2 * 6;
+        segment_end_y = reverse_y - offset_y;
         scratch->vertices[0].vx = scratch->vertices[2].vx = edge_x;
         scratch->vertices[0].vy = scratch->vertices[2].vy = segment_end_y;
-        cursor = project_depth_strips_and_quads(shape, sprite, scratch, call_previous, 1);
+        cursor = project_depth_strips_and_quads(shape, sprite, scratch, reverse_cursor, 1);
         next_angle -= 0x80;
         if (cursor == 0)
             break;
-        last_result = cursor;
+        packet_cursor = cursor;
         start_angle = next_angle;
         scratch->vertices[1].vx = scratch->vertices[3].vx = edge_x;
         scratch->vertices[1].vy = scratch->vertices[3].vy = segment_end_y;
         end_x_2 = rcos(next_angle) * 6 - offset_x;
         start_x = end_x_2;
-        scaled_coord_2 = rsin(next_angle) * 6 - offset_y;
-        edge_y = scaled_coord_2;
-        call_previous = last_result;
+        reverse_y = rsin(next_angle) * 6 - offset_y;
+        edge_y = reverse_y;
+        reverse_cursor = packet_cursor;
         scratch->vertices[0].vx = scratch->vertices[2].vx = end_x_2;
-        scratch->vertices[0].vy = scratch->vertices[2].vy = scaled_coord_2;
+        scratch->vertices[0].vy = scratch->vertices[2].vy = reverse_y;
         next_angle = 0;
-        cursor = project_depth_strips_and_quads(shape, sprite, scratch, call_previous, next_angle);
+        cursor = project_depth_strips_and_quads(shape, sprite, scratch, reverse_cursor, next_angle);
         if (cursor == 0)
             break;
-        last_result = cursor;
+        packet_cursor = cursor;
     }
-    gw->draw_buffer->packetCursor = last_result;
+    gw->draw_buffer->packetCursor = packet_cursor;
     return 0;
 }
 
@@ -163,12 +163,12 @@ s32 draw_background_cylinder(ObjectPhaseBody *shape, ObjectPosition *unused_posi
 }
 
 /* Projects depth strips and queues visible textured quad pairs with distance shading. */
-ShadedTexturedQuad *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameState *unused_sprite, DepthStripScratch *scratch, ShadedTexturedQuad *packet_buffer, s16 texture_arg) {
-    s32 shade_or_uv;
+ShadedTexturedQuad *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameState *unused_sprite, DepthStripScratch *scratch, ShadedTexturedQuad *packet_buffer, s16 texture_bank) {
+    s32 shade_uv_or_tag_index;
     s32 shade_u;
     s32 next_shade;
     s32 shade_or_height;
-    s32 z_or_packed;
+    s32 z_shade_or_uv;
     s32 end_z;
     s32 texture_bits;
     s32 corner0_visible;
@@ -182,14 +182,14 @@ ShadedTexturedQuad *project_depth_strips_and_quads(ObjectPhaseBody *origin, Spri
     s32 quad_index;
     s32 strip_index;
     u16 y_or_shade_flag;
-    u16 shade_offset;
+    u16 use_shade_offset;
 
     (void)unused_sprite;
     visible_strips = 0;
-    shade_offset = (s16)origin->phase >= DEPTH_STRIP_HEIGHT;
-    z_or_packed = origin->phase - 7 * DEPTH_STRIP_HEIGHT;
+    use_shade_offset = (s16)origin->phase >= DEPTH_STRIP_HEIGHT;
+    z_shade_or_uv = origin->phase - 7 * DEPTH_STRIP_HEIGHT;
     end_z = origin->phase - 6 * DEPTH_STRIP_HEIGHT;
-    scratch->vertices[0].vz = scratch->vertices[1].vz = z_or_packed;
+    scratch->vertices[0].vz = scratch->vertices[1].vz = z_shade_or_uv;
     scratch->vertices[2].vz = scratch->vertices[3].vz = end_z;
     for (strip_index = 0; strip_index < DEPTH_STRIP_COUNT; strip_index++) {
         /* Step down once before projecting the first strip. */
@@ -225,33 +225,33 @@ ShadedTexturedQuad *project_depth_strips_and_quads(ObjectPhaseBody *origin, Spri
                 packet_buffer[0].xy3.parts.y = packet_buffer[1].xy2.parts.y = (scratch->screen[2].parts.y + scratch->screen[3].parts.y) >> 1;
                 scratch->depth_step = scratch->vertices[0].vz % DEPTH_STRIP_HEIGHT;
                 scratch->depth_step /= 0x100;
-                y_or_shade_flag = shade_offset;
+                y_or_shade_flag = use_shade_offset;
                 if (y_or_shade_flag != 0) {
                     scratch->depth_step += DEPTH_STRIP_SHADE_STEP;
                 }
-                shade_or_uv = COLOR_NEUTRAL_LEVEL;
+                shade_uv_or_tag_index = COLOR_NEUTRAL_LEVEL;
                 shade_u = DEPTH_STRIP_START_SHADE - ((u16)scratch->depth_step + strip_index * DEPTH_STRIP_SHADE_STEP);
                 shade_or_height = (s16)shade_u;
                 next_shade = shade_u;
                 if (shade_or_height < COLOR_NEUTRAL_LEVEL + 1) {
-                    shade_or_uv = shade_u;
+                    shade_uv_or_tag_index = shade_u;
                     if (shade_or_height < 0) {
-                        shade_or_uv = 0;
+                        shade_uv_or_tag_index = 0;
                     }
                 }
-                z_or_packed = next_shade - DEPTH_STRIP_SHADE_STEP;
-                next_shade = z_or_packed;
-                z_or_packed <<= 0x10;
-                SHADE_STRIP_EDGE(packet_buffer, color0, color1, shade_or_uv);
-                shade_or_uv = z_or_packed >> 0x10;
-                if (shade_or_uv >= COLOR_NEUTRAL_LEVEL + 1) {
+                z_shade_or_uv = next_shade - DEPTH_STRIP_SHADE_STEP;
+                next_shade = z_shade_or_uv;
+                z_shade_or_uv <<= 0x10;
+                SHADE_STRIP_EDGE(packet_buffer, color0, color1, shade_uv_or_tag_index);
+                shade_uv_or_tag_index = z_shade_or_uv >> 0x10;
+                if (shade_uv_or_tag_index >= COLOR_NEUTRAL_LEVEL + 1) {
                     next_shade = COLOR_NEUTRAL_LEVEL;
-                } else if (shade_or_uv < 0) {
+                } else if (shade_uv_or_tag_index < 0) {
                     next_shade = 0;
                 }
                 SHADE_STRIP_EDGE(packet_buffer, color2, color3, next_shade);
                 /* Alternate between the two pairs in this texture set. */
-                texture_entry = scratch->parts + (((strip_index & 1) << 1) + (texture_arg << 2));
+                texture_entry = scratch->parts + (((strip_index & 1) << 1) + (texture_bank << 2));
                 for (quad_index = 0; quad_index < DEPTH_STRIP_QUADS; quad_index++) {
                     u32 top_v;
                     s32 texture_byte;
@@ -266,32 +266,32 @@ ShadedTexturedQuad *project_depth_strips_and_quads(ObjectPhaseBody *origin, Spri
                     texture_byte = texture_entry->data.texture.width;
                     scratch->right = texture_byte;
                     top_v = scratch->texture_v;
-                    shade_or_uv = top_v;
+                    shade_uv_or_tag_index = top_v;
                     scratch->bottom = texture_entry->data.texture.height;
                     /* Turn width and height into the far edges, with V in the high byte. */
                     texture_bits = top_v;
-                    shade_or_uv <<= 8;
-                    scratch->texture_v = shade_or_uv;
+                    shade_uv_or_tag_index <<= SPRITE_UV_COMPONENT_BITS;
+                    scratch->texture_v = shade_uv_or_tag_index;
                     shade_or_height = scratch->bottom;
                     right_u = scratch->right + shade_u;
                     texture_bits += shade_or_height;
-                    texture_bits <<= 8;
+                    texture_bits <<= SPRITE_UV_COMPONENT_BITS;
                     scratch->bottom = texture_bits;
                     texture_bits = scratch->texture_u;
                     scratch->right = right_u;
                     /* The top corners carry the palette and texture page above their UVs. */
-                    z_or_packed = texture_entry->clut;
-                    shade_or_uv += texture_bits;
-                    z_or_packed <<= 0x10;
-                    shade_or_uv |= z_or_packed;
-                    packet_buffer->uv0.word = shade_or_uv;
-                    z_or_packed = scratch->texture_v;
-                    shade_or_uv = scratch->right;
+                    z_shade_or_uv = texture_entry->clut;
+                    shade_uv_or_tag_index += texture_bits;
+                    z_shade_or_uv <<= 0x10;
+                    shade_uv_or_tag_index |= z_shade_or_uv;
+                    packet_buffer->uv0.word = shade_uv_or_tag_index;
+                    z_shade_or_uv = scratch->texture_v;
+                    shade_uv_or_tag_index = scratch->right;
                     texture_bits = (s16)texture_entry->tpage;
-                    z_or_packed += shade_or_uv;
+                    z_shade_or_uv += shade_uv_or_tag_index;
                     texture_bits <<= 0x10;
-                    z_or_packed |= texture_bits;
-                    packet_buffer->uv1.word = z_or_packed;
+                    z_shade_or_uv |= texture_bits;
+                    packet_buffer->uv1.word = z_shade_or_uv;
                     packet_buffer->uv2.halves.uv = scratch->bottom + scratch->texture_u;
                     packet_buffer->uv3.halves.uv = scratch->bottom + scratch->right;
                     /* Trim the last column and row without borrowing across texel bytes. */
@@ -302,10 +302,10 @@ ShadedTexturedQuad *project_depth_strips_and_quads(ObjectPhaseBody *origin, Spri
                     /* Each group of twelve commands shares one ordering tag. */
                     {
                         u32 part_index = texture_entry - scratch->parts;
-                        shade_or_uv = part_index / 12;
+                        shade_uv_or_tag_index = part_index / 12;
                     }
                     texture_entry += 1;
-                    AddPrim(scratch->order_tags + shade_or_uv,
+                    AddPrim(scratch->order_tags + shade_uv_or_tag_index,
                         packet_buffer, shade_or_height);
                     packet_buffer++;
                 }

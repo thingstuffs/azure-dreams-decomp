@@ -34,6 +34,6 @@ void card_boot_layout_command_panel(CardCommandPanelBody *panel) {
         panel->entries[CARD_COMMAND_HIGHLIGHT + row_index]->block->fields.x = middle_x;
         panel->entries[CARD_COMMAND_HIGHLIGHT + row_index]->block->fields.y = 0xA + row_index * 0x10;
         row_index += 1;
-    } while (row_index < 3);
+    } while (row_index < CARD_COMMAND_ROWS);
     card_boot_reset_command_panel_highlight(panel);
 }

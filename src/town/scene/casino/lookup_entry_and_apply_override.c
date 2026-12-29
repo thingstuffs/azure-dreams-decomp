@@ -13,7 +13,7 @@
 
 /* Returns the casino response for the speaker, with flag-gated overrides for Kikka, Romi and Vivian; for Vivian,
  * clears F_sbs43_pad14 while the entry's flag is not set. */
-void *select_casino_response_by_person(SceneObjectSet *set, s32 unused, s32 person_id)
+u8 *select_casino_response_by_person(SceneObjectSet *set, s32 unused, s32 person_id)
 {
     void *entry_data;
 

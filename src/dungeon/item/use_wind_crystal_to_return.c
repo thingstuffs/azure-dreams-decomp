@@ -26,6 +26,7 @@ struct DroppedObjectMotionBody;
 #include "dungeon/player/state.h"
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 #include "script_symbols.h"
+#include "dungeon/player.h"
 
 /* Uses a Wind Crystal: casts return magic (barred on floor 40 of the story dungeon before the ending), or a monster
  * eats it, or thrown it attacks. */
@@ -33,11 +34,11 @@ s32 use_wind_crystal_to_return(ActorRecord *entity, DungeonItemEntry *item, s16 
     struct DroppedObjectMotionBody *thrown) {
     SpriteFrameState *sprite;
 
-    if (action_type == 0xD) {
+    if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
     }
-    if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = item;
+    if (entity == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_mode_selected_item_action(entity, &view_reference_entity, &reference_tile_object, 0);
         return 0;
     }
@@ -58,7 +59,7 @@ s32 use_wind_crystal_to_return(ActorRecord *entity, DungeonItemEntry *item, s16 
         sprite = NODE_HEADER(entity)->sprite;
         if (create_five_point_effect(sprite->tile_x, sprite->tile_y,
                           entity->creature.ground_height, return_effect_sprite_source,
-                          0x2800, 0x208020, begin_return_magic_for_player_and_familiars) == 0) {
+                          0x2800, RETURN_EFFECT_COLOR, begin_return_magic_for_player_and_familiars) == 0) {
             return 0;
         }
         display_formatted_context_message(return_magic_cast_message);

@@ -42,7 +42,7 @@ s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *motion, Sprite
     }
     body->action_timer--;
     if (body->action_timer <= 0) {
-        hit_object = prepare_directional_attack(actor, sprite, actor->creature.movement_facing, 0, 0);
+        hit_object = prepare_directional_attack(actor, sprite, actor->creature.movement_facing, ATTACK_OWN_TILE, 0);
         if (hit_object != NULL) {
             apply_attack_power_and_element_effects(actor, 4, 1, HIT_NOT_REFLECTED, actor->creature.movement_facing + ANGLE_HALF_TURN, 0, 1);
             apply_attack_power_and_element_effects(hit_object, 8, 1, HIT_NOT_REFLECTED, actor->creature.movement_facing, 0, 1);

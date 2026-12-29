@@ -19,6 +19,8 @@
 #include "dungeon/player/item.h"
 #include "dungeon/item/message.h"
 #include "dungeon/level/tile.h"
+#include "shared/audio_commands.h"
+#include "dungeon/player.h"
 
 /* Uses the item: the player's use is deferred; another actor gets a chaos trap on its tile, a confusion attempt, and
  * the item is used up. */
@@ -32,8 +34,8 @@ s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry 
     CentralChildEffectState *placed_effect;
     DungeonFloorObjectPosition *entries;
 
-    if (actor == dungeon_player_actor) {
-        ((PlayerRecord *)actor)->pending_item_action = item;
+    if (actor == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_mode_selected_item_action(actor, &view_reference_entity, &reference_tile_object, actor);
         return 0;
     }
@@ -42,7 +44,7 @@ s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry 
     object_addr = create_central_and_child_effects(sprite->tile_x, sprite->tile_y,
                                 actor->creature.ground_height, -1, item->subtype);
     if (object_addr != 0) {
-        play_sound_if_enabled(0x60D);
+        play_sound_if_enabled(AUDIO_MALICIOUS_LIGHT);
         placed_effect = NODE_BODY(object_addr);
         entry_index = place_floor_trap_at_tile(sprite->tile_x, sprite->tile_y,
                                     actor->creature.ground_height, TRAP_ID_CHAOS, object_addr);
@@ -52,7 +54,7 @@ s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry 
         text_cursor = get_unused_text_buffer();
         message_start = text_cursor;
 
-        if (action_type == 0xD) {
+        if (action_type == ITEM_ACTION_THROW_HIT) {
             text_cursor = append_item_name_with_value(item, text_cursor);
             text_cursor = expand_text_control_codes(malicious_light_after_item_name_text, text_cursor);
             text_cursor = append_entity_display_text(actor, text_cursor);
@@ -63,7 +65,7 @@ s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry 
         }
 
         display_formatted_context_message(malicious_light_follow_up_message);
-        try_apply_confusion_status(actor, 0x100, 0x10);
+        try_apply_confusion_status(actor, CONFUSION_LIGHT_THRESHOLD, 0x10);
         set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, TILE_MALICIOUS_LIGHT);
         clear_item_slot(item);
         counter_base = &g_dungeon_status;

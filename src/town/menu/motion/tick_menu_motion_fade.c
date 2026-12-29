@@ -15,6 +15,6 @@ void update_fading_ring(MenuRingAnimationState *obj, struct ObjectPosition *cent
     obj->radius_a += obj->delta_a;
     obj->radius_b += obj->delta_b;
     obj->delta_a -= 16;
-    obj->shade = (obj->timer * 255) / 20;
+    obj->shade = (obj->timer * COLOR_CHANNEL_MAX) / 20;
     draw_fading_ring(center, obj->radius_a, obj->radius_b, obj->shade);
 }

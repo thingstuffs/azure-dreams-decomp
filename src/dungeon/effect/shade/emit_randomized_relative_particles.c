@@ -14,7 +14,7 @@
 
 
 /* Emit randomized particles at the parent-relative position and expire the emitter when its lifetime ends. */
-void emit_randomized_relative_particles(TimedParticleEmitter *emitter, ObjectPosition *position, s32 sprite) {
+void emit_randomized_relative_particles(TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 particle_index;
     u16 jitter;
     s16 coord;

@@ -20,7 +20,7 @@ void build_map_variant_entry_list(void) {
         town_map_entry_list[1] = &town_map_secondary_entry;
         town_map_entry_list[2] = &town_map_tertiary_entry;
     }
-    switch (town_map_variants[town_map_selection_state[6]].tile_entry) {
+    switch (town_map_variants[town_map_selection_state[MAP_SELECTION_BUILDING]].tile_entry) {
     case 5:
         switch (GAME_STATE->goods_history[TOWN_MAP_GOODS_GROUP][0]) {
         default: town_map_entry_list[count++] = &town_map_kind_5_default_resource; break;
@@ -50,7 +50,7 @@ void build_map_variant_entry_list(void) {
         break;
     default:
         for (i = 0; i < 2; i++) {
-            town_map_entry_list[count++] = town_map_entry_pairs_by_kind[town_map_variants[town_map_selection_state[6]].tile_entry][i];
+            town_map_entry_list[count++] = town_map_entry_pairs_by_kind[town_map_variants[town_map_selection_state[MAP_SELECTION_BUILDING]].tile_entry][i];
         }
         break;
     }

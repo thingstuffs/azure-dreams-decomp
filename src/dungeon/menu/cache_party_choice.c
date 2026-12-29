@@ -9,7 +9,7 @@
 #include "slus.h"
 
 /* Fade both linked actor entries using the two selection states. */
-const u8 cached_party_shade_keys[2][2] = {{0, 1}, {1, 0}};
+const u8 cached_party_shade_keys[PARTY_CHOICE_CAPACITY][PARTY_CHOICE_CAPACITY] = {{0, 1}, {1, 0}};
 const SpriteColor cached_party_shade_colors[2] = {{COLOR_NEUTRAL}, {0x00282828}};
 
 /* Focus positions at the end of each of the two movement steps. */
@@ -185,7 +185,7 @@ s32 initialize_party_choice_entries(CachedPartyChoice *choice)
 {
     if (choice->actor_count > 0) {
         s32 index = 0;
-        const u8 (*keys)[2] = cached_party_shade_keys;
+        const u8 (*keys)[PARTY_CHOICE_CAPACITY] = cached_party_shade_keys;
 
         do {
             s32 slot = index + 1;
@@ -261,6 +261,15 @@ void place_party_choice_focus(CachedPartyChoice *choice)
     }
 }
 
+/* Values of CachedPartyChoice.focus_step. */
+enum PartyFocusStep {
+    PARTY_FOCUS_IDLE = 0, /* Leave focus motion inactive until a new column request starts the collapse */
+    PARTY_FOCUS_COLLAPSE = 1, /* Ease the entries toward the outgoing edge while closing the gap between them */
+    /* Place the entries at the opposite edge and ease them into the new column while widening the gap */
+    PARTY_FOCUS_EXPAND = 2,
+    PARTY_FOCUS_FINISH = 3, /* Snap the entries to the final column, reset focus and clear the animation callback */
+};
+
 /* Move each entry a quarter of the way toward this step's target, then ease the spacing. */
 void ease_cached_party_choice_focus(CachedPartyChoice *choice)
 {
@@ -280,7 +289,7 @@ void ease_cached_party_choice_focus(CachedPartyChoice *choice)
         current = menu_entry_display_head(choice->entries[row])->block->fields.x;
         block->fields.x = current + (row != 0 ? distance + choice->spacing : distance) / 4;
     }
-    if (choice->focus_step == 1) {
+    if (choice->focus_step == PARTY_FOCUS_COLLAPSE) {
         choice->spacing -= (choice->spacing + 4) >> 2;
     } else {
         choice->spacing += (32 - choice->spacing) >> 2;
@@ -294,12 +303,12 @@ void advance_party_choice_focus(CachedPartyChoice *choice)
         choice->focus_ticks--;
     } else {
         choice->focus_step++;
-        if (choice->focus_step < 3) {
+        if (choice->focus_step < PARTY_FOCUS_FINISH) {
             place_party_choice_focus(choice);
             choice->focus_ticks = 16;
         } else {
             place_party_choice_focus(choice);
-            choice->focus_step = 0;
+            choice->focus_step = PARTY_FOCUS_IDLE;
             choice->after_animate = 0;
         }
     }
@@ -314,7 +323,7 @@ ActorRecord *get_party_choice_actor(ObjectNodeHeader *node)
 
 void reorder_party_choices(CachedPartyChoice *choice)
 {
-    ObjectNodeHeader *ordered[2];
+    ObjectNodeHeader *ordered[PARTY_CHOICE_CAPACITY];
     s32 index;
 
     for (index = 0; index < choice->actor_count; index++) {
@@ -345,7 +354,7 @@ void release_party_actor_choice(ObjectNodeHeader *node)
                 release_menu_entry_object(choice->entries[index]);
             }
             index++;
-        } while (index < 2);
+        } while (index < PARTY_CHOICE_CAPACITY);
     }
 }
 
@@ -359,13 +368,13 @@ void start_party_choice_focus(ObjectNodeHeader *node, s32 column)
         if (callback == spread_party_choices) {
             choice->animate = idle_party_choice;
         }
-        if (choice->focus_step != 0) {
+        if (choice->focus_step != PARTY_FOCUS_IDLE) {
             if (choice->focus_column != column) {
                 choice->focus_step = 3 - choice->focus_step;
                 choice->focus_ticks = 16 - choice->focus_ticks;
             }
         } else {
-            choice->focus_step = 1;
+            choice->focus_step = PARTY_FOCUS_COLLAPSE;
             choice->focus_ticks = 16;
         }
         choice->focus_column = column;

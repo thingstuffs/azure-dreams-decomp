@@ -8,7 +8,6 @@ struct SpriteFrameState;
 struct ActorRecord;
 s32 count_familiars_for_strength_talent(struct ActorRecord *entity);
 
-/* Functions and data declared for other files. */
 struct ActorRecord;
 s32 is_actor_equipment_rustproof(struct ActorRecord *actor);
 s16 find_replaced_familiar_slot(struct ActorRecord *target_actor);

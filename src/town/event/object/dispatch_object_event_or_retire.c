@@ -10,15 +10,16 @@
 #include "town/player/state.h"
 #include "town/player/state_fields.h"
 #include "engine/node.h"
+#include "town/scene/list_setup.h"
 
-/* Removes the object if its flag or view check fails; else runs its state callback and applies the map bounds to its
- * position. */
+/* Retire the object if its spawn or view check fails. Otherwise run its state callback and clamp its position only
+ * if it survives. */
 void dispatch_object_event_or_retire(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite)
 {
     void (*update)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
     TownSpawnEntry *spawn_entry;
 
-    if (classify_object_by_spawn_flags_and_window(object, position) != 0) {
+    if (classify_object_by_spawn_flags_and_window(object, position) != TOWN_BOUNDS_KEEP) {
         unlink_scene_list_node(object);
         spawn_entry = object->spawn_entry;
         if (spawn_entry != 0) {

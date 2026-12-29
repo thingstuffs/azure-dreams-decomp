@@ -24,6 +24,8 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "shared/spell_ids.h"
+#include "dungeon/effect.h"
 
 enum {
     BARONG_TINT_DEFAULT = 0,
@@ -41,28 +43,28 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
     ActorRecord *target;
     SpriteFrameState *target_sprite;
     s16 particle_count;
-    void (*particle_update)(BarongScaleRampBody *, ObjectPosition *, SpriteFrameState *);
+    void (*particle_update)(TimedEffectBody *, ObjectPosition *, SpriteFrameState *);
     enum { PARTICLE_DIM = 0x20, PARTICLE_BRIGHT = 0xE0 };
 
-    combined_cast = 0;
+    combined_cast = SPELL_CAST_NORMAL;
     switch (body->action_phase) {
     case ACTOR_HELD_SPELL_CAST:
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_2:
                 ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_1:
                 ability = &actor->creature.abilities[0];
@@ -88,9 +90,9 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
             }
         }
 
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
-            if (combined_cast != 0) {
+            if (combined_cast != SPELL_CAST_NORMAL) {
                 target = primary_actor_record;
                 actor->creature.target = target;
                 target_sprite = NODE_HEADER(target)->sprite;
@@ -177,7 +179,7 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
             s32 y_roll;
             s32 y_base;
             s32 initial_color;
-            BarongScaleRampBody *ramp;
+            TimedEffectBody *ramp;
             SpriteFrameState *particle_sprite;
             ObjectPosition *particle_position;
             s16 color_choice;
@@ -216,14 +218,14 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
             initial_color = COLOR_NEUTRAL_LEVEL;
             particle_sprite->color.c.r = particle_sprite->color.c.g = particle_sprite->color.c.b =
                 initial_color;
-            ramp->sprite_source = barong_spell_particle_sprite_source;
-            particle_sprite->source = &ramp->sprite_source;
+            ramp->image_data = barong_spell_particle_sprite_source;
+            particle_sprite->source = &ramp->image_data;
 
             color_choice = rand() & 3;
             if (color_choice == BARONG_TINT_DEFAULT) {
                 continue;
             }
-            particle_sprite->clut = color_choice + CLUT_ID(96, 503);
+            particle_sprite->clut = color_choice + CLUT_ID(96, DUNGEON_EFFECT_CLUT_Y);
             particle_sprite->flags |= SPRITE_OWN_CLUT;
             switch (color_choice) {
             case BARONG_TINT_RED:

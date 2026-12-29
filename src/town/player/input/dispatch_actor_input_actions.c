@@ -33,7 +33,8 @@ struct TownObjectRecord; struct ObjectPosition;
 
 
 
-/* Dispatch actor actions from input flags and position checks. */
+/* While walking, check for a fall, jump, Cross action or directional interaction before handling Circle, continued
+ * movement or a stop. */
 void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     GameWork *input_state = &g_game_work;
     s32 input_flags;
@@ -47,11 +48,11 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
 
     height = query_capped_surface_height(position, &position_query_scratch);
     if ((height - position->z.w.i) >= 4) {
-        if (town_actor_control.collider.contact_counts[1] == 0) {
+        if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
             initialize_action_object(actor, position, sprite);
             return;
         }
-    } else if (town_actor_control.collider.contact_counts[1] == 0) {
+    } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
         set_height_and_slope_velocity((position), height, &position_query_scratch);
     }
 
@@ -63,8 +64,8 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
 
     if (input_flags & PAD_CROSS) {
         action_result = select_adjacent_source_entry(actor, &town_actor_control.collider);
-        if (action_result != 0) {
-            if (action_result == 2) {
+        if (action_result != ADJACENT_NONE) {
+            if (action_result == ADJACENT_OVERHEAD) {
                 begin_town_player_carry(actor, position, sprite);
                 return;
             } else {
@@ -79,8 +80,8 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
     }
 
     action_result = select_entry_by_input_direction(&town_actor_control.collider);
-    if (action_result != 0) {
-        if (action_result == -1) {
+    if (action_result != DIRECTION_ENTRY_NONE) {
+        if (action_result == DIRECTION_ENTRY_SCRIPT) {
             store_input_angle(actor);
             save_player_pose_and_schedule_mode_dispatch(actor, (position), sprite);
             actor->carried_object = 0;
@@ -95,7 +96,7 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
 
     input_flags = input_state->controller.held;
     if (input_flags & PAD_CIRCLE) {
-        if (actor->sprite_mode == 1) {
+        if (actor->sprite_mode == TOWN_SPRITE_SWIMSUIT) {
             tile_id = read_map_cell_at_world_position(position->x.w.i, position->y.w.i);
             if (get_cell_height_limit_group(tile_id) != 0 && position->z.v > 0) {
                 init_input_angle_random_timer_action(actor, (position), sprite);

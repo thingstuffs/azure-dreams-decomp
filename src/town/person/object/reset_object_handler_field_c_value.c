@@ -1,4 +1,4 @@
-/* Reset object handler field 6c value 15. */
+/* Select descriptor entry 4, clear the motion ID and restore normal setup after 21 ticks. */
 #include "common.h"
 #include "town/system/object_hooks.h"
 #include "shared/object_index_slots.h"

@@ -31,7 +31,7 @@ void surface_u_boat(ActorRecord *body, ObjectPosition *motion, SpriteFrameState 
     switch (body->action_phase) {
     case U_BOAT_SURFACE_RISE:
         switch (body->tail.scratch.u_boat.step) {
-        case 0:
+        case U_BOAT_RISE_BEGIN:
             body->tail.scratch.u_boat.step++;
             body->action_timer = 4U;
             SELECT_VIEW_FRAMES(sprite, uboat_surface_frames, entity->creature.facing);
@@ -40,13 +40,13 @@ void surface_u_boat(ActorRecord *body, ObjectPosition *motion, SpriteFrameState 
                 return;
             }
             /* fallthrough */
-        case 1:
+        case U_BOAT_RISE_WAIT:
             start_ticks = body->action_timer--;
             if ((start_ticks <= 0) || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
                 motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
                 set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
                 entity->creature.state_flags |= ACTOR_HOVERING;
-                body->tail.scratch.u_boat.submerged = 0;
+                body->tail.scratch.u_boat.submerged = U_BOAT_SURFACED;
                 body->action_state_flags |= ACTION_NO_GRAVITY;
                 SELECT_VIEW_FRAMES(sprite, uboat_direction_frames, entity->creature.facing);
                 body->action_timer = 5;
@@ -67,7 +67,7 @@ void surface_u_boat(ActorRecord *body, ObjectPosition *motion, SpriteFrameState 
             sprite->depth_bias = 0;
             body->action_callback.handler = update_actor_turn_and_action;
             end_actor_status_effects(entity, STATUS_NO_TILE_OCCUPANCY);
-            if (body->tail.scratch.u_boat.mode == 0) {
+            if (body->tail.scratch.u_boat.mode == U_BOAT_SURFACE_ONLY) {
                 g_dungeon_status.active_actor = 0;
                 g_dungeon_status.activity_counts.parts.pending_action_count--;
                 entity->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

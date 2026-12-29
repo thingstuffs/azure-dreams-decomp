@@ -12,6 +12,13 @@
 
 #include "dungeon/data.h"
 
+/* OrbChildEffect.state controls the rectangle drawn over the target. */
+enum OrbRectangleState {
+    ORB_RECT_REVEAL = 0, /* Reveal the sprite and draw its first frame */
+    ORB_RECT_DRAW = 1, /* Draw the wave and fade the rectangle in and out */
+    ORB_RECT_DONE = 2, /* Signal the parent and remove the rectangle after its last frame */
+};
+
 /* Updates a timed rectangle effect, fading its color in and out and marking completion. */
 void update_timed_rectangle_effect(OrbChildEffect *effect, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
@@ -20,13 +27,13 @@ void update_timed_rectangle_effect(OrbChildEffect *effect, ObjectPosition *unuse
     s16 frame;
 
     clip.rect = timed_rectangle_effect_rect_init;
-    pulsing_orb_part_updated = 1;
+    pulsing_orb_part_updated = ORB_PART_UPDATED;
     switch (effect->state) {
-    case 0:
+    case ORB_RECT_REVEAL:
         effect->state++;
         sprite->flags &= ~SPRITE_HIDDEN;
         break;
-    case 1:
+    case ORB_RECT_DRAW:
         break;
     default:
         return;

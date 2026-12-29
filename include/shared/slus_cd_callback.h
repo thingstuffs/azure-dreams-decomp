@@ -9,4 +9,10 @@ void set_byte_one(unsigned char *flag);
  * of channel_and_from and to those of file_and_to; the top bytes are the XA channel and file (shared/disc_layout.h). */
 void sound_set_cd_cue_parameters(int attenuation_mode, int base_sector, int channel_and_from, int file_and_to);
 
+/* The first argument to sound_set_cd_cue_parameters selects the initial CD stream level. */
+enum CdCueAttenuation {
+    CD_CUE_FULL_LEVEL = 0, /* Start the stream at the normal full level before applying the user's volume setting */
+    CD_CUE_REDUCED_LEVEL = 1, /* Start the stream at a reduced level before applying the user's volume setting */
+};
+
 #endif

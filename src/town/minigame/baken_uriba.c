@@ -39,7 +39,7 @@ void baken_uriba(void)
     screen.label.x = 0x14;
     screen.label.y = 0x14;
     screen.label.blend_mode = BLEND_RATE_ADD_QUARTER;
-    screen.label.clut = CLUT_ID(0, 498);
+    screen.label.clut = CLUT_ID(0, GLYPH_CLUT_ROW);
     screen.label.flags = 0;
     screen.label.color = COLOR_NEUTRAL;
     screen.label.text = race_track_payout_grid_heading_message;
@@ -104,7 +104,7 @@ void baken_uriba(void)
     screen.box.panel.height = 1;
     screen.box.panel.blend_mode = BLEND_RATE_HALF;
     screen.box.panel.flags = MENU_LINE_SEMI_TRANS;
-    screen.box.panel.color = 0x00C0C0C0;
+    screen.box.panel.color = COLOR_BRIGHT_GRAY;
     screen.box.state = 0;
     screen.box.owner = menu;
     for (grid_index = 1; grid_index >= 0; grid_index--) {

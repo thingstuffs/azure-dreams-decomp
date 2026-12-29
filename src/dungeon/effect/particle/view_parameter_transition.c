@@ -137,13 +137,13 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
             tile->color.c.b = tile->color.c.b * point->brightness / 256;
 
             setlen(tile, GPU_TILE_1_LENGTH);
-            tile->color.c.code = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
+            tile->color.c.cd = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
             addPrim(&scratch->ordering_table[scratch->sort_depth], tile);
 
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
             draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
-            SetDrawMode(draw_mode, 0, 0, draw_page, 0);
+            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, draw_page, 0);
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
         }
@@ -166,7 +166,8 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
 
 
 
-/* Let the point sink while it is above the ground, dim it and remove it when its brightness runs out. */
+/* Sink when the height sampled from Z + 2 exceeds Z, including when no floor is found below the probe. Dim by eight
+ * and remove at zero or below. */
 void fall_and_fade_attached_point(PointRecord *point, ObjectPosition *position)
 {
     attached_particles_alive = 1;
@@ -340,11 +341,12 @@ void advance_rotating_fading_effect(RotatingFadeBody *anim, ObjectPosition *posi
 }
 
 
-/* spell.phase of the spell that protects its target from fire. */
+/* Spell phases for DeaWall, which protects the target against wind attacks. */
 enum FireProtectSpellPhase {
     FIRE_PROTECT_BEGIN = 0,
     FIRE_PROTECT_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
-    FIRE_PROTECT_FLY = 2, /* fly on, growing brighter; at a wall or without a target go to the end */
+    /* Brighten in flight. Without a target, finish over a floor gap or when flight time runs out. */
+    FIRE_PROTECT_FLY = 2,
     FIRE_PROTECT_RIBBONS = 3, /* create ribbons around the target for eight ticks */
     FIRE_PROTECT_TINT_TARGET = 4, /* fade, tint the target, try to give the status at tick 101 */
     FIRE_PROTECT_FINISH = 8, /* wait until no part was updated, then remove */
@@ -354,10 +356,10 @@ static __inline__ void toggle_deawall_frame(MovingColorWork *effect_data)
 {
     if (effect_data->sprite_phase == 0) {
         effect_data->sprite_phase = 1;
-        effect_data->sprite_data.u0 += 0x18;
+        effect_data->sprite_data.rect.u0 += 0x18;
     } else {
         effect_data->sprite_phase = 0;
-        effect_data->sprite_data.u0 -= 0x18;
+        effect_data->sprite_data.rect.u0 -= 0x18;
     }
 }
 
@@ -368,35 +370,36 @@ static __inline__ s32 deawall_elapsed_squared(const MovingColorWork *effect)
     return elapsed * elapsed;
 }
 
-/* Updates a moving effect, its particles, target color animation, and cleanup. */
+/* Send DeaWall to the target, surround it with rotating sprites and tint it, then try to grant protection against
+ * wind and wait for the effects to finish. */
 void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_pos, SpriteFrameState *effect_display) {
     SVECTOR origin_offset;
     EffectDirectionOffsets direction_offsets;
     ActorRecord *owner;
-    ObjectNodeHeader *entity;
+    ObjectNodeHeader *caster_node;
     s32 index;
     ObjectNodeHeader *ribbon_node;
     ObjectPosition *source_position;
     ObjectPosition *target_pos;
     s32 phase;
     s32 caster_z;
-    u32 owner_bits;
+    u32 owner_facing;
 
     owner = effect_data->spell.caster;
     direction_offsets = transition_direction_offsets;
     phase = effect_data->spell.phase;
-    entity = NODE_HEADER(owner);
-    source_position = entity->position;
+    caster_node = NODE_HEADER(owner);
+    source_position = caster_node->position;
     switch (phase) {
     case FIRE_PROTECT_BEGIN:
         effect_display->color.word = COLOR_NEUTRAL;
         effect_display->scale_x = effect_display->scale_y = ONE;
         memcpy(&effect_data->sprite_data, &moving_effect_sprite_command, sizeof(moving_effect_sprite_command));
         effect_display->source = &effect_data->sprite_data;
-        owner_bits = (u16)owner->creature.facing;
+        owner_facing = (u16)owner->creature.facing;
 
         attached_particles_alive = 1;
-        effect_data->direction = FACING_DIRECTION(owner_bits);
+        effect_data->direction = FACING_DIRECTION(owner_facing);
         effect_data->spell.phase++;
 
     /* fallthrough */
@@ -404,11 +407,11 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
     {
         ActorRecord *target;
         s8 flight_ticks;
-        SpriteFrameState *owner_sprite = entity->sprite;
+        SpriteFrameState *owner_sprite = caster_node->sprite;
         struct SpritePartCommand *attachment;
 
         attachment = get_sprite_attachment_vector(owner_sprite->source, owner_sprite, &origin_offset, 0);
-        if (attachment == 0 && !(entity->sprite->flags & SPRITE_OFFSCREEN)) {
+        if (attachment == 0 && !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
 
@@ -417,7 +420,7 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
         caster_z = (u16)source_position->z.w.i;
         effect_pos->z.w.i = caster_z;
 
-        if (!(entity->sprite->flags & SPRITE_OFFSCREEN)) {
+        if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             effect_pos->x.w.i += origin_offset.vx;
             effect_pos->y.w.i += origin_offset.vy;
             effect_pos->z.w.i += origin_offset.vz;
@@ -441,7 +444,7 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
         target = owner->creature.target;
         if (target != 0) {
             s32 target_tile;
-            u32 sprite_axis;
+            u32 caster_coord;
             SpriteFrameState *sprite;
             s32 delta;
 
@@ -452,13 +455,13 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
             effect_data->next_tile_y = sprite->tile_y + dir_step_y[effect_data->direction];
 
             target_tile = owner->creature.target_tile_x;
-            sprite_axis = sprite->tile_x;
+            caster_coord = sprite->tile_x;
 
-            if (target_tile == sprite_axis) {
+            if (target_tile == caster_coord) {
                 target_tile = owner->creature.target_tile_y;
-                sprite_axis = sprite->tile_y;
+                caster_coord = sprite->tile_y;
             }
-            delta = target_tile - sprite_axis;
+            delta = target_tile - caster_coord;
             delta = abs(delta);
             effect_data->flight_ticks = (delta * 2) - 1;
         } else {
@@ -483,15 +486,15 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
     {
         for (index = 0; index < 4; index++) {
             s32 random = rand();
-            ObjectNodeHeader *task;
+            ObjectNodeHeader *spell_node;
             s32 particle_color;
             s32 brightness;
 
-            task = NODE_HEADER(effect_data);
+            spell_node = NODE_HEADER(effect_data);
             particle_color = 0x002020E0;
             random &= 0xFF;
             brightness = random | 0x80;
-            spawn_falling_attached_point(task, effect_data->direction, particle_color, brightness, 0, 0, 0);
+            spawn_falling_attached_point(spell_node, effect_data->direction, particle_color, brightness, 0, 0, 0);
         }
 
         toggle_deawall_frame(effect_data);
@@ -608,15 +611,15 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
 
             for (index = 0; index < 4; index++) {
                 s32 random = rand();
-                ObjectNodeHeader *task;
+                ObjectNodeHeader *spell_node;
                 s32 particle_color;
                 s32 brightness;
 
-                task = NODE_HEADER(effect_data);
+                spell_node = NODE_HEADER(effect_data);
                 particle_color = 0x002020E0;
                 random &= 0xFF;
                 brightness = random | 0x80;
-                spawn_falling_attached_point(task, effect_data->direction, particle_color, brightness, 0, 0, 0);
+                spawn_falling_attached_point(spell_node, effect_data->direction, particle_color, brightness, 0, 0, 0);
             }
         }
 

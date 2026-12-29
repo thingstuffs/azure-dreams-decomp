@@ -2,7 +2,7 @@
 #define TOWN_SYSTEM_CALLBACKS_API_H
 #include "common.h"
 
-/* Functions and data declared for other files. */
+/* Handle item menu confirmation, cancellation and repeating Up or Down input. */
 struct ItemMenuInput;
 void handle_item_menu_input(struct ItemMenuInput *menu);
 

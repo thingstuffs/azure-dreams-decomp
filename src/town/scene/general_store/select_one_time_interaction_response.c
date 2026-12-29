@@ -5,7 +5,7 @@
 #include "town/scene/flags.h"
 
 /* Selects an interaction response from a table, a progress flag, and a one-time response latch. */
-void *select_one_time_interaction_response(SceneObjectSet *set, s32 entry_index, s32 person_id)
+u8 *select_one_time_interaction_response(SceneObjectSet *set, s32 entry_index, s32 person_id)
 {
     ScenePositionEntry *response_table;
     void *default_response;

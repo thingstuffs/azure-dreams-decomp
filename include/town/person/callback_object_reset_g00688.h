@@ -2,7 +2,7 @@
 #define TOWN_PERSON_CALLBACK_OBJECT_RESET_G00688_H
 struct ObjectPosition;
 struct TownObjectRecord;
-/* shared declarations for callback object reset. */
+/* Reset the person's motion and brighten the sprite, optionally starting a particle burst first. */
 
 #include "common.h"
 #include "shared/town_object.h"

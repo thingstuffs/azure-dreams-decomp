@@ -10,7 +10,7 @@ struct CardSaveImage;
 #include "frontend/libcard/message_dialog.h"
 struct ObjectNodeHeader;
 struct CardBootSlotDetails;
-struct CardBootSlotDetailsEntry;
+struct CardChoiceDisplayNode;
 #include "frontend/libcard/save_heading.h"
 /* Prototypes of the functions defined in src/frontend/libcard/. */
 
@@ -40,10 +40,6 @@ extern u8 card_panel_chain_indices[];
 struct FrameNode;
 extern struct FrameNode card_choice_cursor_data;
 
-typedef struct CardChooser {
-    ObjectNodeHeader header;
-    CardChooserBody body;
-} CardChooser;
 
 void card_boot_destroy_card_chooser(ObjectNodeHeader *node);
 /* Slot-menu payload: the request returns to its owning card chooser. */
@@ -391,7 +387,7 @@ void card_boot_format_empty_slot_guidance(struct CardBootSlotDetails *panel);
 void card_boot_format_default_empty_slot_guidance(struct CardBootSlotDetails *panel);
 
 /* card_boot_link_slot_details_entries.c */
-struct ItemMenuPart *card_boot_link_slot_details_entries(struct CardBootSlotDetailsEntry **entries);
+struct ItemMenuPart *card_boot_link_slot_details_entries(struct CardChoiceDisplayNode **entries);
 
 /* create_next_card_slot_window.c */
 void create_next_card_slot_window(CardSlotMenuState *menu);

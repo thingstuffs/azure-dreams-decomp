@@ -12,7 +12,16 @@
 #include "engine/scene.h"
 #include "dungeon/system.h"
 #include "shared/direction.h"
+#include "shared/audio_commands.h"
 
+
+/* Values of RadialEffectState.state. */
+enum RadialEffectPhase {
+    RADIAL_EFFECT_START = 0, /* Play the sound, set the timer to 60 and immediately start spawning spirals */
+    RADIAL_EFFECT_EMIT = 1, /* The controller tries to emit eight spiral sprites per tick for 60 ticks */
+    /* Wait eight ticks after emission, decrement the pending action count and remove the controller */
+    RADIAL_EFFECT_WAIT_REMOVE = 0xFF,
+};
 
 /* Updates the effect position, spawns eight objects per tick, and expires after a delay. */
 void update_radial_effect(RadialEffectState *effect) {
@@ -27,13 +36,13 @@ void update_radial_effect(RadialEffectState *effect) {
     }
 
     switch (effect->state) {
-    case 0:
-        play_sound_if_enabled(0x600);
+    case RADIAL_EFFECT_START:
+        play_sound_if_enabled(AUDIO_RADIAL_SWARM);
         effect->timer = 0x3C;
         effect->state += 1;
 
     /* fallthrough */
-    case 1:
+    case RADIAL_EFFECT_EMIT:
     {
         s32 spawn_index = 7;
         void (*update)(RadialEffectBody *, ObjectPosition *, SpriteFrameState *) = update_spiral_effect;
@@ -76,10 +85,10 @@ void update_radial_effect(RadialEffectState *effect) {
         effect->timer--;
         if (effect->timer <= 0) {
             effect->timer = 8;
-            effect->state = 0xFF;
+            effect->state = RADIAL_EFFECT_WAIT_REMOVE;
         }
         return;
-    case 0xFF:
+    case RADIAL_EFFECT_WAIT_REMOVE:
         effect->timer--;
         if (effect->timer <= 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count -= 1;

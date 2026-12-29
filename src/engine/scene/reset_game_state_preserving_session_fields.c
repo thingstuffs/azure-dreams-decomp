@@ -4,6 +4,7 @@
 #include "engine/scene.h"
 #include "sdk/libc.h"
 #include "slus/data.h"
+#include "shared/entity.h"
 
 
 
@@ -23,8 +24,8 @@ void reset_game_state_preserving_session_fields(void)
     kept_option_color = GAME_STATE->options.option_color;
     saved_draw_mode = GAME_STATE->options.draw_mode;
     saved_message_speed = GAME_STATE->message_speed;
-    familiar_direction = GAME_STATE->familiar_direction[0];
-    familiar_ai_mode = GAME_STATE->familiar_ai_mode[0];
+    familiar_direction = GAME_STATE->familiar_direction[COLLAR_SLOT_RED];
+    familiar_ai_mode = GAME_STATE->familiar_ai_mode[COLLAR_SLOT_RED];
 
     /* The resident block ends before the unused card image tail. */
     bzero(game, sizeof(*game));
@@ -36,6 +37,6 @@ void reset_game_state_preserving_session_fields(void)
     GAME_STATE->options.option_color = kept_option_color;
     GAME_STATE->options.draw_mode = saved_draw_mode;
     GAME_STATE->message_speed = saved_message_speed;
-    GAME_STATE->familiar_direction[0] = familiar_direction;
-    GAME_STATE->familiar_ai_mode[0] = familiar_ai_mode;
+    GAME_STATE->familiar_direction[COLLAR_SLOT_RED] = familiar_direction;
+    GAME_STATE->familiar_ai_mode[COLLAR_SLOT_RED] = familiar_ai_mode;
 }

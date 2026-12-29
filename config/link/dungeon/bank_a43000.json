@@ -9,6 +9,15 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7F727800: r101_rc4_func_80A23684, r101_rc4_func_80A250C4, r101rc4_res_A43258_A43684, r101rc4_res_A43BCC_A450C4, r101rc4_res_A458B8_A46FE0, sweep_0A43000; symbol map: r121 obj_screen bindings of the placements in this image (rule 5)",
   "entries": [
     {
+      "row": "dungeon/D_80A23000",
+      "tu": "src/dungeon/monster/ifrit/spawn_ifrit_entry_slot_g.c",
+      "home": "dungeon/D_80A1D000",
+      "foff": "0xA43000",
+      "vma": "0x8016A800",
+      "size": 4,
+      "evidence": "placement: every monster is one program linked once for each slot; the object here equals the one of the home, or its addresses are moved by the distance of the slots"
+    },
+    {
       "row": "dungeon/func_80A23000",
       "tu": "src/dungeon/monster/ifrit/spawn_ifrit_slot_g.c",
       "home": "dungeon/func_80A1D000",

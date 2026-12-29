@@ -85,7 +85,7 @@ s32 draw_shaded_textured_quad(MotionCopyQuadBody *quad, ObjectPosition *position
         texture_window.x = texture_window.y = 0; texture_window.h = 0xFF; texture_window.w = 0xFF;
         draw_mode = g_game_work.draw_buffer->packetCursor;
         g_game_work.draw_buffer->packetCursor = draw_mode + 1;
-        SetDrawMode(draw_mode, 0, 0,
+        SetDrawMode(draw_mode, 0, GPU_DITHER_OFF,
                      GetTPage(reset_depth, reset_blend, 0x280, reset_page_y) & 0xFFFF,
                      &texture_window);
         tex_depth = TEXTURE_4BIT; blend_mode = BLEND_RATE_ADD; page_x = 0x280;
@@ -94,7 +94,7 @@ s32 draw_shaded_textured_quad(MotionCopyQuadBody *quad, ObjectPosition *position
         texture_window.y = 0x80; texture_window.x = 0; texture_window.h = 0x40; texture_window.w = 0x40;
         draw_mode_2 = g_game_work.draw_buffer->packetCursor;
         g_game_work.draw_buffer->packetCursor = draw_mode_2 + 1;
-        SetDrawMode(draw_mode_2, 0, 0,
+        SetDrawMode(draw_mode_2, 0, GPU_DITHER_OFF,
                      GetTPage(tex_depth, blend_mode, page_x, 0x100) & 0xFFFF, &texture_window);
         addPrim(&scratch->ordering_table[scratch->ot_index], draw_mode_2);
     }

@@ -13,17 +13,17 @@ void dispatch_audio_command(s32 code)
     SoundPlaybackState *state;
     s32 low_byte;
 
-    code &= 0xF000;
+    code &= AUDIO_OPERATION_MASK;
     switch (code) {
-    case 0:
-    case 0x8000:
-    case 0x9000:
+    case AUDIO_OP_PLAY:
+    case AUDIO_OP_FADE_IN_SLOW:
+    case AUDIO_OP_FADE_IN_FAST:
         state = &sound_playback_state;
         low_byte = packed_code & 0xFF;
 
         state->pending_selection = low_byte;
-        code = packed_code & 0xF000;
-        if (code != 0) {
+        code = packed_code & AUDIO_OPERATION_MASK;
+        if (code != AUDIO_OP_PLAY) {
             state->pending_selection = low_byte | code;
         }
         if (sound_playback_state.flags00 & SOUND_SEQUENCE_PLAYING) {
@@ -32,13 +32,13 @@ void dispatch_audio_command(s32 code)
         }
         start_pending_selection();
         return;
-    case 0x1000:
+    case AUDIO_OP_STOP:
         control = AUDIO_STOP_SEQUENCE;
         break;
-    case 0x2000:
+    case AUDIO_OP_PAUSE:
         control = AUDIO_PAUSE_SEQUENCE;
         break;
-    case 0x4000:
+    case AUDIO_OP_RESUME:
         control = AUDIO_RESUME_SEQUENCE;
         break;
     default:

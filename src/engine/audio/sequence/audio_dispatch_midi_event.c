@@ -12,9 +12,9 @@ void audio_dispatch_midi_event(SequenceTrack *track, s32 status, s32 first_data,
     u32 track_index;
     s32 track_count;
     u8 event_data;
-    channel = status & 0xF;
+    channel = status & MIDI_CHANNEL_MASK;
     event_data = first_data;
-    switch (status & 0xF0) {
+    switch (status & MIDI_STATUS_GROUP_MASK) {
     case MIDI_NOTE_OFF:
         audio_sequence_note_off(channel, event_data, second_data & 0xFF);
         return;
@@ -36,7 +36,7 @@ void audio_dispatch_midi_event(SequenceTrack *track, s32 status, s32 first_data,
     case MIDI_CONTROL_CHANGE:
         if (event_data == MIDI_CONTROL_NRPN_HIGH) {
             if ((second_data & 0xFF) == SEQUENCE_LOOP_START) {
-                if (audio_sequence_multitrack_mode != 0) {
+                if (audio_sequence_multitrack_mode != SEQUENCE_SINGLE_TRACK) {
                     for (track_index = 0; track_index < audio_sequence_track_count; track_index++) {
                         audio_sequence_tracks[track_index].loop_position = audio_sequence_tracks[track_index].position;
                         audio_sequence_tracks[track_index].loop_count = 0x14;
@@ -56,7 +56,7 @@ void audio_dispatch_midi_event(SequenceTrack *track, s32 status, s32 first_data,
                     if (track->loop_count < SEQUENCE_LOOP_FOREVER) {
                         track->loop_count--;
                     }
-                    if (audio_sequence_multitrack_mode != 0) {
+                    if (audio_sequence_multitrack_mode != SEQUENCE_SINGLE_TRACK) {
                         for (track_index = 0; track_index < audio_sequence_track_count; track_index++) {
                             audio_sequence_tracks[track_index].position = audio_sequence_tracks[track_index].loop_position;
                             audio_sequence_tracks[track_index].delay_ticks = audio_sequence_tracks[track_index].loop_delay_ticks;
@@ -73,7 +73,7 @@ void audio_dispatch_midi_event(SequenceTrack *track, s32 status, s32 first_data,
         }
         if (event_data == MIDI_CONTROL_DATA) {
             if (audio_channel_controls[channel & 0xFF].nrpn_high == SEQUENCE_LOOP_START) {
-                if (audio_sequence_multitrack_mode != 0) {
+                if (audio_sequence_multitrack_mode != SEQUENCE_SINGLE_TRACK) {
                     if (audio_sequence_track_count != 0) {
                         s32 repeat_count;
                         track_index = 0;

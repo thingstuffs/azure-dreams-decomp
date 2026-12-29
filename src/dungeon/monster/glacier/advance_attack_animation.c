@@ -32,7 +32,7 @@ void update_glacier_attack(ActorRecord *body, ObjectPosition *motion, SpriteFram
         if (animation->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_STAGED_ATTACK_FINISH;
             animation->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
@@ -51,7 +51,7 @@ void update_glacier_attack(ActorRecord *body, ObjectPosition *motion, SpriteFram
     case ACTOR_STAGED_ATTACK_STRIKE:
         body->action_timer++;
         if ((body->action_timer == 4) || (animation->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, ATTACK_ADJACENT_TILE);
             body->action_timer = 0; body->action_phase++;
             return;
         }

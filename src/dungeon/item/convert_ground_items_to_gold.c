@@ -23,6 +23,8 @@ struct DroppedObjectMotionBody;
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
 #include "shared/dungeon_floor.h"
+#include "shared/audio_commands.h"
+#include "dungeon/player.h"
 
 /* Handles the item that turns everything on the floor into gold coins: starts its use by the player, hands it to a
  * monster, or, when the use takes effect, converts every ground item. */
@@ -33,12 +35,12 @@ s32 convert_ground_items_to_gold(ActorRecord *target, DungeonItemEntry *item, s1
     u8 *cursor;
     u8 *buffer;
 
-    if (action_type == 0xD) {
+    if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
     }
 
-    if (target == dungeon_player_actor) {
-        ((PlayerRecord *)target)->pending_item_action = item;
+    if (target == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
@@ -59,15 +61,15 @@ s32 convert_ground_items_to_gold(ActorRecord *target, DungeonItemEntry *item, s1
             return 1;
         }
     } else {
-        create_fullscreen_fade(1, 8);
-        play_sound_if_enabled(0x80F);
+        create_fullscreen_fade(FULLSCREEN_FADE_WHITE, 8);
+        play_sound_if_enabled(AUDIO_ITEM_AND_MAP_EFFECT);
         for (slot_index = 0; slot_index < GROUND_ITEM_COUNT; slot_index++) {
             if (dungeon_ground_items[slot_index].kind != ITEM_KIND_NONE) {
                 dungeon_ground_items[slot_index].kind = ITEM_KIND_COIN;
                 dungeon_ground_items[slot_index].subtype = ITEM_GOLD_COIN;
                 dungeon_ground_item_positions[slot_index].sprite_source = lookup_item_category_mapped_value(ITEM_KIND_COIN, ITEM_GOLD_COIN);
                 dungeon_ground_items[slot_index].amount = random_dungeon_range_16(0x10, 0x18);
-                dungeon_ground_items[slot_index].flags = 1;
+                dungeon_ground_items[slot_index].flags = COIN_VALUE_TENS;
             }
         }
     }

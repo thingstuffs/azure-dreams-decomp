@@ -9,7 +9,7 @@
 
 /* Set the indexed entry's flag, then return the pad16 first response, setting F_sbs07_pad16, or afterwards the shared
  * one. */
-void *select_response_marking_sbs07_pad16(SceneObjectSet *set, s32 entry_index) {
+u8 *select_response_marking_sbs07_pad16(SceneObjectSet *set, s32 entry_index) {
     void *result;
 
     set_indexed_entry_flag(set, entry_index);

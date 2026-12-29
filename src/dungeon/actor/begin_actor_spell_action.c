@@ -41,13 +41,13 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
 
     if (!(turn_flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP))) {
         if ((object->creature.state_flags & ACTOR_PLAYER_SIDE) &&
-            (((s16)object->creature.action_flags & ACTOR_ACTION_CODE_MASK) >= 5)) {
+            (((s16)object->creature.action_flags & ACTOR_ACTION_CODE_MASK) >= TURN_ACTION_COMBINED_1)) {
             joins_attack = 1;
-            if ((dungeon_player_actor->action_state_flags & PLAYER_ATTACK_JOINABLE) &&
-                !(dungeon_player_actor->action_state_flags & PLAYER_ATTACK_JOINED) &&
-                ((unsigned short)dungeon_player_actor->action_data.halves.high == 0)) {
-                dungeon_player_actor->action_state_flags |= PLAYER_ATTACK_JOINED;
-                dungeon_player_actor->action_data.halves.high++;
+            if ((dungeon_player_actor->actor.action_state_flags & PLAYER_ATTACK_JOINABLE) &&
+                !(dungeon_player_actor->actor.action_state_flags & PLAYER_ATTACK_JOINED) &&
+                ((unsigned short)dungeon_player_actor->actor.action_data.halves.high == 0)) {
+                dungeon_player_actor->actor.action_state_flags |= PLAYER_ATTACK_JOINED;
+                dungeon_player_actor->actor.action_data.halves.high++;
                 g_dungeon_status.activity_counts.parts.pending_action_count++;
             } else {
                 advance_status_timers(object);
@@ -96,7 +96,7 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
                 }
             }
         } else {
-            ((PlayerRecord *)dungeon_player_actor)->message_actor = object;
+            dungeon_player_actor->message_actor = object;
         }
 
         actor->action_id = ACTOR_STATE_SPELL;

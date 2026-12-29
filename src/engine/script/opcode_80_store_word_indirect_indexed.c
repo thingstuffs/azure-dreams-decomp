@@ -27,14 +27,14 @@ void script_store_indirect_by_variable(MessageWindow *window) {
     window->cursor = cursor;
     index = cursor[0];
     controller = window->controller;
-    dest_offset = controller->variables[index];
+    dest_offset = controller->script_data.variables[index];
     addr_bytes = cursor + 1;
     window->cursor = addr_bytes;
     dest_lookup = cursor[1];
     addr_byte1 = addr_bytes[1];
     addr_byte2 = addr_bytes[2];
     addr_byte3 = addr_bytes[3];
-    value = &controller->variables[source_entry];
+    value = &controller->script_data.variables[source_entry];
     window->cursor = cursor + 5;
     dest_offset <<= 2;
     addr_byte1 <<= 8;

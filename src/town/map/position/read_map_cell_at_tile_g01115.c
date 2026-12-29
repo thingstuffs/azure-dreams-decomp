@@ -1,4 +1,4 @@
-/* Read map cell at tile g01115. */
+/* Read town cells, pack their range groups two per byte and upload the packed map. */
 #include "slus/map_state.h"
 #include "town/map/position/read_map_cell_at_tile_g01115.h"
 #include "shared/object_node.h"
@@ -27,6 +27,18 @@ u16 read_map_cell_at_world_position(s16 world_x, s16 world_y) {
     return read_map_cell_at_tile(world_x / 0x40, world_y / 0x40) & 0xFFFF;
 }
 
+/* Two map pixels stand in one byte, the even one in the low half. */
+enum MapPixelBits {
+    /* Even pixel positions write the low half of the byte and odd positions write the high half */
+    MAP_PIXEL_PARITY_MASK = 1,
+    MAP_PIXELS_PER_BYTE = 2, /* Two adjacent map pixels share a byte, so a row of 128 pixels occupies 64 bytes */
+    MAP_PIXEL_HIGH_SHIFT = 4, /* Shift the new four-bit pixel into the high half of the byte for an odd position */
+    /* Limit the new pixel to four bits and preserve the low pixel when writing an odd position */
+    MAP_PIXEL_LOW_MASK = 0xF,
+    /* Preserve the high pixel when writing an even position in the low half of the byte */
+    MAP_PIXEL_HIGH_MASK = 0xF0,
+};
+
 /* Store the low four bits of nibble at position index modulo nibble_count, two to a byte, even positions in the low
  * half. */
 void write_wrapped_packed_nibble(s32 nibble, s32 index, s32 nibble_count, u8 *packed_data)
@@ -35,13 +47,13 @@ void write_wrapped_packed_nibble(s32 nibble, s32 index, s32 nibble_count, u8 *pa
     s32 packed_byte;
 
     wrapped_index = index % nibble_count;
-    nibble &= 0xF;
-    packed_data += wrapped_index / 2;
+    nibble &= MAP_PIXEL_LOW_MASK;
+    packed_data += wrapped_index / MAP_PIXELS_PER_BYTE;
 
-    if (!(wrapped_index & 1)) {
-        packed_byte = (*packed_data & 0xF0) | nibble;
+    if (!(wrapped_index & MAP_PIXEL_PARITY_MASK)) {
+        packed_byte = (*packed_data & MAP_PIXEL_HIGH_MASK) | nibble;
     } else {
-        packed_byte = (*packed_data & 0xF) | (nibble << 4);
+        packed_byte = (*packed_data & MAP_PIXEL_LOW_MASK) | (nibble << MAP_PIXEL_HIGH_SHIFT);
     }
 
     *packed_data = packed_byte;
@@ -51,21 +63,21 @@ void write_wrapped_packed_nibble(s32 nibble, s32 index, s32 nibble_count, u8 *pa
 void pack_map_row_nibbles(s32 tile_y, u8 *packed_row) {
     s32 entry_index;
 
-    for (entry_index = 0; entry_index < 0x80; entry_index++) {
-        write_wrapped_packed_nibble(find_shared_range_group(read_map_cell_at_tile(entry_index, tile_y) & 0xFFFF), entry_index, 0x80, packed_row);
+    for (entry_index = 0; entry_index < MAP_PACKED_WIDTH; entry_index++) {
+        write_wrapped_packed_nibble(find_shared_range_group(read_map_cell_at_tile(entry_index, tile_y) & 0xFFFF), entry_index, MAP_PACKED_WIDTH, packed_row);
     }
 }
 
 /* Pass the entry index and its 64-byte record to pack_map_row_nibbles. */
 void pack_map_row_into_table(s32 entry_index) {
-    pack_map_row_nibbles(entry_index, (entry_index << 6) + town_map_packed_pixels);
+    pack_map_row_nibbles(entry_index, (entry_index << MAP_PACKED_ROW_SHIFT) + town_map_packed_pixels);
 }
 
 /* Uploads town_map_packed_pixels to VRAM (0x360, 0x100), 32 words by 128 lines, only for SCENE_PLACE, map 19.
  */
 void upload_packed_town_map(void) {
     if (map_runtime_state.scene_selector == SCENE_PLACE && map_runtime_state.map_index == 19) {
-        upload_pixel_rectangle(0x360, 0x100, 0x20, 0x80, town_map_packed_pixels);
+        upload_pixel_rectangle(0x360, 0x100, MAP_PACKED_ROW_WORDS, MAP_PACKED_ROWS, town_map_packed_pixels);
     }
 }
 
@@ -75,7 +87,7 @@ void pack_next_map_row_and_retire_when_done(TownMapEntryProcessorBody *processor
 {
     pack_map_row_into_table(processor->row_index);
     processor->row_index++;
-    if (processor->row_index >= 0x80) {
+    if (processor->row_index >= MAP_PACKED_ROWS) {
         NODE_HEADER(processor)->flags |= NODE_REMOVE;
         town_map_processor = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

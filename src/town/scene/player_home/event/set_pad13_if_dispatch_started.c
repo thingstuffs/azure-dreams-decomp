@@ -6,7 +6,7 @@
 
 /* If the dispatch state is nonzero, set F_sbs01_pad13 and return 1; else return 0. */
 s32 set_pad13_if_dispatch_started(void) {
-    if (town_event_state->dispatchState == 0) {
+    if (town_event_state->dispatchState == HOME_DISPATCH_READY) {
         return 0;
     }
     set_script_flag_bit(F_sbs01_pad13);

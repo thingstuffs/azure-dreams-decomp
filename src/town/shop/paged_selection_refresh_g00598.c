@@ -1,6 +1,7 @@
 /* Paged selection refresh. */
 #include "town/shop/paged_selection_refresh_g00598.h"
 #include "town/shop.h"
+#include "shared/item_ids.h"
 
 /* Counts four-byte entries until an entry's second byte is zero. */
 s32 count_leading_typed_records(DungeonItemEntry *entries) {
@@ -9,11 +10,11 @@ s32 count_leading_typed_records(DungeonItemEntry *entries) {
 
     entry = entries;
     count = 0;
-    if (entry->kind != 0) {
+    if (entry->kind != ITEM_KIND_NONE) {
         do {
             entry++;
             count += 1;
-        } while (entry->kind != 0);
+        } while (entry->kind != ITEM_KIND_NONE);
     }
     return count;
 }

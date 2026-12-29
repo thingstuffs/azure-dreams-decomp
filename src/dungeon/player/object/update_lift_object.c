@@ -24,10 +24,16 @@
 #include "dungeon/player/familiar_frames.h"
 #include "shared/actor_status_flags.h"
 #include "shared/audio_commands.h"
+#include "dungeon/player/action_handlers_data.h"
 
 
 #line 1 "a"
 
+
+/* The failed lift pauses when the sprite reaches the strain pose. */
+enum LiftAnimationFrame {
+    LIFT_STRAIN_FRAME = 2, /* Freeze the lift animation at the strained pose before the too-heavy message */
+};
 
 /* Finishes the player's lift: goes on to carrying, or lets a struggling creature break free; with nothing lifted,
  * says it is too heavy. */
@@ -45,7 +51,7 @@ void update_lift_object(PlayerRecord *player, ObjectPosition *unused_position, S
         }
 
         state = player->actor.action_phase;
-        if (state == 0) {
+        if (state == PLAYER_LIFT_BEGIN) {
             SpriteFrameState *sprite_alias;
             ActorRecord *carried;
             s32 entity_flags;
@@ -71,11 +77,11 @@ void update_lift_object(PlayerRecord *player, ObjectPosition *unused_position, S
             sprite_alias->frameTable = player_carry_frames;
             set_sprite_animation_frame(sprite_alias,
                 player_carry_frames[VIEW_DIRECTION(owner->actor.creature.facing)],
-                0, 1);
+                0, PLAYER_SPRITE_SLOT);
             return;
         }
 
-        if (state == 1) {
+        if (state == PLAYER_LIFT_STRUGGLE) {
             ActorRecord *entity;
             s32 held_item_word;
 
@@ -85,7 +91,7 @@ void update_lift_object(PlayerRecord *player, ObjectPosition *unused_position, S
             if (player->actor.action_timer > 0) {
                 return;
             }
-            play_sound_if_enabled(0x510);
+            play_sound_if_enabled(AUDIO_ATTACK_OR_REACTION);
             display_message_after_actor_name(player->carried_or_pushed_object, dungeon_lift_object_dislike_tail_message);
 
             entity = player->carried_or_pushed_object;
@@ -106,13 +112,13 @@ void update_lift_object(PlayerRecord *player, ObjectPosition *unused_position, S
         player_sprite->frameTable = player_wait_frames;
         set_sprite_animation_frame(player_sprite,
             player_wait_frames[VIEW_DIRECTION(owner->actor.creature.facing)],
-            0, 1);
+            0, PLAYER_SPRITE_SLOT);
         return;
     }
 
     state = player->actor.action_phase;
-    if (state == 0) {
-        if (animation->frame_index < 2) {
+    if (state == PLAYER_LIFT_BEGIN) {
+        if (animation->frame_index < LIFT_STRAIN_FRAME) {
             return;
         }
         animation->flags |= SPRITE_ANIM_PAUSED;
@@ -140,5 +146,5 @@ void update_lift_object(PlayerRecord *player, ObjectPosition *unused_position, S
     player_sprite->frameTable = player_wait_frames;
     set_sprite_animation_frame(player_sprite,
         player_wait_frames[VIEW_DIRECTION(owner->actor.creature.facing)],
-        0, 1);
+        0, PLAYER_SPRITE_SLOT);
 }

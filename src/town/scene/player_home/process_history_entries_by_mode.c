@@ -6,9 +6,10 @@
 #include "town.h"
 
 
-/* Invoke the callback for nonzero row entries using the selected mode and bounds. */
+/* Place goods from each history group using the home layout's positions. Stop each group at zero or its slot limit. */
 #include "town/scene/flags/call_reset_dispatch_state_flags_g01229.h"
 #include "shared/town_building_ids.h"
+#include "town/map/state.h"
 
 void process_history_entries_by_mode(void) {
     GameState *game;
@@ -19,11 +20,11 @@ void process_history_entries_by_mode(void) {
 
     game = town_scene_root->town_state;
     if (is_building_in_slot_first_byte(TOWN_BUILDING_PLAYER_HOME) != 0) {
-        mode = 0;
+        mode = HOME_LAYOUT_ORIGINAL;
     } else if (is_building_in_slot_first_byte(TOWN_BUILDING_PLAYER_HOME_EXPANDED) != 0) {
-        mode = 1;
+        mode = HOME_LAYOUT_EXPANDED;
     } else {
-        mode = 2;
+        mode = HOME_LAYOUT_LARGE;
     }
     for (i = 0; i < 16; i++) {
         for (j = 0; j < group_history_slots[i][mode].entry_count; j++) {

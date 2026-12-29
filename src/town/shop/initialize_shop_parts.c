@@ -24,7 +24,7 @@ void initialize_shop_parts(ItemMenuDisplayLinks *owner, MenuDisplayBlock *displa
     owner->display->x = 0;
     owner->display->y = -0x6C;
     owner->display->depth = 0x200;
-    owner->display->order = 4;
+    owner->display->order = MENU_DISPLAY_ORDER_DEFAULT;
     owner->display->scale_y = 0;
     owner->position->position.offset_y = 0x30;
 }

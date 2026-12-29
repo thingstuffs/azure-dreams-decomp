@@ -56,7 +56,7 @@ void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectP
 
     mode = game_work->draw_buffer->packetCursor;
     game_work->draw_buffer->packetCursor = mode + 1;
-    SetDrawMode(mode, 0, 1, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0, 0) & 0xFFFF, 0);
+    SetDrawMode(mode, 0, GPU_DITHER_ON, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0, 0) & 0xFFFF, 0);
     addPrim(&game_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], mode);
 
     render_context = game_work->draw_buffer;
@@ -94,10 +94,10 @@ void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectP
              ((u16)(packet->xy3.parts.y + 0x20) < 0x121))) {
             render_state->flags &= ~SPRITE_OFFSCREEN;
             primitive_code = texture->code;
-            render_state->color.c.code = primitive_code;
+            render_state->color.c.cd = primitive_code;
             render_flags = scratch->render_flags;
             if (render_flags & SPRITE_SET_SEMI_TRANS) {
-                render_state->color.c.code = (render_flags & SPRITE_SEMI_TRANS) ?
+                render_state->color.c.cd = (render_flags & SPRITE_SEMI_TRANS) ?
                     (primitive_code | GPU_CODE_SEMI_TRANS) : (primitive_code & ~GPU_CODE_SEMI_TRANS);
             }
 
@@ -106,13 +106,13 @@ void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectP
             packet->color2.word = quad->colors[2].word;
             packet->color3.word = quad->colors[3].word;
             setlen(packet, GPU_POLY_G4_LENGTH);
-            packet->color0.c.code = GPU_POLY_G4 | GPU_CODE_SEMI_TRANS;
+            packet->color0.c.cd = GPU_POLY_G4 | GPU_CODE_SEMI_TRANS;
 
             addPrim(&scratch->ordering_table[scratch->ot_index], packet);
 
             mode = game_work->draw_buffer->packetCursor;
             game_work->draw_buffer->packetCursor = mode + 1;
-            SetDrawMode(mode, 0, 1, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
+            SetDrawMode(mode, 0, GPU_DITHER_ON, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
             addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
     }
@@ -145,39 +145,39 @@ void animate_paired_sprites_by_timer(EntityEffectSequenceBody *body)
     switch (timer) {
     case 6:
     case 10:
-        body->sprite_source[0].u0 -= 0x60;
-        body->sprite_source[1].u0 -= 0x60;
-        body->sprite_source[0].v0 += 0x20;
-        body->sprite_source[1].v0 += 0x20;
+        body->sprite_source[0].rect.u0 -= 0x60;
+        body->sprite_source[1].rect.u0 -= 0x60;
+        body->sprite_source[0].rect.v0 += 0x20;
+        body->sprite_source[1].rect.v0 += 0x20;
         break;
     case 7:
     case 9:
     case 11:
     case 12:
-        body->sprite_source[0].u0 += 0x20;
-        body->sprite_source[1].u0 += 0x20;
+        body->sprite_source[0].rect.u0 += 0x20;
+        body->sprite_source[1].rect.u0 += 0x20;
         body->sprite_source[0].offset_x -= 1;
         body->sprite_source[1].offset_x += 1;
         break;
     case 5:
-        body->sprite_source[0].height = 24;
-        body->sprite_source[1].height = 24;
+        body->sprite_source[0].rect.height = 24;
+        body->sprite_source[1].rect.height = 24;
         body->sprite_source[0].offset_y = -12;
         body->sprite_source[1].offset_y = -12;
-        body->sprite_source[0].u0 += 0x20;
-        body->sprite_source[1].u0 += 0x20;
+        body->sprite_source[0].rect.u0 += 0x20;
+        body->sprite_source[1].rect.u0 += 0x20;
         break;
     case 3:
-        body->sprite_source[0].height = 16;
-        body->sprite_source[1].height = 16;
+        body->sprite_source[0].rect.height = 16;
+        body->sprite_source[1].rect.height = 16;
         body->sprite_source[0].offset_y = -8;
         body->sprite_source[1].offset_y = -8;
     /* fallthrough */
     case 4:
     case 8:
     case 13:
-        body->sprite_source[0].u0 += 0x20;
-        body->sprite_source[1].u0 += 0x20;
+        body->sprite_source[0].rect.u0 += 0x20;
+        body->sprite_source[1].rect.u0 += 0x20;
         break;
     }
     body->prefix.ticks_left--;
@@ -191,7 +191,7 @@ const SpriteDirectionSteps rotating_sprite_direction_steps = {{{1, 0}, {1, 1}, {
 const SpriteDirectionSteps linked_effect_octant_offsets[1] = {{{{5, 0}, {5, 5}, {0, 5}, {-5, 5}, {-5, 0}, {-5, 65531}, {0, 65531}, {5, 65531}}}};
 
 /* Moves and animates a sprite while fading its grayscale color in proportion to its remaining lifetime. */
-void fade_moving_effect(RotatingDirectionalSpriteBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
+void fade_moving_effect(LinkedSpriteFadeCountdown *effect, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     s32 brightness;
     s32 x;
@@ -219,18 +219,17 @@ void fade_moving_effect(RotatingDirectionalSpriteBody *effect, ObjectPosition *m
 }
 
 /* Fades the sprite's grayscale color in proportion to its remaining lifetime and removes it at zero. */
-void fade_gray_sprite_by_remaining_life(GrayFadeEffectBody *fadeState, ObjectPosition *unused_position, SpriteFrameState *sprite)
+void fade_gray_sprite_by_remaining_life(LinkedSpriteFadeCountdown *fadeState, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     s32 brightness;
-    u16 remainingTicks;
+    s16 remainingTicks;
 
     remainingTicks = fadeState->ticks_left - 1;
-    brightness = ((remainingTicks << 0x10) >> 9) /
-                 fadeState->duration;
+    brightness = (remainingTicks * COLOR_NEUTRAL_LEVEL) / fadeState->duration;
     linked_effect_update_flag[0] = 1;
     fadeState->ticks_left = remainingTicks;
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
-    if ((s16)fadeState->ticks_left <= 0) {
+    if (fadeState->ticks_left <= 0) {
         NODE_MARK_REMOVE(fadeState);
     }
 }
@@ -352,7 +351,7 @@ void create_rotating_directional_sprite(LinkedTrailSpellBody *trail, ObjectPosit
     ObjectNodeHeader *node;
     SpriteFrameState *part;
     ObjectPosition *coords;
-    RotatingDirectionalSpriteBody *setup;
+    LinkedSpriteFadeCountdown *setup;
 
     direction_table = rotating_sprite_direction_steps;
     node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
@@ -530,7 +529,6 @@ static __inline__ void sample_trail_pair(LinkedTrailSpellBody *trail, s32 pair)
     trail->path[pair * 2 + 1][2] = trail->attachment.z / 4 + (view_reference_entity.z.w.i - trail->base.z) / 2;
 }
 
-/* One coordinate of a trail point. */
 static __inline__ s16 trail_coordinate(const LinkedTrailSpellBody *trail, s32 row, s32 axis)
 {
     /* BYTES: Reading the path in place compiles to other code. */
@@ -652,7 +650,7 @@ static __inline__ void spawn_trail_spark(LinkedTrailSpellBody *trail, ObjectPosi
 /* Trace the player's swing with up to three fading strips, of which the first has no color
  * and adds nothing to the picture. At one tick left, sweep
  * the last two spans in the release direction, scatter sparks and mark the player's target. */
-void update_wind_cutter_spell(LinkedTrailSpellBody *trail, ObjectPosition *position,
+void update_wind_cutter_spell(LinkedTrailSpellBody *trail, ObjectPosition *effect_pos,
                               SpriteFrameState *effect_sprite)
 {
     SpriteDirectionSteps sweep_offsets = *linked_effect_octant_offsets;
@@ -825,7 +823,7 @@ void update_wind_cutter_spell(LinkedTrailSpellBody *trail, ObjectPosition *posit
                 /* Spread sparks from the last outer point toward the second, stopping one step short. */
                 if (trail->timer == TRAIL_FINISH_AT) {
                     for (spawn_index = 0; spawn_index < TRAIL_SPARK_COUNT; spawn_index++) {
-                        spawn_trail_spark(trail, position, effect_sprite, spawn_index);
+                        spawn_trail_spark(trail, effect_pos, effect_sprite, spawn_index);
                     }
                 }
             }

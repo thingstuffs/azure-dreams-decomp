@@ -2,7 +2,7 @@
 #define ENGINE_EFFECT_RESOURCE_TRANSITION_H
 #include "common.h"
 #include "shared/object_node.h"
-/* Common readiness prefix for both resource-transition kinds. */
+/* All three transition callbacks share the owner, callback index and image and data readiness flags. */
 typedef struct ResourceTransitionBody {
     ObjectNodeHeader *owner;
     s32 callback_index;

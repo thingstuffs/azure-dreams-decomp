@@ -114,7 +114,7 @@ enum UnivernHover {
 };
 
 /* ActorRecord.action_state_flags of this monster. */
-#define UNIVERN_HOVER_SETTLED 0x4000 /* hovering in rhythm again; a spell ends only then */
+#define UNIVERN_HOVER_SETTLED 0x4000 /* Spell recovery waits for this flag, set at bob frame 2 or offscreen. */
 #define UNIVERN_CLIP_ENDED 0x8000 /* the hover clip ended; the other of the pair starts */
 
 #endif

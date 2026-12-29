@@ -8,7 +8,7 @@ void noop_scene_script_call(void);
 void noop_scene_script_call_b(void);
 
 /* The native and service dispatchers pass four script words. */
-void *save_context_and_dispatch_entry_type(void);
+u8 *save_context_and_dispatch_entry_type(void);
 s32 f_LandBuildingNo(s32 entry_index);
 s32 sb01_over_push(void);
 
@@ -26,6 +26,7 @@ void change_map_to_pool(void);
 void set_sbs11_flags_and_change_map(void);
 void init_object_set_runtime_pointers(void);
 void set_selected_row_from_object_lookup(void);
+void store_selected_dish_in_script_var(void);
 void set_sbs32_pad12_flag(void);
 void set_script_flag_sbs07_pad24(void);
 void set_script_flag_sbs32_pad11(void);

@@ -21,7 +21,7 @@ void begin_tyrant_go_wild(ActorRecord *body, ObjectPosition *unused_position, Sp
     u8 tile_y;
     s32 player_side;
     ActorRecord *body_alias;
-    void *raw_body;
+    ActorRecord *raw_body;
     SpriteFrameState *sprite_alias;
 
     queue_state = actor->creature.movement_queue_state;

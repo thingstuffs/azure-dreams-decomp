@@ -12,14 +12,14 @@
 /* Carries out Manoeva's turn choice to wait or move and returns 0; returns 1 when the caller should go on to act. */
 s32 dispatch_actor_action_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 unused_force_state) {
     ActorRecord *saved_actor;
-    s32 choice_or_result;
+    s32 choice_or_may_continue;
     s32 choice;
 
     saved_actor = body;
-    choice_or_result = choose_creature_action_unless_blocked(position, sprite, saved_actor, 2, 4, &saved_actor->route_room);
-    choice_or_result <<= 16;
-    choice = choice_or_result >> 16;
-    choice_or_result = 0;
+    choice_or_may_continue = choose_creature_action_unless_blocked(position, sprite, saved_actor, 2, 4, &saved_actor->route_room);
+    choice_or_may_continue <<= 16;
+    choice = choice_or_may_continue >> 16;
+    choice_or_may_continue = 0;
     if (choice >= 0) {
         switch (choice) {
         case 0:
@@ -42,7 +42,7 @@ s32 dispatch_actor_action_state(ActorRecord *body, ObjectPosition *position, Spr
             saved_actor->creature.movement_queue_state =
                     saved_actor->creature.movement_queue_state & PATH_LENGTH_MASK;
             if ((g_dungeon_status.flags & TURN_PLAYER_STEP) == 0) {
-                choice_or_result = 1;
+                choice_or_may_continue = 1;
                 break;
             }
             saved_actor->creature.action_flags =
@@ -50,5 +50,5 @@ s32 dispatch_actor_action_state(ActorRecord *body, ObjectPosition *position, Spr
             return 0;
         }
     }
-    return choice_or_result;
+    return choice_or_may_continue;
 }

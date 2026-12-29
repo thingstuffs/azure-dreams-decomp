@@ -7,7 +7,8 @@
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
 
-/* Returns 1 if the tile ahead is blocked, has no floor or lies 64 or more units higher, else 0. */
+/* Return 0 only if the tile ahead passes the blockage and floor check and the surface sampled from Z - 32 has a
+ * height strictly between Z - 64 and 0x200. Otherwise return 1. */
 s16 check_forward_collision_and_height(ObjectPosition *position, ActorRecord *actor) {
     s16 surface_height;
     s32 probe_y;

@@ -4,7 +4,7 @@
 
 /* Expand the supplied text into a free buffer and display the result. */
 void display_formatted_context_message(const u8 *message) {
-    void *message_start;
+    u8 *message_start;
     void *cursor;
 
     message_start = get_unused_text_buffer();

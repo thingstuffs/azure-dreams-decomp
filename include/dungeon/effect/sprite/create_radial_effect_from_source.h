@@ -86,4 +86,16 @@ extern u8 dungeon_magic_reflect_gained_tail_message[9];
 #define RADIAL_LINE_END_Y(p) ((p)->velocity_y.w.i)
 #define RADIAL_LINE_END_Z(p) ((p)->velocity_z.w.i)
 
+/* The rows of radial_glow_vertices: two rings of sixteen corners make a band of quads. */
+enum GlowGridLayout {
+    /* Wrap the next column from 15 to 0 within the same ring when joining or splitting glow quads */
+    GLOW_COLUMN_MASK = 0xF,
+    GLOW_COLUMN_COUNT = 16, /* Each glow row wraps after 16 columns, with matching vertices 16 entries apart */
+    GLOW_ROW_PAIR_SIZE = 32, /* The two edge colors swap every row and repeat after two rows of 16 vertices */
+    GLOW_PARENT_SLOT_LIMIT = 0x61, /* Only emitters in slots 0 through 96 can spawn another emitter */
+    /* The emitter in slot 111 signals that the ring is ready and releases the waiting emitters */
+    GLOW_RING_READY_SLOT = 0x6F,
+    GLOW_QUAD_LIMIT = 0x71, /* The grid accepts up to 113 quads, recording each origin in two adjacent rows */
+};
+
 #endif

@@ -14,9 +14,9 @@ void apply_scaled_cd_stream_volume(void) {
     if (sound_playback_state.flags00 & SOUND_STREAM_PLAYING) {
         SoundTask *task = &sound_stream_task;
 
-        level = (task->fade_level * g_volume_scale[2]) / 32767;
+        level = (task->fade_level * g_volume_scale[2]) / VOLUME_SCALE_UNITY;
         scaled = level * task->ramp_level;
         level = scaled / 128;
-        set_spu_cd_or_ext_volume(0, level, level);
+        set_spu_cd_or_ext_volume(AUDIO_INPUT_CD, level, level);
     }
 }

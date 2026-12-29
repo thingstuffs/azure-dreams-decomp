@@ -5,10 +5,7 @@
 #include "town/scene.h"
 
 
-/*
- * Registers the object as TOWN_PERSON_BARRY using the four local setup tables and sets the context
- * halfword at offset 0x12 to 0x40.
- */
+/* Register Barry with the pool tables and set the sprite's CLUT field to 0x40. */
 #include "town/scene/object_slots.h"
 #include "town/person/object.h"
 

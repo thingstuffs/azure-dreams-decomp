@@ -14,14 +14,14 @@
 #include "shared/object_node_flags.h"
 
 
-/* Springs the hidden trap on the actor's tile if the actor has MP and is in the player's room or within 6 tiles;
- * returns 0 when it does, else 1. */
+/* Return 0 after queuing a hidden trap under an actor with MP whose room index matches the player's or whose
+ * distance is at most six tiles. Otherwise return 1. */
 s16 check_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *target)
 {
     SpriteFrameState *player;
     DungeonGlobalStatus *dungeon_state;
     DungeonItemEntry *entries;
-    s32 trap_or_moves;
+    s32 trap_index_or_moves;
     s32 result;
     s32 cost;
     s8 queued_moves;
@@ -37,13 +37,13 @@ s16 check_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *target)
         return 1;
     }
 
-    trap_or_moves = find_entry_at_tile_coordinates(sprite->tile_x,
+    trap_index_or_moves = find_entry_at_tile_coordinates(sprite->tile_x,
                                   sprite->tile_y,
                                   target->creature.ground_height);
     result = 1;
-    if (trap_or_moves >= 0) {
+    if (trap_index_or_moves >= 0) {
         entries = floor_objects;
-        if (!(entries[trap_or_moves].flags & TRAP_HIDDEN)) {
+        if (!(entries[trap_index_or_moves].flags & TRAP_HIDDEN)) {
             return 1;
         }
 
@@ -52,9 +52,9 @@ s16 check_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *target)
             queued_moves = target->creature.movement_queue_state;
             if (queued_moves > 0) {
                 cost = queued_moves - (u16)target->creature.action_param;
-                trap_or_moves = (u16)dungeon_state->activity_counts.parts.pending_movement_count;
-                trap_or_moves -= cost;
-                dungeon_state->activity_counts.parts.pending_movement_count = trap_or_moves;
+                trap_index_or_moves = (u16)dungeon_state->activity_counts.parts.pending_movement_count;
+                trap_index_or_moves -= cost;
+                dungeon_state->activity_counts.parts.pending_movement_count = trap_index_or_moves;
                 target->creature.movement_queue_state = 0;
             }
         }

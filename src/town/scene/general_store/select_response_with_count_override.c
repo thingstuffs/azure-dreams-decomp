@@ -6,7 +6,7 @@
  * Returns scene_result_fallback on the negative-threshold check; otherwise queries fur_shop_depth_override_response_entries with
  * fur_shop_override_required_flags and uses lookup overrides when the follow-up check succeeds.
  */
-void *select_fur_shop_response_with_floor_override(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
+u8 *select_fur_shop_response_with_floor_override(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
     void *result;
 
     if (is_scene_anchor_z_below_minus_47() != 0) {

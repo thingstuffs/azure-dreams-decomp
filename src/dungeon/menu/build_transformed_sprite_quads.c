@@ -9,6 +9,7 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_packets.h"
 #include "sdk/libgte.h"
+#include "town/player/overlay_height_data.h"
 
 
 /* Packets that follow the first sprite quad: its second copy, the shade drawn under both, and the draw mode and clip
@@ -32,12 +33,12 @@ s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosit
     GameWork *game_work = &g_game_work;
     GpuContext *draw_buffer = game_work->draw_buffer;
     ViewportSpriteQuadScratch *scratch = VIEWPORT_SPRITE_QUAD_SCRATCH;
-    POLY_FT4 *packet = draw_buffer->packetCursor;
+    POLY_FT4 *sprite_quad = draw_buffer->packetCursor;
     ViewportStartPackets *start = draw_buffer->packetCursor;
     POLY_FT4 *packet_view;
     SpritePartCommand *sprite_part;
     POLY_FT4 *copy;
-    void *prim;
+    void *packet_cursor;
     ViewportCopyPackets *packets;
     POLY_F4 *quad;
     POLY_FT4 *source_end;
@@ -80,8 +81,8 @@ s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosit
     scratch->center_offset.vz = 0;
     RotTransSV(&scratch->center_offset, &scratch->center, &scratch->gte_flags);
 
-    packet = &start->sprite;
-    packet_view = packet;
+    sprite_quad = &start->sprite;
+    packet_view = sprite_quad;
     scratch->center.vx -= scratch->origin_x;
     scratch->center.vy -= scratch->origin_y;
 
@@ -119,8 +120,8 @@ s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosit
 
     scratch->tex_width += scratch->tex_u;
     scratch->tex_height =
-        (scratch->tex_height + scratch->tex_v) << 8;
-    scratch->tex_v <<= 8;
+        (scratch->tex_height + scratch->tex_v) << SPRITE_UV_COMPONENT_BITS;
+    scratch->tex_v <<= SPRITE_UV_COMPONENT_BITS;
 
     packet_view->clut = sprite->clut
         + sprite_part->clut;
@@ -135,23 +136,23 @@ s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosit
     /* BYTES: Separate U and V stores change the texture setup. */
     (*(u16 *)&packet_view->u3) = scratch->tex_height + scratch->tex_width;
     packet_view->color.word = sprite->color.word;
-    SetPolyFT4(packet);
+    SetPolyFT4(sprite_quad);
 
-    copy = packet + 1;
-    copy_words_forward(copy, packet, 0xA);
-    packet_view->color.c.code |= GPU_CODE_SEMI_TRANS;
-    packet = copy;
-    packets = prim = packet;
-    prim = &packets->shade;
-    copied_quad = packet;
+    copy = sprite_quad + 1;
+    copy_words_forward(copy, sprite_quad, 0xA);
+    packet_view->color.c.cd |= GPU_CODE_SEMI_TRANS;
+    sprite_quad = copy;
+    packets = packet_cursor = sprite_quad;
+    packet_cursor = &packets->shade;
+    copied_quad = sprite_quad;
     copied_quad->v0 = (copied_quad->v1 += 0x40);
     copied_quad->v2 = (copied_quad->v3 += 0x40);
     copied_quad->tpage |= 0x100;
 
     AddPrim(scratch->ordering_table + position->z.w.i,
-                  packet);
+                  sprite_quad);
     AddPrim(scratch->ordering_table + position->z.w.i,
-                  packet - 1);
+                  sprite_quad - 1);
 
     quad = &packets->shade;
     source_end = copied_quad + 1;
@@ -168,30 +169,30 @@ s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosit
     quad->red >>= 1;
     quad->green >>= 1;
     quad->blue >>= 1;
-    SetPolyF4(prim);
+    SetPolyF4(packet_cursor);
     quad->code |= GPU_CODE_SEMI_TRANS;
 
     AddPrim(scratch->ordering_table + position->z.w.i,
-                  prim);
-    prim = &packets->mode;
-    SetDrawMode(prim, 0, 0, BLEND_SUBTRACT, 0);
+                  packet_cursor);
+    packet_cursor = &packets->mode;
+    SetDrawMode(packet_cursor, 0, GPU_DITHER_OFF, BLEND_SUBTRACT, 0);
     AddPrim(scratch->ordering_table + position->z.w.i,
-                  prim);
+                  packet_cursor);
 
     rect.x = draw_area->view_x;
     rect.y = draw_area->view_y;
     rect.w = draw_area->view_width;
     rect.h = draw_area->view_height;
-    prim = &packets->clip;
+    packet_cursor = &packets->clip;
     if (lower_buffer) {
-        rect.y += 0xE0;
+        rect.y += OVERLAY_BUFFER_HEIGHT;
     }
 
-    SetDrawArea(prim, &rect);
+    SetDrawArea(packet_cursor, &rect);
     AddPrim(scratch->ordering_table + position->z.w.i,
-                  prim);
-    prim = packets + 1;
+                  packet_cursor);
+    packet_cursor = packets + 1;
     PopMatrix();
-    game_work->draw_buffer->packetCursor = prim;
+    game_work->draw_buffer->packetCursor = packet_cursor;
     return 0;
 }

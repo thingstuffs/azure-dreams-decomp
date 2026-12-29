@@ -5,5 +5,5 @@
 
 /* Clears the town event item records. */
 void clear_entry_buffer(void) {
-    clear_bytes(town_event_records, 0x100);
+    clear_bytes(town_event_records, TOWN_EVENT_BUFFER_BYTES);
 }

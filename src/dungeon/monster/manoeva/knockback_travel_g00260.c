@@ -8,6 +8,7 @@
 #include "shared/item_ids.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/item.h"
+#include "dungeon/level/generation_cell.h"
 
 /* Returns 1 if the next tile in the direction has a floor and is unoccupied, not blocked and not hover-only, else 0.
  * Stores the floor height it samples. */
@@ -15,7 +16,7 @@ s16 check_adjacent_tile_height(s16 tile_x, s16 tile_y, s32 height, s16 direction
     u16 tile_flags;
     s16 sample;
 
-    if (get_offset_map_cell_value_and_flags(tile_x, tile_y, direction, &tile_flags) == 0) {
+    if (get_offset_map_cell_value_and_flags(tile_x, tile_y, direction, &tile_flags) == CELL_KIND_EMPTY) {
         return 0;
     }
     if (!(tile_flags & (TILE_OCCUPANT_COUNT_MASK | TILE_BLOCKED | TILE_HOVER_ONLY))) {
@@ -35,7 +36,7 @@ s16 check_adjacent_tile_height(s16 tile_x, s16 tile_y, s32 height, s16 direction
 void try_launch_manoeva_split(ActorRecord *body, ObjectPosition *origin, SpriteFrameState *source_sprite, ActorRecord *actor) {
     Vec3s world_offset;
     Vec3s local_offset;
-    u16 target_height;
+    s16 target_height;
     u16 property_flags;
     s32 direction;
     s32 trial_dir;
@@ -51,7 +52,7 @@ void try_launch_manoeva_split(ActorRecord *body, ObjectPosition *origin, SpriteF
     u32 initial_result;
 
     target_y = target_x = 0;
-    if (actor->creature.target == dungeon_player_actor) {
+    if (actor->creature.target == &dungeon_player_actor->actor) {
         target_weapon = actor->creature.target->creature.weapon;
         if (target_weapon != 0) {
             if (target_weapon->kind == ITEM_KIND_SWORD && target_weapon->subtype == ITEM_VITAL_SWORD) {
@@ -60,14 +61,14 @@ void try_launch_manoeva_split(ActorRecord *body, ObjectPosition *origin, SpriteF
         }
     }
 
-    if (g_dungeon_status.monster_count >= 32) {
+    if (g_dungeon_status.monster_count >= FLOOR_MONSTER_LIMIT) {
         return;
     }
     if (!find_or_retain_sprite_resource_slot(actor->creature.species, MONSTER_SLOT_FLOOR) && !find_or_retain_sprite_resource_slot(actor->creature.species, MONSTER_SLOT_FAMILIAR)) {
         return;
     }
 
-    direction = ((actor->creature.facing >> DIRECTION_SHIFT) + 4) & DIRECTION_MASK;
+    direction = ((actor->creature.facing >> DIRECTION_SHIFT) + DIRECTION_HALF_TURN) & DIRECTION_MASK;
     initial_result = check_adjacent_tile_height(source_sprite->tile_x, source_sprite->tile_y, origin->z.w.i, direction, &target_height) << 16;
     if (initial_result == 0) {
         for (trial_dir = 0; trial_dir < DIRECTION_COUNT; trial_dir++) {
@@ -113,7 +114,7 @@ void try_launch_manoeva_split(ActorRecord *body, ObjectPosition *origin, SpriteF
     object->position->x.w.i = origin->x.w.i + world_offset.x;
     object->position->y.w.i = origin->y.w.i + world_offset.y;
     object->position->z.w.i = origin->z.w.i + world_offset.z;
-    select_sprite_entry(display, 0x41, 0);
+    select_sprite_entry(display, MANOEVA_FRAGMENT_GROUP, 0);
     register_node(object, project_sprite_chain);
 
     travel_body->facing = &actor->creature.facing;

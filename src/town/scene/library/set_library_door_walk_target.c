@@ -4,9 +4,9 @@
 #include "town/scene/object.h"
 
 
-/* Sets the global object's inner fields to 1248 and 1184. */
+/* Set the scene position to X 1248, Y 1184. */
 void set_library_door_walk_target(void) {
     TownResourceContext *root = town_scene_root;
-    root->position->x = 1248;
-    root->position->y = 1184;
+    root->position->variables[TOWN_VAR_X] = 1248;
+    root->position->variables[TOWN_VAR_Y] = 1184;
 }

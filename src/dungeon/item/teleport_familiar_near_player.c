@@ -35,7 +35,8 @@ void *teleport_familiar_near_player(ActorRecord *actor, s16 familiar_slot) {
 
     task = allocate_flagged_object_node(NODE_SPRITE);
     if (task != NULL) {
-        create_orbiting_teleport_effect(actor, teleport_hue_by_class[get_entity_class(actor)], familiar_slot, 3);
+        create_orbiting_teleport_effect(actor, teleport_hue_by_class[get_entity_class(actor)], familiar_slot,
+                                        TELEPORT_RELOCATE);
         tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         actor_sprite = NODE_HEADER(actor)->sprite;

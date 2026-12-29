@@ -17,8 +17,8 @@
 #include "shared/action_log_codes.h"
 
 
-/* Runs the frog player's sleep: damage starts the hit reaction, healing is applied, and Square opens the menu unless
- * a log is played back. */
+/* For the sleeping frog player, start a hit reaction on damage or apply healing. Outside playback, holding Square
+ * requests the menu if the floor allows it. */
 void handle_sleeping_frog_input(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s16 pending_delta = actor->creature.hp_delta;

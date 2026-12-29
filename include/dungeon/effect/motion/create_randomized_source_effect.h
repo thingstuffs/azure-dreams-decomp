@@ -59,12 +59,6 @@ typedef struct ScaledRotatingEffectBody {
     s16 wait_frames;
 } ScaledRotatingEffectBody;
 
-/* Scratch storage for the orientation result and its movement deltas. */
-typedef struct RandomSourceMotionScratch {
-    ObjectPosition destination; /* where it flies when there is no target: on the far edge or corner, in its direction, of the last tile reached */
-    SVECTOR movement_delta;
-} RandomSourceMotionScratch;
-
 /* Updates effect movement, target spinning, and completion across animation states. */
 #include "slus.h"
 void D_80024048(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);

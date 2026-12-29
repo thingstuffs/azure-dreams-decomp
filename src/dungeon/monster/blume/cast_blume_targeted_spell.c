@@ -28,9 +28,17 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/actor/state.h"
+#include "shared/spell_ids.h"
+#include "dungeon/effect.h"
 
 enum { BLUME_SPELL_BRIGHT_MASK = 7 };
 
+
+/* The spell animation uses action_sprite->frame_index to release the effect and hold the pose. */
+enum BlumeSpellFrame {
+    BLUME_SPELL_RELEASE_FRAME = 6, /* Signal the waiting spell effect when the release frame begins */
+    BLUME_SPELL_HOLD_FRAME = 9, /* Pause the animation and start the hold timer */
+};
 
 /* Runs Blume's spell action: casts the chosen ability, scatters randomly colored particles until the cast pose, then
  * stands again and ends the turn. */
@@ -42,25 +50,25 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
     s16 effect_count;
     enum { BLUME_DIM_LEVEL = 0x20 };
 
-    use_player = 0;
+    use_player = SPELL_CAST_NORMAL;
     switch (body->action_phase) {
     case ACTOR_HELD_SPELL_CAST:
         if (actor_body->creature.state_flags & ACTOR_PLAYER_SIDE) {
             switch (actor_body->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
-                use_player = 1;
+                use_player = SPELL_CAST_COMBINED;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_3:
                 ability = &actor_body->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
-                use_player = 1;
+                use_player = SPELL_CAST_COMBINED;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_2:
                 ability = &actor_body->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
-                use_player = 1;
+                use_player = SPELL_CAST_COMBINED;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_1:
                 ability = &actor_body->creature.abilities[0];
@@ -86,12 +94,12 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             }
         }
 
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             SpriteFrameState *target_sprite;
 
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
 
-            if (use_player != 0) {
+            if (use_player != SPELL_CAST_NORMAL) {
                 target_actor = primary_actor_record;
                 actor_body->creature.target = target_actor;
                 target_sprite = NODE_HEADER(target_actor)->sprite;
@@ -201,7 +209,7 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
                 effect_data->initial_red = sprite->color.c.r;
                 effect_data->initial_green = sprite->color.c.g;
                 effect_data->initial_blue = sprite->color.c.b;
-                sprite->clut = CLUT_ID(240, 503);
+                sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
                 sprite->flags |= SPRITE_OWN_CLUT;
                 effect_data->sprite_part = blume_spell_effect_commands;
                 sprite->source = &effect_data->sprite_part;
@@ -210,12 +218,12 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             }
         }
 
-        if ((action_sprite->frame_index == 6 &&
+        if ((action_sprite->frame_index == BLUME_SPELL_RELEASE_FRAME &&
              (action_sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (action_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             body->action_state_flags |= ACTION_SPELL_RELEASED;
         }
-        if ((action_sprite->frame_index == 9 &&
+        if ((action_sprite->frame_index == BLUME_SPELL_HOLD_FRAME &&
              (action_sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (action_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             action_sprite->flags |= SPRITE_ANIM_PAUSED;

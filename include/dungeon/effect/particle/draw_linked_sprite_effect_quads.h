@@ -9,12 +9,12 @@ struct SpriteFrameState;
 /* Allocated by the directional effect and used by its grid draw and age callbacks. */
 typedef struct RadialGridEffectBody {
     /* PAD: The 62 padding bytes preserve body offsets. Source and traces show no use after the node clear. */
-    TimedTargetHitSpellBody *owner;
+    TimedSpellBody *owner;
     s16 center_x;
     s16 center_y;
     u8 pad_08[4];
-    s16 origin_x;
-    s16 origin_y;
+    s16 origin_x; /* the tile column of the center until the first update, then the world x of the grid's left edge */
+    s16 origin_y; /* the tile row of the center until the first update, then the world y of the grid's first row */
     u16 origin_z;
     u8 pad_12[0x36];
     s16 age;
@@ -22,7 +22,7 @@ typedef struct RadialGridEffectBody {
     s16 initialized;
 } RadialGridEffectBody;
 
-void update_earth_shaker_spell(TimedTargetHitSpellBody *effect, ObjectPosition *position);
+void update_earth_shaker_spell(TimedSpellBody *effect, ObjectPosition *position);
 void advance_radial_grid_age_and_expire(RadialGridEffectBody *body);
 s32 draw_fading_radial_effect_grid(RadialGridEffectBody *grid, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 

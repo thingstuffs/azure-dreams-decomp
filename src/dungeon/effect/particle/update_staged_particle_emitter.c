@@ -6,6 +6,7 @@
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/effect/particle/landing_sparks.h"
 #include "dungeon/effect/particle.h"
+#include "shared/audio_commands.h"
 
 enum {
     BELDO_EMITTER_INIT = 0,
@@ -56,7 +57,7 @@ void update_staged_particle_emitter(PlayerCenteredSequenceEffectBody *effect)
                       effect->launch_velocity);
 
         if ((effect->frame & 7) == 0) {
-            play_sound_if_enabled(0x81D);
+            play_sound_if_enabled(AUDIO_BELDO_RIBBON_SPARKS);
         }
         frame = effect->frame;
         next_frame = frame + 1;
@@ -102,7 +103,7 @@ void update_staged_particle_emitter(PlayerCenteredSequenceEffectBody *effect)
                           effect->launch_velocity);
         }
         if ((effect->frame & 7) == 0) {
-            play_sound_if_enabled(0x81D);
+            play_sound_if_enabled(AUDIO_BELDO_RIBBON_SPARKS);
         }
         frame = effect->frame;
         next_frame = frame + 1;

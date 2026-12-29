@@ -66,18 +66,18 @@ ActorRecord *initialize_actor_and_companion(s16 spawn_flags, s16 tile_x, s16 til
         initialize_actor_sprite_and_animation(object, position, sprite, spawn_flags);
 
         actor->action_id = ACTOR_STATE_NONE;
-        actor->route_room = -1;
+        actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = update_main_actor_action_and_facing;
         actor->tail.scratch.ghosh.relink_enabled = 0;
         /* Reset the low bytes of the callback scratch words. */
-        actor->tail.scratch.ghosh.mode = 0;
+        actor->tail.scratch.ghosh.mode = GHOSH_END_NOT_PENDING;
         actor->tail.scratch.ghosh.state = 0;
         sprite->flags |= SPRITE_HIDDEN;
         try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
         spawned_actor->creature.carried_item.kind = ITEM_KIND_COIN;
         spawned_actor->creature.carried_item.subtype = ITEM_GOLD_COIN;
         spawned_actor->creature.carried_item.amount = random_dungeon_range_16(0x10, 0x18);
-        spawned_actor->creature.carried_item.flags = 1;
+        spawned_actor->creature.carried_item.flags = COIN_VALUE_TENS;
     }
 
     selfi_actor = create_selfi_actor(spawn_flags, tile_x + 1, tile_y, spawn_height);

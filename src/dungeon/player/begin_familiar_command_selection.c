@@ -14,7 +14,7 @@
 
 
 
-/* Selects an eligible linked target and initializes the actor's action and directional display. */
+/* Start commands for an aware, unlifted familiar, open its status panel and show the player's carry or wait pose. */
 s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *display, s32 target_index, s32 action_mode) {
     s32 target_flags;
     ActorRecord *target;
@@ -34,11 +34,15 @@ s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *unuse
                 player->actor.action_phase = 0;
                 player->actor.action_callback.handler = 0;
                 create_actor_status_panel(target);
-                if ((s16)action_mode == 0) {
-                    build_hud_button_label_widget(0x21, 0xE0, 0x84, 0, 0, 0);
-                    build_hud_button_label_widget(0x22, 0xF2, 0x98, 1, 0, 2);
-                    build_hud_button_label_widget(0x24, 0xCE, 0x98, 2, 1, 4);
-                    build_hud_button_label_widget(0x23, 0xE0, 0xAC, 3, 1, 6);
+                if ((s16)action_mode == FAMILIAR_COMMAND_FROM_PAD) {
+                    build_hud_button_label_widget(HUD_BUTTON_TRIANGLE, 0xE0, 0x84, HUD_STYLE_FAMILIAR_MENU,
+                                                  HUD_LAYOUT_NORMAL, 0);
+                    build_hud_button_label_widget(HUD_BUTTON_CIRCLE, 0xF2, 0x98, HUD_STYLE_FAMILIAR_PARTY,
+                                                  HUD_LAYOUT_NORMAL, 2);
+                    build_hud_button_label_widget(HUD_BUTTON_SQUARE, 0xCE, 0x98, HUD_STYLE_FAMILIAR_RECALL,
+                                                  HUD_LAYOUT_MIRRORED, 4);
+                    build_hud_button_label_widget(HUD_BUTTON_CROSS, 0xE0, 0xAC, HUD_STYLE_FAMILIAR_SELECTION,
+                                                  HUD_LAYOUT_MIRRORED, 6);
                     dungeon_floor_flags |= FLOOR_MAP_VIEW_HIDDEN;
                 }
                 if (player->actor.creature.state_flags & ACTOR_CARRYING) {
@@ -47,7 +51,7 @@ s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *unuse
                     direction_frames = player_wait_frames;
                 }
                 display->frameTable = direction_frames;
-                set_sprite_animation_frame(display, direction_frames[VIEW_DIRECTION(player_actor->creature.facing)], 0, 1);
+                set_sprite_animation_frame(display, direction_frames[VIEW_DIRECTION(player_actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
                 player->familiar_command_from_menu = saved_mode;
                 return 1;
             }

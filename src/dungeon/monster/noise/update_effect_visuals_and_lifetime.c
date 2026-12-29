@@ -52,7 +52,7 @@ void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *body, Object
     scaled_offset = ((effect_params->data.texture.height + effect_params->offset_y) * effect->scale_y) / ONE;
     effect->offset_y = -scaled_offset / 2;
 
-    if (body->use_linked_position == 0) {
+    if (body->use_linked_position == NOISE_ANCHOR_CASTER) {
         coord_work.position.vx = position->x.w.i;
         coord_work.position.vy = position->y.w.i;
         coord_work.position.vz = position->z.w.i;

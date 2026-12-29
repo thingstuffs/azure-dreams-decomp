@@ -11,10 +11,11 @@
 #include "shared/sprite_source.h"
 
 
-/* The spell caster joins the actor list for the active phase of the pulse. */
+/* The reflected caster joins the actor list before growing and leaves it after the spell clears the active actor. */
 typedef struct OwnerLinkedPulseBody {
     u8 pad_00[8];
-    ActorAbility ability; /* the spell the pulse casts, where create_actor_spell_effect reads an actor's first ability */
+    /* The pulse passes this copy of the active spell as the ability argument to create_actor_spell_effect. */
+    ActorAbility ability;
     u8 pad_0B[8];
     u8 species;
     s32 property_flags;
@@ -140,7 +141,6 @@ typedef struct AngularSegmentBody {
 void advance_effect_positions_and_fade(AngularSegmentBody *effect, ObjectPosition *positions, SpriteFrameState *sprite);
 
 void unmark_selected_item(void *selection);
-/* Functions and data declared for other files. */
 s32 place_item_at_valid_floor_position(s16 x, s16 y, s16 z, struct SpritePartCommand *sprite_source, DungeonItemEntry *object_data);
 
 s32 try_apply_paralysis_effect(struct ActorRecord *actor, s32 chance, s32 duration);
@@ -220,5 +220,18 @@ typedef struct ThrownItemBody {
 void move_item_to_floor_tile(ThrownItemBody *obj, ObjectPosition *pos, SpriteFrameState *sprite);
 
 s16 find_nearest_floor_item_in_room(SpriteFrameState *sprite, s32 filter, s16 *out_x, s16 *out_y);
+
+/* Trap and item handlers pass a chance threshold to the actor status routines. */
+enum StatusRollThreshold {
+    STATUS_ROLL_SEAL = 0x20, /* Use the lower threshold for binding magic */
+    STATUS_ROLL_NORMAL = 0x40, /* Ordinary chance of a status; sleep takes half of it */
+    STATUS_ROLL_FORCED = 0x400, /* Use a threshold above the luck range. Protection and status limits still apply */
+};
+
+/* The chance in try_apply_sleep_effect and the sleep trap sets the threshold for roll_sleep_effect. */
+enum SleepChance {
+    SLEEP_CHANCE_SPELL = 16, /* Compare half the ordinary spell or hypnosis chance with the luck roll */
+    SLEEP_CHANCE_MAGIC_BALL = 0xFF, /* Pass the luck check for a magic ball while still checking sleep protection */
+};
 
 #endif

@@ -32,7 +32,7 @@ void fade_scene_for_message(GhoshFadeMessageBody *effect, ObjectPosition *unused
     s32 state_arg;
     s16 frames;
     GameWork *fade_colors;
-    void *text_cursor;
+    u8 *text_cursor;
     void *message_start;
     u8 red;
 

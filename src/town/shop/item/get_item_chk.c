@@ -3,7 +3,7 @@
 #include "town/shop.h"
 #include "town/shop/item.h"
 
-/* get_item_chk: Return the item index, or -1 when it is at least 20. */
+/* Return the next free position in the carried item list, or -1 if it already holds 20 items. */
 s32 get_item_chk(void) {
     s32 item_index;
     s32 invalid_index;

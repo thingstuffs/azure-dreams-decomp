@@ -17,6 +17,7 @@
 #include "dungeon/effect/shade.h"
 
 #include "shared/dungeon_floor.h"
+#include "shared/audio_commands.h"
 
 /* Uses a defense item: raises defense by 1 if it is not lowered, and restores 1 point of lowered defense. The
  * player's use is deferred. */
@@ -26,8 +27,8 @@ s32 use_item_to_increase_defense(ActorRecord *entity, DungeonItemEntry *item, s1
     u8 current_stat;
     u8 stat;
 
-    if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = item;
+    if (entity == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
@@ -43,7 +44,7 @@ s32 use_item_to_increase_defense(ActorRecord *entity, DungeonItemEntry *item, s1
 
     if (entity->creature.current_defense == entity->creature.base_defense) {
         stat = entity->creature.defense;
-        if (stat < 0xFF) {
+        if (stat < ACTOR_STAT_MAX) {
             entity->creature.defense = stat + 1;
             apply_entity_effects(&entity->creature);
         }
@@ -51,14 +52,14 @@ s32 use_item_to_increase_defense(ActorRecord *entity, DungeonItemEntry *item, s1
 
     current_stat = entity->creature.current_defense;
     current_stat_copy = current_stat & 0xFF;
-    if (current_stat_copy < 0xFF && current_stat_copy < entity->creature.base_defense) {
+    if (current_stat_copy < ACTOR_STAT_MAX && current_stat_copy < entity->creature.base_defense) {
         entity->creature.current_defense = current_stat + 1;
     }
 
     if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
         display_message_after_actor_name(entity, defense_increase_message);
     }
-    create_colored_effect_with_sound(NODE_HEADER(entity), 0x20F020, 0x616);
+    create_colored_effect_with_sound(NODE_HEADER(entity), 0x20F020, AUDIO_STAT_GAIN);
     clear_item_slot(item);
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;

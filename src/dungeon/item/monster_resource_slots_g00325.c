@@ -48,28 +48,28 @@ MonsterResourceSlot *find_or_retain_sprite_resource_slot(s32 requested_id, s32 r
     if (short_id == MONSTER_BELDO_LARGE) {
         MonsterResourceSlot *table;
         table = monster_resource_cache_slots;
-        result = table + 2;
-        table[2].resource_id = 0;
-        monster_resource_cache_ids[2] = 0;
+        result = table + MONSTER_CACHE_BELDO_LARGE;
+        table[MONSTER_CACHE_BELDO_LARGE].resource_id = MONSTER_RESOURCE_FREE;
+        monster_resource_cache_ids[MONSTER_CACHE_BELDO_LARGE] = 0;
         monster_resource_cache_ids[1] = 0;
-        monster_resource_cache_ids[0] = 0;
+        monster_resource_cache_ids[MONSTER_CACHE_FIRST] = 0;
         return result;
     }
     match_id = MONSTER_GHOSH;
     if (short_id == MONSTER_GHOSH) {
         MonsterResourceSlot *table;
         table = monster_resource_cache_slots;
-        result = table + 1;
-        table[1].resource_id = 0;
-        monster_resource_cache_ids[1] = 0;
-        monster_resource_cache_ids[0] = 0;
+        result = table + MONSTER_CACHE_GHOSH;
+        table[MONSTER_CACHE_GHOSH].resource_id = MONSTER_RESOURCE_FREE;
+        monster_resource_cache_ids[MONSTER_CACHE_GHOSH] = 0;
+        monster_resource_cache_ids[MONSTER_CACHE_FIRST] = 0;
         return result;
     }
     if (short_id == MONSTER_KEWNE_FIRST_VISIT)
         slot_id = MONSTER_KEWNE;
     if ((s16)slot_type == MONSTER_SLOT_FAMILIAR) {
-        entry = monster_resource_cache_slots + 4;
-        slot_index = 4;
+        entry = monster_resource_cache_slots + MONSTER_CACHE_FAMILIAR_FIRST;
+        slot_index = MONSTER_CACHE_FAMILIAR_FIRST;
     } else {
         if ((s16)slot_type == MONSTER_SLOT_SUMMONED) {
             MonsterResourceSlot *slot_result;
@@ -77,12 +77,12 @@ MonsterResourceSlot *find_or_retain_sprite_resource_slot(s32 requested_id, s32 r
             return slot_result;
         }
         entry = monster_resource_cache_slots;
-        if (entry[2].resource_id == MONSTER_BELDO_LARGE) {
+        if (entry[MONSTER_CACHE_BELDO_LARGE].resource_id == MONSTER_BELDO_LARGE) {
             entry += BELDO_LARGE_BANK_COUNT;
             slot_index = BELDO_LARGE_BANK_COUNT;
         } else {
-            slot_index = 0;
-            if (entry[1].resource_id == MONSTER_GHOSH) {
+            slot_index = MONSTER_CACHE_FIRST;
+            if (entry[MONSTER_CACHE_GHOSH].resource_id == MONSTER_GHOSH) {
                 entry += GHOSH_BANK_COUNT;
                 slot_index = GHOSH_BANK_COUNT;
             }
@@ -90,7 +90,7 @@ MonsterResourceSlot *find_or_retain_sprite_resource_slot(s32 requested_id, s32 r
     }
     goto scan;
 return_type_two:
-    monster_resource_cache_ids[6] = 0;
+    monster_resource_cache_ids[MONSTER_CACHE_SUMMONED] = 0;
     slot_result_2 = entry;
     return slot_result_2;
 scan:
@@ -105,7 +105,7 @@ scan:
         do {
             if (((slot_type != type_one) && (slot_type != type_three)) || (entry->type == slot_type)) {
                 resource_id = entry->resource_id;
-                if ((resource_id == 0) || (resource_id == match_id)) {
+                if ((resource_id == MONSTER_RESOURCE_FREE) || (resource_id == match_id)) {
                     if (slot_type == MONSTER_SLOT_SUMMONED) {
                         goto return_type_two;
                     }
@@ -136,18 +136,18 @@ MonsterResourceSlot *find_monster_entry_by_type_and_id(s16 entry_id, s32 entry_t
     entry_type >>= 16;
     if (entry_type == MONSTER_SLOT_FAMILIAR) {
         entry = monster_type_three_resource_entries;
-        entry_index = 4;
+        entry_index = MONSTER_CACHE_FAMILIAR_FIRST;
     } else if (entry_type == MONSTER_SLOT_SUMMONED) {
         return monster_fixed_resource_slot;
-    } else if (monster_resource_cache_slots[2].resource_id == MONSTER_BELDO_LARGE) {
+    } else if (monster_resource_cache_slots[MONSTER_CACHE_BELDO_LARGE].resource_id == MONSTER_BELDO_LARGE) {
         entry = monster_resource_cache_slots + BELDO_LARGE_BANK_COUNT;
         entry_index = BELDO_LARGE_BANK_COUNT;
-    } else if (monster_resource_cache_slots[1].resource_id == MONSTER_GHOSH) {
+    } else if (monster_resource_cache_slots[MONSTER_CACHE_GHOSH].resource_id == MONSTER_GHOSH) {
         entry = monster_resource_cache_slots + GHOSH_BANK_COUNT;
         entry_index = GHOSH_BANK_COUNT;
     } else {
         entry = monster_resource_cache_slots;
-        entry_index = 0;
+        entry_index = MONSTER_CACHE_FIRST;
     }
 
     if (entry_index < MONSTER_CACHED_SLOTS) {
@@ -186,7 +186,7 @@ void decrement_monster_entry_count(s16 requested_id, s16 requested_type) {
                 if (entry->ref_count > 0) {
                     if (entry_type != MONSTER_SLOT_FLOOR) {
                         if (--entry->ref_count <= 0) {
-                            entry->resource_id = 0;
+                            entry->resource_id = MONSTER_RESOURCE_FREE;
                             entry->ref_count = 0;
                             if (is_monster_bank_cached(entry_id) == 0) {
                                 mark_sprite_resource_for_purge(entry_id);

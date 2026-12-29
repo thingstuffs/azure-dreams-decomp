@@ -1,9 +1,8 @@
-/* Paired entry update and its file-private helper. */
 #include "common.h"
 #include "town/shop/resource_entry_initialization_g01156.h"
 #include "town/shop.h"
 
-/* Gives one of the menu's two parts neutral brightness and dims the other, chosen by the owner's preset. */
+/* Keep part 0 at neutral brightness for preset 0 and part 1 otherwise. Dim the other member of the pair. */
 static void set_paired_entry_brightness(StorageMenuObject *menu) {
     ItemMenuPart *bright_entry;
     ItemMenuPart *dim_entry;

@@ -34,7 +34,7 @@ void update_falling_motion(TownObjectRecord *owner, MovingCollider *actor, Objec
     if (motion->z.w.i >= ground_height_s32) {
         stop_at_max_z(actor, motion, ground_height_s32);
         owner->state_handlers[MOVABLE_LANDED](owner, actor, motion, sprite);
-    } else if (actor->contact_counts[1] != 0) {
+    } else if (actor->contact_counts[CONTACT_MAX_Z] != 0) {
         motion->velocity_x.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_z.v = 0;

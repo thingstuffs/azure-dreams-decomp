@@ -15,7 +15,7 @@ u8 *append_entity_display_text(ActorRecord *record, u8 *out)
 {
     const u8 *src;
 
-    if ((dungeon_player_actor->creature.state_flags & ACTOR_BLIND) && record->creature.species != 0) {
+    if ((dungeon_player_actor->actor.creature.state_flags & ACTOR_BLIND) && record->creature.species != MONSTER_PLAYER) {
         src = unseen_actor_name_pointer;
     } else if (record->creature.property_flags & ACTOR_PARTY_MEMBER) {
         src = record->creature.name;

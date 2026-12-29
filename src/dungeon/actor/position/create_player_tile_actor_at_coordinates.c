@@ -30,7 +30,8 @@ struct ObjectNodeHeader;
 #include "shared/monster_ids.h"
 #include "dungeon.h"
 
-/* Creates the hovering Salaman at a tile and height with a fading effect. Returns its actor record, or NULL. */
+/* Create a hovering Salaman at the given tile and height with a sprite that follows its color and scale. Return the
+ * actor or NULL. */
 void *create_salaman_at_tile(u16 tile_x, u16 tile_y, s16 height) {
     ObjectNodeHeader *entity;
     ActorRecord *spawned_actor;
@@ -59,7 +60,7 @@ void *create_salaman_at_tile(u16 tile_x, u16 tile_y, s16 height) {
         spawned_actor->creature.ground_height =
             sample_terrain_surface_height(pos->x.w.i, pos->y.w.i, pos->z.w.i - 0x20);
         sprite->scale_x = sprite->scale_y = ONE;
-        sprite->color.word = 0x2c808080;
+        sprite->color.word = COLOR_NEUTRAL_FT4;
         spawned_actor->action_data.frames = salam_tile_actor_frames;
         sprite->frameTable = salam_tile_actor_frames;
         camera = &g_game_work;
@@ -76,7 +77,7 @@ void *create_salaman_at_tile(u16 tile_x, u16 tile_y, s16 height) {
             sprite->flags &= ~SPRITE_FLIP_X;
         }
         actor->action_id = ACTOR_STATE_NONE;
-        actor->route_room = -1;
+        actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = dispatch_actor_behavior_state;
         actor->tail.scratch.salaman.cycles_left = 0x10;
         spawned_actor->creature.state_flags |= ACTOR_HOVERING;

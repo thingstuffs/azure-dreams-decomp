@@ -70,30 +70,30 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
         render_flags = scratch->render_flags;
         if (render_flags & SPRITE_SET_SEMI_TRANS) {
             if (render_flags & SPRITE_SEMI_TRANS) {
-                sprite_code = sprite->color.c.code | GPU_CODE_SEMI_TRANS;
+                sprite_code = sprite->color.c.cd | GPU_CODE_SEMI_TRANS;
             } else {
-                sprite_code = sprite->color.c.code & ~GPU_CODE_SEMI_TRANS;
+                sprite_code = sprite->color.c.cd & ~GPU_CODE_SEMI_TRANS;
             }
-            sprite->color.c.code = sprite_code;
+            sprite->color.c.cd = sprite_code;
         }
 
         color = geometry->colors[0].word;
         setlen(packet, GPU_LINE_F2_LENGTH);
         packet->color.word = color;
-        packet->color.c.code = GPU_LINE_F2 | GPU_CODE_SEMI_TRANS;
+        packet->color.c.cd = GPU_LINE_F2 | GPU_CODE_SEMI_TRANS;
 
         addPrim(&scratch->ordering_table[scratch->ot_index], packet);
 
         mode = work->draw_buffer->packetCursor;
         work->draw_buffer->packetCursor = mode + 1;
-        SetDrawMode(mode, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
+        SetDrawMode(mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
 
         addPrim(&scratch->ordering_table[scratch->ot_index], mode);
 
         if (*texture_entry < 0) {
             break;
         }
-        texture_entry += 0xC;
+        texture_entry += SPRITE_PART_COMMAND_BYTES;
     }
 
     PopMatrix();

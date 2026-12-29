@@ -21,7 +21,7 @@ void create_cylindrical_effect(ActorRecord *actor, ObjectPosition *origin, Sprit
     segment = 0;
     callback = fade_effect_and_spawn_textured_objects;
     blend_or_color = 32;
-    for (; segment < 16; segment++) {
+    for (; segment < RING_SEGMENT_COUNT; segment++) {
         ObjectNodeHeader *entity;
         RingSegmentBody *body;
         ObjectPosition *position;
@@ -57,31 +57,31 @@ void create_cylindrical_effect(ActorRecord *actor, ObjectPosition *origin, Sprit
         position->y.v = origin->y.v;
         position->z.v = origin->z.v;
 
-        body->vertices[1][2] = -64;
-        body->vertices[0][2] = -64;
-        body->vertices[3][2] = 0;
-        body->vertices[2][2] = 0;
+        body->vertices[1][STRIP_COORD_Z] = -64;
+        body->vertices[0][STRIP_COORD_Z] = -64;
+        body->vertices[3][STRIP_COORD_Z] = 0;
+        body->vertices[2][STRIP_COORD_Z] = 0;
 
         trig_value = rcos(next_angle);
         angle = segment << 8;
         radial_offset = (trig_value * 24) >> 12;
-        body->vertices[2][0] = radial_offset;
-        body->vertices[0][0] = radial_offset;
+        body->vertices[2][STRIP_COORD_X] = radial_offset;
+        body->vertices[0][STRIP_COORD_X] = radial_offset;
 
         trig_value = rcos(angle);
         radial_offset = (trig_value * 24) >> 12;
-        body->vertices[3][0] = radial_offset;
-        body->vertices[1][0] = radial_offset;
+        body->vertices[3][STRIP_COORD_X] = radial_offset;
+        body->vertices[1][STRIP_COORD_X] = radial_offset;
 
         trig_value = rsin(next_angle);
         radial_offset = (trig_value * 24) >> 12;
-        body->vertices[2][1] = radial_offset;
-        body->vertices[0][1] = radial_offset;
+        body->vertices[2][STRIP_COORD_Y] = radial_offset;
+        body->vertices[0][STRIP_COORD_Y] = radial_offset;
 
         trig_value = rsin(angle);
         radial_offset = (trig_value * 24) >> 12;
-        body->vertices[3][1] = radial_offset;
-        body->vertices[1][1] = radial_offset;
+        body->vertices[3][STRIP_COORD_Y] = radial_offset;
+        body->vertices[1][STRIP_COORD_Y] = radial_offset;
 
         sprite = entity->sprite;
         sprite->color.c.r = blend_or_color;

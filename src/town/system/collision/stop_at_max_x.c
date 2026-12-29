@@ -1,9 +1,9 @@
 #include "common.h"
 #include "town/scene/flags.h"
 
-/* Sets the control flag and initializes the record with a value and a cleared trailing field. */
-void stop_at_max_x(MovingCollider *collider, ObjectPosition *position, s32 x) {
-    collider->response_flags[3] = 1;
-    position->x.v = x;
+/* Set X to its upper bound, stop X motion and set collider response flag 3. */
+void stop_at_max_x(MovingCollider *collider, ObjectPosition *position, s32 y) {
+    collider->response_flags[CONTACT_MAX_X] = 1;
+    position->x.v = y;
     position->velocity_x.v = 0;
 }

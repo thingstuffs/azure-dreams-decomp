@@ -2,7 +2,7 @@
 #include "frontend/card.h"
 #include "frontend/card/save_operation.h"
 
-/* Runs the callback of the selected save option. */
+/* Run the selected file-management callback for the current slot. */
 void card_dev_dispatch_save_option(CardSaveOperationBody *menu)
 {
     CardSaveOptionTable callbacks;

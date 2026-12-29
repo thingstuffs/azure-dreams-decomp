@@ -10,7 +10,7 @@
 #include "dungeon/level/floor_flags.h"
 
 
-/* Creates an object at transformed coordinates and initializes its rendering and state. */
+/* Project the tile relative to the map center and start a delayed marker reveal. Marker zero locks the camera. */
 void *create_map_marker(s16 x, s16 y, s32 color, s32 visible_flag, s32 marker_index) {
     s32 alloc_flags;
     ObjectPosition *position;

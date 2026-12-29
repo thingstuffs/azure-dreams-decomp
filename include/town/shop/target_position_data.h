@@ -3,7 +3,7 @@
 
 #include "shared/fixed_vector.h"
 
-/* Target of the shop item motion. */
+/* Hut slot destination at the spawn entry's X and Y and Z -32. */
 extern FixedVector3 shop_target_position;
 extern s32 shop_target_entry_index;
 

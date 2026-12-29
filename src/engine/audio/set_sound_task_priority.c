@@ -24,7 +24,7 @@ void begin_sound_task_fade_out(s32 fade_command, SoundTask *task) {
         fade_out_step = 4;
         break;
     case AUDIO_FADE_SEQUENCE_SLOW:
-    case 0xD4:
+    case AUDIO_FADE_CD_SLOW:
         fade_out_step = 2;
         break;
     default:

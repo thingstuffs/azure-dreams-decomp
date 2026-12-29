@@ -17,7 +17,7 @@ s32 begin_familiar_summoning(PlayerRecord *player, ObjectPosition *unused_positi
 void apply_pending_byte_increase(void *unused_0, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 void begin_player_damage_reaction(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_position, SpriteFrameState *sprite, ActorRecord *actor);
-void begin_player_sleep_action(void *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity);
+void begin_player_sleep_action(PlayerRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity);
 void begin_player_wait_turn(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity);
 s32 begin_selected_target_level_up(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *target);
 s32 begin_player_egg_hatch(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *actor);
@@ -27,8 +27,9 @@ void clear_player_linked_action_flags(void);
 struct DroppedObjectMotionBody;
 /* The animation slot of the player's own sprite. */
 enum { PLAYER_SPRITE_SLOT = 1 };
-/* dispatch_mode. dungeon/player/category_action_handlers_data.h lists the other values. */
+/* These are the dispatch_mode values. A deferred item action calls its handler directly with mode 0. */
 enum ItemActionMode {
+    ITEM_ACTION_RESUMED = 0, /* Resume the pending player action with a tagged target */
     ITEM_ACTION_FROM_MENU = 3,
     ITEM_ACTION_THROW_HIT = 0xD,
     ITEM_ACTION_ON_FAMILIAR = 0x15
@@ -69,13 +70,12 @@ void update_familiar_deployment_overlay(struct FamiliarDeploymentOverlayBody *bo
 
 void begin_player_jump(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
-/* Functions and data declared for other files. */
 struct DungeonItemEntry;
 void equip_or_remove_weapon(ActorRecord *actor, DungeonItemEntry *item);
 
 void equip_or_remove_shield(ActorRecord *actor, struct DungeonItemEntry *requested_item);
 
-void restore_player_control_callback(void *body_arg, ActorRecord *actor);
+void restore_player_control_callback(ActorRecord *body_arg, ActorRecord *actor);
 
 s16 get_item_slot_number(DungeonItemEntry *item);
 
@@ -145,5 +145,19 @@ struct PlayerRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 void update_player_and_actor_turns(struct PlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+
+/* The action_mode of begin_familiar_command_selection becomes familiar_command_from_menu. */
+enum FamiliarCommandSource {
+    /* Show the command buttons and hide the map when a shoulder button selects a familiar */
+    FAMILIAR_COMMAND_FROM_PAD = 0,
+    FAMILIAR_COMMAND_FROM_MENU = 1, /* Use the menu selection and skip the extra button display */
+};
+
+/* get_item_slot_number returns a one-based inventory slot or a special record code. */
+enum ItemSlotNumber {
+    ITEM_SLOT_UNMATCHED = 0, /* Report that the item belongs to neither the inventory nor the two special records */
+    ITEM_SLOT_HELD = 0x15, /* Identify held_item_record and leave its linked action flags alone */
+    ITEM_SLOT_TEMPORARY = 0x16, /* Identify temporary_item_record and clear the selected floor entry on use */
+};
 
 #endif

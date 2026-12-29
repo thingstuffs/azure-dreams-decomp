@@ -2,6 +2,7 @@
 
 #include "engine/movie.h"
 #include "engine/town.h"
+#include "engine/text.h"
 
 /* Writes value as fullwidth decimal digits and returns a pointer to the null terminator. */
 char *format_fullwidth_decimal(u32 value, char *out)
@@ -19,8 +20,8 @@ char *format_fullwidth_decimal(u32 value, char *out)
 
     digit = reverse_buffer_bytes(digits, digit_count);
     do {
-        *out++ = 0x82;
-        *out++ = *digit++ + 0x4F;
+        *out++ = FULLWIDTH_ALNUM_LEAD;
+        *out++ = *digit++ + SJIS_DIGIT_ZERO_TRAIL;
         digit_count--;
     } while (digit_count > 0);
     *out = 0;

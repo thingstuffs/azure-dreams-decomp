@@ -30,7 +30,7 @@ void anyone_now_ang_get(s32 object_slot) {
                 TownObjectRecord *actor = body;
                 angle = actor->heading;
             }
-            controller->variables[0] = map_angle_to_cardinal_direction(angle);
+            controller->script_data.variables[0] = map_angle_to_cardinal_direction(angle);
         }
     }
 }

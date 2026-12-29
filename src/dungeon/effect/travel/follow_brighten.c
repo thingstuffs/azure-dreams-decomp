@@ -21,6 +21,7 @@
 #include "shared/dungeon_height_query.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/monster_ids.h"
 
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
  * follows it, and then the code. */
@@ -34,6 +35,11 @@ void (*const dungeon_18ac800_entry)(FollowBrightenEffect *, ObjectPosition *, Sp
     } \
 }
 
+/* FollowBrightenEffect.flags records sprite registration after the spell is released. */
+enum DeomirrorFlags {
+    DEOMIRROR_SPRITE_REGISTERED = 4, /* Register the released projectile with project_sprite_chain only once */
+};
+
 /* Updates a moving effect through initialization, travel, impact, and fading. */
 void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, SpriteFrameState *part)
 {
@@ -46,7 +52,7 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
     u8 *radii;
     SpriteColor *outer;
     u16 facing;
-    void *target_2;
+    void *target_actor;
     u8 current_tile_x;
     s16 steps_left;
     u8 current_tile_y;
@@ -74,7 +80,7 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
         self->direction = FACING_DIRECTION(facing);
         rect.words[0] = RECT_WORD(0x340, 0x100);
         rect.words[1] = RECT_WORD(0x20, 0x20);
-        draw_textured_ellipse(&glow_texture_ellipse_parameters, &rect, 1, 0);
+        draw_textured_ellipse(&glow_texture_ellipse_parameters, &rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
         self->spell.phase++;
     /* fallthrough */
     case BLOCKABLE_SPELL_AIM:
@@ -98,35 +104,35 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
         if (!(*self->spell.context & ACTION_SPELL_RELEASED)) {
             break;
         }
-        if (!(self->flags & 4)) {
+        if (!(self->flags & DEOMIRROR_SPRITE_REGISTERED)) {
             register_node(NODE_HEADER(self), project_sprite_chain);
             part->tpage_abr = BLEND_ADD;
             part->color.c.r = part->color.c.g = part->color.c.b = COLOR_NEUTRAL_LEVEL;
             part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            self->flags |= 4;
+            self->flags |= DEOMIRROR_SPRITE_REGISTERED;
         }
-        target_2 = owner->creature.target;
-        if (target_2 != 0) {
-            u8 y_3;
+        target_actor = owner->creature.target;
+        if (target_actor != 0) {
+            u8 first_tile_y;
             s32 target_tile;
             s32 caster_tile;
             s32 tile_distance;
             SpriteFrameState *owner_sprite;
-            u8 x_3;
-            ObjectPosition *target_part = NODE_HEADER(target_2)->position;
-            self->target_x = target_part->x.w.i;
-            self->target_y = target_part->y.w.i;
-            self->target_z = target_part->z.w.i -
-                                      entity_height_offsets[0];
+            u8 first_tile_x;
+            ObjectPosition *target_pos = NODE_HEADER(target_actor)->position;
+            self->target_x = target_pos->x.w.i;
+            self->target_y = target_pos->y.w.i;
+            self->target_z = target_pos->z.w.i -
+                                      entity_height_offsets[MONSTER_PLAYER];
             owner_sprite = NODE_HEADER(owner)->sprite;
-            x_3 = owner_sprite->tile_x +
+            first_tile_x = owner_sprite->tile_x +
                    dir_step_x[self->direction];
-            self->current_tile.tile.x = x_3;
-            self->previous_tile.tile.x = x_3;
-            y_3 = owner_sprite->tile_y +
+            self->current_tile.tile.x = first_tile_x;
+            self->previous_tile.tile.x = first_tile_x;
+            first_tile_y = owner_sprite->tile_y +
                    dir_step_y[self->direction];
-            self->current_tile.tile.y = y_3;
-            self->previous_tile.tile.y = y_3;
+            self->current_tile.tile.y = first_tile_y;
+            self->previous_tile.tile.y = first_tile_y;
             target_tile = owner->creature.target_tile_x;
             caster_tile =
                 owner_sprite->tile_x;
@@ -138,7 +144,7 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
             tile_distance = abs(tile_distance);
             self->tiles_left = tile_distance + 1;
         } else {
-            self->tiles_left = 8;
+            self->tiles_left = SPELL_ASTRAY_TILE_LIMIT;
             self->target_x = motion->x.w.i;
             self->target_y = motion->y.w.i;
             self->target_z = owner->creature.ground_height - 80;

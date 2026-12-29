@@ -45,7 +45,7 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
             anim_sprite = sprite;
             direction = VIEW_DIRECTION(entity->creature.facing);
             frames = anim_sprite->frameTable;
-            set_sprite_animation_frame(anim_sprite, frames[direction], 0, 1);
+            set_sprite_animation_frame(anim_sprite, frames[direction], 0, PLAYER_SPRITE_SLOT);
             action->actor.action_phase++;
         }
         return;
@@ -63,7 +63,7 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
                 animations = player_throw_followup_frames;
                 anim_sprite->frameTable = animations;
                 update_direction = VIEW_DIRECTION(entity->creature.facing);
-                set_sprite_animation_frame(anim_sprite, animations[update_direction], 0, 1);
+                set_sprite_animation_frame(anim_sprite, animations[update_direction], 0, PLAYER_SPRITE_SLOT);
             }
             action->actor.action_phase++;
             return;
@@ -71,7 +71,8 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
 
         if ((entity->creature.state_flags & (ACTOR_THROW_ACTIVE | ACTOR_CARRYING)) == ACTOR_CARRYING) {
             if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
-                throw_distance = measure_distance_and_check_barong_catch(entity->creature.facing, motion, sprite, 8);
+                throw_distance = measure_distance_and_check_barong_catch(entity->creature.facing, motion, sprite,
+                                                                         PLAYER_THROW_SCAN_TILES);
                 if (throw_distance != 0) {
                     s32 held_item_word;
 
@@ -89,7 +90,7 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
                     g_dungeon_status.activity_counts.parts.pending_action_count++;
                     sprite->frameTable = player_throw_release_direction_frames;
                     *(s32 *)&saved_held_item = held_item_word;
-                    set_sprite_animation_frame(sprite, player_throw_release_direction_frames[VIEW_DIRECTION(entity->creature.facing)], 5, 1);
+                    set_sprite_animation_frame(sprite, player_throw_release_direction_frames[VIEW_DIRECTION(entity->creature.facing)], PLAYER_THROW_RELEASE_FRAME, PLAYER_SPRITE_SLOT);
                     play_sound_if_enabled(AUDIO_THROW);
                     return;
                 }

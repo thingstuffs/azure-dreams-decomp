@@ -23,6 +23,7 @@
 
 #include "dungeon/actor/state.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/actor/awareness.h"
 
 
 /* Runs a sleeping actor: it waits through its turns, may wake by chance near the player and returns to normal once
@@ -103,8 +104,8 @@ void update_sleeping_actor(ActorRecord *body, ObjectPosition *position, SpriteFr
             room_index = sprite->room_index;
             if ((((room_index == reference_sprite->room_index) &&
                         (room_index >= 0)) ||
-                 (get_tile_chebyshev_distance(reference_sprite, sprite) < 2)) &&
-                ((generate_random_value() & 7) == 0)) {
+                 (get_tile_chebyshev_distance(reference_sprite, sprite) < WAKE_RANGE_TILES)) &&
+                ((generate_random_value() & SLEEP_WAKE_ROLL_MASK) == 0)) {
                 end_actor_status_effects(actor, STATUS_SLEEP);
             }
         }

@@ -23,7 +23,7 @@ enum WanderPhase {
 };
 
 /* Updates random idle actions, bounded wandering, and sprite animation. */
-void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, s32 update_context) {
+void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, s32 unused_context) {
     SpriteSourceEntry *anim_script;
     s16 *x_steps;
     s16 *y_steps;
@@ -33,7 +33,7 @@ void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, 
     s16 timer;
     s32 roll_or_step_index;
     s32 direction_index;
-    s32 distance;
+    s32 candidate_x_offset;
     s32 delta_y;
     s32 walk_ticks;
 
@@ -41,7 +41,7 @@ void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, 
     if (is_runtime_script_or_map_change_pending() != 0 &&
         check_town_target_and_callback(actor) != 0) {
         if (!(actor->tail.wander.sound_played & 1)) {
-            SD_Call(0x601);
+            SD_Call(AUDIO_TOWN_WANDERER_INTERACTION);
             actor->tail.wander.sound_played |= 1;
         }
     } else {
@@ -77,10 +77,10 @@ void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, 
             y_steps = dir_step_y;
             for (;;) {
                 direction_index = rand() & 3;
-                distance = actor->tail.wander.tile_offset_x + x_steps[direction_index * 2];
-                distance = abs(distance);
+                candidate_x_offset = actor->tail.wander.tile_offset_x + x_steps[direction_index * 2];
+                candidate_x_offset = abs(candidate_x_offset);
                 roll_or_step_index = direction_index * 2;
-                if (distance >= 2) {
+                if (candidate_x_offset >= 2) {
                     continue;
                 }
                 delta_y = actor->tail.wander.tile_offset_y + y_steps[direction_index * 2];

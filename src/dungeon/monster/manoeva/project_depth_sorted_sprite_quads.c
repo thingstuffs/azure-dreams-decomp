@@ -23,9 +23,9 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
     GpuContext *draw_buffer;
     MATRIX *matrix;
     POLY_FT4 *packet;
-    SpritePartTexture *texture;
+    SpritePartTexture *sprite_part;
     s32 scaled_coord;
-    s32 view_angle;
+    s32 biased_view_remainder;
     s32 angle_offset;
 
     if (effect->base_scale == 0) {
@@ -66,9 +66,9 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
         scratch->angles.vz =
             render_globals->view.view_rotation_offset.vz +
             (sprite->angle_z - scratch->input.vy);
-        view_angle = ((u16)scratch->input.vz + ANGLE_STEP / 2) & (ANGLE_STEP - 1);
+        biased_view_remainder = ((u16)scratch->input.vz + ANGLE_STEP / 2) & (ANGLE_STEP - 1);
         angle_offset = sprite->angle_y - ANGLE_STEP / 2;
-        scratch->angles.vy = view_angle + angle_offset;
+        scratch->angles.vy = biased_view_remainder + angle_offset;
 
         scratch->extent_x = scratch->matrix_D0.t[0] =
             sprite->offset_x;
@@ -84,22 +84,22 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
         SetTransMatrix(&scratch->matrix_50);
         SetRotMatrix(&scratch->matrix_50);
 
-        texture = sprite->source;
+        sprite_part = sprite->source;
         scratch->sprite_flags = sprite->flags;
 
         for (;;) {
             s32 bottom_y;
 
-            scratch->uv_u_start = texture->u0;
-            scratch->uv_v_start = texture->v0;
-            scratch->uv_u_extent = texture->width;
-            scratch->uv_v_extent = texture->height;
+            scratch->uv_u_start = sprite_part->rect.u0;
+            scratch->uv_v_start = sprite_part->rect.v0;
+            scratch->uv_u_extent = sprite_part->rect.width;
+            scratch->uv_v_extent = sprite_part->rect.height;
 
-            scaled_coord = (texture->offset_x -
+            scaled_coord = (sprite_part->offset_x -
                      (s16)scratch->extent_x) *
                     effect->corner0_scale_x;
             scratch->vertices[0].vx = scaled_coord >> 12;
-            scaled_coord = (texture->offset_x -
+            scaled_coord = (sprite_part->offset_x -
                      (s16)scratch->extent_x) *
                     effect->corner2_scale_x;
             scratch->vertices[2].vx = scaled_coord >> 12;
@@ -112,11 +112,11 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
                     effect->corner3_scale_xy;
             scratch->vertices[3].vx = scaled_coord >> 12;
 
-            scaled_coord = (texture->offset_y -
+            scaled_coord = (sprite_part->offset_y -
                      (s16)scratch->extent_y) *
                     effect->corner0_scale_y;
             scratch->vertices[0].vy = scaled_coord >> 12;
-            scaled_coord = (texture->offset_y -
+            scaled_coord = (sprite_part->offset_y -
                      (s16)scratch->extent_y) *
                     effect->corner1_scale_xy;
             scratch->vertices[1].vy = scaled_coord >> 12;
@@ -159,11 +159,11 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
                 scratch->uv_u_extent += scratch->uv_u_start;
                 scratch->uv_v_extent =
                     (scratch->uv_v_start +
-                     scratch->uv_v_extent) << 8;
-                scratch->uv_v_start <<= 8;
+                     scratch->uv_v_extent) << SPRITE_UV_COMPONENT_BITS;
+                scratch->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
 
                 packet->clut =
-                    sprite->clut + texture->clut;
+                    sprite->clut + sprite_part->clut;
                 /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
                 *(u16 *)&packet->u0 = scratch->uv_v_start + scratch->uv_u_start;
                 /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
@@ -171,9 +171,9 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
                 if (sprite->tpage_abr != 0) {
                     packet->tpage =
                         sprite->tpage_abr +
-                        (texture->tpage & ~BLEND_MASK);
+                        (sprite_part->tpage & ~BLEND_MASK);
                 } else {
-                    packet->tpage = texture->tpage;
+                    packet->tpage = sprite_part->tpage;
                 }
                 /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
                 *(u16 *)&packet->u2 = scratch->uv_v_extent + scratch->uv_u_start;
@@ -192,7 +192,7 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
                 packet->color.word = sprite->color.word;
                 SetPolyFT4(packet);
                 if (scratch->sprite_flags & SPRITE_SET_SEMI_TRANS) {
-                    packet->color.c.code |= GPU_CODE_SEMI_TRANS;
+                    packet->color.c.cd |= GPU_CODE_SEMI_TRANS;
                 }
 
                 AddPrim(scratch->ordering_table + scratch->sort_depth,
@@ -200,10 +200,10 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
                 packet++;
             }
 
-            if (texture->flags < 0) {
+            if (sprite_part->flags < 0) {
                 break;
             }
-            texture++;
+            sprite_part++;
         }
 
         PopMatrix();

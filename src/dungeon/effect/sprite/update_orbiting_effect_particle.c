@@ -9,6 +9,17 @@
 #include "dungeon/effect/sprite_callbacks_api.h"
 
 
+/* OrbitingEffectParticleBody.phase drives the swarm particle motion and color. */
+enum OrbitParticlePhase {
+    ORBIT_PARTICLE_LAUNCH = 0, /* Pick a height, radial speed and starting angle */
+    ORBIT_PARTICLE_EXPAND = 1, /* Move outward and brighten while turning faster */
+    ORBIT_PARTICLE_CRUISE = 2, /* Turn at a fixed rate until the timer runs out */
+    ORBIT_PARTICLE_CONTRACT = 3, /* Reverse half the launch motion and brighten on the way inward */
+    ORBIT_PARTICLE_BRIGHTEN = 4, /* Accelerate and brighten until the sprite switches to quarter addition */
+    ORBIT_PARTICLE_RISE_AND_FADE = 5, /* Rise, shrink the orbit and dim the sprite */
+    ORBIT_PARTICLE_REMOVE = 6, /* Mark the faded particle for removal */
+};
+
 /* Updates a rotating effect's motion, color, and lifetime. */
 void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 height_offset;
@@ -26,7 +37,7 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
         motion->y.w.i = effect->origin.y + ((rcos(effect->angle) * effect->radius.w.i)
             >> 0xC);
         return;
-    case 0:
+    case ORBIT_PARTICLE_LAUNCH:
         effect->ticks = 0x10;
         height_offset = (rand() % 96) - 0x30;
         motion->velocity_z.v = (height_offset << 0x10) / effect->ticks;
@@ -35,7 +46,7 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
         effect->angle = rand();
         effect->phase++;
     /* fallthrough */
-    case 1:
+    case ORBIT_PARTICLE_EXPAND:
         motion->z.v += motion->velocity_z.v;
         effect->radius.v = effect->radius.v + effect->radius_step;
         particle_sprite->color.word = particle_sprite->color.word + 0x00040404;
@@ -50,7 +61,7 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
         effect->ticks = 0x14;
         effect->phase++;
         break;
-    case 2:
+    case ORBIT_PARTICLE_CRUISE:
         effect->angle = effect->angle + (effect->turn_direction * 0x140);
         if (effect->ticks > 0) {
             break;
@@ -58,7 +69,7 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
         effect->ticks = 0x1C;
         effect->phase++;
         break;
-    case 3:
+    case ORBIT_PARTICLE_CONTRACT:
         motion->z.v -= motion->velocity_z.v >> 1;
         effect->radius.v -= effect->radius_step >> 1;
         particle_sprite->color.word += 0x30303;
@@ -69,7 +80,7 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
         effect->ticks = 0;
         effect->phase++;
         break;
-    case 4:
+    case ORBIT_PARTICLE_BRIGHTEN:
         effect->angle = effect->angle + ((((0 - effect->ticks) * 0x10) + 0x1E0) * effect->turn_direction);
         particle_sprite->color.word += 0x40404;
         if ((u8) particle_sprite->color.word < 0xF1U) {
@@ -79,7 +90,7 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
         motion->velocity_z.w.i = 0 - (rand() & 3);
         effect->phase++;
         break;
-    case 5:
+    case ORBIT_PARTICLE_RISE_AND_FADE:
         motion->z.v += motion->velocity_z.v;
         motion->velocity_z.v -= (rand() & 0xFFF) << 6;
         effect->radius.v -= 0x8000;
@@ -90,7 +101,7 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
         }
         effect->phase++;
         break;
-    case 6:
+    case ORBIT_PARTICLE_REMOVE:
         NODE_MARK_REMOVE(effect);
     }
     motion->x.w.i = effect->origin.x + ((rsin(effect->angle) * effect->radius.w.i)

@@ -17,7 +17,7 @@
 u8 *identify_item_and_append_reveal_text(DungeonItemEntry *item, u8 *text_cursor) {
     u8 *result = text_cursor;
 
-    if (!(dungeon_player_actor->creature.state_flags & ACTOR_BLIND)) {
+    if (!(dungeon_player_actor->actor.creature.state_flags & ACTOR_BLIND)) {
         if ((item->flags & ITEM_UNIDENTIFIED) || get_dungeon_item_identification_flags(item)) {
             result = expand_text_control_codes(
                 item_reveal_middle_text,

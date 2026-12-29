@@ -49,6 +49,11 @@ extern s32 ratan2(s32, s32);
  * table follows, before the code. */
 void (*const dungeon_18a6800_entry)(RadialSequenceBody *, ObjectPosition *, SpriteFrameState *) = update_demirror_spell;
 
+/* RadialSequenceBody.draw_flags records sprite registration. */
+enum RadialSequenceDrawFlag {
+    DEMIRROR_DRAW_REGISTERED = 4, /* Keep the released projectile from registering its draw callback twice */
+};
+
 /* Runs a Water Mirror ball: it flies from the caster and, at the target, forms a ring and then tries to give Water
  * Mirror. A ball that misses fades out. */
 void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
@@ -78,7 +83,7 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, S
     case BLOCKABLE_SPELL_BEGIN:
         texture_rect.words[0] = RECT_WORD(0x340, 0x100);
         texture_rect.words[1] = RECT_WORD(0x20, 0x20);
-        draw_textured_ellipse(radial_sequence_ellipse_parameters, &texture_rect, 1, 0);
+        draw_textured_ellipse(radial_sequence_ellipse_parameters, &texture_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
 
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = 0x555;
@@ -115,12 +120,12 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, S
         if ((*effect->spell.context & ACTION_SPELL_RELEASED) == 0) {
             break;
         }
-        if ((effect->draw_flags & 4) == 0) {
+        if ((effect->draw_flags & DEMIRROR_DRAW_REGISTERED) == 0) {
             register_node(NODE_HEADER(effect), project_sprite_chain);
             sprite->tpage_abr = BLEND_ADD;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            effect->draw_flags |= 4;
+            effect->draw_flags |= DEMIRROR_DRAW_REGISTERED;
         }
 
         if (owner->creature.target != 0) {
@@ -159,7 +164,7 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, S
             tile_distance = abs(tile_distance);
             effect->tiles_left = tile_distance + 1;
         } else {
-            effect->tiles_left = 8;
+            effect->tiles_left = SPELL_ASTRAY_TILE_LIMIT;
             effect->target_x = motion->x.w.i;
             effect->target_y = motion->y.w.i;
             effect->target_z = owner->creature.ground_height - 80;
@@ -298,6 +303,16 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, S
     radial_sequence_frame_activity_count = 0; effect->age++;
 }
 
+/* RadialColorEffectBody.state controls the ring and the target tint. */
+enum RadialColorState {
+    RADIAL_COLOR_BEGIN = 0, /* Suppress status tinting on the target and start coloring it */
+    RADIAL_COLOR_TINT_TARGET = 1, /* Dim red and green and raise blue while waiting for the ring */
+    RADIAL_COLOR_BRIGHTEN = 2, /* Build up both ring colors and emit falling sprites */
+    RADIAL_COLOR_FLICKER = 3, /* Vary the secondary color until the ring breaks into fragments */
+    /* Fade the ring, return the target to neutral gray and allow status tinting again */
+    RADIAL_COLOR_FADE_AND_RESTORE = 4,
+};
+
 /* Tints the target blue while the ring's colours build up and flicker, then fades them out and brings the target
  * back to neutral colour. */
 void update_radial_color_effect(RadialColorEffectBody *effect, ObjectPosition *pos)
@@ -315,13 +330,13 @@ void update_radial_color_effect(RadialColorEffectBody *effect, ObjectPosition *p
 
     radial_sequence_frame_activity_count++;
     switch (effect->state) {
-    case 0:
+    case RADIAL_COLOR_BEGIN:
         target = effect->target;
         target->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         effect->state++;
 
     /* fallthrough */
-    case 1:
+    case RADIAL_COLOR_TINT_TARGET:
         target_sprite = NODE_HEADER(effect->target)->sprite;
         target_sprite->color.c.r--;
         if (target_sprite->color.c.r < 0x40) {
@@ -340,7 +355,7 @@ void update_radial_color_effect(RadialColorEffectBody *effect, ObjectPosition *p
         }
         break;
 
-    case 2:
+    case RADIAL_COLOR_BRIGHTEN:
     {
         SpriteColor *primary_rgb;
         SpriteColor *secondary_rgb;
@@ -365,7 +380,7 @@ void update_radial_color_effect(RadialColorEffectBody *effect, ObjectPosition *p
         break;
     }
 
-    case 3:
+    case RADIAL_COLOR_FLICKER:
     {
         SpriteColor *random_rgb;
 
@@ -381,7 +396,7 @@ void update_radial_color_effect(RadialColorEffectBody *effect, ObjectPosition *p
         break;
     }
 
-    case 4:
+    case RADIAL_COLOR_FADE_AND_RESTORE:
         radial_effect_colors.c.r += -radial_effect_colors.c.r / effect->timer;
         primary_rgb_2 = &radial_effect_colors;
         primary_rgb_2->c.g += -primary_rgb_2->c.g / effect->timer;
@@ -446,7 +461,7 @@ void *create_object_ring_effect(RadialSequenceBody *controller, ObjectPosition *
         do {
             create_offset_particle_emitter(child, step << 8, 0x40, -0x100, parent);
             step += 1;
-        } while (step < 0x10);
+        } while (step < GLOW_COLUMN_COUNT);
     }
     return object;
 }
@@ -538,18 +553,19 @@ s32 queue_glow_grid_quads(RadialColorEffectBody *unused_effect, ObjectPosition *
                 u32 *last_corner;
                 EmptyCallArg late_stores;
 
-                row_start = quad_index & ~0xF;
+                row_start = quad_index & ~GLOW_COLUMN_MASK;
                 quad = scratch->packet_cursor;
                 scratch->packet_cursor = quad + 1;
                 scratch->vertices[0].packed.xy = radial_glow_vertices[quad_index].xy.word;
-                scratch->vertices[1].packed.xy = radial_glow_vertices[row_start + ((quad_index + 1) & 0xF)].xy.word;
-                next_row = &radial_glow_vertices[16];
+                scratch->vertices[1].packed.xy = radial_glow_vertices[row_start +
+                                                                      ((quad_index + 1) & GLOW_COLUMN_MASK)].xy.word;
+                next_row = &radial_glow_vertices[GLOW_COLUMN_COUNT];
                 scratch->vertices[2].packed.xy = next_row[quad_index].xy.word;
-                far_next_xy = next_row[row_start + ((quad_index + 1) & 0xF)].xy.word;
+                far_next_xy = next_row[row_start + ((quad_index + 1) & GLOW_COLUMN_MASK)].xy.word;
                 near_z = radial_glow_vertices[quad_index].z;
                 scratch->vertices[0].packed.z = near_z;
                 scratch->vertices[1].packed.z = near_z;
-                far_index = quad_index + 16;
+                far_index = quad_index + GLOW_COLUMN_COUNT;
                 far_z = radial_glow_vertices[far_index].z;
 
                 last_corner = &scratch->vertices[3].packed.xy;
@@ -568,7 +584,7 @@ s32 queue_glow_grid_quads(RadialColorEffectBody *unused_effect, ObjectPosition *
                 if (scratch->ot_index < GPU_ORDER_DEPTH_LIMIT) {
                     DR_MODE *draw_mode;
 
-                    if ((quad_index % 32) < 16) {
+                    if ((quad_index % GLOW_ROW_PAIR_SIZE) < GLOW_COLUMN_COUNT) {
                         /* BYTES: colour and command byte are stored as one word; separate members are stored byte by byte. */
                         *(u32 *)&quad->red0 = *(u32 *)&quad->red1 = radial_effect_colors.word;
                         /* BYTES: colour and command byte are stored as one word; separate members are stored byte by byte. */
@@ -586,7 +602,7 @@ s32 queue_glow_grid_quads(RadialColorEffectBody *unused_effect, ObjectPosition *
 
                     draw_mode = scratch->packet_cursor;
                     scratch->packet_cursor = draw_mode + 1;
-                    SetDrawMode(draw_mode, 0, 0,
+                    SetDrawMode(draw_mode, 0, GPU_DITHER_OFF,
                                   GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
                     AddPrim(scratch->ordering_table + scratch->ot_index,
                                   draw_mode);
@@ -615,11 +631,11 @@ void update_offset_particle_emitter(GradientLineParticleBody *effect, ObjectPosi
     COUNTER++;
 
     switch (effect->phase) {
-    case 0:
+    case GRADIENT_LINE_EXTEND:
         visual->depth_bias += 0x80;
-        if (visual->depth_bias > 0x100) {
-            visual->depth_bias = 0x100;
-            if (effect->slot < 0x61) {
+        if (visual->depth_bias > GRADIENT_LINE_FULL_BLEND) {
+            visual->depth_bias = GRADIENT_LINE_FULL_BLEND;
+            if (effect->slot < GLOW_PARENT_SLOT_LIMIT) {
                 radius = effect->radius;
                 height_offset = effect->height_offset;
                 particle_angle = effect->angle;
@@ -633,26 +649,26 @@ void update_offset_particle_emitter(GradientLineParticleBody *effect, ObjectPosi
                               shifted_offset >> 16, owner);
             }
             effect->phase++;
-            if (effect->slot == 0x6F) {
+            if (effect->slot == GLOW_RING_READY_SLOT) {
                 radial_emitter_ring_ready_flag = 1;
             }
         }
         break;
-    case 1:
+    case GRADIENT_LINE_WAIT_RELEASE:
         if (radial_emitter_ring_ready_flag != 0) {
-            visual->depth_bias = -0x100;
+            visual->depth_bias = -GRADIENT_LINE_FULL_BLEND;
             effect->delay = 0x10;
             effect->phase++;
         }
         break;
-    case 2:
+    case GRADIENT_LINE_HOLD:
         effect->delay--;
         if (effect->delay > 0) {
             break;
         }
         effect->phase++;
                         /* fall through */
-    case 3:
+    case GRADIENT_LINE_RETRACT:
         visual->depth_bias += 0x80;
         if (visual->depth_bias >= 0) {
             NODE_MARK_REMOVE(effect);
@@ -709,7 +725,7 @@ s32 queue_shaded_line_chain(GradientLineParticleBody *first_line, ObjectPosition
             scratch->position.vz =
                 RADIAL_LINE_END_Z(points) +
                 (((points->z.w.i - RADIAL_LINE_END_Z(points)) * line->depth_bias) >> 8);
-            point_index = current_line->slot + 0x10;
+            point_index = current_line->slot + GLOW_COLUMN_COUNT;
             if (radial_glow_quad_count < point_index) {
                 RotatingQuadVertex *point_table = radial_glow_vertices;
                 s32 table_index;
@@ -717,11 +733,11 @@ s32 queue_shaded_line_chain(GradientLineParticleBody *first_line, ObjectPosition
                 point_table[point_index].xy.parts.x = scratch->position.vx;
                 table_index = current_line->slot;
                 coord = scratch->position.vy;
-                table_index += 0x10;
+                table_index += GLOW_COLUMN_COUNT;
                 point_table[table_index].xy.parts.y = coord;
                 table_index = current_line->slot;
                 coord = scratch->position.vz;
-                table_index += 0x10;
+                table_index += GLOW_COLUMN_COUNT;
                 point_table[table_index].z = coord;
             }
         } else {
@@ -747,7 +763,7 @@ s32 queue_shaded_line_chain(GradientLineParticleBody *first_line, ObjectPosition
             packet->tag.len = (color_word = line->color.word, GPU_LINE_G2_LENGTH);
             packet->color0.word = color_word;
             red_blue = packet->color0.c.r;
-            packet->color0.c.code = GPU_LINE_G2 | GPU_CODE_SEMI_TRANS;
+            packet->color0.c.cd = GPU_LINE_G2 | GPU_CODE_SEMI_TRANS;
             green = packet->color0.c.g;
             red_blue >>= 1;
             packet->color1.c.r = red_blue;
@@ -759,7 +775,7 @@ s32 queue_shaded_line_chain(GradientLineParticleBody *first_line, ObjectPosition
             AddPrim(scratch->ordering_table + scratch->sort_depth, packet);
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
-            SetDrawMode(draw_mode, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
+            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
             AddPrim(scratch->ordering_table + scratch->sort_depth, draw_mode);
         }
         next_node = NODE_HEADER(current_line)->chain_next;
@@ -812,10 +828,10 @@ void *create_offset_particle_emitter(ObjectPosition *origin, s16 angle, s16 radi
         color_or_body->height_offset = height_offset;
         color_or_body->radius = radius;
         color_or_body->slot = slot;
-        if (slot < 0x71) {
-            radial_glow_vertices[slot + 0x10].xy.parts.x = radial_glow_vertices[slot].xy.parts.x = RADIAL_LINE_END_X(line);
-            radial_glow_vertices[slot + 0x10].xy.parts.y = radial_glow_vertices[slot].xy.parts.y = RADIAL_LINE_END_Y(line);
-            radial_glow_vertices[slot + 0x10].z = radial_glow_vertices[slot].z = RADIAL_LINE_END_Z(line);
+        if (slot < GLOW_QUAD_LIMIT) {
+            radial_glow_vertices[slot + GLOW_COLUMN_COUNT].xy.parts.x = radial_glow_vertices[slot].xy.parts.x = RADIAL_LINE_END_X(line);
+            radial_glow_vertices[slot + GLOW_COLUMN_COUNT].xy.parts.y = radial_glow_vertices[slot].xy.parts.y = RADIAL_LINE_END_Y(line);
+            radial_glow_vertices[slot + GLOW_COLUMN_COUNT].z = radial_glow_vertices[slot].z = RADIAL_LINE_END_Z(line);
             radial_glow_quad_count = slot + 1;
         }
     }
@@ -898,7 +914,7 @@ extern void RotMatrix(void *, void *);
 void update_rotating_quad_effect(RadialQuadBody *effect, ObjectPosition *motion_data, SpriteFrameState *sprite)
 {
     u16 angles[3];
-    s32 matrix[8];
+    s32 matrix[GTE_MATRIX_WORDS];
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     s32 origin_z;
     u16 vertex_z;
@@ -931,9 +947,9 @@ void update_rotating_quad_effect(RadialQuadBody *effect, ObjectPosition *motion_
     angles[0] = sprite->angle_x;
     angles[1] = sprite->angle_y;
     angles[2] = 0;
-    matrix[7] = 0;
-    matrix[6] = 0;
-    matrix[5] = 0;
+    matrix[GTE_MATRIX_TZ_WORD] = 0;
+    matrix[GTE_MATRIX_TY_WORD] = 0;
+    matrix[GTE_MATRIX_TX_WORD] = 0;
     RotMatrix(angles, matrix);
     SetTransMatrix(matrix);
     SetRotMatrix(matrix);
@@ -1032,7 +1048,7 @@ s32 queue_linked_shaded_quads(RadialQuadBody *quad, ObjectPosition *unused_posit
                           scratch->ot_index, packet);
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
-            SetDrawMode(mode_packet, 0, 0,
+            SetDrawMode(mode_packet, 0, GPU_DITHER_OFF,
                           GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
             AddPrim(scratch->ordering_table +
                           scratch->ot_index, mode_packet);
@@ -1073,14 +1089,14 @@ void create_quad_fragment_effects(void) {
             fragment->update_callback = update_rotating_quad_effect;
             register_node(fragment, queue_linked_shaded_quads);
 
-            row_start = quad_index & ~0xF;
-            next_column = (quad_index + 1) & 0xF;
+            row_start = quad_index & ~GLOW_COLUMN_MASK;
+            next_column = (quad_index + 1) & GLOW_COLUMN_MASK;
             upper_right = &vertices[row_start + next_column];
-            lower_left = vertices + (u32)(quad_index + 0x10);
+            lower_left = vertices + (u32)(quad_index + GLOW_COLUMN_COUNT);
 
             motion = fragment->position;
             center_x = ((s16)vertices[quad_index].xy.parts.x + (s16)upper_right->xy.parts.x + (s16)lower_left->xy.parts.x +
-                        (s16)(lower_right = &vertices[row_start + 16 + next_column])->xy.parts.x) >> 2;
+                        (s16)(lower_right = &vertices[row_start + GLOW_COLUMN_COUNT + next_column])->xy.parts.x) >> 2;
             center_y = ((s16)vertices[quad_index].xy.parts.y + (s16)upper_right->xy.parts.y + (s16)lower_left->xy.parts.y + (s16)lower_right->xy.parts.y) >> 2;
             center_z = (vertices[quad_index].z + upper_right->z + lower_left->z + lower_right->z) >> 2;
             motion->x.w.i = center_x;
@@ -1101,13 +1117,13 @@ void create_quad_fragment_effects(void) {
             quad->vertices[0].z = vertices[quad_index].z;
             quad->vertices[1].xy.word = upper_right->xy.word;
             quad->vertices[1].z = upper_right->z;
-            quad->vertices[2].xy.word = (radial_glow_vertices + 16)[quad_index].xy.word;
+            quad->vertices[2].xy.word = (radial_glow_vertices + GLOW_COLUMN_COUNT)[quad_index].xy.word;
             quad->vertices[2].z = lower_left->z;
-            quad->vertices[3].xy.word = (radial_glow_vertices + 16)[row_start + next_column].xy.word;
+            quad->vertices[3].xy.word = (radial_glow_vertices + GLOW_COLUMN_COUNT)[row_start + next_column].xy.word;
             quad->vertices[3].z = lower_right->z;
 
 
-            if ((quad_index % 32) < 0x10) {
+            if ((quad_index % GLOW_ROW_PAIR_SIZE) < GLOW_COLUMN_COUNT) {
                 quad->colors[0].word = radial_effect_colors.word;
                 quad->colors[1].word = radial_effect_secondary_color.word;
             } else {

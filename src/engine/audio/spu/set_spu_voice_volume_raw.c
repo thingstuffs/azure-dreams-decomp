@@ -2,7 +2,7 @@
 #include "slus/audio_voice_data.h"
 #include "engine/audio/spu.h"
 
-/* Sets the volumes of one voice. */
+/* Pass the left and right volumes directly to the SPU without scaling. */
 s32 set_spu_voice_volume_raw(s16 voice_index, s16 left_volume, s16 right_volume)
 {
     SpuVoiceAttr request;

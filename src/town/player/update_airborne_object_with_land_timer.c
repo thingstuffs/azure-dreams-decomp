@@ -18,6 +18,7 @@
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"
 #include "town/player/position.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "town/map/surface_queries.h"
 
 /* Steer the airborne player, change frames when the timer reaches six and start the six-tick landing on reaching the
  * surface or when contact_counts[1] of the collider is not zero. */
@@ -41,7 +42,7 @@ void update_player_fall_until_landing(TownPlayerRecord *player, ObjectPosition *
         begin_six_tick_player_landing(player, motion, sprite);
         return;
     }
-    if (town_actor_control.collider.contact_counts[1] != 0) {
+    if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] != 0) {
         play_overlay_height_sound();
         motion->velocity_z.v = 0;
         copy_z_to_collision_motion((motion));

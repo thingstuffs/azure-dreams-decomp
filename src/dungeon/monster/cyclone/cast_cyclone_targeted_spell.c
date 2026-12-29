@@ -25,6 +25,7 @@
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "dungeon/globals.h"
+#include "shared/spell_ids.h"
 
 
 
@@ -36,7 +37,9 @@ enum CycloneSpellPhase {
     CYCLONE_SPELL_GROW = 3, /* grow to full size, then let the spell go */
     CYCLONE_SPELL_HOLD = 4, /* hold for five ticks */
     CYCLONE_SPELL_FADE_OUT = 5, /* fade out */
-    CYCLONE_SPELL_FINISH = 6, /* take the colour back after eight ticks; when the spell has ended, take the size back and give control back */
+    /* Restore colour after eight ticks or sooner off screen. Restore full size and return control when the spell
+     * ends. */
+    CYCLONE_SPELL_FINISH = 6,
 };
 
 /* Starts the selected spell, shrinks and swaps the sprite, fades it out, then restores its appearance and
@@ -50,25 +53,25 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
     SpriteFrameGroup *groups;
     AnimationFrameEntry *selected_frame;
 
-    combined_cast = 0;
+    combined_cast = SPELL_CAST_NORMAL;
     switch (body->action_phase) {
     case CYCLONE_SPELL_CAST:
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
             /* fallthrough */
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
             /* fallthrough */
             case TURN_ACTION_ABILITY_2:
                 ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
             /* fallthrough */
             case TURN_ACTION_ABILITY_1:
                 ability = &actor->creature.abilities[0];
@@ -93,11 +96,11 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
                 break;
             }
         }
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             ActorRecord *target;
 
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
-            if (combined_cast != 0) {
+            if (combined_cast != SPELL_CAST_NORMAL) {
                 target = primary_actor_record;
                 actor->creature.target = target;
                 target_sprite = NODE_HEADER(target)->sprite;
@@ -211,7 +214,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
         body->tail.scratch.cyclone.saved_color = sprite->color.word;
         body->tail.scratch.cyclone.saved_tpage = sprite->tpage_abr;
         body->tail.scratch.cyclone.saved_clut = sprite->clut;
-        sprite->clut -= CLUT_ROWS(2);
+        sprite->clut -= CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
 
         body->tail.scratch.cyclone.timer = 9;
         body->action_phase++;
@@ -242,16 +245,16 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
         }
         if (body->action_work.effect_node != 0) {
             ObjectNodeHeader *child;
-            s32 pool_flags;
+            s32 removal_flags;
             u32 child_flags;
 
-            pool_flags = object_removal_flags;
+            removal_flags = object_removal_flags;
             body->tail.scratch.cyclone.correction_count = 0;
             body->action_data.height = 0;
             body->height_offset.value = 0;
             child = body->action_work.effect_node;
             child_flags = child->flags | NODE_REMOVE;
-            object_removal_flags = pool_flags | OBJECT_REMOVE_PENDING;
+            object_removal_flags = removal_flags | OBJECT_REMOVE_PENDING;
             child->flags = child_flags;
             body->action_work.effect_node = 0;
         }

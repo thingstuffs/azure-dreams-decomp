@@ -29,6 +29,8 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/room_flags.h"
 #include "shared/actor_property_flags.h"
+#include "dungeon/monster/dragon/transition_effect.h"
+#include "dungeon/monster/path_choice.h"
 
 /*
  * Chooses Cyclone's next step and moves it to that tile. The steps are those of choose_monster_move_reaiming_while_pending,
@@ -42,13 +44,13 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
     s16 limit_turn;
     s16 turn_index;
     s16 angle;
-    u16 state_flags;
+    u16 dungeon_flags;
     ActorRecord *target_record;
     SpriteFrameState *target_sprite;
-    state_flags = state->flags;
+    dungeon_flags = state->flags;
     limit_turn = 0;
-    if ((state_flags & TURN_ACTORS_DONE) || (s8)actor->creature.movement_queue_state >= 0) {
-        if (actor->creature.ai_mode >= FAMILIAR_SUPPORTS || try_begin_monster_front_attack(body, position, sprite, actor) == 0) {
+    if ((dungeon_flags & TURN_ACTORS_DONE) || (s8)actor->creature.movement_queue_state >= 0) {
+        if (actor->creature.ai_mode >= FAMILIAR_SUPPORTS || try_begin_monster_front_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             update_actor_status_and_mp(actor);
 
             return;
@@ -59,7 +61,7 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
 
         return;
     }
-    if (!(state_flags & TURN_ACTORS_CHOOSE)) {
+    if (!(dungeon_flags & TURN_ACTORS_CHOOSE)) {
         return;
     }
 
@@ -67,7 +69,7 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
     actor_flags = actor->creature.state_flags;
     if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
         if (actor_flags & ACTOR_CONFUSED) {
-            s32 actor_state;
+            s32 property_flags;
 
             target_record = find_adjacent_actor(actor, sprite->tile_x, sprite->tile_y);
             if (target_record != 0) {
@@ -77,11 +79,11 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                 actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
-            actor_state = actor->creature.property_flags;
+            property_flags = actor->creature.property_flags;
             base_angle = ACTOR_CONFUSION_ROLLED;
-            if (actor_state >= 0) {
-                actor_state = base_angle | actor_state;
-                actor->creature.property_flags = actor_state;
+            if (property_flags >= 0) {
+                property_flags = base_angle | property_flags;
+                actor->creature.property_flags = property_flags;
 
                 random_turn = generate_random_value();
                 actor->creature.facing = actor->creature.facing + ((random_turn & DIRECTION_MASK) << DIRECTION_SHIFT);
@@ -136,7 +138,7 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                 target_record = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing);
                 if (target_record != 0) {
                     if (target_record->creature.state_flags & ACTOR_PLAYER_SIDE) {
-                        if (get_actor_height_difference(target_record, actor) < 0x81) {
+                        if (get_actor_height_difference(target_record, actor) < PATH_STOP_DROP_LIMIT) {
                             if (check_diagonal_side_height((actor->creature.facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x,
                                 sprite->tile_y, actor->creature.ground_height - HEIGHT_STEP) != 0) {
                                 actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -153,7 +155,7 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y, &body->action_state_flags);
                 if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
-                    if (get_actor_height_difference(primary_actor_record, actor) < 0x81) {
+                    if (get_actor_height_difference(primary_actor_record, actor) < PATH_STOP_DROP_LIMIT) {
                         if (check_diagonal_side_height((actor->creature.facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x,
                             sprite->tile_y, actor->creature.ground_height - HEIGHT_STEP) != 0) {
                             actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -180,7 +182,7 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
         if (check_directional_move_and_terrain(angle, sprite, actor, HEIGHT_STEP) > MOVE_BLOCKED) {
             s32 direction;
 
-            if (turn_index >= 3 && limit_turn) {
+            if (turn_index >= NEAR_PLAYER_OPTIONS && limit_turn) {
                 actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }

@@ -12,6 +12,7 @@
 #include "engine/node.h"
 #include "sdk/libc.h"
 #include "shared/direction.h"
+#include "dungeon/effect.h"
 
 
 /* Spawn an effect with randomized position and velocity based on the source direction. */
@@ -56,7 +57,7 @@ void spawn_brief_directional_particle(GlacierIceBody *ice, ObjectPosition *origi
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->flags |= SPRITE_OWN_CLUT;
-        sprite->clut = CLUT_ID(224, 503);
+        sprite->clut = CLUT_ID(DUNGEON_PARTICLE_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         select_record_entry_and_value(sprite, fading_sprite_entries, 0);
     }
 }

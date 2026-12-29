@@ -12,6 +12,13 @@
 enum { ELLIPSE_CENTER_Y_MASK = 0xFF00 };
 
 
+/* segment_count sets the angular resolution of a full ellipse. */
+enum EllipseSegments {
+    ELLIPSE_DEFAULT_SEGMENTS = 0x10, /* Use the base resolution when neither flag increases the segment count */
+    ELLIPSE_MEDIUM_SEGMENTS = 0x20, /* Double the default segment count when the medium resolution flag is set */
+    ELLIPSE_FINE_SEGMENTS = 0x40, /* Use the finest full-circle resolution when the high resolution flag is set */
+};
+
 /* Builds a tinted flat or shaded triangle fan for an ellipse or quarter ellipse. */
 CommandSlot *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tint_b, FanPacket *primitives,
                                     CommandSlot *record, EllipseFanCommand *style, s32 *out_count, s32 shaded)
@@ -29,7 +36,7 @@ CommandSlot *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tin
     FlatFanTriangle *flat_tri;
     ShadedFanTriangle *shaded_tri;
     PacketColorWords *colors;
-    void *packet_color;
+    u8 *packet_color;
     u8 flags;
     u32 end_color;
     u32 center_xy;
@@ -42,12 +49,12 @@ CommandSlot *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tin
     radius_y = primitives->quad.y3 - primitives->quad.y0;
     flags = style->flags;
     if (!(flags & DISPLAY_64_SEGMENTS)) {
-        segment_count = 0x10;
+        segment_count = ELLIPSE_DEFAULT_SEGMENTS;
         if (flags & DISPLAY_32_SEGMENTS) {
-            segment_count = 0x20;
+            segment_count = ELLIPSE_MEDIUM_SEGMENTS;
         }
     } else {
-        segment_count = 0x40;
+        segment_count = ELLIPSE_FINE_SEGMENTS;
     }
     angle_step = ANGLE_FULL_TURN / segment_count;
     flags = style->flags;
@@ -82,18 +89,18 @@ CommandSlot *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tin
         shaded_tri->center.parts.x = (s8)style->extent + center_x;
         center_offset_y = (style->extent & ELLIPSE_CENTER_Y_MASK) >> 8;
         shaded_tri->center.parts.y = center_offset_y + center_y;
-        if (shaded == 0) {
+        if (shaded == FAN_FLAT) {
             setlen(shaded_tri, GPU_POLY_F3_LENGTH);
         } else {
             setlen(shaded_tri, GPU_POLY_G3_LENGTH);
         }
-        packet_color = &shaded_tri->center_color;
+        packet_color = &shaded_tri->center_color.c.r;
         primitives->shaded.center_color.word = style->center_color;
         multiply_rgb_tint_saturated(packet_color, tint_a);
         multiply_rgb_tint_saturated(packet_color, tint_b);
-        shaded_tri->center_color.c.code = style->opcode & 0x7F;
-        if (shaded != 0) {
-            packet_color = &shaded_tri->start_color;
+        shaded_tri->center_color.c.cd = style->opcode & DISPLAY_OPCODE_MASK;
+        if (shaded != FAN_FLAT) {
+            packet_color = &shaded_tri->start_color.c.r;
             record++;
             colors = &record->colors;
             shaded_tri->start_color.word = colors->vertex1_color;
@@ -132,7 +139,7 @@ CommandSlot *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tin
         }
         *out_count = segment_count;
     } else {
-        if (shaded != 0) {
+        if (shaded != FAN_FLAT) {
             record++;
             colors = &record->colors;
         }

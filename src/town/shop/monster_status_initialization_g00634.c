@@ -14,13 +14,13 @@ void initialize_monster_status_state(ShopFirstCallbackObject *status, struct Act
     status->slot_index = slot_index;
     status->actor = actor;
     status->unk_0C = 0;
-    status->opening_step = 0;
+    status->opening_step = STATUS_FIRST_SPACING_STEP;
     status->first_callback = advance_monster_status_opening;
     status->texture = get_monster_status_type_data(status->slot_index);
     queue_monster_status_reload(status);
 }
 
-/* Initialize an object's position, internal links, and resource state. */
+/* Position the monster status display, reset its panel and start opening it for the given actor and slot. */
 void initialize_monster_status_object(ShopFirstCallbackObject *status, struct ActorRecord *actor, s32 slot_index, s32 positionX, s32 positionY, s32 positionZ) {
     MenuPartCoordinate part_y;
     MenuPartCoordinate part_z;

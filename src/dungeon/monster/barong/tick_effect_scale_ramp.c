@@ -7,7 +7,7 @@
 
 /* Grow the particle while its countdown is 5 or more and then shrink it; mark it for removal at zero or when off
  * screen. */
-void tick_effect_scale_ramp(BarongScaleRampBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite)
+void tick_effect_scale_ramp(TimedEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     u16 scale;
 

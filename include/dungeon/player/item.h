@@ -17,7 +17,8 @@ typedef struct HeldItemAttachment {
     ObjectPosition *target_position;
     struct SpriteFrameState *source_sprite;
     u8 pad_94[4];
-    DungeonItemEntry item_copy; /* room for the item of this attachment */
+    /* Pickup points item here. Holding keeps a local copy and points item at the shared held item. */
+    DungeonItemEntry item_copy;
     struct DungeonItemEntry *item;
     u8 pad_A0[2];
     s16 phase;
@@ -31,6 +32,13 @@ typedef struct HeldItemAttachment {
     s16 pulse_phase;
 } HeldItemAttachment;
 
+/* HeldItemAttachment.expiry_mode controls what happens when lifetime runs out. */
+enum HeldItemExpiry {
+    HELD_EXPIRE_WHEN_DETACHED = 0, /* Remove the attachment when its position is no longer updated */
+    HELD_EXPIRE_CARRY = 1, /* Create a carried item and remove the attachment on success */
+    HELD_EXPIRE_REMOVE = 2, /* Remove the attachment immediately without creating a carried item */
+};
+
 void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *position,
                                  struct SpriteFrameState *visual);
 
@@ -38,13 +46,12 @@ void begin_player_eating(ActorRecord *body, ObjectPosition *unused_position, str
 ObjectNodeHeader *begin_holding_item(PlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite, struct DungeonItemEntry *item);
 void set_thrown_item_attack_and_luck(struct ActorRecord *actor, struct DungeonItemEntry *item);
 void snapshot_inventory_familiar_records(void);
-void begin_deferred_player_item_effect(void *player_arg, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *actor);
+void begin_deferred_player_item_effect(ActorRecord *player_arg, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *actor);
 
 
 /* Sets the action to PLAYER_STATE_USE_ITEM, or to the next one (0x2D) when actor_or_null is null. */
 void begin_mode_selected_item_action(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *actor_or_null);
 
-/* Functions and data declared for other files. */
 s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite, struct ActorRecord *stats_actor);
 
 s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_selector, s16 secondary_selector);

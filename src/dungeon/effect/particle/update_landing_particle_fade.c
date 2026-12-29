@@ -8,6 +8,15 @@
 #include "dungeon/effect/particle/landing_sparks.h"
 
 
+/* ScatterLandingSparksOnGridBody.phase controls motion, landing and removal. */
+enum LandingSparkPhase {
+    LANDING_SPARK_FLY = 0, /* Move under gravity until the spark lands or times out */
+    LANDING_SPARK_EXPAND = 1, /* Triple both sprite scales on landing */
+    LANDING_SPARK_WAIT_BLINK = 2, /* Wait for the encounter blink update before starting the delay */
+    LANDING_SPARK_DELAY_BLEND = 3, /* Wait twenty ticks before enabling semitransparency */
+    LANDING_SPARK_FADE = 4, /* Fade all channels to black and remove the spark */
+};
+
 /* Flies a spark until it lands, then enlarges it, waits for encounter_blink_update_flag and fades it out; one that
  * stays in the air is removed. */
 void update_landing_particle_fade(ScatterLandingSparksOnGridBody *body, ObjectPosition *motion, SpriteFrameState *sprite)
@@ -18,7 +27,7 @@ void update_landing_particle_fade(ScatterLandingSparksOnGridBody *body, ObjectPo
     s32 scale;
 
     switch (body->phase) {
-    case 0:
+    case LANDING_SPARK_FLY:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
@@ -44,7 +53,7 @@ void update_landing_particle_fade(ScatterLandingSparksOnGridBody *body, ObjectPo
         NODE_MARK_REMOVE(body);
         return;
 
-    case 1:
+    case LANDING_SPARK_EXPAND:
     {
         s32 source_size = sprite->scale_y;
         scale = source_size << 1;
@@ -55,7 +64,7 @@ void update_landing_particle_fade(ScatterLandingSparksOnGridBody *body, ObjectPo
         return;
     }
 
-    case 2:
+    case LANDING_SPARK_WAIT_BLINK:
         if (encounter_blink_update_flag == 0) {
             return;
         }
@@ -63,7 +72,7 @@ void update_landing_particle_fade(ScatterLandingSparksOnGridBody *body, ObjectPo
         body->phase++;
         return;
 
-    case 3:
+    case LANDING_SPARK_DELAY_BLEND:
         if ((s16)body->ticks++ < 20) {
             return;
         }
@@ -74,11 +83,11 @@ void update_landing_particle_fade(ScatterLandingSparksOnGridBody *body, ObjectPo
         body->phase++;
         return;
 
-    case 4:
+    case LANDING_SPARK_FADE:
         sprite->color.c.r =
-            ((10 - (s16)body->ticks) * 255) / 10;
+            ((10 - (s16)body->ticks) * LANDING_SPARK_RED) / 10;
         sprite->color.c.g = sprite->color.c.b =
-            ((10 - (s16)body->ticks) * 32) / 10;
+            ((10 - (s16)body->ticks) * LANDING_SPARK_GREEN_BLUE) / 10;
         counter_check = body->ticks;
         next_tick = counter_check + 1;
         counter_check = (s16)counter_check < 10;

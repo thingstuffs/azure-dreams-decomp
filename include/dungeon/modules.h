@@ -28,9 +28,10 @@ typedef struct TimedPrimitiveFade {
  * bytes after the body's start, installs update_radial_effect_band as its update callback and registers it under
  * project_linked_effect_quads, which draws the four vertices with their four colors as one shaded quad. */
 typedef struct RadialBandSegment {
-    /* 0x00 */ u8 base_r; /* red level the fade in reaches and phase 1 holds; phase 2 fades all three channels from it */
-    /* 0x01 */ u8 base_g; /* green level the fade in reaches and phase 1 holds */
-    /* 0x02 */ u8 base_b; /* blue level the fade in reaches and phase 1 holds */
+    /* 0x00 */ u8 base_r; /* Red target, briefly overridden by a flash on segments 0-3 during the hold. All channels
+                           * fade out from base red. */
+    /* 0x01 */ u8 base_g; /* Green target for the fade-in and hold, except for the flash on segments 0-3. */
+    /* 0x02 */ u8 base_b; /* Blue target for the fade-in and hold, except for the flash on segments 0-3. */
     u8 pad_03;
     /* 0x04 */ SpriteColor vertex_colors[4]; /* color words copied into the shaded quad */
     u8 pad_14[0x08];
@@ -51,13 +52,23 @@ typedef struct RadialBandSegment {
     /* 0x9C */ s32 velocity_z;
 } RadialBandSegment;
 
+/* RadialBandSegment.segment selects the brightness boost, flash timing and burst emitter. */
+enum RadialSegmentIndex {
+    RADIAL_BURST_EMITTER_SEGMENT = 0, /* Emit the rotating sprites when this segment of the band starts to drift */
+    RADIAL_SEGMENT_FLASH_DIM = 1, /* Apply the smallest extra brightness on the flashing side */
+    RADIAL_SEGMENT_FLASH_BRIGHT = 2, /* Apply the intermediate brightness boost on the flashing side */
+    RADIAL_SEGMENT_FLASH_PEAK = 3, /* First of the two segments whose color is raised the most */
+    RADIAL_FLASH_SEGMENT_COUNT = 4, /* Flash only the first half of the segments, one after another */
+    RADIAL_SEGMENT_STEADY_PEAK = 4, /* Second of the two segments whose color is raised the most */
+    RADIAL_SEGMENT_STEADY_BRIGHT = 5, /* Apply the intermediate brightness boost on the steady side */
+    RADIAL_SEGMENT_STEADY_DIM = 6, /* Apply the smallest extra brightness on the steady side */
+    RADIAL_SEGMENT_STEADY_BASE = 7, /* Finish the band at base brightness without a flash or burst */
+    RADIAL_SEGMENT_COUNT = 8, /* Create a quad for each octant around the band */
+};
 
 
-void update_block_attack_slot_c(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_block_attack_slot_d(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_block_attack_slot_f(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-/* Functions and data declared for other files. */
+
 #include "shared/tile_object.h"
 void choose_monster_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
 
@@ -66,6 +77,25 @@ enum RadialBandPhase {
     RADIAL_BAND_FADE_IN = 0, /* fade in */
     RADIAL_BAND_HOLD = 1, /* hold and start the burst */
     RADIAL_BAND_FADE_OUT = 2, /* drift and fade out */
+};
+
+/* TimedPrimitiveFade saves the starting brightness of the gray sprites in Block's burst. */
+enum BlockBurstColor {
+    BLOCK_BURST_GRAY = 0x30, /* Start every channel of the sprite and its saved fade color at the same gray level */
+};
+
+/* The band index selects the radius and height of each row of radial quads. */
+enum RadialBand {
+    RADIAL_BAND_BASE = 0, /* The cap below, from the center to the edge of the wall */
+    RADIAL_BAND_WALL = 1, /* Keep both radii equal to form the vertical wall */
+    RADIAL_BAND_CAP = 2, /* Join the upper edge of the wall to the raised center */
+    RADIAL_BAND_COUNT = 3, /* Build a lower cap, a middle band and an upper cap */
+};
+
+/* The creation index determines RadialBandSegment.fade_in_delay. */
+enum RadialCreationOrder {
+    /* Start the last segment first and delay earlier segments by their distance from the end */
+    RADIAL_LAST_CREATION_INDEX = 0x17,
 };
 
 #endif

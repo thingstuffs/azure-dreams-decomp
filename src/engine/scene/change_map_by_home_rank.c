@@ -7,7 +7,7 @@
 
 typedef struct InputRecord InputRecord;
 
-/* Pass the selected table entry to change_map. */
+/* Change to the primary map for the player's current home rank. */
 void change_map_by_home_rank(void) {
     change_map(home_rank_primary_map_table[get_player_homerank()]);
 }

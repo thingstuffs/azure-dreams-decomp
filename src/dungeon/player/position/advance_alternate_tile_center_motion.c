@@ -13,7 +13,8 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Updates movement toward the destination tile and handles arrival when the timer expires. */
+/* Move to tile center over the remaining frames, then check for a ground item and resume carrying input if the
+ * check returns positive. */
 void advance_alternate_tile_center_motion(PlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *stats_actor) {
     if (g_dungeon_status.flags & TURN_FAST) {
         g_dungeon_status.movement_frames_left = 0;
@@ -34,7 +35,7 @@ void advance_alternate_tile_center_motion(PlayerRecord *actor, ObjectPosition *m
         if (old_anim_table != anim_table) {
             sprite->frameTable = anim_table;
             set_sprite_animation_frame(sprite, anim_table[VIEW_DIRECTION(stats_actor->creature.facing)], 0,
-                1);
+                PLAYER_SPRITE_SLOT);
         }
     }
     g_dungeon_status.movement_frames_left--;

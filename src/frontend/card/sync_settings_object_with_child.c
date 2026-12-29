@@ -13,7 +13,7 @@ void update_title_menu_highlight(MenuLineBody *body)
     }
     if (body->state == 0) {
         body->panel.y = (owner->selected_item * 0x10) + 0xA0;
-        if (owner->flags & 1) {
+        if (owner->flags & TITLE_REMOVE_CHILDREN) {
             NODE_MARK_REMOVE(body);
         }
     }

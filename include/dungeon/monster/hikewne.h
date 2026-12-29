@@ -6,7 +6,7 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/callback.h"
 
-/* Monster-owned imports; preserve their registered declaration contracts. */
+/* Frames for the second half of Hikewne's idle animation. */
 extern u8 hikewne_alt_direction_frames[];
 
 void choose_hovering_monster_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -27,7 +27,6 @@ void walk_hovering_monster_to_tile(ActorRecord *body, ObjectPosition *motion, Sp
 
 void update_hikewne_actor_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-/* Functions and data declared for other files. */
 void advance_actor_along_queued_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 s16 resolve_monster_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);

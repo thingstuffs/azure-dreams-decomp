@@ -19,7 +19,6 @@
 #include "dungeon/player/object.h"
 #include "dungeon/monster/manoeva_frames.h"
 
-#include "dungeon/monster/dragon/transition_effect.h"
 #include "dungeon/monster/grineut/path_motion.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/monster/manoeva/direction_frames.h"
@@ -27,6 +26,8 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/room_flags.h"
+#include "dungeon/monster/action_entries.h"
+#include "dungeon/monster/dragon/transition_effect.h"
 
 
 /* Update dungeon actor behavior, facing, and directional animation. */
@@ -134,7 +135,7 @@ void update_manoeva_behavior(ActorRecord *body, ObjectPosition *position, Sprite
 
         switch (actor_data->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
         case TURN_ACTION_ATTACK:
-            if (try_monster_attack(body, position, sprite, actor_data) != 0) {
+            if (try_monster_attack(body, position, sprite, actor_data) != MONSTER_ATTACK_REJECTED) {
                 return;
             }
             begin_monster_attack(body, position, sprite, actor_data);

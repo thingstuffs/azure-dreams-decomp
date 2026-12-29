@@ -9,6 +9,7 @@
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "dungeon/actor.h"
+#include "shared/monster_ids.h"
 
 
 
@@ -27,7 +28,7 @@ void *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source_
     list_head = NULL;
     position_offset.vx = position_offset.vy = 0;
     if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &position_offset, 0) == 0) {
-        position_offset.vz = (0 - entity_height_offsets[0]) + 0x10;
+        position_offset.vz = (0 - entity_height_offsets[MONSTER_PLAYER]) + 0x10;
     }
     for (object_index = 0; object_index < 6; object_index++) {
         object = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);

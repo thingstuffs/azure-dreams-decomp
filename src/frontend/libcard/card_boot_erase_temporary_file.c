@@ -5,5 +5,5 @@
 
 /* Call card_boot_erase_slot_file with argument 5. */
 void card_boot_erase_temporary_file(void) {
-    card_boot_erase_slot_file(5);
+    card_boot_erase_slot_file(CARD_TEMPORARY_SUFFIX);
 }

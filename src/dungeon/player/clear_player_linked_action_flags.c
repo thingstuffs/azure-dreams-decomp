@@ -10,21 +10,21 @@
 
 /* Clear the root and linked object flags, saving and resetting held_item_record when the root flag is set. */
 void clear_player_linked_action_flags(void) {
-    ActorRecord *root;
+    PlayerRecord *root;
     ActorRecord *linkedObject;
     s32 held_item_word;
     s32 rootFlags;
 
     root = dungeon_player_actor;
-    if (root->creature.state_flags & ACTOR_CARRYING) {
-        linkedObject = ((PlayerRecord *)root)->carried_or_pushed_object;
+    if (root->actor.creature.state_flags & ACTOR_CARRYING) {
+        linkedObject = root->carried_or_pushed_object;
         if (linkedObject != 0) {
             linkedObject->creature.state_flags &= ~ACTOR_LIFTED;
         }
-        rootFlags = root->creature.state_flags;
+        rootFlags = root->actor.creature.state_flags;
         held_item_word = *(s32 *)&held_item_record;
         CLEAR_ITEM_ENTRY(&held_item_record);
-        root->creature.state_flags = rootFlags & ~ACTOR_CARRYING;
+        root->actor.creature.state_flags = rootFlags & ~ACTOR_CARRYING;
         *(s32 *)&saved_held_item = held_item_word;
     }
 }

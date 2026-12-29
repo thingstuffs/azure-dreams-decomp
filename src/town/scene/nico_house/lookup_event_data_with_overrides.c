@@ -23,7 +23,7 @@
  * Looks up the person's event. For Nico it sets F_s34_sero_start and, unless the repeat response applies, counts to
  * F_s34_sero_quickstart at 5. Nico's dad has a first script.
  */
-void *select_nico_house_response_and_advance_sero(SceneObjectSet *set, s32 unused,
+u8 *select_nico_house_response_and_advance_sero(SceneObjectSet *set, s32 unused,
                                       s32 person_id)
 {
     void *event_data;

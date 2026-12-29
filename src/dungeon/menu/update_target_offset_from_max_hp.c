@@ -5,7 +5,7 @@
 #include "dungeon/menu/object_table_initialization_g00375.h"
 
 
-/* Updates the target offset from the global byte when it differs from the record value. */
+/* When max HP changes, halve it, round down and add one. Cap the result at 64 and set x to its negative. */
 void update_target_offset_from_max_hp(DungeonMenuSetupBody *menu, MenuDisplayNode *node) {
     u8 max_hp;
 

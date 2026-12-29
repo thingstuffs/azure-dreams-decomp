@@ -20,8 +20,8 @@
 
 
 
-/* Runs Kewne's leaping attack: it rises, leaps with three trails and strikes, or strikes at once off screen, then
- * glides back and spends 1 MP. */
+/* Kewne rises, leaps with three trails, strikes and glides back. Offscreen it strikes immediately and skips to the
+ * finish. The base cost is 1 MP. */
 void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 x_direction;
@@ -47,7 +47,7 @@ void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, Sprit
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = KEWNE_TRAIL_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
 
@@ -89,7 +89,7 @@ void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, Sprit
 
     case KEWNE_TRAIL_ATTACK_STRIKE:
         if (body->action_timer == 10) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         }
         directions_x = dir_step_x;
         direction = FACING_DIRECTION(actor->creature.facing);

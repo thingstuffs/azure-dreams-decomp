@@ -103,7 +103,7 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
                     particle->tpage_abr = BLEND_ADD_QUARTER;
                     particle->frame_entry = effect_sprite_sources;
                     particle->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                    particle->source = effect_sprite_sources[0].source;
+                    particle->source = effect_sprite_sources[EFFECT_SPRITE_DEFAULT].source;
                     particle->frame_index = 0;
                     particle->frame_ticks = 0;
                     particle->color.word = COLOR_NEUTRAL;

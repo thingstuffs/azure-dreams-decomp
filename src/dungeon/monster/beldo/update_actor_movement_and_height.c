@@ -35,7 +35,7 @@ void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position,
     u16 view_direction;
     void *call_entity;
     void *call_motion;
-    void *call_sprite;
+    SpriteFrameState *call_sprite;
     s32 previous_turns;
     s32 pending_turn_updates;
     ActorActionHandler callback;
@@ -62,7 +62,7 @@ void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position,
     if (log_flags & 8) {
         s32 slot_index;
         for (slot_index = 1; slot_index >= 0; slot_index--) {
-            familiar = dungeon_player_actor->tail.player.familiars[slot_index];
+            familiar = dungeon_player_actor->actor.tail.player.familiars[slot_index];
             if (familiar != 0) {
                 familiar_sprite = NODE_HEADER(familiar)->sprite;
                 familiar_sprite->flags &= ~SPRITE_UPDATED_THIS_FRAME;

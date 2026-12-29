@@ -7,7 +7,7 @@
 #include "engine/node.h"
 #include "slus/data.h"
 
-/* Initializes the entity state and sub-object, creates up to 16 slots, and initializes the global table. */
+/* Initialize the timed sequence, create up to 16 hidden line sprites and build their shared sprite templates. */
 void init_shaded_line_effect_sequence(ObjectNodeHeader *node, Controller *owner)
 {
     CdCueSequenceBody *body;
@@ -22,7 +22,7 @@ void init_shaded_line_effect_sequence(ObjectNodeHeader *node, Controller *owner)
     body->state = 0;
     body->timer = 0;
     body->slot_index = 0;
-    body->trigger = 0;
+    body->trigger = CUE_SIGNAL_CLEAR;
     body->frame = sixteen_sprite_sequence_source;
 
     do {

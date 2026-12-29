@@ -15,11 +15,11 @@ void refresh_catalog_secondary_detail(CatalogDisplay *display)
     draw_catalog_secondary_detail(display);
     catalog_secondary_scroll_offset[0] = catalog_scroll_offset;
 
-    if (display->previous_entry == 0x31) {
+    if (display->previous_entry == CATALOG_LAST_PAGE_RIGHT) {
         display->parts[21]->handler = catalog_detail_fallback;
     } else {
         u32 previous_entry = display->previous_entry;
-        display->parts[21]->handler = catalog_detail_pages[previous_entry >> 4];
+        display->parts[21]->handler = catalog_detail_pages[previous_entry >> CATALOG_PAGE_SHIFT];
     }
 
     catalog_display_node_slots[22]->position->x =

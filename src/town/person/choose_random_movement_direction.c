@@ -5,8 +5,8 @@
 #include "engine/window.h"
 #include "shared/direction.h"
 
-/* Picks a random direction that stays within the roaming range (16 tries), faces it and starts
- * advance_bounded_motion. */
+/* Try up to 16 random directions with room to move. Keep the old heading if none succeeds, then start bounded
+ * movement. */
 void choose_random_movement_direction(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 attempt;
     s32 direction;
@@ -16,21 +16,21 @@ void choose_random_movement_direction(TownObjectRecord *entity, ObjectPosition *
     motion->velocity_y.v = 0;
 
     for (attempt = 0; attempt < 16; attempt++) {
-        direction = scale_random_by_limit(4) & 0xFFFF;
+        direction = scale_random_by_limit(ROAM_DIRECTION_COUNT) & 0xFFFF;
 
-        if (direction == 0) {
+        if (direction == ROAM_POSITIVE_X) {
             if (motion->x.w.i <
                 entity->origin_x + entity->roam_range_x) {
                 entity->heading = ANGLE_QUARTER_TURN;
                 break;
             }
-        } else if (direction == 1) {
+        } else if (direction == ROAM_POSITIVE_Y) {
             if (motion->y.w.i <
                 entity->origin_y + entity->roam_range_y) {
                 entity->heading = 0;
                 break;
             }
-        } else if (direction == 2) {
+        } else if (direction == ROAM_NEGATIVE_X) {
             if (entity->origin_x - entity->roam_range_x <
                 motion->x.w.i) {
                 entity->heading = 3 * ANGLE_QUARTER_TURN;

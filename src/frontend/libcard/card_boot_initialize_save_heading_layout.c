@@ -5,7 +5,7 @@
 #include "frontend/libcard.h"
 #include "frontend/libcard/message.h"
 
-/* Formats the save heading and places its title, left, right and value parts. */
+/* Format the save heading and position the title, left and right graphics and highlight. */
 void card_boot_initialize_save_heading_layout(CardHeadingDrawState *heading) {
     format_save_heading_text(heading);
     func_80027080(&heading->highlight_packets, 0x36, 0x10);

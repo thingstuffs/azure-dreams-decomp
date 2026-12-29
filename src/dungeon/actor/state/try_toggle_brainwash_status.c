@@ -43,7 +43,7 @@ u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target) {
                     end_actor_status_effects(target, STATUS_BRAINWASH);
                     status = 0;
                 } else {
-                    void *text_cursor;
+                    u8 *text_cursor;
                     void *message_start;
 
                     status = set_or_clear_actor_status_slot(target, STATUS_PLAYER_SIDE, 0x10);

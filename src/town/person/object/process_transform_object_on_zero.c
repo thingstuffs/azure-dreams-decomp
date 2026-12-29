@@ -3,6 +3,7 @@
 #include "town/person/object.h"
 #include "town/scene/object.h"
 #include "shared/object_flags.h"
+#include "town/scene/list_setup.h"
 
 
 /* Unlink the person and request removal when no script or map change is pending. */

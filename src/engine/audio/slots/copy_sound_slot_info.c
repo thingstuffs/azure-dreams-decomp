@@ -7,7 +7,7 @@ s16 copy_sound_slot_info(s16 idx, u8 *dst) {
     u8 *src;
     u32 i;
 
-    if (audio_bank_slots[idx].slot_id == -1) {
+    if (audio_bank_slots[idx].slot_id == SOUND_BANK_FREE) {
         return -1;
     }
 

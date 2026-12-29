@@ -27,7 +27,7 @@ struct SpriteFrameState;
  * spell (each child's update adds one; 0: no child is left), the target point and a status byte. */
 typedef struct LaunchedProjectileSpellBody {
     SpellEffectHeader spell;
-    u16 unk_0C;
+    u16 unused_0C;
     s16 direction;
     s16 timer;
     s16 duration;

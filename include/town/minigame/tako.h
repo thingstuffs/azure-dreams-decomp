@@ -4,6 +4,7 @@
 #include "common.h"
 #include "shared/sprite_source.h"
 #include "town/scene/collision.h"
+#include "town/minigame/tako_child_body.h"
 
 /* Each of the two schedules has ten rounds. Each target selects one of
  * the three throws after the round starts. */
@@ -17,10 +18,10 @@ typedef struct TakoThrowTiming {
 typedef struct TakoRoundTiming {
     u16 delay;
     u16 pad_02;
-    TakoThrowTiming throws[3];
+    TakoThrowTiming throws[TAKO_THROWS_PER_ROUND];
 } TakoRoundTiming;
 
-extern TakoRoundTiming tako_target_timing_table[2][10];
+extern TakoRoundTiming tako_target_timing_table[2][TAKO_ROUND_COUNT];
 
 extern u8 tako_shot_count_label[];
 extern u8 tako_shot_count_text_buffer[];

@@ -9,6 +9,14 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7FD73000: xfer_dungeon_2A3000",
   "entries": [
     {
+      "row": "dungeon/func_80283000",
+      "tu": "src/dungeon/level/setup.c",
+      "home": "dungeon/func_80283000",
+      "foff": "0x2A307C",
+      "vma": "0x8001607C",
+      "size": 348
+    },
+    {
       "row": "dungeon/func_802835B8",
       "tu": "src/dungeon/level/setup.c",
       "home": "dungeon/func_802835B8",
@@ -391,6 +399,14 @@
       "foff": "0x2AAE2C",
       "vma": "0x8001DE2C",
       "size": 732
+    },
+    {
+      "row": "dungeon/func_8028B108",
+      "tu": "src/dungeon/level/generate.c",
+      "home": "dungeon/func_8028B108",
+      "foff": "0x2AB108",
+      "vma": "0x8001E108",
+      "size": 8
     },
     {
       "row": "dungeon/func_8028B110",

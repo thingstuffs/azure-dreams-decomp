@@ -64,12 +64,12 @@ s32 has_byte_other_than_space_or_newline(u8 *text);
 /* write_char_pair.c */
 char *write_char_pair(char *buffer, char *code, s32 slot_index);
 
-/* Functions and data declared for other files. */
 #include "shared/gpu_packets.h"
 #include "shared/menu_display.h"
 void init_menu_display_node_from_defaults(MenuDisplayNode *entity, MenuDisplayBlock *block, StorageVector *vector);
 
-/* Flags per byte value: bits 0x10 and 0x20 select range A, 0x40 range B, 0x80 range C. */
+/* Digit and ASCII flags share an 8x8 grid. Katakana uses different rows. Table glyphs supply position and size.
+ * With none of these flags, the rectangle stays unchanged. */
 /* glyph_code_flags: where the picture of a character lies */
 #define GLYPH_DIGIT 0x10
 #define GLYPH_ASCII 0x20
@@ -84,5 +84,53 @@ void init_menu_display_node_from_defaults(MenuDisplayNode *entity, MenuDisplayBl
 #define GLYPH_BAD_MARK 'z' /* a cursed item, a familiar without HP */
 
 extern u8 glyph_code_flags[0x100];
+
+/* Initial style passed to the positioned and fullwidth glyph builders selects the text palette. */
+enum GlyphStyle {
+    GLYPH_BASE_STYLE = 0, /* Use the default glyph palette until the text specifies another style */
+    GLYPH_LABEL_STYLE = 1, /* Labels, gauges and card messages, in the foreground color */
+    GLYPH_REDUCED_STYLE = 3, /* Decreased stats, and the monsters from town slot 65 on */
+    GLYPH_IDENTIFICATION_STYLE = 4, /* Distinguish items with pending identification and show increased stats */
+    GLYPH_MARKED_STYLE = 6, /* Highlighted: marked items and the label that turns */
+    GLYPH_SHOP_BUTTON_STYLE = 7, /* Distinguish the shop payment button from normal item names */
+    GLYPH_LABEL_SHADOW_STYLE = 0x90, /* Draw an offset shadow copy of a slot label */
+};
+
+/* write_char_pair and the name entry grid use a fixed byte width for a fullwidth character. */
+enum TextCellSize {
+    TEXT_CELL_BYTES = 2, /* Advance by one fullwidth character when reading or writing a text cell */
+};
+
+/* Fullwidth digits and Latin letters share a Shift JIS lead byte. */
+enum FullwidthLeadByte {
+    FULLWIDTH_ALNUM_LEAD = 0x82, /* Introduce a fullwidth digit or Latin letter before its trail byte */
+};
+
+/* The card text builders and choice handlers pass these style indices to the glyph routines. */
+enum CardTextStyle {
+    CARD_TEXT_SELECTED = 0, /* Apply the selected palette to the glyphs of the chosen word */
+    CARD_TEXT_NORMAL = 1, /* Normal palette of card text */
+};
+
+/* Text palettes share a VRAM row with an alternate bank used for fullwidth glyphs. */
+enum GlyphPaletteLocation {
+    GLYPH_ALTERNATE_CLUT_X = 0x80, /* X of the second set of text palettes */
+    GLYPH_CLUT_ROW = 498, /* Start the glyph palettes on this row in video memory */
+    GLYPH_BASE_CLUT = 0x7C80, /* Use the palette at X zero on the glyph palette row for labels */
+};
+
+/* The glyph style argument selects a palette and controls blending of positioned glyphs. */
+enum GlyphStyleBits {
+    GLYPH_STYLE_INDEX_MASK = 0xF, /* Select the palette within the current glyph bank */
+    GLYPH_STYLE_ALTERNATE = 0x10, /* Select the alternate palette bank for this glyph */
+    GLYPH_STYLE_SEMI_TRANS = 0x80, /* Set the semi-transparency bit on the textured glyph quad */
+    GLYPH_STYLE_BLEND_MASK = 0x300, /* Copy the style blend rate into texture page bits 5 and 6 */
+};
+
+/* The glyph builders use different texture pages for small and fullwidth characters. */
+enum GlyphTexturePage {
+    GLYPH_PAGE_SMALL = 0xF, /* Use the small glyph texture page before adding the blend rate */
+    GLYPH_PAGE_FULLWIDTH = 0x1F, /* Use the fullwidth glyph page for the rectangle selected by glyph ID */
+};
 
 #endif

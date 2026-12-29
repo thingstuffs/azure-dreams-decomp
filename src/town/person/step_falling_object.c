@@ -10,7 +10,8 @@
 #include "town/person/falling_effect_data.h"
 
 
-/* Advance motion and handle ground contact or continued movement. */
+/* Move under gravity. On landing, snap to the ground and decrement the bounce count. If the count is negative,
+ * become the eyeglasses item. Otherwise bounce again. */
 void step_falling_object(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     s32 *velocity;

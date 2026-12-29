@@ -12,8 +12,8 @@ enum PicketDropPhase {
     PICKET_DROP_PLACE = 2, /* place the item on the floor, or lose it if there is no room, and remove the effect */
 };
 
-/* Flies Picket's dropped held item to its tile over 12 frames, then places the item on the floor; off screen it is
- * placed at once. */
+/* Move the dropped item toward Picket's tile for 12 ticks, then try to place it. Off screen, skip the flight and
+ * attempt placement on the next update. */
 void update_carried_item_drop_effect(ActorRecord *drop, ObjectPosition *motion, SpriteFrameState *visual) {
     s32 y_step;
     s32 velocity_z;

@@ -12,8 +12,8 @@ s32 card_boot_sum_slot_lookup_values(void) {
     s32 sum = 0;
     s32 i;
 
-    for (i = 0; i < 0x22; i++) {
-        sum += card_saved_building_lookup_bytes[GAME_STATE->building_slots[i][0]];
+    for (i = 0; i < TOWN_LOT_COUNT; i++) {
+        sum += card_saved_building_lookup_bytes[GAME_STATE->building_slots[i][BUILDING_SLOT_CURRENT]];
     }
     return sum;
 }

@@ -23,7 +23,7 @@ void step_menu_row_rotation(DungeonMenuSetupBody *menu, s32 unused_coord, s32 un
 
     tables = &menu->tables;
     current = tables->vectors[1].position.rotation_y;
-    rotation = &dungeon_menu_slot_callbacks.display_rotations[(menu->display_flags & 2) >> 1];
+    rotation = &dungeon_menu_slot_callbacks.display_rotations[(menu->display_flags & HUD_DISPLAY_ROTATION_BIT) >> 1];
     target = *rotation;
     delta = target - current;
 
@@ -97,7 +97,7 @@ void slide_hud_to_display_position(DungeonMenuSetupBody *menu)
     if (menu->display_flags == menu->target_display_flags) {
         return;
     }
-    if ((menu->target_display_flags ^ menu->display_flags) & 2) {
+    if ((menu->target_display_flags ^ menu->display_flags) & HUD_DISPLAY_ROTATION_BIT) {
         SD_Call(AUDIO_CURSOR_SLIDE);
     }
     menu->display_flags = menu->target_display_flags;
@@ -114,18 +114,18 @@ void set_menu_display_flags_from_cycle_index(DungeonMenuSetupBody *menu) {
     flag_value = 1;
     if (state_or_flags == 0) {
         state_or_flags = menu->target_display_flags;
-        state_or_flags |= 3;
+        state_or_flags |= HUD_DISPLAY_ROTATED_VISIBLE;
     } else if (state_or_flags == flag_value) {
         state_or_flags = menu->target_display_flags;
-        flag_value = ~2;
-        state_or_flags |= 1;
+        flag_value = ~HUD_DISPLAY_ROTATION_BIT;
+        state_or_flags |= HUD_DISPLAY_VISIBLE_BIT;
         state_or_flags &= flag_value;
     } else {
         state_or_flags = menu->target_display_flags;
         menu->switched_off = flag_value;
-        flag_value = ~1;
+        flag_value = ~HUD_DISPLAY_VISIBLE_BIT;
         state_or_flags &= flag_value;
-        flag_value = ~2;
+        flag_value = ~HUD_DISPLAY_ROTATION_BIT;
         state_or_flags &= flag_value;
     }
     menu->target_display_flags = state_or_flags;

@@ -12,7 +12,7 @@ void *alloc_gpu_scratch_ring(s32 size)
 
     if (buffer_base + gpu_scratch_ring_size <= gpu_scratch_write_pointer + size) {
         gpu_scratch_write_pointer = buffer_base;
-        DrawSync(0);
+        DrawSync(GPU_SYNC_WAIT);
     }
     allocation = gpu_scratch_write_pointer;
     gpu_scratch_write_pointer += size;

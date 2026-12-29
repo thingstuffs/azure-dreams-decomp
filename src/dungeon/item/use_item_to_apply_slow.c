@@ -23,8 +23,8 @@
  * refuses it drops it. */
 s32 use_item_to_apply_slow(ActorRecord *target, DungeonItemEntry *item, s16 use_kind)
 {
-    if (target == dungeon_player_actor) {
-        ((PlayerRecord *)target)->pending_item_action = item;
+    if (target == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }

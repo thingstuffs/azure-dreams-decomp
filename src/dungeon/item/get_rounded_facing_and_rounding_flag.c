@@ -18,5 +18,5 @@ s32 get_rounded_facing_and_rounding_flag(s16 start_x, s16 start_y, s16 end_x, s1
         new_flags = *flags & ~ACTION_FACING_ROUNDED_UP;
     }
     *flags = new_flags;
-    return (u16)(angle + ANGLE_STEP / 2) & 0xE00;
+    return (u16)(angle + ANGLE_STEP / 2) & ANGLE_OCTANT_MASK;
 }

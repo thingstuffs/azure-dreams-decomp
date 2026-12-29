@@ -20,7 +20,6 @@ void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, S
 s16 check_entity_interaction_compatibility(ActorRecord *entity, ActorRecord *other_entity);
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 
-/* Functions and data declared for other files. */
 
 
 void mark_linked_manoevas_to_leave(struct ActorRecord *owner_entity);
@@ -35,5 +34,11 @@ extern u8 dungeon_item_registered_into_bag_tail_message[];
 extern u8 dungeon_lift_floor_forbidden_tail_message[];
 extern u8 dungeon_lift_object_dislike_tail_message[];
 extern u8 dungeon_lift_object_too_heavy_tail_message[];
+
+/* The flag argument to register_item_object_in_free_slot controls the success message. */
+enum BagSuccessMessage {
+    BAG_SUPPRESS_SUCCESS_MESSAGE = 0, /* Skip the success text but still report a full bag */
+    BAG_SHOW_SUCCESS_MESSAGE = 1, /* Show the item name and the message that it went into the bag */
+};
 
 #endif

@@ -17,17 +17,18 @@
 #include "script_symbols.h"
 #include "shared/object_flags.h"
 #include "shared/pad_buttons.h"
+#include "shared/audio_commands.h"
 
 /* The actor of the older snowball game: it is picked up, thrown and returns each round; at the end it checks the
  * total for a record and leaves. */
 void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 count_sum_or_color;
-    s32 x_before_acceleration;
+    s32 jump_x;
     s32 x_before_clamp;
     s32 velocity_component;
     s32 current_y;
     s32 current_x;
-    s32 delta;
+    s32 home_dx;
     s32 loop_index;
     void *animation_descriptor;
     s32 next_phase;
@@ -35,7 +36,7 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motio
     s32 sway_ticks;
     u16 sequence_flags;
     u16 sprite_flags;
-    u16 *flags;
+    u16 *node_flags;
     s32 floor_height;
     ObjectNodeHeader *spawned_object;
     SceneEffectCopyObject *follower;
@@ -74,7 +75,7 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motio
             motion->velocity_y.v = WORLD_UNITS(8);
             animation_descriptor = collection_actor_walk_frames;
         }
-        if (actor->flags & 1) {
+        if (actor->flags & SNOWBALL_PERFECT_ROUND) {
             sway_ticks = --actor->timer;
             if (sway_ticks >= 0) {
                 motion->x.v = (rsin_8006A3A4(sway_ticks << 7) << 7) + WORLD_UNITS(0x3A0);
@@ -112,9 +113,9 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motio
         }
         break;
     case SNOWBALL_ACTOR_JUMP:
-        x_before_acceleration = motion->x.v;
+        jump_x = motion->x.v;
         motion->velocity_z.v += WORLD_UNITS(9) / 2;
-        if (x_before_acceleration >= WORLD_UNITS(0x420)) {
+        if (jump_x >= WORLD_UNITS(0x420)) {
             motion->velocity_x.v = motion->velocity_z.v = 0;
             actor->scene.active = 1;
             actor->state = SNOWBALL_ACTOR_WAIT;
@@ -168,7 +169,7 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motio
                 player->action_callback = update_actor_movement_and_interaction_80243200;
             }
             if (actor->state == SNOWBALL_ACTOR_CARRY_CURVE) {
-                SD_Call_80058F88(0x700);
+                SD_Call_80058F88(AUDIO_SNOWBALL_ROLL);
             }
             sequence->flags &= ~TOWN_COLLECTION_IN_GUTTER;
             actor->state++;
@@ -189,7 +190,7 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motio
             sequence_flags = sequence->flags;
             if (!(sequence_flags & TOWN_COLLECTION_IN_GUTTER)) {
                 sequence->flags = sequence_flags | TOWN_COLLECTION_IN_GUTTER;
-                SD_Call_80058F88(0x701);
+                SD_Call_80058F88(AUDIO_SNOWBALL_GUTTER);
             }
             x_before_clamp = motion->x.v;
             motion->z.v = WORLD_UNITS(32);
@@ -207,11 +208,11 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motio
             sequence->angle = (0 - sequence->angle) >> 1;
         }
         if (motion->y.v <= WORLD_UNITS(0x1E0)) {
-            SD_Call_80058F88(0x1700);
-            SD_Call_80058F88(0x1701);
-            if (collection_round_item_counts[sequence->round_index] == 8) {
+            SD_Call_80058F88(AUDIO_SNOWBALL_STOP_ROLL);
+            SD_Call_80058F88(AUDIO_SNOWBALL_STOP_GUTTER);
+            if (collection_round_item_counts[sequence->round_index] == SNOWBALL_TARGET_COUNT) {
                 loop_index = 1;
-                actor->flags |= 1;
+                actor->flags |= SNOWBALL_PERFECT_ROUND;
                 do {
                     spawned_object = allocate_list_node_800374FC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &old_minigame_node_list);
                     if (spawned_object != NULL) {
@@ -228,7 +229,7 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motio
                     }
                 } while (--loop_index >= 0);
             } else {
-                actor->flags &= ~1;
+                actor->flags &= ~SNOWBALL_PERFECT_ROUND;
             }
             animation_descriptor = collection_actor_round_end_frames;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
@@ -267,8 +268,8 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motio
         } else {
             motion->z.v = WORLD_UNITS(32);
         }
-        delta = motion->x.v - WORLD_UNITS(0x3A0);
-        if (abs(delta) <= WORLD_UNITS(8)) {
+        home_dx = motion->x.v - WORLD_UNITS(0x3A0);
+        if (abs(home_dx) <= WORLD_UNITS(8)) {
             if (actor->timer < 0) {
                 sequence->flags |= TOWN_COLLECTION_THROW_DONE;
                 motion->velocity_z.v = 0;
@@ -281,10 +282,10 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motio
         break;
     case SNOWBALL_ACTOR_END:
         count_sum_or_color = 0;
-        for (loop_index = 7; loop_index >= 0; loop_index--) {
+        for (loop_index = SNOWBALL_LAST_ROUND; loop_index >= 0; loop_index--) {
             count_sum_or_color += collection_round_item_counts[loop_index];
         }
-        if ((old_snowball_best_score < count_sum_or_color) || (count_sum_or_color == 0x40)) {
+        if ((old_snowball_best_score < count_sum_or_color) || (count_sum_or_color == SNOWBALL_PERFECT_SCORE)) {
             old_snowball_best_score = count_sum_or_color;
             set_resident_bit_80050BFC(F_sbs12_pad12); /* a new best score, or all */
         } else {
@@ -325,7 +326,7 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motio
         actor->state++;
         break;
     case SNOWBALL_ACTOR_FADE_BEGIN:
-        count_sum_or_color = 0xC0C0C0;
+        count_sum_or_color = COLOR_BRIGHT_GRAY;
         motion->velocity_y.v = WORLD_UNITS(-8);
         sprite->tpage_abr = BLEND_ADD_QUARTER;
         sprite->color.word = count_sum_or_color;
@@ -340,8 +341,8 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *motio
         break;
     case SNOWBALL_ACTOR_REMOVE:
         unlink_scene_list_node_8023FB18(actor);
-        flags = &NODE_HEADER(actor)->flags;
-        *flags |= NODE_REMOVE;
+        node_flags = &NODE_HEADER(actor)->flags;
+        *node_flags |= NODE_REMOVE;
         scene_object_flags |= OBJECT_REMOVE_PENDING;
         return;
     }

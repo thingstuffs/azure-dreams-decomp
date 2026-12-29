@@ -27,7 +27,7 @@ enum { GPU_DRAW_MODE_PAGE_MASK = 0x9FF };
 void render_map_cell_mesh(void) {
     MapCellMeshScratch *scratch;
     MapCellMeshScratch *view_scratch;
-    SVECTOR view_corners[6];
+    SVECTOR view_corners[VIEW_OUTLINE_POINTS];
     MapVertex *vertices;
     DungeonGenerationCell *cells;
     SVECTOR *normals;
@@ -53,7 +53,7 @@ void render_map_cell_mesh(void) {
     MapGrid *map;
     GameWork *scene;
     LitMeshFace *face;
-    s32 loop_tmp;
+    s32 edge_index;
     s32 view_height;
     s32 vertex_x;
 
@@ -72,7 +72,7 @@ void render_map_cell_mesh(void) {
         s32 max_row;
         s32 flat_color;
         u32 draw_mode;
-        u32 draw_flags;
+        u32 blend_enabled;
         GpuContext *render_buffer;
 
         ground_height = sample_terrain_surface_height(view->camera_position.vx,
@@ -146,9 +146,9 @@ void render_map_cell_mesh(void) {
 
         flat_color = GAME_STATE->options.option_color;
         draw_mode = GAME_STATE->options.draw_mode;
-        draw_flags = GAME_STATE->options.blend_enabled;
+        blend_enabled = GAME_STATE->options.blend_enabled;
         scratch->scan.x_shift = width_shift;
-        scratch->blend = draw_flags;
+        scratch->blend = blend_enabled;
         scratch->scan.ordering_table = &context->orderTag[GPU_ORDER_DEPTH_BASE + 2];
         scratch->scan.y_shift = height_shift;
         scratch->scan.map_width = TILE_SIZE << scratch->scan.x_shift;
@@ -166,18 +166,18 @@ void render_map_cell_mesh(void) {
         scratch->scan.scan_y = init_polygon_edges(view->outline, scratch->scan.edges, &scratch->active_edges);
         if (scratch->active_edges != 0) {
             do {
-                for (loop_tmp = 3; loop_tmp >= 0; loop_tmp--) {
-                    if (scratch->scan.edges[loop_tmp].state == 0) {
-                        if (scratch->scan.edges[loop_tmp].start_y <= scratch->scan.scan_y) {
-                            scratch->scan.edges[loop_tmp].state = 1;
+                for (edge_index = 3; edge_index >= 0; edge_index--) {
+                    if (scratch->scan.edges[edge_index].state == SCAN_EDGE_WAITING) {
+                        if (scratch->scan.edges[edge_index].start_y <= scratch->scan.scan_y) {
+                            scratch->scan.edges[edge_index].state = SCAN_EDGE_ACTIVE;
                         }
                     }
                 }
                 scratch->scan.min_x.word = 0x7FFF;
                 scratch->scan.max_x = -0x7FFF;
-                for (loop_tmp = 3; loop_tmp >= 0; loop_tmp--) {
-                    if (scratch->scan.edges[loop_tmp].state > 0) {
-                        edge_x = scratch->scan.edges[loop_tmp].x;
+                for (edge_index = 3; edge_index >= 0; edge_index--) {
+                    if (scratch->scan.edges[edge_index].state > SCAN_EDGE_WAITING) {
+                        edge_x = scratch->scan.edges[edge_index].x;
                         scratch->scan.edge_x = edge_x;
                         if (edge_x < scratch->scan.min_x.word) {
                             scratch->scan.min_x.word = edge_x;
@@ -187,16 +187,16 @@ void render_map_cell_mesh(void) {
                             }
                         }
 
-                        scratch->scan.edges[loop_tmp].error += scratch->scan.edges[loop_tmp].error_inc;
-                        while (scratch->scan.edges[loop_tmp].error >= 0) {
-                            scratch->scan.edges[loop_tmp].x += scratch->scan.edges[loop_tmp].x_inc;
-                            scratch->scan.edges[loop_tmp].error -= scratch->scan.edges[loop_tmp].error_dec;
-                            scratch->scan.edges[loop_tmp].remaining_x -= TILE_SIZE;
-                            if (scratch->scan.edges[loop_tmp].remaining_x <= 0) {
+                        scratch->scan.edges[edge_index].error += scratch->scan.edges[edge_index].error_inc;
+                        while (scratch->scan.edges[edge_index].error >= 0) {
+                            scratch->scan.edges[edge_index].x += scratch->scan.edges[edge_index].x_inc;
+                            scratch->scan.edges[edge_index].error -= scratch->scan.edges[edge_index].error_dec;
+                            scratch->scan.edges[edge_index].remaining_x -= TILE_SIZE;
+                            if (scratch->scan.edges[edge_index].remaining_x <= 0) {
                                 break;
                             }
                         }
-                        scratch->scan.edge_x = scratch->scan.edges[loop_tmp].x;
+                        scratch->scan.edge_x = scratch->scan.edges[edge_index].x;
                         if (scratch->scan.edge_x < scratch->scan.min_x.word) {
                             scratch->scan.min_x.word = scratch->scan.edge_x;
                         }
@@ -219,7 +219,7 @@ void render_map_cell_mesh(void) {
                     scratch->scan.column = ((u32) scratch->scan.min_x.word >> TILE_SHIFT) & scratch->scan.column_mask;
                     while (scratch->scan.max_x >= scratch->scan.min_x.word) {
                         scratch->scan.cell_index = scratch->scan.row_base + scratch->scan.column;
-                        if (cells[scratch->scan.cell_index].kind != 0) {
+                        if (cells[scratch->scan.cell_index].kind != CELL_KIND_EMPTY) {
                             s32 vertex_value;
                             s32 vertex_offset;
                             MapVertex *vertex;
@@ -323,8 +323,9 @@ void render_map_cell_mesh(void) {
                                                         scratch->scan.min_height = 0x7FFF;
                                                     } else if (neighbor_flags & TILE_SEE_THROUGH) {
                                                         if (cells[scratch->scan.cell_index].flags & TILE_SEE_THROUGH) {
-                                                            if (!(scratch->face_control.parts.flags & 2)) {
-                                                                if (scratch->face_control.parts.group_counts != 1 || scratch->face_control.parts.flags >= 0) {
+                                                            if (!(scratch->face_control.parts.flags &
+                                                                  LIT_FACE_KEEP_WHEN_SEE_THROUGH)) {
+                                                                if (scratch->face_control.parts.group_counts != LIT_FACE_LAST_WITHOUT_SKIP || scratch->face_control.parts.flags >= 0) {
                                                                     face++;
                                                                     scratch->scan.last_normal = 0xFFFF;
                                                                     continue;
@@ -378,11 +379,12 @@ void render_map_cell_mesh(void) {
                                                 packet->tag.len = GPU_POLY_FT4_LENGTH;
                                                 packet->color.word = scratch->scan.lit_color;
                                                 if (scratch->face_control.parts.flags & LIT_FACE_BLEND) {
-                                                    packet->color.c.code |= GPU_CODE_SEMI_TRANS;
+                                                    packet->color.c.cd |= GPU_CODE_SEMI_TRANS;
                                                 } else {
                                                     if ((scratch->blend != 0)
                                                         && (cells[scratch->scan.cell_index].flags & TILE_SEE_THROUGH)
-                                                        && !(scratch->face_control.parts.flags & 2)
+                                                        && !(scratch->face_control.parts.flags &
+                                                             LIT_FACE_KEEP_WHEN_SEE_THROUGH)
                                                         && (((s16) scratch->scan.v[0].z < scratch->view_height)
                                                         || ((s16) scratch->scan.v[1].z < scratch->view_height)
                                                         || ((s16) scratch->scan.v[2].z < scratch->view_height)
@@ -408,13 +410,13 @@ void render_map_cell_mesh(void) {
                                             } else if ((u32)scratch->scan.depth < 0x1DE) {
                                                 packet->tag.len = GPU_POLY_FT4_LENGTH;
                                                 packet->color.word = scratch->scan.lit_color;
-                                                packet->color.c.code |= GPU_CODE_SEMI_TRANS;
+                                                packet->color.c.cd |= GPU_CODE_SEMI_TRANS;
                                                 addPrim(&scratch->scan.ordering_table[scratch->scan.depth], packet);
                                                 packet++;
                                             } else {
                                                 break;
                                             }
-                                            if ((scratch->face_control.parts.group_counts & LIT_GROUP_COUNT_MASK) == 1) {
+                                            if ((scratch->face_control.parts.group_counts & LIT_GROUP_COUNT_MASK) == LIT_FACE_GROUP_LAST) {
                                                 if (scratch->face_control.parts.flags >= 0) {
                                                     face += (scratch->face_control.parts.group_counts >> LIT_FACES_BEHIND_SHIFT) + 1;
                                                     continue;
@@ -452,11 +454,11 @@ void render_map_cell_mesh(void) {
                     }
                 }
                 scratch->scan.scan_y += TILE_SIZE;
-                for (loop_tmp = 3; loop_tmp >= 0; loop_tmp--) {
-                    if (scratch->scan.edges[loop_tmp].state > 0) {
-                        scratch->scan.edges[loop_tmp].remaining -= TILE_SIZE;
-                        if (scratch->scan.edges[loop_tmp].remaining < -0x7F) {
-                            scratch->scan.edges[loop_tmp].state = -1;
+                for (edge_index = 3; edge_index >= 0; edge_index--) {
+                    if (scratch->scan.edges[edge_index].state > SCAN_EDGE_WAITING) {
+                        scratch->scan.edges[edge_index].remaining -= TILE_SIZE;
+                        if (scratch->scan.edges[edge_index].remaining < -0x7F) {
+                            scratch->scan.edges[edge_index].state = SCAN_EDGE_INACTIVE;
                             scratch->active_edges--;
                         }
                     }

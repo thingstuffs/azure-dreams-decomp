@@ -1,6 +1,7 @@
 #include "dungeon/monster/spell_turn.h"
 #include "dungeon/monster/garuda.h"
 #include "dungeon/monster/garuda_frames.h"
+#include "shared/spell_ids.h"
 
 enum {
     GARUDA_SPELL_RELEASE_FRAME = 3
@@ -9,14 +10,14 @@ enum {
 /* Garuda creates the two rows before requesting the cast sound and releases without a hold. */
 void cast_garuda_targeted_spell(ActorRecord *body, ObjectPosition *position,
                                 SpriteFrameState *sprite, ActorRecord *actor) {
-    s16 combined_cast = 0;
+    s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {
     case ACTOR_SPELL_CAST: {
         ActorAbility *ability;
 
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             SVECTOR cast_origin;
 
             aim_spell(body, actor, sprite, ability, combined_cast);

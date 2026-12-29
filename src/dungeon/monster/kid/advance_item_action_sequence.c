@@ -27,6 +27,7 @@
 #include "shared/gpu_packets.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/spell_ids.h"
 
 /* ActorRecord.action_phase of ACTOR_STATE_SPELL. */
 enum KidSpellPhase {
@@ -59,7 +60,7 @@ void update_kid_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFram
     u8 *animation;
     u8 *next_animation;
 
-    is_combined = 0;
+    is_combined = SPELL_CAST_NORMAL;
     direction_index = FACING_DIRECTION(actor->creature.facing);
 
     child_node = body->action_data.nodes[0];
@@ -73,19 +74,19 @@ void update_kid_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFram
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
-                is_combined = 1;
+                is_combined = SPELL_CAST_COMBINED;
             /* fallthrough */
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
-                is_combined = 1;
+                is_combined = SPELL_CAST_COMBINED;
             /* fallthrough */
             case TURN_ACTION_ABILITY_2:
                 ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
-                is_combined = 1;
+                is_combined = SPELL_CAST_COMBINED;
             /* fallthrough */
             case TURN_ACTION_ABILITY_1:
                 ability = &actor->creature.abilities[0];
@@ -110,10 +111,10 @@ void update_kid_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFram
                 break;
             }
         }
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
 
-            if (is_combined != 0) {
+            if (is_combined != SPELL_CAST_NORMAL) {
                 target = primary_actor_record;
                 actor->creature.target = target;
                 target_sprite = NODE_HEADER(target)->sprite;

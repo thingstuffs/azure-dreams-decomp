@@ -16,12 +16,18 @@ typedef struct TerrainQueryFields {
     /* 0x000 */ s16 query_x; /* query X within the tile */
     /* 0x002 */ s16 query_y; /* query Y within the tile */
     /* 0x004 */ s32 candidate_height;
-    /* 0x008 */ s32 best_height; /* smallest qualifying height, so the highest surface (Z grows downwards); starts at
-                                  * 0x400 */
+    /* 0x008 */ s32 best_height; /* first the clamped tile row; then the smallest qualifying z, from 0x400 on */
     /* 0x00C */ s32 limit; /* minimum accepted height */
     /* 0x010 */ s16 cell_index; /* linear map cell index */
     /* 0x012 */ s16 face_offset; /* negated cell height offset */
 } TerrainQueryFields;
+
+/* TerrainQueryFields.best_height starts at the missing-floor value and only accepts upward faces. */
+enum TerrainQueryLimit {
+    TERRAIN_NO_SURFACE = 0x400, /* Height that stands for no surface; it lies below every floor */
+    /* Accept floor faces whose normal Z is strictly below the negative of this limit */
+    TERRAIN_FLOOR_NORMAL_Z_LIMIT = 0x7FF,
+};
 
 /* Packed pair of tile-local corner coordinates in terrain-query scratch storage.
  * sample_terrain_surface_height fills it from a vertex and subtracts the query position. */
@@ -49,13 +55,18 @@ typedef struct TerrainQueryScratch {
     ScratchQuadTurnOutput turn;
 } TerrainQueryScratch;
 
+/* The corners of the flame in ParticleFlameScratch. */
+enum FlameGeometry {
+    FLAME_CORNER_COUNT = 4, /* The flame and its glow are quads: four corners, colors and projected points */
+};
+
 /* Work of draw_particle_emitter_quads, the flame drawer: the corners, their colors and the projected points. */
 typedef struct ParticleFlameScratch {
-    SVECTOR corners[4];
+    SVECTOR corners[FLAME_CORNER_COUNT];
     u8 pad_20[0x20];
-    SpriteColor colors[4];
+    SpriteColor colors[FLAME_CORNER_COUNT];
     u8 pad_50[0x30];
-    s32 screen[4];
+    s32 screen[FLAME_CORNER_COUNT];
 } ParticleFlameScratch;
 
 /* Work of build_filtered_catalog_glyph: the font bitmap with an empty border, the copy in which the pixels

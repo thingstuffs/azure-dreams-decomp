@@ -12,7 +12,8 @@
 #include "dungeon/effect/particle/landing_sparks.h"
 #include "dungeon/data.h"
 
-/* Creates an effect offset from its source with randomized motion. */
+/* Attach an eight-tick particle at the supplied offset with random horizontal velocity and the given vertical
+ * velocity. */
 void create_short_lived_child_particle(ObjectNodeHeader *parent, s16 effect_param, s32 launch_color, s16 offset_x, s16 offset_y,
                    s16 offset_z, s32 motion_z)
 {

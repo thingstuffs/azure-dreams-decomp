@@ -14,7 +14,7 @@ void set_object_z_with_sine_offset(TownObjectRecord *object, ObjectPosition *pos
     position->z.w.i = base_value + value_offset;
 }
 
-/* Update the output, adding eight while the state's countdown is positive. */
+/* Keep bobbing over the ground. While the timer is positive, move eight units along positive Y and count down. */
 void hover_person_and_drift_while_timed(TownObjectRecord *object, ObjectPosition *position) {
     set_object_z_with_sine_offset(object, position);
     if (object->timer > 0) {

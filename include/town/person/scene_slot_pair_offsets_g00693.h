@@ -1,6 +1,6 @@
 #ifndef TOWN_PERSON_SCENE_SLOT_PAIR_OFFSETS_G00693_H
 #define TOWN_PERSON_SCENE_SLOT_PAIR_OFFSETS_G00693_H
-/* shared declarations for scene slot pair offsets. */
+/* Shared registration tables for Pop and Big Brother at the pool. */
 
 #include "common.h"
 #include "shared/town_object.h"

@@ -29,7 +29,8 @@ enum BeldoStrikePhase {
     BELDO_STRIKE_STRIKE = 2, /* do the damage at tick 17 */
     BELDO_STRIKE_FOLLOW_THROUGH = 3, /* wait for the end of the frames */
     BELDO_STRIKE_WAIT_CUE = 4, /* with a scripted scene, wait 40 more ticks */
-    BELDO_STRIKE_FINISH = 5, /* start the last scene if the target is the player under 2 HP, or give control back */
+    /* Restore turn control and start the transition scene if the target is the player with less than 2 HP. */
+    BELDO_STRIKE_FINISH = 5,
 };
 
 /* Runs Beldo's attack, then returns to its turn control; if its target is the player and they are left under 2 HP,
@@ -74,7 +75,7 @@ void update_beldo_attack_and_transition_script(ActorRecord *body, ObjectPosition
     case BELDO_STRIKE_STRIKE:
         body->action_timer++;
         if (body->action_timer == 0x11) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             body->action_timer = 0;
             body->action_phase++;
         }
@@ -108,7 +109,7 @@ void update_beldo_attack_and_transition_script(ActorRecord *body, ObjectPosition
         return;
 
     case BELDO_STRIKE_FINISH:
-        player = dungeon_player_actor;
+        player = &dungeon_player_actor->actor;
         if (player->creature.hp < 2) {
             if (actor->creature.target == player) {
                 script = encounter_transition_pool_script;
@@ -121,10 +122,10 @@ void update_beldo_attack_and_transition_script(ActorRecord *body, ObjectPosition
                 body->action_phase = 0;
 
                 for (familiar_index = 0; familiar_index < 2; familiar_index++) {
-                    familiar = dungeon_player_actor->tail.player.familiars[familiar_index];
+                    familiar = dungeon_player_actor->actor.tail.player.familiars[familiar_index];
                     if (familiar != 0) {
                         func_80164BA4(familiar);
-                        familiar_node = NODE_HEADER(dungeon_player_actor->tail.player.familiars[familiar_index]);
+                        familiar_node = NODE_HEADER(dungeon_player_actor->actor.tail.player.familiars[familiar_index]);
                         *(u32 *)&familiar_node->update_callback |= NODE_CALLBACK_RUNS;
                     }
                 }

@@ -8,5 +8,5 @@ void clear_dungeon_menu_flag(void) {
     DungeonMenuSetupBody *menu;
 
     menu = NODE_BODY(dungeon_menu_object);
-    menu->target_display_flags &= ~1;
+    menu->target_display_flags &= ~HUD_DISPLAY_VISIBLE_BIT;
 }

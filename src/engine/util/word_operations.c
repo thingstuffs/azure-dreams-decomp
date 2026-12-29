@@ -1,8 +1,8 @@
-/* Copy, clear and swap of words. */
+/* Clear or swap 32-bit words, or copy them from low to high addresses. */
 #include "common.h"
 #include "slus.h"
 
-/* Clear count words starting at dst. */
+/* Write zero to count consecutive 32-bit words starting at dst. */
 void zero_words(void *dst, s32 count) {
     s32 *word = dst;
 
@@ -13,7 +13,6 @@ void zero_words(void *dst, s32 count) {
     }
 }
 
-/* Copy count words from src to dst. */
 void copy_words_forward(void *dst, const void *src, int count) {
     s32 *to = dst;
     const s32 *from = src;

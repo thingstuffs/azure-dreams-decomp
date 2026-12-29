@@ -25,7 +25,7 @@ void (*const dungeon_ovl_188298c_entry)(LinkedTargetEffectBody *ctrl, ObjectPosi
 
 /* Attempts a status effect on compatible, eligible actors within two tiles of the supplied center. */
 void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 variant_or_duration) {
-    ActorRecord *actor = dungeon_player_actor;
+    ActorRecord *actor = &dungeon_player_actor->actor;
     x = (s16)x;
     y = (s16)y;
     variant_or_duration = ((u8)variant_or_duration >> 2) + 0x10;
@@ -34,13 +34,13 @@ void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 varian
             SpriteFrameState *sprite = NODE_HEADER(actor)->sprite;
             if (abs(sprite->tile_x - x) < 3 && abs(sprite->tile_y - y) < 3 && check_actor_targetable(actor) != 0) {
                 s32 duration = variant_or_duration + (generate_random_value() & 3);
-                s32 chance = 0x10;
-                if (current_spell_effect_variant == 0xFF) chance = 0xFF;
+                s32 chance = POISON_AREA_THRESHOLD;
+                if (current_spell_effect_variant == SPELL_VARIANT_MAGIC_BALL) chance = POISON_BYPASS_LUCK;
                 try_apply_poison_effect(actor, chance, duration);
             }
         }
         actor = NODE_BODY(actor->creature.next_actor_header);
-    } while (actor != dungeon_player_actor);
+    } while (actor != &dungeon_player_actor->actor);
 }
 
 /* Expands and fades a sprite, restarts at frame 4 after its first completed animation, and removes it
@@ -92,7 +92,7 @@ void spawn_expanding_sprite_above_source(LinkedTargetEffectBody *owner, ObjectPo
         render->color.c.r = render->color.c.g = render->color.c.b = white;
         select_record_entry_and_value(render, rising_sprite_entries, 0);
         render->scale_x = render->scale_y = ONE;
-        render->clut = CLUT_ID(176, 504);
+        render->clut = CLUT_ID(176, EFFECT_PALETTE_ROW_Y);
         render->tpage_abr |= BLEND_ADD_QUARTER;
         render->flags = render->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT);
         register_node(obj, project_sprite_chain);
@@ -123,6 +123,12 @@ void animate_and_spawn_expanding_sprite(RadiusDirectionalEffectsBody *body, Obje
     }
 }
 
+/* LinkedTargetEffectBody.slots records which directions can still emit Neapoison sprites. */
+enum PoisonRayState {
+    POISON_RAY_OPEN = 0, /* Check the tile at the next radius and emit a sprite if the floor is clear */
+    POISON_RAY_BLOCKED = 1, /* Skip this direction at all larger radii */
+};
+
 /* Creates a center sprite or sprites along eight radial tile directions, stopping each direction at
    blocked terrain. */
 void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosition *origin, s16 radius_arg, u8 *blocked_dirs) {
@@ -151,7 +157,7 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
             select_record_entry_and_value(effect_data, countdown_sprite_entries, 0);
             effect_data->scale_x = ONE;
             effect_data->scale_y = ONE * 3;
-            effect_data->clut = CLUT_ID(176, 504);
+            effect_data->clut = CLUT_ID(176, EFFECT_PALETTE_ROW_Y);
             effect_data->tpage_abr |= BLEND_ADD;
             effect_data->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
             register_node(effect, project_sprite_chain);
@@ -162,7 +168,7 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
         }
     } else {
         for (direction = 0; direction < DIRECTION_COUNT; direction++) {
-            if (blocked_dirs[direction] == 0) {
+            if (blocked_dirs[direction] == POISON_RAY_OPEN) {
                 source_x = origin->x.w.i;
                 tile_x = (source_x / TILE_SIZE) + (dir_step_x[direction] * radius_arg);
                 source_y = origin->y.w.i;
@@ -170,8 +176,9 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
                 origin_z = origin->z.w.i;
                 target_x = tile_center(tile_x);
                 target_y = tile_center(tile_y);
-                if (is_position_blocked_or_without_floor(target_x & 0xFFE0, target_y & 0xFFE0, origin_z) != 0) {
-                    blocked_dirs[direction] = 1;
+                if (is_position_blocked_or_without_floor(target_x & HALF_TILE_COORD_MASK,
+                                                         target_y & HALF_TILE_COORD_MASK, origin_z) != 0) {
+                    blocked_dirs[direction] = POISON_RAY_BLOCKED;
                     continue;
                 }
                 effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
@@ -185,7 +192,7 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
                     select_record_entry_and_value(effect_data, countdown_sprite_entries, 0);
                     effect_data->scale_x = ONE;
                     effect_data->scale_y = ONE * 3 / 2;
-                    effect_data->clut = CLUT_ID(176, 504);
+                    effect_data->clut = CLUT_ID(176, EFFECT_PALETTE_ROW_Y);
                     effect_data->tpage_abr |= BLEND_ADD;
                     effect_data->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
                     register_node(effect, project_sprite_chain);
@@ -273,7 +280,7 @@ void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *motion
     ObjectNodeHeader *caster_node;
     SpriteFrameState *found_sprite;
     SpriteFrameState *source_sprite;
-    ObjectPosition *root_motion;
+    ObjectPosition *caster_motion;
 
     ActorRecord *target_actor;
     SVECTOR delta;
@@ -296,7 +303,7 @@ void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *motion
         ctrl->spell.phase++;
         ctrl->direction = FACING_DIRECTION(root->creature.facing);
         for (step = 0; step < DIRECTION_COUNT; step++) {
-            ctrl->slots[step] = 0;
+            ctrl->slots[step] = POISON_RAY_OPEN;
         }
         sprite->color.word = COLOR_NEUTRAL;
 
@@ -309,10 +316,10 @@ void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *motion
             break;
         }
 
-        root_motion = caster_node->position;
-        motion->x.w.i = root_motion->x.w.i;
-        motion->y.w.i = root_motion->y.w.i;
-        start_z = root_motion->z.w.i;
+        caster_motion = caster_node->position;
+        motion->x.w.i = caster_motion->x.w.i;
+        motion->y.w.i = caster_motion->y.w.i;
+        start_z = caster_motion->z.w.i;
         motion->z.w.i = start_z;
         if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             motion->x.w.i += delta.vx;
@@ -375,7 +382,7 @@ void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *motion
                 if (floor_height > TERRAIN_NO_FLOOR) {
                     break;
                 }
-                if ((s16)(floor_height - root->creature.ground_height) < -63) {
+                if ((s16)(floor_height - root->creature.ground_height) < -SPELL_ASTRAY_MAX_RISE) {
                     break;
                 }
 
@@ -385,7 +392,7 @@ void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *motion
                 cell_y += dir_step_y[direction_2];
                 final_x = cell_x;
                 final_y = cell_y;
-            } while (step < 8);
+            } while (step < SPELL_ASTRAY_TILE_LIMIT);
 
             endpoint = &ctrl->target;
 

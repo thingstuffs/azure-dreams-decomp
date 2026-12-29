@@ -39,16 +39,17 @@ s32 find_resource_index_by_key(s32 kind, s32 group, s32 id) {
     ResourceCacheEntry *entry;
 
     entry_table = resource_cache_records;
-    for (entry_index = 0; entry_table[entry_index].group != -1; entry_index++) {
+    for (entry_index = 0; entry_table[entry_index].group != RESOURCE_CACHE_END; entry_index++) {
         entry = &entry_table[entry_index];
         if ((kind == entry->kind) && (group == entry->group) && (id == entry->id)) {
             return entry_index;
         }
     }
-    return entry_index - 0x80000000;
+    return entry_index - RESOURCE_INDEX_MISS_FLAG;
 }
 
-/* Shifts count cache records up by one slot and their data up by data_offset bytes, the last record first. */
+/* Shift the records one slot higher, last first. Copy each block backward by words to the requested offset,
+ * starting at the block size and skipping the first word. */
 void shift_resource_entries_and_data(s32 count, s32 data_offset) {
     u8 *entry_data;
     s32 size;
@@ -62,6 +63,7 @@ void shift_resource_entries_and_data(s32 count, s32 data_offset) {
         copy_words_backward_from_offset(entry_data + data_offset, entry_data, size);
     }
 }
+
 /* Saves a cached resource in scratch space, shifts earlier entries, and restores it at the cache front. */
 void move_resource_to_front(s32 entry_index) {
     ResourceCacheEntry *entries;
@@ -78,7 +80,7 @@ void move_resource_to_front(s32 entry_index) {
     saved_group = entry->group;
     saved_id = entry->id;
     data_size = entry->size;
-    scratch_buffer = alloc_gpu_scratch_ring(0x8000);
+    scratch_buffer = alloc_gpu_scratch_ring(RESOURCE_CACHE_BYTES);
     memcpy(scratch_buffer, town_resource_context.cache_buffer + sum_resource_bytes(entry_index), data_size);
     shift_resource_entries_and_data(entry_index, data_size);
     memcpy((&town_resource_context)->cache_buffer, scratch_buffer, data_size);
@@ -93,8 +95,9 @@ CdReadDescriptor *find_packed_resource_descriptor(s32 flag_bit, s32 high_key, s3
     PackedResourceEntry *entry;
 
     for (entry = packed_resource_descriptor_table_pointer; entry->descriptor != 0; entry++) {
-        if (flag_bit == ((entry->packed_key >> 23) & 1) && high_key == ((entry->packed_key & 0x3F000000) >> 24) &&
-            low_key == ((entry->packed_key & 0x007F0000) >> 16)) {
+        if (flag_bit == ((entry->packed_key >> RESOURCE_BANK_SHIFT) & RESOURCE_BANK_VALUE_MASK) &&
+            high_key == ((entry->packed_key & RESOURCE_GROUP_MASK) >> RESOURCE_GROUP_SHIFT) &&
+            low_key == ((entry->packed_key & RESOURCE_ID_MASK) >> RESOURCE_ID_SHIFT)) {
             return entry->descriptor;
         }
     }
@@ -119,8 +122,8 @@ s32 install_resource_descriptor_at_front(s32 kind, s32 group, s32 id, s32 start_
     }
 
     alloc_size = ((descriptor->byte_count >> 11) + 1) << 11;
-    available = 0x8000 - sum_resource_bytes(index);
-    if (alloc_size > 0x7FFF) {
+    available = RESOURCE_CACHE_BYTES - sum_resource_bytes(index);
+    if (alloc_size > RESOURCE_CACHE_MAX_BEFORE_RESET) {
         index = 0;
         reset_resource_entry(index);
     } else if (available < alloc_size) {
@@ -156,9 +159,9 @@ void ensure_resource_at_front(s32 kind, s32 group, s32 id) {
 
     entry_index = find_resource_index_by_key(kind, group, id);
     if (entry_index < 0) {
-        entry_index = install_resource_descriptor_at_front(kind, group, id, entry_index & 0x7FFFFFFF);
+        entry_index = install_resource_descriptor_at_front(kind, group, id, entry_index & RESOURCE_INDEX_MASK);
     }
-    if (entry_index != 0) {
+    if (entry_index != RESOURCE_INDEX_FRONT) {
         move_resource_to_front(entry_index);
     }
 }
@@ -181,11 +184,11 @@ void run_town_object_script(SceneCollider *collider) {
     item = object->spawn_entry;
     if ((item != 0) && (tag_mask = item->creation_argument.value & 0xC0000000, tag_mask == 0xC0000000)) {
         town_resource_context.slot = object->slot;
-        bank = (item->creation_argument.value >> 23) & 1;
+        bank = (item->creation_argument.value >> RESOURCE_BANK_SHIFT) & RESOURCE_BANK_VALUE_MASK;
         town_resource_context.bank = bank;
-        group = (item->creation_argument.value & 0x3F000000) >> 24;
+        group = (item->creation_argument.value & RESOURCE_GROUP_MASK) >> RESOURCE_GROUP_SHIFT;
         town_resource_context.entry_index = group;
-        resource_id = (item->creation_argument.value & 0x007F0000) >> 16;
+        resource_id = (item->creation_argument.value & RESOURCE_ID_MASK) >> RESOURCE_ID_SHIFT;
         town_resource_context.resource_id = resource_id;
         callback_word = item->callback.word;
         if ((callback_word & tag_mask) == tag_mask) {
@@ -210,9 +213,9 @@ void ensure_packed_resource_list(PackedResourceEntry *entries) {
         do {
             packed_fields = entries->packed_key;
             ensure_resource_at_front(
-                (packed_fields >> 0x17) & 1,
-                (packed_fields & 0x3F000000) >> 0x18,
-                (packed_fields & 0x7F0000) >> 0x10
+                (packed_fields >> RESOURCE_BANK_SHIFT) & RESOURCE_BANK_VALUE_MASK,
+                (packed_fields & RESOURCE_GROUP_MASK) >> RESOURCE_GROUP_SHIFT,
+                (packed_fields & RESOURCE_ID_MASK) >> RESOURCE_ID_SHIFT
                 );
             entries++;
         } while (entries->descriptor != 0);

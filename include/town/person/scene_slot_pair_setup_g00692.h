@@ -1,6 +1,6 @@
 #ifndef TOWN_PERSON_SCENE_SLOT_PAIR_SETUP_G00692_H
 #define TOWN_PERSON_SCENE_SLOT_PAIR_SETUP_G00692_H
-/* shared declarations for scene slot pair setup. */
+/* Shared registration tables for the two pool girls in slots 83 and 84. */
 
 #include "common.h"
 #include "shared/town_object.h"

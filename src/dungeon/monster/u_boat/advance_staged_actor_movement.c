@@ -31,6 +31,13 @@ enum UBoatAttackPhase {
     U_BOAT_ATTACK_RETURN = 5, /* glide to the tile centre, spend MP, give control back */
 };
 
+/* Sprite frame indices for U-Boat’s forward charge. */
+enum UBoatChargeFrame {
+    U_BOAT_CHARGE_START_FRAME = 1, /* Start the charge clip here and accelerate forward */
+    U_BOAT_CHARGE_FIRST_SPRAY_FRAME = 4, /* Play the wake sound and throw up the first spray */
+    U_BOAT_CHARGE_SECOND_SPRAY_FRAME = 8, /* Play the wake sound and throw up the second spray */
+};
+
 /* Animates U-Boat's draw-back and forward charge with directional particles and resolves the hit. At the end of the
  * return phase it spends MP before snapping to the tile centre. */
 void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -42,7 +49,7 @@ void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *motion, Spri
             body->action_phase = U_BOAT_ATTACK_RETURN;
             body->action_timer = 0;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
 
             SELECT_VIEW_FRAMES(sprite, uboat_direction_frames, actor->creature.facing);
             if (body->tail.scratch.u_boat.state != 0) {
@@ -84,7 +91,7 @@ void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *motion, Spri
             sprite->frameTable = uboat_attack_charge_frames;
             select_sprite_entry(sprite,
                 uboat_attack_charge_frames[VIEW_DIRECTION(actor->creature.facing)],
-                1);
+                U_BOAT_CHARGE_START_FRAME);
 
             motion->velocity_x.v =
                 dir_step_x[FACING_DIRECTION(actor->creature.facing)] << 19;
@@ -92,11 +99,12 @@ void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *motion, Spri
                 dir_step_y[FACING_DIRECTION(actor->creature.facing)] << 19;
         }
 
-        if (sprite->frame_index == 4 || sprite->frame_index == 8) {
-            s32 particles_left;
+        if (sprite->frame_index == U_BOAT_CHARGE_FIRST_SPRAY_FRAME ||
+            sprite->frame_index == U_BOAT_CHARGE_SECOND_SPRAY_FRAME) {
+            s32 particle_index;
 
-            play_sound_if_enabled(0x706);
-            for (particles_left = 0x14; particles_left >= 0; particles_left--) {
+            play_sound_if_enabled(AUDIO_U_BOAT_WAKE);
+            for (particle_index = 0x14; particle_index >= 0; particle_index--) {
                 s32 particle_random;
 
                 particle_random = rand();
@@ -125,7 +133,7 @@ void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *motion, Spri
         timer = --body->action_timer;
         if (timer == 3 || (sprite->flags & SPRITE_OFFSCREEN)) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
 
             SELECT_VIEW_FRAMES(sprite, uboat_direction_frames, actor->creature.facing);
             body->height_offset.parts.high = HOVER_HEIGHT;

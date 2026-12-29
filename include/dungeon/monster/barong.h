@@ -8,19 +8,10 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/callback.h"
+#include "dungeon/effect/particle.h"
 
 extern SignedPair16 barong_direction_vectors[8];
 
-
-/* Body of the scale ramp particle of Barong's spell cast: update_barong_spell_cast allocates the node, sets
- * the count and installs tick_effect_scale_ramp, which counts it down while it grows and then shrinks the
- * sprite. */
-typedef struct BarongScaleRampBody {
-    u8 pad_00[0x2];
-    s16 ticks_left;
-    u8 pad_04[0x1C];
-    SpritePartTexture sprite_source;
-} BarongScaleRampBody;
 
 extern SpritePartTexture barong_spell_particle_sprite_source;
 
@@ -51,14 +42,8 @@ typedef struct TossedItemMotionBody {
     s32 acceleration_z;
 } TossedItemMotionBody;
 
-/* Monster-owned imports; preserve their registered declaration contracts. */
+/* Barong's default directional frames at spawn. */
 extern u8 barong_direction_frames[];
-
-
-
-
-
-
 
 
 /* The terrain test stops each blocked component. The first landing marks the node for removal on that update. */
@@ -80,11 +65,7 @@ typedef struct BarongGrowingSpriteBody {
 void update_motion_and_grow_sprite(BarongGrowingSpriteBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 
 
-
-
-
 void advance_barong_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-
 
 
 void advance_arcing_actor_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
@@ -100,8 +81,8 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
 
 void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-/* Particle updater and its entry in the spawning image. */
-void tick_effect_scale_ramp(BarongScaleRampBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
+/* The spell particle scales up and down. The actor has a separate motion and facing callback. */
+void tick_effect_scale_ramp(TimedEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void update_barong_motion_and_facing(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 
 extern ActorActionHandler barong_callbacks[];

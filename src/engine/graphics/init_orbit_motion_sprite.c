@@ -14,7 +14,8 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 
-/* Initializes the object's slot state, callbacks, and default rendering values. */
+/* Set up the owner's sine motion sprite at (416, 96, 112) with unit scale and frame zero, and register it for
+ * drawing. */
 void init_orbit_motion_sprite(ObjectNodeHeader *object, struct Controller *owner)
 {
     SineMotionBody *effect;

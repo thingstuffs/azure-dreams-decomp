@@ -4,7 +4,7 @@
 #include "town/scene.h"
 
 
-/* Registers the object as TOWN_PERSON_SELFI using the four local setup tables. */
+/* Registers Selfi with the ghosh_sibling_pool tables. */
 #include "town/scene/object_slots.h"
 #include "town/person/object.h"
 

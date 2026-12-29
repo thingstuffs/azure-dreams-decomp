@@ -10,6 +10,6 @@ void clear_script_pending_values(void)
 
     runtime_script_state.script_start = 0;
     for (entry_index = 10; entry_index < 15; entry_index++) {
-        runtime_script_state.variables[entry_index] = 0;
+        runtime_script_state.script_data.variables[entry_index] = 0;
     }
 }

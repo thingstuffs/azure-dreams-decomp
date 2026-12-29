@@ -8,6 +8,7 @@
  * species_base_stats/initialStatsTable, and 57 eight-byte growth records.
  * These counts are not interchangeable bounds on MonsterId. */
 enum MonsterId {
+    MONSTER_PLAYER = 0, /* The player, who has no monster species */
     MONSTER_HIKEWNE = 0x1,
     MONSTER_KEWNE = 0x2,
     MONSTER_DRAGON = 0x3,
@@ -65,6 +66,8 @@ enum MonsterId {
     MONSTER_BELDO = 0x37,
     MONSTER_BELDO_LARGE = 0x38, /* the last boss in the forms of create_multi_form_actor */
     MONSTER_KEWNE_FIRST_VISIT = 0x39, /* Kewne as the guide of the first visit to the tower; has the names and sprites of MONSTER_KEWNE, whose familiar takes this number for the visit */
+    /* Mark a dropped item or reflected spell in the actor list. Signed species tests exclude it */
+    MONSTER_NON_CREATURE = 0xFF,
 };
 
 #endif

@@ -6,8 +6,8 @@
 
 #include "town/map/variant_data.h"
 
-/* Select the response for the current script flag. */
-void *select_response_by_tt_pad82(void) {
+/* Return the set or clear query response for Ftt_pad82. */
+u8 *select_response_by_tt_pad82(void) {
     if (get_script_flag_mask(Ftt_pad82) == 0) {
         return town_pad82_query_clear_response;
     }

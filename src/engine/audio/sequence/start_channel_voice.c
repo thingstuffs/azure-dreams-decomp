@@ -21,27 +21,27 @@ s16 start_voice_on_channel(s16 voice_arg, s16 bank, s16 program, s16 tone, s16 n
     s32 *voice_mask;
     s32 voice_state;
     s16 sample_index;
-    s32 sample;
+    s32 sizes_read;
     u16 *sample_sizes;
     u8 *bank_bytes;
     s32 pan;
     s32 pan_total;
     s32 volume;
-    s32 offset_or_volume;
+    s32 sample_offset_or_volume;
     s32 right_volume;
     u8 bank_volume;
     s32 left_scaled;
     s32 right_scaled;
     voice_index = voice_arg;
-    audio_update_guard = 1;
+    audio_update_guard = AUDIO_UPDATE_BUSY;
     if ((audio_voice_count - 1) < voice_index) {
-        voice_index = -1;
+        voice_index = VOICE_SLOT_NONE;
     }
-    if (voice_index != (-1)) {
+    if (voice_index != (VOICE_SLOT_NONE)) {
         bank_data = audio_bank_slots[bank].source;
         program_data = &bank_data->programs[program];
         note_pitch = (note << 8) + fine_note;
-        tone_data = &bank_data->tones[program * 16 + tone];
+        tone_data = &bank_data->tones[program * VAB_TONES_PER_PROGRAM + tone];
         if ((note >= tone_data->min) && (tone_data->max >= note)) {
             s32 * voice_masks;
 
@@ -56,19 +56,19 @@ s16 start_voice_on_channel(s16 voice_arg, s16 bank, s16 program, s16 tone, s16 n
                 }
             }
             while (voice_state != SPU_OFF);
-            sample = 0;
-            offset_or_volume = sample;
+            sizes_read = 0;
+            sample_offset_or_volume = sizes_read;
             sample_index = tone_data->vag;
             bank_bytes = audio_bank_slots[bank].source;
-            sample_sizes = (u16 *)((bank_bytes + (bank_data->header.ps << 9))
+            sample_sizes = (u16 *)((bank_bytes + (bank_data->header.ps << VAB_TONE_BLOCK_SHIFT))
                 + sizeof(SoundBankData));
             if (sample_index > 0) {
                 do {
-                    offset_or_volume += *sample_sizes;
+                    sample_offset_or_volume += *sample_sizes;
                     sample_sizes += 1;
-                    sample += 1;
+                    sizes_read += 1;
                 }
-                while (sample < sample_index);
+                while (sizes_read < sample_index);
             }
             voice_request.mask = SPU_VOICE_VOLL | SPU_VOICE_VOLR | SPU_VOICE_VOLMODEL | SPU_VOICE_VOLMODER | SPU_VOICE_NOTE |
                 SPU_VOICE_SAMPLE_NOTE | SPU_VOICE_WDSA | SPU_VOICE_ADSR_AMODE | SPU_VOICE_LSAX |
@@ -76,12 +76,12 @@ s16 start_voice_on_channel(s16 voice_arg, s16 bank, s16 program, s16 tone, s16 n
             voice_request.volmode.left = SPU_VOICE_DIRECT;
             voice_request.volmode.right = SPU_VOICE_DIRECT;
             voice_request.voice = audio_voice_masks[voice_index];
-            offset_or_volume <<= 3;
-            voice_request.addr = audio_bank_slots[bank].transfer.spu_address + offset_or_volume;
+            sample_offset_or_volume <<= VAB_SAMPLE_UNIT_SHIFT;
+            voice_request.addr = audio_bank_slots[bank].transfer.spu_address + sample_offset_or_volume;
             audio_voice_records[voice_index].adsr1 = voice_request.adsr1 = tone_data->adsr1;
             audio_voice_records[voice_index].adsr2 = voice_request.adsr2 = tone_data->adsr2;
 
-            if (tone_data->adsr1 & 0x80) {
+            if (tone_data->adsr1 & VAB_EXP_ATTACK_TEST_BIT) {
                 voice_request.a_mode = SPU_VOICE_EXPIncN;
             }
             else {
@@ -96,7 +96,7 @@ s16 start_voice_on_channel(s16 voice_arg, s16 bank, s16 program, s16 tone, s16 n
             audio_voice_records[voice_index].program_id = program;
             audio_voice_records[voice_index].tone_index = tone;
             audio_voice_records[voice_index].note = note_pitch >> 8;
-            audio_voice_records[voice_index].channel = 0x11;
+            audio_voice_records[voice_index].channel = VOICE_EFFECT_CHANNEL;
             audio_voice_records[voice_index].active = 1;
             audio_voice_records[voice_index].program_volume = program_data->mvol;
             audio_voice_records[voice_index].program_pan = program_data->mpan;
@@ -105,29 +105,29 @@ s16 start_voice_on_channel(s16 voice_arg, s16 bank, s16 program, s16 tone, s16 n
             audio_voice_records[voice_index].bank_id = bank;
             pan_total = (audio_bank_slots[bank].transfer.pan + audio_voice_records[voice_index].program_pan) + audio_voice_records[voice_index].tone_pan;
             pan = pan_total - 0x80;
-            if (pan < 0) {
-                pan = 0;
+            if (pan < AUDIO_PAN_MIN) {
+                pan = AUDIO_PAN_MIN;
             }
-            if (!(pan < 0x80)) {
-                pan = 0x7F;
+            if (!(pan < AUDIO_PAN_LIMIT)) {
+                pan = AUDIO_PAN_MAX;
             }
             audio_voice_records[voice_index].pan = pan;
             volume = audio_bank_slots[bank].transfer.volume;
             volume = ((volume * audio_voice_records[voice_index].program_volume) * audio_voice_records[voice_index].tone_volume) >> 7;
-            if (pan >= 0x40) {
-                s32 left_weight = 0x40 - (pan & 0x3F);
+            if (pan >= AUDIO_PAN_CENTER) {
+                s32 left_weight = AUDIO_PAN_CENTER - (pan & 0x3F);
 
                 right_volume = volume;
-                offset_or_volume = (left_weight * (right_volume << 1)) >> 7;
+                sample_offset_or_volume = (left_weight * (right_volume << 1)) >> 7;
             }
             else {
-                offset_or_volume = volume;
-                right_volume = (pan * (offset_or_volume << 1)) >> 7;
+                sample_offset_or_volume = volume;
+                right_volume = (pan * (sample_offset_or_volume << 1)) >> 7;
             }
             bank_volume = audio_bank_slots[bank].transfer.volume;
-            offset_or_volume = (offset_or_volume * bank_volume) >> 7;
+            sample_offset_or_volume = (sample_offset_or_volume * bank_volume) >> 7;
             right_volume = (right_volume * bank_volume) >> 7;
-            left_scaled = offset_or_volume * left_gain;
+            left_scaled = sample_offset_or_volume * left_gain;
             right_scaled = right_volume * right_gain;
             audio_voice_records[voice_index].left_volume = left_scaled >> 7;
             audio_voice_records[voice_index].right_volume = right_scaled >> 7;
@@ -137,13 +137,13 @@ s16 start_voice_on_channel(s16 voice_arg, s16 bank, s16 program, s16 tone, s16 n
 
             if (tone_data->shift != 0) {
                 /* The original reads the centre note of the tone record before this one (bytes -0x1C). */
-                voice_request.sample_note = (tone_data[-1].center << 8) | (0x7F - tone_data->shift);
+                voice_request.sample_note = (tone_data[-1].center << 8) | (SPU_FINE_NOTE_MAX - tone_data->shift);
             }
             else {
                 voice_request.sample_note = tone_data->shift | (tone_data->center << 8);
             }
             SpuSetKeyOnWithAttr(&voice_request);
-            if (tone_data->mode & 4) {
+            if (tone_data->mode & VAB_TONE_REVERB) {
                 SpuSetReverbVoice(SPU_ON, audio_voice_masks[voice_index]);
             }
             else {
@@ -151,9 +151,9 @@ s16 start_voice_on_channel(s16 voice_arg, s16 bank, s16 program, s16 tone, s16 n
             }
         }
         else {
-            voice_index = -1;
+            voice_index = VOICE_SLOT_NONE;
         }
     }
-    audio_update_guard = 0;
+    audio_update_guard = AUDIO_UPDATE_IDLE;
     return voice_index;
 }

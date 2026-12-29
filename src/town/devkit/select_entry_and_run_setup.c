@@ -3,8 +3,7 @@
 #include "town/scene/captured_selection_data.h"
 #include "town/devkit.h"
 
-/* Picks the next clear flag row, loads the scene record list that matches it and returns the value from
- * advance_clear_flag_row. */
+/* Select and return the next clear row. Load its list unless mode 2 selects the override list. */
 s32 select_devkit_flag_row_and_load_records(void) {
     s32 entry_index;
 

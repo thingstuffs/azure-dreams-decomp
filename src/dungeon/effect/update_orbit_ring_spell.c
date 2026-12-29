@@ -28,7 +28,8 @@ enum OrbitRingPhase {
     ORBIT_RING_FLY = 2, /* to the target, then create the ring and the ten sprites */
     ORBIT_RING_GROW = 3, /* the ring grows and brightens for 32 ticks */
     ORBIT_RING_HOLD = 4, /* 32 ticks */
-    ORBIT_RING_SHRINK = 5, /* 32 ticks, then raise a value of the target */
+    /* Shrink and dim the ring for 32 ticks, then heal the target unless the spell is reflected. */
+    ORBIT_RING_SHRINK = 5,
     ORBIT_RING_WAIT_PARTS = 6, /* wait until no part is left, then remove */
     ORBIT_RING_FLY_ASTRAY = 7, /* without a target, fly ahead */
 };
@@ -123,7 +124,7 @@ void update_deaheal_spell(OrbitRingSpell *spell, ObjectPosition *motion, SpriteF
             tile_y = caster_node->sprite->tile_y;
             end_tile_x = tile_x;
             end_tile_y = tile_y;
-            while (i < 8) { /* it flies eight tiles at most */
+            while (i < SPELL_ASTRAY_TILE_LIMIT) { /* Search up to eight tiles ahead and aim at the far edge of the last reachable tile. */
                 grid_x = tile_x;
                 grid_y = tile_y;
                 if (is_next_tile_blocked_or_without_floor(tile_origin(grid_x), tile_origin(grid_y), caster->creature.ground_height,
@@ -133,7 +134,8 @@ void update_deaheal_spell(OrbitRingSpell *spell, ObjectPosition *motion, SpriteF
                 height = sample_terrain_surface_height(tile_center(grid_x + dir_step_x[spell->direction]),
                     tile_center(grid_y + dir_step_y[spell->direction]),
                                                        caster->creature.ground_height - HEIGHT_STEP);
-                if (height > TERRAIN_NO_FLOOR || (s16)(height - caster->creature.ground_height) < -63) {
+                if (height > TERRAIN_NO_FLOOR || (s16)(height - caster->creature.ground_height) <
+                    -SPELL_ASTRAY_MAX_RISE) {
                     break;
                 }
                 i++;

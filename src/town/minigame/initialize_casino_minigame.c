@@ -72,7 +72,7 @@ s32 initialize_casino_minigame(void)
         init_scene_node_mode_3(&wheel->scene, &wheel->target, casino_main_model_bounds);
     }
 
-    for (index = 2; index >= 0; index--) {
+    for (index = WHEEL_FIELD_TWOFOLD; index >= WHEEL_FIELD_SIXFOLD; index--) {
         node = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
         bet_effect->panels[index] = node;
         if (node != 0) {
@@ -110,6 +110,6 @@ s32 initialize_casino_minigame(void)
     rect.w = 0x30;
     rect.h = 1;
     StoreImage(&rect, casino_palette_row_backup);
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
     return 0;
 }

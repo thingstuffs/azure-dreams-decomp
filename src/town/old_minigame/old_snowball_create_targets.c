@@ -14,7 +14,7 @@ void old_snowball_create_targets(TownCollectionSequence *owner)
 {
     s32 slot;
 
-    for (slot = 7; slot >= 0; slot--) {
+    for (slot = SNOWBALL_LAST_TARGET; slot >= 0; slot--) {
         ObjectNodeHeader *object = allocate_list_node_800374FC(0x136, &old_minigame_node_list);
         owner->targets[slot] = object;
         if (object != 0) {

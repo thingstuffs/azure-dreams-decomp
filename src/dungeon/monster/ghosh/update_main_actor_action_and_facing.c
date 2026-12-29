@@ -26,6 +26,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/room_flags.h"
 #include "shared/action_log_codes.h"
+#include "dungeon/monster/dragon/transition_effect.h"
 struct ActorRecord;
 
 /* Run Ghosh's behavior: movement, sleep and hit reactions, and on its turn an attack, spell, wait or path step. */
@@ -34,7 +35,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *pos
     s32 entity_flags;
     s32 push_pending;
     s16 target_angle;
-    s32 action_id;
+    s32 turn_action_code;
     s8 room_index;
     u16 action_flags;
     DungeonRoom *rooms;
@@ -64,7 +65,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *pos
             return;
         }
         if (actor->action_id != ACTOR_STATE_NO_OP) {
-            if (actor->tail.scratch.ghosh.phase == 0) {
+            if (actor->tail.scratch.ghosh.phase == GHOSH_INITIAL_STANCE) {
                 if (sprite->frameTable != ghosh_idle_direction_frames) {
                     SELECT_VIEW_FRAMES(sprite, ghosh_idle_direction_frames, entity->creature.facing);
                 }
@@ -76,7 +77,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *pos
             actor->action_id = ACTOR_STATE_NO_OP;
         }
         actor->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
-        if (actor->tail.scratch.ghosh.mode == 0) {
+        if (actor->tail.scratch.ghosh.mode == GHOSH_END_NOT_PENDING) {
             if (!(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) {
                 if (entity->creature.hp_delta != 0) {
                     if (apply_healing_or_begin_recoil(actor, position, sprite, ghosh_hurt_direction_frames) != 0) {
@@ -144,11 +145,11 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *pos
                 return;
             }
         }
-        action_id = entity->creature.action_flags & ACTOR_ACTION_CODE_MASK;
-        switch (action_id) {
+        turn_action_code = entity->creature.action_flags & ACTOR_ACTION_CODE_MASK;
+        switch (turn_action_code) {
         case TURN_ACTION_ATTACK:
         case TURN_ACTION_SPECIAL:
-            if (begin_ghosh_front_attack(actor, position, sprite, entity) != 0) {
+            if (begin_ghosh_front_attack(actor, position, sprite, entity) != MONSTER_ATTACK_REJECTED) {
                 return;
             }
             begin_ghosh_directional_attack(actor, position, sprite, entity);

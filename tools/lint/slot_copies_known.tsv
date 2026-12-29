@@ -1,46 +1,4 @@
 # Routines of a monster that still have more than one source for its seven slots (tools/lint/slot_copies.py). The offset is the
 # end of the routine in the program of the monster. The list may only shrink: take a row out when its routine has one source.
 monster	name	offset	sources
-20	block	0x120	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x25C	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x424	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x82C	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0xD90	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x1010	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x1758	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x17BC	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x1980	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x1A98	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x1BDC	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x1C58	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x2144	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x21A8	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x23CC	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x28E0	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x2B04	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x2B24	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x2B44	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x2B64	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x2B9C	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x2F2C	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x3238	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x3300	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x3364	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x339C	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x33D4	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x340C	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x34FC	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x3640	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x3B20	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x3B74	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x3F24	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x433C	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x43E8	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x4514	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x4A3C	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x4A74	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-20	block	0x4AAC	src/dungeon/modules/ovl_cb9000.c src/dungeon/modules/ovl_cc5000.c src/dungeon/modules/ovl_ccb000.c src/dungeon/modules/ovl_cd7000.c src/dungeon/monster/block/block.c
-26	dreamin	0x23C	src/dungeon/monster/dreamin/spawn_dreamin_slot_b.c src/dungeon/monster/dreamin/spawn_dreamin_slot_c.c src/dungeon/monster/dreamin/spawn_dreamin_slot_d.c src/dungeon/monster/dreamin/spawn_dreamin_slot_f.c
-34	weadog	0x6D8	src/dungeon/monster/weadog/update_flight_landing_and_fall.c src/dungeon/monster/weadog/update_weadog_flight.c src/dungeon/monster/weadog/update_weadog_item_throw.c
-43	tyrant	0x2A4	src/dungeon/monster/tyrant/spawn_tyrant.c src/dungeon/monster/tyrant/spawn_tyrant_slot_c.c src/dungeon/monster/tyrant/spawn_tyrant_slot_d.c src/dungeon/monster/tyrant/spawn_tyrant_with_slot_f_action.c
 38	zu	0x3DE0	src/dungeon/monster/zu/update_zu_bark_slot_copy.c src/dungeon/monster/zu/update_zu_movement.c

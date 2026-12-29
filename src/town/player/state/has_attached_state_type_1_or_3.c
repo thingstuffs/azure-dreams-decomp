@@ -2,7 +2,7 @@
 
 #include "town/scene/secondary_object_list_g00528.h"
 
-/* Returns whether the record has attached state with type 1 or 3. */
+/* Return true if the selected collider exists and its mode is 1 or 3. */
 s32 has_attached_state_type_1_or_3(SceneCollider *collider) {
     SceneCollider *selected;
 
@@ -10,7 +10,7 @@ s32 has_attached_state_type_1_or_3(SceneCollider *collider) {
     if (selected == 0) {
         return 0;
     }
-    if ((selected->mode == 1) || (selected->mode == 3)) {
+    if ((selected->mode == COLLIDER_SCRIPT) || (selected->mode == COLLIDER_FACE_NO_CARRY)) {
         return 1;
     }
     return 0;

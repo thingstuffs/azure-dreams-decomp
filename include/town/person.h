@@ -93,7 +93,7 @@ void *create_owner_following_sprite(TownObjectRecord *linked_object);
 void begin_mother_event_pause(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void start_reaction_countdown(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* Functions and data declared for other files. */
+/* Shared person movement, position history, reactions and animation setup. */
 s32 advance_person_sine_offset(TownObjectRecord *object);
 void allocate_variant_object(s32 variant, s32 x, s32 y);
 s16 check_heading_needs_sprite_flip(s32 angle, s16 divisions);
@@ -172,5 +172,14 @@ void func_800C8644(struct TownObjectRecord *, struct ObjectPosition *, struct Sp
 void apply_setup_on_timeout_variant_3(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 void replace_object_entry_and_apply_setup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
+
+/* The random direction selects an axis and a side of the roaming area to test. */
+enum RoamDirection {
+    ROAM_POSITIVE_X = 0, /* Try the upper X bound and face a quarter turn */
+    ROAM_POSITIVE_Y = 1, /* Try the upper Y bound and face heading zero */
+    ROAM_NEGATIVE_X = 2, /* Try the lower X bound and face three quarters of a turn */
+    ROAM_NEGATIVE_Y = 3, /* Use the remaining draw to try the lower Y bound and face half a turn */
+    ROAM_DIRECTION_COUNT = 4, /* Draw from all four cardinal moves before testing the bounds */
+};
 
 #endif

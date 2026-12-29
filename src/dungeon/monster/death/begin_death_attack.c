@@ -22,7 +22,7 @@ void begin_death_attack(ActorRecord *body, ObjectPosition *position, SpriteFrame
             body->action_id = ACTOR_STATE_ATTACK;
             body->action_phase = 0;
             actor->creature.pending_turn_updates--;
-            prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
+            prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
             actor->creature.accuracy = ACCURACY_NORMAL;
             actor->creature.attack_bonus = 4;
         }

@@ -27,35 +27,41 @@
 #include "dungeon/system.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/spell_ids.h"
 
+
+/* Frame of uboat_direction_frames resumed during the spell. */
+enum UBoatSpellFrame {
+    U_BOAT_SPELL_RESUME_FRAME = 3, /* Resume the normal directional animation here during the spell */
+};
 
 /* Runs U-Boat's spell: casts the chosen ability, adds a sprite copy on the third tick, lets the spell go at the
  * nineteenth or when the frames end, then ends the action. */
 void update_u_boat_spell_cast(ActorRecord *actor_state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    s16 use_player;
+    s16 combined_cast;
     ActorAbility *ability;
     s32 tile_y;
 
-    use_player = 0;
+    combined_cast = SPELL_CAST_NORMAL;
     switch (actor_state->action_phase) {
     case ACTOR_HELD_SPELL_CAST:
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
-                use_player = 1;
+                combined_cast = SPELL_CAST_COMBINED;
             /* fallthrough */
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
-                use_player = 1;
+                combined_cast = SPELL_CAST_COMBINED;
             /* fallthrough */
             case TURN_ACTION_ABILITY_2:
                 ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
-                use_player = 1;
+                combined_cast = SPELL_CAST_COMBINED;
             /* fallthrough */
             case TURN_ACTION_ABILITY_1:
                 ability = &actor->creature.abilities[0];
@@ -81,11 +87,11 @@ void update_u_boat_spell_cast(ActorRecord *actor_state, ObjectPosition *motion, 
             }
         }
 
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             ActorRecord *linked_actor;
 
             actor_state->action_state_flags &= ~ACTION_SPELL_RELEASED;
-            if (use_player != 0) {
+            if (combined_cast != SPELL_CAST_NORMAL) {
                 SpriteFrameState *linked_sprite;
 
                 linked_actor = primary_actor_record;
@@ -118,7 +124,7 @@ void update_u_boat_spell_cast(ActorRecord *actor_state, ObjectPosition *motion, 
                 actor->creature.target_tile_y = abs_y;
             }
 
-            if (create_actor_spell_effect(actor, ability, use_player,
+            if (create_actor_spell_effect(actor, ability, combined_cast,
                               &actor_state->action_state_flags) == 0) {
                 return;
             }
@@ -191,7 +197,8 @@ void update_u_boat_spell_cast(ActorRecord *actor_state, ObjectPosition *motion, 
 
         if (actor_state->action_timer == 0x10) {
             sprite->frameTable = uboat_direction_frames;
-            select_sprite_entry(sprite, uboat_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 3);
+            select_sprite_entry(sprite, uboat_direction_frames[VIEW_DIRECTION(actor->creature.facing)],
+                                U_BOAT_SPELL_RESUME_FRAME);
             if (actor_state->tail.scratch.u_boat.state == 0) {
                 create_owner_linked_directional_object(actor_state, motion, sprite);
             }
@@ -200,7 +207,7 @@ void update_u_boat_spell_cast(ActorRecord *actor_state, ObjectPosition *motion, 
         if (actor_state->action_timer == 0x13 ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             actor_state->action_state_flags |= ACTION_SPELL_RELEASED;
-            play_sound_if_enabled(0x81B);
+            play_sound_if_enabled(AUDIO_U_BOAT_RELEASE);
         }
 
         if (actor_state->action_timer < 0x19 &&

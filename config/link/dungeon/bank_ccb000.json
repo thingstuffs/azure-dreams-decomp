@@ -1,0 +1,417 @@
+{
+  "schema": "azure-clean.linklist.v0",
+  "image": "dungeon/bank_ccb000",
+  "container": "dungeon",
+  "foff": "0xCCB000",
+  "size": "0x6000",
+  "vma": "0x80158800",
+  "layout": "bank_cb3000_family",
+  "evidence": "config/overlays/dungeon.rowbase.jsonl proven region w4d1_ccb000_bank",
+  "entries": [
+    {
+      "row": "dungeon/D_80CAB000",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/D_80C93000",
+      "foff": "0xCCB000",
+      "vma": "0x80158800",
+      "size": 4,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/D_80CAB004",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/D_80C93004",
+      "foff": "0xCCB004",
+      "vma": "0x80158804",
+      "size": 4,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/D_80CAB008",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/D_80C93008",
+      "foff": "0xCCB008",
+      "vma": "0x80158808",
+      "size": 48,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/D_80CAB038",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/D_80C93038",
+      "foff": "0xCCB038",
+      "vma": "0x80158838",
+      "size": 28,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/D_80CAB054",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/D_80C93054",
+      "foff": "0xCCB054",
+      "vma": "0x80158854",
+      "size": 4,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/D_80CAB058",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/D_80C93058",
+      "foff": "0xCCB058",
+      "vma": "0x80158858",
+      "size": 36,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAB000",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C93000",
+      "foff": "0xCCB07C",
+      "vma": "0x8015887C",
+      "size": 164,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAB120",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C93120",
+      "foff": "0xCCB120",
+      "vma": "0x80158920",
+      "size": 316,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAB25C",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C9325C",
+      "foff": "0xCCB25C",
+      "vma": "0x80158A5C",
+      "size": 456,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAB424",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C93424",
+      "foff": "0xCCB424",
+      "vma": "0x80158C24",
+      "size": 1032,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAB82C",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C9382C",
+      "foff": "0xCCB82C",
+      "vma": "0x8015902C",
+      "size": 1380,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CABD90",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C93D90",
+      "foff": "0xCCBD90",
+      "vma": "0x80159590",
+      "size": 640,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAC010",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C94010",
+      "foff": "0xCCC010",
+      "vma": "0x80159810",
+      "size": 1864,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAC758",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C94758",
+      "foff": "0xCCC758",
+      "vma": "0x80159F58",
+      "size": 100,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAC7BC",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C947BC",
+      "foff": "0xCCC7BC",
+      "vma": "0x80159FBC",
+      "size": 452,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAC980",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C94980",
+      "foff": "0xCCC980",
+      "vma": "0x8015A180",
+      "size": 280,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CACA98",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C94A98",
+      "foff": "0xCCCA98",
+      "vma": "0x8015A298",
+      "size": 324,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CACBDC",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C94BDC",
+      "foff": "0xCCCBDC",
+      "vma": "0x8015A3DC",
+      "size": 124,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CACC58",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C94C58",
+      "foff": "0xCCCC58",
+      "vma": "0x8015A458",
+      "size": 1260,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAD144",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C95144",
+      "foff": "0xCCD144",
+      "vma": "0x8015A944",
+      "size": 100,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAD1A8",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C951A8",
+      "foff": "0xCCD1A8",
+      "vma": "0x8015A9A8",
+      "size": 548,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAD3CC",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C953CC",
+      "foff": "0xCCD3CC",
+      "vma": "0x8015ABCC",
+      "size": 1300,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAD8E0",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C958E0",
+      "foff": "0xCCD8E0",
+      "vma": "0x8015B0E0",
+      "size": 548,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CADB04",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C95B04",
+      "foff": "0xCCDB04",
+      "vma": "0x8015B304",
+      "size": 32,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CADB24",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C95B24",
+      "foff": "0xCCDB24",
+      "vma": "0x8015B324",
+      "size": 32,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CADB44",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C95B44",
+      "foff": "0xCCDB44",
+      "vma": "0x8015B344",
+      "size": 32,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CADB64",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C95B64",
+      "foff": "0xCCDB64",
+      "vma": "0x8015B364",
+      "size": 56,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CADB9C",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C95B9C",
+      "foff": "0xCCDB9C",
+      "vma": "0x8015B39C",
+      "size": 912,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CADF2C",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C95F2C",
+      "foff": "0xCCDF2C",
+      "vma": "0x8015B72C",
+      "size": 780,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAE238",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C96238",
+      "foff": "0xCCE238",
+      "vma": "0x8015BA38",
+      "size": 200,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAE300",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C96300",
+      "foff": "0xCCE300",
+      "vma": "0x8015BB00",
+      "size": 100,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAE364",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C96364",
+      "foff": "0xCCE364",
+      "vma": "0x8015BB64",
+      "size": 56,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAE39C",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C9639C",
+      "foff": "0xCCE39C",
+      "vma": "0x8015BB9C",
+      "size": 56,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAE3D4",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C963D4",
+      "foff": "0xCCE3D4",
+      "vma": "0x8015BBD4",
+      "size": 56,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAE40C",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C9640C",
+      "foff": "0xCCE40C",
+      "vma": "0x8015BC0C",
+      "size": 240,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAE4FC",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C964FC",
+      "foff": "0xCCE4FC",
+      "vma": "0x8015BCFC",
+      "size": 324,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAE640",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C96640",
+      "foff": "0xCCE640",
+      "vma": "0x8015BE40",
+      "size": 1248,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAEB20",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C96B20",
+      "foff": "0xCCEB20",
+      "vma": "0x8015C320",
+      "size": 84,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAEB74",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C96B74",
+      "foff": "0xCCEB74",
+      "vma": "0x8015C374",
+      "size": 944,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAEF24",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C96F24",
+      "foff": "0xCCEF24",
+      "vma": "0x8015C724",
+      "size": 1048,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAF33C",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C9733C",
+      "foff": "0xCCF33C",
+      "vma": "0x8015CB3C",
+      "size": 172,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAF3E8",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C973E8",
+      "foff": "0xCCF3E8",
+      "vma": "0x8015CBE8",
+      "size": 300,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAF514",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C97514",
+      "foff": "0xCCF514",
+      "vma": "0x8015CD14",
+      "size": 1320,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAFA3C",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C97A3C",
+      "foff": "0xCCFA3C",
+      "vma": "0x8015D23C",
+      "size": 56,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    },
+    {
+      "row": "dungeon/func_80CAFA74",
+      "tu": "src/dungeon/monster/block/block.c",
+      "home": "dungeon/func_80C97A74",
+      "foff": "0xCCFA74",
+      "vma": "0x8015D274",
+      "size": 56,
+      "evidence": "placement: the whole program of Block, linked once for each slot"
+    }
+  ]
+}

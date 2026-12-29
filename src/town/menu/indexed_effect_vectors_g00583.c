@@ -7,7 +7,7 @@
 #include "engine/node.h"
 #include "town/menu.h"
 
-#include "shared/object_node.h"/* Creates an object, selects its data, and initializes its state. */
+#include "shared/object_node.h"
 #include "town/player.h"
 /*
  * Creates a town effect storing the byte-sized category/index, using item_effect_descriptor for

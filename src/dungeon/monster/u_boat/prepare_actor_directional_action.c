@@ -39,13 +39,13 @@ void begin_u_boat_spell_or_join_attack(ActorRecord *entity, ObjectPosition *posi
     self = entity;
     self->creature.movement_queue_state &= PATH_LENGTH_MASK;
 
-    if ((self->creature.state_flags & ACTOR_PLAYER_SIDE) && (((s16)self->creature.action_flags & ACTOR_ACTION_CODE_MASK) >= 5)) {
+    if ((self->creature.state_flags & ACTOR_PLAYER_SIDE) && (((s16)self->creature.action_flags & ACTOR_ACTION_CODE_MASK) >= TURN_ACTION_COMBINED_1)) {
         combined = 1;
-        if ((unsigned short)dungeon_player_actor->action_data.halves.high == 2) {
+        if ((unsigned short)dungeon_player_actor->actor.action_data.halves.high == 2) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
 
-        player = dungeon_player_actor;
+        player = &dungeon_player_actor->actor;
         if ((player->action_state_flags & PLAYER_ATTACK_JOINABLE) && !(player->action_state_flags & PLAYER_ATTACK_JOINED) &&
             (u16)player->action_data.halves.high != combined) {
             player->action_data.halves.high = combined;

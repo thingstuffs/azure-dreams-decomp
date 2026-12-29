@@ -15,7 +15,7 @@ void run_prop_callback_or_retire(TownObjectRecord *object, ObjectPosition *posit
     void (*callback)(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 
     bounds_class = classify_town_object_by_flag_and_view(object, position);
-    if (bounds_class == 1) {
+    if (bounds_class == TOWN_BOUNDS_SPAWN_DISABLED) {
         write_map_mod_square(0x1B, 0x1C, 0x1D, 0x1E, position);
         if (object->spawn_entry != 0) {
             object->spawn_entry->active = 0;
@@ -24,7 +24,7 @@ void run_prop_callback_or_retire(TownObjectRecord *object, ObjectPosition *posit
         NODE_MARK_REMOVE(object);
         return;
     }
-    if (bounds_class == 2) {
+    if (bounds_class == TOWN_BOUNDS_OUT_OF_VIEW) {
         unlink_node_if_registered(object);
         return;
     }

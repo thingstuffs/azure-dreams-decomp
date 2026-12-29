@@ -52,7 +52,7 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = PICKET_ATTACK_RETURN;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
 
@@ -80,7 +80,7 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
     case PICKET_ATTACK_STRIKE:
         body->action_timer--;
         if (body->action_timer == 3) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         }
 
         motion->velocity_z.v += (5 - body->action_timer) << 16;

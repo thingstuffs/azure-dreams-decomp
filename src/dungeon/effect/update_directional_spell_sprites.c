@@ -31,7 +31,7 @@ enum {
     SLED_WAIT_SPRITES = 2
 };
 
-void update_sled_spell(DirectionalSpell *spell, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_sled_spell(TimedSpellBody *spell, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     ObjectNodeHeader *caster_node;
     SpriteFrameState *caster_sprite = NODE_HEADER(caster)->sprite;
@@ -41,10 +41,10 @@ void update_sled_spell(DirectionalSpell *spell, ObjectPosition *position, Sprite
     ObjectNodeHeader *node;
     SpriteFrameState *particle;
     DelayedSpellSprite *child;
-    int y_2;
+    int abs_tile_dy;
     int j, distance, height;
 
-    spell->timer--;
+    spell->ticks_left--;
     caster_node = NODE_HEADER(caster);
     switch (spell->effect.phase) {
     case SLED_WAIT_RELEASE:
@@ -70,7 +70,7 @@ void update_sled_spell(DirectionalSpell *spell, ObjectPosition *position, Sprite
             for (distance = 0; get_spell_range(SPELL_SLED) > distance; distance++) {
                 i = tile_center(caster_sprite->tile_x + dx * distance);
                 j = tile_center(caster_sprite->tile_y + dy * distance);
-                /* The callee's last parameter is an integer; the target pointer is passed as its value. */
+                /* The target is null here, so the neighbor height check runs. */
                 if (check_enabled_neighbor_height((u16)i, (u16)j, sample_terrain_surface_height(i, j, TERRAIN_FROM_TOP),
                         caster->creature.facing, caster->creature.target) ||
                     sample_terrain_surface_height(i, j, caster_node->position->z.w.i - 48) >= TERRAIN_NO_FLOOR) {
@@ -86,14 +86,14 @@ void update_sled_spell(DirectionalSpell *spell, ObjectPosition *position, Sprite
             j = node->sprite->tile_y - caster_sprite->tile_y;
             if ((node->sprite->flags & SPRITE_OFFSCREEN) && (sprite->flags & SPRITE_OFFSCREEN)) {
                 spell->effect.phase = SLED_TRAVEL_AND_HIT;
-                spell->timer = 0;
+                spell->ticks_left = 0;
                 return;
             }
         }
         distance = abs(i);
-        y_2 = abs(j);
-        if (distance < y_2) {
-            distance = y_2;
+        abs_tile_dy = abs(j);
+        if (distance < abs_tile_dy) {
+            distance = abs_tile_dy;
         }
         if (distance < 2) {
             i = 0;
@@ -133,12 +133,12 @@ void update_sled_spell(DirectionalSpell *spell, ObjectPosition *position, Sprite
                     child->owner = spell;
                     child->delay = i * 4 + j * 2;
                     child->interval = 0;
-                    child->phase = 0;
+                    child->phase = SLED_SPRITE_WAIT;
                 }
             }
             j = 0;
         }
-        spell->timer = distance * 4 + 2;
+        spell->ticks_left = distance * 4 + 2;
         if (caster->creature.target) {
             node = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
             if (node) {
@@ -160,9 +160,9 @@ void update_sled_spell(DirectionalSpell *spell, ObjectPosition *position, Sprite
                 particle->color.word = COLOR_NEUTRAL;
                 particle->source = command;
                 child->owner = spell;
-                child->delay = spell->timer;
+                child->delay = spell->ticks_left;
                 child->interval = 1;
-                child->phase = 0;
+                child->phase = SLED_SPRITE_WAIT;
             }
             for (i = 40; i >= 0; i--) {
                 node = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
@@ -187,18 +187,18 @@ void update_sled_spell(DirectionalSpell *spell, ObjectPosition *position, Sprite
                     particle->color.word = 0x606060;
                     particle->source = command;
                     child->owner = spell;
-                    child->delay = spell->timer + rand() % 12 + 2;
+                    child->delay = spell->ticks_left + rand() % 12 + 2;
                     child->interval = 0;
-                    child->phase = 0;
+                    child->phase = SLED_SPRITE_WAIT;
                 }
             }
-            spell->timer += 22;
+            spell->ticks_left += 22;
         }
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         spell->effect.phase++;
         break;
     case SLED_TRAVEL_AND_HIT:
-        if (spell->timer >= 22) {
+        if (spell->ticks_left >= 22) {
             position->x.v += position->velocity_x.v;
             position->y.v += position->velocity_y.v;
             position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
@@ -207,19 +207,19 @@ void update_sled_spell(DirectionalSpell *spell, ObjectPosition *position, Sprite
                 position->z.w.i = 0;
             }
         }
-        if (spell->timer < 0) {
+        if (spell->ticks_left < 0) {
             if (caster->creature.target) {
                 apply_attack_power_and_element_effects(caster->creature.target, 8, spell->effect.variant, ACTOR_ELEMENT_FIRE,
                                                        caster->creature.facing, caster, 2);
             }
-            spell->timer = 16;
+            spell->ticks_left = 16;
             spell->effect.phase++;
         }
         break;
     case SLED_WAIT_SPRITES:
-        if (spell->flags & SPELL_PART_ALIVE) {
-            spell->flags &= ~SPELL_PART_ALIVE;
-        } else if (spell->timer <= 0) {
+        if (spell->particle_flags & SPELL_PART_ALIVE) {
+            spell->particle_flags &= ~SPELL_PART_ALIVE;
+        } else if (spell->ticks_left <= 0) {
             g_dungeon_status.active_actor = 0;
             NODE_MARK_REMOVE(spell);
         }

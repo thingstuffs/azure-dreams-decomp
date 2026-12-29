@@ -56,9 +56,9 @@ void initialize_scene_for_mode(void)
     player_position = &view_reference_entity;
     camera_height_mode[0] = 0;
     camera_turn_lock[0] = 0;
-    zero_words(player_position, 6);
+    zero_words(player_position, OBJECT_POSITION_WORDS);
     render = &reference_tile_object;
-    zero_words(render, 0xC);
+    zero_words(render, SPRITE_FRAME_STATE_WORDS);
     render->animation_resource = loaded_sprite_bundle_attributes;
     initialize_circular_list_head();
 
@@ -73,7 +73,7 @@ void initialize_scene_for_mode(void)
         return;
     }
 
-    object = initialize_scene_object_in_buffer(0, &scene_object_list_anchor, 0x22);
+    object = initialize_scene_object_in_buffer(0, &scene_object_list_anchor, TOWN_PLAYER_NODE_WORDS);
     object->position = player_position;
     object->sprite = render;
 
@@ -111,16 +111,16 @@ void initialize_scene_for_mode(void)
         sync_collision_motion_xyz(player_position);
 
         player = NODE_BODY(object);
-        player->facing_sector = -1;
+        player->facing_sector = TOWN_SECTOR_UNSET;
         facing = map_state->facing_angle;
         player->facing = facing;
         player->display_facing = facing;
         clear_resident_bitmap_bit(F_t_attack_enable);
 
         if (test_resident_bitmap_bit(F_player_mizugi) == 0) {
-            player->sprite_mode = 0;
+            player->sprite_mode = TOWN_SPRITE_NORMAL;
         } else {
-            player->sprite_mode = 1;
+            player->sprite_mode = TOWN_SPRITE_SWIMSUIT;
         }
 
         render->animation_resource = loaded_sprite_bundle_attributes;
@@ -143,7 +143,7 @@ void sync_player_swimsuit_sprite_and_run_init(void) {
 
     if ((s32)NODE_HEADER(player)->update_callback != (s32)no_op_town_player_update) {
         if (test_resident_bitmap_bit(F_player_mizugi) == 0) {
-            player->sprite_mode = 0;
+            player->sprite_mode = TOWN_SPRITE_NORMAL;
             disabled_flag = test_resident_bitmap_bit(F_player_mizugi);
             if (disabled_flag != test_resident_bitmap_bit(F_player_mizugi_old)) {
                 sprite_bundle = load_town_sprite_bundle();
@@ -151,7 +151,7 @@ void sync_player_swimsuit_sprite_and_run_init(void) {
                 player_sprite->animation_resource = sprite_bundle;
             }
         } else {
-            player->sprite_mode = 1;
+            player->sprite_mode = TOWN_SPRITE_SWIMSUIT;
             enabled_flag = test_resident_bitmap_bit(F_player_mizugi);
             if (enabled_flag != test_resident_bitmap_bit(F_player_mizugi_old)) {
                 struct SpriteBundle **alternate_bundle;
@@ -241,8 +241,8 @@ void update_town_player(TownPlayerRecord *owner, ObjectPosition *position, Sprit
 
         if (is_runtime_script_or_map_change_pending() != 0) {
             collider = &town_actor_control.collider;
-            if (collider->contact_counts[1] == 0 ||
-                (slot_position = collider->slots[1]->position)->velocity_x.v != 0 ||
+            if (collider->contact_counts[CONTACT_MAX_Z] == 0 ||
+                (slot_position = collider->slots[CONTACT_MAX_Z]->position)->velocity_x.v != 0 ||
                 slot_position->velocity_y.v != 0 || slot_position->velocity_z.v != 0) {
                 {
                     struct SVECTOR **slope_vector;

@@ -104,13 +104,19 @@ void card_boot_open_events(void) {
     }
 }
 
-/* Initialize shared state once, run its update, and clear the reset fields. */
+/* The card server clears the full card_save_slot_metadata cache at startup. */
+enum CardSlotCacheSize {
+    CARD_SLOT_CACHE_BYTES = 0x280, /* Clear all five 128-byte headers when the card server starts */
+};
+
+/* Clear the slot cache and completion flags on first use. Always open card events and reset the status, presence
+ * and operation fields. */
 void card_boot_init_server(void) {
     if (card_server_initialized == 0) {
         card_server_initialized = 1;
         card_slot_completion_flags[0] = 0;
         card_slot_completion_flags[1] = 0;
-        bzero(card_save_slot_metadata, 0x280);
+        bzero(card_save_slot_metadata, CARD_SLOT_CACHE_BYTES);
     }
     card_boot_open_events();
     card_filtered_status[0] = 0;

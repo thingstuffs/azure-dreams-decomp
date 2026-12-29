@@ -3,7 +3,7 @@
 #include "town/menu/catalog_parts.h"
 #include "town/menu/catalog.h"
 
-/* Reset the controller fields and clear four shared state values. */
+/* Restart the visible blink phase, clear the scroll directions and remove both panels' arrow handlers. */
 void reset_catalog_scroll_indicators(CatalogDisplay *controller) {
     ItemMenuPart **node_slots = catalog_display_node_slots;
 

@@ -25,10 +25,13 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/level/tile.h"
 #include "shared/monster_ids.h"
+#include "shared/audio_commands.h"
+#include "dungeon/player.h"
 
 
 
-/* Creates an object at the entity position, updates its state, and decrements the global count. */
+/* Defer player use. Place Holy Light on the target's tile and clear confusion. A thrown hit can bring an eligible
+ * monster onto the player's side. */
 s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *item, s16 action_type) {
     SpriteFrameState *sprite;
     CentralChildEffectState *placed_effect;
@@ -38,8 +41,8 @@ s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *item, s16 act
     void *message_start;
     s16 entry_index;
 
-    if (body == dungeon_player_actor) {
-        ((PlayerRecord *)body)->pending_item_action = item;
+    if (body == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_mode_selected_item_action(body, &view_reference_entity, &reference_tile_object, body);
         return 0;
     }
@@ -52,7 +55,7 @@ s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *item, s16 act
         return 0;
     }
 
-    play_sound_if_enabled(0x816);
+    play_sound_if_enabled(AUDIO_HOLY_BEAM);
     placed_effect = NODE_BODY(node);
     entry_index = place_floor_trap_at_tile(sprite->tile_x,
                           sprite->tile_y,
@@ -64,7 +67,7 @@ s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *item, s16 act
     message_start = get_unused_text_buffer();
     text = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start);
 
-    if (action_type == 13) {
+    if (action_type == ITEM_ACTION_THROW_HIT) {
         text = append_sixteen_frame_wait(expand_text_control_codes(holy_beam_period,
                     append_entity_display_text(body, expand_text_control_codes(holy_beam_after_item_name_text,
                         append_item_name_with_value(item, text)))));

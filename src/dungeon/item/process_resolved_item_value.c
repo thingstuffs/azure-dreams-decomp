@@ -1,7 +1,6 @@
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/actor/status.h"
 #include "shared/actor_status_ids.h"
-/* Directional item effects, moving sprite copies, and target completion messages. */
 #include "common.h"
 #include "dungeon/system/random.h"
 #include "shared/entity.h"
@@ -34,6 +33,12 @@ enum ResolvedEffectPhase {
     RESOLVED_EFFECT_WAIT_SPRITES = 4,
 };
 
+/* ResolvedItemEffect.follow_spawned controls whether the spell copies the projectile position. */
+enum DarkWaveFollow {
+    DARK_WAVE_DETACHED = 0, /* Stop copying the position when the spawned node is removed */
+    DARK_WAVE_TRACK_COPY = 0x63, /* Copy the live projectile coordinates into the spell each update */
+};
+
 /* Runs the Dark Wave spell: shoots a copy of the user's sprite, gives the target damage guard as the shot starts and
  * shows a message when it ends. */
 void update_dark_wave_spell(ResolvedItemEffect *effect_state, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -55,7 +60,7 @@ void update_dark_wave_spell(ResolvedItemEffect *effect_state, ObjectPosition *mo
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = ONE;
         select_record_entry_and_value(sprite, directional_sprite_entries, 0);
-        shaded_effect_update_flag = 1;
+        shaded_effect_update_flag = SHADED_PARTS_UPDATED;
         effect_state->direction = FACING_DIRECTION(owner->creature.facing);
         effect_state->spell.phase++;
         /* fallthrough */
@@ -113,16 +118,16 @@ void update_dark_wave_spell(ResolvedItemEffect *effect_state, ObjectPosition *mo
             node_position->z.v = motion->z.v;
             effect_state->spawned = node;
             effect_state->motion = node_position;
-            effect_state->follow_spawned = 0x63;
+            effect_state->follow_spawned = DARK_WAVE_TRACK_COPY;
         }
         effect_state->spell.phase++;
         break;
     case RESOLVED_EFFECT_FOLLOW_COPY:
-        if (effect_state->follow_spawned == 0x63) {
+        if (effect_state->follow_spawned == DARK_WAVE_TRACK_COPY) {
             node = effect_state->spawned;
             node_position = effect_state->motion;
             if (node->flags & NODE_REMOVE) {
-                effect_state->follow_spawned = 0;
+                effect_state->follow_spawned = DARK_WAVE_DETACHED;
             } else {
                 motion->x.v = node_position->x.v;
                 motion->y.v = node_position->y.v;
@@ -146,11 +151,11 @@ void update_dark_wave_spell(ResolvedItemEffect *effect_state, ObjectPosition *mo
         effect_state->frame++;
         if (effect_state->frame > 10) {
             effect_state->frame--;
-            if (shaded_effect_update_flag == 0) {
+            if (shaded_effect_update_flag == SHADED_PARTS_IDLE) {
                 g_dungeon_status.active_actor = 0;
                 NODE_MARK_REMOVE(effect_state);
             } else {
-                shaded_effect_update_flag = 0;
+                shaded_effect_update_flag = SHADED_PARTS_IDLE;
             }
         }
         break;

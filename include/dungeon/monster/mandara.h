@@ -61,13 +61,15 @@ typedef struct MandaraEntryEffectBody {
     s16 duration;
 } MandaraEntryEffectBody;
 
+/* MandaraEntryEffectBody.reverse_blend chooses the direction of the sleep palette blend. */
+enum MandaraBlendDirection {
+    MANDARA_BLEND_TO_SLEEP = 0, /* Increase the sleep color contribution as the blend frame advances */
+    MANDARA_BLEND_TO_WAKE = 1, /* Count the blend frame backward to restore the waking colors */
+};
+
 void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect);
 
 void update_mandara_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-struct ActorRecord *spawn_mandara_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-struct ActorRecord *spawn_mandara_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-struct ActorRecord *spawn_mandara_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-struct ActorRecord *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 struct ActorRecord *spawn_mandara(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
@@ -104,6 +106,15 @@ enum MandaraSleepPhase {
     MANDARA_SLEEP_CHANGE_COLOURS = 1, /* change to the colours of the sleep in eight ticks (off screen at once) */
     MANDARA_SLEEP_WAIT = 2, /* wait asleep */
     MANDARA_SLEEP_END = 3, /* change back in eight ticks (off screen at once), give control back */
+};
+
+/* Layout of the source and blended colors for the Mandara sleep effect. */
+enum MandaraPaletteLayout {
+    MANDARA_SLEEP_COLOR_OFFSET = 0x30, /* Find the sleep colors three palette blocks beyond the waking colors */
+    MANDARA_BLEND_SLEEP_Y = 0x100, /* Use these rows for the transition into sleep */
+    MANDARA_PALETTE_COLORS = 0x100, /* Keep the source row, copy limit and blend buffer the same size */
+    MANDARA_BLEND_WAKE_Y = 0x102, /* Use the next pair of rows when waking up */
+    MANDARA_BLEND_X = 0x340, /* Place the blended rows at the base X used by the sprite CLUT lookup */
 };
 
 #endif

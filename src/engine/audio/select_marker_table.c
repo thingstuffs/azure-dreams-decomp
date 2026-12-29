@@ -12,11 +12,11 @@ void select_marker_table(u16 marker_code) {
     handle_sequence_control_code(AUDIO_STOP_SEQUENCE);
 
     switch (marker_type) {
-    case 0x21:
+    case AUDIO_SELECT_PRIMARY_MARKERS:
         sound_stream_marker_index[0] = 0;
         build_record_pointer_table(&sound_stream_primary_marker_address, 0);
         break;
-    case 0x22:
+    case AUDIO_SELECT_SECONDARY_MARKERS:
         sound_stream_marker_index[0] = 1;
         build_record_pointer_table(&sound_stream_secondary_marker_address, 1);
         break;

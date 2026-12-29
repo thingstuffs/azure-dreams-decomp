@@ -3,7 +3,7 @@
 struct TownPlayerRecord;
 #include "common.h"
 
-/* Functions and data declared for other files. */
+/* Move to the adjusted Y target over the remaining ticks, then resume input. */
 #include "shared/entity.h"
 void advance_player_toward_target(struct TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite);
 

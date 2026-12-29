@@ -18,9 +18,9 @@ void reset_camera_to_default_view(void)
     view->camera_rotation.words[0] = camera_default_rotation_xy;
     view->camera_rotation.words[1] = camera_default_rotation_tail;
     bzero(&view->camera_position, 8);
-    view->slot[2].callback = 0;
-    view->slot[3].callback = 0;
-    view->slot[0].callback = 0;
-    view->slot[1].callback = 0;
+    view->slot[VIEW_SLOT_ROTATION].callback = 0;
+    view->slot[VIEW_SLOT_ROTATION_QUEUED].callback = 0;
+    view->slot[VIEW_SLOT_POSITION].callback = 0;
+    view->slot[VIEW_SLOT_POSITION_QUEUED].callback = 0;
     bind_view_triplet_source(&view_reference_entity);
 }

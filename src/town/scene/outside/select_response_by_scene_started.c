@@ -5,10 +5,12 @@
 #include "shared/town_dispatch_object.h"
 #include "town/scene/motion.h"
 #include "town/scene.h"
+#include "town/scene/position_entries.h"
 
 
-/* Dispatch a code using the active table, with special handling for code 0x3E. */
-void *select_response_by_scene_started(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
+/* Use the table for the prior dispatch state. Orchid, Sung and Ming mark dispatch started for later calls. Pop uses
+ * Ftt_pad82 instead of the table. */
+u8 *select_response_by_scene_started(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
     ScenePositionEntry *active_table;
     void *response;
 

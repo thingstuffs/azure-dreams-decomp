@@ -20,7 +20,7 @@ ObjectNodeHeader *allocate_menu_entry_object(ActorRecord *actor, s32 slot_index,
     object = allocate_flagged_object_node(0);
     status = NODE_BODY(object);
     if (object != 0) {
-        if (prepare_menu_entries(status, 25) != 0) {
+        if (prepare_menu_entries(status, CACHED_STATUS_PART_COUNT) != 0) {
             display = &status->display;
             object->sprite = display;
             status->display.next = link_menu_entries(status->parts);
@@ -63,8 +63,8 @@ ObjectNodeHeader *allocate_menu_pair_default(ObjectNodeHeader *owner, s32 positi
 void update_item_panel_and_poll_input(MenuPanelState *panel)
 {
     advance_timed_tagged_stream(&panel->cursor);
-    fade_color_to_gray(panel->parts[38], 0);
-    fade_color_to_gray(panel->parts[39], 0);
+    fade_color_to_gray(panel->parts[ITEM_PART_PREVIOUS_PAGE], 0);
+    fade_color_to_gray(panel->parts[ITEM_PART_NEXT_PAGE], 0);
     poll_item_display_input(panel);
 }
 
@@ -85,7 +85,7 @@ void invoke_menu_callback(ShopFirstCallbackObject *state)
 
 ItemMenuPart *link_menu_entries(ItemMenuPart **entries)
 {
-    return build_reverse_indexed_chain(entries, menu_entry_link_table, 25);
+    return build_reverse_indexed_chain(entries, menu_entry_link_table, CACHED_STATUS_PART_COUNT);
 }
 
 void initialize_menu_entry(ShopFirstCallbackObject *status, ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z)
@@ -109,7 +109,7 @@ s32 prepare_menu_entries(ShopFirstCallbackObject *status, s32 count)
         status->resource_position.words.rotation_xy = display_vector_defaults.rotation_xy;
         status->resource_position.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
         status->resource_position.words.offset_yz = display_vector_defaults.offset_yz;
-        set_menu_part_vectors(status->parts, &status->resource_position, 25);
+        set_menu_part_vectors(status->parts, &status->resource_position, CACHED_STATUS_PART_COUNT);
         ready = 1;
     }
     return ready;
@@ -117,12 +117,13 @@ s32 prepare_menu_entries(ShopFirstCallbackObject *status, s32 count)
 
 /* Each order stops at the first index equal to the entry limit. */
 const u8 cached_monster_display_link_table[24] = {
-    20, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
-    12, 13, 14, 15, 16, 17, 18, 19, 25,
+    MONSTER_PANEL_ASSIGNMENT_MARKER, STATUS_PART_SHARED_SPRITE, STATUS_PART_PICTURE, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+    12, 13, 14, 15, 16, 17, STATUS_PART_STAT_VALUES, STATUS_PART_STAT_LABELS, CACHED_STATUS_PART_COUNT,
 };
-const u8 menu_entry_link_table[4] = {24, 21, 22, 25};
+const u8 menu_entry_link_table[4] = {DUNGEON_STATUS_PANEL, DUNGEON_STATUS_ICON_BASE, DUNGEON_STATUS_SECOND_ICON,
+                                     CACHED_STATUS_PART_COUNT};
 
 ItemMenuPart *link_cached_monster_display_entries(ItemMenuPart **entries)
 {
-    return build_reverse_indexed_chain(entries, cached_monster_display_link_table, 25);
+    return build_reverse_indexed_chain(entries, cached_monster_display_link_table, CACHED_STATUS_PART_COUNT);
 }

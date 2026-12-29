@@ -9,6 +9,14 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7F3B5800: r101_rc4_func_80D95668, r101_rc4_func_80D97070, r101rc4_res_DB523C_DB5668, r101rc4_res_DB5B88_DB7070, r101rc4_res_DB7524_DB7FF4, sweep_0DB5000; symbol map: r121 obj_screen bindings of the placements in this image (rule 5)",
   "entries": [
     {
+      "row": "dungeon/D_80D95000",
+      "tu": "src/dungeon/monster/dreamin/spawn_dreamin_entry_slot_f.c",
+      "home": "dungeon/D_80D95000",
+      "foff": "0xDB5000",
+      "vma": "0x8016A800",
+      "size": 4
+    },
+    {
       "row": "dungeon/func_80D95000",
       "tu": "src/dungeon/monster/dreamin/spawn_dreamin_slot_f.c",
       "home": "dungeon/func_80D95000",
@@ -36,15 +44,15 @@
       "size": 1312,
       "bindings": {
         "0x80171388": "0x8016B388",
+        "0x80171570": "0x8016B388",
         "0x801715CC": "0x8016B5CC",
+        "0x80171810": "0x8016B5CC",
         "0x80171D80": "0x8016BD80",
         "0x80171F90": "0x8016BF90",
         "0x801720E0": "0x8016C0E0",
+        "0x80172628": "0x8016C0E0",
         "0x80173478": "0x8016D478",
-        "0x8017389C": "0x8016D89C",
-        "0x8014D810": "0x8016B5CC",
-        "0x80171570": "0x8016B388",
-        "0x80172628": "0x8016C0E0"
+        "0x8017389C": "0x8016D89C"
       },
       "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
     },

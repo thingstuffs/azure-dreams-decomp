@@ -3,6 +3,7 @@
 #include "common.h"
 #include "engine/graphics.h"
 #include "engine/resource.h"
+#include "engine/texture/sprite_part_list.h"
 
 /* The data of a command stands at a byte offset from the start of the command list: packed bytes, picture words, colours
  * or relocation records. */
@@ -12,11 +13,11 @@ static inline void *image_command_data(CdImageStreamCommand *commands, u32 offse
 }
 
 /* Runs a list of image commands: unpacks or copies data, uploads pictures and palettes and relocates addresses. */
-void run_image_load_commands(CdImageStreamCommand *commands, void *scratch)
+void run_image_load_commands(CdImageStreamCommand *commands, u32 *scratch)
 {
     CdImageStreamCommand *entry = commands;
     u16 entry_size;
-    s32 color_index, index_or_flags, item_count;
+    s32 color_index, index_flags_or_relocations, item_count;
     CdImageRelocation *reloc;
     s32 vram_offset, palette_count;
     s32 case_or_flags;
@@ -35,11 +36,11 @@ void run_image_load_commands(CdImageStreamCommand *commands, void *scratch)
         case IMAGE_PACKED - 1:
             decompress_lz(image_command_data(commands, command->header.source), scratch);
             LoadImage(&entry->args.area, scratch);
-            DrawSync(0);
+            DrawSync(GPU_SYNC_WAIT);
             break;
         case IMAGE_PICTURE - 1:
             LoadImage(&entry->args.area, image_command_data(commands, command->header.source));
-            DrawSync(0);
+            DrawSync(GPU_SYNC_WAIT);
             break;
         case IMAGE_PALETTES - 1:
             vram_offset = entry->args.upload.clut_id;
@@ -58,11 +59,11 @@ void run_image_load_commands(CdImageStreamCommand *commands, void *scratch)
             goto sign_flags;
         case IMAGE_PALETTES_BLEND_ALL - 1:
             src = image_command_data(commands, command->header.source);
-            item_count = entry->args.upload.palette_count << 4;
+            item_count = entry->args.upload.palette_count << PALETTE_BLOCK_SHIFT;
             color = src;
             color++;
-            for (index_or_flags = 1; index_or_flags < item_count; index_or_flags++) {
-                *color |= 0x8000;
+            for (index_flags_or_relocations = 1; index_flags_or_relocations < item_count; index_flags_or_relocations++) {
+                *color |= PALETTE_STP_BIT;
                 color++;
             }
             case_or_flags = entry->args.upload.flags;
@@ -76,10 +77,10 @@ void run_image_load_commands(CdImageStreamCommand *commands, void *scratch)
             src = image_command_data(commands, command->header.source);
             color = src;
             item_count = entry->args.upload.palette_count;
-            for (index_or_flags = 0; index_or_flags < item_count; index_or_flags++) {
+            for (index_flags_or_relocations = 0; index_flags_or_relocations < item_count; index_flags_or_relocations++) {
                 color++;
-                for (color_index = 1; color_index < 16; color_index++) {
-                    *color |= 0x8000;
+                for (color_index = 1; color_index < PALETTE_COLORS; color_index++) {
+                    *color |= PALETTE_STP_BIT;
                     color++;
                 }
             }
@@ -88,12 +89,12 @@ void run_image_load_commands(CdImageStreamCommand *commands, void *scratch)
             palette_count = entry->args.upload.palette_count;
             case_or_flags |= PALETTES_NOT_KEPT;
 sign_flags:
-            index_or_flags = case_or_flags << 16;
-            index_or_flags >>= 16;
-            flags = index_or_flags;
+            index_flags_or_relocations = case_or_flags << 16;
+            index_flags_or_relocations >>= 16;
+            flags = index_flags_or_relocations;
 call_tile:
             upload_vram_row_and_cache(src, vram_offset, palette_count, flags);
-            DrawSync(0);
+            DrawSync(GPU_SYNC_WAIT);
             break;
         case IMAGE_UNPACK - 1:
             src_offset = command->header.source;
@@ -108,13 +109,13 @@ call_tile:
         case IMAGE_RELOCATE - 1:
             /* BUG: the pointer is not advanced, so the first entry is relocated once per count and the others never. */
             reloc = image_command_data(commands, command->header.source);
-            for (index_or_flags = entry->args.upload.clut_id; index_or_flags > 0; index_or_flags--) {
+            for (index_flags_or_relocations = entry->args.upload.clut_id; index_flags_or_relocations > 0; index_flags_or_relocations--) {
                 reloc->data.address = image_command_data(commands, reloc->data.offset);
             }
         }
         entry_size = entry->header.next;
         entry = (CdImageStreamCommand *)((u8 *)entry + entry_size);
-        if (entry_size == 0) {
+        if (entry_size == IMAGE_COMMAND_END) {
             image_load_data_base = 0;
             return;
         }

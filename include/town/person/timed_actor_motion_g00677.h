@@ -1,6 +1,6 @@
 #ifndef TOWN_PERSON_TIMED_ACTOR_MOTION_G00677_H
 #define TOWN_PERSON_TIMED_ACTOR_MOTION_G00677_H
-/* shared declarations for timed actor motion. */
+/* Timed movement along negative Y followed by a short slide. */
 
 #include "common.h"
 #include "shared/town_object.h"

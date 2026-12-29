@@ -15,6 +15,7 @@ struct ActorRecord;
 #include "shared/entity.h"
 #include "dungeon/effect/spell_effect.h"
 #include "dungeon/system/random.h"
+#include "dungeon/effect/particle.h"
 struct ObjectPosition;
 
 /* This spell follows its spawned projectile until the child requests removal. */
@@ -35,23 +36,6 @@ typedef struct AttachedProjectileSpellBody {
     struct ObjectNodeHeader *child;
     ObjectPosition *child_position;
 } AttachedProjectileSpellBody;
-typedef struct ParticleSpawningEffectBody {
-    s16 phase;
-    s16 ticks;
-    u8 pad_04[4];
-    s16 has_target;
-    s16 chain_index;
-    u8 pad_0C[9];
-    u8 variant;
-    u16 direction;
-    u8 pad_18[0x14];
-    ActorRecord *source;
-    ActorRecord *target;
-    u8 pad_34[0x24];
-    s32 step_x;
-    s32 step_y;
-    s32 step_z;
-} ParticleSpawningEffectBody;
 /* Body of the accelerating particle emit_particles_and_try_confusion spawns in its first two phases: updates
  * left to live, an update counter, and a per-update offset that grows by its own step. */
 typedef struct AcceleratingParticleBody {
@@ -80,8 +64,8 @@ typedef struct ExpandingParticleBody {
 } ExpandingParticleBody;
 void drift_and_grow_particle(ExpandingParticleBody *body, struct ObjectPosition *position, SpriteFrameState *sprite);
 void advance_accelerating_particle(AcceleratingParticleBody *effect, struct ObjectPosition *position, SpriteFrameState *sprite);
-void emit_particles_and_try_confusion(ParticleSpawningEffectBody *effect, struct ObjectPosition *position);
-void update_lablind_spell(AttachedProjectileSpellBody *body, ObjectPosition *output_pos, SpriteFrameState *part);
+void emit_particles_and_try_confusion(DirectionalParticleChainBody *effect, struct ObjectPosition *position);
+void update_lablind_spell(AttachedProjectileSpellBody *body, ObjectPosition *spell_pos, SpriteFrameState *spell_sprite);
 extern const SpriteDirectionSteps interpolation_direction_offsets;
 extern s16 moving_particle_effect_updated;
 

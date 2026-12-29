@@ -22,4 +22,9 @@ typedef struct CdReadCommand {
 /* Builds and submits a command from the source fields and buffer address. */
 void read_cd_data_and_wait(CdReadDescriptor *source, u8 *buffer);
 
+/* Masks for the two fields of CdReadCommand.sectors_and_destination. */
+enum CdReadFieldMask {
+    CD_READ_SECTOR_MASK = 0xFF800000, /* The sector count, which stands above the destination address */
+};
+
 #endif

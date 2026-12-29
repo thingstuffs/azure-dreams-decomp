@@ -28,6 +28,6 @@ void unlink_beldo_and_start_shrink_effect(void)
     update_actor_status_and_mp(entity);
     unlink_entity_node(entity);
     beldo_actor_node->update_callback = update_beldo_shrink_and_exit;
-    entity->action_id = 0;
+    entity->action_id = BELDO_EFFECT_SHRINK;
     entity->action_timer = 0;
 }

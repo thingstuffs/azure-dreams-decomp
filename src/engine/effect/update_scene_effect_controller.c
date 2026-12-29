@@ -23,8 +23,8 @@ enum {
 void run_cd_effects_and_enter_town(Controller *controller)
 {
     s32 scene_id;
-    s32 zero;
-    s32 third_zero;
+    s32 spawn_xz;
+    s32 spawn_y;
     GameWork *work = &g_game_work;
 
     controller->timer++;
@@ -109,10 +109,11 @@ void run_cd_effects_and_enter_town(Controller *controller)
             return;
         }
         scene_id = SCENE_TOWN_ENTRY;
-        zero = 0;
-        third_zero = zero;
+        spawn_xz = 0;
+        spawn_y = spawn_xz;
         runtime_dispatch_state.entry_flags |= TOWN_ENTRY_FROM_DUNGEON;
-        request_scene_state_with_parameters(scene_id, zero, third_zero, zero, runtime_dispatch_state.entry_flags ^ 1);
+        request_scene_state_with_parameters(scene_id, spawn_xz, spawn_y, spawn_xz,
+                                            runtime_dispatch_state.entry_flags ^ TOWN_ENTRY_PLACE_MAP);
         {
             u16 *flags = &NODE_HEADER(controller)->flags;
             *flags |= NODE_REMOVE;
@@ -152,11 +153,12 @@ void run_cd_effects_and_enter_town(Controller *controller)
         }
         SD_Call(AUDIO_FADE_CD_FAST);
         scene_id = SCENE_TOWN_ENTRY;
-        zero = 0;
-        third_zero = zero;
+        spawn_xz = 0;
+        spawn_y = spawn_xz;
     }
     runtime_dispatch_state.entry_flags |= TOWN_ENTRY_FROM_DUNGEON;
-    request_scene_state_with_parameters(scene_id, zero, third_zero, zero, runtime_dispatch_state.entry_flags ^ 1);
+    request_scene_state_with_parameters(scene_id, spawn_xz, spawn_y, spawn_xz,
+                                        runtime_dispatch_state.entry_flags ^ TOWN_ENTRY_PLACE_MAP);
     {
         u16 *flags = &NODE_HEADER(controller)->flags;
         *flags |= NODE_REMOVE;

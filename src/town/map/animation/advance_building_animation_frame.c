@@ -17,8 +17,8 @@ void advance_building_animation_frame(BuildingSelectionHandlerBody *body) {
         rect = &building_upload_rect;
         building_upload_rect.x = 808;
         rect->y = 128;
-        rect->w = 8;
-        rect->h = 32;
+        rect->w = BUILDING_FRAME_WORDS;
+        rect->h = BUILDING_FRAME_ROWS;
         LoadImage(rect, building_texture_frame_zero);
         return;
 
@@ -27,8 +27,8 @@ void advance_building_animation_frame(BuildingSelectionHandlerBody *body) {
         rect = &building_upload_rect;
         building_upload_rect.x = 808;
         rect->y = 128;
-        rect->w = 8;
-        rect->h = 32;
+        rect->w = BUILDING_FRAME_WORDS;
+        rect->h = BUILDING_FRAME_ROWS;
         LoadImage(rect, building_texture_frame_one);
         return;
 
@@ -37,8 +37,8 @@ void advance_building_animation_frame(BuildingSelectionHandlerBody *body) {
         rect = &building_upload_rect;
         building_upload_rect.x = 808;
         rect->y = 128;
-        rect->w = 8;
-        rect->h = 32;
+        rect->w = BUILDING_FRAME_WORDS;
+        rect->h = BUILDING_FRAME_ROWS;
         LoadImage(rect, building_texture_frame_two);
         return;
 
@@ -47,8 +47,8 @@ void advance_building_animation_frame(BuildingSelectionHandlerBody *body) {
 
         building_upload_rect.x = 808;
         rect->y = 128;
-        rect->w = 8;
-        rect->h = 32;
+        rect->w = BUILDING_FRAME_WORDS;
+        rect->h = BUILDING_FRAME_ROWS;
         LoadImage(rect, building_texture_frame_three);
     }
 }

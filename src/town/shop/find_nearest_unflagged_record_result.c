@@ -7,6 +7,7 @@
 #include "town/shop/state_countdown_updates_g00558.h"
 #include "town/data.h"
 #include "slus/data.h"
+#include "shared/item_ids.h"
 
 /* Among monster spots with item kind zero, return the item slot nearest the given position by estimated XY distance.
  * Return -1 if none qualifies. */
@@ -22,7 +23,7 @@ s32 find_nearest_empty_monster_spot(s32 record_set, ObjectPosition *position)
     s32 i;
 
     for (i = 0; i < count; i++) {
-        if (GAME_STATE->town_monster_entries[i].kind == 0) {
+        if (GAME_STATE->town_monster_entries[i].kind == ITEM_KIND_NONE) {
             s32 distance = estimate_vector_length(
                 ((s16)records[i].x_offset + base_x - position->x.w.i) << 16,
                 ((s16)records[i].y_offset + base_y - position->y.w.i) << 16);

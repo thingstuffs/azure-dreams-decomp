@@ -22,7 +22,7 @@ void render_cd_wait_animation_on_new_field(void)
     GpuContext **draw_buffer = &g_game_work.draw_buffer;
 
     if ((runtime_dispatch_state.status_flags & (SCENE_IS_LOADING | SCENE_LOADING_STILL)) == SCENE_IS_LOADING) {
-        u8 field_id = (u32)VSync(1) >> 8;
+        u8 field_id = (u32)VSync(VSYNC_QUERY_ELAPSED) >> 8;
 
         if (field_id != scene_sprite_last_field) {
             s16 *y_history;
@@ -95,7 +95,7 @@ void render_cd_wait_animation_on_new_field(void)
             if (scene_sprite_red_flash_ticks != 0) {
                 scene_sprite_red_flash_ticks--;
             }
-            DrawSync(0);
+            DrawSync(GPU_SYNC_WAIT);
             scene_sprite_wave_tick++;
         }
     }
@@ -124,7 +124,8 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
         sprite_key[1] = 0;
         do {
             sprite_key[0] = scene_sprite_glyph_ids[sprite_index];
-            glyph = &build_positioned_text_glyphs(&scene_sprite_object_storage[sprite_index], sprite_key, 0)->part;
+            glyph = &build_positioned_text_glyphs(&scene_sprite_object_storage[sprite_index], sprite_key,
+                                                  GLYPH_BASE_STYLE)->part;
             glyph->offset_x = glyph->offset_y = -4;
             if (sprite_index == 0) {
                 scene_sprite_list_base = glyph;
@@ -156,14 +157,14 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
         SetRotMatrix(&scratch->matrix_50);
         SetTransMatrix(&scratch->matrix_50);
 
-        scratch->uv_u_start = glyph->u0;
-        scratch->uv_u_extent = glyph->width;
-        if (scratch->uv_u_start + scratch->uv_u_extent >= 0x100) {
+        scratch->uv_u_start = glyph->rect.u0;
+        scratch->uv_u_extent = glyph->rect.width;
+        if (scratch->uv_u_start + scratch->uv_u_extent >= SPRITE_UV_OVERFLOW_BIT) {
             scratch->uv_u_extent--;
         }
-        scratch->uv_v_start = glyph->v0;
-        scratch->uv_v_extent = glyph->height;
-        if (scratch->uv_v_start + scratch->uv_v_extent >= 0x100) {
+        scratch->uv_v_start = glyph->rect.v0;
+        scratch->uv_v_extent = glyph->rect.height;
+        if (scratch->uv_v_start + scratch->uv_v_extent >= SPRITE_UV_OVERFLOW_BIT) {
             scratch->uv_v_extent--;
         }
 
@@ -183,8 +184,8 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
 
         scratch->uv_u_extent += scratch->uv_u_start;
         scratch->uv_v_extent += scratch->uv_v_start;
-        scratch->uv_v_extent <<= 8;
-        scratch->uv_v_start <<= 8;
+        scratch->uv_v_extent <<= SPRITE_UV_COMPONENT_BITS;
+        scratch->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
 
         packet->clut = glyph->clut;
         /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
@@ -207,7 +208,7 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
             packet->v2 = bottom_v;
         }
         setlen(packet, GPU_POLY_FT4_LENGTH);
-        packet->color.c.code = GPU_POLY_FT4;
+        packet->color.c.cd = GPU_POLY_FT4;
 
         shade = ((rsin((scene_sprite_wave_tick << 8) + (sprite_index << 6)) >> 6) + COLOR_NEUTRAL_LEVEL) >> (blend_step / 2);
         packet->color.c.r = shade;
@@ -216,7 +217,7 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
             colour = shade;
         }
         packet->color.c.g = packet->color.c.b = colour;
-        packet->color.c.code |= GPU_CODE_SEMI_TRANS;
+        packet->color.c.cd |= GPU_CODE_SEMI_TRANS;
         DrawPrim(quad++);
         packet++;
         glyph++;

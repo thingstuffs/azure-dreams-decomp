@@ -14,7 +14,8 @@
 
 enum { RIBBON_ROWS = 8 };
 
-/* Create a direction- and color-selected effect and initialize its vertices. */
+/* Seed eight rows of a targeted ribbon. The mode selects red, green or blue and combines with the actor's facing to
+ * set launch velocity. */
 void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite,
                    ObjectPosition *target_position, s32 input_color_mode)
 {
@@ -76,13 +77,13 @@ void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, Sp
         render->color.c.r = render->color.c.g = render->color.c.b = blend_and_shade;
 
         mode = color_mode;
-        if (mode == 0) {
+        if (mode == TARGET_RIBBON_RED) {
             render->color.c.r = 0xC0;
         }
-        if (mode == 1) {
+        if (mode == TARGET_RIBBON_GREEN) {
             render->color.c.g = 0xC0;
         }
-        if (mode == 2) {
+        if (mode == TARGET_RIBBON_BLUE) {
             render->color.c.b = 0xC0;
         }
 
@@ -95,7 +96,7 @@ void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, Sp
         select_record_entry_and_value(render, ribbon_sprite_entries, 0);
 
         for (pair_index = 0; pair_index < RIBBON_ROWS; pair_index++) {
-            for (vertex_index = 0; vertex_index < 2; vertex_index++) {
+            for (vertex_index = 0; vertex_index < RIBBON_EDGE_VERTICES; vertex_index++) {
                 axis = 0;
                 do {
                     ribbon_vertices[payload->ribbon_index]

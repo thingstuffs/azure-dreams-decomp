@@ -4,7 +4,7 @@
 #include "town/scene.h"
 
 
-/* Registers the object as TOWN_PERSON_JACOF using the four local setup tables. */
+/* Registers Jacof with the tables shared by Jacof, See and the boy. */
 #include "town/scene/object_slots.h"
 #include "town/person/object.h"
 

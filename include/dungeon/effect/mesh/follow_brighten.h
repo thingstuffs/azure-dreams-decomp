@@ -30,10 +30,12 @@ typedef struct RadialHeightSpriteBody {
     u16 origin_x, origin_y, origin_z;
 } RadialHeightSpriteBody;
 
-typedef struct FollowTargetWork {
-    ObjectPosition target;
-    SVECTOR distance;
-} FollowTargetWork;
+/* Bounds for the rings drawn from RadialTargetSpellBody.ring_heights. */
+enum RadialTargetRings {
+    DEOHEAL_LAST_RING = 7, /* Begin the height updates and spacing at the last ring in the array */
+    DEOHEAL_RING_COUNT = 8, /* Limit the growing, full and shrinking displays to the available rings */
+};
+
 /* Body of the spell update_deoheal_spell runs (the module entry): the spell effect header, then the
  * routine's own state. draw_radial_target_rings, installed on the same node, and the three ring drawers it calls
  * read it too. */
@@ -46,7 +48,7 @@ typedef struct RadialTargetSpellBody {
     s16 child_updates;
     s16 phase_ticks;
     u16 ring_height_step;
-    s16 ring_heights[8];
+    s16 ring_heights[DEOHEAL_RING_COUNT];
     s16 pad2A;
     ObjectNodeHeader *effects[10];
 } RadialTargetSpellBody;

@@ -88,6 +88,12 @@ void update_growing_rotating_flash(GrowingRotatingFlashBody *effect, ObjectPosit
     }
 }
 
+/* GrowingLandingEffectBody.landed records first ground contact. */
+enum TrollParticleLanding {
+    TROLL_PARTICLE_AIRBORNE = 0, /* Check for first contact with the ground */
+    TROLL_PARTICLE_LANDED = 1, /* End the particle lifetime when it touches the ground */
+};
+
 /* Updates effect motion, handles collisions, grows the sprite, and flags expiration. */
 void grow_effect_until_landing_or_expiry(GrowingLandingEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
@@ -120,8 +126,8 @@ void grow_effect_until_landing_or_expiry(GrowingLandingEffectBody *effect, Objec
         position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
             position->z.w.i - 4) - 0x11;
         position->z.w.frac = 0;
-        if (effect->landed == 0) {
-            effect->landed = 1;
+        if (effect->landed == TROLL_PARTICLE_AIRBORNE) {
+            effect->landed = TROLL_PARTICLE_LANDED;
             effect->ticks_left = 0;
         }
     }
@@ -151,14 +157,19 @@ void grow_effect_until_landing_or_expiry(GrowingLandingEffectBody *effect, Objec
     }
 }
 
+/* Starting channel level of the bow gun flash and its saved fade color. */
+enum TrollShotBrightness {
+    TROLL_SHOT_FLASH_LEVEL = 0xA0, /* Start all three flash channels and their fade at the same brightness */
+};
+
 /* Creates Troll's flashing attack lines, aimed at the target on a hit, or at the stored target tile on a miss or
  * with no target. */
 void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *actor)
 {
     SVECTOR offset;
     ObjectNodeHeader *effect;
-    void *init_effect;
-    void *draw_callback;
+    void *effect_node;
+    s32 (*draw_callback)(struct FlashLineBody *, ObjectPosition *, SpriteFrameState *);
     ObjectPosition *coords;
     FlashLineBody *effect_state;
     SpriteFrameState *source;
@@ -179,26 +190,26 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
     u32 y_table_addr;
     s16 *y_entry;
     s32 y_offset;
-    s32 effect_y_or_z;
+    s32 effect_coord;
     s32 grid_x_bits;
-    s32 tile_or_address;
+    s32 tile_facing_or_address;
     s32 grid_y;
     s32 scaled_x;
     s32 scaled_y;
-    s32 delta_or_origin;
+    s32 target_y_delta_or_origin;
 
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect == NULL) {
         return;
     }
 
-    init_effect = effect;
+    effect_node = effect;
     draw_callback = draw_linked_segmented_motion_lines;
     effect_state = NODE_BODY(effect);
     effect_state->remaining = 2;
     effect_state->total_ticks = 2;
     effect->update_callback = update_stepped_rgb_flash;
-    register_node(init_effect, draw_callback);
+    register_node(effect_node, draw_callback);
 
     sprite = effect->sprite;
     sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
@@ -220,10 +231,10 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
         sprite = effect->sprite;
         sprite->scale_x = sprite->scale_y = ONE;
     }
-    sprite->color.c.b = 0xA0;
-    sprite->color.c.g = 0xA0;
-    sprite->color.c.r = 0xA0;
-    effect_state->red = 0xA0;
+    sprite->color.c.b = TROLL_SHOT_FLASH_LEVEL;
+    sprite->color.c.g = TROLL_SHOT_FLASH_LEVEL;
+    sprite->color.c.r = TROLL_SHOT_FLASH_LEVEL;
+    effect_state->red = TROLL_SHOT_FLASH_LEVEL;
     effect_state->green = sprite->color.c.g;
 
     effect_state->blue = sprite->color.c.b;
@@ -231,7 +242,7 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
     if (actor->creature.target == NULL) {
         effect_state->vector_x.w.frac = effect_state->vector_y.w.frac =
             effect_state->vector_z.w.frac = 0;
-        tile_or_address = (u8)actor->creature.target_tile_y;
+        tile_facing_or_address = (u8)actor->creature.target_tile_y;
     } else {
         property_flags = actor->creature.property_flags;
         miss_mask = ACTOR_ATTACK_MISSED;
@@ -240,13 +251,13 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
             effect_state->vector_x.w.frac = effect_state->vector_y.w.frac =
                 effect_state->vector_z.w.frac = 0;
 
-            tile_or_address = (u16)actor->creature.facing;
+            tile_facing_or_address = (u16)actor->creature.facing;
             tracked_target = actor->creature.target;
             effect_x = coords->x.w.i;
-            tile_or_address = (u32)tile_or_address >> 7;
-            tile_or_address &= 0x1C;
-            tile_or_address += (u32)direction_table; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
-            x_entry = (s16 *)tile_or_address; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
+            tile_facing_or_address = (u32)tile_facing_or_address >> 7;
+            tile_facing_or_address &= 0x1C;
+            tile_facing_or_address += (u32)direction_table; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
+            x_entry = (s16 *)tile_facing_or_address; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
             target_coords = NODE_HEADER(tracked_target)->position;
             x_offset = *x_entry;
             target_x = target_coords->x.w.i;
@@ -256,22 +267,22 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
             effect_state->vector_x.w.i = delta_x / 2;
 
             y_table_addr = (u16)actor->creature.facing;
-            delta_or_origin = target_coords->y.w.i;
-            effect_y_or_z = coords->y.w.i;
+            target_y_delta_or_origin = target_coords->y.w.i;
+            effect_coord = coords->y.w.i;
             y_table_addr = (y_table_addr >> 7) & 0x1C;
             y_table_addr += (u32)direction_table; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
             y_entry = (s16 *)y_table_addr; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
             y_offset = y_entry[1];
-            delta_or_origin = delta_or_origin - effect_y_or_z;
+            target_y_delta_or_origin = target_y_delta_or_origin - effect_coord;
             y_offset <<= 4;
-            delta_or_origin -= y_offset;
+            target_y_delta_or_origin -= y_offset;
             /* The drawer doubles the shot vector, so halve the distance toward zero. */
-            delta_or_origin += (delta_or_origin < 0);
-            delta_or_origin >>= 1;
-            effect_state->vector_y.w.i = delta_or_origin;
+            target_y_delta_or_origin += (target_y_delta_or_origin < 0);
+            target_y_delta_or_origin >>= 1;
+            effect_state->vector_y.w.i = target_y_delta_or_origin;
 
-            effect_y_or_z = coords->z.w.i;
-            delta_z = target_coords->z.w.i - effect_y_or_z;
+            effect_coord = coords->z.w.i;
+            delta_z = target_coords->z.w.i - effect_coord;
             delta_z -= entity_height_offsets[actor->creature.target->creature.species] >> 1;
             effect_state->vector_z.w.i = delta_z / 2;
             return;
@@ -280,32 +291,32 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
         effect_state->vector_x.w.frac = effect_state->vector_y.w.frac =
             effect_state->vector_z.w.frac = 0;
 
-        tile_or_address = (u8)actor->creature.target_tile_y;
+        tile_facing_or_address = (u8)actor->creature.target_tile_y;
     }
     ;
     grid_x_bits = (u8)actor->creature.target_tile_x;
-    tile_or_address <<= 24;
-    grid_y = tile_or_address >> 24;
+    tile_facing_or_address <<= 24;
+    grid_y = tile_facing_or_address >> 24;
     grid_x_bits <<= 24;
-    tile_or_address = grid_x_bits >> 24;
+    tile_facing_or_address = grid_x_bits >> 24;
     if (grid_x_bits < 0) {
-        tile_or_address = -tile_or_address;
+        tile_facing_or_address = -tile_facing_or_address;
     }
     if ((s16)grid_y < 0) {
         grid_y = -grid_y;
     }
-    scaled_x = tile_or_address << 16;
-    delta_or_origin = coords->x.w.i;
+    scaled_x = tile_facing_or_address << 16;
+    target_y_delta_or_origin = coords->x.w.i;
     scaled_x >>= 10;
-    delta_or_origin -= TILE_SIZE / 2;
+    target_y_delta_or_origin -= TILE_SIZE / 2;
 
-    fallback_x = scaled_x - delta_or_origin;
+    fallback_x = scaled_x - target_y_delta_or_origin;
     effect_state->vector_x.w.i = fallback_x / 2;
-    delta_or_origin = coords->y.w.i;
+    target_y_delta_or_origin = coords->y.w.i;
     scaled_y = (grid_y << 16) >> 10;
     effect_state->vector_z.w.i = 0;
-    delta_or_origin -= TILE_SIZE / 2;
-    fallback_y = scaled_y - delta_or_origin;
+    target_y_delta_or_origin -= TILE_SIZE / 2;
+    fallback_y = scaled_y - target_y_delta_or_origin;
     effect_state->vector_y.w.i = fallback_y / 2;
 }
 
@@ -463,7 +474,7 @@ void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *body, ObjectP
     ObjectNodeHeader *owner_node;
     SpriteFrameState *owner_sprite;
     ObjectPosition *base_position;
-    u16 depth_bias;
+    s16 depth_bias;
     SVECTOR position_delta;
 
     owner_node = NODE_HEADER(body->owner_body);
@@ -584,9 +595,9 @@ ActorRecord *spawn_troll(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
         if ((spawn_flags & MONSTER_SPAWN_SIDE_MASK) == MONSTER_SPAWN_FAMILIAR) {
             result->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
             result->creature.state_flags |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
-            if (entity_spawn_variant_code < 10) {
+            if (entity_spawn_variant_code < TROLL_BOW_GUN_MIN_VARIANT) {
                 result->creature.carried_item.subtype = ITEM_HAMMER;
-            } else if (entity_spawn_variant_code < 13) {
+            } else if (entity_spawn_variant_code < TROLL_SWORD_MIN_VARIANT) {
                 result->creature.carried_item.subtype = ITEM_BOW_GUN;
             } else {
                 result->creature.carried_item.subtype = ITEM_TROLL_SWORD;
@@ -595,9 +606,9 @@ ActorRecord *spawn_troll(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
             result->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
             result->creature.state_flags |= ACTOR_PLAYER_SIDE;
         } else {
-            if (entity_spawn_variant_code < 10) {
+            if (entity_spawn_variant_code < TROLL_BOW_GUN_MIN_VARIANT) {
                 result->creature.carried_item.subtype = ITEM_HAMMER;
-            } else if (entity_spawn_variant_code < 13) {
+            } else if (entity_spawn_variant_code < TROLL_SWORD_MIN_VARIANT) {
                 result->creature.carried_item.subtype = ITEM_BOW_GUN;
             } else {
                 result->creature.carried_item.subtype = ITEM_TROLL_SWORD;
@@ -628,7 +639,7 @@ ActorRecord *spawn_troll(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
         }
         initialize_actor_sprite_and_animation(object, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
-        actor->route_room = -1;
+        actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = update_troll_behavior;
         try_move_actor_to_valid_position(actor, position, sprite, result);
         switch (result->creature.carried_item.subtype) {

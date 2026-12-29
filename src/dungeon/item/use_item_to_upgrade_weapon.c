@@ -22,10 +22,11 @@
 #include "dungeon/data.h"
 
 struct DroppedObjectMotionBody;
-/* Applies an action to a target or held item and updates the action counter. */
+/* Raise the player's uncursed sword or Trained Wand by one, up to 99. A monster can eat the item and a throw uses
+ * it to attack. */
 s32 use_item_to_upgrade_weapon(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
     struct DroppedObjectMotionBody *thrown) {
-    ActorRecord *player;
+    PlayerRecord *player;
     DungeonItemEntry *weapon;
     u8 *message_start;
     u8 *text_cursor;
@@ -34,14 +35,14 @@ s32 use_item_to_upgrade_weapon(ActorRecord *target, DungeonItemEntry *item, s16 
     u8 *name_end;
     u8 item_type;
 
-    if (action_type == 0xD) {
+    if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
     }
 
     player = dungeon_player_actor;
-    if (target == player) {
-        ((PlayerRecord *)player)->pending_item_action = item;
-        begin_mode_selected_item_action(player, &view_reference_entity, &reference_tile_object, player);
+    if (target == &player->actor) {
+        player->pending_item_action = item;
+        begin_mode_selected_item_action(&player->actor, &view_reference_entity, &reference_tile_object, &player->actor);
         item->flags &= ~ITEM_IN_USE;
         return 0;
     }
@@ -55,11 +56,11 @@ s32 use_item_to_upgrade_weapon(ActorRecord *target, DungeonItemEntry *item, s16 
             return 1;
         }
     } else {
-        weapon = player->creature.weapon;
+        weapon = player->actor.creature.weapon;
         if (weapon != 0) {
             if (!(item->flags & ITEM_IN_USE)) {
-                ((PlayerRecord *)player)->upgrade_effect_color = 0x202080;
-                begin_player_directed_pose((PlayerRecord *)player, &view_reference_entity, &reference_tile_object, player_facing_camera_direction_frames, 2);
+                player->upgrade_effect_color = 0x202080;
+                begin_player_directed_pose(player, &view_reference_entity, &reference_tile_object, player_facing_camera_direction_frames, 2);
                 item->flags |= ITEM_IN_USE;
                 return 0;
             }

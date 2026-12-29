@@ -20,7 +20,7 @@ void *register_and_upload_sprite_resource(s32 object_type, SpriteBundle *bundle)
         sprite_resource_slots[slot].id = object_type;
         return upload_image_tiles(bundle, slot + 5,
                              ((slot * 3) + 0x1D2) << 6,
-                             0xD, resource_table[0]);
+                             SPRITE_DEFAULT_PAGE_OFFSET, resource_table[0]);
     }
     return register_and_upload_three_slot_sprite_resource(special_type, bundle);
 }

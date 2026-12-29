@@ -1,6 +1,6 @@
 #ifndef TOWN_SHOP_MONSTER_STATUS_DISPLAY_CHAINS_G00632_H
 #define TOWN_SHOP_MONSTER_STATUS_DISPLAY_CHAINS_G00632_H
-/* Build and join monster status display chains: shared declarations. */
+/* Link the 24 main status parts after the owner, then append the display entries. */
 
 #include "town/shop/object.h"
 #include "common.h"

@@ -3,7 +3,7 @@
 #include "town/scene.h"
 #include "shared/game_state.h"
 
-/* f_LandBuildingNo: returns the indexed table byte. */
+/* Return the building ID in the first byte of the specified land slot. */
 s32 f_LandBuildingNo(s32 entry_index) {
-    return GAME_STATE->building_slots[entry_index][0];
+    return GAME_STATE->building_slots[entry_index][BUILDING_SLOT_CURRENT];
 }

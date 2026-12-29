@@ -39,4 +39,12 @@ struct BriefRandomParticleBody;
 struct ObjectPosition;
 void advance_particle_until_timeout(struct BriefRandomParticleBody *particle, struct ObjectPosition *motion, struct SpriteFrameState *unused_sprite);
 
+/* The color argument of create_tinted_animated_particle selects the particle behavior. */
+enum TakoParticleColor {
+    /* Start a projectile burst particle black without the rising or translucent preset */
+    TAKO_BURST_PARTICLE_COLOR = 0,
+    /* Send the particle upward and add a quarter of its color to the background */
+    TAKO_RISING_PARTICLE_COLOR = 0xF0F0F0,
+};
+
 #endif

@@ -8,16 +8,16 @@
  * 0x10) and the glyph's texture rectangle. */
 void initialize_styled_glyph_rectangle(s32 glyph_id, s32 style_flags, SpritePartTexture *glyph)
 {
-    s32 style_index = style_flags & 0xF;
+    s32 style_index = style_flags & GLYPH_STYLE_INDEX_MASK;
 
     glyph->code = GPU_POLY_FT4;
-    glyph->tpage = 0x1F;
+    glyph->tpage = GLYPH_PAGE_FULLWIDTH;
     glyph->flags = 0;
-    glyph->clut = style_index + CLUT_ID(0, 498);
-    if (style_flags & 0x10) {
-        glyph->clut = style_index + CLUT_ID(128, 498);
+    glyph->clut = style_index + CLUT_ID(0, GLYPH_CLUT_ROW);
+    if (style_flags & GLYPH_STYLE_ALTERNATE) {
+        glyph->clut = style_index + CLUT_ID(GLYPH_ALTERNATE_CLUT_X, GLYPH_CLUT_ROW);
     }
-    glyph_id_to_rect(glyph_id & 0xFF, &glyph->u0);
+    glyph_id_to_rect(glyph_id & 0xFF, &glyph->rect);
 }
 
 /* Sets a glyph entry's signed offsets from its text column and row (decode_fullwidth_text passes the column, the

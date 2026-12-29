@@ -65,7 +65,7 @@ void unflag_all_active_nodes(void)
     }
 }
 
-/* Find the target node in the global linked list. */
+/* Return the target if it is in the active list, otherwise null. */
 ObjectNodeHeader *find_active_list_node(ObjectNodeHeader *target)
 {
     ObjectNodeHeader *node = active_node_list_head;

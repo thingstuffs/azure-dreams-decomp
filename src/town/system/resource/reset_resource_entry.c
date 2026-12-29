@@ -7,7 +7,7 @@ void reset_resource_entry(s32 index) {
 
     entry = &resource_cache_records[index];
     entry->kind = 0;
-    entry->group = -1;
+    entry->group = RESOURCE_CACHE_END;
     entry->id = 0;
     entry->size = 0;
 }

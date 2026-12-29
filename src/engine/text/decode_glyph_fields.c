@@ -15,21 +15,21 @@ SpritePartTexture *decode_glyph_fields(SpritePartTexture *glyph, s32 code)
 
     if (flags & (GLYPH_DIGIT | GLYPH_ASCII)) {
         texture_coord = (code & 0xF) << 3;
-        glyph->u0 = texture_coord;
+        glyph->rect.u0 = texture_coord;
         texture_coord = (u32)(code & 0x70) >> 1;
-        glyph->v0 = texture_coord;
-        glyph->width = 8;
-        glyph->height = 8;
+        glyph->rect.v0 = texture_coord;
+        glyph->rect.width = 8;
+        glyph->rect.height = 8;
     } else if (flags & GLYPH_KATAKANA) {
         texture_coord = (code & 0xF) << 3;
-        glyph->u0 = texture_coord;
+        glyph->rect.u0 = texture_coord;
         texture_coord = (code & 0xF0) - 0x60;
-        glyph->v0 = texture_coord;
-        glyph->width = 8;
-        glyph->height = 8;
+        glyph->rect.v0 = texture_coord;
+        glyph->rect.width = 8;
+        glyph->rect.height = 8;
     } else if (flags & GLYPH_FROM_TABLE) {
         /* BYTES: the four texture bytes are stored as one word; separate members give four stores. */
-        *(s32 *)&glyph->u0 = packed_glyph_rectangles[code_index];
+        *(s32 *)&glyph->rect = packed_glyph_rectangles[code_index];
     }
 
     return glyph;

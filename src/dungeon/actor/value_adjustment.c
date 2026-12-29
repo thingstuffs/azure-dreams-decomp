@@ -10,8 +10,8 @@
  * level and less luck help. */
 void try_halve_actor_attack(ActorRecord *target, s32 level, ActorRecord *source) {
     s32 random;
-    void *text_cursor;
-    void *message_start;
+    u8 *text_cursor;
+    u8 *message_start;
     s32 half;
     s32 roll;
     s32 level_low;
@@ -26,7 +26,7 @@ void try_halve_actor_attack(ActorRecord *target, s32 level, ActorRecord *source)
         roll = 0;
     }
     level_low = level & 0xFF;
-    if (roll < (level_low << 5) || level_low == 0xFF) {
+    if (roll < (level_low << 5) || level_low == SPELL_VARIANT_MAGIC_BALL) {
         if (target->creature.current_attack >= 2) {
             half = (target->creature.current_attack + 1) >> 1;
             target->creature.current_attack -= half;
@@ -37,10 +37,10 @@ void try_halve_actor_attack(ActorRecord *target, s32 level, ActorRecord *source)
             text_cursor = expand_text_control_codes(attack_halved_message, text_cursor);
             clear_byte_and_advance(text_cursor);
             display_text_with_fullwidth_adjustment(message_start);
-            create_actor_value_popup(POPUP_STAT_HALVED | 3, target, half, 1);
+            create_actor_value_popup(POPUP_STAT_HALVED | POPUP_PALETTE_DAMAGE, target, half, POPUP_SHRINK_OUT);
             return;
         }
     }
     display_message_after_actor_name(target, attack_halve_failed_message);
-    create_actor_value_popup(POPUP_STAT_HALVED | 3, target, POPUP_LABEL_MISS, 1);
+    create_actor_value_popup(POPUP_STAT_HALVED | POPUP_PALETTE_DAMAGE, target, POPUP_LABEL_MISS, POPUP_SHRINK_OUT);
 }

@@ -36,8 +36,8 @@ void update_glacier_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrame
     s16 previous_turn_updates;
     void *call_entity;
     void *call_motion;
-    void *call_sprite;
-    void *call_actor;
+    SpriteFrameState *call_sprite;
+    ActorRecord *call_actor;
     s16 direction_index;
     u16 sprite_flags;
     u16 new_flags;

@@ -9,14 +9,14 @@
 #include "main.h"
 
 
-/* Picks the next step for the slot chosen to copy to: overwrite confirmation if it is used, copying if 3 blocks are
- * free, else a no space path. */
+/* Ask before overwriting an occupied save slot. For an empty slot, start the write with at least three free blocks
+ * or handle insufficient space. */
 void route_save_slot_validation(CardSaveMenuBody *menu) {
     if (card_save_slot_metadata[menu->selection].marker != 0) {
         (NODE_HEADER(menu))->update_callback = card_boot_enter_overwrite_confirmation;
         return;
     }
-    if (card_boot_get_remaining_block_summary() >= 3) {
+    if (card_boot_get_remaining_block_summary() >= CARD_SAVE_BLOCKS) {
         (NODE_HEADER(menu))->update_callback = enter_card_write_progress;
         return;
     }

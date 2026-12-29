@@ -10,12 +10,12 @@
   "entries": [
     {
       "row": "dungeon/D_80E01000",
-      "home": "dungeon/D_80E01000",
-      "tu": "src/dungeon/monster/volcano/volcano_slot_c_bank_header.c",
-      "foff": "0xe21000",
+      "tu": "src/dungeon/monster/volcano/volcano_bank_header.c",
+      "home": "dungeon/D_80DEF000",
+      "foff": "0xE21000",
       "vma": "0x80152800",
       "size": 8,
-      "evidence": "DUNGEON +0xe21000 starts the bank at 0x80152800. The first word points to dungeon/func_80E01054 at 0x80152854. The second is zero padding before the bank tables."
+      "evidence": "placement: every monster is one program linked once for each slot; the object here equals the one of the home, or its addresses are moved by the distance of the slots"
     },
     {
       "row": "dungeon/func_80E01054",

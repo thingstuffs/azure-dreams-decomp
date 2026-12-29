@@ -15,7 +15,7 @@ s32 count_live_item_links(void)
 
     for (link = town_actor_control.collider.head.next; link != &town_actor_control.collider.head; link = link->next) {
         /* A ring member's body continues as its town object. */
-        if (link->mode == 4 && ((TownObjectRecord *)link)->state_index != -1) {
+        if (link->mode == COLLIDER_ITEM && ((TownObjectRecord *)link)->state_index != TOWN_ITEM_NO_HANDLERS) {
             count++;
         }
     }

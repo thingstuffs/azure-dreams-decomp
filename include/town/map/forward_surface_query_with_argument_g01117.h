@@ -1,6 +1,6 @@
 #ifndef TOWN_MAP_FORWARD_SURFACE_QUERY_WITH_ARGUMENT_G01117_H
 #define TOWN_MAP_FORWARD_SURFACE_QUERY_WITH_ARGUMENT_G01117_H
-/* Forward surface query with argument. Shared declarations. */
+/* Ceiling records, map bounds and plane data for the surface searches. */
 
 #include "common.h"
 #include "shared/position_views.h"
@@ -10,10 +10,10 @@
 #include "town/map.h"
 #include "shared/game_work.h"
 
-/* A ceiling of the map: a face seen from below (its normal has z > 0, and z grows downwards). The ceilings of a cell
- * stand back to back before its first LitMeshFace, and find_lowest_surface_within_range walks them backwards for the
- * one with the largest z that is at most 20 more than the point's (so it may be up to 20 units below the point). Bit 0
- * of flags: not tested; bit 7: the farthest one. */
+/* A map ceiling faces down, with normal z > 0 as z grows downward. Each cell's ceilings lie consecutively before
+ * its first LitMeshFace. find_lowest_surface_within_range scans backward for the greatest z covering the point's x
+ * and y, up to 20 units below the point. Flag bit 0 excludes a face from consideration. Bit 7 marks the last record
+ * in the backward scan. */
 typedef struct TownCeilingFace {
     u16 vertex_indices[4];
     u16 normal_index;

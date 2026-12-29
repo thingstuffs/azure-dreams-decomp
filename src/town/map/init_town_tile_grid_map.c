@@ -12,12 +12,12 @@ void init_town_tile_grid_map(void)
     s32 size;
     s32 shift_y;
 
-    mask = 0x7F;
-    size = 0x2000;
-    map->shiftX = 7;
+    mask = TOWN_GRID_MASK;
+    size = TOWN_GRID_SPAN;
+    map->shiftX = TOWN_GRID_SHIFT;
     map->maskX = mask;
     map->spanX = size;
-    shift_y = 7;
+    shift_y = TOWN_GRID_SHIFT;
     map->shiftY = shift_y;
     map->maskY = mask;
     map->spanY = size;

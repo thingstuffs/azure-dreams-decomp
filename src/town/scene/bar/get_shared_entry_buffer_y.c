@@ -2,5 +2,5 @@
 #include "common.h"
 #include "town/scene/hooks.h"
 
-/* Returns the current value of scene_string_fallback. */
-void *get_shared_entry_buffer_y(void) { return scene_string_fallback; }
+/* Returns the script that answers when a scene has nothing else to say. */
+u8 *get_shared_entry_buffer_y(void) { return scene_string_fallback; }

@@ -1,4 +1,3 @@
-/* Input direction angle and its file-private helper. */
 #include "common.h"
 #include "shared/game_work.h"
 #include "shared/pad_state.h"

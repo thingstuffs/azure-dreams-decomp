@@ -17,4 +17,13 @@ typedef struct TownBurstParticleBody {
     s16 phase;
 } TownBurstParticleBody;
 
+/* Values of TownBurstParticleBody.phase. */
+enum BurstParticlePhase {
+    /* Grow and brighten for six ticks, closing a quarter of the remaining distance to the origin each tick */
+    BURST_PARTICLE_GATHER = 0,
+    /* Particles scatter from the origin, slow down and fade until their red channel reaches zero */
+    BURST_PARTICLE_SCATTER = 1,
+    BURST_PARTICLE_REMOVE = 0xFF, /* Mark the particle for removal on the update after either motion ends */
+};
+
 #endif

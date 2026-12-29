@@ -20,7 +20,12 @@ extern s32 func_80018964(s32);
 extern void func_800188E4(s32 bit_index);
 extern void func_8001886C(s32);
 
-extern TownEntry pool_event_dispatch_rules[7];
+/* pool_event_dispatch_rules defines the cycle of the pool event cursor. */
+enum PoolEventRuleCount {
+    POOL_EVENT_RULE_COUNT = 7, /* Wrap the cursor and stop searching after one full pass through the rules */
+};
+
+extern TownEntry pool_event_dispatch_rules[POOL_EVENT_RULE_COUNT];
 
 s32 are_pool_events_clear(void);
 void clear_pool_event_flags(void);

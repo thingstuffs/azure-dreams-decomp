@@ -53,7 +53,7 @@ void update_title_lens_flare(TitleLensFlareBody *effect) {
     SpriteFrameState *sprite;
     void (*callback)(unsigned short *);
 
-    if (owner->flags & 1) {
+    if (owner->flags & TITLE_REMOVE_CHILDREN) {
         effect->phase = 0xFF;
     }
     if (owner->state >= TITLE_PICTURE_WAITS) {

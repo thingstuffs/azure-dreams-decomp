@@ -51,10 +51,10 @@ void *create_radial_shaded_line_segment(ObjectPosition *origin, s16 angle, s16 r
         color_or_particle->height_offset = height_offset;
         color_or_particle->radius = radius;
         color_or_particle->slot = slot_index;
-        if (slot_index < 0x71) {
-            particle_quad_vertices[slot_index + 16].xy.parts.x = particle_quad_vertices[slot_index].xy.parts.x = positions->velocity_x.w.i;
-            particle_quad_vertices[slot_index + 16].xy.parts.y = particle_quad_vertices[slot_index].xy.parts.y = positions->velocity_y.w.i;
-            particle_quad_vertices[slot_index + 16].z = particle_quad_vertices[slot_index].z = positions->velocity_z.w.i;
+        if (slot_index < PARTICLE_GRID_QUAD_LIMIT) {
+            particle_quad_vertices[slot_index + PARTICLE_GRID_COLUMNS].xy.parts.x = particle_quad_vertices[slot_index].xy.parts.x = positions->velocity_x.w.i;
+            particle_quad_vertices[slot_index + PARTICLE_GRID_COLUMNS].xy.parts.y = particle_quad_vertices[slot_index].xy.parts.y = positions->velocity_y.w.i;
+            particle_quad_vertices[slot_index + PARTICLE_GRID_COLUMNS].z = particle_quad_vertices[slot_index].z = positions->velocity_z.w.i;
             particle_quad_count = slot_index + 1;
         }
     }

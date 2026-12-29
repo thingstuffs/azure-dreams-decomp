@@ -4,12 +4,13 @@
 #include "town/scene/choice_data.h"
 #include "town/scene.h"
 
-/* Selects a value with a fallback and stores its converted result in the town entry. */
+/* If any entry is enabled, prefer the first one not yet selected, then try the wrapping order. Save the index and
+ * attach the updated spawn list. */
 s32 pick_enabled_entry_choice(SceneObjectSet *set, s32 entry_index) {
     s32 entry_id;
     TownSpawnEntry *spawn_entries;
 
-    scene_update_state = 2;
+    scene_update_state = HOME_UPDATE_MARK_CHOICE;
     if (count_enabled_town_entries() == 0) {
         return 1;
     }

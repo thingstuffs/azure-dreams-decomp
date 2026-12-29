@@ -1,6 +1,7 @@
 #include "dungeon/monster/spell_turn.h"
 #include "dungeon/monster/noise/move_fade_and_accelerate_effect.h"
 #include "dungeon/monster/noise_frames.h"
+#include "shared/spell_ids.h"
 
 enum {
     NOISE_SPELL_HOLD_TICKS = 15,
@@ -14,14 +15,14 @@ enum {
 /* Noise emits points only during a six-tick window before release. */
 void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *position,
                                           SpriteFrameState *sprite, ActorRecord *actor) {
-    s16 combined_cast = 0;
+    s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {
     case ACTOR_HELD_SPELL_CAST: {
         ActorAbility *ability;
 
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             aim_spell(body, actor, sprite, ability, combined_cast);
 
             if (!try_start_spell_effect(body, actor, ability, combined_cast)) {

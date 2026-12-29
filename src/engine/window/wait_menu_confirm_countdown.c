@@ -4,7 +4,8 @@
 #include "engine/window/choice_info.h"
 #include "slus/data.h"
 
-/* Decrements the countdown and resets state before switching handlers when it expires. */
+/* When the confirmation countdown expires, request cursor removal and wait for it to finish before advancing the
+ * message. */
 void wait_menu_confirm_countdown(WindowOverlayBody *overlay) {
     overlay->countdown--;
     if (overlay->countdown <= 0) {

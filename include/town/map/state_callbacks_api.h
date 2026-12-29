@@ -1,7 +1,7 @@
 #ifndef TOWN_MAP_STATE_CALLBACKS_API_H
 #define TOWN_MAP_STATE_CALLBACKS_API_H
 
-/* Functions and data declared for other files. */
+/* Spin by the parent's angle step until the spawn entry becomes inactive. */
 struct TownObjectRecord;
 struct ObjectPosition;
 struct SpriteFrameState;

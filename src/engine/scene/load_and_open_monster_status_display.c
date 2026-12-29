@@ -8,7 +8,7 @@
 
 /* Invalidate the monster status cache by setting the even entries of the eight halfwords to -1. */
 void invalidate_monster_status_cache(void) {
-    display_resource_cache_keys[0] = -1;
+    display_resource_cache_keys[STATUS_KEY_SPECIES] = -1;
     display_resource_cache_keys[2] = -1;
     display_resource_cache_keys[4] = -1;
     display_resource_cache_keys[6] = -1;

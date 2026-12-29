@@ -10,6 +10,7 @@
 #include "town/player.h"
 #include "town/player/state.h"
 #include "town/scene/event/home_responses.h"
+#include "town/shop/home_rank.h"
 
 
 
@@ -61,15 +62,15 @@ u8 *select_next_dialogue_line(void) {
 
         root = town_scene_root;
         if (root->town_state->unk_2D68 >= 20000U) {
-            if (root->services->get_player_homerank(0) == 0) {
+            if (root->services->get_player_homerank(0) == HOME_RANK_BASE) {
                 return home_storage_room_response;
             }
         }
 
         service_result = town_scene_root->services->get_player_homerank(0);
-        if (service_result > 0) {
+        if (service_result > HOME_RANK_BASE) {
             GameState *town = town_scene_root->town_state;
-            if (town->building_slots[TOWN_LOT_TEMPLE][0] != TOWN_BUILDING_TEMPLE && town->building_slots[TOWN_LOT_TEMPLE][1] != TOWN_BUILDING_TEMPLE) {
+            if (town->building_slots[TOWN_LOT_TEMPLE][BUILDING_SLOT_CURRENT] != TOWN_BUILDING_TEMPLE && town->building_slots[TOWN_LOT_TEMPLE][BUILDING_SLOT_PENDING] != TOWN_BUILDING_TEMPLE) {
                 if (get_script_flag_mask(F_ie_otera_no_sasoi_once) == 0) {
                     set_script_flag_bit(F_ie_otera_no_sasoi_once);
                     return home_temple_first_response;
@@ -79,9 +80,9 @@ u8 *select_next_dialogue_line(void) {
 
         event_state = town_event_state;
         if (event_state->event_phase == 2) {
-            if (event_state->selection_mode == 2) {
-                if (event_state->dispatchState == 1) {
-                    if (town_scene_root->services->get_player_homerank(0) == 2) {
+            if (event_state->selection_mode == HOME_EVENT_SELECTED) {
+                if (event_state->dispatchState == HOME_DISPATCH_PENDING) {
+                    if (town_scene_root->services->get_player_homerank(0) == HOME_RANK_FULLY_EXPANDED) {
                         if (count_listed_enabled_records() >= 3) {
                             return home_multi_entry_response;
                         }

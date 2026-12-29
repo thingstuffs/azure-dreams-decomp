@@ -30,7 +30,6 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
 s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_motion,
     SpriteFrameState *unused_sprite, ActorRecord *unused_actor);
 
-/* Functions and data declared for other files. */
 #include "shared/dungeon_actor_callbacks.h"
 
 void handle_sleeping_player_input(PlayerRecord *controller, ObjectPosition *motion,

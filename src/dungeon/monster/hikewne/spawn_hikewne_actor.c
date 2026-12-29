@@ -32,7 +32,7 @@ ActorRecord *spawn_hikewne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
     ObjectNodeHeader *object;
     ObjectPosition *position;
     SpriteFrameState *sprite;
-    void *direction_frames;
+    u8 *direction_frames;
     ActorRecord *actor;
     ActorRecord *actor_alias;
 
@@ -72,7 +72,7 @@ ActorRecord *spawn_hikewne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
 
         initialize_actor_sprite_and_animation(object, position, sprite, spawn_flags);
         actor_alias->action_id = ACTOR_STATE_NONE;
-        actor_alias->route_room = -1;
+        actor_alias->route_room = ROUTE_ROOM_NONE;
         actor_alias->action_callback.handler = update_hikewne_actor_behavior;
         actor->creature.state_flags |= ACTOR_HOVERING;
         actor_alias->height_offset.parts.high = HOVER_HEIGHT;

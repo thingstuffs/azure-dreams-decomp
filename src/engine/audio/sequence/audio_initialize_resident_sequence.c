@@ -9,7 +9,7 @@ void audio_initialize_resident_sequence(void)
 {
     /* A fixed address, where the page of the resident globals begins. No routine in the sources calls this one. */
     audio_sequence_data_base = (SequenceData *)0x80080000;
-    audio_sequence_stream_limit = 0xC000;
+    audio_sequence_stream_limit = SEQUENCE_RESIDENT_LIMIT;
     audio_reset_all_voices();
     initialize_audio_sequence_tracks();
     audio_sequence_active[0] = 1;

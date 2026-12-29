@@ -1,4 +1,3 @@
-/* Paged entry brightness and its file-private helper. */
 #include "town/shop/item.h"
 #include "common.h"
 #include "engine/item.h"
@@ -11,10 +10,10 @@
 static void populate_paged_entries_with_brightness(ItemMenuPart **entries, StoragePage *page_info, DungeonItemEntry **source_table) {
     s32 text_style;
     const char *label;
-    s32 source_index = page_info->current * 10;
+    s32 source_index = page_info->current * ITEM_MENU_PAGE_SIZE;
     s32 i;
 
-    for (i = 0; i < 10 && source_index < page_info->count; i++, source_index++) {
+    for (i = 0; i < ITEM_MENU_PAGE_SIZE && source_index < page_info->count; i++, source_index++) {
         label = get_item_label_and_text_style(source_table[source_index], &text_style);
         entries[i]->handler = create_label_glyph_entries(label, text_style);
         if (source_table[source_index]->kind == ITEM_KIND_FAMILIAR) {
@@ -34,5 +33,5 @@ void populate_record_page_entries(AlternateStorageOwner *menu) {
 
     func_800B39E4(menu->parts);
     source = menu->source;
-    populate_paged_entries_with_brightness(&menu->parts[16], &source->groups[ITEM_MOVE_MENU_ITEMS], source->lists[ITEM_MOVE_MENU_ITEMS]);
+    populate_paged_entries_with_brightness(&menu->parts[ITEM_PART_NAME_BASE], &source->groups[ITEM_MOVE_MENU_ITEMS], source->lists[ITEM_MOVE_MENU_ITEMS]);
 }

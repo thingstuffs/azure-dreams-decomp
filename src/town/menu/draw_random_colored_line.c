@@ -24,7 +24,7 @@ void draw_random_colored_line(Fixed1616 end_point[3], Fixed1616 start_point[3])
     line->vertices[0].color.word = (rand() * rand()) & 0xFFFFFF;
     line->vertices[1].color.word = (rand() * rand()) & 0xFFFFFF;
     SetLineG2(line);
-    SetSemiTrans(line, 1);
+    SetSemiTrans(line, GPU_SEMITRANS_ON);
     copy_position_to_vertex(&scratch->vertices[0], start_point);
     copy_position_to_vertex(&scratch->vertices[1], end_point);
     scratch->depth = RotTransPers(
@@ -37,18 +37,18 @@ void draw_random_colored_line(Fixed1616 end_point[3], Fixed1616 start_point[3])
     line->vertices[1].x = scratch->screen[1].parts.x;
     line->vertices[1].y = scratch->screen[1].parts.y;
     if (scratch->depth >= GPU_ORDER_DEPTH_COUNT) {
-        scratch->depth = 0x1DF;
+        scratch->depth = GPU_ORDER_LAST_DEPTH;
     }
     if (scratch->depth < 0) {
         scratch->depth = 0;
     }
     draw_mode = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = draw_mode + 1;
-    SetDrawMode(draw_mode, 1, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0x140, 0), 0);
+    SetDrawMode(draw_mode, 1, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0x140, 0), 0);
     addPrim(&scratch->ordering_table[scratch->depth], draw_mode);
     addPrim(&scratch->ordering_table[scratch->depth], line);
     draw_mode = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = draw_mode + 1;
-    SetDrawMode(draw_mode, 1, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x140, 0), 0);
+    SetDrawMode(draw_mode, 1, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x140, 0), 0);
     addPrim(&scratch->ordering_table[scratch->depth], draw_mode);
 }

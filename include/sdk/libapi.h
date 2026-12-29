@@ -52,4 +52,14 @@ s32 _card_load(s32 channel);
 s32 _card_status(s32 port);
 s32 _card_clear(s32 channel);
 
+/* The status byte in an InitPAD port buffer indicates whether its reply can be used. */
+enum PadReplyStatus {
+    PAD_REPLY_OK = 0, /* Check the controller ID and read buttons only for a successful reply */
+};
+
+/* Krom2RawAdd returns a font address or a failure sentinel. */
+enum KromLookupResult {
+    KROM_GLYPH_MISSING = -1, /* Report that the font has no glyph at the requested code */
+};
+
 #endif

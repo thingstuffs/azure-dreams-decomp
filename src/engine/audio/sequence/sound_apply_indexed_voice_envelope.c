@@ -3,7 +3,7 @@
 #include "engine/audio/sequence.h"
 #include "engine/audio/spu.h"
 
-/* Populates the global descriptor from a table entry and source fields, then processes it. */
+/* Apply the saved ADSR words and attack mode to the indexed SPU voice. */
 void sound_apply_indexed_voice_envelope(s32 table_index, SoundVoiceRecord *voice) {
     SpuVoiceAttr *descriptor = &audio_voice_request;
     descriptor->mask = SPU_VOICE_ADSR_AMODE | SPU_VOICE_ADSR_ADSR1 | SPU_VOICE_ADSR_ADSR2;

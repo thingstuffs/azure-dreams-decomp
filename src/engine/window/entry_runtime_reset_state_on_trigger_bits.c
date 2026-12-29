@@ -6,7 +6,7 @@
 #include "engine/window/choice_info.h"
 #include "slus/data.h"
 
-/* Initialize the object's runtime state and set its next handler. */
+/* Create the advance cursor, clear its state and wait for Circle or Cross to dismiss it. */
 void create_window_cursor_and_install_reset(WindowOverlayBody *overlay) {
     create_cursor_object(triggered_cursor_node_storage, triggered_cursor_record_storage, overlay, WINDOW_ADVANCE_CURSOR,
         overlay->message->controller);

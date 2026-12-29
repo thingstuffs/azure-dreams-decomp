@@ -21,7 +21,7 @@ void script_load_indirect_by_variable(MessageWindow *window) {
     window->cursor = cursor;
     src_index = *cursor;
     controller = window->controller;
-    entry_offset = controller->variables[src_index];
+    entry_offset = controller->script_data.variables[src_index];
     addr_bytes = cursor + 1;
     window->cursor = addr_bytes;
     entry_offset <<= 2;
@@ -36,5 +36,5 @@ void script_load_indirect_by_variable(MessageWindow *window) {
     value_addr += entry[2] << 16;
     value_addr += (u32)entry[3] << 24;
     source = script_address_from_word(value_addr);
-    controller->variables[dst_index] = *source;
+    controller->script_data.variables[dst_index] = *source;
 }

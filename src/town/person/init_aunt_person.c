@@ -7,7 +7,7 @@
 
 
 
-/* Registers the object as TOWN_PERSON_AUNT using the four local setup tables. */
+/* Register Aunt with the tables shared with Nada, Shiela and Aunt 74. */
 #include "town/person/object_slots.h"
 #include "town/person/object.h"
 

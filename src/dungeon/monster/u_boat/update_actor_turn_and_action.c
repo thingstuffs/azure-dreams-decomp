@@ -32,14 +32,16 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/room_flags.h"
+#include "dungeon/monster/dragon/transition_effect.h"
 
-/* Updates dungeon actor animation, status, and action dispatch. */
+/* Handle U-Boat's turn and status changes. Surface before attacking, casting or resting at zero MP. The two special
+ * commands scout or dive when surfaced and bring U-Boat up when submerged. */
 void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     enum { U_BOAT_SURFACE_FOR_ABILITY = 1 };
     u16 facing_flags;
     s8 room_id;
-    ActorRecord *leader;
+    ActorRecord *player_actor;
 
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         entity->action_id = ACTOR_STATE_NO_OP;
@@ -48,7 +50,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position,
     }
 
     if (actor->creature.mp == 0) {
-        if (entity->tail.scratch.u_boat.submerged == 0) {
+        if (entity->tail.scratch.u_boat.submerged == U_BOAT_SURFACED) {
             begin_actor_out_of_mp(entity, position, sprite, actor);
             if (sprite->frameTable == uboat_sleep_direction_frames) {
                 return;
@@ -56,7 +58,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position,
             SELECT_VIEW_FRAMES(sprite, uboat_reset_direction_frames, actor->creature.facing);
             return;
         } else {
-            begin_u_boat_surface(entity, position, sprite, 0, 0);
+            begin_u_boat_surface(entity, position, sprite, 0, U_BOAT_SURFACE_ONLY);
             return;
         }
     }
@@ -83,7 +85,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position,
         if (entity->action_id != ACTOR_STATE_NO_OP) {
             entity->action_id = ACTOR_STATE_NO_OP;
         }
-        if (entity->tail.scratch.u_boat.submerged == 0) {
+        if (entity->tail.scratch.u_boat.submerged == U_BOAT_SURFACED) {
             if (sprite->frameTable != uboat_direction_frames) {
                 SELECT_VIEW_FRAMES(sprite, uboat_direction_frames, actor->creature.facing);
                 sprite->frame_ticks = 1;
@@ -95,7 +97,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position,
             } else if (entity->tail.scratch.u_boat.state == 0) {
                 create_owner_linked_directional_object(entity, position, sprite);
             }
-            if (entity->tail.scratch.u_boat.submerged == 0) {
+            if (entity->tail.scratch.u_boat.submerged == U_BOAT_SURFACED) {
                 actor->creature.state_flags |= ACTOR_HOVERING;
                 entity->action_state_flags &= ~ACTION_NO_GRAVITY;
             }
@@ -157,26 +159,26 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position,
 
         switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
         case TURN_ACTION_ATTACK:
-            if (try_u_boat_attack_or_surface(entity, position, sprite, actor) != 0) {
+            if (try_u_boat_attack_or_surface(entity, position, sprite, actor) != MONSTER_ATTACK_REJECTED) {
                 return;
             }
             begin_u_boat_attack_action(entity, position, sprite, actor);
             return;
 
         case TURN_ACTION_SPECIAL:
-            if (entity->tail.scratch.u_boat.submerged == 0) {
+            if (entity->tail.scratch.u_boat.submerged == U_BOAT_SURFACED) {
                 begin_u_boat_scouting(entity, position, sprite, actor);
                 return;
             }
-            begin_u_boat_surface(entity, position, sprite, 1, 0);
+            begin_u_boat_surface(entity, position, sprite, 1, U_BOAT_SURFACE_ONLY);
             return;
 
         case TURN_ACTION_SPECIAL_2:
-            if (entity->tail.scratch.u_boat.submerged == 0) {
+            if (entity->tail.scratch.u_boat.submerged == U_BOAT_SURFACED) {
                 begin_u_boat_submerge(entity, position, sprite, actor);
                 return;
             }
-            begin_u_boat_surface(entity, position, sprite, 1, 0);
+            begin_u_boat_surface(entity, position, sprite, 1, U_BOAT_SURFACE_ONLY);
             return;
 
         case TURN_ACTION_WAIT:
@@ -186,7 +188,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position,
         case TURN_ACTION_COMBINED_1:
         case TURN_ACTION_COMBINED_2:
         case TURN_ACTION_COMBINED_3:
-            if (entity->tail.scratch.u_boat.submerged == 0) {
+            if (entity->tail.scratch.u_boat.submerged == U_BOAT_SURFACED) {
                 ActorRecord *player;
                 s16 facing;
 
@@ -200,25 +202,25 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *position,
                     update_actor_status_and_mp(actor);
                     return;
                 }
-                if (entity->tail.scratch.u_boat.submerged == 0) {
+                if (entity->tail.scratch.u_boat.submerged == U_BOAT_SURFACED) {
                     begin_u_boat_spell_or_join_attack(entity, position, sprite, u_boat_spell_direction_frames, update_actor_turn_and_action);
                     return;
                 }
             }
-            leader = dungeon_player_actor;
+            player_actor = &dungeon_player_actor->actor;
 
-            if ((unsigned short)leader->action_data.halves.high != 0) {
+            if ((unsigned short)player_actor->action_data.halves.high != 0) {
                 choose_and_execute_actor_step(entity, position, sprite, actor);
                 return;
             }
-            leader->action_data.halves.high = 2;
-            begin_u_boat_surface(entity, position, sprite, 1, 2);
+            player_actor->action_data.halves.high = 2;
+            begin_u_boat_surface(entity, position, sprite, 1, U_BOAT_SURFACE_FOR_COMBINED);
             return;
 
         case TURN_ACTION_ABILITY_2:
         case TURN_ACTION_ABILITY_1:
         case TURN_ACTION_ABILITY_3:
-            if (entity->tail.scratch.u_boat.submerged == 0) {
+            if (entity->tail.scratch.u_boat.submerged == U_BOAT_SURFACED) {
                 begin_actor_spell_action(entity, position, sprite, u_boat_spell_direction_frames, update_actor_turn_and_action);
                 return;
             }

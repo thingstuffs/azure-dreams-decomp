@@ -13,7 +13,8 @@
 #include "shared/actor_status_flags.h"
 
 
-/* Initialize directional animation and reset the actor action state. */
+/* Start recoil with the normal or effect damage pose, end carrying and give the player a one-in-two chance to clear
+ * sleep, paralysis and confusion. */
 void begin_player_damage_reaction(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 hurt_mask;
     u8 *direction_entry;
@@ -29,7 +30,7 @@ void begin_player_damage_reaction(PlayerRecord *player, ObjectPosition *unused_p
     }
     sprite->frameTable = direction_table;
     direction_entry = direction_table + VIEW_DIRECTION(actor->creature.facing);
-    set_sprite_animation_frame(sprite, *direction_entry, 0, 1);
+    set_sprite_animation_frame(sprite, *direction_entry, 0, PLAYER_SPRITE_SLOT);
     player->actor.action_id = ACTOR_STATE_RECOIL;
     player->actor.action_phase = 0;
     player->actor.action_callback.handler = 0;

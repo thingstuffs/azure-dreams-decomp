@@ -9,6 +9,22 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7EE6F800: xfer_dungeon_12E3000; symbol map: r121 obj_screen bindings of the placements in this image (rule 5)",
   "entries": [
     {
+      "row": "dungeon/func_812C47A4",
+      "tu": "src/dungeon/monster/kewne_uncached/dispatch_kewne_uncached_actions.c",
+      "home": "dungeon/func_812A67A4",
+      "foff": "0x12E47A4",
+      "vma": "0x80153FA4",
+      "size": 1388,
+      "bindings": {
+        "0x8017169C": "0x80154510",
+        "0x8017182C": "0x801546C8",
+        "0x80171F9C": "0x80154E10",
+        "0x80172234": "0x801550A8",
+        "0x80172628": "0x801551CC"
+      },
+      "evidence": "placement: every monster is one program linked once for each slot; the words here equal those of the home or are moved by the distance of the slots"
+    },
+    {
       "row": "dungeon/func_812C4EC8",
       "tu": "src/dungeon/monster/zu/update_zu_movement.c",
       "home": "dungeon/func_80F8802C",
@@ -70,6 +86,15 @@
       "foff": "0x12E6E10",
       "vma": "0x80156610",
       "size": 672
+    },
+    {
+      "row": "dungeon/func_812C70B0",
+      "tu": "src/dungeon/actor/forward_actor_defeat_removal.c",
+      "home": "dungeon/func_8097DD68",
+      "foff": "0x12E70B0",
+      "vma": "0x801568B0",
+      "size": 32,
+      "evidence": "placement: every monster is one program linked once for each slot; the words here equal those of the home or are moved by the distance of the slots"
     },
     {
       "row": "dungeon/func_812C70D0",

@@ -4,7 +4,7 @@
 #include "shared/object_node.h"
 #include "town/scene/collection.h"
 
-/* Clear the display flag after the delay and remove the text when the linked sequence finishes. */
+/* Show the text after the delay and remove it when the linked sequence finishes. */
 void retire_delayed_scene_text_on_completion(TextGlyphBody *text) {
     s16 state;
     TownCollectionSequence *sequence;

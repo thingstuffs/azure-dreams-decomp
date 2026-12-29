@@ -8,7 +8,7 @@
 
 /* Save the scene context and invoke the action for the selected choice. The action's result is returned to the
  * script that called this native, which stores it and can jump to it. */
-void *save_context_and_dispatch_entry_type(void) {
+u8 *save_context_and_dispatch_entry_type(void) {
     SceneObjectSet *set = active_object_sets + town_scene_root->object_set_index;
     s32 choice_index = (u8)set->flags;
     s32 action_index;

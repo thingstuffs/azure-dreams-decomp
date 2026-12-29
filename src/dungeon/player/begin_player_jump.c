@@ -19,7 +19,8 @@ void begin_player_jump(ActorRecord *body, ObjectPosition *unused_position, Sprit
         sprite->flags |= SPRITE_ANIM_ENDED;
     } else {
         sprite->frameTable = actor_attack_frames;
-        set_sprite_animation_frame(sprite, actor_attack_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
+        set_sprite_animation_frame(sprite, actor_attack_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+                                   PLAYER_SPRITE_SLOT);
     }
     play_sound_if_enabled(AUDIO_JUMP);
     body->action_timer = 0;

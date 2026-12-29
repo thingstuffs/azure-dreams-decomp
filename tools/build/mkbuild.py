@@ -1743,8 +1743,9 @@ def _image_one(path):
                     if placements:
                         # NOLOAD resolves addresses only; the image keeps retail bytes there.
                         # Compare the placed table CONTENTS with retail (gate local_table_mismatches).
+                        compared = {}
                         errors = gate.local_table_mismatches(original, placements, segment, vma, ROOT/spec['container'],
-                                                             0x80080994, catalogs, directory/('tbl_'+str(i)), unit['func'])
+                                                             0x80080994, catalogs, directory/('tbl_'+str(i)), unit['func'], compared)
                         if errors:
                             raise ValueError('compiler-local table differs from retail in ' + spec['image'] + ': ' + errors[0])
                         tables_checked += len(placements)
@@ -1761,10 +1762,8 @@ def _image_one(path):
                             loaded_tables.add(record['foff'])
                         else:
                             noloads.append(f'.table_{i}_{len(noloads)} 0x{address:X} (NOLOAD) : SUBALIGN(4) {{ KEEP("{rel(placed)}"({section}*)) }}')
-                            # retail bytes the check compared with the compiled table: C data in the cover list
-                            table_size = dict(metadata['sections']).get(section, 0)
-                            if table_size:
-                                table_cover.append(dict(foff=off + address - vma, size=table_size, vma=address, unit=i))
+                            # retail bytes that equal the compiled table, without padding that retail does not have: C data in the cover list
+                            table_cover.append(dict(foff=off + address - vma, size=compared[section], vma=address, unit=i))
                     section = '.text.*' if unit['kind'] == 'c' else '.text'
                     allocations = [dict(section=section, foff=off, vma=vma, size=size, link_alignment=1)] + owned
                 defs = {name: int(value,16) for name,value in re.findall(r'^\s*(\w+)\s*=\s*0x([0-9a-fA-F]+)\s*;', rules, re.M)}

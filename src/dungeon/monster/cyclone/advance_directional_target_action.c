@@ -10,6 +10,7 @@
 #include "dungeon/monster/cyclone_frames.h"
 #include "shared/actor_action_flags.h"
 #include "shared/actor_property_flags.h"
+#include "shared/audio_commands.h"
 
 struct SpriteFrameState;
 
@@ -35,7 +36,7 @@ void advance_directional_target_action(ActorRecord *body, ObjectPosition *positi
         } else if (actor->creature.target->creature.property_flags & ACTOR_PARTY_MEMBER) {
             show_entity_message(0, actor);
         }
-        play_sound_if_enabled(0x80D);
+        play_sound_if_enabled(AUDIO_MONSTER_ABILITY);
         body->action_timer = 0x20;
         body->action_phase++;
         break;

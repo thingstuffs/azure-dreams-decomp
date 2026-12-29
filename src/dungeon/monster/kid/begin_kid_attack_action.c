@@ -31,7 +31,7 @@ void begin_monster_attack_without_gravity_in_current_frames(ActorRecord *body, O
                           facing_frames[VIEW_DIRECTION(entity->creature.facing)],
                           0);
             entity->creature.pending_turn_updates--;
-            prepare_directional_attack(entity, sprite, entity->creature.facing, 1, 0);
+            prepare_directional_attack(entity, sprite, entity->creature.facing, ATTACK_ADJACENT_TILE, 0);
             body->action_state_flags |= ACTION_NO_GRAVITY;
             entity->creature.accuracy = ACCURACY_NORMAL;
             entity->creature.attack_bonus = 0;

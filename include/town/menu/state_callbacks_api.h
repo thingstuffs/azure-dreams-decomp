@@ -3,7 +3,7 @@
 #include "town/menu/object.h"
 #include "common.h"
 
-/* Functions and data declared for other files. */
+/* Dispatch burst and door callbacks, retiring inactive door parts. */
 struct TownObject;
 struct ObjectPosition;
 struct LitMeshSprite;

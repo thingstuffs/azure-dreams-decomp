@@ -54,7 +54,7 @@ struct DungeonMenuSetupBody;
 void hud_dispatch_no_op(struct DungeonMenuSetupBody *unused_menu, struct MenuDisplayNode *unused_node);
 void advance_wrapped_cycle_index(void);
 void or_record_list_halfword_flags(struct SpritePartTexture *record, s32 flag_mask);
-void build_hud_button_label_widget(s16 icon, s32 x, s32 y, s32 label_or_width, s16 mirrored, u16 fade_in_delay);
+void build_hud_button_label_widget(s16 icon, s32 x, s32 y, s32 label_and_dismissal_or_width, s16 mirrored, u16 fade_in_delay);
 union CommandSlot *copy_record_list(union CommandSlot *dest, const struct SpritePartTexture *src);
 struct ObjectNodeHeader *get_item_view_menu(struct ObjectNodeHeader *parent);
 struct ObjectNodeHeader *get_item_view_selection_child(struct ObjectNodeHeader *parent);
@@ -114,7 +114,6 @@ typedef struct ViewportSpriteQuadScratch {
 void update_map_marker_reveal(MapMarkerRevealBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* Functions and data declared for other files. */
 void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y, s32 label_and_predicate, s16 mirrored, u16 fade_in_delay);
 void *create_actor_status_panel(ActorRecord *actor);
 
@@ -160,4 +159,42 @@ struct MenuTableSetup;
 void position_dungeon_menu_base_block(struct MenuTableSetup *setup, s32 alternate_position);
 
 extern char *name_entry_character_pages[];
+
+/* The first argument (icon) of build_hud_button_label_widget selects a button graphic. */
+enum HudButtonIcon {
+    HUD_BUTTON_NONE = 0, /* Draw the label without allocating a slot for an icon */
+    HUD_BUTTON_TRIANGLE = 0x21, /* Draw the top button beside the familiar submenu label */
+    HUD_BUTTON_CIRCLE = 0x22, /* Draw the right button by the party or stop-hatching prompt */
+    HUD_BUTTON_CROSS = 0x23, /* Draw the bottom button by the menu or hatching prompt */
+    HUD_BUTTON_SQUARE = 0x24, /* Draw the left button beside the familiar recall label */
+};
+
+/* The fifth argument (compact) of build_hud_button_label_widget controls horizontal layout. */
+enum HudButtonLayout {
+    HUD_LAYOUT_NORMAL = 0, /* Use the regular text offset and box width */
+    HUD_LAYOUT_MIRRORED = 1, /* Flip the sprite horizontally and fit the box to the compact label */
+};
+
+/* The fourth widget argument (style) packs the label index below the dismissal predicate index. */
+enum HudButtonStyle {
+    HUD_STYLE_FAMILIAR_MENU = 0, /* Label of the linked familiar menu */
+    HUD_STYLE_FAMILIAR_PARTY = 1, /* Label of the party submenu */
+    HUD_STYLE_FAMILIAR_RECALL = 2, /* Label for calling the familiar back */
+    HUD_STYLE_FAMILIAR_SELECTION = 3, /* Label of the familiar's selection menu */
+    HUD_STYLE_HATCH_TURN = 0x104, /* Show the prompt to spend a turn hatching the egg */
+    HUD_STYLE_HATCH_STOP = 0x105, /* Show the prompt to stop hatching the egg */
+};
+
+/* Number of preset names per species returned by get_name_entry_preset_name. */
+enum FamiliarPresetCount {
+    /* Include the built-in names before saved names and skip them when saving duplicates */
+    FAMILIAR_PRESET_COUNT = 5,
+};
+
+/* The mode argument of draw_hud_number_short and draw_hud_number_tall selects padding. */
+enum HudNumberPadding {
+    HUD_NUMBER_PAD_SEPARATE = 0, /* Use separate short and tall padding glyphs for nondigits */
+    HUD_NUMBER_PAD_ZERO = 1, /* Use the digit zero for nondigits in the HP and maximum HP fields */
+};
+
 #endif

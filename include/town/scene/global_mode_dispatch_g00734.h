@@ -12,6 +12,6 @@ extern u8 *select_mode_response_or_none(s32, s32, s32 person_id, s32);
 extern void *process_event_ids_and_succeed(void);
 
 u8 *select_mode_response_and_mark_entry(s32 unused_context, s32 unused_arg, s32 person_id);
-void *dispatch_by_scene_cell_code(s32 handler_input_a, s32 handler_input_b, s32 person_id, s32 handler_input_d);
+u8 *dispatch_by_scene_cell_code(s32 handler_input_a, s32 handler_input_b, s32 person_id, s32 handler_input_d);
 
 #endif

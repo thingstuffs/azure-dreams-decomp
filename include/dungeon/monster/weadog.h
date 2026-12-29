@@ -7,8 +7,6 @@
 #include "shared/vector.h"
 #include "shared/sprite_frame_state.h"
 
-extern const SignedPair16 weadog_slot_a_direction_steps[8];
-extern const SignedPair16 weadog_slot_f_direction_steps[8];
 extern const SignedPair16 weadog_slot_g_direction_steps[8];
 
 /* The 0x12 node installed by update_weadog_projectile_attack and advanced by the flight callback. */
@@ -33,6 +31,14 @@ typedef struct WeadogFlightBody {
     s32 gravity;
 } WeadogFlightBody;
 
+/* WeadogFlightBody.phase controls the thrown meat in all three flight updates. */
+enum WeadogFlightPhase {
+    WEADOG_FLIGHT_FLY = 0, /* Move the meat along its arc and check the ground and obstacles */
+    WEADOG_FLIGHT_LAND = 1, /* Move to the selected floor position and place the meat there */
+    /* Shrink and drop without placing meat when there is no valid floor position */
+    WEADOG_FLIGHT_SHRINK_AND_FALL = 2,
+};
+
 
 
 
@@ -44,8 +50,6 @@ void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
 
 
 /* The flight callbacks use the velocity high halves as landing targets. */
-void update_weadog_thrown_meat(WeadogFlightBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
-void update_weadog_item_throw(WeadogFlightBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 void advance_item_flight_to_floor(WeadogFlightBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 
 void finish_weadog_fade_in(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *unused_actor);

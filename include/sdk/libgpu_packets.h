@@ -187,4 +187,16 @@ typedef struct LINE_G3 {
     /* 0x1C */ u32 pad; /* 0x55555555 ends the line */
 } LINE_G3;
 
+/* Word indexes into the POLY_GT4 packet used for packed vertex data. */
+enum Gt4PacketWord {
+    GT4_COLOR0_WORD = 1, /* Copy the color of corner 0 into the word before its coordinates */
+    GT4_XY0_WORD = 2, /* Store the projected coordinates of corner 0 in the packed XY word */
+    GT4_COLOR1_WORD = 4, /* Copy the color of corner 1 into the word before its coordinates */
+    GT4_XY1_WORD = 5, /* Store the projected coordinates of corner 1 in the packed XY word */
+    GT4_COLOR2_WORD = 7, /* Copy the color of corner 2 into the word before its coordinates */
+    GT4_XY2_WORD = 8, /* Store the projected coordinates of corner 2 in the packed XY word */
+    GT4_COLOR3_WORD = 10, /* Copy the color of corner 3 into the word before its coordinates */
+    GT4_XY3_WORD = 11, /* Store the projected coordinates of corner 3 in the packed XY word */
+};
+
 #endif

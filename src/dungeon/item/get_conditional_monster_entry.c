@@ -14,7 +14,7 @@ DungeonRoomEntry *get_active_room_entries(s16 room_index) {
 
         rooms = dungeon_rooms;
         room = &rooms[room_index];
-        if (room->active == 0) {
+        if (room->active == ROOM_INACTIVE) {
             return 0;
         }
         entries = room->entries;

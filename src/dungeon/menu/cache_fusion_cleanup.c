@@ -37,21 +37,21 @@ ObjectNodeHeader *create_cached_fusion_menu(ObjectNodeHeader *owner, s32 index)
         clear_win_sw0_resident_bit();
         menu->owner = owner;
         clear_dungeon_menu_flag();
-        if (get_menu_actor_mask() == 3) {
+        if (get_menu_actor_mask() == MENU_ACTOR_MASK_BOTH) {
             menu->actor_choice = create_fusion_actor_selector(node, index, -24);
             if (menu->actor_choice != 0) {
                 submit_control_command_six();
                 drain_cd_command_queue();
                 preview = (ActorRecord *)&menu->actor_preview;
-                if (merge_creature_abilities_and_state(primary_actor_record->tail.player.familiars[0],
-                                                       primary_actor_record->tail.player.familiars[1],
+                if (merge_creature_abilities_and_state(primary_actor_record->tail.player.familiars[COLLAR_SLOT_RED],
+                                                       primary_actor_record->tail.player.familiars[COLLAR_SLOT_BLUE],
                                                        preview) == 0) {
                     node->update_callback = check_fusion_close_signal;
                     show_fusion_invalid_pair();
                     break;
                 }
                 menu->confirmation_panel = allocate_menu_entry_object(preview,
-                                                                       3, 82, -116, 512);
+                                                                       CACHED_STATUS_PREVIEW_SLOT, 82, -116, 512);
                 if (menu->confirmation_panel != 0) {
                     node->update_callback = poll_fusion_confirmation;
                     menu->indicator_node = create_fusion_indicator();

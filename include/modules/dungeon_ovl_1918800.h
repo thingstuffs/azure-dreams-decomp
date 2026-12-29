@@ -26,7 +26,7 @@ struct ProjectileSelf;
 struct ParticleState;
 struct SpriteFrameState;
 
-void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, struct ParticleState *wave, void *source_body, u32 *ordering_table, s32 draw_control);
+void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, struct ParticleState *wave, void *source_body, u32 *ordering_table, s32 set_priority_pair);
 void draw_wave_sprite_in_draw_area(struct ParticleState *wave, void *source_body, GpuRectBuffer *draw_area, SignedPair16 *draw_pos, u32 clear_area, s32 draw_option);
 void create_random_jitter_child( ObjectNodeHeader *parent, s16 direction, s32 point_color, s16 brightness, s16 offset_x, s16 offset_y, s16 offset_z);
 void tick_wave_effect_countdown(struct CountdownRecord *countdown);

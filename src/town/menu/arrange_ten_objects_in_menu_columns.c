@@ -1,4 +1,3 @@
-/* Arrange ten objects in menu columns. */
 #include "town/menu.h"
 
 /*

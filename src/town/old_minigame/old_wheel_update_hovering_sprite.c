@@ -70,7 +70,7 @@ void old_wheel_update_hovering_sprite(BettingSign *sign, ObjectPosition *motion_
     {
         u16 phase;
 
-        phase = (sign->phase + 1) & 0x7F;
+        phase = (sign->phase + 1) & WHEEL_SIGN_PHASE_MASK;
         sign->phase = phase;
         motion_data->z.v = (rsin_8006A3A4(phase << 6) << 7) + 0xFF900000;
         return;

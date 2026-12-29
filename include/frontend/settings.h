@@ -40,6 +40,13 @@ typedef struct Menu {
     /* 0x16 */ u16 flags;
 } SettingsScreenBody;
 
+/* SettingsScreenBody.color_channels follows the byte order of the saved colour. */
+enum SettingsColorChannel {
+    CHANNEL_RED = 0, /* Edit the red component of the menu colour */
+    CHANNEL_GREEN = 1, /* Edit the green component of the menu colour */
+    CHANNEL_BLUE = 2, /* Edit the blue component of the menu colour */
+};
+
 /* The settings screen copies each 0x30-byte label into its callback node. */
 typedef struct ColorEffect {
     u16 state;
@@ -58,6 +65,21 @@ typedef struct ColorEffect {
     u32 choice_index;
     u8 pad_28[8];
 } ColorEffect;
+
+/* Values of ColorEffect.choice_index. */
+enum LabelChoice {
+    LABEL_WHEN_CLEAR = 0, /* Brighten the first label when the selected flag is clear and dim it when set */
+    LABEL_WHEN_SET = 1, /* Brighten the second label when the selected flag is set and dim it when clear */
+};
+
+/* Values of ColorEffect.state. */
+enum LabelCycleState {
+    /* Hold the neutral tint until the delay expires, then enable blending and start the fade at gray 192 */
+    LABEL_HOLD_NEUTRAL = 0,
+    LABEL_DIM = 1, /* Dim each channel by 16 per tick until the label reaches black */
+    LABEL_HOLD_BLACK = 2, /* Keep the label black for 60 ticks before brightening */
+    LABEL_BRIGHTEN = 3, /* Brighten to gray 192, restore neutral color and clear the blend flag for a 90-tick pause */
+};
 
 /* Display entry body shared by the settings table callbacks. Creating one copies a 40-byte body; the
  * callbacks use its owner, panel and index. */
@@ -138,5 +160,24 @@ void remove_effect_with_marked_owner(ColorEffect *body);
 /* Volume slider levels, 0 to 0x100: sequence music, sound effects, and sound read from the disc. */
 extern s32 volume_slider_levels[3];
 void update_title_menu_highlight(struct MenuLineBody *body);
+
+/* The audio and RGB sliders share an inclusive endpoint one step above the largest byte. */
+enum SettingsSliderLimit {
+    SETTINGS_SLIDER_MAX = 0x100, /* Use the rightmost slider position for full volume or a saturated colour channel */
+};
+
+/* The settings and title renderers share the tiled background layout. */
+enum TitleBackgroundLayout {
+    TITLE_BACKGROUND_ROWS = 2, /* Draw two rows of 256-pixel tiles for each layer */
+    TITLE_BACKGROUND_OT = 495, /* Queue background sprites and their draw modes in the last scene depth bucket */
+    TITLE_BACKGROUND_CLUT_Y = 0x1F0, /* Select the palette row used by both versions of the background */
+};
+
+/* The volume slider index selects a level in volume_slider_levels. */
+enum VolumeSliderIndex {
+    SLIDER_SEQUENCE = 0, /* Adjust the music played by the sequence player */
+    SLIDER_EFFECTS = 1, /* Change voice gain and play the coin sound as a preview */
+    SLIDER_CD = 2, /* Set playback volume for sound streamed from the CD */
+};
 
 #endif

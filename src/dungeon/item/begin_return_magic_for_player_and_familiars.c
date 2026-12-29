@@ -21,10 +21,10 @@ s32 begin_return_magic_for_player_and_familiars(void)
     }
 
     for (slot_index = 1; slot_index >= 0; slot_index--) {
-        familiar = dungeon_player_actor->tail.player.familiars[slot_index];
+        familiar = dungeon_player_actor->actor.tail.player.familiars[slot_index];
         if (familiar != 0) {
             create_orbiting_teleport_effect(familiar, teleport_hue_by_class[get_entity_class(familiar)],
-                          slot_index, 0);
+                          slot_index, TELEPORT_HOLD_ORBIT);
         }
     }
 

@@ -1,6 +1,5 @@
 #include "engine/node/allocation.h"
 #include "shared/menu_display.h"
-/* Item menu display resource and its file-private helper. */
 #include "common.h"
 #include "shared/object_node.h"
 #include "engine/item.h"
@@ -27,7 +26,7 @@ static s32 load_item_menu_display_resource(ItemMenuTransition *transition, s32 e
         transition->part_vector.words.rotation_xy = display_vector_defaults.rotation_xy;
         transition->part_vector.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
         transition->part_vector.words.offset_yz = display_vector_defaults.offset_yz;
-        set_menu_part_vectors(parts, &transition->part_vector, 0x1A);
+        set_menu_part_vectors(parts, &transition->part_vector, ITEM_ROW_PART_COUNT);
         success = 1;
     }
     return success;
@@ -43,7 +42,7 @@ ObjectNodeHeader *create_item_menu_child_at_position(ObjectNodeHeader *parent, s
     object = allocate_list_node(0, &parent->next);
     if (object != 0) {
         payload = NODE_BODY(object);
-        if (load_item_menu_display_resource(payload, 0x1A) != 0) {
+        if (load_item_menu_display_resource(payload, ITEM_ROW_PART_COUNT) != 0) {
             object->sprite = (SpriteFrameState *)&payload->position_links;
             payload->position_links.next = link_item_menu_display_entries(payload->parts);
             initialize_item_menu_list_display(payload, parent, display_config, entry_count, x, y, entry_ids);

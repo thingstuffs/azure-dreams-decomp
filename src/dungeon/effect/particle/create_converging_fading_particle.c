@@ -8,7 +8,7 @@
 
 #include "engine/node/allocation.h"
 
-/* Creates an offset object and initializes its source position and motion parameters. */
+/* Start a fading particle 40 units above the offset position and accelerate it back along the supplied offsets. */
 void create_converging_fading_particle(
     ObjectNodeHeader *source, s32 color, s32 fade_level, s32 offset_x,
     s32 offset_y, s32 offset_z)
@@ -19,7 +19,7 @@ void create_converging_fading_particle(
     s32 quotient_x;
     s32 quotient_y;
     s32 quotient_z;
-    s32 motion_or_color;
+    s32 velocity_z_acceleration_or_color;
 
     object = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &source->next);
     if (object != 0) {
@@ -46,14 +46,14 @@ void create_converging_fading_particle(
         body->velocity_y = velocity_term;
         velocity_term = -(offset_z << 16);
         quotient_z = velocity_term / ((s16)fade_level / 8);
-        motion_or_color = quotient_z / 2;
-        body->velocity_z = motion_or_color;
+        velocity_z_acceleration_or_color = quotient_z / 2;
+        body->velocity_z = velocity_z_acceleration_or_color;
 
-        motion_or_color = quotient_x;
-        if (motion_or_color < 0) {
-            motion_or_color += 3;
+        velocity_z_acceleration_or_color = quotient_x;
+        if (velocity_z_acceleration_or_color < 0) {
+            velocity_z_acceleration_or_color += 3;
         }
-        body->acceleration_x = motion_or_color >> 2;
+        body->acceleration_x = velocity_z_acceleration_or_color >> 2;
 
         body->acceleration_y = quotient_y / 4;
 
@@ -61,8 +61,8 @@ void create_converging_fading_particle(
 
         body->fade_level = fade_level;
         register_node(object, child_particle_draw_address);
-        motion_or_color = color;
-        body->base_color.word = motion_or_color;
+        velocity_z_acceleration_or_color = color;
+        body->base_color.word = velocity_z_acceleration_or_color;
         body->draw_color = color;
     }
 

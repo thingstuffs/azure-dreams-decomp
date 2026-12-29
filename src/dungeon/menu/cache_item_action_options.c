@@ -11,8 +11,8 @@ s32 menu_has_familiar(void)
 {
     s32 active = 0;
 
-    if (primary_actor_record->tail.player.familiars[0] != 0 ||
-        primary_actor_record->tail.player.familiars[1] != 0) {
+    if (primary_actor_record->tail.player.familiars[COLLAR_SLOT_RED] != 0 ||
+        primary_actor_record->tail.player.familiars[COLLAR_SLOT_BLUE] != 0) {
         active = 1;
     }
     return active;
@@ -47,9 +47,9 @@ void build_item_action_options(CachedPagedMenu *menu)
 
     bzero(menu->entry_ids, sizeof(menu->entry_ids));
     if (format == ITEM_FORMAT_PLAIN) {
-        if (menu->source_mode == 2) {
+        if (menu->source_mode == PAGED_SOURCE_FLOOR) {
             menu->entry_ids[index++] = OPTION_PICK_UP;
-        } else if (menu->source_mode == 1) {
+        } else if (menu->source_mode == PAGED_SOURCE_HELD) {
             menu->entry_ids[index++] = OPTION_PUT_IN;
         }
         if (itemCategoryTable[menu->item->kind].records.full[menu->item->subtype].flags & ITEM_ASKS_SECOND_ITEM) {
@@ -57,7 +57,7 @@ void build_item_action_options(CachedPagedMenu *menu)
         } else {
             menu->entry_ids[index++] = OPTION_USE;
         }
-        if (menu->source_mode != 1) {
+        if (menu->source_mode != PAGED_SOURCE_HELD) {
             menu->entry_ids[index++] = OPTION_HAVE;
         }
         if (read_item_category_flag_ten(menu->item)) {
@@ -67,28 +67,28 @@ void build_item_action_options(CachedPagedMenu *menu)
             menu->entry_ids[index++] = OPTION_GIVE;
         }
     } else if (format == ITEM_FORMAT_EQUIPMENT) {
-        if (menu->source_mode == 2) {
+        if (menu->source_mode == PAGED_SOURCE_FLOOR) {
             menu->entry_ids[index++] = OPTION_PICK_UP;
-        } else if (menu->source_mode == 1) {
+        } else if (menu->source_mode == PAGED_SOURCE_HELD) {
             menu->entry_ids[index++] = OPTION_PUT_IN;
         }
         menu->entry_ids[index++] = (menu->item->flags & ITEM_IN_USE) ? OPTION_TAKE_OFF : OPTION_EQUIPMENT;
-        if (menu->source_mode != 1) {
+        if (menu->source_mode != PAGED_SOURCE_HELD) {
             menu->entry_ids[index++] = OPTION_HAVE;
         }
         if (menu_has_familiar()) {
             menu->entry_ids[index++] = OPTION_GIVE;
         }
     } else if (format == ITEM_FORMAT_EGG) {
-        if (menu->source_mode == 2) {
+        if (menu->source_mode == PAGED_SOURCE_FLOOR) {
             menu->entry_ids[index++] = OPTION_PICK_UP;
-        } else if (menu->source_mode == 1) {
+        } else if (menu->source_mode == PAGED_SOURCE_HELD) {
             menu->entry_ids[index++] = OPTION_PUT_IN;
         }
-        if (menu->source_mode == 0) {
+        if (menu->source_mode == PAGED_SOURCE_INVENTORY) {
             menu->entry_ids[index++] = OPTION_HEAT_UP;
         }
-        if (menu->source_mode != 1) {
+        if (menu->source_mode != PAGED_SOURCE_HELD) {
             menu->entry_ids[index++] = OPTION_HAVE;
         }
         if (read_item_category_flag_ten(menu->item)) {
@@ -98,14 +98,15 @@ void build_item_action_options(CachedPagedMenu *menu)
             menu->entry_ids[index++] = OPTION_GIVE;
         }
     } else if (format == ITEM_FORMAT_FAMILIAR) {
-        if (menu->source_mode == 0) {
+        if (menu->source_mode == PAGED_SOURCE_INVENTORY) {
             ActorRecord *actor = get_familiar_item_actor(menu->item);
-            if (menu->owner_action == 1) {
+            if (menu->owner_action == PAGED_OWNER_FAMILIAR_PROMPT) {
                 menu->entry_ids[index++] = OPTION_COLLAR;
             } else {
                 menu->entry_ids[index++] = OPTION_SELECT;
             }
-            menu->entry_ids[index++] = actor->creature.town_monster_slot >= 65 ? OPTION_FREE : OPTION_RETURN;
+            menu->entry_ids[index++] = actor->creature.town_monster_slot >= TOWN_MONSTER_FREE_THRESHOLD ? OPTION_FREE :
+                OPTION_RETURN;
             if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
                 menu->entry_ids[index++] = OPTION_LINE_UP;
                 if (actor->creature.state_flags & ACTOR_PLAYER_AWARE) {

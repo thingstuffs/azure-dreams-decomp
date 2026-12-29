@@ -27,7 +27,7 @@ static ObjectNodeHeader *create_catalog_display_node(ObjectNodeHeader *owner) {
             initialize_catalog_state(payload);
             register_node(node, draw_tinted_node_sprites_scratch);
             node->update_callback = &update_catalog;
-            SD_Call(0x701);
+            SD_Call(AUDIO_CATALOG_OPEN);
         } else {
             release_null_terminated_entries(payload->allocations);
             node->flags |= NODE_REMOVE;

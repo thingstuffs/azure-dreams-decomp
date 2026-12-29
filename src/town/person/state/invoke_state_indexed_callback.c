@@ -2,7 +2,7 @@
 #include "town/person/state.h"
 
 
-/* Invoke the town callback selected by the object state. */
+/* Call the entry for the current phase in person_state_callbacks. */
 void invoke_state_indexed_callback(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     TownIndexedHandler *callbacks = person_state_callbacks;
     s32 state_index = object->phase;

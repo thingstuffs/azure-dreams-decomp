@@ -9,8 +9,8 @@
 #include "town/player/state.h"
 #include "town/scene/event.h"
 
-/* Try the restaurant choice only outside state 2 with F_sbs14_pad21 set, reserving sequence 0x11 if no choice
- * succeeds. Clear progress and the dispatch code on success or fallback code 1. */
+/* Try the choice only outside state 2 with F_sbs14_pad21 set. Reserve stream 0x11 on failure or a skipped choice.
+ * Clear the state and dispatch code on success or fallback code 1. */
 s32 apply_sbs14_choice_or_reserve_sequence(SceneObjectSet *set, s32 entry_index) {
     s32 result;
     u8 state;

@@ -4,7 +4,7 @@
 
 
 
-/* Returns the pending card status and processes it when nonzero. */
+/* Return the hardware status. If nonzero, clear it and test the four hardware events before returning. */
 s32 card_boot_take_hardware_status(void) {
     s32 card_status;
 

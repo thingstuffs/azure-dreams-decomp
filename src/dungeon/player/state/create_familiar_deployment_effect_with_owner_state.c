@@ -42,6 +42,6 @@ void create_familiar_deployment_effect_with_owner_state(void *owner_body, Object
         effect_state->owner_sprite = source_sprite;
         effect_state->ticks_left = 0x10;
         sprite->color.word = GPU_COLOR_WORD(GPU_POLY_FT4, COLOR_NEUTRAL);
-        effect_state->overlay_variant = 1;
+        effect_state->overlay_variant = DEPLOY_OVERLAY_REMOVE_ON_SAVE;
     }
 }

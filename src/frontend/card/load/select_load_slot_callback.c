@@ -13,7 +13,7 @@ void route_save_destination_choice(CardDevSaveDestinationScreen *screen) {
         NODE_HEADER(screen)->update_callback = card_dev_enter_overwrite_confirmation;
         return;
     }
-    if (card_dev_get_remaining_block_summary() >= 3) {
+    if (card_dev_get_remaining_block_summary() >= CARD_SAVE_BLOCKS) {
         NODE_HEADER(screen)->update_callback = card_dev_enter_saving_progress;
         return;
     }

@@ -5,8 +5,8 @@
 #include "town/scene.h"
 
 
-/* Set the current record's two state values to 0x560 and 0x3E0. */
+/* Set the scene position to X 0x560, Y 0x3E0. */
 void set_scene_xy_to_fixed_far_spot(void) {
-    town_scene_root->position->x = 0x560;
-    town_scene_root->position->y = 0x3E0;
+    town_scene_root->position->variables[TOWN_VAR_X] = 0x560;
+    town_scene_root->position->variables[TOWN_VAR_Y] = 0x3E0;
 }

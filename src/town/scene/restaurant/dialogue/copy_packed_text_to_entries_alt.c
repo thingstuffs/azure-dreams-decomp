@@ -3,7 +3,7 @@
 #include "town/scene/restaurant_dialogue_data.h"
 #include "town/scene/dialogue.h"
 
-/* Build the restaurant shop list with the flag set on each occupied entry. */
+/* Build a terminated list of meals 16-18 with flag 8 set to hide their prices. */
 DungeonItemEntry *init_restaurant_meal_entries_16_to_18(DungeonItemEntry *entries)
 {
     u8 subtypes[4] = { 16, 17, 18, 0 };
@@ -17,7 +17,7 @@ DungeonItemEntry *init_restaurant_meal_entries_16_to_18(DungeonItemEntry *entrie
         entries[index].amount = 0;
         index++;
     }
-    entries[index].kind = 0;
+    entries[index].kind = ITEM_KIND_NONE;
     entries[index].subtype = 0;
     return entries;
 }

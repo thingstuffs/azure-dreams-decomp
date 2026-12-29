@@ -11,8 +11,8 @@
 struct Dst;
 struct Elem;
 
-/* Starts the hit state of the player turned into a frog, facing as the actor does; one time in four also ends
- * confusion, sleep and paralysis. */
+/* Start the frog player's hit animation for the current facing. One time in four, clear the confusion, sleep and
+ * paralysis flags. */
 void begin_player_frog_hit_reaction(ActorRecord *object, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *actor) {
         /* The table is held in a local to match the original. */
     SpriteSourceEntry **table;

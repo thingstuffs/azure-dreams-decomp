@@ -17,13 +17,6 @@ typedef struct BuildingSelectionHandlerBody {
     /* 0x02 */ s16 selection_kind;
 } BuildingSelectionHandlerBody;
 
-/* The randomized spawner seeds the three anchor halves at +0C and the
- * integer halves of the embedded motion at +1C. The animation callback
- * updates both representations before spawning the impact sprite.
- * The falling object's 16.16 motion (an ObjectPosition); the line callback reads the integer halves as unsigned shifts. */
-typedef struct TownMapFallingMotion {
-    ObjectPosition fixed;
-} TownMapFallingMotion;
 
 /* TownMapFallingObject.state */
 enum TownFallingStreakState {
@@ -38,7 +31,7 @@ typedef struct TownMapFallingObject {
     u8 pad_00[0xC];
     SVECTOR tail; /* the upper end of the streak */
     u8 pad_14[8];
-    TownMapFallingMotion motion;
+    ObjectPosition motion;
     u8 pad_34[0x14];
     s16 timer;
     u8 pad_4A[2];
@@ -56,8 +49,8 @@ typedef struct TownMapSpawnState {
     u16 rain_intensity;
 } TownMapSpawnState;
 
-/* Body of the spawner of short-lived particles: each tick, for timer ticks, it makes count + 1 of them with its own
- * position and velocity, scattered at random in X and Y. */
+/* Each update tries to spawn attempts_minus_one + 1 particles with the spawner's motion and random X and Y offsets.
+ * The spawner retires when its timer runs out. */
 typedef struct ShortLivedSpawnerObject {
     /* PAD: Bytes 0x00-0x47 keep the body layout.
      * Nothing uses them after the node is cleared. Observed from creation to removal, made by a direct call. */
@@ -91,5 +84,14 @@ extern u32 building_palette_phase_6[];
 extern SpriteSourceEntry yorozu_pose_return_sprite_source[];
 void advance_actor_animation_pose(struct TownObjectRecord *actor, struct ObjectPosition *pose, SpriteFrameState *animation);
 void create_spinning_mesh_and_sprite_group(struct TownObjectRecord *parent, ObjectPosition *position, SpriteFrameState *unused_sprite);
+
+/* Dimensions of building_upload_rect for texture and palette transfers. */
+enum BuildingUploadSize {
+    BUILDING_FRAME_WORDS = 8, /* Transfer eight VRAM words per row of a frame or its saved strip */
+    BUILDING_CLUT_COLORS = 16, /* Upload one row of colors for a single palette frame */
+    BUILDING_FRAME_ROWS = 32, /* Upload one texture frame from a vertical strip */
+    BUILDING_CYCLE_COLORS = 0x40, /* Save four adjacent palettes from the cycling color row */
+    BUILDING_STRIP_ROWS = 0x80, /* Save the four texture frames stacked vertically */
+};
 
 #endif

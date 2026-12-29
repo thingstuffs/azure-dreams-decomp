@@ -14,9 +14,9 @@
 
 /* fukidasi_set: create a speech bubble object and initialize its part and body from indexed data. */
 void fukidasi_set(s32 person_id, s32 part_index, s32 callback_index, s32 duration) {
-    void *parent;
-    void *parent_position;
-    void *update_callback;
+    ObjectNodeHeader *parent;
+    ObjectPosition *parent_position;
+    void (*update_callback)(TownObjectRecord *, ObjectPosition *);
     ObjectNodeHeader *entry;
     ObjectNodeHeader *object;
     TownObjectRecord *body;
@@ -25,7 +25,7 @@ void fukidasi_set(s32 person_id, s32 part_index, s32 callback_index, s32 duratio
     SpriteFrameState *sprite;
 
     parent = NULL;
-    parent_position = parent;
+    parent_position = NULL;
     if (person_id != 0) {
         entry = object_index_slots[person_id].node;
         if (entry != NULL) {

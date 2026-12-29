@@ -36,6 +36,6 @@ extern u8 ghosh_pulunpa_direction_frames[];
 /* The companion creator installs the facing update in the node. */
 void update_facing_sprite_actor(struct ActorRecord *actor, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
-struct GhoshTrailFade;
+struct DampedFadeBody;
 
 #endif

@@ -34,7 +34,7 @@ static __inline__ void carry_out_hikewne_action(enum TurnActionCode action,
     case TURN_ACTION_ATTACK:
     case TURN_ACTION_SPECIAL:
     case TURN_ACTION_SPECIAL_2:
-        if (try_hikewne_attack(body, position, sprite, actor) == 0) {
+        if (try_hikewne_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             begin_hikewne_attack(body, position, sprite, actor);
         }
         return;

@@ -4,6 +4,7 @@
 #include "dungeon/effect/mesh.h"
 #include "engine/node.h"
 #include "sdk/libc.h"
+#include "dungeon/effect.h"
 
 
 
@@ -31,7 +32,7 @@ void create_random_angle_sprite_effect(ObjectNodeHeader *source_node, u16 *spell
         sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
         random_value = rand();
         sprite->angle_z = random_value % 0x1000;
-        sprite->clut = CLUT_ID(240, 503);
+        sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         sprite->tpage_abr |= BLEND_ADD;
         sprite->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
     }

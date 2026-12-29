@@ -5,8 +5,7 @@
 #include "frontend/card/server_imports.h"
 
 
-/* Refreshes both rows for the current selection: copies the values mapped to them into the display entries and
- * updates their cursors. */
+/* Apply the selection's tints to both choices and restart only the enabled cursors. */
 void card_dev_refresh_slot_pair_display(CardDevSlotMenu *panel) {
     s32 slot;
     u8 (*slot_map)[2];

@@ -15,7 +15,7 @@
 
 /* Issac with Guru's pot held sets Ftt_fkoya_isaku_scene01_ok. Returns the person's response from the table that flag
  * selects. */
-void *select_isaku_scene01_response(SceneObjectSet *set, s32 unused, s32 person_id) {
+u8 *select_isaku_scene01_response(SceneObjectSet *set, s32 unused, s32 person_id) {
     ScenePositionEntry *response_entries;
 
     if ((person_id == TOWN_PERSON_ISSAC) && (is_held_item(ITEM_KIND_TOWN_ITEM, ITEM_GURUS_POT) != 0)) {

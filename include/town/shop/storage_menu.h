@@ -50,4 +50,13 @@ ObjectNodeHeader *create_storage_owner_menu(ObjectNodeHeader *owner);
 
 void update_storage_display_node(ObjectNodeHeader *node);
 
+/* StorageMenuObject indexes button parts directly and choice_ticks relative to the first button. */
+enum StorageChoice {
+    STORAGE_CHOICE_NONE = -1, /* Leave the timers and colors alone when no choice button was pressed */
+    STORAGE_CHOICE_CROSS = 2, /* Flash the Cross button and use its part as the start of the timer range */
+    STORAGE_CHOICE_TRIANGLE = 3, /* Flash the Triangle button */
+    STORAGE_CHOICE_CIRCLE = 4, /* Flash the Circle button */
+    STORAGE_CHOICE_END = 5, /* Stop before the first part after the choice buttons */
+};
+
 #endif

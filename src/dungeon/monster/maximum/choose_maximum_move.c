@@ -1,9 +1,10 @@
 #include "dungeon/monster/path_choice.h"
 #include "dungeon/monster/maximum.h"
-#include "dungeon/monster/dragon/transition_effect.h"
 #include "dungeon/actor/effect.h"
 #include "shared/item_ids.h"
 #include "sdk/libc.h"
+#include "dungeon/monster/action_entries.h"
+#include "dungeon/monster/dragon/transition_effect.h"
 
 static __inline__ s32 egg_axis_distance(s32 tile, u16 target) {
     return abs(tile - target);
@@ -39,7 +40,7 @@ void choose_maximum_move(ActorRecord *body, ObjectPosition *position,
 
     if ((g_dungeon_status.flags & TURN_ACTORS_DONE) || path_choice_closed(actor)) {
         if (actor->creature.ai_mode >= FAMILIAR_SUPPORTS ||
-            try_monster_attack(body, position, sprite, actor) == 0) {
+            try_monster_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             update_actor_status_and_mp(actor);
         } else {
             order_attack_if_active(actor);

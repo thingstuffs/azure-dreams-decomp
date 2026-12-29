@@ -1,4 +1,4 @@
-/* Reverb of the sound chip, and the bank its voices come from. */
+/* SPU reverb settings and work area reservation. */
 #include "common.h"
 #include "slus.h"
 #include "slus/jtbl_80057A94.h"
@@ -11,7 +11,7 @@ void enable_spu_reverb(void) {
 /* Clears sound_ram_reserve_mode and disables both SPU reverb and its reserved work area. */
 void audio_disable_reverb(void)
 {
-    sound_ram_reserve_mode[0] = 0;
+    sound_ram_reserve_mode[0] = SPU_REV_MODE_OFF;
     SpuSetReverb(SPU_OFF);
     SpuReserveReverbWorkArea(0);
 }

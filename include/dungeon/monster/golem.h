@@ -92,8 +92,15 @@ void begin_golem_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprite
 enum GolemState {
     GOLEM_STATE_IDLE_POSE = 0x17, /* pose when the player has stood in the idle pose */
     GOLEM_STATE_CHARGE = 0x18, /* charge for the punch */
-    GOLEM_STATE_CHARGED = 0x19, /* charged: the next special action is the punch, any other drops the charge */
+    /* The next special action punches. Moving, waiting, attacking or starting a spell consumes the charge. */
+    GOLEM_STATE_CHARGED = 0x19,
     GOLEM_STATE_CHARGED_PUNCH = 0x1A, /* punch whose effect runs up to eight tiles ahead */
+};
+
+/* Sprite attachment IDs for effects anchored to Golem. */
+enum GolemAttachment {
+    GOLEM_EFFECT_ATTACHMENT = 0, /* Anchor spell, impact and copied sprite effects to the main attachment */
+    GOLEM_LINE_ATTACHMENT = 3, /* Anchor the charged punch line to the same point on creation and update */
 };
 
 #endif

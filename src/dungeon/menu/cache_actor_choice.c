@@ -33,7 +33,7 @@ enum { BEHAVIOR_BACKDROP_PART = 0 };
 
 /* Gives the selected familiar key 0 and the other key 1. These keys set brightness, vertical position and depth as
  * the selection changes. */
-const u8 cached_actor_shade_keys[2][2] = {{0, 1}, {1, 0}};
+const u8 cached_actor_shade_keys[PARTY_CHOICE_CAPACITY][PARTY_CHOICE_CAPACITY] = {{0, 1}, {1, 0}};
 const SpriteColor cached_actor_shade_colors[2] = {{COLOR_NEUTRAL}, {0x00282828}};
 
 void shade_actor_choices(CachedActorChoice *choice)
@@ -156,7 +156,7 @@ void poll_actor_choice_input(CachedActorChoice *choice)
 
     input = &g_game_work;
     delta = 0;
-    if (input->controller.held != 0 && choice->actor_count >= 2) {
+    if (input->controller.held != 0 && choice->actor_count >= PARTY_CHOICE_CAPACITY) {
         READ_CACHED_CHOICE_DIRECTION(choice, input, delta);
         if (delta != 0) {
             SD_Call(AUDIO_PANEL_TURN);
@@ -175,9 +175,9 @@ void update_actor_choice(CachedActorChoice *choice)
 s32 initialize_actor_choice_entries(CachedActorChoice *choice)
 {
     s32 index = 0;
-    const u8 (*keys)[2] = cached_actor_shade_keys;
+    const u8 (*keys)[PARTY_CHOICE_CAPACITY] = cached_actor_shade_keys;
 
-    while (index < 2) {
+    while (index < PARTY_CHOICE_CAPACITY) {
         ActorRecord *actor = choice->actors[index];
 
         if (actor != 0) {
@@ -254,10 +254,10 @@ void poll_cached_actor_message_switch(CachedActorMessage *message)
 {
     s32 state = poll_window_switch_flags();
 
-    if (state != 0) {
+    if (state != WINDOW_SWITCH_NONE) {
         void *next;
 
-        if (state == 1) {
+        if (state == WINDOW_SWITCH_FIRST) {
             next = start_cached_actor_message_transition;
         } else {
             next = mark_node_for_removal;
@@ -277,7 +277,7 @@ ObjectNodeHeader *create_floor_exit_message(ObjectNodeHeader *owner, s32 unused_
         CachedActorMessage *message = NODE_BODY(node);
 
         message->owner = owner;
-        set_message_mode(0);
+        set_message_mode(MESSAGE_MODE_EXIT_PROMPT);
         call_message_mode_handler();
         dispatch_two_choice_message_with_suffix(cached_floor_exit_prompt);
         node->update_callback = poll_cached_actor_message_switch;
@@ -301,14 +301,14 @@ void style_familiar_behavior_row(ItemMenuPart *part, ItemMenuPart *label, s32 in
     ItemMenuPartPosition *position;
     ItemMenuDisplayPosition *transform = part->vector;
 
-    base_saturation = row_saturation / 5 + 128;
+    base_saturation = row_saturation / BEHAVIOR_ROW_COUNT + 128;
     transform->position.rotation_y = -(shade << 8);
     saturation_loss = base_saturation * shade;
     fade = shade * 5;
     dim = -128 - fade * 2;
     position = part->position;
     position->color.c.r = position->color.c.g = position->color.c.b = dim;
-    convert_hsv_to_rgb(128, (s16)(base_saturation - saturation_loss / 8), (s16)(255 - fade * 4), &label->position->color);
+    convert_hsv_to_rgb(128, (s16)(base_saturation - saturation_loss / 8), (s16)(HSV_VALUE_MAX - fade * 4), &label->position->color);
 }
 
 void update_familiar_behavior_motion(CachedFamiliarBehaviorPanel *panel)
@@ -325,7 +325,7 @@ void update_familiar_behavior_motion(CachedFamiliarBehaviorPanel *panel)
     slide = difference * scaled_tick / panel->transition_frames;
     base_x = 39 - slide;
     panel->parts[12]->position->x = base_x - previous * 20;
-    for (row = 0; row < 5; row++) {
+    for (row = 0; row < BEHAVIOR_ROW_COUNT; row++) {
         u32 shade = panel->highlight[row];
 
         panel->highlight[row] = row > panel->selected_index
@@ -339,16 +339,21 @@ void update_familiar_behavior_motion(CachedFamiliarBehaviorPanel *panel)
     }
 }
 
+/* Last selected_index in the reversed familiar behavior list. */
+enum BehaviorRowIndex {
+    BEHAVIOR_LAST_ROW = 4, /* Subtract the mode or row from this index to reverse the display order */
+};
+
 void confirm_familiar_behavior(ObjectNodeHeader *node)
 {
     if (node != 0) {
         CachedFamiliarBehaviorPanel *panel = NODE_BODY(node);
         s16 actor_index = get_menu_actor_index(panel->actor);
-        s32 mode = 4 - panel->selected_index;
+        s32 mode = BEHAVIOR_LAST_ROW - panel->selected_index;
         s16 command_mode = mode;
 
         set_familiar_ai_mode(actor_index, command_mode);
-        append_packed_action_record(dungeon_player_actor, LOG_ACTION_FAMILIAR_BEHAVIOR, actor_index, command_mode);
+        append_packed_action_record(&dungeon_player_actor->actor, LOG_ACTION_FAMILIAR_BEHAVIOR, actor_index, command_mode);
     }
 }
 
@@ -378,9 +383,10 @@ void populate_familiar_behavior_labels(CachedFamiliarBehaviorPanel *panel)
 
         panel->parts[row + 7]->handler = graphic;
         text = convert_string_digits_to_small_glyphs(uint_to_dec_str(number, buffer));
-        panel->parts[row + 2]->handler = build_positioned_text_glyphs(&panel->packets->labels[row], text, 0);
+        panel->parts[row + 2]->handler = build_positioned_text_glyphs(&panel->packets->labels[row], text,
+                                                                      GLYPH_BASE_STYLE);
         row = number;
-    } while (row < 5);
+    } while (row < BEHAVIOR_ROW_COUNT);
     initialize_scaled_entry_cursor(&panel->cursor, &cached_behavior_cursor_template, &panel->parts[12]->handler);
 }
 
@@ -408,7 +414,7 @@ void initialize_familiar_behavior_display(CachedFamiliarBehaviorPanel *panel,
     links->display->depth = 512;
     links->display->scale_y = 0;
     links->position->position.offset_y = 40;
-    links->display->order = 4;
+    links->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }
 
 void position_familiar_behavior_cursor(CachedFamiliarBehaviorPanel *panel, s32 mode)
@@ -440,7 +446,7 @@ void initialize_familiar_behavior_parts(CachedFamiliarBehaviorPanel *panel)
         label = panel->parts[index + 2]->position;
         index++;
         label->color.c.r = label->color.c.g = label->color.c.b = shade;
-    } while (index < 5);
+    } while (index < BEHAVIOR_ROW_COUNT);
     panel->parts[12]->position->y = 54;
     position_familiar_behavior_cursor(panel, panel->selected_index);
 }
@@ -454,7 +460,7 @@ void initialize_familiar_behavior_request(CachedFamiliarBehaviorPanel *panel, Ob
     panel->cursor_idle = 1;
     mode = actor->creature.ai_mode;
     panel->transition_frames = 1;
-    panel->selected_index = 4 - mode;
+    panel->selected_index = BEHAVIOR_LAST_ROW - mode;
     initialize_cached_compact_panel_rectangle(&panel->packets->backdrop);
 }
 
@@ -470,13 +476,13 @@ s32 prepare_familiar_behavior_parts(CachedFamiliarBehaviorPanel *panel, s32 coun
     s32 ready = 0;
     void **resources = panel->resources;
 
-    panel->parts = rebuild_pointer_pool(resources, count, 12);
+    panel->parts = rebuild_pointer_pool(resources, count, BEHAVIOR_RESOURCE_SLOTS);
     if (panel->parts != 0) {
-        ItemMenuDisplayPosition **banks = allocate_entry_slots(resources, 5, 12);
+        ItemMenuDisplayPosition **banks = allocate_entry_slots(resources, BEHAVIOR_ROW_COUNT, BEHAVIOR_RESOURCE_SLOTS);
 
         if (banks != 0) {
             bind_familiar_behavior_vectors(panel->parts, banks, &panel->part_vectors);
-            panel->packets = append_allocated_node_body(resources, 12);
+            panel->packets = append_allocated_node_body(resources, BEHAVIOR_RESOURCE_SLOTS);
             ready = panel->packets != 0;
         }
     }
@@ -495,7 +501,7 @@ RECT cached_familiar_behavior_rectangle = {-60, -36, 120, 72};
 
 void reorder_actor_choices(CachedActorChoice *choice)
 {
-    ObjectNodeHeader *ordered[2];
+    ObjectNodeHeader *ordered[PARTY_CHOICE_CAPACITY];
     s32 index;
 
     for (index = 0; index < choice->actor_count; index++) {
@@ -518,7 +524,7 @@ ObjectNodeHeader *create_familiar_behavior_panel(ObjectNodeHeader *owner, ActorR
         CachedFamiliarBehaviorPanel *panel = NODE_BODY(node);
 
         if (prepare_familiar_behavior_parts(panel, 13) != 0) {
-            set_message_mode(2);
+            set_message_mode(MESSAGE_MODE_FAMILIAR_COMMAND);
             call_message_mode_handler();
             node->sprite = (SpriteFrameState *)&panel->links;
             panel->links.next = link_familiar_behavior_parts(panel->parts);
@@ -543,7 +549,7 @@ void release_actor_choice(ObjectNodeHeader *node)
     if (node != 0) {
         s32 index;
 
-        for (index = 0; index < 2; index++) {
+        for (index = 0; index < PARTY_CHOICE_CAPACITY; index++) {
             if (choice->entries[index] != 0) {
                 release_menu_entry_object(choice->entries[index]);
             }
@@ -561,13 +567,13 @@ void release_actor_choice(ObjectNodeHeader *node)
 void bind_familiar_behavior_vectors(ItemMenuPart **parts, ItemMenuDisplayPosition **banks,
                                             ItemMenuDisplayPosition *common)
 {
-    const u32 vectors_per_bank = 21;
+    const u32 vectors_per_bank = MENU_VECTORS_PER_BANK;
     s32 index;
 
     parts[BEHAVIOR_BACKDROP_PART]->vector = common;
     parts[1]->vector = common;
     parts[12]->vector = common;
-    for (index = 0; index < 5; index++) {
+    for (index = 0; index < BEHAVIOR_ROW_COUNT; index++) {
         parts[index + 2]->vector = common;
         parts[index + 7]->vector = &banks[index / vectors_per_bank][index % vectors_per_bank];
     }
@@ -616,7 +622,8 @@ void poll_familiar_behavior_panel(CachedFamiliarBehaviorPanel *panel)
                 panel->cursor_idle = 0;
                 panel->transition_tick = 0;
                 panel->previous_index = panel->selected_index;
-                panel->selected_index = advance_index_with_directional_clamp(panel->selected_index, movement, 5);
+                panel->selected_index = advance_index_with_directional_clamp(panel->selected_index, movement,
+                                                                             BEHAVIOR_ROW_COUNT);
                 submit_script_with_registered_context(cached_familiar_behavior_descriptions[panel->selected_index]);
             }
         }
@@ -627,10 +634,10 @@ void poll_familiar_behavior_panel(CachedFamiliarBehaviorPanel *panel)
     }
 }
 
-void initialize_cached_compact_panel_rectangle(CachedStoragePanelPacket *packet)
+void initialize_cached_compact_panel_rectangle(PanelRectangleCommands *packet)
 {
-    build_panel_rectangle_packets(packet->commands.slots, &cached_familiar_behavior_rectangle);
-    packet->commands.slots[5].mode.flags |= DISPLAY_LAST;
+    build_panel_rectangle_packets(packet->slots, &cached_familiar_behavior_rectangle);
+    packet->slots[PANEL_RECT_END_MODE_SLOT].mode.flags |= DISPLAY_LAST;
 }
 
 ItemMenuPart *link_familiar_behavior_parts(ItemMenuPart **parts)

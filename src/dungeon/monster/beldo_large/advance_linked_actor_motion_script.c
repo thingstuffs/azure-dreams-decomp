@@ -22,6 +22,7 @@
 #include "engine/texture/select_indirect_table_entry_api.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "slus.h"
+#include "dungeon/level/generation_cell.h"
 
 
 /* Script actions in ActorRecord.action_id. The scene can also select or advance an action. */
@@ -89,7 +90,7 @@ static __inline__ void next_kewne_action(ActorRecord *actor) {
     actor->action_id++;
 }
 
-static __inline__ void unblock_center_row(MapGrid *map, TerrainMapCell *cells, s32 row) {
+static __inline__ void unblock_center_row(MapGrid *map, DungeonGenerationCell *cells, s32 row) {
     cells[(row << map->shiftX) + 31].flags &= ~TILE_BLOCKED;
     cells[(row << map->shiftX) + 32].flags &= ~TILE_BLOCKED;
     cells[(row << map->shiftX) + 33].flags &= ~TILE_BLOCKED;
@@ -193,8 +194,8 @@ static __inline__ void stop_and_hide_kewne(ObjectPosition *motion, SpriteFrameSt
 }
 
 static __inline__ void start_slide_effects(ObjectPosition *beldo_pos) {
-    create_rotating_clipped_sprite(beldo_pos, 0);
-    create_rotating_clipped_sprite(beldo_pos, 1);
+    create_rotating_clipped_sprite(beldo_pos, CLIPPED_SPRITE_INCREASE_ANGLE);
+    create_rotating_clipped_sprite(beldo_pos, CLIPPED_SPRITE_DECREASE_ANGLE);
     create_color_cycling_pulse(beldo_pos);
     create_layered_sprite_pulse(beldo_pos);
 }
@@ -212,7 +213,7 @@ static __inline__ void hand_sword_to_player(void) {
     sword->phase = SWORD_EQUIP_PLAYER;
 }
 
-static __inline__ void unblock_center(MapGrid *map, TerrainMapCell *cells) {
+static __inline__ void unblock_center(MapGrid *map, DungeonGenerationCell *cells) {
     unblock_center_row(map, cells, 31);
     unblock_center_row(map, cells, 32);
     unblock_center_row(map, cells, 33);
@@ -329,7 +330,7 @@ void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *mot
         { 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 1 }, { -1, 0 }, { -1, -1 }, { 0, -1 }, { 1, -1 }
     };
     MapGrid *map = &g_game_work.map;
-    TerrainMapCell *cells = map->cells;
+    DungeonGenerationCell *cells = map->cells;
     s32 action;
     ActorRecord *beldo;
     ActorRecord *kewne = NODE_BODY(beldo_script_node); /* BYTES: The same body as actor, but actor compiles to other code. */

@@ -18,10 +18,10 @@ void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 color, s16 fade
     ObjectNodeHeader *object;
     SpriteFrameState *sprite;
     void *call_object;
-    void *draw_callback;
-    GhoshTrailFade *fade;
+    s32 (*draw_callback)(void *, ObjectPosition *, SpriteFrameState *);
+    DampedFadeBody *fade;
     s32 shifted_mode;
-    void (*callback)(GhoshTrailFade *, ObjectPosition *);
+    void (*callback)(DampedFadeBody *, ObjectPosition *);
     s32 mode_index;
     s16 steps;
     s16 mode_value;
@@ -38,10 +38,10 @@ void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 color, s16 fade
 
     shifted_mode = mode_value << 16;
     mode_index = shifted_mode >> 16;
-    if (mode_index == 0) {
+    if (mode_index == GHOSH_TRAIL_DRIFT) {
         callback = tick_scaled_rgb_fade;
     } else {
-        if (mode_index == 1) {
+        if (mode_index == GHOSH_TRAIL_FALL) {
             callback = advance_ghosh_trail_fade;
         } else {
             callback = update_rising_trail_rgb_fade;
@@ -55,7 +55,7 @@ void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 color, s16 fade
     object->position->z.w.i =
         parent->position->z.w.i;
 
-    if (mode_value == 0) {
+    if (mode_value == GHOSH_TRAIL_DRIFT) {
         jitter = rand();
         position = object->position;
         coord = (u16) position->x.w.i;
@@ -84,9 +84,9 @@ void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 color, s16 fade
     sprite = object->sprite;
     fade = NODE_BODY(object);
     sprite->depth_bias = 0;
-    fade->steps = steps;
-    fade->divisor = steps;
+    fade->remaining = steps;
+    fade->total = steps;
     register_node(call_object, draw_callback);
-    fade->initial_color.word = color;
+    fade->base_color.word = color;
     fade->color = color;
 }

@@ -112,9 +112,9 @@ void update_value_popup_fading_out(ActorValuePopupBody *effect, ObjectPosition *
         }
     }
     if (effect->flashing != 0) {
-        ticks_velocity_or_color = GPU_COLOR_WORD(GPU_POLY_FT4, 0xF0F0F0);
+        ticks_velocity_or_color = GPU_COLOR_WORD(GPU_POLY_FT4, POPUP_FLASH_BRIGHT_RGB);
         if (effect->frame_count & 3) {
-            ticks_velocity_or_color = GPU_COLOR_WORD(GPU_POLY_FT4, 0x404040);
+            ticks_velocity_or_color = GPU_COLOR_WORD(GPU_POLY_FT4, POPUP_FLASH_DIM_RGB);
         }
         sprite->color.word = ticks_velocity_or_color;
     }

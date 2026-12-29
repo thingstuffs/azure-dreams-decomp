@@ -1,6 +1,6 @@
 class	dungeon	main	ovmovie	slus	town	total
 file_bytes	27813888	2578432	3145728	524288	16889856	50952192
-bank_pointer_table	372	0	0	0	0	372
+bank_pointer_table	140	0	0	0	0	140
 foreign_program_fragment	0	0	0	0	1012	1012
 formatter_build_string	216	0	0	0	0	216
 formatter_remnant	3584	0	0	0	0	3584
@@ -10,17 +10,17 @@ older_dungeon_head_bank	12156	0	0	0	0	12156
 prior_town_image	0	0	0	0	0	0
 stale_town_copy	20108	0	0	0	0	20108
 c_text	6866140	72268	3628	170140	835096	7947272
-c_data	13860	0	0	2045	3998	19903
+c_data	14252	0	0	2045	3998	20295
 proven_c_copy	0	0	0	0	0	0
 sdk_asm	0	872	72941	58472	376	132661
 hand_asm	0	0	0	112	0	112
 linked_asset	0	0	0	114687	0	114687
 compressed_code_stream	28662	0	0	0	0	28662
 older_menu_stream	29380	0	0	0	0	29380
-verified_asset	1111607	153083	123	2078	1970332	3237223
+verified_asset	1111575	153083	123	2078	1970332	3237191
 verified_zero_padding	1586738	96943	195408	656	6397452	8277197
 slus_executable_trailer	0	0	0	176098	0	176098
-monster_bank_transfer	1793486	0	0	0	0	1793486
+monster_bank_transfer	1793358	0	0	0	0	1793358
 scene_resource_read	11329	1596	0	0	163307	176232
 movie_overlay_read	0	0	407	0	0	407
 sprite_resource_read	3564048	0	0	0	0	3564048
@@ -118,5 +118,5 @@ scene_reporter_copy	0	0	0	0	36	36
 early_scene_pages	0	0	0	0	0	0
 directory_remainders	0	0	0	0	21	21
 unclassed	64997	142	0	0	121716	186855
-c_placement_bytes	5258780	4112	0	0	352208	5615100
+c_placement_bytes	5352684	4112	0	0	352208	5709004
 opaque_read_subtotal	71113	289	0	0	23169	94571

@@ -3,7 +3,8 @@
 #include "town/person.h"
 #include "shared/direction.h"
 
-/* Decrement the object's countdown and advance its state when the countdown expires. */
+/* On expiry, start the turn animation, face three quarters of a turn and schedule movement for three times the
+ * variant in ticks. */
 void turn_object_after_timeout(TownObjectRecord *object, s32 unused, SpriteFrameState *sprite) {
     object->timer--;
     if (object->timer <= 0) {
@@ -14,7 +15,8 @@ void turn_object_after_timeout(TownObjectRecord *object, s32 unused, SpriteFrame
     }
 }
 
-/* Decrement the entity's timer, updating motion until the next state begins. */
+/* Decrement the timer and move toward smaller Y facing half a turn. When it goes negative, face three quarters of a
+ * turn and start a three-tick slide. */
 void decrement_entity_timer_updating_motion(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 ticks_left;
 

@@ -1,4 +1,3 @@
-/* Encounter direction tables and timed effect sequences. */
 #include "dungeon/monster/beldo_large.h"
 #include "common.h"
 #include "engine/graphics/select_sprite_entry_api.h"
@@ -52,7 +51,7 @@ void update_beldo_ribbon_volley(ActorRecord *body, ObjectPosition *motion,
             set_direction_table(sprite, actor, beldo_mid_form_spell_direction_frames);
             break;
         case BELDO_FORM_THIRD:
-            set_direction_table(sprite, actor, beldo_initial_form_spell_direction_frames + 0x18);
+            set_direction_table(sprite, actor, beldo_initial_form_spell_direction_frames + BELDO_THIRD_FRAME_OFFSET);
             break;
         }
         create_layered_sprite_pulse(motion);
@@ -78,12 +77,12 @@ void update_beldo_ribbon_volley(ActorRecord *body, ObjectPosition *motion,
 
         timer = ++body->action_timer;
         if ((s16)timer == 1) {
-            create_targeted_ribbon_trail(body, motion, sprite, &view_reference_entity, 0);
+            create_targeted_ribbon_trail(body, motion, sprite, &view_reference_entity, TARGET_RIBBON_RED);
             current_timer = body->action_timer;
             if (current_timer == 1) {
-                create_targeted_ribbon_trail(body, motion, sprite, &view_reference_entity, 1);
+                create_targeted_ribbon_trail(body, motion, sprite, &view_reference_entity, TARGET_RIBBON_GREEN);
                 if (body->action_timer == 1)
-                    create_targeted_ribbon_trail(body, motion, sprite, &view_reference_entity, 2);
+                    create_targeted_ribbon_trail(body, motion, sprite, &view_reference_entity, TARGET_RIBBON_BLUE);
             }
         }
         if (body->action_timer == 0xB) {
@@ -119,8 +118,9 @@ void update_beldo_ribbon_volley(ActorRecord *body, ObjectPosition *motion,
             }
             break;
         case BELDO_FORM_THIRD:
-            if (sprite->frameTable != beldo_initial_form_direction_frames + 0x18) {
-                SELECT_VIEW_FRAMES(sprite, beldo_initial_form_direction_frames + 0x18, actor->creature.facing);
+            if (sprite->frameTable != beldo_initial_form_direction_frames + BELDO_THIRD_FRAME_OFFSET) {
+                SELECT_VIEW_FRAMES(sprite, beldo_initial_form_direction_frames + BELDO_THIRD_FRAME_OFFSET,
+                                   actor->creature.facing);
             }
             break;
         default:

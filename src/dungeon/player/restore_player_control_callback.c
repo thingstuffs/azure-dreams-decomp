@@ -8,7 +8,7 @@
 #include "shared/actor_status_flags.h"
 
 /* Gives the player back the input handler that fits: the frog one, the carrying one or the normal one. */
-void restore_player_control_callback(void *body_arg, ActorRecord *actor) {
+void restore_player_control_callback(ActorRecord *body_arg, ActorRecord *actor) {
     ActorRecord *body = body_arg;
 
 

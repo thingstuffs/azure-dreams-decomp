@@ -30,7 +30,8 @@ enum ScreenTransitionPhase {
     SCREEN_TRANSITION_FINISH = 6, /* wait until no part was updated, then remove */
 };
 
-/* Advances the screen transition, updates fade timers, and releases completed state. */
+/* Dim green and blue as Fire Shoot's ellipse appears, play the cue and restore the view after the linked attack.
+ * Finish when the parts stop updating. */
 void update_fire_shoot_spell(ScreenTransitionSpellBody *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite)
 {
     GameWork *screen = &g_game_work;
@@ -38,7 +39,7 @@ void update_fire_shoot_spell(ScreenTransitionSpellBody *body, ObjectPosition *un
     s32 phase;
     s32 fade_duration;
     ActorRecord *parent;
-    ActorRecord *primary_actor;
+    PlayerRecord *primary_actor;
     ScreenTransitionEffectBody *child;
     s16 previous_state;
     switch (body->spell.phase) {
@@ -49,15 +50,15 @@ void update_fire_shoot_spell(ScreenTransitionSpellBody *body, ObjectPosition *un
         upload_rect.words[1] = RECT_WORD(0x20, 0x40);
         decode_and_upload_image(screen_transition_compressed_image, &upload_rect.rect);
         upload_vram_row_and_cache(screen_transition_pixels, CLUT_ID(0, 491), 1, PALETTES_NOT_KEPT);
-        linked_effect_chain_updated[0] = 1;
+        linked_effect_chain_updated[0] = LINKED_CHAIN_PENDING;
         linked_effect_chain_attack_option = body->spell.variant;
         linked_effect_chain_caster[0] = body->spell.caster;
 
-        primary_actor = primary_actor_record;
-        ((PlayerRecord *)primary_actor)->trail_sprite_source = screen_effect_sprite_entries;
-        primary_actor->action_timer = 0x14;
-        primary_actor->tail.player.attack_spell_id = body->spell.spell_id;
-        ((PlayerRecord *)primary_actor_record)->special_attack = 1;
+        primary_actor = (PlayerRecord *)primary_actor_record;
+        primary_actor->trail_sprite_source = screen_effect_sprite_entries;
+        primary_actor->actor.action_timer = 0x14;
+        primary_actor->actor.tail.player.attack_spell_id = body->spell.spell_id;
+        ((PlayerRecord *)primary_actor_record)->special_attack = PLAYER_ATTACK_SKIP_NORMAL;
 
         body->spell.phase++;
     /* fallthrough */
@@ -102,7 +103,7 @@ void update_fire_shoot_spell(ScreenTransitionSpellBody *body, ObjectPosition *un
         break;
 
     case SCREEN_TRANSITION_WAIT_CHAIN:
-        if (linked_effect_chain_updated[0] != 0) {
+        if (linked_effect_chain_updated[0] != LINKED_CHAIN_FINISHED) {
             break;
         }
         body->timer_1A = 0x20;

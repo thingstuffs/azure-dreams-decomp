@@ -33,6 +33,8 @@
 #include "shared/pad_state.h"
 #include "dungeon/actor.h"
 #include "shared/action_log_codes.h"
+#include "shared/spell_ids.h"
+#include "engine/text.h"
 
 enum { COMMAND_SELECTION_MASK = 0x3F };
 enum { COMMAND_FIXED_PREFIX_COUNT = 2 };
@@ -55,7 +57,7 @@ ObjectNodeHeader *create_linked_actor_menu(ObjectNodeHeader *owner, s32 actor_in
         menu->owner_link.owner = owner;
         menu->preserve_owner = preserve_owner;
         clear_dungeon_menu_flag();
-        if (get_menu_actor_mask() != 0) {
+        if (get_menu_actor_mask() != MENU_ACTOR_MASK_EMPTY) {
             menu->actor_choice = create_cached_linked_actor_selector(node, actor_index);
             menu->command_panel = create_cached_linked_actor_panel(node, actor_index);
             node->update_callback = 0;
@@ -67,7 +69,7 @@ ObjectNodeHeader *create_linked_actor_menu(ObjectNodeHeader *owner, s32 actor_in
             }
         } else {
             node->update_callback = check_cached_linked_actor_close_signal;
-            set_message_mode(1);
+            set_message_mode(MESSAGE_MODE_MENU);
             call_message_mode_handler();
             show_cached_linked_actor_notice();
         }
@@ -172,9 +174,9 @@ void update_cached_actor_command_row_motion(CachedLinkedActorPanel *panel)
         panel->parts[row + 38]->position->x = slide + 143;
         panel->parts[row + 2]->position->x = slide + 9;
         panel->parts[row + 14]->position->x = slide + 145;
-        panel->parts[row + 26]->position->color.c.r = 104 + panel->row_highlight[row] * 3;
-        panel->parts[row + 26]->position->color.c.g = 104 + panel->row_highlight[row] * 3;
-        panel->parts[row + 26]->position->color.c.b = 96 + panel->row_highlight[row] * 4;
+        panel->parts[row + 26]->position->color.c.r = MENU_ROW_IDLE_RED_GREEN + panel->row_highlight[row] * 3;
+        panel->parts[row + 26]->position->color.c.g = MENU_ROW_IDLE_RED_GREEN + panel->row_highlight[row] * 3;
+        panel->parts[row + 26]->position->color.c.b = MENU_ROW_IDLE_BLUE + panel->row_highlight[row] * 4;
     }
     if (panel->transition_tick < panel->transition_frames) {
         panel->transition_tick++;
@@ -224,35 +226,53 @@ ItemMenuPart *link_cached_actor_panel_parts(ItemMenuPart **parts)
 
 const RECT cached_actor_command_panel_rectangle __attribute__((aligned(4))) = {-68, -8, 136, 16};
 
+/* CachedActorActionText.variant selects the species command label and hint. */
+enum SpeciesCommandVariant {
+    SPECIES_COMMAND_PRIMARY = 0, /* Use the first special action of this species */
+    SPECIES_COMMAND_SECONDARY = 1, /* Use the second special action of this species */
+};
+
 /* The imported text bank supplies both strings in each species and variant row. */
 CachedActorActionText cached_linked_actor_action_text[28] = {
-    {MONSTER_SABER, 0, cached_linked_actor_strings + 0x76c, cached_linked_actor_strings + 0x72c},
-    {MONSTER_SNOWMAN, 0, cached_linked_actor_strings + 0x76c, cached_linked_actor_strings + 0x6ec},
-    {MONSTER_NOISE, 0, cached_linked_actor_strings + 0x6cc, cached_linked_actor_strings + 0x6a8},
-    {MONSTER_U_BOAT, 0, cached_linked_actor_strings + 0x69c, cached_linked_actor_strings + 0x66c},
-    {MONSTER_U_BOAT, 1, cached_linked_actor_strings + 0x64c, cached_linked_actor_strings + 0x618},
-    {MONSTER_BALOON, 0, cached_linked_actor_strings + 0x610, cached_linked_actor_strings + 0x5d8},
-    {MONSTER_DREAMIN, 0, cached_linked_actor_strings + 0x5c4, cached_linked_actor_strings + 0x590},
-    {MONSTER_BLUME, 0, cached_linked_actor_strings + 0x57c, cached_linked_actor_strings + 0x558},
-    {MONSTER_VOLCANO, 0, cached_linked_actor_strings + 0x53c, cached_linked_actor_strings + 0x518},
-    {MONSTER_CYCLONE, 0, cached_linked_actor_strings + 0x4fc, cached_linked_actor_strings + 0x4fc},
-    {MONSTER_MANOEVA, 0, cached_linked_actor_strings + 0x4e8, cached_linked_actor_strings + 0x4a8},
-    {MONSTER_MANOEVA, 1, cached_linked_actor_strings + 0x484, cached_linked_actor_strings + 0x448},
-    {MONSTER_BARONG, 0, cached_linked_actor_strings + 0x430, cached_linked_actor_strings + 0x3f4},
-    {MONSTER_PICKET, 0, cached_linked_actor_strings + 0x3d4, cached_linked_actor_strings + 0x3a0},
-    {MONSTER_PICKET, 1, cached_linked_actor_strings + 0x38c, cached_linked_actor_strings + 0x358},
-    {MONSTER_WEADOG, 0, cached_linked_actor_strings + 0x340, cached_linked_actor_strings + 0x30c},
-    {MONSTER_STEALTH, 0, cached_linked_actor_strings + 0x2f8, cached_linked_actor_strings + 0x2b8},
-    {MONSTER_VIPER, 0, cached_linked_actor_strings + 0x2ac, cached_linked_actor_strings + 0x278},
-    {MONSTER_NAPLASS, 0, cached_linked_actor_strings + 0x26c, cached_linked_actor_strings + 0x234},
-    {MONSTER_ZU, 0, cached_linked_actor_strings + 0x21c, cached_linked_actor_strings + 0x1e4},
-    {MONSTER_MANDARA, 0, cached_linked_actor_strings + 0x1d8, cached_linked_actor_strings + 0x1b0},
-    {MONSTER_KILLER, 0, cached_linked_actor_strings + 0x198, cached_linked_actor_strings + 0x170},
-    {MONSTER_GARUDA, 0, cached_linked_actor_strings + 0x160, cached_linked_actor_strings + 0x120},
-    {MONSTER_GLACIER, 0, cached_linked_actor_strings + 0x104, cached_linked_actor_strings + 0x0c4},
-    {MONSTER_TYRANT, 0, cached_linked_actor_strings + 0x0b4, cached_linked_actor_strings + 0x090},
-    {MONSTER_GOLEM, 0, cached_linked_actor_strings + 0x070, cached_linked_actor_strings + 0x038},
-    {MONSTER_BALOON, 0, cached_linked_actor_strings + 0x610, cached_linked_actor_strings + 0x000},
+    {MONSTER_SABER, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x76c, cached_linked_actor_strings + 0x72c},
+    {MONSTER_SNOWMAN, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x76c,
+     cached_linked_actor_strings + 0x6ec},
+    {MONSTER_NOISE, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x6cc, cached_linked_actor_strings + 0x6a8},
+    {MONSTER_U_BOAT, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x69c, cached_linked_actor_strings + 0x66c},
+    {MONSTER_U_BOAT, SPECIES_COMMAND_SECONDARY, cached_linked_actor_strings + 0x64c,
+     cached_linked_actor_strings + 0x618},
+    {MONSTER_BALOON, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x610, cached_linked_actor_strings + 0x5d8},
+    {MONSTER_DREAMIN, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x5c4,
+     cached_linked_actor_strings + 0x590},
+    {MONSTER_BLUME, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x57c, cached_linked_actor_strings + 0x558},
+    {MONSTER_VOLCANO, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x53c,
+     cached_linked_actor_strings + 0x518},
+    {MONSTER_CYCLONE, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x4fc,
+     cached_linked_actor_strings + 0x4fc},
+    {MONSTER_MANOEVA, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x4e8,
+     cached_linked_actor_strings + 0x4a8},
+    {MONSTER_MANOEVA, SPECIES_COMMAND_SECONDARY, cached_linked_actor_strings + 0x484,
+     cached_linked_actor_strings + 0x448},
+    {MONSTER_BARONG, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x430, cached_linked_actor_strings + 0x3f4},
+    {MONSTER_PICKET, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x3d4, cached_linked_actor_strings + 0x3a0},
+    {MONSTER_PICKET, SPECIES_COMMAND_SECONDARY, cached_linked_actor_strings + 0x38c,
+     cached_linked_actor_strings + 0x358},
+    {MONSTER_WEADOG, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x340, cached_linked_actor_strings + 0x30c},
+    {MONSTER_STEALTH, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x2f8,
+     cached_linked_actor_strings + 0x2b8},
+    {MONSTER_VIPER, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x2ac, cached_linked_actor_strings + 0x278},
+    {MONSTER_NAPLASS, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x26c,
+     cached_linked_actor_strings + 0x234},
+    {MONSTER_ZU, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x21c, cached_linked_actor_strings + 0x1e4},
+    {MONSTER_MANDARA, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x1d8,
+     cached_linked_actor_strings + 0x1b0},
+    {MONSTER_KILLER, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x198, cached_linked_actor_strings + 0x170},
+    {MONSTER_GARUDA, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x160, cached_linked_actor_strings + 0x120},
+    {MONSTER_GLACIER, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x104,
+     cached_linked_actor_strings + 0x0c4},
+    {MONSTER_TYRANT, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x0b4, cached_linked_actor_strings + 0x090},
+    {MONSTER_GOLEM, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x070, cached_linked_actor_strings + 0x038},
+    {MONSTER_BALOON, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x610, cached_linked_actor_strings + 0x000},
     {0, 0, 0, 0},
 };
 
@@ -260,11 +280,11 @@ void reset_actor_command_row_positions(CachedLinkedActorPanel *panel)
 {
     s32 row;
 
-    for (row = 0; row < 12; row++) {
+    for (row = 0; row < COMMAND_ROW_CAPACITY; row++) {
         panel->parts[row + 26]->position->x = 77;
-        panel->parts[row + 26]->position->color.c.r = 104;
-        panel->parts[row + 26]->position->color.c.g = 104;
-        panel->parts[row + 26]->position->color.c.b = 96;
+        panel->parts[row + 26]->position->color.c.r = MENU_ROW_IDLE_RED_GREEN;
+        panel->parts[row + 26]->position->color.c.g = MENU_ROW_IDLE_RED_GREEN;
+        panel->parts[row + 26]->position->color.c.b = MENU_ROW_IDLE_BLUE;
         panel->parts[row + 2]->position->x = 9;
         panel->parts[row + 14]->position->x = 145;
         panel->parts[row + 38]->position->x = 143;
@@ -305,12 +325,13 @@ s32 prepare_actor_command_parts(CachedLinkedActorPanel *panel, s32 count)
     s32 ready = 0;
     void **resources = panel->resources;
 
-    panel->parts = rebuild_pointer_pool(resources, count, 12);
+    panel->parts = rebuild_pointer_pool(resources, count, COMMAND_RESOURCE_SLOTS);
     if (panel->parts != 0) {
-        ItemMenuDisplayPosition **vectors = allocate_entry_slots(resources, 12, 12);
+        ItemMenuDisplayPosition **vectors = allocate_entry_slots(resources, COMMAND_ROW_CAPACITY,
+                                                                 COMMAND_RESOURCE_SLOTS);
 
         if (vectors != 0) {
-            panel->panel_packets = append_allocated_node_body(resources, 12);
+            panel->panel_packets = append_allocated_node_body(resources, COMMAND_RESOURCE_SLOTS);
             if (panel->panel_packets != 0) {
                 panel->part_vectors.words.rotation_xy = display_vector_defaults.rotation_xy;
                 panel->part_vectors.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
@@ -344,35 +365,45 @@ void initialize_actor_command_linked_blocks(CachedLinkedActorPanel *panel, ItemM
     links->display->y = -104;
     links->display->depth = 512;
     links->display->scale_y = 0;
-    links->display->order = 4;
+    links->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }
+
+/* Indices into cached_actor_command_labels used by create_actor_command_label. */
+enum CommandLabelIndex {
+    COMMAND_TEXT_ABILITY = 0, /* Prefix the normal spell name for an ability */
+    COMMAND_TEXT_COMBINED = 1, /* Prefix the spell name for a combined attack */
+    COMMAND_TEXT_DISABLED = 2, /* Show the unavailable command label for the reserved zero action */
+    COMMAND_TEXT_WAIT = 3, /* Label the command to stay in place */
+    COMMAND_TEXT_ATTACK = 4, /* Label a direct attack */
+    COMMAND_TEXT_MOVE = 5, /* Label movement in the current direction */
+};
 
 void *create_actor_command_label(s32 action, ActorRecord *actor)
 {
     char text[64];
     s32 slot;
     slot = action - TURN_ACTION_ABILITY_1;
-    if ((u32)slot < 3) {
-        strcpy(text, cached_actor_command_labels[0]);
+    if ((u32)slot < ACTOR_ABILITY_COUNT) {
+        strcpy(text, cached_actor_command_labels[COMMAND_TEXT_ABILITY]);
         strcat(text, spell_definitions[actor->creature.abilities[slot].id].normal_name);
-    } else if ((u32)(slot = action - TURN_ACTION_COMBINED_1) < 3) {
-        strcpy(text, cached_actor_command_labels[1]);
+    } else if ((u32)(slot = action - TURN_ACTION_COMBINED_1) < ACTOR_ABILITY_COUNT) {
+        strcpy(text, cached_actor_command_labels[COMMAND_TEXT_COMBINED]);
         strcat(text, spell_definitions[actor->creature.abilities[slot].id].normal_name);
-    } else if (action == 0) {
-        strcpy(text, cached_actor_command_labels[2]);
+    } else if (action == TURN_ACTION_NONE) {
+        strcpy(text, cached_actor_command_labels[COMMAND_TEXT_DISABLED]);
     } else if (action == TURN_ACTION_WAIT) {
-        strcpy(text, cached_actor_command_labels[3]);
+        strcpy(text, cached_actor_command_labels[COMMAND_TEXT_WAIT]);
     } else if (action == TURN_ACTION_SPECIAL) {
-        strcpy(text, get_species_command_label(actor, 0));
+        strcpy(text, get_species_command_label(actor, SPECIES_COMMAND_PRIMARY));
     } else if (action == TURN_ACTION_SPECIAL_2) {
-        strcpy(text, get_species_command_label(actor, 1));
+        strcpy(text, get_species_command_label(actor, SPECIES_COMMAND_SECONDARY));
     } else if (action == TURN_ACTION_ATTACK) {
-        strcpy(text, cached_actor_command_labels[4]);
+        strcpy(text, cached_actor_command_labels[COMMAND_TEXT_ATTACK]);
     } else if (action == TURN_ACTION_MOVE) {
-        strcpy(text, cached_actor_command_labels[5]);
+        strcpy(text, cached_actor_command_labels[COMMAND_TEXT_MOVE]);
     }
 
-    return create_label_glyph_entries(text, 1);
+    return create_label_glyph_entries(text, GLYPH_LABEL_STYLE);
 }
 
 void populate_actor_command_rows(CachedLinkedActorPanel *panel, ActorRecord *actor)
@@ -411,8 +442,8 @@ s32 build_actor_command_options(CachedLinkedActorPanel *panel, u8 *actions, Acto
     if (get_entity_effect_value(&actor->creature, STATUS_MAGIC_BIND) == 0) {
         s32 ability_slot;
 
-        for (ability_slot = 0; ability_slot < 3; ability_slot++) {
-            if (actor->creature.abilities[ability_slot].id != 0) {
+        for (ability_slot = 0; ability_slot < ACTOR_ABILITY_COUNT; ability_slot++) {
+            if (actor->creature.abilities[ability_slot].id != SPELL_NONE) {
                 actions[count++] = ability_slot + TURN_ACTION_ABILITY_1;
                 actions[count++] = ability_slot + TURN_ACTION_COMBINED_1;
             }
@@ -434,11 +465,11 @@ s32 count_actor_command_abilities(ActorRecord *actor)
     s32 slot = available;
 
     do {
-        if (actor->creature.abilities[slot].id != 0) {
+        if (actor->creature.abilities[slot].id != SPELL_NONE) {
             available++;
         }
         slot++;
-    } while (slot < 3);
+    } while (slot < ACTOR_ABILITY_COUNT);
     return available;
 }
 
@@ -490,7 +521,7 @@ void clear_actor_command_labels(CachedLinkedActorPanel *panel)
 {
     s32 row;
 
-    for (row = 0; row < 12; row++) {
+    for (row = 0; row < COMMAND_ROW_CAPACITY; row++) {
         flag_optional_object_for_removal(panel->parts[row + 38]->handler);
         panel->parts[row + 38]->handler = 0;
     }
@@ -557,12 +588,12 @@ const char *get_actor_command_hint(s32 action, ActorRecord *actor)
 {
     s32 slot = action - TURN_ACTION_ABILITY_1;
 
-    if ((u32)slot < 3) {
+    if ((u32)slot < ACTOR_ABILITY_COUNT) {
         const SpellDefinition *definitions = spell_definitions;
         return definitions[actor->creature.abilities[slot].id].normal_description;
     }
     slot = action - TURN_ACTION_COMBINED_1;
-    if ((u32)slot < 3) {
+    if ((u32)slot < ACTOR_ABILITY_COUNT) {
         const SpellDefinition *definitions = spell_definitions;
         s32 alternate = get_weapon_spell_id(actor->creature.abilities[slot].id);
         return definitions[alternate].alternate_description;
@@ -574,10 +605,10 @@ const char *get_actor_command_hint(s32 action, ActorRecord *actor)
         return cached_actor_current_direction_move_hint;
     }
     if (action == TURN_ACTION_SPECIAL) {
-        return get_species_command_hint(actor, 0);
+        return get_species_command_hint(actor, SPECIES_COMMAND_PRIMARY);
     }
     if (action == TURN_ACTION_SPECIAL_2) {
-        return get_species_command_hint(actor, 1);
+        return get_species_command_hint(actor, SPECIES_COMMAND_SECONDARY);
     }
     {
         const char *label;
@@ -599,7 +630,7 @@ void finish_actor_command_grid_opening(CachedLinkedActorPanel *panel)
     if (panel->action_count > 0) {
         do {
             ItemMenuDisplayPosition *transform = panel->parts[row + 38]->vector;
-            transform->position.rotation_x = 1024 - (panel->animation_step + 1) * 256;
+            transform->position.rotation_x = ANGLE_QUARTER_TURN - (panel->animation_step + 1) * 256;
             row++;
         } while (row < panel->action_count);
     }
@@ -669,7 +700,7 @@ ObjectNodeHeader *create_cached_linked_actor_panel(ObjectNodeHeader *owner, s32 
         if (prepare_actor_command_parts(panel, 50) != 0) {
             node->sprite = (SpriteFrameState *)&panel->links;
             panel->links.next = link_cached_actor_panel_parts(panel->parts);
-            set_message_mode(2);
+            set_message_mode(MESSAGE_MODE_FAMILIAR_COMMAND);
             call_message_mode_handler();
             save_cached_linked_actor_action_flags(panel);
             configure_actor_command_panel(panel, owner, actor_index);
@@ -725,11 +756,16 @@ void apply_actor_command(CachedLinkedActorPanel *panel)
     selection->request = MENU_REQUEST_COMMAND;
     /* This request passes the familiar slot in the item word. */
     selected_item_record_alias.subject.familiar_slot = slot;
-    if (action != 0) {
+    if (action != TURN_ACTION_NONE) {
         append_packed_action_record(actor, LOG_ACTION_FAMILIAR_ACTION, (s16)panel->actor_index, actor->creature.action_flags);
         actor->creature.action_flags |= ACTOR_ACTION_PENDING;
     }
 }
+
+/* Special selected_row returned by find_actor_command_row when input is disabled. */
+enum CommandRowSentinel {
+    COMMAND_ROW_DISABLED = -1, /* Select the reserved zero action instead of an available command */
+};
 
 s32 find_actor_command_row(CachedLinkedActorPanel *panel, ActorRecord *actor)
 {
@@ -737,7 +773,7 @@ s32 find_actor_command_row(CachedLinkedActorPanel *panel, ActorRecord *actor)
     s32 action;
 
     if (is_actor_command_input_disabled(actor) != 0) {
-        return -1;
+        return COMMAND_ROW_DISABLED;
     }
     action = (u8)actor->creature.action_flags;
     for (row = 0; row < panel->action_count; row++) {
@@ -811,12 +847,12 @@ void poll_actor_command_panel(CachedLinkedActorPanel *panel)
 void bind_actor_command_part_vectors(ItemMenuPart **parts, ItemMenuDisplayPosition **banks,
                                             ItemMenuDisplayPosition *common)
 {
-    const u32 vectors_per_bank = 21;
+    const u32 vectors_per_bank = MENU_VECTORS_PER_BANK;
     s32 index;
 
     parts[0]->vector = common;
     parts[1]->vector = common;
-    for (index = 0; index < 12; index++) {
+    for (index = 0; index < COMMAND_ROW_CAPACITY; index++) {
         parts[index + 26]->vector = &banks[index / vectors_per_bank][index % vectors_per_bank];
         parts[index + 2]->vector = parts[index + 26]->vector;
         parts[index + 14]->vector = parts[index + 26]->vector;

@@ -5,8 +5,8 @@
 #include "town/scene/object.h"
 
 
-/* Set the referenced object's unk4 and unk8 fields to 800 and 736. */
+/* Set the scene position to X 800, Y 736. */
 void set_player_position_x800_y736(void) {
-    town_scene_root->position->x = 800;
-    town_scene_root->position->y = 736;
+    town_scene_root->position->variables[TOWN_VAR_X] = 800;
+    town_scene_root->position->variables[TOWN_VAR_Y] = 736;
 }

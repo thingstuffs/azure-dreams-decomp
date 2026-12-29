@@ -13,7 +13,7 @@ void trigger_timed_animation_sequence(ObjectNodeHeader *node)
     if (node->update_callback == play_timed_animation_sequence) {
         CdCueSequenceBody *sequence = NODE_BODY(node);
 
-        sequence->trigger = 1;
+        sequence->trigger = CUE_SIGNAL_SET;
     }
 }
 
@@ -35,8 +35,8 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence)
     elapsed_ticks = ++sequence->timer;
     switch (sequence->state) {
     case 0:
-        if (sequence->trigger != 0) {
-            sequence->trigger = 0;
+        if (sequence->trigger != CUE_SIGNAL_CLEAR) {
+            sequence->trigger = CUE_SIGNAL_CLEAR;
             sequence->timer = 0;
             sequence->state++;
         }
@@ -49,8 +49,8 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence)
                 sequence->slot_index = entity_slot;
                 anim_entity = sequence->children[entity_slot];
                 anim = NODE_BODY(anim_entity);
-                if (anim->activation_state == 0) {
-                    anim->activation_state = 1;
+                if (anim->activation_state == CUE_LINE_IDLE) {
+                    anim->activation_state = CUE_LINE_REQUESTED;
                     anim->x = sequence->frame->x - 0x180;
                     anim->line_x = sequence->frame->x - 0x180;
                     anim->y = sequence->frame->y;

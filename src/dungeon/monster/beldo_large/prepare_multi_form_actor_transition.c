@@ -27,11 +27,11 @@ void end_beldo_script_and_speed_up_beldo(void) {
     GAME_STATE->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
     restore_action_log_data_pointer();
     body->tail.scratch.beldo_large.script_active = 0;
-    body->tail.scratch.beldo_large.state = 1;
+    body->tail.scratch.beldo_large.state = BELDO_SPEED_UP;
     set_or_clear_actor_status_slot(body, STATUS_SPEED, 1);
     body->tail.scratch.beldo_large.action_delay = 2;
     do {
-        familiar = dungeon_player_actor->tail.player.familiars[i];
+        familiar = dungeon_player_actor->actor.tail.player.familiars[i];
         if (familiar != 0) {
             insert_node_before_primary_actor(NODE_HEADER(familiar));
         }

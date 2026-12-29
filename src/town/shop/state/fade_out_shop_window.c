@@ -6,8 +6,8 @@
 #include "town/shop.h"
 #include "town/shop/state.h"
 
-/* Fade out the shop window: halve its ramp and narrow it; once the ramp is below 17, release its parts and mark it
- * for removal. */
+/* Shrink the window by halving its vertical scale and subtracting 0x100 from its horizontal scale. When the
+ * vertical scale falls below 17, release the parts and mark the window for removal. */
 void fade_out_shop_window(ShopWindow *window) {
     u16 decay_value;
     s32 decay_shifted;

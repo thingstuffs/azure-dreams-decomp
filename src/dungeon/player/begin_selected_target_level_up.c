@@ -34,15 +34,16 @@ s32 begin_selected_target_level_up(ActorRecord *actor_state, ObjectPosition *pos
         start_camera_tracking_if_near(NODE_HEADER(actor_state), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (!(target->creature.state_flags & ACTOR_CARRYING)) {
             sprite->frameTable = return_magic_frames;
-            set_sprite_animation_frame(sprite, return_magic_frames[VIEW_DIRECTION(target->creature.facing)], 1, 1);
+            set_sprite_animation_frame(sprite, return_magic_frames[VIEW_DIRECTION(target->creature.facing)], 1,
+                                       PLAYER_SPRITE_SLOT);
         }
         play_sound_if_enabled(AUDIO_LEVEL_UP);
         if (!(GAME_STATE->log.head.flags & LOG_RESTORE)) {
             dungeon_music_restart_pending = 1;
-            scene_music_hold = 0;
+            scene_music_hold = SCENE_MUSIC_FREE;
         }
         actor_state->action_timer = 0x78;
-        raise_entity_level(target, 1);
+        raise_entity_level(target, LEVEL_UP_SHOW_MESSAGE);
     }
     return 1;
 }

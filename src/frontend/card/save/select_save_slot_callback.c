@@ -24,7 +24,7 @@ void card_dev_check_copy_destination(CardSaveOperationBody *base)
         free_blocks = card_dev_get_remaining_block_summary();
         node = 0;
         node = NODE_HEADER(base);
-        if (free_blocks < 3) {
+        if (free_blocks < CARD_SAVE_BLOCKS) {
             base->completion_callback = card_dev_handle_load_and_manage_input;
             card_dev_show_insufficient_space_card_advice(node);
         } else {

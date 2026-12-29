@@ -59,7 +59,7 @@ void update_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
     case HIKEWNE_ATTACK_STRIKE:
         body->action_timer++;
         if (body->action_timer == 9 || (sprite->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor_data, sprite, actor_data->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor_data, sprite, actor_data->creature.facing, ATTACK_ADJACENT_TILE);
             body->action_timer = 0;
             body->action_phase++;
         }

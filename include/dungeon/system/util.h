@@ -36,7 +36,7 @@ typedef struct PulsingEffectWork {
 
 void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition *unused_position, SpriteFrameState *render_state);
 
-/* Tick counter stored in the body of each timed status node. */
+/* After 16 ticks, finish one pending action and remove the timer node. */
 typedef struct TimedStatusObjectBody {
     s16 tick_count;
 } TimedStatusObjectBody;

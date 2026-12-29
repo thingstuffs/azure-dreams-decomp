@@ -47,8 +47,8 @@ void update_manoeva_stand_in_and_restore(ActorRecord *body, ObjectPosition *posi
         /* BUG: A missing slot returns -1. Both stores use it unchecked, writing before their arrays. */
         if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
             slot_index = find_player_familiar_slot(linked_state);
-            player_actor = dungeon_player_actor;
-            player = (PlayerRecord *)player_actor;
+            player = dungeon_player_actor;
+            player_actor = &player->actor;
             player->actor.tail.player.familiars[slot_index] = actor;
             player->replaced_familiars[slot_index] = 0;
             if (player_actor->creature.target == linked_state) {

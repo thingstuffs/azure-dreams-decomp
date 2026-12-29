@@ -23,7 +23,7 @@ s32 get_random_zero_or_one(void);
 s32 load_bar_sound_sequence_f_201(void);
 s32 compare_player_name_with_default(void);
 
-/* Functions and data declared for other files. */
+/* Scene resource requests, map transitions and item pricing. */
 void reserve_town_character_1(void);
 
 void reserve_no_town_sound_command(void);

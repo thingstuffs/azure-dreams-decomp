@@ -13,7 +13,7 @@
 
 /* Update the entry's flags and return a library response picked by the entry's countdown, rolled anew from 0 to 2
  * while its flags are clear. */
-void *select_library_response_by_random_countdown(SceneObjectSet *set, s32 unused, s32 entry_key)
+u8 *select_library_response_by_random_countdown(SceneObjectSet *set, s32 unused, s32 entry_key)
 {
     update_script_flags_by_key(library_active_entry_response_entries, set, entry_key);
     if (get_script_flag_mask(scene_request_flag_id) == 0 &&

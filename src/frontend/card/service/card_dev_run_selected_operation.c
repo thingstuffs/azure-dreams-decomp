@@ -5,6 +5,7 @@
 #include "frontend/card/server_imports.h"
 #include "frontend/card/server_aliases.h"
 #include "frontend/card.h"
+#include "sdk/libetc.h"
 
 /* Formats the card in the given slot and waits. Returns CARD_EVENT_DONE, CARD_STATUS_NO_CARD on a timeout, else
  * CARD_STATUS_FAILED. */
@@ -28,7 +29,7 @@ s32 card_dev_format_card_and_wait(s32 card_index) {
             break;
         }
         count++;
-        VSync_800702F0(0);
+        VSync_800702F0(VSYNC_WAIT_NEXT);
     }
     printf_8007C040(card_decimal_format, card_counter_label, count);
     if (result != CARD_EVENT_DONE) {

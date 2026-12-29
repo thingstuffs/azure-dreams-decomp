@@ -13,7 +13,7 @@ void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *posit
     s32 quarter_ticks;
     s8 radius_bias;
 
-    if (classify_object_by_spawn_flags_and_window(object, position) != 0) {
+    if (classify_object_by_spawn_flags_and_window(object, position) != TOWN_BOUNDS_KEEP) {
         spawn_entry = object->spawn_entry;
         if (spawn_entry != 0) {
             spawn_entry->active = 0;
@@ -26,7 +26,7 @@ void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *posit
     phase = object->phase;
     object->timer = phase_ticks;
     switch (phase) {
-    case 0:
+    case WHITE_POINTS_EXPAND_RISE:
         quarter_ticks = phase_ticks / 4;
         object->work_66 = quarter_ticks * 3;
         radius_bias = object->timer / 2;
@@ -37,7 +37,7 @@ void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *posit
         object->timer = 0;
         object->phase++;
         break;
-    case 1:
+    case WHITE_POINTS_WIDE_FALL:
     {
         s32 inner_phase_ticks;
 
@@ -50,7 +50,7 @@ void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *posit
         }
         break;
     }
-    case 2:
+    case WHITE_POINTS_CONTRACT_RISE:
     {
         s32 half_ticks;
 
@@ -66,7 +66,7 @@ void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *posit
         object->phase++;
         break;
     }
-    case 3:
+    case WHITE_POINTS_NARROW_FALL:
     {
         s32 inner_phase_ticks;
 
@@ -77,7 +77,7 @@ void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *posit
             break;
         }
         object->timer = 0;
-        object->phase = 0;
+        object->phase = WHITE_POINTS_EXPAND_RISE;
         break;
     }
     default:

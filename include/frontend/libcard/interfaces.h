@@ -23,12 +23,13 @@ typedef struct CallbackWork {
     CallbackSet hardware;
 } CallbackWork;
 
-/* Directory entry the BIOS firstfile and nextfile calls fill (DIRENTRY): name with attribute, size, then the link,
- * the first sector and the system word. */
+/* Directory entry that the BIOS calls firstfile and nextfile fill (DIRENTRY). The menus of the game and of the
+ * devkit keep an array of them: they look for a file by the start of its name and add up the sizes for the free
+ * blocks. */
 typedef struct MainCardDirectoryEntry {
-    u8 name[0x18];
-    s32 size;
-    u8 tail[0xC];
+    u8 name[0x18]; /* file name, with the attribute behind it */
+    s32 size; /* length of the file in bytes */
+    u8 tail[0xC]; /* link, first sector and system word; not read */
 } MainCardDirectoryEntry;
 
 void func_80023730(void *sprite, void *data, void *context);

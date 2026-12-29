@@ -6,8 +6,8 @@
 #include "dungeon/monster/saber.h"
 #include "shared/object_node.h"
 
-/* Move the returning effect while shrinking and fading it, and mark it for removal on reaching its origin or once
- * faded out. */
+/* Move, shrink and fade the sprite. Mark it for removal when both horizontal distances from the origin are under 16
+ * units or the fade counter runs out. */
 void update_shrinking_sprite_effect(ReturningSpriteEffect *effect, ObjectPosition *position,
                                     SpriteFrameState *sprite)
 {

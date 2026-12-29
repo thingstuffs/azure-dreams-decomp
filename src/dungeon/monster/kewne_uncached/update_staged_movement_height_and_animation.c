@@ -17,8 +17,8 @@
 #include "dungeon/effect/screen.h"
 #include "sdk/libgte.h"
 
-/* Runs Kewne's ellipse attack: draws back, rises, dives and strikes (at once off screen), then returns to its tile
- * center and spends 1 MP. */
+/* Kewne draws back, rises, dives and strikes, then recenters. Offscreen during the draw-back it strikes
+ * immediately. The base cost is 1 MP. */
 void advance_kewne_uncached_ellipse_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     u32 direction_index;
@@ -34,9 +34,9 @@ void advance_kewne_uncached_ellipse_attack(ActorRecord *body, ObjectPosition *mo
     /* fallthrough */
     case KEWNE_ELLIPSE_ATTACK_DRAW_BACK:
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_timer = 0x100;
+            body->action_timer = KEWNE_ELLIPSE_SKIP_WAIT;
             body->action_phase = KEWNE_ELLIPSE_ATTACK_FINISH;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
 
@@ -93,7 +93,7 @@ void advance_kewne_uncached_ellipse_attack(ActorRecord *body, ObjectPosition *mo
             return;
         }
 
-        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         SELECT_VIEW_FRAMES(sprite, kewne_uncached_ellipse_attack_strike_direction_frames, actor->creature.facing);
 
         motion->velocity_x.v =

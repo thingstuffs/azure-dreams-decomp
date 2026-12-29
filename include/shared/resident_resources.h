@@ -24,6 +24,11 @@ typedef struct ResourceCacheEntry {
     /* 0x02 */ short id;
     /* 0x04 */ int size; /* bytes of cache buffer the entry's data takes */
 } ResourceCacheEntry;
+
+/* ResourceCacheEntry.group holds the group key or the marker ending the cache list. */
+enum ResourceCacheGroup {
+    RESOURCE_CACHE_END = -1, /* End the cache search at the first cleared entry */
+};
 extern ResourceCacheEntry resource_cache_records[];
 extern unsigned char *town_resource_buffer;
 
@@ -81,7 +86,7 @@ typedef struct TownResourceContext {
     /* 0x10 */ int extra_group;
     /* 0x14 */ int object_set_index; /* index of the current row in the scene's object-set table */
     /* 0x18 */ unsigned int *event_flags; /* resident flag bitmap, 32 flags per word */
-    /* 0x1C */ TownPositionState *position; /* the script variables, which scene callbacks use as a position */
+    /* 0x1C */ ScriptVariableBlock *position; /* borrowed from runtime_script_state */
     /* 0x20 */ struct TownServiceTable *services;
     /* 0x24 */ TownResourceLinks *links;
     /* 0x28 */ struct TownSpawnEntry *spawn_entries;

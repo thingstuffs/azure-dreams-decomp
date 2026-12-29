@@ -131,9 +131,36 @@ void update_flame_replacement(ActorRecord *body, ObjectPosition *position, Sprit
 void finish_flame_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_flame_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 /* ActorRecord.action_state_flags of this monster. */
-#define FLAME_CAST_CLIP_DUE 0x1000 /* a spell was cast; its clip replaces the running one */
+/* A cast attempt requests the cast clip for both sprites, even if the spell needs a retry. */
+#define FLAME_CAST_CLIP_DUE 0x1000
 #define FLAME_CLIPS_REPEAT 0x2000 /* set until defeat: a new clip starts when one ends */
 #define FLAME_SLEEP_FORM 0x4000 /* asleep and faded once; cleared on waking */
 #define FLAME_SLEEP_HIDDEN 0x8000 /* asleep, between two clips */
+
+/* The child_index of spawn_flame. */
+enum FlameChildIndex {
+    /* Give the first child two sprites and update their clips together for sleeping or waking */
+    FLAME_CHILD_PAIR = 0,
+    /* Attach one sprite with clip 0x1B to part three and check this last group for defeat completion */
+    FLAME_CHILD_THIRD = 2,
+};
+
+/* Clips used by the two sprite entries in Flame's first child. */
+enum FlameChildClip {
+    FLAME_CLIP_DEFAULT = 0x19,
+    FLAME_CLIP_MIDDLE = 0x1A, /* Start the single sprite attached to the middle child */
+    FLAME_CLIP_LAST = 0x1B, /* Start the last child whose animation is checked during defeat */
+    FLAME_CLIP_SLEEP = 0x1C,
+    FLAME_CLIP_CAST = 0x1D,
+    FLAME_CLIP_DEFEAT = 0x23, /* Switch every child sprite to the defeat animation before fading it */
+    FLAME_CLIP_ALTERNATE = 0x24
+};
+
+/* Child groups and sprite entry counts used by spawn_flame. */
+enum FlameChildLayout {
+    FLAME_CHILD_SINGLE_ENTRIES = 1, /* Give each remaining child one sprite entry */
+    FLAME_CHILD_PAIR_ENTRIES = 2, /* Give the first child two entries whose clips change together */
+    FLAME_CHILD_COUNT = 3, /* Create this many groups and revisit them all during defeat */
+};
 
 #endif

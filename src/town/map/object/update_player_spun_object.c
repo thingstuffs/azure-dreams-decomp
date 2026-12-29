@@ -18,15 +18,15 @@ void update_player_spun_object(TownObjectRecord *object, ObjectPosition *origin,
     TownSpawnEntry *spawn_entry;
     ObjectPosition *reference_position;
     s32 dx;
-    s32 origin_x_or_dy;
+    s32 origin_x_or_player_y_gap;
     s32 near_x;
     s32 speed_sq;
-    s32 speed_or_origin_y;
+    s32 spin_speed_or_origin_y;
     s32 raw_speed;
     s32 angle_step;
     s32 raw_angle;
 
-    if (classify_object_by_spawn_flags_and_window(object, origin) != 0) {
+    if (classify_object_by_spawn_flags_and_window(object, origin) != TOWN_BOUNDS_KEEP) {
         spawn_entry = object->spawn_entry;
         if (spawn_entry != 0) {
             spawn_entry->active = 0;
@@ -37,11 +37,11 @@ void update_player_spun_object(TownObjectRecord *object, ObjectPosition *origin,
     }
 
     raw_speed = (u16)object->work_66;
-    speed_or_origin_y = object->work_66;
-    if (speed_or_origin_y >= 0x100) {
+    spin_speed_or_origin_y = object->work_66;
+    if (spin_speed_or_origin_y >= 0x100) {
         object->work_66 = raw_speed - 0x20;
     } else {
-        if (speed_or_origin_y >= 0x10) {
+        if (spin_speed_or_origin_y >= 0x10) {
             object->work_66 = raw_speed - 0x10;
         } else {
             object->work_66 = 0;
@@ -49,17 +49,17 @@ void update_player_spun_object(TownObjectRecord *object, ObjectPosition *origin,
     }
     reference_position = &view_reference_entity;
     dx = reference_position->x.w.i;
-    origin_x_or_dy = origin->x.w.i;
-    speed_or_origin_y = origin->y.w.i;
-    dx -= origin_x_or_dy;
+    origin_x_or_player_y_gap = origin->x.w.i;
+    spin_speed_or_origin_y = origin->y.w.i;
+    dx -= origin_x_or_player_y_gap;
     dx = abs(dx);
     dx = (s16)dx;
-    origin_x_or_dy = reference_position->y.w.i;
+    origin_x_or_player_y_gap = reference_position->y.w.i;
     near_x = dx < 0x81;
-    origin_x_or_dy -= speed_or_origin_y;
-    origin_x_or_dy = abs(origin_x_or_dy);
+    origin_x_or_player_y_gap -= spin_speed_or_origin_y;
+    origin_x_or_player_y_gap = abs(origin_x_or_player_y_gap);
 
-    if (near_x && ((s16)origin_x_or_dy < 0x81)) {
+    if (near_x && ((s16)origin_x_or_player_y_gap < 0x81)) {
         speed_sq = (reference_position->velocity_x.w.i * reference_position->velocity_x.w.i) +
               (reference_position->velocity_y.w.i * reference_position->velocity_y.w.i);
         object->work_66 += (s32)(speed_sq + ((u32)speed_sq >> 31)) >> 1;

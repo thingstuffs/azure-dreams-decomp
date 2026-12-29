@@ -49,10 +49,10 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 
-/* carried_item.subtype of a troll is the id of its weapon (SwordId). The level at creation picks one; one equipped later replaces it.
- * ITEM_HAMMER: created below level 10, or on the side of the player without being a party member; accuracy 0x70, attack bonus 2.
- * ITEM_BOW_GUN: created at level 10 to 12; accuracy 0x74, attack bonus 1; strikes up to 10 tiles away.
- * ITEM_TROLL_SWORD: created at level 13 or above; accuracy 0x78, attack bonus 8. */
+/* carried_item.subtype holds the weapon ID. Wild Trolls use spawn level and party Trolls use a variant code that
+ * can reflect a saved weapon. Below 10 gives a hammer (accuracy 0x70, bonus 2), 10-12 a bow gun (0x74, bonus 1,
+ * range 10 tiles), and 13 or more a Troll sword (0x78, bonus 8). Helpers start with a hammer. Equipping a weapon
+ * replaces the old one. */
 
 /* ActorRecord.action_phase of the attack. */
 enum TrollAttackPhase {

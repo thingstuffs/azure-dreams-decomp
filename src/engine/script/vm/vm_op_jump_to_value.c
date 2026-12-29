@@ -5,5 +5,5 @@
 void script_jump_to_variable(MessageWindow *window) {
     u8 index = *window->cursor++;
 
-    window->cursor = script_address_from_word(window->controller->variables[index]);
+    window->cursor = script_address_from_word(window->controller->script_data.variables[index]);
 }

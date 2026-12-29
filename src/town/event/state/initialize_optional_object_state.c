@@ -20,7 +20,7 @@ void initialize_optional_object_state(TownObjectRecord *object, ObjectPosition *
     sprite->frame_ticks = 0;
     if (state_handlers != 0) {
         object->state_handlers = state_handlers;
-        set_actor_motion_and_height_sprite(object, object, position, sprite);
+        set_actor_motion_and_height_sprite(object, &object->collider.head, position, sprite);
         return;
     }
     object->state_callback = &noop_hook;

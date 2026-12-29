@@ -14,7 +14,8 @@
 #include "town/person.h"
 #include "town/person/action_heading_tables.h"
 #include "shared/slus_callbacks.h"
-/* mia_storker_set: if snf_truth is set, create the timed object at x, y on the ground with this timer and variant. */
+/* Try to create the timed object at ground level at (x, y) with the given timer and variant. The snf_truth test
+ * always passes. */
 void mia_storker_set(s32 timer, s32 variant, s32 x, s32 y)
 {
     s16 start_timer = timer;

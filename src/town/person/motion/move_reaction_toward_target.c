@@ -19,7 +19,7 @@ void move_reaction_toward_target(TownObjectRecord *object, ObjectPosition *posit
     object->timer--;
     if (object->timer <= 0) {
         start_reaction_ease_to_target(object, position, sprite, game);
-        SD_Call(0x605);
+        SD_Call(AUDIO_TOWN_REACTION_RETURN);
         return;
     }
 

@@ -2,7 +2,7 @@
 #define ENGINE_RESOURCE_H
 struct SpriteBundle;
 struct ResourceTransitionBody;
-/* Prototypes of the functions defined in src/engine/resource/. */
+/* Resource loading, scene dispatch and associated node and graphics operations. */
 
 #include "common.h"
 #include "shared/runtime_dispatch.h"
@@ -29,7 +29,7 @@ void unflag_all_active_nodes(void);
 s32 decode_and_upload_image(u8 *compressed_image, struct RECT *rect);
 
 /* decode_or_copy_resource_pixels.c */
-u8 *decode_or_copy_resource_pixels(u8 *src_start, u8 *dst_start);
+u8 *decode_or_copy_resource_pixels(u8 *src_cursor, u8 *column_start);
 
 /* entry_advance_timed_entity_motion.c */
 void compose_and_install_camera_transform(void);
@@ -101,5 +101,10 @@ void set_fade_has_source(struct FadeManagerBody *dest, struct SpriteFrameState *
 
 /* Data declarations. */
 extern u8 *image_load_data_base;
+
+/* The scaled outline stores one padded SVECTOR per point in a halfword array. */
+enum OutlinePointStride {
+    OUTLINE_POINT_HALFWORDS = 4, /* Step over X, Y, Z and padding to reach the next point */
+};
 
 #endif

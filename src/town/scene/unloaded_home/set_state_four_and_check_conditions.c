@@ -9,7 +9,7 @@ s32 set_state_four_and_check_conditions(void) {
     s32 pad10_flag;
     s32 ret;
 
-    scene_update_state = 4;
+    scene_update_state = HOME_UPDATE_CHECK_RETURN;
     if (get_script_flag_mask(F_sbs01_pad09) != 0) {
         pad10_flag = get_script_flag_mask(F_sbs01_pad10);
         ret = 0;

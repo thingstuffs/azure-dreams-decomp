@@ -6,9 +6,14 @@
 /* RuntimeDispatchState.entry_flags: how the town is entered. dispatch_town_transition loads the map and the player's things by it
  * and then clears these bits and bit 0x4, which it tests too and which nothing sets. Without any of them a new game starts. */
 enum TownEntryFlags {
+    /* Place setup sets this bit and town setup clears it. A dungeon uses it for spawn coordinates */
+    TOWN_ENTRY_PLACE_MAP = 1,
     TOWN_ENTRY_SAVE_LOADED = 0x2,  /* a saved game was loaded */
+    TOWN_ENTRY_SECOND_HOUSE = 4, /* Load the second house map and reserve the town resources */
+    TOWN_ENTRY_KEEP_MAP_FLAGS = 0x3FF9, /* Preserve the low map bit when clearing the four town entry reasons */
     TOWN_ENTRY_DEFEATED = 0x4000,  /* with the next bit: the player was defeated and loses the items carried */
-    TOWN_ENTRY_FROM_DUNGEON = 0x8000 /* back from the tower */
+    TOWN_ENTRY_FROM_DUNGEON = 0x8000, /* back from the tower */
+    TOWN_ENTRY_CLEAR_PLACE_MAP = 0xFFFE /* Clear the place bit while preserving the other entry flags */
 };
 
 /* SlotTransitionState.status_flags */
@@ -37,8 +42,9 @@ typedef struct SlotTransitionState {
     /* 0x10 */ short spawn_x;
     /* 0x12 */ short spawn_y;
     /* 0x14 */ short spawn_z; /* given beside spawn_x and spawn_y, 0 or -0x100; no routine that reads it was found */
-    /* 0x16 */ unsigned short entry_flags;  /* enum TownEntryFlags; bit 0 is passed on inverted by the town's map changes, and set for a dungeon floor
-                                          * whose player starts at spawn_x and spawn_y */
+    /* 0x16 */ unsigned short entry_flags;  /* TownEntryFlags plus bit 0. Most town map requests toggle that bit,
+                                             * but the building cursor preserves it. In the dungeon it selects the
+                                             * supplied spawn coordinates. */
     /* 0x18 */ unsigned char previous_entry;
     /* 0x19 */ unsigned char pad_19[3];
 } RuntimeDispatchState;

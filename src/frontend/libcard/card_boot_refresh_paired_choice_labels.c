@@ -5,7 +5,7 @@
 #include "main/data.h"
 #include "slus.h"
 
-/* Updates two selected records and writes their table values to paired destinations. */
+/* Restart enabled cursors and apply the current selection's tints to both label and cursor pairs. */
 void card_boot_refresh_paired_choice_labels(CardChoiceOwner *choice)
 {
     s32 slot;

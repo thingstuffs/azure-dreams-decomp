@@ -39,7 +39,7 @@ void randomize_item_amount_and_flags(DungeonItemEntry *item) {
         break;
     case ITEM_KIND_COIN:
         amount = 1;
-        flags = 0;
+        flags = COIN_VALUE_UNITS;
         break;
     }
     item->amount = amount;

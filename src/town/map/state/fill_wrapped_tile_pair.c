@@ -19,11 +19,11 @@ void fill_wrapped_tile_pair(s16 start_x, s16 start_y, s16 mode, s16 pair_index) 
     map = &work->map;
     cells = work->map.cells;
     height = 1;
-    if (mode != 2) {
-        if (pair_index != 0) {
+    if (mode != TILE_PAIR_BY_HOME) {
+        if (pair_index != HOME_LAYOUT_ORIGINAL) {
             return;
         }
-        pair_index = 3;
+        pair_index = TILE_PAIR_FIXED_INDEX;
     }
     for (x = start_x; x < start_x + 2; x++) {
         for (y = start_y; y < start_y + height; y++) {

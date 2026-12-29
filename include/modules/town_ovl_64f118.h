@@ -5,5 +5,5 @@
 
 struct SceneObjectSet;
 extern ScenePositionEntry pop_house_cycled_position_entries[];
-void *select_pop_house_response_by_floor_cycle(struct SceneObjectSet *set, s32 unused, s32 person_id);
+u8 *select_pop_house_response_by_floor_cycle(struct SceneObjectSet *set, s32 unused, s32 person_id);
 #endif

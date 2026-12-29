@@ -36,7 +36,7 @@ s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord
     }
     target = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing);
     if (target != NULL) {
-        if (target == dungeon_player_actor) {
+        if (target == &dungeon_player_actor->actor) {
             if (has_item_theft_protection(target, target) != 0) {
                 return 0;
             }
@@ -49,7 +49,7 @@ s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord
                 return 0;
             }
             count_or_index = (s16)((generate_random_value() & 0xFFFF) % (s16)count_or_index);
-            if (GAME_STATE->items[count_or_index].kind == 0 || GAME_STATE->items[count_or_index].kind == ITEM_KIND_FAMILIAR) {
+            if (GAME_STATE->items[count_or_index].kind == ITEM_KIND_NONE || GAME_STATE->items[count_or_index].kind == ITEM_KIND_FAMILIAR) {
                 return 0;
             }
             if (GAME_STATE->items[count_or_index].flags & ITEM_IN_USE) {
@@ -60,7 +60,7 @@ s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord
             clear_item_slot(item);
             return picket_item_result;
         }
-        if (target->creature.carried_item.kind == 0) {
+        if (target->creature.carried_item.kind == ITEM_KIND_NONE) {
             return 0;
         }
         if (target->creature.carried_item.flags & ITEM_IN_USE) {

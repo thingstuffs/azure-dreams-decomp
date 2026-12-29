@@ -6,7 +6,7 @@
 #include "engine/window.h"
 #include "slus/blinking_cursor_data.h"
 
-/* Updates lookup data and selects the current entry's table value and blinking color. */
+/* Refresh the cursor textures, select the sprite for the current choice and blink only after confirmation. */
 void update_blinking_cursor_with_dark_idle(WindowCursorBody *cursor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u8 cursor_state;
 
@@ -25,7 +25,7 @@ void update_blinking_cursor_with_dark_idle(WindowCursorBody *cursor, ObjectPosit
         cursor->blink_frame++;
         count = cursor->blink_frame;
         if (count & 1) {
-            sprite->color.word = 0xC0C0C0;
+            sprite->color.word = COLOR_BRIGHT_GRAY;
         } else {
             sprite->color.word = 0;
         }

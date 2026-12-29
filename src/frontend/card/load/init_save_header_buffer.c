@@ -7,7 +7,8 @@
 #include "frontend/card.h"
 
 
-/* Initialize the destination from templates, apply index data, and set the mode flag. */
+/* Copy the save header and title templates, append the one-based slot number and mark the work buffer as a dungeon
+ * save only in mode 2. */
 void init_save_header_buffer(CardDevSaveWork *save, int index, int mode)
 {
     unsigned char slot_number[16];

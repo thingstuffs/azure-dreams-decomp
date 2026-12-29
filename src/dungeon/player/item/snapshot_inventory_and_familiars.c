@@ -53,7 +53,7 @@ void snapshot_inventory_and_familiars(void *player_arg) {
     GAME_STATE->fruit_counter_saved = fruit_counter;
     GAME_STATE->carry.luck_phase = player->luck_phase;
     GAME_STATE->carry.dungeon_money = player->dungeon_money;
-    GAME_STATE->familiar_slot_state[0] = player->familiar_slot_state[0];
-    GAME_STATE->familiar_slot_state[1] = player->familiar_slot_state[1];
+    GAME_STATE->familiar_slot_state[COLLAR_SLOT_RED] = player->familiar_slot_state[COLLAR_SLOT_RED];
+    GAME_STATE->familiar_slot_state[COLLAR_SLOT_BLUE] = player->familiar_slot_state[COLLAR_SLOT_BLUE];
     snapshot_item_flag_bitmap(fruit_counter);
 }

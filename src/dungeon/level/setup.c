@@ -1,4 +1,5 @@
 #include "script_symbols.h"
+#include "shared/monster_ids.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/item.h"
@@ -100,17 +101,22 @@ void init_dungeon_view(void) {
     g_dungeon_status.monster_spawn_table = monster_spawn_records;
 }
 
+/* Initial MapGrid.shiftX and shiftY before an optional fixed layout overrides them. */
+enum InitialGridScale {
+    DUNGEON_INITIAL_GRID_SHIFT = 6, /* Use a width and height of 64 cells for the initial map */
+};
+
 /* Sets map dimensions and cell storage, generates the floor, and resets camera transition state. */
 void initialize_map_and_build_dungeon_floor(void) {
-    u32 color_command = 0x2C808080;
+    u32 color_command = COLOR_NEUTRAL_FT4;
     GameWork *game_work = &g_game_work;
     MapGrid *map = &game_work->map;
     u16 tile_mask = 0x3F;
     u32 shift_y;
 
-    map->shiftX = 6;
+    map->shiftX = DUNGEON_INITIAL_GRID_SHIFT;
     map->maskX = tile_mask;
-    shift_y = 6;
+    shift_y = DUNGEON_INITIAL_GRID_SHIFT;
     map->shiftY = shift_y;
     map->spanX = 0x180;
     map->spanY = 0x180;
@@ -123,12 +129,17 @@ void initialize_map_and_build_dungeon_floor(void) {
     set_text_glyph_pair_table(text_glyph_pairs);
 }
 
+/* Size of dungeon_ground_items in bytes. */
+enum GroundItemPoolSize {
+    GROUND_ITEM_POOL_BYTES = 0x100, /* Clear every item record on the ground when resetting the floor */
+};
+
 /* Clears floor items and dungeon activity state, records floor progress, and loads shared sprite assets. */
 void reset_dungeon_runtime_state(void) {
     DungeonFloorGenerationState *progress_stats;
     s32 *turn_words;
 
-    bzero((dungeon_ground_items), 0x100);
+    bzero((dungeon_ground_items), GROUND_ITEM_POOL_BYTES);
     bzero(dungeon_ground_item_positions, sizeof(dungeon_ground_item_positions));
     g_dungeon_status.activity_counts.parts.pending_movement_count = 0;
     g_dungeon_status.activity_counts.parts.pending_action_count = 0;
@@ -154,8 +165,8 @@ void reset_dungeon_runtime_state(void) {
     scripted_boundary_active = 0;
     if (current_scene != SCENE_DUNGEON_RESUME) {
         progress_stats = &floor_generation_state;
-        if (progress_stats->floor_number >= 0x64) {
-            progress_stats->floor_number = 0x63;
+        if (progress_stats->floor_number >= FLOOR_PROGRESS_LIMIT) {
+            progress_stats->floor_number = FLOOR_PROGRESS_MAX;
         }
         if ((u32) deepest_floor_alias < (u32) progress_stats->floor_number) {
             deepest_floor_alias = progress_stats->floor_number;
@@ -174,6 +185,17 @@ void reset_dungeon_runtime_state(void) {
     }
 }
 
+/* Disc location and sector stride of demo floor snapshots. */
+enum DemoFloorDiscLayout {
+    DEMO_FLOOR_SECTORS = 0xC, /* Read this many sectors and advance by the same amount for each demo floor */
+    DEMO_FLOOR_FIRST_SECTOR = 0x399D, /* The first demo floor snapshot starts here */
+};
+
+/* Size of the live familiar record storage in bytes. */
+enum FamiliarStorageSize {
+    FAMILIAR_STORAGE_BYTES = 0xAF0, /* Clear all live familiar records when initializing a run */
+};
+
 /*
  * Sets up the dungeon run: a new one starts on floor 1 with new random seeds, a restore or playback takes the saved
  * floor. A demo entry also reads its floor from disc.
@@ -186,10 +208,10 @@ void initialize_dungeon_floor_state(void) {
 
     initialize_monster_resource_cache_slots();
     clear_monster_resource_cache_ids();
-    bzero(familiar_record_storage, 0xAF0);
-    selected_item_record_alias.request = 0;
+    bzero(familiar_record_storage, FAMILIAR_STORAGE_BYTES);
+    selected_item_record_alias.request = MENU_REQUEST_NONE;
     g_dungeon_status.turn_counter = 0;
-    scene_music_hold = 0;
+    scene_music_hold = SCENE_MUSIC_FREE;
     /* BYTES: the flag word keeps its own name; read as GAME_STATE->log.head.flags it shares the address load with the floor read below. */
     if ((system_update_flags & (LOG_RESTORE | LOG_PLAYBACK)) == 0) {
         current_dungeon_floor = 1;
@@ -206,8 +228,8 @@ void initialize_dungeon_floor_state(void) {
     }
     if ((globals->log.head.flags & (LOG_RESTORE | LOG_PLAYBACK)) == 0) {
         globals->dungeon_seed = rand();
-        globals->egg_counter_saved = rand() & 0xFF;
-        globals->fruit_counter_saved = rand() & 0xFF;
+        globals->egg_counter_saved = rand() & DROP_COUNTER_SEED_MASK;
+        globals->fruit_counter_saved = rand() & DROP_COUNTER_SEED_MASK;
         mark_category_items(globals->dungeon_mode_state);
     }
     shuffle_item_data_within_categories();
@@ -215,8 +237,8 @@ void initialize_dungeon_floor_state(void) {
     if (dungeon_state->current_entry >= SCENE_DEMO_FLOOR_1) {
         entry_index = dungeon_state->current_entry - SCENE_DEMO_FLOOR_1;
         request_scene_dispatch_state(SCENE_DUNGEON_FLOOR);
-        pack_tagged_resource_descriptor(0xC, GAME_STATE, &floor_request,
-                      (entry_index * 0xC) + 0x399D);
+        pack_tagged_resource_descriptor(DEMO_FLOOR_SECTORS, GAME_STATE, &floor_request,
+                      (entry_index * DEMO_FLOOR_SECTORS) + DEMO_FLOOR_FIRST_SECTOR);
         Control_CD(CdlReadN, &floor_request, 0);
         drain_cd_command_queue();
         demo_floor_value = 900;
@@ -230,6 +252,17 @@ void initialize_dungeon_floor_state(void) {
     dungeon_button_latch = 0;
 }
 
+/* Initial cached sprite_direction of the dungeon player. */
+enum SpriteDirectionSentinel {
+    SPRITE_DIRECTION_UNSET = -1, /* Force the first view direction to select its sprite frames */
+};
+
+/* Word count cleared for the dungeon player scene node. */
+enum PlayerSceneStorage {
+    /* Clear the player node and its body before binding the external position and sprite */
+    PLAYER_SCENE_NODE_WORDS = 0x53,
+};
+
 /* Creates the player at a chosen tile, restores inventory and familiars, and sets up sprites and camera. */
 void initialize_dungeon_player_and_camera(void) {
     u8 setup_x;
@@ -240,7 +273,7 @@ void initialize_dungeon_player_and_camera(void) {
     s16 *pitch_presets;
     u8 pos_x;
     u8 pos_y;
-    u16 flags;
+    u16 neighbor_flags;
     ObjectNodeHeader *allocation;
     ObjectPosition *reference_position;
     ObjectPosition *position;
@@ -249,12 +282,12 @@ void initialize_dungeon_player_and_camera(void) {
     PlayerRecord *player;
     ActorRecord *entity;
     RuntimeDispatchState *dispatch;
-    u8 first_height;
+    u8 spawn_height_byte;
     s16 height;
     s16 *delta_x;
-    u16 action_bits;
+    u16 input_flags;
     s16 *delta_y;
-    s32 height_diff;
+    s32 height_byte_delta;
     s32 entry_index;
     GameState *game;
     s32 offset_index;
@@ -270,23 +303,23 @@ void initialize_dungeon_player_and_camera(void) {
     s16 *bind_angle;
     u16 log_flags;
     s32 object_color;
-    u16 final_flags;
+    u16 turn_flags;
 
     game_work = &g_game_work;
     random_pickup_enabled = 1;
-    allocation = initialize_scene_object_in_buffer(0, &scene_object_list_anchor, 0x53);
+    allocation = initialize_scene_object_in_buffer(0, &scene_object_list_anchor, PLAYER_SCENE_NODE_WORDS);
     allocation->update_callback = update_player_and_actor_turns;
     register_node(allocation, project_sprite_chain);
     reference_position = &view_reference_entity;
     allocation->position = reference_position;
     position = reference_position;
-    zero_words(position, 6);
+    zero_words(position, OBJECT_POSITION_WORDS);
     sprite = &reference_tile_object;
     allocation->sprite = sprite;
-    zero_words(sprite, 0xC);
+    zero_words(sprite, SPRITE_FRAME_STATE_WORDS);
     primary_actor_record = &(player = NODE_BODY(allocation))->actor;
-    dungeon_player_actor = &player->actor;
-    player->actor.creature.species = 0;
+    dungeon_player_actor = player;
+    player->actor.creature.species = MONSTER_PLAYER;
     entity = &player->actor;
     dispatch = &runtime_dispatch_state;
 
@@ -303,14 +336,14 @@ retry_position:
             if (current_dungeon_floor != BELDO_ENCOUNTER_FLOOR) {
                 break;
             }
-            first_height = sample_terrain_surface_height(tile_center(pos_x), tile_center(pos_y), TERRAIN_FROM_TOP);
+            spawn_height_byte = sample_terrain_surface_height(tile_center(pos_x), tile_center(pos_y), TERRAIN_FROM_TOP);
             delta_x = dir_step_x;
             delta_y = dir_step_y;
             for (entry_index = -1; entry_index < 2; entry_index++) {
                 u8 sample_tile_y;
 
-                get_offset_map_cell_value_and_flags(pos_x, pos_y, entry_index, &flags);
-                if (flags & TILE_BLOCKED) {
+                get_offset_map_cell_value_and_flags(pos_x, pos_y, entry_index, &neighbor_flags);
+                if (neighbor_flags & TILE_BLOCKED) {
                     goto retry_position;
                 }
                 offset_index = entry_index & DIRECTION_MASK;
@@ -318,11 +351,11 @@ retry_position:
                 sample_x = tile_center(pos_x) + (delta_x[offset_index] << TILE_SHIFT);
                 sample_y = tile_center(sample_tile_y) + (delta_y[offset_index] << TILE_SHIFT);
                 height = sample_terrain_surface_height(sample_x, sample_y, TERRAIN_FROM_TOP);
-                height_diff = (height & 0xFF) - first_height;
-                if (height_diff < 0) {
-                    height_diff = -height_diff;
+                height_byte_delta = (height & 0xFF) - spawn_height_byte;
+                if (height_byte_delta < 0) {
+                    height_byte_delta = -height_byte_delta;
                 }
-                if (height_diff >= 0x21) {
+                if (height_byte_delta >= HEIGHT_STEP_LIMIT) {
                     goto retry_position;
                 }
             }
@@ -344,9 +377,9 @@ retry_position:
     height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, TERRAIN_FROM_TOP);
     position->z.w.i = height;
     entity->creature.action_param = entity->creature.ground_height = height;
-    action_bits = player->actor.action_work.player.input_flags;
-    sprite->color.word = 0x2C808080;
-    player->actor.action_work.player.input_flags = action_bits | PLAYER_ON_GROUND;
+    input_flags = player->actor.action_work.player.input_flags;
+    sprite->color.word = COLOR_NEUTRAL_FT4;
+    player->actor.action_work.player.input_flags = input_flags | PLAYER_ON_GROUND;
     sprite_bundle = loaded_sprite_bundle_attributes;
     entity->creature.next_actor_header = allocation;
     entity->creature.previous_actor_header = allocation;
@@ -376,25 +409,25 @@ retry_position:
         sprite->frameTable = player_wait_frames;
     }
     bind_angle = &player->actor.creature.facing;
-    player->actor.sprite_direction = -1;
+    player->actor.sprite_direction = SPRITE_DIRECTION_UNSET;
     player->floor_turns = 0;
-    entity->creature.facing = ANGLE_QUARTER_TURN - ((g_game_work.view.camera_rotation.parts.viewAngle + ANGLE_STEP / 2) & 0xE00);
-    create_tracked_effect(&scene_object_list_anchor, 1, &sprite->frameTable, bind_angle);
+    entity->creature.facing = ANGLE_QUARTER_TURN - ((g_game_work.view.camera_rotation.parts.viewAngle + ANGLE_STEP / 2) & ANGLE_OCTANT_MASK);
+    create_tracked_effect(&scene_object_list_anchor, TRACKED_SHADOW_PLAYER, &sprite->frameTable, bind_angle);
 
     clear_flag_mask = ~ACTOR_CARRYING;
     player->actor.action_id = ACTOR_STATE_NONE;
     entity->creature.state_flags &= clear_flag_mask;
-    restore_player_control_callback(player, entity);
+    restore_player_control_callback(&player->actor, entity);
     sprite->flags |= SPRITE_OFFSCREEN;
     for (entry_index = 0; entry_index < 2; entry_index++) {
         slot_state = GAME_STATE->familiar_slot_state[entry_index];
         player->familiar_slot_state[entry_index] = slot_state;
-        if (slot_state == 2) {
-            player->familiar_slot_state[entry_index] = 1;
+        if (slot_state == COLLAR_HELD_BY_PULUNPA) {
+            player->familiar_slot_state[entry_index] = COLLAR_AVAILABLE;
         }
     }
 
-    object_color = 0x2C808080;
+    object_color = COLOR_NEUTRAL_FT4;
     game = GAME_STATE;
     player->actor.action_work.player.input_flags |= PLAYER_ON_GROUND;
     entity->creature.property_flags |= ACTOR_PARTY_MEMBER;
@@ -416,15 +449,15 @@ retry_position:
     camera_targets->rotation.z = 0;
     camera_targets->rotation.y = game_work->view.camera_rotation.parts.camera_rotation_y;
     dungeon_menu_action_state.open = 0;
-    final_flags = dungeon_status->flags;
+    turn_flags = dungeon_status->flags;
     dungeon_menu_action_state.owner = allocation;
     dungeon_menu_action_state.argument = 0;
-    final_flags |= TURN_COUNT_DUE;
-    dungeon_status->flags = final_flags;
+    turn_flags |= TURN_COUNT_DUE;
+    dungeon_status->flags = turn_flags;
     camera_targets->depth = camera_depth;
     sprite->room_index =
         find_active_room_at_tile(tile_x, tile_y);
-    player->actor.route_room = -2;
+    player->actor.route_room = ROUTE_ROOM_PLAYER;
     rebuild_packed_tile_heights();
 
     CLEAR_ITEM_ENTRY(&saved_held_item);
@@ -437,6 +470,17 @@ retry_position:
         create_pulsing_effect_object();
     }
 }
+
+/* Each MapGrid.tile_kind_flags byte controls the flags applied to a terrain cell. */
+enum TileKindFlags {
+    KIND_SHOW_NEIGHBOR_SIDES = 1, /* Draw the surrounding tile sides in full */
+    KIND_MARK_ADJACENT_SIDES = 2, /* Set the side display flag on each orthogonal neighbor within the map */
+    KIND_CAN_FADE = 4, /* Allow the camera obstruction scan to fade this tile */
+    KIND_FADE_WITH_HEIGHT = 8, /* Include height when marking this tile for fading */
+    KIND_HOVER_ONLY = 0x20, /* Set TILE_HOVER_ONLY on the cell */
+    KIND_CHECK_HEIGHT = 0x40, /* Check occupant height before rejecting this tile */
+    KIND_BLOCKED = 0x80, /* Set TILE_BLOCKED on the cell */
+};
 
 /* Applies tile-kind flags to a map rectangle, marking adjacent cells for kinds that require it. */
 void apply_tile_flags_to_rectangle(s16 start_x, s16 start_y, s16 width, s16 height)
@@ -473,38 +517,38 @@ void apply_tile_flags_to_rectangle(s16 start_x, s16 start_y, s16 width, s16 heig
                         tile = tiles_base + ((tile_y << map->shiftX) + start_x + col);
                         tile_id = tile->kind;
                         flags = tile_flags + tile_id;
-                        if (*flags & 1) {
+                        if (*flags & KIND_SHOW_NEIGHBOR_SIDES) {
                             tile->flags |= TILE_SHOWS_NEIGHBOR_SIDES;
                         }
-                        if (*flags & 4) {
+                        if (*flags & KIND_CAN_FADE) {
                             tile->flags |= TILE_CAN_FADE;
                         }
-                        if (*flags & 8) {
+                        if (*flags & KIND_FADE_WITH_HEIGHT) {
                             tile->flags |= TILE_FADE_WITH_HEIGHT;
                         }
-                        if (*flags & 0x20) {
+                        if (*flags & KIND_HOVER_ONLY) {
                             tile->flags |= TILE_HOVER_ONLY;
                         }
                         tile_x = col + start_x;
-                        if (*flags & 2) {
+                        if (*flags & KIND_MARK_ADJACENT_SIDES) {
                             if (tile_x > 0) {
-                                tile[-1].flags |= 1;
+                                tile[-1].flags |= TILE_SHOWS_NEIGHBOR_SIDES;
                             }
                             if (tile_x < ((1 << map->shiftX) - 1)) {
-                                tile[1].flags |= 1;
+                                tile[1].flags |= TILE_SHOWS_NEIGHBOR_SIDES;
                             }
                             if (tile_y > 0) {
-                                tile[-(1 << map->shiftX)].flags |= 1;
+                                tile[-(1 << map->shiftX)].flags |= TILE_SHOWS_NEIGHBOR_SIDES;
                             }
                             if (tile_y < ((1 << map->shiftY) - 1)) {
-                                tile[1 << map->shiftX].flags |= 1;
+                                tile[1 << map->shiftX].flags |= TILE_SHOWS_NEIGHBOR_SIDES;
                             }
                         }
                         extra_flags = tile_flags + tile_id;
-                        if (*extra_flags & 0x80) {
+                        if (*extra_flags & KIND_BLOCKED) {
                             tile->flags |= TILE_BLOCKED;
                         }
-                        if (*extra_flags & 0x40) {
+                        if (*extra_flags & KIND_CHECK_HEIGHT) {
                             tile->flags |= TILE_CHECK_HEIGHT;
                         }
                         col += 1;
@@ -548,12 +592,12 @@ void initialize_monster_resource_cache_slots(void)
         record->type = record_kind;
         record->cache_index = record_index;
         record_index += 1;
-        record->resource_id = 0;
+        record->resource_id = MONSTER_RESOURCE_FREE;
         record->ref_count = 0;
         record->factory = 0;
         record++;
     }
-    while (next_type1_count < 4);
+    while (next_type1_count < MONSTER_CACHE_FLOOR_SLOTS);
     type3_count = 0;
     record_kind = MONSTER_SLOT_FAMILIAR;
     do {
@@ -562,14 +606,14 @@ void initialize_monster_resource_cache_slots(void)
         record->type = record_kind;
         record->cache_index = record_index;
         record_index += 1;
-        record->resource_id = 0;
+        record->resource_id = MONSTER_RESOURCE_FREE;
         record->ref_count = 0;
         record->factory = 0;
         record++;
     }
-    while (next_type3_count < 2);
+    while (next_type3_count < MONSTER_FAMILIAR_SLOTS);
     record->type = MONSTER_SLOT_SUMMONED;
-    record->resource_id = 0;
+    record->resource_id = MONSTER_RESOURCE_FREE;
     record->ref_count = 0;
     record->cache_index = record_index;
     record->factory = 0;
@@ -592,7 +636,7 @@ void reset_monster_resource_slots(void) {
         next_count = count + 1;
         count = next_count;
         record->type = record_type;
-        record->resource_id = 0;
+        record->resource_id = MONSTER_RESOURCE_FREE;
         record->ref_count = 0;
         record->cache_index = record_id;
         record_id += 1;
@@ -604,14 +648,14 @@ void reset_monster_resource_slots(void) {
         next_count = count + 1;
         count = next_count;
         record->type = record_type;
-        record->resource_id = 0;
+        record->resource_id = MONSTER_RESOURCE_FREE;
         record->ref_count = 0;
         record->cache_index = record_id;
         record_id += 1;
         record++;
-    } while (next_count < 2);
+    } while (next_count < MONSTER_FAMILIAR_SLOTS);
     record->type = MONSTER_SLOT_SUMMONED;
-    record->resource_id = 0;
+    record->resource_id = MONSTER_RESOURCE_FREE;
     record->ref_count = 0;
     record->cache_index = record_id;
     record->factory = 0;
@@ -640,6 +684,11 @@ void clear_saved_view_vectors(void) {
     vectors[3].vz = 0;
 }
 
+/* Initial state_flags of the carried player record. */
+enum PlayerStartFlags {
+    PLAYER_INITIAL_STATE_FLAGS = 0x6000, /* Start on the player side as a party member */
+};
+
 /* Sets Koh's starting stats, restores the stored familiars and copies the items and familiars into the run's carried
  * data. */
 void init_koh_properties_and_entry_tables(void)
@@ -658,19 +707,19 @@ void init_koh_properties_and_entry_tables(void)
     GAME_STATE->carry.player.exp_reward = 16;
     GAME_STATE->carry.player.level = 1;
     GAME_STATE->carry.player.property_flags = 0x6000;
-    GAME_STATE->carry.player.state_flags = 0x6000;
-    GAME_STATE->carry.player.species = 0;
+    GAME_STATE->carry.player.state_flags = PLAYER_INITIAL_STATE_FLAGS;
+    GAME_STATE->carry.player.species = MONSTER_PLAYER;
     GAME_STATE->carry.player.experience = 0;
     GAME_STATE->carry.player.attack_power = 0;
     GAME_STATE->carry.player.defense_power = 0;
     GAME_STATE->carry.player.facing = ANGLE_QUARTER_TURN;
-    for (i = 3; i >= 0; i--) {
-        GAME_STATE->carry.player.status[i].type = 0;
+    for (i = ACTOR_LAST_STATUS_SLOT; i >= 0; i--) {
+        GAME_STATE->carry.player.status[i].type = STATUS_NONE;
         GAME_STATE->carry.player.status[i].timer = 0;
     }
 
-    GAME_STATE->carry.player.weapon_index = 0xFF;
-    GAME_STATE->carry.player.shield_index = 0xFF;
+    GAME_STATE->carry.player.weapon_index = CARRY_INDEX_NONE;
+    GAME_STATE->carry.player.shield_index = CARRY_INDEX_NONE;
     GAME_STATE->carry.player.talent_flags = 0;
 
     for (i = FAMILIAR_RECORD_COUNT - 1; i >= 0; i--) {
@@ -702,7 +751,7 @@ void disable_random_monster_pickups(void) {
 void start_camera_approach_from_random_angle(ObjectPosition *target_position, s16 base_offset) {
     GameView *view = &g_game_work.view;
     MapGrid *map = &g_game_work.map;
-    ViewSlotWork *camera = &view->slot[0].work.tracking;
+    ViewSlotWork *camera = &view->slot[VIEW_SLOT_POSITION].work.tracking;
     s32 angle = (rand() & 0x1FFF) - 0x1000;
     s16 camera_x;
     s16 camera_y;
@@ -727,12 +776,12 @@ void start_camera_approach_from_random_angle(ObjectPosition *target_position, s1
         view->camera_rotation.parts.camera_rotation_x = 0;
         view->camera_rotation.parts.viewAngle = (rand() & 1) ? ANGLE_HALF_TURN : -ANGLE_HALF_TURN;
         camera->vector = &camera->target_point;
-        camera->mode = 1;
+        camera->mode = VIEW_OPENING_APPROACH;
         camera->transition_frames_left = 0x40;
         camera->target = target_position;
-        camera->phase = 0;
+        camera->phase = VIEW_MOVE_IN;
         camera->target_view_offset_z = base_offset;
-        view->slot[0].callback = ease_camera_to_target_then_follow_player;
+        view->slot[VIEW_SLOT_POSITION].callback = ease_camera_to_target_then_follow_player;
         depth_offset = base_offset + (camera->transition_frames_left + 1) * 0x30;
         view->view_offset.parts.vz = depth_offset;
         camera->depth_offset = depth_offset;

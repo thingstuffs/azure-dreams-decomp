@@ -6,8 +6,8 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-/* Body of the timed offset motion particle: create_timed_offset_motion_effect fills it and installs
- * advance_beldo_large_particle, which moves the particle toward the target until it arrives or the timer ends. */
+/* create_timed_offset_motion_effect starts a particle moving toward the saved target. advance_beldo_large_particle
+ * removes it when all three distances are under 16 units or the timer expires. */
 typedef struct TimedOffsetMotionBody {
     u8 pad_00[0x18];
     s16 timer; /* 0x18 */

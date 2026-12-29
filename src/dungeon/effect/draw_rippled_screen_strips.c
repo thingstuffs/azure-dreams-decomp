@@ -16,6 +16,7 @@
 #include "dungeon/effect/particle.h"
 
 #include "engine/graphics/sprite_packet.h"
+#include "town/player/overlay_height_data.h"
 
 static __inline__ void init_ripple_quad(SpriteQuadPacket *poly, u32 colour)
 {
@@ -80,7 +81,7 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *ripple, struct ObjectPositio
                               game->view.camera_rotation.parts.viewAngle;
         request.translation = body->position;
         request.count = 4;
-        request.rotation_mode = 0;
+        request.rotation_mode = VERTEX_ROT_MATRIX;
         transform_rotated_vertices(&request);
         low.parts.x = low.parts.y = 30000;
         high.parts.x = high.parts.y = -30000;
@@ -104,7 +105,7 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *ripple, struct ObjectPositio
         /* The lower draw context's frame lies 224 lines down in VRAM. */
         frame_y = y;
         if (game->draw_buffer != upper_draw_context) {
-            frame_y += 224;
+            frame_y += OVERLAY_BUFFER_HEIGHT;
         }
         h = high.parts.y - y;
         area.y = frame_y;
@@ -112,8 +113,8 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *ripple, struct ObjectPositio
         if (depth >= 0 && depth < GPU_ORDER_DEPTH_COUNT) {
             /* In the unrotated view, strips of a box that runs past its frame end at the first row after that frame. */
             limit = area.y + area.h;
-            if (area.y / 224 != limit / 224) {
-                limit = limit / 224 * 224;
+            if (area.y / OVERLAY_BUFFER_HEIGHT != limit / OVERLAY_BUFFER_HEIGHT) {
+                limit = limit / OVERLAY_BUFFER_HEIGHT * OVERLAY_BUFFER_HEIGHT;
             }
             if (game->view.view_rotation_offset.vz) {
                 growth_or_bottom = 40 - body->ticks_left;
@@ -151,7 +152,7 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *ripple, struct ObjectPositio
                         }
                     }
                     init_ripple_quad(poly, colour);
-                    SetSemiTrans(poly, 1);
+                    SetSemiTrans(poly, GPU_SEMITRANS_ON);
                     poly->tex1.halves.attr = GetTPage(TEXTURE_16BIT, BLEND_RATE_ADD_QUARTER, page_x, page_y);
                     poly->tex0.bytes.u = poly->tex1.bytes.u = (area.w >> 3) + (area.w >> 4);
                     poly->tex2.bytes.u = poly->tex3.bytes.u = area.w - poly->tex0.bytes.u;
@@ -159,7 +160,7 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *ripple, struct ObjectPositio
                     poly->tex1.bytes.v = poly->tex3.bytes.v = poly->tex0.bytes.v + 2;
                     poly->xy0.parts.x = poly->xy1.parts.x = poly->tex0.bytes.u + (area.x + (rsin(phase) >> 10));
                     poly->xy2.parts.x = poly->xy3.parts.x = poly->xy0.parts.x + area.w - poly->tex0.bytes.u;
-                    poly->xy0.parts.y = poly->xy2.parts.y = i % 224 - n;
+                    poly->xy0.parts.y = poly->xy2.parts.y = i % OVERLAY_BUFFER_HEIGHT - n;
                     poly->xy1.parts.y = poly->xy3.parts.y = poly->xy0.parts.y + 2;
                     addPrim(&game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, poly);
                 }
@@ -169,11 +170,11 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *ripple, struct ObjectPositio
                     poly = game->draw_buffer->packetCursor;
                     game->draw_buffer->packetCursor = poly + 1;
                     init_ripple_quad(poly, COLOR_NEUTRAL);
-                    SetSemiTrans(poly, 1);
+                    SetSemiTrans(poly, GPU_SEMITRANS_ON);
                     poly->tex1.halves.attr = GetTPage(TEXTURE_16BIT, BLEND_RATE_HALF, page_x, page_y);
                     poly->xy0.parts.x = poly->xy1.parts.x = area.x + rand() % 5 - 2;
                     poly->xy2.parts.x = poly->xy3.parts.x = poly->xy0.parts.x + area.w;
-                    poly->xy0.parts.y = poly->xy2.parts.y = area.y % 224 + rand() % 5 - 2;
+                    poly->xy0.parts.y = poly->xy2.parts.y = area.y % OVERLAY_BUFFER_HEIGHT + rand() % 5 - 2;
                     poly->xy1.parts.y = poly->xy3.parts.y = poly->xy0.parts.y + area.h;
                     poly->tex0.bytes.u = poly->tex1.bytes.u = 0;
                     poly->tex2.bytes.u = poly->tex3.bytes.u = area.w;
@@ -189,7 +190,7 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *ripple, struct ObjectPositio
             poly->tex1.halves.attr = GetTPage(TEXTURE_16BIT, BLEND_RATE_HALF, page_x, page_y);
             poly->xy0.parts.x = poly->xy1.parts.x = area.x;
             poly->xy2.parts.x = poly->xy3.parts.x = poly->xy0.parts.x + area.w;
-            poly->xy0.parts.y = poly->xy2.parts.y = area.y % 224;
+            poly->xy0.parts.y = poly->xy2.parts.y = area.y % OVERLAY_BUFFER_HEIGHT;
             poly->xy1.parts.y = poly->xy3.parts.y = poly->xy0.parts.y + area.h;
             poly->tex0.bytes.u = poly->tex1.bytes.u = 0;
             poly->tex2.bytes.u = poly->tex3.bytes.u = area.w;

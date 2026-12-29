@@ -9,10 +9,11 @@
 #include "town/scene/nico_house_scene_data.h"
 
 #include "town/data.h"
+#include "town/scene/position_entries.h"
 
 /* Looks up what a person says. Nico also sets the script flag of the current object set and may give the repeat response;
  * Nico's dad gives a script of his own the first time. */
-void *lookup_entry_with_selector_overrides(SceneObjectSet *set, s32 unused_arg, s32 person_id)
+u8 *lookup_entry_with_selector_overrides(SceneObjectSet *set, s32 unused_arg, s32 person_id)
 {
     void *entry_data;
     ScenePositionEntry *entry_table;

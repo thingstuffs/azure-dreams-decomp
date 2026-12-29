@@ -18,20 +18,25 @@
 #include "slus/data.h"
 #include "slus/gp_d92c_owned.h"
 
+/* movie_volume controls both channels during playback and fade-out. */
+enum MovieVolume {
+    MOVIE_INITIAL_VOLUME = 0x7F, /* Start the movie at full positive CD volume before fading both channels */
+};
+
 /* Plays the movie of movie_start_sector and movie_frame_control, then restores both frame buffers. */
 void play_selected_movie_and_restore_display(void) {
     GpuContext *frame_buffers;
     GameWork *work = &g_game_work;
 
     runtime_dispatch_state.status_flags &= ~SCENE_IS_LOADING;
-    if (scene_music_hold == 0) {
+    if (scene_music_hold == SCENE_MUSIC_FREE) {
         SD_Call(AUDIO_STOP_ALL);
         drain_audio_commands_and_service_channels();
     }
 
-    set_cd_ext_reverb_or_mix(0, 0, SPU_ON);
-    movie_volume = 0x7F;
-    set_spu_cd_or_ext_volume(0, movie_volume, movie_volume);
+    set_cd_ext_reverb_or_mix(AUDIO_INPUT_CD, 0, SPU_ON);
+    movie_volume = MOVIE_INITIAL_VOLUME;
+    set_spu_cd_or_ext_volume(AUDIO_INPUT_CD, movie_volume, movie_volume);
 
     movie_uses_full_height = (movie_frame_control & MOVIE_FULL_HEIGHT) != 0;
     clear_movie_display_area(movie_uses_full_height);
@@ -48,26 +53,26 @@ void play_selected_movie_and_restore_display(void) {
 
     frame_buffers[1].disp.isrgb24 = frame_buffers[0].disp.isrgb24 = 0;
     PutDispEnv(&work->draw_buffer->disp);
-    DrawSync(0);
-    VSync(2);
+    DrawSync(GPU_SYNC_WAIT);
+    VSync(VSYNC_WAIT_TWO_FIELDS);
     CdReadyCallback(0);
     Control_CD(CdlPause, 0, 0);
     drain_cd_command_queue();
     DecDCToutCallback(0);
     CdDataCallback(0);
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
     clear_movie_display_area(movie_uses_full_height);
 
     frame_buffers[1].disp.isrgb24 = frame_buffers[0].disp.isrgb24 = 0;
     work->draw_buffer = work->draw_buffer == frame_buffers ? frame_buffers + 1 : frame_buffers;
     ClearOTagR(work->draw_buffer->orderTag, GPU_ORDER_COUNT);
     PutDrawEnv(&work->draw_buffer->draw);
-    VSync(0);
+    VSync(VSYNC_WAIT_NEXT);
 
     work->draw_buffer = work->draw_buffer == frame_buffers ? frame_buffers + 1 : frame_buffers;
     ClearOTagR(work->draw_buffer->orderTag, GPU_ORDER_COUNT);
     PutDrawEnv(&work->draw_buffer->draw);
-    VSync(0);
+    VSync(VSYNC_WAIT_NEXT);
     clear_movie_display_area(movie_uses_full_height);
 }
 
@@ -75,13 +80,13 @@ void play_selected_movie_and_restore_display(void) {
 void clear_movie_display_area(s32 full_height) {
     RECT area;
 
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
     area.x = 0;
     area.y = 0;
     area.w = VRAM_WIDTH_RGB24(MOVIE_WIDTH);
     area.h = full_height ? 2 * MOVIE_HEIGHT : 2 * 224;
     ClearImage(&area, 0, 0, 0);
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
 }
 
 /* Sets how far right and down the movie's slices are moved when they are uploaded to video memory. */
@@ -161,7 +166,7 @@ void upload_movie_slice(void) {
         area.y += movie_y_offset;
     }
     LoadImage(&area, active_movie->decoder.slice_pixels);
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
     movie = active_movie;
     movie->decoder.slice.x += movie->decoder.slice.w;
     if (movie->decoder.slice.x < movie->decoder.rect[movie->decoder.rect_index].x + movie->decoder.rect[movie->decoder.rect_index].w) {
@@ -200,7 +205,7 @@ u32 *get_next_movie_frame(MovieDecoder *decoder) {
     s32 polls_left = MOVIE_POLL_LIMIT;
 
     while (StGetNext(&coded_frame, &header)) {
-        CdSync(1, movie_cd_status);
+        CdSync(CD_SYNC_POLL, movie_cd_status);
         if (movie_cd_status[0] & CdlStatShellOpen) return MOVIE_LID_OPENED;
         if (--polls_left == 0) return 0;
     }
@@ -290,7 +295,7 @@ s32 play_movie_stream(s32 unused, s32 last_frame, s32 start_sector, s32 full_hei
             DecDCTout(active_movie->decoder.slice_pixels, active_movie->decoder.slice.w * active_movie->decoder.slice.h / 2);
             if (!decode_next_movie_frame(&active_movie->decoder)) break;
             wait_for_movie_frame(&active_movie->decoder, 0);
-            VSync(2);
+            VSync(VSYNC_WAIT_TWO_FIELDS);
             if (active_movie->height >= MOVIE_TALL_PICTURE) {
                 s32 index = !active_movie->decoder.rect_index;
                 SetDefDispEnv(&display, active_movie->decoder.rect[index].x, active_movie->decoder.rect[index].y, active_movie->decoder.rect[index].w, active_movie->decoder.rect[index].h);
@@ -329,9 +334,9 @@ s32 play_movie_stream(s32 unused, s32 last_frame, s32 start_sector, s32 full_hei
             }
             movie_volume -= fade_step;
             if (movie_volume < 0) movie_volume = 0;
-            set_spu_cd_or_ext_volume(0, movie_volume, movie_volume);
+            set_spu_cd_or_ext_volume(AUDIO_INPUT_CD, movie_volume, movie_volume);
             if (!movie_volume) {
-                set_cd_ext_reverb_or_mix(0, 0, 0);
+                set_cd_ext_reverb_or_mix(AUDIO_INPUT_CD, 0, 0);
                 break;
             }
         }

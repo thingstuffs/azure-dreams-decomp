@@ -4,6 +4,7 @@
 #include "dungeon/item.h"
 #include "engine/node/allocation.h"
 #include "dungeon/system.h"
+#include "shared/audio_commands.h"
 
 
 /* Creates a timed view color flash with the supplied payload, plays a sound when the event flag is set, and counts a pending action. */
@@ -18,7 +19,7 @@ void create_view_color_flash(s32 target_color, s16 with_sound) {
         object->update_callback = &tick_view_color_flash;
         flash->target.word = target_color;
         if (with_sound != 0) {
-            play_sound_if_enabled(0x501);
+            play_sound_if_enabled(AUDIO_ITEM_EFFECT_OR_BOUNCE);
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
     }

@@ -15,7 +15,7 @@
 /* Moves Noise through its hop, stretching it in the air; when the move timer ends, charges the step's MP and checks
  * for a floor trap. */
 void update_timed_actor_movement_and_scale(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    s16 facing_flags;
+    u16 facing_flags;
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
     {

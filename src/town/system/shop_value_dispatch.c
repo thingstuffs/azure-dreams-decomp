@@ -1,4 +1,3 @@
-/* Dispatch shop values with the required entry processing mode. */
 
 #include "common.h"
 #include "town/shop/state/set_lshop_special_flag_g00699.h"

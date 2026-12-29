@@ -7,7 +7,7 @@
 
 
 
-/* Fades an effect in and out around an object event, then marks completion. */
+/* Fade in the snowball end panel, then fade it out and remove it when the sequence finishes. */
 void fade_scene_tile_across_terminal_phase(MenuLineBody *effect) {
     s16 state;
     s32 color;

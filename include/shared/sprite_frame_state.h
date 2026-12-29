@@ -1,5 +1,6 @@
 #ifndef SHARED_SPRITE_FRAME_STATE_H
 #define SHARED_SPRITE_FRAME_STATE_H
+#include "sdk/libgte_matrix.h"
 /* The sprite record that an object node points at through its sprite member, drawn by project_sprite_chain;
  * allocate_list_node places it in the node by the flags. Its colour word is copied into each primitive, with the code
  * byte taken from the sprite part. */
@@ -12,8 +13,16 @@
  * adds one step to all three colour bytes through the whole word (word) of the same sprite colour. */
 typedef union SpriteColor {
     unsigned int word; /* packed little-endian R/G/B/command word copied into the primitive */
-    struct { unsigned char r /* red modulation byte; 0x80 is neutral */, g /* green modulation byte; 0x80 is neutral */, b /* blue modulation byte; 0x80 is neutral */, code; /* GPU primitive command byte */ } c;
+    /* r, g, b modulate the texture (0x80 is neutral). cd is the command byte in a packet. In a sprite it holds the command
+     * byte while a drawer runs, or the ticks of a fade, which draw_sprite_parts_as_quad_grid also takes as an inset of the
+     * texture. create_two_row_object_group reads it as the overflow of blue. */
+    CVECTOR c;
 } SpriteColor;
+
+/* SpriteColor.word carries packed red, green and blue levels for sprites and effects. */
+enum SpriteTint {
+    COLOR_BRIGHT_GRAY = 0xC0C0C0, /* Use the same bright gray on all three channels of the sprite or effect */
+};
 
 struct SpriteBundle;
 
@@ -72,7 +81,9 @@ typedef struct SpriteFrameState {
     /* 0x1A */ unsigned short angle_z; /* Z rotation supplied to RotMatrix; 0x1000 units per turn */
     /* 0x1C */ unsigned short scale_x; /* horizontal scale supplied to ScaleMatrix; 0x1000 = 1.0 */
     /* 0x1E */ unsigned short scale_y; /* vertical scale supplied to ScaleMatrix; 0x1000 = 1.0 */
-    /* 0x20 */ unsigned short offset_x; /* x offset: a projected sprite turns and scales about this point; draw_sprite_parts adds it to the screen x. In a LitMeshSprite this is scale[2], the scale along z */
+    /* x offset: a projected sprite turns and scales about this point; draw_sprite_parts adds it to the screen x. In a
+     * LitMeshSprite this is scale[2], the scale along z; for a shaded ring the signed z distance of its far edge */
+    /* 0x20 */ unsigned short offset_x;
     /* 0x22 */ unsigned short offset_y; /* y offset: a projected sprite turns and scales about this point; draw_sprite_parts adds it to the screen y */
     /* 0x24 */ unsigned char tile_x; /* current map column, in tiles; distinct from ActorRecord MP at +0x24 */
     /* 0x25 */ unsigned char tile_y; /* current map row, in tiles; distinct from ActorRecord MP at +0x25 */
@@ -100,6 +111,62 @@ typedef struct LitMeshSprite {
     unsigned short scale[3];
 } LitMeshSprite;
 
+/* The palettes that update_ramping_color_effect goes through. */
+enum RampClutPhase {
+    /* The ramp and the fading quad go through four palettes; each rotating sprite takes one of them */
+    RAMP_CLUT_PALETTE_COUNT = 4,
+};
 
+/* A packed CLUT id stores its column in the low six bits. */
+enum ClutLayout {
+    CLUT_COLUMN_MASK = 0x3F, /* Keep the horizontal offset in groups of sixteen pixels and discard the palette row */
+};
+
+/* Sprite colors and their intensity ramps use unsigned byte channels. */
+enum ColorChannelLimit {
+    COLOR_CHANNEL_MAX = 0xFF, /* Use the highest channel intensity for saturation, full brightness and fade scaling */
+};
+
+/* The blend rate occupies bits five and six of SpriteFrameState.tpage_abr and the texture page. */
+enum TexturePageShift {
+    TPAGE_BLEND_SHIFT = 5, /* Place of the blend rate in a texture page */
+};
+
+/* Packed command and neutral texture modulation for a textured quad. */
+enum SpriteColorCommand {
+    COLOR_NEUTRAL_FT4 = 0x2C808080, /* A textured quad in its own colors */
+};
+
+/* Word count used when clearing the player's reference SpriteFrameState. */
+enum SpriteStateSize {
+    SPRITE_FRAME_STATE_WORDS = 0xC, /* Clear the reference sprite before initializing the player */
+};
+
+/* The packed sprite CLUT ID stores the video memory row above the palette column. */
+enum ClutRowEncoding {
+    CLUT_Y_SHIFT = 6, /* Shift between a palette row number and its position in the packed CLUT ID */
+    CLUT_Y_MASK = 0xFFC0, /* Keep the packed row bits and discard the palette column */
+};
+
+/* Packed red, green and blue values for SpriteColor.word and effect tints. */
+enum PackedSpriteColor {
+    COLOR_NEUTRAL_RED_GREEN = 0x8080, /* Red and green at neutral strength */
+    COLOR_WHITE = 0xFFFFFF, /* All three channels at full strength */
+};
+
+/* VRAM coordinates of the CLUT used by colored particle sprites. */
+enum ParticleClutPosition {
+    DUNGEON_PARTICLE_CLUT_X = 224, /* Use the shared particle palette at this horizontal VRAM position */
+};
+
+/* Row distance passed to CLUT_ROWS for the sprite palette with STP bits set. */
+enum SpritePaletteOffset {
+    SPRITE_STP_PALETTE_ROWS = 2, /* Rows from a palette back to its semi-transparent copy */
+};
+
+/* This value tests SpriteColor.word after shifting the opcode out. */
+enum SpriteColorTest {
+    COLOR_NEUTRAL_SHIFTED = 0x80808000, /* Recognize neutral RGB after shifting the packed color left by one byte */
+};
 
 #endif

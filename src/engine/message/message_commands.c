@@ -13,7 +13,7 @@
 enum { MESSAGE_SCRIPT_START_MASK = 0xF };
 
 static s32 message_output_control_word = 0;
-static s32 message_handler_mode = 0;
+static s32 message_handler_mode = MESSAGE_MODE_EXIT_PROMPT;
 static s32 message_command_write_index = 0;
 static s32 message_command_start_index = 0;
 
@@ -24,7 +24,6 @@ static s32 message_command_start_index = 0;
    * one-byte command that restores the caller's script cursor.
    */
 
-/* Registers the text or its fallback in the next slot and advances the slot counter. */
 void append_message_text_pointer(const char *text)
 {
     const char *registered_ptr = text;
@@ -125,7 +124,7 @@ void dispatch_two_choice_message(char *message)
     cursor[2] = address >> 16;
     cursor[0] = address;
     cursor[3] = address >> 24;
-    cursor += 4;
+    cursor += SCRIPT_CHOICE_ADDRESS_BYTES;
 
     address += 4;
     cursor[1] = address >> 8;
@@ -166,7 +165,7 @@ void dispatch_two_choice_message_with_suffix(const char *text)
     cursor[2] = word_addr >> 16;
     cursor[0] = word_addr;
     cursor[3] = word_addr >> 24;
-    cursor += 4;
+    cursor += SCRIPT_CHOICE_ADDRESS_BYTES;
     word_ptr = &message_output_control_word;
     word_addr = (u32)word_ptr;
     cursor[1] = word_addr >> 8;
@@ -180,18 +179,18 @@ void dispatch_two_choice_message_with_suffix(const char *text)
 
 /* Processes the first passing slot check among 3, 4, and 5, returning 1, 2, or 3, or 0 if none pass. */
 int poll_window_switch_flags(void) {
-    int slot_result = 0;
+    int slot_result = WINDOW_SWITCH_NONE;
     if (test_resident_bitmap_bit(sn_win_sw1)) {
         clear_resident_bitmap_bit(sn_win_sw1);
-        slot_result = 1;
+        slot_result = WINDOW_SWITCH_FIRST;
     } else {
         if (test_resident_bitmap_bit(sn_win_sw2)) {
             clear_resident_bitmap_bit(sn_win_sw2);
-            slot_result = 2;
+            slot_result = WINDOW_SWITCH_SECOND;
         } else {
             if (test_resident_bitmap_bit(sn_win_sw3)) {
                 clear_resident_bitmap_bit(sn_win_sw3);
-                slot_result = 3;
+                slot_result = WINDOW_SWITCH_THIRD;
             }
         }
     }

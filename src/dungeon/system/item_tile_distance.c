@@ -1,4 +1,4 @@
-/* Item tile distance and its file-private helper. */
+/* Measure the Chebyshev distance between two sprites' tiles. */
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "sdk/libc.h"

@@ -15,7 +15,7 @@ s32 is_actor_abduct_proof(ActorRecord *actor) {
     if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
         s32 slot_index;
         for (slot_index = 1; slot_index >= 0; slot_index--) {
-            ActorRecord *linked_actor = dungeon_player_actor->tail.player.familiars[slot_index];
+            ActorRecord *linked_actor = dungeon_player_actor->actor.tail.player.familiars[slot_index];
             if ((linked_actor != 0) && (linked_actor->creature.talent_flags & TALENT_ABDUCT_PROOF)) {
                 return 1;
             }

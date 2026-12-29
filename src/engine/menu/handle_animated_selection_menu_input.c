@@ -5,6 +5,7 @@
 #include "engine/menu.h"
 #include "slus.h"
 #include "shared/pad_state.h"
+#include "dungeon/menu_cache.h"
 
 /* Update menu selection from directional and side-switch input, with key repeat and sound. */
 void handle_animated_selection_menu_input(AnimatedSelectionMenuBody *menu) {
@@ -45,14 +46,14 @@ void handle_animated_selection_menu_input(AnimatedSelectionMenuBody *menu) {
         }
         if (index_delta == 0) {
             if (input->controller.pressed & PAD_L2) {
-                if (primary_actor_record->tail.player.familiars[1] != 0) {
-                    next_index = find_resolved_selection_menu_index(menu, 1);
+                if (primary_actor_record->tail.player.familiars[COLLAR_SLOT_BLUE] != 0) {
+                    next_index = find_resolved_selection_menu_index(menu, MENU_ACTOR_L2_FAMILIAR);
                     menu->transition_frames = 4;
                     index_delta = next_index - menu->selected_index;
                 }
             } else if (input->controller.pressed & PAD_R2) {
-                if (primary_actor_record->tail.player.familiars[0] != 0) {
-                    next_index = find_resolved_selection_menu_index(menu, 0);
+                if (primary_actor_record->tail.player.familiars[COLLAR_SLOT_RED] != 0) {
+                    next_index = find_resolved_selection_menu_index(menu, MENU_ACTOR_R2_FAMILIAR);
                     menu->transition_frames = 4;
                     index_delta = next_index - menu->selected_index;
                 }

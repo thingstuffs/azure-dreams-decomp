@@ -1,4 +1,3 @@
-/* Sorts an array of signed words. */
 #include "common.h"
 #include "engine/entity.h"
 #include "slus.h"

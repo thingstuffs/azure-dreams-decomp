@@ -1411,7 +1411,7 @@ run only where the disc is present.
   sequence and each record's hash equal the disc. Limit: that no loader reaches
   these banks rests on the evidence file's stated absence of references in the
   surveyed resident code, which the tool does not test.
-- **`bank_pointer_table`.** Extent: four DUNGEON records, each between a bank
+- **`bank_pointer_table`.** Extent: two DUNGEON records, each between a bank
   header and its first routine in `config/link/dungeon/bank_<offset>.json`.
   Checked by `bank_pointer_table_problems`: the table starts at the end of the
   header and ends at the routine, its size is a multiple of four, its hash

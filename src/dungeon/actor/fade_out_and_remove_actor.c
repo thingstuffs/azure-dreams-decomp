@@ -33,10 +33,10 @@ void fade_out_and_remove_actor(ActorRecord *actor_data, s32 unused, SpriteFrameS
     case ACTOR_FADE_OUT_BEGIN:
         draw_node = NODE_HEADER(actor_data);
         unlink_node(draw_node);
-        visual->clut -= CLUT_ROWS(2);
+        visual->clut -= CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
         visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         register_node(draw_node, draw_linked_sprites_with_zero_depth_adjustment);
-        visual->color.c.code = 0;
+        visual->color.c.cd = 0;
         actor_data->action_phase++;
         return;
     case ACTOR_FADE_OUT_FADE:
@@ -44,10 +44,10 @@ void fade_out_and_remove_actor(ActorRecord *actor_data, s32 unused, SpriteFrameS
     default:
         return;
     }
-    if (visual->color.c.code < 8) {
+    if (visual->color.c.cd < 8) {
         brightness = visual->color.c.b;
-        visual->color.c.code++;
-        brightness += -brightness / visual->color.c.code;
+        visual->color.c.cd++;
+        brightness += -brightness / visual->color.c.cd;
         visual->color.c.r = visual->color.c.g = visual->color.c.b = brightness;
         return;
     }

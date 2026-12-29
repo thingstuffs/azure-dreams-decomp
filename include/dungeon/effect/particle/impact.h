@@ -108,31 +108,22 @@ typedef struct ImpactParticleWork {
     s32 accel_z;
 } ImpactParticleWork;
 
-/* Countdown and scale target written by create_target_scale_pulse. */
+/* Countdown and scale target of the controllers that create_target_scale_pulse and create_shrink_and_defeat_effect make.
+ * Both updates scale the sprite of the target; the defeat also needs the target to be an actor. */
 typedef struct ScalingImpactBody {
     /* PAD: Bytes 0x00-0x1F, 0x24-0x27 keep the body layout.
-     * Nothing uses them after the node is cleared. Observed from creation to removal, made by a direct call. */
+     * Nothing uses them after the node is cleared. The defeat's body was observed in play from creation to removal; the
+     * pulse's was observed after a direct call of its creator, which nothing in the game is known to call. */
     u8 pad_00[0x20];
     ObjectNodeHeader *scale_target;
     u8 pad_24[4];
     s16 ticks_left;
-    s16 initial_ticks;
+    s16 initial_ticks; /* written with ticks_left by both creators, never read */
 } ScalingImpactBody;
 
 void scale_effect_by_phase(struct ScalingImpactBody *effect);
 void update_impact_particle_slow_shrink(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
-/* Countdown and target written by create_shrink_and_defeat_effect. */
-typedef struct ShrinkingEntryEffectBody {
-    /* PAD: Bytes 0x00-0x1F, 0x24-0x27 keep the body layout.
-     * Nothing uses them after the node is cleared. Observed from creation to removal. */
-    u8 pad_00[0x20];
-    ObjectNodeHeader *target;
-    u8 pad_24[4];
-    s16 ticks_left;
-    s16 initial_ticks; /* written, never read */
-} ShrinkingEntryEffectBody;
-
-void update_shrink_and_defeat_effect(struct ShrinkingEntryEffectBody *, ObjectPosition *);
+void update_shrink_and_defeat_effect(struct ScalingImpactBody *, ObjectPosition *);
 s32 draw_linked_meshes(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
 void advance_rotating_ballistic_particle_and_expire(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
 void update_falling_area_defeat_effect(struct OwnerFollowingWork *, struct ObjectPosition *, struct SpriteFrameState *);

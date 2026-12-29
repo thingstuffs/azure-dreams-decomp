@@ -22,7 +22,6 @@
 #include "dungeon/monster/hikewne.h"
 #include "dungeon/monster/garuda_frames.h"
 
-#include "dungeon/monster/dragon/transition_effect.h"
 #include "dungeon/monster/garuda/direction_frames.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/callback.h"
@@ -56,7 +55,7 @@ static __inline__ void carry_out_garuda_action(enum TurnActionCode action,
         return;
 
     case TURN_ACTION_ATTACK:
-        if (try_monster_attack(body, position, sprite, actor) == 0) {
+        if (try_monster_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             begin_monster_attack_without_gravity(body, position, sprite, actor);
         }
         return;

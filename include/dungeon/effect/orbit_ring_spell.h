@@ -4,8 +4,8 @@
 #include "dungeon/effect/spell_effect.h"
 #include "shared/object_node.h"
 
-/* Body of the spell node: a sprite that flies to the target (or along the facing) and then opens a ring of ten
- * orbiting sprites around it. */
+/* The sprite flies to the target or straight ahead if there is none. At the target, ten sprites rise around a ring,
+ * picking a new random angle each time they restart. */
 typedef struct OrbitRingSpell {
     SpellEffectHeader effect;
     s16 reserved_0c;

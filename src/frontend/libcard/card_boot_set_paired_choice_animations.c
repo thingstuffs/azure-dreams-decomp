@@ -6,7 +6,8 @@
 #include "frontend/libcard.h"
 #include "slus.h"
 
-/* Updates or clears active records, then refreshes the object if any were active. */
+/* Start or clear cursors for changed choices according to their enable flags. Refresh the labels if either choice
+ * changed. */
 void card_boot_set_paired_choice_animations(CardChoiceOwner *choice, s32 *enable_flags, s32 *changed)
 {
     void **commands_out;

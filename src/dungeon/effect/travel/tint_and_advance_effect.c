@@ -39,9 +39,20 @@ void (*const dungeon_18a0800_entry)(TrackingEffect *, ObjectPosition *, SpriteFr
 
 
 
+/* TrackingEffect.sound_played gates the Fire Mirror approach cue. */
+enum MirrorCue {
+    MIRROR_CUE_PENDING = 0, /* Check the distance to the target until the approach cue is due */
+    MIRROR_CUE_PLAYED = 1, /* Prevent the cue from playing again after the projectile enters range */
+};
+
+/* TrackingEffect.flags records sprite registration after the spell is released. */
+enum DeamirrorFlags {
+    DEAMIRROR_SPRITE_REGISTERED = 4, /* Register the released projectile with project_sprite_chain only once */
+};
+
 /* Runs the Fire Mirror spell: an accelerating shot that tries to give the status after its hit effect at the target,
  * or fades out on a miss. */
-void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, SpriteFrameState *part)
+void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, SpriteFrameState *projectile_sprite)
 {
     ActorRecord *owner;
     ObjectNodeHeader *owner_base;
@@ -71,13 +82,14 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
     owner_motion = owner_base->position;
     switch (self->spell.phase) {
     case BLOCKABLE_SPELL_BEGIN:
-        part->color.word = COLOR_NEUTRAL;
-        part->scale_x = part->scale_y = ONE / 2;
-        part->source = condition_projectile_sprite_source;
+        projectile_sprite->color.word = COLOR_NEUTRAL;
+        projectile_sprite->scale_x = projectile_sprite->scale_y = ONE / 2;
+        projectile_sprite->source = condition_projectile_sprite_source;
         self->direction = FACING_DIRECTION(owner->creature.facing);
         texture_init.words[0] = RECT_WORD(0x340, 0x100);
         texture_init.words[1] = RECT_WORD(0x20, 0x20);
-        draw_textured_ellipse(condition_projectile_ellipse_parameters, &texture_init, 1, 0);
+        draw_textured_ellipse(condition_projectile_ellipse_parameters, &texture_init, ELLIPSE_CLEAR_RECT,
+                              ELLIPSE_OPAQUE);
         self->spell.phase++;
 
     /* fallthrough */
@@ -100,12 +112,12 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
         if ((*self->spell.context & ACTION_SPELL_RELEASED) == 0) {
             break;
         }
-        if ((self->flags & 4) == 0) {
+        if ((self->flags & DEAMIRROR_SPRITE_REGISTERED) == 0) {
             register_node(NODE_HEADER(self), project_sprite_chain);
-            part->tpage_abr = BLEND_ADD;
-            part->color.c.r = part->color.c.g = part->color.c.b = COLOR_NEUTRAL_LEVEL;
-            part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            self->flags |= 4;
+            projectile_sprite->tpage_abr = BLEND_ADD;
+            projectile_sprite->color.c.r = projectile_sprite->color.c.g = projectile_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+            projectile_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            self->flags |= DEAMIRROR_SPRITE_REGISTERED;
         }
 
         if (owner->creature.target != 0) {
@@ -140,7 +152,7 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
             }
             self->tiles_left = abs(target_coord - origin_coord) + 1;
         } else {
-            self->tiles_left = 8;
+            self->tiles_left = SPELL_ASTRAY_TILE_LIMIT;
             self->target_x = motion->x.w.i;
             self->target_y = motion->y.w.i;
             self->target_z = owner->creature.ground_height - 0x50;
@@ -195,7 +207,7 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
         z_pos = motion->z.v;
         z_pos += (target_height - z_pos) >> 3;
         motion->z.v = z_pos;
-        create_fading_trail_segment(motion, part);
+        create_fading_trail_segment(motion, projectile_sprite);
 
         self->current_tile.tile.x = motion->x.w.i / TILE_SIZE;
         self->current_tile.tile.y = motion->y.w.i / TILE_SIZE;
@@ -204,10 +216,10 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
         }
 
         if (owner->creature.target != 0) {
-            if (self->sound_played == 0) {
+            if (self->sound_played == MIRROR_CUE_PENDING) {
                 if (get_byte_coordinate_chebyshev_distance((u8)self->current_tile.tile.x, (u8)self->current_tile.tile.y,
                                      (u8)owner->creature.target_tile_x, (u8)owner->creature.target_tile_y) < 5) {
-                    self->sound_played = 1;
+                    self->sound_played = MIRROR_CUE_PLAYED;
                     play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 }
             }
@@ -242,7 +254,7 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
         if (self->child == 0) {
             break;
         }
-        part->flags |= SPRITE_HIDDEN;
+        projectile_sprite->flags |= SPRITE_HIDDEN;
         self->spell.phase++;
 
     /* fallthrough */
@@ -264,14 +276,14 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
         z_pos = motion->z.v;
         z_pos += (target_height - z_pos) >> 3;
         motion->z.v = z_pos;
-        red = part->color.c.r;
-        green = part->color.c.g;
-        blue = part->color.c.b;
-        part->color.c.r = red - (red >> 1);
-        part->color.c.g = green - (green >> 1);
-        part->color.c.b = blue - (blue >> 1);
-        create_fading_trail_segment(motion, part);
-        if (part->color.c.r >= 2) {
+        red = projectile_sprite->color.c.r;
+        green = projectile_sprite->color.c.g;
+        blue = projectile_sprite->color.c.b;
+        projectile_sprite->color.c.r = red - (red >> 1);
+        projectile_sprite->color.c.g = green - (green >> 1);
+        projectile_sprite->color.c.b = blue - (blue >> 1);
+        create_fading_trail_segment(motion, projectile_sprite);
+        if (projectile_sprite->color.c.r >= 2) {
             break;
         }
         self->spell.phase++;
@@ -288,6 +300,24 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
 
 
 
+/* tint_effect_live_count controls when the target color starts returning to normal. */
+enum MirrorRestoreThreshold {
+    MIRROR_RESTORE_COUNT_LIMIT = 14, /* Start restoring the target when fewer than this many ring parts remain */
+};
+
+/* Fire Mirror limits the target sprite channels while applying the red tint. */
+enum MirrorTintLimit {
+    MIRROR_TINT_COOL_MIN = 0x40, /* Keep green and blue at or above this level while red rises */
+    MIRROR_TINT_RED_MAX = 0xC0, /* Cap red as the target turns red */
+};
+
+/* BrighteningFollowerEffectBody.state directs the target tint during the rising spark burst. */
+enum MirrorTintState {
+    MIRROR_TINT_OVERRIDE_STATUS = 0, /* Suppress normal status tint and start reddening the target */
+    MIRROR_TINT_REDDEN = 1, /* Raise red and reduce green and blue while enough ring parts remain */
+    MIRROR_TINT_RESTORE = 2, /* Return to neutral and reenable status tint when the last ring part disappears */
+};
+
 /* Tints the target red and back while an effect rises from it throwing sparks, then removes the effect. */
 void tint_target_red_and_emit_sparks(BrighteningFollowerEffectBody *effect, ObjectPosition *motion) {
     ActorRecord *target;
@@ -296,35 +326,35 @@ void tint_target_red_and_emit_sparks(BrighteningFollowerEffectBody *effect, Obje
     tint_effect_update_count[0]++;
 
     switch (effect->state) {
-    case 0:
+    case MIRROR_TINT_OVERRIDE_STATUS:
         target = effect->target;
         target->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         effect->state++;
 
     /* fallthrough */
-    case 1:
+    case MIRROR_TINT_REDDEN:
         sprite = NODE_HEADER(effect->target)->sprite;
 
         sprite->color.c.r++;
         if ((u32)(sprite->color.c.r & 0xFF) >= 0xC1U) {
-            sprite->color.c.r = 0xC0;
+            sprite->color.c.r = MIRROR_TINT_RED_MAX;
         }
 
         sprite->color.c.g--;
-        if ((u32)(sprite->color.c.g & 0xFF) < 0x40U) {
-            sprite->color.c.g = 0x40;
+        if ((u32)(sprite->color.c.g & 0xFF) < MIRROR_TINT_COOL_MIN) {
+            sprite->color.c.g = MIRROR_TINT_COOL_MIN;
         }
 
         sprite->color.c.b--;
-        if ((u32)(sprite->color.c.b & 0xFF) < 0x40U) {
-            sprite->color.c.b = 0x40;
+        if ((u32)(sprite->color.c.b & 0xFF) < MIRROR_TINT_COOL_MIN) {
+            sprite->color.c.b = MIRROR_TINT_COOL_MIN;
         }
 
-        if (tint_effect_live_count < 14) {
+        if (tint_effect_live_count < MIRROR_RESTORE_COUNT_LIMIT) {
             effect->state++;
         }
         break;
-    case 2:
+    case MIRROR_TINT_RESTORE:
         sprite = NODE_HEADER(effect->target)->sprite;
 
         sprite->color.c.r -= 4;
@@ -391,6 +421,19 @@ void advance_sprite_every_other_tick(SparkBurstEffectBody *effect, ObjectPositio
     effect->animation_ticks++;
 }
 
+/* JitteredSparkEffectBody.spawn_mode selects the initial placement and motion of a spark. */
+enum MirrorSparkMode {
+    MIRROR_SPARK_JITTER_UP = 0, /* Scatter the spark above its source and let it drift upward with jitter */
+    MIRROR_SPARK_RADIAL_FALL = 1, /* Send the spark outward from the burst center under gravity */
+};
+
+/* Fire Mirror distributes sparks and emitters evenly around a full turn. */
+enum MirrorRingGeometry {
+    MIRROR_RING_HEADING_SHIFT = 8, /* Shift a ring index into the angle used for placement and outward motion */
+    MIRROR_RING_DIRECTIONS = 0x10, /* Space this many directions around the burst and the emitter ring */
+    MIRROR_RING_ANGLE_STEP = 0x100, /* Advance the radial burst by one ring interval per spark */
+};
+
 /* Creates a visual node at the supplied coordinates with 16 evenly spaced radial effects. */
 void *create_spark_burst_effect(ObjectPosition *source_coords)
 {
@@ -415,13 +458,21 @@ void *create_spark_burst_effect(ObjectPosition *source_coords)
         part->tpage_abr = BLEND_ADD;
         part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         angle = rand();
-        for (effect_index = 0; effect_index < 0x10; effect_index++) {
-            create_spark_effect(coords, angle, 0x10, 1);
-            angle += 0x100;
+        for (effect_index = 0; effect_index < MIRROR_RING_DIRECTIONS; effect_index++) {
+            create_spark_effect(coords, angle, 0x10, MIRROR_SPARK_RADIAL_FALL);
+            angle += MIRROR_RING_ANGLE_STEP;
         }
     }
     return node;
 }
+
+/* Values of RisingFadingEmitterBody.state. */
+enum MirrorEmitterState {
+    MIRROR_EMITTER_DELAY = 0, /* Wait for the staggered delay assigned to this position in the ring */
+    /* The emitter falls to its height limit and gives off sparks every four ticks before fading */
+    MIRROR_EMITTER_RUN = 1,
+    MIRROR_EMITTER_FADE = 2, /* Fade until nearly black, then decrement the live count and remove the emitter */
+};
 
 /* Advance an effect through its delay, motion, brightness changes, and periodic emissions. */
 void advance_falling_fading_emitter(RisingFadingEmitterBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -431,8 +482,8 @@ void advance_falling_fading_emitter(RisingFadingEmitterBody *effect, ObjectPosit
 
     tint_effect_update_count[0]++;
     state = effect->state;
-    if (state != 2) {
-        if (state == 0) {
+    if (state != MIRROR_EMITTER_FADE) {
+        if (state == MIRROR_EMITTER_DELAY) {
             effect->initial_delay--;
             if (effect->initial_delay > 0) {
                 return;
@@ -441,7 +492,7 @@ void advance_falling_fading_emitter(RisingFadingEmitterBody *effect, ObjectPosit
         }
         frame_count = ++effect->frame_count;
         if (frame_count >= 0x41) {
-            effect->state = 2;
+            effect->state = MIRROR_EMITTER_FADE;
         }
     } else {
         sprite->color.word += 0xFFFBFBFC;
@@ -466,7 +517,7 @@ void advance_falling_fading_emitter(RisingFadingEmitterBody *effect, ObjectPosit
     if (!(effect->frame_count & 0x1F))
         create_tinted_travel_sprite(motion, effect->height_limit, effect->direction_index);
     if (!(effect->frame_count & 3))
-        create_spark_effect(motion, (effect->direction_index << 24) >> 16, 0x10, 0);
+        create_spark_effect(motion, (effect->direction_index << 24) >> 16, 0x10, MIRROR_SPARK_JITTER_UP);
 }
 
 
@@ -479,12 +530,12 @@ void *spawn_ring_effects(ObjectPosition *source_pos, s16 height_limit) {
     SpriteFrameState *component;
     RisingFadingEmitterBody *body;
 
-    for (effect_index = 0; effect_index < 0x10; effect_index++) {
+    for (effect_index = 0; effect_index < MIRROR_RING_DIRECTIONS; effect_index++) {
         effect = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
         if (effect != NULL) {
             effect->update_callback = advance_falling_fading_emitter;
             register_node(effect, draw_linked_sprites_clipped);
-            angle = effect_index << 8;
+            angle = effect_index << MIRROR_RING_HEADING_SHIFT;
             position = effect->position;
             position->x.w.i = source_pos->x.w.i + (rcos(angle) >> 7);
             position->y.w.i = source_pos->y.w.i + (rsin(angle) >> 7);
@@ -513,10 +564,10 @@ void move_and_fade_effect(TravelSpriteEffectBody *effect, ObjectPosition *positi
     u8 brightness;
     s32 angle;
 
-    angle = effect->direction_index << 8;
+    angle = effect->direction_index << MIRROR_RING_HEADING_SHIFT;
     tint_effect_update_count[0] = tint_effect_update_count[0] + 1;
     position_data->x.v += rcos(angle) * 8;
-    position_data->y.v = position_data->y.v + (rsin(effect->direction_index << 8) * 8);
+    position_data->y.v = position_data->y.v + (rsin(effect->direction_index << MIRROR_RING_HEADING_SHIFT) * 8);
     brightness = visual_data->color.c.b - 2;
     visual_data->color.c.r = visual_data->color.c.g = visual_data->color.c.b = brightness;
     if (brightness < 0x20) {
@@ -555,7 +606,7 @@ void *create_tinted_travel_sprite(ObjectPosition *source_pos, s16 height_limit, 
         render_state->scale_y = 0x1CCC;
         select_record_entry_and_value(render_state, tinted_travel_sprite_data, 0);
         direction = direction_index;
-        render_state->angle_y = (direction << 8) - ANGLE_QUARTER_TURN;
+        render_state->angle_y = (direction << MIRROR_RING_HEADING_SHIFT) - ANGLE_QUARTER_TURN;
         render_state->tpage_abr = BLEND_ADD_QUARTER;
         render_state->angle_x = ANGLE_QUARTER_TURN;
         effect_state = NODE_BODY(object);
@@ -594,7 +645,7 @@ void update_spark_effect(JitteredSparkEffectBody *effect, ObjectPosition *motion
     counter_ptr[0] = counter;
     if (motion->z.w.i <
         sample_terrain_surface_height(x, y, probe_z)) {
-        if (effect->spawn_mode == 0) {
+        if (effect->spawn_mode == MIRROR_SPARK_JITTER_UP) {
             x_direction = rcos(effect->heading);
             motion->x.v += ((x_direction * effect->remaining_steps) >> 4) + (rand() & 0xFFFF);
 
@@ -654,11 +705,11 @@ s32 queue_projected_point_primitives(JitteredSparkEffectBody *node_data, ObjectP
             s32 color = sprite->color.word;
             setlen(packet, GPU_TILE_1_LENGTH);
             packet->color.word = color;
-            packet->color.c.code = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
+            packet->color.c.cd = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
             addPrim(&scratch->ordering_table[scratch->sort_depth], packet);
             mode = scratch->packet_cursor;
             scratch->packet_cursor = mode + 1;
-            SetDrawMode(mode, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
+            SetDrawMode(mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
             addPrim(&scratch->ordering_table[scratch->sort_depth], mode);
         }
         next_node = NODE_HEADER(node_data)->chain_next;
@@ -691,7 +742,7 @@ void create_spark_effect(ObjectPosition *origin, s16 heading, s16 remaining_step
         position = node->position;
 
 
-        if (mode_test == 0) {
+        if (mode_test == MIRROR_SPARK_JITTER_UP) {
             position->x.w.i =
                 (origin->x.w.i + (rand() & 0x1F)) - 0x10;
             position->y.w.i =

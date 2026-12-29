@@ -23,7 +23,7 @@ ObjectNodeHeader *init_card_message_object(struct ObjectNodeHeader *owner, s32 l
         }
         func_80040560(root, card_dev_render_panel_hierarchy);
     } else {
-        close_card_message_and_return_selection(card_message_object_mode != 2);
+        close_card_message_and_return_selection(card_message_object_mode != CARD_DIALOG_PROGRESS);
         card_message_object_flags &= ~NODE_REMOVE;
         bzero_8007BFE0(child, 0x764);
     }

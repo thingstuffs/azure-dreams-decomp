@@ -15,7 +15,7 @@
 
 /* Selects a person's reply in the bar. Vivian's depend on the casino and the theater and can set F_casino_build;
  * three hunters award a milestone. */
-char *select_bar_text_by_person_and_flag_casino(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
+u8 *select_bar_text_by_person_and_flag_casino(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
 {
     switch (person_id) {
     case TOWN_PERSON_BARTEN:

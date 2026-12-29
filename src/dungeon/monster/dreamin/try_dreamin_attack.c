@@ -14,9 +14,10 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/effect/camera_follow.h"
+#include "dungeon/monster/dragon/transition_effect.h"
 
-/* Start Dreamin's attack or chosen hypnosis on the faced neighbor. Return 1 if started, 0 without a fit target, -1 if
- * it has to wait. */
+/* Check the facing neighbor to start an attack or hypnosis. Hypnosis picks its target later. Return 1 on starting,
+ * 0 for an unsuitable neighbor or -1 if busy. */
 s16 try_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 status_flags;
     DungeonGlobalStatus *status;
@@ -25,9 +26,9 @@ s16 try_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     status = &g_dungeon_status;
-    transitioned = 0;
+    transitioned = MONSTER_ATTACK_REJECTED;
     if (status->flags & TURN_ACTORS_CHOOSE) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
     target = probe_directional_neighbor(actor, sprite->tile_x,
                            sprite->tile_y, actor->creature.facing);
@@ -37,22 +38,22 @@ s16 try_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     status_flags = status->flags;
 
     if (status_flags & TURN_ACTORS_CHOOSE) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
     if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING) && (status_flags & TURN_PLAYER_STEP)) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
     if ((u16)(-get_actor_height_difference(target, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
         return transitioned;
     }
 
-    transitioned = 1;
+    transitioned = MONSTER_ATTACK_STARTED;
     if (try_claim_dungeon_action_slot(actor) != 0) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
     apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     if (try_claim_dungeon_action_slot(actor) != 0) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
 
     body->action_phase = 0;
@@ -72,7 +73,7 @@ s16 try_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     if (body->action_id != ACTOR_STATE_ATTACK) {
         return transitioned;
     }
-    prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
+    prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
     return transitioned;
 
 }

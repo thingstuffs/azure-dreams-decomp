@@ -12,7 +12,8 @@
 #include "dungeon/data.h"
 
 
-/* Creates an object with the given owner, position, and a randomized rotation. */
+/* Create a flight trail sprite at the given point. Its first update clears the random starting rotation, and each
+ * update keeps the spell busy. */
 void *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, ObjectPosition *position)
 {
     s32 random_value;

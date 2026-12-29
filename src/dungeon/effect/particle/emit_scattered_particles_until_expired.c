@@ -7,7 +7,8 @@
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 
-/* Emit scattered particles and mark the entity for removal when its timer expires. */
+/* Try four scattered, rising particles per tick for the first 19 ticks, then wait for the emitter's lifetime to
+ * expire. */
 void emit_scattered_particles_then_wait_to_expire(TimedParticleEmitter *self, ObjectPosition *origin, SpriteFrameState *sprite) {
     s32 particle_index;
     ObjectNodeHeader *header;

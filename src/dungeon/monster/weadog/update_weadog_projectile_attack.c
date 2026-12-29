@@ -60,7 +60,7 @@ void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position
     case WEADOG_THROW_THROW:
         if ((body->action_timer == 0x13) || (sprite->flags & SPRITE_OFFSCREEN)) {
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
-                play_sound_if_enabled(0x707);
+                play_sound_if_enabled(AUDIO_ATTACK_LAUNCH);
             }
             projectile_node = allocate_flagged_object_node(NODE_WITH_SPRITE);
             if (projectile_node != 0) {
@@ -82,7 +82,7 @@ void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position
                 spawned_sprite = projectile_node->sprite;
                 spawned_sprite->scale_x = spawned_sprite->scale_y = ONE;
                 spawned_sprite->depth_bias = direction_vectors[FACING_DIRECTION(actor->creature.facing)].y * 6;
-                body->action_data.halves.low = 0x4D;
+                body->action_data.halves.low = WEADOG_THROW_IN_FLIGHT;
                 spawned_work->tile_x = position->x.w.i / TILE_SIZE;
                 spawned_work->tile_y = position->y.w.i / TILE_SIZE;
                 spawned_sprite->color.c.r = spawned_sprite->color.c.g = spawned_sprite->color.c.b =
@@ -127,7 +127,7 @@ void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position
         body->action_phase++;
         return;
     case WEADOG_THROW_WAIT_LANDING:
-        if (body->action_data.halves.low != 0x4D) {
+        if (body->action_data.halves.low != WEADOG_THROW_IN_FLIGHT) {
             spend_actor_mp(actor, MP_POINTS(32));
             body->action_callback.handler = dispatch_monster_actions_with_special;
             g_dungeon_status.active_actor = 0;

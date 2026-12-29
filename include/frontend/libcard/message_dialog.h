@@ -45,4 +45,17 @@ void *card_boot_build_message_window_packets(CommandSlot *buffer, CardMessageDia
 s32 card_boot_close_message_dialog(s32 flagLinkedRecord);
 void card_boot_initialize_dialog_draw_nodes(CardMessageDialogBody *entity, s32 node_count);
 extern void card_boot_initialize_message_render_templates(ItemMenuDisplayLinks *entity, MenuDisplayBlock *block, StorageVector *vector);
+
+/* The boot dialog uses the same outline colour for both window sizes. */
+enum BootDialogColor {
+    BOOT_DIALOG_LINE_RGB = 0x104058, /* Draw both outlines of the boot message window */
+};
+
+/* The mode field of a boot or devkit card dialog controls how it receives a response. */
+enum CardDialogMode {
+    CARD_DIALOG_NOTICE = 0, /* Show a notice without storing a choice */
+    CARD_DIALOG_CONFIRM = 1, /* Let the player choose an answer and write it to the result slot */
+    CARD_DIALOG_PROGRESS = 2, /* Wait for the operation to clear the result slot without accepting a choice */
+};
+
 #endif

@@ -8,7 +8,7 @@
 #include "engine/node.h"
 #include "town/menu/object.h"
 
-/* Creates a positioned object and initializes its state and sprite. */
+/* Launch the emote 36 units above the supplied position with two bounces before its landing callback. */
 ObjectNodeHeader *create_emote_sprite_object(ObjectPosition *position, EmoteObjectCallback on_ground, SpriteSourceEntry *sprite_entries) {
     ObjectNodeHeader *object;
     TownObjectRecord *object_state;
@@ -42,7 +42,7 @@ ObjectNodeHeader *create_emote_sprite_object(ObjectPosition *position, EmoteObje
     return object;
 }
 
-/* Copy the indexed table value to the output and advance the object state. */
+/* Use the remaining bounce count to select the Z launch velocity, then switch to rising motion. */
 void load_emote_launch_velocity(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *unused_sprite) {
     motion->velocity_z.v = emote_launch_z_velocities[object->work_90];
     object->state_callback = &advance_emote_motion;

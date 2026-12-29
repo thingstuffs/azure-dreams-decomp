@@ -32,6 +32,7 @@
 #include "shared/action_log_codes.h"
 #include "shared/direction.h"
 #include "dungeon/player/input_steps.h"
+#include "dungeon/level/floor_flags.h"
 
 enum {
     THROW_RELEASE_TICKS = 6
@@ -199,7 +200,7 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion,
         return;
     }
     if (actor->creature.state_flags & ACTOR_ASLEEP) {
-        begin_player_sleep_action(&player->actor, motion, sprite, actor);
+        begin_player_sleep_action(player, motion, sprite, actor);
         return;
     }
 
@@ -273,7 +274,7 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion,
                 && has_pending_actor_or_turn_action(actor) == 0
                 && !(g_dungeon_status.flags & TURN_INPUT_HELD)) {
                 player->actor.action_work.player.input_flags &= ~PLAYER_ON_MENU_TILE;
-                if (get_floor_marker_kind_at_tile(sprite->tile_x, sprite->tile_y) != 0) {
+                if (get_floor_marker_kind_at_tile(sprite->tile_x, sprite->tile_y) != FLOOR_MARKER_NONE) {
                     begin_player_menu_action(&player->actor, motion, sprite,
                                              create_cached_elevator_notice);
                     return;
@@ -289,7 +290,8 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion,
             if (!(input->controller.held & PAD_TRIANGLE)
                 && (input->controller.held & (PAD_L2 | PAD_R2))
                 && begin_familiar_command_selection(player, motion, sprite,
-                                                    (input->controller.held & PAD_R2) == 0, 0)) {
+                                                    (input->controller.held & PAD_R2) ==
+                                                        0, FAMILIAR_COMMAND_FROM_PAD)) {
                 return;
             }
 

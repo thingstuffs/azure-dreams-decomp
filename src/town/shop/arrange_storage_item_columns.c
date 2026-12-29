@@ -14,7 +14,7 @@
 
 void arrange_storage_item_columns(ItemMenuPart **parts) {
     s32 index;
-    for (index = 0; index < 10; index++) {
+    for (index = 0; index < ITEM_MENU_PAGE_SIZE; index++) {
         parts[index]->position->x = (index / 5) * 128 + 96;
         parts[index]->position->y = (index % 5) * 16 + 136;
     }

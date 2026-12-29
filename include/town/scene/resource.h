@@ -5,12 +5,9 @@
 #include "engine/scene/command_words.h"
 #include "shared/resident_resources.h"
 
-
-/* init_okami_give_cape_state.c */
-void init_okami_give_cape_state(void);
-
 /* The deferred list passes the four words stored with each callback; a callback lists those that it reads. */
 void play_movie_and_load_town(void);
+void play_movie_and_reload_town_files(void);
 void reserve_town_characters_6_and_3(void);
 void reload_town_files_and_reserve_character_3(void);
 void reserve_town_character_3(void);
@@ -18,7 +15,7 @@ void load_nametwin_and_queue_character_two(void);
 
 void reset_resource_entry(s32 index);
 
-/* Functions and data declared for other files. */
+/* Reserve town character resources and load the queued files. */
 void reserve_twch_load(s32 character_id);
 void load_reserved_slot_resources(void);
 

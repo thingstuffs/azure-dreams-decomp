@@ -21,7 +21,7 @@ void card_dev_handle_delete_answer(CardSaveOperationBody *menu)
 
     if (card_dev_run_slot_operation(menu->entry_index) != 0) {
         NODE_HEADER(menu)->update_callback = card_dev_handle_load_and_manage_input;
-        for (window_index = 0; window_index < 5; window_index++) {
+        for (window_index = 0; window_index < CARD_SLOT_COUNT; window_index++) {
             card_dev_refresh_slot_window_display(menu->windows[window_index]);
         }
     } else {

@@ -7,6 +7,8 @@
 #include "shared/entity.h"
 #include "town/devkit/old_minigame_imports.h"
 #include "shared/direction.h"
+#include "town/minigame/position.h"
+#include "shared/audio_commands.h"
 
 typedef struct {
     RECT rect;
@@ -141,10 +143,10 @@ void old_wheel_update_spin(BettingWheel *wheel, ObjectPosition *position, Sprite
         break;
 
     case WHEEL_SPIN_PICK_SECTOR:
-        dx_angle_shift_or_index = sprite->angle_z & 0x7FF;
+        dx_angle_shift_or_index = sprite->angle_z & ANGLE_HALF_TURN_MASK;
         dy_or_sector_width = 0x155;
         if (dx_angle_shift_or_index >= 0x6AB) {
-            game->result = 0;
+            game->result = WHEEL_FIELD_SIXFOLD;
         } else {
             distance_or_sector = 4;
             limit = 0x554;
@@ -158,12 +160,12 @@ void old_wheel_update_spin(BettingWheel *wheel, ObjectPosition *position, Sprite
                 }
                 break;
             }
-            game->result = (distance_or_sector & 1) ? 1 : 2;
+            game->result = (distance_or_sector & 1) ? WHEEL_FIELD_THREEFOLD : WHEEL_FIELD_TWOFOLD;
         }
         game->timer = 0;
     /* fallthrough */
     case WHEEL_SPIN_SLOWS_DOWN:
-        dx_angle_shift_or_index = game->selection == 2 ? 6 : 5;
+        dx_angle_shift_or_index = game->selection == WHEEL_FIELD_TWOFOLD ? 6 : 5;
         spin_speed = wheel->phase_value;
         spin_speed -= spin_speed >> dx_angle_shift_or_index;
         wheel->phase_value = spin_speed;
@@ -198,7 +200,7 @@ void old_wheel_update_spin(BettingWheel *wheel, ObjectPosition *position, Sprite
             light_upload.rect.x = 0x7A + dx_angle_shift_or_index * 0x10;
             light_upload.rect.w = 6;
             light_phase = (wheel->phase_value >> 1) + dx_angle_shift_or_index;
-            LoadImage_8006E854(&light_upload.rect, collection_center_image_cycle_tiles_alias + ((light_phase % 3) << 5));
+            LoadImage_8006E854(&light_upload.rect, collection_center_image_cycle_tiles_alias + ((light_phase % WHEEL_ICON_FRAME_COUNT) << 5));
         }
         if (wheel->phase_value++ >= 0xC6) {
             wheel->phase = WHEEL_SPIN_STANDS;
@@ -208,6 +210,6 @@ void old_wheel_update_spin(BettingWheel *wheel, ObjectPosition *position, Sprite
     sprite->angle_z &= ANGLE_MASK;
     if ((old_angle >> 8) !=
         (sprite->angle_z >> 8)) {
-        SD_Call_80058F88(0x701);
+        SD_Call_80058F88(AUDIO_WHEEL_TICK);
     }
 }

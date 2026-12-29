@@ -15,7 +15,7 @@ void set_sprite_parts_texture_page(SpritePartList *entries) {
     u32 flags_or_page;
 
     for (entry = sprite_list_frame_entries(entries); entry < entries->listEnd.entry; entry++) {
-        if (entry->kind == 2) {
+        if (entry->kind == ANIM_ENTRY_PARTS) {
             node = entry->source.commands;
             flags_or_page = node->flags;
             if (!(flags_or_page & SPRITE_PART_CHANGED)) {

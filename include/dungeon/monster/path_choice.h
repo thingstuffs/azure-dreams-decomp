@@ -29,17 +29,12 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/system/random.h"
 
-/* With the path closed, a monster can attack, spend the turn or wait.
- * During selection, confusion, formation, Holy Beam, the player or the route can set the
- * heading. A blind monster goes on from its old heading and stops if an actor stands ahead.
- * The monster tries up to eight directions. A step queues the tile the actor leaves and
- * moves the sprite to the destination.
- * The headline of a member names only what is special to its monster.
- *
- * A pass can add one tile. The turn controller revisits open paths while
- * the actor has updates left. The body holds the route's room and the rounding
- * flag. The actor holds the facing, the route target, the queued tiles and the
- * remaining updates. */
+/* With the path closed, a monster can attack, spend the turn or wait. Confusion, formation, Holy Beam, the player
+ * or the route can set the heading. Unless confused, a blind monster starts from its old heading and stops for a
+ * targetable actor one tile ahead whose ground height differs by less than 64 units. Each pass tries up to eight
+ * directions and can queue one departure tile and move the sprite to the destination. Each member's heading names
+ * only its monster's special traits. The turn controller revisits open paths with updates left. The body holds the
+ * route room and rounding flag. The actor holds the facing, route target, queued tiles and remaining updates. */
 enum {
     /* An actor in formation beside the player goes straight on or 45 degrees to either side.
      * If the first free heading comes later in the list, the choice is closed. */
@@ -260,5 +255,10 @@ static __inline__ void update_path_height(ActorRecord *actor, s16 ground_height)
         actor->creature.ground_height = ground_height;
     }
 }
+
+/* The signed height difference must be below this limit to stop beside a target. */
+enum PathStopDropLimit {
+    PATH_STOP_DROP_LIMIT = 0x81, /* Allow a drop of up to four height steps when stopping next to a target */
+};
 
 #endif

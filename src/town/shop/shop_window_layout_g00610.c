@@ -22,16 +22,16 @@ void initialize_shop_window_layout(ShopWindow *ui) {
     row = 4;
     ui->widgets->row_highlight->handler = shop_row_highlight_commands;
     do {
-        ui->widgets->rows[0][row]->position->x = -0x50;
-        ui->widgets->rows[0][row]->position->y = 0x18 + row * 0x10;
-        ui->widgets->rows[1][row]->position->x = 0x56;
-        ui->widgets->rows[1][row]->position->y = 0x15 + row * 0x10;
-        ui->widgets->rows[2][row]->position->x = 0x3C;
-        ui->widgets->rows[2][row]->position->y = 0x88 + row * 0x10;
-        ui->widgets->rows[3][row]->position->x = 0x8C;
-        ui->widgets->rows[3][row]->position->y = 0x88 + row * 0x10;
-        ui->widgets->rows[4][row]->position->x = 0x34;
-        ui->widgets->rows[4][row]->position->y = 0x88 + row * 0x10;
+        ui->widgets->rows[SHOP_ROW_ICON][row]->position->x = -0x50;
+        ui->widgets->rows[SHOP_ROW_ICON][row]->position->y = 0x18 + row * 0x10;
+        ui->widgets->rows[SHOP_ROW_SELECTION][row]->position->x = 0x56;
+        ui->widgets->rows[SHOP_ROW_SELECTION][row]->position->y = 0x15 + row * 0x10;
+        ui->widgets->rows[SHOP_ROW_NAME][row]->position->x = 0x3C;
+        ui->widgets->rows[SHOP_ROW_NAME][row]->position->y = 0x88 + row * 0x10;
+        ui->widgets->rows[SHOP_ROW_PRICE][row]->position->x = 0x8C;
+        ui->widgets->rows[SHOP_ROW_PRICE][row]->position->y = 0x88 + row * 0x10;
+        ui->widgets->rows[SHOP_ROW_ITEM_DETAILS][row]->position->x = 0x34;
+        ui->widgets->rows[SHOP_ROW_ITEM_DETAILS][row]->position->y = 0x88 + row * 0x10;
         row -= 1;
     } while (row >= 0);
     position_shop_child_elements(ui);
@@ -53,7 +53,7 @@ void initialize_shop_window_state(ShopWindow *window, ObjectNodeHeader *owner, s
     window->price_mode = price_mode;
 }
 
-/* Configure the object, update its embedded records, and finalize it. */
+/* Set the shop window's selection and page state, start its opening animation and lay out the five rows. */
 void setup_shop_window(ShopWindow *window, ObjectNodeHeader *owner, s32 selected_entry, s32 entry_count,
                    s32 page, s32 last_page, DungeonItemEntry *items, s32 price_mode) {
     initialize_shop_window_state(window, owner, selected_entry, entry_count, page, last_page, items,

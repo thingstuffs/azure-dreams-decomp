@@ -2,7 +2,7 @@
 #define TOWN_PLAYER_OBJECT_INITIALIZATION_G00546_H
 struct TownPlayerRecord;
 struct ObjectPosition;
-/* Initialize player object counters and fields. */
+/* Stop the player facing zero or half a turn and wait four ticks before resuming dispatch. */
 
 #include "common.h"
 #include "shared/position_views.h"

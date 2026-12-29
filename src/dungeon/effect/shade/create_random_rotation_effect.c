@@ -11,6 +11,7 @@
 
 #include "dungeon/effect/sprite/shared_entries.h"
 #include "shared/direction.h"
+#include "dungeon/effect.h"
 
 enum { BURST_PALETTE_COUNT = 4 };
 
@@ -44,16 +45,16 @@ void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosit
 
         switch (variant) {
         case 0:
-            sprite->clut = CLUT_ID(240, 503);
+            sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
             break;
         case 1:
-            sprite->clut = CLUT_ID(0, 504);
+            sprite->clut = CLUT_ID(EFFECT_PALETTE_BASE_X, EFFECT_PALETTE_ROW_Y);
             break;
         case 2:
-            sprite->clut = CLUT_ID(16, 504);
+            sprite->clut = CLUT_ID(16, EFFECT_PALETTE_ROW_Y);
             break;
         case 3:
-            sprite->clut = CLUT_ID(32, 504);
+            sprite->clut = CLUT_ID(32, EFFECT_PALETTE_ROW_Y);
             break;
         }
         select_record_entry_and_value(sprite, shared_sprite_entries, 0);

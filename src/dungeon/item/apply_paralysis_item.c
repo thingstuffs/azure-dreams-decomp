@@ -19,8 +19,8 @@
 /* Uses a paralysis item: the player's use is deferred (returns 0). A monster that eats it may be paralyzed; one that
  * refuses it drops it. */
 s32 apply_paralysis_item(ActorRecord *target, DungeonItemEntry *item, s16 use_type) {
-    if (target == dungeon_player_actor) {
-        ((PlayerRecord *)target)->pending_item_action = item;
+    if (target == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
@@ -33,7 +33,7 @@ s32 apply_paralysis_item(ActorRecord *target, DungeonItemEntry *item, s16 use_ty
             return 1;
         }
     }
-    if (try_apply_paralysis_effect(target, 0x400, 8) != 0) {
+    if (try_apply_paralysis_effect(target, STATUS_ROLL_FORCED, 8) != 0) {
         play_sound_if_enabled(AUDIO_STATUS_GIVEN);
     }
     clear_item_slot(item);

@@ -8,7 +8,7 @@
 
 
 
-/* Clear two state fields and set the next handler. */
+/* Clear the choice and advance request, then wait for confirmation in advance_message_on_confirm_flag. */
 void wait_for_message_confirm_flag(MessageWindow *window) {
     window->choice_selection = 0;
     window->advance_requested = 0;

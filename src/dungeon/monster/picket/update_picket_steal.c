@@ -30,15 +30,22 @@
 #include "dungeon/actor.h"
 #include "dungeon/level/tile.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/room_count_data.h"
 
 enum { PICKET_STEAL_DEPART_GROUP = 0x37 };
-enum { PICKET_APPEAR_STEP_COUNT = 8 };
+enum PicketAppearStep {
+    PICKET_APPEAR_FIRST_STEP = 0, /* Start the full reappearance after choosing a destination */
+    PICKET_APPEAR_SOUND_STEP = 4, /* Play the teleport sound at the midpoint of the stretch */
+    PICKET_APPEAR_LAST_STEP = 7, /* Skip to the last scale entry for a Picket on the player side */
+    PICKET_APPEAR_STEP_COUNT = 8, /* Finish once all reappearance scales have been shown */
+};
 
 
 /* ActorRecord.action_phase of the theft. */
 enum PicketStealPhase {
     PICKET_STEAL_BEGIN = 0, /* leave the tile */
-    PICKET_STEAL_DASH = 1, /* run at the target for four ticks; off screen go on at once */
+    /* Dash forward for three updates and reverse on the fourth. Off screen, reverse immediately. */
+    PICKET_STEAL_DASH = 1,
     PICKET_STEAL_BACK_OFF = 2, /* step back until the end of the frames; one on the player's side stays on its tile */
     PICKET_STEAL_TURN = 3, /* turn to facing ANGLE_QUARTER_TURN; off screen skip the turn */
     PICKET_STEAL_CHOOSE_TILE = 4, /* look for a new tile */
@@ -100,7 +107,7 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         motion->velocity_x.v = motion->velocity_y.v = 0;
         SELECT_VIEW_FRAMES(sprite, picket_direction_frames, actor->creature.facing);
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
-            body->action_timer = 7;
+            body->action_timer = PICKET_APPEAR_LAST_STEP;
             body->action_phase = PICKET_STEAL_APPEAR;
             return;
         }
@@ -133,7 +140,7 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         attempts_left = 0x40;
         reference_tile = &reference_tile_object;
         level = &floor_generation_state;
-        body->action_timer = 0;
+        body->action_timer = PICKET_APPEAR_FIRST_STEP;
         start_x = sprite->tile_x;
         start_y = sprite->tile_y;
 
@@ -149,7 +156,7 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 continue;
             }
             if (value == reference_tile->room_index &&
-                level->room_count >= 2) {
+                level->room_count >= RELOCATION_MIN_ROOMS_TO_AVOID) {
                 continue;
             }
             value = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
@@ -167,7 +174,7 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
             sprite->scale_x = picket_dash_scale_x_steps[body->action_timer];
             sprite->scale_y = picket_dash_scale_y_steps[body->action_timer];
-            if (body->action_timer == 4) {
+            if (body->action_timer == PICKET_APPEAR_SOUND_STEP) {
                 play_sound_if_enabled(AUDIO_TELEPORT);
             }
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {

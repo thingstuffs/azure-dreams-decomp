@@ -40,12 +40,12 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
     s32 above_band;
     s32 next_offset;
     s32 height;
-    u16 flags_or_offset;
+    u16 sprite_flags_or_hover_offset;
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         first_callback = actor->action_callback.handler;
         if (first_callback == update_baloon_turn_action) {
-            void *callback_actor = actor;
+            ActorRecord *callback_actor = actor;
 
             first_callback(callback_actor, motion, sprite, callback_actor);
             return;
@@ -80,9 +80,9 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
     }
 
     actor->height_offset.value += motion->velocity_z.v;
-    flags_or_offset = sprite->flags;
+    sprite_flags_or_hover_offset = sprite->flags;
 
-    if (!(flags_or_offset & SPRITE_OFFSCREEN)) {
+    if (!(sprite_flags_or_hover_offset & SPRITE_OFFSCREEN)) {
         s16 direction = VIEW_DIRECTION(actor_alias->creature.facing);
 
         if (actor->sprite_direction != direction) {
@@ -146,24 +146,24 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
             if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 hover_limit = HOVER_HEIGHT;
                 height = actor->height_offset.parts.high;
-                flags_or_offset = actor->height_offset.parts.high;
+                sprite_flags_or_hover_offset = actor->height_offset.parts.high;
                 if (hover_limit < height) {
-                    next_offset = flags_or_offset - HOVER_STEP;
+                    next_offset = sprite_flags_or_hover_offset - HOVER_STEP;
                     actor->height_offset.parts.high = next_offset;
                 } else {
                     above_band = height < HOVER_HEIGHT - HOVER_BAND;
                     if (above_band) {
-                        next_offset = flags_or_offset + HOVER_STEP;
+                        next_offset = sprite_flags_or_hover_offset + HOVER_STEP;
                         actor->height_offset.parts.high = next_offset;
                     }
                 }
             }
         }
     } else {
-        if (flags_or_offset & SPRITE_ANIM_PAUSED) {
-            sprite->flags = flags_or_offset & ~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
+        if (sprite_flags_or_hover_offset & SPRITE_ANIM_PAUSED) {
+            sprite->flags = sprite_flags_or_hover_offset & ~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
         } else {
-            sprite->flags = flags_or_offset | SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
+            sprite->flags = sprite_flags_or_hover_offset | SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
         }
         flags = actor_alias->creature.state_flags;
         flags &= ~ACTOR_GROUNDED;
@@ -201,14 +201,14 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
             if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 hover_limit = HOVER_HEIGHT;
                 height = actor->height_offset.parts.high;
-                flags_or_offset = actor->height_offset.parts.high;
+                sprite_flags_or_hover_offset = actor->height_offset.parts.high;
                 if (hover_limit < height) {
-                    next_offset = flags_or_offset - HOVER_STEP;
+                    next_offset = sprite_flags_or_hover_offset - HOVER_STEP;
                     actor->height_offset.parts.high = next_offset;
                 } else {
                     above_band = height < HOVER_HEIGHT - HOVER_BAND;
                     if (above_band) {
-                        next_offset = flags_or_offset + HOVER_STEP;
+                        next_offset = sprite_flags_or_hover_offset + HOVER_STEP;
                         actor->height_offset.parts.high = next_offset;
                     }
                 }

@@ -28,18 +28,18 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
     BeldoCameraYawSteps yaw_steps = beldo_camera_octant_yaw_steps;
     ObjectPosition *beldo_pos = beldo_actor_node->position;
     s16 base_octant;
-    s16 octant;
+    s16 yaw_index;
     s32 state = camera->state;
-    void *target_position;
+    s16 *target_position;
     Vec3s *target_rotation;
     s32 transition_ticks;
     s32 y_sum_2;
-    GameWork *globals_2;
+    GameWork *orbit_view_work;
 
     switch (state) {
     case BELDO_CAMERA_FOCUS_BELDO:
     {
-        GameWork *globals;
+        GameWork *opening_view_work;
 
         camera->timer = 0;
         camera->octant_offset = 2;
@@ -50,8 +50,8 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         beldo_camera_position[0] = beldo_pos->x.w.i;
         beldo_camera_position[1] = beldo_pos->y.w.i - 0x100;
         beldo_camera_position[2] = beldo_pos->z.w.i;
-        globals = &g_game_work;
-        globals->view.slot[0].callback = globals->view.slot[2].callback = 0;
+        opening_view_work = &g_game_work;
+        opening_view_work->view.slot[VIEW_SLOT_POSITION].callback = opening_view_work->view.slot[VIEW_SLOT_ROTATION].callback = 0;
         queue_view_slot(1);
         queue_view_slot(0);
         set_camera_targets(beldo_camera_position, &beldo_camera_rotation, 0xA);
@@ -87,24 +87,24 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
     case BELDO_CAMERA_PAN_TO_MIDPOINT:
     {
         s32 y_sum;
-        GameWork *globals;
+        GameWork *focus_view_work;
 
         camera->timer = 0;
         camera->state++;
         base_octant = get_player_relative_point_octant(beldo_pos);
-        octant = base_octant + 3;
+        yaw_index = base_octant + 3;
         beldo_camera_rotation.x = dungeon_camera_targets.rotation.x;
         beldo_camera_rotation.y = dungeon_camera_targets.rotation.y;
-        if (octant >= DIRECTION_COUNT) {
-            octant = base_octant - 5;
+        if (yaw_index >= DIRECTION_COUNT) {
+            yaw_index = base_octant - 5;
         }
-        beldo_camera_rotation.z = yaw_steps.by_octant[octant] * 0x200;
+        beldo_camera_rotation.z = yaw_steps.by_octant[yaw_index] * ANGLE_STEP;
         beldo_camera_position[0] = (beldo_pos->x.w.i + view_reference_entity.x.w.i) / 2;
         y_sum = beldo_pos->y.w.i + view_reference_entity.y.w.i;
         beldo_camera_position[1] = y_sum / 2;
         beldo_camera_position[2] = beldo_pos->z.w.i;
-        globals = &g_game_work;
-        globals->view.slot[0].callback = globals->view.slot[2].callback = 0;
+        focus_view_work = &g_game_work;
+        focus_view_work->view.slot[VIEW_SLOT_POSITION].callback = focus_view_work->view.slot[VIEW_SLOT_ROTATION].callback = 0;
         queue_view_slot(1);
         queue_view_slot(0);
         set_camera_targets(beldo_camera_position, &beldo_camera_rotation, 0xA);
@@ -114,24 +114,24 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
     case BELDO_CAMERA_QUICK_MIDPOINT:
     {
         s32 y_sum;
-        GameWork *globals;
+        GameWork *turn_view_work;
 
         camera->timer = 0;
         camera->state++;
         base_octant = get_player_relative_point_octant(beldo_pos);
-        octant = base_octant + 2;
+        yaw_index = base_octant + 2;
         beldo_camera_rotation.x = dungeon_camera_targets.rotation.x;
         beldo_camera_rotation.y = dungeon_camera_targets.rotation.y;
-        if (octant >= DIRECTION_COUNT) {
-            octant = base_octant - 6;
+        if (yaw_index >= DIRECTION_COUNT) {
+            yaw_index = base_octant - 6;
         }
-        beldo_camera_rotation.z = yaw_steps.by_octant[octant] * 0x200;
+        beldo_camera_rotation.z = yaw_steps.by_octant[yaw_index] * ANGLE_STEP;
         beldo_camera_position[0] = (beldo_pos->x.w.i + view_reference_entity.x.w.i) / 2;
         y_sum = beldo_pos->y.w.i + view_reference_entity.y.w.i;
         beldo_camera_position[1] = y_sum / 2;
         beldo_camera_position[2] = beldo_pos->z.w.i;
-        globals = &g_game_work;
-        globals->view.slot[0].callback = globals->view.slot[2].callback = 0;
+        turn_view_work = &g_game_work;
+        turn_view_work->view.slot[VIEW_SLOT_POSITION].callback = turn_view_work->view.slot[VIEW_SLOT_ROTATION].callback = 0;
         queue_view_slot(1);
         queue_view_slot(0);
         set_camera_targets(beldo_camera_position, &beldo_camera_rotation, 2);
@@ -140,21 +140,21 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
 
     case BELDO_CAMERA_ORBIT:
         if ((camera->timer & 0xF) == 0) {
-            octant = get_player_relative_point_octant(beldo_pos);
+            yaw_index = get_player_relative_point_octant(beldo_pos);
             beldo_camera_rotation.x = dungeon_camera_targets.rotation.x;
             beldo_camera_rotation.y = dungeon_camera_targets.rotation.y;
             camera->octant_offset++;
-            octant += camera->octant_offset;
-            if (octant >= DIRECTION_COUNT) {
-                octant -= DIRECTION_COUNT;
+            yaw_index += camera->octant_offset;
+            if (yaw_index >= DIRECTION_COUNT) {
+                yaw_index -= DIRECTION_COUNT;
             }
-            beldo_camera_rotation.z = yaw_steps.by_octant[octant] * 0x200;
+            beldo_camera_rotation.z = yaw_steps.by_octant[yaw_index] * ANGLE_STEP;
             beldo_camera_position[0] = (beldo_pos->x.w.i + view_reference_entity.x.w.i) / 2;
             y_sum_2 = beldo_pos->y.w.i + view_reference_entity.y.w.i;
             beldo_camera_position[1] = y_sum_2 / 2;
             beldo_camera_position[2] = beldo_pos->z.w.i;
-            globals_2 = &g_game_work;
-            globals_2->view.slot[0].callback = globals_2->view.slot[2].callback = 0;
+            orbit_view_work = &g_game_work;
+            orbit_view_work->view.slot[VIEW_SLOT_POSITION].callback = orbit_view_work->view.slot[VIEW_SLOT_ROTATION].callback = 0;
             queue_view_slot(1);
             queue_view_slot(0);
             set_camera_targets(beldo_camera_position, &beldo_camera_rotation, 4);

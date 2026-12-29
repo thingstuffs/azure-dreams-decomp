@@ -16,7 +16,7 @@ static const CachedFamiliarCursorShape cached_familiar_cursor_shape = {
     0x80, 0x2a, -56, 9, 64, 64, 128, 0, {0, 0}, 112, 16
 };
 
-static const u8 cached_familiar_marker_parts[4] = {23, 24};
+static const u8 cached_familiar_marker_parts[4] = {PROMPT_R2_MARKER, PROMPT_L2_MARKER};
 
 void initialize_familiar_cursor_shape(CachedFamiliarCursorShape *shape)
 {
@@ -25,7 +25,7 @@ void initialize_familiar_cursor_shape(CachedFamiliarCursorShape *shape)
 
 void set_familiar_previous_page_indicator(ItemMenuPart **parts, s32 show)
 {
-    ItemMenuPart *indicator = parts[19];
+    ItemMenuPart *indicator = parts[PROMPT_PREVIOUS_PAGE];
 
     if (show) {
         indicator->handler = menu_left_marker_commands;
@@ -36,7 +36,7 @@ void set_familiar_previous_page_indicator(ItemMenuPart **parts, s32 show)
 
 void set_familiar_next_page_indicator(ItemMenuPart **parts, s32 show)
 {
-    ItemMenuPart *indicator = parts[20];
+    ItemMenuPart *indicator = parts[PROMPT_NEXT_PAGE];
 
     if (show) {
         indicator->handler = menu_right_marker_commands;
@@ -49,10 +49,10 @@ void position_familiar_prompt_cursors(ItemMenuPart **parts, s32 index)
 {
     index %= 5;
 
-    parts[2]->position->x = -56;
-    parts[2]->position->y = index * 16 + 8;
-    parts[3]->position->x = 0;
-    parts[3]->position->y = index * 16 - 1;
+    parts[PROMPT_CURSOR_PART]->position->x = -56;
+    parts[PROMPT_CURSOR_PART]->position->y = index * 16 + 8;
+    parts[PROMPT_ROW_CURSOR]->position->x = 0;
+    parts[PROMPT_ROW_CURSOR]->position->y = index * 16 - 1;
 }
 
 void update_familiar_prompt_page(ItemMenuPart **parts, CachedFamiliarPrompt *prompt)
@@ -78,13 +78,19 @@ void run_familiar_prompt_input(CachedFamiliarPrompt *prompt)
     poll_familiar_prompt_input(prompt);
 }
 
+/* CachedFamiliarPrompt.opening_step counts icon updates before the list opens. */
+enum FamiliarPromptOpening {
+    /* After this many opening updates, show the rows and the selected familiar's description */
+    PROMPT_OPENING_STEP_COUNT = 5,
+};
+
 void advance_familiar_prompt_opening(CachedFamiliarPrompt *prompt)
 {
-    if (prompt->opening_step < 5) {
+    if (prompt->opening_step < PROMPT_OPENING_STEP_COUNT) {
         s32 entry = select_opening_icon_frame(prompt->opening_step, 5);
         s32 panel_height;
 
-        prompt->parts[0]->handler = get_opening_icon_handler(entry);
+        prompt->parts[PROMPT_OPENING_PART]->handler = get_opening_icon_handler(entry);
         panel_height = get_opening_icon_height(entry);
         set_item_panel_height(prompt->packets, panel_height == 16 ? 0 : panel_height - 8);
         prompt->opening_step++;
@@ -125,17 +131,19 @@ void populate_familiar_page_labels(ItemMenuPart **parts, CachedFamiliarPrompt *p
             break;
         }
         row = index - first;
-        parts[row + 4]->handler = lookup_item_category_mapped_value(ITEM_KIND_FAMILIAR,
+        parts[row + PROMPT_ICONS]->handler = lookup_item_category_mapped_value(ITEM_KIND_FAMILIAR,
                                                                     prompt->actors[index]->creature.species);
-        parts[row + 9]->handler = create_label_glyph_entries(prompt->actors[index]->creature.name, 0);
-        parts[row + 14]->handler = prompt->actors[index]->creature.hp == 0 ? prompt->packets->fainted_marker : 0;
+        parts[row + PROMPT_NAMES]->handler = create_label_glyph_entries(prompt->actors[index]->creature.name,
+                                                                        GLYPH_BASE_STYLE);
+        parts[row + PROMPT_FAINTED_BASE]->handler = prompt->actors[index]->creature.hp == 0 ?
+            prompt->packets->fainted_marker : 0;
     }
     for (; index < first + 5; index++) {
         s32 row = index - first;
 
-        parts[row + 4]->handler = 0;
-        parts[row + 9]->handler = 0;
-        parts[row + 14]->handler = 0;
+        parts[row + PROMPT_ICONS]->handler = 0;
+        parts[row + PROMPT_NAMES]->handler = 0;
+        parts[row + PROMPT_FAINTED_BASE]->handler = 0;
     }
 }
 
@@ -144,17 +152,19 @@ void refresh_familiar_slot_markers(ItemMenuPart **parts, CachedFamiliarPrompt *p
     s32 index;
     s32 row;
 
-    parts[23]->handler = 0;
-    parts[24]->handler = 0;
-    if (primary_actor_record->tail.player.familiars[0] == 0 && (prompt->available_slot_mask & 1)) {
-        parts[23]->position->x = 49;
-        parts[23]->position->y = -1;
-        parts[23]->handler = get_familiar_slot_marker(0);
+    parts[PROMPT_R2_MARKER]->handler = 0;
+    parts[PROMPT_L2_MARKER]->handler = 0;
+    if (primary_actor_record->tail.player.familiars[COLLAR_SLOT_RED] == 0 &&
+        (prompt->available_slot_mask & PROMPT_R2_AVAILABLE)) {
+        parts[PROMPT_R2_MARKER]->position->x = 49;
+        parts[PROMPT_R2_MARKER]->position->y = -1;
+        parts[PROMPT_R2_MARKER]->handler = get_familiar_slot_marker(COLLAR_SLOT_RED);
     }
-    if (primary_actor_record->tail.player.familiars[1] == 0 && (prompt->available_slot_mask & 2)) {
-        parts[24]->position->x = 25;
-        parts[24]->position->y = -1;
-        parts[24]->handler = get_familiar_slot_marker(1);
+    if (primary_actor_record->tail.player.familiars[COLLAR_SLOT_BLUE] == 0 &&
+        (prompt->available_slot_mask & PROMPT_L2_AVAILABLE)) {
+        parts[PROMPT_L2_MARKER]->position->x = 25;
+        parts[PROMPT_L2_MARKER]->position->y = -1;
+        parts[PROMPT_L2_MARKER]->handler = get_familiar_slot_marker(COLLAR_SLOT_BLUE);
     }
     row = 0;
     index = prompt->current_page * 5;
@@ -165,7 +175,7 @@ void refresh_familiar_slot_markers(ItemMenuPart **parts, CachedFamiliarPrompt *p
             break;
         }
         slot = get_menu_actor_index(prompt->actors[index]);
-        if (slot != 2) {
+        if (slot != MENU_ACTOR_NO_FAMILIAR_SLOT) {
 
             parts[cached_familiar_marker_parts[slot]]->position->x = 48;
             parts[cached_familiar_marker_parts[slot]]->position->y = (row % 5) * 16 + 22;
@@ -179,62 +189,62 @@ void populate_familiar_prompt_parts(CachedFamiliarPrompt *prompt, ItemMenuPart *
     ItemMenuPart *part;
     SpritePartTexture *frame;
 
-    build_positioned_text_glyphs(prompt->packets->fainted_marker, cached_familiar_fainted_text, 0);
-    parts[0]->handler = 0;
-    parts[1]->handler = prompt->packets;
+    build_positioned_text_glyphs(prompt->packets->fainted_marker, cached_familiar_fainted_text, GLYPH_BASE_STYLE);
+    parts[PROMPT_OPENING_PART]->handler = 0;
+    parts[PROMPT_PANEL]->handler = prompt->packets;
     if (prompt->actor_count != 0) {
         s32 index;
 
-        parts[2]->handler = cached_fixed_cursor;
-        parts[3]->handler = &prompt->packets->cursor;
+        parts[PROMPT_CURSOR_PART]->handler = cached_fixed_cursor;
+        parts[PROMPT_ROW_CURSOR]->handler = &prompt->packets->cursor;
         position_familiar_prompt_cursors(parts, 0);
-        for (index = 4; index < 9; index++) {
+        for (index = PROMPT_ICONS; index < PROMPT_NAMES; index++) {
             parts[index]->position->x = -48;
-            parts[index]->position->y = (index - 4) * 16 + 21;
+            parts[index]->position->y = (index - PROMPT_ICONS) * 16 + 21;
             parts[index]->handler = 0;
         }
-        for (index = 9; index < 14; index++) {
+        for (index = PROMPT_NAMES; index < PROMPT_FAINTED_BASE; index++) {
             parts[index]->position->x = 96;
-            parts[index]->position->y = (index - 9) * 16 + 136;
+            parts[index]->position->y = (index - PROMPT_NAMES) * 16 + 136;
             parts[index]->handler = 0;
         }
-        for (index = 14; index < 19; index++) {
+        for (index = PROMPT_FAINTED_BASE; index < PROMPT_PREVIOUS_PAGE; index++) {
             parts[index]->position->x = 88;
-            parts[index]->position->y = (index - 14) * 16 + 136;
+            parts[index]->position->y = (index - PROMPT_FAINTED_BASE) * 16 + 136;
             parts[index]->handler = 0;
         }
-        parts[19]->position->x = -64;
-        parts[19]->position->y = 48;
-        parts[19]->handler = 0;
-        parts[20]->position->x = 64;
-        parts[20]->position->y = 48;
-        parts[20]->handler = 0;
+        parts[PROMPT_PREVIOUS_PAGE]->position->x = -64;
+        parts[PROMPT_PREVIOUS_PAGE]->position->y = 48;
+        parts[PROMPT_PREVIOUS_PAGE]->handler = 0;
+        parts[PROMPT_NEXT_PAGE]->position->x = 64;
+        parts[PROMPT_NEXT_PAGE]->position->y = 48;
+        parts[PROMPT_NEXT_PAGE]->handler = 0;
     }
-    parts[21]->position->x = 40;
-    parts[21]->position->y = -16;
-    if (prompt->available_slot_mask & 1) {
-        parts[21]->handler = cached_familiar_slot_one_button;
+    parts[PROMPT_R2_BUTTON]->position->x = 40;
+    parts[PROMPT_R2_BUTTON]->position->y = -16;
+    if (prompt->available_slot_mask & PROMPT_R2_AVAILABLE) {
+        parts[PROMPT_R2_BUTTON]->handler = cached_familiar_slot_one_button;
     }
-    parts[22]->position->x = 16;
-    parts[22]->position->y = -16;
-    if (prompt->available_slot_mask & 2) {
-        parts[22]->handler = cached_familiar_slot_two_button;
+    parts[PROMPT_L2_BUTTON]->position->x = 16;
+    parts[PROMPT_L2_BUTTON]->position->y = -16;
+    if (prompt->available_slot_mask & PROMPT_L2_AVAILABLE) {
+        parts[PROMPT_L2_BUTTON]->handler = cached_familiar_slot_two_button;
     }
     move_familiar_prompt_selection(prompt, prompt->selected_actor_index);
     shade_familiar_assignment_slots(parts, prompt->assignment_slot);
 
-    parts[25]->handler = menu_leaf_template_1;
-    part = parts[25];
+    parts[PROMPT_LEAF]->handler = menu_leaf_template_1;
+    part = parts[PROMPT_LEAF];
     frame = part->handler;
     part->position->x = -64 - frame->offset_x;
-    part = parts[25];
+    part = parts[PROMPT_LEAF];
     frame = part->handler;
     part->position->y = -24 - frame->offset_y;
-    parts[26]->handler = &prompt->packets->backdrop;
-    part = parts[26];
-    frame = parts[25]->handler;
+    parts[PROMPT_BACKDROP]->handler = &prompt->packets->backdrop;
+    part = parts[PROMPT_BACKDROP];
+    frame = parts[PROMPT_LEAF]->handler;
     part->position->x = -34 - frame->offset_x;
-    parts[26]->position->y = -16;
+    parts[PROMPT_BACKDROP]->position->y = -16;
 }
 
 ObjectNodeHeader *create_familiar_prompt(ObjectNodeHeader *owner, ActorRecord *actor, s32 x, s32 y)
@@ -244,7 +254,7 @@ ObjectNodeHeader *create_familiar_prompt(ObjectNodeHeader *owner, ActorRecord *a
     if (node != 0) {
         CachedFamiliarPrompt *prompt = NODE_BODY(node);
 
-        if (prepare_familiar_prompt(prompt, 27) != 0) {
+        if (prepare_familiar_prompt(prompt, PROMPT_PART_COUNT) != 0) {
             clear_win_sw0_resident_bit();
             node->sprite = (SpriteFrameState *)&prompt->links;
             prompt->links.next = link_familiar_prompt_parts(prompt->parts);

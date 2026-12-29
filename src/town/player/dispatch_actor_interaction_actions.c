@@ -27,6 +27,7 @@ struct TownObjectRecord;
 #include "town/player/position.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 #include "shared/pad_state.h"
+#include "town/map/surface_queries.h"
 
 /* Standing town player: start a fall if the ground drops away, else act on Triangle, on Cross (interact or attack) or
  * on a direction. */
@@ -40,17 +41,17 @@ void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition 
     resolve_collision_axis_order(position);
     apply_velocity_friction(position);
     {
-        void *position_alias = position;
+        ObjectPosition *position_alias = position;
 
         height_data = &position_query_scratch;
         height = query_capped_surface_height(position_alias, height_data);
     }
     if ((height - position->z.w.i) >= 4) {
-        if (town_actor_control.collider.contact_counts[1] == 0) {
+        if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
             initialize_action_object(actor, position, sprite);
             return;
         }
-    } else if (town_actor_control.collider.contact_counts[1] == 0) {
+    } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
         set_height_and_slope_velocity((position), height, height_data);
     }
     if (input_state->controller.pressed & PAD_TRIANGLE) {
@@ -59,8 +60,8 @@ void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition 
     }
     if (input_state->controller.pressed & PAD_CROSS) {
         action_result = select_adjacent_source_entry(actor, &town_actor_control.collider);
-        if (action_result != 0) {
-            if (action_result == 2) {
+        if (action_result != ADJACENT_NONE) {
+            if (action_result == ADJACENT_OVERHEAD) {
                 begin_town_player_carry(actor, position, sprite);
                 return;
             }
@@ -73,8 +74,8 @@ void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition 
         }
     } else {
         interaction_result = select_entry_by_input_direction(&town_actor_control.collider);
-        if (interaction_result != 0) {
-            if (interaction_result == -1) {
+        if (interaction_result != DIRECTION_ENTRY_NONE) {
+            if (interaction_result == DIRECTION_ENTRY_SCRIPT) {
                 store_input_angle(actor);
                 save_player_pose_and_schedule_mode_dispatch(actor, (position), sprite);
                 actor->carried_object = 0;

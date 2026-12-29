@@ -9,7 +9,7 @@ void card_devkit_refresh_save_slot_selection(CardSaveOperationBody *menu) {
     s32 show_marker;
     s32 i;
 
-    if (menu->slot_mode == 1) {
+    if (menu->slot_mode == CARD_FOCUS_SLOTS) {
         show_marker = 1;
     } else {
         card_dev_begin_option_row_transition(menu->options, menu->option_index);
@@ -23,7 +23,7 @@ void card_devkit_refresh_save_slot_selection(CardSaveOperationBody *menu) {
             card_dev_reset_object_tint(menu->windows[i]);
         }
         i++;
-        if (i >= 5) {
+        if (i >= CARD_SLOT_COUNT) {
             break;
         }
     }

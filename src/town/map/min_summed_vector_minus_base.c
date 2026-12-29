@@ -9,7 +9,7 @@ s16 find_smallest_surface_x_over_probes(IntVector3 *position, TownProbeSample *o
     s16 minimum;
     s32 index;
 
-    minimum = 0x7FFF;
+    minimum = TOWN_NO_WALL_X;
     index = 0;
     if (count > 0) {
         do {

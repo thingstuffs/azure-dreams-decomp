@@ -12,9 +12,10 @@ void load_building_slot_states(void)
     TownBuildingSlotRectangle *slot_rectangles;
 
     slot_rectangles = town_building_slot_rectangles;
-    for (entry_index = 0; entry_index < 0x22; entry_index++) {
-        GAME_STATE->building_slots[entry_index][0] = slot_rectangles[entry_index].first_building_id;
-        GAME_STATE->building_slots[entry_index][1] = slot_rectangles[entry_index].second_building_id;
+    for (entry_index = 0; entry_index < TOWN_LOT_COUNT; entry_index++) {
+        GAME_STATE->building_slots[entry_index][BUILDING_SLOT_CURRENT] = slot_rectangles[entry_index].first_building_id;
+        GAME_STATE->building_slots[entry_index][BUILDING_SLOT_PENDING] =
+            slot_rectangles[entry_index].second_building_id;
     }
 
     for (entry_index = 0; entry_index < 2; entry_index++) {

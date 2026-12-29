@@ -8,8 +8,8 @@
 #include "slus.h"
 #include "shared/direction.h"
 
-/* Loads an item's familiar record into the actor, gives it a follow direction of its own and marks it aware of the
- * player. */
+/* With an item, copy its familiar record and apply any matching player slot's AI mode and follow direction,
+ * shifting a duplicate direction one step. Always mark the actor aware of the player. */
 void apply_actor_template_and_direction(ActorRecord *actor, s16 unused, DungeonItemEntry *item)
 {
     FamiliarRecord *template_entry;
@@ -24,7 +24,8 @@ void apply_actor_template_and_direction(ActorRecord *actor, s16 unused, DungeonI
         actor->creature.state_flags |= template_entry->state_flags & ACTOR_ELEMENT_MASK;
         slot = find_player_familiar_slot(actor);
         if (slot >= 0) {
-            if (GAME_STATE->familiar_direction[slot] == GAME_STATE->familiar_direction[slot == 0 ? 1 : 0]) {
+            if (GAME_STATE->familiar_direction[slot] ==
+                GAME_STATE->familiar_direction[slot == COLLAR_SLOT_RED ? COLLAR_SLOT_BLUE : COLLAR_SLOT_RED]) {
                 GAME_STATE->familiar_direction[slot] = (GAME_STATE->familiar_direction[slot] + 1) & DIRECTION_MASK;
             }
             actor->creature.approach_direction = GAME_STATE->familiar_direction[slot];

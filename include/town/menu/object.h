@@ -81,7 +81,7 @@ void update_door_projection_sprite(struct DoorProjectionChild *object, ObjectPos
 
 /* fukidasi_set.c */
 
-/* Functions and data declared for other files. */
+/* Speech bubble and fading ring creation. */
 #include "shared/sprite_frame_state.h"
 #include "shared/town_object.h"
 

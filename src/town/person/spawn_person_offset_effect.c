@@ -16,7 +16,8 @@
 
 
 
-/* Spawns an offset effect with randomized motion opposite the source velocity. */
+/* Spawn an offset effect with each horizontal velocity component reversed and independently doubled or tripled.
+ * Give it zero or half a unit of downward speed. */
 void spawn_person_offset_effect(ObjectPosition *radial_source, s16 angle)
 {
     s16 *y_step;

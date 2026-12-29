@@ -5,7 +5,7 @@
 #include "engine/util.h"
 
 
-/* Decrement the counter and mark the node when the new count is nonzero. */
+/* If the decremented count is nonzero, request removal both on the node and globally. */
 void decrement_and_flag_removal_if_nonzero(void *body, NodeRemovalCounter *counter)
 {
     u16 *flags = &NODE_HEADER(body)->flags;

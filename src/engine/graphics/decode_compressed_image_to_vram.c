@@ -16,7 +16,7 @@ void decode_compressed_image_to_vram(void *src, RECT *rect)
     image_bytes = pixel_count * 2;
     if (gpu_scratch_buffer_base + gpu_scratch_ring_size <= gpu_scratch_write_pointer + pixel_count * 4 + 2) {
         gpu_scratch_write_pointer = gpu_scratch_buffer_base;
-        DrawSync(0);
+        DrawSync(GPU_SYNC_WAIT);
     }
     decompress_lz(src, gpu_scratch_write_pointer + image_bytes);
     expand_six_bit_runs(gpu_scratch_write_pointer + image_bytes, gpu_scratch_write_pointer);

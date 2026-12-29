@@ -20,24 +20,8 @@
 #include "dungeon/effect.h"
 #include "dungeon/effect/spell_effect.h"
 
-/* Spell state for reachable tile travel and its spawned owner variants. */
-typedef struct ReachableTileTravelBody {
-    SpellEffectHeader spell;
-    u8 pad_0C[0x2];
-    s16 direction;
-    s16 phase_ticks;
-    s16 travel_ticks;
-    s16 active_children;
-    u8 pad_16[0x2];
-    ActorRecord *target;
-} ReachableTileTravelBody;
-/* The two distance scans share a position-sized prefix and the orientation result. */
-typedef struct ReachableTileWork {
-    ObjectPosition destination;
-    SVECTOR offset;
-} ReachableTileWork;
 typedef struct TravelSpinBody {
-    ReachableTileTravelBody *owner;
+    FacingTravelSpell *owner;
     u8 pad04[12];
     s16 elapsed_ticks;
     u8 pad12[2];
@@ -48,7 +32,7 @@ typedef struct TravelSpinBody {
  * spark's phase, the updates counted in the phase, its colour variant, its drift duration and the spell's
  * target. */
 typedef struct SevenColorSparkBody {
-    ReachableTileTravelBody *owner;
+    FacingTravelSpell *owner;
     u8 pad_04[0xA];
     s16 phase;
     s16 elapsed_ticks;
@@ -72,7 +56,7 @@ typedef struct RadialBandQuadScratch {
 #define RADIAL_BAND_SCRATCH ((RadialBandQuadScratch *)0x1F800000)
 /* The spark carries its spell and target into both callbacks of the radial bands. */
 typedef struct RadialBandBody {
-    ReachableTileTravelBody *owner;
+    FacingTravelSpell *owner;
     u8 pad_04[0x2];
     s16 frame;
     s16 tick;
@@ -82,21 +66,21 @@ typedef struct RadialBandBody {
     ActorRecord *target;
 } RadialBandBody;
 typedef struct ColoredOffsetSpriteBody {
-    ReachableTileTravelBody *owner_context;
+    FacingTravelSpell *owner_context;
     u16 update_count;
     u16 state;
 } ColoredOffsetSpriteBody;
 void raise_counted_animated_sprite(ColoredOffsetSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);
-ObjectNodeHeader *create_colored_offset_sprite(ReachableTileTravelBody *owner, ObjectPosition *origin, s32 color, RadialBandBody *ignored_context);
+ObjectNodeHeader *create_colored_offset_sprite(FacingTravelSpell *owner, ObjectPosition *origin, s32 color, RadialBandBody *ignored_context);
 void cycle_seven_color_fade(RadialBandBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 s32 draw_indexed_shaded_quad(s16 texture_index, SpriteFrameState *sprite);
 s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center, SpriteFrameState *sprite);
 void create_randomized_radial_band_effect(SevenColorSparkBody *source, ObjectPosition *origin);
 void update_seven_color_spark_effect(SevenColorSparkBody *obj, ObjectPosition *motion, SpriteFrameState *sprite);
-struct ObjectNodeHeader *spawn_owner_random_variant_effect(ReachableTileTravelBody *owner, ObjectPosition *transform);
+struct ObjectNodeHeader *spawn_owner_random_variant_effect(FacingTravelSpell *owner, ObjectPosition *transform);
 void advance_spinning_effect_motion(TravelSpinBody *particle, ObjectPosition *motion, SpriteFrameState *sprite);
-ObjectNodeHeader *spawn_owned_spinning_effect(ReachableTileTravelBody *owner, ObjectPosition *origin);
-void update_deaforth_spell(ReachableTileTravelBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
+ObjectNodeHeader *spawn_owned_spinning_effect(FacingTravelSpell *owner, ObjectPosition *origin);
+void update_deaforth_spell(FacingTravelSpell *body, ObjectPosition *motion, SpriteFrameState *sprite);
 #include "engine/graphics/sprite_animation.h"
 extern u8 seven_color_sprite_data[];
 #include "dungeon/effect/screen.h"
@@ -104,4 +88,19 @@ extern u8 seven_color_sprite_data[];
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
 #include "dungeon/system.h"
+
+/* The radial band triangles and quads sample these inclusive texture edges. */
+enum BandTextureBounds {
+    BAND_V_TOP = 0x40, /* Sample the first row of the band texture */
+    BAND_V_BOTTOM = 0x7F, /* Sample the last row of the band texture */
+    BAND_U_LEFT = 0xC0, /* Sample the left edge of the band texture */
+    BAND_U_RIGHT = 0xFF, /* Sample the last column of the band texture */
+};
+
+/* The radial band quad and triangle drawers sample the same texture page. */
+enum MeshBandPage {
+    MESH_BAND_PAGE_Y = 0x100, /* Use the radial band texture page at this VRAM Y coordinate */
+    MESH_BAND_PAGE_X = 0x300, /* Use the radial band texture page at this VRAM X coordinate */
+};
+
 #endif

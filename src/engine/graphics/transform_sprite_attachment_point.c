@@ -53,13 +53,13 @@ void transform_sprite_attachment_point(SpriteFrameState *sprite, SpritePartComma
 
     scratch->sprite_flags = sprite->flags;
 
-    if ((point->flags ^ scratch->sprite_flags) & 1) {
+    if ((point->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_X) {
         scratch->vertices[0].vx = -point->offset_x - scratch->extent_x;
     } else {
         scratch->vertices[0].vx = point->offset_x - scratch->extent_x;
     }
 
-    if ((point->flags ^ scratch->sprite_flags) & 2) {
+    if ((point->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_Y) {
         scratch->vertices[0].vz = -point->offset_y - scratch->extent_y;
     } else {
         scratch->vertices[0].vz = point->offset_y - scratch->extent_y;

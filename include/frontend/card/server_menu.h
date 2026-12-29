@@ -12,8 +12,8 @@ typedef struct CardDevMenuEntry {
 
 typedef MenuDisplayBlock CardDevMenuPrimitive;
 
-/* Four-entry SME panel created by the developer load screen. Its factory
- * clears 0x180 bytes and binds the four initialized entries at +0xF0. */
+/* The devkit save destination screen creates this four-entry heading. Its factory clears 0x180 bytes on reuse and
+ * fills the pointer table at +0xF0. */
 typedef struct CardDevMenu4 {
     struct CardDevSaveDestinationNode *owner;
     u8 first_payload[0x78];
@@ -48,6 +48,18 @@ typedef struct CardDevMenu10 {
     CardDevMenuEntry entry_blocks[10];
     CardDevMenuPrimitive primitives[10];
 } CardDevMenu10;
+
+/* CardDevMenu10.entries selects the parts of one slot window. */
+enum DevSlotEntry {
+    DEV_SLOT_TITLE = 1, /* Show the saved name or the empty slot message */
+    DEV_SLOT_DUNGEON_LABEL = 3, /* Label a save made in the dungeon */
+    DEV_SLOT_TOWER_COUNT = 4, /* Show how many times the tower was entered */
+    DEV_SLOT_GRAPHIC = 5, /* Draw the occupied or empty slot graphic */
+    DEV_SLOT_DUNGEON_GRAPHIC = 6, /* Add the extra graphic for a dungeon save */
+    DEV_SLOT_WIDE_PANEL = 7, /* Draw the wide panel behind the slot information */
+    DEV_SLOT_SMALL_PANEL = 8, /* Draw the small panel for the dungeon label */
+    DEV_SLOT_MARKER = 9, /* Mark the selected slot or the source of a copy */
+};
 
 void card_dev_init_slot_window_menu_entries(CardDevMenu10 *menu, s32 entry_count);
 

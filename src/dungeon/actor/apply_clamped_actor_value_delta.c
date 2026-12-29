@@ -16,8 +16,8 @@ void apply_actor_hp_delta(ActorRecord *entity) {
     hp += entity->creature.hp_delta;
     if (hp < 0) {
         hp = 0;
-    } else if (hp >= 0x100) {
-        hp = 0xFF;
+    } else if (hp >= ACTOR_STAT_LIMIT) {
+        hp = ACTOR_STAT_MAX;
     }
     entity->creature.hp = hp;
     max_hp = entity->creature.max_hp;

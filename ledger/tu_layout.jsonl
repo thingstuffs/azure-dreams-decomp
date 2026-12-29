@@ -87,7 +87,6 @@
 {"old":"src/dungeon/modules/ovl_19cc800.c","new":"src/dungeon/effect/travel/warp.c"}
 {"old":"src/dungeon/modules/ovl_19d2800.c","new":"src/dungeon/effect/particle/draw_linked_sprite_effect_quads.c"}
 {"old":"src/dungeon/modules/ovl_19de800.c","new":"src/dungeon/effect/particle/impact.c"}
-{"old":"src/dungeon/modules/ovl_51e800.c","new":"src/dungeon/level/init_dungeon_view.c"}
 {"old":"src/dungeon/modules/ovl_7ce800.c","new":"src/dungeon/item/create_positioned_view_marker.c"}
 {"old":"src/dungeon/modules/ovl_7e67b800.c","new":"src/dungeon/effect/sprite/render_rotated_grid_surface.c"}
 {"old":"src/dungeon/modules/ovl_7e6b7800.c","new":"src/dungeon/effect/shade/update_directional_actor_effect.c"}

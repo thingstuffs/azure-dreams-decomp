@@ -30,6 +30,8 @@ enum DiscSector {
 /* The code of a monster is on the disc seven times, once for each place in memory; the code of Ghosh and of the large
  * Beldo is there once. */
 #define MONSTER_CODE_SECTORS 12
+#define MONSTER_CODE_GHOSH_SECTORS 0x18 /* Read the two-bank Ghosh module */
+#define MONSTER_CODE_BELDO_LARGE_SECTORS 0x24 /* Read the three-bank large Beldo module */
 #define MONSTER_CODE_SLOTS 7
 
 #define SPELL_EFFECT_SECTORS 12
@@ -43,7 +45,8 @@ enum DiscSector {
 /* in DISC_TOWN_SOUND */
 #define TOWN_SOUND_NO_RECORD_FROM CD_SOUND_FROM(0, 0) /* the game is over and the best score stands */
 #define TOWN_SOUND_NO_RECORD_TO CD_SOUND_TO(1, 0x290)
-#define TOWN_SOUND_RECORD_FROM CD_SOUND_FROM(1, 1) /* the game is over with a new record */
+/* End-of-game record cue, also used for a tied gym best or a perfect snowball score. */
+#define TOWN_SOUND_RECORD_FROM CD_SOUND_FROM(1, 1)
 #define TOWN_SOUND_RECORD_TO CD_SOUND_TO(1, 0x271)
 #define TOWN_SOUND_SELFI_FROM CD_SOUND_FROM(2, 2) /* Selfi disappears by magic */
 #define TOWN_SOUND_SELFI_TO CD_SOUND_TO(1, 0xEA)

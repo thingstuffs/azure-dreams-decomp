@@ -1,6 +1,6 @@
 #ifndef TOWN_SCENE_SCENE_SLOT_PAIR_INITIALIZATION_G00694_H
 #define TOWN_SCENE_SCENE_SLOT_PAIR_INITIALIZATION_G00694_H
-/* Scene slot pair initialization shared declarations. */
+/* The KM brothers share these pool tables and use palette row 1. */
 
 #include "common.h"
 #include "shared/town_object.h"

@@ -7,7 +7,8 @@
 #include "engine/effect.h"
 
 
-/* Decreases intensity and marks the object finished when its countdown expires. */
+/* Darken and narrow the sprite, then unlink and mark the node for removal when horizontal scale reaches zero or
+ * less. */
 void fade_manager_step_out(FadeManagerBody *manager, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s32 intensity = sprite->color.c.b;
     s32 scale_x = sprite->scale_x;

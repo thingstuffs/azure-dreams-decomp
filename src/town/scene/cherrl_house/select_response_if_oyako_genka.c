@@ -9,7 +9,7 @@
 
 
 // If F_oyako_genka is set, update the entry flags and return the selected Cherrl house response. Otherwise return zero.
-void *select_response_if_oyako_genka(SceneObjectSet *set, s32 unusedInput, s32 person_id) {
+u8 *select_response_if_oyako_genka(SceneObjectSet *set, s32 unusedInput, s32 person_id) {
     void *result;
 
     if (get_script_flag_mask(F_oyako_genka) != 0) {

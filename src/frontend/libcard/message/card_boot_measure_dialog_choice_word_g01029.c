@@ -78,12 +78,12 @@ void card_boot_highlight_dialog_text_range(SpritePartTexture *entries, s32 start
     s32 entry_index;
     SpritePartTexture *entry;
 
-    set_style_for_tagged_glyph_entries(entries, 1);
+    set_style_for_tagged_glyph_entries(entries, GLYPH_LABEL_STYLE);
     entry = entries + start_index;
     entry_index = 0;
     if (entry_count > 0) {
         do {
-            set_glyph_style_index(entry, 0);
+            set_glyph_style_index(entry, CARD_TEXT_SELECTED);
             entry_index += 1;
             entry++;
         } while (entry_index < entry_count);
@@ -104,7 +104,7 @@ static __inline__ u32 calculate_x(
     return x + 0xA2;
 }
 
-/* Positions the current record and updates the specified row. */
+/* Position and size the selected word's highlight and change the style of its glyphs. */
 void card_boot_position_dialog_selection_marker(CardMessageDialogBody *dialog, s32 byte_offset, s32 word_length, s32 row, s32 prior_chars)
 {
     CardChoiceDisplayNode *record;

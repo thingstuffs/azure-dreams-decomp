@@ -15,7 +15,7 @@ s32 card_dev_count_cached_slots(void) {
         if (marker != 0) {
             count++;
         }
-    } while (index < 5);
+    } while (index < CARD_SLOT_COUNT);
 
     return count;
 }

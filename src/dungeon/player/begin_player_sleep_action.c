@@ -8,8 +8,8 @@
 
 
 /* Resets the player's sleep action state and installs the directional sleep animation. */
-void begin_player_sleep_action(void *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
-    ActorRecord *actor = body;
+void begin_player_sleep_action(PlayerRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
+    ActorRecord *actor = &body->actor;
     /* The shared data pointer is kept in the local sleep_frames to match the original. */
     u8 *sleep_frames;
     s32 paralysis_mask;
@@ -24,5 +24,5 @@ void begin_player_sleep_action(void *body, ObjectPosition *unused_position, Spri
     sleep_frames = &player_sleep_direction_frames;
     entity->creature.state_flags &= paralysis_mask;
     sprite->frameTable = sleep_frames;
-    set_sprite_animation_frame(sprite, sleep_frames[VIEW_DIRECTION(entity->creature.facing)], 0, 1);
+    set_sprite_animation_frame(sprite, sleep_frames[VIEW_DIRECTION(entity->creature.facing)], 0, PLAYER_SPRITE_SLOT);
 }

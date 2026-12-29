@@ -45,6 +45,7 @@
 #include "dungeon/monster/path_choice.h"
 #include "dungeon/monster/spell_turn.h"
 #include "dungeon/monster/turn_handler.h"
+#include "shared/spell_ids.h"
 
 ActorRecord *(*const resource06_slot0_entry0)(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id) = spawn_flame;
 void (*const resource06_slot0_entry1)(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *entity) = update_flame_motion_and_facing;
@@ -108,11 +109,11 @@ ActorRecord *spawn_flame(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
         initialize_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
 
         actor->action_id = ACTOR_STATE_NONE;
-        actor->route_room = -1;
+        actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = dispatch_flame_actions;
         spawned_actor->creature.state_flags |= ACTOR_HOVERING;
         actor->height_offset.parts.high = -24;
-        actor->action_count = 3;
+        actor->action_count = FLAME_CHILD_COUNT;
         for (child_index = 0; child_index < actor->action_count; child_index++) {
             ObjectNodeHeader *child_obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
 
@@ -120,23 +121,23 @@ ActorRecord *spawn_flame(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
             if (child_obj != 0) {
                 BlockSpriteBody *child_work = NODE_BODY(child_obj);
 
-                if (child_index != 0) {
-                    child_work->entry_count = 1;
+                if (child_index != FLAME_CHILD_PAIR) {
+                    child_work->entry_count = FLAME_CHILD_SINGLE_ENTRIES;
                 } else {
-                    child_work->entry_count = 2;
+                    child_work->entry_count = FLAME_CHILD_PAIR_ENTRIES;
                 }
                 for (entry_index = 0; entry_index < child_work->entry_count; entry_index++) {
                     SpriteFrameState *entry = &child_work->entries[entry_index];
                     struct SpriteBundle **bundle = sprite->animation_resource;
 
-                    entry->color.word = 0x00C0C0C0;
+                    entry->color.word = COLOR_BRIGHT_GRAY;
                     entry->animation_resource = bundle;
                     actor->action_data.nodes[child_index]->update_callback = advance_block_sprite_entries;
                     entry->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                    select_sprite_entry(entry, (s16)(child_index + 0x19), 0);
+                    select_sprite_entry(entry, (s16)(child_index + FLAME_CLIP_DEFAULT), 0);
 
                     entry->tpage_abr = BLEND_ADD_QUARTER;
-                    entry->clut = sprite->clut - CLUT_ROWS(2);
+                    entry->clut = sprite->clut - CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
                     child_work->source_id = child_index + 1;
                     set_animation_part_draw_callback_by_id(sprite, draw_sprite_effect_quads, child_work->source_id);
                     child_work->owner_flags = &obj->flags;
@@ -148,14 +149,6 @@ ActorRecord *spawn_flame(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
     }
     return spawned_actor;
 }
-
-/* Clips used by the two sprite entries in Flame's first child. */
-enum FlameChildClip {
-    FLAME_CLIP_DEFAULT = 0x19,
-    FLAME_CLIP_SLEEP = 0x1C,
-    FLAME_CLIP_CAST = 0x1D,
-    FLAME_CLIP_ALTERNATE = 0x24
-};
 
 enum {
     FLAME_FADE_STEP = 8,
@@ -411,7 +404,7 @@ void update_flame_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
     /* The action body and the actor whose status the callbacks read are the same record. */
     /* BYTES: With one name for both, the routine does not match. */
     ActorRecord *actor = body;
-    BlockSpriteBody *child = NODE_BODY(body->action_data.nodes[0]);
+    BlockSpriteBody *child = NODE_BODY(body->action_data.nodes[FLAME_CHILD_PAIR]);
     SpriteFrameState *entries = child->entries;
     s16 previous_turn_updates;
 
@@ -470,7 +463,7 @@ static __inline__ void carry_out_flame_action(enum TurnActionCode action,
     switch (action) {
     case TURN_ACTION_ATTACK:
     case TURN_ACTION_SPECIAL:
-        if (try_flame_attack(body, position, sprite, actor) == 0) {
+        if (try_flame_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             begin_monster_attack_without_gravity(body, position, sprite, actor);
         }
         return;
@@ -661,7 +654,7 @@ void choose_flame_move(ActorRecord *body, ObjectPosition *position,
 
     if ((g_dungeon_status.flags & TURN_ACTORS_DONE) || path_choice_closed(actor)) {
         if (actor->creature.ai_mode >= FAMILIAR_SUPPORTS ||
-            try_flame_attack(body, position, sprite, actor) == 0) {
+            try_flame_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             update_actor_status_and_mp(actor);
         } else {
             order_attack_if_active(actor);
@@ -778,26 +771,26 @@ s16 try_flame_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
 
     close_path_choice(actor);
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
 
     neighbor = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
-        return 0;
+        return MONSTER_ATTACK_REJECTED;
     }
 
     status_flags = g_dungeon_status.flags;
     if (status_flags & TURN_ACTORS_CHOOSE) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
     if (!action_pending(actor) && (status_flags & TURN_PLAYER_STEP)) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
     if ((u16)(-get_actor_height_difference(neighbor, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
-        return 0;
+        return MONSTER_ATTACK_REJECTED;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
 
     apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
@@ -809,10 +802,10 @@ s16 try_flame_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         actor->creature.attack_bonus = 0;
         SELECT_VIEW_FRAMES(sprite, flame_direction_frames, actor->creature.facing);
         actor->creature.pending_turn_updates--;
-        prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
-        return 1;
+        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+        return MONSTER_ATTACK_STARTED;
     }
-    return -1;
+    return MONSTER_ATTACK_DEFERRED;
 }
 
 
@@ -828,7 +821,7 @@ void begin_monster_attack_without_gravity(ActorRecord *body, ObjectPosition *pos
             body->action_phase = ACTOR_ATTACK_STEP_ON;
             SELECT_VIEW_FRAMES(sprite, flame_attack_direction_frames, actor->creature.facing);
             actor->creature.pending_turn_updates--;
-            prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
+            prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
             body->action_state_flags |= ACTION_NO_GRAVITY;
             actor->creature.accuracy = ACCURACY_NORMAL;
             actor->creature.attack_bonus = 0;
@@ -920,7 +913,7 @@ void update_flame_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
         direction_frames = flame_attack_direction_frames;
@@ -935,7 +928,7 @@ void update_flame_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             return;
         }
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
-        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         body->action_phase++;
         return;
     case ACTOR_ATTACK_FINISH:
@@ -964,14 +957,14 @@ enum {
 /* Request the cast clip on both sprites, including on a retry. */
 void cast_flame_targeted_spell(ActorRecord *body, ObjectPosition *position,
                                SpriteFrameState *sprite, ActorRecord *actor) {
-    s16 combined_cast = 0;
+    s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {
     case ACTOR_SPELL_CAST: {
         ActorAbility *ability;
 
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             aim_spell(body, actor, sprite, ability, combined_cast);
             body->action_state_flags |= FLAME_CAST_CLIP_DUE;
 
@@ -1040,9 +1033,9 @@ void update_flame_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             return;
         }
         if (entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
-            timer = 8;
+            timer = ACTOR_RECOIL_FALLBACK_TICKS;
         } else {
-            timer = -1;
+            timer = RECOIL_WAIT_FOR_ANIMATION;
         }
         body->action_timer = timer;
         motion->velocity_x.v -= motion->velocity_x.v / 4;
@@ -1054,12 +1047,12 @@ void update_flame_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             dir_step_x[direction] << 14;
         motion->velocity_y.v -=
             dir_step_y[direction] << 14;
-        if (body->action_timer > 0) {
+        if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
-            body->action_timer = 0;
+            body->action_timer = RECOIL_WAIT_DONE;
         }
-        if (body->action_timer != 0) {
+        if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
         if (entity->creature.hp == 0) {
@@ -1142,8 +1135,8 @@ void update_flame_defeat(ActorRecord *actor, ObjectPosition *unused_position, Sp
             for (sprite_index = 0; sprite_index < sprite_group->entry_count; sprite_index++) {
                 SpriteFrameState *part = &sprite_group->entries[sprite_index];
 
-                part->color.word = 0xFFFFFF;
-                select_sprite_entry(part, 0x23, 0);
+                part->color.word = COLOR_WHITE;
+                select_sprite_entry(part, FLAME_CLIP_DEFEAT, 0);
             }
         }
         actor->action_phase++;
@@ -1205,7 +1198,7 @@ void grow_hopping_flame(ActorRecord *body, ObjectPosition *motion, SpriteFrameSt
 /* Keeps Flame asleep, passing its turns with a 1 in 8 chance to wake near the player, then sets it hovering again
  * and resumes its actions. */
 void update_sleeping_flame(ActorRecord *in_actor, ObjectPosition *position, SpriteFrameState *in_sprite, ActorRecord *in_entity) {
-    void *motion = position;
+    ObjectPosition *motion = position;
     s32 entity_flags;
     u16 height_offset;
     u16 bob_offset;
@@ -1286,12 +1279,12 @@ void update_sleeping_flame(ActorRecord *in_actor, ObjectPosition *position, Spri
         update_actor_status_and_mp(in_entity);
         on_actor_status_updated(in_entity);
         if (get_entity_effect_value(&in_entity->creature, STATUS_SLEEP) != 0) {
-            SpriteFrameState *origin = &reference_tile_object;
+            SpriteFrameState *player_sprite = &reference_tile_object;
             s8 room_index = in_sprite->room_index;
 
-            if (((room_index == origin->room_index) && (room_index >= 0)) ||
-                (get_tile_chebyshev_distance(origin, in_sprite) < 2)) {
-                if (!(generate_random_value() & 7)) {
+            if (((room_index == player_sprite->room_index) && (room_index >= 0)) ||
+                (get_tile_chebyshev_distance(player_sprite, in_sprite) < WAKE_RANGE_TILES)) {
+                if (!(generate_random_value() & SLEEP_WAKE_ROLL_MASK)) {
                     end_actor_status_effects(in_entity, STATUS_SLEEP);
                 }
             }
@@ -1533,12 +1526,12 @@ s32 append_linked_shaded_point_packets(PointRecord *point, ObjectPosition *posit
             packet->color.c.g = packet->color.c.g * point->brightness / 256;
             packet->color.c.b = packet->color.c.b * point->brightness / 256;
             setlen(packet, GPU_TILE_1_LENGTH);
-            packet->color.c.code = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
+            packet->color.c.cd = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
             addPrim(&scratch->ordering_table[scratch->sort_depth], packet);
 
             mode = scratch->packet_cursor;
             scratch->packet_cursor = mode + 1;
-            SetDrawMode(mode, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
+            SetDrawMode(mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
             addPrim(&scratch->ordering_table[scratch->sort_depth], mode);
         }
 
@@ -1594,7 +1587,7 @@ void spawn_jittered_shaded_point(
     s16 x_pos;
     s16 y_pos;
     s16 z_pos;
-    void *draw_callback;
+    s32 (*draw_callback)(PointRecord *, ObjectPosition *);
     ObjectPosition *x_dest;
     ObjectPosition *y_dest;
     ObjectPosition *z_dest;
@@ -1635,6 +1628,12 @@ void spawn_jittered_shaded_point(
     }
 }
 
+/* Byte reservation for one ShadedSpriteQuadPacket in the packet buffer. */
+enum ShadedSpritePacketSize {
+    /* Advance the packet cursor past the four textured and shaded corners and their tag */
+    SHADED_SPRITE_QUAD_BYTES = 0x34,
+};
+
 /* Projects an effect quad and queues a coloured textured polygon if its depth is in range and a corner is near
  * the screen. */
 void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
@@ -1647,7 +1646,7 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
     s32 ot_index;
     u16 draw_flags;
     u8 primitive_code;
-    MATRIX matrix;
+    MATRIX view_matrix;
 
     GpuContext *context = g_game_work.draw_buffer;
 
@@ -1664,35 +1663,35 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
     scratch->angles.vz = sprite->angle_z;
     scratch->angles.vy = sprite->angle_y;
     RotMatrix(&scratch->angles, &scratch->local_matrix);
-    ReadRotMatrix(&matrix);
-    CompMatrix(&matrix, &scratch->local_matrix, &scratch->composed_matrix);
+    ReadRotMatrix(&view_matrix);
+    CompMatrix(&view_matrix, &scratch->local_matrix, &scratch->composed_matrix);
     ScaleMatrix(&scratch->composed_matrix, &scratch->scale);
     SetTransMatrix(&scratch->composed_matrix);
     SetRotMatrix(&scratch->composed_matrix);
 
     texture = sprite->source;
     scratch->render_flags = sprite->flags;
-    scratch->uv_u_start = texture->u0;
-    scratch->uv_v_start = texture->v0;
-    scratch->uv_u_extent = texture->width;
-    scratch->uv_v_extent = texture->height;
+    scratch->uv_u_start = texture->rect.u0;
+    scratch->uv_v_start = texture->rect.v0;
+    scratch->uv_u_extent = texture->rect.width;
+    scratch->uv_v_extent = texture->rect.height;
     packet_context = g_game_work.draw_buffer;
     packet_data = packet_context->packetCursor;
     packet = packet_data;
-    packet_context->packetCursor = packet_data + 0x34;
+    packet_context->packetCursor = packet_data + SHADED_SPRITE_QUAD_BYTES;
 
-    scratch->vertices[0].vx = quad->vertices[0][0];
-    scratch->vertices[1].vx = quad->vertices[1][0];
-    scratch->vertices[2].vx = quad->vertices[2][0];
-    scratch->vertices[3].vx = quad->vertices[3][0];
-    scratch->vertices[0].vy = quad->vertices[0][1];
-    scratch->vertices[1].vy = quad->vertices[1][1];
-    scratch->vertices[2].vy = quad->vertices[2][1];
-    scratch->vertices[3].vy = quad->vertices[3][1];
-    scratch->vertices[0].vz = quad->vertices[0][2];
-    scratch->vertices[1].vz = quad->vertices[1][2];
-    scratch->vertices[2].vz = quad->vertices[2][2];
-    scratch->vertices[3].vz = quad->vertices[3][2];
+    scratch->vertices[0].vx = quad->vertices[0][STRIP_COORD_X];
+    scratch->vertices[1].vx = quad->vertices[1][STRIP_COORD_X];
+    scratch->vertices[2].vx = quad->vertices[2][STRIP_COORD_X];
+    scratch->vertices[3].vx = quad->vertices[3][STRIP_COORD_X];
+    scratch->vertices[0].vy = quad->vertices[0][STRIP_COORD_Y];
+    scratch->vertices[1].vy = quad->vertices[1][STRIP_COORD_Y];
+    scratch->vertices[2].vy = quad->vertices[2][STRIP_COORD_Y];
+    scratch->vertices[3].vy = quad->vertices[3][STRIP_COORD_Y];
+    scratch->vertices[0].vz = quad->vertices[0][STRIP_COORD_Z];
+    scratch->vertices[1].vz = quad->vertices[1][STRIP_COORD_Z];
+    scratch->vertices[2].vz = quad->vertices[2][STRIP_COORD_Z];
+    scratch->vertices[3].vz = quad->vertices[3][STRIP_COORD_Z];
 
     ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
                              &scratch->vertices[2], &scratch->vertices[3],
@@ -1713,15 +1712,15 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
             sprite->flags &= ~SPRITE_OFFSCREEN;
 
             scratch->uv_u_extent += scratch->uv_u_start;
-            if (scratch->uv_u_extent & 0x100) {
+            if (scratch->uv_u_extent & SPRITE_UV_OVERFLOW_BIT) {
                 scratch->uv_u_extent--;
             }
             scratch->uv_v_extent += scratch->uv_v_start;
-            if (scratch->uv_v_extent & 0x100) {
+            if (scratch->uv_v_extent & SPRITE_UV_OVERFLOW_BIT) {
                 scratch->uv_v_extent--;
             }
-            scratch->uv_v_start <<= 8;
-            scratch->uv_v_extent <<= 8;
+            scratch->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
+            scratch->uv_v_extent <<= SPRITE_UV_COMPONENT_BITS;
 
             if (sprite->clut) {
                 if (scratch->render_flags & SPRITE_OWN_CLUT) {
@@ -1768,14 +1767,14 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
             SetPolyGT4(packet);
 
             primitive_code = texture->code;
-            sprite->color.c.code = primitive_code;
+            sprite->color.c.cd = primitive_code;
             draw_flags = scratch->render_flags;
             if (draw_flags & SPRITE_SET_SEMI_TRANS) {
-                sprite->color.c.code = (draw_flags & SPRITE_SEMI_TRANS) ?
+                sprite->color.c.cd = (draw_flags & SPRITE_SEMI_TRANS) ?
                     (primitive_code | GPU_CODE_SEMI_TRANS) : (primitive_code & ~GPU_CODE_SEMI_TRANS);
             }
 
-            packet->color0.c.code |= sprite->color.c.code;
+            packet->color0.c.cd |= sprite->color.c.cd;
 
             addPrim(&scratch->ordering_table[scratch->ot_index], packet);
         }
@@ -1813,10 +1812,15 @@ void tick_effect_lifetime(FlameStripPiece *piece) {
     }
 }
 
+/* Packed color for the shaded points emitted by Flame. */
+enum FlameSparkColor {
+    FLAME_SPARK_RGB = 0xF0, /* Tint sparks red at both emission heights */
+};
+
 /* Fades a four-strip textured effect, emits randomized particles, and flags it for removal on timeout. */
 void update_fading_four_strip_effect(RingSegmentBody *effect, ObjectPosition *origin, SpriteFrameState *sprite)
 {
-    u16 phase_bits;
+    u16 phase_index;
     s16 strip_index;
     s16 vertex_index;
     s16 next_vertex;
@@ -1833,14 +1837,14 @@ void update_fading_four_strip_effect(RingSegmentBody *effect, ObjectPosition *or
     ObjectNodeHeader *strip_obj;
     ObjectNodeHeader *init_obj;
     FlameStripPiece *strip_data;
-    SpriteFrameState *render_ctl;
+    SpriteFrameState *strip_sprite;
     ObjectPosition *position;
-    SpritePartTexture *frame_data;
-    void *callback;
+    SpritePartTexture *texture_entry;
+    void *draw_callback;
 
-    phase_bits = effect->phase;
+    phase_index = effect->phase;
     switch (effect->phase) {
-    case 0: {
+    case RING_SEGMENT_FADE_IN: {
         sprite->color.c.r = ((effect->red *
             (0x32 - effect->remaining_ticks)) / 10);
         sprite->color.c.g = ((effect->green *
@@ -1852,9 +1856,9 @@ void update_fading_four_strip_effect(RingSegmentBody *effect, ObjectPosition *or
         }
         break;
     }
-    case 1: {
+    case RING_SEGMENT_HOLD: {
         if (effect->remaining_ticks < 0xC) {
-            effect->phase = phase_bits + 1;
+            effect->phase = phase_index + 1;
         }
 
         if (rand() & 1) {
@@ -1862,21 +1866,21 @@ void update_fading_four_strip_effect(RingSegmentBody *effect, ObjectPosition *or
             brightness = rand() & 0xFF;
             brightness |= 0x80;
             random_offset = rand();
-            spawn_jittered_shaded_point(NODE_HEADER(effect), direction, 0xF0, brightness,
-                effect->vertices[0][0], effect->vertices[0][1],
+            spawn_jittered_shaded_point(NODE_HEADER(effect), direction, FLAME_SPARK_RGB, brightness,
+                effect->vertices[0][STRIP_COORD_X], effect->vertices[0][STRIP_COORD_Y],
                 -0x70 - (random_offset & 0x1F));
         } else {
             direction = rand() & DIRECTION_MASK;
             brightness = rand() & 0xFF;
             brightness |= 0x80;
             random_offset = rand();
-            spawn_jittered_shaded_point(NODE_HEADER(effect), direction, 0xF0, brightness,
-                effect->vertices[0][0], effect->vertices[0][1],
+            spawn_jittered_shaded_point(NODE_HEADER(effect), direction, FLAME_SPARK_RGB, brightness,
+                effect->vertices[0][STRIP_COORD_X], effect->vertices[0][STRIP_COORD_Y],
                 -0x40 - (random_offset & 0x1F));
         }
         break;
     }
-    case 2: {
+    case RING_SEGMENT_FADE_OUT: {
         sprite->color.c.r = (effect->red * effect->remaining_ticks) / 10;
         sprite->color.c.g = (effect->green * effect->remaining_ticks) / 10;
         sprite->color.c.b = (effect->blue * effect->remaining_ticks) / 10;
@@ -1885,29 +1889,29 @@ void update_fading_four_strip_effect(RingSegmentBody *effect, ObjectPosition *or
     }
 
     effect->texture_tick++;
-    for (strip_index = 0; strip_index < 4; strip_index++) {
+    for (strip_index = 0; strip_index < RING_STRIP_COUNT; strip_index++) {
         strip_obj = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (strip_obj != 0) {
             init_obj = strip_obj;
-            callback = project_textured_quad_chain;
+            draw_callback = project_textured_quad_chain;
             strip_data = NODE_BODY(strip_obj);
             strip_data->remaining_ticks = 1;
             strip_data->unk_1C = 1;
             strip_obj->update_callback = tick_effect_lifetime;
-            register_node(init_obj, callback);
+            register_node(init_obj, draw_callback);
 
-            render_ctl = strip_obj->sprite;
-            render_ctl->tpage_abr = BLEND_ADD;
-            render_ctl->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            strip_sprite = strip_obj->sprite;
+            strip_sprite->tpage_abr = BLEND_ADD;
+            strip_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
             position = strip_obj->position;
             position->x.v = origin->x.v;
             position->y.v = origin->y.v;
             position->z.v = origin->z.v;
 
-            render_ctl = strip_obj->sprite;
-            render_ctl->scale_x = render_ctl->scale_y = ONE;
-            render_ctl->color.c.r = render_ctl->color.c.g = render_ctl->color.c.b = COLOR_NEUTRAL_LEVEL;
+            strip_sprite = strip_obj->sprite;
+            strip_sprite->scale_x = strip_sprite->scale_y = ONE;
+            strip_sprite->color.c.r = strip_sprite->color.c.g = strip_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
 
             vertex_index = 0;
             do {
@@ -1916,21 +1920,21 @@ void update_fading_four_strip_effect(RingSegmentBody *effect, ObjectPosition *or
                 strip_data->colors[vertex_index].c.b = sprite->color.c.b;
                 next_vertex = vertex_index + 1;
                 vertex_index = next_vertex;
-            } while (next_vertex < 4);
+            } while (next_vertex < STRIP_CORNER_COUNT);
 
-            if (strip_index == 3) {
+            if (strip_index == RING_STRIP_TOP) {
                 strip_data->colors[0].c.r = strip_data->colors[0].c.g = strip_data->colors[0].c.b =
                     strip_data->colors[1].c.r = strip_data->colors[1].c.g =
                     strip_data->colors[1].c.b = 0;
             }
 
-            render_ctl->depth_bias = 0;
+            strip_sprite->depth_bias = 0;
             strip_data->texture_entry = flame_strip_sprite_source;
-            frame_data = &strip_data->texture_entry;
-            render_ctl->source = frame_data;
-            frame_data->u0 += effect->texture_offset * 4;
-            frame_data = render_ctl->source;
-            frame_data->v0 += (effect->texture_tick & 3) * 8;
+            texture_entry = &strip_data->texture_entry;
+            strip_sprite->source = texture_entry;
+            texture_entry->rect.u0 += effect->texture_offset * RING_STRIP_COLUMN_STRIDE;
+            texture_entry = strip_sprite->source;
+            texture_entry->rect.v0 += (effect->texture_tick & 3) * RING_STRIP_ROW_STRIDE;
 
             row_index = 0;
             do {
@@ -1940,17 +1944,17 @@ void update_fading_four_strip_effect(RingSegmentBody *effect, ObjectPosition *or
                         effect->vertices[row_index][axis_index];
                     next_axis = axis_index + 1;
                     axis_index = next_axis;
-                } while (next_axis < 3);
+                } while (next_axis < STRIP_COORD_COUNT);
                 next_row = row_index + 1;
                 row_index = next_row;
-            } while (next_row < 4);
+            } while (next_row < STRIP_CORNER_COUNT);
 
             top = 0 - ((strip_index + 1) * 0x10);
             bottom = 0 - (strip_index * 0x10);
-            strip_data->vertices[1][2] = top;
-            strip_data->vertices[0][2] = top;
-            strip_data->vertices[3][2] = bottom;
-            strip_data->vertices[2][2] = bottom;
+            strip_data->vertices[1][STRIP_COORD_Z] = top;
+            strip_data->vertices[0][STRIP_COORD_Z] = top;
+            strip_data->vertices[3][STRIP_COORD_Z] = bottom;
+            strip_data->vertices[2][STRIP_COORD_Z] = bottom;
         }
     }
 
@@ -1970,7 +1974,7 @@ void create_sixteen_segment_ring(ActorRecord *actor, ObjectPosition *center, Spr
     segment_index = 0;
     update_callback = update_fading_four_strip_effect;
     blend_or_level = 32;
-    for (; segment_index < 16; segment_index++) {
+    for (; segment_index < RING_SEGMENT_COUNT; segment_index++) {
         ObjectNodeHeader *entity;
         RingSegmentBody *body_storage;
         RingSegmentBody *segment;
@@ -2013,34 +2017,34 @@ void create_sixteen_segment_ring(ActorRecord *actor, ObjectPosition *center, Spr
         position->y.v = center->y.v;
         position->z.v = center->z.v;
 
-        segment->vertices[1][2] = -64;
-        segment->vertices[0][2] = -64;
-        segment->vertices[3][2] = 0;
-        segment->vertices[2][2] = 0;
+        segment->vertices[1][STRIP_COORD_Z] = -64;
+        segment->vertices[0][STRIP_COORD_Z] = -64;
+        segment->vertices[3][STRIP_COORD_Z] = 0;
+        segment->vertices[2][STRIP_COORD_Z] = 0;
 
         trig_value = rcos(next_angle);
         angle = segment_index << 8;
         trig_angle = angle;
         radial_offset = (trig_value * 24) >> 12;
-        segment->vertices[2][0] = radial_offset;
-        segment->vertices[0][0] = radial_offset;
+        segment->vertices[2][STRIP_COORD_X] = radial_offset;
+        segment->vertices[0][STRIP_COORD_X] = radial_offset;
 
         trig_value = rcos(trig_angle);
         trig_angle = next_angle;
         radial_offset = (trig_value * 24) >> 12;
-        segment->vertices[3][0] = radial_offset;
-        segment->vertices[1][0] = radial_offset;
+        segment->vertices[3][STRIP_COORD_X] = radial_offset;
+        segment->vertices[1][STRIP_COORD_X] = radial_offset;
 
         trig_value = rsin(trig_angle);
         trig_angle = angle;
         radial_offset = (trig_value * 24) >> 12;
-        segment->vertices[2][1] = radial_offset;
-        segment->vertices[0][1] = radial_offset;
+        segment->vertices[2][STRIP_COORD_Y] = radial_offset;
+        segment->vertices[0][STRIP_COORD_Y] = radial_offset;
 
         trig_value = rsin(trig_angle);
         radial_offset = (trig_value * 24) >> 12;
-        segment->vertices[3][1] = radial_offset;
-        segment->vertices[1][1] = radial_offset;
+        segment->vertices[3][STRIP_COORD_Y] = radial_offset;
+        segment->vertices[1][STRIP_COORD_Y] = radial_offset;
 
         sprite = entity->sprite;
         sprite->color.c.r = COLOR_NEUTRAL_LEVEL;
@@ -2068,7 +2072,7 @@ void wait_to_begin_flame_replacement(ActorRecord *entity_data, ObjectPosition *u
         entity_data->action_callback.handler = 0;
         entity_data->action_id = replacement_action;
         entity_data->action_phase = ACTOR_REPLACE_DELAY;
-        entity_load_phase = 0;
+        entity_load_phase = ENTITY_LOAD_BEGIN;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
 }
@@ -2079,7 +2083,7 @@ void fade_flame_transition_tint(MonsterTintTransition *entity, ObjectPosition *u
     GameWork *colors = &g_game_work;
     u16 frame_count;
 
-    if (entity->phase == 0) {
+    if (entity->phase == MONSTER_TINT_PLAY_OVERLAY) {
         flame_transition_sprite_source[0] = sprite->source;
         advance_sprite_animation_and_textures(sprite);
 
@@ -2111,7 +2115,7 @@ void update_flame_replacement(ActorRecord *body, ObjectPosition *position, Sprit
     s16 direction;
     u16 previous_ticks;
     u8 cue_seek_done;
-    ActorEffectColor *target_color;
+    CVECTOR *target_color;
     GameWork *game_work = &g_game_work;
     SpriteFrameState *new_sprite;
     u8 *direction_frames;
@@ -2124,7 +2128,7 @@ void update_flame_replacement(ActorRecord *body, ObjectPosition *position, Sprit
         body->action_phase++;
         return;
     case ACTOR_REPLACE_LOAD_IMAGES:
-        run_cd_image_commands(&flame_image_commands, flame_image_load_done, 0);
+        run_cd_image_commands(&flame_image_commands, flame_image_load_done, IMAGE_QUEUE_READ);
         body->tail.scratch.flame.unk_BA = 0;
         body->action_phase++;
         actor->creature.action_param = actor->creature.facing;
@@ -2140,8 +2144,8 @@ void update_flame_replacement(ActorRecord *body, ObjectPosition *position, Sprit
             return;
         }
 
-        run_cd_image_commands(&flame_image_commands, flame_image_load_done, 1);
-        sound_set_cd_cue_parameters(0, cd_cue_base, TOWER_SOUND_REPLACE_FROM, TOWER_SOUND_REPLACE_TO);
+        run_cd_image_commands(&flame_image_commands, flame_image_load_done, IMAGE_EXECUTE_STREAM);
+        sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, cd_cue_base, TOWER_SOUND_REPLACE_FROM, TOWER_SOUND_REPLACE_TO);
         Control_CD(CdlSeekL, (void *)get_stream_cue_seek_sector(), NULL);
         flame_cue_seek_done[0] = 0;
         Control_CD(CD_QUEUE_CALLBACK, set_byte_one, flame_cue_seek_done);
@@ -2193,7 +2197,7 @@ void update_flame_replacement(ActorRecord *body, ObjectPosition *position, Sprit
         effect_sprite->color.word = COLOR_NEUTRAL;
         effect_index = get_actor_element_index(actor) - 1;
         if (effect_index < 0) {
-            effect_index = rand() % 3;
+            effect_index = rand() % REPLACEMENT_EFFECT_COUNT;
         }
         select_record_entry_and_value(effect_sprite, dungeon_resource_buffer.image_pack + flame_transition_effect_offsets[effect_index], 0);
         sprite->flags |= SPRITE_HIDDEN;
@@ -2263,7 +2267,7 @@ void update_flame_replacement(ActorRecord *body, ObjectPosition *position, Sprit
  * positive.
  */
 void finish_flame_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    if (resolve_actor_floor_trap_once(body, motion, sprite, actor) > 0) {
+    if (resolve_actor_floor_trap_once(body, motion, sprite, actor) > TRAP_RESULT_PENDING) {
         body->action_callback.handler = dispatch_flame_actions;
     }
 }

@@ -2,6 +2,7 @@
 #include "dungeon/monster/u_boat.h"
 #include "shared/actor_status_ids.h"
 #include "engine/entity/effect_slots.h"
+#include "dungeon/monster/dragon/transition_effect.h"
 
 /* A dive can release the tile before U-Boat submerges. The status
  * decides whether the old and the new tile are counted. The sprite advances either way. */
@@ -31,7 +32,7 @@ void choose_and_execute_actor_step(ActorRecord *body, ObjectPosition *position,
 
     if ((g_dungeon_status.flags & TURN_ACTORS_DONE) || path_choice_closed(actor)) {
         if (actor->creature.ai_mode >= FAMILIAR_SUPPORTS || body->tail.scratch.u_boat.submerged ||
-            try_u_boat_attack_or_surface(body, position, sprite, actor) == 0) {
+            try_u_boat_attack_or_surface(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             update_actor_status_and_mp(actor);
         } else {
             order_attack_if_active(actor);

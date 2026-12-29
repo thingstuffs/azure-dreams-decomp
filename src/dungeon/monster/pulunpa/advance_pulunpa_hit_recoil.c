@@ -32,7 +32,7 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
             if (body->action_data.bytes[3] != 0) {
                 begin_actor_defeat_with_frames(body, motion, sprite, pulunpa_alternate_recoil_frames);
                 if (body->tail.scratch.pulunpa.recalled_slot_plus_one != 0) {
-                    ((PlayerRecord *)dungeon_player_actor)->familiar_slot_state[body->tail.scratch.pulunpa.recalled_slot_plus_one - 1] = 1;
+                    dungeon_player_actor->familiar_slot_state[body->tail.scratch.pulunpa.recalled_slot_plus_one - 1] = COLLAR_AVAILABLE;
                 }
                 return;
             }
@@ -45,20 +45,20 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
             body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
-        body->action_timer = (entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) ? 8 : -1;
+        body->action_timer = (entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) ? ACTOR_RECOIL_FALLBACK_TICKS : RECOIL_WAIT_FOR_ANIMATION;
                         /* fall through */
 
     case ACTOR_RECOIL_SLIDE:
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
 
-        if (body->action_timer > 0) {
+        if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
-            body->action_timer = 0;
+            body->action_timer = RECOIL_WAIT_DONE;
         }
 
-        if (body->action_timer != 0) {
+        if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
         if (entity->creature.hp == 0) {
@@ -66,7 +66,7 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
             if (body->action_data.bytes[3] != 0) {
                 begin_actor_defeat_with_frames(body, motion, sprite, pulunpa_alternate_recoil_frames);
                 if (body->tail.scratch.pulunpa.recalled_slot_plus_one != 0) {
-                    ((PlayerRecord *)dungeon_player_actor)->familiar_slot_state[body->tail.scratch.pulunpa.recalled_slot_plus_one - 1] = 1;
+                    dungeon_player_actor->familiar_slot_state[body->tail.scratch.pulunpa.recalled_slot_plus_one - 1] = COLLAR_AVAILABLE;
                 }
                 return;
             }

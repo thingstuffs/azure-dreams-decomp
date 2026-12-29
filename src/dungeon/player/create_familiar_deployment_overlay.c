@@ -13,7 +13,7 @@
 
 /* Create a sprite effect at the supplied position and attach it to its owner. */
 void create_familiar_deployment_overlay(void *owner_body, ObjectPosition *source_pos, SpriteFrameState *source_sprite) {
-    ObjectNodeHeader *owner_node = owner_body - 0x20;
+    ObjectNodeHeader *owner_node = owner_body - NODE_HEADER_BYTES;
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
     FamiliarDeploymentOverlayBody *effect_state;

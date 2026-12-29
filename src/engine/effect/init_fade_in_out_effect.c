@@ -10,7 +10,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 
-/* Initialize an object's update callback, sub-object, lookup defaults, and fixed-point vector. */
+/* Set up the first fade-in/out visual in black at unit scale at (56, 40, 144) and register it for drawing. */
 void init_fade_in_out_effect(ObjectNodeHeader *object, struct Controller *owner)
 {
     CdCueEffectBody *effect;
@@ -24,7 +24,7 @@ void init_fade_in_out_effect(ObjectNodeHeader *object, struct Controller *owner)
     effect->state = 0;
     effect->timer = 0;
     effect->visual_index = 0;
-    effect->trigger = 0;
+    effect->trigger = CUE_SIGNAL_CLEAR;
 
     render_state = object->sprite;
     render_state->color.word = 0;

@@ -1,7 +1,7 @@
 #ifndef DUNGEON_ACTOR_POSITION_H
 #define DUNGEON_ACTOR_POSITION_H
 struct ActorRecord;
-/* Prototypes of the functions defined in src/dungeon/actor/position/. */
+/* Actor placement, motion, trail and status panel callbacks. */
 
 #include "common.h"
 #include "shared/dungeon_moving_views.h"
@@ -50,7 +50,7 @@ typedef struct ActorStatusPanel {
     /* 0x00 */ union CommandSlot **command_list; /* &commands[0] */
     /* 0x04 */ SpriteColor *tint_list; /* &tints[0]; tints[1] and [2] flash while hp or mp runs low */
     /* 0x08 */ u8 pad_08[8];
-    /* 0x10 */ s16 mode; /* 0 while the actor stays selected, 1 while the panel slides away, then it is removed */
+    /* 0x10 */ s16 mode; /* Mode 0 tracks selection. Mode 1 rotates the panel out of view before removal. */
     /* 0x12 */ u16 frame_count; /* +1 per update; its low five bits give the warning flash phase */
     /* 0x14 */ ActorRecord *actor; /* the actor whose hp, mp and action the panel shows */
     /* 0x18 */ s32 box_colors[4]; /* corner colours of the shaded backdrop command */
@@ -73,5 +73,12 @@ void update_position_history_and_shading(struct LinkedGraphicTrailBody *obj, Obj
 void update_actor_motion_and_brightness(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 void advance_actor_status_turn_second(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *state);
 void process_actor_status_transitions(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *state);
+
+/* TransformSpellState.kind and the other wall spells supply the side argument to the wall constructors. */
+enum WallSpawnKind {
+    WALL_SPAWN_NONE = 0, /* Skip actor creation when the wall placement fails */
+    WALL_SPAWN_PLAYER_SIDE = 1, /* Set both player-side flags on the new wall */
+    WALL_SPAWN_OTHER_SIDE = 2, /* Create the wall without player-side flags */
+};
 
 #endif

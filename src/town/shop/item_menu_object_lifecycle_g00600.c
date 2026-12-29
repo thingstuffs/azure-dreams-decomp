@@ -29,9 +29,9 @@ ObjectNodeHeader *create_item_menu_object(ObjectNodeHeader **list_head) {
         menu_state->list_head = list_head;
         count = menu_state->count;
         if (count != 0) {
-            menu_state->last_page = (count - 1) / 10;
+            menu_state->last_page = (count - 1) / ITEM_MENU_PAGE_SIZE;
         }
-        set_message_mode(1);
+        set_message_mode(MESSAGE_MODE_MENU);
         call_message_mode_handler();
         menu_state->menu_object = create_item_menu_child_object(object);
         result = menu_state->menu_object;

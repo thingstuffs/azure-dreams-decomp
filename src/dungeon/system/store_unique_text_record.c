@@ -12,8 +12,8 @@ void store_unique_text_record(char *text, s32 type, s32 item_index) {
     s32 write_slot, *next_slot;
 
     if (type == ITEM_KIND_FAMILIAR) {
-        for (cursor = 0; cursor < 5; cursor++) {
-            if (strncmp(text, get_name_entry_preset_name(item_index, cursor), 18) == 0) {
+        for (cursor = 0; cursor < FAMILIAR_PRESET_COUNT; cursor++) {
+            if (strncmp(text, get_name_entry_preset_name(item_index, cursor), TEXT_RECORD_COPY_BYTES) == 0) {
                 return;
             }
         }
@@ -21,7 +21,7 @@ void store_unique_text_record(char *text, s32 type, s32 item_index) {
 
     for (cursor = 0; cursor < TEXT_RECORD_COUNT; cursor++) {
         if (GAME_STATE->text_records[cursor].type == type &&
-            strncmp(text, GAME_STATE->text_records[cursor].text, 18) == 0) {
+            strncmp(text, GAME_STATE->text_records[cursor].text, TEXT_RECORD_COPY_BYTES) == 0) {
             return;
         }
     }
@@ -33,7 +33,7 @@ void store_unique_text_record(char *text, s32 type, s32 item_index) {
         data_base->text_record_next = 0;
     }
 
-    strncpy(GAME_STATE->text_records[write_slot].text, text, 18);
+    strncpy(GAME_STATE->text_records[write_slot].text, text, TEXT_RECORD_COPY_BYTES);
     if (type == ITEM_KIND_FAMILIAR) {
         data_base->text_records[write_slot].subtype = item_index;
     }

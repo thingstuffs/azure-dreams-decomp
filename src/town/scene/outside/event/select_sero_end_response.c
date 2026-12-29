@@ -9,8 +9,9 @@
 #include "shared/town_person_ids.h"
 
 
-// Returns event-specific data, running the fallback action when the object check fails.
-void *select_sero_end_response(struct SceneObjectSet *set, s32 unused, s32 person_id) {
+/* Returns the script for Chero or for the cat, 0 for anyone else. Chero has two: the first while the entry flag of the given
+ * set is clear, when F_sero_end and the entry flag of the current set are set, and the other once it is set. */
+u8 *select_sero_end_response(struct SceneObjectSet *set, s32 unused, s32 person_id) {
     if (person_id == TOWN_PERSON_CHERO) {
         if (get_script_flag_mask(set->entry_flag) != 0) {
             return town_map_sero_end_repeat_response;

@@ -8,5 +8,5 @@ struct SceneObjectSet;
 extern ScenePositionEntry aunt_house_response_entries[];
 extern s16 aunt_house_flag_conditions[];
 
-void *apply_aunt_house_entry(struct SceneObjectSet *, s32, s32);
+u8 *apply_aunt_house_entry(struct SceneObjectSet *, s32, s32);
 #endif

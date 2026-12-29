@@ -13,6 +13,14 @@ enum { ORBIT_PARTICLE_BRIGHT = 0xF0 };
 enum { ORBIT_PARTICLE_FLASH_LOW = 0x10 };
 enum { ORBIT_PARTICLE_STEADY_LEVEL = 0x40 };
 
+/* OrbitingParticleBody.stage controls movement and lifetime. */
+enum OrbitParticleStage {
+    ORBIT_PARTICLE_TWEEN = 0, /* Approach the target brightness and scale while accelerating upward */
+    ORBIT_PARTICLE_ACCELERATE_DOWN = 1, /* Accelerate downward for eight ticks and flash the flickering particle */
+    /* Increase downward acceleration and remove the particle when the last timer ends */
+    ORBIT_PARTICLE_FALL_AND_EXPIRE = 2,
+};
+
 /* Moves a particle around its emitter through three stages, changing its size and brightness, and removes it at the
  * end. */
 void animate_orbiting_effect_particle(OrbitingParticleBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -30,12 +38,13 @@ void animate_orbiting_effect_particle(OrbitingParticleBody *body, ObjectPosition
 
     stage = body->stage;
     switch (stage) {
-    case 0:
+    case ORBIT_PARTICLE_TWEEN:
         old_brightness = sprite->color.c.b;
-        brightness = old_brightness + (((body->flickering != 0 ? 0xf0 : ORBIT_PARTICLE_STEADY_LEVEL) - old_brightness) / body->ticks_left);
+        brightness = old_brightness + (((body->flickering != ORBIT_PARTICLE_STEADY ? 0xf0 : ORBIT_PARTICLE_STEADY_LEVEL) - old_brightness) / body->ticks_left);
         old_scale = sprite->scale_y;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
-        scale = old_scale + (((body->flickering != 0 ? 0x100 : 0x400) - old_scale) / body->ticks_left);
+        scale = old_scale + (((body->flickering != ORBIT_PARTICLE_STEADY ? 0x100 : 0x400) - old_scale) /
+                             body->ticks_left);
         sprite->scale_x = sprite->scale_y = scale;
         motion->velocity_z.v -= 0x200;
         if ((body->ticks_left = body->ticks_left - 1) <= 0) {
@@ -44,9 +53,9 @@ void animate_orbiting_effect_particle(OrbitingParticleBody *body, ObjectPosition
         }
         break;
 
-    case 1:
+    case ORBIT_PARTICLE_ACCELERATE_DOWN:
         motion->velocity_z.v += 0x1800;
-        if (body->flickering != 0) {
+        if (body->flickering != ORBIT_PARTICLE_STEADY) {
             if (rand() & 3) {
                 brightness_3 = ORBIT_PARTICLE_FLASH_LOW;
             } else {
@@ -60,9 +69,9 @@ void animate_orbiting_effect_particle(OrbitingParticleBody *body, ObjectPosition
         }
         break;
 
-    case 2:
+    case ORBIT_PARTICLE_FALL_AND_EXPIRE:
         motion->velocity_z.v += 0x2000;
-        if (body->flickering != 0) {
+        if (body->flickering != ORBIT_PARTICLE_STEADY) {
             if ((rand() & 3) == 0) {
                 ticks_left = body->ticks_left;
                 brightness_2 = (ticks_left * 15) >> 1;

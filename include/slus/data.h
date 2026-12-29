@@ -32,7 +32,7 @@ extern SpriteColor shared_primitive_color;
 extern SpriteFrameState *sprite_resource_pointer_slots[4];
 extern MovieListNode town_callbacks_before_sound;
 extern MovieListNode town_callbacks_after_sound;
-extern char scene_string_fallback[];
+extern u8 scene_string_fallback[];
 extern MATRIX sprite_projection_matrix;
 void D_800212DC(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern s16 map_change_reset_state[ 5 ];
@@ -229,12 +229,13 @@ extern u8 selection_menu_shade_keys[ ];
 extern s32 sequence_header_word;
 extern u8 session_default_kewne_name[ 10 ];
 extern u8 session_default_player_name[ 10 ];
-/* Table of CD read descriptors; the first entry is the movie overlay. */
+/* Two words describing the CD read for the movie overlay. */
 extern u32 resource_read_descriptors[2];
 extern s8 movie_overlay_loaded;
 extern CdCueSequenceFrame sixteen_sprite_sequence_source[];
 extern s32 sound_ram_reserved_sizes[ 9 ];
-extern struct AudioSelectionBlock sound_stream_primary_marker_address; /* the loaded bank of stream buffer 0 */
+/* Stream buffer 0 holds the selection data used to build the sequence pointer table. */
+extern struct AudioSelectionBlock sound_stream_primary_marker_address;
 extern struct AudioSelectionBlock sound_stream_secondary_marker_address; /* of stream buffer 1 */
 extern s16 sprite_copy_offset_amplitudes[ ];
 extern MATRIX sprite_fixed_transform_matrix;
@@ -299,4 +300,22 @@ extern u16 scaled_window_quad_points[24];
 
 
 extern u8 opening_step_icon_ids[];
+
+/* audio_update_guard prevents timer callbacks from entering a sound update in progress. */
+enum AudioUpdateGuard {
+    AUDIO_UPDATE_IDLE = 0, /* No sound update is in progress */
+    AUDIO_UPDATE_BUSY = 1, /* Timer ticks leave the sequencer and the voices alone */
+};
+
+/* audio_sequence_stream_limit bounds reads until a format supplies its own end position. */
+enum SequenceStreamLimit {
+    SEQUENCE_RESIDENT_LIMIT = 0xC000, /* Set the initial read limit for the resident sequence */
+    SEQUENCE_MARKER_SCAN_LIMIT = 0x10000, /* Read limit until the end marker of the sequence is known */
+};
+
+/* The low two bits select an initial heading from town_facing_angles. */
+enum TownFacingIndex {
+    TOWN_FACING_INDEX_MASK = 3, /* Keep the facing index within the four town headings */
+};
+
 #endif

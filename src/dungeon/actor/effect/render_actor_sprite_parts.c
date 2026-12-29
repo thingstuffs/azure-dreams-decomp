@@ -85,12 +85,12 @@ void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *positi
             if (!(part->flags & SPRITE_PART_CALLBACK)) {
                 scratch->uv_u_start = part->data.texture.u0;
                 scratch->uv_u_extent = part->data.texture.width;
-                if (scratch->uv_u_start + scratch->uv_u_extent >= 0x100 || sprite->angle_z != 0) {
+                if (scratch->uv_u_start + scratch->uv_u_extent >= SPRITE_UV_LIMIT || sprite->angle_z != 0) {
                     scratch->uv_u_extent--;
                 }
                 scratch->uv_v_start = part->data.texture.v0;
                 scratch->uv_v_extent = part->data.texture.height;
-                if (scratch->uv_v_start + scratch->uv_v_extent >= 0x100 || sprite->angle_z != 0) {
+                if (scratch->uv_v_start + scratch->uv_v_extent >= SPRITE_UV_LIMIT || sprite->angle_z != 0) {
                     scratch->uv_v_extent--;
                 }
                 if ((part->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_X) {
@@ -149,8 +149,8 @@ void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *positi
                     sprite->flags &= ~SPRITE_OFFSCREEN;
                     scratch->uv_u_extent += scratch->uv_u_start;
                     scratch->uv_v_extent += scratch->uv_v_start;
-                    scratch->uv_v_extent <<= 8;
-                    scratch->uv_v_start <<= 8;
+                    scratch->uv_v_extent <<= SPRITE_UV_COMPONENT_BITS;
+                    scratch->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
                     if (scratch->sprite_flags & SPRITE_OWN_CLUT) {
                         packet->clut = sprite->clut;
                     } else {
@@ -177,11 +177,11 @@ void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *positi
                     *(u16 *)&packet->u3 =
                         scratch->uv_v_extent | scratch->uv_u_extent;
                     matrix_xx = scratch->matrix_50.m[0][0];
-                    if (matrix_xx >= 0x1800) {
+                    if (matrix_xx >= SPRITE_UV_TRIM_SCALE) {
                         packet->u1 = packet->u3--;
                     }
                     matrix_yy = scratch->matrix_50.m[1][1];
-                    if (matrix_yy >= 0x1800) {
+                    if (matrix_yy >= SPRITE_UV_TRIM_SCALE) {
                         packet->v2 = packet->v3--;
                     }
                     if (packet->x0 > packet->x3) {

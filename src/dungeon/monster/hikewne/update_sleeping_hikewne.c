@@ -22,6 +22,7 @@
 
 #include "dungeon/actor/state.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/awareness.h"
 
 /* Animates Hikewne falling asleep and waking and takes its sleeping turns, in which it may wake if the player is
  * near, then hands back to its behavior. */
@@ -125,8 +126,8 @@ void update_sleeping_hovering_monster_with_landing(ActorRecord *body, ObjectPosi
                 SpriteFrameState *reference_tile = &reference_tile_object;
                 s8 room_id = sprite->room_index;
 
-                if ((room_id == reference_tile->room_index && room_id >= 0) || get_tile_chebyshev_distance(reference_tile, sprite) < 2) {
-                    if ((generate_random_value() & 7) == 0) {
+                if ((room_id == reference_tile->room_index && room_id >= 0) || get_tile_chebyshev_distance(reference_tile, sprite) < WAKE_RANGE_TILES) {
+                    if ((generate_random_value() & SLEEP_WAKE_ROLL_MASK) == 0) {
                         end_actor_status_effects(actor, STATUS_SLEEP);
                     }
                 }

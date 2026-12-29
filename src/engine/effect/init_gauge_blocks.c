@@ -6,7 +6,8 @@
 #include "engine/effect.h"
 #include "engine/menu/selection_menu.h"
 
-/* Initialize the object and its two data blocks from defaults, then apply starting settings. */
+/* Copy the display defaults into the gauge's block and vector. Clear draw commands and start the gauge closed at
+ * (-108, -16) with draw order 4. */
 void init_selection_menu_root_blocks(struct MenuSelectionBody *owner, MenuDisplayNode *gauge,
                        MenuDisplayBlock *block, StorageVector *vector) {
     MenuDisplayBlock *primary_defaults = &display_block_defaults;
@@ -29,6 +30,6 @@ void init_selection_menu_root_blocks(struct MenuSelectionBody *owner, MenuDispla
 
     gauge->block->fields.x = -0x6C;
     gauge->block->fields.y = -0x10;
-    gauge->block->fields.order = 4;
+    gauge->block->fields.order = MENU_DISPLAY_ORDER_DEFAULT;
     set_selection_menu_opening_ratio(gauge, 0, 1);
 }

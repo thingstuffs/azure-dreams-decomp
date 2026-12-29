@@ -13,5 +13,5 @@ void script_store_system_variable(MessageWindow *window) {
     address_index = *cursor++;
     window->cursor = cursor;
     word = controller->variable_addresses[address_index];
-    *word = controller->variables[value_index];
+    *word = controller->script_data.variables[value_index];
 }

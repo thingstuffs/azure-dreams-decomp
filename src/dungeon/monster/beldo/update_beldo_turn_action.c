@@ -36,8 +36,8 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
     s32 found_room;
     s32 facing;
     s32 room_index;
-    s16 facing_flags;
-    void *actor_alias;
+    u16 facing_flags;
+    ActorRecord *actor_alias;
 
     if (turn_flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;

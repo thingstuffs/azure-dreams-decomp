@@ -8,7 +8,7 @@
 
 
 
-/* Initialize the object's handler and values from its configuration bytes. */
+/* Use the variant as the slot, select the callback by state index and install retire_person_or_run_state_callback. */
 void initialize_transform_object(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     NODE_HEADER(object)->update_callback = retire_person_or_run_state_callback;
     object->slot = object->variant;

@@ -21,7 +21,6 @@
 #include "dungeon/player/object.h"
 #include "dungeon/monster/kraken_frames.h"
 
-#include "dungeon/monster/dragon/transition_effect.h"
 #include "dungeon/monster/kewne.h"
 
 
@@ -36,7 +35,7 @@ static __inline__ void carry_out_kraken_action(enum TurnActionCode action,
     switch (action) {
     case TURN_ACTION_ATTACK:
     case TURN_ACTION_SPECIAL:
-        if (try_monster_attack(body, position, sprite, actor) == 0) {
+        if (try_monster_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             begin_monster_attack_without_gravity(body, position, sprite, actor);
         }
         return;

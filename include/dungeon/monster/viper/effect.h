@@ -10,7 +10,7 @@ enum ViperSwallowState {
     VIPER_SWALLOW_BEGIN = 0,
     VIPER_SWALLOW_SHRINK = 1,
     VIPER_SWALLOW_SINK = 2,
-    VIPER_SWALLOW_END = 3, /* at once, when it is off the screen */
+    VIPER_SWALLOW_END = 3, /* An offscreen start skips straight to END. The next update marks the sprite for removal. */
 };
 
 /* Timed visual state shared by the item-grab effect creator and its callback. */

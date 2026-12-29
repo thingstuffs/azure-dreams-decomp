@@ -20,6 +20,8 @@
 #include "dungeon/item.h"
 #include "dungeon/data.h"
 #include "dungeon/effect/shade.h"
+#include "shared/audio_commands.h"
+#include "shared/spell_ids.h"
 
 
 struct DroppedObjectMotionBody;
@@ -33,8 +35,8 @@ s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *item, s16 act
     s32 slot_index;
     ActorAbility *slot;
 
-    if (target == dungeon_player_actor) {
-        ((PlayerRecord *)target)->pending_item_action = item;
+    if (target == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
@@ -56,21 +58,21 @@ s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *item, s16 act
             message = genus_change_fire_text;
             effect_target = NODE_HEADER(target);
             color = 0xF0;
-            sound_id = 0x81C;
+            sound_id = AUDIO_GENUS_CHANGE;
             target->creature.property_flags |= ACTOR_ELEMENT_FIRE;
             target->creature.state_flags |= ACTOR_ELEMENT_FIRE;
         } else if (item_subtype == ITEM_SEA_SEED) {
             message = genus_change_water_text;
             effect_target = NODE_HEADER(target);
             color = 0xF00000;
-            sound_id = 0x81C;
+            sound_id = AUDIO_GENUS_CHANGE;
             target->creature.property_flags |= ACTOR_ELEMENT_WATER;
             target->creature.state_flags |= ACTOR_ELEMENT_WATER;
         } else {
             message = genus_change_text;
             effect_target = NODE_HEADER(target);
             color = 0xF000;
-            sound_id = 0x81C;
+            sound_id = AUDIO_GENUS_CHANGE;
             target->creature.property_flags |= ACTOR_ELEMENT_WIND;
             target->creature.state_flags |= ACTOR_ELEMENT_WIND;
         }
@@ -78,18 +80,18 @@ s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *item, s16 act
         set_monster_sprite_clut_by_class(target);
 
         slot = target->creature.abilities;
-        for (slot_index = 0; slot_index < 3; slot_index++, slot++) {
-            if (slot->id != 0) {
+        for (slot_index = 0; slot_index < ACTOR_ABILITY_COUNT; slot_index++, slot++) {
+            if (slot->id != SPELL_NONE) {
                 s32 spell_id = slot->id;
                 s32 flags = target->creature.property_flags;
 
                 if (((spell_definitions[spell_id].element_flags & ACTOR_ELEMENT_MASK) & flags) == 0) {
                     if (flags & ACTOR_ELEMENT_FIRE) {
-                        slot->id = ((spell_id - 1) / 3) * 3 + 1;
+                        slot->id = ((spell_id - 1) / 3) * 3 + SPELL_FIRE_POSITION;
                     } else if (flags & ACTOR_ELEMENT_WATER) {
-                        slot->id = ((spell_id - 1) / 3) * 3 + 2;
+                        slot->id = ((spell_id - 1) / 3) * 3 + SPELL_WATER_POSITION;
                     } else if (flags & ACTOR_ELEMENT_WIND) {
-                        slot->id = ((spell_id - 1) / 3) * 3 + 3;
+                        slot->id = ((spell_id - 1) / 3) * 3 + SPELL_WIND_POSITION;
                     }
                 }
             }

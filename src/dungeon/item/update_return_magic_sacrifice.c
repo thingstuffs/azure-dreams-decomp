@@ -27,6 +27,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/level/map_cell_flags.h"
+#include "shared/audio_commands.h"
 
 
 enum ReturnSacrificeState {
@@ -53,15 +54,15 @@ static __inline__ void release_sacrifice_tile(SpriteFrameState *coords, u32 stat
 /* Advance the object effect through fading, tile cleanup, and completion. */
 void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     ReturnMagicClipDraw effect_args;
-    s32 object_slot;
-    DungeonItemEntry *linked_object;
+    s32 town_slot;
+    DungeonItemEntry *familiar_item;
     s32 ground_height;
     s32 faded_shade;
     u16 actor_x;
     u16 actor_y;
     u16 actor_z;
     u8 shade;
-    SpriteFrameState *object_coords;
+    SpriteFrameState *tile_sprite;
     ObjectNodeHeader *object_base;
 
     ObjectPosition *actor_position;
@@ -78,7 +79,8 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         effect_args.clip.words[1] = RECT_WORD(0x40, 0x40);
         effect_args.screen_x = 0x360;
         effect_args.screen_y = 0x1B8;
-        draw_transformed_sprite_with_clip_rect(effect->actor, &effect_args.clip, &effect_args.screen_x, 1, 2);
+        draw_transformed_sprite_with_clip_rect(effect->actor, &effect_args.clip, &effect_args.screen_x,
+                                               CLIP_CLEAR_BACKGROUND, CLIP_PAIRED_PRIORITY);
         object_base = NODE_HEADER(effect->actor);
         unlink_node(object_base);
         retire_first_tracked_effect_by_owner(object_base);
@@ -99,7 +101,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         effect->ticks_left = 0x10;
-        play_sound_if_enabled(1);
+        play_sound_if_enabled(AUDIO_SET_MONO);
         effect->phase++;
     /* fallthrough */
     case RETURN_SACRIFICE_FADE_OUT:
@@ -115,49 +117,49 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         effect->phase++;
         return;
     case RETURN_SACRIFICE_RELEASE_ACTOR:
-        linked_object = detach_record_and_update_slot_state(effect->actor);
-        if (linked_object != 0) {
-            object_slot = release_familiar_and_clear_item(linked_object, 0);
-            if (object_slot < TOWN_MONSTER_COUNT) {
-                GAME_STATE->town_monsters[object_slot].species = 0;
-                CLEAR_ITEM_ENTRY(&GAME_STATE->town_monster_entries[object_slot]);
+        familiar_item = detach_record_and_update_slot_state(effect->actor);
+        if (familiar_item != 0) {
+            town_slot = release_familiar_and_clear_item(familiar_item, RELEASE_SLOT_SKIP_DETACH);
+            if (town_slot < TOWN_MONSTER_COUNT) {
+                GAME_STATE->town_monsters[town_slot].species = TOWN_SLOT_EMPTY_SPECIES;
+                CLEAR_ITEM_ENTRY(&GAME_STATE->town_monster_entries[town_slot]);
             }
         }
         if (get_entity_effect_value(&effect->actor->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
             u32 state_flags = effect->actor->creature.state_flags;
-            object_coords = NODE_HEADER(effect->actor)->sprite;
-            release_sacrifice_tile(object_coords, state_flags);
+            tile_sprite = NODE_HEADER(effect->actor)->sprite;
+            release_sacrifice_tile(tile_sprite, state_flags);
         }
         unlink_entity_node(effect->actor);
         display_message_after_actor_name(effect->actor, return_magic_sacrifice_message);
         effect->phase++;
         return;
     case RETURN_SACRIFICE_PLAYER_EFFECT:
-        object_coords = &reference_tile_object;
-        effect_object = dungeon_player_actor;
+        tile_sprite = &reference_tile_object;
+        effect_object = &dungeon_player_actor->actor;
         return_magic_effect_object = effect_object;
-        if (create_five_point_effect(object_coords->tile_x, object_coords->tile_y,
-            effect_object->creature.ground_height, return_effect_sprite_source, 0x2800, 0x208020, &begin_return_magic_for_player_and_familiars) == 0) {
+        if (create_five_point_effect(tile_sprite->tile_x, tile_sprite->tile_y,
+            effect_object->creature.ground_height, return_effect_sprite_source, 0x2800, RETURN_EFFECT_COLOR, &begin_return_magic_for_player_and_familiars) == 0) {
             return;
         }
         {
-            s32 pending;
+            s32 object_list_flags;
 
             NODE_HEADER(effect->actor)->flags |= NODE_REMOVE;
             /* BYTES: the word is read once and stored for each node; NODE_MARK_REMOVE reads it again. */
-            pending = object_flag_block.flags | OBJECT_REMOVE_PENDING;
-            object_flag_block.flags = pending;
+            object_list_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+            object_flag_block.flags = object_list_flags;
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags = pending;
+            object_flag_block.flags = object_list_flags;
         }
         return;
     case RETURN_SACRIFICE_ACTOR_EFFECT:
-        object_coords = NODE_HEADER(effect->actor)->sprite;
+        tile_sprite = NODE_HEADER(effect->actor)->sprite;
         effect_object = effect->actor;
         ground_height = effect_object->creature.ground_height;
         return_magic_effect_object = effect_object;
-        if (create_five_point_effect(object_coords->tile_x, object_coords->tile_y,
-            ground_height, return_effect_sprite_source, 0x2800, 0x208020, &create_and_store_pending_actor_fade) == 0) {
+        if (create_five_point_effect(tile_sprite->tile_x, tile_sprite->tile_y,
+            ground_height, return_effect_sprite_source, 0x2800, RETURN_EFFECT_COLOR, &create_and_store_pending_actor_fade) == 0) {
             return;
         }
         effect->ticks_left = 0x3C;
@@ -171,21 +173,21 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         detach_record_and_update_slot_state(effect->actor);
         if (get_entity_effect_value(&effect->actor->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
             u32 state_flags = effect->actor->creature.state_flags;
-            object_coords = NODE_HEADER(effect->actor)->sprite;
-            release_sacrifice_tile(object_coords, state_flags);
+            tile_sprite = NODE_HEADER(effect->actor)->sprite;
+            release_sacrifice_tile(tile_sprite, state_flags);
         }
         unlink_entity_node(effect->actor);
         {
-            s32 pending;
+            s32 object_list_flags;
 
             NODE_HEADER(effect->actor)->flags |= NODE_REMOVE;
             /* BYTES: the word is read once, and stored before the mark of the picture; NODE_MARK_REMOVE differs. */
             final_flags = return_magic_fade_object->flags | NODE_REMOVE;
-            pending = object_flag_block.flags | OBJECT_REMOVE_PENDING;
-            object_flag_block.flags = pending;
+            object_list_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+            object_flag_block.flags = object_list_flags;
             return_magic_fade_object->flags = final_flags;
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
-            object_flag_block.flags = pending;
+            object_flag_block.flags = object_list_flags;
         }
         return;
     default:

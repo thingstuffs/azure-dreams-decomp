@@ -17,6 +17,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "shared/actor_property_flags.h"
 #include "shared/ot_link.h"
+#include "dungeon/effect.h"
+#include "town/player/overlay_height_data.h"
 
 enum { ORBIT_POINT_COUNT = 5 };
 
@@ -77,7 +79,7 @@ void * create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosi
         sprite = effect->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->source = shrinking_arc_sprite_source;
-        sprite->clut = CLUT_ID(0, 504);
+        sprite->clut = CLUT_ID(EFFECT_PALETTE_BASE_X, EFFECT_PALETTE_ROW_Y);
         sprite->flags |= SPRITE_OWN_CLUT;
         rounded_random = rand();
         random_value = rounded_random;
@@ -143,7 +145,7 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
             addPrim(&scratch->ordering_table[scratch->ot_index], line);
             mode = work->draw_buffer->packetCursor;
             work->draw_buffer->packetCursor = mode + 1;
-            SetDrawMode(mode, 0, 0, GetTPage(TEXTURE_4BIT, effect_data->blend_mode, 0, 0) & 0xFFFF, 0);
+            SetDrawMode(mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, effect_data->blend_mode, 0, 0) & 0xFFFF, 0);
             addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
     }
@@ -245,7 +247,7 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
 
             mode_packet = gfx_slot->draw_buffer->packetCursor;
             gfx_slot->draw_buffer->packetCursor = mode_packet + 1;
-            SetDrawMode(mode_packet, 0, 0,
+            SetDrawMode(mode_packet, 0, GPU_DITHER_OFF,
                 GetTPage(TEXTURE_4BIT, shape->blend_mode, 0, 0), 0);
 
 
@@ -295,7 +297,7 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect, ObjectPosition *
     s32 *sxy2;
     s32 *sxy3;
     s32 *depth_cue;
-    s32 *flag;
+    s32 *gte_flags;
 
     game_work = &g_game_work;
     point_index = 0;
@@ -349,10 +351,10 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect, ObjectPosition *
         sxy2 = &scratch->screen[2].word;
         sxy3 = &scratch->screen[3].word;
         depth_cue = &scratch->depth_cue;
-        flag = &scratch->gte_flag;
+        gte_flags = &scratch->gte_flag;
         scratch->ot_index = RotAverage4(vertex_base, v1, v2, v3,
             sxy0, sxy1, sxy2, sxy3,
-            depth_cue, flag);
+            depth_cue, gte_flags);
         quad->x0 = scratch->screen[0].parts.x;
         quad->y0 = scratch->screen[0].parts.y;
         quad->x1 = scratch->screen[1].parts.x;
@@ -365,14 +367,14 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect, ObjectPosition *
         if (ot_index < GPU_ORDER_DEPTH_COUNT) {
             u32 ot_address = ot_index << 2;
 
-            tag_mask = 0xFF000000;
+            tag_mask = OT_LENGTH_MASK;
             ot_address += (u32)scratch->ordering_table;
-            OT_SETADDR(quad, OT_GETADDR(ot_address, 0xFFFFFF), tag_mask, 0xFFFFFF);
+            OT_SETADDR(quad, OT_GETADDR(ot_address, OT_ADDRESS_MASK), tag_mask, OT_ADDRESS_MASK);
             ot_index = scratch->ot_index;
-            OT_SETADDR(&scratch->ordering_table[ot_index], quad, tag_mask, 0xFFFFFF);
+            OT_SETADDR(&scratch->ordering_table[ot_index], quad, tag_mask, OT_ADDRESS_MASK);
             mode = game_work->draw_buffer->packetCursor;
             game_work->draw_buffer->packetCursor = mode + 1;
-            SetDrawMode(mode, 0, 0,
+            SetDrawMode(mode, 0, GPU_DITHER_OFF,
                 GetTPage(TEXTURE_4BIT, effect->blend_mode, 0, 0),
                 0);
             addPrim(&scratch->ordering_table[scratch->ot_index], mode);
@@ -407,7 +409,7 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect, ObjectPosition *
         scratch->vertices[1].vy = scratch->vertices[3].vy = effect->y[(point_index + 1) % ORBIT_POINT_COUNT].w.i + scratch->step_y.w.i;
         scratch->ot_index = RotAverage4(vertex_base, v1, v2, v3,
             sxy0, sxy1, sxy2, sxy3,
-            depth_cue, flag);
+            depth_cue, gte_flags);
         quad->x0 = scratch->screen[0].parts.x;
         quad->y0 = scratch->screen[0].parts.y;
         quad->x1 = scratch->screen[1].parts.x;
@@ -420,14 +422,14 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect, ObjectPosition *
         if (ot_index < GPU_ORDER_DEPTH_COUNT) {
             u32 ot_address = ot_index << 2;
 
-            tag_mask = 0xFF000000;
+            tag_mask = OT_LENGTH_MASK;
             ot_address += (u32)scratch->ordering_table;
-            OT_SETADDR(quad, OT_GETADDR(ot_address, 0xFFFFFF), tag_mask, 0xFFFFFF);
+            OT_SETADDR(quad, OT_GETADDR(ot_address, OT_ADDRESS_MASK), tag_mask, OT_ADDRESS_MASK);
             ot_index = scratch->ot_index;
-            OT_SETADDR(&scratch->ordering_table[ot_index], quad, tag_mask, 0xFFFFFF);
+            OT_SETADDR(&scratch->ordering_table[ot_index], quad, tag_mask, OT_ADDRESS_MASK);
             mode = game_work->draw_buffer->packetCursor;
             game_work->draw_buffer->packetCursor = mode + 1;
-            SetDrawMode(mode, 0, 0,
+            SetDrawMode(mode, 0, GPU_DITHER_OFF,
                 GetTPage(TEXTURE_4BIT, effect->blend_mode, 0, 0),
                 0);
             addPrim(&scratch->ordering_table[scratch->ot_index], mode);
@@ -446,7 +448,7 @@ void draw_screen_overlay_fade(ScreenOverlayFadeBody *effect, ObjectPosition *unu
     overlay = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = overlay + 1;
     overlay->w = 0x140;
-    overlay->h = 0xE0;
+    overlay->h = OVERLAY_BUFFER_HEIGHT;
     overlay->x0 = 0;
     overlay->y0 = 0;
     overlay->r0 = 0xC0;
@@ -474,11 +476,24 @@ void create_screen_overlay_effect(FivePointOrbitBody *orbit) {
     }
 }
 
+/* Values of FivePointOrbitBody.state. */
+enum FivePointOrbitState {
+    ORBIT_RADIAL_LINES = 0, /* Five short lines travel outward toward the ground */
+    ORBIT_DRAW_STAR = 1, /* Five translucent strips extend to alternate points to draw a star */
+    ORBIT_TRACE_PERIMETER = 2, /* Keep the star visible while tracing the upright perimeter panels over four ticks */
+    ORBIT_SPIN_AND_RAISE = 3, /* Accelerate the spin and raise the sides for sixteen ticks */
+    ORBIT_SHRINK_AND_BRIGHTEN = 4, /* Shrink while green and blue rise to the level of red */
+    /* Expand the star and its wider perimeter while fading all three colors for 32 ticks */
+    ORBIT_EXPAND_AND_FADE = 5,
+    ORBIT_REMOVE = 6, /* Mark the orbit node for removal */
+    ORBIT_STATE_COUNT = 7, /* The update skips the switch for any state outside the seven defined states */
+};
+
 /* Animates five orbiting points through line, quad, spin, expansion, and fade phases before removal. */
 void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *position)
 {
     s32 point_index;
-    s32 brightness;
+    s32 green_blue_level;
     s32 fade;
     u16 angle_step;
     s16 angle_sum;
@@ -495,12 +510,12 @@ void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *
     }
 
     state = effect->state;
-    if ((u32)state >= 7U) {
+    if ((u32)state >= ORBIT_STATE_COUNT) {
         return;
     }
 
     switch (state) {
-    case 0:
+    case ORBIT_RADIAL_LINES:
         queue_radial_line_burst(effect, position, effect->timer, effect->duration);
         if (effect->timer < effect->duration) {
             return;
@@ -510,7 +525,7 @@ void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *
         effect->state++;
         return;
 
-    case 1:
+    case ORBIT_DRAW_STAR:
         build_and_enqueue_five_translucent_quads_between_interpolated_points(effect, position, effect->timer, effect->duration);
         if (effect->timer < effect->duration) {
             return;
@@ -520,7 +535,7 @@ void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *
         effect->state++;
         return;
 
-    case 2:
+    case ORBIT_TRACE_PERIMETER:
         build_and_enqueue_five_translucent_quads_between_interpolated_points(effect, position, 0, 0);
         queue_perimeter_vertical_quads(effect, position, effect->timer, effect->duration);
         if (effect->timer < effect->duration) {
@@ -532,7 +547,7 @@ void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *
         effect->state++;
         return;
 
-    case 3:
+    case ORBIT_SPIN_AND_RAISE:
         effect->angle_step += 0x10;
         effect->angle += effect->angle_step;
         signed_angle = effect->angle;
@@ -547,16 +562,16 @@ void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *
         effect->state++;
         return;
 
-    case 4:
+    case ORBIT_SHRINK_AND_BRIGHTEN:
         angle_step = effect->angle_step;
         angle_sum = effect->angle;
-        brightness = effect->blue;
+        green_blue_level = effect->blue;
         angle_step += 0x10;
         angle_sum += angle_step;
         signed_angle = angle_sum;
         angle_dividend = signed_angle;
-        brightness += 0x0C;
-        effect->green = effect->blue = brightness;
+        green_blue_level += 0x0C;
+        effect->green = effect->blue = green_blue_level;
         effect->angle_step = angle_step;
         effect->angle = angle_sum;
         effect->scale -= 4;
@@ -575,7 +590,7 @@ void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *
         effect->state++;
         return;
 
-    case 5:
+    case ORBIT_EXPAND_AND_FADE:
         angle_step = effect->angle_step;
         angle_sum = effect->angle;
         fade = effect->blue;
@@ -610,7 +625,7 @@ void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *
         effect->state++;
         return;
 
-    case 6:
+    case ORBIT_REMOVE:
         NODE_MARK_REMOVE(effect);
         return;
     }
@@ -632,7 +647,7 @@ void *create_five_point_orbit_effect(ApproachingImpactSpellBody *owner, ObjectPo
         effect->quad_height = 2;
         effect->scale = 0x48;
         effect->blend_mode = BLEND_RATE_ADD;
-        effect->state = 0;
+        effect->state = ORBIT_RADIAL_LINES;
         effect->timer = 0;
         effect->angle = 0;
         effect->angle_step = 0;
@@ -665,7 +680,7 @@ void update_lagrave_spell(ApproachingImpactSpellBody *body, ObjectPosition *moti
     s16 floor_height;
     s32 phase;
     s32 x_distance;
-    s32 z_distance;
+    s32 timing_z_delta;
     s32 distance_base_z;
     s32 velocity_base_z;
     s32 distance_height_offset;
@@ -682,13 +697,13 @@ void update_lagrave_spell(ApproachingImpactSpellBody *body, ObjectPosition *moti
     s32 y_delta;
     SpriteFrameState *source_sprite;
     ObjectPosition *destination;
-    ObjectNodeHeader *owner_links;
+    ObjectNodeHeader *caster_node;
     ActorRecord *owner;
     ActorRecord *target;
     ObjectPosition *origin;
     ActorRecord *target_actor;
     SpriteFrameState *grid_source;
-    s16 *step_table;
+    s16 *x_step_table;
     s16 *x_steps;
     s16 end_tile_y;
 
@@ -703,17 +718,17 @@ void update_lagrave_spell(ApproachingImpactSpellBody *body, ObjectPosition *moti
         sprite->color.word = COLOR_NEUTRAL;
     /* fallthrough */
     case APPROACHING_IMPACT_AT_CASTER:
-        owner_links = NODE_HEADER(owner);
-        source_sprite = owner_links->sprite;
+        caster_node = NODE_HEADER(owner);
+        source_sprite = caster_node->sprite;
         if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &offset, 0) == 0
-            && !(owner_links->sprite->flags & SPRITE_OFFSCREEN)) {
+            && !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
-        origin = owner_links->position;
+        origin = caster_node->position;
         motion->x.w.i = origin->x.w.i;
         motion->y.w.i = origin->y.w.i;
         motion->z.w.i = origin->z.w.i;
-        if (!(owner_links->sprite->flags & SPRITE_OFFSCREEN)) {
+        if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             motion->x.w.i += offset.vx;
             motion->y.w.i += offset.vy;
             motion->z.w.i += offset.vz;
@@ -731,10 +746,10 @@ void update_lagrave_spell(ApproachingImpactSpellBody *body, ObjectPosition *moti
             offset.vy = abs(destination->y.w.i - motion->y.w.i);
             target_actor = owner->creature.target;
             distance_height_offset = entity_height_offsets[target_actor->creature.species] << 0x10;
-            z_distance = destination->z.w.i - distance_height_offset;
+            timing_z_delta = destination->z.w.i - distance_height_offset;
             distance_base_z = motion->z.w.i + 0x300000;
-            z_distance -= distance_base_z;
-            offset.vz = abs(z_distance);
+            timing_z_delta -= distance_base_z;
+            offset.vz = abs(timing_z_delta);
             body->travel_frames = x_distance;
             for (axis_or_steps = 1; axis_or_steps < 3; axis_or_steps++) {
                 s16 distance = (&offset.vx)[axis_or_steps];
@@ -761,7 +776,7 @@ void update_lagrave_spell(ApproachingImpactSpellBody *body, ObjectPosition *moti
         } else {
             x_steps = dir_step_x;
             axis_or_steps = 0;
-            grid_source = owner_links->sprite;
+            grid_source = caster_node->sprite;
             tile_x = grid_source->tile_x;
             tile_y = grid_source->tile_y;
             end_tile_x = tile_x;
@@ -778,7 +793,7 @@ void update_lagrave_spell(ApproachingImpactSpellBody *body, ObjectPosition *moti
                 if (floor_height > TERRAIN_NO_FLOOR) {
                     break;
                 }
-                if ((s16) (floor_height - owner->creature.ground_height) < -0x3F) {
+                if ((s16) (floor_height - owner->creature.ground_height) < -SPELL_ASTRAY_MAX_RISE) {
                     break;
                 }
                 axis_or_steps++;
@@ -786,20 +801,20 @@ void update_lagrave_spell(ApproachingImpactSpellBody *body, ObjectPosition *moti
                 tile_y += dir_step_y[body->direction];
                 end_tile_y = tile_y;
                 end_tile_x = tile_x;
-            } while (axis_or_steps < 8);
+            } while (axis_or_steps < SPELL_ASTRAY_TILE_LIMIT);
             destination = &fallback;
             x_scaled = end_tile_x << 0x10;
-            step_table = x_steps;
+            x_step_table = x_steps;
             x_scaled >>= 0xA;
             goto grid_coords;
         grid_hit:
             destination = &fallback;
             x_scaled = end_tile_x << 0x10;
-            step_table = x_steps;
+            x_step_table = x_steps;
             x_scaled >>= 0xA;
         grid_coords:
             x_delta = x_scaled;
-            direction_or_offset = (step_table[body->direction] + 1) << 5;
+            direction_or_offset = (x_step_table[body->direction] + 1) << 5;
             x_delta += direction_or_offset;
             destination->x.w.i = x_delta;
             x_delta <<= 0x10;

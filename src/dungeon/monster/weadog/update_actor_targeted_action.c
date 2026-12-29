@@ -20,6 +20,7 @@
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/weadog.h"
+#include "shared/spell_ids.h"
 
 /* ActorRecord.action_phase of ACTOR_STATE_SPELL. */
 enum WeadogSpellPhase {
@@ -37,7 +38,7 @@ void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
     u16 particle_count;
     s32 offset_z;
     s32 action_kind;
-    ActorRecord *target_owner;
+    ActorRecord *target;
     SpriteFrameState *target_sprite;
     s32 offset_x;
     s32 offset_y;
@@ -45,26 +46,26 @@ void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
     u16 raw_kind;
     ActorAbility *ability;
 
-    combined_cast = 0;
+    combined_cast = SPELL_CAST_NORMAL;
     switch (body->action_phase) {
     case WEADOG_SPELL_CAST:
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             raw_kind = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (raw_kind) {
             case TURN_ACTION_COMBINED_3:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
                 /* fall through */
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
                 /* fall through */
             case TURN_ACTION_ABILITY_2:
                 ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
                 /* fall through */
             case TURN_ACTION_ABILITY_1:
                 ability = &actor->creature.abilities[0];
@@ -90,19 +91,19 @@ void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
                 break;
             }
         }
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
-            if (combined_cast != 0) {
-                target_owner = primary_actor_record;
-                actor->creature.target = target_owner;
+            if (combined_cast != SPELL_CAST_NORMAL) {
+                target = primary_actor_record;
+                actor->creature.target = target;
 
-                target_sprite = NODE_HEADER(target_owner)->sprite;
+                target_sprite = NODE_HEADER(target)->sprite;
                 actor->creature.target_tile_x = target_sprite->tile_x;
                 actor->creature.target_tile_y = target_sprite->tile_y;
             } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
-                target_owner = actor->creature.target;
-                if (target_owner != 0) {
-                    target_sprite = NODE_HEADER(target_owner)->sprite;
+                target = actor->creature.target;
+                if (target != 0) {
+                    target_sprite = NODE_HEADER(target)->sprite;
                     actor->creature.target_tile_x = target_sprite->tile_x;
                     actor->creature.target_tile_y = target_sprite->tile_y;
                 }

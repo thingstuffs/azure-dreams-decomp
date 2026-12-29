@@ -1,18 +1,21 @@
 #ifndef SHARED_RECORD_PTRS_H
 #define SHARED_RECORD_PTRS_H
 
-/* Global pointers to records, declared once with their record types (include a record type's header to
- * dereference its pointer). Each is a single pointer, and only the pointer itself is accessed.
- * primary_actor_record and dungeon_player_actor point at one 0x12C-byte record, the dungeon player's
- * body (initialize_dungeon_player_and_camera sets primary_actor_record = node + 0x20 and dungeon_player_actor =
- * primary_actor_record), a PlayerRecord. Both are typed as its ActorRecord prefix (include/shared/entity.h)
- * because nearly every use is generic to actors. Player-only fields: ((PlayerRecord
- * *)primary_actor_record)->field. dungeon_player_actor is also the first element of the ring of actors:
- * a walk round all of them starts at it and ends when it comes to it again. */
-struct ActorRecord;              /* include/shared/entity.h (include it to dereference) */
+/* Each global is a single pointer declared here with its record type. Include the record's header to access its
+ * fields.
+ *
+ * initialize_dungeon_player_and_camera publishes the same node body in two slots.
+ * dungeon_player_actor names the whole player. Its first member is the actor
+ * at the head of the turn ring. Use &dungeon_player_actor->actor for actor calls.
+ * primary_actor_record names that first member. ItemTargetMarkerBody.target
+ * holds &primary_actor_record or the address of a familiar slot, both ActorRecord **.
+ * Recover the enclosing PlayerRecord from primary_actor_record only for player fields.
+ * A pooled actor with NODE_WITH_ANIMATION has its position at +0xBC. */
+struct PlayerRecord;
+struct ActorRecord;
 struct TownResourceContext;
 extern struct ActorRecord *primary_actor_record;
-extern struct ActorRecord *dungeon_player_actor;
+extern struct PlayerRecord *dungeon_player_actor;
 /* The turn loop saves the next actor's node header before running its callback.
  * A dying or rescheduled actor can advance or replace that cursor. */
 struct ObjectNodeHeader;

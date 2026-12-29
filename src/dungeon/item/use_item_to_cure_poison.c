@@ -21,11 +21,13 @@
 #include "dungeon/actor.h"
 #include "shared/object_node.h"
 #include "dungeon/data.h"
+#include "dungeon/effect.h"
 
-/* Applies an item's effect to an entity and consumes the processed item. */
+/* Defer player use and drop refused items. Otherwise cure poison and consume the item. Show a message for an
+ * unpoisoned party member. */
 s32 use_item_to_cure_poison(ActorRecord *entity, DungeonItemEntry *item, s16 action) {
-    if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = item;
+    if (entity == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
@@ -36,7 +38,7 @@ s32 use_item_to_cure_poison(ActorRecord *entity, DungeonItemEntry *item, s16 act
             return 1;
         }
     }
-    create_timed_paired_particle_emitter(NODE_HEADER(entity)->position, 0x802080, entity);
+    create_timed_paired_particle_emitter(NODE_HEADER(entity)->position, POISON_PARTICLE_RGB, entity);
     if ((entity->creature.property_flags & ACTOR_PARTY_MEMBER) && !(entity->creature.state_flags & ACTOR_POISONED)) {
         void *message;
         void *end;

@@ -73,12 +73,12 @@ void initialize_hardware_and_game_state(void)
         draw_mode = BLEND_ADD;
         GAME_STATE->options.draw_mode = draw_mode;
         saved_option_draw_mode = draw_mode;
-        toggle_flags = 3;
+        toggle_flags = OPTION_TOGGLE_DEFAULTS;
         GAME_STATE->options.toggle_flags = toggle_flags;
         saved_option_toggle_flags = toggle_flags;
-        GAME_STATE->familiar_direction[0] = 5;
+        GAME_STATE->familiar_direction[COLLAR_SLOT_RED] = 5;
         GAME_STATE->message_speed = 0;
-        GAME_STATE->familiar_ai_mode[0] = FAMILIAR_SUPPORTS;
+        GAME_STATE->familiar_ai_mode[COLLAR_SLOT_RED] = FAMILIAR_SUPPORTS;
     }
     build_cubic_cumulative_table();
 

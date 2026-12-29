@@ -6,7 +6,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/direction.h"
 
-/* Finds a valid neighboring direction and reports whether one was found. */
+/* Store the heading to the first neighbor in an active room and return 1, or return 0 if none qualifies. */
 s32 find_neighbor_inside_room(SpriteFrameState *sprite, s16 *direction_out) {
     s32 direction;
 

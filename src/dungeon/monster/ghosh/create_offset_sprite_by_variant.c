@@ -46,8 +46,8 @@ void create_offset_sprite_by_variant(ObjectPosition *origin, s16 x_offset, s16 y
         display_sub = node->sprite;
         display_sub->scale_x = display_sub->scale_y = ONE * 5 / 4;
         display_sub->color.c.r = display_sub->color.c.g = display_sub->color.c.b = COLOR_NEUTRAL_LEVEL;
-        if (variant == 0) {
-            select_record_entry_and_value(display_sub, effect_sprite_sources, 0);
+        if (variant == GHOSH_IMPACT_DEFAULT) {
+            select_record_entry_and_value(display_sub, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
         } else {
             select_record_entry_and_value(display_sub, rising_sprite_entries, 0);
         }

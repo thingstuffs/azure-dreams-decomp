@@ -5,7 +5,8 @@
 #include "town/menu/state.h"
 #include "town/menu/state_callbacks_api.h"
 
-/* Flags inactive objects; otherwise copies shared bytes and invokes the callback. */
+/* Retire the door if its spawn entry is inactive. Otherwise tint the mesh with the view color and run the door
+ * callback. */
 void flag_inactive_object_or_run_callback(DoorDisplayBody *door, ObjectPosition *position, LitMeshSprite *mesh) {
     TownSpawnEntry *spawn_entry;
 

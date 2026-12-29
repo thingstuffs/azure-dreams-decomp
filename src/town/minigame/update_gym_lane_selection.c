@@ -36,12 +36,12 @@ void update_gym_lane_selection(struct TownPlayerRecord *unused, ObjectPosition *
 
         player_position->velocity_x.v = 0;
         player_position->x.w.i = lane_x;
-        if ((buttons & PAD_LEFT) && choice_index != 0) {
+        if ((buttons & PAD_LEFT) && choice_index != GYM_LANE_LEFT) {
             gym_lane--;
             player_position->velocity_x.v = WORLD_UNITS(-48);
             gym_lane_delay = 3;
             set_player_direction_frames(landing_direction_frames);
-        } else if ((button_base->controller.pressed & PAD_RIGHT) && gym_lane < 2) {
+        } else if ((button_base->controller.pressed & PAD_RIGHT) && gym_lane < GYM_LANE_RIGHT) {
             gym_lane++;
             view_reference_entity.velocity_x.v = WORLD_UNITS(48);
             gym_lane_delay = 3;

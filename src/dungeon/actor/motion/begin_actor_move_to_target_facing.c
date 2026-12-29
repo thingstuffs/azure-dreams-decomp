@@ -6,7 +6,8 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/map_cell_flags.h"
 
-/* Reset action state, update the tile, and refresh entity flags and data. */
+/* Start being carried. Remove the actor from the tile count, disable gravity and hovering, and copy the carrier's
+ * facing into movement_facing. */
 void begin_carried_actor_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 tile_x;
     u8 tile_y;

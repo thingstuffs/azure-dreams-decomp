@@ -32,21 +32,21 @@ void update_death_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             return;
         }
         if (actor_data->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
-            delay = 8;
+            delay = ACTOR_RECOIL_FALLBACK_TICKS;
         } else {
-            delay = -1;
+            delay = RECOIL_WAIT_FOR_ANIMATION;
         }
         body->action_timer = delay;
                         /* fall through */
 
     case ACTOR_RECOIL_IN_PLACE_WAIT:
         motion->velocity_x.v = motion->velocity_y.v = 0;
-        if (body->action_timer > 0) {
+        if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
-            body->action_timer = 0;
+            body->action_timer = RECOIL_WAIT_DONE;
         }
-        if (body->action_timer != 0) {
+        if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
         if (actor_data->creature.hp == 0) {

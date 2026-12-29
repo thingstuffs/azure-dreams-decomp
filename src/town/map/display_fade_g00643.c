@@ -6,6 +6,7 @@
 #include "town/map.h"
 #include "engine/audio/sequence.h"
 #include "main/data.h"
+#include "engine/text.h"
 
 enum {
     BANNER_WAIT = 0,
@@ -25,7 +26,7 @@ void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, Sprit
     case BANNER_WAIT:
         if (ticks_left <= 0) {
             visual->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            visual->color.word = 0xC0C0C0;
+            visual->color.word = COLOR_BRIGHT_GRAY;
             fade_state->timer = 12;
             fade_state->state++;
         }
@@ -103,7 +104,7 @@ void create_fading_text_banner(const char *text, s32 position_offset)
     noop_display_setup_hook();
     layout.text.x += (position_offset << 16) >> 14;
     create_positioned_callback_object(&layout.text, fade_timed_color_object,
-                  &decode_fullwidth_text(banner_decoded_glyph_buffer, text, 0)->part);
+                  &decode_fullwidth_text(banner_decoded_glyph_buffer, text, GLYPH_BASE_STYLE)->part);
     create_positioned_callback_object(&layout.sprite, fade_timed_color_object, banner_sprite_commands);
 
     display_obj = allocate_flagged_object_node(NODE_PLAIN_SPRITE);

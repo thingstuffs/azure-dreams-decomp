@@ -2,6 +2,7 @@
 #include "dungeon/monster/beldo.h"
 #include "dungeon/monster/beldo_frames.h"
 #include "dungeon/monster/beldo/expanding_fade.h"
+#include "shared/spell_ids.h"
 
 enum BeldoSpellPhase {
     BELDO_SPELL_CAST,
@@ -25,14 +26,14 @@ enum {
 /* Beldo carries the fade timer into the pause and finishes on a separate tick. */
 void update_beldo_spell_cast(ActorRecord *body, ObjectPosition *position,
                                      SpriteFrameState *sprite, ActorRecord *actor) {
-    s16 combined_cast = 0;
+    s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {
     case BELDO_SPELL_CAST: {
         ActorAbility *ability;
 
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             aim_spell(body, actor, sprite, ability, combined_cast);
 
             if (!try_start_spell_effect(body, actor, ability, combined_cast)) {

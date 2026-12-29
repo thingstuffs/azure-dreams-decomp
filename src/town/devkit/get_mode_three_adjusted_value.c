@@ -7,7 +7,7 @@
 
 #include "town/devkit/work_trace_data.h"
 
-/* Return the selected table value plus the global offset after mode-three calls. */
+/* Check entry 3 for the step flag, trace kind 3 and return the image base plus the selected row's offset. */
 s32 get_mode_three_adjusted_value(void) {
     s32 entry_index;
     s32 entry_offset;

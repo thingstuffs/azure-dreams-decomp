@@ -23,14 +23,17 @@
 #include "dungeon/system.h"
 #include "dungeon/monster/death_frames.h"
 #include "shared/actor_action_flags.h"
+#include "shared/spell_ids.h"
 
 /* ActorRecord.action_phase of ACTOR_STATE_SPELL. */
 enum DeathSpellPhase {
     DEATH_SPELL_CAST = 0, /* start the spell, or end when the ability slot is empty */
     DEATH_SPELL_WAIT_CD = 1, /* wait until the CD queue is empty */
     DEATH_SPELL_GATHER = 2, /* hold frame 2 for 22 ticks and draw particles in; off screen go on at once */
-    DEATH_SPELL_RELEASE = 3, /* at frame 5 let the spell go with a burst of particles */
-    DEATH_SPELL_HOLD = 4, /* hold that frame for 20 ticks, or until the frames or the spell end */
+    /* Release the spell with a burst of 20 particles on entering frame 5, at animation end or off screen. */
+    DEATH_SPELL_RELEASE = 3,
+    /* Hold for up to 20 ticks. Resume sooner if the spell or animation ends or Death goes off screen. */
+    DEATH_SPELL_HOLD = 4,
     DEATH_SPELL_FINISH = 5, /* when the frames end, stand again; once the spell has ended, give control back */
 };
 
@@ -40,12 +43,18 @@ enum DeathSpellPhase {
     (caster)->creature.target_tile_y = (target_sprite)->tile_y; \
 }
 
+/* Sprite frame cues for Death to gather particles and release the spell. */
+enum DeathSpellFrame {
+    DEATH_SPELL_GATHER_FRAME = 2, /* Hold the frame while particles move toward Death */
+    DEATH_SPELL_RELEASE_FRAME = 5, /* Pause the pose, release the spell and send the particles out */
+};
+
 /* Starts a targeted spell, emits returning particles and a 20-particle burst, then restores the actor's
  * idle state. */
 void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     ActorAbility *ability;
-    s16 on_player;
+    s16 combined_cast;
     u16 i;
     s32 saved_motion;
     SpriteFrameState *target_sprite;
@@ -54,25 +63,25 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
     ObjectPosition *fade_position;
     SpriteFrameState *fade_sprite;
 
-    on_player = 0;
+    combined_cast = SPELL_CAST_NORMAL;
     switch (body->action_phase) {
     case DEATH_SPELL_CAST:
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
-                on_player = 1;
+                combined_cast = SPELL_CAST_COMBINED;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
-                on_player = 1;
+                combined_cast = SPELL_CAST_COMBINED;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_2:
                 ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
-                on_player = 1;
+                combined_cast = SPELL_CAST_COMBINED;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_1:
                 ability = &actor->creature.abilities[0];
@@ -97,9 +106,9 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
                 break;
             }
         }
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
-            if (on_player != 0) {
+            if (combined_cast != SPELL_CAST_NORMAL) {
                 actor->creature.target = primary_actor_record;
                 COPY_SPELL_TARGET_TILE(actor, target_sprite);
             } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
@@ -111,7 +120,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
                 actor->creature.target_tile_x = abs(actor->creature.target_tile_x);
                 actor->creature.target_tile_y = abs(actor->creature.target_tile_y);
             }
-            if (create_actor_spell_effect(actor, ability, on_player, &body->action_state_flags) != 0) {
+            if (create_actor_spell_effect(actor, ability, combined_cast, &body->action_state_flags) != 0) {
                 body->action_phase++;
             }
             return;
@@ -141,11 +150,11 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             body->action_phase++;
             return;
         }
-        if (sprite->frame_index == 2 && (sprite->flags & SPRITE_ANIM_STEPPED)) {
+        if (sprite->frame_index == DEATH_SPELL_GATHER_FRAME && (sprite->flags & SPRITE_ANIM_STEPPED)) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 0x16;
         }
-        if (sprite->frame_index < 2) {
+        if (sprite->frame_index < DEATH_SPELL_GATHER_FRAME) {
             return;
         }
         body->action_timer--;
@@ -156,7 +165,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         }
         if (body->action_timer >= 7) {
             for (i = 0; i < 5; i++) {
-                create_parent_return_effect(NODE_HEADER(body), 0, 0xC0C0C0, (rand() & 0xFF) | 0x80, (rand() & 0x7F) - 0x40,
+                create_parent_return_effect(NODE_HEADER(body), 0, COLOR_BRIGHT_GRAY, (rand() & 0xFF) | 0x80, (rand() & 0x7F) - 0x40,
                                             (rand() & 0x7F) - 0x40, (rand() & 0x7F) - 0x40);
             }
         }
@@ -187,13 +196,13 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         fade->base_red = fade->base_green = fade->base_blue = COLOR_NEUTRAL_LEVEL;
         return;
     case DEATH_SPELL_RELEASE:
-        if ((sprite->frame_index == 5 && (sprite->flags & SPRITE_ANIM_STEPPED)) || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if ((sprite->frame_index == DEATH_SPELL_RELEASE_FRAME && (sprite->flags & SPRITE_ANIM_STEPPED)) || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 0x14;
             body->action_state_flags |= ACTION_SPELL_RELEASED;
             body->action_phase++;
             for (i = 0; i < 20; i++) {
-                spawn_parent_offset_random_motion_effect(NODE_HEADER(body), 0, 0xC0C0C0, (rand() & 0xFF) | 0x80, 0, 0, 0);
+                spawn_parent_offset_random_motion_effect(NODE_HEADER(body), 0, COLOR_BRIGHT_GRAY, (rand() & 0xFF) | 0x80, 0, 0, 0);
             }
         }
         return;

@@ -19,6 +19,7 @@ struct DroppedObjectMotionBody;
 
 #include "dungeon/item/category.h"
 #include "shared/dungeon_floor.h"
+#include "dungeon/player.h"
 
 /* Use an item: attack with it, queue the player's use, or feed it to the actor, who drops it if the feeding fails. */
 s32 use_item_without_own_effect(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
@@ -30,11 +31,11 @@ s32 use_item_without_own_effect(ActorRecord *target, DungeonItemEntry *item, s16
     s32 selector;
     u16 selector_bits;
 
-    if (action_type == 0xD) {
+    if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
     }
-    if (target == (dungeon_player_actor)) {
-        ((PlayerRecord *)target)->pending_item_action = item;
+    if (target == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }

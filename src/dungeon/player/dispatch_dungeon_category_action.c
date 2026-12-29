@@ -11,7 +11,8 @@
 
 
 
-/* Dispatches an action handler after processing special cases and updating dungeon state. */
+/* Handle egg bombs and floor traps directly. Otherwise count a pending action and call the item's kind and subtype
+ * handler. */
 s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *action, s16 dispatch_mode,
     struct DroppedObjectMotionBody *handler_param) {
     s32 action_index;
@@ -39,22 +40,22 @@ s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *actio
         if (result < 0) {
             return -1;
         }
-        return run_floor_trap_effect(floor_objects[result].subtype, actor, result, 1);
+        return run_floor_trap_effect(floor_objects[result].subtype, actor, result, TRAP_TRIGGER_BY_ITEM);
     }
     g_dungeon_status.activity_counts.parts.pending_action_count += 1;
     handler_entry = dungeon_category_action_handlers[type_index][action_index];
-    handler_tag = handler_entry >> 0x18;
+    handler_tag = handler_entry >> ITEM_HANDLER_BANK_SHIFT;
     handler = (s32 (*)(ActorRecord *, DungeonItemEntry *, s16, struct DroppedObjectMotionBody *))
-        ((handler_entry & 0xFFFFFF) | 0x80000000);
+        ((handler_entry & ITEM_HANDLER_ADDRESS_MASK) | PSX_KSEG0_BASE);
     if (handler_tag != 0) {
         bank_selector_no_op(handler_tag - 1);
     }
     if (dispatch_mode != ITEM_ACTION_ON_FAMILIAR) {
         if (selected_item_record_alias.secondary_item == NULL) {
             result = get_item_slot_number(action);
-            if (result != 0x15) {
-                if (result == 0x16) {
-                    CLEAR_ITEM_ENTRY(((PlayerRecord *)dungeon_player_actor)->selected_floor_entry);
+            if (result != ITEM_SLOT_HELD) {
+                if (result == ITEM_SLOT_TEMPORARY) {
+                    CLEAR_ITEM_ENTRY(dungeon_player_actor->selected_floor_entry);
                 } else {
                     clear_player_linked_action_flags();
                 }
@@ -62,8 +63,8 @@ s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *actio
         }
     }
     if (dispatch_mode == ITEM_ACTION_ON_FAMILIAR) {
-        advance_party_turn_fractions(dungeon_player_actor->creature.next_actor_header);
-        advance_non_party_turn_fractions(dungeon_player_actor->creature.next_actor_header);
+        advance_party_turn_fractions(dungeon_player_actor->actor.creature.next_actor_header);
+        advance_non_party_turn_fractions(dungeon_player_actor->actor.creature.next_actor_header);
         g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
     }
     return handler(actor, action, dispatch_mode, handler_param);

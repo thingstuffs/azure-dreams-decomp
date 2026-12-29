@@ -12,11 +12,15 @@
 
 #include "slus/data.h"
 
-/* Returns whether scene is less than bound. */
 static __inline__ s16 scene_below(s32 scene, s32 bound)
 {
     return scene < bound;
 }
+
+/* The special map palette is saved as a single strip in building_upload_rect. */
+enum BuildingPaletteBackup {
+    BUILDING_FRAME_PALETTE_COLORS = 0x30, /* Save three palettes together for the three-frame palette animation */
+};
 
 /* Initialize town asset state and load graphics for the current scene. */
 void initialize_building_scene_assets(void) {
@@ -38,19 +42,19 @@ void initialize_building_scene_assets(void) {
     image_data = building_texture_frame_zero;
     state_base = &g_game_work;
     map = &state_base->map;
-    map->shiftX = 7;
-    map->maskX = 0x7F;
-    map->spanX = 0x2000;
-    shift_y = 7;
+    map->shiftX = TOWN_GRID_SHIFT;
+    map->maskX = TOWN_GRID_MASK;
+    map->spanX = TOWN_GRID_SPAN;
+    shift_y = TOWN_GRID_SHIFT;
     map->shiftY = shift_y;
-    map->maskY = 0x7F;
-    map->spanY = 0x2000;
+    map->maskY = TOWN_GRID_MASK;
+    map->spanY = TOWN_GRID_SPAN;
     shared_state = &runtime_dispatch_state;
     building_upload_rect.x = 0x328;
     upload_rect->y = 0x80;
-    upload_rect->w = 8;
-    upload_rect->h = 0x80;
-    shared_state->entry_flags |= 1;
+    upload_rect->w = BUILDING_FRAME_WORDS;
+    upload_rect->h = BUILDING_STRIP_ROWS;
+    shared_state->entry_flags |= TOWN_ENTRY_PLACE_MAP;
     cells = building_map_grid_cells;
     StoreImage(upload_rect, image_data);
 
@@ -64,12 +68,12 @@ void initialize_building_scene_assets(void) {
             if (!below_kind_38) {
                 building_upload_rect.x = 0x330;
                 upload_rect->y = 0x80;
-                upload_rect->w = 8;
-                upload_rect->h = 0x80;
+                upload_rect->w = BUILDING_FRAME_WORDS;
+                upload_rect->h = BUILDING_STRIP_ROWS;
                 StoreImage(upload_rect, building_texture_backup);
                 building_upload_rect.x = 0;
                 upload_rect->y = 0x1FB;
-                upload_rect->w = 0x40;
+                upload_rect->w = BUILDING_CYCLE_COLORS;
                 upload_rect->h = single_row;
                 StoreImage(upload_rect, building_palette_backup);
             }
@@ -77,12 +81,12 @@ void initialize_building_scene_assets(void) {
     } else {
         building_upload_rect.x = 0x10;
         upload_rect->y = 0x1C1;
-        upload_rect->w = 0x30;
+        upload_rect->w = BUILDING_FRAME_PALETTE_COLORS;
         upload_rect->h = single_row;
         StoreImage(upload_rect, building_palette_frame_zero);
     }
 
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
     map->cells = cells;
     clear_and_initialize_building_grid(cells);
     scene_table = town_map_variants;

@@ -23,55 +23,62 @@
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "dungeon/data.h"
+#include "shared/spell_ids.h"
+#include "dungeon/player.h"
 struct DungeonItemEntry;
 
 
 struct DroppedObjectMotionBody;
+/* item->amount sets the level of a spell learned from a magic ball. */
+enum BallLearningCost {
+    BALL_CHARGES_PER_LEVEL = 10, /* Each full group of charges teaches one level of the spell */
+};
+
 /* Uses a magic ball: handles a throw, casts the player's spell for one charge, or has another actor learn the spell
  * or take the ball in for MP. */
 s32 use_magic_ball(ActorRecord *actor, DungeonItemEntry *item, s16 action_type, struct DroppedObjectMotionBody *thrown)
 {
     SpriteFrameState *object_sprite;
-    ActorRecord *active_object;
+    PlayerRecord *player_actor;
     void *message_start;
     s32 first_spell_id;
     s32 spell_offset;
     s32 scan_slot;
     void *message_end;
     s16 delay_timer;
-    u32 flags;
+    u32 subtype_flags;
 
 
-    if (action_type == 13) {
+    if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
     }
 
-    if (actor == dungeon_player_actor) {
+    if (actor == &dungeon_player_actor->actor) {
         item->flags |= ITEM_IN_USE;
-        active_object = dungeon_player_actor;
-        ((PlayerRecord *)active_object)->pending_item_action = item;
-        begin_mode_selected_item_action(active_object, &view_reference_entity, &reference_tile_object, active_object);
+        player_actor = dungeon_player_actor;
+        player_actor->pending_item_action = item;
+        begin_mode_selected_item_action(&player_actor->actor, &view_reference_entity, &reference_tile_object, &player_actor->actor);
         return 0;
     }
 
     if (!ITEM_TARGET_IS_RESUMED(actor)) {
         display_actor_item_status_message(actor, item);
 
-        if (item->amount >= 10 && item->subtype < 16) {
-            first_spell_id = ((item->subtype - 1) * 3) + 1;
+        if (item->amount >= BALL_CHARGES_PER_LEVEL && item->subtype < 16) {
+            first_spell_id = ((item->subtype - 1) * 3) + SPELL_FIRE_POSITION;
             if (find_ability_slot_by_group(actor, first_spell_id) >= 0) {
                 clear_item_slot(item);
             } else {
-                for (scan_slot = 0; scan_slot < 3; scan_slot++) {
-                    if (actor->creature.abilities[scan_slot].id == 0) {
+                for (scan_slot = 0; scan_slot < ACTOR_ABILITY_COUNT; scan_slot++) {
+                    if (actor->creature.abilities[scan_slot].id == SPELL_NONE) {
                         if (actor->creature.property_flags & ACTOR_ELEMENT_FIRE) {
-                            actor->creature.abilities[scan_slot].id = ((item->subtype - 1) * 3) + 1;
+                            actor->creature.abilities[scan_slot].id = ((item->subtype - 1) * 3) + SPELL_FIRE_POSITION;
                         } else if (actor->creature.property_flags & ACTOR_ELEMENT_WATER) {
-                            actor->creature.abilities[scan_slot].id = ((item->subtype - 1) * 3) + 2;
+                            actor->creature.abilities[scan_slot].id = ((item->subtype - 1) * 3) + SPELL_WATER_POSITION;
                         } else if (actor->creature.property_flags & ACTOR_ELEMENT_WIND) {
-                            actor->creature.abilities[scan_slot].id = ((item->subtype - 1) * 3) + 3;
+                            actor->creature.abilities[scan_slot].id = ((item->subtype - 1) * 3) + SPELL_WIND_POSITION;
                         }
-                        actor->creature.abilities[scan_slot].effective_level = actor->creature.abilities[scan_slot].stored_level = item->amount / 10;
+                        actor->creature.abilities[scan_slot].effective_level = actor->creature.abilities[scan_slot].stored_level = item->amount / BALL_CHARGES_PER_LEVEL;
                         if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
                             message_start = get_unused_text_buffer();
                             message_end = append_entity_display_text(actor, message_start);
@@ -100,16 +107,16 @@ s32 use_magic_ball(ActorRecord *actor, DungeonItemEntry *item, s16 action_type, 
         item->flags &= ~ITEM_IN_USE;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     } else {
-        dungeon_player_actor->action_state_flags &= ~ACTION_SPELL_RELEASED;
-        actor->creature.abilities[0].effective_level = 0xFF;
+        dungeon_player_actor->actor.action_state_flags &= ~ACTION_SPELL_RELEASED;
+        actor->creature.abilities[0].effective_level = SPELL_VARIANT_MAGIC_BALL;
 
         spell_offset = (item->subtype - 1) * 3;
-        actor->creature.abilities[0].id = spell_offset + 1;
-        flags = item_category_tables[0][item->subtype].flags;
-        if (flags & 2) {
-            actor->creature.abilities[0].id = spell_offset + 2;
-        } else if (flags & 4) {
-            actor->creature.abilities[0].id = spell_offset + 3;
+        actor->creature.abilities[0].id = spell_offset + SPELL_FIRE_POSITION;
+        subtype_flags = item_category_tables[0][item->subtype].flags;
+        if (subtype_flags & ACTOR_ELEMENT_WATER) {
+            actor->creature.abilities[0].id = spell_offset + SPELL_WATER_POSITION;
+        } else if (subtype_flags & ACTOR_ELEMENT_WIND) {
+            actor->creature.abilities[0].id = spell_offset + SPELL_WIND_POSITION;
         }
 
         object_sprite = NODE_HEADER(actor)->sprite;
@@ -121,8 +128,8 @@ s32 use_magic_ball(ActorRecord *actor, DungeonItemEntry *item, s16 action_type, 
         actor->creature.target_tile_y = abs(actor->creature.target_tile_y);
 
         if (item->flags & ITEM_IN_USE) {
-            if (create_actor_spell_effect(actor, &actor->creature.abilities[0], 0,
-                              &dungeon_player_actor->action_state_flags) == 0) {
+            if (create_actor_spell_effect(actor, &actor->creature.abilities[0], SPELL_CAST_NORMAL,
+                              &dungeon_player_actor->actor.action_state_flags) == 0) {
                 return 0;
             }
             magic_ball_delay[0] = 16;

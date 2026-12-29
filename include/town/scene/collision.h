@@ -23,6 +23,27 @@ typedef struct SceneCollider {
     /* 0x16 */ short angle; /* facing that the overlap filter of modes 2 and 3 compares, within 511 angle units */
 } SceneCollider;
 
+/* SceneCollider.mode determines how the player can interact with a contact. */
+enum ColliderMode {
+    COLLIDER_DEFAULT = 0, /* Ordinary contact, from any side */
+    COLLIDER_SCRIPT = 1, /* Run the object script on directional contact and block pickup */
+    COLLIDER_FACE_AND_STAND = 2, /* Check facing on overlap and return to standing after interaction */
+    COLLIDER_FACE_NO_CARRY = 3, /* Require matching facing on overlap and reject carrying */
+    COLLIDER_ITEM = 4, /* An item, which can be picked up */
+};
+
+/* MovingCollider indexes contacts and response flags by the face of its box. */
+enum ContactFace {
+    CONTACT_NO_FACE = -1, /* A diagonal heading has no single face for the pickup search */
+    CONTACT_MIN_Z = 0, /* Upper face */
+    CONTACT_MAX_Z = 1, /* Lower face */
+    CONTACT_MIN_X = 2, /* Face toward lower X */
+    CONTACT_MAX_X = 3, /* Face toward higher X */
+    CONTACT_MIN_Y = 4, /* Face toward lower Y */
+    CONTACT_MAX_Y = 5, /* Face toward higher Y */
+    CONTACT_FACE_COUNT = 6, /* Faces of the box */
+};
+
 /* A moving collider: the head, then the per-face contact state the overlap
  * resolver and its three responses keep for the collider being moved. Each
  * response stores the other collider into the face's slot and increments the
@@ -30,15 +51,15 @@ typedef struct SceneCollider {
 typedef struct MovingCollider {
     /* 0x00 */ SceneCollider head;
     /* 0x18 */ int selected_face;
-    /* 0x1C */ SceneCollider *slots[6];
-    /* 0x34 */ unsigned char response_flags[6]; /* by face: 2 and 3 stop x (low, high), 4 and 5 stop y (low, high) */
-    /* 0x3A */ unsigned char contact_counts[6];
+    /* 0x1C */ SceneCollider *slots[CONTACT_FACE_COUNT];
+    /* 0x34 */ unsigned char response_flags[CONTACT_FACE_COUNT]; /* by face: 2 and 3 stop x (low, high), 4 and 5 stop y (low, high) */
+    /* 0x3A */ unsigned char contact_counts[CONTACT_FACE_COUNT];
 } MovingCollider;
 
 /* The player's moving collider; it is also the sentinel of the collider ring. */
 typedef struct TownColliderSentinel {
     MovingCollider collider;
-    unsigned char queued_flags[6];
+    unsigned char queued_flags[CONTACT_FACE_COUNT];
     unsigned char pad_46[6];
 } TownColliderSentinel;
 
@@ -73,8 +94,8 @@ void apply_collider_z_response(MovingCollider *collider, ObjectPosition *positio
 
 extern CollisionBounds view_reference_bounds;
 int test_three_axis_box_overlap(struct CollisionBounds *box, struct ObjectPosition *position);
-void stop_at_max_x(MovingCollider *collider, ObjectPosition *position, int x);
-void stop_at_min_x(MovingCollider *collider, ObjectPosition *position, int x);
+void stop_at_max_x(MovingCollider *collider, ObjectPosition *position, int y);
+void stop_at_min_x(MovingCollider *collider, ObjectPosition *position, int y);
 void stop_at_min_y(MovingCollider *collider, ObjectPosition *position, int y);
 void stop_at_max_y(MovingCollider *collider, ObjectPosition *position, int y);
 void stop_at_max_z(MovingCollider *collider, ObjectPosition *position, int height);

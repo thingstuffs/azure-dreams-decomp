@@ -6,8 +6,8 @@
 #include "shared/object_node.h"
 
 
-/* Updates an Ifrit effect particle: moves it, applies its color step, animates it and marks it for removal when its
- * lifetime ends. */
+/* Subtract the color step, move the particle, mark it for removal if its lifetime expires, then advance its
+ * animation. */
 void tick_object_motion_and_expire(ActorImpactEffectBody *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     sprite->color.word -= body->color_step;

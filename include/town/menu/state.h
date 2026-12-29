@@ -34,7 +34,7 @@ typedef struct DoorProjectionChild {
 
 void initialize_door_projection_sprite(DoorProjectionChild *object, ObjectPosition *unused_position, struct SpriteFrameState *render_state);
 
-/* Functions and data declared for other files. */
+/* Catalog setup and per-child angle, color and matrix tables for the door effect. */
 struct CatalogDisplay;
 void initialize_catalog_state(struct CatalogDisplay *display);
 

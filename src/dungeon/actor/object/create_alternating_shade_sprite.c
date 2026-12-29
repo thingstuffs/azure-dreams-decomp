@@ -11,7 +11,7 @@
 
 
 
-/* Creates a visual object with the given position and size. */
+/* Create an additive sprite that alternates bright and dim shades as it fades over 32 ticks. */
 void *create_alternating_shade_sprite(s16 x, s16 y, s16 z, s32 size) {
     ObjectNodeHeader *object;
     ObjectPosition *position;

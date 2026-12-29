@@ -21,4 +21,11 @@ typedef struct SpellEffectModule {
 /* The program of the spell that was read last. */
 #define SPELL_EFFECT_MODULE ((SpellEffectModule *)0x80024000)
 
+/* Negative spell_effect_selector_cache values distinguish invalid code from a loaded runtime resource. */
+enum SpellCacheState {
+    /* Allow a dungeon resource directory lookup after loading a runtime resource */
+    SPELL_CACHE_RUNTIME_RESOURCE = -2,
+    SPELL_CACHE_INVALID = -1, /* Discard the cached spell selector so the next spell can load its code */
+};
+
 #endif

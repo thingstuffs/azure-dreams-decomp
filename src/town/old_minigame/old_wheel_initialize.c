@@ -73,9 +73,9 @@ void old_wheel_initialize(void)
         func_8023FA58(scene, saved_state, bounds);
     }
 
-    child_index = 2;
+    child_index = WHEEL_FIELD_TWOFOLD;
     unit_scale = ONE;
-    while (child_index >= 0) {
+    while (child_index >= WHEEL_FIELD_SIXFOLD) {
         object = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
         game->panels[child_index] = object;
         if (object != 0) {
@@ -105,7 +105,7 @@ void old_wheel_initialize(void)
             render_part->scale[1] = unit_scale;
             render_part->scale[2] = unit_scale;
             render_part->color.word = COLOR_NEUTRAL;
-            render_part->mesh_index = old_wheel_panel_mesh_indices[panel->index + 6];
+            render_part->mesh_index = old_wheel_panel_mesh_indices[panel->index + WHEEL_CHOICE_MESH_BASE];
             object_state->x.v = (child_index << 23) + 0x04600000;
             object_state->y.v = WORLD_UNITS(0x360);
             object_state->z.v = 0;

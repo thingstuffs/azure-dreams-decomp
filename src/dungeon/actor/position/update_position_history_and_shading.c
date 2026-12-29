@@ -24,15 +24,15 @@ void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosi
     SpriteFrameState *followed_sprite;
     s16 raw_shade;
     s16 linked_shade;
-    s32 final_coord;
+    s32 dest_tile_origin;
     u16 y_or_final_z;
     s32 previous_z;
     s32 current_z;
     s16 z;
     s32 x_target;
-    s32 x_current;
+    s32 x_origin;
     s32 y_target;
-    s32 y_current;
+    s32 y_origin;
 
     obj->previous.x.w.i = obj->history[1].x;
     obj->previous.y.w.i = obj->history[1].y;
@@ -59,13 +59,13 @@ void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosi
             x_adjust = &dir_step_x[direction];
 
             x_target = (reference_sprite->tile_x + *x_adjust) << TILE_SHIFT;
-            x_current = obj->position.x.w.i - 0x20;
-            obj->position.x.w.i += (x_target - x_current) / obj->timer;
+            x_origin = obj->position.x.w.i - 0x20;
+            obj->position.x.w.i += (x_target - x_origin) / obj->timer;
             y_adjust = &dir_step_y[direction];
 
             y_target = (reference_sprite->tile_y + *y_adjust) << TILE_SHIFT;
-            y_current = obj->position.y.w.i - 0x20;
-            obj->position.y.w.i += (y_target - y_current) / obj->timer;
+            y_origin = obj->position.y.w.i - 0x20;
+            obj->position.y.w.i += (y_target - y_origin) / obj->timer;
             obj->position.z.v +=
                 (view_reference_entity.z.v -
                  (rsin(obj->timer * 42) << 12) -
@@ -81,10 +81,10 @@ void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosi
 
             obj->timer--;
             if (obj->timer <= 0) {
-                final_coord = (reference_sprite->tile_x + *x_adjust) << TILE_SHIFT;
-                obj->position.x.w.i = final_coord + TILE_SIZE / 2;
-                final_coord = (reference_sprite->tile_y + *y_adjust) << TILE_SHIFT;
-                obj->position.y.w.i = final_coord + TILE_SIZE / 2;
+                dest_tile_origin = (reference_sprite->tile_x + *x_adjust) << TILE_SHIFT;
+                obj->position.x.w.i = dest_tile_origin + TILE_SIZE / 2;
+                dest_tile_origin = (reference_sprite->tile_y + *y_adjust) << TILE_SHIFT;
+                obj->position.y.w.i = dest_tile_origin + TILE_SIZE / 2;
                 y_or_final_z = view_reference_entity.z.w.i; obj->state++;
                 obj->position.z.w.i = y_or_final_z;
             }

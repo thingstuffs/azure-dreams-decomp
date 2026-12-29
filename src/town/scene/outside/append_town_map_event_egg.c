@@ -6,7 +6,7 @@
 #include "town/shop/object.h"
 #include "town/scene/map_selection_data.h"
 
-/* Give the player the egg of the town map event. */
+/* Add a Pulunpa egg to the player's town inventory. */
 void append_town_map_event_egg(void)
 {
     DungeonItemEntry item = { MONSTER_PULUNPA, ITEM_KIND_EGG, 0, 0 };

@@ -54,7 +54,7 @@ ActorRecord *spawn_nyuel(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
                 spawned_actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
                 sprite->frameTable = nyuel_direction_frames;
             } else {
-                if ((flags & -4) == 0) {
+                if ((flags & MONSTER_SPAWN_NON_SIDE_MASK) == 0) {
                     if ((spawned_actor->creature.property_flags & ACTOR_RESIST_SLEEP) == 0) {
                         if ((generate_random_value() & 1) != 0) {
                             set_or_clear_actor_status_slot(spawned_actor, STATUS_SLEEP,
@@ -74,7 +74,7 @@ ActorRecord *spawn_nyuel(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         initialize_actor_sprite_and_animation(allocation, position, sprite, flags);
 
         actor->action_id = ACTOR_STATE_NONE;
-        actor->route_room = -1;
+        actor->route_room = ROUTE_ROOM_NONE;
         try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
     }
     return spawned_actor;

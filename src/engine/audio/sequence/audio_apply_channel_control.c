@@ -314,10 +314,10 @@ int read_audio_channel_control(int unused_0, short entry_index)
     return audio_channel_controls[entry_index].volume;
 }
 
-/* Send command seven for the indexed entity with a seven-bit value. */
+/* Send controller 7 to the selected channel with the low seven bits of the value. */
 void set_audio_channel_volume_control(int unused, short index, int value)
 {
-    audio_apply_channel_control(index, MIDI_CONTROL_VOLUME, value & 0x7F);
+    audio_apply_channel_control(index, MIDI_CONTROL_VOLUME, value & MIDI_7BIT_MASK);
 }
 
 /* Returns the indexed audio_channel_controls word at offset 4. */
@@ -326,10 +326,10 @@ int audio_get_channel_pan(int unused, short index)
     return audio_channel_controls[index].pan;
 }
 
-/* Send command ten for the indexed entity with a seven-bit value. */
+/* Send controller 10 to the selected channel with the low seven bits of the value. */
 void set_audio_channel_pan_control(int unused, short index, int value)
 {
-    audio_apply_channel_control(index, MIDI_CONTROL_PAN, value & 0x7F);
+    audio_apply_channel_control(index, MIDI_CONTROL_PAN, value & MIDI_7BIT_MASK);
 }
 
 int audio_get_channel_pitch_bend(int unused, short index) {
@@ -338,5 +338,5 @@ int audio_get_channel_pitch_bend(int unused, short index) {
 
 /* Sets the channel's pitch bend to the low seven bits of value. */
 void audio_set_channel_pitch_bend_value(s32 unused, s16 index, s32 value) {
-    audio_channel_controls[index].pitch_bend = value & 0x7F;
+    audio_channel_controls[index].pitch_bend = value & MIDI_7BIT_MASK;
 }

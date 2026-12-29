@@ -10,7 +10,7 @@
  * check with a value of at least 20.
  */
 s32 reset_scene_update_and_check_egg(void) {
-    scene_update_state = 0;
+    scene_update_state = HOME_UPDATE_RESET;
 
     if ((get_script_flag_mask(F_selfy_get_tamago) != 0) &&
         (get_script_flag_mask(Ft_niko_love) == 0)) {

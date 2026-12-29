@@ -19,7 +19,8 @@
 
 
 
-/* Advance the entity along its stored path and update movement timing. */
+/* Move Saber one path tile, hopping only for an uphill step on screen outside fast turns. Divide eight ticks by the
+ * path length, or use zero on fast turns. */
 void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 next_x;
     s32 next_y;

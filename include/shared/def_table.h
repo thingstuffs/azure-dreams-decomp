@@ -17,11 +17,12 @@ typedef struct SpellDefinition {
 
 extern SpellDefinition spell_definitions[];
 
-/* SpellDefinition.aim: how the spell finds its target. */
 enum SpellAim {
+    SPELL_AIM_NONE = 0, /* Skip a spell with no aiming mode during attack selection */
     SPELL_AIM_LINE = 1, /* flies along the heading of the caster */
     SPELL_AIM_TARGET = 2, /* needs one chosen target */
     SPELL_AIM_AROUND = 3, /* spreads from the caster: the waves and the rain */
+    SPELL_AIM_LIMIT = 4, /* Reject this and higher aim codes when selecting a spell for attack */
 };
 
 #endif

@@ -4,7 +4,7 @@
 #include "town/scene.h"
 
 
-/* Registers the object as TOWN_PERSON_FON using the four local setup tables. */
+/* Registers Fon with the Fon handlers, animations and descriptor. */
 #include "town/scene/object_slots.h"
 #include "town/person/object.h"
 

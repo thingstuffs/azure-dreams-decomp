@@ -4,6 +4,7 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "engine/node.h"
+#include "dungeon/effect/screen.h"
 
 /* Create a positioned effect and set its animation and lifetime parameters. */
 ObjectNodeHeader *create_jittering_effect(ObjectNodeHeader *previous, s32 x, s32 y, s32 z, ObjectPosition *position, struct SpritePartCommand *command, s16 blend_selector, ObjectPosition *anchor, s32 phase) {
@@ -33,8 +34,8 @@ ObjectNodeHeader *create_jittering_effect(ObjectNodeHeader *previous, s32 x, s32
         render->scale_x = render->scale_y = ONE;
         render->color.word = COLOR_NEUTRAL;
         index = blend_selector;
-        if (index != 0) {
-            render->tpage_abr = (index - 1) << 5;
+        if (index != TRAIL_BLEND_OPAQUE) {
+            render->tpage_abr = (index - 1) << TPAGE_BLEND_SHIFT;
             render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         }
         jitter->fade_step = 8;

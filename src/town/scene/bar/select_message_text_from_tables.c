@@ -11,9 +11,9 @@
 
 
 /* Select event data, using fallback data when an event handler returns null. */
-char *select_bar_text_by_person_with_fallbacks(struct SceneObjectSet *set, s32 index, s32 person_id)
+u8 *select_bar_text_by_person_with_fallbacks(struct SceneObjectSet *set, s32 index, s32 person_id)
 {
-    char *result_addr;
+    u8 *result_addr;
     SquareSceneEntry *barten_entry = set;
 
     switch (person_id) {

@@ -22,21 +22,21 @@ s32 dispatch_sequence_event(SequenceTrack *stream)
     second_data = 0;
     input_byte = read_sequence_byte(stream);
     event_byte = input_byte;
-    if (!(input_byte & 0x80)) {
+    if (!(input_byte & MIDI_STATUS_BIT)) {
         status = stream->running_status;
-        stream->using_running_status = 1;
+        stream->using_running_status = RUNNING_STATUS_REUSED;
     } else {
         if (event_byte != MIDI_META) {
             stream->running_status = input_byte;
         }
         status = input_byte;
-        stream->using_running_status = 0;
+        stream->using_running_status = RUNNING_STATUS_EXPLICIT;
     }
     status_group = status;
     status_group >>= 4;
     data_count = audio_event_data_counts[status_group & 0xF];
     if (data_count != 0) {
-        if (stream->using_running_status != 0) {
+        if (stream->using_running_status != RUNNING_STATUS_EXPLICIT) {
             first_data = event_byte;
         } else {
             first_data = read_sequence_byte(stream);

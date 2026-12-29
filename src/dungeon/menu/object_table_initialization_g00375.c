@@ -16,7 +16,7 @@ void initialize_nine_records_and_vectors(MenuTableSetup *setup) {
         setup->blocks[i].words[1] = display_block_defaults.words[1];
         setup->blocks[i].words[2] = display_block_defaults.words[2];
         setup->blocks[i].words[3] = display_block_defaults.words[3];
-        setup->blocks[i].fields.order = 4;
+        setup->blocks[i].fields.order = MENU_DISPLAY_ORDER_DEFAULT;
         setup->vectors[i].words.rotation_xy = display_vector_defaults.rotation_xy;
         setup->vectors[i].words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
         setup->vectors[i].words.offset_yz = display_vector_defaults.offset_yz;

@@ -16,7 +16,7 @@ void process_message_control_bytes(MessageWindow *window) {
 
     opcode = *window->cursor;
     controller = window->controller;
-    while ((u8)(opcode + 3) < 3U || opcode == 0) {
+    while ((u8)(opcode + 3) < 3U || opcode == MESSAGE_TEXT_RETURN) {
         command_ptr = window->cursor;
         signed_opcode = *command_ptr;
         if (signed_opcode == MESSAGE_SHOW_VARIABLE) {
@@ -24,7 +24,7 @@ void process_message_control_bytes(MessageWindow *window) {
             decimal_operand = window->cursor;
             window->returns.next++;
             window->cursor = decimal_operand + 1;
-            format_fullwidth_decimal(controller->variables[decimal_operand[1]],
+            format_fullwidth_decimal(controller->script_data.variables[decimal_operand[1]],
                                      window->controller->decimal_text);
             window->cursor = window->controller->decimal_text;
         } else if (signed_opcode == MESSAGE_SHOW_STRING) {

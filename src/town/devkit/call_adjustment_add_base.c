@@ -9,7 +9,7 @@ s32 set_flag_and_return_offset_sum(void) {
     s32 base_value;
     s32 adjustment;
 
-    set_indexed_flag(0x20C);
+    set_indexed_flag(DEVKIT_SPECIAL_VALUE_READ);
     base_value = overlay_work_state.image_base;
     adjustment = scene_work_state_fixed_offset_b[0];
     return base_value + adjustment;

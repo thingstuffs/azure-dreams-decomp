@@ -18,7 +18,7 @@ void create_rotating_layered_line_cage(TownCollectionSequence *effect)
     s32 layer;
 
     color[0].word = COLOR_NEUTRAL;
-    color[1].word = 0x00FFFFFF;
+    color[1].word = COLOR_WHITE;
 
     for (index = 3, origin = &view_reference_entity; index >= 0; index--) {
         s32 angle_offset = index << 10;
@@ -40,7 +40,7 @@ void create_rotating_layered_line_cage(TownCollectionSequence *effect)
     }
 
     color[1].word = index + (index << 8) + (index << 16);
-    color[0].word = 0x00FFFFFF - color[1].word;
+    color[0].word = COLOR_WHITE - color[1].word;
 
     for (layer = 2; layer >= 0; layer--) {
         for (index = 3; index >= 0; index--) {

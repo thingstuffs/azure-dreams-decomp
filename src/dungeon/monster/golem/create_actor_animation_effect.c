@@ -40,7 +40,7 @@ void * create_actor_animation_effect(ActorRecord *unused_actor, ObjectPosition *
         *effect_position = *position;
 
         offsets.vx = offsets.vy = offsets.vz = 0;
-        if (get_sprite_attachment_offset(sprite->source, sprite, &offsets, 0) != 0) {
+        if (get_sprite_attachment_offset(sprite->source, sprite, &offsets, GOLEM_EFFECT_ATTACHMENT) != 0) {
             effect_position->x.w.i += offsets.vx;
             effect_position->y.w.i += offsets.vy;
             effect_position->z.w.i += offsets.vz;

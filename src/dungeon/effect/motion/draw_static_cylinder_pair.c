@@ -3,13 +3,13 @@
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect/orbit_burst_spell.h"
 
-/* Draw two cylindrical effect layers with opposing rotation. */
+/* Draw concentric cylinders of radii 32 and 24, with the inner one turning twice as fast in the opposite direction. */
 s32 draw_fixed_size_counter_rotating_cylinders(OrbitBurstSpell *spell, ObjectPosition *center, SpriteFrameState *sprite) {
     s32 height = 0x140;
     u16 phase;
 
     phase = spell->age;
-    draw_shaded_textured_cylinder(spell, center, sprite, phase << 5, height, 0x20, 3, 0x40);
+    draw_shaded_textured_cylinder(spell, center, sprite, phase << 5, height, 0x20, BLEND_RATE_ADD_QUARTER, 0x40);
 
     phase = spell->age;
     draw_shaded_textured_cylinder(spell, center, sprite, -(phase << 6), height, 0x18, BLEND_RATE_ADD, 0xFF);

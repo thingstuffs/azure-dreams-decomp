@@ -1,6 +1,6 @@
 #ifndef TOWN_PERSON_MOTION_MOVE_FLAG_OBJECT_UNTIL_TIMER_EXPIRY_G01192_H
 #define TOWN_PERSON_MOTION_MOVE_FLAG_OBJECT_UNTIL_TIMER_EXPIRY_G01192_H
-/* Move flag object until timer expiry. Shared declarations. */
+/* Move by the saved X and Y steps while the decremented timer is positive, then advance the phase. */
 
 #include "common.h"
 

@@ -4,7 +4,8 @@
 #include "engine/window.h"
 #include "engine/util.h"
 
-/* Initializes resource state, resolves its size, and sets its position. */
+/* Build and position the styled panel and label. For width -1, use the last glyph's x offset plus 160, or 32 for no
+ * label. */
 void init_menu_panel(AnimatedMenuPanelBody *panel, s32 style_flags, const char *label_text, s16 x, s16 y, s32 size) {
     struct SpritePartTexture *label;
     u16 resolved_size;

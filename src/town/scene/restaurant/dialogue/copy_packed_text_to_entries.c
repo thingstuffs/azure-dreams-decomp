@@ -17,7 +17,7 @@ DungeonItemEntry *build_three_meal_entries(DungeonItemEntry *entries)
         entries[index].amount = 0;
         index++;
     }
-    entries[index].kind = 0;
+    entries[index].kind = ITEM_KIND_NONE;
     entries[index].subtype = 0;
     return entries;
 }

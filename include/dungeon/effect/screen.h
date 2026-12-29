@@ -57,12 +57,11 @@ struct RectangleCopy;
 /* Callback entry points. */
 s32 queue_linked_visible_rectangle_copies(struct RectangleCopy *first_copy, ObjectPosition *first_position, struct SpriteFrameState *sprite);
 
-void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power, s16 power_bonus, s16 elements, s16 hit_angle, ActorRecord *attacker, u16 hit_kind);
+void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power, s16 bonus_or_level_marker, s16 element_hit_flags, s16 hit_angle, ActorRecord *tagged_attacker, u16 hit_kind);
 /* An attacker's address in the uncached mirror of RAM: the hit sounds as one without an attacker (AUDIO_IMPACT_1). */
 #define ATTACKER_WITH_IMPACT_1(attacker) ((ActorRecord *)((u32)(attacker) | 0xA0000000))
 #define ATTACKER_HAS_IMPACT_1(attacker) (((u32)(attacker) & 0x20000000) != 0)
 
-/* Functions and data declared for other files. */
 void spawn_blinking_sprite_flash(s32 x, s32 y, s32 z);
 
 struct SpriteQuadScratch;
@@ -124,7 +123,7 @@ void *create_linked_effect_segments(ObjectPosition *position);
 void *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 channel_mask);
 struct CentralChildEffectState;
 void update_pulsing_color_fade(struct CentralChildEffectState *effect, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
-void draw_transformed_sprite_parts(struct StripScreenPoint *position, void *body, u32 *ordering_table, s16 draw_mode);
+void draw_transformed_sprite_parts(struct StripScreenPoint *position, void *body, u32 *ordering_table, s16 set_priority_pair);
 
 extern u8 screen_ellipse_effect_sprite_commands[9];
 extern u8 screen_transition_compressed_image[];
@@ -152,4 +151,66 @@ void update_fire_shoot_spell(struct ScreenTransitionSpellBody *body, struct Obje
 void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void rebuild_packed_tile_heights(void);
+
+/* The fourth argument of draw_transformed_sprite_with_clip_rect controls the background. */
+enum ClipBackgroundMode {
+    CLIP_KEEP_BACKGROUND = 0, /* Draw over the existing pixels in the rectangle */
+    CLIP_CLEAR_BACKGROUND = 1, /* Fill the rectangle with black before the sprite is drawn */
+};
+
+/* The fifth clip argument passes through to draw_transformed_sprite_parts as draw_mode. */
+enum ClipPriorityMode {
+    CLIP_KEEP_PRIORITY = 0, /* Leave priority alone while drawing the clipped sprite */
+    CLIP_SET_PRIORITY = 1, /* Queue priority commands on both sides of the sprite parts */
+    CLIP_PAIRED_PRIORITY = 2, /* The same commands as CLIP_SET_PRIORITY; the draws in pairs pass this */
+};
+
+/* The draw_mode argument of draw_textured_ellipse controls blending of the segments. */
+enum EllipseDrawMode {
+    ELLIPSE_OPAQUE = 0, /* Draw the segments without enabling semi-transparency */
+    ELLIPSE_ADDITIVE = 2, /* Add the ellipse color to the destination using BLEND_RATE_ADD */
+};
+
+/* The fill_rect argument of draw_textured_ellipse controls clearing the destination. */
+enum EllipseFillMode {
+    ELLIPSE_KEEP_RECT = 0, /* Leave existing pixels behind the ellipse */
+    ELLIPSE_CLEAR_RECT = 1, /* Clear the destination rectangle to black before drawing the ellipse */
+};
+
+/* The mode of get_actor_and_equipment_elements chooses the equipment added to the actor mask. */
+enum EquipmentElementMode {
+    ELEMENTS_WITH_SHIELD = 0, /* Combine the target's own elements with those of its shield */
+    ELEMENTS_WITH_WEAPON = 1, /* Combine the attacker's own elements with those of its sword or wand */
+};
+
+/* The seventh argument of each trail creator selects opacity or a one-based blend rate. */
+enum TrailBlend {
+    TRAIL_BLEND_OPAQUE = 0, /* Leave the semitransparency flags unset */
+    TRAIL_BLEND_HALF = 1, /* Average the background and sprite */
+    TRAIL_BLEND_ADD = 2, /* Add the sprite at full strength */
+    TRAIL_BLEND_SUBTRACT = 3, /* Subtract the sprite from the background */
+    TRAIL_BLEND_ADD_QUARTER = 4, /* Add a quarter of the sprite to the background */
+};
+
+/* The flag argument of create_fullscreen_fade selects the additive flash color. */
+enum ScreenFadeColor {
+    FULLSCREEN_FADE_RED = 0, /* Fade only the red channel when the flag is clear */
+};
+
+/* The flag argument of create_fullscreen_fade selects the additive flash color. */
+enum FullscreenFadeColor {
+    FULLSCREEN_FADE_WHITE = 1, /* Fade a white flash with equal red, green and blue levels */
+};
+
+/* Particle color passed to create_five_point_effect for return magic. */
+enum ReturnEffectColor {
+    RETURN_EFFECT_COLOR = 0x208020, /* Tint the five-point return effect green */
+};
+
+/* The fourth argument to attack preparation and damage resolution measures tiles along the facing. */
+enum AttackDistance {
+    ATTACK_OWN_TILE = 0, /* Look for the target or place the impact on the attacker's tile */
+    ATTACK_ADJACENT_TILE = 1, /* Look for the target on the next tile only */
+};
+
 #endif

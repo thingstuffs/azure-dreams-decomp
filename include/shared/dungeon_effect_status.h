@@ -19,9 +19,33 @@ typedef struct MonsterTintTransition {
     u8 phase;
 } MonsterTintTransition;
 
+/* MonsterTintTransition.phase controls the replacement sprite and view tint. */
+enum MonsterTintPhase {
+    MONSTER_TINT_PLAY_OVERLAY = 0, /* Play the replacement sprite until its animation ends or it goes off screen */
+    MONSTER_TINT_RESTORE = 1, /* Ease the view back to neutral and remove the transition when its ticks run out */
+};
+
 /* The linked effect and warp spell each save their caster to use when the attack lands. */
 struct ActorRecord;
 extern struct ActorRecord *linked_effect_chain_caster[];
 extern struct ActorRecord *warp_spell_caster;
+
+/* Values of entity_load_phase. */
+enum EntityLoadPhase {
+    /* The loader looks for a free or reusable slot and starts loading the replacement when possible */
+    ENTITY_LOAD_BEGIN = 0,
+    ENTITY_LOAD_WAIT_FOR_READ = 1, /* Wait for the CD callback, then prepare or upload the sprites before spawning */
+    ENTITY_LOAD_REPLACE = 2, /* Spawn and register the replacement, transfer the actor data and retire the old node */
+};
+
+/* The effects of a replaced monster by element. */
+enum ReplacementElementEffect {
+    /* An actor with no element gets a random choice of the three replacement effects */
+    REPLACEMENT_EFFECT_RANDOM = -1,
+    REPLACEMENT_EFFECT_FIRE = 0, /* Slot zero supplies the fire replacement effect and can also come up at random */
+    REPLACEMENT_EFFECT_WIND = 1, /* Slot one supplies the wind replacement effect and can also come up at random */
+    REPLACEMENT_EFFECT_WATER = 2, /* Slot two supplies the water replacement effect and can also come up at random */
+    REPLACEMENT_EFFECT_COUNT = 3, /* Choose among three replacement sprites when the actor has no element */
+};
 
 #endif

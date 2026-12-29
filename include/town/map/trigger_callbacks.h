@@ -8,7 +8,6 @@ typedef struct map_trigger_record map_trigger_record;
  * The callback-table walker passes the entry address and advances by 0x18 bytes. */
 typedef void (*map_trigger_callback_fn)(map_trigger_record *record);
 
-/* The invoker advances six pointer words (0x18 bytes) per record. */
 /* One town proximity trigger in the scene callback table, terminated by a null handler.
  * Trigger callbacks replace handler to alternate between entry and reset-distance tests. */
 struct map_trigger_record {

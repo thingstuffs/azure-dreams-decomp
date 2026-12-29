@@ -23,7 +23,8 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Updates timed actor movement, landing animations, and the next action. */
+/* Hop U-Boat to the tile centre along a sine arc. When the action timer expires, charge a base 1/16 MP, advance
+ * statuses and check for a floor trap. */
 void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 actor_flags;

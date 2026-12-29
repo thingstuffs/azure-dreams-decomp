@@ -12,6 +12,7 @@ struct ActorRecord;
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/callback.h"
 #include "dungeon/item/get_actor_height_difference_api.h"
+#include "shared/fade_effect.h"
 
 
 extern SpritePartTexture ghosh_sprite_payload_template;
@@ -54,8 +55,8 @@ enum GhoshSceneStep {
 
 /* ConditionalSourceEffectBody.phase */
 enum GhoshItemPhase {
-    GHOSH_ITEM_FLY = 0, /* until it reaches the height of the ground */
-    GHOSH_ITEM_SETTLE = 1, /* slides to a free place on the floor and becomes an item there */
+    GHOSH_ITEM_FLY = 0, /* Fly until less than 16 units above the floor, then snap to it. */
+    GHOSH_ITEM_SETTLE = 1, /* Slide to the selected floor tile and try to place the item. */
     GHOSH_ITEM_LOSE = 2, /* there is no free place: falls and shrinks */
     GHOSH_ITEM_WAIT = 3, /* hidden for 56 ticks */
 };
@@ -102,7 +103,7 @@ extern ObjectNodeHeader *ghosh_boss_node;
 /* The script selector sets this halfword and the end command clears it. */
 #define GHOSH_COMMAND_ACTIVE(boss) ((boss)->tail.scratch.ghosh_boss.script_active)
 
-/* Monster-owned imports; preserve their registered declaration contracts. */
+/* Directional frames for Selfi's normal stance and Ghosh's recoil. */
 extern u8 ghosh_selfi_direction_frames[];
 extern u8 ghosh_hurt_direction_frames[];
 
@@ -114,22 +115,11 @@ void release_scripted_actor(void);
 void dispatch_selfi_actions(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 
 
-
 void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 
-typedef struct GhoshTrailFade {
-    SpriteColor initial_color;
-    SpriteColor scaled;
-    s32 color;
-    u8 pad0C[8];
-    u16 spread_angle;
-    u8 pad16[0x1C];
-    s16 steps;
-    s16 divisor;
-} GhoshTrailFade;
 
-void advance_ghosh_trail_fade(GhoshTrailFade *fade, ObjectPosition *position);
+void advance_ghosh_trail_fade(DampedFadeBody *fade, ObjectPosition *position);
 
 /* Callback entry points. */
 typedef struct GhoshBrightenBody {
@@ -221,12 +211,11 @@ extern ActorActionHandler ghosh_callbacks[256];
 struct GhoshSideSpriteBody;
 s32 start_actor_fade_effect(void);
 struct ObjectPosition;
-void update_rising_trail_rgb_fade(struct GhoshTrailFade *fade, struct ObjectPosition *position);
+void update_rising_trail_rgb_fade(struct DampedFadeBody *fade, struct ObjectPosition *position);
 struct GhoshOverheadBurstBody;
 void update_dual_variant_burst_emitter(struct GhoshOverheadBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 extern ActorActionHandler ghosh_selfi_action_handlers[];
 
-/* Functions and data declared for other files. */
 void create_offset_sprite_by_variant(ObjectPosition *origin, s16 x_offset, s16 y_offset, s16 z_offset, s16 variant);
 void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32 y_offset, s32 z_offset);
 
@@ -237,6 +226,32 @@ void func_80170D60(void *destination, s32 unused, SpriteFrameState *source);
 void func_801718E4(u8 *effect, s32 *motion);
 void func_80173ED0(void);
 void func_80170CE0(void);
-void tick_scaled_rgb_fade(struct GhoshTrailFade *fade, struct ObjectPosition *position);
+void tick_scaled_rgb_fade(struct DampedFadeBody *fade, struct ObjectPosition *position);
+
+/* Byte offsets and stride in the Ghosh and Selfi command streams. */
+enum GhoshCommandLayout {
+    GHOSH_REPEAT_BYTE = 0, /* Read the repeat limit before advancing to the next command */
+    GHOSH_ACTION_BYTE = 1, /* Read the opcode and facing from the second byte */
+    GHOSH_COMMAND_BYTES = 2, /* Advance past the repeat limit and action byte together */
+};
+
+/* The variant argument of create_offset_sprite_by_variant selects an impact sprite table. */
+enum GhoshImpactVariant {
+    GHOSH_IMPACT_DEFAULT = 0, /* Use effect_sprite_sources when the charge turns back */
+    GHOSH_IMPACT_RISING = 1, /* Use rising_sprite_entries for the earlier blow during the charge */
+};
+
+/* The spread_mode argument of create_ghosh_spread_particle sets horizontal jitter. */
+enum GhoshSpreadMode {
+    GHOSH_SPREAD_WIDE = 0, /* Give wake particles the wider range of sideways velocities */
+    GHOSH_SPREAD_NARROW = 1, /* Half the horizontal jitter, while the charge is prepared and runs */
+};
+
+/* The mode_in argument of spawn_jittered_trail_particle selects jitter and a fade callback. */
+enum GhoshTrailMode {
+    GHOSH_TRAIL_DRIFT = 0, /* Use small jitter and lower the fading particle one unit per tick */
+    GHOSH_TRAIL_FALL = 1, /* Use wide jitter and lower the fading particle two units per tick */
+    GHOSH_TRAIL_RISE = 2, /* Use wide jitter and raise the particle as its color fades */
+};
 
 #endif

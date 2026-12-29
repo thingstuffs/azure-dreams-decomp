@@ -22,8 +22,8 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *body, Ob
         rect = &building_upload_rect;
         building_upload_rect.x = 0x328;
         rect->y = 0x80;
-        rect->w = 8;
-        rect->h = 0x20;
+        rect->w = BUILDING_FRAME_WORDS;
+        rect->h = BUILDING_FRAME_ROWS;
         LoadImage(rect, building_texture_frame_zero);
         break;
 
@@ -32,8 +32,8 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *body, Ob
         rect = &building_upload_rect;
         building_upload_rect.x = 0x328;
         rect->y = 0x80;
-        rect->w = 8;
-        rect->h = 0x20;
+        rect->w = BUILDING_FRAME_WORDS;
+        rect->h = BUILDING_FRAME_ROWS;
         LoadImage(rect, building_texture_frame_one);
         break;
 
@@ -42,8 +42,8 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *body, Ob
         rect = &building_upload_rect;
         building_upload_rect.x = 0x328;
         rect->y = 0x80;
-        rect->w = 8;
-        rect->h = 0x20;
+        rect->w = BUILDING_FRAME_WORDS;
+        rect->h = BUILDING_FRAME_ROWS;
         LoadImage(rect, building_texture_frame_two);
         break;
 
@@ -52,8 +52,8 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *body, Ob
 
         building_upload_rect.x = 0x328;
         rect->y = 0x80;
-        rect->w = 8;
-        rect->h = 0x20;
+        rect->w = BUILDING_FRAME_WORDS;
+        rect->h = BUILDING_FRAME_ROWS;
         LoadImage(rect, building_texture_frame_three);
         break;
 
@@ -67,8 +67,8 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *body, Ob
         rect = &building_upload_rect;
         building_upload_rect.x = 0x330;
         rect->y = 0x80;
-        rect->w = 8;
-        rect->h = 0x20;
+        rect->w = BUILDING_FRAME_WORDS;
+        rect->h = BUILDING_FRAME_ROWS;
         LoadImage(rect, building_texture_backup);
         break;
 
@@ -76,29 +76,29 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *body, Ob
         rect = &building_upload_rect;
         building_upload_rect.x = 0x330;
         rect->y = 0x80;
-        rect->w = 8;
-        rect->h = 0x20;
+        rect->w = BUILDING_FRAME_WORDS;
+        rect->h = BUILDING_FRAME_ROWS;
         LoadImage(rect, building_texture_phase_4);
         break;
 
     case 8:
-        tile_width = 8;
+        tile_width = BUILDING_FRAME_WORDS;
         rect = &building_upload_rect;
         building_upload_rect.x = 0x330;
         rect->y = 0x80;
-        tile_height = 0x20;
+        tile_height = BUILDING_FRAME_ROWS;
         rect->w = tile_width;
         rect->h = tile_height;
         LoadImage(rect, building_texture_phase_8);
         break;
 
     case 12:
-        tile_width = 8;
+        tile_width = BUILDING_FRAME_WORDS;
         rect = &building_upload_rect;
 
         building_upload_rect.x = 0x330;
         rect->y = 0x80;
-        tile_height_2 = 0x20;
+        tile_height_2 = BUILDING_FRAME_ROWS;
         rect->w = tile_width;
         rect->h = tile_height_2;
         LoadImage(rect, building_texture_phase_12);
@@ -110,7 +110,7 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *body, Ob
         rect = &building_upload_rect;
         building_upload_rect.x = 0;
         rect->y = 0x1FB;
-        rect->w = 0x10;
+        rect->w = BUILDING_CLUT_COLORS;
         rect->h = 1;
         LoadImage(rect, building_palette_backup);
         return;
@@ -119,7 +119,7 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *body, Ob
         rect = &building_upload_rect;
         building_upload_rect.x = 0;
         rect->y = 0x1FB;
-        rect->w = 0x10;
+        rect->w = BUILDING_CLUT_COLORS;
         rect->h = 1;
         LoadImage(rect, building_palette_phase_2);
         return;
@@ -128,7 +128,7 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *body, Ob
         rect = &building_upload_rect;
         building_upload_rect.x = 0;
         rect->y = 0x1FB;
-        rect->w = 0x10;
+        rect->w = BUILDING_CLUT_COLORS;
         rect->h = 1;
         LoadImage(rect, building_palette_phase_4);
         return;
@@ -138,7 +138,7 @@ void advance_building_texture_and_palette(BuildingSelectionHandlerBody *body, Ob
 
         building_upload_rect.x = 0;
         rect->y = 0x1FB;
-        rect->w = 0x10;
+        rect->w = BUILDING_CLUT_COLORS;
         rect->h = 1;
         LoadImage(rect, building_palette_phase_6);
     }

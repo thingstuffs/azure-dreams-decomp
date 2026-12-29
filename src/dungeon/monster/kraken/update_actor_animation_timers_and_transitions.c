@@ -27,6 +27,7 @@
 #include "dungeon/actor/motion.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/actor/awareness.h"
 
 /* Keeps Kraken asleep, animating its separate part and handling hits, pushes, lifts and turns, until it wakes; then
  * it rises and resumes its actions. */
@@ -34,16 +35,16 @@ void update_sleeping_kraken(ActorRecord *entity, ObjectPosition *motion, SpriteF
 {
     BlockSpriteBody *body_part;
     SpriteFrameState *part_anim;
-    DungeonGlobalStatus *global_base;
+    DungeonGlobalStatus *dungeon_status;
     ObjectNodeHeader *child_node;
     s32 actor_flags;
-    s32 state;
+    s32 rest_phase;
 
     child_node = entity->action_data.nodes[0];
-    state = entity->action_phase;
+    rest_phase = entity->action_phase;
     body_part = NODE_BODY(child_node);
     part_anim = body_part->entries;
-    switch (state) {
+    switch (rest_phase) {
     case ACTOR_REST_BEGIN:
         entity->height_offset.value += 0x80000;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -56,8 +57,8 @@ void update_sleeping_kraken(ActorRecord *entity, ObjectPosition *motion, SpriteF
         return;
     case ACTOR_REST_WAIT:
         if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
-            global_base = &g_dungeon_status;
-            if (global_base->flags & TURN_ACTORS_MOVE) {
+            dungeon_status = &g_dungeon_status;
+            if (dungeon_status->flags & TURN_ACTORS_MOVE) {
                 return;
             }
             if (actor->creature.hp_delta != 0) {
@@ -66,7 +67,7 @@ void update_sleeping_kraken(ActorRecord *entity, ObjectPosition *motion, SpriteF
                 }
             }
             if (actor->creature.mp == 0) {
-                if (global_base->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
+                if (dungeon_status->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                     return;
                 }
                 begin_actor_out_of_mp(entity, motion, sprite, actor);
@@ -90,7 +91,7 @@ void update_sleeping_kraken(ActorRecord *entity, ObjectPosition *motion, SpriteF
             entity->action_timer--;
             if (entity->action_timer <= 0) {
                 body_part->flags &= ~BLOCK_SPRITES_HIDDEN;
-                select_sprite_entry(part_anim, 0x27, 0);
+                select_sprite_entry(part_anim, KRAKEN_SLEEP_CHILD_GROUP, 0);
                 entity->action_timer = (rand() & 0xF) + 0x20;
             }
             if (part_anim->flags & SPRITE_ANIM_DONE) {
@@ -114,8 +115,8 @@ void update_sleeping_kraken(ActorRecord *entity, ObjectPosition *motion, SpriteF
                 s8 room_index = sprite->room_index;
 
                 if (((room_index == origin->room_index) && (room_index >= 0)) ||
-                    (get_tile_chebyshev_distance(origin, sprite) < 2)) {
-                    if (!(generate_random_value() & 7)) {
+                    (get_tile_chebyshev_distance(origin, sprite) < WAKE_RANGE_TILES)) {
+                    if (!(generate_random_value() & SLEEP_WAKE_ROLL_MASK)) {
                         end_actor_status_effects(actor, STATUS_SLEEP);
                     }
                 }

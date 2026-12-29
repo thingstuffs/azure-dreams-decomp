@@ -45,7 +45,7 @@ enum FacingTravelSpellPhase {
     }
 
 /* Advance an effect toward its target or along its facing direction, then handle its timed states. */
-void update_deforth_spell(FacingTravelSpell *travel, ObjectPosition *motion, register SpriteFrameState *part) {
+void update_deforth_spell(FacingTravelSpell *travel, ObjectPosition *motion, register SpriteFrameState *spell_sprite) {
     ActorRecord *owner;
     ObjectNodeHeader *owner_meta;
     SpriteFrameState *owner_sprite;
@@ -75,7 +75,7 @@ void update_deforth_spell(FacingTravelSpell *travel, ObjectPosition *motion, reg
         travel->timer = 0;
         travel->spell.phase++;
         travel->direction = FACING_DIRECTION(owner->creature.facing);
-        part->color.word = COLOR_NEUTRAL;
+        spell_sprite->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
     case FACING_TRAVEL_AT_CASTER:
@@ -143,7 +143,7 @@ void update_deforth_spell(FacingTravelSpell *travel, ObjectPosition *motion, reg
             end_tile_x = tile_x;
             end_tile_y = tile_y;
 
-            while (index < 8) {
+            while (index < SPELL_ASTRAY_TILE_LIMIT) {
                 grid_x = tile_x;
                 grid_y = tile_y;
                 if (is_next_tile_blocked_or_without_floor(tile_origin(grid_x), tile_origin(grid_y),
@@ -154,7 +154,8 @@ void update_deforth_spell(FacingTravelSpell *travel, ObjectPosition *motion, reg
                 ground_z = sample_terrain_surface_height(tile_center(grid_x + dir_step_x[travel->direction]),
                     tile_center(grid_y + dir_step_y[travel->direction]),
                     owner->creature.ground_height - HEIGHT_STEP);
-                if (ground_z > TERRAIN_NO_FLOOR || (s16)(ground_z - owner->creature.ground_height) < -0x3F) {
+                if (ground_z > TERRAIN_NO_FLOOR || (s16)(ground_z - owner->creature.ground_height) <
+                    -SPELL_ASTRAY_MAX_RISE) {
                     break;
                 }
                 index++;

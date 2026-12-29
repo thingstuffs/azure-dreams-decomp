@@ -21,8 +21,8 @@ struct ObjectPosition;
 
 
 
-/* Runs Manoeva's hit reaction: applies the damage and slides it back to a tile center with a 1 in 4 chance to split,
- * or starts its defeat at 0 HP. */
+/* Apply the hit and start defeat at zero HP. Otherwise slide back to the tile centre with a one-in-four chance to
+ * attempt a split. */
 void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 timer;
     ObjectNodeHeader *owner_node;
@@ -53,9 +53,9 @@ void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFra
             body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
-        timer = -1;
+        timer = RECOIL_WAIT_FOR_ANIMATION;
         if (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
-            timer = 8;
+            timer = ACTOR_RECOIL_FALLBACK_TICKS;
         }
         body->action_timer = timer;
         if (random != 0) {
@@ -73,13 +73,13 @@ void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFra
             try_launch_manoeva_split(body, motion, sprite, actor);
         }
 
-        if (body->action_timer > 0) {
+        if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
-            body->action_timer = 0;
+            body->action_timer = RECOIL_WAIT_DONE;
         }
 
-        if (body->action_timer != 0) {
+        if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
         if (actor->creature.hp == 0) {

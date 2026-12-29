@@ -6,7 +6,8 @@
 #include "engine/window.h"
 #include "engine/window/choice_info.h"
 
-/* Handles active-object state transitions and dispatches the object's handler. */
+/* On removal, signal the parent and unlink the overlay. On close, dismiss both cursors and rotate out. Run the
+ * handler unless removed. */
 void update_window_overlay(WindowOverlayBody *overlay, ObjectPosition *position, SpriteFrameState *sprite, s32 child_state)
 {
     WindowNodeHead *parent;

@@ -26,6 +26,7 @@ struct DroppedObjectMotionBody;
 #include "dungeon/player/state.h"
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 #include "shared/dungeon_floor.h"
+#include "dungeon/player.h"
 
 /* Uses the flame circle item: starts the circle that calls a Salaman. A monster eats it instead, and thrown it
  * attacks. */
@@ -34,11 +35,11 @@ s32 use_item_to_summon_salaman(ActorRecord *actor, DungeonItemEntry *item, s16 a
     SpriteFrameState *sprite;
     s32 result;
 
-    if (action_type == 0xD) {
+    if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
     }
-    if (actor == dungeon_player_actor) {
-        ((PlayerRecord *)actor)->pending_item_action = item;
+    if (actor == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_mode_selected_item_action(actor, &view_reference_entity, &reference_tile_object, 0);
         return 0;
     }

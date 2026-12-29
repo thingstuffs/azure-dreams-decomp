@@ -73,7 +73,7 @@ void tick_countdown_and_initialize_object(struct TownPlayerRecord *player, Objec
 /* update_airborne_object_with_land_effects.c */
 void update_airborne_object_with_land_effects(struct TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
-/* Functions and data declared for other files. */
+/* Shared player movement, interaction and item menu callbacks and frame data. */
 #include "shared/sprite_frame_state.h"
 
 void step_actor_minus_y_for_timer(struct TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);
@@ -84,7 +84,7 @@ void update_standing_player_and_item_menu(struct TownPlayerRecord *player, Objec
 
 void update_player_interactions_and_item_menu(struct TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* Retail motion-handler callback address used by the object binder. */
+/* Player sub-callback installed on landing when the next upward motion starts. */
 void adjust_object_motion_at_threshold(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void damp_velocity_toward_input_limits(ObjectPosition *motion);

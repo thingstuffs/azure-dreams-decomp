@@ -19,7 +19,7 @@ s32 try_inflict_anorexia(ActorRecord *actor) {
     s32 remainder;
     s16 luck_roll;
 
-    if (actor == dungeon_player_actor) {
+    if (actor == &dungeon_player_actor->actor) {
         return 0;
     }
     roll = generate_random_value() & 0xFFFF;

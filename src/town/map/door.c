@@ -23,6 +23,11 @@ s32 check_door_status_inverted(TownObjectRecord *door) {
     return door->item_slot != 0;
 }
 
+/* A door starts with work_90 display parts left to create. */
+enum DoorDisplaySize {
+    DOOR_LEAF_COUNT = 2, /* Create mirrored door meshes on opposite sides of the origin */
+};
+
 /* Initialize the record and select its handler according to its state_index. */
 void initialize_door_variant(TownObjectRecord *record_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
     u32 state_index;
@@ -30,7 +35,7 @@ void initialize_door_variant(TownObjectRecord *record_data, ObjectPosition *posi
     state_index = ((u8)(record_data->state_index));
     NODE_HEADER(record_data)->update_callback = update_door_object;
     if (state_index == 1) {
-        record_data->work_90 = 2;
+        record_data->work_90 = DOOR_LEAF_COUNT;
         record_data->origin_heading = 0;
         record_data->state_callback = create_door_transition_objects;
     } else if (state_index == 0) {
@@ -54,7 +59,7 @@ void update_door_object(TownObjectRecord *object, ObjectPosition *position, Spri
 
     check_result = classify_object_by_spawn_flags_and_window(object, position);
 
-    if (check_result != 0) {
+    if (check_result != TOWN_BOUNDS_KEEP) {
         spawn_entry = object->spawn_entry;
         if (spawn_entry != 0) {
             spawn_entry->active = 0;
@@ -201,7 +206,7 @@ void into_dn_door_demo_set(void) {
     door_object = find_door_keyed_node(&dungeon_entrance_map_change);
     door = NODE_BODY(door_object);
     if (door_object != 0) {
-        door->work_90 = 6;
+        door->work_90 = DOOR_CHILD_COUNT;
         door->state_callback = &start_door_transition_effect;
     }
 }
@@ -259,7 +264,7 @@ void create_door_transition_objects(TownObjectRecord *entity, TownObjectRecord *
 void start_door_entry_or_wait(TownObjectRecord *door, TownObjectRecord *collision_body, ObjectPosition *position) {
     if (can_player_use_door(door, collision_body) != 0) {
         if (count_used_item_slots() < 6) {
-            door->work_90 = 6;
+            door->work_90 = DOOR_CHILD_COUNT;
             door->state_callback = &start_door_transition_effect;
             start_timed_player_walk_to_xy(door->heading, position->x.w.i, position->y.w.i);
             return;
@@ -287,7 +292,7 @@ void start_door_transition_effect(TownObjectRecord *door, TownObjectRecord *unus
         no_op_callback_a(&door_transition_state, position, sprite);
         door->state_callback = update_door_transition_spin;
         load_indexed_resource_package(0);
-        sound_set_cd_cue_parameters(0, cd_cue_base, TOWER_SOUND_DOOR_FROM, TOWER_SOUND_DOOR_TO);
+        sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, cd_cue_base, TOWER_SOUND_DOOR_FROM, TOWER_SOUND_DOOR_TO);
         SD_Call(AUDIO_PLAY_CD_CUE);
     }
 }

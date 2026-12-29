@@ -3,8 +3,7 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "frontend/settings.h"
-/* Stack templates copied by the settings constructors. The panel copy is 0x28 bytes, the label copy is 0x30 bytes
- * and holds its text pointer as an integer. */
+/* The constructors copy a 0x28-byte panel or a 0x30-byte label containing a text pointer from these stack templates. */
 typedef MainTitleValueEntry SettingsPanelTemplate;
 
 typedef ColorEffect SettingsLabelTemplate;

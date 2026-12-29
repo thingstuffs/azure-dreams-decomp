@@ -50,7 +50,6 @@ struct TownProbeSample;
 s32 get_maximum_sampled_offset_value(struct ObjectPosition *base_position, struct TownProbeSample *offsets, s32 offset_count);
 s32 check_four_vector_half_turn_gaps(s16 x_a, s16 y_a, s16 x_b, s16 y_b, s16 x_c, s16 y_c, s16 x_d, s16 y_d);
 
-/* Functions and data declared for other files. */
 s32 display_text_with_fullwidth_adjustment(s8 *text);
 
 s32 find_free_item_slot_and_end_list(void);
@@ -111,4 +110,17 @@ void configure_shared_fade_primitive(void);
 void *create_pulsing_effect_object(void);
 void save_and_clear_actor_blind_flag(void);
 u32 get_indexed_string_half_length(s32 string_index);
+
+/* The extra_cleanup argument controls detachment in release_familiar_and_clear_item. */
+enum FamiliarReleaseMode {
+    RELEASE_SLOT_SKIP_DETACH = 0, /* Skip the extra detach call when the caller already detached the familiar */
+    RELEASE_SLOT_DETACH = 1, /* Detach a deployed familiar before unlinking and removing its actor */
+};
+
+/* The save_seed argument of save_or_restore_random_seed selects the copy direction. */
+enum RandomSeedOperation {
+    RNG_RESTORE_SEED = 0, /* Put the saved state of the generator back */
+    RNG_SAVE_SEED = 1, /* Save the current generator state before drawing temporary random values */
+};
+
 #endif

@@ -13,6 +13,7 @@
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/menu_callbacks_api.h"
 #include "shared/pad_state.h"
+#include "town/player/overlay_height_data.h"
 
 enum ViewportState {
     VIEWPORT_RESET = 0,
@@ -24,9 +25,9 @@ enum ViewportState {
 
 /* Update the viewport transition, blending its bounds, center, scale, and brightness. */
 void update_viewport_transition(MapViewportTransition *transition, ObjectPosition *center, SpriteFrameState *sprite,
-    s32 *context) {
+    s32 *unused_context) {
     GameWork *input;
-    s32 flags;
+    s32 initial_floor_flags;
     u8 brightness;
 
     input = &g_game_work;
@@ -35,9 +36,9 @@ void update_viewport_transition(MapViewportTransition *transition, ObjectPositio
             transition->state = VIEWPORT_SHRINK;
         }
     }
-    flags = dungeon_floor_flags;
-    if (flags & FLOOR_MAP_VIEW_HOLD) {
-        dungeon_floor_flags = flags & ~FLOOR_MAP_VIEW_HIDDEN;
+    initial_floor_flags = dungeon_floor_flags;
+    if (initial_floor_flags & FLOOR_MAP_VIEW_HOLD) {
+        dungeon_floor_flags = initial_floor_flags & ~FLOOR_MAP_VIEW_HIDDEN;
         if (transition->state >= 2) {
             transition->state = VIEWPORT_RESET;
             transition->frames_left = 8;
@@ -49,7 +50,7 @@ void update_viewport_transition(MapViewportTransition *transition, ObjectPositio
             transition->state = VIEWPORT_RESUME;
         }
     }
-    if (transition->state != VIEWPORT_RESET || (dungeon_player_actor->creature.state_flags & ACTOR_BLIND)) {
+    if (transition->state != VIEWPORT_RESET || (dungeon_player_actor->actor.creature.state_flags & ACTOR_BLIND)) {
         transition->idle_frames = 0;
         dungeon_floor_flags &= ~FLOOR_MAP_BACKDROP;
     }
@@ -77,7 +78,7 @@ void update_viewport_transition(MapViewportTransition *transition, ObjectPositio
             transition->view_x += (0 - transition->view_x) / transition->frames_left;
             transition->view_y += (0 - transition->view_y) / transition->frames_left;
             transition->view_width += (0x140 - transition->view_width) / transition->frames_left;
-            transition->view_height += (0xE0 - transition->view_height) / transition->frames_left;
+            transition->view_height += (MAP_VIEW_FULL_HEIGHT - transition->view_height) / transition->frames_left;
         }
         transition->frames_left--;
         if (transition->frames_left <= 0) {
@@ -87,7 +88,7 @@ void update_viewport_transition(MapViewportTransition *transition, ObjectPositio
             sprite->offset_y = sprite->offset_x = 0x20;
             sprite->color.word = COLOR_NEUTRAL;
             transition->view_width = 0x140;
-            transition->view_height = 0xE0;
+            transition->view_height = MAP_VIEW_FULL_HEIGHT;
             transition->view_x = 0;
             transition->view_y = 0;
             transition->frames_left = 0;

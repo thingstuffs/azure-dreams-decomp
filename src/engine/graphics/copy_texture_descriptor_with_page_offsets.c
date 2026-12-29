@@ -7,7 +7,8 @@
 #include "slus/blinking_cursor_data.h"
 
 
-/* Updates three data tables and selects an output value and flashing intensity. */
+/* Adjust three cursor textures for the window and select the cursor sprite. Keep it bright until confirmed, then
+ * alternate bright and black. */
 void update_blinking_cursor_with_bright_idle(WindowCursorBody *cursor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u8 flags;
 
@@ -26,12 +27,12 @@ void update_blinking_cursor_with_bright_idle(WindowCursorBody *cursor, ObjectPos
         cursor->blink_frame++;
         frame = cursor->blink_frame;
         if ((frame & 1) != 0) {
-            sprite->color.word = 0xC0C0C0;
+            sprite->color.word = COLOR_BRIGHT_GRAY;
         } else {
             sprite->color.word = 0;
         }
     } else {
-        sprite->color.word = 0xC0C0C0;
+        sprite->color.word = COLOR_BRIGHT_GRAY;
     }
 
     sprite->source = blinking_cursor_sprite_sources[(flags & WINDOW_CURSOR_SELECTION_MASK) + cursor->variant_offset];

@@ -23,8 +23,8 @@ enum { SLOTS_OUTER_ROW_MIN_BET = 2 };
 
 
 
-/* Creates the slot machine, its three reels, its gauge and its five indicators, and saves the palette and the image
- * row that its animation changes in video memory. */
+/* Create the slot machine, three reels, lever and five payline indicators, and save the palette and image row used
+ * by the animation. */
 void create_slot_machine_objects(void)
 {
     RECT backup_rect;
@@ -102,7 +102,7 @@ void create_slot_machine_objects(void)
         init_scene_node_mode_3(&lever->scene, node->position, slot_machine_lit_mesh_bounds);
     }
 
-    for (child_index = 4; child_index >= 0; child_index--) {
+    for (child_index = PAY_LINE_SECOND_HIGH; child_index >= 0; child_index--) {
         node = allocate_flagged_object_node(NODE_ANIMATION);
         if (node != NULL) {
             indicator = NODE_BODY(node);
@@ -111,16 +111,16 @@ void create_slot_machine_objects(void)
             node->update_callback = update_slot_pay_line_indicators;
             indicator->pay_line = child_index;
             switch (child_index) {
-            case 0:
-                indicator->threshold = 1;
+            case PAY_LINE_MIDDLE:
+                indicator->threshold = SLOTS_MIN_BET;
                 break;
-            case 1:
-            case 2:
+            case PAY_LINE_UPPER:
+            case PAY_LINE_LOWER:
                 indicator->threshold = SLOTS_OUTER_ROW_MIN_BET;
                 break;
-            case 3:
-            case 4:
-                indicator->threshold = 3;
+            case PAY_LINE_FIRST_HIGH:
+            case PAY_LINE_SECOND_HIGH:
+                indicator->threshold = SLOTS_MAX_BET;
                 break;
             default:
                 break;
@@ -130,12 +130,12 @@ void create_slot_machine_objects(void)
 
     backup_rect.x = 0x40;
     backup_rect.y = 0x1D0;
-    backup_rect.w = 0x20;
+    backup_rect.w = JACKPOT_PAIR_COLORS;
     backup_rect.h = 1;
     StoreImage(&backup_rect, minigame_palette_backup);
     backup_rect.x = 0xC0;
     backup_rect.y = 0x1F8;
-    backup_rect.w = 0x30;
+    backup_rect.w = JACKPOT_TRIO_COLORS;
     backup_rect.h = 1;
     StoreImage(&backup_rect, minigame_image_backup);
 }

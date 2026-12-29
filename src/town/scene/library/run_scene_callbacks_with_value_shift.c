@@ -13,8 +13,8 @@ s32 shift_scene_x_back_when_facing_three(void)
 {
     town_scene_root->services->player_now_pos_get(1);
     town_scene_root->services->player_now_ang_get(1);
-    if (town_scene_root->position->script_var_0 == 3) {
-        town_scene_root->position->x -= 0x30;
+    if (town_scene_root->position->variables[0] == 3) {
+        town_scene_root->position->variables[TOWN_VAR_X] -= 0x30;
         return 1;
     }
     return 0;

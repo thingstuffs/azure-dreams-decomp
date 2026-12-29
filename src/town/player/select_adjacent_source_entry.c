@@ -16,30 +16,30 @@ s32 select_adjacent_source_entry(TownPlayerRecord *destination, MovingCollider *
     SceneCollider *entry;
 
     face = facing_collider_faces[((destination->facing + ANGLE_STEP / 2) / ANGLE_STEP) & DIRECTION_MASK];
-    if (face != -1) {
-        if (candidates->contact_counts[0] != 0) {
-            candidates->head.selected = candidates->slots[0];
-            candidates->selected_face = 0;
+    if (face != CONTACT_NO_FACE) {
+        if (candidates->contact_counts[CONTACT_MIN_Z] != 0) {
+            candidates->head.selected = candidates->slots[CONTACT_MIN_Z];
+            candidates->selected_face = CONTACT_MIN_Z;
             entry = candidates->head.selected;
             mode = entry->mode;
-            if (mode == 1 || mode == 3) {
+            if (mode == COLLIDER_SCRIPT || mode == COLLIDER_FACE_NO_CARRY) {
                 destination->carried_object = 0;
-                return 0;
+                return ADJACENT_NONE;
             }
             destination->carried_object = entry;
-            return 2;
+            return ADJACENT_OVERHEAD;
         }
         if (candidates->contact_counts[face] != 0) {
             candidates->head.selected = candidates->slots[face];
             candidates->selected_face = face;
             entry = candidates->head.selected;
             mode = entry->mode;
-            if (mode != 1 && mode != 3) {
+            if (mode != COLLIDER_SCRIPT && mode != COLLIDER_FACE_NO_CARRY) {
                 destination->carried_object = entry;
-                return 1;
+                return ADJACENT_PICKUP;
             }
         }
     }
     destination->carried_object = 0;
-    return 0;
+    return ADJACENT_NONE;
 }

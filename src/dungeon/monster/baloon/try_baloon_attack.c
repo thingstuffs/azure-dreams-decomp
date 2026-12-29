@@ -19,6 +19,7 @@ typedef struct Ent Ent;
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/effect/camera_follow.h"
+#include "dungeon/monster/dragon/transition_effect.h"
 
 /* Tries to start Baloon's attack: returns 1 if it starts, 0 if the neighbor cannot be attacked from here and -1 to
  * try later. */
@@ -30,9 +31,9 @@ s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
     u8 *anim_table;
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
-    action_ready = 0;
+    action_ready = MONSTER_ATTACK_REJECTED;
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
 
     neighbor = probe_directional_neighbor(actor, sprite->tile_x,
@@ -40,10 +41,10 @@ s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
                          actor->creature.facing);
     result = 0;
     if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
-        return 0;
+        return MONSTER_ATTACK_REJECTED;
     }
 
-    result = -1;
+    result = MONSTER_ATTACK_DEFERRED;
     turn_flags = g_dungeon_status.flags;
     if (turn_flags & TURN_ACTORS_CHOOSE) {
         return result;
@@ -58,24 +59,24 @@ s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
         return action_ready;
     }
 
-    action_ready = 1;
+    action_ready = MONSTER_ATTACK_STARTED;
     if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
         if (g_dungeon_status.flags & TURN_PLAYER_STEP) {
-            return -1;
+            return MONSTER_ATTACK_DEFERRED;
         }
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
 
     apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     if (try_claim_dungeon_action_slot(actor) != 0) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
 
     result = action_ready;
     body->action_phase = 0;
-    if (result != 0) {
+    if (result != MONSTER_ATTACK_REJECTED) {
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_callback.handler = 0;
         actor->creature.accuracy = ACCURACY_NORMAL;
@@ -85,7 +86,7 @@ s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
         anim_table = baloon_attack_frames;
         SELECT_VIEW_FRAMES(sprite, anim_table, actor->creature.facing);
         actor->creature.pending_turn_updates--;
-        prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
+        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
     }
     return result;
 }

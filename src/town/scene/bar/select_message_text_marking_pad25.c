@@ -12,7 +12,7 @@
 
 
 /* Select event response data, using a fallback when an event handler returns null. */
-void *select_message_text_marking_pad25(struct SceneObjectSet *set, s32 entry_index, s32 person_id)
+u8 *select_message_text_marking_pad25(struct SceneObjectSet *set, s32 entry_index, s32 person_id)
 {
     void *result;
     SquareSceneEntry *barten_entry = set;

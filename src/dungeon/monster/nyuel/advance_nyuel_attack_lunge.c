@@ -43,7 +43,7 @@ void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, Sprit
             body->action_phase = NYUEL_ATTACK_SETTLE;
             body->action_timer = 0;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
         motion->velocity_x.v = (dir_step_x[FACING_DIRECTION(actor->creature.facing)] << 0x14);
@@ -74,7 +74,7 @@ void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, Sprit
             if (sprite->flags & SPRITE_ANIM_STEPPED) {
                 u16 move_duration;
 
-                resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+                resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
                 move_duration = 6;
                 body->action_timer = move_duration;
                 body->action_phase++;
@@ -85,7 +85,7 @@ void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, Sprit
             return;
         }
         SELECT_VIEW_FRAMES(sprite, nyuel_attack_settle_direction_frames, actor->creature.facing);
-        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+        resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         body->action_phase = NYUEL_ATTACK_SETTLE;
         body->action_timer = 0;
         return;

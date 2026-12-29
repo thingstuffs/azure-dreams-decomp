@@ -7,7 +7,6 @@
 /* The player's action ID selects a handler that receives the player body, position, sprite and actor. */
 extern ActorActionHandler player_action_handlers[];
 
-/* Player action callbacks, selected by the player's actor.action_id. */
 void update_player_pickup_pause(PlayerRecord *player, ObjectPosition *unused_position,
                                 struct SpriteFrameState *unused_sprite, ActorRecord *unused_actor);
 void update_player_frog_sleep(ActorRecord *body, ObjectPosition *unused_position,
@@ -44,7 +43,7 @@ enum FloorExitPhase {
     FLOOR_EXIT_NEXT_FLOOR = 1, /* wait 61 frames, save the state and raise the floor number (a demo floor goes to the title instead) */
     FLOOR_EXIT_CLOSE_VIEW = 2, /* cover the view */
     FLOOR_EXIT_OPEN_MENU = 3, /* open the menu */
-    FLOOR_EXIT_WAIT_MENU = 4, /* wait until the menu is gone, then ask for the scene */
+    FLOOR_EXIT_WAIT_MENU = 4, /* Request the current scene when the menu is marked for removal. */
     FLOOR_EXIT_LEAVE_TOWER = 0x10, /* leave the tower */
     FLOOR_EXIT_DONE = 0x11, /* nothing */
 };
@@ -80,9 +79,11 @@ enum PlayerActionState {
     PLAYER_STATE_FAMILIAR_CHANGE = 0x26, /* call out or recall a familiar */
     PLAYER_STATE_FAMILIAR_COMMAND = 0x27, /* choose a familiar command */
     PLAYER_STATE_FUSE_FAMILIARS = 0x28, /* make one familiar of the two */
-    PLAYER_STATE_ITEM_TARGET = 0x29, /* choose the target of an item */
+    PLAYER_STATE_ITEM_TARGET = 0x29, /* Wait for the target menu to close, then resume normal or carrying input. */
     PLAYER_STATE_DODGE = 0x2A, /* dodge an attack: turn to the attacker, hop aside and return */
-    PLAYER_STATE_ITEM_EFFECT = 0x2B, /* run the effect of the item kept for later, then end the turn */
+    /* Run the pending item effect until it succeeds, then end the turn or hold. Return magic can skip straight to
+     * the hold. */
+    PLAYER_STATE_ITEM_EFFECT = 0x2B,
     PLAYER_STATE_USE_ITEM = 0x2C, /* show the item, then use it */
     PLAYER_STATE_DIRECTED_POSE = 0x2E, /* turn to the camera, then play the given frames */
     PLAYER_STATE_SUMMON_FAMILIAR = 0x31, /* summon a familiar */
@@ -98,7 +99,8 @@ enum PlayerActionState {
 
 /* ActorRecord.action_phase of PLAYER_STATE_PUSH. */
 enum PlayerPushPhase {
-    PLAYER_PUSH_IN_VAIN = 0, /* nothing moves: play the push frames while the direction is held */
+    /* Play the blocked push in place. A change of direction with action input can interrupt it. */
+    PLAYER_PUSH_IN_VAIN = 0,
     PLAYER_PUSH_LEAN = 0x10, /* lean on the actor ahead for four ticks, then tell it to move */
     PLAYER_PUSH_SHOVE = 0x11, /* wait for the push frames */
     PLAYER_PUSH_MOVE = 0x12, /* walk behind the pushed actor */
@@ -107,7 +109,7 @@ enum PlayerPushPhase {
 
 /* ActorRecord.action_phase of PLAYER_STATE_IDLE_POSE. */
 enum IdlePosePhase {
-    IDLE_POSE_WAIT_FRAMES = 0, /* wait for the end of the running frames */
+    IDLE_POSE_WAIT_FRAMES = 0, /* Start the idle pose when the current animation ends or the player is off screen. */
     IDLE_POSE_HOLD = 1, /* hold the pose until a button is pressed */
     IDLE_POSE_LEAVE = 2, /* leave the pose; an action started by input ends it at once */
 };
@@ -116,7 +118,8 @@ enum IdlePosePhase {
 enum DirectedPosePhase {
     DIRECTED_POSE_TURN = 0, /* turn until the player faces the camera */
     DIRECTED_POSE_POSE = 1, /* wait for the pose, then create the effect (a scripted scene goes to DIRECTED_POSE_HOLD_POSE or gives control back instead) */
-    DIRECTED_POSE_WAIT_ACTIONS = 2, /* wait for other actions, then start the item effect kept for later */
+    /* Off screen or with fewer than two actions pending, run any saved item effect or return control. */
+    DIRECTED_POSE_WAIT_ACTIONS = 2,
     DIRECTED_POSE_HOLD_POSE = 0x10, /* in a scripted scene, hold the pose until the ticks end */
 };
 
@@ -125,7 +128,7 @@ enum FrogAttackPhase {
     FROG_ATTACK_LEAP = 0, /* jump toward the tile ahead */
     FROG_ATTACK_STRIKE = 1, /* do the damage after three ticks (off screen at once; none when special_attack is set), then wait for the frames or the ground */
     FROG_ATTACK_LAND = 2, /* wait for the ground */
-    FROG_ATTACK_RECOVER = 3, /* wait for the end of the frames */
+    FROG_ATTACK_RECOVER = 3, /* Start the return glide when the frames finish or the player is off screen. */
     FROG_ATTACK_RETURN = 4, /* glide back to the tile centre and end the turn */
 };
 
@@ -154,7 +157,9 @@ enum PlayerJumpPhase {
 enum PlayerLandingPhase {
     PLAYER_LANDING_TOUCH_DOWN = 0, /* reach the floor */
     PLAYER_LANDING_START = 1, /* when carrying, give control back; else set the landing frames, paused */
-    PLAYER_LANDING_RECOVER = 2, /* wait for the ticks, then for the end of the frames or an action input */
+    /* Wait out the timer, then resume the frames. Restore control on animation completion, off screen or on action
+     * input without a modifier. */
+    PLAYER_LANDING_RECOVER = 2,
 };
 
 /* ActorRecord.action_phase of PLAYER_STATE_THROW. */
@@ -171,6 +176,14 @@ enum PlayerItemEffectPhase {
     PLAYER_ITEM_EFFECT_END_TURN = 1, /* end the turn, give control back */
     PLAYER_ITEM_EFFECT_RUN_AND_HOLD = 0x10, /* run the effect, then go to HOLD */
     PLAYER_ITEM_EFFECT_HOLD = 0x11, /* advance_category_action_callback has no branch for it: the player holds */
+};
+
+/* ActorRecord.action_phase tracks a lift attempt while the player is in PLAYER_STATE_LIFT. */
+enum PlayerLiftPhase {
+    PLAYER_LIFT_BEGIN = 0, /* Start of a lift, until the target resists or the strain frame is reached */
+    /* Shake a resisting target until it breaks free or hold the strained pose before refusing the lift */
+    PLAYER_LIFT_STRUGGLE = 1,
+    PLAYER_LIFT_RECOVER = 2, /* Spend the turn and restore normal input after the carried actor breaks free */
 };
 
 #endif

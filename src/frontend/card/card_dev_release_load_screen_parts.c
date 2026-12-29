@@ -19,7 +19,7 @@ void card_dev_release_save_destination_parts(ObjectNodeHeader *screen)
         card_dev_mark_node_for_removal(body->background);
         card_dev_refresh_info_object(body->information);
         card_dev_refresh_sme_object(body->slot_display);
-        for (i = 0; i < 5; i++) {
+        for (i = 0; i < CARD_SLOT_COUNT; i++) {
             card_dev_refresh_slot_window(body->windows[i]);
         }
         screen->flags |= NODE_REMOVE;

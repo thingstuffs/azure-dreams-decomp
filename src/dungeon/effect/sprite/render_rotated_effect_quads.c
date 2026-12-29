@@ -11,6 +11,7 @@
 #include "shared/gpu_packets.h"
 #include "sdk/libgpu_packets.h"
 #include "shared/object_node.h"
+#include "town/player/overlay_height_data.h"
 
 enum {
     WAVE_PRODUCT_SHIFT = 16
@@ -149,12 +150,12 @@ static __inline__ void fill_rotated_quad_packet(SpriteQuadPacket *packet, Sprite
     }
 
     /* Apply the sprite transparency override to the part command. */
-    sprite->color.c.code = part->code;
+    sprite->color.c.cd = part->code;
     if (scratch->sprite_flags & SPRITE_SET_SEMI_TRANS) {
         if (scratch->sprite_flags & SPRITE_SEMI_TRANS) {
-            sprite->color.c.code |= GPU_CODE_SEMI_TRANS;
+            sprite->color.c.cd |= GPU_CODE_SEMI_TRANS;
         } else {
-            sprite->color.c.code &= ~GPU_CODE_SEMI_TRANS;
+            sprite->color.c.cd &= ~GPU_CODE_SEMI_TRANS;
         }
     }
     packet->color.word = sprite->color.word;
@@ -311,13 +312,13 @@ void draw_effect_and_restore_clip(OrbChildEffect *draw_data, GpuRectBuffer *clip
     lower_buffer = draw_page != upper_draw_context;
     draw_page->packetCursor = clip_packet + 1;
     SetDrawArea(clip_packet, &g_game_work.draw_buffer->draw.clip);
-    order_table = &draw_page->orderTag[528];
+    order_table = &draw_page->orderTag[GPU_ORDER_BEFORE_SCENE];
     addPrim(order_table, clip_packet);
 
     draw_pos.x = screen_pos->x;
     draw_y = screen_pos->y;
     if (lower_buffer != 0) {
-        draw_y -= 0xE0;
+        draw_y -= OVERLAY_BUFFER_HEIGHT;
     }
     draw_pos.y = draw_y;
     render_rotated_effect_quads(&draw_pos, draw_data, order_table, draw_mode);
@@ -328,12 +329,12 @@ void draw_effect_and_restore_clip(OrbChildEffect *draw_data, GpuRectBuffer *clip
         packet_page = g_game_work.draw_buffer;
         fill_packet = packet_page->packetCursor;
         packet_page->packetCursor = fill_packet + 1;
-        fill_packet->command = GPU_COLOR_WORD(GPU_TILE, 0);
+        fill_packet->command = GPU_COLOR_WORD(GPU_TILE, GPU_RGB_BLACK);
         fill_packet->tag.len = GPU_TILE_LENGTH;
         fill_packet->xy.parts.x = clip_rect->rect.x;
         rect_y = clip_rect->rect.y;
         if (lower_buffer != 0) {
-            rect_y -= 0xE0;
+            rect_y -= OVERLAY_BUFFER_HEIGHT;
         }
         fill_packet->xy.parts.y = rect_y;
         fill_packet->size = clip_rect->words[1];

@@ -21,5 +21,5 @@ void card_dev_init_row_view(CardDevMenuEntry *entry, MenuDisplayBlock *placement
     entry->display.block->fields.x = -0xA0;
     entry->display.block->fields.y = (row_index * 0x18) - 0x78;
     entry->display.block->fields.depth = 0x200;
-    entry->display.block->fields.order = 4;
+    entry->display.block->fields.order = MENU_DISPLAY_ORDER_DEFAULT;
 }

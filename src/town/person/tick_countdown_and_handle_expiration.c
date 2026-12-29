@@ -5,7 +5,7 @@
 #include "town/person/object_setup.h"
 #include "town/person.h"
 #include "town/person/object.h"
-/* Decrement the object's countdown when its update returns zero and handle expiration. */
+/* Count down if select_object_setup_path returns zero. On expiry clear work_90 and call func_800CDFF8. */
 void tick_countdown_and_handle_expiration(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     if (select_object_setup_path(object, position, sprite) == 0) {
         object->timer--;

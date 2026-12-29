@@ -34,10 +34,10 @@ void start_beldo_transition_script(ActorRecord *body, ObjectPosition *unused_pos
     body->action_callback.handler = update_multi_form_actor_control;
 
     for (familiar_index = 0; familiar_index < 2; familiar_index++) {
-        familiar = dungeon_player_actor->tail.player.familiars[familiar_index];
+        familiar = dungeon_player_actor->actor.tail.player.familiars[familiar_index];
         if (familiar != 0) {
             func_80164BA4(familiar);
-            familiar_node = NODE_HEADER(dungeon_player_actor->tail.player.familiars[familiar_index]);
+            familiar_node = NODE_HEADER(dungeon_player_actor->actor.tail.player.familiars[familiar_index]);
             *(u32 *)&familiar_node->update_callback |= NODE_CALLBACK_RUNS;
         }
     }

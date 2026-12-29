@@ -16,6 +16,6 @@ void close_timer_2_update_event(void)
     DisableEvent(audio_timer_event_handle);
     CloseEvent(audio_timer_event_handle);
     ExitCriticalSection();
-    audio_update_guard = 0;
+    audio_update_guard = AUDIO_UPDATE_IDLE;
     audio_timer_setup_guard = 0;
 }

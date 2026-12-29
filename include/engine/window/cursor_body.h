@@ -37,11 +37,9 @@ typedef struct WindowCursorBody {
     s16 variant_offset;
 } WindowCursorBody;
 
-/* Body of the window object create_window_object makes. Its handler slot runs the opening sequence init_window_object,
- * rotate_window_in_and_create_overlay, finish_rotating_window_in, await_window_signal, wait_both_window_flags, then
- * rotate_window_out_and_cleanup and cleanup_window_object; the handlers take this body and some pass on one more
- * argument, so the slot has no parameter list. The controller word at +0x74 is the script controller whose first byte
- * await_window_signal tests. */
+/* The dispatcher passes the window body, position and sprite to handlers that use the body alone. The window
+ * initializes, rotates in and creates the overlay, then waits for a reset or overlay signal and for both children
+ * to finish before rotating out and cleaning up. The controller at +0x74 supplies the reset byte. */
 typedef struct WindowObjectBody {
     WindowNodeHead head;
     u8 pad_60[8];

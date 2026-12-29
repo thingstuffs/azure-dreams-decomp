@@ -3,7 +3,7 @@
 #include "town/scene.h"
 
 /* Set the set's entry flag and return the result of the entry that matches the key. */
-void *lookup_entry_value_and_set_flag(ScenePositionEntry *entries, SceneObjectSet *set, s32 lookup_key)
+u8 *lookup_entry_value_and_set_flag(ScenePositionEntry *entries, SceneObjectSet *set, s32 lookup_key)
 {
     s32 entry_index;
 

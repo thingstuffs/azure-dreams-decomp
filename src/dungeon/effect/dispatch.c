@@ -65,6 +65,7 @@ struct ObjectPosition;
 #include "dungeon/item/category.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "dungeon/monster/path_choice.h"
+#include "dungeon/level/generation_cell.h"
 
 
    /* The mesh renderer gets its draw buffer from g_game_work. */
@@ -75,6 +76,15 @@ typedef struct DrawModeAndTriangle {
     ProjectedShadedTriangle triangle;
 } DrawModeAndTriangle;
 
+/* The teleport mesh clamps each vertex shade before using it as HSV saturation. */
+enum TeleportSaturation {
+    TELEPORT_SATURATION_MIN = 0x20, /* Keep some saturation even at the lowest vertex shade */
+    TELEPORT_SATURATION_MAX = 0xFF, /* Cap the saturation argument at full saturation */
+    /* Start each vertex at this shade before subtracting the offset and depth correction */
+    TELEPORT_SATURATION_BASE = 0x100,
+    TELEPORT_SATURATION_LIMIT = 0x100, /* Clamp saturation when it reaches the first value outside a byte */
+};
+
 /* Transform mesh triangles, shade visible vertices, and append draw packets to the ordering table. */
 void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite, s32 depth_offset)
 {
@@ -82,7 +92,7 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
     s16 depth_bias = depth_offset;
     MeshTransformScratch *scratch;
     s32 shade_base;
-    void *perspective_out;
+    void *depth_cue_out;
     void *flags_out;
     TeleportMesh *descriptor;
     PackedQuadVertex *vertices;
@@ -90,11 +100,11 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
     ProjectedShadedTriangle *prim;
     DrawModeAndTriangle *draw_pair;
     s32 origin_depth;
-    s32 saturation_or_offset;
-    GameWork *global_base;
+    s32 saturation_or_shade_offset;
+    GameWork *game_work;
 
-    global_base = &g_game_work;
-    perspective_out = &PACKED_SHADED_QUAD_SCRATCH->depth_cue;
+    game_work = &g_game_work;
+    depth_cue_out = &PACKED_SHADED_QUAD_SCRATCH->depth_cue;
 
     flags_out = &PACKED_SHADED_QUAD_SCRATCH->gte_flag;
     descriptor = sprite->source;
@@ -124,8 +134,8 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
     SetTransMatrix(&scratch->composed_matrix);
     SetRotMatrix(&scratch->composed_matrix);
 
-    scratch->ordering_table = &global_base->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
-    prim = global_base->draw_buffer->packetCursor;
+    scratch->ordering_table = &game_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
+    prim = game_work->draw_buffer->packetCursor;
     sprite->flags |= SPRITE_OFFSCREEN;
 
     for (;;) {
@@ -136,9 +146,9 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
         scratch->vertices[1].packed.z = vertices[face->v1].z;
         scratch->vertices[2].packed.z = vertices[face->v2].z;
 
-        scratch->vertex0_depth = RotTransPers(&scratch->vertices[0].vector, &prim->xy0.word, perspective_out, flags_out);
-        scratch->vertex1_depth = RotTransPers(&scratch->vertices[1].vector, &prim->xy1.word, perspective_out, flags_out);
-        scratch->vertex2_depth = RotTransPers(&scratch->vertices[2].vector, &prim->xy2.word, perspective_out, flags_out);
+        scratch->vertex0_depth = RotTransPers(&scratch->vertices[0].vector, &prim->xy0.word, depth_cue_out, flags_out);
+        scratch->vertex1_depth = RotTransPers(&scratch->vertices[1].vector, &prim->xy1.word, depth_cue_out, flags_out);
+        scratch->vertex2_depth = RotTransPers(&scratch->vertices[2].vector, &prim->xy2.word, depth_cue_out, flags_out);
         scratch->normal_clip = NormalClip(prim->xy0.word, prim->xy1.word, prim->xy2.word);
 
         if (scratch->normal_clip > 0) {
@@ -150,58 +160,58 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
                 s32 third_delta;
                 s32 depth_or_saturation;
 
-                depth_or_saturation = 0x100;
+                depth_or_saturation = TELEPORT_SATURATION_BASE;
                 shade_base = body->shade_offset;
                 depth_or_saturation -= shade_base;
                 depth_or_saturation -= (scratch->origin_depth - scratch->vertex0_depth) << 5;
-                if (depth_or_saturation < 0x20) {
-                    depth_or_saturation = 0x20;
-                } else if (depth_or_saturation >= 0x100) {
-                    depth_or_saturation = 0xFF;
+                if (depth_or_saturation < TELEPORT_SATURATION_MIN) {
+                    depth_or_saturation = TELEPORT_SATURATION_MIN;
+                } else if (depth_or_saturation >= TELEPORT_SATURATION_LIMIT) {
+                    depth_or_saturation = TELEPORT_SATURATION_MAX;
                 }
-                saturation_or_offset = depth_or_saturation << 16;
-                saturation_or_offset >>= 16;
-                convert_hsv_to_rgb(body->hue, saturation_or_offset, 0xFF, &prim->color0);
+                saturation_or_shade_offset = depth_or_saturation << 16;
+                saturation_or_shade_offset >>= 16;
+                convert_hsv_to_rgb(body->hue, saturation_or_shade_offset, HSV_VALUE_MAX, &prim->color0);
 
-                shade_base = 0x100;
-                saturation_or_offset = body->shade_offset;
+                shade_base = TELEPORT_SATURATION_BASE;
+                saturation_or_shade_offset = body->shade_offset;
                 second_delta = scratch->origin_depth;
                 depth_or_saturation = scratch->vertex1_depth;
-                shade_base -= saturation_or_offset;
+                shade_base -= saturation_or_shade_offset;
                 second_delta -= depth_or_saturation;
                 second_delta <<= 5;
                 depth_or_saturation = shade_base - second_delta;
-                if (depth_or_saturation < 0x20) {
-                    depth_or_saturation = 0x20;
-                } else if (depth_or_saturation >= 0x100) {
-                    depth_or_saturation = 0xFF;
+                if (depth_or_saturation < TELEPORT_SATURATION_MIN) {
+                    depth_or_saturation = TELEPORT_SATURATION_MIN;
+                } else if (depth_or_saturation >= TELEPORT_SATURATION_LIMIT) {
+                    depth_or_saturation = TELEPORT_SATURATION_MAX;
                 }
-                saturation_or_offset = (s16)depth_or_saturation;
-                convert_hsv_to_rgb(body->hue, saturation_or_offset, 0xFF, &prim->color1);
+                saturation_or_shade_offset = (s16)depth_or_saturation;
+                convert_hsv_to_rgb(body->hue, saturation_or_shade_offset, HSV_VALUE_MAX, &prim->color1);
 
-                shade_base = 0x100;
-                saturation_or_offset = body->shade_offset;
+                shade_base = TELEPORT_SATURATION_BASE;
+                saturation_or_shade_offset = body->shade_offset;
                 third_delta = scratch->origin_depth;
                 depth_or_saturation = scratch->vertex2_depth;
-                shade_base -= saturation_or_offset;
+                shade_base -= saturation_or_shade_offset;
                 third_delta -= depth_or_saturation;
                 third_delta <<= 5;
                 depth_or_saturation = shade_base - third_delta;
-                if (depth_or_saturation < 0x20) {
-                    depth_or_saturation = 0x20;
-                } else if (depth_or_saturation >= 0x100) {
-                    depth_or_saturation = 0xFF;
+                if (depth_or_saturation < TELEPORT_SATURATION_MIN) {
+                    depth_or_saturation = TELEPORT_SATURATION_MIN;
+                } else if (depth_or_saturation >= TELEPORT_SATURATION_LIMIT) {
+                    depth_or_saturation = TELEPORT_SATURATION_MAX;
                 }
-                saturation_or_offset = (s16)depth_or_saturation;
-                convert_hsv_to_rgb(body->hue, saturation_or_offset, 0xFF, &prim->color2);
+                saturation_or_shade_offset = (s16)depth_or_saturation;
+                convert_hsv_to_rgb(body->hue, saturation_or_shade_offset, HSV_VALUE_MAX, &prim->color2);
 
                 SetPolyG3(prim);
-                prim->color0.c.code |= GPU_CODE_SEMI_TRANS;
+                prim->color0.c.cd |= GPU_CODE_SEMI_TRANS;
                 AddPrim(scratch->ordering_table + scratch->vertex0_depth, prim);
                 prim++;
                 sprite->flags &= ~SPRITE_OFFSCREEN;
                 draw_pair = (DrawModeAndTriangle *)prim;
-                SetDrawMode(&draw_pair->mode, 0, 0, 0, 0);
+                SetDrawMode(&draw_pair->mode, 0, GPU_DITHER_OFF, 0, 0);
                 AddPrim(scratch->ordering_table + scratch->vertex0_depth, &draw_pair->mode);
                 prim = &draw_pair->triangle;
             }
@@ -214,7 +224,7 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
         break;
     }
     PopMatrix();
-    global_base->draw_buffer->packetCursor = prim;
+    game_work->draw_buffer->packetCursor = prim;
 }
 
 
@@ -259,8 +269,8 @@ void *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 color, u16 blend_
     void *first_particle;
 
     first_particle = 0;
-    if (play_sound != 0) {
-        play_sound_if_enabled(0x608);
+    if (play_sound != BURST_SOUND_OFF) {
+        play_sound_if_enabled(AUDIO_POISON);
     }
     particle_index = 0;
     remaining = (rand() & 0xF) | 0x10;
@@ -304,6 +314,11 @@ void *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 color, u16 blend_
 }
 
 
+/* VerticalParticleBurstBody.effect_index identifies the particle responsible for the action count. */
+enum VerticalBurstIndex {
+    VERTICAL_BURST_ANCHOR = 0, /* Keep this particle until its fade ends and then release the pending action */
+};
+
 /* Advance effect motion, fade its color, and mark it finished when its timer expires. */
 void advance_effect_motion_and_fade(VerticalParticleBurstBody *effect_data, ObjectPosition *motion,
                                     SpriteFrameState *sprite) {
@@ -319,7 +334,7 @@ void advance_effect_motion_and_fade(VerticalParticleBurstBody *effect_data, Obje
     sprite->color.c.b = brightness;
     effect_data->remaining_ticks--;
     if (effect_data->remaining_ticks <= 0) {
-        if (effect_data->effect_index == 0) {
+        if (effect_data->effect_index == VERTICAL_BURST_ANCHOR) {
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
@@ -344,7 +359,7 @@ void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, struct SpriteSourceEntry
     u16 sprite_flags;
 
     if (play_sound != 0) {
-        play_sound_if_enabled(0x816);
+        play_sound_if_enabled(AUDIO_HOLY_BEAM);
     }
     effect_index = 0xB;
     blend_and_ticks = BLEND_ADD;
@@ -352,7 +367,7 @@ void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, struct SpriteSourceEntry
     initial_velocity_z = -0x60000;
     while (effect_index >= 0) {
         alloc_flags = NODE_WITH_SPRITE;
-        if (effect_index != 0) {
+        if (effect_index != VERTICAL_BURST_ANCHOR) {
             alloc_flags = NODE_WITH_SPRITE | NODE_EVICTABLE;
             effect = allocate_flagged_object_node(alloc_flags);
         } else {
@@ -382,7 +397,7 @@ void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, struct SpriteSourceEntry
             sprite->flags = sprite_flags;
             effect_state->remaining_ticks = blend_and_ticks;
             effect_state->effect_index = effect_index;
-            if (effect_index == 0) {
+            if (effect_index == VERTICAL_BURST_ANCHOR) {
                 dungeon_status->activity_counts.parts.pending_action_count++;
             }
         }
@@ -430,7 +445,7 @@ static __inline__ void display_collapse_warning(GameState *state, u8 *message, c
     display_text_with_fullwidth_adjustment(message);
 }
 
-static __inline__ void clear_collapse_tile(TerrainMapCell *cells, MapGrid *map, s32 x, s32 y) {
+static __inline__ void clear_collapse_tile(DungeonGenerationCell *cells, MapGrid *map, s32 x, s32 y) {
     /* BYTES: With a pointer to the cell the code differs. */
     cells[x + (y << map->shiftX)].flags |= TILE_BLOCKED;
     cells[x + (y << map->shiftX)].flags &= ~TILE_FADE_MASK;
@@ -439,24 +454,24 @@ static __inline__ void clear_collapse_tile(TerrainMapCell *cells, MapGrid *map, 
 }
 
 /* Multiply a fresh draw of 1 to 8 by the number of earlier passes over this column. */
-static __inline__ void lower_collapse_tile(TerrainMapCell *cells, MapGrid *map, s32 x, s32 y,
+static __inline__ void lower_collapse_tile(DungeonGenerationCell *cells, MapGrid *map, s32 x, s32 y,
                                            FloorCollapseWork *collapse, s32 column) {
     s32 drop = 8 - (generate_random_value() & 7);
     s32 pass_index = collapse->lower_passes - 1;
 
     /* BYTES: With a pointer to the cell the code differs. */
-    cells[x + (y << map->shiftX)].height_offset -= drop * (pass_index - column);
+    cells[x + (y << map->shiftX)].height -= drop * (pass_index - column);
     cells[x + (y << map->shiftX)].flags &= ~TILE_FADE_MASK;
     cells[x + (y << map->shiftX)].flags |= TILE_BLOCKED;
 }
 
 /* slot is that of a familiar, 0 for the player; the start angle depends on it. */
 static __inline__ void start_collapse_teleport(ActorRecord *actor, s16 slot) {
-    create_orbiting_teleport_effect(actor, teleport_hue_by_class[get_entity_class(actor)], slot, 0);
+    create_orbiting_teleport_effect(actor, teleport_hue_by_class[get_entity_class(actor)], slot, TELEPORT_HOLD_ORBIT);
 }
 
 static __inline__ ActorRecord *collapse_familiar(s32 slot) {
-    return dungeon_player_actor->tail.player.familiars[slot];
+    return dungeon_player_actor->actor.tail.player.familiars[slot];
 }
 
 static __inline__ void start_familiar_teleport(ActorRecord *familiar, s16 slot) {
@@ -469,7 +484,7 @@ static __inline__ void start_familiar_teleport(ActorRecord *familiar, s16 slot) 
  * When no active room remains, the next collapse covers the floor interior. */
 void update_floor_collapse(FloorCollapseWork *collapse) {
     GameWork *game;
-    TerrainMapCell *cells;
+    DungeonGenerationCell *cells;
     MapGrid *map;
     s32 x, y;
     s32 x1, y1;
@@ -548,7 +563,7 @@ void update_floor_collapse(FloorCollapseWork *collapse) {
         roll = generate_random_value() & 0xFFFF;
         room_index = roll % floor_generation_state.room_count;
         for (i = floor_generation_state.room_count; i > 0; i--) {
-            if (dungeon_rooms[room_index].active != 0) {
+            if (dungeon_rooms[room_index].active != ROOM_INACTIVE) {
                 DungeonRoom *room = &dungeon_rooms[room_index];
 
                 collapse->room_index = room_index;
@@ -591,7 +606,7 @@ void update_floor_collapse(FloorCollapseWork *collapse) {
         /* Check the player first. Only try to move a familiar near the player if the player is safe.
          * Keep the room active for find_padded_rectangle. It returns -1 outside all active padded rooms. */
         room_index = collapse->room_index;
-        actor = dungeon_player_actor;
+        actor = &dungeon_player_actor->actor;
         collapse->player_in_room = 0;
         do {
             SpriteFrameState *sprite = NODE_HEADER(actor)->sprite;
@@ -599,7 +614,7 @@ void update_floor_collapse(FloorCollapseWork *collapse) {
             if (room_index == find_padded_rectangle(sprite->tile_x, sprite->tile_y)) {
                 ActorRecord *target; /* BYTES: Separate familiar and removal locals compile to other code. */
 
-                if (actor->creature.species == 0) {
+                if (actor->creature.species == MONSTER_PLAYER) {
                     dungeon_floor_flags |= FLOOR_MAP_VIEW_HIDDEN;
                     start_collapse_teleport(actor, 0);
                     target = collapse_familiar(0);
@@ -631,11 +646,11 @@ void update_floor_collapse(FloorCollapseWork *collapse) {
                 }
             }
             actor = NODE_BODY(actor->creature.next_actor_header);
-        } while (actor != dungeon_player_actor);
+        } while (actor != &dungeon_player_actor->actor);
         if (room_index < 0) {
             return;
         }
-        dungeon_rooms[room_index].active = 0;
+        dungeon_rooms[room_index].active = ROOM_INACTIVE;
         return;
     }
 
@@ -710,9 +725,14 @@ void update_floor_collapse(FloorCollapseWork *collapse) {
 }
 
 
+/* The floor collapse task uses a fixed block of node storage. */
+enum CollapseNodeSize {
+    COLLAPSE_NODE_WORDS = 0x10, /* Clear the entire 64-byte collapse node in four-byte words */
+};
+
 /* Create the floor collapse node, whose update routine runs the collapse. */
 void create_record_with_effect_callback(void) {
-    ObjectNodeHeader *node = initialize_runtime_node_storage(0, &floor_collapse_node.header, 0x10, &scene_object_list_anchor.next);
+    ObjectNodeHeader *node = initialize_runtime_node_storage(0, &floor_collapse_node.header, COLLAPSE_NODE_WORDS, &scene_object_list_anchor.next);
 
     node->update_callback = update_floor_collapse;
 }
@@ -866,7 +886,7 @@ static __inline__ void fill_grid_packet(POLY_FT4 *packet, const SpriteQuadScratc
 
     /* Actor fades use the code byte as an inset on both far edges.
      * Allow at least one texel before capping the endpoints at the page boundary. */
-    uv_inset = sprite->color.c.code;
+    uv_inset = sprite->color.c.cd;
     u_end = texture_u + u_step - uv_inset;
     u_end = ensure_one_texel(texture_u, u_end);
     v_end = texture_v + v_step - uv_inset;
@@ -894,12 +914,12 @@ static __inline__ void fill_grid_packet(POLY_FT4 *packet, const SpriteQuadScratc
 
     /* Keep the sprite RGB. Only the two flags together enable semi-transparency. */
     packet->color.word = sprite->color.word;
-    packet->color.c.code = GPU_POLY_FT4;
+    packet->color.c.cd = GPU_POLY_FT4;
     if (scratch->sprite_flags & SPRITE_SET_SEMI_TRANS) {
         if (scratch->sprite_flags & SPRITE_SEMI_TRANS) {
-            packet->color.c.code |= GPU_CODE_SEMI_TRANS;
+            packet->color.c.cd |= GPU_CODE_SEMI_TRANS;
         } else {
-            packet->color.c.code &= ~GPU_CODE_SEMI_TRANS;
+            packet->color.c.cd &= ~GPU_CODE_SEMI_TRANS;
         }
     }
 }
@@ -1029,13 +1049,13 @@ void draw_sprite_parts_as_quad_grid(ActorRecord *actor, ObjectPosition *position
                 SpritePartCallback draw_callback = part->data.callback;
 
                 if (draw_callback != NULL) {
-                    POLY_FT4 *callback_result = draw_callback(actor, position, sprite, part, packet);
+                    POLY_FT4 *part_or_packet = draw_callback(actor, position, sprite, part, packet);
 
                     /* The target of a jump is tested for SPRITE_PART_LAST before the advance. */
-                    if (SPRITE_PART_IS_JUMP(callback_result)) {
-                        part = SPRITE_PART_JUMP_TARGET(callback_result);
+                    if (SPRITE_PART_IS_JUMP(part_or_packet)) {
+                        part = SPRITE_PART_JUMP_TARGET(part_or_packet);
                     } else {
-                        packet = callback_result;
+                        packet = part_or_packet;
                     }
                 }
             }
@@ -1051,6 +1071,12 @@ void draw_sprite_parts_as_quad_grid(ActorRecord *actor, ObjectPosition *position
     work->draw_buffer->packetCursor = packet;
 }
 
+
+/* The word count passed to copy_words_forward covers the entire sprite texture command. */
+enum SpritePartTextureSize {
+    /* Copy all twelve bytes of the texture command before changing the child sprite coordinates */
+    SPRITE_PART_TEXTURE_WORDS = 3,
+};
 
 /* Creates a dungeon effect with a central object and up to eleven surrounding children. */
 ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z, s16 channels, s16 tile_flag_mode) {
@@ -1114,8 +1140,8 @@ ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z
                 body->channels = channels;
                 image_data = &body->part;
                 render->source = image_data;
-                copy_words_forward(image_data, central_effect_child_image_template, 3);
-                body->part.v0 = frame & 0xBF;
+                copy_words_forward(image_data, central_effect_child_image_template, SPRITE_PART_TEXTURE_WORDS);
+                body->part.rect.v0 = frame & TILE_CHILD_V_MASK;
                 body->phase = frame;
                 body->parent = parent;
             }
@@ -1208,20 +1234,20 @@ s16 start_camera_tracking_if_near(ObjectNodeHeader *tracked_object, ObjectPositi
     }
 
     view = &g_game_work.view;
-    tracker = &view->slot[0].work.tracking;
+    tracker = &view->slot[VIEW_SLOT_POSITION].work.tracking;
     previous_target = tracker->target;
     tracker->tracked_node = tracked_object;
     tracker->target = target;
     tracker->unk_28 = 0;
     tracker->vector = &tracker->target_point;
     change_flags = previous_target != target;
-    if (tracker->mode != 9)
-        change_flags |= 2;
-    tracker->mode = 9;
+    if (tracker->mode != VIEW_FOLLOW_TARGET)
+        change_flags |= VIEW_WAS_NOT_FOLLOW_TARGET;
+    tracker->mode = VIEW_FOLLOW_TARGET;
     tracker->phase = 0;
     tracker->target_view_offset_z = view_offset_z;
-    view->slot[0].callback = update_target_tracking_and_transition;
-    if (change_flags & 1)
+    view->slot[VIEW_SLOT_POSITION].callback = update_target_tracking_and_transition;
+    if (change_flags & VIEW_TARGET_CHANGED)
         camera_transition_timer = timer_frames;
     tracker->transition_frames_left = transition_frames;
     return change_flags;
@@ -1352,7 +1378,7 @@ void ease_camera_to_target_then_follow_player(ViewSlotWork *camera) {
     s16 *pitch_presets;
 
     switch (state) {
-    case 0:
+    case VIEW_MOVE_IN:
         if (camera->transition_frames_left > 0) {
             s16 half_ticks;
             s16 *table = camera_pitch_presets;
@@ -1385,7 +1411,7 @@ void ease_camera_to_target_then_follow_player(ViewSlotWork *camera) {
         blend->view_offset.parts.vz = camera->target_view_offset_z;
         camera->phase += 1;
         return;
-    case 1:
+    case VIEW_START_FOLLOWING:
         start_camera_tracking_if_near(NODE_HEADER(dungeon_player_actor), &view_reference_entity, CAMERA_FOLLOW_FRAMES, camera_depth_target[0]);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     }
@@ -1445,9 +1471,9 @@ s32 prepare_quarter_damage_return(ActorRecord *target, ActorRecord *source) {
         g_dungeon_status.pending_display_owner = NODE_HEADER(target);
         target->creature.target = 0;
         create_textured_ellipse_effect(NODE_HEADER(target)->position, target);
-        play_sound_if_enabled(0x60F);
+        play_sound_if_enabled(AUDIO_DAMAGE_RETURN);
         target->creature.state_flags |= ACTOR_HURT_BY_EFFECT;
-        if (target->creature.species == 0) {
+        if (target->creature.species == MONSTER_PLAYER) {
             pending_player_damage_kind = 2;
         }
         return 1;

@@ -46,22 +46,22 @@ void update_actor_hit_recoil_and_removal(ActorRecord *motion_state, ObjectPositi
             NODE_MARK_REMOVE(motion_state);
             return;
         }
-        initial_delay = -1;
+        initial_delay = RECOIL_WAIT_FOR_ANIMATION;
         if (entity->creature.state_flags & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY)) {
-            initial_delay = 8;
+            initial_delay = ACTOR_RECOIL_FALLBACK_TICKS;
         }
         motion_state->action_timer = initial_delay;
                 /* fallthrough */
     case ACTOR_RECOIL_SLIDE:
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
-        if (motion_state->action_timer > 0) {
+        if (motion_state->action_timer > RECOIL_WAIT_DONE) {
             u16 delay = motion_state->action_timer;
             motion_state->action_timer = delay - 1;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
-            motion_state->action_timer = 0;
+            motion_state->action_timer = RECOIL_WAIT_DONE;
         }
-        if (motion_state->action_timer != 0) {
+        if (motion_state->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
         if (entity->creature.hp == 0) {

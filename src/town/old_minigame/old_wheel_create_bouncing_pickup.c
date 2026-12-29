@@ -7,7 +7,7 @@
 #include "town/devkit/old_minigame_imports.h"
 
 
-/* Create an object, copy its two records, and initialize rendering state. */
+/* Create a hidden wheel pickup with the supplied coin data and motion, using the image for its denomination. */
 void old_wheel_create_bouncing_pickup(BettingCoin *source_data, ObjectPosition *source_motion)
 {
     ObjectNodeHeader *object;

@@ -49,7 +49,7 @@ void fade_linked_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPositio
         sprite->depth_bias -= 2;
     }
     if ((s16)effect->remaining <= 0) {
-        effect->owner->slot_flags[effect->slot_index] = 0;
+        effect->owner->slot_flags[effect->slot_index] = AFTERIMAGE_SLOT_FREE;
         NODE_MARK_REMOVE(effect);
     }
 }
@@ -70,15 +70,16 @@ void spawn_green_player_afterimage(DisplaySpawnerEffectBody *owner) {
     palette_transition_part_updated = 1;
 
     slot = 0;
-    while (slot < 8 && owner->slot_flags[slot] != 0) {
+    while (slot < AFTERIMAGE_SLOT_COUNT && owner->slot_flags[slot] != AFTERIMAGE_SLOT_FREE) {
         slot++;
     }
 
-    if (slot != 8) {
-        owner->slot_flags[slot] = 1;
+    if (slot != AFTERIMAGE_SLOT_COUNT) {
+        owner->slot_flags[slot] = AFTERIMAGE_SLOT_RESERVED;
         center[0] = rect_table.rect[slot].x + (rect_table.rect[slot].w >> 1);
         center[1] = rect_table.rect[slot].y + 0x30;
-        draw_transformed_sprite_with_clip_rect(primary_actor_record, &rect_table.rect[slot], center, 1, 1);
+        draw_transformed_sprite_with_clip_rect(primary_actor_record, &rect_table.rect[slot], center,
+                                               CLIP_CLEAR_BACKGROUND, CLIP_SET_PRIORITY);
 
         child = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (child != 0) {
@@ -106,8 +107,8 @@ void spawn_green_player_afterimage(DisplaySpawnerEffectBody *owner) {
 
             child_work->part = free_slot_display_sprite_source;
             display->source = &child_work->part;
-            child_work->part.u0 = rect_table.rect[slot].x - 0x40;
-            child_work->part.v0 = rect_table.rect[slot].y;
+            child_work->part.rect.u0 = rect_table.rect[slot].x - 0x40;
+            child_work->part.rect.v0 = rect_table.rect[slot].y;
         }
     }
 
@@ -193,12 +194,17 @@ enum TransitionPhase {
     PHASE_FINISH
 };
 
+/* Brightness shared by the center and rim of the Thunder Finger pulse. */
+enum ThunderFingerPulse {
+    FINGER_ELLIPSE_PULSE = 0x50, /* Alternate a gray pulse between the center and rim of the ellipse */
+};
+
 /* Five-stage palette and particle transition.
  * ACTOR_NO_STATUS_TINT is a bit of creature.state_flags and works for the target. The updates of the
  * player's action_state_flags change nothing: that member has 16 bits and the mask lies above them. */
-void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPosition *source_position, SpriteFrameState *source_sprite) {
+void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPosition *effect_pos, SpriteFrameState *effect_sprite) {
     GameWork *game_work = &g_game_work;
-    PaletteControl *first_palette;
+    PaletteControl *ellipse_colors;
     GpuRectBuffer ellipse_rect;
     s16 clip_rect[4];
     s16 destination_xy[2];
@@ -209,12 +215,12 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
     s32 exit_tint;
     s32 target_tint;
     u32 gray_level;
-    ObjectPosition *position;
+    ObjectPosition *particle_pos;
     ActorRecord *target;
     SpriteFrameState *render_part;
     ObjectNodeHeader *particle;
     TransitionParticlePayload *particle_body;
-    ActorRecord *actor;
+    ActorRecord *casting_player;
     ActorRecord *player;
     SpriteFrameState *tint_part;
 
@@ -226,26 +232,26 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
         transition_ellipse_parameters.center_r = 0;
         transition_ellipse_parameters.center_g = 0;
         transition_ellipse_parameters.center_b = 0;
-        transition_ellipse_parameters.outer_r = 0xFF;
-        transition_ellipse_parameters.outer_g = 0xFF;
-        transition_ellipse_parameters.outer_b = 0xFF;
+        transition_ellipse_parameters.outer_r = COLOR_CHANNEL_MAX;
+        transition_ellipse_parameters.outer_g = COLOR_CHANNEL_MAX;
+        transition_ellipse_parameters.outer_b = COLOR_CHANNEL_MAX;
         ellipse_rect.words[0] = RECT_WORD(0x340, 0x100);
         ellipse_rect.words[1] = RECT_WORD(0x40, 0x40);
-        draw_textured_ellipse(&transition_ellipse_parameters, &ellipse_rect, 1, 0);
+        draw_textured_ellipse(&transition_ellipse_parameters, &ellipse_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
         palette_transition_part_updated = 1;
         body->spell.phase++;
         /* fallthrough */
     case PHASE_WAIT_RELEASE: /* wait for the trigger bit, then snapshot facing and start the effect */
         if (*body->spell.context & ACTION_SPELL_RELEASED) {
-            actor = primary_actor_record;
+            casting_player = primary_actor_record;
             body->countdown = 0x14;
-            actor->action_data.halves.high -= 1; /* halfword counter at +0xA6 (high half of action_data) */
-            actor->tail.player.attack_spell_id = body->spell.spell_id;
+            casting_player->action_data.halves.high -= 1; /* halfword counter at +0xA6 (high half of action_data) */
+            casting_player->tail.player.attack_spell_id = body->spell.spell_id;
             actor_facing = primary_actor_record->creature.facing;
             body->spell.phase++;
             body->ticks = 0;
             body->facing = actor_facing;
-            create_green_afterimage_spawner(&body->spell, source_position, source_sprite);
+            create_green_afterimage_spawner(&body->spell, effect_pos, effect_sprite);
             if (body->overlay_display != 0) {
                 clip_rect[0] = 0x340;
                 clip_rect[1] = 0x100;
@@ -253,7 +259,8 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
                 clip_rect[3] = 0x40;
                 destination_xy[0] = 0x360;
                 destination_xy[1] = 0x120;
-                draw_transformed_sprite_with_clip_rect(body->overlay_display, clip_rect, destination_xy, 0, 1);
+                draw_transformed_sprite_with_clip_rect(body->overlay_display, clip_rect, destination_xy,
+                                                       CLIP_KEEP_BACKGROUND, CLIP_SET_PRIORITY);
             }
             if (body->clearing_display != 0) {
                 clip_rect[0] = 0x340;
@@ -262,7 +269,8 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
                 clip_rect[3] = 0x40;
                 destination_xy[0] = 0x360;
                 destination_xy[1] = 0x120;
-                draw_transformed_sprite_with_clip_rect(body->clearing_display, clip_rect, destination_xy, 1, 1);
+                draw_transformed_sprite_with_clip_rect(body->clearing_display, clip_rect, destination_xy,
+                                                       CLIP_CLEAR_BACKGROUND, CLIP_SET_PRIORITY);
             }
         }
         break;
@@ -306,15 +314,15 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
                     render_part = particle->sprite;
                     render_part->tpage_abr = BLEND_ADD;
                     render_part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                    position = particle->position;
-                    position->x.w.i = body->current_x;
-                    position->y.w.i = body->current_y;
-                    position->z.w.i = body->current_z;
-                    position->x.w.i += view_reference_entity.x.w.i;
-                    position->y.w.i += view_reference_entity.y.w.i;
-                    position->z.w.i += view_reference_entity.z.w.i;
+                    particle_pos = particle->position;
+                    particle_pos->x.w.i = body->current_x;
+                    particle_pos->y.w.i = body->current_y;
+                    particle_pos->z.w.i = body->current_z;
+                    particle_pos->x.w.i += view_reference_entity.x.w.i;
+                    particle_pos->y.w.i += view_reference_entity.y.w.i;
+                    particle_pos->z.w.i += view_reference_entity.z.w.i;
                     render_part->scale_x = render_part->scale_y = PARTICLE_SCALE_BASE;
-                    render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = 0xFF;
+                    render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = COLOR_CHANNEL_MAX;
                     particle_body->resource = linked_particle_resource_template;
                     render_part->source = &particle_body->resource;
                     particle_body->resource.u0 = 0x40;
@@ -331,13 +339,13 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
                         render_part->tpage_abr = BLEND_ADD;
                         render_part->depth_bias = -4;
                         render_part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                        position = particle->position;
-                        position->x.w.i = body->current_x;
-                        position->y.w.i = body->current_y;
-                        position->z.w.i = body->current_z;
-                        position->x.w.i += view_reference_entity.x.w.i;
-                        position->y.w.i += view_reference_entity.y.w.i;
-                        position->z.w.i += view_reference_entity.z.w.i;
+                        particle_pos = particle->position;
+                        particle_pos->x.w.i = body->current_x;
+                        particle_pos->y.w.i = body->current_y;
+                        particle_pos->z.w.i = body->current_z;
+                        particle_pos->x.w.i += view_reference_entity.x.w.i;
+                        particle_pos->y.w.i += view_reference_entity.y.w.i;
+                        particle_pos->z.w.i += view_reference_entity.z.w.i;
                         render_part->scale_x = render_part->scale_y = PARTICLE_SCALE_BASE;
                         render_part->color.c.r = render_part->color.c.g = render_part->color.c.b =
                             COLOR_NEUTRAL_LEVEL;
@@ -355,15 +363,15 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
                     render_part = particle->sprite;
                     render_part->tpage_abr = BLEND_ADD;
                     render_part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                    position = particle->position;
-                    position->x.w.i = body->current_x;
-                    position->y.w.i = body->current_y;
-                    position->z.w.i = body->current_z;
-                    position->x.w.i += view_reference_entity.x.w.i;
-                    position->y.w.i += view_reference_entity.y.w.i;
-                    position->z.w.i += view_reference_entity.z.w.i;
+                    particle_pos = particle->position;
+                    particle_pos->x.w.i = body->current_x;
+                    particle_pos->y.w.i = body->current_y;
+                    particle_pos->z.w.i = body->current_z;
+                    particle_pos->x.w.i += view_reference_entity.x.w.i;
+                    particle_pos->y.w.i += view_reference_entity.y.w.i;
+                    particle_pos->z.w.i += view_reference_entity.z.w.i;
                     render_part->scale_x = render_part->scale_y = PARTICLE_SCALE_BASE;
-                    render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = 0xFF;
+                    render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = COLOR_CHANNEL_MAX;
                     particle_body->resource = linked_particle_resource_template;
                     render_part->source = &particle_body->resource;
                     particle_body->resource.u0 = 0;
@@ -379,13 +387,13 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
                     render_part->tpage_abr = BLEND_ADD;
                     render_part->depth_bias = -4;
                     render_part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                    position = particle->position;
-                    position->x.w.i = body->current_x;
-                    position->y.w.i = body->current_y;
-                    position->z.w.i = body->current_z;
-                    position->x.w.i += view_reference_entity.x.w.i;
-                    position->y.w.i += view_reference_entity.y.w.i;
-                    position->z.w.i += view_reference_entity.z.w.i;
+                    particle_pos = particle->position;
+                    particle_pos->x.w.i = body->current_x;
+                    particle_pos->y.w.i = body->current_y;
+                    particle_pos->z.w.i = body->current_z;
+                    particle_pos->x.w.i += view_reference_entity.x.w.i;
+                    particle_pos->y.w.i += view_reference_entity.y.w.i;
+                    particle_pos->z.w.i += view_reference_entity.z.w.i;
                     render_part->scale_x = render_part->scale_y = PARTICLE_SCALE_BASE;
                     render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = COLOR_NEUTRAL_LEVEL;
                     particle_body->resource = linked_particle_alt_resource_template;
@@ -405,15 +413,15 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
                     render_part = particle->sprite;
                     render_part->tpage_abr = BLEND_ADD;
                     render_part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                    position = particle->position;
-                    position->x.w.i = body->midpoint_x;
-                    position->y.w.i = body->midpoint_y;
-                    position->z.w.i = body->midpoint_z;
-                    position->x.w.i += view_reference_entity.x.w.i;
-                    position->y.w.i += view_reference_entity.y.w.i;
-                    position->z.w.i += view_reference_entity.z.w.i;
+                    particle_pos = particle->position;
+                    particle_pos->x.w.i = body->midpoint_x;
+                    particle_pos->y.w.i = body->midpoint_y;
+                    particle_pos->z.w.i = body->midpoint_z;
+                    particle_pos->x.w.i += view_reference_entity.x.w.i;
+                    particle_pos->y.w.i += view_reference_entity.y.w.i;
+                    particle_pos->z.w.i += view_reference_entity.z.w.i;
                     render_part->scale_x = render_part->scale_y = PARTICLE_SCALE_BASE;
-                    render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = 0xFF;
+                    render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = COLOR_CHANNEL_MAX;
                     particle_body->resource = linked_particle_resource_template;
                     render_part->source = &particle_body->resource;
                     particle_body->resource.u0 = 0;
@@ -457,15 +465,15 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
                 render_part = particle->sprite;
                 render_part->tpage_abr = BLEND_ADD;
                 render_part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                position = particle->position;
-                position->x.w.i = body->current_x;
-                position->y.w.i = body->current_y;
-                position->z.w.i = body->current_z;
-                position->x.w.i += view_reference_entity.x.w.i;
-                position->y.w.i += view_reference_entity.y.w.i;
-                position->z.w.i += view_reference_entity.z.w.i;
+                particle_pos = particle->position;
+                particle_pos->x.w.i = body->current_x;
+                particle_pos->y.w.i = body->current_y;
+                particle_pos->z.w.i = body->current_z;
+                particle_pos->x.w.i += view_reference_entity.x.w.i;
+                particle_pos->y.w.i += view_reference_entity.y.w.i;
+                particle_pos->z.w.i += view_reference_entity.z.w.i;
                 scale = (0x10 - body->countdown) * 0x300 + PARTICLE_SCALE_BASE;
-                render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = 0xFF;
+                render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = COLOR_CHANNEL_MAX;
                 render_part->scale_x = render_part->scale_y = scale;
                 particle_body->resource = linked_particle_resource_template;
                 render_part->source = &particle_body->resource;
@@ -483,13 +491,13 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
                     render_part->tpage_abr = BLEND_ADD;
                     render_part->depth_bias = -4;
                     render_part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                    position = particle->position;
-                    position->x.w.i = body->current_x;
-                    position->y.w.i = body->current_y;
-                    position->z.w.i = body->current_z;
-                    position->x.w.i += view_reference_entity.x.w.i;
-                    position->y.w.i += view_reference_entity.y.w.i;
-                    position->z.w.i += view_reference_entity.z.w.i;
+                    particle_pos = particle->position;
+                    particle_pos->x.w.i = body->current_x;
+                    particle_pos->y.w.i = body->current_y;
+                    particle_pos->z.w.i = body->current_z;
+                    particle_pos->x.w.i += view_reference_entity.x.w.i;
+                    particle_pos->y.w.i += view_reference_entity.y.w.i;
+                    particle_pos->z.w.i += view_reference_entity.z.w.i;
                     render_part->scale_x = render_part->scale_y = PARTICLE_SCALE_BASE;
                     render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = COLOR_NEUTRAL_LEVEL;
                     particle_body->resource = linked_particle_alt_resource_template;
@@ -534,44 +542,44 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
     /* From tick 12 on the ellipse is drawn in colours that change with every count, from tick 15 on twice. */
     if ((body->spell.phase >= PHASE_ENTER) && (body->ticks >= 0xC)) {
         if (!(body->countdown & 1)) {
-            first_palette = &transition_ellipse_parameters;
+            ellipse_colors = &transition_ellipse_parameters;
             gray_level = 0;
-            first_palette->center_r = gray_level;
-            first_palette->center_g = gray_level;
-            first_palette->center_b = gray_level;
-            gray_level = 0xFF;
+            ellipse_colors->center_r = gray_level;
+            ellipse_colors->center_g = gray_level;
+            ellipse_colors->center_b = gray_level;
+            gray_level = COLOR_CHANNEL_MAX;
         } else {
-            first_palette = &transition_ellipse_parameters;
+            ellipse_colors = &transition_ellipse_parameters;
             gray_level = 0x60;
-            first_palette->center_r = gray_level;
-            first_palette->center_g = gray_level;
-            first_palette->center_b = gray_level;
+            ellipse_colors->center_r = gray_level;
+            ellipse_colors->center_g = gray_level;
+            ellipse_colors->center_b = gray_level;
             gray_level = 0x20;
         }
-        first_palette->outer_r = gray_level;
-        first_palette->outer_g = gray_level;
-        first_palette->outer_b = gray_level;
+        ellipse_colors->outer_r = gray_level;
+        ellipse_colors->outer_g = gray_level;
+        ellipse_colors->outer_b = gray_level;
         ellipse_rect = (GpuRectBuffer) { {RECT_WORD(0x380, 0x140), RECT_WORD(0x40, 0x40)} };
-        draw_textured_ellipse(&transition_ellipse_parameters, &ellipse_rect, 1, 0);
+        draw_textured_ellipse(&transition_ellipse_parameters, &ellipse_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
         if (body->ticks >= 0xF) {
             if (!(body->countdown & 1)) {
                 transition_ellipse_parameters.center_r = 0;
                 transition_ellipse_parameters.center_g = 0;
                 transition_ellipse_parameters.center_b = 0;
-                transition_ellipse_parameters.outer_r = 0x50;
-                transition_ellipse_parameters.outer_g = 0x50;
-                transition_ellipse_parameters.outer_b = 0x50;
+                transition_ellipse_parameters.outer_r = FINGER_ELLIPSE_PULSE;
+                transition_ellipse_parameters.outer_g = FINGER_ELLIPSE_PULSE;
+                transition_ellipse_parameters.outer_b = FINGER_ELLIPSE_PULSE;
             } else {
-                transition_ellipse_parameters.center_r = 0x50;
-                transition_ellipse_parameters.center_g = 0x50;
-                transition_ellipse_parameters.center_b = 0x50;
+                transition_ellipse_parameters.center_r = FINGER_ELLIPSE_PULSE;
+                transition_ellipse_parameters.center_g = FINGER_ELLIPSE_PULSE;
+                transition_ellipse_parameters.center_b = FINGER_ELLIPSE_PULSE;
                 transition_ellipse_parameters.outer_r = 0;
                 transition_ellipse_parameters.outer_g = 0;
                 transition_ellipse_parameters.outer_b = 0;
             }
             ellipse_rect.words[0] = RECT_WORD(0x380, 0x180);
             ellipse_rect.words[1] = RECT_WORD(0x40, 0x40);
-            draw_textured_ellipse(&transition_ellipse_parameters, &ellipse_rect, 1, 0);
+            draw_textured_ellipse(&transition_ellipse_parameters, &ellipse_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
         }
     }
 }

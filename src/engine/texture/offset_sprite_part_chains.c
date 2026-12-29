@@ -11,7 +11,7 @@ void offset_sprite_part_chains(SpritePartList *entries, u16 flagged_tpage_offset
     SpritePartCommand *part;
 
     for (entry = sprite_list_frame_entries(entries); entry < entries->listEnd.entry; entry++) {
-        if (entry->kind == 2) {
+        if (entry->kind == ANIM_ENTRY_PARTS) {
             part = entry->source.commands;
             if (!(part->flags & SPRITE_PART_CHANGED)) {
                 part->flags |= SPRITE_PART_CHANGED;

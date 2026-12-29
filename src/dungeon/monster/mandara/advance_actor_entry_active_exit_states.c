@@ -28,6 +28,7 @@
 #include "dungeon/monster/mandara_frames.h"
 
 #include "dungeon/actor/state.h"
+#include "dungeon/actor/awareness.h"
 
 /* Runs Mandara's sleep: changes its palette when it falls asleep and wakes, waits for its turns to pass in between,
  * and then goes back to its behavior. */
@@ -38,7 +39,7 @@ void update_sleeping_mandara(ActorRecord *body, ObjectPosition *position, Sprite
     switch (body->action_phase) {
     case MANDARA_SLEEP_BEGIN:
     {
-        SpritePartCommand *record;
+        SpritePartCommand *entry_parts;
         ObjectNodeHeader *effect;
         u16 clut_row_bits;
 
@@ -48,11 +49,11 @@ void update_sleeping_mandara(ActorRecord *body, ObjectPosition *position, Sprite
         }
 
         body->tail.scratch.mandara.palette = sprite->clut;
-        record = sprite->source;
+        entry_parts = sprite->source;
         while (1) {
-            if (!(record[record_index].flags & SPRITE_PART_CALLBACK)) {
-                record = sprite->source;
-                body->tail.scratch.mandara.part_clut_row = record[record_index].clut & 0xFFC0;
+            if (!(entry_parts[record_index].flags & SPRITE_PART_CALLBACK)) {
+                entry_parts = sprite->source;
+                body->tail.scratch.mandara.part_clut_row = entry_parts[record_index].clut & CLUT_Y_MASK;
                 break;
             }
             record_index++;
@@ -67,13 +68,13 @@ void update_sleeping_mandara(ActorRecord *body, ObjectPosition *position, Sprite
             effect->update_callback = mandara_object_callback;
             effect_state->source_rect.x = 0;
             clut_row_bits = body->tail.scratch.mandara.part_clut_row;
-            effect_state->source_rect.w = 0x100;
+            effect_state->source_rect.w = MANDARA_PALETTE_COLORS;
             effect_state->source_rect.h = 1;
             effect_state->duration = 8;
-            effect_state->source_rect.y = (s16)clut_row_bits >> 6;
+            effect_state->source_rect.y = (s16)clut_row_bits >> CLUT_Y_SHIFT;
             body->action_timer = 8;
             effect_state->frame = 0;
-            effect_state->reverse_blend = 0;
+            effect_state->reverse_blend = MANDARA_BLEND_TO_SLEEP;
         }
         body->action_phase++;
         return;
@@ -85,7 +86,7 @@ void update_sleeping_mandara(ActorRecord *body, ObjectPosition *position, Sprite
         s16 column = palette % 8;
         u16 timer;
 
-        sprite->clut = GetClut(((column >> 2) << 6) + 0x340, (palette >> 3) + 0x100) -
+        sprite->clut = GetClut(((column >> 2) << 6) + MANDARA_BLEND_X, (palette >> 3) + MANDARA_BLEND_SLEEP_Y) -
                        body->tail.scratch.mandara.part_clut_row;
 
         timer = --body->action_timer;
@@ -102,17 +103,17 @@ void update_sleeping_mandara(ActorRecord *body, ObjectPosition *position, Sprite
     case MANDARA_SLEEP_WAIT:
     {
         u32 actor_flags;
-        SpritePartCommand *record;
+        SpritePartCommand *sleep_parts;
         ObjectNodeHeader *effect;
         u16 clut_row_bits;
 
         if (body->tail.scratch.mandara.part_clut_row == 0) {
             record_index = 0;
-            record = sprite->source;
+            sleep_parts = sprite->source;
             while (1) {
-                if (!(record[record_index].flags & SPRITE_PART_CALLBACK)) {
-                    record = sprite->source;
-                    body->tail.scratch.mandara.part_clut_row = record[record_index].clut & 0xFFC0;
+                if (!(sleep_parts[record_index].flags & SPRITE_PART_CALLBACK)) {
+                    sleep_parts = sprite->source;
+                    body->tail.scratch.mandara.part_clut_row = sleep_parts[record_index].clut & CLUT_Y_MASK;
                     break;
                 }
                 record_index++;
@@ -128,13 +129,13 @@ void update_sleeping_mandara(ActorRecord *body, ObjectPosition *position, Sprite
                 effect->update_callback = mandara_object_callback;
                 effect_state->source_rect.x = 0;
                 clut_row_bits = body->tail.scratch.mandara.part_clut_row;
-                effect_state->source_rect.w = 0x100;
+                effect_state->source_rect.w = MANDARA_PALETTE_COLORS;
                 effect_state->source_rect.h = 1;
                 effect_state->duration = 8;
-                effect_state->source_rect.y = (s16)clut_row_bits >> 6;
+                effect_state->source_rect.y = (s16)clut_row_bits >> CLUT_Y_SHIFT;
                 body->action_timer = 8;
                 effect_state->frame = 0;
-                effect_state->reverse_blend = 1;
+                effect_state->reverse_blend = MANDARA_BLEND_TO_WAKE;
             }
 
             body->tail.scratch.mandara.palette = sprite->clut + CLUT_ROWS(1);
@@ -193,8 +194,8 @@ void update_sleeping_mandara(ActorRecord *body, ObjectPosition *position, Sprite
 
             room_index = sprite->room_index;
             if ((room_index == reference_tile_object.room_index && room_index >= 0) ||
-                get_tile_chebyshev_distance(&reference_tile_object, sprite) < 2) {
-                if (!(generate_random_value() & 7)) {
+                get_tile_chebyshev_distance(&reference_tile_object, sprite) < WAKE_RANGE_TILES) {
+                if (!(generate_random_value() & SLEEP_WAKE_ROLL_MASK)) {
                     end_actor_status_effects(actor, STATUS_SLEEP);
                 }
             }
@@ -213,13 +214,13 @@ void update_sleeping_mandara(ActorRecord *body, ObjectPosition *position, Sprite
             effect->update_callback = mandara_object_callback;
             effect_state->source_rect.x = 0;
             clut_bits = body->tail.scratch.mandara.part_clut_row;
-            effect_state->source_rect.w = 0x100;
+            effect_state->source_rect.w = MANDARA_PALETTE_COLORS;
             effect_state->source_rect.h = 1;
             effect_state->duration = 8;
-            effect_state->source_rect.y = clut_bits >> 6;
+            effect_state->source_rect.y = clut_bits >> CLUT_Y_SHIFT;
             body->action_timer = 8;
             effect_state->frame = 0;
-            effect_state->reverse_blend = 1;
+            effect_state->reverse_blend = MANDARA_BLEND_TO_WAKE;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         body->action_phase++;
@@ -232,7 +233,7 @@ void update_sleeping_mandara(ActorRecord *body, ObjectPosition *position, Sprite
         s16 palette = body->tail.scratch.mandara.palette;
         s16 column = palette % 8;
 
-        sprite->clut = GetClut(((column >> 2) << 6) + 0x340, (palette >> 3) + 0x102) -
+        sprite->clut = GetClut(((column >> 2) << 6) + MANDARA_BLEND_X, (palette >> 3) + MANDARA_BLEND_WAKE_Y) -
                        body->tail.scratch.mandara.part_clut_row;
 
         if (!(sprite->flags & SPRITE_OFFSCREEN)) {

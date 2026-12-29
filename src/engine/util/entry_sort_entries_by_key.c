@@ -3,7 +3,8 @@
 #include "slus/data.h"
 #include "engine/audio/ram_block.h"
 
-/* Reserves a block of sound RAM and returns its address, or -1 if it would reach the limit. */
+/* Use 0x1010 for the first block. For a free entry in a nonempty table, store the end address and return the start.
+ * Return -1 if the end reaches the limit, or 0x1010 if the table is full. */
 s32 reserve_sound_ram_region(s32 size)
 {
     u8 initial_reserve_index;
@@ -20,16 +21,16 @@ s32 reserve_sound_ram_region(s32 size)
     s32 entry_index;
     u8 reserve_index;
 
-    offset = 0x1010;
+    offset = SOUND_RAM_FIRST_ADDRESS;
     first_entry = &audio_ram_blocks[0];
     if (first_entry->address != 0) {
         goto loop_start;
     }
-    initial_end = size + 0x1010;
+    initial_end = size + SOUND_RAM_FIRST_ADDRESS;
     initial_reserve_index = sound_ram_reserve_mode[0];
     initial_reserve_sizes = sound_ram_reserved_sizes;
 
-    alloc_limit = 0x80000 - initial_reserve_sizes[initial_reserve_index];
+    alloc_limit = SOUND_RAM_BYTES - initial_reserve_sizes[initial_reserve_index];
     if ((u32)initial_end >= (u32)alloc_limit) {
         return -1;
     }
@@ -45,7 +46,7 @@ found:
 
 loop_start:
     entry_index = 0;
-    memory_end = 0x80000;
+    memory_end = SOUND_RAM_BYTES;
     entry = first_entry;
     reserve_index = sound_ram_reserve_mode[0];
     for (; 16 > entry_index; entry_index++, entry++) {

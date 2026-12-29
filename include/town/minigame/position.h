@@ -33,6 +33,11 @@ void show_delayed_scene_tile_until_complete(MenuLineBody *tile);
 void update_casino_wheel(BettingWheel *wheel, ObjectPosition *position, LitMeshSprite *sprite);
 
 extern RECT spin_phase_icon_upload_rect[];
-extern u32 spin_phase_icon_pixel_frames[3][8];
+/* The winning lights cycle through the spin_phase_icon_pixel_frames table. */
+enum WheelIconFrames {
+    WHEEL_ICON_FRAME_COUNT = 3, /* Wrap each winning light's animation to the first frame after the last image */
+};
+
+extern u32 spin_phase_icon_pixel_frames[WHEEL_ICON_FRAME_COUNT][8];
 
 #endif

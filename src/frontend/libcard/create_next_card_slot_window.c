@@ -8,12 +8,13 @@
 #include "main.h"
 
 
-/* Processes the current slot and selects callbacks when unavailable or all five are done. */
+/* Build one slot window per call. On a header read failure, show the load failure notice before returning to the
+ * chooser. After five windows, enable slot input. */
 void create_next_card_slot_window(CardSlotMenuState *menu) {
     s32 slot;
 
     slot = menu->window_index;
-    if (slot < 5) {
+    if (slot < CARD_SLOT_COUNT) {
         if (card_boot_load_slot_metadata(slot) != 0) {
             menu->slots[slot] = card_boot_create_slot_window(NODE_HEADER(menu), slot);
             menu->window_index++;
@@ -23,7 +24,7 @@ void create_next_card_slot_window(CardSlotMenuState *menu) {
             NODE_HEADER(menu)->update_callback = card_boot_restore_saved_selection_callback;
         }
     }
-    if (slot == 5) {
+    if (slot == CARD_SLOT_COUNT) {
         NODE_HEADER(menu)->update_callback = card_boot_enter_slot_selection_input;
     }
 }

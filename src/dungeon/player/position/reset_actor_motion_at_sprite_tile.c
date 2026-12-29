@@ -14,7 +14,7 @@
 void begin_player_defeat(ActorRecord *player_actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     sprite->frameTable = player_defeat_direction_frames;
     set_sprite_animation_frame(sprite, player_defeat_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
-        1);
+        PLAYER_SPRITE_SLOT);
     player_actor->action_id = ACTOR_STATE_DEFEAT;
     player_actor->action_phase = 0;
     player_actor->action_callback.handler = 0;

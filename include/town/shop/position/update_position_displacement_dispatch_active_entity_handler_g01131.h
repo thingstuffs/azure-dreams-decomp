@@ -7,7 +7,7 @@
 #include "engine/util.h"
 
 struct SpriteFrameState;
-/* Update position displacement dispatch active entity handler. Shared declarations. */
+/* Handle bobbing items, movement toward the player, pickup and monster creation. */
 
 #include "common.h"
 #include "shared/entity_objects.h"

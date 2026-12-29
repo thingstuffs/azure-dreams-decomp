@@ -6,7 +6,7 @@
 #include "engine/window/model.h"
 #include "engine/window.h"
 
-/* Copies the marker, applies the position offset, and installs the next callback. */
+/* Copy the selection, offset the cursor by twice the first choice row and enable two-column input. */
 void init_menu_choice_wide(WindowOverlayBody *overlay) {
     MessageWindow *message;
     s32 row_span;

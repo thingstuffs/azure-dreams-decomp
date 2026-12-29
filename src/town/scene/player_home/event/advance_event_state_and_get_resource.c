@@ -4,8 +4,8 @@
 #include "town/scene/event.h"
 
 
-/* Increment the record's byte counter and return scene_dispatch_step_resource. */
-void *advance_event_state_and_get_resource(void) {
+/* Increment dispatchState and return the address of scene_dispatch_step_resource. */
+u8 *advance_event_state_and_get_resource(void) {
     town_event_state->dispatchState++;
-    return &scene_dispatch_step_resource;
+    return scene_dispatch_step_resource;
 }

@@ -114,7 +114,7 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFra
             tile_y = caster_node->sprite->tile_y;
             end_tile_x = tile_x;
             end_tile_y = tile_y;
-            while (i < 8) { /* it flies eight tiles at most */
+            while (i < SPELL_ASTRAY_TILE_LIMIT) { /* Search up to eight tiles ahead and aim at the far edge of the last reachable tile. */
                 grid_x = tile_x;
                 grid_y = tile_y;
                 if (is_next_tile_blocked_or_without_floor(tile_origin(grid_x), tile_origin(grid_y), caster->creature.ground_height,
@@ -124,7 +124,8 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFra
                 height = sample_terrain_surface_height(tile_center(grid_x + dir_step_x[spell->direction]),
                     tile_center(grid_y + dir_step_y[spell->direction]),
                                                        caster->creature.ground_height - HEIGHT_STEP);
-                if (height > TERRAIN_NO_FLOOR || (s16)(height - caster->creature.ground_height) < -63) {
+                if (height > TERRAIN_NO_FLOOR || (s16)(height - caster->creature.ground_height) <
+                    -SPELL_ASTRAY_MAX_RISE) {
                     break;
                 }
                 i++;

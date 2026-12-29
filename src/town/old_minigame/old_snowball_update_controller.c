@@ -14,6 +14,7 @@
 #include "shared/direction.h"
 #include "sdk/abs.h"
 #include "shared/object_flags.h"
+#include "engine/text.h"
 
 enum {
     SNOWBALL_START_X = 0x420,
@@ -201,7 +202,7 @@ void old_snowball_update_controller(TownCollectionSequence *sequence) {
         points[0].vy = sequence->saved_y;
         points[1].vx = sequence->saved_x + rsin_8006A3A4(sequence->angle) / 24;
         cosine = rcos_8006A470(sequence->angle);
-        colors[0].word = colors[1].word = 0x202020;
+        colors[0].word = colors[1].word = SNOWBALL_AIM_LINE_GRAY;
         points[1].vy = sequence->saved_y - cosine / 24;
 
         if (actor->state == SNOWBALL_ACTOR_CARRY_CURVE) {
@@ -239,7 +240,7 @@ void old_snowball_update_controller(TownCollectionSequence *sequence) {
         score.y = SNOWBALL_SCORE_Y;
         score.blend_mode = BLEND_RATE_ADD_QUARTER;
         score.color = COLOR_NEUTRAL;
-        score.clut = CLUT_ID(0, 498);
+        score.clut = CLUT_ID(0, GLYPH_CLUT_ROW);
         /* Only the blend bit is cleared here. The other flags and the timer are never set and keep what the stack held. */
         score.flags &= ~TEXT_SEMI_TRANS;
         score.text = collection_round_score_texts[sequence->round_index];

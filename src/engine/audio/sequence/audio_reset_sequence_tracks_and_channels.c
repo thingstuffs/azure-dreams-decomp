@@ -13,7 +13,7 @@ void audio_reset_sequence_tracks_and_channels(void) {
     s32 entry_flags;
 
     combined_flags = 0;
-    audio_master_level = 0x7F;
+    audio_master_level = AUDIO_LEVEL_MAX;
     for (entry_index = 0; entry_index < SEQUENCE_TRACK_COUNT; entry_index++) {
         audio_sequence_tracks[entry_index].position = 0;
         audio_sequence_tracks[entry_index].loop_position = 0;
@@ -25,13 +25,13 @@ void audio_reset_sequence_tracks_and_channels(void) {
         audio_sequence_tracks[entry_index].tempo = 0;
         audio_sequence_tracks[entry_index].tick_step = 0;
         audio_sequence_tracks[entry_index].unk_28 = 0;
-        audio_sequence_tracks[entry_index].track_finished = 1;
+        audio_sequence_tracks[entry_index].track_finished = TRACK_FINISHED;
         audio_sequence_tracks[entry_index].time_signature = 0;
         audio_sequence_tracks[entry_index].track_start_position = 0;
         audio_sequence_tracks[entry_index].tick_accumulator = 0x78;
         audio_sequence_tracks[entry_index].delay_remainder = 0;
         audio_sequence_tracks[entry_index].unk_48 = 0;
-        audio_sequence_tracks[entry_index].using_running_status = 0xFF;
+        audio_sequence_tracks[entry_index].using_running_status = RUNNING_STATUS_UNINITIALIZED;
         audio_sequence_tracks[entry_index].running_status = 0;
         audio_sequence_tracks[entry_index].channel = 0;
     }
@@ -40,7 +40,7 @@ void audio_reset_sequence_tracks_and_channels(void) {
         if (audio_voice_records[entry_index].channel < AUDIO_CHANNEL_COUNT) {
             audio_voice_records[entry_index].index = entry_index;
             audio_voice_records[entry_index].active = 0;
-            audio_voice_records[entry_index].pan = 0x40;
+            audio_voice_records[entry_index].pan = AUDIO_PAN_CENTER;
             audio_voice_records[entry_index].sustain_hold = 0;
             audio_voice_records[entry_index].vibrato_phase = 0;
             audio_voice_records[entry_index].vibrato_delay_ticks = 0;
@@ -54,8 +54,8 @@ void audio_reset_sequence_tracks_and_channels(void) {
             audio_voice_records[entry_index].tremolo_depth = 0;
             audio_voice_records[entry_index].tremolo_target_depth = 0;
             audio_voice_records[entry_index].tremolo_offset = 0;
-            audio_voice_records[entry_index].last_pitch_bend = 0x40;
-            audio_voice_records[entry_index].pitch_bend = 0x40;
+            audio_voice_records[entry_index].last_pitch_bend = PITCH_BEND_CENTER;
+            audio_voice_records[entry_index].pitch_bend = PITCH_BEND_CENTER;
             entry_flags = audio_voice_masks[entry_index];
             sound_reset_indexed_voice_envelope(entry_index);
             combined_flags |= entry_flags;
@@ -64,11 +64,11 @@ void audio_reset_sequence_tracks_and_channels(void) {
     }
 
     for (entry_index = 0; entry_index < AUDIO_CHANNEL_COUNT; entry_index++) {
-        audio_channel_controls[entry_index].volume = 0x7F;
-        audio_channel_controls[entry_index].pan = 0x40;
+        audio_channel_controls[entry_index].volume = AUDIO_LEVEL_MAX;
+        audio_channel_controls[entry_index].pan = AUDIO_PAN_CENTER;
         audio_channel_controls[entry_index].sustain_hold = 0;
-        audio_channel_controls[entry_index].pitch_bend = 0x40;
-        audio_channel_controls[entry_index].expression = 0x7F;
+        audio_channel_controls[entry_index].pitch_bend = PITCH_BEND_CENTER;
+        audio_channel_controls[entry_index].expression = AUDIO_LEVEL_MAX;
         audio_channel_controls[entry_index].f20 = 0x7F;
         audio_channel_controls[entry_index].f24 = 0x7F;
         audio_channel_controls[entry_index].modulation = 0;
@@ -77,7 +77,7 @@ void audio_reset_sequence_tracks_and_channels(void) {
         audio_channel_controls[entry_index].vibrato_limit = 0;
         audio_channel_controls[entry_index].vibrato_mode = 0;
         audio_channel_controls[entry_index].f94 = 0;
-        audio_channel_controls[entry_index].reverb = 0;
+        audio_channel_controls[entry_index].reverb = CHANNEL_REVERB_USE_TONE;
         audio_channel_controls[entry_index].note_vibrato_phase = 0;
         audio_channel_controls[entry_index].note_vibrato_delay_ticks = 0;
         audio_channel_controls[entry_index].note_vibrato_ramp_ticks = 0;

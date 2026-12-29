@@ -17,20 +17,20 @@ s32 trigger_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *actor)
 
     entry_index = find_entry_at_tile_coordinates(sprite->tile_x, sprite->tile_y, actor->creature.ground_height);
     if (entry_index < 0) {
-        return 1;
+        return TRAP_RESULT_RESTORE_CONTROL;
     }
     entries = floor_objects;
     entry = entries + entry_index;
     entry_flags = entry->flags;
     if ((entry_flags & TRAP_HIDDEN) == 0) {
-        return 1;
+        return TRAP_RESULT_RESTORE_CONTROL;
     }
     if ((entry_flags & TRAP_STAYS_HIDDEN) == 0) {
         entry->flags = entry_flags & ~TRAP_HIDDEN;
     }
-    result = run_floor_trap_effect(entry->subtype, actor, entry_index, 0);
-    if (result == 0) {
-        return 0;
+    result = run_floor_trap_effect(entry->subtype, actor, entry_index, TRAP_TRIGGER_BY_STEP);
+    if (result == TRAP_RESULT_PENDING) {
+        return TRAP_RESULT_PENDING;
     }
     return (s16)result;
 }

@@ -72,7 +72,7 @@ ActorRecord *spawn_dreamin_slot_f(s16 init_flags, s16 tile_x, s16 tile_y, s16 sp
         }
         initialize_actor_sprite_and_animation(object, position, sprite, init_flags);
         actor->action_id = ACTOR_STATE_NONE;
-        actor->route_room = -1;
+        actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = dispatch_dreamin_actions;
         try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
     }

@@ -15,8 +15,8 @@ void update_object_position_or_cleanup(TownObjectRecord *object, ObjectPosition 
     TownSpawnEntry *spawn_entry;
 
     check_result = classify_object_by_spawn_flags_and_window(object, position);
-    if (check_result != 0) {
-        if ((check_result != 2) || (object->state_callback != &call_object_callback)) {
+    if (check_result != TOWN_BOUNDS_KEEP) {
+        if ((check_result != TOWN_BOUNDS_OUT_OF_VIEW) || (object->state_callback != &call_object_callback)) {
             unlink_scene_list_node(object);
             spawn_entry = object->spawn_entry;
             if (spawn_entry != 0) {

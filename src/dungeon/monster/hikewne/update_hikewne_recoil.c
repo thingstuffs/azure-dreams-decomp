@@ -39,9 +39,9 @@ void update_monster_recoil_toward_attacker(ActorRecord *body, ObjectPosition *mo
             body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
-        timer = -1;
+        timer = RECOIL_WAIT_FOR_ANIMATION;
         if (entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
-            timer = 8;
+            timer = ACTOR_RECOIL_FALLBACK_TICKS;
         }
         body->action_timer = timer;
                         /* fall through */
@@ -50,13 +50,13 @@ void update_monster_recoil_toward_attacker(ActorRecord *body, ObjectPosition *mo
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
 
-        if (body->action_timer > 0) {
+        if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
-            body->action_timer = 0;
+            body->action_timer = RECOIL_WAIT_DONE;
         }
 
-        if (body->action_timer != 0) {
+        if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
         if (entity->creature.hp == 0) {

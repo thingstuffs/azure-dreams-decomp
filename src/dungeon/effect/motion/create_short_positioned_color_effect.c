@@ -7,6 +7,7 @@
 #include "shared/dungeon_moving_views.h"
 
 #include "dungeon/effect/motion.h"
+#include "dungeon/effect.h"
 
 /* Creates an emitter at the source that spawns particles of the given color, with a lifetime of 50. */
 void create_short_positioned_color_effect(ObjectNodeHeader *source, u32 color)
@@ -36,7 +37,7 @@ void create_short_positioned_color_effect(ObjectNodeHeader *source, u32 color)
         render->scale_x = render->scale_y = ONE;
         render->color.word = packed_color;
         effect->body.color = packed_color;
-        render->clut = CLUT_ID(224, 503);
+        render->clut = CLUT_ID(DUNGEON_PARTICLE_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         render->flags |= SPRITE_OWN_CLUT;
         func_8003A7C4(render, positioned_effect_source, 0);
         active_particle_emitter_count[0]++;

@@ -76,7 +76,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
             motion->velocity_y.v = WORLD_UNITS(8);
             frames = snowball_actor_walk_frames;
         }
-        if (object->flags & 1) {
+        if (object->flags & SNOWBALL_PERFECT_ROUND) {
             s16 timer;
 
             timer = --object->timer;
@@ -193,7 +193,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
                 player->action_callback = update_actor_movement_and_interaction;
             }
             if (object->state == SNOWBALL_ACTOR_ROLL) {
-                SD_Call(0x700);
+                SD_Call(AUDIO_SNOWBALL_ROLL);
             }
         }
     }
@@ -222,7 +222,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
             flags = sequence->flags;
             if (!(flags & TOWN_COLLECTION_IN_GUTTER)) {
                 sequence->flags = flags | TOWN_COLLECTION_IN_GUTTER;
-                SD_Call(0x701);
+                SD_Call(AUDIO_SNOWBALL_GUTTER);
             }
             x = motion->x.v;
             motion->z.v = WORLD_UNITS(32);
@@ -247,18 +247,18 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         if (motion->y.v <= WORLD_UNITS(0x1E0)) {
             s32 round_score;
 
-            SD_Call(0x1700);
-            SD_Call(0x1701);
+            SD_Call(AUDIO_SNOWBALL_STOP_ROLL);
+            SD_Call(AUDIO_SNOWBALL_STOP_GUTTER);
             round_score = snowball_round_scores[sequence->round_index];
-            if (round_score == 8) {
+            if (round_score == SNOWBALL_TARGET_COUNT) {
                 s32 scale;
                 void (*update_callback)();
 
-                SD_Call(0x505);
+                SD_Call(AUDIO_PICKUP_OR_PERFECT_ROUND);
                 index = 1;
                 scale = ONE;
                 update_callback = follow_source_position_until_timer_expires;
-                object->flags |= 1;
+                object->flags |= SNOWBALL_PERFECT_ROUND;
                 while (index >= 0) {
                     ObjectNodeHeader *particle;
 
@@ -280,7 +280,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
                     index--;
                 }
             } else {
-                object->flags &= -2;
+                object->flags &= SNOWBALL_CLEAR_PERFECT_ROUND;
             }
             frames = snowball_actor_finish_frames;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
@@ -350,14 +350,14 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         s32 score_total;
 
         score_total = 0;
-        for (index = 7; index >= 0; index--) {
+        for (index = SNOWBALL_LAST_ROUND; index >= 0; index--) {
             score_total += snowball_round_scores[index];
         }
 
         best_score = GAME_STATE->snowball_best_score;
-        zero = 0;
+        zero = CD_CUE_FULL_LEVEL;
 
-        if (best_score < score_total || score_total == 0x40) {
+        if (best_score < score_total || score_total == SNOWBALL_PERFECT_SCORE) {
             sound_set_cd_cue_parameters(zero, DISC_TOWN_SOUND, TOWN_SOUND_RECORD_FROM, TOWN_SOUND_RECORD_TO);
             SD_Call(AUDIO_PLAY_CD_CUE);
             GAME_STATE->snowball_best_score = score_total;
@@ -417,7 +417,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
     case SNOWBALL_ACTOR_FADE_BEGIN:
         motion->velocity_y.v = WORLD_UNITS(-8);
         sprite->tpage_abr = BLEND_ADD_QUARTER;
-        sprite->color.word = 0x00C0C0C0;
+        sprite->color.word = COLOR_BRIGHT_GRAY;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         frames = snowball_actor_fadeout_frames;
         object->state++;

@@ -18,13 +18,13 @@ void copy_camera_position_from_object(ViewSlotWork *work)
 /* Registers the state pointer and the default callback copy_camera_position_from_object. */
 void bind_view_triplet_source(void *source)
 {
-    game_view_state_alias.slot[0].work.tracking.position_source = source;
-    game_view_state_alias.slot[0].callback = copy_camera_position_from_object;
+    game_view_state_alias.slot[VIEW_SLOT_POSITION].work.tracking.position_source = source;
+    game_view_state_alias.slot[VIEW_SLOT_POSITION].callback = copy_camera_position_from_object;
 }
 
 /* Registers the state pointer and the default callback copy_view_source_position. */
 void bind_camera_position_vector_source(struct Vec3s *source)
 {
-    game_view_state_alias.slot[0].work.tracking.vector = source;
-    game_view_state_alias.slot[0].callback = copy_view_source_position;
+    game_view_state_alias.slot[VIEW_SLOT_POSITION].work.tracking.vector = source;
+    game_view_state_alias.slot[VIEW_SLOT_POSITION].callback = copy_view_source_position;
 }

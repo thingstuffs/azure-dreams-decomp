@@ -6,7 +6,8 @@
 #include "engine/window/choice_info.h"
 #include "engine/window/message.h"
 
-/* Selects a handler from the linked object, initializes its data, and sets its flag. */
+/* Use the message handler to choose the overlay's cursor, menu or close action. Refresh the overlay texture
+ * rectangle and mark the message active. */
 void select_menu_initializer_from_message_handler(WindowOverlayBody *overlay) {
     MessageWindowHandler source_handler;
 

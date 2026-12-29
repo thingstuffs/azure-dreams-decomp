@@ -26,9 +26,9 @@ void request_scene_dispatch_state(s32 requested_state)
         if ((requested_state & 0xFFFF) == SCENE_DUNGEON_RESUME) {
             SD_Call(AUDIO_STOP_EFFECTS);
         }
-        scene_music_hold = 0;
+        scene_music_hold = SCENE_MUSIC_FREE;
     }
-    if (scene_music_hold == 0) {
+    if (scene_music_hold == SCENE_MUSIC_FREE) {
         SD_Call(AUDIO_FADE_ALL);
         drain_audio_commands_and_service_channels();
     }

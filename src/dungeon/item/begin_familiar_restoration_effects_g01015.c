@@ -1,6 +1,6 @@
 #include "dungeon/player.h"
 #include "engine/graphics/sprite_list.h"
-/* Starts the effects for restoring a familiar. */
+/* The recovery circle starts one effect per deployed familiar. Each effect restores both occupied slots. */
 #include "shared/entity.h"
 #include "shared/dungeon_item_entries.h"
 #include "shared/object_node.h"
@@ -33,7 +33,7 @@ s32 begin_familiar_restoration_effects(void)
     }
 
     for (slot = 0; slot < 2; slot++) {
-        familiar = dungeon_player_actor->tail.player.familiars[slot];
+        familiar = dungeon_player_actor->actor.tail.player.familiars[slot];
         if (familiar != 0) {
             sprite = NODE_HEADER(familiar)->sprite;
             create_familiar_restoration_effect(sprite->tile_x, sprite->tile_y,
@@ -51,11 +51,11 @@ s32 use_item_to_restore_familiars(ActorRecord *target, DungeonItemEntry *item, s
     struct DroppedObjectMotionBody *thrown) {
     SpriteFrameState *target_data;
 
-    if (action_type == 0xD) {
+    if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
     }
-    if (target == dungeon_player_actor) {
-        ((PlayerRecord *)target)->pending_item_action = item;
+    if (target == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, 0);
         return 0;
     }
@@ -105,7 +105,7 @@ void update_familiar_restoration_effect(FamiliarRestorationBody *body, ObjectPos
         object_index = 0;
         recovery_amount = 0xff;
         while (object_index < 2) {
-            slot_familiar = dungeon_player_actor->tail.player.familiars[object_index];
+            slot_familiar = dungeon_player_actor->actor.tail.player.familiars[object_index];
             if (slot_familiar != NULL) {
                 familiar = slot_familiar;
                 familiar->creature.current_attack = familiar->creature.base_attack;

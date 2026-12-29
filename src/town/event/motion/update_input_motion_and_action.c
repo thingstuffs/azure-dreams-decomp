@@ -16,6 +16,7 @@ struct TownPlayerRecord;
 #include "town/event/target_record_angles_g00590.h"
 #include "town/player/ground_input_fallback_g00532.h"
 #include "shared/pad_state.h"
+#include "town/map/surface_queries.h"
 struct TownObj;
 struct SVECTOR;
 
@@ -33,12 +34,12 @@ void update_player_with_orbit_effect_input(TownPlayerRecord *controller, ObjectP
     apply_velocity_friction(position);
     surface_height = query_capped_surface_height(position, &position_query_scratch);
     if (surface_height - position->z.w.i >= 4) {
-        if (town_actor_control.collider.contact_counts[1] == 0) {
+        if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
             initialize_action_object(controller, position, sprite);
             town_saved_motion_pointer = 0;
             return;
         }
-    } else if (town_actor_control.collider.contact_counts[1] == 0) {
+    } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
         set_height_and_slope_velocity(position, surface_height, &position_query_scratch);
     }
 

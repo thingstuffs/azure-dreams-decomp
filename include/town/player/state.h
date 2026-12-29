@@ -2,7 +2,7 @@
 #define TOWN_PLAYER_STATE_H
 
 struct SpriteFrameState;
-/* Prototypes of the functions defined in src/town/player/state/. */
+/* Player action handlers, collision helpers and script flag accessors. */
 
 #include "common.h"
 #include "shared/town_object.h"

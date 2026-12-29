@@ -22,7 +22,7 @@
 /* The module's entry pointer, the first word of its read-only data. The switch table of the switch below
  * follows it, and then the code. */
 
-void (*const dungeon_1972800_entry)(TimedModelTintSpellBody *, ObjectPosition *) = update_burning_blade_spell;
+void (*const dungeon_1972800_entry)(TargetTintWork *, ObjectPosition *) = update_burning_blade_spell;
 
 /* spell.phase of the spell. */
 enum SpiralDarkeningPhase {
@@ -35,7 +35,7 @@ enum SpiralDarkeningPhase {
 
 /* Draws two ellipses and starts Burning Blade's arc and spirals. Darkens the player's target, restores its neutral
  * tint and waits for the parts to finish. */
-void update_burning_blade_spell(TimedModelTintSpellBody *effect, ObjectPosition *unused_position) {
+void update_burning_blade_spell(TargetTintWork *effect, ObjectPosition *unused_position) {
     GpuRectBuffer upload_rect;
     s32 stage;
     ActorRecord *model;
@@ -47,14 +47,15 @@ void update_burning_blade_spell(TimedModelTintSpellBody *effect, ObjectPosition 
     ActorRecord **actor_slot;
 
     stage = effect->spell.phase;
-    effect->timer++;
+    effect->elapsed++;
     switch (stage) {
     case SPIRAL_DARKENING_BEGIN:
         upload_rect.words[0] = RECT_WORD(0x340, 0x100);
         upload_rect.words[1] = RECT_WORD(0x20, 0x20);
-        draw_textured_ellipse(&shared_effect_ellipse_parameters, &upload_rect, 1, 0);
+        draw_textured_ellipse(&shared_effect_ellipse_parameters, &upload_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
         upload_rect.words[0] = RECT_WORD(0x360, 0x100);
-        draw_textured_ellipse(directional_actor_effect_ellipse_parameters, &upload_rect, 1, 0);
+        draw_textured_ellipse(directional_actor_effect_ellipse_parameters, &upload_rect, ELLIPSE_CLEAR_RECT,
+                              ELLIPSE_OPAQUE);
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = directional_effect_sprite_data;
         create_arcing_sprite_with_trail(NODE_HEADER(effect->spell.caster), effect->spell.context, 0, 0);
         effect->spell.phase++;
@@ -65,7 +66,7 @@ void update_burning_blade_spell(TimedModelTintSpellBody *effect, ObjectPosition 
             break;
         }
         actor_counters = *actor_slot;
-        effect->countdown = 0x12;
+        effect->timer = 0x12;
         actor_counters->action_data.halves.high--;
         actor_counters->tail.player.attack_spell_id = effect->spell.spell_id;
         actor_state = *actor_slot;
@@ -76,15 +77,15 @@ void update_burning_blade_spell(TimedModelTintSpellBody *effect, ObjectPosition 
         effect->facing = facing;
         break;
     case SPIRAL_DARKENING_DELAY:
-        if (effect->countdown == 8) {
+        if (effect->timer == 8) {
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         }
-        effect->countdown--;
-        if (effect->countdown > 0) {
+        effect->timer--;
+        if (effect->timer > 0) {
             break;
         }
         model_owner = primary_actor_record;
-        effect->countdown = 0x20;
+        effect->timer = 0x20;
         create_spiral_spawner(NODE_HEADER(effect), effect->facing, effect->spell.variant,
             model_owner->creature.target);
         effect->spell.phase++;
@@ -108,12 +109,12 @@ void update_burning_blade_spell(TimedModelTintSpellBody *effect, ObjectPosition 
             }
         }
         if (!(reference_tile_object.flags & SPRITE_OFFSCREEN)) {
-            effect->countdown--;
-            if (effect->countdown >= 0) {
+            effect->timer--;
+            if (effect->timer >= 0) {
                 break;
             }
         }
-        model = dungeon_player_actor->creature.target;
+        model = dungeon_player_actor->actor.creature.target;
         if (model != 0) {
             model_colors = NODE_HEADER(model)->sprite;
             model_colors->color.word = COLOR_NEUTRAL;
@@ -132,6 +133,15 @@ void update_burning_blade_spell(TimedModelTintSpellBody *effect, ObjectPosition 
 }
 
 
+/* Values of SpiralingBody.state. */
+enum SpiralPartState {
+    SPIRAL_PART_GROW = 0, /* The sprite rises in a widening spiral, growing and brightening as it goes */
+    /* If the orbit timer expires first, coast at the last velocity until the stop signal arrives */
+    SPIRAL_PART_COAST = 1,
+    SPIRAL_PART_SCATTER_FADE = 2, /* Accelerate outward under gravity and dim by four per tick until removal */
+    SPIRAL_PART_DONE = 3, /* The sprite finishes fading and awaits removal */
+};
+
 /* Circles a rising, growing sprite around its center; on the stop signal it flies outward, falls and fades out. */
 void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
@@ -143,14 +153,14 @@ void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPositi
 
     spiral_part_updates[0]++;
 
-    if (spiral_effect_stop_flag != 0 && effect->state < 2) {
+    if (spiral_effect_stop_flag != 0 && effect->state < SPIRAL_PART_SCATTER_FADE) {
         effect->velocity_x =
             rcos(effect->orbit_angle) *
             effect->radius * 8;
         effect->velocity_y =
             rsin(effect->orbit_angle) *
             effect->radius * 8;
-        effect->state = 2;
+        effect->state = SPIRAL_PART_SCATTER_FADE;
     }
 
     position->velocity_x.w.i = position->x.w.i;
@@ -158,7 +168,7 @@ void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPositi
     position->velocity_z.w.i = position->z.w.i;
 
     switch (effect->state) {
-    case 0:
+    case SPIRAL_PART_GROW:
         scale = sprite->scale_y;
         scale += (ONE - scale) / effect->frames_left;
         sprite->scale_x = sprite->scale_y = scale;
@@ -194,9 +204,9 @@ void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPositi
         }
 
         break;
-    case 1:
+    case SPIRAL_PART_COAST:
         break;
-    case 2:
+    case SPIRAL_PART_SCATTER_FADE:
         velocity_x = effect->velocity_x;
         velocity_y = effect->velocity_y;
         effect->velocity_x = velocity_x + (velocity_x >> 1);

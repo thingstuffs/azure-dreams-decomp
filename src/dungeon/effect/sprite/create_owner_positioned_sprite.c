@@ -11,7 +11,8 @@
 #include "dungeon/data.h"
 #include "shared/direction.h"
 
-/* Creates an object at its owner's position and initializes its sprite and angle. */
+/* Create a sprite at the owner's position at 2.5 times normal size. Save the supplied angle and rotate the sprite a
+ * quarter turn beyond it. */
 void create_owner_positioned_sprite(ObjectNodeHeader *owner, s16 angle) {
     GpuRectBuffer rect;
     ObjectNodeHeader *spawned;
@@ -36,7 +37,8 @@ void create_owner_positioned_sprite(ObjectNodeHeader *owner, s16 angle) {
         tail->angle = angle;
         rect.words[0] = RECT_WORD(0x340, 0x140);
         rect.words[1] = RECT_WORD(0x20, 0x20);
-        draw_textured_ellipse(owner_positioned_sprite_ellipse_parameters, &rect, 0, 0);
-        draw_textured_ellipse(owner_positioned_sprite_offset_ellipse_parameters, &rect, 1, 0);
+        draw_textured_ellipse(owner_positioned_sprite_ellipse_parameters, &rect, ELLIPSE_KEEP_RECT, ELLIPSE_OPAQUE);
+        draw_textured_ellipse(owner_positioned_sprite_offset_ellipse_parameters, &rect, ELLIPSE_CLEAR_RECT,
+                              ELLIPSE_OPAQUE);
     }
 }

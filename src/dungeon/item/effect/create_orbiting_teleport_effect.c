@@ -9,6 +9,7 @@
 #include "sdk/libc.h"
 #include "dungeon/effect/mesh_callbacks_api.h"
 #include "shared/actor_property_flags.h"
+#include "shared/audio_commands.h"
 
 
 /* Creates the teleport effect on the owner and holds the owner still; familiar_slot sets the start angle, effect_mode the
@@ -53,14 +54,14 @@ void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 familiar_
         body->shade_offset = 0x400;
         body->orbit_offset_phase = rand();
 
-        if (effect_mode == 1) {
+        if (effect_mode == TELEPORT_ARRIVE) {
             body->phase_ticks = 0;
         } else {
-            if (effect_mode == 0) {
-                play_sound_if_enabled(0x802);
+            if (effect_mode == TELEPORT_HOLD_ORBIT) {
+                play_sound_if_enabled(AUDIO_LIFT_OFF);
                 start_ticks = 0x10;
             } else {
-                play_sound_if_enabled(0x802);
+                play_sound_if_enabled(AUDIO_LIFT_OFF);
                 start_ticks = 0x20;
             }
             body->phase_ticks = start_ticks;

@@ -30,6 +30,7 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "dungeon/monster/path_choice.h"
 #include "dungeon/monster/spell_turn.h"
+#include "shared/spell_ids.h"
 
 ActorRecord *(*const resource07_slot0_entry0)(s16 kind_flags, s16 byte_24, s16 byte_25, s16 value_0a) = spawn_grineut;
 void (*const resource07_slot0_entry1)(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part) = update_grineut_motion_and_facing;
@@ -77,7 +78,7 @@ ActorRecord *spawn_grineut(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
 
         initialize_actor_sprite_and_animation(node, position, sprite, spawn_flags);
         body->action_id = ACTOR_STATE_NONE;
-        body->route_room = -1;
+        body->route_room = ROUTE_ROOM_NONE;
         body->action_callback.handler = dispatch_grineut_actions;
         try_move_actor_to_valid_position(body, position, sprite, actor);
     }
@@ -95,7 +96,7 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
     s16 direction_copy;
     void *call_entity;
     void *call_motion;
-    void *call_sprite;
+    SpriteFrameState *call_sprite;
     void *call_self;
     ActorActionHandler callback;
     s16 ground_height;
@@ -328,7 +329,7 @@ void dispatch_grineut_actions(ActorRecord *body, ObjectPosition *position, Sprit
         switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
         case TURN_ACTION_ATTACK:
         case TURN_ACTION_SPECIAL:
-            if (try_grineut_attack(body, position, sprite, actor) != 0) {
+            if (try_grineut_attack(body, position, sprite, actor) != MONSTER_ATTACK_REJECTED) {
                 return;
             }
             begin_grineut_attack(body, position, sprite, actor);
@@ -531,7 +532,7 @@ void choose_grineut_move(ActorRecord *body, ObjectPosition *position,
 
     if ((g_dungeon_status.flags & TURN_ACTORS_DONE) || path_choice_closed(actor)) {
         if (actor->creature.ai_mode >= FAMILIAR_SUPPORTS ||
-            try_grineut_attack(body, position, sprite, actor) == 0) {
+            try_grineut_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             update_actor_status_and_mp(actor);
         } else {
             order_attack_if_active(actor);
@@ -661,26 +662,26 @@ s16 try_grineut_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
 
     close_path_choice(actor);
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
 
     neighbor = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
-        return 0;
+        return MONSTER_ATTACK_REJECTED;
     }
 
     status_flags = g_dungeon_status.flags;
     if (status_flags & TURN_ACTORS_CHOOSE) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
     if (!action_pending(actor) && (status_flags & TURN_PLAYER_STEP)) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
     if ((u16)(-get_actor_height_difference(neighbor, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
-        return 0;
+        return MONSTER_ATTACK_REJECTED;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
 
     apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
@@ -692,10 +693,10 @@ s16 try_grineut_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         actor->creature.attack_bonus = 0;
         SELECT_VIEW_FRAMES(sprite, grineut_direction_frames, actor->creature.facing);
         actor->creature.pending_turn_updates--;
-        prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
-        return 1;
+        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+        return MONSTER_ATTACK_STARTED;
     }
-    return -1;
+    return MONSTER_ATTACK_DEFERRED;
 }
 
 
@@ -711,7 +712,7 @@ void begin_grineut_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
             body->action_phase = 0;
             SELECT_VIEW_FRAMES(sprite, grineut_direction_frames, actor->creature.facing);
             actor->creature.pending_turn_updates--;
-            prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
+            prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
             actor->creature.accuracy = ACCURACY_NORMAL;
             actor->creature.attack_bonus = 0;
         }
@@ -894,6 +895,12 @@ void update_grineut_linked_motion(ActorRecord *body, ObjectPosition *position, S
     }
 }
 
+/* Frame cues for the airborne attack of Grineut. */
+enum GrineutAttackFrame {
+    GRINEUT_HIT_FRAME = 3, /* Apply damage when the attack animation reaches the hit frame */
+    GRINEUT_RETURN_FRAME = 5, /* Set horizontal velocity to reach the center of the starting tile */
+};
+
 /* Animates a backward step and forward attack, applies damage, then recenters the actor and spends MP. */
 void advance_grineut_attack_step(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 direction_y;
@@ -911,12 +918,12 @@ void advance_grineut_attack_step(ActorRecord *body, ObjectPosition *motion, Spri
             body->action_phase = ACTOR_STAGED_ATTACK_FINISH;
             body->action_timer = 0;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
 
         facing = FACING_DIRECTION(actor->creature.facing);
-        direction = facing + 4;
+        direction = facing + DIRECTION_HALF_TURN;
         wrap_base = direction;
         if (direction < 0) {
             wrap_base = facing + 11;
@@ -971,13 +978,13 @@ void advance_grineut_attack_step(ActorRecord *body, ObjectPosition *motion, Spri
             motion->velocity_y.v = speed_component + (speed_component >> 2);
         }
 
-        if (((sprite->frame_index == 3) &&
+        if (((sprite->frame_index == GRINEUT_HIT_FRAME) &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         }
 
-        if (((sprite->frame_index == 5) &&
+        if (((sprite->frame_index == GRINEUT_RETURN_FRAME) &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             motion->velocity_x.v =
@@ -1024,14 +1031,14 @@ enum {
 /* The second pose times its own sound separately from the release hold. */
 void cast_grineut_targeted_spell(ActorRecord *body, ObjectPosition *position,
                                  SpriteFrameState *sprite, ActorRecord *actor) {
-    s16 combined_cast = 0;
+    s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {
     case ACTOR_LATE_SPELL_CAST: {
         ActorAbility *ability;
 
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             aim_spell(body, actor, sprite, ability, combined_cast);
             try_cast_with_rows_and_advance(body, position, sprite, actor, ability, combined_cast);
             return;
@@ -1106,9 +1113,9 @@ void update_grineut_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
         }
 
         if (entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
-            timer = 8;
+            timer = ACTOR_RECOIL_FALLBACK_TICKS;
         } else {
-            timer = -1;
+            timer = RECOIL_WAIT_FOR_ANIMATION;
         }
         body->action_timer = timer;
 
@@ -1120,13 +1127,13 @@ void update_grineut_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
         motion->velocity_x.v -= dir_step_x[direction] << 14;
         motion->velocity_y.v -= dir_step_y[direction] << 14;
 
-        if (body->action_timer > 0) {
+        if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
-            body->action_timer = 0;
+            body->action_timer = RECOIL_WAIT_DONE;
         }
 
-        if (body->action_timer != 0) {
+        if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
         if (entity->creature.hp == 0) {
@@ -1223,8 +1230,8 @@ void grow_hopping_grineut(ActorRecord *body, ObjectPosition *motion, SpriteFrame
 void update_sleeping_monster_and_get_up(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     DungeonGlobalStatus *dungeon_status;
     s32 actor_flags;
-    DungeonGlobalStatus *dungeon_counters;
-    DungeonGlobalStatus *dungeon_counters_2;
+    DungeonGlobalStatus *dungeon_on_sleep;
+    DungeonGlobalStatus *dungeon_on_wake;
 
     switch (body->action_phase) {
     case ACTOR_REST_BEGIN:
@@ -1232,8 +1239,8 @@ void update_sleeping_monster_and_get_up(ActorRecord *body, ObjectPosition *posit
             return;
         }
         SELECT_VIEW_FRAMES(sprite, grineut_sleep_direction_frames, actor->creature.facing);
-        dungeon_counters = &g_dungeon_status;
-        dungeon_counters->activity_counts.parts.pending_action_count--;
+        dungeon_on_sleep = &g_dungeon_status;
+        dungeon_on_sleep->activity_counts.parts.pending_action_count--;
         body->action_phase++;
         return;
 
@@ -1310,8 +1317,8 @@ void update_sleeping_monster_and_get_up(ActorRecord *body, ObjectPosition *posit
                     room_id = sprite->room_index;
                     if (((room_id == reference_tile->room_index)
                          && (room_id >= 0))
-                        || (get_tile_chebyshev_distance(reference_tile, sprite) < 2)) {
-                        if (!(generate_random_value() & 7)) {
+                        || (get_tile_chebyshev_distance(reference_tile, sprite) < WAKE_RANGE_TILES)) {
+                        if (!(generate_random_value() & SLEEP_WAKE_ROLL_MASK)) {
                             end_actor_status_effects(actor, STATUS_SLEEP);
                         }
                     }
@@ -1337,8 +1344,8 @@ void update_sleeping_monster_and_get_up(ActorRecord *body, ObjectPosition *posit
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        dungeon_counters_2 = &g_dungeon_status;
-        dungeon_counters_2->activity_counts.parts.pending_action_count--;
+        dungeon_on_wake = &g_dungeon_status;
+        dungeon_on_wake->activity_counts.parts.pending_action_count--;
         actor->creature.state_flags &= ~ACTOR_ASLEEP;
         SELECT_VIEW_FRAMES(sprite, grineut_reset_direction_frames, actor->creature.facing);
         body->action_callback.handler = dispatch_grineut_actions;
@@ -1489,7 +1496,7 @@ void fade_in_grineut(ActorRecord *body, ObjectPosition *motion, SpriteFrameState
  * returns positive.
  */
 void resolve_grineut_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    if (resolve_actor_floor_trap_once(body, motion, sprite, actor) > 0) {
+    if (resolve_actor_floor_trap_once(body, motion, sprite, actor) > TRAP_RESULT_PENDING) {
         body->action_callback.handler = dispatch_grineut_actions;
     }
 }

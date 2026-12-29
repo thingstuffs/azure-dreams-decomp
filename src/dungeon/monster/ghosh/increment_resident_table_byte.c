@@ -2,7 +2,6 @@
 #include "shared/game_state.h"
 #include "dungeon/monster/ghosh.h"
 
-/* Increment the indexed byte in the resident table. */
 void increment_resident_table_byte(s32 record_offset) {
     GAME_STATE->unk_360C[record_offset]++;
 }

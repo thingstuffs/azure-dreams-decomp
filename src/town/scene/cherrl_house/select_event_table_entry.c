@@ -9,11 +9,12 @@
 #include "town/scene/motion.h"
 #include "town/scene.h"
 #include "town/scene/event/cherrl_entry_positions.h"
+#include "town/scene/position_entries.h"
 
 
 /* Picks the fifth response table once F_cheriru_first_cheriru is set, else one of the first four at random, and
  * returns the speaker's entry. */
-void *select_event_table_entry(SceneObjectSet *set, s32 unused, s32 person_id)
+u8 *select_event_table_entry(SceneObjectSet *set, s32 unused, s32 person_id)
 {
     s32 pair_start;
 

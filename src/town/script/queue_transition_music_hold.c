@@ -13,7 +13,7 @@
  * music. */
 void queue_movie_and_town_reload(void) {
     append_list_tail(&town_callbacks_after_sound, &play_movie_and_reload_town_files_callback);
-    scene_music_hold = 1;
+    scene_music_hold = SCENE_MUSIC_HOLD;
     SD_Call(AUDIO_FADE_ALL_FAST);
     drain_audio_commands_and_service_channels();
 }

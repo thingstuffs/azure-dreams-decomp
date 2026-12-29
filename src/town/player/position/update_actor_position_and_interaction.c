@@ -27,8 +27,10 @@ struct TownPlayerRecord;
 #include "town/player/action_initializers.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 #include "shared/pad_state.h"
+#include "town/map/surface_queries.h"
 
-/* Updates the actor's position and dispatches town actions from input and interaction state. */
+/* While carrying, handle drops, Triangle jumps and Cross throws. Check for a directional interaction outside the
+ * monster hut before walking or standing. */
 void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPosition *motion, struct SpriteFrameState *sprite) {
     GameWork *input_state;
     struct SVECTOR **plane_ptr;
@@ -47,11 +49,11 @@ void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPositi
     plane_ptr = &position_query_scratch;
     ground_height = query_capped_surface_height(motion, plane_ptr);
     if ((ground_height - motion->z.w.i) >= 4) {
-        if (town_actor_control.collider.contact_counts[1] == 0) {
+        if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
             init_radial_effects_action(actor, motion, sprite);
             return;
         }
-    } else if (town_actor_control.collider.contact_counts[1] == 0) {
+    } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
         set_height_and_slope_velocity((motion), ground_height, plane_ptr);
     }
 
@@ -66,7 +68,8 @@ void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPositi
     }
 
     interaction_ctrl = &town_actor_control.collider;
-    if ((get_status_active_entry_matching_direction(interaction_ctrl) == -1) && (is_in_monster_hut_map() == 0)) {
+    if ((get_status_active_entry_matching_direction(interaction_ctrl) == DIRECTION_ENTRY_SCRIPT) &&
+        (is_in_monster_hut_map() == 0)) {
         select_entry_by_input_direction(interaction_ctrl);
         store_input_angle(actor);
         dispatch_selected_entry_if_nonzero(movement_interaction_direction_frames, actor, sprite);

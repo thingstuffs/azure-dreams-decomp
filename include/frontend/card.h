@@ -56,6 +56,17 @@ typedef struct CardBackgroundBody {
     MenuDisplayBlock display_blocks[7];
 } CardBackgroundBody;
 
+/* CardBackgroundBody.entry_table indexes the fan and tile display nodes. */
+enum CardBackgroundEntry {
+    CARD_BG_BASE_FAN = 0, /* Draw the full ellipse behind the corner glows */
+    CARD_BG_BOTTOM_RIGHT = 1, /* Draw the shared tile at the bottom right */
+    CARD_BG_BOTTOM_LEFT = 2, /* Draw the shared tile at the bottom left */
+    CARD_BG_TOP_RIGHT = 3, /* Draw the shared tile at the top right */
+    CARD_BG_TOP_LEFT = 4, /* Draw the shared tile at the top left */
+    CARD_BG_ALTERNATE = 5, /* Show the left corner glow when the selection flag is clear */
+    CARD_BG_SELECTED = 6, /* Show the mirrored glow on the right when the selection flag is set */
+};
+
 /* The static node of the card background and its body. */
 typedef struct CardBackgroundObject {
     ObjectNodeHeader node;
@@ -573,13 +584,12 @@ void toggle_card_selection_state(void);
 s32 close_card_message_and_return_selection(s32 flag_linked_object);
 
 /* update_card_object_and_linked_value.c */
-void update_card_object_and_linked_value(CardDevLinkedValue *body, s32 position, s32 sprite);
+void update_card_object_and_linked_value(CardDevLinkedValue *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void card_boot_open_events(void);
 void card_boot_init_server(void);
 void card_boot_close_events(void);
 
-/* Functions and data declared for other files. */
 struct MenuLineBody;
 
 extern s32 card_dev_saved_slot_marker_commands[];

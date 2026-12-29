@@ -42,7 +42,9 @@ enum ActorPropertyFlags {
 
 /* The first argument of a spawn routine (MonsterFactory). */
 enum MonsterSpawnFlags {
-    MONSTER_SPAWN_WILD = 0,     /* one time in two it starts asleep, unless it resists sleep */
+    MONSTER_SPAWN_NON_SIDE_MASK = -4, /* Ignore the side bits when checking whether a wild monster can start asleep */
+    /* Wild spawns can start asleep unless resistant. Arachne has a one-in-two chance and Naplass always sleeps. */
+    MONSTER_SPAWN_WILD = 0,
     MONSTER_SPAWN_FAMILIAR = 1, /* gets ACTOR_PLAYER_SIDE and ACTOR_PARTY_MEMBER */
     MONSTER_SPAWN_HELPER = 2,   /* gets ACTOR_PLAYER_SIDE only: summoned, hatched or out of an egg bomb */
     MONSTER_SPAWN_STAND_IN = 3, /* as a helper, in the place of another creature (spawn_manoeva_transform_stand_in) */
@@ -59,7 +61,9 @@ enum ActorTalentFlags {
     TALENT_STRENGTH_INCREASED = 0x8, /* base_attack is twice attack, capped at 255 */
     TALENT_HARD = 0x10, /* base_defense is twice defense, capped at 255 */
     TALENT_GROWTH_PROMOTED = 0x20, /* the experience for an enemy it defeats is doubled, for the whole party */
-    TALENT_REWARD_DOUBLED = 0x40, /* the experience for defeating it is doubled; no named species has it; not listed */
+    /* Doubles the experience pool before a party divides it. A victor outside the party gets the base reward.
+     * Omitted from the talent list. */
+    TALENT_REWARD_DOUBLED = 0x40,
     TALENT_MAGIC_ATTACK_INCREASED = 0x80, /* each spell acts at twice its level, at most 99; the stored level stays */
     TALENT_MP_USE_DECREASED = 0x100,
     TALENT_ATTACK_DOWN_RESIST = 0x4000, /* its attack is not lowered */
@@ -70,7 +74,9 @@ enum ActorTalentFlags {
     TALENT_GUARDS_PLAYER_ITEMS = 0x80000, /* of a familiar: a Picket does not steal from the player; not listed */
     TALENT_BRAINWASH_PROOF = 0x100000,
     TALENT_ATROCIOUS = 0x200000, /* always angry */
-    TALENT_YIELDS_APPEARANCE = 0x400000, /* fusion: the other creature gives the result its form; not listed */
+    /* Favors the other creature's form in fusion. If both yield, the first supplies the form. Omitted from the
+     * talent list. */
+    TALENT_YIELDS_APPEARANCE = 0x400000,
     TALENT_KEEPS_APPEARANCE = 0x800000, /* fusion: this creature gives the result its form; it does not change its form from level 20 on either; an item gives this ability; not listed */
     TALENT_SLEEP_PROOF = 0x2000000,
     TALENT_CONFUSION_PROOF = 0x4000000, /* the status is still given and shown, but ACTOR_CONFUSED is cleared */

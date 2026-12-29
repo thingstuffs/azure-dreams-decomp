@@ -1,4 +1,3 @@
-/* Context boundary adjustment and its file-private helper. */
 #include "common.h"
 #include "town/scene/collision.h"
 #include "town/scene/motion/offset_queries.h"

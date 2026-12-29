@@ -1,8 +1,6 @@
 #ifndef TOWN_DEVKIT_FLAG_TABLES_H
 #define TOWN_DEVKIT_FLAG_TABLES_H
 
-/* The rows of the flag tables in the development town images. */
-
 #include "common.h"
 
 /* One step: the flag that marks it as done, and the list of flags that must be set before. */

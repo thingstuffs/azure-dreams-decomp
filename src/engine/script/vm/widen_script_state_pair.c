@@ -8,6 +8,6 @@ void copy_window_position_to_script_vars(void) {
     s32 column = controller->window.column;
     s32 row = controller->window.row;
 
-    controller->variables[0] = column;
-    controller->variables[1] = row;
+    controller->script_data.variables[0] = column;
+    controller->script_data.variables[1] = row;
 }

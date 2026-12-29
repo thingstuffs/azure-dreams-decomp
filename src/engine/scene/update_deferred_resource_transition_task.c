@@ -9,7 +9,8 @@
 #include "slus/data.h"
 #include "slus/node_update_data.h"
 #include "engine/node.h"
-/* Advances the controller state and updates node and global status flags. */
+/* Resume paused nodes when the resource is ready. For a pending dispatch, wait for the fade to end and retry after
+ * a one-frame fade on failure. Remove the task when finished. */
 void update_deferred_resource_transition_task(ScheduleDeferredResourceTransitionBody *controller)
 {
     s16 state = controller->state;
@@ -24,7 +25,7 @@ void update_deferred_resource_transition_task(ScheduleDeferredResourceTransition
                 controller->slot_index = reserve_transition_slot(SCREEN_FADE_IN, slot_arg);
             }
             unflag_all_active_nodes();
-            node_update_mode = 0;
+            node_update_mode = NODE_UPDATE_NORMAL;
             controller->state = 0;
         }
         return;
@@ -42,7 +43,7 @@ void update_deferred_resource_transition_task(ScheduleDeferredResourceTransition
             return;
         }
         flag_all_active_nodes();
-        node_update_mode = 1;
+        node_update_mode = NODE_UPDATE_TRANSITION;
         node->flags &= 0xF3FF;
     }
     {

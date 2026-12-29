@@ -5,7 +5,7 @@
 #include "main/data.h"
 
 
-/* Run the slot setup sequence with the two shared data tables. */
+/* Lay out both choices and their cursors, apply the initial slot flags and refresh the display. */
 void card_dev_init_slot_pair(CardDevSlotMenu *panel) {
     card_dev_layout_choice_pair_sprites(panel);
     card_dev_layout_choice_pair_cursors(panel);

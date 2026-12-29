@@ -21,6 +21,7 @@ struct DroppedObjectMotionBody;
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 #include "dungeon/item.h"
 #include "dungeon/player.h"
+#include "shared/audio_commands.h"
 
 /* Uses the familiar call item: brings the familiars near the player. A monster eats or drops it instead, and thrown
  * it attacks. */
@@ -31,12 +32,12 @@ s32 apply_familiar_call_item(ActorRecord *target, DungeonItemEntry *item, s16 ac
     void *message_start;
     ActorRecord *slot_entry;
 
-    if (action_type == 0xD) {
+    if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
     }
 
-    if (target == dungeon_player_actor) {
-        ((PlayerRecord *)target)->pending_item_action = item;
+    if (target == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
@@ -50,19 +51,19 @@ s32 apply_familiar_call_item(ActorRecord *target, DungeonItemEntry *item, s16 ac
     } else {
         message_start = get_unused_text_buffer();
         message_end = message_start;
-        if ((dungeon_player_actor->tail.player.familiars[0] != 0) ||
-            (dungeon_player_actor->tail.player.familiars[1] != 0)) {
+        if ((dungeon_player_actor->actor.tail.player.familiars[COLLAR_SLOT_RED] != 0) ||
+            (dungeon_player_actor->actor.tail.player.familiars[COLLAR_SLOT_BLUE] != 0)) {
             if (has_enough_available_nodes(4) == 0) {
                 return 0;
             }
             for (slot = 0; slot < 2; slot++) {
-                slot_entry = dungeon_player_actor->tail.player.familiars[slot];
+                slot_entry = dungeon_player_actor->actor.tail.player.familiars[slot];
                 if (slot_entry != 0) {
                     teleport_familiar_near_player(slot_entry, slot);
                 }
             }
             message_end = expand_text_control_codes(familiar_call_text, message_end);
-            play_sound_if_enabled(0x501);
+            play_sound_if_enabled(AUDIO_ITEM_EFFECT_OR_BOUNCE);
         } else {
             message_end = expand_text_control_codes(familiar_call_text + 0x17, message_start);
         }

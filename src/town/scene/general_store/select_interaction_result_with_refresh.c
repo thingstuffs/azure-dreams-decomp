@@ -5,8 +5,8 @@
 
 /* Returns the fur shop response for the speaker (a fallback if the scene anchor is high), chosen by deepest floor
  * once the entry's flag is set. */
-void *select_interaction_result_with_refresh(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
-    void *result;
+u8 *select_interaction_result_with_refresh(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
+    u8 *result;
 
     if (is_scene_anchor_z_below_minus_47() != 0) {
         return scene_result_fallback;

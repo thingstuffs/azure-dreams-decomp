@@ -48,4 +48,14 @@ extern s16 scene_request_flag_id;
 TownSpawnEntry *func_80017F5C(s32);
 extern ScenePositionEntry scene_state_dispatch_entries[];
 
+/* scene_update_state selects the active check in the unloaded home scene. */
+enum HomeUpdateState {
+    HOME_UPDATE_RESET = 0, /* Clear the active update and check the egg and progress conditions */
+    HOME_UPDATE_CHECK_PROGRESS = 1, /* Check for an enabled entry and a deepest floor of at least twenty */
+    HOME_UPDATE_MARK_CHOICE = 2, /* Choose an enabled entry and mark qualifying spawns */
+    HOME_UPDATE_VELDIL_CHOICE = 3, /* Fill the choice from an enabled entry or a fallback after meeting Veldil */
+    HOME_UPDATE_CHECK_RETURN = 4, /* Check that the first Veldil event flag is set and pad10 is clear */
+    HOME_UPDATE_NIKO_MORNING = 5, /* Set Niko’s morning flag and clear the quarrel after F_sero_end */
+};
+
 #endif

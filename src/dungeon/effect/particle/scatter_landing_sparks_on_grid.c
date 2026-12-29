@@ -13,7 +13,8 @@
 
 typedef void (*LandingParticleCallback)(ScatterLandingSparksOnGridBody *, ObjectPosition *, SpriteFrameState *);
 
-/* Spawn particles at random positions in a grid around the source. */
+/* Give each tile in a 5-by-6 grid extending toward smaller Y a one-in-eight chance of a falling spark 256 units
+ * above the source. */
 void scatter_landing_sparks_on_grid(ObjectNodeHeader *source) {
     s32 x_base;
     s32 y_base;
@@ -50,8 +51,8 @@ void scatter_landing_sparks_on_grid(ObjectNodeHeader *source) {
                     sprite = particle->sprite;
                     sprite->flags = sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
                     jitter_or_scale = ONE / (func_80167088(5) + 6);
-                    sprite->color.c.r = 0xFF;
-                    sprite->color.c.g = sprite->color.c.b = 0x20;
+                    sprite->color.c.r = LANDING_SPARK_RED;
+                    sprite->color.c.g = sprite->color.c.b = LANDING_SPARK_GREEN_BLUE;
                     sprite->scale_x = sprite->scale_y = jitter_or_scale;
                     effect_state = NODE_BODY(particle);
                     effect_state->sprite_template = particle_sprite_template;

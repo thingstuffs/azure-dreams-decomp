@@ -37,7 +37,7 @@ typedef struct GrowingCollidingEffectBody {
     s16 phase_latch;
     u8 pad_1C[0x8];
     s16 ticks_left;
-    s16 tick_count;
+    s16 tick_count; /* updates in flight, for the animation; then the 20 ticks of the fade */
     u8 pad_28[0x38];
     s32 velocity_x;
     s32 velocity_y;
@@ -46,6 +46,12 @@ typedef struct GrowingCollidingEffectBody {
     s32 acceleration_y;
     s32 acceleration_z;
 } GrowingCollidingEffectBody;
+
+/* GrowingCollidingEffectBody.phase selects how a Blume particle moves and fades. */
+enum BlumeParticlePhase {
+    BLUME_PARTICLE_MOVE = 0, /* Move and grow until the particle reaches the ground or its timer runs out */
+    BLUME_PARTICLE_FADE = 1, /* Stop horizontal motion and fade the red and green channels before removal */
+};
 
 void update_blume_brainwash_particle(DirectionalParticlesAndResetActorBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);

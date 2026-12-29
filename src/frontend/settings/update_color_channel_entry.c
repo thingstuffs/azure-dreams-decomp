@@ -3,8 +3,8 @@
 #include "shared/object_flags.h"
 #include "frontend/settings.h"
 
-/* Update of a settings colour bar: its width is a quarter of its colour channel, and it is removed along with its
- * owner. */
+/* Set the bar width to a quarter of its channel value and mark the bar for removal when the settings screen starts
+ * to close. */
 void update_color_channel_entry(MainTitleValueEntry *entry) {
     SettingsScreenBody *owner = entry->owner;
     s32 value_index = entry->index;

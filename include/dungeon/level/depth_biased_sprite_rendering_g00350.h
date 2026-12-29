@@ -1,6 +1,5 @@
 #ifndef DUNGEON_LEVEL_DEPTH_BIASED_SPRITE_RENDERING_G00350_H
 #define DUNGEON_LEVEL_DEPTH_BIASED_SPRITE_RENDERING_G00350_H
-/* Depth biased sprite rendering shared declarations. */
 
 #include "common.h"
 #include "slus/data.h"

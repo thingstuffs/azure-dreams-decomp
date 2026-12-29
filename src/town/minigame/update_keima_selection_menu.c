@@ -20,9 +20,20 @@
 #include "slus/utility_hooks.h"
 #include "shared/pad_state.h"
 #include "script_symbols.h"
+#include "engine/text.h"
 
 enum { KEIMA_BET_OPTIONS = 6 };
 
+
+/* The betting menu prices each ticket in units of town_money. */
+enum KeimaTicket {
+    KEIMA_TICKET_PRICE = 100, /* Charge or refund this amount per ticket and use it as the payout base */
+};
+
+/* KeimaSelectionMenu.selection indexes the six possible pairs of runners. */
+enum KeimaBetOption {
+    KEIMA_LAST_OPTION = 5, /* Stop the cursor at the final pair and start laying out the labels there */
+};
 
 /* Sells race tickets: one of six pairs, then 1 to 10 tickets at 100 each. Giving up returns the money; confirming
  * stores the pair and the possible payout. */
@@ -32,7 +43,7 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu)
     MenuLineBody panel_record;
     KeimaOptionLabels options = race_track_pair_bet_option_labels;
     u16 pair_masks[6] = { 3, 5, 9, 6, 10, 12 };
-    KeimaFactorPair factor_pairs[KEIMA_BET_OPTIONS] = { { 0, 1 }, { 0, 2 }, { 0, 3 }, { 1, 2 }, { 1, 3 }, { 2, 3 } };
+    KeimaFactorPair factor_indices[KEIMA_BET_OPTIONS] = { { 0, 1 }, { 0, 2 }, { 0, 3 }, { 1, 2 }, { 1, 3 }, { 2, 3 } };
     s32 option_index;
     TextGlyphBody *label;
     GameWork *input;
@@ -72,7 +83,7 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu)
 
         text_record.x = 0xCC;
         text_record.y = 0x14;
-        text_record.clut = CLUT_ID(0, 498);
+        text_record.clut = CLUT_ID(0, GLYPH_CLUT_ROW);
         text_record.blend_mode = BLEND_RATE_ADD_QUARTER;
         text_record.flags = 0;
         text_record.color = COLOR_NEUTRAL;
@@ -81,7 +92,7 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu)
         text_record.owner = menu;
         func_800201C8(remove_race_track_menu_text_on_close, &text_record);
 
-        option_index = 5;
+        option_index = KEIMA_LAST_OPTION;
         label = &text_record;
         text_record.x = 0xDC;
         while (option_index >= 0) {
@@ -99,7 +110,7 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu)
             SD_Call(AUDIO_CURSOR_MOVE);
             menu->selection--;
         } else if ((input->controller.pressed & PAD_DOWN) &&
-                   (menu->selection < 5)) {
+                   (menu->selection < KEIMA_LAST_OPTION)) {
             SD_Call(AUDIO_CURSOR_MOVE);
             menu->selection++;
         }
@@ -113,7 +124,7 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu)
         if (input->controller.pressed & PAD_CROSS) {
             SD_Call(AUDIO_MENU_CONFIRM);
             menu->quantity = 1;
-            GAME_STATE->town_money -= 100;
+            GAME_STATE->town_money -= KEIMA_TICKET_PRICE;
             keima_selection_mask = pair_masks[menu->selection];
             set_resident_bit(F_sbs10_pad26);
             keima_panel_object = create_floating_number_widget(0, -0x48, -0x28);
@@ -142,12 +153,12 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu)
         }
         if ((input->controller.held & PAD_RIGHT) &&
             (menu->quantity < 10) &&
-            (GAME_STATE->town_money >= 100)) {
+            (GAME_STATE->town_money >= KEIMA_TICKET_PRICE)) {
             SD_Call(AUDIO_CURSOR_MOVE);
             set_resident_bit(F_sbs10_pad26);
             set_resident_bit(F_sbs10_pad28); /* one ticket more */
             menu->quantity++;
-            GAME_STATE->town_money -= 100;
+            GAME_STATE->town_money -= KEIMA_TICKET_PRICE;
             menu->timer = 0x10;
             menu->state--;
             return;
@@ -158,15 +169,15 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu)
             set_resident_bit(F_sbs10_pad26);
             set_resident_bit(F_sbs10_pad29); /* one ticket less */
             menu->quantity--;
-            GAME_STATE->town_money += 100;
+            GAME_STATE->town_money += KEIMA_TICKET_PRICE;
             menu->timer = 0x10;
             menu->state--;
             return;
         }
         if (input->controller.pressed & PAD_CROSS) {
             SD_Call(AUDIO_MENU_CONFIRM);
-            keima_payout_remaining = menu->quantity * keima_payout_factors[factor_pairs[menu->selection].first]
-                * keima_payout_factors[factor_pairs[menu->selection].second] * 100;
+            keima_payout_remaining = menu->quantity * keima_payout_factors[factor_indices[menu->selection].first]
+                * keima_payout_factors[factor_indices[menu->selection].second] * KEIMA_TICKET_PRICE;
             keima_selection_mask = pair_masks[menu->selection];
             set_resident_bit(F_sbs10_pad26);
             set_advance_inner_value_callback(keima_panel_object);
@@ -174,7 +185,7 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu)
         }
         if (input->controller.pressed & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
-            GAME_STATE->town_money += menu->quantity * 100;
+            GAME_STATE->town_money += menu->quantity * KEIMA_TICKET_PRICE;
             set_advance_inner_value_callback(keima_panel_object);
             set_resident_bit(F_sbs10_pad26);
             set_resident_bit(F_sbs10_pad27); /* the choice was given up */
@@ -183,7 +194,7 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu)
         }
         return;
     case KEIMA_MENU_CLOSE:
-        menu->flags |= 0x8000;
+        menu->flags |= KEIMA_MENU_DISMISS;
         set_resident_bit(F_sbs10_pad24); /* the menu is done */
         menu->state++;
         return;

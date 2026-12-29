@@ -35,7 +35,7 @@
 static __inline__ void advance_orb_pulse(PulsingOrbSpell *spell) {
     if (++spell->pulse_ticks >= spell->pulse_period) {
         spell->pulse_ticks = 0;
-        spell->shrinking ^= 1;
+        spell->shrinking ^= PULSE_SHRINK;
     }
 }
 
@@ -88,8 +88,8 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
         pulsing_orb_ellipse_parameters.outer_color.c.b = 4;
         rect.words[0] = RECT_WORD(0x340, 0x140);
         rect.words[1] = RECT_WORD(0x40, 0x40);
-        draw_textured_ellipse(&pulsing_orb_ellipse_parameters, &rect, 1, 0);
-        pulsing_orb_part_updated = 1;
+        draw_textured_ellipse(&pulsing_orb_ellipse_parameters, &rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
+        pulsing_orb_part_updated = ORB_PART_UPDATED;
         spell->effect.phase++;
     /* fallthrough */
     case PULSING_SPELL_AIM:
@@ -110,13 +110,13 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
         if (!(*spell->effect.context & ACTION_SPELL_RELEASED)) {
             break;
         }
-        if (!(spell->flags & 4)) {
+        if (!(spell->flags & PULSING_SPRITE_REGISTERED)) {
             register_node(NODE_HEADER(spell), project_sprite_chain);
             sprite->tpage_abr = BLEND_ADD;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sprite->scale_x = sprite->scale_y = 2000;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            spell->flags |= 4;
+            spell->flags |= PULSING_SPRITE_REGISTERED;
         }
         if (caster->creature.target) {
             SpriteFrameState *caster_sprite;
@@ -137,7 +137,7 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
         position->velocity_y.v = steps[spell->direction][1] << 16;
         position->velocity_z.v = ((spell->target_height << 16) - position->z.v) / spell->flight_ticks;
         spell->timer = 0;
-        spell->shrinking = 0;
+        spell->shrinking = PULSE_EXPAND;
         spell->pulse_ticks = 0;
         spell->pulse_period = 5;
         spell->pulse_step = 200;
@@ -147,7 +147,7 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
         break;
     case PULSING_SPELL_TRAVEL:
         for (i = 0; i < 4; i++) {
-            spawn_linked_effect_particle(NODE_HEADER(spell), spell->direction, 0xE02020, (rand() & 0xFF) | 0x80, 0, 0, 0);
+            spawn_linked_effect_particle(NODE_HEADER(spell), spell->direction, POINT_TRAIL_BLUE, (rand() & 0xFF) | 0x80, 0, 0, 0);
         }
         if (is_over_floor_gap_without_target(position->x.w.i, position->y.w.i, position->z.w.i, caster->creature.target)) {
             spell->effect.phase = PULSING_SPELL_END;
@@ -282,13 +282,13 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
             }
         }
         if (spell->timer == 80 && !try_reflect_spell_with_mirror(caster->creature.target, ACTOR_ELEMENT_FIRE, caster)) {
-            int amount = (spell->effect.variant >> 2) + 2 + (generate_random_value() & 3);
-            int chance = 16;
+            int sleep_duration = (spell->effect.variant >> 2) + 2 + (generate_random_value() & 3);
+            int chance = SLEEP_CHANCE_SPELL;
 
-            if (current_spell_effect_variant == 0xFF) {
-                chance = 0xFF;
+            if (current_spell_effect_variant == SPELL_VARIANT_MAGIC_BALL) {
+                chance = SLEEP_CHANCE_MAGIC_BALL;
             }
-            try_apply_sleep_effect(caster->creature.target, chance, amount);
+            try_apply_sleep_effect(caster->creature.target, chance, sleep_duration);
         }
         if (spell->timer >= 120) {
             spell->timer = 0;
@@ -314,7 +314,7 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
                 g_dungeon_status.active_actor = 0;
                 NODE_MARK_REMOVE(spell);
             } else {
-                pulsing_orb_part_updated = 0;
+                pulsing_orb_part_updated = ORB_PART_IDLE;
             }
         }
         break;

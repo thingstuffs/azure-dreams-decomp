@@ -9,6 +9,7 @@
 /* Each loader installs a list of spawn entries at owner +0x10 and replaces the index in callback.word by the word
  * that its own table has for it, up to the entry with flags 0x80. The program that loads these scenes owns the record. */
 typedef struct TownSceneListOwner {
+    /* PAD: Bytes 0x00-0x0F keep the layout. The loaders use the list alone; what stands before it is not known. */
     u8 pad_00[0x10];
     TownSpawnEntry *rows;
 } TownSceneListOwner;
@@ -24,6 +25,7 @@ typedef SceneCollider TownSceneListNode;
 void load_record_list_by_index(s32 list_index, s32 argument);
 s32 prepend_scene_list_node(SceneCollider *collider);
 void init_scene_list_node(struct SceneCollider *collider, struct ObjectPosition *position, struct CollisionBounds *bounds);
+void unlink_scene_list_node(void *node_record);
 void init_scene_node_mode_2(struct SceneCollider *collider, struct ObjectPosition *position, struct CollisionBounds *bounds);
 
 extern u8 devkit_setup_assert_format[];

@@ -23,7 +23,7 @@ void old_slots_draw_reel(s16 column, s16 row, s16 scroll_y)
     rect.w = 16;
     rect.h = 32;
 
-    for (row_offset = -1; row_offset < 3; row_offset++) {
+    for (row_offset = -1; row_offset < SLOTS_ROWS; row_offset++) {
         if (row_offset >= 0 || scroll_y != 0) {
             tile_id = slot_machine_symbol_strips[column][(row_base + row_offset) % 12];
             rect.x = ((tile_id & 3) << 4) + 384;

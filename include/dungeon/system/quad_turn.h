@@ -25,9 +25,9 @@ typedef struct MapSurfaceSearchRange {
     /* 0x008 */ s32 base;
 } MapSurfaceSearchRange;
 
-/* Scratchpad work of the surface queries of the town map. Every query looks for one coordinate of a point: the height
- * over the ground planes, or the x or y where a wall plane is met. The corners are the two other coordinates of a face,
- * relative to the point. The searches for x and y keep their candidate in that coordinate of the point. */
+/* Scratchpad for town map surface queries. Each query solves for one coordinate of a point, either z on a floor or
+ * ceiling plane or x or y on a wall plane. The corners hold the other two coordinates of each face vertex relative
+ * to the point. Wall searches store the candidate in the point's x or y field. */
 typedef struct ScratchQuad {
     /* 0x000 */ struct SVECTOR *result; /* plane under the best height */
     /* 0x004 */ s16 cell_index; /* index of the map cell looked up */

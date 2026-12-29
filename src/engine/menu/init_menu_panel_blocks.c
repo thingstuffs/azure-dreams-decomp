@@ -5,10 +5,8 @@
 
 enum { PANEL_LABEL = 3 };
 
-/*
- * Positions the first menu block relative to screen center (160, 128) and links and places the next three, the
- * background half of the given size across.
- */
+/* Offset the first block by subtracting (160, 128), then assign commands and positions to the other three. Place
+ * the background at half the supplied width. */
 void init_menu_panel_blocks(AnimatedMenuPanelBody *panel, s32 x, s32 y, s16 extent)
 {
     MenuDisplayBlock *block;
@@ -21,7 +19,7 @@ void init_menu_panel_blocks(AnimatedMenuPanelBody *panel, s32 x, s32 y, s16 exte
     block->fields.x = x_offset;
     block->fields.y = y_offset;
     block->fields.depth = 0x200;
-    block->fields.order = 4;
+    block->fields.order = MENU_DISPLAY_ORDER_DEFAULT;
 
     block = &panel->elements[1].block;
     panel->elements[1].link.draw_commands = panel->style_commands;

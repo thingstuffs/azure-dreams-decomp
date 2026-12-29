@@ -7,6 +7,7 @@
 /* byte flags array indexed by the selected entry (obj->selected_entry) */
 
 #include "engine/menu/state_callback_data.h"
+#include "dungeon/menu/state.h"
 
 /* Calls the selected entry's callback with the menu's node and returns its value; flagged entries also get the
  * menu's result, or for result 2 whether the actor mask is 2. */
@@ -15,9 +16,9 @@ s32 call_menu_state_callback(MenuSelectionBody *obj) {
 
     if (menu_state_callback_flags[obj->selected_entry] != 0) {
         callback_arg = obj->selected_actor_slot;
-        if (callback_arg == 2) {
+        if (callback_arg == MENU_ACTOR_PLAYER) {
             s32 query_result = get_menu_actor_mask();
-            query_result ^= 2;
+            query_result ^= MENU_ACTOR_MASK_L2;
             callback_arg = (u32)query_result < 1;
         }
     }

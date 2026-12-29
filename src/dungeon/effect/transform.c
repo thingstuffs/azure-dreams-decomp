@@ -35,7 +35,7 @@ ObjectNodeHeader *create_wall_of_storm_arc_sprite(TransformSpellState *owner, Ob
         display = object->sprite;
         display->color.c.r = display->color.c.g = display->color.c.b = COLOR_NEUTRAL_LEVEL;
         display->source = wall_of_storm_arc_sprite_source;
-        display->clut = CLUT_ID(32, 504);
+        display->clut = CLUT_ID(32, EFFECT_PALETTE_ROW_Y);
         display->flags |= SPRITE_OWN_CLUT;
         roll = rand();
         random_or_height = roll;
@@ -127,6 +127,11 @@ void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectP
     }
 }
 
+/* The initial frame index is chosen from wall_of_storm_sprite_sources. */
+enum WallOfStormFrameCount {
+    WALL_OF_STORM_START_FRAMES = 16, /* Choose a random starting frame for the growing wall sprite */
+};
+
 /* Creates an initially black, zero-scale sprite with copied motion and a random starting animation frame. */
 ObjectNodeHeader *create_growing_wall_sprite(TransformSpellState *owner, ObjectPosition *transform)
 {
@@ -144,7 +149,7 @@ ObjectNodeHeader *create_growing_wall_sprite(TransformSpellState *owner, ObjectP
         growth->stage_ticks = 0;
         growth->stage_length = 0x10;
         sprite = return_value->sprite;
-        sprite->clut = CLUT_ID(32, 504);
+        sprite->clut = CLUT_ID(32, EFFECT_PALETTE_ROW_Y);
         sprite->color.c.b = 0;
         sprite->color.c.g = 0;
         sprite->color.c.r = 0;
@@ -153,7 +158,7 @@ ObjectNodeHeader *create_growing_wall_sprite(TransformSpellState *owner, ObjectP
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= BLEND_ADD;
         sprite->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(sprite, &wall_of_storm_sprite_sources, rand() % 16);
+        select_record_entry_and_value(sprite, &wall_of_storm_sprite_sources, rand() % WALL_OF_STORM_START_FRAMES);
         register_node(return_value, transform_effect_tag);
         object_transform = return_value->position;
         *object_transform = *transform;

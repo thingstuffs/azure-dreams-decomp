@@ -17,7 +17,7 @@ typedef struct CdlATV {
 void set_cd_audio_mix_mode(s32 mix_mode) {
     CdlATV cd_volume;
 
-    if ((mix_mode & 0xFF) == 1) {
+    if ((mix_mode & 0xFF) == AUDIO_SET_MONO) {
         audio_enable_mono_mix();
         cd_volume.val0 = cd_volume.val2 = 0x4F;
         cd_volume.val1 = cd_volume.val3 = 0x4F;

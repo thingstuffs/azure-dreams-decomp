@@ -14,6 +14,12 @@
 
 
 
+/* The mesh_index argument of create_gym_mesh_object selects a rotating gym model. */
+enum GymMesh {
+    GYM_CENTER_MESH = 0x34, /* Rotate the center mesh about the Y axis */
+    GYM_CORNER_MESH = 0x35, /* Rotate the four corner meshes about the X axis */
+};
+
 /* Sets up the gym minigame: its controller, mesh objects and a sprite object, and raises a high score below 20 to
  * 20. */
 /* The dispatcher passes four explicit zero arguments. */
@@ -42,7 +48,7 @@ s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s
     position.x.v = WORLD_UNITS(0x380);
     position.y.v = WORLD_UNITS(0x260);
     position.z.v = WORLD_UNITS(-96);
-    create_gym_mesh_object(&position, 0x34, rotate_gym_mesh_y, parent_link);
+    create_gym_mesh_object(&position, GYM_CENTER_MESH, rotate_gym_mesh_y, parent_link);
 
     position.z.v = WORLD_UNITS(-32);
     for (slot = 3; slot >= 0; slot--) {
@@ -56,7 +62,7 @@ s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s
         } else {
             position.y.v = WORLD_UNITS(0x3E0);
         }
-        create_gym_mesh_object(&position, 0x35, rotate_gym_mesh_x, parent_link);
+        create_gym_mesh_object(&position, GYM_CORNER_MESH, rotate_gym_mesh_x, parent_link);
     }
 
     node = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);

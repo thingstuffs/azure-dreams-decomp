@@ -8,6 +8,7 @@
 #include "main/data.h"
 #include "engine/scene.h"
 #include "main.h"
+#include "frontend/libcard/message.h"
 
 
 /* Creates the card slot menu: erases the temporary file, reads the directory summary and builds the backdrop, command
@@ -21,10 +22,10 @@ ObjectNodeHeader *card_boot_create_slot_selection_menu(ObjectNodeHeader *request
     card_boot_initialize_slot_menu_request(menu, request);
     card_boot_erase_temporary_file();
     card_boot_refresh_directory_summary();
-    menu->slot_focus = 1;
+    menu->slot_focus = CARD_FOCUS_SLOTS;
     menu->backdrop = create_menu_backdrop(object, &menu->slot_focus);
     menu->command_panel = card_boot_create_command_panel(object);
-    menu->slot_details = card_boot_create_or_reset_slot_details(object, menu->selected_slot, 0);
+    menu->slot_details = card_boot_create_or_reset_slot_details(object, menu->selected_slot, CARD_DETAILS_LOAD);
     menu->window_index = 0;
     object->update_callback = &create_next_card_slot_window;
     return object;

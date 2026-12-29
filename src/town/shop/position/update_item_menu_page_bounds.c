@@ -12,22 +12,22 @@ void update_item_menu_page_indicators(ItemMenuObject *obj)
     if (obj->menu->page > 0) {
         u32 flags;
 
-        obj->parts[38]->handler = menu_left_marker_commands;
+        obj->parts[ITEM_PART_PREVIOUS_PAGE]->handler = menu_left_marker_commands;
         flags = obj->page_flags;
         flags &= ~2;
         obj->page_flags = flags;
     } else {
-        obj->parts[38]->handler = 0;
+        obj->parts[ITEM_PART_PREVIOUS_PAGE]->handler = 0;
         obj->page_flags |= 2;
     }
     menu_state = obj->menu;
     if (menu_state->page < menu_state->last_page) {
         clear_mask = -2;
         obj->page_flags &= clear_mask;
-        obj->parts[39]->handler = menu_right_marker_commands;
+        obj->parts[ITEM_PART_NEXT_PAGE]->handler = menu_right_marker_commands;
         return;
     }
 
-    obj->parts[39]->handler = 0;
+    obj->parts[ITEM_PART_NEXT_PAGE]->handler = 0;
     obj->page_flags |= 1;
 }

@@ -16,7 +16,7 @@
 #include "dungeon/actor/state_ids.h"
 
 
-/* Resolve Ifrit's attack on frame 4 or immediately off screen. Recenter Ifrit, spend 1 MP and resume action
+/* Strike on entering frame 4 or immediately offscreen. Recenter Ifrit, pay a base cost of 1 MP and resume action
  * selection. */
 void update_ifrit_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 state;
@@ -28,7 +28,7 @@ void update_ifrit_attack(ActorRecord *body, ObjectPosition *position, SpriteFram
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_LONG_ATTACK_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
         SELECT_VIEW_FRAMES(sprite, ifrit_attack_direction_frames, actor->creature.facing);
@@ -39,8 +39,8 @@ void update_ifrit_attack(ActorRecord *body, ObjectPosition *position, SpriteFram
         if (((sprite->frame_index == 4) &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
-            play_sound_if_enabled(0x814);
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            play_sound_if_enabled(AUDIO_BARONG_IFRIT_ATTACK);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             body->action_phase = ACTOR_LONG_ATTACK_FINISH;
         }
         return;

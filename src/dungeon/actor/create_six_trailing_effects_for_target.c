@@ -12,6 +12,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/actor/alternating_shade.h"
 #include "dungeon/actor/object.h"
+#include "shared/monster_ids.h"
 
 
 
@@ -35,7 +36,7 @@ void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosit
     chain_head = NULL;
     offset.vx = offset.vy = 0;
     if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &offset, 0) == 0) {
-        offset.vz = (0 - entity_height_offsets[0]) + 0x10;
+        offset.vz = (0 - entity_height_offsets[MONSTER_PLAYER]) + 0x10;
     }
     effect_index = 0;
     callback = update_trailing_effect_animation;

@@ -4,7 +4,7 @@ struct SpriteSheetImage;
 struct SpriteBundle;
 struct ObjectNodeHeader;
 struct SceneLoadBody;
-/* Prototypes of the functions defined in src/engine/scene/. */
+/* Scene setup, transitions and related menu and game-state routines. */
 
 #include "common.h"
 #include "engine/scene/scene_load.h"
@@ -19,7 +19,7 @@ struct SpritePartCommand;
 struct ActorRecord;
 struct TownSlotSnapshot; /* TownSlotSnapshot (shared/game_state.h) */
 
-/* Callback body for a deferred resource transition task. */
+/* Coordinates fades with loading and retries dispatch until the next screen has a node. */
 typedef struct ScheduleDeferredResourceTransitionBody {
     /* 0x00 */ ObjectNodeHeader *(*load_or_dispatch)(); /* called with the resource; each handler declares the body it takes and returns the node of the next screen, or null */
     /* 0x04 */ void *resource; /* state 1: the argument of load_or_dispatch; state 2: the address of the byte that says the load is done */
@@ -201,7 +201,6 @@ extern u8 scene_sprite_last_field;
 extern s16 secondary_transition_slot_index;
 extern s16 transition_runtime_slot_index;
 
-/* Functions and data declared for other files. */
 void transform_vector_with_saved_matrix(MATRIX *matrix, SVECTOR *input_vec, VECTOR *output_vec);
 
 /* Default records copied by the scene session reset. */

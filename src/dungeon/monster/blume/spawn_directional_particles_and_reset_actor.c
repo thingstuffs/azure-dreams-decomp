@@ -23,6 +23,7 @@
 #include "dungeon/monster/blume.h"
 #include "shared/actor_action_flags.h"
 #include "engine/graphics.h"
+#include "dungeon/effect.h"
 
 /* ActorRecord.action_phase of the brainwash attack. */
 enum BlumeBrainwashPhase {
@@ -56,7 +57,7 @@ void update_blume_brainwash(ActorRecord *body, ObjectPosition *source_pos, Sprit
             s16 particle_index;
 
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
-                play_sound_if_enabled(0x80D);
+                play_sound_if_enabled(AUDIO_MONSTER_ABILITY);
             }
 
             for (particle_index = 0; particle_index < 5; particle_index++) {
@@ -132,7 +133,7 @@ void update_blume_brainwash(ActorRecord *body, ObjectPosition *source_pos, Sprit
 
                     motion = NODE_BODY(particle);
                     motion->ticks_left = 0x19 - body->action_timer;
-                    motion->phase = 0;
+                    motion->phase = BLUME_PARTICLE_MOVE;
                     particle->update_callback = update_growing_colliding_effect;
                     register_node(particle, project_sprite_chain);
 
@@ -169,9 +170,9 @@ void update_blume_brainwash(ActorRecord *body, ObjectPosition *source_pos, Sprit
                     render->scale_y = ONE / 2;
                     render->color.c.r = render->color.c.g = COLOR_NEUTRAL_LEVEL;
                     render->color.c.b = 0;
-                    render->clut = CLUT_ID(240, 503);
+                    render->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
                     render->flags |= SPRITE_OWN_CLUT;
-                    select_record_entry_and_value(render, effect_sprite_sources, 0);
+                    select_record_entry_and_value(render, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
                 }
             }
         }

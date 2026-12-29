@@ -10,12 +10,12 @@
   "entries": [
     {
       "row": "dungeon/D_80C09000",
-      "home": "dungeon/D_80C09000",
-      "tu": "src/dungeon/monster/clown/clown_slot_c_bank_header.c",
-      "foff": "0xc29000",
+      "tu": "src/dungeon/monster/clown/clown_slot_f_bank_header.c",
+      "home": "dungeon/D_80BF7000",
+      "foff": "0xC29000",
       "vma": "0x80152800",
       "size": 8,
-      "evidence": "DUNGEON +0xc29000 starts the bank at 0x80152800. The first word points to dungeon/func_80C09078 at 0x80152878. The second is zero padding before the bank tables."
+      "evidence": "placement: every monster is one program linked once for each slot; the object here equals the one of the home, or its addresses are moved by the distance of the slots"
     },
     {
       "row": "dungeon/func_80C09078",

@@ -22,8 +22,8 @@
 #include "dungeon/level/floor_flags.h"
 #include "shared/action_log_codes.h"
 #include "script_symbols.h"
-/* Apply the pad's camera controls unless the camera is locked, a script or menu runs or the game is busy; return 1
- * when they were read. */
+/* Return 0 during camera lock, scripts, demos, playback, menus or pending activity. Otherwise read camera input and
+ * return 1, skipping rotation and pitch while view slot 2 is busy. */
 s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_motion,
     SpriteFrameState *unused_sprite, ActorRecord *unused_actor)
 {
@@ -54,7 +54,7 @@ s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_mo
             }
     }
     if (stopped == 0) {
-        if (g_game_work.view.slot[2].callback == 0) {
+        if (g_game_work.view.slot[VIEW_SLOT_ROTATION].callback == 0) {
             if ((game_work->controller.held & PAD_TRIANGLE) == 0) {
                 if (game_work->controller.held & PAD_R1) {
                     changed = 1;
@@ -75,7 +75,7 @@ s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_mo
                 }
             }
             if (changed != 0) {
-                g_game_work.view.slot[2].callback = 0;
+                g_game_work.view.slot[VIEW_SLOT_ROTATION].callback = 0;
                 queue_view_slot(1);
                 set_camera_targets(0, &dungeon_camera_targets.rotation, 1);
             }

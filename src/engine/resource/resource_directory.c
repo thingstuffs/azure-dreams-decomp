@@ -65,7 +65,8 @@ void move_directory_entry_to_front(s32 index)
     runtime_resource_directory.entries[0].images = selected.images;
 }
 
-/* Binds data and its paired pointer from the resource directory, then loads the indexed record. */
+/* Store the supplied read command in the directory slot, select its image buffer as the destination and load the
+ * file. */
 void load_indexed_resource_record(struct CdReadCommand *key, s32 entry_index)
 {
     RuntimeResourceEntry *entry;
@@ -81,7 +82,7 @@ void load_indexed_resource_record(struct CdReadCommand *key, s32 entry_index)
     file_load_com(key);
 
     if (runtime_dispatch_state.mode == SCENE_CATEGORY_DUNGEON) {
-        spell_effect_selector_cache = -2;
+        spell_effect_selector_cache = SPELL_CACHE_RUNTIME_RESOURCE;
     }
 }
 
@@ -90,7 +91,8 @@ s32 find_or_load_runtime_resource_key(struct CdReadCommand *key)
 {
     s32 index;
 
-    if (runtime_dispatch_state.mode == SCENE_CATEGORY_DUNGEON && spell_effect_selector_cache != -2) {
+    if (runtime_dispatch_state.mode == SCENE_CATEGORY_DUNGEON &&
+        spell_effect_selector_cache != SPELL_CACHE_RUNTIME_RESOURCE) {
         index = -1;
     } else {
         index = find_runtime_table_key_index(key);
@@ -143,7 +145,7 @@ s32 has_speaker_resource_data(s32 speaker_id, s32 entry_index) {
     return entry_table[entry_index].read_command != 0;
 }
 
-/* Returns the speaker's sound entry, or NULL if the speaker has none. */
+/* Return the speaker's saved resource selection state, or null if the speaker has no matching key. */
 SpeakerSoundEntry *find_speaker_resource_state(s32 speaker_id)
 {
     s32 index;

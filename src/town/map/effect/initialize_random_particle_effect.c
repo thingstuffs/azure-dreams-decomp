@@ -56,7 +56,7 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
         parent_core->work_66 = angle;
     } while (0);
     parent_core->work_97 = 0;
-    for (child_index = 0; child_index < 4; child_index++) {
+    for (child_index = 0; child_index < MAP_PARTICLE_PART_COUNT; child_index++) {
         child_obj = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &NODE_HEADER(parent_core)->next);
         if (child_obj != NULL) {
             child_obj->update_callback = retire_record_when_status_clear;
@@ -85,7 +85,7 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
         }
     }
 
-    for (child_index = 0; child_index < 4; child_index++) {
+    for (child_index = 0; child_index < MAP_PARTICLE_PART_COUNT; child_index++) {
         child_obj = allocate_list_node(NODE_WITH_SPRITE | NODE_TOWN_OBJECT, &NODE_HEADER(parent_core)->next);
         if (child_obj != NULL) {
             child_obj->update_callback = spin_object_until_flag_clears;

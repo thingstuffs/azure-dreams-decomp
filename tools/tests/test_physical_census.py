@@ -3332,6 +3332,11 @@ class PhysicalCensusTests(unittest.TestCase):
         self.assertEqual(census.C.overlay_c_ranges(rows, 'dungeon', {'dungeon': records}),
                          ([[8, 24]], [[0, 4]], [[4, 8]]))
 
+    def test_row_that_is_alignment_is_no_c_data(self):
+        rows = [dict(container='dungeon', func='D_%d' % foff, row_kind='data', data_kind=kind, foff=foff, size=4)
+                for foff, kind in ((0, 'jump_table'), (4, 'alignment'))]
+        self.assertEqual(census.C.overlay_c_ranges(rows, 'dungeon', {}), ([], [[0, 4]], [[4, 8]]))
+
     def test_data_that_a_routine_brings_along_counts_without_a_row(self):
         """Constants of a module, of its placed copy, and registered switch tables."""
         constants = lambda foff: [dict(section='.rodata', foff=foff, size=8), dict(section='.text.*', foff=foff + 8, size=16)]

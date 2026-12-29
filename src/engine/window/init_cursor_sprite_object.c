@@ -21,7 +21,7 @@ void init_cursor_sprite_object(MenuChoiceCursorStorage *storage, WindowModel *tr
     SpriteFrameState *sprite;
     ObjectNodeHeader *node;
 
-    node = initialize_runtime_node_storage(NODE_WITH_PLAIN_SPRITE, &storage->node, 0x49, &window_node_list_storage.task.header.next);
+    node = initialize_runtime_node_storage(NODE_WITH_PLAIN_SPRITE, &storage->node, SCENE_NODE_WORDS, &window_node_list_storage.task.header.next);
     node->update_callback = update_cursor_blink_colors;
     register_node(node, &draw_linked_sprite_nodes);
     cursor = NODE_BODY(node);
@@ -38,7 +38,7 @@ void init_cursor_sprite_object(MenuChoiceCursorStorage *storage, WindowModel *tr
     cursor->head.draw.render.image = 0;
     cursor->head.draw.render.draw_callback = 0;
     prepend_embedded_object_node(owner, &cursor->head);
-    sprite->color.word = 0xC0C0C0;
+    sprite->color.word = COLOR_BRIGHT_GRAY;
     copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_0, cursor_texture_descriptor_0);
     copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_1, cursor_texture_descriptor_1);
     copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_2, cursor_texture_descriptor_2);

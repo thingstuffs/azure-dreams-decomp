@@ -3,7 +3,8 @@
 #include "town/shop/item.h"
 #include "town/shop/floating_number_widget_g00612.h"
 
-/* Initialize two linked data blocks from templates and set their default fields. */
+/* Attach the default display block and position vector, then start the item menu at (-60, -60) with zero vertical
+ * scale. */
 void initialize_item_menu_linked_blocks(ItemMenuDisplayLinks *links, MenuDisplayBlock *display, ItemMenuDisplayPosition *position) {
     MenuDisplayBlock *display_defaults = &display_block_defaults;
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
@@ -25,5 +26,5 @@ void initialize_item_menu_linked_blocks(ItemMenuDisplayLinks *links, MenuDisplay
     links->display->depth = 0x200;
     links->display->scale_y = 0;
     links->position->position.offset_y = 0x30;
-    links->display->order = 4;
+    links->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }

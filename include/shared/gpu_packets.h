@@ -1,11 +1,12 @@
 #ifndef SHARED_GPU_PACKETS_H
 #define SHARED_GPU_PACKETS_H
 #include "sdk/libgpu_types.h"
+#include "shared/ot_link.h"
 
 /* Packed-word access for renderers that keep the link mask in a local. */
 #define GPU_TAG_LINK(tag, mask) ((tag) & (mask))
 #define GPU_SET_TAG_LINK(tag, address, mask) \
-    ((tag) = ((tag) & 0xFF000000) | GPU_TAG_LINK((address), (mask)))
+    ((tag) = ((tag) & OT_LENGTH_MASK) | GPU_TAG_LINK((address), (mask)))
 
 /* Textured four-vertex packet. The grid renderer advances its cursor by
  * 0x28, copies four packed XY words, sets four UV pairs and fills the CLUT
@@ -39,10 +40,9 @@ typedef struct PolyFT4 {
 enum { GPU_ORDER_COUNT = 0x218, GPU_ORDER_DEPTH_BASE = 16, GPU_ORDER_DEPTH_COUNT = 480 };
 #define GPU_ORDER_DEPTH_LIMIT 480U /* GPU_ORDER_DEPTH_COUNT for an unsigned comparison, in which a negative depth fails as well */
 
-/* One of the two frame draw contexts (0x108D4 bytes each, back to back in upper_draw_context), reached through
- * GameWork.draw_buffer. init_double_buffered_gpu_environments fills both environments; each frame
- * render_scene_frame_with_timing applies the current one, draws its ordering table, swaps to the other context, clears
- * that context's ordering table and resets its packet cursor to the start of its packet storage. */
+/* upper_draw_context holds two 0x108D4-byte contexts initialized by init_double_buffered_gpu_environments. Each
+ * frame applies the current environments and draws the ordering table unless restoring. It then switches
+ * GameWork.draw_buffer, clears the next table and resets its packet cursor. */
 typedef struct GpuContext {
     /* 0x000 */ DRAWENV draw; /* drawing environment, applied by PutDrawEnv */
     /* 0x05C */ DISPENV disp; /* display environment, applied by PutDispEnv */
@@ -51,8 +51,6 @@ typedef struct GpuContext {
     /* 0x8D4 */ unsigned char packets[0x10000]; /* packet storage for one frame */
 } GpuContext;
 
-/* The two frame draw contexts, back to back; init_double_buffered_gpu_environments fills them and every frame swap
- * steps between them. */
 extern GpuContext upper_draw_context[2];
 
 /* Three signed words supplying packed GPU vertex colors; not a position vector. */
@@ -62,9 +60,9 @@ typedef struct PacketColorWords {
     int vertex3_color;
 } PacketColorWords;
 
-/* Turn and offset of a menu part as three words, each a pair of halfwords, the first one low; display_vector_defaults
- * holds the start values, which init_menu_display_node_from_defaults and initialize_menu_backdrop_display_nodes copy;
- * draw_tinted_node_sprites adds the offsets to the place of the part's block and copies the angles into its rotation. */
+/* Menu initializers copy three packed words from display_vector_defaults. The first three halfwords are rotation
+ * angles and the last three are offsets. The renderer adds offsets to the head position and subtracts X and Y
+ * offsets when forming child corners. */
 typedef struct DisplayPositionWords {
     int rotation_xy;
     int rotation_z_offset_x;
@@ -80,5 +78,15 @@ typedef union GpuRectBuffer {
     int words[2];
     RECT rect;
 } GpuRectBuffer;
+
+/* Special index of GpuContext.orderTag for drawing into textures before scene geometry. */
+enum GpuOrderSlot {
+    GPU_ORDER_BEFORE_SCENE = 528, /* Queue drawing area changes and texture passes ahead of the depth-sorted scene */
+};
+
+/* Projection depth indexes the scene portion of the GPU ordering table. */
+enum GpuOrderDepth {
+    GPU_ORDER_LAST_DEPTH = 0x1DF, /* Clamp distant primitives to the last valid scene depth */
+};
 
 #endif

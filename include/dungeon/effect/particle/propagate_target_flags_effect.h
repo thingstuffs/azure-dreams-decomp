@@ -9,6 +9,7 @@ struct ObjectPosition;
 #include "shared/sprite_part_command.h"
 #include "shared/vector.h"
 #include "modules/dungeon_native_abi.h"
+#include "dungeon/effect/particle.h"
 
 /* Motion and lifetime fields shared by lingering terrain-colliding sprites. */
 typedef struct LingeringBallisticSpriteBody {
@@ -32,7 +33,7 @@ typedef struct StagedRectangleSpriteBody {
     u8 pad_2E[0x0A];
     SpritePartTexture part; /* the sprite's one part command (the sprite source points here) */
     u8 pad_44[0x20];
-    s16 occupied_slots[8];
+    s16 occupied_slots[AFTERIMAGE_SLOT_COUNT];
     u8 pad_74[8];
     struct StagedParticleSpell *source;
 } StagedRectangleSpriteBody;

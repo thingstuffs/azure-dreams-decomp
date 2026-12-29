@@ -19,7 +19,7 @@ AnimationFrameEntry *init_slot_end_record(SpriteFrameState *sprite, s16 slot_ind
 
     record--;
     base = (*sprite->animation_resource)->parts.list.groups[base_index].entries;
-    record->kind = 1;
+    record->kind = ANIM_ENTRY_JUMP;
     record->source.jump = base + entry_index;
     return record;
 }

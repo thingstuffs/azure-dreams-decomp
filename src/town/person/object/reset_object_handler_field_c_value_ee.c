@@ -1,4 +1,3 @@
-/* Reset object handler field 6c value 15 46ee4. */
 #include "common.h"
 #include "shared/object_index_slots.h"
 

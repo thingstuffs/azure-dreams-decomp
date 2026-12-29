@@ -50,11 +50,11 @@ void bob_substitute_sprite_over_target(ParticleCleanupEffectBody *body, ObjectPo
     }
 
     body->timer--;
-    if (body->bob_phase == 0) {
-        body->bob_phase = 1;
+    if (body->bob_phase == BOB_NEXT_UP) {
+        body->bob_phase = BOB_NEXT_DOWN;
         position->z.v += WORLD_UNITS(-2);
     } else {
-        body->bob_phase = 0;
+        body->bob_phase = BOB_NEXT_UP;
         position->z.v += WORLD_UNITS(2);
     }
     target = body->target;
@@ -83,6 +83,13 @@ void bob_substitute_sprite_over_target(ParticleCleanupEffectBody *body, ObjectPo
     }
 }
 
+/* ParticleCleanupEffectBody.phase sequences the mask and child draws in update_tiled_fade_effect. */
+enum TiledFadePhase {
+    TILED_FADE_INVERT_MASK = 0, /* Invert the mask in texture memory and reveal the sprite */
+    TILED_FADE_DRAW = 1, /* Redraw both children while the sprite fades in, holds and fades out */
+    TILED_FADE_DONE = 2, /* Signal fade_done to the spawner and remove the node */
+};
+
 /* Inverts a texture mask, then keeps drawing its two child sprites into texture memory while this sprite fades in,
  * holds and fades out. */
 void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition *position, SpriteFrameState *render_state) {
@@ -98,33 +105,33 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
     moving_rect = tiled_fade_sprite_clip_rect;
     tile_rect = tiled_fade_initial_tile_rect;
     particle_update_flag = 1;
-    if (effect->bob_phase == 0) {
-        effect->bob_phase = 1;
+    if (effect->bob_phase == BOB_NEXT_UP) {
+        effect->bob_phase = BOB_NEXT_DOWN;
         position->z.v -= WORLD_UNITS(2);
     } else {
-        effect->bob_phase = 0;
+        effect->bob_phase = BOB_NEXT_UP;
         position->z.v += WORLD_UNITS(2);
     }
     switch (effect->phase) {
-    case 0:
+    case TILED_FADE_INVERT_MASK:
         tile_col = 0;
         column_x = 0x340;
-        while (tile_col < 4) {
-            for (tile_row = 0; tile_row < 4; tile_row++) {
-                tile_rect.x = tile_col * 0x18 + 0x340;
-                tile_rect.y = tile_row * 0x15 + 0x154;
-                tile_rect.w = 0x18;
-                tile_rect.h = 0x15;
+        while (tile_col < FADE_TILE_COLUMNS) {
+            for (tile_row = 0; tile_row < FADE_TILE_ROWS; tile_row++) {
+                tile_rect.x = tile_col * FADE_TILE_WIDTH + 0x340;
+                tile_rect.y = tile_row * FADE_TILE_HEIGHT + 0x154;
+                tile_rect.w = FADE_TILE_WIDTH;
+                tile_rect.h = FADE_TILE_HEIGHT;
                 StoreImage(&tile_rect, (u32 *)tiled_fade_pixels);
-                while (DrawSync(1) != 0) {
+                while (DrawSync(GPU_SYNC_POLL) != 0) {
                 }
 
                 pixel = tiled_fade_pixels;
-                for (pixel_index = 0; pixel_index < 0x1F8; pixel_index++) {
-                    if (*pixel == 0) {
+                for (pixel_index = 0; pixel_index < FADE_TILE_PIXELS; pixel_index++) {
+                    if (*pixel == FADE_MASK_CLEAR) {
                         *pixel = -0x1;
                     } else {
-                        *pixel = 0;
+                        *pixel = FADE_MASK_CLEAR;
                     }
                     pixel++;
                 }
@@ -133,25 +140,27 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
             }
 
             tile_col++;
-            column_x += 0x18;
+            column_x += FADE_TILE_WIDTH;
         }
 
         effect->phase++;
         render_state->flags &= ~SPRITE_HIDDEN;
 
     /* fallthrough */
-    case 1:
+    case TILED_FADE_DRAW:
         tile_rect.x = 0x340;
         tile_rect.y = 0x100;
         tile_rect.w = 0x60;
         tile_rect.h = 0x54;
         draw_pos[0] = 0x370;
         draw_pos[1] = 0x148;
-        draw_transformed_sprite_with_clip_rect(effect->still_child, &tile_rect, draw_pos, 0, 1);
+        draw_transformed_sprite_with_clip_rect(effect->still_child, &tile_rect, draw_pos, CLIP_KEEP_BACKGROUND,
+                                               CLIP_SET_PRIORITY);
 
         draw_pos[0] = moving_rect.x + (moving_rect.w >> 1) - 6;
         draw_pos[1] = moving_rect.y + 0x4E - effect->timer / 4;
-        draw_transformed_sprite_with_clip_rect(effect->animated_child, &moving_rect, draw_pos, 1, 1);
+        draw_transformed_sprite_with_clip_rect(effect->animated_child, &moving_rect, draw_pos, CLIP_CLEAR_BACKGROUND,
+                                               CLIP_SET_PRIORITY);
 
         if (effect->timer < 0x15) {
             render_state->color.c.b = (effect->timer << 7) / 20;

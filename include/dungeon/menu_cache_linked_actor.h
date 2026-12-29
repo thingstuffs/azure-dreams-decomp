@@ -12,6 +12,16 @@ typedef struct CachedLinkedActorMenu {
     ObjectNodeHeader *command_panel;
 } CachedLinkedActorMenu;
 
+/* Number of pointers in CachedLinkedActorPanel.resources. */
+enum CommandResourceCapacity {
+    COMMAND_RESOURCE_SLOTS = 12, /* Clear and search every resource pointer owned by the command panel */
+};
+
+/* Row capacity of each group of parts in CachedLinkedActorPanel. */
+enum CommandRowCapacity {
+    COMMAND_ROW_CAPACITY = 12, /* Reserve a highlight and a transform for each command row and clear all row labels */
+};
+
 /* The 50-part command panel uses two controls and four groups of twelve rows. */
 typedef struct CachedLinkedActorPanel {
     ObjectNodeHeader *owner;
@@ -19,7 +29,7 @@ typedef struct CachedLinkedActorPanel {
     u8 pad_08[3];
     /* The first slot stays zero for the disabled row. Choices start at one. */
     u8 action_ids[13];
-    u8 row_highlight[12];
+    u8 row_highlight[COMMAND_ROW_CAPACITY];
     u16 saved_action_flags[2];
     s16 action_count;
     s16 ability_count;
@@ -38,7 +48,7 @@ typedef struct CachedLinkedActorPanel {
     ItemMenuDisplayPosition part_vectors;
     ItemMenuDisplayLinks links;
     ItemMenuPart **parts;
-    void *resources[12];
+    void *resources[COMMAND_RESOURCE_SLOTS];
 } CachedLinkedActorPanel;
 
 typedef struct CachedActorActionText {

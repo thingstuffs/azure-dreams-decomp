@@ -43,7 +43,7 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 route_room, ActorRec
     s8 room_index;
     s32 target_x, target_y;
     s32 match;
-    u8 bitmap[8];
+    u8 excluded_dirs[8];
 
     if (sprite->room_index >= 0) {
         s16 angle;
@@ -115,20 +115,20 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 route_room, ActorRec
             return 0;
         }
 
-        d = ((actor->creature.facing >> DIRECTION_SHIFT) - 4) & DIRECTION_MASK;
+        d = ((actor->creature.facing >> DIRECTION_SHIFT) - DIRECTION_HALF_TURN) & DIRECTION_MASK;
         /* BYTES: Clearing the eight flags by byte or by library call changes the compiled unit. */
-        *(s32 *)&bitmap[0] = 0;
+        *(s32 *)&excluded_dirs[0] = 0;
         /* BYTES: Clearing the eight flags by byte or by library call changes the compiled unit. */
-        *(s32 *)&bitmap[4] = 0;
-        bitmap[d] = 1;
-        bitmap[(d + 1) & DIRECTION_MASK] = 1;
-        bitmap[(d - 1) & DIRECTION_MASK] = 1;
+        *(s32 *)&excluded_dirs[4] = 0;
+        excluded_dirs[d] = 1;
+        excluded_dirs[(d + 1) & DIRECTION_MASK] = 1;
+        excluded_dirs[(d - 1) & DIRECTION_MASK] = 1;
         angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, actor->creature.target_tile_x, actor->creature.target_tile_y,
             facing_flags) & ANGLE_MASK;
-        d = ((angle >> DIRECTION_SHIFT) - 4) & DIRECTION_MASK;
-        bitmap[d] = 1;
-        bitmap[(d + 1) & DIRECTION_MASK] = 1;
-        bitmap[(d - 1) & DIRECTION_MASK] = 1;
+        d = ((angle >> DIRECTION_SHIFT) - DIRECTION_HALF_TURN) & DIRECTION_MASK;
+        excluded_dirs[d] = 1;
+        excluded_dirs[(d + 1) & DIRECTION_MASK] = 1;
+        excluded_dirs[(d - 1) & DIRECTION_MASK] = 1;
         for (i = 0; i < DIRECTION_COUNT; i++) {
             if (*facing_flags & 2) {
                 d = ((angle - actor_turn_angle_offsets[i]) >> DIRECTION_SHIFT) & DIRECTION_MASK;
@@ -137,7 +137,7 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 route_room, ActorRec
                 d = ((angle + actor_turn_angle_offsets[i]) >> DIRECTION_SHIFT) & DIRECTION_MASK;
                 n = d;
             }
-            if (bitmap[n] == 0) {
+            if (excluded_dirs[n] == 0) {
                 if (sample_terrain_surface_height(direction_x_offsets[n] + tile_origin(sprite->tile_x),
                     direction_y_offsets[n] + tile_origin(sprite->tile_y), actor->creature.ground_height - HEIGHT_STEP) < TERRAIN_NO_FLOOR) {
                     actor->creature.facing = d << DIRECTION_SHIFT;

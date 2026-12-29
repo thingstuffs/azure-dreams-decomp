@@ -3,7 +3,8 @@
 #include "engine/effect.h"
 #include "engine/resource.h"
 
-/* Fades the sprite to black and clears the manager's step when the timer expires. */
+/* Darken and narrow the sprite. When horizontal scale reaches zero or less, set vertical scale to zero and clear
+ * the manager's step and source flag. */
 void fade_manager_step_black(
     FadeManagerBody *manager,
     ObjectPosition *unused_position,

@@ -4,7 +4,7 @@
 #include "shared/entity.h"
 #include "town/minigame.h"
 
-/* Rotate the gym mesh about its X axis. */
+/* Subtract 0x20 from the gym mesh's X angle each update. */
 void rotate_gym_mesh_x(GymMeshWork *work, ObjectPosition *position, LitMeshSprite *sprite) {
     sprite->rotation[0] -= 0x20;
 }

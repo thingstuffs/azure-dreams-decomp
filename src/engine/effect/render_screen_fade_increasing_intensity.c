@@ -6,6 +6,7 @@
 #include "engine/effect.h"
 
 #include "shared/game_work.h"
+#include "town/player/overlay_height_data.h"
 
 /* Draws a full-screen additive or subtractive fade, advances its timer, and reports completion. */
 s16 render_screen_fade_increasing_intensity(TransitionSlot *fade)
@@ -29,14 +30,14 @@ s16 render_screen_fade_increasing_intensity(TransitionSlot *fade)
     if (fade->blend_mode == 0) {
         blend_mode = BLEND_RATE_SUBTRACT;
     }
-    SetDrawMode(tpage, 0, 0, GetTPage(TEXTURE_4BIT, blend_mode, 0, 0) & 0xFFFF, 0);
+    SetDrawMode(tpage, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, blend_mode, 0, 0) & 0xFFFF, 0);
     elapsed = fade->elapsed_frames;
     duration = fade->duration;
     if (elapsed > duration) {
         done = 1;
     }
     if (elapsed >= duration) {
-        color = 0xFFFFFF;
+        color = COLOR_WHITE;
     }
     else {
         scaled_elapsed = elapsed << 8;
@@ -48,11 +49,11 @@ s16 render_screen_fade_increasing_intensity(TransitionSlot *fade)
     }
     *(u32 *)&poly->red = color; /* BYTES: Writing the channels separately changes the quad setup. */
     SetPolyF4(poly);
-    SetSemiTrans(poly, 1);
+    SetSemiTrans(poly, GPU_SEMITRANS_ON);
     poly->x2 = poly->x3 = 320;
     poly->x0 = poly->x1 = 0;
     poly->y0 = poly->y2 = 0;
-    poly->y1 = poly->y3 = 224;
+    poly->y1 = poly->y3 = OVERLAY_BUFFER_HEIGHT;
     addPrim(&game_work->draw_buffer->orderTag[0], poly);
     addPrim(&game_work->draw_buffer->orderTag[0], tpage);
     return done;

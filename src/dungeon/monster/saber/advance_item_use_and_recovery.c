@@ -26,6 +26,7 @@
 #include "dungeon/actor.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/spell_ids.h"
 
 
 static __inline__ void start_saber_item_animation(SpriteFrameState *sprite)
@@ -35,6 +36,11 @@ static __inline__ void start_saber_item_animation(SpriteFrameState *sprite)
     sprite->frameTable = saber_spell_effect_frames;
     select_sprite_entry(sprite, first_frame, 0);
 }
+
+/* Sprite frame that releases Saber’s charged spell. */
+enum SaberSpellFrame {
+    SABER_SPELL_RELEASE_FRAME = 3, /* Pause on this frame and release the spell, or release at once off screen */
+};
 
 /* Starts a targeted spell, creates an attached sprite effect and briefly changes the actor's palette, then
  * restores idle. */
@@ -48,7 +54,7 @@ void update_saber_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
     ObjectNodeHeader *action_object;
     ActorRecord *target;
 
-    combined_cast = 0;
+    combined_cast = SPELL_CAST_NORMAL;
     action_object = NODE_HEADER(body);
     switch (body->action_phase) {
     case ACTOR_CHARGED_SPELL_CAST: {
@@ -57,19 +63,19 @@ void update_saber_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_2:
                 ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_1:
                 ability = &actor->creature.abilities[0];
@@ -95,9 +101,9 @@ void update_saber_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
             }
         }
 
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
-            if (combined_cast != 0) {
+            if (combined_cast != SPELL_CAST_NORMAL) {
                 target = primary_actor_record;
                 actor->creature.target = target;
                 target_sprite = NODE_HEADER(target)->sprite;
@@ -174,7 +180,7 @@ void update_saber_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
                 register_node(effect_handle, project_sprite_chain);
                 start_saber_item_animation(effect_sprite);
                 effect_sprite->tpage_abr = BLEND_ADD;
-                effect_sprite->clut = -CLUT_ROWS(2);
+                effect_sprite->clut = -CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
                 effect_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
                 body_sprite = action_object->sprite;
@@ -206,7 +212,7 @@ void update_saber_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
         return;
 
     case ACTOR_CHARGED_SPELL_RELEASE:
-        if ((sprite->frame_index == 3 &&
+        if ((sprite->frame_index == SABER_SPELL_RELEASE_FRAME &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->flags |= SPRITE_ANIM_PAUSED;

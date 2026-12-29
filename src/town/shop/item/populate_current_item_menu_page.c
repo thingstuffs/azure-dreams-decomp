@@ -13,10 +13,10 @@ void populate_current_item_menu_page(ItemMenuObject *menu) {
     s32 entry_index;
     s32 slot_index;
 
-    slot_index = 0x10;
+    slot_index = ITEM_PART_NAME_BASE;
     clear_item_menu_entry_groups(menu->parts);
-    entry_index = menu->menu->page * 0xA;
-    while (slot_index < 0x1A && entry_index < menu->menu->count) {
+    entry_index = menu->menu->page * ITEM_MENU_PAGE_SIZE;
+    while (slot_index < ITEM_PART_LABEL_BASE && entry_index < menu->menu->count) {
         item_text = get_item_label_and_text_style(menu->menu->entries[entry_index], &text_style);
         entry_index += 1;
         label = create_label_glyph_entries(item_text, text_style);

@@ -6,17 +6,17 @@
 #include "sdk/libgpu.h"
 #include "slus.h"
 #include "slus/gp_d92c_owned.h"
-#include "town/scene/flags.h"
 
 #include "town/scene/resource_request_data.h"
 #include "town/data.h"
+#include "town/scene/resource.h"
 
 /* Holds the scene music, stops all audio, plays a movie and reloads the town scene and default map resources. */
 void play_movie_and_reload_town_files(void) {
-    scene_music_hold = 1;
+    scene_music_hold = SCENE_MUSIC_HOLD;
     SD_Call(AUDIO_STOP_ALL);
     drain_audio_commands_and_service_channels();
-    SD_Call(0x60C);
+    SD_Call(AUDIO_TOWN_MOVIE_START);
     drain_audio_commands_and_service_channels();
     play_movie_with_fixed_display_flag(MOVIE_FILE_JO002, 198);
     SetDispMask(1);

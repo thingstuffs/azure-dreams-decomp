@@ -5,7 +5,7 @@
 #define TOWN_PLAYER_TARGET_MOTION_G00547_H
 struct ObjectPosition;
 struct TownObjectRecord;
-/* Move player motion toward target coordinates. */
+/* Ease to the target height, then spin toward the target X and Y before falling. */
 
 #include "common.h"
 #include "shared/position_views.h"

@@ -3,7 +3,7 @@
 #include "slus.h"
 #include "engine/graphics/image_scratch.h"
 
-/* Reset the scratch cursor before loading the next scene's resources. */
+/* Reset the GPU scratch cursor and schedule resource loading for the current dispatch entry. */
 void begin_object_scene_resource_loading(void)
 {
     gpu_scratch_write_pointer = gpu_scratch_buffer_base;

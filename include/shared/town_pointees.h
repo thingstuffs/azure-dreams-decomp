@@ -3,29 +3,24 @@
 
 #include "shared/town_event_state.h"
 
-/* Observed TOWN root pointees. Sizes below describe accessed layout only;
- * allocation ends and identities of nested pointers remain unproved.
- * Position +04/+08 are advanced by +10/+14 in the movement update; setters,
- * range tests and tile-to-world scaling independently use the same words.
- * +10/+14 also receive position copies, so no universal velocity name is used. */
-/* Position/auxiliary state owned through the town root at +0x1C.
- * Scene coordinate setters write x/y; the allocation initializer remains unproven. */
-/* The resource context publishes the script controller's sixteen variables and the default script after them here. */
-typedef struct TownPositionState {
-    /* 0x00 */ int script_var_0;
-    /* 0x04 */ int x; /* town X position; tile-based setters scale coordinates by 64 before adding offsets */
-    /* 0x08 */ int y; /* town Y position; tile-based setters scale coordinates by 64 before adding offsets */
-    /* 0x0C */ int script_var_3;
-    /* 0x10 */ int script_var_4; /* auxiliary X word; movement adds it to x, other callbacks store position copies */
-    /* 0x14 */ int script_var_5; /* auxiliary Y word; movement adds it to y, other callbacks store position copies */
-    /* 0x18 */ int script_var_6;
-    /* 0x1C */ int script_var_7;
-    /* 0x20 */ unsigned char pad_20[0x14];
-    /* 0x34 */ int row_index;
-    /* 0x38 */ int script_var_14;
-    /* 0x3C */ int script_var_15;
-    /* 0x40 */ void *default_script;
-} TownPositionState;
+/* ScriptController +0x48: the sixteen signed words the script VM reads and writes by index, and the default script
+ * behind them. TownResourceContext.position points at this block, and town scenes keep a position in it, which their
+ * range tests read too: tile-based setters scale X and Y by 64 before adding offsets, and movement adds words 4 and
+ * 5 to them. */
+typedef struct ScriptVariableBlock {
+    /* 0x00 */ int variables[16];
+    /* 0x40 */ unsigned char *default_script;
+} ScriptVariableBlock;
+
+/* What town scenes keep in some of the variables. Words 4 and 5 hold a step or a saved position, depending on the
+ * callback; word 4 can also hold a value or an address chosen by flags. */
+enum {
+    TOWN_VAR_X = 1,
+    TOWN_VAR_Y = 2,
+    TOWN_VAR_AUX_X = 4,
+    TOWN_VAR_AUX_Y = 5,
+    TOWN_VAR_ROW = 13
+};
 
 struct ObjectNodeHeader;
 struct ItemCategory;

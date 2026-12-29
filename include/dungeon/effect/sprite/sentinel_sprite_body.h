@@ -12,4 +12,10 @@ typedef struct SentinelSpriteEffectBody {
     u8 removal_sentinel;
 } SentinelSpriteEffectBody;
 
+/* SentinelSpriteEffectBody.removal_sentinel controls the life of the child sprite. */
+enum SentinelSpriteState {
+    SENTINEL_SPRITE_ACTIVE = 0, /* Keep advancing the child sprite */
+    SENTINEL_SPRITE_REMOVE = 0xFF, /* Remove the child sprite on its next update */
+};
+
 #endif

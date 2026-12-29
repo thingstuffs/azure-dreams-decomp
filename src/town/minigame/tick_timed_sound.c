@@ -15,13 +15,13 @@ void tick_timed_sound(TimedSoundObject *object)
             return;
         }
     } else {
-        SD_Call(0x603);
+        SD_Call(AUDIO_TOWN_TAKO_TIMED);
         object->state++;
     }
 
     object->timer--;
     if (object->timer <= 0) {
-        SD_Call(0x1603);
+        SD_Call(AUDIO_TOWN_STOP_TAKO_TIMED);
         NODE_MARK_REMOVE(object);
     }
 }

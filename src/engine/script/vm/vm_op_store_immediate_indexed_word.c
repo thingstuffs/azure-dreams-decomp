@@ -35,8 +35,8 @@ void script_store_table_word(MessageWindow *window) {
                  dst_offset);
     controller = window->controller;
 
-    dst[0] = controller->variables[src_index];
-    dst[1] = controller->variables[src_index] >> 8;
-    dst[2] = controller->variables[src_index] >> 16;
-    dst[3] = controller->variables[src_index] >> 24;
+    dst[0] = controller->script_data.variables[src_index];
+    dst[1] = controller->script_data.variables[src_index] >> 8;
+    dst[2] = controller->script_data.variables[src_index] >> 16;
+    dst[3] = controller->script_data.variables[src_index] >> 24;
 }

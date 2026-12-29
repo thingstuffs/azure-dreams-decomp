@@ -19,6 +19,7 @@
 #include "town/scene/resource.h"
 #include "dungeon/actor.h"
 #include "shared/action_log_codes.h"
+#include "town/scene/resource_request_data.h"
 
 
 /* Handles change_map / chg_map_second_house_sel setup and clears the handled runtime flags. */
@@ -41,7 +42,7 @@ void dispatch_town_transition(void)
         reset_town_items();
         chg_map_second_house_sel();
         reserve_twch_load(1);
-        reserve_tw_mon_load(1);
+        reserve_tw_mon_load(TOWN_LOAD_BASE);
         file_load_com(&town_scene_resource);
     } else if (runtime_flags & TOWN_ENTRY_FROM_DUNGEON) {
         set_dungeon_exit_flags(1);
@@ -55,12 +56,12 @@ void dispatch_town_transition(void)
             chg_map_second_house_sel();
         }
         reserve_twch_load(1);
-        reserve_tw_mon_load(1);
+        reserve_tw_mon_load(TOWN_LOAD_BASE);
         file_load_com(&town_scene_resource);
-    } else if (runtime_flags & 4) {
+    } else if (runtime_flags & TOWN_ENTRY_SECOND_HOUSE) {
         chg_map_second_house_sel();
         reserve_twch_load(1);
-        reserve_tw_mon_load(1);
+        reserve_tw_mon_load(TOWN_LOAD_BASE);
         file_load_com(&town_scene_resource);
     } else {
         game = GAME_STATE;
@@ -75,20 +76,20 @@ void dispatch_town_transition(void)
                 change_map_by_home_rank();
             }
             reserve_twch_load(1);
-            reserve_tw_mon_load(1);
+            reserve_tw_mon_load(TOWN_LOAD_BASE);
             file_load_com(&town_scene_resource);
         } else {
             reset_money_and_view_defaults();
-            game->familiar_slot_state[0] = 1;
+            game->familiar_slot_state[COLLAR_SLOT_RED] = COLLAR_AVAILABLE;
             load_building_slot_states();
             game->town_money = 0;
             change_map(&town_transition_map_descriptor);
             reserve_twch_load(0);
-            reserve_tw_mon_load(0);
+            reserve_tw_mon_load(TOWN_LOAD_IDLE);
         }
     }
 
-    runtime_dispatch_state.entry_flags &= 0x3FF9;
+    runtime_dispatch_state.entry_flags &= TOWN_ENTRY_KEEP_MAP_FLAGS;
     refresh_all_snapshots();
     load_resource_data();
     load_and_apply_town_building_tiles();

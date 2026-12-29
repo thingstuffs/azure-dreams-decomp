@@ -93,7 +93,7 @@ void move_slot_item_to_player_and_try_pickup(TownObjectRecord *entity, MovingCol
 void start_entity_bob(TownObjectRecord *entity, MovingCollider *collider, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
     s32 egg_kind;
-    collider->head.mode = 1;
+    collider->head.mode = COLLIDER_SCRIPT;
     collider->head.active = 1;
     position->velocity_x.v = 0;
     position->velocity_y.v = 0;
@@ -118,7 +118,7 @@ void start_slot_entity_move_toward_view(TownObjectRecord *entity, SceneCollider 
     u8 item_kind;
     void *callback;
 
-    collider->mode = 4;
+    collider->mode = COLLIDER_ITEM;
     callback = &move_slot_item_to_player_and_try_pickup;
     collider->active = 0;
     item_kind = entity->item.kind;
@@ -138,7 +138,7 @@ DungeonItemEntry *get_target_itemp(void) {
     TownObjectRecord *target_object = (TownObjectRecord *)town_actor_control.collider.head.selected;
 
     if (target_object != 0) {
-        s32 collider_mode = 4;
+        s32 collider_mode = COLLIDER_ITEM;
 
         if (target_object->collider.head.mode == collider_mode) {
             return &target_object->item;
@@ -162,7 +162,7 @@ void bob_entity_and_wait_for_event(TownObjectRecord *object, SceneCollider *coll
     if ((selected == collider) && (town_player_record.action_callback == approach_move_target_until_timeout)) {
         spawn_randomized_motion_burst(position);
         create_fading_ring(position);
-        SD_Call(0x513);
+        SD_Call(AUDIO_BURST_OR_DEFLECT);
         create_town_monster_and_start_jitter(object, selected, position, sprite);
     }
 }
@@ -223,7 +223,7 @@ void create_town_monster_and_start_jitter(TownObjectRecord *entity, SceneCollide
     entity->item.flags = game->town_monster_entries[slot_index].flags;
     record_index = game->town_monster_entries[entity->item_slot].flags & TOWN_MONSTER_RECORD_MASK;
     property_flags = game->town_monsters[record_index].property_flags;
-    set_packed_2bit_flag(entity->item.subtype, 1);
+    set_packed_2bit_flag(entity->item.subtype, CATALOG_MARK_REGISTERED);
     set_familiar_sprite_by_subtype_and_flags(entity, sprite, entity->item.subtype, property_flags);
     entity->state_callback = &jitter_and_pulse_entity_scale;
     entity->timer = 0xA;

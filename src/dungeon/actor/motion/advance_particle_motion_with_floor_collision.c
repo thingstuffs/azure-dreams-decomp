@@ -5,7 +5,8 @@
 #include "dungeon/actor/motion.h"
 
 
-/* Update damped motion with gravity, clamp to the floor, and flag expiration. */
+/* Damp horizontal speed and apply gravity while above the sampled limit. Cap z at 0x400 when reached and remove the
+ * particle when its lifetime runs out. */
 void advance_particle_motion_with_floor_collision(SalamParticleBody *particle, ObjectPosition *motion) {
     s16 floor_height;
 

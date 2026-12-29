@@ -43,7 +43,7 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
             g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
             actor->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
             sprite->frameTable = player_height_step_frames;
-            set_sprite_animation_frame(sprite, player_height_step_frames[VIEW_DIRECTION(stats_actor->creature.facing)], 0, 1);
+            set_sprite_animation_frame(sprite, player_height_step_frames[VIEW_DIRECTION(stats_actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
             actor->action_phase++;
             play_sound_if_enabled(AUDIO_JUMP);
             return;
@@ -67,7 +67,7 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
             if (actor->action_phase >= PLAYER_HOP_HIGH_BEGIN) {
                 sprite->frameTable = player_landing_direction_frames;
                 set_sprite_animation_frame(sprite, player_landing_direction_frames[VIEW_DIRECTION(stats_actor->creature.facing)],
-                    0, 1);
+                    0, PLAYER_SPRITE_SLOT);
                 actor->action_phase++;
                 g_dungeon_status.movement_frames_left = 1;
                 return;

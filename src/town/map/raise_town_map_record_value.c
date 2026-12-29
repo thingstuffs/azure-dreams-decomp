@@ -11,7 +11,7 @@ void increase_town_map_x_angle_then_release(TownMapBody *body, struct ObjectPosi
     WindowModel *rotated_model;
 
     rotated_model = body->draw.render.model;
-    rotated_model->rotation.vx += 0x200;
+    rotated_model->rotation.vx += ANGLE_STEP;
     model = body->draw.render.model;
     if (model->rotation.vx > ANGLE_HALF_TURN) {
         model->rotation.vx = ANGLE_HALF_TURN;

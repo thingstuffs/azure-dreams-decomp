@@ -8,7 +8,8 @@
 #include "shared/item_ids.h"
 #include "shared/game_state.h"
 
-/* Load a record into the shared buffer, process it, and write it back. */
+/* Use the shared actor buffer to clear status effects, refill HP and MP and restore base attack and defense, then
+ * save the refreshed snapshot. */
 void refresh_entity_slot_snapshot(TownSlotSnapshot *snapshot) {
     restore_actor_stats_from_snapshot(&town_actor_scratch.creature, snapshot);
     clear_actor_status_and_restore_stats(&town_actor_scratch);

@@ -13,6 +13,7 @@ void refresh_money_display(FloatingNumberWidgetBody *widget) {
     format_int_space_padded(GAME_STATE->town_money, 10, text);
     convert_string_digits_to_small_glyphs(text);
     strcat(text, town_money_display_gold_suffix_message);
-    flag_optional_object_for_removal(widget->parts[2]->handler);
-    widget->parts[2]->handler = build_positioned_text_glyphs(widget->text_buffer->money_text, text, 0);
+    flag_optional_object_for_removal(widget->parts[MONEY_WIDGET_AMOUNT]->handler);
+    widget->parts[MONEY_WIDGET_AMOUNT]->handler = build_positioned_text_glyphs(widget->text_buffer->money_text, text,
+                                                                               GLYPH_BASE_STYLE);
 }

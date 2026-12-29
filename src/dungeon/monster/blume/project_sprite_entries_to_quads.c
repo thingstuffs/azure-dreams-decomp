@@ -24,7 +24,7 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
     u32 depth;
     GpuContext *draw_buffer;
     SpritePartCallback draw_callback;
-    SpritePartCommand *render_data;
+    SpritePartCommand *part_cmd;
     GameWork *render_state;
     SpriteQuadPacket *packet;
     ShadedQuadScratch *scratch_page;
@@ -82,42 +82,42 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
         SetTransMatrix(&scratch_page->composed_matrix);
         SetRotMatrix(&scratch_page->composed_matrix);
 
-        render_data = sprite->source;
+        part_cmd = sprite->source;
         scratch_page->render_flags = sprite->flags;
         for (;;) {
-            if (!(render_data->flags & SPRITE_PART_CALLBACK)) {
-                s16 left_x, right_x;
-                s16 top_y, bottom_y;
+            if (!(part_cmd->flags & SPRITE_PART_CALLBACK)) {
+                s16 left_x, edge_x_13;
+                s16 top_y, edge_y_23;
 
-                scratch_page->uv_u_start = render_data->data.texture.u0;
-                scratch_page->uv_v_start = render_data->data.texture.v0;
-                scratch_page->uv_u_extent = render_data->data.texture.width;
-                scratch_page->uv_v_extent = render_data->data.texture.height;
+                scratch_page->uv_u_start = part_cmd->data.texture.u0;
+                scratch_page->uv_v_start = part_cmd->data.texture.v0;
+                scratch_page->uv_u_extent = part_cmd->data.texture.width;
+                scratch_page->uv_v_extent = part_cmd->data.texture.height;
 
-                if ((render_data->flags ^ scratch_page->render_flags) & SPRITE_PART_FLIP_X) {
+                if ((part_cmd->flags ^ scratch_page->render_flags) & SPRITE_PART_FLIP_X) {
                     left_x = -(-effect->width / 2) - scratch_page->sprite_offset_x;
                     scratch_page->vertices[0].vx = scratch_page->vertices[2].vx = left_x;
-                    right_x = left_x - effect->width;
+                    edge_x_13 = left_x - effect->width;
                 } else {
                     u32 width;
 
                     left_x = -effect->width / 2 - scratch_page->sprite_offset_x;
                     scratch_page->vertices[0].vx = scratch_page->vertices[2].vx = left_x;
                     width = (u16)effect->width;
-                    right_x = left_x + width;
+                    edge_x_13 = left_x + width;
                 }
-                scratch_page->vertices[1].vx = scratch_page->vertices[3].vx = right_x;
+                scratch_page->vertices[1].vx = scratch_page->vertices[3].vx = edge_x_13;
 
-                if ((render_data->flags ^ scratch_page->render_flags) & SPRITE_PART_FLIP_Y) {
+                if ((part_cmd->flags ^ scratch_page->render_flags) & SPRITE_PART_FLIP_Y) {
                     top_y = effect->height - scratch_page->sprite_offset_y;
                     scratch_page->vertices[0].vy = scratch_page->vertices[1].vy = top_y;
-                    bottom_y = top_y - effect->height;
-                    scratch_page->vertices[2].vy = scratch_page->vertices[3].vy = bottom_y;
+                    edge_y_23 = top_y - effect->height;
+                    scratch_page->vertices[2].vy = scratch_page->vertices[3].vy = edge_y_23;
                 } else {
                     top_y = -effect->height - scratch_page->sprite_offset_y;
                     scratch_page->vertices[0].vy = scratch_page->vertices[1].vy = top_y;
-                    bottom_y = top_y + effect->height;
-                    scratch_page->vertices[2].vy = scratch_page->vertices[3].vy = bottom_y;
+                    edge_y_23 = top_y + effect->height;
+                    scratch_page->vertices[2].vy = scratch_page->vertices[3].vy = edge_y_23;
                 }
 
                 RotTransPers4(&scratch_page->vertices[0], &scratch_page->vertices[1],
@@ -144,19 +144,19 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                     sprite->flags &= ~SPRITE_OFFSCREEN;
                     SET_BLUME_UV_END(scratch_page->uv_u_extent, scratch_page->uv_u_start);
                     SET_BLUME_UV_END(scratch_page->uv_v_extent, scratch_page->uv_v_start);
-                    scratch_page->uv_v_extent <<= 8;
-                    scratch_page->uv_v_start <<= 8;
+                    scratch_page->uv_v_extent <<= SPRITE_UV_COMPONENT_BITS;
+                    scratch_page->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
                     if (scratch_page->render_flags & SPRITE_OWN_CLUT) {
                         packet->tex0.halves.attr = sprite->clut;
                     } else {
-                        packet->tex0.halves.attr = sprite->clut + render_data->clut;
+                        packet->tex0.halves.attr = sprite->clut + part_cmd->clut;
                     }
                     packet->tex0.halves.uv = scratch_page->uv_v_start + scratch_page->uv_u_start;
                     packet->tex1.halves.uv = scratch_page->uv_v_start + scratch_page->uv_u_extent;
                     if (sprite->tpage_abr != 0) {
-                        packet->tex1.halves.attr = (render_data->tpage & ~BLEND_MASK) + sprite->tpage_abr;
+                        packet->tex1.halves.attr = (part_cmd->tpage & ~BLEND_MASK) + sprite->tpage_abr;
                     } else {
-                        packet->tex1.halves.attr = render_data->tpage;
+                        packet->tex1.halves.attr = part_cmd->tpage;
                     }
                     packet->tex2.halves.uv = scratch_page->uv_v_extent | scratch_page->uv_u_start;
                     packet->tex3.halves.uv = scratch_page->uv_v_extent | scratch_page->uv_u_extent;
@@ -168,12 +168,12 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                         packet->tex2.bytes.v = packet->tex3.bytes.v--;
                     }
 
-                    sprite->color.c.code = render_data->code;
+                    sprite->color.c.cd = part_cmd->code;
                     if (scratch_page->render_flags & SPRITE_SET_SEMI_TRANS) {
                         if (scratch_page->render_flags & SPRITE_SEMI_TRANS) {
-                            sprite->color.c.code |= GPU_CODE_SEMI_TRANS;
+                            sprite->color.c.cd |= GPU_CODE_SEMI_TRANS;
                         } else {
-                            sprite->color.c.code &= ~GPU_CODE_SEMI_TRANS;
+                            sprite->color.c.cd &= ~GPU_CODE_SEMI_TRANS;
                         }
                     }
                     packet->color.word = sprite->color.word;
@@ -181,15 +181,15 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                     packet++;
                 }
             } else {
-                draw_callback = render_data->data.callback;
+                draw_callback = part_cmd->data.callback;
                 if (draw_callback != NULL) {
-                    packet = draw_callback(effect, position, sprite, render_data, packet);
+                    packet = draw_callback(effect, position, sprite, part_cmd, packet);
                 }
             }
-            if ((s8)render_data->flags < 0) {
+            if ((s8)part_cmd->flags < 0) {
                 break;
             }
-            render_data++;
+            part_cmd++;
         }
         PopMatrix();
     }

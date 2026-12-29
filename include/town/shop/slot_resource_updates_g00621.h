@@ -1,6 +1,6 @@
 #ifndef TOWN_SHOP_SLOT_RESOURCE_UPDATES_G00621_H
 #define TOWN_SHOP_SLOT_RESOURCE_UPDATES_G00621_H
-/* Update slot countdowns, choices, and resource colors: shared declarations. */
+/* Cross, Triangle and Circle select slots 2-4. Wait four ticks before fading the selected color toward neutral. */
 
 #include "common.h"
 #include "shared/game_work.h"

@@ -13,7 +13,7 @@ struct ObjectPosition;
 
 
 struct StarEdgeEffectBody;
-void transform_and_queue_mesh_primitives(struct StarEdgeEffectBody *mesh, struct ObjectPosition *transform,
+void transform_and_queue_mesh_primitives(struct StarEdgeEffectBody *mesh, struct ObjectPosition *mesh_pos,
                                          struct SpriteFrameState *sprite, s32 depth_bias);
 /* Bank callbacks whose definitions precede their users in the file. */
 void rotate_point_cloud_until_expired(struct RandomRadialVectorEffectBody *body, struct ObjectPosition *unused_position, SpriteFrameState *sprite);

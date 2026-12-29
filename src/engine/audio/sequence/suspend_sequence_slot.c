@@ -11,7 +11,7 @@ void suspend_sequence_slot(s16 slot_index)
     SpuVoiceAttr request;
     s32 entry_index;
 
-    audio_update_guard = 1;
+    audio_update_guard = AUDIO_UPDATE_BUSY;
     for (entry_index = 0; entry_index < audio_voice_count; entry_index++) {
         if (audio_voice_records[entry_index].channel < 0x10U && audio_voice_records[entry_index].active != 0) {
             request.mask = SPU_VOICE_VOLL | SPU_VOICE_VOLR;
@@ -22,6 +22,6 @@ void suspend_sequence_slot(s16 slot_index)
         }
     }
     audio_sequence_slots[slot_index].state = SEQUENCE_SLOT_PAUSED;
-    audio_update_guard = 0;
+    audio_update_guard = AUDIO_UPDATE_IDLE;
     audio_sequence_active[0] = 0;
 }

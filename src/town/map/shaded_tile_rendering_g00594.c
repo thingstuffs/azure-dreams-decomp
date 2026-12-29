@@ -491,7 +491,7 @@ void render_shaded_map_tiles(void) {
                                 setlen(packet, GPU_POLY_FT4_LENGTH);
                                 packet->color.word = scratch.ptr->scan.lit_color;
                                 if (scratch.ptr->face_flags & LIT_FACE_BLEND) {
-                                    packet->color.c.code |= GPU_CODE_SEMI_TRANS;
+                                    packet->color.c.cd |= GPU_CODE_SEMI_TRANS;
                                 } else if ((scratch.ptr->tile_flags & TOWN_FADE_FLAGS) == TOWN_FADE_FLAGS) {
                                     s32 overlay_color;
                                     s32 xy1;
@@ -610,7 +610,7 @@ static __inline__ void *prepare_empty_tiles(MapQuadScratch *scratch, GameWork *g
 }
 
 static __inline__ void *queue_tile_window(MapQuadScratch *scratch, DR_MODE *packet, RECT *window) {
-    SetDrawMode(packet, 0, 0, BLEND_ADD, window);
+    SetDrawMode(packet, 0, GPU_DITHER_OFF, BLEND_ADD, window);
     AddPrim(scratch->chain_tag, packet);
     return packet + 1;
 }
@@ -781,7 +781,7 @@ void draw_empty_map_cell_quads(u8 *packet_limit) {
     MapQuadScratch *scratch;
     GameWork *game_work;
     u16 *cell_table;
-    GpuRectBuffer window;
+    GpuRectBuffer texture_window;
     void *packet;
 
     scratch = (MapQuadScratch *)0x1F800000;
@@ -790,10 +790,10 @@ void draw_empty_map_cell_quads(u8 *packet_limit) {
     scratch->color = game_work->view.tint.word;
 
     /* The GPU follows the links in reverse insertion order. This full window comes after the quads. */
-    window.words[0] = 0;
-    window.words[1] = RECT_WORD(FULL_TEXTURE_WINDOW_SIZE, FULL_TEXTURE_WINDOW_SIZE);
+    texture_window.words[0] = 0;
+    texture_window.words[1] = RECT_WORD(FULL_TEXTURE_WINDOW_SIZE, FULL_TEXTURE_WINDOW_SIZE);
     cell_table = game_work->map.cells;
-    packet = queue_tile_window(scratch, packet, &window.rect);
+    packet = queue_tile_window(scratch, packet, &texture_window.rect);
 
     /* Reuse the model pass outline. Only nonhorizontal edges contribute to the scan. */
     scratch->edge_count = TOWN_OUTLINE_EDGES;
@@ -851,8 +851,8 @@ void draw_empty_map_cell_quads(u8 *packet_limit) {
 
 done:
     /* Prepend the window of the tile texture on every exit, even if no quad was drawn. */
-    window.words[1] = RECT_WORD(EMPTY_TILE_TEXTURE_SIZE, EMPTY_TILE_TEXTURE_SIZE);
-    window.words[0] = 0;
-    packet = queue_tile_window(scratch, packet, &window.rect);
+    texture_window.words[1] = RECT_WORD(EMPTY_TILE_TEXTURE_SIZE, EMPTY_TILE_TEXTURE_SIZE);
+    texture_window.words[0] = 0;
+    packet = queue_tile_window(scratch, packet, &texture_window.rect);
     game_work->draw_buffer->packetCursor = packet;
 }

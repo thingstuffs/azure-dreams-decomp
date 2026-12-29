@@ -9,7 +9,7 @@ struct SpriteFrameState;
 short query_ground_height(const struct ObjectPosition *position);
 #include "town/person/motion.h"
 
-/* Functions and data declared for other files. */
+/* Person placement relative to other objects, target movement and heading calculations. */
 #include "shared/vector.h"
 void place_at_linked_object_offset(struct TownObjectRecord *object, struct ObjectPosition *out_pos);
 

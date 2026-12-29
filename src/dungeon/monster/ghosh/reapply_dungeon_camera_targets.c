@@ -11,7 +11,7 @@ void reapply_dungeon_camera_targets(void)
     Vec3s *target_rotation = &ghosh_camera_rotation_target;
 
     target_rotation->z = 0;
-    g_game_work.view.slot[2].callback = 0;
+    g_game_work.view.slot[VIEW_SLOT_ROTATION].callback = 0;
     ghosh_camera_rotation_target.x = dungeon_camera_targets.rotation.x;
     target_rotation->y = dungeon_camera_targets.rotation.y;
     queue_view_slot(1);

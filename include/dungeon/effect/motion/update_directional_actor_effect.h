@@ -9,16 +9,8 @@ struct SpriteFrameState;
 #include "shared/record_ptrs.h"
 #include "shared/dir_step.h"
 #include "dungeon/effect/motion.h"
-/* Spell state for model launch, target color, and completion timing. */
-typedef struct TimedModelTintSpellBody {
-    SpellEffectHeader spell;
-    u8 pad_0C[0x8];
-    u16 facing;
-    u16 timer;
-    s16 countdown;
-} TimedModelTintSpellBody;
 
-void update_burning_blade_spell(TimedModelTintSpellBody *, struct ObjectPosition *);
+void update_burning_blade_spell(TargetTintWork *, struct ObjectPosition *);
 void update_spiraling_effect_growth_and_fade(SpiralingBody *, ObjectPosition *, struct SpriteFrameState *);
 void spawn_spiral_effect(ObjectNodeHeader *anchor, s16 angle, s16 unused, ActorRecord *target, s32 mirrored);
 void create_spiral_spawner(ObjectNodeHeader *, s16, s16, ActorRecord *);

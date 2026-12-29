@@ -8,7 +8,8 @@
 #include "slus/data.h"
 
 
-/* Updates the current entry's output value and applies its blink color. */
+/* Refresh the six cursor textures and select the sprite for the choice. Keep it bright until confirmation, then
+ * blink. */
 void update_cursor_blink_colors(WindowCursorBody *cursor, ObjectPosition *position, SpriteFrameState *sprite) {
     u8 entry_flags;
 
@@ -29,12 +30,12 @@ void update_cursor_blink_colors(WindowCursorBody *cursor, ObjectPosition *positi
         cursor->blink_frame++;
         t = cursor->blink_frame;
         if (t & 1) {
-            sprite->color.word = 0xC0C0C0;
+            sprite->color.word = COLOR_BRIGHT_GRAY;
         } else {
             sprite->color.word = 0;
         }
     } else {
-        sprite->color.word = 0xC0C0C0;
+        sprite->color.word = COLOR_BRIGHT_GRAY;
     }
 
     sprite->source =

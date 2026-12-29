@@ -6,6 +6,7 @@
 #include "town/scene/object.h"
 
 #include "town/scene/object/unlink_scene_list_node_api.h"
+#include "town/scene/list_setup.h"
 
 /* Move Weedy each call; once Weedy is off the screen, set F_act_wedy and remove Weedy from the scene. */
 void advance_weedy_reaction(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {

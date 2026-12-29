@@ -23,7 +23,7 @@ void play_reset_pose_until_player_input(PlayerRecord *player, ObjectPosition *mo
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             animation->frameTable = player_idle_direction_frames;
             set_sprite_animation_frame(animation,
-                player_idle_direction_frames[NEAREST_DIRECTION(game_work->view.camera_rotation.parts.viewAngle + actor->creature.facing)], 0, 1);
+                player_idle_direction_frames[NEAREST_DIRECTION(game_work->view.camera_rotation.parts.viewAngle + actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
             actor_state->action_phase += 1;
         }
         break;
@@ -31,7 +31,7 @@ void play_reset_pose_until_player_input(PlayerRecord *player, ObjectPosition *mo
         if ((u16)game_work->controller.held != 0) {
             animation->frameTable = player_idle_end_direction_frames;
             set_sprite_animation_frame(animation,
-                player_idle_end_direction_frames[NEAREST_DIRECTION(game_work->view.camera_rotation.parts.viewAngle + actor->creature.facing)], 0, 1);
+                player_idle_end_direction_frames[NEAREST_DIRECTION(game_work->view.camera_rotation.parts.viewAngle + actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
             actor_state->action_phase += 1;
 
             g_dungeon_status.flags &= 0xFEFF;

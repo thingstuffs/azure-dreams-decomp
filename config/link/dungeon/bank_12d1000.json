@@ -87,6 +87,22 @@
       }
     },
     {
+      "row": "dungeon/func_812B27A4",
+      "tu": "src/dungeon/monster/kewne_uncached/dispatch_kewne_uncached_actions.c",
+      "home": "dungeon/func_812A67A4",
+      "foff": "0x12D27A4",
+      "vma": "0x80165FA4",
+      "size": 1388,
+      "bindings": {
+        "0x8017169C": "0x80166510",
+        "0x8017182C": "0x801666C8",
+        "0x80171F9C": "0x80166E10",
+        "0x80172234": "0x801670A8",
+        "0x80172628": "0x801671CC"
+      },
+      "evidence": "placement: every monster is one program linked once for each slot; the words here equal those of the home or are moved by the distance of the slots"
+    },
+    {
       "row": "dungeon/func_812B2EC8",
       "tu": "src/dungeon/monster/zu/update_zu_movement.c",
       "home": "dungeon/func_80F8802C",

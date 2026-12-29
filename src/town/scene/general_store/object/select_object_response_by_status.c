@@ -5,8 +5,9 @@
 #include "town/scene/flags.h"
 #include "town/scene.h"
 
-/* Selects an object's response from a lookup table, its checked status, and its stored flag ID. */
-void *select_object_response_by_status(SceneObjectSet *set, s32 entry_index, s32 person_id) {
+/* Above Z -47 with the set flag clear, return the height fallback. Otherwise look up the response and on repeats
+ * choose by the set flag. */
+u8 *select_object_response_by_status(SceneObjectSet *set, s32 entry_index, s32 person_id) {
     ScenePositionEntry *response_entries;
     void *result;
     s32 below_limit;

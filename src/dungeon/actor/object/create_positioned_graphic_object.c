@@ -10,7 +10,7 @@
 #include "dungeon/actor/positioned_graphic_effect.h"
 #include "dungeon/globals.h"
 
-/* Creates an object with the given position, graphic index, and target. */
+/* Create an additive sprite that waits 28 frames before fading to neutral and disappearing. */
 void *create_positioned_graphic_object(s16 x, s16 y, s16 z, s16 graphic_index, ActorRecord *target) {
     SpriteFrameState *graphics;
     ObjectNodeHeader *object;

@@ -5,6 +5,7 @@
 #include "frontend/libcard.h"
 #include "frontend/libcard/message.h"
 #include "main.h"
+#include "engine/text.h"
 
 
 /* Builds status text and assigns it to two or three display nodes. */
@@ -22,36 +23,37 @@ void card_boot_format_empty_slot_guidance(CardBootSlotDetails *panel)
     SpritePartTexture *text_buffer;
 
     selection = panel->mode;
-    mode_one = selection == 1;
+    mode_one = selection == CARD_DETAILS_COPY;
     free_blocks = card_boot_get_remaining_block_summary();
     if (mode_one != 0 && card_boot_count_cached_slots() == 0) {
-        decode_fullwidth_text(panel->text_buffers[0], card_empty_slot_guidance_lines[0], 1);
-        text_buffer = panel->text_buffers[1];
-        decode_fullwidth_text(text_buffer, card_empty_slot_guidance_lines[1], 1);
+        decode_fullwidth_text(panel->text_buffers[CARD_TEXT_TITLE], card_empty_slot_guidance_lines[0],
+                              GLYPH_LABEL_STYLE);
+        text_buffer = panel->text_buffers[CARD_TEXT_FIXED];
+        decode_fullwidth_text(text_buffer, card_empty_slot_guidance_lines[1], CARD_TEXT_NORMAL);
         node_count = 2;
     } else {
-        below_three = free_blocks < 3;
-        first_buffer = panel->text_buffers[0];
+        below_three = free_blocks < CARD_SAVE_BLOCKS;
+        first_buffer = panel->text_buffers[CARD_TEXT_TITLE];
         if (below_three != 0) {
             u8 **table;
             SpritePartTexture *message_buffer;
 
-            decode_fullwidth_text(first_buffer, card_low_space_heading_message, 1);
-            message_buffer = panel->text_buffers[1];
+            decode_fullwidth_text(first_buffer, card_low_space_heading_message, GLYPH_LABEL_STYLE);
+            message_buffer = panel->text_buffers[CARD_TEXT_FIXED];
             table = card_low_space_guidance_lines;
-            decode_fullwidth_text(message_buffer, table[mode_one], 1);
-            decode_fullwidth_text(panel->text_buffers[2], table[2], 1);
+            decode_fullwidth_text(message_buffer, table[mode_one], GLYPH_LABEL_STYLE);
+            decode_fullwidth_text(panel->text_buffers[CARD_TEXT_FLOOR], table[2], GLYPH_LABEL_STYLE);
             node_count = 3;
         } else {
             u8 **table;
             table = card_available_space_guidance_lines;
             entry_index = mode_one;
-            decode_fullwidth_text(first_buffer, table[entry_index], 1);
-            format_fullwidth_decimal(free_blocks / 3, number_buf);
+            decode_fullwidth_text(first_buffer, table[entry_index], GLYPH_LABEL_STYLE);
+            format_fullwidth_decimal(free_blocks / CARD_SAVE_BLOCKS, number_buf);
             strcpy(text_buf, number_buf);
             strcat(text_buf, card_available_slots_suffix_text);
-            text_buffer = panel->text_buffers[1];
-            decode_fullwidth_text(text_buffer, text_buf, 1);
+            text_buffer = panel->text_buffers[CARD_TEXT_FIXED];
+            decode_fullwidth_text(text_buffer, text_buf, GLYPH_LABEL_STYLE);
             node_count = 2;
         }
     }
@@ -64,12 +66,12 @@ void card_boot_format_empty_slot_guidance(CardBootSlotDetails *panel)
             line_x = 0xA9;
             line_y = 0x110;
             do {
-                CardBootSlotDetailsEntry *node;
+                CardChoiceDisplayNode *node;
 
-                node = panel->pointers[4 + entry_index];
-                node->display.draw_commands = panel->text_buffers[entry_index];
-                node->display.block->fields.x = line_x;
-                node->display.block->fields.y = line_y;
+                node = panel->pointers[CARD_DETAIL_TITLE + entry_index];
+                node->draw_commands = panel->text_buffers[entry_index];
+                node->block->fields.x = line_x;
+                node->block->fields.y = line_y;
                 entry_index += 1;
                 line_y += 0x10;
             } while (entry_index < node_count);
@@ -82,21 +84,21 @@ void card_boot_format_default_empty_slot_guidance(CardBootSlotDetails *panel) {
     s32 entry_index;
     s16 x;
     s16 y;
-    CardBootSlotDetailsEntry *entry;
+    CardChoiceDisplayNode *entry;
     MenuDisplayBlock *position;
 
-    decode_fullwidth_text(panel->text_buffers[0], card_empty_slot_guidance_lines[0], 1);
-    decode_fullwidth_text(panel->text_buffers[1], card_empty_slot_guidance_lines[1], 1);
+    decode_fullwidth_text(panel->text_buffers[CARD_TEXT_TITLE], card_empty_slot_guidance_lines[0], GLYPH_LABEL_STYLE);
+    decode_fullwidth_text(panel->text_buffers[CARD_TEXT_FIXED], card_empty_slot_guidance_lines[1], CARD_TEXT_NORMAL);
     entry_index = 0;
     x = 0xA9;
     y = 0x110;
     while (entry_index < 2) {
-        entry = panel->pointers[4 + entry_index];
-        position = entry->display.block;
-        entry->display.draw_commands = panel->text_buffers[entry_index];
+        entry = panel->pointers[CARD_DETAIL_TITLE + entry_index];
+        position = entry->block;
+        entry->draw_commands = panel->text_buffers[entry_index];
         position->fields.x = x;
         entry_index += 1;
-        entry->display.block->fields.y = y;
+        entry->block->fields.y = y;
         y += 0x10;
     }
 }
@@ -114,7 +116,7 @@ void card_boot_refresh_slot_details(CardBootSlotDetails *panel)
         return;
     }
     mode = panel->mode;
-    if ((mode != 0) && (mode != 2)) {
+    if ((mode != CARD_DETAILS_LOAD) && (mode != CARD_DETAILS_DELETE)) {
         card_boot_format_empty_slot_guidance(panel);
         return;
     }

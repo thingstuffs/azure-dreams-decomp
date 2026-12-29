@@ -36,7 +36,7 @@ static void initialize_nine_entry_links(MenuTableSetup *setup, s32 alternate_lay
     setup->vectors[8].position.rotation_x = ANGLE_HALF_TURN;
 
     if (alternate_layout != 0) {
-        return set_menu_part_rotations(setup, 0x400);
+        return set_menu_part_rotations(setup, ANGLE_QUARTER_TURN);
     }
     set_menu_part_rotations(setup, 0);
 }

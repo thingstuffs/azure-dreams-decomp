@@ -54,25 +54,25 @@ void update_hikewne_spell_cast(ActorRecord *body, ObjectPosition *motion, Sprite
     ActorRecord *target;
     SpriteFrameState *target_sprite;
 
-    combined_cast = 0;
+    combined_cast = SPELL_CAST_NORMAL;
     switch (body->action_phase) {
     case HIKEWNE_SPELL_CAST:
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
             /* fallthrough */
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
             /* fallthrough */
             case TURN_ACTION_ABILITY_2:
                 ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
             /* fallthrough */
             case TURN_ACTION_ABILITY_1:
                 ability = &actor->creature.abilities[0];
@@ -101,10 +101,10 @@ void update_hikewne_spell_cast(ActorRecord *body, ObjectPosition *motion, Sprite
             }
         }
 
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
 
-            if (combined_cast != 0) {
+            if (combined_cast != SPELL_CAST_NORMAL) {
                 target = primary_actor_record;
                 actor->creature.target = target;
                 target_sprite = NODE_HEADER(target)->sprite;

@@ -1,6 +1,6 @@
 #ifndef TOWN_SCENE_DISPATCH_TOWN_CALLBACK_FALLBACK_G00763_H
 #define TOWN_SCENE_DISPATCH_TOWN_CALLBACK_FALLBACK_G00763_H
-/* dispatch town callback fallback g00763. Shared declarations. */
+/* Run the current entry's next step or install the fallback object sets and script. */
 
 #include "common.h"
 #include "shared/town_root.h"

@@ -22,12 +22,12 @@
 /* Updates a bouncing pickup, awards its value on collection, and expires it. */
 void update_bouncing_pickup(BettingCoin *pickup, ObjectPosition *motion, SpriteFrameState *sprite)
 {
-    BettingGame *source_object = pickup->game;
-    int reward_units[3] = { 1, 10, 100 };
+    BettingGame *betting_game = pickup->game;
+    int reward_hundreds[WHEEL_COIN_KIND_COUNT] = { 1, 10, 100 };
     s16 timer;
     s32 divisor_digit_or_reward = 1;
 
-    if (source_object->flags & WHEEL_BET_COUNTED) {
+    if (betting_game->flags & WHEEL_BET_COUNTED) {
         pickup->state = WHEEL_COIN_RETIRE;
     }
 
@@ -40,16 +40,16 @@ void update_bouncing_pickup(BettingCoin *pickup, ObjectPosition *motion, SpriteF
 
         denomination = pickup->kind;
         switch (denomination) {
-        case 1:
+        case WHEEL_COIN_TENS:
             divisor_digit_or_reward = 10;
             break;
-        case 2:
+        case WHEEL_COIN_HUNDREDS:
             divisor_digit_or_reward = 100;
             break;
         default:
             break;
         }
-        scaled_count = source_object->bet_units / divisor_digit_or_reward;
+        scaled_count = betting_game->bet_units / divisor_digit_or_reward;
         divisor_digit_or_reward = scaled_count % 10;
         if (pickup->stack_index < divisor_digit_or_reward) {
             sprite->flags &= ~SPRITE_HIDDEN;
@@ -70,9 +70,9 @@ void update_bouncing_pickup(BettingCoin *pickup, ObjectPosition *motion, SpriteF
         sprite->frame_ticks = rand() & 3;
         sprite->flags &= ~SPRITE_HIDDEN;
         denomination = pickup->kind;
-        if (denomination == 0) {
+        if (denomination == WHEEL_COIN_ONES) {
             sprite->clut += 5;
-        } else if (denomination == 1) {
+        } else if (denomination == WHEEL_COIN_TENS) {
             sprite->clut -= 5;
         }
         pickup->scene.active = 0;
@@ -90,7 +90,7 @@ void update_bouncing_pickup(BettingCoin *pickup, ObjectPosition *motion, SpriteF
         if (timer > 0) {
             return;
         }
-        SD_Call(0x501);
+        SD_Call(AUDIO_ITEM_EFFECT_OR_BOUNCE);
         motion->z.v = WORLD_UNITS(-64);
         motion->velocity_z.v = ((rand() & 0xFF) << 11) + (-0x180000);
         pickup->timer = (rand() & 0xF) + 30;
@@ -106,13 +106,13 @@ void update_bouncing_pickup(BettingCoin *pickup, ObjectPosition *motion, SpriteF
         motion->z.v += motion->velocity_z.v;
         motion->velocity_z.v += WORLD_UNITS(3);
         if (floor_z < motion->z.v) {
-            SD_Call(0x501);
+            SD_Call(AUDIO_ITEM_EFFECT_OR_BOUNCE);
             motion->z.v = floor_z;
             motion->velocity_z.v = -motion->velocity_z.v >> 1;
         }
         if (offset_boxes_overlap(casino_pickup_bounds, motion, &view_reference_bounds, &view_reference_entity) != 0) {
             SD_Call(AUDIO_COINS);
-            divisor_digit_or_reward = reward_units[pickup->kind] * 100;
+            divisor_digit_or_reward = reward_hundreds[pickup->kind] * 100;
             GAME_STATE->town_money += divisor_digit_or_reward;
             pickup_reward_total[0] += divisor_digit_or_reward;
             pickup->state = WHEEL_COIN_RETIRE;
@@ -135,7 +135,7 @@ void update_bouncing_pickup(BettingCoin *pickup, ObjectPosition *motion, SpriteF
     case WHEEL_COIN_REST:
         if (offset_boxes_overlap(casino_pickup_bounds, motion, &view_reference_bounds, &view_reference_entity) != 0) {
             SD_Call(AUDIO_COINS);
-            divisor_digit_or_reward = reward_units[pickup->kind] * 100;
+            divisor_digit_or_reward = reward_hundreds[pickup->kind] * 100;
             GAME_STATE->town_money += divisor_digit_or_reward;
             pickup_reward_total[0] += divisor_digit_or_reward;
             pickup->state = WHEEL_COIN_RETIRE;
@@ -156,7 +156,7 @@ void update_bouncing_pickup(BettingCoin *pickup, ObjectPosition *motion, SpriteF
         }
         if (offset_boxes_overlap(casino_pickup_bounds, motion, &view_reference_bounds, &view_reference_entity) != 0) {
             SD_Call(AUDIO_COINS);
-            divisor_digit_or_reward = reward_units[pickup->kind] * 100;
+            divisor_digit_or_reward = reward_hundreds[pickup->kind] * 100;
             GAME_STATE->town_money += divisor_digit_or_reward;
             pickup_reward_total[0] += divisor_digit_or_reward;
             pickup->state = WHEEL_COIN_RETIRE;

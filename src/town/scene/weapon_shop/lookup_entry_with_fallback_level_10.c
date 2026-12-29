@@ -6,6 +6,7 @@
 #include "town/scene/motion.h"
 #include "town/data.h"
 #include "town/scene/weapon_shop_scene_data.h"
+#include "town/scene/position_entries.h"
 
 
 /* Chooses the weapon shop's reply: the level ten fallback once the entry's repeat flag is set. From deepest floor 10

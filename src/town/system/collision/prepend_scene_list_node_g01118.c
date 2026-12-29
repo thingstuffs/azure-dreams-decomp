@@ -40,6 +40,6 @@ void init_scene_list_node(struct SceneCollider *collider, struct ObjectPosition 
         collider->position = position;
         collider->bounds = bounds;
         collider->active = 1;
-        collider->mode = 0;
+        collider->mode = COLLIDER_DEFAULT;
     }
 }

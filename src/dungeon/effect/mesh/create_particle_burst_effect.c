@@ -21,12 +21,12 @@ void create_radial_spell_vertex_strip(ObjectNodeHeader *line)
         strip = NODE_BODY(object);
         motion = NODE_BODY(line);
         strip->spell = motion->spell;
-        strip->phase = 0;
+        strip->phase = VERTEX_STRIP_SPIN_UP;
         strip->phase_ticks = 0;
         strip->angle_step = 0;
         do {
             strip->radius[entry_index] = 0;
-            strip->angle[entry_index] = ((entry_index % 6) * 0x2AA) + (rand() % 33) - 0x10;
+            strip->angle[entry_index] = ((entry_index % BAND_ROW_POINTS) * 0x2AA) + (rand() % 33) - 0x10;
             strip->height[entry_index] = (rand() % 9) - 4;
             entry_index++;
         } while (entry_index < 0x1E);

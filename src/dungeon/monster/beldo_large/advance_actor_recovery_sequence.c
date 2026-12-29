@@ -34,7 +34,7 @@ enum BeldoRecoilPhase {
 void update_beldo_large_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite,
     ActorRecord *actor)
 {
-    s16 facing_flags;
+    u16 facing_flags;
     s16 frame_count;
     u8 *anim_table;
     u8 *current_anim;
@@ -46,7 +46,7 @@ void update_beldo_large_recoil(ActorRecord *body, ObjectPosition *motion, Sprite
         body->action_phase++;
         encounter_recovery_flag = 0;
         body->action_timer = 6;
-        if (body->tail.scratch.beldo_large.state < 2) {
+        if (body->tail.scratch.beldo_large.state < BELDO_STAGE_RETURN_TO_FIRST) {
             return;
         }
         actor->creature.facing = get_rounded_facing_and_rounding_flag(

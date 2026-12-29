@@ -11,21 +11,21 @@
 #include "slus.h"
 
 static const u8 cached_familiar_prompt_open_draw_order[] __attribute__((aligned(4))) = {
-    1, 0, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
-    15, 16, 17, 18, 2, 19, 20, 21, 22, 23, 24, 26, 25, 27,
+    PROMPT_PANEL, PROMPT_OPENING_PART, PROMPT_ROW_CURSOR, PROMPT_ICONS, 5, 6, 7, 8, PROMPT_NAMES, 10, 11, 12, 13, PROMPT_FAINTED_BASE,
+    15, 16, 17, 18, PROMPT_CURSOR_PART, PROMPT_PREVIOUS_PAGE, PROMPT_NEXT_PAGE, PROMPT_R2_BUTTON, PROMPT_L2_BUTTON, PROMPT_R2_MARKER, PROMPT_L2_MARKER, PROMPT_BACKDROP, PROMPT_LEAF, PROMPT_PART_COUNT,
 };
 static const u8 cached_familiar_prompt_draw_order[] __attribute__((aligned(4))) = {
-    1, 0, 21, 22, 23, 24, 26, 25, 27,
+    PROMPT_PANEL, PROMPT_OPENING_PART, PROMPT_R2_BUTTON, PROMPT_L2_BUTTON, PROMPT_R2_MARKER, PROMPT_L2_MARKER, PROMPT_BACKDROP, PROMPT_LEAF, PROMPT_PART_COUNT,
 };
 
 ItemMenuPart *link_open_familiar_prompt_parts(ItemMenuPart **parts)
 {
-    return build_reverse_indexed_chain(parts, cached_familiar_prompt_open_draw_order, 27);
+    return build_reverse_indexed_chain(parts, cached_familiar_prompt_open_draw_order, PROMPT_PART_COUNT);
 }
 
 ItemMenuPart *link_familiar_prompt_parts(ItemMenuPart **parts)
 {
-    return build_reverse_indexed_chain(parts, cached_familiar_prompt_draw_order, 27);
+    return build_reverse_indexed_chain(parts, cached_familiar_prompt_draw_order, PROMPT_PART_COUNT);
 }
 
 /* Mark the five familiar name labels for removal, before a page is filled again or the prompt is closed. */
@@ -33,7 +33,7 @@ void release_familiar_prompt_labels(ItemMenuPart **parts)
 {
     s32 index;
 
-    for (index = 9; index < 14; index++) {
+    for (index = PROMPT_NAMES; index < PROMPT_FAINTED_BASE; index++) {
         flag_optional_object_for_removal(parts[index]->handler);
     }
 }
@@ -112,12 +112,12 @@ ObjectNodeHeader *create_cached_familiar_prompt_flow(ObjectNodeHeader *owner, s3
                 break;
             }
             if (actor != 0) {
-                flow->actor_status = allocate_menu_entry_object(actor, 3, 72, -112, 512);
+                flow->actor_status = allocate_menu_entry_object(actor, CACHED_STATUS_PREVIEW_SLOT, 72, -112, 512);
                 if (flow->actor_status == 0) {
                     break;
                 }
             }
-            set_message_mode(1);
+            set_message_mode(MESSAGE_MODE_MENU);
             call_message_mode_handler();
             flow->owner_link.owner = owner;
         }
@@ -211,14 +211,14 @@ s32 prepare_familiar_prompt(CachedFamiliarPrompt *prompt, s32 count)
     s32 ready = 0;
     void **resources = prompt->resources;
 
-    prompt->parts = rebuild_pointer_pool(resources, count, 9);
+    prompt->parts = rebuild_pointer_pool(resources, count, PROMPT_RESOURCE_SLOTS);
     if (prompt->parts != 0) {
-        prompt->packets = append_allocated_node_body(resources, 9);
+        prompt->packets = append_allocated_node_body(resources, PROMPT_RESOURCE_SLOTS);
         if (prompt->packets != 0) {
             prompt->part_common.words.rotation_xy = display_vector_defaults.rotation_xy;
             prompt->part_common.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
             prompt->part_common.words.offset_yz = display_vector_defaults.offset_yz;
-            set_menu_part_vectors(prompt->parts, &prompt->part_common, 27);
+            set_menu_part_vectors(prompt->parts, &prompt->part_common, PROMPT_PART_COUNT);
             ready = 1;
         }
     }
@@ -226,7 +226,7 @@ s32 prepare_familiar_prompt(CachedFamiliarPrompt *prompt, s32 count)
 }
 
 void configure_familiar_prompt_links(CachedFamiliarPrompt *prompt, ItemMenuDisplayLinks *links,
-                                           MenuDisplayBlock *block, ItemMenuDisplayPosition *vector, CachedFamiliarPromptCoordinate x, CachedFamiliarPromptCoordinate y)
+                                           MenuDisplayBlock *block, ItemMenuDisplayPosition *vector, MenuPartCoordinate x, MenuPartCoordinate y)
 {
     s32 *words = display_block_defaults.words;
     DisplayPositionWords *defaults = &display_vector_defaults;
@@ -244,19 +244,19 @@ void configure_familiar_prompt_links(CachedFamiliarPrompt *prompt, ItemMenuDispl
     links->display = &block->fields;
     links->position = vector;
     links->draw_commands = 0;
-    links->display->x = x.coordinate;
-    links->display->y = y.coordinate;
+    links->display->x = x.value;
+    links->display->y = y.value;
     links->display->depth = 512;
-    links->display->order = 4;
+    links->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }
 
 void setup_familiar_prompt(CachedFamiliarPrompt *prompt, ObjectNodeHeader *owner,
                                   ActorRecord *actor, s32 x, s32 y)
 {
-    CachedFamiliarPromptCoordinate horizontal, vertical;
+    MenuPartCoordinate horizontal, vertical;
     initialize_familiar_prompt_request(prompt, owner, actor);
-    horizontal.coordinate = x;
-    vertical.coordinate = y;
+    horizontal.value = x;
+    vertical.value = y;
     configure_familiar_prompt_links(prompt, &prompt->links, &prompt->display,
                                            &prompt->position, horizontal, vertical);
     populate_familiar_prompt_parts(prompt, prompt->parts);

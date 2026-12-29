@@ -105,7 +105,16 @@ extern u8 *short_countdown_direction_frames[2];
  * A 0x80000000 minimum X marks the end, including at word 32 when the Circuit stands
  * on its lot. */
 extern s32 player_blocking_rects[33];
-extern s32 player_motion_bounds[ 4 ];
+/* player_motion_bounds, player_blocking_rects and edge_dist use the same edge order. */
+enum PlayerRectEdge {
+    PLAYER_RECT_MIN_X = 0, /* Edge toward lower X */
+    PLAYER_RECT_MAX_X = 1, /* Edge toward higher X */
+    PLAYER_RECT_MIN_Y = 2, /* Edge toward lower Y */
+    PLAYER_RECT_MAX_Y = 3, /* Edge toward higher Y */
+    PLAYER_RECT_WORDS = 4, /* Advance by all four edges to reach the next rectangle or the end marker */
+};
+
+extern s32 player_motion_bounds[ PLAYER_RECT_WORDS ];
 extern RECT pool_palette_rect;
 extern RECT pool_palette_rect_2;
 extern s32 radial_sprite_entries;
@@ -165,7 +174,6 @@ extern struct ObjectNodeHeader *weapon_shop_grid_handle;
 extern struct ObjectNodeHeader *sell_shop_grid_handle;
 extern s32 scene_response_enabled;
 extern s32 carpenter_selected_lot;
-extern s32 home_trailing_component_values[ ];
 extern u8 scene_shared_text_buffer[ ];
 extern s16 scene_threshold_counter;
 extern u8 old_wheel_pickup_bounds[24];
@@ -220,13 +228,12 @@ extern DevkitStepFlag row_flag_and_list_links[];
 extern const u8 dev_asset_path[28];
 extern const u8 dev_asset_path_in_image[32];
 
-extern char scene_choice_text[];
+extern u8 scene_choice_text[];
 /* The motion_id of one person's slot in object_index_slots. The routines that clear it stand in the program several
  * times, once for each of several persons, and every copy clears the slot of its own person (here person 11). */
 extern s8 reacting_person_motion_id;
 extern TownStateHandler common_object_state_handlers[];
 extern u8 home_default_event_response[];
-extern s32 home_leading_component_values[];
 extern s16 snowball_round_scores[];
 extern s32 carpenter_cached_row_index;
 struct FlagPairObjectSet;
@@ -291,7 +298,7 @@ extern SceneObjectSet *history_entry_object_sets[];
 extern struct SceneObjectSet *pending_event_active_sets;
 extern u8 pending_event_default_script[]; /* what the scene says when no event is pending */
 extern s32 scene_choice_rescan_requested[];
-extern s32 scene_entry_buffer_word;
+extern u8 scene_entry_buffer_word[];
 extern u8 scene_entry_e_buffer[];
 extern s32 scene_entry_r_rescan_requested;
 extern SceneObjectSet *scene_event_script_active_sets;
@@ -473,10 +480,10 @@ extern SceneObjectSet scene_price_object_set_data[];
 extern s32 scene_rescan_c_requested;
 extern s32 scene_rescan_e_requested;
 extern SceneObjectSet *weapon_shop_active_sets;
-extern char bar_address_input_first_fallback[];
-extern char bar_pad08_message[];
-extern char bar_pad14_clear_message[];
-extern char bar_state_flags_selector_19_message[];
+extern u8 bar_address_input_first_fallback[];
+extern u8 bar_pad08_message[];
+extern u8 bar_pad14_clear_message[];
+extern u8 bar_state_flags_selector_19_message[];
 extern u8 gym_selection_16_override_response[];
 extern u8 home_selected_entry_1_response[];
 extern u8 home_selected_entry_2_response[];
@@ -538,5 +545,28 @@ extern const u8 casino_empty_interaction_script[]; /* ends at once: the casino m
 extern void *group_response_text_slot[];
 extern u8 scene_event_reset_resource[];
 extern s32 town_familiar_clut_flags;
+
+/* The spinning effect uses one mesh and one orbiting sprite per part index. */
+enum MapParticleSize {
+    MAP_PARTICLE_PART_COUNT = 4, /* Cycle through the mesh parts and create the matching ring of sprites */
+};
+
+/* The picture upload rectangle measures texture height in VRAM rows. */
+enum CatalogPictureSize {
+    CATALOG_TEXTURE_HEIGHT = 0x80, /* Upload this many rows of decompressed picture data */
+};
+
+/* The catalog texture resource contains a palette followed by compressed image data. */
+enum CatalogTextureLayout {
+    CATALOG_TEXTURE_SECTOR_INDEX = 1, /* Read the starting sector from the selected resource record */
+    CATALOG_TEXTURE_SECTORS = 8, /* Read one catalog picture and its palette from disc */
+    CATALOG_PALETTE_WORDS = 0x80, /* Skip the palette in 32-bit words to reach the compressed picture */
+    CATALOG_PALETTE_COLORS = 0x100, /* Upload the full row of 16-bit palette colors */
+};
+
+/* The first word of each player_blocking_rects entry can mark the end of the list. */
+enum PlayerRectSentinel {
+    PLAYER_RECTS_END = 0x80000000, /* Stop the scan when the minimum X word holds this end marker */
+};
 
 #endif

@@ -9,7 +9,8 @@
 #include "town/person/object.h"
 #include "shared/sprite_part_command.h"
 
-/* Creates an object, initializes its render data, and invokes its callback. */
+/* Create a child with the indexed sprite and register it for drawing. If the owner's first animation list is the
+ * default, position the child immediately relative to the owner. Otherwise mark it for removal. */
 void *create_and_invoke_render_object(TownObjectRecord *owner, s32 resource_index) {
     ObjectPosition *position;
     SpriteFrameState *render_data;
@@ -58,7 +59,7 @@ void update_entity_relative_position(TownObjectRecord *entity, ObjectPosition *o
     out_pos->z.v = base_pos->z.v + (source_part->offset_y << 0x11) + 0x100000;
 }
 
-/* Invoke the object handler with the object and forwarded arguments. */
+/* Call state_callback with the object twice, then the position and sprite. */
 void invoke_object_handler(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     void (*handler)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 

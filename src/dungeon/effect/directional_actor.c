@@ -40,7 +40,7 @@ enum SpiralParalysisPhase {
 void update_lebind_spell(TimedSpellBody *body, ObjectPosition *motion, SpriteFrameState *effect_sprite)
 {
     ActorRecord *actor;
-    ObjectNodeHeader *actor_base;
+    ObjectNodeHeader *actor_header;
     ObjectNodeHeader *target_or_particle;
     ActorRecord *target;
     SpriteFrameState *render_state;
@@ -56,12 +56,12 @@ void update_lebind_spell(TimedSpellBody *body, ObjectPosition *motion, SpriteFra
     actor = body->effect.caster;
     caster_sprite = NODE_HEADER(actor)->sprite;
     initial_state = body->effect.phase; body->ticks_left--;
-    actor_base = NODE_HEADER(actor);
+    actor_header = NODE_HEADER(actor);
 
     if (initial_state == SPIRAL_PARALYSIS_SPIRAL) {
         target = actor->creature.target;
         if (target == 0) {
-            SET_SPIRAL_ORIGIN(motion, actor_base);
+            SET_SPIRAL_ORIGIN(motion, actor_header);
         } else {
             target_or_particle = NODE_HEADER(target);
             SET_SPIRAL_ORIGIN(motion, target_or_particle);
@@ -123,18 +123,18 @@ void update_lebind_spell(TimedSpellBody *body, ObjectPosition *motion, SpriteFra
             actor->creature.target_tile_y = render_state->tile_y;
         }
         motion->x.w.i =
-            actor_base->position->x.w.i;
+            actor_header->position->x.w.i;
         motion->y.w.i =
-            actor_base->position->y.w.i;
+            actor_header->position->y.w.i;
         motion->z.w.i =
-            actor_base->position->z.w.i;
+            actor_header->position->z.w.i;
         body->ticks_left = 8;
 
         motion->velocity_x.w.i = distance_to_tile_center(actor->creature.target_tile_x, (u16)motion->x.w.i);
         motion->velocity_x.v /= body->ticks_left;
         motion->velocity_y.w.i = distance_to_tile_center(actor->creature.target_tile_y, (u16)motion->y.w.i);
         motion->velocity_y.v /= body->ticks_left;
-        ground_z = actor_base->position->z.w.i - 0x30;
+        ground_z = actor_header->position->z.w.i - 0x30;
         ground_z = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i, ground_z);
         motion->velocity_z.w.i = ground_z - motion->z.w.i;
         motion->velocity_z.v /= body->ticks_left;
@@ -169,7 +169,7 @@ void update_lebind_spell(TimedSpellBody *body, ObjectPosition *motion, SpriteFra
             return;
         }
         start_camera_shake(8, 0x10);
-        body->ticks_left = 6;
+        body->ticks_left = TARGET_SCALE_PAIR_COUNT;
         body->effect.phase = SPIRAL_PARALYSIS_HIT;
         return;
     case SPIRAL_PARALYSIS_HIT:
@@ -178,7 +178,7 @@ void update_lebind_spell(TimedSpellBody *body, ObjectPosition *motion, SpriteFra
             !try_reflect_spell_with_mirror(actor->creature.target, ACTOR_ELEMENT_WATER, actor)) {
             if (actor->creature.target->creature.property_flags & ACTOR_ELEMENT_FIRE) {
                 if (actor->creature.target != 0) {
-                    chance = (current_spell_effect_variant == 0xFF) ? 0xFF : 0x10;
+                    chance = (current_spell_effect_variant == SPELL_VARIANT_MAGIC_BALL) ? 0xFF : 0x10;
                     try_apply_paralysis_effect(actor->creature.target, chance, 2);
                 }
             }
@@ -248,7 +248,7 @@ void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPos
     transform.rotation = effect->angles;
     transform.translation = effect->origin;
     transform.count = 1;
-    transform.rotation_mode = 0;
+    transform.rotation_mode = VERTEX_ROT_MATRIX;
     transform_rotated_vertices(&transform);
 
     position->x.w.i = offset.vx;

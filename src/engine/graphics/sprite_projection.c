@@ -65,7 +65,7 @@ void project_sprite_commands(void *body, ObjectPosition *position, SpriteFrameSt
     SpriteQuadPacket *packet;
     SpritePartCommand *command;
     u32 sort_depth;
-    SpriteQuadPacket *callback_result;
+    SpriteQuadPacket *part_or_packet;
     s32 rotation_y;
 
     scratch->matrix_D0.t[2] = 0;
@@ -121,13 +121,13 @@ void project_sprite_commands(void *body, ObjectPosition *position, SpriteFrameSt
             if (!(command->flags & SPRITE_PART_CALLBACK)) {
                 scratch->uv_u_start = command->data.texture.u0;
                 scratch->uv_u_extent = command->data.texture.width;
-                if (scratch->uv_u_start + scratch->uv_u_extent >= 0x100 || sprite->angle_z != 0) {
+                if (scratch->uv_u_start + scratch->uv_u_extent >= SPRITE_UV_OVERFLOW_BIT || sprite->angle_z != 0) {
                     scratch->uv_u_extent--;
                 }
 
                 scratch->uv_v_start = command->data.texture.v0;
                 scratch->uv_v_extent = command->data.texture.height;
-                if (scratch->uv_v_start + scratch->uv_v_extent >= 0x100 || sprite->angle_z != 0) {
+                if (scratch->uv_v_start + scratch->uv_v_extent >= SPRITE_UV_OVERFLOW_BIT || sprite->angle_z != 0) {
                     scratch->uv_v_extent--;
                 }
 
@@ -172,8 +172,8 @@ void project_sprite_commands(void *body, ObjectPosition *position, SpriteFrameSt
 
                     scratch->uv_u_extent += scratch->uv_u_start;
                     scratch->uv_v_extent =
-                        (scratch->uv_v_extent + scratch->uv_v_start) << 8;
-                    scratch->uv_v_start <<= 8;
+                        (scratch->uv_v_extent + scratch->uv_v_start) << SPRITE_UV_COMPONENT_BITS;
+                    scratch->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
 
                     if (scratch->sprite_flags & SPRITE_OWN_CLUT) {
                         packet->tex0.halves.attr = sprite->clut;
@@ -190,10 +190,10 @@ void project_sprite_commands(void *body, ObjectPosition *position, SpriteFrameSt
                     packet->tex2.halves.uv = scratch->uv_v_extent | scratch->uv_u_start;
                     packet->tex3.halves.uv = scratch->uv_v_extent | scratch->uv_u_extent;
 
-                    if (scratch->matrix_50.m[0][0] >= 0x1800) {
+                    if (scratch->matrix_50.m[0][0] >= SPRITE_UV_TRIM_SCALE) {
                         packet->tex1.bytes.u = packet->tex3.bytes.u--;
                     }
-                    if (scratch->matrix_50.m[1][1] >= 0x1800) {
+                    if (scratch->matrix_50.m[1][1] >= SPRITE_UV_TRIM_SCALE) {
                         packet->tex2.bytes.v = packet->tex3.bytes.v--;
                     }
                     if (packet->xy0.parts.x > packet->xy3.parts.x) {
@@ -203,12 +203,12 @@ void project_sprite_commands(void *body, ObjectPosition *position, SpriteFrameSt
                         packet->tex2.bytes.v = packet->tex3.bytes.v--;
                     }
 
-                    sprite->color.c.code = command->code;
+                    sprite->color.c.cd = command->code;
                     if (scratch->sprite_flags & SPRITE_SET_SEMI_TRANS) {
                         if (scratch->sprite_flags & SPRITE_SEMI_TRANS) {
-                            sprite->color.c.code |= GPU_CODE_SEMI_TRANS;
+                            sprite->color.c.cd |= GPU_CODE_SEMI_TRANS;
                         } else {
-                            sprite->color.c.code &= ~GPU_CODE_SEMI_TRANS;
+                            sprite->color.c.cd &= ~GPU_CODE_SEMI_TRANS;
                         }
                     }
                     packet->color.word = sprite->color.word;
@@ -227,11 +227,11 @@ void project_sprite_commands(void *body, ObjectPosition *position, SpriteFrameSt
                 SpritePartCallback callback = command->data.callback;
                 if (callback != 0) {
                     scratch->depth_offset = scratch->sort_depth;
-                    callback_result = callback(body, position, sprite, command, packet);
-                    if (SPRITE_PART_IS_JUMP(callback_result)) {
-                        command = SPRITE_PART_JUMP_TARGET(callback_result);
+                    part_or_packet = callback(body, position, sprite, command, packet);
+                    if (SPRITE_PART_IS_JUMP(part_or_packet)) {
+                        command = SPRITE_PART_JUMP_TARGET(part_or_packet);
                     } else {
-                        packet = callback_result;
+                        packet = part_or_packet;
                     }
                     scratch->sort_depth = scratch->depth_offset;
                 }

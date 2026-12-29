@@ -17,11 +17,12 @@ void begin_player_landing(ActorRecord *entity, ObjectPosition *unused_position, 
         if (actor->creature.state_flags & ACTOR_CARRYING) {
             if (sprite->frameTable != player_alternate_motion_frames) {
                 sprite->frameTable = player_alternate_motion_frames;
-                set_sprite_animation_frame(sprite, player_alternate_motion_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
+                set_sprite_animation_frame(sprite, player_alternate_motion_frames[VIEW_DIRECTION(actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
             }
         } else if (sprite->frameTable != player_tile_motion_frames) {
             sprite->frameTable = player_tile_motion_frames;
-            set_sprite_animation_frame(sprite, player_tile_motion_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
+            set_sprite_animation_frame(sprite, player_tile_motion_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+                                       PLAYER_SPRITE_SLOT);
         }
     }
 }

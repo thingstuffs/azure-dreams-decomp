@@ -15,7 +15,7 @@
  * until the floor shows its monsters; no other actor becomes visible here. */
 void update_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 intensity;
-    void *node;
+    ObjectNodeHeader *node;
 
     if (body->action_phase == 0) {
         intensity = sprite->color.c.r - 0x10;

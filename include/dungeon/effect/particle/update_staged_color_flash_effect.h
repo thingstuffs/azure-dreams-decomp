@@ -45,7 +45,7 @@ typedef struct StagedColorFlashBody {
     s16 phase;
 } StagedColorFlashBody;
 
-void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *motion, SpriteFrameState *source_render);
+void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *motion, SpriteFrameState *effect_sprite);
 void update_staged_color_flash_effect(StagedColorFlashBody *effect);
 s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void fade_effect_sprite_to_black(FadingProjectileEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);

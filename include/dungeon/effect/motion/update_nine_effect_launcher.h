@@ -57,13 +57,6 @@ typedef struct HomingEffectBody {
     s16 heading;
 } HomingEffectBody;
 
-/* The trail creator writes 16 here. The fade itself tests the sprite color. */
-typedef struct TrailFadeBody {
-    /* PAD: Bytes 0x00-0x2F keep the body layout. Nothing uses them after the node is cleared. */
-    u8 pad_00[0x30];
-    s16 initial_value;
-} TrailFadeBody;
-
 /* Previous positions stored by the parent and read by attached copies. */
 typedef struct LinkedHomingPosition {
     u16 x;
@@ -129,6 +122,7 @@ extern u8 homing_effect_frame_particle_counts[];
 extern LauncherAnimationSlot linked_homing_part_animation_slots[];
 extern u8 linked_homing_part_parent_indices[];
 #include "dungeon/effect/mesh_callbacks_api.h"
+#include "shared/fade_effect.h"
 extern u8 launcher_camera_z_ease_pending_flag[16];
 void update_snow_shoot_spell(ImageTintTransitionBody *transition);
 void update_nine_effect_launcher(EllipseEffectBody *launcher, ObjectPosition *position, SpriteFrameState *sprite);

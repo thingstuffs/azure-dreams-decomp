@@ -5,7 +5,8 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-/* Monster-owned imports; preserve their registered declaration contracts. */
+/* Battnel returns to the first table after casting. At spawn it uses the second table unless it starts asleep, when
+ * it uses the third. */
 extern u8 battnel_direction_frames[];
 extern u8 battnel_slot_f_direction_frames[];
 extern u8 battnel_slot_f_sleep_direction_frames[];

@@ -23,7 +23,7 @@ void begin_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
             body->action_phase = 0;
             body->action_timer = 0;
             entity->creature.pending_turn_updates--;
-            prepare_directional_attack(entity, sprite, entity->creature.facing, 1, 0);
+            prepare_directional_attack(entity, sprite, entity->creature.facing, ATTACK_ADJACENT_TILE, 0);
             entity->creature.accuracy = ACCURACY_NORMAL;
             entity->creature.attack_bonus = 0;
         }

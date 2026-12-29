@@ -8,17 +8,18 @@
 #include "shared/town_root.h"
 #include "town/scene/event.h"
 #include "town/data.h"
+#include "town/shop/home_rank.h"
 
 typedef s32 (*Callback)(s32, void *);
 
 
 /* Return a speaker's response, from the first-time table on the first call and the repeat table later; the player's
  * entry 4 has its own replies. */
-void *select_home_response_first_or_repeat(struct SceneObjectSet *object_set, s32 entry_index, s32 person_id)
+u8 *select_home_response_first_or_repeat(struct SceneObjectSet *object_set, s32 entry_index, s32 person_id)
 {
     s32 index;
     TownEventState *event_state;
-    void **table;
+    u8 **table;
     s16 *entry;
 
     event_state = town_event_state;
@@ -34,7 +35,7 @@ void *select_home_response_first_or_repeat(struct SceneObjectSet *object_set, s3
 
         same_event_state = town_event_state;
         if (same_event_state->selected_entry == 4) {
-            if (town_scene_root->services->get_player_homerank(0) == 2) {
+            if (town_scene_root->services->get_player_homerank(0) == HOME_RANK_FULLY_EXPANDED) {
                 if (count_enabled_town_entries() >= 3) {
                     return home_entry_4_three_enabled_response;
                 }

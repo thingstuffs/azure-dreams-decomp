@@ -14,7 +14,7 @@
 
 /* Picks the reply in Nico's house; talking to Nico can also step a four-state counter at F_sbs34_pad16 and override
  * the reply. */
-void *select_response_cycling_sbs34_state(SceneObjectSet *set, s32 unused, s32 person_id)
+u8 *select_response_cycling_sbs34_state(SceneObjectSet *set, s32 unused, s32 person_id)
 {
     ScenePositionEntry *event_table;
     void *result;

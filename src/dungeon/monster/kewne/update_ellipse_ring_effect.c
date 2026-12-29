@@ -8,6 +8,21 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/kewne.h"
 #include "dungeon/effect.h"
+#include "town/player/overlay_height_data.h"
+
+/* Values of KewneEllipseEffect.state. */
+enum KewneRingState {
+    KEWNE_RING_PREPARE = 0, /* The ring prepares a texture by drawing concentric quads in a temporary drawing area */
+    KEWNE_RING_REGISTER = 1, /* The ring registers its drawing callback and immediately advances */
+    KEWNE_RING_BRIGHTEN = 2, /* The ring brightens as it follows Kewne until the attack changes phase */
+    /* Stop following and emitting, then lower red by eight per tick and remove the ring at zero */
+    KEWNE_RING_FADE = 3,
+};
+
+/* Exclusive end_segment for a full ring in emit_concentric_ellipse_quads. */
+enum KewneRingGeometry {
+    KEWNE_RING_SEGMENTS = 0x20, /* Close the ring with a full turn of textured quads */
+};
 
 /* Prepares an ellipse render region, follows the linked position, emits particles, and fades out the
  * effect. */
@@ -39,7 +54,7 @@ void update_ellipse_ring_effect(KewneEllipseEffect *ring, ObjectPosition *positi
     alternate_page = initial_page != base_page;
     packet_list = &initial_page->orderTag[GPU_ORDER_DEPTH_BASE];
 
-    if (state == 0) {
+    if (state == KEWNE_RING_PREPARE) {
         page_packet = initial_page->packetCursor;
         initial_page->packetCursor = page_packet + 1;
         SetDrawArea(page_packet, &g_game_work.draw_buffer->draw.clip);
@@ -59,18 +74,18 @@ void update_ellipse_ring_effect(KewneEllipseEffect *ring, ObjectPosition *positi
         draw_region.center_y = draw_y;
 
         emit_concentric_ellipse_quads(0x10, 0x10, 0, 0, texture_u, draw_region.center_y,
-                      &ring->center_color, &ring->rim_color, packet_list, 0, 0x20);
+                      &ring->center_color, &ring->rim_color, packet_list, 0, KEWNE_RING_SEGMENTS);
 
         rect_page = g_game_work.draw_buffer;
         rect_packet = rect_page->packetCursor;
         rect_page->packetCursor = rect_packet + 1;
         /* BYTES: Separate channel and command stores change the rectangle setup. */
-        *(u32 *)&rect_packet->r0 = GPU_COLOR_WORD(GPU_TILE, 0);
+        *(u32 *)&rect_packet->r0 = GPU_COLOR_WORD(GPU_TILE, GPU_RGB_BLACK);
         setlen(rect_packet, GPU_TILE_LENGTH);
         rect_packet->x0 = draw_region.area.x;
         draw_y = draw_region.area.y;
         if (adjust_y != 0) {
-            draw_y -= 0xE0;
+            draw_y -= OVERLAY_BUFFER_HEIGHT;
         }
         /* BYTES: Reading the dimensions separately changes the size transfer. */
         packed_size = *(s32 *)&draw_region.area.w;
@@ -85,10 +100,10 @@ void update_ellipse_ring_effect(KewneEllipseEffect *ring, ObjectPosition *positi
         SetDrawArea(region_packet, &draw_region.area);
         AddPrim(packet_list, region_packet);
         ring->state++;
-    } else if (state == 1) {
+    } else if (state == KEWNE_RING_REGISTER) {
         register_node(NODE_HEADER(ring), draw_linked_segment_aligned_quads);
         ring->state++;
-    } else if (state == 3) {
+    } else if (state == KEWNE_RING_FADE) {
         decay_level = sprite->color.c.r;
         if (decay_level != 0) {
             decay_level -= 8;
@@ -107,7 +122,7 @@ void update_ellipse_ring_effect(KewneEllipseEffect *ring, ObjectPosition *positi
         }
     }
     steps_left = 4;
-    if (ring->state != 3) {
+    if (ring->state != KEWNE_RING_FADE) {
         position->x.w.i = ring->source_position->x.w.i;
         position->y.w.i = ring->source_position->y.w.i;
         position->z.w.i = ring->source_position->z.w.i - 0xC;

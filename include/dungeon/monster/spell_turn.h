@@ -48,17 +48,17 @@ static __inline__ ActorAbility *spell_slot(ActorRecord *actor, s32 action) {
     if ((actor)->creature.state_flags & ACTOR_PLAYER_SIDE) {                                          \
         switch ((actor)->creature.action_flags & ACTOR_ACTION_CODE_MASK) {                        \
         case TURN_ACTION_COMBINED_3:                                                     \
-            (combined) = 1; /* fall through */                                           \
+            (combined) = SPELL_CAST_COMBINED; /* fall through */                                           \
         case TURN_ACTION_ABILITY_3:                                                      \
             (ability) = &(actor)->creature.abilities[2];                                          \
             break;                                                                       \
         case TURN_ACTION_COMBINED_2:                                                     \
-            (combined) = 1; /* fall through */                                           \
+            (combined) = SPELL_CAST_COMBINED; /* fall through */                                           \
         case TURN_ACTION_ABILITY_2:                                                      \
             (ability) = &(actor)->creature.abilities[1];                                          \
             break;                                                                       \
         case TURN_ACTION_COMBINED_1:                                                     \
-            (combined) = 1; /* fall through */                                           \
+            (combined) = SPELL_CAST_COMBINED; /* fall through */                                           \
         case TURN_ACTION_ABILITY_1:                                                      \
             (ability) = &(actor)->creature.abilities[0];                                          \
             break;                                                                       \
@@ -251,7 +251,6 @@ static __inline__ void advance_spell_pose(ActorRecord *body, SpriteFrameState *s
         release_spell_and_hold(body, sprite, hold_ticks);
     }
 
-    /* The release update counts as the first tick of the hold. */
     tick_spell_hold(body, sprite);
 }
 

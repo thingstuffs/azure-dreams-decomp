@@ -4,7 +4,7 @@
 #include "shared/sprite_part_command.h"
 #include "shared/entity.h"
 #include "engine/util.h"
-/* Initialize display entries and draw entity statistics panels. */
+/* Set up the monster panel and show its name, level, HP and MP. */
 
 #include "common.h"
 #include "shared/runtime_dispatch.h"

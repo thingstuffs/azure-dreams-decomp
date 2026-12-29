@@ -6,14 +6,14 @@
 #include "engine/cd_commands.h"
 #include "slus/map_state.h"
 
-/* Process a record with command six and finish the update. */
+/* Queue the descriptor's CD read and wait for the command queue to drain. */
 void submit_cd_command_six_and_drain(CdReadCommand *descriptor)
 {
     Control_CD(CdlReadN, descriptor, 0);
     drain_cd_command_queue();
 }
 
-/* Publishes the selected descriptor and submits it as the payload of CD task six. */
+/* Record the selected descriptor as loaded. If present, queue its CD read and wait for the queue to drain. */
 void resource_load_current_optional_descriptor(void) {
     CdReadCommand *descriptor = map_runtime_state.next_descriptor;
 

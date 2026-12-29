@@ -5,7 +5,7 @@
 #include "town/scene/clinic_scene_data.h"
 
 
-void *resolve_hospital_entry_by_flags(SceneObjectSet *set, s32 unused, s32 selection) {
+u8 *resolve_hospital_entry_by_flags(SceneObjectSet *set, s32 unused, s32 selection) {
     if (get_script_flag_mask(F_shospital_first)) {
         if (get_script_flag_mask(F_shospital_build)) {
             return update_entry_flags_and_get_response(hospital_built_entries, hospital_required_entry_flags, set, selection);

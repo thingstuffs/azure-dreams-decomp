@@ -11,7 +11,7 @@
 
 
 // Returns the lookup result or an alternate pointer selected by the current state.
-void *select_response_by_object_active_flag(SceneObjectSet *set, s32 unused, s32 person_id) {
+u8 *select_response_by_object_active_flag(SceneObjectSet *set, s32 unused, s32 person_id) {
     void *lookupResult;
 
     lookupResult = update_entry_flags_and_get_response(town_map_object_active_response_entries, scene_dispatch_required_flags, set, person_id);

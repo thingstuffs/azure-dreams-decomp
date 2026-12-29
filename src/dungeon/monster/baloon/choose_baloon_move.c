@@ -27,27 +27,29 @@
 #include "shared/record_ptrs.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/tile_object.h"
+#include "dungeon/monster/dragon/transition_effect.h"
+#include "dungeon/monster/path_choice.h"
 
 /*
  * Chooses Baloon's next step and moves it to that tile. The steps are those of choose_troll_move, but
  * check_directional_move_and_terrain decides whether a tile is free.
  */
 void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    s16 near_target = 0;
+    s16 limit_detour = 0;
     s32 attempt;
-    u32 state_flags;
+    u32 turn_flags;
     u32 actor_flags;
-    s32 direction_offset;
+    s32 move_direction;
     s32 base_angle;
     s16 move_angle;
     ActorRecord *found_target;
-    SpriteFrameState *object;
+    SpriteFrameState *neighbor_sprite;
 
-    state_flags = g_dungeon_status.flags;
+    turn_flags = g_dungeon_status.flags;
 
-    if ((state_flags & TURN_ACTORS_DONE) || ((s8)actor->creature.movement_queue_state >= 0)) {
+    if ((turn_flags & TURN_ACTORS_DONE) || ((s8)actor->creature.movement_queue_state >= 0)) {
         if ((actor->creature.ai_mode >= FAMILIAR_SUPPORTS) ||
-            (try_baloon_attack(body, position, sprite, actor) == 0)) {
+            (try_baloon_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED)) {
             update_actor_status_and_mp(actor);
             return;
         }
@@ -57,7 +59,7 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
         actor->creature.action_flags = ACTOR_ACTION_PENDING | ACTOR_ACTION_AUTOMATIC | TURN_ACTION_ATTACK;
         return;
     }
-    if (!(state_flags & TURN_ACTORS_CHOOSE)) {
+    if (!(turn_flags & TURN_ACTORS_CHOOSE)) {
         return;
     }
 
@@ -68,10 +70,10 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
             found_target = find_adjacent_actor(actor, sprite->tile_x,
                 sprite->tile_y);
             if (found_target != NULL) {
-                object = NODE_HEADER(found_target)->sprite;
+                neighbor_sprite = NODE_HEADER(found_target)->sprite;
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    object->tile_x, object->tile_y, &body->action_state_flags);
+                    neighbor_sprite->tile_x, neighbor_sprite->tile_y, &body->action_state_flags);
                 actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
@@ -120,7 +122,7 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
 
                 if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
-                    near_target = 1;
+                    limit_detour = 1;
                 }
             } else {
                 select_actor_route_target(sprite, body->route_room, actor, &body->action_state_flags);
@@ -134,7 +136,7 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
                 sprite->tile_y,
                                   actor->creature.facing);
             if ((found_target != NULL) && (found_target->creature.state_flags & ACTOR_PLAYER_SIDE) &&
-                (get_actor_height_difference(found_target, actor) < 0x81) &&
+                (get_actor_height_difference(found_target, actor) < PATH_STOP_DROP_LIMIT) &&
                 (check_diagonal_side_height((actor->creature.facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
                     actor->creature.ground_height - HEIGHT_STEP) != 0)) {
                 actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -147,7 +149,7 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
                     target->tile_x, target->tile_y, &body->action_state_flags);
                 if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y, target->tile_x,
                     target->tile_y) != 0) {
-                    if (get_actor_height_difference(primary_actor_record, actor) < 0x81) {
+                    if (get_actor_height_difference(primary_actor_record, actor) < PATH_STOP_DROP_LIMIT) {
                         if (check_diagonal_side_height((actor->creature.facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x,
                             sprite->tile_y,
                                 actor->creature.ground_height - HEIGHT_STEP) != 0) {
@@ -174,7 +176,7 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
             move_angle = base_angle + angle_delta;
         }
         if (check_directional_move_and_terrain(move_angle, sprite, actor, HEIGHT_STEP) > MOVE_BLOCKED) {
-            if (attempt >= 3 && near_target) {
+            if (attempt >= NEAR_PLAYER_OPTIONS && limit_detour) {
                 actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
@@ -186,9 +188,9 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
             actor->creature.movement_queue_state++;
             update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
                           (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
-            direction_offset = FACING_DIRECTION(actor->creature.facing);
-            sprite->tile_x += dir_step_x[direction_offset];
-            sprite->tile_y += dir_step_y[direction_offset];
+            move_direction = FACING_DIRECTION(actor->creature.facing);
+            sprite->tile_x += dir_step_x[move_direction];
+            sprite->tile_y += dir_step_y[move_direction];
             set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
                 (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
             break;

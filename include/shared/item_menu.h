@@ -32,6 +32,19 @@ typedef struct ItemMenuDisplayBlock {
     unsigned char type; /* release_monster_status_entries dispatches removal on this byte */
     unsigned char order; /* added to the place in the ordering table: the head's and the part's add up; the initializers set 4 */
 } ItemMenuDisplayBlock;
+
+/* ItemMenuDisplayBlock.type tells the status panel how to release a part handler. */
+enum MenuPartTextType {
+    MENU_PART_NO_OWNED_TEXT = 0, /* The part has no text object for the cleanup loop to release */
+    MENU_PART_PARSED_STRING = 1, /* Mark the parsed string for removal when the panel releases the part */
+    MENU_PART_LABEL_GLYPHS = 2, /* Mark the label glyphs for removal if the part has a handler */
+};
+
+/* ItemMenuDisplayBlock.order contributes to the ordering table index for a drawn part. */
+enum MenuDisplayOrder {
+    MENU_DISPLAY_ORDER_DEFAULT = 4, /* Standard menu blocks add this offset to the ordering table index */
+    MENU_DISPLAY_ORDER_CATALOG = 8, /* The catalog head adds a larger offset when drawing its parts */
+};
 typedef ItemMenuDisplayBlock ItemMenuPartPosition;
 
 /* UNION: the routines that set up a menu copy the default block in as four words and then set or link its fields
@@ -125,7 +138,8 @@ typedef struct ItemMenuListMotion {
 /* Item-menu object: the payload of the node create_item_menu_child_object allocates. */
 typedef struct ItemMenuObject {
     /* 0x00 */ ItemMenuState *menu; /* owning menu's state (owner node + 0x20) */
-    /* 0x04 */ void (*saved_update)(); /* node update callback saved while the selected-entry check runs */
+    /* 0x04 */ void (*saved_update)(); /* Update callback saved while retrying creation of the selected item's
+                                        * display. */
     /* 0x08 */ int open_step; /* opening ramp step, 0..6 (advance_item_menu_open_ramp) */
     /* 0x0C */ int repeat_delay; /* held-direction repeat counter */
     /* 0x10 */ int enabled;
@@ -141,7 +155,6 @@ typedef struct ItemMenuObject {
     /* 0xAC */ void *allocations[8]; /* null-terminated buffer list (release_null_terminated_entries): part table, part banks, position banks */
 } ItemMenuObject;
 
-/* Node whose payload is an ItemMenuObject (create_item_menu_child_object). */
 typedef struct ItemMenuObjectNode {
     ObjectNodeHeader header;
     ItemMenuObject menu;
@@ -149,5 +162,46 @@ typedef struct ItemMenuObjectNode {
 
 /* The node that carries an item-menu object; callbacks receive the payload. */
 #define ITEM_MENU_OBJECT_NODE(object) ((ItemMenuObjectNode *)((unsigned char *)(object) - sizeof(ObjectNodeHeader)))
+
+/* These levels give an unhighlighted menu row its base color. */
+enum MenuRowTint {
+    MENU_ROW_IDLE_BLUE = 0x60, /* Blue starts here and rises as the row is highlighted */
+    MENU_ROW_IDLE_RED_GREEN = 0x68, /* Red and green start here and rise together as the row is highlighted */
+};
+
+/* These indices locate the two columns and their controls in ItemMenuObject.parts and MenuPanelState.parts. */
+enum ItemPart {
+    ITEM_PART_LEFT_FRAME = 0, /* The first column draws the shared slot frame */
+    ITEM_PART_RIGHT_FRAME = 1, /* The second column draws the same frame one column to the right */
+    ITEM_PART_LEFT_PANEL = 2, /* Rectangle behind the left column */
+    ITEM_PART_RIGHT_PANEL = 3, /* The second rectangle backs the right column */
+    ITEM_PART_CURSOR = 4, /* The main cursor, which follows the selection */
+    ITEM_PART_SECOND_CURSOR = 5, /* The secondary cursor follows the main cursor at a fixed offset */
+    ITEM_PART_ICON_BASE = 6, /* The item icons start here, one per visible entry */
+    ITEM_PART_NAME_BASE = 16, /* First item name */
+    ITEM_PART_LABEL_BASE = 26, /* First of the additional item labels */
+    ITEM_PART_R2_MARKER = 36, /* Mark at the familiar of R2, used in the dungeon only */
+    ITEM_PART_LABELS_END = 36, /* The part after the last label */
+    ITEM_PART_L2_MARKER = 37, /* Mark at the familiar of L2, used in the dungeon only */
+    ITEM_PART_PREVIOUS_PAGE = 38, /* The left arrow appears when an earlier item page is available */
+    ITEM_PART_NEXT_PAGE = 39, /* The right arrow appears when a later item page is available */
+    ITEM_PART_COUNT = 40, /* The part pool and vector list use this size, which also ends the draw order */
+};
+
+/* Entries per page in the dungeon and town item lists. */
+enum ItemMenuPageSize {
+    /* Use two columns of five items for page boundaries, row selection and cursor placement */
+    ITEM_MENU_PAGE_SIZE = 10,
+};
+
+/* The item menu draw order includes a terminating index after all its parts. */
+enum ItemPartOrderSize {
+    ITEM_PART_ORDER_LENGTH = 41, /* Reserve one index per part and one for the end marker */
+};
+
+/* Indices of the cursor pair in the item menu part array. */
+enum ItemMenuCursorPart {
+    ITEM_PART_PANELS_END = 4, /* The part after the last panel */
+};
 
 #endif

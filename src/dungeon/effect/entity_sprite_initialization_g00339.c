@@ -35,7 +35,7 @@ void place_manoeva_actor(ObjectNodeHeader *node, ObjectPosition *position, Sprit
     actor->tail.scratch.manoeva.disguised = 1;
     actor->creature.movement_queue_state = 0;
     actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
-    create_tracked_effect(node, 0, &sprite->frameTable, &actor->creature.facing);
+    create_tracked_effect(node, TRACKED_SHADOW_STANDARD, &sprite->frameTable, &actor->creature.facing);
 }
 
 /* Creates a Manoeva on a tile with the given sprite parts; the mode sets whether it joins the player's side. Returns
@@ -70,17 +70,17 @@ void *create_manoeva_actor_at_tile(s16 mode, s32 tile_x, s32 tile_y, s32 spawn_h
         position = obj->position;
         position->z.w.i = saved_height;
         sprite = obj->sprite;
-        kind_test = 1;
+        kind_test = MONSTER_SPAWN_FAMILIAR;
         sprite->tile_y = saved_tile_y;
         actor = spawned_actor;
         sprite->tile_x = saved_tile_x;
 
-        kind = mode & 3;
+        kind = mode & MONSTER_SPAWN_SIDE_MASK;
         if (kind == kind_test) {
             property_flags = spawned_actor->creature.property_flags | (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
             state_flags = spawned_actor->creature.state_flags | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
         } else {
-            kind_test = kind < 2;
+            kind_test = kind < MONSTER_SPAWN_HELPER;
             if (kind_test) {
                 goto post_kind;
             }
@@ -93,7 +93,7 @@ void *create_manoeva_actor_at_tile(s16 mode, s32 tile_x, s32 tile_y, s32 spawn_h
 post_kind:
         place_manoeva_actor(obj, position, sprite, mode);
         actor->action_id = ACTOR_STATE_NONE;
-        actor->route_room = -1;
+        actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = update_manoeva_item_disguise_and_fade;
         sprite->source = sprite_source;
     }

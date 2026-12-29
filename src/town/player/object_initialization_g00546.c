@@ -1,4 +1,4 @@
-/* Initialize player object counters and fields. */
+/* Start a four-tick wait facing zero or half a turn before resuming mode dispatch. */
 #include "town/player/object_initialization_g00546.h"
 #include "town/player.h"
 #include "town/player/object.h"

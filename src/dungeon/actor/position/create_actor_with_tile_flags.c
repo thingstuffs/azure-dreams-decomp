@@ -80,7 +80,7 @@ ActorRecord *create_rock_actor(s16 variant, s16 tile_x, s16 tile_y, s16 spawn_he
         }
         set_tile_flags_or_count_occupant(sprite_tile_x, sprite_tile_y, tile_flags);
         entity->action_id = ACTOR_STATE_NO_OP;
-        entity->route_room = -1;
+        entity->route_room = ROUTE_ROOM_NONE;
         entity->creature.state_flags |= (ACTOR_REFRESH_GROUND | ACTOR_ASLEEP);
     }
     return entity;

@@ -1,4 +1,3 @@
-/* Map cell read and its file-private helper. */
 #include "common.h"
 #include "shared/game_work.h"
 

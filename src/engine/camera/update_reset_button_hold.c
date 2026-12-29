@@ -62,13 +62,13 @@ int reset_to_title_on_select_start_hold(void)
         drain_cd_command_queue();
         while (read_sound_mode_blocking_status(SOUND_KIND_STREAM) == SOUND_STATUS_STARTING) {
             service_cd_command_queue();
-            service_sound_on_vsync_elapsed_change(2);
+            service_sound_on_vsync_elapsed_change(SOUND_VSYNC_WIDE_ID);
         }
 
         SD_Call(AUDIO_STOP_CD);
         while (read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_IDLE) {
             service_cd_command_queue();
-            service_sound_on_vsync_elapsed_change(2);
+            service_sound_on_vsync_elapsed_change(SOUND_VSYNC_WIDE_ID);
         }
 
         drain_cd_command_queue();
@@ -76,7 +76,7 @@ int reset_to_title_on_select_start_hold(void)
         cd_volume_scale = (s16)saved_cd_playback_volume_scale;
         flags = runtime_dispatch_state.status_flags;
         runtime_state_restore_requested = 0;
-        scene_music_hold = 0;
+        scene_music_hold = SCENE_MUSIC_FREE;
         dungeon_music_restart_pending = 0;
         runtime_dispatch_state.status_flags = flags & ~SCENE_LOADING_STILL;
         sound_set_cd_playback_volume_scale(cd_volume_scale);

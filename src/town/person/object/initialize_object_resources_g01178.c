@@ -7,6 +7,7 @@
 #include "town/person/person_object_lifecycle_g00659.h"
 #include "town/person/position_callbacks_api.h"
 #include "town/map.h"
+#include "town/menu/motion.h"
 
 /* Set up the translucent half-size angel with a gray follower and two animated strips. Copy its position to the view
  * and town position references. */
@@ -21,8 +22,8 @@ void init_angel_person(TownObjectRecord *object, ObjectPosition *position, Sprit
     display_state->tpage_abr = 0;
     display_state->flags = display_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
     create_gray_sprite_following_owner(NODE_HEADER(object));
-    create_animated_strip_display(0);
-    create_animated_strip_display(1);
+    create_animated_strip_display(STRIP_WAVE_ADD);
+    create_animated_strip_display(STRIP_WAVE_SUBTRACT);
     display_state->scale_x = display_state->scale_y = ONE / 2;
     position->y.v = WORLD_UNITS(0x430);
     view_reference_entity.x.v = position->x.v;
@@ -91,7 +92,7 @@ void init_actor_handler_state(struct TownObjectRecord *actor, ObjectPosition *mo
     motion->velocity_z.v = WORLD_UNITS(4);
 }
 
-/* Allocates a translucent gray sprite that place_at_owner_sprite_offset keeps by its owner; returns it, or 0. */
+/* Create a translucent gray sprite that follows its owner. Return the new node or null. */
 void *create_gray_sprite_following_owner(ObjectNodeHeader *owner)
 {
     SpriteFrameState *part;

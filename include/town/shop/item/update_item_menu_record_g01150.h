@@ -1,7 +1,7 @@
 #ifndef TOWN_SHOP_ITEM_UPDATE_ITEM_MENU_RECORD_G01150_H
 #define TOWN_SHOP_ITEM_UPDATE_ITEM_MENU_RECORD_G01150_H
 struct DungeonItemEntry;
-/* update item menu record g01150. Shared declarations. */
+/* Handle item selection, cancellation, sorting and page changes. */
 
 #include "common.h"
 #include "shared/game_work.h"

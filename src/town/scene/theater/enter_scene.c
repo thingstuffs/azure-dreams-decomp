@@ -8,8 +8,7 @@
 
 #include "modules/town_ovl_3fe0d0_p00.h"
 
-/* Town scene entry: set F_sbs11_pad31 and F_sbs11_pad28, copy F_sbs11_pad32 to F_sbs11_pad33, load the sound effects
- * and change the map. */
+/* Set F_sbs11_pad31 and F_sbs11_pad28, copy pad32 to pad33, reset the town sound state and change maps. */
 void set_sbs11_flags_and_change_map(void) {
     TownResourceContext **root = &town_scene_root;
     TownServiceTable *dispatch;

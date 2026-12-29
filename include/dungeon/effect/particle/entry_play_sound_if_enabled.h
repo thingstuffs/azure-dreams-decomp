@@ -3,6 +3,7 @@
 
 #include "dungeon/effect/sprite/directional_entries.h"
 #include "dungeon/effect/spell_effect.h"
+#include "dungeon/effect/particle.h"
 
 /* Spell state for attachment tracking and directional particle spawning. */
 typedef struct AttachedParticleChainSpellBody {
@@ -27,22 +28,6 @@ typedef struct AttachedParticleChainSpellBody {
     s32 spawn_z;
 } AttachedParticleChainSpellBody;
 
-/* Body used by the three spark allocations in update_fire_attack_spark_chain. */
-typedef struct SparkMotionBody {
-    u8 pad_00[2];
-    s16 remaining_ticks;
-    u8 pad_04[0x14];
-    s16 anim_mode;
-    s16 anim_count;
-    s16 anim_tick;
-    u8 pad_1E[0x3A];
-    s32 velocity_x;
-    s32 velocity_y;
-    s32 velocity_z;
-    s32 accel_x;
-    s32 accel_y;
-    s32 accel_z;
-} SparkMotionBody;
 
 void accumulate_effect_motion(SparkMotionBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 

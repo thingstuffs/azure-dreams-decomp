@@ -6,6 +6,7 @@
 #include "engine/effect.h"
 
 #include "shared/game_work.h"
+#include "town/player/overlay_height_data.h"
 
 
 /* Draw a fading fullscreen overlay and advance its frame counter. */
@@ -26,20 +27,20 @@ s16 render_screen_fade_decreasing_intensity(TransitionSlot *fade)
     poly = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = poly + 1;
     blend_mode = (fade->blend_mode == 0) ? BLEND_RATE_SUBTRACT : BLEND_RATE_ADD;
-    SetDrawMode(tpage_pkt, 0, 0, GetTPage(TEXTURE_4BIT, blend_mode, 0, 0), 0);
+    SetDrawMode(tpage_pkt, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, blend_mode, 0, 0), 0);
     if (fade->elapsed_frames == 0) {
-        color = 0xFFFFFF;
+        color = COLOR_WHITE;
     } else {
         color = 0x100 - ((fade->elapsed_frames << 8) / fade->duration);
         color = color + ((color << 8) + (color << 16));
     }
     *(u32 *)&poly->red = color; /* BYTES: Writing the channels separately changes the quad setup. */
     SetPolyF4(poly);
-    SetSemiTrans(poly, 1);
+    SetSemiTrans(poly, GPU_SEMITRANS_ON);
     poly->x2 = poly->x3 = 320;
     poly->x0 = poly->x1 = 0;
     poly->y0 = poly->y2 = 0;
-    poly->y1 = poly->y3 = 224;
+    poly->y1 = poly->y3 = OVERLAY_BUFFER_HEIGHT;
     addPrim(&render_state->draw_buffer->orderTag[0], poly);
     addPrim(&render_state->draw_buffer->orderTag[0], tpage_pkt);
     fade->elapsed_frames++;

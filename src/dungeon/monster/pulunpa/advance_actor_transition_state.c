@@ -57,18 +57,18 @@ void update_pulunpa_familiar_takeover(ActorRecord *body, ObjectPosition *unused_
         }
 
     case 1:
-        saved_index = dungeon_player_actor->creature.action_param;
-        saved_target = dungeon_player_actor->creature.target;
+        saved_index = dungeon_player_actor->actor.creature.action_param;
+        saved_target = dungeon_player_actor->actor.creature.target;
         actor_index = find_player_familiar_slot(target);
         reference_position = &view_reference_entity;
         reference_tile = &reference_tile_object;
-        player_actor = dungeon_player_actor;
+        player_actor = &dungeon_player_actor->actor;
         body->tail.scratch.pulunpa.slot = actor_index;
         player_actor->creature.action_param = actor_index;
-        dungeon_player_actor->creature.target = target;
-        store_recalled_familiar((PlayerRecord *)dungeon_player_actor, reference_position, reference_tile, dungeon_player_actor);
-        dungeon_player_actor->creature.target = saved_target;
-        dungeon_player_actor->creature.action_param = saved_index;
+        dungeon_player_actor->actor.creature.target = target;
+        store_recalled_familiar(dungeon_player_actor, reference_position, reference_tile, &dungeon_player_actor->actor);
+        dungeon_player_actor->actor.creature.target = saved_target;
+        dungeon_player_actor->actor.creature.action_param = saved_index;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
 
         body->action_phase++;
@@ -86,8 +86,8 @@ void update_pulunpa_familiar_takeover(ActorRecord *body, ObjectPosition *unused_
                 return;
             }
 
-            dungeon_player_actor->tail.player.familiars[body->tail.scratch.pulunpa.slot] = 0;
-            ((PlayerRecord *)dungeon_player_actor)->familiar_items[body->tail.scratch.pulunpa.slot] = 0;
+            dungeon_player_actor->actor.tail.player.familiars[body->tail.scratch.pulunpa.slot] = 0;
+            dungeon_player_actor->familiar_items[body->tail.scratch.pulunpa.slot] = 0;
             decrement_monster_entry_count(target->creature.species, MONSTER_SLOT_FAMILIAR);
             tile = NODE_HEADER(target)->sprite;
             x = tile->tile_x;
@@ -97,8 +97,8 @@ void update_pulunpa_familiar_takeover(ActorRecord *body, ObjectPosition *unused_
             unlink_entity_node(target);
             NODE_MARK_REMOVE(target);
 
-            slot_states = ((PlayerRecord *)dungeon_player_actor)->familiar_slot_state;
-            slot_states[body->tail.scratch.pulunpa.slot] = 2;
+            slot_states = dungeon_player_actor->familiar_slot_state;
+            slot_states[body->tail.scratch.pulunpa.slot] = COLLAR_HELD_BY_PULUNPA;
             body->tail.scratch.pulunpa.recalled_slot_plus_one = body->tail.scratch.pulunpa.slot + 1;
             body->action_phase++;
             return;

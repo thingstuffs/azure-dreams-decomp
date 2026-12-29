@@ -3,6 +3,7 @@
 #include "town/menu/catalog_grid_data.h"
 #include "town/menu.h"
 #include "town/menu/catalog_cursor_data.h"
+#include "town/menu/catalog.h"
 
 enum { CATALOG_GRID_PART_COUNT = 0x46 };
 
@@ -33,11 +34,11 @@ void layout_catalog_entry_grid(void)
     ItemMenuPart **entry_slot;
     ItemMenuPart **group_slot;
 
-    object_index = 0x1C;
+    object_index = CATALOG_GRID_BASE;
     initialize_catalog_entry_packets();
     initial_index = 0;
     node_slots = catalog_display_node_slots;
-    initial_slot = &node_slots[0x1C];
+    initial_slot = &node_slots[CATALOG_GRID_BASE];
     initial_pos = catalog_grid_layout;
 initial_loop:
     (*initial_slot)->handler = initial_pos->draw_commands;
@@ -60,16 +61,16 @@ initial_loop:
     group_slot = &group_slots[object_index];
     while (initial_index < CATALOG_PAGE_ENTRIES) {
         object = *group_slot;
-        column_offset = initial_index >> 3;
+        column_offset = initial_index >> CATALOG_COLUMN_SHIFT;
         object->handler = group_data;
         object = *group_slot;
         column_offset <<= 7;
         object->position->x = column_offset + 0x38;
-        row_offset = (initial_index & 7) * 0x12;
+        row_offset = (initial_index & CATALOG_ROW_MASK) * 0x12;
         (*group_slot)->position->y = row_offset + 0x2C;
         group_slot += 1;
         (*group_slot)->position->x = column_offset + 0x3E;
-        object_index += 3;
+        object_index += CATALOG_NUMBER_PARTS;
         object = *group_slot;
         detail_y = row_offset + 0x30;
         position = object->position;
@@ -87,8 +88,8 @@ initial_loop:
     entry_slot = &entry_slots[object_index];
     entry_data = catalog_grid_packets;
     while (initial_index < CATALOG_PAGE_ENTRIES) {
-        column = initial_index >> 3;
-        row = initial_index & 7;
+        column = initial_index >> CATALOG_COLUMN_SHIFT;
+        row = initial_index & CATALOG_ROW_MASK;
         initial_index += 1;
         (*entry_slot)->handler = entry_data;
         entry_data += 1;
@@ -101,7 +102,7 @@ initial_loop:
     offset_x = 0x10;
     offset_y = 0xE0;
     display_slots = catalog_display_node_slots;
-    display_slot = &display_slots[0x1C];
+    display_slot = &display_slots[CATALOG_GRID_BASE];
     display_slots[CATALOG_CURSOR_PART]->handler = catalog_cursor_commands;
     do {
         (*display_slot)->vector->position.offset_x = offset_x;

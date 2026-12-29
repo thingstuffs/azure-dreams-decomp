@@ -10,7 +10,7 @@ s16 find_player_familiar_slot(ActorRecord *actor) {
 
     slot = 0;
     do {
-        if (dungeon_player_actor->tail.player.familiars[slot] != actor) {
+        if (dungeon_player_actor->actor.tail.player.familiars[slot] != actor) {
             slot++;
             continue;
         }

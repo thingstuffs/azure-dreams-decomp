@@ -9,7 +9,7 @@
 #include "engine/node/allocation.h"
 #include "dungeon/monster/manoeva.h"
 
-/* Creates an effect from the source and initializes its sprite and callbacks. */
+/* Attach a translucent attack sprite to the parent. It follows the parent until its animation ends. */
 void create_action_sprite_effect(ObjectNodeHeader *parent) {
     SpriteFrameState *sprite;
     ActionSpriteEffectBody *effect_data;
@@ -24,10 +24,10 @@ void create_action_sprite_effect(ObjectNodeHeader *parent) {
         effect_data->linked_position = parent->position;
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.word = COLOR_NEUTRAL;
-        sprite->clut -= CLUT_ROWS(2);
+        sprite->clut -= CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         sprite->animation_resource = effect_data->source->animation_resource;
-        select_sprite_entry(sprite, 0x44, 0);
+        select_sprite_entry(sprite, MANOEVA_ATTACK_GROUP, 0);
         register_node(effect, project_sprite_chain);
     }
 }

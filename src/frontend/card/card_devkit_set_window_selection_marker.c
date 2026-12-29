@@ -8,7 +8,7 @@ void card_devkit_set_window_selection_marker(CardDevSlotWindow *panel, s32 flag)
 
     if (panel != 0) {
         panel->body.frame_block.words[0] = 0x808080;
-        marker = &panel->body.entries[9]->display;
+        marker = &panel->body.entries[DEV_SLOT_MARKER]->display;
         if (flag != 0) {
             marker->draw_commands = &card_dev_selected_slot_marker_commands;
         } else {

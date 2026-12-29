@@ -7,7 +7,7 @@
 #include "dungeon/effect/sprite/node_update_callbacks.h"
 #include "slus.h"
 
-/* Adjust the position, update the object, and propagate its status to the node and global flags. */
+/* Raise the sprite 1.5 units each update and mark it for removal when the animation finishes. */
 void raise_sprite_until_animation_finishes(void *body, ObjectPosition *position, SpriteFrameState *sprite) {
     position->z.v += WORLD_UNITS(-3) / 2;
     advance_sprite_animation_and_textures(sprite);

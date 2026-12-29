@@ -44,18 +44,18 @@ s32 draw_adjacent_row_quads(struct RadialColorEffectBody *unused_effect, struct 
                 u32 *last_corner;
                 EmptyCallArg late_stores;
 
-                row_start = quad_index & ~0xF;
-                next_column = (quad_index + 1) & 0xF;
+                row_start = quad_index & ~PARTICLE_GRID_COLUMN_MASK;
+                next_column = (quad_index + 1) & PARTICLE_GRID_COLUMN_MASK;
                 quad = scratch->packet_cursor;
                 scratch->packet_cursor = quad + 1;
                 scratch->vertices[0].packed.xy = particle_quad_vertices[quad_index].xy.word;
                 scratch->vertices[1].packed.xy = particle_quad_vertices[row_start + next_column].xy.word;
-                scratch->vertices[2].packed.xy = (particle_quad_vertices + 16)[quad_index].xy.word;
-                next_right_xy = (particle_quad_vertices + 16)[row_start + next_column].xy.word;
+                scratch->vertices[2].packed.xy = (particle_quad_vertices + PARTICLE_GRID_COLUMNS)[quad_index].xy.word;
+                next_right_xy = (particle_quad_vertices + PARTICLE_GRID_COLUMNS)[row_start + next_column].xy.word;
                 row_z = particle_quad_vertices[quad_index].z;
                 scratch->vertices[0].packed.z = row_z;
                 scratch->vertices[1].packed.z = row_z;
-                next_row_index = quad_index + 16;
+                next_row_index = quad_index + PARTICLE_GRID_COLUMNS;
                 next_row_z = particle_quad_vertices[next_row_index].z;
 
                 last_corner = &scratch->vertices[3].packed.xy;
@@ -74,7 +74,7 @@ s32 draw_adjacent_row_quads(struct RadialColorEffectBody *unused_effect, struct 
                 if (scratch->ot_index < GPU_ORDER_DEPTH_LIMIT) {
                     DR_MODE *draw_mode;
 
-                    if ((quad_index % 32) < 16) {
+                    if ((quad_index % PARTICLE_GRID_COLOR_PERIOD) < PARTICLE_GRID_COLUMNS) {
                         /* BYTES: Each color and its command byte share one word store. */
                         *(u32 *)&quad->red0 = *(u32 *)&quad->red1 = row_quad_even_color.word;
                         /* BYTES: Each color and its command byte share one word store. */
@@ -92,7 +92,7 @@ s32 draw_adjacent_row_quads(struct RadialColorEffectBody *unused_effect, struct 
 
                     draw_mode = scratch->packet_cursor;
                     scratch->packet_cursor = draw_mode + 1;
-                    SetDrawMode(draw_mode, 0, 0,
+                    SetDrawMode(draw_mode, 0, GPU_DITHER_OFF,
                                   GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
                     AddPrim(scratch->ordering_table + scratch->ot_index,
                                   draw_mode);

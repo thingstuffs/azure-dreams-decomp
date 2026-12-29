@@ -17,7 +17,7 @@ struct Elem;
 /* Create an effect at the source position and play its sound. */
 void spawn_cascading_trail_emitter(void) {
     SpriteFrameState *sprite;
-    void *draw_callback;
+    int (*draw_callback)(void *, ObjectPosition *, SpriteFrameState *);
     ObjectPosition *source_pos;
     ObjectNodeHeader *effect;
     GhoshTrailEmitterBody *effect_params;
@@ -42,7 +42,7 @@ void spawn_cascading_trail_emitter(void) {
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->flags |= SPRITE_HIDDEN;
-        select_record_entry_and_value(sprite, effect_sprite_sources, 0);
-        play_sound_if_enabled(0x703);
+        select_record_entry_and_value(sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
+        play_sound_if_enabled(AUDIO_SPELL_CAST);
     }
 }

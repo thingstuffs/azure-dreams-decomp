@@ -3,7 +3,8 @@
 #include "frontend/card/menu_defaults.h"
 #include "frontend/card.h"
 
-/* Initialize the state with default configuration blocks and fixed main settings. */
+/* Link the default block and vector, clear the draw commands and place the node at (-160, -72) with depth 512 and
+ * order 4. */
 void card_dev_init_view_defaults(MenuDisplayNode *node, MenuDisplayBlock *block, StorageVector *vector) {
     s32 rotation_xy;
     block->words[0] = menu_primitive_defaults[0];
@@ -20,5 +21,5 @@ void card_dev_init_view_defaults(MenuDisplayNode *node, MenuDisplayBlock *block,
     node->block->fields.x = -0xA0;
     node->block->fields.y = -0x48;
     node->block->fields.depth = 0x200;
-    node->block->fields.order = 4;
+    node->block->fields.order = MENU_DISPLAY_ORDER_DEFAULT;
 }

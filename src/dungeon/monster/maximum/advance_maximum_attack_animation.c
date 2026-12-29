@@ -29,7 +29,7 @@ void update_maximum_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         if (animation->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_LONG_ATTACK_FINISH;
             animation->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
         SELECT_VIEW_FRAMES(animation, maximum_attack_direction_frames, actor->creature.facing);
@@ -41,7 +41,7 @@ void update_maximum_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
              (animation->flags & SPRITE_ANIM_STEPPED)) ||
             (animation->flags & SPRITE_OFFSCREEN)) {
             play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
-            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, ATTACK_ADJACENT_TILE);
             body->action_phase = ACTOR_LONG_ATTACK_FINISH;
         }
         return;

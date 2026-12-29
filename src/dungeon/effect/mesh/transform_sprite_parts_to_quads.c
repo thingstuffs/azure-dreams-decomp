@@ -32,15 +32,15 @@
 
 #define SET_TEXTURE_EDGE(extent, start) { \
     (extent) += (start); \
-    if ((extent) & 0x100) { \
+    if ((extent) & SPRITE_UV_OVERFLOW_BIT) { \
         (extent)--; \
     } \
 }
 
 /* Transform sprite parts into textured quads, queue visible quads, and invoke part callbacks. */
-void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
+void transform_sprite_parts_to_quads(struct CentralChildEffectState *callback_body, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
     enum { TILE_EFFECT_DEPTH_BIAS = 6 };
-    MATRIX matrix;
+    MATRIX current_matrix;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     SpritePartCommand *part;
     ShadedSpriteQuadPacket *packet;
@@ -66,8 +66,8 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
     scratch->angles.vz = sprite->angle_z;
     scratch->angles.vy = sprite->angle_y;
     RotMatrix(&scratch->angles, &scratch->matrix_D0);
-    ReadRotMatrix(&matrix);
-    CompMatrix(&matrix, &scratch->matrix_D0, &scratch->matrix_50);
+    ReadRotMatrix(&current_matrix);
+    CompMatrix(&current_matrix, &scratch->matrix_D0, &scratch->matrix_50);
     ScaleMatrix(&scratch->matrix_50, &scratch->input);
     SetTransMatrix(&scratch->matrix_50);
     SetRotMatrix(&scratch->matrix_50);
@@ -102,8 +102,8 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
                     /* Use the full span, backing off one texel only on bit 8. */
                     SET_TEXTURE_EDGE(scratch->uv_u_extent, scratch->uv_u_start);
                     SET_TEXTURE_EDGE(scratch->uv_v_extent, scratch->uv_v_start);
-                    scratch->uv_v_start <<= 8;
-                    scratch->uv_v_extent <<= 8;
+                    scratch->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
+                    scratch->uv_v_extent <<= SPRITE_UV_COMPONENT_BITS;
                     if (scratch->sprite_flags & SPRITE_OWN_CLUT) {
                         packet->tex0.halves.attr = sprite->clut;
                     } else {
@@ -134,16 +134,16 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
                     setlen(packet, GPU_POLY_GT4_LENGTH);
                     packet->color1.word = color;
                     packet->color0.word = color;
-                    packet->color0.c.code = part->code;
+                    packet->color0.c.cd = part->code;
                     if (scratch->sprite_flags & SPRITE_SET_SEMI_TRANS) {
                         u8 draw_command;
 
                         if (!(scratch->sprite_flags & SPRITE_SEMI_TRANS)) {
-                            draw_command = packet->color0.c.code & ~GPU_CODE_SEMI_TRANS;
+                            draw_command = packet->color0.c.cd & ~GPU_CODE_SEMI_TRANS;
                         } else {
-                            draw_command = packet->color0.c.code | GPU_CODE_SEMI_TRANS;
+                            draw_command = packet->color0.c.cd | GPU_CODE_SEMI_TRANS;
                         }
-                        packet->color0.c.code = draw_command;
+                        packet->color0.c.cd = draw_command;
                     }
                     AddPrim(scratch->ordering_table + scratch->sort_depth,
                         packet);
@@ -153,7 +153,7 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
         } else {
             callback = part->data.callback;
             if (callback != 0) {
-                callback(payload, position, sprite, part);
+                callback(callback_body, position, sprite, part);
             }
         }
 

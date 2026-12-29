@@ -4,6 +4,6 @@
 #include "common.h"
 
 /* Resident event dialogue fallback at 0x8001C6D0. */
-extern char event_string_fallback[];
+extern u8 event_string_fallback[];
 
 #endif

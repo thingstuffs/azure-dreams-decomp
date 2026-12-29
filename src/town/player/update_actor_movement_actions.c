@@ -23,6 +23,7 @@ struct TownObjectRecord; struct ObjectPosition;
 #include "town/player/position.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 #include "shared/pad_state.h"
+#include "town/map/surface_queries.h"
 
 /* Short movement action: fall, let Triangle and Cross interrupt it, and end it on timeout or when
  * select_entry_by_input_direction gives no positive result. */
@@ -37,11 +38,11 @@ void update_actor_movement_actions(TownPlayerRecord *player, ObjectPosition *pos
     apply_velocity_friction(position);
     ground_height = query_capped_surface_height(position, &position_query_scratch);
     if ((ground_height - position->z.w.i) >= 4) {
-        if (town_actor_control.collider.contact_counts[1] == 0) {
+        if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
             initialize_action_object(player, position, sprite);
             return;
         }
-    } else if (town_actor_control.collider.contact_counts[1] == 0) {
+    } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
         set_height_and_slope_velocity((position), ground_height, &position_query_scratch);
     }
     if (game_work->controller.pressed & PAD_TRIANGLE) {
@@ -56,8 +57,8 @@ void update_actor_movement_actions(TownPlayerRecord *player, ObjectPosition *pos
     }
     if (game_work->controller.pressed & PAD_CROSS) {
         action_result = select_adjacent_source_entry(player, &town_actor_control.collider);
-        if (action_result != 0) {
-            if (action_result == 2) {
+        if (action_result != ADJACENT_NONE) {
+            if (action_result == ADJACENT_OVERHEAD) {
                 begin_town_player_carry(player, position, sprite);
                 return;
             }
@@ -68,7 +69,7 @@ void update_actor_movement_actions(TownPlayerRecord *player, ObjectPosition *pos
             begin_town_attack_wind_up(player, position, sprite);
             return;
         }
-    } else if (select_entry_by_input_direction(&town_actor_control.collider) <= 0) {
+    } else if (select_entry_by_input_direction(&town_actor_control.collider) <= DIRECTION_ENTRY_NONE) {
         initialize_interaction_fallback_action(player, position, sprite);
     }
 }

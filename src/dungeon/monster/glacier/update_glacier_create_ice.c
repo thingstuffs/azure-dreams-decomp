@@ -28,6 +28,7 @@
 #include "dungeon/monster/glacier_frames.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/effect.h"
 
 
 
@@ -91,10 +92,10 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         actor->action_timer = 0xE;
-        actor->tail.scratch.glacier.mode = 0;
+        actor->tail.scratch.glacier.mode = GLACIER_ICE_PENDING;
         actor->tail.scratch.glacier.action_marker = 0;
         actor->action_phase++;
-        play_sound_if_enabled(0x80A);
+        play_sound_if_enabled(AUDIO_ICE_OR_TELEPORT);
         return;
 
     case GLACIER_ICE_BLOW:
@@ -114,7 +115,7 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
 
                 owner = NODE_HEADER(actor)->sprite;
                 particle_transform = particle->position;
-                if (get_sprite_attachment_offset(owner->source, owner, &offsets, 1)) {
+                if (get_sprite_attachment_offset(owner->source, owner, &offsets, GLACIER_BREATH_ATTACHMENT)) {
                     particle_transform->x.w.i = motion->x.w.i;
                     particle_transform->y.w.i = motion->y.w.i;
                     particle_transform->z.w.i = motion->z.w.i;
@@ -138,9 +139,9 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
                 sprite->scale_x = ONE / 2;
                 sprite->scale_y = ONE / 2;
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-                sprite->clut = CLUT_ID(240, 503);
+                sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
                 sprite->flags |= SPRITE_OWN_CLUT;
-                select_record_entry_and_value(sprite, effect_sprite_sources, 0);
+                select_record_entry_and_value(sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
             }
         }
 
@@ -271,7 +272,7 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
         return;
 
     case GLACIER_ICE_WAIT_ICE:
-        if ((s8)actor->tail.scratch.glacier.mode != 0x4D) {
+        if ((s8)actor->tail.scratch.glacier.mode != GLACIER_ICE_REMOVED) {
             return;
         }
         actor->action_timer = 0;

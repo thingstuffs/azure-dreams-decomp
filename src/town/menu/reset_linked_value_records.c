@@ -9,7 +9,7 @@ void bind_catalog_detail_parts_facing_front(void) {
     s32 i = 0;
     ItemMenuPart **slots = catalog_display_node_slots;
 
-    slots += 14;
+    slots += CATALOG_SECONDARY_BASE;
     for (; i < 14; i++) {
         slots[i]->handler = catalog_initial_handlers[i].handler;
         slots[i]->vector->position.rotation_y = 0;

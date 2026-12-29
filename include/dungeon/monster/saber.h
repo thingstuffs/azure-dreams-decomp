@@ -7,7 +7,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 
-/* Lifetime, facing, and reference position for selected-item effects. */
+/* Lifetime, facing and reference position of the effects of the spell that Saber casts. */
 typedef struct SpellCastEffectBody {
     /* PAD: Bytes 0x00-0x93, 0x98-0xA7 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x94];
@@ -40,7 +40,7 @@ void update_shrinking_sprite_effect(ReturningSpriteEffect *effect, ObjectPositio
 
 extern const EffectDirectionOffsets saber_direction_tile_offsets;
 
-/* Monster-owned imports; preserve their registered declaration contracts. */
+/* After breaking obstacles, Saber restores its normal frames and returns to saber_behavior_entry. */
 void saber_behavior_entry(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 saber_direction_frames[];
 extern u8 saber_sleep_direction_frames[];

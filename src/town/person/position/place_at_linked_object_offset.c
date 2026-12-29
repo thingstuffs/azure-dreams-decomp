@@ -9,7 +9,8 @@
 #include "town/person.h"
 #include "engine/node.h"
 
-/* Computes an offset position from the linked object, flagging failed validation. */
+/* Keep the sprite ahead of its parent and 26 units above it. Unlink it and request removal if the parent's two
+ * animation references no longer both use owner_followed_heading_entries. */
 void place_at_linked_object_offset(TownObjectRecord *object, ObjectPosition *out_pos)
 {
     TownObjectRecord *linked_object = object->parent;

@@ -8,8 +8,8 @@
  * row 498, or in row 500 for style bit 0x10. */
 void set_glyph_style_index(SpritePartTexture *glyph, int index)
 {
-    short packed = (index & 0xF) + CLUT_ID(0, 498);
-    packed = packed + ((index & 0x10) << 3);
+    short packed = (index & GLYPH_STYLE_INDEX_MASK) + CLUT_ID(0, GLYPH_CLUT_ROW);
+    packed = packed + ((index & GLYPH_STYLE_ALTERNATE) << 3);
     glyph->clut = packed;
 }
 
@@ -76,17 +76,17 @@ CommandSlot *build_positioned_text_glyphs(SpritePartTexture *glyphs, char *text,
                 s32 glyph_width;
                 glyph->flags = 0;
                 draw_code = GPU_POLY_FT4;
-                if (style & 0x80) {
+                if (style & GLYPH_STYLE_SEMI_TRANS) {
                     draw_code = GPU_POLY_FT4 | GPU_CODE_SEMI_TRANS;
                 }
                 glyph->offset_x = x - 0x80;
                 glyph->code = draw_code;
                 glyph->offset_y = y - 0x80;
-                glyph->tpage = ((style & 0x300) >> 3) | 0xF;
+                glyph->tpage = ((style & GLYPH_STYLE_BLEND_MASK) >> 3) | GLYPH_PAGE_SMALL;
                 set_glyph_style_index(glyph, style);
                 decode_glyph_fields(glyph, *text);
                 text += 1;
-                glyph_width = glyph->width;
+                glyph_width = glyph->rect.width;
                 glyphs++;
                 x += glyph_width + spacing;
             }

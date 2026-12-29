@@ -13,6 +13,7 @@
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/effect/camera_follow.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/monster/dragon/transition_effect.h"
 
 /* Starts Golem's attack on the faced neighbor if target and height allow. Returns 1 if started, 0 without a fit
  * target, -1 if it has to wait. */
@@ -26,41 +27,41 @@ s16 try_golem_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
 
     acting_actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        result = -1;
+        result = MONSTER_ATTACK_DEFERRED;
         return result;
     }
 
     target_actor = probe_directional_neighbor(acting_actor, sprite->tile_x,
         sprite->tile_y, acting_actor->creature.facing);
     if (check_entity_interaction_compatibility(((acting_actor)), target_actor) == 0) {
-        result = 0;
+        result = MONSTER_ATTACK_REJECTED;
         return result;
     }
 
     state_flags = g_dungeon_status.flags;
     if (state_flags & TURN_ACTORS_CHOOSE) {
-        result = -1;
+        result = MONSTER_ATTACK_DEFERRED;
         return result;
     }
     if (!(acting_actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
         if (state_flags & TURN_PLAYER_STEP) {
-            result = -1;
+            result = MONSTER_ATTACK_DEFERRED;
             return result;
         }
     }
 
     if ((u16)(-get_actor_height_difference(target_actor, acting_actor) + 0x3F) >= 0x7F) {
-        result = 0;
+        result = MONSTER_ATTACK_REJECTED;
         return result;
     }
     if (try_claim_dungeon_action_slot(acting_actor) != 0) {
-        result = -1;
+        result = MONSTER_ATTACK_DEFERRED;
         return result;
     }
 
     apply_camera_offset_and_select_target(NODE_HEADER(acting_actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     if (try_claim_dungeon_action_slot(acting_actor) != 0) {
-        result = -1;
+        result = MONSTER_ATTACK_DEFERRED;
     } else {
         body->action_id = ACTOR_STATE_ATTACK;
         accuracy = ACCURACY_NORMAL;
@@ -71,8 +72,8 @@ s16 try_golem_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         direction_table = golem_attack_direction_frames;
         SELECT_VIEW_FRAMES(sprite, direction_table, acting_actor->creature.facing);
         acting_actor->creature.pending_turn_updates--;
-        prepare_directional_attack(acting_actor, sprite, acting_actor->creature.facing, 1, 0);
-        result = 1;
+        prepare_directional_attack(acting_actor, sprite, acting_actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
+        result = MONSTER_ATTACK_STARTED;
     }
     return result;
 }
@@ -91,7 +92,7 @@ void begin_golem_attack(ActorRecord *body, ObjectPosition *position, SpriteFrame
             actor->creature.accuracy = ACCURACY_NORMAL;
             actor->creature.attack_bonus = 4;
             actor->creature.pending_turn_updates--;
-            prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
+            prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
         }
     }
 }

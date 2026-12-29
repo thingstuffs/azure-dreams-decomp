@@ -34,13 +34,13 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
     s32 tile_x;
     s32 tile_y;
     s32 tile_mask;
-    s32 special_tile_mask;
+    s32 party_occupancy_mask;
     s16 spiral_ticks;
     s32 state_flags;
-    s32 entity_flags;
+    s32 property_flags;
     s32 orbit_offset;
     s32 finished;
-    s16 active_count;
+    s16 pending_actions;
     u16 scale_y;
     u16 scale_x;
     u8 blue;
@@ -52,14 +52,14 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
 
     switch (body->action_phase) {
     case ACTOR_FADE_DEFEAT_WAIT:
-        if ((active_count = g_dungeon_status.activity_counts.parts.pending_action_count) != 0) {
+        if ((pending_actions = g_dungeon_status.activity_counts.parts.pending_action_count) != 0) {
             return 0;
         }
         body->action_phase = ACTOR_FADE_DEFEAT_BEGIN;
     /* fallthrough */
     case ACTOR_FADE_DEFEAT_BEGIN:
         sprite->tpage_abr = BLEND_ADD;
-        sprite->clut -= CLUT_ROWS(2);
+        sprite->clut -= CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         entity->creature.state_flags = entity->creature.state_flags | ACTOR_NO_STATUS_TINT;
         entity_type = entity->creature.species;
@@ -89,8 +89,8 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
                     shared_state->pending_display_owner = DISPLAY_OWNER_DONE(shared_state->pending_display_owner);
                 }
             }
-            entity_flags = entity->creature.property_flags;
-            if (!(entity_flags & ACTOR_PARTY_MEMBER)) {
+            property_flags = entity->creature.property_flags;
+            if (!(property_flags & ACTOR_PARTY_MEMBER)) {
                 distribute_experience_and_report_gains(entity);
                 detach_record_and_update_slot_state(entity);
                 if (entity->creature.carried_item.kind != ITEM_KIND_NONE && !(entity->creature.carried_item.flags & ITEM_IN_USE)) {
@@ -99,7 +99,7 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
                 }
                 break;
             }
-            if (!(entity_flags & ACTOR_STAND_IN)) {
+            if (!(property_flags & ACTOR_STAND_IN)) {
                 announce_familiar_defeat(entity);
             }
             distribute_experience_and_report_gains(entity);
@@ -108,15 +108,15 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
                 state_flags = entity->creature.state_flags;
                 tile_x = sprite->tile_x;
                 tile_y = sprite->tile_y;
-                special_tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
+                party_occupancy_mask = TILE_OTHER_SIDE_COUNT_MASK;
                 if (state_flags & ACTOR_PLAYER_SIDE) {
-                    special_tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
+                    party_occupancy_mask = TILE_PLAYER_SIDE_COUNT_MASK;
                 }
-                update_map_cell_flags_with_item_limit(tile_x, tile_y, special_tile_mask);
+                update_map_cell_flags_with_item_limit(tile_x, tile_y, party_occupancy_mask);
             }
             unlink_entity_node(entity);
             NODE_MARK_REMOVE(entity);
-            play_sound_if_enabled(0x609);
+            play_sound_if_enabled(AUDIO_FAMILIAR_DEFEAT);
             return 1;
         }
         return finished;
@@ -145,9 +145,9 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
         if (spiral_ticks <= 0) {
             DungeonGlobalStatus *shared_state = &g_dungeon_status;
 
-            active_count = shared_state->activity_counts.parts.pending_action_count;
-            active_count--;
-            shared_state->activity_counts.parts.pending_action_count = active_count;
+            pending_actions = shared_state->activity_counts.parts.pending_action_count;
+            pending_actions--;
+            shared_state->activity_counts.parts.pending_action_count = pending_actions;
             distribute_experience_and_report_gains(entity);
             detach_record_and_update_slot_state(entity);
         } else {

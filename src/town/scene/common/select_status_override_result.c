@@ -6,10 +6,11 @@
 #include "town/scene/motion.h"
 
 #include "shared/object_node.h"
+#include "town/scene/position_entries.h"
 
 /* Returns the entry's response; once its flag is set, one of two status responses replaces it, according to the set's
  * flag. */
-void *select_status_override_result(SceneObjectSet *set, s32 unused, s32 person_id)
+u8 *select_status_override_result(SceneObjectSet *set, s32 unused, s32 person_id)
 {
     ScenePositionEntry *response_entries;
     void *result;

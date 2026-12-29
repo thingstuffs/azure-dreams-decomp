@@ -26,7 +26,11 @@ typedef struct PositionDelta {
 enum ActorValuePopupFormat {
     POPUP_NUMBER = 0,
     POPUP_HP_RESTORED = 0x10, /* by an item or a wand: an icon before the number */
+    POPUP_ICON_AFTER_HP = 0x20, /* Prefix the number with the glyph following the HP icon */
+    POPUP_PLUS_PREFIX = 0x30, /* Write a plus sign at the start. The digits overwrite it */
+    POPUP_MINUS_PREFIX = 0x40, /* Place a minus sign before the number */
     POPUP_STAT_HALVED = 0x50, /* attack or defense taken away */
+    POPUP_ICON_AFTER_STAT = 0x60, /* Prefix the number with the glyph following the stat icon */
     POPUP_EXPERIENCE = 0x80,  /* the number and EXP */
     POPUP_GOLD = 0x90,        /* the number and G */
     POPUP_PERCENT = 0xA0,     /* the number and a percent sign */
@@ -40,7 +44,7 @@ enum ActorValuePopupLabel {
     POPUP_LABEL_LEVEL_DOWN = -3
 };
 
-/* Body created for the player tile actor's fading primitive callback. */
+/* Salaman's linked sprite effect follows its source or fades at a copied position. */
 typedef struct SourceLinkedFadeEffectBody {
     /* PAD: Bytes 0x00-0x95, 0x98-0xA7, 0xAC-0xB3 keep the body layout.
      * Nothing uses them after the node is cleared. Observed from creation to removal with copy_position set; the object that
@@ -56,7 +60,7 @@ void apply_spell_element_bonus(s16 spell_id, ActorRecord *unused_target, ActorRe
 void *create_manoeva_actor_at_tile(s16 mode, s32 tile_x, s32 tile_y, s32 spawn_height, struct SpritePartCommand *sprite_source);
 void create_record_with_effect_callback(void);
 struct ActorRecord;
-void *create_actor_value_popup(s32 flags_or_letter, struct ActorRecord *actor, s16 value, u16 callback_mode);
+void *create_actor_value_popup(s32 flags_or_letter, struct ActorRecord *actor, s16 amount_or_label_code, u16 callback_mode);
 void advance_actor_hop_and_dispatch(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_manoeva_item_disguise_and_fade(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void spawn_ground_burst_for_tile(ObjectPosition *origin);
@@ -69,7 +73,7 @@ void *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 color, u16 blend_
 
 
 
-void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor);
+void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_scattered_particle(VariantEffectWithRandomMotionBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 struct PointRecord;
@@ -85,7 +89,7 @@ typedef struct JitterEffectBody {
     ObjectPosition *anchor;
     u16 base_position[3];
     u8 pad_1e[0x10];
-    s16 fade_step; /* 8 from the creator; the update subtracts 8 from fade itself */
+    s16 fade_step; /* Set to 8 but unused. Each update subtracts 8 and adds half the phase to fade. */
     u8 pad_30[2];
     s16 phase;
     u8 pad_34[8];
@@ -93,7 +97,6 @@ typedef struct JitterEffectBody {
 } JitterEffectBody;
 void jitter_effect_position_and_fade(JitterEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* Functions and data declared for other files. */
 #include "shared/dungeon_moving_views.h"
 #include "shared/sprite_part_command.h"
 void follow_sprite_point_and_emit_trail(PayloadObjectBody *body, ObjectPosition *position);
@@ -166,8 +169,52 @@ void update_actor_transform_from_parent_callback(void *, struct ObjectPosition *
 /* Linked copy of draw_linked_sprites_with_zero_depth_adjustment. */
 s32 D_80166D14(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
-/* Node callbacks with no C caller: the runtime shows each installed by its creator and called by the node
- * update or draw dispatcher. Declared here so the definitions are checked against one prototype. */
+/* Dungeon setup installs this camera callback in view slot 0. run_view_slot_callback calls it indirectly with the
+ * slot's tracking work. This prototype checks the definition and the assignment. */
 void ease_camera_to_target_then_follow_player(struct ViewSlotWork *camera);
+
+/* The play_sound argument of spawn_randomized_particle_burst controls the poison sound. */
+enum BurstSoundMode {
+    BURST_SOUND_OFF = 0, /* Spawn the particles without playing the poison sound */
+    BURST_SOUND_ON = 1, /* Play the poison sound when starting the burst */
+};
+
+/* The low four bits of the create_actor_value_popup flags select the text palette. */
+enum PopupPalette {
+    POPUP_PALETTE_HP = 0, /* Use the default palette for HP restored by items or wands */
+    POPUP_PALETTE_PLAYER_SIDE = 2, /* Show experience and level gains for actors on the player’s side */
+    POPUP_PALETTE_DAMAGE = 3, /* Damage, misses and losses, and what the opposing side gains */
+    POPUP_PALETTE_HEAL_OR_EGG = 4, /* Show HP gains from spells or progress toward hatching an egg */
+    POPUP_PALETTE_GOLD = 7, /* Palette of an amount of gold */
+};
+
+/* VRAM coordinates of the mesh palette and the row it shares with fragment palettes. */
+enum DungeonEffectPalette {
+    DUNGEON_EFFECT_CLUT_X = 240, /* Use the palette shared by the shaded mesh faces and many dungeon sprites */
+    DUNGEON_EFFECT_CLUT_Y = 503, /* Select the palette row used by the mesh faces and fragment emitters */
+};
+
+/* VRAM origin passed to GetTPage for the shared four-bit particle texture page. */
+enum DungeonParticlePage {
+    PARTICLE_PAGE_Y = 0x100, /* Use the vertical origin of the particle texture page */
+    PARTICLE_PAGE_X = 0x2C0, /* Use the horizontal origin of the particle texture page */
+};
+
+/* Origin of the palette row used for cycling and fixed-color effect sprites. */
+enum EffectPaletteRow {
+    EFFECT_PALETTE_BASE_X = 0, /* Start at the first palette on the cycling sprite row */
+    EFFECT_PALETTE_ROW_Y = 504, /* Use the row containing the cycling sprite palettes and the healing palette */
+};
+
+/* The callback_mode argument of create_actor_value_popup selects how the text leaves. */
+enum ActorValuePopupExit {
+    POPUP_FADE_OUT = 0, /* Fade the text away after the bounce */
+    POPUP_SHRINK_OUT = 1, /* Shrink and lower the text after the bounce */
+};
+
+/* The particle color for poison identifies the status when it takes effect or is cured. */
+enum PoisonParticleColor {
+    POISON_PARTICLE_RGB = 0x802080, /* Tint poison bursts and curing particles purple */
+};
 
 #endif

@@ -5,13 +5,13 @@
 #include "town/menu.h"
 #include "town/player/object.h"
 
-/* If the bounds check fails, deactivates the object's spawn entry, unlinks the object and marks it for removal; else
- * runs its state callback. */
+/* If spawn flags or the view test rule the object out, deactivate any spawn entry, unlink it from drawing and mark
+ * it for removal. Otherwise run its callback if present. */
 void retire_object_on_check_or_call_handler(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     TownSpawnEntry *spawn_entry;
     TownStateHandler callback;
 
-    if (classify_object_by_spawn_flags_and_window(object, position) != 0) {
+    if (classify_object_by_spawn_flags_and_window(object, position) != TOWN_BOUNDS_KEEP) {
         spawn_entry = object->spawn_entry;
         if (spawn_entry != 0) {
             spawn_entry->active = 0;

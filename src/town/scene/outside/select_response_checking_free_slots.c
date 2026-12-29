@@ -10,9 +10,9 @@
 
 
 /* Returns the response for the speaker; Selfi gives the no-free-slots response while the item list is full. */
-void *select_response_checking_free_slots(struct SceneObjectSet *request, s32 unused, s32 person_id) {
+u8 *select_response_checking_free_slots(struct SceneObjectSet *request, s32 unused, s32 person_id) {
     ScenePositionEntry *data_base;
-    void *result;
+    u8 *result;
 
     data_base = town_map_free_slot_check_response_entries;
     result = update_entry_flags_and_get_response(data_base, scene_dispatch_required_flags, request, person_id);

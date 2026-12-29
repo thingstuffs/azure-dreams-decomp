@@ -2,7 +2,7 @@
 
 #include "engine/item.h"
 
-/* Shuffles nonzero item pointers among occupied records in a category. */
+/* Shuffle the non-null unidentified-name pointers among records that have one. */
 void shuffle_category_item_data(s32 category) {
     ItemDataShuffle shuffle;
     s32 ptr_count;

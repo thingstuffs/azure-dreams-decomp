@@ -5,8 +5,13 @@
 enum { PIXEL_HIGH_MASK = 0xF0 };
 enum { PIXEL_LOW_MASK = 0xF };
 
+/* A zero length byte ends the linear pixel run stream. */
+enum LinearPixelMarker {
+    PIXEL_LINEAR_END = 0, /* Stop decoding linear runs and return the byte after the destination cursor */
+};
+
 /* Copies raw bytes or decodes nibble RLE in linear or column order. */
-u8 *decode_or_copy_resource_pixels(u8 *src_start, u8 *dst_start)
+u8 *decode_or_copy_resource_pixels(u8 *src_cursor, u8 *column_start)
 {
     u8 *dst;
     u8 *first_row_end;
@@ -14,7 +19,7 @@ u8 *decode_or_copy_resource_pixels(u8 *src_start, u8 *dst_start)
     u8 *dst_byte;
     s32 header_or_stride;
     s32 size;
-    s32 remaining;
+    s32 run_counter;
     s32 dst_high;
     s32 src_low;
     s32 nibble;
@@ -25,22 +30,22 @@ u8 *decode_or_copy_resource_pixels(u8 *src_start, u8 *dst_start)
     u8 repeat_high;
     u32 packed;
 
-    dst = dst_start;
+    dst = column_start;
     dst_high = 0;
-    dst_start = dst;
-    header_or_stride = *src_start++;
+    column_start = dst;
+    header_or_stride = *src_cursor++;
     if (header_or_stride & 1) {
         for (;;) {
-            packed = *src_start++;
+            packed = *src_cursor++;
             if ((packed & PIXEL_HIGH_MASK) == 0) {
-                remaining = (packed & 0xFF) * 2;
-                if ((packed & 0xFF) == 0) {
+                run_counter = (packed & 0xFF) * 2;
+                if ((packed & 0xFF) == PIXEL_LINEAR_END) {
                     goto return_linear_end;
                 }
                 src_low = 0;
-                while (remaining > 0) {
+                while (run_counter > 0) {
                     if (src_low == 0) {
-                        packed = *src_start++;
+                        packed = *src_cursor++;
                     }
                     dst_byte = dst;
                     if (dst_high == 0) {
@@ -52,21 +57,21 @@ u8 *decode_or_copy_resource_pixels(u8 *src_start, u8 *dst_start)
                         *dst_byte = saved_byte | high_nibble;
                     }
                     src_low ^= 1;
-                    remaining--;
+                    run_counter--;
                     dst_high ^= 1;
                 }
             } else {
-                remaining = packed >> 4;
+                run_counter = packed >> 4;
                 nibble = packed & PIXEL_LOW_MASK;
                 packed = nibble;
-                while (remaining >= 0) {
+                while (run_counter >= 0) {
                     if (dst_high == 0) {
                         *dst = packed;
                     } else {
                         *dst |= nibble << 4;
                         dst++;
                     }
-                    remaining--;
+                    run_counter--;
                     dst_high ^= 1;
                 }
             }
@@ -76,18 +81,18 @@ return_linear_end:
     }
     if (header_or_stride != 0) {
         header_or_stride = header_or_stride >> 1;
-        size = src_start[0] + (src_start[1] << 8);
-        src_start += 2;
+        size = src_cursor[0] + (src_cursor[1] << 8);
+        src_cursor += 2;
         first_row_end = dst + header_or_stride;
         dst_end = dst + size;
         for (;;) {
-            packed = *src_start++;
+            packed = *src_cursor++;
             if ((packed & PIXEL_HIGH_MASK) == 0) {
-                remaining = packed * 2;
+                run_counter = packed * 2;
                 src_low = 0;
-                while (remaining > 0) {
+                while (run_counter > 0) {
                     if (src_low == 0) {
-                        packed = *src_start++;
+                        packed = *src_cursor++;
                     }
                     if (dst_high == 0) {
                         nibble = packed & PIXEL_LOW_MASK;
@@ -110,20 +115,20 @@ return_linear_end:
                     if (dst >= dst_end) {
                         dst_high ^= 1;
                         if (dst_high == 0) {
-                            dst_start++;
-                            if (dst_start >= first_row_end) {
+                            column_start++;
+                            if (column_start >= first_row_end) {
                                 return dst_end;
                             }
                         }
-                        dst = dst_start;
+                        dst = column_start;
                     }
-                    remaining--;
+                    run_counter--;
                 }
             } else {
-                remaining = packed >> 4;
+                run_counter = packed >> 4;
                 nibble = packed & PIXEL_LOW_MASK;
                 repeat_nibble = nibble;
-                while (remaining >= 0) {
+                while (run_counter >= 0) {
                     repeat_high = nibble;
                     repeat_high <<= 4;
                     if (dst_high == 0) {
@@ -135,26 +140,26 @@ return_linear_end:
                     if (dst >= dst_end) {
                         dst_high ^= 1;
                         if (dst_high == 0) {
-                            dst_start++;
-                            if (dst_start >= first_row_end) {
+                            column_start++;
+                            if (column_start >= first_row_end) {
                                 return dst_end;
                             }
                         }
-                        dst = dst_start;
+                        dst = column_start;
                     }
-                    remaining--;
+                    run_counter--;
                 }
             }
             if (dst + header_or_stride < dst_end)
                 continue;
             if (dst_high == 0)
                 continue;
-            if (dst_start + 1 < first_row_end)
+            if (column_start + 1 < first_row_end)
                 continue;
             return dst_end;
         }
     }
-    size = src_start[0] + (src_start[1] << 8);
-    memcpy(dst, src_start + 2, size);
+    size = src_cursor[0] + (src_cursor[1] << 8);
+    memcpy(dst, src_cursor + 2, size);
     return dst + size;
 }

@@ -11,6 +11,7 @@
 #include "shared/actor_property_flags.h"
 #include "sdk/libgte.h"
 #include "dungeon/level/movement_limits.h"
+#include "shared/audio_commands.h"
 
 enum {
     TELEPORT_GROW_SHELL = 0,
@@ -23,7 +24,7 @@ enum {
 /* Carries the held owner in orbit around the player until told to leave, then sets it down on its tile or lifts it
  * away, and releases it. */
 void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPosition *position, SpriteFrameState *sprite) {
-    OrbitingTeleportEffectBody *tail_view;
+    OrbitingTeleportEffectBody *anim_alias;
     s16 exit_mode;
     s16 move_ticks;
     s16 rise_ticks;
@@ -40,20 +41,20 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
     u16 grow_offset_x;
     u16 shrink_scale;
     u16 shrunk_scale;
-    u16 start_scale;
-    u16 next_scale;
+    u16 owner_entry_scale;
+    u16 next_owner_scale;
     u16 shrink_offset_x;
     u16 owner_scale;
-    u16 final_scale;
+    u16 owner_restore_scale;
     ActorRecord *owner;
-    SpriteFrameState *grow_target;
+    SpriteFrameState *entry_owner_sprite;
     SpriteFrameState *restoring_sprite;
     ObjectPosition *orbit_center;
 
     state_or_mode = anim->phase;
     switch (state_or_mode) {
     case TELEPORT_GROW_SHELL: {
-        SpriteFrameState *target_transform;
+        SpriteFrameState *owner_sprite_at_entry_end;
         grow_ticks = anim->phase_ticks;
         if (grow_ticks != 0) {
             grow_scale = sprite->scale_y;
@@ -62,10 +63,10 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
             sprite->scale_x = sprite->scale_y = grown_scale;
             sprite->offset_x = grow_offset_x + ((0x1000
                 - grow_offset_x) / anim->phase_ticks);
-            grow_target = anim->owner_sprite;
-            start_scale = grow_target->scale_y;
-            next_scale = start_scale + ((0x400 - start_scale) / anim->phase_ticks);
-            grow_target->scale_x = grow_target->scale_y = next_scale;
+            entry_owner_sprite = anim->owner_sprite;
+            owner_entry_scale = entry_owner_sprite->scale_y;
+            next_owner_scale = owner_entry_scale + ((0x400 - owner_entry_scale) / anim->phase_ticks);
+            entry_owner_sprite->scale_x = entry_owner_sprite->scale_y = next_owner_scale;
             anim->shade_offset -= anim->shade_offset / anim->phase_ticks;
         }
         anim->phase_ticks--;
@@ -75,8 +76,8 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
         sprite->scale_y = ONE;
         sprite->scale_x = ONE;
         sprite->offset_x = 0x1000;
-        target_transform = anim->owner_sprite;
-        target_transform->scale_x = target_transform->scale_y = ONE / 2;
+        owner_sprite_at_entry_end = anim->owner_sprite;
+        owner_sprite_at_entry_end->scale_x = owner_sprite_at_entry_end->scale_y = ONE / 2;
         anim->shade_offset = 0;
         anim->phase_ticks = 0x20;
         anim->phase++;
@@ -95,7 +96,7 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
         anim->orbit_angle = ((u16) anim->orbit_angle + 0x40
             + (rand() & 0x1F));
         exit_mode = anim->exit_mode;
-        if (exit_mode == 0) {
+        if (exit_mode == TELEPORT_HOLD_ORBIT) {
             break;
         }
         anim->phase_ticks--;
@@ -103,13 +104,13 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
             break;
         }
         state_or_mode = exit_mode;
-        if (state_or_mode == TELEPORT_ORBIT || state_or_mode == 3) {
+        if (state_or_mode == TELEPORT_ORBIT || state_or_mode == TELEPORT_RELOCATE) {
             anim->phase_ticks = 0x10;
             anim->phase++;
         } else {
             anim->phase_ticks = 0x20;
             anim->phase += 0x10;
-            play_sound_if_enabled(0x518);
+            play_sound_if_enabled(AUDIO_LAUNCH);
         }
         break;
     }
@@ -143,8 +144,8 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
                 - shrink_offset_x) / anim->phase_ticks);
             restoring_sprite = anim->owner_sprite;
             owner_scale = restoring_sprite->scale_y;
-            final_scale = owner_scale + ((ONE - owner_scale) / anim->phase_ticks);
-            restoring_sprite->scale_x = restoring_sprite->scale_y = final_scale;
+            owner_restore_scale = owner_scale + ((ONE - owner_scale) / anim->phase_ticks);
+            restoring_sprite->scale_x = restoring_sprite->scale_y = owner_restore_scale;
             anim->shade_offset += (0x400 - anim->shade_offset) / anim->phase_ticks;
         }
         anim->phase_ticks--;
@@ -176,7 +177,7 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
         anim->owner_position->y.w.i = position->y.w.i;
         anim->owner_position->z.w.i = position->z.w.i;
     }
-    tail_view = anim;
-    tail_view->orbit_offset_phase++;
+    anim_alias = anim;
+    anim_alias->orbit_offset_phase++;
     sprite->angle_z -= 0x80;
 }

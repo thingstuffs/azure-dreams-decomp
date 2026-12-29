@@ -42,8 +42,8 @@ void return_town_player_to_standing(void) {
                   player_node->sprite);
 }
 
-/* In item menu phase 3, takes the chosen item out as a carried object or shows why not; else runs the pending player
- * action. */
+/* In phase 3, show a rejection message, carry the selected item or return to standing if allocation fails.
+ * Otherwise run the pending player action. */
 void check_and_carry_selected_item(void) {
     TownSelectionWork work;
     ObjectNodeHeader *player_node;
@@ -124,12 +124,12 @@ void check_and_carry_selected_item(void) {
         created_entry = move_inventory_item_into_town_object(item_menu_scene_state.item, work.pos, mode);
         if (created_entry != 0) {
             MovingCollider *collider = &town_actor_control.collider;
-            void *created_body;
+            TownObjectRecord *created_body;
 
             created_body = NODE_BODY(created_entry);
             object->carried_object = created_body;
-            collider->head.selected = created_body;
-            collider->selected_face = 0;
+            collider->head.selected = &created_body->collider.head;
+            collider->selected_face = CONTACT_MIN_Z;
             begin_town_player_carry(object, position, sprite);
             return;
         }

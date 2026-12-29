@@ -22,6 +22,13 @@ struct ObjectNodeHeader;
 #include "dungeon/system.h"
 #include "shared/audio_commands.h"
 
+/* match_state selects the MP feeding bonus and the message for a party member. */
+enum FeedMpResult {
+    FEED_MP_PARTIAL = -1, /* Feeding left MP below maximum. Show the partial recovery message */
+    FEED_MP_REFILL = 0, /* MP reach their maximum */
+    FEED_MP_ALREADY_FULL = 1, /* MP was full before feeding. Try to raise the level maximum */
+};
+
 /* Uses an MP food: restores MP and, if MP was already full, raises the level's maximum MP by 1. The player's use is
  * deferred. */
 s32 feed_item_to_restore_or_raise_max_mp(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
@@ -30,9 +37,9 @@ s32 feed_item_to_restore_or_raise_max_mp(ActorRecord *entity, DungeonItemEntry *
     u16 type_flags;
     u8 level_max_mp;
 
-    feed_outcome = 0;
-    if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = item;
+    feed_outcome = FEED_MP_REFILL;
+    if (entity == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
@@ -41,7 +48,7 @@ s32 feed_item_to_restore_or_raise_max_mp(ActorRecord *entity, DungeonItemEntry *
         show_item_feeding_or_hit_message(entity, item, action_type);
 
         if (entity->creature.mp == entity->creature.max_mp) {
-            feed_outcome = 1;
+            feed_outcome = FEED_MP_ALREADY_FULL;
         }
 
         type_flags = species_feed_gains[entity->creature.species];
@@ -50,26 +57,26 @@ s32 feed_item_to_restore_or_raise_max_mp(ActorRecord *entity, DungeonItemEntry *
             return 1;
         }
 
-        if (feed_outcome != 0) {
+        if (feed_outcome != FEED_MP_REFILL) {
             level_max_mp = entity->creature.level_max_mp;
-            if (level_max_mp < 0xFF) {
+            if (level_max_mp < ACTOR_STAT_MAX) {
                 entity->creature.level_max_mp = level_max_mp + 1;
                 apply_entity_effects(&entity->creature);
             }
         }
 
         if ((entity->creature.property_flags & ACTOR_PARTY_MEMBER) != 0) {
-            if (feed_outcome == 0) {
+            if (feed_outcome == FEED_MP_REFILL) {
                 if (entity->creature.mp != entity->creature.max_mp) {
-                    feed_outcome = -1;
+                    feed_outcome = FEED_MP_PARTIAL;
                 }
             }
 
             message_start = get_unused_text_buffer();
-            if (feed_outcome < 0) {
+            if (feed_outcome < FEED_MP_REFILL) {
                 clear_byte_and_advance(expand_text_control_codes(familiar_feed_partial_mp_suffix_text,
                                             append_entity_display_text(entity, message_start)));
-            } else if (feed_outcome != 0) {
+            } else if (feed_outcome != FEED_MP_REFILL) {
                 clear_byte_and_advance(expand_text_control_codes(familiar_feed_max_mp_growth_suffix_text,
                                             append_entity_display_text(entity, message_start)));
             } else {
@@ -79,7 +86,7 @@ s32 feed_item_to_restore_or_raise_max_mp(ActorRecord *entity, DungeonItemEntry *
             display_text_with_fullwidth_adjustment(message_start);
         }
 
-        create_colored_effect_with_event(NODE_HEADER(entity), 0x20A0A0, 0x702);
+        create_colored_effect_with_event(NODE_HEADER(entity), 0x20A0A0, AUDIO_ITEM_BENEFIT);
         clear_item_slot(item);
     } else {
         display_formatted_context_message(item_invalid_target_message);

@@ -2,6 +2,7 @@
 #include "dungeon/monster/viper.h"
 #include "dungeon/monster/viper_frames.h"
 #include "dungeon/monster/turn_dispatch.h"
+#include "shared/spell_ids.h"
 
 enum {
     VIPER_SPELL_RELEASE_FRAME = 6,
@@ -12,14 +13,14 @@ enum {
 /* Viper normally releases one frame before starting the timed hold. */
 void update_viper_spell_cast(ActorRecord *body, ObjectPosition *position,
                                      SpriteFrameState *sprite, ActorRecord *actor) {
-    s16 combined_cast = 0;
+    s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {
     case ACTOR_SPELL_CAST: {
         ActorAbility *ability;
 
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             aim_spell(body, actor, sprite, ability, combined_cast);
             copy_unused_spell_origin(position);
 

@@ -25,10 +25,10 @@
 s32 use_item_to_restore_eyesight(ActorRecord *actor, DungeonItemEntry *item, s16 action_type)
 {
     void *message_start;
-    void *text_end;
+    u8 *text_end;
 
-    if (actor == dungeon_player_actor) {
-        ((PlayerRecord *)actor)->pending_item_action = item;
+    if (actor == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(actor, &view_reference_entity, &reference_tile_object, actor);
         return 0;
     }

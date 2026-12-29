@@ -10,9 +10,10 @@
 #include "shared/object_node.h"
 #include "modules/town_ovl_64f118.h"
 #include "town/scene/entry_flag_queries.h"
+#include "town/scene/position_entries.h"
 
 /* Returns the person's response; the aunt and grandpa get a special one when resolve_entry_flag succeeds for them. */
-void *select_response_with_two_overrides(SceneObjectSet *set, s32 unused_1, s32 person_id) {
+u8 *select_response_with_two_overrides(SceneObjectSet *set, s32 unused_1, s32 person_id) {
     ScenePositionEntry *response_entries;
     void *result;
 

@@ -8,7 +8,7 @@
 void append_draw_mode_primitive(void) {
     DR_MODE *prim = g_game_work.draw_buffer->packetCursor;
 
-    SetDrawMode(prim, 0, 0, 0, 0);
+    SetDrawMode(prim, 0, GPU_DITHER_OFF, 0, 0);
 
     AddPrim(&g_game_work.draw_buffer->orderTag[0x20F], prim);
 

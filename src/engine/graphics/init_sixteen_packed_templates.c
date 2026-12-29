@@ -1,6 +1,7 @@
 #include "shared/sprite_part_command.h"
 #include "common.h"
 #include "engine/graphics.h"
+#include "engine/effect/cd_sequence.h"
 
 enum { SHADED_LINE_TEMPLATE_COUNT = 16 };
 
@@ -23,7 +24,7 @@ void init_shaded_line_sprite_templates(void)
         template->data.texture.u0 = 0;
         template->data.texture.v0 = record_index << 4;
         template->data.texture.width = 0xFC;
-        template->data.texture.height = 0x10;
+        template->data.texture.height = CUE_TEXT_ROWS;
         record_index++;
         template++;
     }

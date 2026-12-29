@@ -4,7 +4,7 @@
 #include "frontend/card/message.h"
 #include "frontend/card/server_aliases.h"
 
-/* Resolve and apply the last table entry when the object's table is enabled. */
+/* If the dialog has choices, highlight the selected word on its last line. */
 void layout_last_row_item(CardDevDialogDisplay *dialog) {
     s32 word_start;
     s32 word_length;

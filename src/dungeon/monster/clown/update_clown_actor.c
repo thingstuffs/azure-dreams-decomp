@@ -36,6 +36,7 @@
 #include "dungeon/monster/path_choice.h"
 #include "dungeon/monster/spell_turn.h"
 #include "dungeon/monster/turn_handler.h"
+#include "shared/spell_ids.h"
 
 ActorRecord *(*const resource16_slot0_entry0)(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) = spawn_clown;
 
@@ -81,7 +82,7 @@ ActorRecord *spawn_clown(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
 
         initialize_actor_sprite_and_animation(node, position, sprite, spawn_flags);
         body->action_id = ACTOR_STATE_NONE;
-        body->route_room = -1;
+        body->route_room = ROUTE_ROOM_NONE;
         body->action_callback.handler = dispatch_clown_actions;
         actor->creature.state_flags |= ACTOR_HOVERING;
         body->height_offset.parts.high = HOVER_HEIGHT;
@@ -276,7 +277,7 @@ static __inline__ void carry_out_clown_action(enum TurnActionCode action,
     switch (action) {
     case TURN_ACTION_ATTACK:
     case TURN_ACTION_SPECIAL:
-        if (try_clown_attack(body, position, sprite, actor) == 0) {
+        if (try_clown_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             begin_clown_attack(body, position, sprite, actor);
         }
         return;
@@ -465,7 +466,7 @@ void choose_clown_move(ActorRecord *body, ObjectPosition *position,
 
     if ((g_dungeon_status.flags & TURN_ACTORS_DONE) || path_choice_closed(actor)) {
         if (actor->creature.ai_mode >= FAMILIAR_SUPPORTS ||
-            try_clown_attack(body, position, sprite, actor) == 0) {
+            try_clown_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             update_actor_status_and_mp(actor);
         } else {
             order_attack_if_active(actor);
@@ -580,24 +581,24 @@ s16 try_clown_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
     neighbor = probe_directional_neighbor(actor, sprite->tile_x,
                                  sprite->tile_y, actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
-        return 0;
+        return MONSTER_ATTACK_REJECTED;
     }
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
     if (!action_pending(actor) && (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
     if ((u16)(-get_actor_height_difference(neighbor, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
-        return 0;
+        return MONSTER_ATTACK_REJECTED;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
     apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     if (try_claim_dungeon_action_slot(actor) == 0) {
@@ -607,11 +608,11 @@ s16 try_clown_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         actor->creature.accuracy = ACCURACY_NORMAL;
         actor->creature.attack_bonus = 0;
         SELECT_VIEW_FRAMES(sprite, clown_attack_direction_frames, actor->creature.facing);
-        prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
+        prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
         actor->creature.pending_turn_updates--;
-        return 1;
+        return MONSTER_ATTACK_STARTED;
     }
-    return -1;
+    return MONSTER_ATTACK_DEFERRED;
 }
 
 /* Claims an
@@ -633,7 +634,7 @@ void begin_clown_attack(ActorRecord *body, ObjectPosition *position, SpriteFrame
             SELECT_VIEW_FRAMES(animation, clown_attack_wind_up_direction_frames, actor->creature.facing);
             actor->creature.pending_turn_updates--;
             body->action_state_flags |= ACTION_NO_GRAVITY;
-            prepare_directional_attack(actor, animation, actor->creature.facing, 1, 0);
+            prepare_directional_attack(actor, animation, actor->creature.facing, ATTACK_ADJACENT_TILE, 0);
             actor->creature.accuracy = ACCURACY_NORMAL;
             actor->creature.attack_bonus = 0;
         }
@@ -720,7 +721,7 @@ void update_clown_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (anim->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_ATTACK_FINISH;
             anim->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, anim, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, anim, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
@@ -732,7 +733,7 @@ void update_clown_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     case ACTOR_ATTACK_STRIKE:
         body->action_timer++;
         if ((body->action_timer == 8) || (anim->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor, anim, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, anim, actor->creature.facing, ATTACK_ADJACENT_TILE);
         }
     /* fallthrough */
     case ACTOR_ATTACK_FINISH:
@@ -756,14 +757,14 @@ enum {
 /* Clown releases without pausing the pose. */
 void update_overlay_object_action(ActorRecord *body, ObjectPosition *position,
                                   SpriteFrameState *sprite, ActorRecord *actor) {
-    s16 combined_cast = 0;
+    s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {
     case ACTOR_SPELL_CAST: {
         ActorAbility *ability;
 
         SELECT_SPELL_ABILITY(actor, ability, combined_cast);
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             aim_spell(body, actor, sprite, ability, combined_cast);
             try_cast_linked_and_advance(body, actor, ability, combined_cast);
             return;
@@ -828,9 +829,9 @@ void update_clown_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
-        timer = -1;
+        timer = RECOIL_WAIT_FOR_ANIMATION;
         if (entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
-            timer = 8;
+            timer = ACTOR_RECOIL_FALLBACK_TICKS;
         }
         body->action_timer = timer;
                         /* fall through */
@@ -839,13 +840,13 @@ void update_clown_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
 
-        if (body->action_timer > 0) {
+        if (body->action_timer > RECOIL_WAIT_DONE) {
             body->action_timer--;
         } else if (sprite->flags & SPRITE_ANIM_DONE) {
-            body->action_timer = 0;
+            body->action_timer = RECOIL_WAIT_DONE;
         }
 
-        if (body->action_timer != 0) {
+        if (body->action_timer != RECOIL_WAIT_DONE) {
             return;
         }
         if (entity->creature.hp == 0) {
@@ -1008,8 +1009,8 @@ void update_sleeping_clown(ActorRecord *actor, ObjectPosition *position, SpriteF
             s8 room_index = sprite->room_index;
 
             if (((room_index == origin->room_index) && (room_index >= 0)) ||
-                (get_tile_chebyshev_distance(origin, sprite) < 2)) {
-                if (!(generate_random_value() & 7)) {
+                (get_tile_chebyshev_distance(origin, sprite) < WAKE_RANGE_TILES)) {
+                if (!(generate_random_value() & SLEEP_WAKE_ROLL_MASK)) {
                     end_actor_status_effects(actor_state, STATUS_SLEEP);
                 }
             }
@@ -1196,7 +1197,7 @@ void finish_clown_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFrame
  * it returns positive.
  */
 void finish_clown_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    if (resolve_actor_floor_trap_once(body, motion, sprite, actor) > 0) {
+    if (resolve_actor_floor_trap_once(body, motion, sprite, actor) > TRAP_RESULT_PENDING) {
         body->action_callback.handler = dispatch_clown_actions;
     }
 }
@@ -1236,7 +1237,7 @@ void update_expanding_spiral_effect(AngledSourceEffectBody *effect, ObjectPositi
     s32 y_offset;
     s32 base_y;
     s32 z_step;
-    void *sprite_alias;
+    SpriteFrameState *sprite_alias;
 
     effect->angle -= 0x12C;
     effect->radius += 2;
@@ -1311,7 +1312,7 @@ void create_clown_spiral_effect(
         effect_body->base_green = display->color.c.g;
         effect_body->base_blue = display->color.c.b;
         select_record_entry_and_value(display, shared_sprite_entries, 0);
-        display->clut = CLUT_ID(240, 503);
+        display->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         display->flags |= SPRITE_OWN_CLUT;
     }
 }
@@ -1331,7 +1332,7 @@ void wait_to_begin_clown_replacement(ActorRecord *entity_data, ObjectPosition *u
         entity_data->action_callback.handler = 0;
         entity_data->action_id = replacement_action;
         entity_data->action_phase = ACTOR_REPLACE_DELAY;
-        entity_load_phase = 0;
+        entity_load_phase = ENTITY_LOAD_BEGIN;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
 }
@@ -1342,7 +1343,7 @@ void update_clown_overlay_then_restore_tint(MonsterTintTransition *entity, Objec
     GameWork *colors = &g_game_work;
     u16 ticks;
 
-    if (entity->phase == 0) {
+    if (entity->phase == MONSTER_TINT_PLAY_OVERLAY) {
         clown_transition_sprite_source = sprite->source;
         advance_sprite_animation_and_textures(sprite);
 
@@ -1375,7 +1376,7 @@ void update_clown_replacement(ActorRecord *body, ObjectPosition *position, Sprit
     s16 direction;
     u16 previous_ticks;
     u8 cue_seek_done;
-    ActorEffectColor *target_color;
+    CVECTOR *target_color;
     GameWork *game_work = &g_game_work;
     ObjectNodeHeader *node;
     SpriteFrameState *effect_sprite;
@@ -1384,7 +1385,7 @@ void update_clown_replacement(ActorRecord *body, ObjectPosition *position, Sprit
         body->action_phase++;
         return;
     case ACTOR_REPLACE_LOAD_IMAGES:
-        run_cd_image_commands(&clown_image_commands, &clown_image_load_done, 0);
+        run_cd_image_commands(&clown_image_commands, &clown_image_load_done, IMAGE_QUEUE_READ);
         body->action_data.halves.high = 0;
         body->action_phase++;
         actor->creature.action_param = actor->creature.facing;
@@ -1400,8 +1401,8 @@ void update_clown_replacement(ActorRecord *body, ObjectPosition *position, Sprit
             return;
         }
 
-        run_cd_image_commands(&clown_image_commands, &clown_image_load_done, 1);
-        sound_set_cd_cue_parameters(0, cd_cue_base, TOWER_SOUND_REPLACE_FROM, TOWER_SOUND_REPLACE_TO);
+        run_cd_image_commands(&clown_image_commands, &clown_image_load_done, IMAGE_EXECUTE_STREAM);
+        sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, cd_cue_base, TOWER_SOUND_REPLACE_FROM, TOWER_SOUND_REPLACE_TO);
         Control_CD(CdlSeekL, (void *)get_stream_cue_seek_sector(), NULL);
         clown_cue_seek_done = 0;
         Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &clown_cue_seek_done);
@@ -1450,7 +1451,7 @@ void update_clown_replacement(ActorRecord *body, ObjectPosition *position, Sprit
         effect_sprite->color.word = COLOR_NEUTRAL;
         effect_index = get_actor_element_index(actor) - 1;
         if (effect_index < 0) {
-            effect_index = rand() % 3;
+            effect_index = rand() % REPLACEMENT_EFFECT_COUNT;
         }
         select_record_entry_and_value(effect_sprite, clown_cd_effect_resource_offsets[effect_index] + dungeon_resource_buffer.image_pack, 0);
         sprite->flags |= SPRITE_HIDDEN;

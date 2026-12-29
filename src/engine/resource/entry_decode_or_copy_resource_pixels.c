@@ -15,7 +15,7 @@ void decode_upload_image_from_wrapping_buffer(void *encoded_data, RECT *image_re
     image_bytes = image_rect->w * height_bytes;
     if (gpu_scratch_buffer_base + gpu_scratch_ring_size <= gpu_scratch_write_pointer + image_bytes) {
         gpu_scratch_write_pointer = gpu_scratch_buffer_base;
-        DrawSync(0);
+        DrawSync(GPU_SYNC_WAIT);
     }
     decode_or_copy_resource_pixels(encoded_data, gpu_scratch_write_pointer);
     LoadImage(image_rect, gpu_scratch_write_pointer);

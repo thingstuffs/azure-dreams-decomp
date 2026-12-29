@@ -1,4 +1,3 @@
-/* Walk the player toward a point offset by the facing angle, then allow 16 ticks to approach the target X and Y. */
 #include "town/player/approach_player_angle_target_g01125.h"
 #include "town/player.h"
 
@@ -36,7 +35,7 @@ void walk_player_to_target_point(TownPlayerRecord *player, ObjectPosition *posit
 void player_no_op(void) {
 }
 
-/* Move the current value toward the target by the given divisor. */
+/* Add the target gap divided by the divisor to the current value. Return it unchanged for a zero divisor. */
 s16 approach_scalar_target(s32 divisor, s16 current, s16 target)
 {
     if (divisor != 0) {

@@ -34,7 +34,7 @@ static __inline__ void carry_out_nyuel_action(enum TurnActionCode action,
     switch (action) {
     case TURN_ACTION_ATTACK:
     case TURN_ACTION_SPECIAL:
-        if (try_begin_monster_front_attack(body, position, sprite, actor) == 0) {
+        if (try_begin_monster_front_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             try_begin_monster_attack(body, position, sprite, actor);
         }
         return;

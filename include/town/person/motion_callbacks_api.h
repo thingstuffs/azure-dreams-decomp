@@ -1,7 +1,7 @@
 #ifndef TOWN_PERSON_MOTION_CALLBACKS_API_H
 #define TOWN_PERSON_MOTION_CALLBACKS_API_H
 
-/* Functions and data declared for other files. */
+/* Person callbacks for approaching an offset target and switching to a fall at the jump apex. */
 struct ObjectPosition;
 struct TownObjectRecord;
 struct SpriteFrameState;

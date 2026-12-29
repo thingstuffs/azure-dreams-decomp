@@ -32,21 +32,19 @@ typedef short          s16;
 typedef unsigned int   u32;
 typedef int            s32;
 
-/* gte_* macros for the GTE (COP2). C has no way to express these operations, so they come from PsyQ's own inline_c.h
- * and gtemac.h, whose gte_* macros are fixed asm templates. The macros below reproduce those templates, including
- * the nops and stores that are part of a PsyQ macro's own body. Both arms define the same set of macros. The game
- * build writes every template __volatile__ on purpose, because an asm without outputs is not otherwise treated as
- * volatile. Stores also clobber "memory"; loads and commands do not, as in PsyQ. Commands are written as cop2 with a
- * 25-bit number. The "+r" constraint is not used because it is rejected by the original compiler. The port build
- * (NON_MATCHING) is a real GTE, not a stub, because the C stores and branches on the computed values. gte_port_*
- * follows the psx-spx description (1/4096 fixed point, saturation, FIFOs, UNR division) over one shared register
- * file, g_gte. Exactly one port file defines its storage by defining GTE_PORT_STATE_OWNER before including common.h.
- * The ported libgte (SetRotMatrix, SetTransMatrix, SetGeomOffset and so on) must write the control registers of
- * g_gte; the operations here only read them, except FLAG. Modelled: MAC0 to MAC3 overflow flags, IR0 to IR3
- * saturation and flags, the SZ, SXY and RGB FIFOs, OTZ, and the FLAG register (bit 31 is the error summary), which
- * func_800CA184 reads through gte_stflg. Not modelled on purpose: wrap on overflow of the 44-bit MAC accumulator
- * (the wide value is kept and flagged), overflow detection per term (the sum is checked), and the IR3 flag quirk of
- * RTPS and RTPT with lm=1 (the game uses lm=0 there). */
+/* The gte_* macros drive the GTE (COP2). C has no way to express these operations. The game build reproduces
+ * PsyQ's fixed asm templates from inline_c.h and gtemac.h, including each macro's own nops and stores. Both builds
+ * define the same macros. Each game template spells out __volatile__ even though GNU asm without outputs is
+ * implicitly volatile. As in PsyQ, stores clobber "memory" and loads and commands do not. Commands use cop2 with a
+ * 25-bit number. The original compiler rejects "+r", so the templates avoid it. NON_MATCHING emulates the GTE
+ * because the C code stores results and branches on them. The gte_port_* helpers follow psx-spx and share one
+ * register file, g_gte. Exactly one port file defines GTE_PORT_STATE_OWNER before including common.h to allocate
+ * it. The ported libgte (SetRotMatrix, SetTransMatrix, SetGeomOffset and others) must set the control registers.
+ * These operations only read them except for FLAG. The port models 1/4096 fixed point, UNR division, MAC0 to MAC3
+ * overflow flags, IR0 to IR3 saturation and flags, the SZ, SXY and RGB FIFOs, OTZ and FLAG. FLAG bit 31 summarizes
+ * errors. render_map_cell_mesh (func_800CA184) reads FLAG with gte_stflg. By design the port checks the full sum
+ * for overflow, not each term. It flags 44-bit MAC overflow but keeps the wide value until the shift. It omits the
+ * IR3 flag quirk for RTPS and RTPT with lm=1 because the game uses lm=0 for both. */
 #ifdef NON_MATCHING
 
 typedef struct {
@@ -148,9 +146,8 @@ static __inline__ void gte_port_matvec(const s16 *m, const s16 *v,
     }
 }
 
-/* GTE unsigned Newton-Raphson divide: (H*20000h/SZ3 + 1)/2, clamped to 1FFFFh.
- * The UNR seed table is the documented closed form, evaluated on the fly so the
- * header carries no 257-byte blob. */
+/* Approximate 65536 times H divided by SZ3 with a Newton-Raphson reciprocal, computing the seed on demand. Clamp
+ * the result to 0x1FFFF. */
 static __inline__ u32 gte_port_divide(u32 h, u32 sz3)
 {
     u32 n, d, u;
@@ -459,5 +456,10 @@ static __inline__ void gte_port_stsv(void *p)
     __asm__ __volatile__("swc2 $22, 0(%0)" : : "r"(r0) : "memory")
 
 #endif /* NON_MATCHING (gte_*) */
+
+/* Packed memory addresses regain their cached PlayStation address through the KSEG0 base. */
+enum PsxAddressBase {
+    PSX_KSEG0_BASE = 0x80000000, /* Base of the cached view of the main RAM */
+};
 
 #endif /* COMMON_H */

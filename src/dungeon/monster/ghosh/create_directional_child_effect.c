@@ -48,7 +48,7 @@ void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *s
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         direction_index = g_game_work.view.camera_rotation.parts.viewAngle;
         parent_angle = parent_data->creature.facing;
-        setup_mode = 0;
+        setup_mode = TRACKED_SHADOW_STANDARD;
         direction_index += parent_angle;
         direction_index += ANGLE_STEP / 2;
         direction_index >>= DIRECTION_SHIFT;

@@ -16,7 +16,8 @@
 #include "shared/audio_commands.h"
 
 
-/* Updates action movement and directional animation through three states. */
+/* Kewne lunges along the ground, strikes on frame 5 and returns to its tile before spending MP. Offscreen during
+ * windup, it strikes immediately. */
 void advance_kewne_uncached_lunge_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 delta_x;
@@ -31,7 +32,7 @@ void advance_kewne_uncached_lunge_attack(ActorRecord *body, ObjectPosition *moti
         if (flags & SPRITE_OFFSCREEN) {
             sprite->flags = flags | SPRITE_ANIM_DONE;
             body->action_phase = ACTOR_QUICK_ATTACK_FINISH;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
         if ((flags & SPRITE_ANIM_DONE) == 0) {
@@ -61,7 +62,7 @@ void advance_kewne_uncached_lunge_attack(ActorRecord *body, ObjectPosition *moti
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         }
         if (sprite->frame_index == 5 && (sprite->flags & (SPRITE_ANIM_STEPPED | SPRITE_OFFSCREEN))) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         }
         if ((sprite->flags & SPRITE_ANIM_DONE) == 0) {
             return;

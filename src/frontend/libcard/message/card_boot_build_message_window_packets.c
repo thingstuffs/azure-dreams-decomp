@@ -31,7 +31,7 @@ void *card_boot_build_message_window_packets(CommandSlot *buffer, CardMessageDia
         command->color.width = (width + 8) / 2;
         command->color.height = (height + 8) / 2;
         command->color.code = GPU_LINE_F3;
-        color = command->color.color = 0x104058;
+        color = command->color.color = BOOT_DIALOG_LINE_RGB;
         command->color.flags = corner_flags[i];
         command++;
         command->color.width = outer_width / 2;
@@ -51,7 +51,7 @@ void *card_boot_build_message_window_packets(CommandSlot *buffer, CardMessageDia
         command->color.width = (width + 8) / 2;
         command->color.height = (height + 8) / 2;
         command->color.flags = corner_flags[i];
-        command += 2;
+        command += DISPLAY_SHADED_SLOTS;
     }
     command[-2].color.flags |= DISPLAY_LAST;
     return command;

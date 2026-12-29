@@ -6,7 +6,7 @@ struct LitMeshSprite;
 struct TownObjectRecord;
 #include "engine/node/registration.h"
 
-/* Allocate and initialize display object. Shared declarations. */
+/* Dependencies for creating and rotating the door's mesh parts. */
 
 #include "common.h"
 #include "shared/sprite_frame_state.h"

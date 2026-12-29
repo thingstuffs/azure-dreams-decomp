@@ -4,13 +4,13 @@
 #include "town/shop/monster_status_initialization_g00634.h"
 
 
-/* Clears two linked values and initializes the object's embedded data. */
+/* Clear the two opening icons and attach the embedded status panel to part 23 at zero height. */
 void reset_monster_status_links(ShopFirstCallbackObject *status) {
     s32 slotIndex;
 
-    for (slotIndex = 0x14; slotIndex < 0x16; slotIndex++) {
+    for (slotIndex = TOWN_STATUS_OPENING_BASE; slotIndex < 0x16; slotIndex++) {
         status->parts[slotIndex]->handler = 0;
     }
-    status->parts[23]->handler = status->pad_18;
-    set_monster_status_panel_height(status->parts[23]->handler, 0);
+    status->parts[TOWN_STATUS_PANEL]->handler = status->pad_18;
+    set_monster_status_panel_height(status->parts[TOWN_STATUS_PANEL]->handler, 0);
 }

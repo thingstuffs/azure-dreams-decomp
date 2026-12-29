@@ -78,7 +78,7 @@ void update_kraken_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         play_sound_if_enabled(AUDIO_DEFEAT);
         sprite->tpage_abr = BLEND_ADD;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        sprite->clut -= CLUT_ROWS(2);
+        sprite->clut -= CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
         body->action_phase++;
     /* fallthrough */
     case ACTOR_HOP_DEFEAT_PLAY_OUT:

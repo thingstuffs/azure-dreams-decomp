@@ -5,6 +5,8 @@
 #include "town/scene.h"
 #include "shared/town_root.h"
 #include "town/player/state.h"
+#include "shared/audio_commands.h"
+#include "town/map/resource.h"
 
 
 
@@ -16,6 +18,6 @@ s32 reset_hospital_first_visit_flags(void) {
     if (get_script_flag_mask(F_cheril_orei) == 0) {
         town_scene_root->position->default_script = hospital_cherrl_first_visit_default_script;
     }
-    town_scene_root->services->town_seq_reserve(0x10, 0x200);
+    town_scene_root->services->town_seq_reserve(TOWN_STREAM_HOSPITAL, AUDIO_PLAY_SEQUENCE);
     return 0;
 }

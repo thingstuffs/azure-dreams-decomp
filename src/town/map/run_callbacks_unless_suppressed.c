@@ -13,7 +13,7 @@ void run_map_triggers_or_retire(TownObjectRecord *body, ObjectPosition *position
     TownRangeEntry *entry = map_active_callbacks;
     TownSpawnEntry *spawn_entry;
 
-    if (classify_object_by_spawn_flags_and_window(body, position) != 0) {
+    if (classify_object_by_spawn_flags_and_window(body, position) != TOWN_BOUNDS_KEEP) {
         spawn_entry = body->spawn_entry;
         if (spawn_entry != 0) {
             spawn_entry->active = 0;

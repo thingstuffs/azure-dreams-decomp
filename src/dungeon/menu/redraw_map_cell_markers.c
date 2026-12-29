@@ -2,10 +2,12 @@
 #include "shared/game_work.h"
 #include "dungeon/menu.h"
 #include "dungeon/level.h"
+#include "dungeon/level/generation_cell.h"
+#include "dungeon/level/floor_flags.h"
 
-/* Redraw the minimap: plot one marker for every type-3 cell of the floor grid. */
+/* Create a marker for each interior cell with face index 3, scanning coordinates 1 through 62 on both axes. */
 void redraw_map_cell_markers(void) {
-    TerrainMapCell *mapPtr;
+    DungeonGenerationCell *mapPtr;
     MapGrid *grid;
     s32 x;
     s32 y;
@@ -17,12 +19,12 @@ void redraw_map_cell_markers(void) {
     count = 0;
     y = 1;
     do {
-        for (x = 1; x < 0x3F; x++) {
-            if (mapPtr[x + (y << grid->shiftX)].face_index == 3) {
-                create_map_marker(x, y, COLOR_NEUTRAL, 0x10, count);
+        for (x = 1; x < DUNGEON_INTERIOR_END; x++) {
+            if (mapPtr[x + (y << grid->shiftX)].kind == CELL_KIND_BLOCK) {
+                create_map_marker(x, y, COLOR_NEUTRAL, FLOOR_CELLS_VISIBLE, count);
                 count += 1;
             }
         }
         y += 1;
-    } while (y < 0x3F);
+    } while (y < DUNGEON_INTERIOR_END);
 }

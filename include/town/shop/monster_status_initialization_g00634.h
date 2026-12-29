@@ -1,7 +1,7 @@
 #ifndef TOWN_SHOP_MONSTER_STATUS_INITIALIZATION_G00634_H
 #define TOWN_SHOP_MONSTER_STATUS_INITIALIZATION_G00634_H
 struct ShopFirstCallbackObject;
-/* Initialize monster status state and entry objects: shared declarations. */
+/* Bind the actor and slot, start the panel opening and request the slot's picture. */
 
 #include "town/shop/object.h"
 #include "shared/sprite_part_command.h"

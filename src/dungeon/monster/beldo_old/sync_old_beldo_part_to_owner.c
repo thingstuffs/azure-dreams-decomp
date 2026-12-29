@@ -8,6 +8,7 @@
 #include "engine/scene.h"
 #include "shared/object_node.h"
 #include "shared/object_node_flags.h"
+#include "shared/audio_commands.h"
 
 /* Copies part state and applies smoothed position offsets and phase-dependent shading. */
 void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition *output_transform, SpriteFrameState *target_part)
@@ -52,7 +53,7 @@ void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosi
     target_part->flags = owner_part->flags;
     command->code &= ~GPU_CODE_RAW_TEXTURE;
 
-    if (root->offset_id == 1) {
+    if (root->offset_id == BELDO_PART_BRIGHTEN_FIRST) {
         phase = owner_part->frame_index;
         if (phase < 8) {
             s32 brightness =
@@ -66,12 +67,12 @@ void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosi
             target_part->color.c.r = target_part->color.c.g = target_part->color.c.b = brightness;
         }
         if (!(owner_part->flags & SPRITE_OFFSCREEN) &&
-            owner_part->frame_index == 0xC && owner_part->frame_ticks == 1) {
-            func_800A4398(0x709);
+            owner_part->frame_index == BELDO_BRIGHTEN_FIRST_CUE_FRAME && owner_part->frame_ticks == 1) {
+            func_800A4398(AUDIO_BELDO_PART);
         }
     }
 
-    if (root->offset_id == 2) {
+    if (root->offset_id == BELDO_PART_DIM_FIRST) {
         phase = owner_part->frame_index;
         if (phase < 8) {
             s32 brightness =
@@ -85,8 +86,8 @@ void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosi
             target_part->color.c.r = target_part->color.c.g = target_part->color.c.b = brightness;
         }
         if (!(owner_part->flags & SPRITE_OFFSCREEN) &&
-            owner_part->frame_index == 0x4 && owner_part->frame_ticks == 1) {
-            func_800A4398(0x709);
+            owner_part->frame_index == BELDO_DIM_FIRST_CUE_FRAME && owner_part->frame_ticks == 1) {
+            func_800A4398(AUDIO_BELDO_PART);
         }
     }
 

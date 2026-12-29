@@ -5,7 +5,7 @@
 
 #include "modules/town_ovl_3fe0d0_p00.h"
 
-/* Change maps using the destination selected by the scene service. */
+/* Change to the home map for the player's current house rank. */
 void change_to_selected_home_map(void) {
     TownResourceContext **root = &town_scene_root;
 

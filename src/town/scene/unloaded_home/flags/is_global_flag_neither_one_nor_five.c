@@ -7,8 +7,8 @@ s32 is_update_state_neither_one_nor_five(void) {
     s32 is_other;
 
     is_other = 0;
-    if (scene_update_state != 1) {
-        is_other = scene_update_state != 5;
+    if (scene_update_state != HOME_UPDATE_CHECK_PROGRESS) {
+        is_other = scene_update_state != HOME_UPDATE_NIKO_MORNING;
     }
     return is_other;
 }

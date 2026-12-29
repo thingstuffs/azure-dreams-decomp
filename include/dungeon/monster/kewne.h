@@ -158,4 +158,20 @@ struct LinkedParticleEffectBody;
 /* Linked copy of advance_linked_particle_effect_state. */
 void func_801756D4(struct LinkedParticleEffectBody *);
 
+/* What try_kewne_attack returns. */
+enum KewneAttackMode {
+    /* The turn or the action slot is busy: the attack waits and no other one takes its place */
+    KEWNE_ATTACK_BUSY = -1,
+    /* Leave the fallback attack to the caller when the target is incompatible or out of reach */
+    KEWNE_ATTACK_NONE = 0,
+    KEWNE_ATTACK_TRAIL = 1, /* Start the airborne trail attack when the target stands 32 to 64 units above Kewne */
+    KEWNE_ATTACK_ELLIPSE = 2, /* Start the ellipse dive for targets from 16 units below to 31 units above Kewne */
+    KEWNE_ATTACK_LUNGE = 3, /* Clear hovering and lunge along the ground at targets 17 to 64 units below Kewne */
+};
+
+/* Offscreen finish timer for the Kewne ellipse attack. */
+enum KewneEllipseTimer {
+    KEWNE_ELLIPSE_SKIP_WAIT = 0x100, /* Skip the final wait by starting the timer past the finish threshold */
+};
+
 #endif

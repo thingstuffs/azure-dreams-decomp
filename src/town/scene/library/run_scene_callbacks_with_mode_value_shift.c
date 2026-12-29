@@ -11,8 +11,8 @@
 s32 set_scene_x_beside_mia_when_facing_three(void) {
     TownResourceContext *root;
     TownServiceTable *services;
-    TownPositionState *position;
-    TownPositionState *same_position;
+    ScriptVariableBlock *position;
+    ScriptVariableBlock *same_position;
     s32 new_x;
     TownResourceContext **context_ptr;
     s32 mia_x;
@@ -24,19 +24,19 @@ s32 set_scene_x_beside_mia_when_facing_three(void) {
     root = *context_ptr;
     services = root->services;
     position = root->position;
-    mia_x = position->x;
+    mia_x = position->variables[TOWN_VAR_X];
     services->player_now_pos_get(1);
 
     (*context_ptr)->services->player_now_ang_get(1);
 
     same_position = (*context_ptr)->position;
-    if (same_position->script_var_0 == 3) {
-        if (mia_x < same_position->x) {
+    if (same_position->variables[0] == 3) {
+        if (mia_x < same_position->variables[TOWN_VAR_X]) {
             new_x = mia_x + 0x30;
         } else {
             new_x = mia_x - 0x30;
         }
-        same_position->x = new_x;
+        same_position->variables[TOWN_VAR_X] = new_x;
         return 1;
     }
     return 0;

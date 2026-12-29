@@ -11,12 +11,12 @@
  * marked alive. */
 void advance_delayed_sprite_animation(DelayedSpellSprite *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s16 timer;
-    DirectionalSpell *spell;
+    TimedSpellBody *spell;
 
     spell = body->owner;
-    spell->flags |= SPELL_PART_ALIVE;
+    spell->particle_flags |= SPELL_PART_ALIVE;
     switch (body->phase) {
-    case 0: {
+    case SLED_SPRITE_WAIT: {
         body->delay--;
         if (body->delay <= 0) {
             register_node(NODE_HEADER(body), project_sprite_chain);
@@ -24,7 +24,7 @@ void advance_delayed_sprite_animation(DelayedSpellSprite *body, ObjectPosition *
         }
         break;
     }
-    case 1: {
+    case SLED_SPRITE_ANIMATE: {
         timer = body->delay--;
         if (timer <= 0) {
             advance_sprite_animation_and_textures(sprite);

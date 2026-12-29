@@ -744,6 +744,180 @@ class DeltaAndReportTests(unittest.TestCase):
             self.assertEqual(C.main(['report', '--out', 'out']), 0)
 
 
+class OwnershipStopTests(unittest.TestCase):
+    """An ownership line over compiled C and an unknown run stop a landing; the list of known ones only shrinks."""
+
+    LINE = 'town\t0x120\t0x130\town:data\n'
+
+    def world(self, over=True, base_list='', now_list='', unknown=False, change=None):
+        import subprocess
+        w = base_world()
+        w.line('town', 0x400, 0x420, 'own:data')
+        if not unknown:
+            w.line('town', 0x500, 0x514, 'own:vendor')
+        if over:
+            w.line('town', 0x120, 0x130, 'own:data')
+        w.write()
+        self.addCleanup(w.close)
+        path = w.root / C.KNOWN_GAPS
+        path.parent.mkdir(parents=True)
+
+        def put(text):
+            path.write_text(text) if text is not None else path.unlink(missing_ok=True)
+        put(base_list)
+        git = lambda *a: subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@invalid', *a], cwd=w.root, check=True, capture_output=True)
+        git('init', '-q')
+        git('add', 'config', *([C.KNOWN_GAPS] if base_list is not None else []))
+        git('commit', '-q', '-m', 'base')
+        put(now_list)
+        if change:
+            change(w.root / C.LINE_DIR)
+        return w
+
+    def stops(self, **kw):
+        w = self.world(**kw)
+        return C.analyse(w.root, 'landing', labels=w.labels, census=[])['stops']
+
+    def test_clean_tree_and_a_known_line_pass(self):
+        self.assertEqual(self.stops(over=False), [])
+        self.assertEqual(self.stops(over=False, base_list='# text\n', now_list='# text\n'), [])
+        self.assertEqual(self.stops(base_list=self.LINE, now_list=self.LINE), [])
+        self.assertEqual(self.stops(base_list=None, now_list=self.LINE), [])        # the landing that brings the list
+
+    def test_a_missing_list_stops(self):
+        for base_list in (None, '', self.LINE):
+            self.assertEqual(self.stops(over=False, base_list=base_list, now_list=None), [C.KNOWN_GAPS + ' is missing'])
+
+    def test_a_line_that_the_check_cannot_use_stops(self):
+        def add(name, text):
+            def change(directory):
+                path = directory / name
+                path.write_text((path.read_text() if path.is_file() else '# schema %s\n' % C.SCHEMA) + text)
+            return change
+        line = '0x120\t0x130\t%s\tledger/proof.json%s\n'
+        for name, change in (('four columns', add('town.tsv', line % ('own:data', ''))),
+                             ('class', add('town.tsv', line % ('own:datas', '\t' + '0' * 32))),
+                             ('behind the file', add('town.tsv', '0x120\t0x7FFFFFF0\town:data\tledger/proof.json\t' + '0' * 32 + '\n')),
+                             ('short', add('town.tsv', '0x120\t0x124\town:data\tledger/proof.json\t' + '0' * 32 + '\n')),
+                             ('no such program', add('town_more.tsv', '')), ('second list of files', add('disc_files.001.tsv', '')),
+                             ('second list of streams', add('streams.001.tsv', '')), ('not a table', add('town.007.txt', '')),
+                             ('part without a number', add('town.more.tsv', '')), ('hidden', add('.town.tsv', '')),
+                             ('folder', lambda directory: (directory / 'more').mkdir())):
+            stops = self.stops(over=False, change=change)
+            self.assertTrue(stops and 'is not used by the check' in stops[0], (name, stops))
+        self.assertEqual(self.stops(over=False, change=add('town.001.tsv', '')), [])      # a further part of a program
+
+    def test_a_file_that_is_gone_or_empty_stops(self):
+        def gone(directory):
+            (directory / 'town.tsv').unlink()
+        self.assertTrue(any('unknown' in stop for stop in self.stops(over=False, change=gone)))
+        self.assertTrue(any('no "# schema' in stop for stop in self.stops(over=False, change=lambda d: (d / 'town.tsv').write_text(''))))
+
+    def test_a_wrong_digest_stops(self):
+        def change(directory):
+            path = directory / 'town.tsv'
+            text = path.read_text()
+            sha = text.split('0x400\t0x420\town:data\t')[1].split('\n')[0].split('\t')[1]
+            path.write_text(text.replace(sha, '0' * 64))
+        stops = self.stops(over=False, change=change)
+        self.assertEqual(len(stops), 1, stops)
+        self.assertIn('sha256 differs from the bytes at 0x400..0x420', stops[0])
+
+    def test_two_lines_over_one_byte_get_a_message_of_their_own(self):
+        def change(directory):
+            path = directory / 'town.tsv'
+            line = next(l for l in path.read_text().splitlines(True) if l.startswith('0x400\t'))
+            path.write_text(path.read_text() + line)
+        stops = self.stops(over=False, change=change)
+        self.assertEqual(stops, ['town 0x400..0x420 unknown: more than one own: line over 0x400..0x420, a byte has one owner'])
+
+    def test_lines_that_are_gone(self):
+        import subprocess
+        import types
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            git = lambda *a: subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@invalid', *a], cwd=root, check=True, capture_output=True)
+            files = root / C.LINE_DIR
+            files.mkdir(parents=True)
+            (files / 'streams.tsv').write_text('town\t0x40\t0x1\t0x2\t3\n')
+            (files / 'disc_files.tsv').write_text('A\t1\town:media\ta\t' + '0' * 40 + '\n')
+            git('init', '-q')
+            git('add', '.')
+            git('commit', '-q', '-m', 'base')
+            sha = '\ta\t' + '0' * 64 + '\n'
+            base = {'town': '# schema %s\n' % C.SCHEMA + '0x0\t0x100\town:data' + sha + '0x0\t0x100\tregion:other:x' + sha + '0x100\t0x120\tack:D1:data' + sha}
+
+            def gone(regions=((0, 0x100),), acks=True, code=(), hits=(), streams=True, disc=True, units=True):
+                lines = [C.Line('town', a, b, 'region:stale:y', 'a', '', 'x') for a, b in regions]
+                lines += [C.Line('town', 0x100, 0x120, 'ack:D1:data', 'a', '', 'x')] if acks else []
+                unit = types.SimpleNamespace(lines=lines, c_code=[list(x) for x in code], c_data=[])
+                (files / 'streams.tsv').write_text(('town\t0x40\t0x1\t0x2\t3\n' if streams else '') + 'town\t0x80\t0x1\t0x2\t3\n')
+                (files / 'disc_files.tsv').write_text('A\t2\n') if disc else (files / 'disc_files.tsv').unlink(missing_ok=True)
+                return [what for what, _ in C.lines_gone(root, 'HEAD', {'town': unit} if units else {}, base, {'town': hits})]
+            self.assertEqual(gone(), [])
+            self.assertEqual(gone(regions=((0, 0x80), (0x80, 0x100))), [])                            # cut in two, of another class
+            self.assertEqual(gone(regions=((0, 0x80),), code=((0x80, 0x100),)), [])                   # the rest is C now
+            self.assertEqual(gone(regions=((0, 0x80),)), ['town 0x0..0x100'])
+            self.assertEqual(gone(regions=()), ['town 0x0..0x100'])
+            self.assertEqual(gone(acks=False), [])                                                    # the hit is gone with it
+            self.assertEqual(gone(acks=False, hits=[(0x100, 0x120, 'D1', '', 'own:data')]), ['town 0x100..0x120'])
+            self.assertEqual(gone(streams=False), ['stream town 0x40'])
+            self.assertEqual(gone(disc=False), ['file A'])
+            self.assertEqual(gone(units=False), ['town 0x0..0x100', 'town 0x100..0x120'])
+            (root / C.V6.RULINGS).write_text('gone:stream town 0x40\tstream\tmeant\ngone:town 0x0..0x100\tregion\tmeant\n')
+            self.assertEqual(gone(regions=(), streams=False, disc=False), ['file A'])
+
+    def test_a_line_that_the_list_does_not_name_stops(self):
+        for name, listed in (('empty', ''), ('other end', self.LINE.replace('0x130', '0x12C')),
+                             ('other class', self.LINE.replace('own:data', 'own:untyped')), ('other file', self.LINE.replace('town', 'main', 1))):
+            stops = self.stops(base_list=listed, now_list=listed)
+            self.assertTrue(any(s.startswith('town 0x120..0x130 own:data lies over compiled C') for s in stops), (name, stops))
+
+    def test_an_unknown_run_stops_unless_it_is_listed(self):
+        row = 'town\t0x500\t0x514\tunknown\n'
+        self.assertEqual(self.stops(over=False, unknown=True), ['town 0x500..0x514 unknown: no C and no line, it needs an owner'])
+        self.assertEqual(self.stops(over=False, unknown=True, base_list=row, now_list=row), [])
+        self.assertEqual(len(self.stops(unknown=True)), 2)
+        for stops in (self.stops(over=False, unknown=True, base_list=row.replace('0x514', '0x510'), now_list=row.replace('0x514', '0x510')),
+                      self.stops(over=False, unknown=True, base_list='', now_list=row), self.stops(over=False, base_list=row, now_list=row)):
+            self.assertTrue(stops)
+
+    def test_the_list_only_shrinks(self):
+        stops = self.stops(over=False, base_list=self.LINE, now_list=self.LINE)
+        self.assertEqual(len(stops), 1, stops)
+        self.assertIn('take its row out', stops[0])
+        self.assertEqual(self.stops(over=False, base_list=self.LINE, now_list=''), [])
+        stops = self.stops(base_list='', now_list=self.LINE)                         # a row written to let a new line pass
+        self.assertEqual(len(stops), 1, stops)
+        self.assertIn('may only shrink', stops[0])
+
+    def test_a_list_that_cannot_be_read_stops(self):
+        for text in (self.LINE.replace('\t', ' '), self.LINE * 2, 'town\t0xZZ\t0x130\town:data\n', self.LINE.rstrip('\n') + '\tmore\n'):
+            stops = self.stops(base_list='', now_list=text)
+            self.assertEqual(len(stops), 1, (text, stops))
+            self.assertIn(C.KNOWN_GAPS + ':', stops[0])
+
+    def test_exit_code_without_gating(self):
+        import contextlib
+        import io
+        import os
+        for name in ('default_labels', 'default_census'):
+            self.addCleanup(setattr, C, name, getattr(C, name))
+        C.default_census = lambda root, data: []
+        self.addCleanup(os.chdir, os.getcwd())
+        for listed, want in ((self.LINE, 0), ('', 1), (self.LINE.replace('\t', ' '), 1)):
+            w = self.world(base_list=listed, now_list=listed)
+            C.default_labels = lambda root: w.labels
+            os.chdir(w.root)
+            for mode, code in (('landing', want), ('batch', want), ('report', 0)):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    self.assertEqual(C.main([mode, '--out', 'out']), code, (listed, mode))
+                self.assertEqual('\nOWNERSHIP STOP ' in out.getvalue(), bool(want), (listed, mode))
+                self.assertEqual('\n' + C.OWNERSHIP_PASS in out.getvalue(), not want, (listed, mode))
+        self.assertFalse(C.GATING)
+
+
 class NoFlagTests(unittest.TestCase):
     def test_the_only_arguments_are_the_mode_and_out(self):
         for bad in ('--accept', '--tighten', '--base', '--baseline', '--rewrite'):

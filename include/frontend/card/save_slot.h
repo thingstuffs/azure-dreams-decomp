@@ -23,9 +23,19 @@ typedef struct CardSaveSlot {
     u8 pad_38[0x48];
 } CardSaveSlot;
 
+/* The save list holds one cached CardSaveSlot per selectable file. */
+enum CardSlotCapacity {
+    CARD_SLOT_COUNT = 5, /* Bound slot selection and cache access to the five regular saves */
+};
+
 /* The devkit card server clears 0x280 bytes and scans five 0x80-byte headers. */
-extern CardSaveSlot card_slot_header_cache[5];
+extern CardSaveSlot card_slot_header_cache[CARD_SLOT_COUNT];
 
 extern CardSaveSlot card_save_slot_metadata[];
+
+/* The slot path builders reserve a suffix beyond the selectable files for temporary writes. */
+enum CardSlotSuffix {
+    CARD_TEMPORARY_SUFFIX = 5, /* Use the temporary filename while replacing a save */
+};
 
 #endif

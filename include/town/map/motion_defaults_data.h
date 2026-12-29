@@ -5,7 +5,7 @@
 
 #include "town/scene/collision.h"
 
-/* Collision bounds the town map's wandering and paired objects hand to their scene list node. */
+/* Shared collision bounds for the random wanderer, the slot 0 bird and the looping sprite. */
 extern CollisionBounds town_map_actor_bounds[];
 
 extern struct CollisionBounds town_default_node_bounds;

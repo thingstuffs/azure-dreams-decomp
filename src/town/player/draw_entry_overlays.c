@@ -75,8 +75,8 @@ static __inline__ void draw_overlay_pass(SpriteFrameState *sprite, s16 x, s16 y,
 s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     s32 shift_page_y;
     s32 texture_y;
-    s32 uv_sum;
-    s32 rounded_texture_y;
+    s32 bottom_v;
+    s32 biased_texture_y;
     s16 draw_y;
     s16 draw_x;
     s32 rect_y;
@@ -89,11 +89,11 @@ s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosi
     u32 saved_flags;
     u16 depth_bias;
     u16 quad_x;
-    void *primitive;
+    void *state_packet;
     /* Each quad keeps its final signed Y store ahead of the ordering-table load. */
     POLY_FT4 *textured;
     POLY_F4 *flat;
-    SpriteFrameState *entry;
+    SpriteFrameState *player_sprite;
     ObjectPosition *coord;
     PlayerOverlayTextureRect *texture_rect;
     SpriteFrameState *draw_entry;
@@ -103,11 +103,11 @@ s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosi
     u32 draw_rect_height;
 
     work = &g_game_work;
-    entry = &reference_tile_object;
+    player_sprite = &reference_tile_object;
     alternate_page = CUR_PAGE != upper_draw_context;
-    depth_bias = entry->depth_bias;
+    depth_bias = player_sprite->depth_bias;
     page_index = alternate_page;
-    if (!(entry->flags & SPRITE_HIDDEN)) {
+    if (!(player_sprite->flags & SPRITE_HIDDEN)) {
         coord = &view_reference_entity;
         overlay_height_in_range = 0;
         height_index = get_cell_height_limit_group(read_map_cell_at_world_position(coord->x.w.i,
@@ -121,11 +121,11 @@ s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosi
                     (depth_bias + town_overlay_depth_bias));
                 scratch_control = SPRITE_SCRATCH;
                 scratch_control->vertex_y_offset = 0;
-                project_sprite_commands(&town_player_record, coord, entry,
+                project_sprite_commands(&town_player_record, coord, player_sprite,
                     (depth_bias + town_overlay_depth_bias));
 
                 /* AddPrim prepends, so the GPU restores the clip last. */
-                QUEUE_OVERLAY_AREA(primitive, CUR_PAGE, &CUR_PAGE->draw.clip);
+                QUEUE_OVERLAY_AREA(state_packet, CUR_PAGE, &CUR_PAGE->draw.clip);
                 textured = CUR_PAGE->packetCursor;
                 CUR_PAGE->packetCursor = textured + 1;
                 textured->color.word = COLOR_NEUTRAL;
@@ -134,7 +134,7 @@ s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosi
                 textured->tpage = GetTPage(TEXTURE_16BIT, BLEND_RATE_SUBTRACT,
                     player_overlay_texture_rect.x & ~(OVERLAY_PAGE_SIZE - 1),
                     texture_rect->y & ~(OVERLAY_PAGE_SIZE - 1));
-                SetSemiTrans(textured, 1);
+                SetSemiTrans(textured, GPU_SEMITRANS_ON);
                 textured->u0 = player_overlay_texture_rect.x % OVERLAY_PAGE_SIZE;
                 textured->v0 = texture_rect->y % OVERLAY_PAGE_SIZE;
                 textured->u1 = (player_overlay_texture_rect.x % OVERLAY_PAGE_SIZE) + texture_rect->width;
@@ -144,18 +144,18 @@ s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosi
                 textured->u3 = (player_overlay_texture_rect.x % OVERLAY_PAGE_SIZE) + texture_rect->width;
                 texture_y = texture_rect->y;
                 if (texture_y < 0) {
-                    rounded_texture_y = texture_y + (OVERLAY_PAGE_SIZE - 1);
+                    biased_texture_y = texture_y + (OVERLAY_PAGE_SIZE - 1);
                     shift_page_y = alternate_page;
                 } else {
-                    rounded_texture_y = texture_y;
+                    biased_texture_y = texture_y;
                     shift_page_y = page_index;
                 }
-                uv_sum = texture_y - ((rounded_texture_y >> 8) * OVERLAY_PAGE_SIZE) +
+                bottom_v = texture_y - ((biased_texture_y >> 8) * OVERLAY_PAGE_SIZE) +
                          (u8)texture_rect->height;
-                textured->v3 = uv_sum;
+                textured->v3 = bottom_v;
                 {
                     RECT *rect;
-                    u32 edge_height;
+                    u32 right_rect_height;
                     rect = &player_overlay_draw_rect;
                     quad_x = rect->x;
                     rect_y = rect->y;
@@ -170,14 +170,14 @@ s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosi
                     flat->green = flat->red = 0x40;
                     flat->blue = 0xC0;
                     SetPolyF4(flat);
-                    SetSemiTrans(flat, 0);
+                    SetSemiTrans(flat, GPU_SEMITRANS_OFF);
                     flat->x0 = quad_x;
                     draw_rect_height = (u16)rect->h;
                     flat->y0 = rect_y + draw_rect_height - overlay_height;
                     flat->x1 = quad_x + rect->w;
-                    edge_height = (u16)rect->h;
+                    right_rect_height = (u16)rect->h;
                     flat->x2 = quad_x;
-                    flat->y1 = rect_y + edge_height - overlay_height;
+                    flat->y1 = rect_y + right_rect_height - overlay_height;
                     draw_rect_height = (u16)rect->h;
                     flat->y2 = rect_y + draw_rect_height;
                     flat->x3 = quad_x + rect->w;
@@ -188,10 +188,10 @@ s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosi
                     CUR_CTX->packetCursor = flat + 1;
                     flat->red = flat->green = flat->blue = 0;
                     SetPolyF4(flat);
-                    SetSemiTrans(flat, 0);
+                    SetSemiTrans(flat, GPU_SEMITRANS_OFF);
                     SET_OVERLAY_RECT(flat, quad_x, rect_y, rect->w, rect->h);
                     AddPrim(&CUR_CTX->orderTag[OVERLAY_OT_SLOT], flat);
-                    QUEUE_OVERLAY_AREA(primitive, CUR_CTX, rect);
+                    QUEUE_OVERLAY_AREA(state_packet, CUR_CTX, rect);
                 }
 
                 /* Build the source image for the textured quad. */
@@ -210,23 +210,23 @@ s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosi
                 draw_ctx = CUR_CTX;
                 draw_entry->flags = saved_flags;
                 draw_entry->tpage_abr = saved_tpage_abr;
-                QUEUE_OVERLAY_PRIORITY(primitive, draw_ctx, CUR_CTX, 0);
+                QUEUE_OVERLAY_PRIORITY(state_packet, draw_ctx, CUR_CTX, 0);
                 flat = CUR_CTX->packetCursor;
                 CUR_CTX->packetCursor = flat + 1;
-                flat->red = flat->green = flat->blue = 0xFF;
+                flat->red = flat->green = flat->blue = COLOR_CHANNEL_MAX;
                 SetPolyF4(flat);
-                SetSemiTrans(flat, 0);
+                SetSemiTrans(flat, GPU_SEMITRANS_OFF);
                 SET_OVERLAY_RECT(flat, quad_x, texture_top,
                     texture_rect->width, texture_rect->height);
                 AddPrim(&CUR_CTX->orderTag[OVERLAY_OT_SLOT], flat);
-                QUEUE_OVERLAY_PRIORITY(primitive, CUR_CTX, CUR_CTX, 1);
-                QUEUE_OVERLAY_AREA(primitive, CUR_CTX, texture_rect);
+                QUEUE_OVERLAY_PRIORITY(state_packet, CUR_CTX, CUR_CTX, 1);
+                QUEUE_OVERLAY_AREA(state_packet, CUR_CTX, texture_rect);
                 return 0;
             }
         }
         scratch_control = SPRITE_SCRATCH;
         scratch_control->vertex_y_offset = 0;
-        project_sprite_commands(&town_player_record, coord, entry, (depth_bias + town_overlay_depth_bias));
+        project_sprite_commands(&town_player_record, coord, player_sprite, (depth_bias + town_overlay_depth_bias));
         return 0;
     }
     return 0;

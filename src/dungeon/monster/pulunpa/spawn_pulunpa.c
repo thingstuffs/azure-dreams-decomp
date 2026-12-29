@@ -61,7 +61,7 @@ ActorRecord *spawn_pulunpa(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             spawned_actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
             spawned_actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
             sprite->frameTable = pulunpa_idle_direction_frames;
-        } else if ((flags & -4) == 0) {
+        } else if ((flags & MONSTER_SPAWN_NON_SIDE_MASK) == 0) {
             if (!(spawned_actor->creature.property_flags & ACTOR_RESIST_SLEEP)) {
                 random = generate_random_value();
                 if (random & 1) {
@@ -86,7 +86,7 @@ ActorRecord *spawn_pulunpa(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         object->update_callback = update_monster_facing_and_ground;
         initialize_actor_sprite_and_animation(object, position, sprite, flags);
         actor->action_id = ACTOR_STATE_NONE;
-        actor->route_room = -1;
+        actor->route_room = ROUTE_ROOM_NONE;
         actor->tail.scratch.pulunpa.recalled_slot_plus_one = 0;
         try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
     }

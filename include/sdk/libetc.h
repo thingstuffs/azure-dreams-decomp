@@ -10,4 +10,11 @@ s32 VSync(s32);
 
 s32 DMACallback(s32, void (*)(void));
 
+/* VSync selects a field wait or a timing query. */
+enum VSyncMode {
+    VSYNC_WAIT_NEXT = 0, /* Wait for the next vertical blank */
+    VSYNC_QUERY_ELAPSED = 1, /* Read elapsed display timing without waiting for the next field */
+    VSYNC_WAIT_TWO_FIELDS = 2, /* Wait for the two-field display interval */
+};
+
 #endif

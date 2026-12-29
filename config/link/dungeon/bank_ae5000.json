@@ -18,6 +18,14 @@
       "evidence": "DUNGEON +0xae5000 starts the bank at 0x80170800. The first word points to dungeon/func_80AC5958, the second to dungeon/func_80AC5B20."
     },
     {
+      "row": "dungeon/D_80AC5084",
+      "tu": "src/dungeon/monster/saber/direction_step_table_slot_g.c",
+      "home": "dungeon/D_80AC5084",
+      "foff": "0xAE5084",
+      "vma": "0x80170884",
+      "size": 32
+    },
+    {
       "row": "dungeon/func_80AC50A4",
       "tu": "src/dungeon/effect/mesh/queue_projected_mesh_points_and_texture_packets.c",
       "home": "dungeon/func_800D1194",

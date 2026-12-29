@@ -22,5 +22,5 @@ void card_dev_init_command_panel_frame(MenuDisplayNode *node, MenuDisplayBlock *
     node->block->fields.x = -152;
     node->block->fields.y = -98;
     node->block->fields.depth = 512;
-    node->block->fields.order = 4;
+    node->block->fields.order = MENU_DISPLAY_ORDER_DEFAULT;
 }

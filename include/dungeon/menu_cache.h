@@ -121,5 +121,19 @@ void advance_menu_panel_scale(MenuPanelState *panel);
 
 extern const u8 menu_entry_link_table[];
 
+/* get_menu_actor_index identifies a familiar by its current or replaced player slot. */
+enum MenuActorIndex {
+    MENU_ACTOR_R2_FAMILIAR = 0, /* R2 selects the familiar in the red collar slot */
+    MENU_ACTOR_L2_FAMILIAR = 1, /* L2 selects the familiar in the blue collar slot */
+    MENU_ACTOR_NO_FAMILIAR_SLOT = 2, /* The actor is in neither slot */
+};
+
+/* get_menu_actor_mask reports which player familiar slots are occupied. */
+enum MenuActorMask {
+    MENU_ACTOR_MASK_EMPTY = 0, /* Neither slot holds a familiar */
+    MENU_ACTOR_MASK_R2 = 1, /* The R2 slot holds a familiar */
+    MENU_ACTOR_MASK_L2 = 2, /* The L2 slot is occupied */
+    MENU_ACTOR_MASK_BOTH = 3, /* Both slots are occupied, allowing the fusion preview */
+};
 
 #endif

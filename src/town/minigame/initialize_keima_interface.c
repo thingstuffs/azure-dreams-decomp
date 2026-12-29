@@ -18,6 +18,7 @@
 #include "town/minigame.h"
 #include "script_symbols.h"
 #include "shared/monster_ids.h"
+#include "engine/text.h"
 
 enum { KEIMA_GRID_MESH_COUNT = 8 };
 
@@ -36,6 +37,11 @@ typedef struct {
 } Init40;
 
 
+/* Race starting grid objects use the same row spacing and row count. */
+enum KeimaGridLayout {
+    KEIMA_GRID_ROWS = 4, /* Place each column of starting meshes and sprites across the four lane rows */
+};
+
 /* Start the race with runner markers, time displays including the best time, course graphics and three
  * path-following racers. */
 s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
@@ -45,19 +51,19 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
     TownPlayerRecord *player;
     KeimaExitState widget_init;
     Init40 panel_init;
-    RaceTrackTimeLabels widget_data = race_track_time_row_labels[0];
+    RaceTrackTimeLabels time_labels = race_track_time_row_labels[0];
     s32 mesh_indices[KEIMA_GRID_MESH_COUNT] = { 63, 64, 65, 66, 67, 67, 67, 67 };
     RaceTrackSpriteSources sprite_images = race_track_projected_sprite_source_pointers[0];
     ObjectNodeHeader *obj;
     SpriteFrameState *sprite;
-    KeimaPathActor *child_data;
-    TimedValueDecreaseObject *timed;
+    KeimaPathActor *racer;
+    TimedValueDecreaseObject *display_body;
     s32 *best_time;
     s32 index;
 
     set_resident_bit(F_sbs10_pad21);
     set_resident_bit(F_sbs10_pad22);
-    set_packed_2bit_flag(MONSTER_NYUEL, 0);
+    set_packed_2bit_flag(MONSTER_NYUEL, CATALOG_MARK_AVAILABLE);
 
     obj = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
     if (obj != 0) {
@@ -75,7 +81,7 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
     panel_init.h12 = 0x40;
     panel_init.h14 = BLEND_RATE_SUBTRACT;
     panel_init.h16 = MENU_LINE_SEMI_TRANS;
-    panel_init.w8 = 0x404040;
+    panel_init.w8 = MINIGAME_PANEL_GRAY;
     panel_init.h0 = 0;
     panel_init.p4 = owner;
     func_80021120(fade_completed_race_track_color, &panel_init);
@@ -91,15 +97,15 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
     }
 
     widget_init.x = 0x14;
-    widget_init.blend_mode = 3;
+    widget_init.blend_mode = BLEND_RATE_ADD_QUARTER;
     widget_init.flags = 0;
-    widget_init.clut = 0x7C80;
+    widget_init.clut = GLYPH_BASE_CLUT;
     widget_init.color = COLOR_NEUTRAL;
     widget_init.phase = 0;
     widget_init.owner = owner;
     for (index = 4; index >= 0; index--) {
         widget_init.y = index * 0xC + 0x14;
-        widget_init.text = widget_data.labels[index];
+        widget_init.text = time_labels.labels[index];
         func_8002108C(remove_completed_race_track_object, &widget_init);
     }
 
@@ -108,7 +114,7 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
     if (*best_time == 0) {
         *best_time = 0x258;
     }
-    owner->times[4] = *best_time;
+    owner->times[KEIMA_BEST_LAP_TIME] = *best_time;
     for (index = 4; index >= 0; index--) {
         RaceTrackTimeText *text_buffer = &race_track_time_text_buffers[index];
         *text_buffer = race_track_decimal_text_template[0];
@@ -131,10 +137,10 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
             grid_mesh->scale[2] = ONE;
             grid_mesh->mesh_index = mesh_indices[index];
             obj->position->x.v = ((index >> 2) << 22) + WORLD_UNITS(0xFE0);
-            obj->position->y.v = ((index % 4) << 22) + WORLD_UNITS(0x3E0);
+            obj->position->y.v = ((index % KEIMA_GRID_ROWS) << 22) + WORLD_UNITS(0x3E0);
             obj->position->z.v = 0;
-            timed = NODE_BODY(obj);
-            timed->owner = owner;
+            display_body = NODE_BODY(obj);
+            display_body->owner = owner;
         }
     }
 
@@ -149,10 +155,10 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
             select_record_entry_and_value(sprite, sprite_images.entries[index], 0);
             sprite->clut = -CLUT_ROWS(1);
             obj->position->x.v = ((index >> 2) << 22) + WORLD_UNITS(0xFD0);
-            obj->position->y.v = ((index % 4) << 22) + WORLD_UNITS(0x410);
+            obj->position->y.v = ((index % KEIMA_GRID_ROWS) << 22) + WORLD_UNITS(0x410);
             obj->position->z.v = WORLD_UNITS(-160);
-            timed = NODE_BODY(obj);
-            timed->owner = owner;
+            display_body = NODE_BODY(obj);
+            display_body->owner = owner;
         }
     }
 
@@ -166,16 +172,16 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
             sprite = obj->sprite;
             obj->position->x.v = WORLD_UNITS(0x1000);
             obj->position->y.v = (index << 22) + WORLD_UNITS(0x420);
-            child_data = NODE_BODY(obj);
+            racer = NODE_BODY(obj);
             obj->position->z.w.i = query_ground_height(obj->position);
             sprite->scale_x = sprite->scale_y = ONE;
             sprite->animation_resource = reference_tile_object.animation_resource;
-            child_data->facing = ANGLE_HALF_TURN;
+            racer->facing = ANGLE_HALF_TURN;
             select_record_entry_and_value(sprite, town_directional_sprite_entries, 0);
             sprite->color.word = COLOR_NEUTRAL;
             sprite->clut = (index + 1) * 4;
-            child_data->owner = owner;
-            child_data->lane = index + 1;
+            racer->owner = owner;
+            racer->lane = index + 1;
         }
     }
 
@@ -186,14 +192,14 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
         sprite = obj->sprite;
         obj->position->x.v = WORLD_UNITS(0x1000);
         obj->position->y.v = WORLD_UNITS(0x3E0);
-        child_data = NODE_BODY(obj);
+        racer = NODE_BODY(obj);
         obj->position->z.w.i = query_ground_height(obj->position);
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->animation_resource = reference_tile_object.animation_resource;
-        child_data->facing = ANGLE_HALF_TURN;
+        racer->facing = ANGLE_HALF_TURN;
         select_record_entry_and_value(sprite, town_directional_sprite_entries, 0);
         sprite->color.word = COLOR_NEUTRAL;
-        child_data->owner = owner;
+        racer->owner = owner;
     }
     return 0;
 }

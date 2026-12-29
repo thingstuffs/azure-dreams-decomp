@@ -17,7 +17,7 @@ s32 get_monster_hut_size_index(void) {
     first_entry = entries[0];
 
 
-    target = GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][0];
+    target = GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][BUILDING_SLOT_CURRENT];
     index = 0;
     if (first_entry != 0) {
         do {

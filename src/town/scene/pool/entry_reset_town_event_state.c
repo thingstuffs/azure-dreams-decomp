@@ -11,6 +11,7 @@
 
 #include "modules/town_ovl_3fe0d0_p00.h"
 #include "town/data.h"
+#include "town/map/sound_selection_g00648.h"
 
 
 /* Reset the town events and set the default script, preferring a saved one for this entry; calls two services first
@@ -21,7 +22,7 @@ void restore_pending_town_event(void) {
 
     if (get_script_flag_mask(Fp_pool_open) == 0) {
         town_scene_root->services->pool_clut_store(0);
-        town_scene_root->services->town_se_reserve(-1, -5);
+        town_scene_root->services->town_se_reserve(TOWN_SOUND_UNSET, TOWN_SOUND_CLEAR);
     }
     clear_pool_event_flags();
     root = town_scene_root;

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "town/map/variant_data.h"
 #include "town/player/position.h"
+#include "town/data.h"
 
 /* Expands fixed-point bounds to include the inset rectangle. */
 void expand_bounds_to_inset_rectangle(s32 *bounds, TownRectangle *rect) {
@@ -20,16 +21,16 @@ void expand_bounds_to_inset_rectangle(s32 *bounds, TownRectangle *rect) {
     top += 0x1FFFFF;
     right += -0x200000;
     bottom += -0x140000;
-    if (left < bounds[0]) {
-        bounds[0] = left;
+    if (left < bounds[PLAYER_RECT_MIN_X]) {
+        bounds[PLAYER_RECT_MIN_X] = left;
     }
-    if (top < bounds[2]) {
-        bounds[2] = top;
+    if (top < bounds[PLAYER_RECT_MIN_Y]) {
+        bounds[PLAYER_RECT_MIN_Y] = top;
     }
-    if (bounds[1] < right) {
-        bounds[1] = right;
+    if (bounds[PLAYER_RECT_MAX_X] < right) {
+        bounds[PLAYER_RECT_MAX_X] = right;
     }
-    if (bounds[3] < bottom) {
-        bounds[3] = bottom;
+    if (bounds[PLAYER_RECT_MAX_Y] < bottom) {
+        bounds[PLAYER_RECT_MAX_Y] = bottom;
     }
 }

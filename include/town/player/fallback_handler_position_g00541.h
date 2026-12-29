@@ -2,7 +2,7 @@
 #define TOWN_PLAYER_FALLBACK_HANDLER_POSITION_G00541_H
 
 #include "town/player/record.h"
-/* shared declarations for fallback handler position. */
+/* The action and sub-action tables determine when the player's sprite attachment supplies an overlap box. */
 
 #include "common.h"
 #include "shared/entity.h"

@@ -14,6 +14,8 @@
 
 #include "modules/town_ovl_3ef1c8.h"
 extern DungeonItemEntry fur_shop_event_list_seed_record;
+extern DungeonItemEntry sell_list_header;
+DungeonItemEntry *copy_item_list_and_mark_unavailable(DungeonItemEntry *buffer);
 extern s32 fur_shop_cached_selected_index;
 extern struct ObjectNodeHeader *fur_shop_menu_node;
 

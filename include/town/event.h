@@ -1,7 +1,6 @@
 #ifndef TOWN_EVENT_H
 #define TOWN_EVENT_H
 struct TownPlayerRecord;
-/* Prototypes of the functions defined in src/town/event/. */
 
 #include "common.h"
 struct DungeonItemEntry;
@@ -66,7 +65,7 @@ void no_op_action_callback(TownObjectRecord *unused_object, ObjectPosition *unus
 void noop_hook(void);
 
 /* resolve_owner_position_and_dispatch.c */
-void position_carried_object_and_dispatch(struct TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *resolved_pos, s32 sprite);
+void position_carried_object_and_dispatch(struct TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *resolved_pos, struct SpriteFrameState *sprite);
 
 /* target_record_angles_g00590.c */
 void queue_half_and_full_scale_line_meshes(Fixed1616 target[3], ObjectPosition *position);

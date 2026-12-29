@@ -28,9 +28,9 @@ void script_load_table_word_b(MessageWindow *window) {
     controller = window->controller;
 
     table = script_address_from_word(base_address);
-    controller->variables[dst_index] = table[src_offset];
+    controller->script_data.variables[dst_index] = table[src_offset];
     src_bytes = &table[src_offset];
-    controller->variables[dst_index] += src_bytes[1] << 8;
-    controller->variables[dst_index] += src_bytes[2] << 16;
-    controller->variables[dst_index] += (u32)src_bytes[3] << 24;
+    controller->script_data.variables[dst_index] += src_bytes[1] << 8;
+    controller->script_data.variables[dst_index] += src_bytes[2] << 16;
+    controller->script_data.variables[dst_index] += (u32)src_bytes[3] << 24;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "engine/script/opcodes.h"
 #include "town/scene/image_data.h"
 #include "town/scene/image_links.h"
 #include "modules/town_ovl_6510c0.h"
@@ -13,7 +14,7 @@ const RoomSceneData D_800173A4 = {
     { { D_800160F8, apply_selected_scene_entry, D_800173A4.choice_entries } },
     {
         { 0x1D800000, 0, 0, 0, { .spawn_entries = D_800173A4.spawn_entries } },
-        /* The data stands 0xC bytes behind the base: the CD header gets 0xC + 4 bytes. */
+        /* The load end is 12 bytes past the base. The empty choice list skips the header size calculation. */
         { 0x1D800000, 0, &D_800173A4.cd_header, D_800173A4.cd_header_offset_base + 0xC,
           { .rows = D_800173A4.choices }, D_800173A4.flag_dependencies, 0x8AA, 1 },
         { 0 },
@@ -22,9 +23,9 @@ const RoomSceneData D_800173A4 = {
     { 0, 0x18D4 },
     { 0, 0x80 },
     0,
-    { 1 },
+    { SCRIPT_OP_END_MESSAGE },
     { 0, 0x80 },
-    { 0x101, 0x3EA },
+    { SCRIPT_OP_END_MESSAGE, 1, 0, 0, 0xEA, 3 },
     { 0 },
     { 0x09816000, 0x115C },
     0,

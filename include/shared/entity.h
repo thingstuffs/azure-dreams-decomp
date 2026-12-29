@@ -101,11 +101,16 @@ typedef union Fixed1616 {
  * velocity word to the matching coordinate. */
 /* World position and motion owned through ObjectNodeHeader.position.
  * Pooled storage lasts until node retirement; scene setup clears the separate static player position.
- * The nodes of lines, rays, trails and segments do not move by the velocity: they keep the other end of the line there. */
+ * The nodes of lines, rays, trails and segments do not move by the velocity: they keep the other end of the line there.
+ * The falling streaks of the town map hold one in their body, for the head of the streak. */
 typedef struct ObjectPosition {
     /* 0x00 */ Fixed1616 x; /* world X, signed 16.16; tile centers are tile * 64 + 32 */
     /* 0x04 */ Fixed1616 y; /* world Y on the ground plane, signed 16.16 */
     /* 0x08 */ Fixed1616 z; /* world height, signed 16.16; integer half is used for terrain queries */
+    /* Effects also keep other things in the velocity words: a destination, or the fixed center that they turn about;
+     * thrown items the tile column, the tile row and the floor height of the landing, in the high halves; Beldo and the
+     * Hikewne egg in velocity_z the height where the descent ends; shaded rings the red, green and blue phase, in the
+     * high halves; the score objects of the gym in velocity_y the acceleration of z. */
     /* 0x0C */ Fixed1616 velocity_x; /* X increment per motion update, in the same 16.16 units as x */
     /* 0x10 */ Fixed1616 velocity_y; /* Y increment per motion update, in the same 16.16 units as y */
     /* 0x14 */ Fixed1616 velocity_z; /* height increment per motion update, in the same 16.16 units as z */
@@ -194,7 +199,7 @@ typedef struct ActorRecord {
         struct SpriteSourceEntry **frames; /* the frame table of the tile actor, one entry for each direction */
         struct ObjectNodeHeader *nodes[1]; /* child nodes, indexed by the spawner's loop below action_count, which kid, univern and kraken set to 1; a Manoeva keeps the actor it turned into, its split bodies their parent. Flame keeps three, in this word and the two after it, and reads all three through this member */
     } action_data; /* second work word of the current action */
-    /* UNION: initialize_dungeon_player_and_camera sets both player anchors to the embedded actor.
+    /* UNION: initialize_dungeon_player_and_camera publishes the player and its first member.
      * Of 182 reviewed spell and familiar accesses, 103 have trace rows, all on the player
      * body. The other 79 follow player pointers in source. Pooled actors use these
      * five words as action scratch. */
@@ -472,11 +477,68 @@ typedef struct ActorRecord {
     } tail;
 } ActorRecord;                                    /* 0xBC: the pooled actor body */
 
+/* ActorRecord.tail.scratch.u_boat.mode selects a surface action or counts wall search turns. */
+enum UBoatMode {
+    U_BOAT_SURFACE_ONLY = 0, /* Spend the turn surfacing and clear the pending order when the rise finishes */
+    U_BOAT_SURFACE_FOR_ORDER = 1, /* Surface before carrying out the pending attack or ability */
+    U_BOAT_SURFACE_FOR_COMBINED = 2, /* Reserve a pending action while surfacing for a joint attack */
+    /* After this many eighth turns, drive on the next cardinal heading instead of scanning */
+    U_BOAT_SCAN_TURN_LIMIT = 7,
+};
+
+/* ActorRecord.tail.scratch.golem.charge_state tracks readiness and target selection. */
+enum GolemChargeState {
+    GOLEM_PUNCH_UNCHARGED = 0, /* Resume ordinary actions after spending or cancelling the charge */
+    GOLEM_PUNCH_CHARGED = 1, /* Charged, without a target */
+    GOLEM_PUNCH_TARGET_LOCKED = 2, /* Charged, with a target */
+};
+
+/* ActorRecord.tail.scratch.glacier.mode signals ice removal to Glacier. */
+enum GlacierIceStatus {
+    GLACIER_ICE_PENDING = 0, /* Clear the completion mark before blowing cold particles */
+    GLACIER_ICE_REMOVED = 0x4D, /* Signal that the broken ice is gone so Glacier can finish */
+};
+
+/* ActorRecord.tail.scratch.ghosh.phase selects the idle pose after recoil or movement. */
+enum GhoshStance {
+    GHOSH_INITIAL_STANCE = 0, /* Select the original Ghosh idle frames */
+    GHOSH_POST_SCENE_STANCE = 1, /* Use the new idle frames after the scene ends */
+};
+
+/* ActorRecord.tail.scratch.ghosh.mode tracks the pending action held for the end script. */
+enum GhoshEndMode {
+    GHOSH_END_NOT_PENDING = 0, /* Allow normal defeat handling while no end action is reserved */
+    GHOSH_END_PENDING = 1, /* Hold one pending action until the end script can start */
+};
+
+/* ActorRecord.tail.scratch.beldo_large.state controls speed and the return to the first form. */
+enum BeldoEncounterStage {
+    BELDO_STAGE_OPENING = 0, /* Use the shorter walk timer before the scripted speed boost */
+    BELDO_SPEED_UP = 1, /* Keep the speed status active and count pending moves during turn selection */
+    /* End the speed boost and turn toward the player before restoring the first form */
+    BELDO_STAGE_RETURN_TO_FIRST = 2,
+};
+
+/* ActorRecord.action_timer can wait for animation or count down a fixed recoil delay. */
+enum RecoilWait {
+    RECOIL_WAIT_FOR_ANIMATION = -1, /* Wait until the sprite animation finishes before ending this recoil phase */
+    RECOIL_WAIT_DONE = 0, /* No fixed delay is left */
+    RECOIL_DRAGON_TICKS = 5, /* Use a short timed slide for Dragon when it can act normally */
+    RECOIL_PICKET_TICKS = 6, /* Use the normal Picket slide duration while it can act freely */
+    ACTOR_RECOIL_FALLBACK_TICKS = 8, /* Use a fixed wait when the actor is asleep, paralyzed or out of MP */
+};
+
+/* ActorRecord.tail.scratch.u_boat.submerged selects the surfaced or periscope state. */
+enum UBoatDepth {
+    U_BOAT_SURFACED = 0, /* At the surface */
+    U_BOAT_SUBMERGED = 1, /* Leave only the periscope visible and exclude the actor from the target check */
+};
+
 /* PlayerRecord: the body of the dungeon player, 0x12C bytes after its static node header. initialize_dungeon_player_and_camera
  * clears 0x53 words and gives the node view_reference_entity as position and reference_tile_object as sprite. The first
  * 0xBC bytes are the player's ActorRecord; the tail is player-only and never exists in a pooled actor.
- * primary_actor_record and dungeon_player_actor point at that ActorRecord; a player-only callback can take
- * PlayerRecord when its installer guarantees the tail. */
+ * dungeon_player_actor points at the player and primary_actor_record at its first member.
+ * Player-only callbacks may use the tail when their installer guarantees it. */
 /* Player body in the static scene node; initialize_dungeon_player_and_camera clears and reuses it on setup.
  * The tail after ActorRecord is player-only and must not be read from pooled monster/familiar bodies. */
 struct SpritePartCommand;
@@ -518,6 +580,61 @@ typedef struct PlayerRecord {
     /* 0x124 */ ActorRecord *carried_or_pushed_object; /* what the player lifts, carries, pushes or throws, or null: an actor, a dropped item body or a node */
     /* 0x128 */ int turn_random;
 } PlayerRecord;                                   /* 0x12C */
+
+/* PlayerRecord.familiar_slot_state controls access to each collar. */
+enum CollarState {
+    COLLAR_LOCKED = 0, /* The player lacks this collar and cannot use its slot */
+    COLLAR_AVAILABLE = 1, /* The collar is usable for familiar deployment */
+    COLLAR_HELD_BY_PULUNPA = 2, /* Pulunpa holds the collar and the player cannot call out the familiar */
+};
+
+/* PlayerRecord.special_attack determines whether the attack animation deals its normal hit. */
+enum PlayerAttackMode {
+    PLAYER_ATTACK_NORMAL = 0, /* Deal the usual strike damage in either human or frog form */
+    PLAYER_ATTACK_SKIP_NORMAL = 1, /* The spell handles the hit so the attack animation skips its normal strike */
+};
+
+/* Collar indices shared by the player's familiar slots and the corresponding saved arrays. */
+enum CollarSlot {
+    COLLAR_SLOT_RED = 0, /* The first collar, which the player has from the start */
+    COLLAR_SLOT_BLUE = 1, /* The second collar becomes available when the player picks up the Blue Collar */
+};
+
+/* Word count for clearing an ObjectPosition. */
+enum ObjectPositionSize {
+    OBJECT_POSITION_WORDS = 6, /* Zero the reference position and its three velocity components */
+};
+
+/* Special values of ActorRecord.route_room outside the room index range. */
+enum RouteRoom {
+    ROUTE_ROOM_PLAYER = -2, /* Initialize the player route cache when the floor is set up */
+    ROUTE_ROOM_NONE = -1, /* Start without a cached exit room or forget it on losing sight of the player */
+};
+
+/* The script_active fields of the Ghosh and Selfi records indicate a running command stream. */
+enum GhoshScriptActivity {
+    GHOSH_SCRIPT_INACTIVE = 0, /* Signal that the script has stopped so the encounter can proceed */
+    GHOSH_SCRIPT_ACTIVE = 1, /* Mark a newly selected script as running */
+};
+
+/* Stealth stores its visibility in ActorRecord.action_data.halves.high. */
+enum StealthVisibility {
+    STEALTH_VISIBLE = 0, /* Draw Stealth, including while it fades back into view */
+    STEALTH_HIDDEN = 1, /* Keep Stealth unseen until the floor reveals monsters */
+};
+
+/* Stealth uses ActorRecord.action_data.halves.low as its reveal frame counter. */
+enum StealthRevealFrame {
+    STEALTH_REVEAL_INACTIVE = -1, /* Do not advance the fade until a hidden Stealth is revealed */
+    STEALTH_REVEAL_START = 0, /* First frame of the reveal, which brightens the sprite from black */
+    STEALTH_REVEAL_LAST = 9, /* Restore normal color and palette and stop the reveal counter */
+};
+
+/* Weadog stores its projectile marker in ActorRecord.action_data.halves.low. */
+enum WeadogThrowMark {
+    WEADOG_THROW_COMPLETE = 0, /* Allow the owner to spend MP and finish the throw */
+    WEADOG_THROW_IN_FLIGHT = 0x4D, /* Keep the owner waiting while the meat is still in flight */
+};
 
 #endif
 

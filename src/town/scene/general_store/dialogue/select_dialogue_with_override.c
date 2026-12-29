@@ -5,8 +5,8 @@
 #include "town/player/state.h"
 #include "town/scene/flags.h"
 
-/* Returns a fallback when the table result is below -47; else selects dialogue, which the entry's flag can override. */
-void *select_dialogue_with_flag_override(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
+/* Returns a fallback when the z of the scene anchor is below -47; else selects dialogue, which the entry's flag can override. */
+u8 *select_dialogue_with_flag_override(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
     void *dialogue;
 
     if (is_scene_anchor_z_below_minus_47() != 0) {

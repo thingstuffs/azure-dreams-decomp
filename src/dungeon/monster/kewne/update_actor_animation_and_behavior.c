@@ -37,7 +37,7 @@ static __inline__ void carry_out_kewne_action(enum TurnActionCode action,
     switch (action) {
     case TURN_ACTION_ATTACK:
     case TURN_ACTION_SPECIAL:
-        if (try_kewne_attack(body, position, sprite, actor) == 0) {
+        if (try_kewne_attack(body, position, sprite, actor) == KEWNE_ATTACK_NONE) {
             start_kewne_attack_action(body, position, sprite, actor);
         }
         return;

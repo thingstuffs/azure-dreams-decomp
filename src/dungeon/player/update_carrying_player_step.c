@@ -61,7 +61,7 @@ void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion
         g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
         entity->actor.action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
         frames = sprite->frameTable;
-        set_sprite_animation_frame(sprite, frames[VIEW_DIRECTION(actor->actor.creature.facing)], 0, 1);
+        set_sprite_animation_frame(sprite, frames[VIEW_DIRECTION(actor->actor.creature.facing)], 0, PLAYER_SPRITE_SLOT);
         entity->actor.action_phase++;
         return;
     case PLAYER_HOP_MOVE:
@@ -99,7 +99,8 @@ void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion
         }
         sprite->frameTable = player_landing_direction_frames;
         landing_frames = sprite->frameTable;
-        set_sprite_animation_frame(sprite, landing_frames[VIEW_DIRECTION(actor->actor.creature.facing)], 0, 1);
+        set_sprite_animation_frame(sprite, landing_frames[VIEW_DIRECTION(actor->actor.creature.facing)], 0,
+                                   PLAYER_SPRITE_SLOT);
         g_dungeon_status.movement_frames_left = 1;
 block_19:
         entity->actor.action_phase++;

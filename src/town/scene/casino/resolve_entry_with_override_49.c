@@ -5,7 +5,7 @@
 #include "town/scene/casino_scene_data.h"
 
 
-void *resolve_entry_with_override_49(SceneObjectSet *set, s32 unused, s32 person_id) {
+u8 *resolve_entry_with_override_49(SceneObjectSet *set, s32 unused, s32 person_id) {
     ScenePositionEntry *entries = casino_room_response_entries;
     void *result = update_entry_flags_and_get_response(entries, casino_room_required_entry_flags, set, person_id);
 

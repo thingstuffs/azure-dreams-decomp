@@ -5,7 +5,7 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-/* Monster-owned imports; preserve their registered declaration contracts. */
+/* Pulunpa also uses its sleep frames during MP recovery. */
 extern u8 pulunpa_sleep_direction_frames[];
 
 

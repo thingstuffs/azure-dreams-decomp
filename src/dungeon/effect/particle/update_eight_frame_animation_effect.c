@@ -7,6 +7,18 @@
 
 
 
+/* Values of ParticleCleanupEffectBody.frame. */
+enum MirrorCell {
+    MIRROR_CELL_TOP_LEFT = 0, /* Start the top row and advance one 32-pixel cell to the right */
+    MIRROR_CELL_TOP_INNER_LEFT = 1, /* Advance from the second cell of the top row to the third */
+    MIRROR_CELL_TOP_INNER_RIGHT = 2, /* Advance from the third cell of the top row to the rightmost cell */
+    MIRROR_CELL_TOP_RIGHT = 3, /* Move three columns left and one row down to start the bottom row */
+    MIRROR_CELL_BOTTOM_LEFT = 4, /* Advance from the first cell of the bottom row to the second */
+    MIRROR_CELL_BOTTOM_INNER_LEFT = 5, /* Advance from the second cell of the bottom row to the third */
+    MIRROR_CELL_BOTTOM_INNER_RIGHT = 6, /* Advance from the third cell of the bottom row to the rightmost cell */
+    MIRROR_CELL_BOTTOM_RIGHT = 7, /* Return from the last cell to the top left and restart the eight-frame cycle */
+};
+
 /* Advances an eight-frame animation and flags expiration when its countdown ends. */
 void update_eight_frame_animation_effect(ParticleCleanupEffectBody *anim_state, ObjectPosition *unused_position, SpriteFrameState *render_state) {
     s32 frame;
@@ -17,31 +29,31 @@ void update_eight_frame_animation_effect(ParticleCleanupEffectBody *anim_state, 
         frame = anim_state->frame;
         anim_state->frame_delay = 0;
         switch (frame) {
-        case 0:
-        case 1:
-        case 2:
-        case 4:
-        case 5:
-        case 6:
+        case MIRROR_CELL_TOP_LEFT:
+        case MIRROR_CELL_TOP_INNER_LEFT:
+        case MIRROR_CELL_TOP_INNER_RIGHT:
+        case MIRROR_CELL_BOTTOM_LEFT:
+        case MIRROR_CELL_BOTTOM_INNER_LEFT:
+        case MIRROR_CELL_BOTTOM_INNER_RIGHT:
             anim_state->frame++;
-            anim_state->part.u0 += 0x20;
+            anim_state->part.rect.u0 += 0x20;
             break;
-        case 3:
+        case MIRROR_CELL_TOP_RIGHT:
             anim_state->frame += 1;
-            anim_state->part.u0 -= 0x60;
-            anim_state->part.v0 += 0x20;
+            anim_state->part.rect.u0 -= 0x60;
+            anim_state->part.rect.v0 += 0x20;
             break;
-        case 7:
+        case MIRROR_CELL_BOTTOM_RIGHT:
             {
                 u16 tex_u;
                 s32 tex_v;
-                tex_u = anim_state->part.u0;
-                tex_v = anim_state->part.v0;
-                anim_state->frame = 0;
+                tex_u = anim_state->part.rect.u0;
+                tex_v = anim_state->part.rect.v0;
+                anim_state->frame = MIRROR_CELL_TOP_LEFT;
                 tex_u = tex_u - 0x60;
                 tex_v = tex_v - 0x20;
-                anim_state->part.u0 = tex_u;
-                anim_state->part.v0 = tex_v;
+                anim_state->part.rect.u0 = tex_u;
+                anim_state->part.rect.v0 = tex_v;
             }
             break;
         }

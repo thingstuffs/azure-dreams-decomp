@@ -9,10 +9,12 @@ struct ObjectPosition;
 struct SpriteFrameState;
 s16 check_neighbor_tile_blocking(u32 direction_bits, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 
-/* Return whether the tile ahead in the given direction is blocked or has no floor. x and y are world coordinates. */
+/* From world x and y, check the tile ahead. Return 0 for a faceless cell, otherwise 1 if blocked or the sampled
+ * height exceeds 0x200, else 0. */
 s16 is_next_tile_blocked_or_without_floor(u16 x, u16 y, s16 height, s16 direction_bits);
 
-/* Finds an eligible actor at a map tile. */
+/* Search the actor ring after entry for a targetable actor on this tile. Exclude entry and return null if none
+ * qualifies. */
 struct ActorRecord *find_eligible_entry_at_coordinates(struct ActorRecord *entry,
                                                       s32 input_x, s32 input_y);
 

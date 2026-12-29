@@ -17,8 +17,8 @@ void populate_item_menu_icons(ItemMenuObject *menu) {
     ItemMenuPart *slot;
     ItemMenuState *menu_state;
 
-    slot_index = 6;
-    entry_index = menu->menu->page * 10;
+    slot_index = ITEM_PART_ICON_BASE;
+    entry_index = menu->menu->page * ITEM_MENU_PAGE_SIZE;
     while (1) {
         menu_state = menu->menu;
         has_entry = entry_index < menu_state->count;
@@ -32,12 +32,12 @@ void populate_item_menu_icons(ItemMenuObject *menu) {
         slot = slots[slot_index];
         slot_index += 1;
         slot->handler = icon;
-        has_slot = slot_index < 0x10;
+        has_slot = slot_index < ITEM_PART_NAME_BASE;
         if (has_slot == 0) {
             break;
         }
     }
-    while (slot_index < 0x10) {
+    while (slot_index < ITEM_PART_NAME_BASE) {
         empty_slot = menu->parts[slot_index];
         slot_index += 1;
         empty_slot->handler = 0;

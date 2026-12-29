@@ -8,7 +8,7 @@
 #include "town/scene/event/home_responses.h"
 
 /* Return the speaker's fixed response; advance the event dispatch for everyone but Weedy and Wreath. */
-void *select_home_response_and_advance_event_state(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id) {
+u8 *select_home_response_and_advance_event_state(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id) {
     u8 *selected_data;
 
     if (person_id == TOWN_PERSON_WEEDY) {

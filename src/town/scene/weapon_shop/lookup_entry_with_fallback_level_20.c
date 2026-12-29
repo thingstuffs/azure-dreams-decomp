@@ -6,6 +6,7 @@
 #include "town/scene/motion.h"
 #include "town/data.h"
 #include "town/scene/weapon_shop_scene_data.h"
+#include "town/scene/position_entries.h"
 
 
 /* Return the weapon shop response, or the level 20 fallback when the entry's flag is set. */

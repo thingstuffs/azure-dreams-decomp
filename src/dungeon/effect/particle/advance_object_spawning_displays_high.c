@@ -47,7 +47,7 @@ void fade_tinted_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPositio
         sprite->depth_bias -= 2;
     }
     if ((s16)effect->remaining <= 0) {
-        effect->owner->slot_flags[effect->slot_index] = 0;
+        effect->owner->slot_flags[effect->slot_index] = AFTERIMAGE_SLOT_FREE;
         NODE_MARK_REMOVE(effect);
     }
 }
@@ -64,17 +64,18 @@ void spawn_red_player_afterimage(DisplaySpawnerEffectBody *owner) {
     ObjectPosition *vector_dst;
 
 
-    for (slot = 0; slot < 8; slot++) {
-        if (owner->slot_flags[slot] == 0) {
+    for (slot = 0; slot < AFTERIMAGE_SLOT_COUNT; slot++) {
+        if (owner->slot_flags[slot] == AFTERIMAGE_SLOT_FREE) {
             break;
         }
     }
 
-    if (slot != 8) {
-        owner->slot_flags[slot] = 1;
+    if (slot != AFTERIMAGE_SLOT_COUNT) {
+        owner->slot_flags[slot] = AFTERIMAGE_SLOT_RESERVED;
         center[0] = rect_table.rect[slot].x + (rect_table.rect[slot].w >> 1);
         center[1] = rect_table.rect[slot].y + 0x30;
-        draw_transformed_sprite_with_clip_rect(primary_actor_record, &rect_table.rect[slot], center, 1, 1);
+        draw_transformed_sprite_with_clip_rect(primary_actor_record, &rect_table.rect[slot], center,
+                                               CLIP_CLEAR_BACKGROUND, CLIP_SET_PRIORITY);
 
         effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (effect != 0) {
@@ -102,8 +103,8 @@ void spawn_red_player_afterimage(DisplaySpawnerEffectBody *owner) {
 
             effect_work->part = tint_particle_sprite_data;
             display->source = &effect_work->part;
-            effect_work->part.u0 = rect_table.rect[slot].x - 0x40;
-            effect_work->part.v0 = rect_table.rect[slot].y;
+            effect_work->part.rect.u0 = rect_table.rect[slot].x - 0x40;
+            effect_work->part.rect.v0 = rect_table.rect[slot].y;
         }
     }
 
@@ -190,13 +191,13 @@ s32 draw_brightness_scaled_point_chain(PointRecord *first_point, ObjectPosition 
             tile->color.c.b = (color_value / 128);
 
             setlen(tile, GPU_TILE_1_LENGTH);
-            tile->color.c.code = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
+            tile->color.c.cd = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
             addPrim(&scratch->ordering_table[scratch->sort_depth], tile);
 
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
             draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
-            SetDrawMode(draw_mode, 0, 0, draw_page, 0);
+            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, draw_page, 0);
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
         }
@@ -226,7 +227,7 @@ void raise_and_fade_point(PointRecord *point, ObjectPosition *position)
     }
 }
 
-/* Spawn and initialize an object at a randomized offset from its parent. */
+/* Spawn a rising, fading point at the parent's offset with -8 to +7 units of jitter in X and Y and -16 to +15 in Z. */
 void spawn_rising_point_near_parent(ObjectNodeHeader *parent_node, s32 direction, s32 color, s32 brightness,
                    s16 x_offset, s16 y_offset, s16 z_offset) {
     ObjectNodeHeader *spawned;
@@ -256,16 +257,16 @@ void spawn_rising_point_near_parent(ObjectNodeHeader *parent_node, s32 direction
     }
 }
 
-/* Advance animation values and set completion flags when the countdown expires. */
-void expand_rotating_countdown_sprite(RotatingCountdownSpriteBody *countdown_state, ObjectPosition *unused_position, SpriteFrameState *animation_state)
+/* Grow and rotate the sprite each tick, signal activity and request removal when the countdown ends. */
+void expand_rotating_countdown_sprite(PackedSpriteEffectBody *countdown_state, ObjectPosition *unused_position, SpriteFrameState *animation_state)
 {
     s32 remaining_ticks;
 
-    countdown_state->ticks_remaining--;
+    countdown_state->remaining--;
     animation_state->scale_x += 0x320;
     animation_state->scale_y += 0x320;
     animation_state->angle_z += 0x190;
-    remaining_ticks = countdown_state->ticks_remaining;
+    remaining_ticks = countdown_state->remaining;
     tint_particle_effect_updated = 1;
     if (remaining_ticks <= 0) {
         NODE_MARK_REMOVE(countdown_state);
@@ -283,7 +284,7 @@ void advance_timed_effect_animation(TintAnimationBody *body, ObjectPosition *unu
     }
 }
 
-/* Decrements the object counter and sets flags when it reaches zero. */
+/* Signal activity each tick and mark the packed sprite for removal when its countdown expires. */
 void tick_packed_sprite_countdown(PackedSpriteEffectBody *body)
 {
     tint_particle_effect_updated = 1;
@@ -313,7 +314,7 @@ PackedSpriteEffectBody *create_packed_sprite_effect(SpellEffectHeader *source, O
         render_state = object->sprite;
         render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         blend_mode_copy = blend_mode;
-        render_state->tpage_abr = blend_mode_copy << 5;
+        render_state->tpage_abr = blend_mode_copy << TPAGE_BLEND_SHIFT;
         render_state->flags |= SPRITE_HIDDEN;
         source_position = NODE_HEADER(source)->position;
         position = object->position;
@@ -343,7 +344,9 @@ static __inline__ u8 particle_brightness_from_random(s32 random_bits)
 enum TintParticlesPhase {
     TINT_PARTICLES_BEGIN = 0, /* create the two image layers */
     TINT_PARTICLES_WAIT_RELEASE = 1, /* wait until the caster lets the spell go, then start the player's red afterimages and draw both layers */
-    TINT_PARTICLES_CHARGE = 2, /* 20 ticks; in the last ten red points rise and sparks appear at the player's attachment point */
+    /* Charge for 20 ticks. On counts 10 through 1, emit rising red points and sparks at the player's attachment
+     * point. */
+    TINT_PARTICLES_CHARGE = 2,
     TINT_PARTICLES_TINT_TARGET = 3, /* tint the target for 17 ticks, show more sparks at the player in the first four; no damage; with the player off screen go on at once */
     TINT_PARTICLES_WAIT_PARTS = 4, /* wait until no part is left, then remove */
 };
@@ -410,9 +413,11 @@ static __inline__ void draw_tint_layer(TintParticleSequence *effect, enum TintLa
     center.y = clip.y + clip.h / 2;
 
     if (layer == TINT_LAYER_CLEARING) {
-        draw_transformed_sprite_with_clip_rect(effect->clearing_display, &clip, &center, 1, 1);
+        draw_transformed_sprite_with_clip_rect(effect->clearing_display, &clip, &center, CLIP_CLEAR_BACKGROUND,
+                                               CLIP_SET_PRIORITY);
     } else {
-        draw_transformed_sprite_with_clip_rect(effect->overlay_display, &clip, &center, 0, 1);
+        draw_transformed_sprite_with_clip_rect(effect->overlay_display, &clip, &center, CLIP_KEEP_BACKGROUND,
+                                               CLIP_SET_PRIORITY);
     }
 }
 
@@ -549,8 +554,8 @@ void update_flay_finger_spell(TintParticleSequence *effect, ObjectPosition *effe
                               SpriteFrameState *effect_sprite)
 {
     ObjectNodeHeader *particle;
-    ObjectPosition *position;
-    SpriteFrameState *sprite;
+    ObjectPosition *particle_pos;
+    SpriteFrameState *particle_sprite;
     ObjectPosition *player_origin;
     s32 particle_index;
     /* BYTES: Random bits, or the brightness made from them. Two locals compile to other code. */
@@ -573,17 +578,17 @@ void update_flay_finger_spell(TintParticleSequence *effect, ObjectPosition *effe
         effect->spell.phase++;
         /* fallthrough */
     case TINT_PARTICLES_WAIT_RELEASE: {
-        ActorRecord *actor;
+        ActorRecord *casting_player;
 
         if ((*effect->spell.context & ACTION_SPELL_RELEASED) == 0) {
             return;
         }
 
         /* Let the attack sequence use this spell and start the afterimages. */
-        actor = primary_actor_record;
+        casting_player = primary_actor_record;
         effect->timer = TINT_CHARGE_TICKS;
-        actor->action_data.halves.high--;
-        actor->tail.player.attack_spell_id = effect->spell.spell_id;
+        casting_player->action_data.halves.high--;
+        casting_player->tail.player.attack_spell_id = effect->spell.spell_id;
         effect->facing = primary_actor_record->creature.facing;
         effect->spell.phase++;
         create_red_player_afterimage_spawner(&effect->spell, effect_pos, effect_sprite);
@@ -600,7 +605,7 @@ void update_flay_finger_spell(TintParticleSequence *effect, ObjectPosition *effe
     }
 
     case TINT_PARTICLES_CHARGE: {
-        RotatingCountdownSpriteBody *countdown;
+        PackedSpriteEffectBody *countdown;
 
         /* Expiry sets up the fade. Its first tick runs on the next update. */
         effect->timer--;
@@ -681,24 +686,24 @@ void update_flay_finger_spell(TintParticleSequence *effect, ObjectPosition *effe
         }
 
         countdown = NODE_BODY(particle);
-        countdown->ticks_remaining = TINT_SPIN_TICKS;
+        countdown->remaining = TINT_SPIN_TICKS;
         particle->update_callback = &expand_rotating_countdown_sprite;
         register_node(particle, project_sprite_chain);
 
-        sprite = particle->sprite;
-        sprite->tpage_abr = BLEND_ADD;
-        sprite->depth_bias = TINT_SPIN_BIAS;
-        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        particle_sprite = particle->sprite;
+        particle_sprite->tpage_abr = BLEND_ADD;
+        particle_sprite->depth_bias = TINT_SPIN_BIAS;
+        particle_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
-        position = particle->position;
-        position_tint_spin(effect, position);
+        particle_pos = particle->position;
+        position_tint_spin(effect, particle_pos);
 
-        sprite = particle->sprite;
-        sprite->scale_y = TINT_SPIN_SCALE;
-        sprite->scale_x = TINT_SPIN_SCALE;
-        set_tint_brightness(sprite, COLOR_NEUTRAL_LEVEL);
+        particle_sprite = particle->sprite;
+        particle_sprite->scale_y = TINT_SPIN_SCALE;
+        particle_sprite->scale_x = TINT_SPIN_SCALE;
+        set_tint_brightness(particle_sprite, COLOR_NEUTRAL_LEVEL);
         countdown->part = tint_particle_sprite_source.part;
-        sprite->source = &countdown->part;
+        particle_sprite->source = &countdown->part;
         return;
     }
 
@@ -717,11 +722,11 @@ void update_flay_finger_spell(TintParticleSequence *effect, ObjectPosition *effe
                 if (particle != 0) {
                     TintAnimationBody *animation = NODE_BODY(particle);
 
-                    sprite = start_tint_animation(particle, TINT_TARGET_DEFAULT_TICKS, tint_callback);
-                    sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                    sprite->tpage_abr = BLEND_ADD_QUARTER;
-                    randomize_tint_flip(sprite);
-                    position = particle->position;
+                    particle_sprite = start_tint_animation(particle, TINT_TARGET_DEFAULT_TICKS, tint_callback);
+                    particle_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+                    particle_sprite->tpage_abr = BLEND_ADD_QUARTER;
+                    randomize_tint_flip(particle_sprite);
+                    particle_pos = particle->position;
 
                     if (read_tint_attachment(effect, tint_reference_sprite)) {
                         effect->attachment_x += player_origin->x.w.i;
@@ -729,7 +734,7 @@ void update_flay_finger_spell(TintParticleSequence *effect, ObjectPosition *effe
                         effect->attachment_z += player_origin->z.w.i;
                         if (particle_index != 0) {
                             animation->timer = TINT_TARGET_SPARK_TICKS;
-                            sprite->tpage_abr = BLEND_ADD;
+                            particle_sprite->tpage_abr = BLEND_ADD;
                             brightness_or_random = rand();
                             effect->attachment_x =
                                 scatter_tint_axis(effect->attachment_x, brightness_or_random);
@@ -743,17 +748,17 @@ void update_flay_finger_spell(TintParticleSequence *effect, ObjectPosition *effe
                     }
 
                     /* A failed lookup still uses the stored coordinates. */
-                    position->x.w.i = effect->attachment_x;
-                    position->y.w.i = effect->attachment_y;
-                    position->z.w.i = effect->attachment_z;
+                    particle_pos->x.w.i = effect->attachment_x;
+                    particle_pos->y.w.i = effect->attachment_y;
+                    particle_pos->z.w.i = effect->attachment_z;
 
-                    sprite = particle->sprite;
-                    sprite->scale_x = sprite->scale_y = ONE;
-                    set_tint_brightness(sprite, COLOR_NEUTRAL_LEVEL);
+                    particle_sprite = particle->sprite;
+                    particle_sprite->scale_x = particle_sprite->scale_y = ONE;
+                    set_tint_brightness(particle_sprite, COLOR_NEUTRAL_LEVEL);
                     if (particle_index != 0) {
-                        select_record_entry_and_value(sprite, high_particle_sprite_entries, 0);
+                        select_record_entry_and_value(particle_sprite, high_particle_sprite_entries, 0);
                     } else {
-                        select_record_entry_and_value(sprite, effect_sprite_sources, 0);
+                        select_record_entry_and_value(particle_sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
                     }
                 }
             } while (++particle_index < TINT_SPRITE_COUNT);

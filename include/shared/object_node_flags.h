@@ -4,7 +4,12 @@
 /* ObjectNodeHeader.flags (+0x1E), or the halfword at object body -2.
  * remove_marked_active_nodes unlinks nodes carrying this bit. */
 #define NODE_REMOVE 0x8000 /* retirement request; remove_marked_active_nodes unlinks the node, then recycles it unless allocation flag 0x80 is set */
-#define NODE_INTEGRATE_MOTION 0x8 /* velocity is added to position every frame */
+#define SETTINGS_SECONDARY_CHOICE 1 /* Brighten the second label when the alternate selector reads a set bit */
+/* Brighten the enabled choice and clear party protection when the setting is saved */
+#define SETTINGS_ALLOW_PARTY_ATTACK 2
+#define SETTINGS_CLOSE_CHILDREN 0x8000 /* The children of the screen remove themselves */
+/* Add velocity to all three position coordinates on each frame in node update mode 0. */
+#define NODE_INTEGRATE_MOTION 0x8
 #define NODE_KEEP_STORAGE 0x80 /* on removal the node is not put back on the free list */
 #define NODE_EVICTABLE 0x200 /* may be removed when a new node finds no room */
 #define NODE_SKIP_DRAW 0x800 /* the draw callback is not run */

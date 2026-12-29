@@ -1,6 +1,7 @@
 #include "common.h"
 #include "engine/texture.h"
 #include "slus/display_commands.h"
+#include "sdk/libgpu.h"
 
 /* Builds the two-colour panel list for a rectangle (a PanelRectangleCommands: the halves' colours are
  * swapped) and returns its first slot. */
@@ -11,7 +12,7 @@ CommandSlot *build_panel_rectangle_packets(CommandSlot *slot, const RECT *rect)
 
     slot->mode.opcode = DISPLAY_DRAW_MODE;
     slot->mode.tpage = 0x10;
-    slot->mode.dither = 0;
+    slot->mode.dither = GPU_DITHER_OFF;
     slot++;
 
     slot->color.code = GPU_POLY_G4 | GPU_CODE_SEMI_TRANS;
@@ -26,7 +27,7 @@ CommandSlot *build_panel_rectangle_packets(CommandSlot *slot, const RECT *rect)
     slot->color.height = rect->h;
     slot->color.x = rect->x;
     slot->color.y = rect->y;
-    slot += 2;
+    slot += DISPLAY_SHADED_SLOTS;
 
     slot->color.code = GPU_POLY_G4 | GPU_CODE_SEMI_TRANS;
     slot->color.color = 0x602820;
@@ -37,12 +38,12 @@ CommandSlot *build_panel_rectangle_packets(CommandSlot *slot, const RECT *rect)
     slot->color.height = rect->h;
     slot->color.x = rect->x + half_span;
     slot->color.y = rect->y;
-    slot += 2;
+    slot += DISPLAY_SHADED_SLOTS;
 
-    slot->mode.dither = 1;
+    slot->mode.dither = GPU_DITHER_ON;
     slot->mode.opcode = DISPLAY_DRAW_MODE;
     slot->mode.tpage = 0x10;
 
     /* back over the two halves (two slots each) and the opening draw mode */
-    return slot - 5;
+    return slot - PANEL_RECT_END_MODE_SLOT;
 }

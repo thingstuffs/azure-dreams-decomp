@@ -6,7 +6,7 @@ s16 has_ground_item(s32 item_kind, s32 item_id) {
     s32 index;
     s32 key;
 
-    key = (item_kind << 8) | (item_id & 0xFF);
+    key = (item_kind << ITEM_KIND_SHIFT) | (item_id & 0xFF);
     index = 0;
     key &= 0xFFFF;
     for (; index < GROUND_ITEM_COUNT; index++) {

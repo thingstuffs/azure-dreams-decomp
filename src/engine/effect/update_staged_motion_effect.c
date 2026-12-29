@@ -16,12 +16,12 @@ enum {
     STAGED_MOVE_OUT = 3
 };
 
-/* Mark the object when its callback is update_staged_motion_effect. */
+/* Signal entry or departure if the node still runs update_staged_motion_effect. */
 void trigger_staged_motion_effect(ObjectNodeHeader *object) {
     if (object->update_callback == update_staged_motion_effect) {
         CdCueEffectBody *effect = NODE_BODY(object);
 
-        effect->trigger = 1;
+        effect->trigger = CUE_SIGNAL_SET;
     }
 }
 
@@ -47,10 +47,10 @@ void update_staged_motion_effect(CdCueEffectBody *effect, ObjectPosition *positi
 
     case STAGED_WAIT_ENTRY:
     case STAGED_WAIT_EXIT:
-        if (effect->trigger == 0) {
+        if (effect->trigger == CUE_SIGNAL_CLEAR) {
             return;
         }
-        effect->trigger = 0;
+        effect->trigger = CUE_SIGNAL_CLEAR;
         effect->timer = 0; effect->state++;
         return;
 

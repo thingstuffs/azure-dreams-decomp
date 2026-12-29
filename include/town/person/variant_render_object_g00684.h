@@ -1,6 +1,6 @@
 #ifndef TOWN_PERSON_VARIANT_RENDER_OBJECT_G00684_H
 #define TOWN_PERSON_VARIANT_RENDER_OBJECT_G00684_H
-/* shared declarations for variant render object. */
+/* Sprite sources and updates for variant objects and children that follow their parents. */
 
 #include "common.h"
 #include "town/person/object_setup.h"

@@ -8,7 +8,7 @@
 
 #include "town/scene/flags/bitmap_test.h"
 
-/* Look up an entry and query its associated flag. */
+/* Test the target flag of the pair selected by the keyed entry and discard the result. */
 void query_entry_flag_by_key(ScenePositionEntry *entries, FlagPairObjectSet *set, s32 entry_key) {
     s16 selector = entries[find_entry_index_or_assert(entries, entry_key)].selector;
 

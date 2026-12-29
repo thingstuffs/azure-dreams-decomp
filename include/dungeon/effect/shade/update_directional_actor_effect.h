@@ -41,10 +41,10 @@ typedef struct EffectAndInitializeSpriteBody {
 /* Updates a rotating effect, fades and shrinks its sprite, and flags completion. */
 
 typedef struct TexturedOffsetObjectBody {
-    struct ThreeWayTargetSpellBody *owner;
+    struct PlacedEffectSpellBody *owner;
     MATRIX transform;
-    u16 unk_24;
-    u16 unk_26;
+    u16 angle_x_raw; /* 16 times the x angle; nothing writes it */
+    u16 angle_y_raw; /* 16 times the y angle; nothing writes it */
     u8 pad_28[0x4];
     s16 radius;
     s16 angle;
@@ -54,7 +54,7 @@ typedef struct TexturedOffsetObjectBody {
 /* Body of an emitter that leaves a start point, moving each tick by an eighth of the way to an end point, spawns a
  * circling offset object each time and ends after nine ticks. */
 typedef struct EffectWithEndpointsBody {
-    struct ThreeWayTargetSpellBody *owner;
+    struct PlacedEffectSpellBody *owner;
     s32 end_x;
     s32 end_y;
     s32 end_z;
@@ -76,21 +76,6 @@ typedef struct EffectWithEndpointsBody {
     u16 radius;
 } EffectWithEndpointsBody;
 
-/* Spell state for three directed effects, target tint, and the delayed attack. */
-typedef struct ThreeWayTargetSpellBody {
-    SpellEffectHeader spell;
-    u8 pad_0C[0x2];
-    u16 launch_facing;
-    u16 elapsed_ticks;
-    u8 pad_12[0x2];
-    ActorRecord *target;
-    s16 ticks_left;
-    s16 child_updates;
-} ThreeWayTargetSpellBody;
-
-
-
-
 
 /* Updates a three-way effect, selects its target, and animates the target color. */
 #include "engine/node/registration.h"
@@ -106,8 +91,8 @@ void create_homing_arc_sprite(ObjectNodeHeader *source_node, u16 *spell_context,
 void update_circling_offset_effect(TexturedOffsetObjectBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void create_textured_offset_object(EffectWithEndpointsBody *source_object);
 void move_emitter_and_spawn_orbit_sprites(EffectWithEndpointsBody *body);
-void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *owner, ObjectPosition *start_pos, ObjectPosition *end_pos,
+void allocate_effect_with_endpoints(PlacedEffectSpellBody *owner, ObjectPosition *start_pos, ObjectPosition *end_pos,
     s16 phase, MATRIX transform, SVECTOR direction);
-void update_heat_wave_spell(ThreeWayTargetSpellBody *effect_arg, ObjectPosition *position);
+void update_heat_wave_spell(PlacedEffectSpellBody *effect_arg, ObjectPosition *position);
 #include "dungeon/player/actor_sprite_sources.h"
 #endif

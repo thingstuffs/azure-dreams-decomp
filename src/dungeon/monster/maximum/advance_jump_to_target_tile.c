@@ -18,7 +18,8 @@
 
 
 
-/* Advances a jump toward the target tile and finishes movement when the timer expires. */
+/* Launch Maximum only at eight ticks remaining and land when fewer than three remain. At timeout, charge a base
+ * 5/256 MP, advance statuses and check for a trap. */
 void advance_jump_to_target_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     u16 facing_flags;
     s32 jump_state;

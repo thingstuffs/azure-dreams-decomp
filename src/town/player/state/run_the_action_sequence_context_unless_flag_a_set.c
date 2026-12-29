@@ -7,10 +7,8 @@
 #include "town/player/state.h"
 #include "town/shop.h"
 
-/*
- * Returns zero while F_minigame_tyu is set; else plays the accept sound, clears the action globals and returns a new
- * item menu.
- */
+/* Return null during a minigame. Otherwise play the accept sound, clear action globals and return the new item menu
+ * or null on failure. */
 ObjectNodeHeader *create_item_menu_unless_minigame(ObjectNodeHeader **list_head) {
     if (test_resident_bitmap_bit(F_minigame_tyu) != 0) {
         return 0;

@@ -84,7 +84,7 @@ void old_slots_update_payout_object(SlotPayoutBody *obj, ObjectPosition *motion,
             }
         }
         if (offset_boxes_overlap_80240810(&falling_object_bounds, motion, &devkit_view_reference_bounds, &town_motion_state) != 0) {
-            scene_value_total += reward_units[obj->place] * 1000;
+            scene_value_total += reward_units[obj->place] * OLD_SLOTS_UNIT;
             /* BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total. */
             {
                 s16 *state_word = &obj->state;
@@ -98,7 +98,7 @@ void old_slots_update_payout_object(SlotPayoutBody *obj, ObjectPosition *motion,
             obj->state++;
         }
         if (offset_boxes_overlap_80240810(&falling_object_bounds, motion, &devkit_view_reference_bounds, &town_motion_state) != 0) {
-            scene_value_total += reward_units[obj->place] * 1000;
+            scene_value_total += reward_units[obj->place] * OLD_SLOTS_UNIT;
             /* BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total. */
             {
                 s16 *state_word = &obj->state;
@@ -108,7 +108,7 @@ void old_slots_update_payout_object(SlotPayoutBody *obj, ObjectPosition *motion,
         return;
     case SLOT_COIN_BLINKS:
         if (offset_boxes_overlap_80240810(&falling_object_bounds, motion, &devkit_view_reference_bounds, &town_motion_state) != 0) {
-            scene_value_total += reward_units[obj->place] * 1000;
+            scene_value_total += reward_units[obj->place] * OLD_SLOTS_UNIT;
             /* BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total. */
             {
                 s16 *state_word = &obj->state;

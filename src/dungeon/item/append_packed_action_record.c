@@ -6,6 +6,21 @@
 #include "shared/action_log_codes.h"
 #include "shared/direction.h"
 
+/* Input bits used to encode the familiar slot in an action log payload. */
+enum LogInputMask {
+    LOG_INPUT_FAMILIAR_MASK = 1, /* Keep the collar index before shifting it into the log payload */
+};
+
+/* Number of action log entries consumed by an item use. */
+enum LogUseItemSize {
+    LOG_USE_ITEM_ENTRIES = 2, /* Advance past the item action and its target item payload */
+};
+
+/* First ActionLogHeader.write_index at which recording stops. */
+enum LogRecordingLimit {
+    LOG_RECORDING_LIMIT = 0xF01U, /* Stop accepting actions before the inline entry buffer fills */
+};
+
 /* Records an object action in the dungeon buffer, combining compatible entries. */
 void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payload, s16 extra_byte) {
     ActionLog *log = &GAME_STATE->log;
@@ -28,7 +43,7 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
     if (log->head.flags & LOG_PLAYBACK) {
         return;
     }
-    if (log->head.write_index >= 0xF01U) {
+    if (log->head.write_index >= LOG_RECORDING_LIMIT) {
         return;
     }
 
@@ -72,7 +87,7 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
         entry->payload = saved_payload | 0x80;
         entry[1].payload = saved_extra;
         entry[1].action = 0;
-        log->head.write_index += 2;
+        log->head.write_index += LOG_USE_ITEM_ENTRIES;
         entry++;
         break;
     case LOG_ACTION_FAMILIAR_FACING:
@@ -81,8 +96,9 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
     case LOG_ACTION_FAMILIAR_FORMATION:
         old_entry = entry;
         entry_tag = saved_action | direction_bits;
-        entry = find_familiar_action_log_slot(entry_tag, (saved_payload & 1) << LOG_FAMILIAR_SHIFT);
-        familiar_bit = (saved_payload & 1) << LOG_FAMILIAR_SHIFT;
+        entry = find_familiar_action_log_slot(entry_tag,
+                                              (saved_payload & LOG_INPUT_FAMILIAR_MASK) << LOG_FAMILIAR_SHIFT);
+        familiar_bit = (saved_payload & LOG_INPUT_FAMILIAR_MASK) << LOG_FAMILIAR_SHIFT;
         if (old_entry != entry) {
             log->head.write_index--;
             entry->action = entry_tag;
@@ -97,7 +113,8 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
     case LOG_ACTION_FREE_OR_RETURN:
     case LOG_ACTION_FUSE_FAMILIARS:
         entry->action = saved_action | direction_bits;
-        entry->payload = ((saved_payload & 1) << LOG_FAMILIAR_SHIFT) | -0x80 | (saved_extra & LOG_VALUE_MASK);
+        entry->payload = ((saved_payload & LOG_INPUT_FAMILIAR_MASK) << LOG_FAMILIAR_SHIFT) | -0x80 |
+            (saved_extra & LOG_VALUE_MASK);
         break;
     default:
         break;

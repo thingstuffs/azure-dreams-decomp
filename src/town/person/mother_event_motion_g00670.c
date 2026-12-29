@@ -69,60 +69,60 @@ void choose_mother_event_direction(TownObjectRecord *entity, ObjectPosition *pos
     s32 direction;
 
     for (attempts = 0; attempts < 0x10; attempts++) {
-        direction = scale_random_by_limit(4) & 0xFFFF;
-        if (direction == 0) {
+        direction = scale_random_by_limit(ROAM_DIRECTION_COUNT) & 0xFFFF;
+        if (direction == ROAM_POSITIVE_X) {
             s32 upper_edge;
-            s32 coord_or_inside;
+            s32 coord_or_below_edge;
             s32 extent;
 
             upper_edge = entity->origin_x;
             extent = entity->roam_range_x;
-            coord_or_inside = position->x.w.i;
+            coord_or_below_edge = position->x.w.i;
             upper_edge += extent;
-            coord_or_inside = coord_or_inside < upper_edge;
-            if (coord_or_inside != 0) {
+            coord_or_below_edge = coord_or_below_edge < upper_edge;
+            if (coord_or_below_edge != 0) {
                 entity->heading = ANGLE_QUARTER_TURN;
                 break;
             }
-        } else if (direction == 1) {
+        } else if (direction == ROAM_POSITIVE_Y) {
             s32 upper_edge;
-            s32 coord_or_inside;
+            s32 coord_or_below_edge;
             s32 extent;
 
             upper_edge = entity->origin_y;
             extent = entity->roam_range_y;
-            coord_or_inside = position->y.w.i;
+            coord_or_below_edge = position->y.w.i;
             upper_edge += extent;
-            coord_or_inside = coord_or_inside < upper_edge;
-            if (coord_or_inside != 0) {
+            coord_or_below_edge = coord_or_below_edge < upper_edge;
+            if (coord_or_below_edge != 0) {
                 entity->heading = 0;
                 break;
             }
-        } else if (direction == 2) {
-            s32 edge_or_inside;
+        } else if (direction == ROAM_NEGATIVE_X) {
+            s32 origin_edge_or_inside;
             s32 extent;
             s32 bound_coord;
 
-            edge_or_inside = entity->origin_x;
+            origin_edge_or_inside = entity->origin_x;
             extent = entity->roam_range_x;
             bound_coord = position->x.w.i;
-            edge_or_inside -= extent;
-            edge_or_inside = edge_or_inside < bound_coord;
-            if (edge_or_inside != 0) {
+            origin_edge_or_inside -= extent;
+            origin_edge_or_inside = origin_edge_or_inside < bound_coord;
+            if (origin_edge_or_inside != 0) {
                 entity->heading = 3 * ANGLE_QUARTER_TURN;
                 break;
             }
         } else {
-            s32 edge_or_inside;
+            s32 origin_edge_or_inside;
             s32 extent;
             s32 bound_coord;
 
-            edge_or_inside = entity->origin_y;
+            origin_edge_or_inside = entity->origin_y;
             extent = entity->roam_range_y;
             bound_coord = position->y.w.i;
-            edge_or_inside -= extent;
-            edge_or_inside = edge_or_inside < bound_coord;
-            if (edge_or_inside != 0) {
+            origin_edge_or_inside -= extent;
+            origin_edge_or_inside = origin_edge_or_inside < bound_coord;
+            if (origin_edge_or_inside != 0) {
                 entity->heading = ANGLE_HALF_TURN;
                 break;
             }

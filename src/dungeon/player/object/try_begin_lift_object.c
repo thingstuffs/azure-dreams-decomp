@@ -22,6 +22,7 @@
 #include "shared/action_log_codes.h"
 #include "shared/monster_ids.h"
 #include "shared/audio_commands.h"
+#include "dungeon/player.h"
 
 
 
@@ -75,13 +76,13 @@ s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused_position,
             play_sound_if_enabled(AUDIO_PICK_UP);
         }
         action->actor.action_id = PLAYER_STATE_LIFT;
-        action->actor.action_phase = 0;
+        action->actor.action_phase = PLAYER_LIFT_BEGIN;
         action->actor.action_callback.handler = 0;
         sprite->frameTable = player_lift_frames;
         set_sprite_animation_frame(
             sprite,
             player_lift_frames[VIEW_DIRECTION(actor->creature.facing)],
-            0, 1);
+            0, PLAYER_SPRITE_SLOT);
         tail_result = 1;
         return tail_result;
     }

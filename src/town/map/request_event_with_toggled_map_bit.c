@@ -8,5 +8,6 @@
  * final parameter.
  */
 void request_event_with_toggled_map_bit(void) {
-    request_scene_state_with_parameters(SCENE_PLACE_RUN, 0, 0, 0, runtime_dispatch_state.entry_flags ^ 1);
+    request_scene_state_with_parameters(SCENE_PLACE_RUN, 0, 0, 0,
+                                        runtime_dispatch_state.entry_flags ^ TOWN_ENTRY_PLACE_MAP);
 }

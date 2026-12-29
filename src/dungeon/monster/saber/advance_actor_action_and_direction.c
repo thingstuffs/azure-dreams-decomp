@@ -25,6 +25,7 @@
 #include "dungeon/monster/kewne.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/actor/awareness.h"
 
 
 /* Keeps the monster asleep, passing its turns with a 1 in 8 chance to wake near the player, then plays its wake-up
@@ -91,8 +92,8 @@ void update_sleeping_grounded_monster(ActorRecord *body, ObjectPosition *positio
                 s8 room_index = sprite->room_index;
 
                 if (((room_index == origin->room_index) && (room_index >= 0)) ||
-                    (get_tile_chebyshev_distance(origin, sprite) < 2)) {
-                    if (!(generate_random_value() & 7)) {
+                    (get_tile_chebyshev_distance(origin, sprite) < WAKE_RANGE_TILES)) {
+                    if (!(generate_random_value() & SLEEP_WAKE_ROLL_MASK)) {
                         end_actor_status_effects(actor, STATUS_SLEEP);
                     }
                 }

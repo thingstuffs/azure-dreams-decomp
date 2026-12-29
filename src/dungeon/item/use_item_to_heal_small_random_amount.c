@@ -33,8 +33,8 @@ s32 use_item_to_heal_small_random_amount(ActorRecord *target, DungeonItemEntry *
     s32 stat_gain;
     void *effect_text;
 
-    if (target == dungeon_player_actor) {
-        ((PlayerRecord *)target)->pending_item_action = item;
+    if (target == &dungeon_player_actor->actor) {
+        dungeon_player_actor->pending_item_action = item;
         begin_player_eating(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
@@ -51,8 +51,8 @@ s32 use_item_to_heal_small_random_amount(ActorRecord *target, DungeonItemEntry *
     }
 
     stat_gain = (generate_random_value() & 3) + 7;
-    if (stat_gain >= 0x100) {
-        stat_gain = 0xFF;
+    if (stat_gain >= ACTOR_STAT_LIMIT) {
+        stat_gain = ACTOR_STAT_MAX;
     }
 
     stat_gap = target->creature.max_hp - target->creature.hp;

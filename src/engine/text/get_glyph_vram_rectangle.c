@@ -2,23 +2,24 @@
 #include "engine/text.h"
 #include "slus.h"
 #include "sdk/libgpu_types.h"
+#include "shared/sprite_part_command.h"
 
 /* Encode the value's nibbles and fixed dimensions into a four-byte record. */
-void glyph_id_to_rect(u32 glyph_id, u8 *rect) {
-    rect[0] = (glyph_id & 0xF) << 3;
-    rect[1] = (glyph_id & 0xF0) - 0x20;
-    rect[2] = 8;
-    rect[3] = 0x10;
+void glyph_id_to_rect(u32 glyph_id, SpritePartTextureRect *rect) {
+    rect->u0 = (glyph_id & 0xF) << 3;
+    rect->v0 = (glyph_id & 0xF0) - 0x20;
+    rect->width = 8;
+    rect->height = 0x10;
 }
 
-/* Converts the selected rectangle to VRAM coordinates and dimensions. */
+/* Convert the glyph rectangle to VRAM words horizontally and add the page origin (960, 256). */
 void get_glyph_vram_rectangle(s32 rect_id, RECT *vram_rect)
 {
-    u8 source_rect[4];
+    SpritePartTextureRect source_rect;
 
-    glyph_id_to_rect(rect_id & 0xFF, source_rect);
-    vram_rect->x = (source_rect[0] >> 2) + 0x3C0;
-    vram_rect->y = source_rect[1] + 0x100;
-    vram_rect->w = source_rect[2] >> 2;
-    vram_rect->h = source_rect[3];
+    glyph_id_to_rect(rect_id & 0xFF, &source_rect);
+    vram_rect->x = (source_rect.u0 >> 2) + 0x3C0;
+    vram_rect->y = source_rect.v0 + 0x100;
+    vram_rect->w = source_rect.width >> 2;
+    vram_rect->h = source_rect.height;
 }

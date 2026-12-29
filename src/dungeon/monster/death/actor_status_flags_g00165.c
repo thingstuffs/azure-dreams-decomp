@@ -13,6 +13,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/actor/state.h"
+#include "dungeon/actor/awareness.h"
 
 /* Show Death asleep and update its status and MP on its turns. When sleep ends, select the wake animation, restore
  * hovering and return to action selection. */
@@ -69,18 +70,18 @@ void update_sleeping_death(ActorRecord *body, ObjectPosition *position, SpriteFr
             if (actor_flags & ACTOR_LIFTED) {
                 u16 height_offset;
                 u16 action_height;
-                u32 packed_adjustment;
+                u32 saved_action_height;
 
                 begin_carried_actor_state(body, position, sprite, actor);
                 height_offset = body->height_offset.parts.high;
                 action_height = body->action_data.halves.high;
-                packed_adjustment = body->action_data.height;
+                saved_action_height = body->action_data.height;
                 body->action_data.halves.high = 0;
                 body->tail.scratch.death.unk_B8 = 0;
                 body->tail.scratch.death.velocity = 0;
                 body->tail.scratch.death.acceleration = 0;
                 body->height_offset.parts.high = height_offset - action_height;
-                body->tail.scratch.death.saved_motion = packed_adjustment;
+                body->tail.scratch.death.saved_motion = saved_action_height;
                 func_801743F0(body, position, sprite, actor);
                 return;
             }
@@ -98,15 +99,15 @@ void update_sleeping_death(ActorRecord *body, ObjectPosition *position, SpriteFr
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
             if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
-                SpriteFrameState *reference_pos;
+                SpriteFrameState *reference_sprite;
                 s8 room_id;
 
-                reference_pos = &reference_tile_object;
+                reference_sprite = &reference_tile_object;
                 room_id = sprite->room_index;
-                if ((((room_id == reference_pos->room_index) &&
+                if ((((room_id == reference_sprite->room_index) &&
                       (room_id >= 0)) ||
-                     (get_tile_chebyshev_distance(reference_pos, sprite) < 2)) &&
-                    !(generate_random_value() & 7)) {
+                     (get_tile_chebyshev_distance(reference_sprite, sprite) < WAKE_RANGE_TILES)) &&
+                    !(generate_random_value() & SLEEP_WAKE_ROLL_MASK)) {
                     end_actor_status_effects(actor, STATUS_SLEEP);
                 }
             }

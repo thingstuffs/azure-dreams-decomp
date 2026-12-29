@@ -31,6 +31,7 @@ struct SpriteFrameState;
 #include "dungeon/player/action_handlers_data.h"
 #include "shared/action_log_codes.h"
 #include "sdk/abs.h"
+#include "dungeon/level/floor_flags.h"
 
 
 
@@ -40,7 +41,7 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
     s16 hp_delta;
     s16 input_angle;
     s32 status_flags;
-    u16 actor_flags;
+    u16 input_flags;
     ActionLogEntry *command;
     GameWork *input = &g_game_work;
     s32 log_flags;
@@ -71,8 +72,8 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
         actor_data->creature.property_flags &= ~ACTOR_ATTACK_DODGED;
     }
 
-    actor_flags = player->actor.action_work.player.input_flags;
-    if (!(actor_flags & PLAYER_ON_GROUND)) {
+    input_flags = player->actor.action_work.player.input_flags;
+    if (!(input_flags & PLAYER_ON_GROUND)) {
         begin_player_frog_landing_state(&player->actor, motion, sprite, actor_data);
         return;
     }
@@ -90,9 +91,9 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
         }
         log_flags = GAME_STATE->log.head.flags;
         if (log_flags & LOG_PLAYBACK) {
-            player->actor.action_work.player.input_flags = actor_flags & ~PLAYER_LANDING_DUE;
-            if (actor_flags & PLAYER_ON_MENU_TILE) {
-                player->actor.action_work.player.input_flags = actor_flags & ~(PLAYER_LANDING_DUE | PLAYER_ON_MENU_TILE);
+            player->actor.action_work.player.input_flags = input_flags & ~PLAYER_LANDING_DUE;
+            if (input_flags & PLAYER_ON_MENU_TILE) {
+                player->actor.action_work.player.input_flags = input_flags & ~(PLAYER_LANDING_DUE | PLAYER_ON_MENU_TILE);
             }
 
             command = read_next_action_log_entry();
@@ -148,7 +149,7 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
                 (has_pending_actor_or_turn_action(actor_data) == 0) &&
                 !(g_dungeon_status.flags & TURN_INPUT_HELD) &&
                 (get_floor_marker_kind_at_tile(sprite->tile_x,
-                    sprite->tile_y) != 0)) {
+                    sprite->tile_y) != FLOOR_MARKER_NONE)) {
                 player->actor.action_work.player.input_flags &= ~PLAYER_ON_MENU_TILE;
                 begin_player_menu_action(&player->actor, motion, sprite, create_cached_elevator_notice);
                 return;

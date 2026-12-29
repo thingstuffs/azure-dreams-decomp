@@ -24,6 +24,11 @@ typedef struct {
     u32 source; /* offset of the data from the start of the resource */
 } CdImageCommand;
 
+/* CdImageCommand.next is the byte distance to the following command. */
+enum ImageCommandLink {
+    IMAGE_COMMAND_END = 0, /* End the command list after executing this command */
+};
+
 /* One command of an image stream: the common prefix and the arguments of its type. A resource file starts with its
  * command list; a picture with its palette has two commands, the picture first and then its palette row. */
 typedef struct {
@@ -70,6 +75,12 @@ void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute);
 /* The same RAM in the words that LoadImage and StoreImage take: a scene transition keeps a VRAM rectangle there. */
 #define IMAGE_LOAD_WORDS ((u32 *)IMAGE_LOAD_BUFFER)
 
-void run_image_load_commands(CdImageStreamCommand *commands, void *scratch);
+void run_image_load_commands(CdImageStreamCommand *commands, u32 *scratch);
+
+/* The execute argument of run_cd_image_commands selects how to process the image stream. */
+enum ImageCommandMode {
+    IMAGE_QUEUE_READ = 0, /* Queue the CD read and a callback that sets the completion byte */
+    IMAGE_EXECUTE_STREAM = 1, /* Interpret the loaded commands and upload or copy their data */
+};
 
 #endif

@@ -18,8 +18,8 @@ void update_settings_effect_color(ColorEffect *effect)
     u16 selected_flags;
 
     owner = effect->owner;
-    flag_masks[0] = 2;
-    flag_masks[1] = 1;
+    flag_masks[0] = SETTINGS_ALLOW_PARTY_ATTACK;
+    flag_masks[1] = SETTINGS_SECONDARY_CHOICE;
     brighten = 0;
     selected_flags = owner->flags;
     selected_flags &= flag_masks[effect->selector];
@@ -27,14 +27,14 @@ void update_settings_effect_color(ColorEffect *effect)
     if (selected_flags != 0) {
         choice_index = effect->choice_index;
         switch (choice_index) {
-        case 0:
+        case LABEL_WHEN_CLEAR:
             brighten = 0;
             break;
         default:
             brighten = 1;
             break;
         }
-    } else if (effect->choice_index == 0) {
+    } else if (effect->choice_index == LABEL_WHEN_CLEAR) {
         brighten = 1;
     }
     if (brighten != 0) {
@@ -50,7 +50,7 @@ void update_settings_effect_color(ColorEffect *effect)
     }
 
     owner_flags = (s16)owner->flags;
-    if ((owner_flags & 0x8000) != 0) {
+    if ((owner_flags & NODE_REMOVE) != 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

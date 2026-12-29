@@ -14,8 +14,7 @@
 
 
 
-/* Creates and starts the catalog; if its display nodes cannot be set up, releases them and marks the object for
- * removal. */
+/* Create and start the standalone catalog with its display nodes, glyph cache and projection settings. */
 void open_standalone_catalog(void) {
     CatalogDisplay *display;
     s32 global_flags;
@@ -35,7 +34,7 @@ void open_standalone_catalog(void) {
             g_game_work.view.projection_distance = 0x200;
             SetGeomScreen(0x200);
             SetGeomOffset(0xA0, 0x78);
-            SD_Call(0x701);
+            SD_Call(AUDIO_CATALOG_OPEN);
             return;
         }
         release_null_terminated_entries(display->allocations);

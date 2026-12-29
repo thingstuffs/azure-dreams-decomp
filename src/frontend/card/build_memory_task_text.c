@@ -5,8 +5,9 @@
 #include "main/data.h"
 #include "frontend/card/server_imports.h"
 #include "sdk/memory.h"
+#include "engine/text.h"
 
-/* Builds count-dependent text and sets its display position. */
+/* Show a two-line warning below three free blocks. Otherwise show how many three-block saves fit on the card. */
 void card_dev_build_remaining_saves_text(CardDevSlotDetails *panel) {
     s32 count;
     u8 count_text[64];
@@ -19,24 +20,24 @@ void card_dev_build_remaining_saves_text(CardDevSlotDetails *panel) {
     void *join_src;
 
     count = card_dev_get_remaining_block_summary();
-    if (count < 3) {
-        func_80051B50(panel->text_buffers[0], card_dev_low_blocks_top_message, 1);
-        join_dst = panel->text_buffers[1];
+    if (count < CARD_SAVE_BLOCKS) {
+        func_80051B50(panel->text_buffers[CARD_TEXT_TITLE], card_dev_low_blocks_top_message, CARD_TEXT_NORMAL);
+        join_dst = panel->text_buffers[CARD_TEXT_FIXED];
         join_src = card_dev_low_blocks_bottom_message;
     } else {
         memcpy(count_text, &card_dev_remaining_saves_lead_message, 5);
         number_text_ptr = number_text;
-        func_8003830C(count / 3, number_text_ptr);
+        func_8003830C(count / CARD_SAVE_BLOCKS, number_text_ptr);
         count_text_ptr = count_text;
         strcat_8007BF50(count_text_ptr, number_text_ptr);
         strcat_8007BF50(count_text_ptr, card_dev_remaining_saves_suffix_text);
-        join_dst = panel->text_buffers[0];
+        join_dst = panel->text_buffers[CARD_TEXT_TITLE];
         join_src = count_text_ptr;
     }
-    func_80051B50(join_dst, join_src, 1);
+    func_80051B50(join_dst, join_src, CARD_TEXT_NORMAL);
     line_index = 0;
-    while (count < 3 ? line_index < 2 : line_index < 1) {
-        text_entry = panel->entries[4 + line_index];
+    while (count < CARD_SAVE_BLOCKS ? line_index < 2 : line_index < 1) {
+        text_entry = panel->entries[CARD_DETAIL_TITLE + line_index];
         text_entry->display.draw_commands = panel->text_buffers[line_index];
         text_entry->display.block->fields.x = 0xA9;
         text_entry->display.block->fields.y = (line_index * 0x10) + 0x110;

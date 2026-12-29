@@ -2,7 +2,6 @@
 
 #ifndef DUNGEON_ITEM_BEGIN_FAMILIAR_RESTORATION_EFFECTS_G01015_H
 #define DUNGEON_ITEM_BEGIN_FAMILIAR_RESTORATION_EFFECTS_G01015_H
-/* Begin familiar restoration effects. Shared declarations. */
 
 #include "common.h"
 #include "dungeon/item/familiar_restore_sprite_data.h"
@@ -21,8 +20,8 @@
 #include "dungeon/player/item.h"
 
 
-/* The restoration sprite grows, restores both familiars, then emits an
- * orbiting ring as the color fades. */
+/* The sprite grows, restores both familiars and emits particles at successive angles around a ring. Emission
+ * continues as the sprite fades. */
 typedef struct FamiliarRestorationBody {
     /* PAD: Bytes 0x00-0x47, 0x52-0x57 keep the body layout.
      * Nothing uses them after the node is cleared. Observed from creation to removal. */

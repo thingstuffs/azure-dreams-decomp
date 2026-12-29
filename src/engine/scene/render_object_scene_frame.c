@@ -39,8 +39,8 @@ void render_object_scene_frame(void)
     tick_screen_fade_slots();
     update_nodes_and_render_frame();
     flush_sprite_resource_slots();
-    DrawSync(0);
+    DrawSync(GPU_SYNC_WAIT);
     if (!scene_skip_vsync) {
-        VSync(animation_tick_scale == 1 ? 0 : 2);
+        VSync(animation_tick_scale == 1 ? VSYNC_WAIT_NEXT : VSYNC_WAIT_TWO_FIELDS);
     }
 }

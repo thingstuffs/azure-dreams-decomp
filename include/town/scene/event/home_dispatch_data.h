@@ -7,7 +7,7 @@
 /* By TownEventState.selected_entry; at least eight pairs, the length is not established. Selectors 9
  * and 10 take entry 1. */
 extern TownEventArgumentPair16 home_event_dispatch_argument_pairs[];
-extern void *home_saved_entry_event_data_pointers[];
+extern u8 *home_saved_entry_event_data_pointers[];
 
 extern s32 town_selected_player_entry_values[];
 

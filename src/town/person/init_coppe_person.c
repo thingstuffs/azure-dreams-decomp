@@ -4,7 +4,7 @@
 #include "town/scene.h"
 
 
-/* Registers the object as TOWN_PERSON_COPPE using the four local setup tables. */
+/* Registers Coppe in slot 27 with its four setup tables. */
 #include "town/scene/object_slots.h"
 #include "town/person/object.h"
 

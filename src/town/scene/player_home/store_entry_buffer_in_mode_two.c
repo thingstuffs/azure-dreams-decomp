@@ -10,7 +10,7 @@ s32 store_entry_buffer_in_mode_two(SceneObjectSet *set, s32 entry_index) {
     TownSpawnEntry *entryValue;
     SceneChoice *entriesBase;
 
-    if (town_event_state->selection_mode == 2) {
+    if (town_event_state->selection_mode == HOME_EVENT_SELECTED) {
         entryValue = prepare_selected_entry_buffer(town_event_state->selected_entry);
         entriesBase = set->choices.rows;
         entriesBase[entry_index].spawn_entries = entryValue;

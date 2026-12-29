@@ -27,5 +27,5 @@ void initialize_display_instances(ItemMenuDisplayLinks *owner, MenuDisplayBlock 
     owner->display->depth = 0x200;
     owner->display->scale_y = 0;
     owner->position->position.offset_y = 0x30;
-    owner->display->order = 4;
+    owner->display->order = MENU_DISPLAY_ORDER_DEFAULT;
 }

@@ -2,6 +2,7 @@
 #include "town/map.h"
 #include "town/minigame/object.h"
 #include "shared/game_state.h"
+#include "shared/direction.h"
 
 enum {
     BOUNDED_IDLE = 0,
@@ -20,7 +21,7 @@ void advance_object_bounded_movement_phases(BoundedMovementObject *object, Objec
     TownObjectRecord *linked = object->linked_object;
 
     linked_state = linked->phase;
-    if ((linked_state & 1) && object->movement_state == BOUNDED_IDLE)
+    if ((linked_state & NEARBY_ACTIVE_BIT) && object->movement_state == BOUNDED_IDLE)
         object->movement_state = linked_state;
     switch (object->movement_state) {
     case BOUNDED_OUT_Y:
@@ -39,7 +40,7 @@ void advance_object_bounded_movement_phases(BoundedMovementObject *object, Objec
                 event_pos.x.v = WORLD_UNITS(0xFA0);
                 event_pos.y.v = position->y.v;
                 event_pos.z.v = WORLD_UNITS(-8);
-                create_directional_sprite_effect(&event_pos, 0x200);
+                create_directional_sprite_effect(&event_pos, ANGLE_STEP);
             }
         }
         if (position->x.v > 0x105FFFFF) {

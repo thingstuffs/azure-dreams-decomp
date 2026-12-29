@@ -16,7 +16,7 @@ s32 fill_shop_slot_and_set_choice_flag(SceneObjectSet *set, s32 slot_index)
 {
     s32 entry_id;
 
-    scene_update_state = 3;
+    scene_update_state = HOME_UPDATE_VELDIL_CHOICE;
     if (get_script_flag_mask(F_veldil_dungeon_deatta) == 0) {
         return 1;
     }

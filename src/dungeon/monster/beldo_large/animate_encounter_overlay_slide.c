@@ -54,7 +54,7 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition, ObjectPos
         if (transition->slide_timer > 0) {
             return;
         }
-        if (transition->variant == 0) {
+        if (transition->variant == BELDO_OVERLAY_PRIMARY) {
             *encounter_object_slots = 0;
         } else {
             *encounter_overlay_object = 0;
@@ -73,7 +73,7 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition, ObjectPos
         if (transition->slide_timer > 0) {
             return;
         }
-        if (transition->variant == 0) {
+        if (transition->variant == BELDO_OVERLAY_PRIMARY) {
             *encounter_object_slots = 0;
         } else {
             *encounter_overlay_object = 0;

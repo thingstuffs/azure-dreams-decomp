@@ -4,6 +4,7 @@
 #include "shared/pad_state.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 #include "town/player/action_initializers.h"
+#include "town/map/surface_queries.h"
 
 /* Player update: moves over the ground, starting a fall off a drop, starts an action on Triangle and records a held
  * direction. */
@@ -15,12 +16,12 @@ void update_actor_ground_and_input(TownPlayerRecord *controller, ObjectPosition 
     apply_velocity_friction(position);
     ground_height = query_capped_surface_height(position, &position_query_scratch);
     if ((ground_height - position->z.w.i) >= 4) {
-        if (town_actor_control.collider.contact_counts[1] == 0) {
+        if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
             initialize_action_object(controller, position, sprite);
             return;
         }
     } else {
-        if (town_actor_control.collider.contact_counts[1] == 0) {
+        if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
             set_height_and_slope_velocity(position, ground_height, &position_query_scratch);
         }
     }

@@ -14,7 +14,7 @@ void card_boot_init_slot_details_nodes(CardBootSlotDetails *panel, s32 count)
         panel->blocks[i].words[1] = display_block_defaults.words[1];
         panel->blocks[i].words[2] = display_block_defaults.words[2];
         word3 = display_block_defaults.words[3];
-        panel->nodes[i].display.block = &panel->blocks[i];
+        panel->nodes[i].block = &panel->blocks[i];
         panel->nodes[i].vector = &panel->vector;
         panel->blocks[i].words[3] = word3;
     }

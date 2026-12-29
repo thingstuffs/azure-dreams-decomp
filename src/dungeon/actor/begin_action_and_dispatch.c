@@ -9,11 +9,11 @@
 #include "shared/pad_state.h"
 #include "shared/action_log_codes.h"
 
-/* Passes the player's turn and logs a wait. The turn is fast during a restore, or with Circle held and no monster
- * near. */
+/* Pass the turn and try to log a wait. Restores are fast. Circle speeds up play outside scripts and playback if
+ * menus are allowed and no awake enemy with MP is within four tiles. */
 void begin_player_wait(ActorRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
     s32 action = 0x33;
-    void *log_actor;
+    ActorRecord *log_actor;
 
     object->action_id = action;
     object->action_phase = 0;

@@ -4,7 +4,7 @@
 
 s32 store_choice_value_pair_in_mode_ten(SceneObjectSet *set, s32 index)
 {
-    if (town_event_state->selection_mode == 10) {
+    if (town_event_state->selection_mode == HOME_EVENT_NIKO_STEP) {
         set->choices.rows[index].spawn_entries = fill_home_pair_slot_spawn_offsets();
         return 0;
     }

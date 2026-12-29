@@ -8,5 +8,5 @@
 /* Builds the item menu's two-colour panel and marks its closing command as the last. */
 void initialize_item_menu_panel_rectangle(PanelRectangleCommands *panel) {
     build_panel_rectangle_packets(panel->slots, &item_menu_panel_rectangle);
-    panel->slots[5].mode.flags |= DISPLAY_LAST;
+    panel->slots[PANEL_RECT_END_MODE_SLOT].mode.flags |= DISPLAY_LAST;
 }

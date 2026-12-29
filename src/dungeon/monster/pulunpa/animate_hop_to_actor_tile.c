@@ -24,7 +24,8 @@
 
 
 
-/* Animate a hop to the actor's tile and finish the action when its timer expires. */
+/* When the current animation ends, hop to the tile centre. At timeout, pay the step cost, advance statuses, check
+ * poison damage again and test for a trap. */
 void animate_hop_to_actor_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 facing_flags;
     s32 current_y;

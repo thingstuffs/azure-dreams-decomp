@@ -3,6 +3,7 @@
 #include "town/shop.h"
 #include "engine/texture.h"
 #include "slus/display_commands.h"
+#include "sdk/libgpu.h"
 
 /* Fills the translucent flat quad for a rectangle and the draw mode after it that ends the list
  * (a FlatQuadCommands). */
@@ -22,11 +23,11 @@ void initialize_shop_display_records(CommandSlot *slot, const RECT *rect) {
     slot++;
     slot->mode.opcode = DISPLAY_DRAW_MODE;
     slot->mode.tpage = 0;
-    slot->mode.dither = 1;
+    slot->mode.dither = GPU_DITHER_ON;
     slot->mode.flags |= DISPLAY_LAST;
 }
 
-/* Builds the shop window's header panel: the two-colour panel and the translucent quad over it. */
+/* Build the shop header with a translucent flat quad behind the two-color panel. */
 void build_shop_panel_records(ShopPanelCommands *panel) {
     build_panel_rectangle_packets(panel->frame.slots, &shop_panel_rect_spec);
     initialize_shop_display_records(panel->shade.slots, &shop_panel_rect_spec);

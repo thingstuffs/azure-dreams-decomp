@@ -18,7 +18,7 @@ DungeonItemEntry *build_shop_goods_entries(DungeonItemEntry *entries) {
             entries[index].flags |= SHOP_ENTRY_UNAVAILABLE;
         }
     }
-    entries[index].kind = 0;
+    entries[index].kind = ITEM_KIND_NONE;
     entries[index].subtype = 0;
     return entries;
 }

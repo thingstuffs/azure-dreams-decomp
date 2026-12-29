@@ -7,7 +7,7 @@
 
 #include "dungeon/effect/particle/display_copy_records.h"
 
-/* Updates a timed effect around the rectangle's center and flags its expiration. */
+/* Rotate by 40 angle units per tick and redraw at the center of the 64-by-64 rectangle until expiry. */
 void tick_rotating_rect_effect(RotatingClippedSpriteBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     Rect rect = { 896, 256, 64, 64 };
@@ -16,7 +16,7 @@ void tick_rotating_rect_effect(RotatingClippedSpriteBody *effect, ObjectPosition
     center.x = rect.x + (rect.w >> 1);
     center.y = rect.y + (rect.h >> 1);
     sprite->angle_z += 0x28;
-    draw_transformed_sprite_with_clip_rect(effect, &rect, &center, 1, 1);
+    draw_transformed_sprite_with_clip_rect(effect, &rect, &center, CLIP_CLEAR_BACKGROUND, CLIP_SET_PRIORITY);
 
     effect->ticks_remaining--;
     if (effect->ticks_remaining <= 0) {

@@ -5,7 +5,8 @@
 #include "town/map.h"
 #include "town/map/object_callback.h"
 
-/* Applies an eligible nearby object's effects and updates its callback. */
+/* When the flag is set and the player is inside the inner rectangle, request the sequence and switch to checking
+ * for exit. */
 s32 trigger_effect_when_in_range(TownRangeEntry *entry) {
     s32 y_gap;
     s32 offset_x;

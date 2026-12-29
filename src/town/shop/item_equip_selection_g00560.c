@@ -13,9 +13,9 @@ s32 equip_entry_and_save_slot(DungeonItemEntry *item) {
     s32 entry_index;
 
     item->flags |= ITEM_IN_USE;
-    entry_index = find_slot_index_by_address(item, GAME_STATE->items, 0x14);
+    entry_index = find_slot_index_by_address(item, GAME_STATE->items, CARRIED_ITEM_COUNT);
     if (entry_index != -1) {
-        GAME_STATE->carry.familiar_items[0] = entry_index;
+        GAME_STATE->carry.familiar_items[COLLAR_SLOT_RED] = entry_index;
     }
     return entry_index;
 }

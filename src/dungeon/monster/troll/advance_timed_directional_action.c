@@ -58,7 +58,7 @@ void update_troll_weapon_attack(ActorRecord *body, ObjectPosition *motion, Sprit
     case TROLL_ATTACK_STRIKE:
         body->action_timer++;
         if ((body->action_timer == 5) || (sprite->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(entity, sprite, entity->creature.facing, 1);
+            resolve_attack_damage_and_effects(entity, sprite, entity->creature.facing, ATTACK_ADJACENT_TILE);
             body->action_timer = 0;
             body->action_phase++;
         }

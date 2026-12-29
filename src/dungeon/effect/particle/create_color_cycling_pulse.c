@@ -7,7 +7,7 @@
 #include "engine/node.h"
 
 
-/* Create and initialize an object at the supplied position with a fixed Z offset. */
+/* Create a 30-tick color pulse 24 units below the origin. */
 void create_color_cycling_pulse(ObjectPosition *origin)
 {
     ObjectNodeHeader *object;

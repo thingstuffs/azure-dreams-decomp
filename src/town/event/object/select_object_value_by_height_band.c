@@ -12,7 +12,7 @@
 
 /* Sets the motion state, then picks one of three sprites by how far the object is below the tile's height limit
  * (under 0x19, under 0x29, more). */
-void set_actor_motion_and_height_sprite(TownObjectRecord *object, void *collider, ObjectPosition *position, SpriteFrameState *sprite)
+void set_actor_motion_and_height_sprite(TownObjectRecord *object, struct SceneCollider *collider, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 table_index;
     s16 z_over_limit;

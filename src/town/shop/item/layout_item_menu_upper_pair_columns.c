@@ -7,8 +7,8 @@ void layout_item_menu_upper_pair_columns(ItemMenuPart **parts)
 {
     s32 layoutIndex;
 
-    for (layoutIndex = 6; layoutIndex < 16; layoutIndex++) {
-        parts[layoutIndex]->position->x = ((layoutIndex - 6) / 5) * 128 + -48;
-        parts[layoutIndex]->position->y = ((layoutIndex - 6) % 5) * 16 + 22;
+    for (layoutIndex = ITEM_PART_ICON_BASE; layoutIndex < ITEM_PART_NAME_BASE; layoutIndex++) {
+        parts[layoutIndex]->position->x = ((layoutIndex - ITEM_PART_ICON_BASE) / 5) * 128 + -48;
+        parts[layoutIndex]->position->y = ((layoutIndex - ITEM_PART_ICON_BASE) % 5) * 16 + 22;
     }
 }

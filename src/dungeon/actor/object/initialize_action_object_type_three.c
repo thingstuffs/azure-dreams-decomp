@@ -41,10 +41,8 @@ void begin_six_tick_player_landing(TownPlayerRecord *player, ObjectPosition *unu
     player->timer = 6;
 }
 
-/*
- * Selects action_object_direction_frames and installs update_airborne_object_with_land_effects as the object
- * callback.
- */
+/* Select action_object_direction_frames and install update_airborne_object_with_land_effects as the town player's
+ * action callback. */
 void initialize_action_object(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(action_object_direction_frames, player, sprite);
     player->action_callback = update_airborne_object_with_land_effects;
@@ -64,7 +62,7 @@ void initialize_movement_actions(TownPlayerRecord *player, s32 setup_arg, Sprite
 /* Play sound 0x50B and face the input direction relative to the camera if one was given. Start the action with
  * input_action_direction_frames and update_actor_input_actions. */
 void begin_town_player_input_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    SD_Call(0x50B);
+    SD_Call(AUDIO_PUSH);
     store_input_angle(player);
     dispatch_selected_entry_if_nonzero(input_action_direction_frames, player, sprite);
     player->action_callback = update_actor_input_actions;

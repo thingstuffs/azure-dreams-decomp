@@ -12,7 +12,7 @@ s16 ground_lacks_hikewne_egg(void) {
     DungeonItemEntry *table;
     DungeonItemEntry *entry;
 
-    entry_index = 0x3F;
+    entry_index = GROUND_ITEM_LAST_INDEX;
     kind = ITEM_KIND_EGG;
     subtype = MONSTER_HIKEWNE;
     table = dungeon_ground_items;

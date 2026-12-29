@@ -22,10 +22,10 @@ typedef struct CardSaveImage {
     /* The slot header of the save list starts here and runs on over the checksum and the first data words. */
     u8 slot_header[4];
     s32 checksum;
-    /* UNION: card_boot_load_save_and_clear_marker saves and clears the leading halfword of its save image
-     * (fields.load_marker) and passes the same image to card_boot_store_save_xor_checksum, which XORs the
-     * 6014 data words (words) starting with the word that holds that halfword; the marker is put back after
-     * the write. A halfword store into the first checksum word has no plain spelling. */
+    /* UNION: fields.load_marker gives halfword access to the start of words[0] at +0x208. After a valid load,
+     * card_boot_load_save_and_clear_marker clears it. Only on update does it save the marker first, call
+     * card_boot_store_save_xor_checksum to XOR all 6014 data words of the same image from words[0], write to the
+     * card and restore the marker in RAM. */
     union {
         s32 words[6014];
         struct { s16 load_marker; u8 remaining[0x5DF6]; } fields;
@@ -51,8 +51,19 @@ typedef struct CardDevSaveWork {
     u8 unk_1F4A[0x40C6];
 } CardDevSaveWork;
 
-/* A save file is the first part of the resident game state (shared/game_state.h): the card screens load it there and
- * write it from there. */
+/* Card I/O transfers 0x6000 bytes at the resident game state's base, extending 0x37C bytes beyond GameState. */
 #define CARD_SAVE_IMAGE ((CardSaveImage *)0x80010000)
 #define CARD_DEV_SAVE_WORK ((CardDevSaveWork *)0x80010000)
+
+/* CardSaveImage uses 8 KiB allocation blocks and 128-byte transfer units. */
+enum CardSaveSize {
+    CARD_SAVE_BLOCKS = 3, /* Reserve this many 8 KiB blocks for each save */
+    CARD_SAVE_FILE_UNITS = 0xC0, /* Transfer the whole save file in 128-byte units */
+};
+
+/* The file unit offset locates the cached CardSaveSlot within a save image. */
+enum CardSlotHeaderOffset {
+    CARD_SLOT_HEADER_UNIT = 4, /* Seek to the slot header at byte offset 0x200 before transferring one unit */
+};
+
 #endif

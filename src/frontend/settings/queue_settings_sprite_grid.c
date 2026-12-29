@@ -42,18 +42,18 @@ s32 draw_title_background(TitleMenuBody *menu, ObjectPosition *position, struct 
                 sprite->width = 0x100;
                 sprite->height = 0x100;
                 sprite->tex.halves.uv = 0;
-                sprite->tex.halves.attr = GetClut(0, 0x1F0);
-                addPrim(&draw_work->draw_buffer->orderTag[495], sprite);
+                sprite->tex.halves.attr = GetClut(0, TITLE_BACKGROUND_CLUT_Y);
+                addPrim(&draw_work->draw_buffer->orderTag[TITLE_BACKGROUND_OT], sprite);
 
                 draw_mode = draw_work->draw_buffer->packetCursor;
                 draw_work->draw_buffer->packetCursor = draw_mode + 1;
                 texture_page = GetTPage(TEXTURE_8BIT, BLEND_RATE_HALF, (0x200 + column * 0x80), base_y);
-                SetDrawMode(draw_mode, 0, 0, texture_page & 0xFFFF, 0);
+                SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, texture_page & 0xFFFF, 0);
                 column--;
-                addPrim(&draw_work->draw_buffer->orderTag[495], draw_mode);
+                addPrim(&draw_work->draw_buffer->orderTag[TITLE_BACKGROUND_OT], draw_mode);
             } while (column >= 0);
             row++;
-        } while (row < 2);
+        } while (row < TITLE_BACKGROUND_ROWS);
 
         next_entry = NODE_HEADER(menu)->chain_next;
         if (next_entry == 0) {

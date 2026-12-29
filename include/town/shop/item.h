@@ -49,7 +49,7 @@ void initialize_item_menu_linked_blocks(ItemMenuDisplayLinks *links, MenuDisplay
 void init_item_menu_list_position(ItemMenuListMotion *motion, struct ItemMenuDisplayLinks *config, MenuDisplayBlock *display, ItemMenuDisplayPosition *position, s32 x, s32 y);
 
 /* initialize_item_menu_list_display.c */
-void initialize_item_menu_list_display(ItemMenuTransition *transition, ObjectNodeHeader *owner, s32 item_index, s32 entryCount, s32 x, s32 y, u8 *entryIds);
+void initialize_item_menu_list_display(ItemMenuTransition *list_display, ObjectNodeHeader *owner, s32 item_index, s32 entryCount, s32 x, s32 y, u8 *entryIds);
 
 /* initialize_item_menu_list_entries.c */
 void initialize_item_menu_list_entries(struct ItemMenuTransition *list);
@@ -142,5 +142,12 @@ extern const RECT item_menu_gradient_panel_rectangle;
 /* Linked copies of clear_item_menu_entry_groups. */
 void func_800B39E4(struct ItemMenuPart **);
 void func_800B5020(struct ItemMenuPart **);
+
+/* invoke_item_menu_object_callback returns the action to take after confirmation. */
+enum ItemRequestResult {
+    ITEM_REQUEST_KEEP_OPEN = 0, /* Leave the menu and its child in place */
+    ITEM_REQUEST_RELEASE_CHILD = 1, /* Schedule release of just the child display */
+    ITEM_REQUEST_RELEASE_MENU = 2, /* Schedule release of the entire item menu */
+};
 
 #endif

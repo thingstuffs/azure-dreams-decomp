@@ -14,10 +14,10 @@ void update_packed_color_entry(MainTitleValueEntry *destination) {
 
     source = destination->owner;
     destination->panel.color = 0;
-    for (byte_index = 2; byte_index >= 0; byte_index--) {
+    for (byte_index = CHANNEL_BLUE; byte_index >= 0; byte_index--) {
         component = source->color_channels[byte_index];
-        if (component >= 0x100) {
-            component = 0xFF;
+        if (component >= SETTINGS_SLIDER_MAX) {
+            component = COLOR_CHANNEL_MAX;
         }
         shift = byte_index * 8;
         packed_value = destination->panel.color;

@@ -7,6 +7,7 @@
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/sprite/ribbon_entries.h"
 #include "sdk/memory.h"
+#include "shared/audio_commands.h"
 
 
 
@@ -15,7 +16,7 @@
 void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPosition *origin, SpriteFrameState *sprite)
 {
     s32 bottom_z;
-    u16 tick_count;
+    u16 sound_tick;
     s32 frame_count;
     s32 color_index;
     s32 vertex_index;
@@ -33,7 +34,7 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
 
     phase = animation->phase;
     switch (phase) {
-    case 0:
+    case BELDO_RING_FADE_IN:
         sprite->color.c.r =
             (animation->base_r * (50 - animation->phase_timer)) / 10;
         sprite->color.c.g =
@@ -47,7 +48,7 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
         animation->phase++;
         break;
 
-    case 2:
+    case BELDO_RING_WAIT_TO_FADE:
         animation->phase_timer++;
         if (animation->phase_timer < 20) {
             break;
@@ -56,12 +57,12 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
         animation->phase++;
         break;
 
-    case 3:
+    case BELDO_RING_START_FADE:
         animation->phase_timer = 20;
         animation->phase++;
         break;
 
-    case 4:
+    case BELDO_RING_FADE_OUT:
         animation->phase_timer--;
         sprite->color.c.r =
             (animation->base_r * animation->phase_timer) / 20;
@@ -75,7 +76,7 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
         animation->phase++;
         break;
 
-    case 5:
+    case BELDO_RING_REMOVE:
         (NODE_HEADER(animation)->flags) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
@@ -126,10 +127,10 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
 
             texture = &part->texture;
             effect->source = texture;
-            texture->u0 += animation->texture_column * 4;
+            texture->rect.u0 += animation->texture_column * 4;
             texture = effect->source;
             frame_count = animation->frame_count;
-            texture->v0 += (frame_count & 3) << 3;
+            texture->rect.v0 += (frame_count & 3) << 3;
 
             for (vertex_index = 0; vertex_index < 4; vertex_index++) {
                 for (axis = 0; axis < 3; axis++) {
@@ -149,10 +150,10 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
             continue;
         }
 
-        if (animation->phase < 5) {
-            tick_count = animation->sound_timer++;
-            if ((tick_count & 0xF) == 1) {
-                play_sound_if_enabled(0x60E);
+        if (animation->phase < BELDO_RING_REMOVE) {
+            sound_tick = animation->sound_timer++;
+            if ((sound_tick & 0xF) == 1) {
+                play_sound_if_enabled(AUDIO_BELDO_RING);
             }
         }
 

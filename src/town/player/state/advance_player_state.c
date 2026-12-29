@@ -5,7 +5,7 @@
 #include "town/player/record.h"
 #include "town/player/state.h"
 
-/* Advances and refreshes the state, then processes it when its increment is nonnegative. */
+/* Advance Z and apply gravity. Start the fall once the player stops rising. */
 void advance_rise_to_apex(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     position->z.v += position->velocity_z.v;
     add_vertical_gravity(position);

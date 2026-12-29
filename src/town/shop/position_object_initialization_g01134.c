@@ -69,7 +69,7 @@ ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition
 void clear_town_item_respawn_queue(void) {
     s32 index;
 
-    for (index = 19; index >= 0; index--) {
+    for (index = TOWN_RESPAWN_QUEUE_LAST_INDEX; index >= 0; index--) {
         town_item_respawn_queue[index].word = 0;
     }
 }
@@ -79,15 +79,15 @@ void enqueue_town_item_for_respawn(DungeonItemEntry *item) {
     s32 slot;
 
     slot = 0;
-    while (slot < 20) {
+    while (slot < TOWN_RESPAWN_QUEUE_CAPACITY) {
         if (town_item_respawn_queue[slot].item.kind == ITEM_KIND_NONE) {
             break;
         }
         slot++;
     }
 
-    if (slot == 20) {
-        for (slot = 0; slot < 19; slot++) {
+    if (slot == TOWN_RESPAWN_QUEUE_CAPACITY) {
+        for (slot = 0; slot < TOWN_RESPAWN_QUEUE_LAST_INDEX; slot++) {
             town_item_respawn_queue[slot] = town_item_respawn_queue[slot + 1];
         }
     }
@@ -108,7 +108,7 @@ DungeonItemEntry *get_first_town_respawn_item(void) {
 void dequeue_town_respawn_item(void) {
     s32 entry_index;
 
-    for (entry_index = 0; entry_index < 19; entry_index++) {
+    for (entry_index = 0; entry_index < TOWN_RESPAWN_QUEUE_LAST_INDEX; entry_index++) {
         if (town_item_respawn_queue[entry_index].item.kind == ITEM_KIND_NONE) {
             break;
         }
@@ -117,8 +117,8 @@ void dequeue_town_respawn_item(void) {
     town_item_respawn_queue[entry_index].word = 0;
 }
 
-/* Spawn the head item of the shop queue at the position unless it is empty or a familiar, and dequeue it only if the
- * spawn works. */
+/* Spawn the first item in the town respawn queue at the given position unless it is empty or a familiar. Dequeue it
+ * only on success. */
 void spawn_queued_item_object(ObjectPosition *position) {
     u8 record_type;
     DungeonItemEntry *record;
@@ -144,7 +144,7 @@ void enqueue_unlinked_item_entries(void)
     for (; link != &town_actor_control.collider.head; link = link->next) {
         /* A ring member's body continues as its town object. */
         object = (TownObjectRecord *)link;
-        if (link->mode == 4 && object->state_index != -1 && object->spawn_entry == 0) {
+        if (link->mode == COLLIDER_ITEM && object->state_index != TOWN_ITEM_NO_HANDLERS && object->spawn_entry == 0) {
             enqueue_town_item_for_respawn(&object->item);
         }
     }

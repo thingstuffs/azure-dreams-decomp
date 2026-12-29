@@ -4,7 +4,7 @@
 #include "town/player/state.h"
 
 
-/* Return the first listed entry ID whose value passes the check, or zero. */
+/* Return the first ID in priority order whose selection flag is set, or zero if none is set. */
 s32 find_first_enabled_entry_id(void) {
     s32 list_index = 0;
 

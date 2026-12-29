@@ -3,6 +3,7 @@
 #include "town/shop.h"
 #include "town/shop/item.h"
 #include "town/shop/object.h"
+#include "shared/direction.h"
 
 /* Advance the object position and transition step, then invoke its callback. */
 void advance_item_menu_object_animation(ItemMenuTransition *transition) {
@@ -22,7 +23,7 @@ void advance_item_menu_object_animation(ItemMenuTransition *transition) {
     scaled_z = transition->motion.distance_depth * transition->motion.opening_ticks;
     display->depth = transition->motion.initial_depth + (scaled_z / 4);
     transition->position_links.position->position.rotation_y =
-        ((transition->motion.opening_ticks * 256) - 0x400);
+        ((transition->motion.opening_ticks * 256) - ANGLE_QUARTER_TURN);
     transition->motion.opening_ticks++;
     if (transition->motion.opening_ticks >= 5) {
         NODE_HEADER(transition)->update_callback = &invoke_item_menu_node_callback;

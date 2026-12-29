@@ -7,10 +7,8 @@ extern s16 terrain_height_limits[ ];
 
 struct SVECTOR;
 
-/* Scratch output word for position queries. Both query implementations store
- * through their second argument the surface plane record the query selected
- * (three halfwords, the slope coefficients set_height_and_slope_velocity reads),
- * and callers pass its address to that routine. */
+/* Both height queries store a pointer to the selected plane here. Callers pass the address of this pointer to
+ * set_height_and_slope_velocity, which reads the three slope components. */
 extern struct SVECTOR *position_query_scratch;
 
 #endif

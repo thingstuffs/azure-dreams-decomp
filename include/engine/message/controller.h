@@ -3,6 +3,7 @@
 #include "common.h"
 #include "engine/object/runtime_linked_node.h"
 #include "sdk/libgpu_types.h"
+#include "shared/town_pointees.h"
 
 /* A routine the script bytes install (opcode 0x4C by address, the service tables of opcodes 0x2E and
  * 0x2F): called with script variables 0-3, its result goes to variable 15. */
@@ -73,14 +74,24 @@ struct ScriptController {
     u8 pad3E[2];
     ScriptNative *service_handlers;
     void **variable_addresses;
-    s32 variables[16];
-    u8 *default_script;
+    ScriptVariableBlock script_data;
     MessageWindow window;
+};
+
+/* ScriptController.script_data.variables reserves a slot for the result of a script operation. */
+enum ScriptVariable {
+    SCRIPT_RESULT_SLOT = 15, /* Store the return value of a call or the result of a subtraction */
 };
 
 typedef struct MessageWindowLinks {
     MessageWindow *window;
     ScriptController *controller;
 } MessageWindowLinks;
+
+/* The shop writes its selection and decision into ScriptController.script_data.variables on closing. */
+enum ShopScriptVariable {
+    SHOP_SELECTION_VARIABLE = 13, /* Return the highlighted item index to the script */
+    SHOP_RESULT_VARIABLE = 14, /* Report cancellation or acceptance to the script when the shop closes */
+};
 
 #endif

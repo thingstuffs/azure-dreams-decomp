@@ -20,7 +20,7 @@ s32 spawn_salaman_on_player_tile(void) {
     entry = create_salaman_at_tile(
         reference_tile_object.tile_x,
         reference_tile_object.tile_y,
-        dungeon_player_actor->creature.ground_height);
+        dungeon_player_actor->actor.creature.ground_height);
     if (entry != 0) {
         NODE_HEADER(entry)->sprite->color.word = 0;
         init_monster_from_stats(entry, entry->creature.species);

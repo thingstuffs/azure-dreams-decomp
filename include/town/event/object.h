@@ -1,7 +1,6 @@
 #ifndef TOWN_EVENT_OBJECT_H
 #define TOWN_EVENT_OBJECT_H
 struct TownPlayerRecord;
-/* Prototypes of the functions defined in src/town/event/object/. */
 
 #include "common.h"
 #include "shared/town_object.h"
@@ -31,9 +30,7 @@ void init_carried_object_and_play_music_box(TownObjectRecord *object, struct Mov
 void init_semitransparent_actor_action(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* select_object_value_by_height_band.c */
-void set_actor_motion_and_height_sprite(TownObjectRecord *object, void *collider, ObjectPosition *position, struct SpriteFrameState *sprite);
-
-/* Functions and data declared for other files. */
+void set_actor_motion_and_height_sprite(TownObjectRecord *object, struct SceneCollider *collider, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void update_player_slide_until_timer_or_input(struct TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);
 

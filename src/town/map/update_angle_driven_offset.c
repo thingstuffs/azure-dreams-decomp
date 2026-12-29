@@ -7,6 +7,9 @@
 #include "sdk/libgte.h"
 #include "town/map.h"
 #include "town/scene/object.h"
+#include "town/scene/list_setup.h"
+#include "town/data.h"
+#include "shared/direction.h"
 
 
 /* Bounces the object up while the parent's angle is in its sector, then in shrinking hops; removes it once its spawn
@@ -26,9 +29,9 @@ void update_angle_driven_offset(TownObjectRecord *object, ObjectPosition *positi
     }
 
     angle = object->parent->work_66;
-    sector = angle / 0x200;
-    if ((s8)(sector % 4) == object->work_97) {
-        phase_value = rsin((angle % 0x200) * 2);
+    sector = angle / ANGLE_STEP;
+    if ((s8)(sector % MAP_PARTICLE_PART_COUNT) == object->work_97) {
+        phase_value = rsin((angle % ANGLE_STEP) * 2);
         position->z.v = -((phase_value >> 4) * 0x1E00);
         object->work_66 = 30;
         return;
@@ -40,7 +43,7 @@ void update_angle_driven_offset(TownObjectRecord *object, ObjectPosition *positi
 
         object->work_66 -= 3;
         decay_angle = object->parent->work_66;
-        amplitude = ((rcos((decay_angle % 0x200) * 0x18) >> 4)
+        amplitude = ((rcos((decay_angle % ANGLE_STEP) * 0x18) >> 4)
                      * object->work_66) << 8;
         offset = -amplitude;
 

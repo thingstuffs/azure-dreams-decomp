@@ -40,7 +40,7 @@ void update_killer_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
     case KILLER_ATTACK_STRIKE:
         body->action_timer--;
         if ((body->action_timer == 0) || (animation->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, ATTACK_ADJACENT_TILE);
             play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
         }
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {

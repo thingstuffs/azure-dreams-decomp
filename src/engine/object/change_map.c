@@ -11,8 +11,10 @@
 #include "town/map.h"
 #include "town/shop/position_object_initialization_g01134.h"
 #include "shared/action_log_codes.h"
+#include "town/map/sound_selection_g00648.h"
 
-/* Updates the runtime state from an input record and invokes its callback. */
+/* Save the old map, prepare the destination and facing, run the optional callback and request the scene at the
+ * adjusted spawn point. */
 void change_map(struct InputRecord *map_request)
 {
     s16 *selector;
@@ -43,9 +45,9 @@ void change_map(struct InputRecord *map_request)
 
     sound_selection = build_town_sound_selection(map_change_state.scene_selector,
                                                  map_change_state.map_index);
-    if (sound_selection[2] == town_saved_stream_index &&
-        sound_selection[3] == town_saved_sequence_command) {
-        scene_music_hold = 1;
+    if (sound_selection[TOWN_SOUND_STREAM] == town_saved_stream_index &&
+        sound_selection[TOWN_SOUND_SEQUENCE] == town_saved_sequence_command) {
+        scene_music_hold = SCENE_MUSIC_HOLD;
     }
 
     map_change = &map_change_state;
@@ -54,7 +56,7 @@ void change_map(struct InputRecord *map_request)
     map_change->callback = callback;
     map_change->x_offset = map_request->x_offset;
     map_change->y_offset = map_request->y_offset;
-    map_change->facing_angle = town_facing_angles[map_request->facing_index & 3];
+    map_change->facing_angle = town_facing_angles[map_request->facing_index & TOWN_FACING_INDEX_MASK];
     map_change->no_player = map_request->no_player;
     descriptor = map_request->descriptor;
     if (descriptor != 0) {
@@ -74,7 +76,7 @@ void change_map(struct InputRecord *map_request)
                         (map_request->x_offset + entry->origin_x),
                   entry->y_offset +
                         (map_request->y_offset + entry->origin_y),
-                  0, runtime_transition_flags_alias[0] ^ 1);
+                  0, runtime_transition_flags_alias[0] ^ TOWN_ENTRY_PLACE_MAP);
 
     GAME_STATE->log.head.flags &= ~LOG_RESTORE;
     check_result = has_active_script_handler(&runtime_script_state);

@@ -47,20 +47,20 @@ void script_set_actor_motion(MessageWindow *window)
             motion_cursor++;
             window->cursor = motion_cursor;
             entry->active = 1;
-            entry->motion_param = controller->variables[0];
+            entry->motion_param = controller->script_data.variables[0];
 
             if (entry_index == 1 &&
                 (object_type = object_header->update_callback) != message_motion_type_a &&
                 object_type != message_motion_type_b) {
                 TownPlayerRecord *player = object;
-                player->target_x = controller->variables[1];
-                player->target_y = controller->variables[2];
+                player->target_x = controller->script_data.variables[1];
+                player->target_y = controller->script_data.variables[2];
                 return;
             }
 
             person = object;
-            person->target_x = controller->variables[1];
-            person->target_y = controller->variables[2];
+            person->target_x = controller->script_data.variables[1];
+            person->target_y = controller->script_data.variables[2];
         } else {
             window->message_handler = wait_message_motion_accept;
             window->entry_index = index_byte;

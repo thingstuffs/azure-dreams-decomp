@@ -16,8 +16,7 @@ typedef struct MenuTableSetup {
     void **record_lists;
 } MenuTableSetup;
 
-/* Body of the dungeon menu node create_dungeon_menu_object allocates (dungeon_menu_object); invalidate_hud_cache,
- * the cursor slide and the activity flag update read it. */
+/* create_dungeon_menu_object allocates this body for the HUD cache, display motion and visibility flags. */
 typedef struct DungeonMenuSetupBody {
     s32 cached_floor; /* floor number last drawn by the floor slot routine; invalidate_hud_cache stores its complement */
     s32 cached_money; /* dungeon money last drawn; invalidate_hud_cache stores the complement */
@@ -52,5 +51,12 @@ MenuDisplayNode *link_menu_nodes_and_copy_vram_block(MenuTableSetup *setup, s32 
 void initialize_nine_records_and_vectors(MenuTableSetup *setup);
 s32 initialize_nine_record_tables(MenuTableSetup *setup, MenuDisplayNode *nodes);
 void *create_dungeon_menu_object(void);
+
+/* Bits shared by DungeonMenuSetupBody.display_flags and target_display_flags. */
+enum HudDisplayFlags {
+    HUD_DISPLAY_VISIBLE_BIT = 1, /* Select the displayed position unless the HUD has been switched off */
+    HUD_DISPLAY_ROTATION_BIT = 2, /* Select the alternate rotation and play the slide sound when this bit changes */
+    HUD_DISPLAY_ROTATED_VISIBLE = 3, /* Enable the HUD in the rotated position for the first cycle setting */
+};
 
 #endif

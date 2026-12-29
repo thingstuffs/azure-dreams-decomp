@@ -61,4 +61,10 @@ char *format_fullwidth_decimal(u32 value, char *out);
 
 /* setup_town_scene.c */
 void setup_town_scene(void);
+
+/* These bytes encode a fullwidth decimal digit in Shift JIS. */
+enum FullwidthDigitByte {
+    SJIS_DIGIT_ZERO_TRAIL = 0x4F, /* Add the decimal digit to this second byte of fullwidth zero */
+};
+
 #endif

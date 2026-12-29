@@ -44,7 +44,7 @@ void follow_sprite_point_and_emit_trail(PayloadObjectBody *body, ObjectPosition 
             position->z.w.i = new_z;
             new_position.z = new_z;
             create_shrinking_trail_segment(&body->owner->next, old_x, old_y, old_z_shifted >> 0x10, &new_position,
-                body->trail_source, 2, 0x800, 1);
+                body->trail_source, TRAIL_BLEND_ADD, 0x800, 1);
         } else {
             position->x.w.i = base_position->x.w.i + offset.vx;
             position->y.w.i = base_position->y.w.i + offset.vy;

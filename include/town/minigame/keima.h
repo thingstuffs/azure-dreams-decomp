@@ -38,6 +38,11 @@ typedef struct KeimaSelectionMenu {
     s16 quantity;
 } KeimaSelectionMenu;
 
+/* KeimaSelectionMenu.flags signals the attached betting menu widgets. */
+enum KeimaMenuFlag {
+    KEIMA_MENU_DISMISS = 0x8000, /* Retire the labels and highlight and begin fading the betting panel */
+};
+
 void update_race_track_bet_menu(KeimaSelectionMenu *menu);
 
 typedef struct {
@@ -147,7 +152,7 @@ extern RaceTrackBox race_track_linked_boxes[];
 
 s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
 void update_race_track_minigame(KeimaState *game);
-s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offset_x, s32 *offset_y);
+s32 resolve_actor_zone_collisions(ObjectPosition *runner_motion, s16 *zone_id, s32 *impulse_x, s32 *impulse_y);
 void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 
 /* fade_completed_race_track_color fades the panel out when the owner sets KEIMA_CLOSE_DISPLAYS.

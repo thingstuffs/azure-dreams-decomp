@@ -25,13 +25,13 @@ void advance_category_action_callback(PlayerRecord *player, ObjectPosition *unus
         entry_index = callback_data->subtype - 1;
         callback_table = dungeon_category_action_handlers;
         callback_entry = callback_table[row_index][entry_index];
-        bank = callback_entry >> 0x18;
+        bank = callback_entry >> ITEM_HANDLER_BANK_SHIFT;
         callback = (s32 (*)(ActorRecord *, DungeonItemEntry *, s16, struct DroppedObjectMotionBody *))
-            ((callback_entry & 0xFFFFFF) | 0x80000000);
+            ((callback_entry & ITEM_HANDLER_ADDRESS_MASK) | PSX_KSEG0_BASE);
         if (bank != 0) {
             bank_selector_no_op(--bank);
         }
-        if (callback(ITEM_TARGET_RESUMED(actor), callback_data, 0, 0) != 0) {
+        if (callback(ITEM_TARGET_RESUMED(actor), callback_data, ITEM_ACTION_RESUMED, 0) != 0) {
             player->pending_item_action = 0;
             player->actor.action_phase += 1;
             return;

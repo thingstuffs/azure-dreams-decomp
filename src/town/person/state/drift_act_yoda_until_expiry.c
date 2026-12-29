@@ -7,8 +7,10 @@
 #include "town/scene/object.h"
 
 #include "town/scene/object/unlink_scene_list_node_api.h"
+#include "town/scene/list_setup.h"
 
-/* Adjust the two state values and run completion actions when the countdown expires. */
+/* Move toward smaller X and larger Y each tick. On expiry set F_act_yoda, unlink the person and mark them for
+ * removal. */
 void drift_act_jorda_until_expiry(TownObjectRecord *object, ObjectPosition *position) {
     position->x.v += -0x15555;
     position->y.v += WORLD_UNITS(4);

@@ -68,7 +68,7 @@ void update_wake_nearby_monsters(ActorRecord *body, ObjectPosition *motion, Spri
             sprite,
             player_wake_monsters_action_direction_frames[VIEW_DIRECTION(actor->creature.facing)],
             0,
-            1);
+            PLAYER_SPRITE_SLOT);
         body->action_phase++;
         return;
 

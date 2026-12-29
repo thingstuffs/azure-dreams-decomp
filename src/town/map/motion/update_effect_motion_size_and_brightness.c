@@ -18,20 +18,20 @@ void update_effect_motion_size_and_brightness(TownBurstParticleBody *body, Objec
     body->ticks_left--;
     advance_sprite_animation_and_textures(sprite);
     switch (body->phase) {
-    case 0:
+    case BURST_PARTICLE_GATHER:
         size = sprite->scale_y + 0x80;
         sprite->scale_x = sprite->scale_y = size;
         sprite->color.word += 0x80808;
         position->x.w.i += (body->target_x - position->x.w.i) >> 2;
         position->y.w.i += (body->target_y - position->y.w.i) >> 2;
         position->z.w.i += (body->target_z - position->z.w.i) >> 2;
-        grow_end_state = 0xFF;
+        grow_end_state = BURST_PARTICLE_REMOVE;
         if (!(body->ticks_left > 0)) {
             body->phase = grow_end_state;
         }
         return;
 
-    case 1:
+    case BURST_PARTICLE_SCATTER:
         motion = position;
         motion->x.v = motion->x.v + motion->velocity_x.v;
         motion->y.v = motion->y.v + motion->velocity_y.v;
@@ -40,14 +40,14 @@ void update_effect_motion_size_and_brightness(TownBurstParticleBody *body, Objec
         motion->velocity_y.v = motion->velocity_y.v - (motion->velocity_y.v >> 3);
         motion->velocity_z.v = motion->velocity_z.v - (motion->velocity_z.v >> 3);
         sprite->color.word += 0xFFF7F7F8;
-        fade_end_state = 0xFF;
+        fade_end_state = BURST_PARTICLE_REMOVE;
         if ((u8) sprite->color.word == 0) {
             body->phase = fade_end_state;
             return;
         }
         return;
 
-    case 0xFF:
+    case BURST_PARTICLE_REMOVE:
         NODE_MARK_REMOVE(body);
         return;
     default:

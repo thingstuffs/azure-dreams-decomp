@@ -21,18 +21,13 @@ typedef struct FlagTestTargetPair16 {
 } FlagTestTargetPair16;
 void copy_flag_state_to_target(s16 sourceId, s16 targetId);
 
-
-/* The deferred list passes the four words stored with each callback; a callback lists those that it reads. */
-void play_movie_and_reload_town_files(void);
-
-/* Script event that sets the flag Ftt_pad82. */
 void set_script_flag_tt_pad82(void);
 
 /* Callback entry points. */
 struct MenuLineBody;
 
 
-/* Functions and data declared for other files. */
+/* Scene flag updates, choice tests and response selection. */
 void set_current_entry_script_flag(void);
 
 void clear_event_flag_unless_flag_one(s32 flag_id);
@@ -58,7 +53,6 @@ s32 query_referenced_flag_for_table_entry(struct ScenePositionEntry *entry_table
 s32 update_scene_action_flags(struct SceneObjectSet *row, s32 entry_index);
 
 struct TextGlyphBody;
-/* The second copy of the same routine in the image of the mole game, for the panels behind the labels. */
 
 
 void clear_current_progress_state(void);

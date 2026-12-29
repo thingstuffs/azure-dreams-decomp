@@ -26,6 +26,7 @@
 #include "shared/actor_property_flags.h"
 #include "sdk/abs.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/effect.h"
 
 enum { VIPER_TRAIL_FRAME_COUNT = 3 };
 
@@ -37,6 +38,22 @@ enum ViperAttackPhase {
     VIPER_ATTACK_STRIKE = 3, /* draw the trail and do the damage after seven ticks, off screen at once */
     VIPER_ATTACK_RECOVER = 4, /* wait for the end of the frames */
     VIPER_ATTACK_RETURN = 5, /* return to the start, spend MP, give control back; the target may lose attack */
+};
+
+/* Chance argument to roll_actor_attack_loss after Viper’s strike. */
+enum ViperAttackLossChance {
+    VIPER_ATTACK_LOSS_CHANCE = 0x10, /* A luck roll below this lowers the attack of an unprotected target */
+};
+
+/* ViperTrailBody.segment_count sets the strike trail subdivision count. */
+enum ViperTrailSegments {
+    VIPER_TRAIL_SEGMENTS = 0x10, /* Divide the trail between consecutive attachments into this many intervals */
+};
+
+/* First sprite frame that indexes the two Viper attack trail vector tables. */
+enum ViperTrailFrame {
+    /* Begin drawing the trail from the previous attachment and use the first pair of vectors */
+    VIPER_TRAIL_FIRST_FRAME = 3,
 };
 
 /* Animates Viper's backward leap and forward strike, draws its attack trail, then returns, spends MP, and
@@ -61,7 +78,7 @@ void update_viper_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = VIPER_ATTACK_RETURN;
             sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
         facing = FACING_DIRECTION(actor->creature.facing);
@@ -96,7 +113,7 @@ void update_viper_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         body->action_phase++;
         return;
     case VIPER_ATTACK_STRIKE:
-        if (sprite->frame_index < 3) {
+        if (sprite->frame_index < VIPER_TRAIL_FIRST_FRAME) {
             if (get_sprite_attachment_offset(sprite->source, sprite, &body->tail.scratch.viper.attach_position, 0) == 0) {
                 body->tail.scratch.viper.attach_position.vx = body->tail.scratch.viper.attach_position.vy =
                     body->tail.scratch.viper.attach_position.vz = 0;
@@ -108,13 +125,13 @@ void update_viper_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             ObjectNodeHeader *effect = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
 
             if (effect != NULL) {
-                ViperTrailBody *effect_data = NODE_BODY(effect);
+                ViperTrailBody *trail = NODE_BODY(effect);
 
                 effect->update_callback = &fade_and_expire_viper_trail;
                 register_node(effect, &draw_fading_linked_quads);
-                effect_data->x1 = body->tail.scratch.viper.attach_position.vx;
-                effect_data->y1 = body->tail.scratch.viper.attach_position.vy;
-                effect_data->z1 = body->tail.scratch.viper.attach_position.vz;
+                trail->x1 = body->tail.scratch.viper.attach_position.vx;
+                trail->y1 = body->tail.scratch.viper.attach_position.vy;
+                trail->z1 = body->tail.scratch.viper.attach_position.vz;
                 if (get_sprite_attachment_offset(sprite->source, sprite,
                         &body->tail.scratch.viper.attach_position, 0) == 0) {
                     body->tail.scratch.viper.attach_position.vx = body->tail.scratch.viper.attach_position.vy =
@@ -123,30 +140,30 @@ void update_viper_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
                 effect_coord = body->tail.scratch.viper.attach_position.vx + motion->x.w.i;
                 body->tail.scratch.viper.attach_position.vx = effect_coord;
-                effect_data->x0 = effect_coord;
+                trail->x0 = effect_coord;
                 effect_coord = body->tail.scratch.viper.attach_position.vy + motion->y.w.i;
                 body->tail.scratch.viper.attach_position.vy = effect_coord;
-                effect_data->y0 = effect_coord;
+                trail->y0 = effect_coord;
                 effect_coord = body->tail.scratch.viper.attach_position.vz + motion->z.w.i;
                 body->tail.scratch.viper.attach_position.vz = effect_coord;
-                effect_data->z0 = effect_coord;
-                effect_data->facing = actor->creature.facing;
-                effect_data->width = 0x10;
-                effect_data->height = 0x10;
-                effect_data->segment_count = 0x10;
-                effect_data->texture.words[1] = RECT_WORD(0x20, 0x20);
-                effect_data->color = 0xC0C0C0;
+                trail->z0 = effect_coord;
+                trail->facing = actor->creature.facing;
+                trail->width = 0x10;
+                trail->height = 0x10;
+                trail->segment_count = VIPER_TRAIL_SEGMENTS;
+                trail->texture.words[1] = RECT_WORD(0x20, 0x20);
+                trail->color = COLOR_BRIGHT_GRAY;
                 fade_weight = 6 - sprite->frame_index;
-                effect_data->color_step = fade_weight * 0x30303 + 0x141414;
-                effect_data->vertical = vertical_waves[sprite->frame_index - 3];
-                effect_data->horizontal = horizontal_waves[sprite->frame_index - 3];
-                effect_data->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x2C0, 0x100);
-                effect_data->clut = GetClut(0, 0x1F8);
+                trail->color_step = fade_weight * 0x30303 + 0x141414;
+                trail->vertical = vertical_waves[sprite->frame_index - VIPER_TRAIL_FIRST_FRAME];
+                trail->horizontal = horizontal_waves[sprite->frame_index - VIPER_TRAIL_FIRST_FRAME];
+                trail->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, PARTICLE_PAGE_X, PARTICLE_PAGE_Y);
+                trail->clut = GetClut(EFFECT_PALETTE_BASE_X, EFFECT_PALETTE_ROW_Y);
             }
         }
         body->action_timer--;
         if (body->action_timer == 0 || (sprite->flags & SPRITE_OFFSCREEN)) {
-            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         }
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -195,7 +212,7 @@ void update_viper_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (actor->creature.property_flags & ACTOR_ATTACK_DODGED) {
             return;
         }
-        roll_actor_attack_loss(target, 0x10);
+        roll_actor_attack_loss(target, VIPER_ATTACK_LOSS_CHANCE);
         return;
     }
 }

@@ -12,6 +12,7 @@ struct TownPlayerRecord;
 #include "town/player.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 #include "shared/pad_state.h"
+#include "town/map/surface_queries.h"
 
 struct TownObj;
 struct SVECTOR;
@@ -29,11 +30,11 @@ void update_player_slide_until_timer_or_input(TownPlayerRecord *player, ObjectPo
     surface_height = query_capped_surface_height(position, &position_query_scratch);
 
     if ((surface_height - position->z.w.i) >= 4) {
-        if (town_actor_control.collider.contact_counts[1] == 0) {
+        if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
             initialize_action_object(player, position, sprite);
             return;
         }
-    } else if (town_actor_control.collider.contact_counts[1] == 0) {
+    } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
         set_height_and_slope_velocity(position, surface_height, &position_query_scratch);
     }
 

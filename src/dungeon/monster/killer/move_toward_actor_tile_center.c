@@ -28,7 +28,7 @@ struct SpriteFrameState;
  * checks for a floor trap. */
 void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
-    s32 facing_flags[2];
+    u16 facing_flags[1];
     s32 direction_index;
     u32 entity_flags;
 

@@ -2,7 +2,7 @@
 #define TOWN_SHOP_CALLBACKS_API_H
 #include "common.h"
 
-/* Functions and data declared for other files. */
+/* Callbacks for opening the shop, moving an item to a hut slot and fading the storage menu. */
 #include "shared/entity.h"
 struct ShopWindow;
 struct MovingCollider;

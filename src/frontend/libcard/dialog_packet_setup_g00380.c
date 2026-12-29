@@ -22,7 +22,7 @@ void *card_boot_build_paired_dialog_packets(CommandSlot *buffer, CardMessageDial
     first_width = 5;
     first_height = first_width;
     kind = GPU_LINE_F3;
-    line_color = 0x104058;
+    line_color = BOOT_DIALOG_LINE_RGB;
     second_width = 6;
     second_height = second_width;
     for (; value_index < 4; value_index++) {
@@ -45,7 +45,7 @@ void *card_boot_build_paired_dialog_packets(CommandSlot *buffer, CardMessageDial
     return record;
 }
 
-/* Processes the embedded data and then updates the record. */
+/* Build the dialog's window packets and centre the window on the display. */
 void card_boot_init_dialog_packets(CardMessageDialogBody *dialog) {
     card_boot_build_paired_dialog_packets(dialog->window_packets, dialog);
     card_boot_center_message_dialog_display(dialog);

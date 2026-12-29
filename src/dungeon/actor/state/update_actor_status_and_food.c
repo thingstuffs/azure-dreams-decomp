@@ -14,8 +14,8 @@
 #include "shared/monster_ids.h"
 
 
-/* Spends an actor's pending turns without acting: status timers run and some species pay MP. Also clears its pending
- * action. */
+/* Outside turn selection and preparation, consume pending turns and clear the pending action. Skip status ticks and
+ * species MP costs in scripted scenes. */
 void update_actor_status_and_mp(ActorRecord *entity) {
     s8 updates_left;
     u8 entity_type;

@@ -5,7 +5,8 @@
 #include "shared/item_ids.h"
 #include "town/shop_callbacks_api.h"
 
-/* Resets object state and passes the selected result to set_hut_slot_target. */
+/* Stop the item, disable its collider and start a ten-tick move to the familiar's assigned hut slot or, for other
+ * items, the nearest empty slot. */
 void start_item_move_into_hut_slot(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *position, s32 unused_sprite) {
     s32 target_slot;
     collider->head.active = 0;

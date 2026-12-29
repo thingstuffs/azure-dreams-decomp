@@ -29,31 +29,31 @@
 /* Picks up the item under the player, or only names it. With no item but a pending trap it starts the trap and
  * returns 0; otherwise it returns 1. */
 s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *stats_actor) {
-    GameWork *sys;
+    GameWork *game_work;
     s16 ground_index;
-    char *message;
-    void *message_handle;
-    s32 free_entry;
-    s32 free_slot;
-    s16 slot_index;
-    s16 entry_index;
-    s32 pickup_value;
+    char *text_cursor;
+    void *message_start;
+    s32 free_list_index;
+    s32 free_item_index;
+    s16 item_index;
+    s16 list_index;
+    s32 gold_amount;
     DungeonItemEntry *ground_item;
     DungeonItemEntry *named_item;
     DungeonItemEntry *special_item;
-    DungeonItemEntry *stored_item;
+    DungeonItemEntry *floor_source;
     DungeonItemEntry *consumed_item;
     DungeonItemEntry *inventory_slot;
     ActionLogEntry *log_entry;
     s32 consumed_index;
-    s16 stored_index;
+    s16 pickup_index;
     DungeonItemEntry *pickup_slot;
     DungeonItemEntry *ground_items;
-    DungeonItemEntry *special_items;
-    DungeonItemEntry *consumed_items;
+    DungeonItemEntry *special_floor_base;
+    DungeonItemEntry *pickup_floor_base;
     s32 item_kind;
 
-    sys = &g_game_work;
+    game_work = &g_game_work;
     ground_index = find_floor_item_at_tile_and_height(sprite->tile_x, sprite->tile_y, stats_actor->creature.ground_height);
     if (ground_index < 0) {
         if (player->trap_index < 0) {
@@ -62,22 +62,22 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
         begin_player_trap_trigger(player, position, sprite, stats_actor);
         return 0;
     }
-    message_handle = get_unused_text_buffer();
-    message = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_handle);
-    if (held_item_kind_alias != 0) {
+    message_start = get_unused_text_buffer();
+    text_cursor = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start);
+    if (held_item_kind_alias != ITEM_KIND_NONE) {
         clear_byte_and_advance(expand_text_control_codes(dungeon_ground_item_underfoot_message_suffix, append_item_name_with_value(&dungeon_ground_items[ground_index], expand_text_control_codes(dungeon_ground_item_you_are_on_first_lead_message,
-            message))));
-        display_text_with_fullwidth_adjustment(message_handle);
+            text_cursor))));
+        display_text_with_fullwidth_adjustment(message_start);
         return 1;
     }
-    free_slot = find_last_zero_entry_run_start();
-    free_entry = find_free_item_slot_and_end_list();
+    free_item_index = find_last_zero_entry_run_start();
+    free_list_index = find_free_item_slot_and_end_list();
     if ((GAME_STATE->log.head.flags & LOG_PLAYBACK) == 0) {
-        if ((sys->controller.held & PAD_CIRCLE) != 0) {
+        if ((game_work->controller.held & PAD_CIRCLE) != 0) {
             append_packed_action_record(stats_actor, LOG_ACTION_LEAVE_ITEM, 0, 0);
             clear_byte_and_advance(expand_text_control_codes(dungeon_ground_item_underfoot_message_suffix, append_item_name_with_value(&dungeon_ground_items[ground_index], expand_text_control_codes(dungeon_ground_item_you_are_on_second_lead_message,
-                message))));
-            display_text_with_fullwidth_adjustment(message_handle);
+                text_cursor))));
+            display_text_with_fullwidth_adjustment(message_start);
             return 1;
         }
     } else {
@@ -94,35 +94,35 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
     if ((ground_item->kind == ITEM_KIND_COIN) || ((ground_item->kind == ITEM_KIND_GOODS) && (ground_item->subtype == ITEM_BLUE_COLLAR))
         || ((ground_item->kind == ITEM_KIND_EGG) && (ground_item->subtype == MONSTER_HIKEWNE))) {
         named_item = &dungeon_ground_items[ground_index];
-        message = append_item_name_with_value(named_item, message);
+        text_cursor = append_item_name_with_value(named_item, text_cursor);
         if (named_item->kind == ITEM_KIND_COIN) {
-            message = expand_text_control_codes(dungeon_ground_item_collect_obtained_tail_message, message);
+            text_cursor = expand_text_control_codes(dungeon_ground_item_collect_obtained_tail_message, text_cursor);
         } else {
-            message = expand_text_control_codes(dungeon_ground_item_obtained_first_tail_message, message);
+            text_cursor = expand_text_control_codes(dungeon_ground_item_obtained_first_tail_message, text_cursor);
         }
-        special_items = dungeon_ground_items;
+        special_floor_base = dungeon_ground_items;
         player->actor.action_work.player.input_flags |= PLAYER_PICKUP_DUE;
-        special_item = &special_items[ground_index];
+        special_item = &special_floor_base[ground_index];
         item_kind = special_item->kind;
         if (item_kind == ITEM_KIND_GOODS) {
-            message = expand_text_control_codes(dungeon_ground_item_two_familiars_second_line_message, write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, expand_text_control_codes(dungeon_ground_item_two_familiars_first_line_message, write_text_byte_and_advance(SCRIPT_OP_NEW_LINE,
-                message))));
-            player->familiar_slot_state[1] = 1;
-            if (GAME_STATE->familiar_direction[0] != 3) {
-                GAME_STATE->familiar_direction[1] = 3;
+            text_cursor = expand_text_control_codes(dungeon_ground_item_two_familiars_second_line_message, write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, expand_text_control_codes(dungeon_ground_item_two_familiars_first_line_message, write_text_byte_and_advance(SCRIPT_OP_NEW_LINE,
+                text_cursor))));
+            player->familiar_slot_state[COLLAR_SLOT_BLUE] = COLLAR_AVAILABLE;
+            if (GAME_STATE->familiar_direction[COLLAR_SLOT_RED] != 3) {
+                GAME_STATE->familiar_direction[COLLAR_SLOT_BLUE] = 3;
             } else {
-                GAME_STATE->familiar_direction[1] = 5;
+                GAME_STATE->familiar_direction[COLLAR_SLOT_BLUE] = 5;
             }
-            GAME_STATE->familiar_ai_mode[1] = FAMILIAR_USES_ALL;
+            GAME_STATE->familiar_ai_mode[COLLAR_SLOT_BLUE] = FAMILIAR_USES_ALL;
         } else if (item_kind == ITEM_KIND_COIN) {
-            pickup_value = get_coin_value(special_item);
-            player->dungeon_money += pickup_value;
-            create_actor_value_popup(POPUP_GOLD | 7, stats_actor, pickup_value, 1);
+            gold_amount = get_coin_value(special_item);
+            player->dungeon_money += gold_amount;
+            create_actor_value_popup(POPUP_GOLD | POPUP_PALETTE_GOLD, stats_actor, gold_amount, POPUP_SHRINK_OUT);
         }
         consumed_index = ground_index;
         pickup_slot = &GAME_STATE->pickup_item;
-        consumed_items = dungeon_ground_items;
-        consumed_item = &consumed_items[consumed_index];
+        pickup_floor_base = dungeon_ground_items;
+        consumed_item = &pickup_floor_base[consumed_index];
         /* BYTES: Copy the four item bytes with a single word transfer. */
         *(u32 *)pickup_slot = *(u32 *)consumed_item;
         consumed_item->subtype = 0;
@@ -130,27 +130,27 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
         update_map_cell_flags_with_item_limit(dungeon_ground_item_positions[consumed_index].x, dungeon_ground_item_positions[consumed_index].y, TILE_HAS_ITEM);
         player->action_item = pickup_slot;
     } else {
-        slot_index = free_slot;
-        entry_index = free_entry;
-        if ((slot_index < 0) || (entry_index < 0)) {
-            message = expand_text_control_codes(dungeon_ground_item_underfoot_message_suffix, append_item_name_with_value(&dungeon_ground_items[ground_index], expand_text_control_codes(dungeon_ground_item_you_are_on_third_lead_message,
-                write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, expand_text_control_codes(dungeon_ground_item_bag_full_message, message)))));
+        item_index = free_item_index;
+        list_index = free_list_index;
+        if ((item_index < 0) || (list_index < 0)) {
+            text_cursor = expand_text_control_codes(dungeon_ground_item_underfoot_message_suffix, append_item_name_with_value(&dungeon_ground_items[ground_index], expand_text_control_codes(dungeon_ground_item_you_are_on_third_lead_message,
+                write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, expand_text_control_codes(dungeon_ground_item_bag_full_message, text_cursor)))));
         } else {
-            stored_index = ground_index;
-            stored_item = &dungeon_ground_items[stored_index];
-            message = expand_text_control_codes(dungeon_ground_item_obtained_second_tail_message, append_item_name_with_value(stored_item, message));
-            inventory_slot = &GAME_STATE->items[slot_index];
+            pickup_index = ground_index;
+            floor_source = &dungeon_ground_items[pickup_index];
+            text_cursor = expand_text_control_codes(dungeon_ground_item_obtained_second_tail_message, append_item_name_with_value(floor_source, text_cursor));
+            inventory_slot = &GAME_STATE->items[item_index];
             /* BYTES: Copy the four item bytes with a single word transfer. */
-            *(u32 *)inventory_slot = *(u32 *)stored_item;
-            GAME_STATE->item_list[entry_index] = inventory_slot;
+            *(u32 *)inventory_slot = *(u32 *)floor_source;
+            GAME_STATE->item_list[list_index] = inventory_slot;
             player->actor.action_work.player.input_flags |= PLAYER_PICKUP_DUE;
-            stored_item->subtype = 0;
-            stored_item->kind = ITEM_KIND_NONE;
-            update_map_cell_flags_with_item_limit(dungeon_ground_item_positions[stored_index].x, dungeon_ground_item_positions[stored_index].y, TILE_HAS_ITEM);
+            floor_source->subtype = 0;
+            floor_source->kind = ITEM_KIND_NONE;
+            update_map_cell_flags_with_item_limit(dungeon_ground_item_positions[pickup_index].x, dungeon_ground_item_positions[pickup_index].y, TILE_HAS_ITEM);
             player->action_item = inventory_slot;
         }
     }
-    clear_byte_and_advance(message);
-    display_text_with_fullwidth_adjustment(message_handle);
+    clear_byte_and_advance(text_cursor);
+    display_text_with_fullwidth_adjustment(message_start);
     return 1;
 }

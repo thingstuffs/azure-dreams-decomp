@@ -14,11 +14,12 @@
 #include "modules/town_ovl_3fe0d0_p00.h"
 #include "town/data.h"
 #include "shared/town_root.h"
+#include "town/shop/home_rank.h"
 
 
 /* Picks the reply for a speaker: person 0 gives the selected entry's or a default one, the player advances the event
  * dispatch, Weedy and Wreath have fixed ones. */
-void *select_home_event_response_by_person(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
+u8 *select_home_event_response_by_person(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
     u8 new_code;
     s32 status;
     TownEventState *event;
@@ -30,7 +31,7 @@ void *select_home_event_response_by_person(struct SceneObjectSet *set, s32 entry
         status = check_event_value_in_list(event->selected_entry);
         if (status == 0) {
             status = town_scene_root->services->get_player_homerank(0);
-            if (status != 2) {
+            if (status != HOME_RANK_FULLY_EXPANDED) {
                 return home_default_event_response;
             }
             new_code = find_first_enabled_entry_id();

@@ -12,8 +12,7 @@ typedef struct TilePos TilePos;
 #include "dungeon/actor/spell_resource_ids_g01008.h"
 
 
-/* Walks Nyuel to its tile; on arrival spends 3/256 MP, ticks its statuses and, after the floor trap check, returns it
- * to its behavior. */
+/* Walk Nyuel to its tile, charge a base 3/256 MP and tick statuses. Resume behaviour unless a trap springs. */
 void walk_monster_to_tile_at_lower_cost(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if (update_actor_movement_to_tile(body, position, sprite, actor) != 0) {
         spend_actor_mp(actor, 3);

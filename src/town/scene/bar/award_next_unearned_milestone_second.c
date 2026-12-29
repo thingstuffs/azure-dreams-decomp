@@ -9,9 +9,19 @@
 
 enum { BAR_FLOOR_20_FLAG_INDEX = 2 };
 
-/* Return a hunter's line for the first 5, 10 or 20 floor tier not yet seen or reached; the tier is picked once and
- * cached. */
-void *get_bar_milestone_reward(s32 person_id)
+/* Each bar_milestone_award_levels slot caches one hunter’s reply. */
+enum BarReward {
+    BAR_REWARD_UNSET = 0, /* Choose a reply from the deepest floor and the hunter’s flags */
+    BAR_REWARD_FLOOR_FIVE = 1, /* Use the first reply below floor five or on its first telling */
+    BAR_REWARD_FLOOR_TEN = 2, /* Use the next reply below floor ten or on its first telling */
+    BAR_REWARD_FLOOR_TWENTY = 3, /* Use the last floor reply below floor twenty or on its first telling */
+    BAR_REWARD_BEFORE_VELD_KILL = 4, /* Use the last reply available before Veld is killed */
+    BAR_REWARD_AFTER_VELD_KILL = 5, /* Use the final reply after Veld is killed */
+};
+
+/* Return a hunter's line for the first 5, 10 or 20 floor tier not yet seen or reached; after these one
+ * that depends on Veld being killed. The line is picked once and cached. */
+u8 *get_bar_milestone_reward(s32 person_id)
 {
     s32 index;
     s32 deepest_floor;
@@ -35,31 +45,31 @@ void *get_bar_milestone_reward(s32 person_id)
 
     base = bar_milestone_award_levels;
     slot = &base[index];
-    if (*slot == 0) {
+    if (*slot == BAR_REWARD_UNSET) {
         deepest_floor = get_deepest_floor();
         if (deepest_floor < 5 || (event_base = milestone_flag_ids,
                           events = event_base[index].ids,
                           get_script_flag_mask(events[0])) == 0) {
             award_base = milestone_flag_ids;
             set_script_flag_bit(award_base[index].ids[0]);
-            result = 1;
+            result = BAR_REWARD_FLOOR_FIVE;
             *slot = result;
         } else {
             if (deepest_floor < 10 || get_script_flag_mask(events[1]) == 0) {
                 set_script_flag_bit(events[1]);
-                result = 2;
+                result = BAR_REWARD_FLOOR_TEN;
                 *slot = result;
             } else {
                 if (deepest_floor < 20 || get_script_flag_mask(events[BAR_FLOOR_20_FLAG_INDEX]) == 0) {
                     set_script_flag_bit(events[BAR_FLOOR_20_FLAG_INDEX]);
-                    result = 3;
+                    result = BAR_REWARD_FLOOR_TWENTY;
                     *slot = result;
                 } else {
                     result = 5;
                     if (get_script_flag_mask(F_veld_kill) != 0) {
-                        *slot = 5;
+                        *slot = BAR_REWARD_AFTER_VELD_KILL;
                     } else {
-                        *slot = 4;
+                        *slot = BAR_REWARD_BEFORE_VELD_KILL;
                     }
                 }
             }

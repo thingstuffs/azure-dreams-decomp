@@ -9,6 +9,23 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7F0D3800: r101_rc7_func_8106B768, r101_rc7_func_8106D1D4, r101_rc7_func_8106E45C, rc7_res_108B2A4_108B768, rc7_res_108BD10_108D1D4, rc7_res_108D68C_108E45C (+2 more); symbol map: r121 obj_screen bindings of the placements in this image (rule 5)",
   "entries": [
     {
+      "row": "dungeon/D_8106B000",
+      "tu": "src/dungeon/monster/tyrant/spawn_tyrant_entry_slot_d.c",
+      "home": "dungeon/D_8106B000",
+      "foff": "0x108B000",
+      "vma": "0x8015E800",
+      "size": 4
+    },
+    {
+      "row": "dungeon/func_8106B000",
+      "tu": "src/dungeon/monster/tyrant/spawn_tyrant_with_slot_f_action.c",
+      "home": "dungeon/func_8105F098",
+      "foff": "0x108B098",
+      "vma": "0x8015E898",
+      "size": 524,
+      "evidence": "placement: every monster is one program linked once for each slot; the words here equal those of the home or are moved by the distance of the slots"
+    },
+    {
       "row": "dungeon/func_8106B2A4",
       "tu": "src/dungeon/monster/tyrant/update_tyrant_actor.c",
       "home": "dungeon/func_810592A4",

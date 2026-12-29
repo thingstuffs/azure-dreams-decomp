@@ -15,7 +15,7 @@ s32 is_actor_poison_proof(ActorRecord *entity) {
         slot_index = 1;
         state_mask = TALENT_POISON_PROOF;
         while (slot_index >= 0) {
-            candidate = dungeon_player_actor->tail.player.familiars[slot_index];
+            candidate = dungeon_player_actor->actor.tail.player.familiars[slot_index];
             if (candidate != 0 && (candidate->creature.talent_flags & state_mask)) {
                 return 1;
             }

@@ -8,5 +8,5 @@ void script_call_variable(MessageWindow *window) {
 
     *window->returns.next = window->cursor;
     window->returns.next++;
-    window->cursor = script_address_from_word(controller->variables[index]);
+    window->cursor = script_address_from_word(controller->script_data.variables[index]);
 }

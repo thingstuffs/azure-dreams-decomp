@@ -25,6 +25,7 @@
 #include "dungeon/monster/cyclone_frames.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/actor/awareness.h"
 
 /* Runs Cyclone's sleep: gets a 1 in 8 chance to wake on turns taken near the player, then hovers again and returns to
  * its actions. */
@@ -112,8 +113,8 @@ void update_sleeping_cyclone(ActorRecord *body, ObjectPosition *position, Sprite
                 s8 room_index = sprite->room_index;
 
                 if (((room_index == origin->room_index) && (room_index >= 0)) ||
-                    (get_tile_chebyshev_distance(origin, sprite) < 2)) {
-                    if (!(generate_random_value() & 7)) {
+                    (get_tile_chebyshev_distance(origin, sprite) < WAKE_RANGE_TILES)) {
+                    if (!(generate_random_value() & SLEEP_WAKE_ROLL_MASK)) {
                         end_actor_status_effects(actor, STATUS_SLEEP);
                     }
                 }

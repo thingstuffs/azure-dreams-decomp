@@ -23,6 +23,7 @@
 #include "dungeon/data.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/spell_ids.h"
 
 
 
@@ -39,6 +40,11 @@ enum PicketSpellPhase {
     PICKET_SPELL_FINISH = 16, /* end the pose, wait for the spell to end, then give control back */
 };
 
+/* The sprite frame that cues spell release for Picket. */
+enum PicketSpellFrame {
+    PICKET_SPELL_RELEASE_FRAME = 4, /* Release the spell and start moving forward during the leap */
+};
+
 /* Starts a targeted spell with two effect groups, animates a backward leap and landing squash, then
  * returns to its tile. */
 void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -53,7 +59,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
     dir_x = dir_step_x[direction_or_spell];
     dir_y = dir_step_y[direction_or_spell];
     body->action_timer--;
-    combined_cast = 0;
+    combined_cast = SPELL_CAST_NORMAL;
     switch (body->action_phase) {
 
     case PICKET_SPELL_CAST:
@@ -64,19 +70,19 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
             action_kind = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (action_kind) {
             case TURN_ACTION_COMBINED_3:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
             /* fallthrough */
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
             /* fallthrough */
             case TURN_ACTION_ABILITY_2:
                 ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
-                combined_cast = 1;
+                combined_cast = SPELL_CAST_COMBINED;
             /* fallthrough */
             case TURN_ACTION_ABILITY_1:
                 ability = &actor->creature.abilities[0];
@@ -104,25 +110,26 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
             }
         }
 
-        if (ability->id != 0) {
+        if (ability->id != SPELL_NONE) {
             ActorRecord *target;
-            SpriteFrameState *target_sprite_or_spell;
+            SpriteFrameState *target_sprite;
+            ObjectNodeHeader *spell_effect;
 
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             if (combined_cast) {
                 target = primary_actor_record;
                 actor->creature.target = target;
-                target_sprite_or_spell = NODE_HEADER(target)->sprite;
-                actor->creature.target_tile_x = target_sprite_or_spell->tile_x;
-                actor->creature.target_tile_y = target_sprite_or_spell->tile_y;
+                target_sprite = NODE_HEADER(target)->sprite;
+                actor->creature.target_tile_x = target_sprite->tile_x;
+                actor->creature.target_tile_y = target_sprite->tile_y;
             } else {
                 direction_or_spell = ability->id;
                 if (spell_definitions[direction_or_spell].aim == SPELL_AIM_TARGET) {
                     target = actor->creature.target;
                     if (target != 0) {
-                        target_sprite_or_spell = NODE_HEADER(target)->sprite;
-                        actor->creature.target_tile_x = target_sprite_or_spell->tile_x;
-                        actor->creature.target_tile_y = target_sprite_or_spell->tile_y;
+                        target_sprite = NODE_HEADER(target)->sprite;
+                        actor->creature.target_tile_x = target_sprite->tile_x;
+                        actor->creature.target_tile_y = target_sprite->tile_y;
                     }
                 } else {
                     actor->creature.target = scan_actor_along_heading(actor,
@@ -137,9 +144,9 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
             position[0] = motion->x.w.i;
             position[1] = motion->y.w.i;
             position[2] = motion->z.w.i;
-            target_sprite_or_spell = create_actor_spell_effect(actor, ability, combined_cast,
+            spell_effect = create_actor_spell_effect(actor, ability, combined_cast,
                                                     &body->action_state_flags);
-            if (!target_sprite_or_spell) {
+            if (!spell_effect) {
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
@@ -210,7 +217,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
     /* fallthrough */
     case PICKET_SPELL_RISE:
         motion->velocity_z.v += WORLD_UNITS(3);
-        if (!((sprite->frame_index == 4 && (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+        if (!((sprite->frame_index == PICKET_SPELL_RELEASE_FRAME && (sprite->flags & SPRITE_ANIM_STEPPED)) ||
               (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))) {
             return;
         }

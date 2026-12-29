@@ -4,7 +4,7 @@
 #include "town/scene.h"
 
 
-/* Registers the object as TOWN_PERSON_FUR using the four local setup tables. */
+/* Registers Fur with her pool handlers, animations and descriptor. */
 #include "town/scene/object_slots.h"
 #include "town/person/object.h"
 

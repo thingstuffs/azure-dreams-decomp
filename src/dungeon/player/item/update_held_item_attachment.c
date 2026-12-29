@@ -37,7 +37,7 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
     case 1:
         /* The orientation helper reads the resident tile sprite's display prefix. */
         source_sprite = effect->source_sprite;
-        if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &offsets, 0) != 0 && ((PlayerRecord *)dungeon_player_actor)->carried_or_pushed_object != 0) {
+        if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &offsets, 0) != 0 && dungeon_player_actor->carried_or_pushed_object != 0) {
             visual->scale_x = ONE;
             steps_left = --effect->approach_ticks;
             if (steps_left > 0) {
@@ -92,12 +92,12 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
     if (effect->lifetime <= 0) {
         expiry_mode = effect->expiry_mode;
         effect->lifetime = 0;
-        if (expiry_mode == 1) {
+        if (expiry_mode == HELD_EXPIRE_CARRY) {
             spawn_handle = create_carryable_item_object(effect, position, visual, primary_actor_record, effect->item,
                 -1);
             if (spawn_handle != 0) {
                 entity = &spawn_handle->body;
-                target = (PlayerRecord *)dungeon_player_actor;
+                target = dungeon_player_actor;
                 target->carried_or_pushed_object = (ActorRecord *)entity; /* a dropped-item body: the carry code tells the two by the species, -1 for an item */
                 entity->item = &held_item_record;
                 entity->state_flags |= ACTOR_LIFTED;
@@ -105,9 +105,9 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
                 target->actor.creature.state_flags |= ACTOR_CARRYING;
                 NODE_MARK_REMOVE(effect);
             }
-        } else if (expiry_mode == 2) {
+        } else if (expiry_mode == HELD_EXPIRE_REMOVE) {
             NODE_MARK_REMOVE(effect);
-        } else if (expiry_mode == 0) {
+        } else if (expiry_mode == HELD_EXPIRE_WHEN_DETACHED) {
             update_result = position_updated;
             if (update_result == 0) {
                 NODE_MARK_REMOVE(effect);

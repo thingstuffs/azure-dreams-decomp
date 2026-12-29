@@ -17,12 +17,13 @@
 #include "dungeon/data.h"
 #include "dungeon/monster/picket.h"
 #include "shared/actor_status_flags.h"
+#include "shared/item_ids.h"
 
 /* Picket steals once no activity is pending: the item is taken here, before the dash, and the message tells how it
  * went. A confused Picket first turns at random. */
 void begin_picket_steal(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     void *message_start;
-    void *text_cursor;
+    u8 *text_cursor;
     s32 property_flags;
     DungeonItemEntry *item;
 
@@ -37,7 +38,7 @@ void begin_picket_steal(ActorRecord *body, ObjectPosition *unused_position, Spri
             }
         }
         message_start = get_unused_text_buffer();
-        if (actor->creature.carried_item.kind == 0) {
+        if (actor->creature.carried_item.kind == ITEM_KIND_NONE) {
             item = func_80170908(sprite, actor);
             if (item != NULL) {
                 actor->creature.carried_item = *item;

@@ -3,7 +3,7 @@
 #include "slus.h"
 #include "engine/text.h"
 
-/* Stores the object's initial value and initializes its substructures. */
+/* Save the owner, initialize the default display node and build the backdrop commands and layout. */
 void initialize_menu_backdrop_layout(SevenEntryMenuBackdropBody *backdrop, struct ObjectNodeHeader *owner)
 {
     set_menu_backdrop_owner(&backdrop->owner, owner);

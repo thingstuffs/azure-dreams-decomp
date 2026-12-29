@@ -21,6 +21,6 @@ void rearm_trigger_when_player_leaves(map_trigger_record *trigger)
     if (trigger->reset_limit_x >= x_distance && trigger->reset_limit_y >= y_distance) {
         return;
     }
-    SD_Call(trigger->argument | 0x1000);
+    SD_Call(trigger->argument | AUDIO_OP_STOP);
     trigger->handler = play_trigger_sound_when_player_near;
 }

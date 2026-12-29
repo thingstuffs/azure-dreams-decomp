@@ -23,7 +23,7 @@ void (*const dungeon_ovl_188898c_entry)(LinkedPathEffectBody *input_ctrl, Object
 
 /* Attempts a status effect on compatible, eligible actors within two tiles of the supplied center. */
 void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 variant_or_duration) {
-    ActorRecord *actor = dungeon_player_actor;
+    ActorRecord *actor = &dungeon_player_actor->actor;
     x = (s16)x;
     y = (s16)y;
     variant_or_duration = ((u8)variant_or_duration >> 2) + 0x10;
@@ -32,13 +32,13 @@ void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 varian
             SpriteFrameState *sprite = NODE_HEADER(actor)->sprite;
             if (abs(sprite->tile_x - x) < 3 && abs(sprite->tile_y - y) < 3 && check_actor_targetable(actor) != 0) {
                 s32 duration = variant_or_duration + (generate_random_value() & 3);
-                s32 chance = 0x10;
-                if (current_spell_effect_variant == 0xFF) chance = 0xFF;
+                s32 chance = POISON_AREA_THRESHOLD;
+                if (current_spell_effect_variant == SPELL_VARIANT_MAGIC_BALL) chance = POISON_BYPASS_LUCK;
                 try_apply_poison_effect(actor, chance, duration);
             }
         }
         actor = NODE_BODY(actor->creature.next_actor_header);
-    } while (actor != dungeon_player_actor);
+    } while (actor != &dungeon_player_actor->actor);
 }
 
 /* Expands and fades a sprite while stepping its height by -8, removing it at zero intensity or
@@ -82,7 +82,7 @@ void create_randomized_grayscale_effect(LinkedPathEffectBody *owner, ObjectPosit
         render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = intensity;
         select_record_entry_and_value(render_state, &rising_sprite_entries, 0);
         render_state->scale_x = render_state->scale_y = ONE * 3 / 2;
-        render_state->clut = CLUT_ID(176, 504);
+        render_state->clut = CLUT_ID(176, EFFECT_PALETTE_ROW_Y);
         render_state->tpage_abr |= BLEND_ADD_QUARTER;
         render_state->flags = render_state->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT);
         register_node(effect, project_sprite_chain);
@@ -255,7 +255,7 @@ void create_shrinking_brightening_gray_sprite(LinkedPathEffectBody *owner, Objec
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(sprite, shrinking_gray_sprite_animation_list, 0);
         sprite->scale_x = sprite->scale_y = ONE * 4;
-        sprite->clut = CLUT_ID(176, 504);
+        sprite->clut = CLUT_ID(176, EFFECT_PALETTE_ROW_Y);
         sprite->tpage_abr |= BLEND_ADD_QUARTER;
         sprite->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
         register_node(obj, project_sprite_chain);
@@ -333,14 +333,14 @@ enum LinkedPathSpellPhase {
  * the actors around that tile. */
 void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *input_motion, SpriteFrameState *sprite)
 {
-    ActorRecord *root;
-    ObjectNodeHeader *root_prefix;
-    Fixed1616 *target_2;
+    ActorRecord *caster;
+    ObjectNodeHeader *caster_node;
+    Fixed1616 *fallback_xyz;
     SpriteFrameState *target_sprite;
-    SpriteFrameState *prefix_sprite;
+    SpriteFrameState *caster_sprite;
     ObjectPosition *source_motion;
-    void *position_or_coords;
-    ActorRecord *linked_root;
+    void *position_or_coord_array;
+    ActorRecord *target_actor;
     SVECTOR offsets;
     u16 end_x;
     u16 end_y;
@@ -354,30 +354,30 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *in
     s32 state;
 
     state = input_ctrl->spell.phase;
-    root = input_ctrl->spell.caster; input_ctrl->timer++;
+    caster = input_ctrl->spell.caster; input_ctrl->timer++;
     switch (state) {
     case LINKED_PATH_SPELL_BEGIN:
         input_ctrl->timer = 0;
         input_ctrl->spell.phase++;
-        input_ctrl->direction = FACING_DIRECTION(root->creature.facing);
+        input_ctrl->direction = FACING_DIRECTION(caster->creature.facing);
         input_ctrl->ready = 0;
         sprite->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
     case LINKED_PATH_SPELL_AT_CASTER:
-        root_prefix = NODE_HEADER(root);
-        if (get_sprite_attachment_offset(root_prefix->sprite->source, root_prefix->sprite, &offsets, 0) == 0) {
-            if (!(root_prefix->sprite->flags & SPRITE_OFFSCREEN)) {
+        caster_node = NODE_HEADER(caster);
+        if (get_sprite_attachment_offset(caster_node->sprite->source, caster_node->sprite, &offsets, 0) == 0) {
+            if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
         }
 
-        source_motion = root_prefix->position;
+        source_motion = caster_node->position;
         input_motion->x.w.i = source_motion->x.w.i;
         input_motion->y.w.i = source_motion->y.w.i;
         source_z = source_motion->z.w.i;
         input_motion->z.w.i = source_z;
-        if (!(root_prefix->sprite->flags & SPRITE_OFFSCREEN)) {
+        if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             input_motion->x.w.i += offsets.vx;
             input_motion->y.w.i += offsets.vy;
             input_motion->z.w.i += offsets.vz;
@@ -389,30 +389,30 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *in
         }
 
         input_ctrl->saved = *input_motion;
-        linked_root = root->creature.target;
-        if (linked_root != 0) {
+        target_actor = caster->creature.target;
+        if (target_actor != 0) {
             ObjectPosition *linked_motion;
 
-            position_or_coords = NODE_HEADER(linked_root)->position;
-            linked_motion = position_or_coords;
+            position_or_coord_array = NODE_HEADER(target_actor)->position;
+            linked_motion = position_or_coord_array;
 
             origin_coord = input_motion->x.w.i;
             offsets.vx = abs(linked_motion->x.w.i - origin_coord);
 
             offsets.vy = abs(linked_motion->y.w.i - input_motion->y.w.i);
 
-            linked_root = root->creature.target;
+            target_actor = caster->creature.target;
             origin_coord = input_motion->z.w.i;
-            offsets.vz = abs(linked_root->creature.ground_height - origin_coord);
+            offsets.vz = abs(target_actor->creature.ground_height - origin_coord);
 
-            target_sprite = NODE_HEADER(root->creature.target)->sprite;
+            target_sprite = NODE_HEADER(caster->creature.target)->sprite;
             input_ctrl->cell_x = target_sprite->tile_x;
             input_ctrl->cell_y = target_sprite->tile_y;
 
             input_ctrl->target[0].v = linked_motion->x.v;
             input_ctrl->target[1].v = linked_motion->y.v;
-            linked_root = root->creature.target;
-            ground_height = (u16)linked_root->creature.ground_height;
+            target_actor = caster->creature.target;
+            ground_height = (u16)target_actor->creature.ground_height;
             input_ctrl->target[2].w.frac = 0;
             input_ctrl->target[2].w.i = ground_height;
 
@@ -425,58 +425,58 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *in
         }
 
         steps = 0;
-        prefix_sprite = root_prefix->sprite;
-        cell_x = prefix_sprite->tile_x;
-        cell_y = prefix_sprite->tile_y;
+        caster_sprite = caster_node->sprite;
+        cell_x = caster_sprite->tile_x;
+        cell_y = caster_sprite->tile_y;
         end_x = cell_x;
         end_y = cell_y;
 
         do {
             s16 *step_x;
-            s32 height;
+            s32 probe_z;
             s32 direction;
             u16 root_z;
-            s32 direction_2;
+            s32 advance_direction;
 
             if (is_next_tile_blocked_or_without_floor(tile_origin(cell_x), tile_origin(cell_y),
-                root->creature.ground_height,
+                caster->creature.ground_height,
                 input_ctrl->direction << DIRECTION_SHIFT) != 0) {
                 break;
             }
 
             direction = input_ctrl->direction;
-            root_z = root->creature.ground_height;
+            root_z = caster->creature.ground_height;
             step_x = &dir_step_x[direction];
-            height = root_z - HEIGHT_STEP;
+            probe_z = root_z - HEIGHT_STEP;
             floor_height = sample_terrain_surface_height(tile_center(cell_x + *step_x),
                 tile_center(cell_y + dir_step_y[direction]),
-                height);
+                probe_z);
             if (floor_height > TERRAIN_NO_FLOOR) {
                 break;
             }
-            if ((s16)(floor_height - root->creature.ground_height) < -63) {
+            if ((s16)(floor_height - caster->creature.ground_height) < -SPELL_ASTRAY_MAX_RISE) {
                 break;
             }
 
-            direction_2 = input_ctrl->direction;
+            advance_direction = input_ctrl->direction;
             steps++;
-            cell_x += dir_step_x[direction_2];
-            cell_y += dir_step_y[direction_2];
+            cell_x += dir_step_x[advance_direction];
+            cell_y += dir_step_y[advance_direction];
             end_x = cell_x;
             end_y = cell_y;
-        } while (steps < 8);
+        } while (steps < SPELL_ASTRAY_TILE_LIMIT);
 
-        position_or_coords = input_ctrl->target;
-        target_2 = position_or_coords;
-        target_2[2].v = 0;
-        target_2[1].v = 0;
+        position_or_coord_array = input_ctrl->target;
+        fallback_xyz = position_or_coord_array;
+        fallback_xyz[2].v = 0;
+        fallback_xyz[1].v = 0;
         input_ctrl->target[0].v = 0;
-        target_2[0].w.i = ((end_x << 16) >> 10) + TILE_SIZE / 2;
-        target_2[1].w.i = ((end_y << 16) >> 10) + TILE_SIZE / 2;
-        target_2[2].w.i = TERRAIN_FROM_TOP;
-        target_2[2].w.i = sample_terrain_surface_height(target_2[0].w.i, target_2[1].w.i, TERRAIN_FROM_TOP);
-        if (target_2[2].w.i > TERRAIN_NO_FLOOR) {
-            target_2[2].w.i = input_motion->z.w.i + 32;
+        fallback_xyz[0].w.i = ((end_x << 16) >> 10) + TILE_SIZE / 2;
+        fallback_xyz[1].w.i = ((end_y << 16) >> 10) + TILE_SIZE / 2;
+        fallback_xyz[2].w.i = TERRAIN_FROM_TOP;
+        fallback_xyz[2].w.i = sample_terrain_surface_height(fallback_xyz[0].w.i, fallback_xyz[1].w.i, TERRAIN_FROM_TOP);
+        if (fallback_xyz[2].w.i > TERRAIN_NO_FLOOR) {
+            fallback_xyz[2].w.i = input_motion->z.w.i + 32;
         }
 
         input_motion->velocity_x.v = (input_ctrl->target[0].v - input_motion->x.v) / FLIGHT_LINE_TICKS;
@@ -514,7 +514,7 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *in
         if (input_ctrl->ready == 0) {
             break;
         }
-        apply_status_to_nearby_actors(input_ctrl->cell_x, input_ctrl->cell_y, root, input_ctrl->spell.variant);
+        apply_status_to_nearby_actors(input_ctrl->cell_x, input_ctrl->cell_y, caster, input_ctrl->spell.variant);
 
 advance:
         input_ctrl->timer = 0;

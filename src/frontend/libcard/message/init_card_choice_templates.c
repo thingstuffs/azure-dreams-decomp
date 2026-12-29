@@ -22,5 +22,5 @@ void init_card_choice_templates(CardChoiceDisplayNode *node, MenuDisplayBlock *b
     node->block->fields.x = -160;
     node->block->fields.y = -120;
     node->block->fields.depth = 512;
-    node->block->fields.order = 4;
+    node->block->fields.order = MENU_DISPLAY_ORDER_DEFAULT;
 }

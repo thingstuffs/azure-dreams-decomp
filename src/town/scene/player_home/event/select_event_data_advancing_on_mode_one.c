@@ -7,7 +7,7 @@
 #include "modules/town_ovl_3fe0d0_p00.h"
 
 /* Return the speaker's fixed response; for the player, also advance the event dispatch. */
-void *select_event_data_and_advance_for_player(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id) {
+u8 *select_event_data_and_advance_for_player(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id) {
     if (person_id == TOWN_PERSON_PLAYER) {
         advance_event_dispatch_state();
         return home_mode_one_event_response;

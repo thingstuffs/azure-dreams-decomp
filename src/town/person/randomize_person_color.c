@@ -16,7 +16,7 @@ void randomize_person_color(TownObjectRecord *object, struct MovingCollider *col
     update_actor_surface_motion(object, collider, position, sprite);
     object->timer--;
     if ((object->timer < 0) || (object->state_callback != previous_state)) {
-        set_actor_motion_and_height_sprite(object, collider, position, sprite);
+        set_actor_motion_and_height_sprite(object, &collider->head, position, sprite);
         sprite->color.c.r = COLOR_NEUTRAL_LEVEL;
         sprite->color.c.g = COLOR_NEUTRAL_LEVEL;
         sprite->color.c.b = COLOR_NEUTRAL_LEVEL;

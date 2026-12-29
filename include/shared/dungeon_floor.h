@@ -4,12 +4,12 @@
 
 /* Dungeon floor state. The two objects below are separate, not fields of one struct. */
 
-/* A floor state flag word; its bits are tested, set and cleared. */
+/* Controls floor rules such as monster spawning and whether terrain can be flattened. */
 extern int dungeon_floor_flags;
 
-/* dungeon_rooms is the floor's room table, 0x14-byte records indexed by a room number. A room number is a map
- * cell: the corridor builder connect_rooms_with_corridor walks cells as idx % generation_room_columns and idx /
- * generation_room_columns and joins room rectangles. Tiles and actors carry an s8 room index, -1 = none. */
+/* Generation fills dungeon_rooms with 0x14-byte rectangles indexed by grid cell. Divide the index by
+ * generation_room_columns for the row and take the remainder for the column. Sprites store the room containing
+ * their tile and actors store a route room, with -1 for none. */
 /* A room entry carries tile coordinates and the selector used for routing. */
 typedef struct DungeonRoomEntry {
     unsigned char x;
@@ -17,8 +17,6 @@ typedef struct DungeonRoomEntry {
     short kind;
 } DungeonRoomEntry;
 
-/* One room rectangle in the current floor room table; generation routines populate it.
- * Tile and actor room indices select these entries. An index of -1 means no room. */
 typedef struct DungeonRoom {
     /* 0x00 */ unsigned short x; /* room rectangle starting column, in map tiles */
     /* 0x02 */ unsigned short y; /* room rectangle starting row, in map tiles */
@@ -30,6 +28,15 @@ typedef struct DungeonRoom {
     /* 0x0E */ short entry_count;
     /* 0x10 */ DungeonRoomEntry *entries;
 } DungeonRoom; /* size 0x14 */
+
+/* DungeonRoom.active distinguishes unused slots and generated room types. */
+enum RoomActivity {
+    ROOM_INACTIVE = 0, /* This slot holds no room */
+    ROOM_ORDINARY = 1, /* A room without a special feature */
+    ROOM_ITEM_TAG = 2, /* Use the same tag for a room with scattered items and for a room only marked for items */
+    ROOM_MONSTER_DEN = 3, /* Mark the room selected for a monster den */
+    ROOM_TRAPS = 4, /* Mark the room selected for trap placement */
+};
 
 extern DungeonRoom dungeon_rooms[];
 
@@ -55,5 +62,11 @@ enum DungeonMode {
 };
 /* Story floor whose generation keeps object slot zero for Beldo while F_veldil_dungeon_deatta is clear. */
 enum { BELDO_ENCOUNTER_FLOOR = 31 };
+
+/* Upper bounds for the saved dungeon floor and recorded floor progress. */
+enum FloorProgressLimit {
+    FLOOR_PROGRESS_MAX = 99, /* Keep the saved and deepest floor numbers at or below this floor */
+    FLOOR_PROGRESS_LIMIT = 100, /* Clamp the floor number when it reaches this exclusive bound */
+};
 
 #endif

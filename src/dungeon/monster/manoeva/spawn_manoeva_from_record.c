@@ -52,7 +52,7 @@ ObjectNodeHeader *spawn_manoeva_transform_stand_in(ActorRecord *body, ObjectPosi
 
         slot = find_or_retain_sprite_resource_slot(source_entity->creature.species, MONSTER_SLOT_FLOOR);
         monster_slot = slot;
-        if (!((monster_slot != NULL) && (monster_slot->resource_id != 0))) {
+        if (!((monster_slot != NULL) && (monster_slot->resource_id != MONSTER_RESOURCE_FREE))) {
             slot = find_or_retain_sprite_resource_slot(source_entity->creature.species, MONSTER_SLOT_FAMILIAR);
             monster_slot = slot;
             result = NULL;
@@ -61,7 +61,7 @@ ObjectNodeHeader *spawn_manoeva_transform_stand_in(ActorRecord *body, ObjectPosi
             }
         }
         set_troll_spawn_variant_code(source_entity);
-        create_entity = load_monster_code_module(source_entity->creature.species, monster_slot, 1);
+        create_entity = load_monster_code_module(source_entity->creature.species, monster_slot, MONSTER_MODULE_WAIT);
         drain_cd_command_queue();
         spawn_mode = MONSTER_SPAWN_READY;
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
@@ -83,7 +83,7 @@ ObjectNodeHeader *spawn_manoeva_transform_stand_in(ActorRecord *body, ObjectPosi
     }
     if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
         slot_index = find_player_familiar_slot(actor);
-        player = (PlayerRecord *)dungeon_player_actor;
+        player = dungeon_player_actor;
         previous_entity = player->actor.tail.player.familiars[slot_index];
         player->actor.tail.player.familiars[slot_index] = entity;
         player->replaced_familiars[slot_index] = previous_entity;

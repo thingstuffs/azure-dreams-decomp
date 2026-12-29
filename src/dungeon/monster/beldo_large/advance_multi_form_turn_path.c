@@ -90,7 +90,7 @@ void advance_multi_form_turn_path(ActorRecord *body, ObjectPosition *unused_posi
         return;
     }
 
-    if (body->tail.scratch.beldo_large.state != 0) {
+    if (body->tail.scratch.beldo_large.state != BELDO_STAGE_OPENING) {
         body->action_timer = 0x10;
     } else {
         body->action_timer = 8;

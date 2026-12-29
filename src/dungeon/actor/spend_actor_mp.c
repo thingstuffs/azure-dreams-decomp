@@ -13,12 +13,8 @@
 
 
 
-/*
- * For a positive signed kind ID, subtracts a status-adjusted reduction from the actor's 8.8 MP and
- * applies the stored cap, honoring no-drain, half-drain, and double-drain states. Keeps Kewne and
- * kind 0x39 above zero in DUNGEON_MODE_FIRST_VISIT; otherwise handles exhausted MP by clearing lifted
- * links and recording the transition in the pending-action count.
- */
+/* For positive signed species IDs, apply drain modifiers and clamp 8.8 MP. On the first visit keep both Kewne forms
+ * at 1 MP if exhausted. Otherwise cancel carrying if lifted and count a new transition to zero MP as pending. */
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction) {
     s32 remaining_amount;
     s32 reduction;
@@ -26,7 +22,7 @@ void spend_actor_mp(ActorRecord *entity, s32 base_reduction) {
     u8 max_mp;
 
     reduction = base_reduction;
-    if ((s8)entity->creature.species > 0) {
+    if ((s8)entity->creature.species > MONSTER_PLAYER) {
         remaining_amount = *(u16 *)&entity->creature.mp_fraction;
         initial_mp = entity->creature.mp;
         if (get_entity_effect_value(&entity->creature, STATUS_NO_MP_DRAIN) != 0) {
@@ -40,14 +36,14 @@ void spend_actor_mp(ActorRecord *entity, s32 base_reduction) {
         remaining_amount -= reduction;
         if (remaining_amount < 0) {
             remaining_amount = 0;
-        } else if (remaining_amount > 0x10000) {
-            remaining_amount = 0xFFFF;
+        } else if (remaining_amount > MP_FIXED_LIMIT) {
+            remaining_amount = MP_FIXED_MAX;
         }
         max_mp = entity->creature.max_mp;
         *(u16 *)&entity->creature.mp_fraction = remaining_amount;
         if (max_mp < entity->creature.mp) {
             entity->creature.mp = max_mp;
-            entity->creature.mp_fraction = 0xFF;
+            entity->creature.mp_fraction = MP_FRACTION_MAX;
         }
         if (entity->creature.mp == 0) {
             s32 dungeon_mode;

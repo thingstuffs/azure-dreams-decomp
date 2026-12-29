@@ -5,7 +5,8 @@ extern struct TownPlayerRecord town_player_record;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-/* The third argument is the destination carried through the handler helpers. */
+/* The helpers set the third argument's sprite frame from the player's mode and view-relative facing, then extend
+ * its frame timer. */
 void dispatch_selected_entry_if_nonzero(unsigned char **entries, struct TownPlayerRecord *player, struct SpriteFrameState *sprite);
 void set_sprite_mode_direction_frames(unsigned char **entries, struct TownPlayerRecord *selector, struct SpriteFrameState *sprite);
 void store_entry_and_set_frame(unsigned char *frames, struct TownPlayerRecord *player, struct SpriteFrameState *sprite);

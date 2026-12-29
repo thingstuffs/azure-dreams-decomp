@@ -53,7 +53,7 @@ void damp_and_fade_effect_sprite(NoiseAttackParticleBody *effect, ObjectPosition
     life = effect->remaining;
     if (life < 10) {
         sprite->tpage_abr = BLEND_ADD;
-        sprite->clut = -CLUT_ROWS(2);
+        sprite->clut = -CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         brightness = (life << 7) / 10;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;

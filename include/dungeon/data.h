@@ -414,4 +414,16 @@ extern const u8 no_effect_target_prefix[48];
 extern const u8 no_effect_target_period[4];
 extern u8 beldo_large_recovery_ready_flag;
 
+/* linked_effect_chain_updated[0] tells the transition whether the fire chain has ended. */
+enum LinkedChainStatus {
+    LINKED_CHAIN_FINISHED = 0, /* Allow the transition to restore the view after the chain fades */
+    LINKED_CHAIN_PENDING = 1, /* Hold the screen transition until the fire chain finishes fading */
+};
+
+/* The frame_index for a throw starts the directional animation at release. */
+enum PlayerThrowFrame {
+    /* Start the throw animation at the release pose when the carried object leaves the player */
+    PLAYER_THROW_RELEASE_FRAME = 5,
+};
+
 #endif

@@ -68,7 +68,7 @@ void advance_dreamin_hypnosis(ActorRecord *body, ObjectPosition *motion, SpriteF
         }
         object = actor->creature.target;
         if (object != 0) {
-            try_apply_sleep_effect(object, 0x10, 0x10);
+            try_apply_sleep_effect(object, SLEEP_CHANCE_SPELL, 0x10);
         }
         break;
     }

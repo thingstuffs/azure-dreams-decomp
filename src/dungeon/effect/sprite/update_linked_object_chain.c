@@ -28,6 +28,11 @@
 
 
 
+/* The fire chain passes a packed sprite color to spawn_paired_random_effects. */
+enum LinkedChainSparkColor {
+    LINKED_CHAIN_SPARK_RED = 0xF0, /* Use red sparks both in flight and during the final fade */
+};
+
 /* Head of an object chain: rises, gathers at the player, then runs up to 7 tiles ahead with fire attacks and fades.
  * The others copy it. */
 void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPosition *motion, SpriteFrameState *sprite_in) {
@@ -44,8 +49,8 @@ void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPos
     s32 corner_y;
     s32 target_x;
     struct SpritePartCommand *attachment_record;
-    s32 x_or_step_y;
-    s32 probe_y;
+    s32 probe_x_or_y_step;
+    s32 probe_tile_y;
     ActorRecord *target_actor;
     s16 steps_left;
     s8 frame;
@@ -74,9 +79,9 @@ void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPos
             effect_in->ticks_left--;
             if ((effect_in->ticks_left <= 0) && (effect_sprite->flags & SPRITE_ANIM_ENDED)) {
                 frame_or_steps = 8;
-                anchor_actor = dungeon_player_actor;
+                anchor_actor = &dungeon_player_actor->actor;
                 effect_in->first_frame = frame_or_steps;
-                effect_in->last_frame = 0xF;
+                effect_in->last_frame = LINKED_CHAIN_ATTACK_LAST_FRAME;
                 effect_in->frame_step = 1;
                 effect_in->ground_height = anchor_actor->creature.ground_height;
                 effect_in->direction = FACING_DIRECTION(anchor_actor->creature.facing);
@@ -113,9 +118,9 @@ void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPos
             break;
         case LINKED_CHAIN_CROSS_TILES:
             if (effect_in->ticks_left == 0) {
-                probe_y = effect_in->tile_y;
-                x_or_step_y = tile_center(effect_in->tile_x) & 0xFFE0;
-                if (is_next_tile_blocked_or_without_floor(x_or_step_y, tile_center(probe_y),
+                probe_tile_y = effect_in->tile_y;
+                probe_x_or_y_step = tile_center(effect_in->tile_x) & HALF_TILE_COORD_MASK;
+                if (is_next_tile_blocked_or_without_floor(probe_x_or_y_step, tile_center(probe_tile_y),
                     effect_in->ground_height - HEIGHT_STEP, effect_in->direction << DIRECTION_SHIFT) != 0
                     || (steps_left = effect_in->steps_left - 1,
                         effect_in->steps_left = steps_left, steps_left <= 0)) {
@@ -136,28 +141,28 @@ void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPos
             target_x = tile_origin(effect_in->tile_x);
             corner_x = motion->x.w.i - TILE_SIZE / 2;
             motion->x.w.i += (target_x - corner_x) / effect_in->ticks_left;
-            x_or_step_y = effect_in->tile_y;
-            x_or_step_y <<= TILE_SHIFT;
+            probe_x_or_y_step = effect_in->tile_y;
+            probe_x_or_y_step <<= TILE_SHIFT;
             corner_y = motion->y.w.i - TILE_SIZE / 2;
-            x_or_step_y -= corner_y;
-            x_or_step_y /= effect_in->ticks_left;
+            probe_x_or_y_step -= corner_y;
+            probe_x_or_y_step /= effect_in->ticks_left;
             next_z = motion->z.w.i + 5;
             motion->z.w.i = next_z;
-            motion->y.w.i += x_or_step_y;
+            motion->y.w.i += probe_x_or_y_step;
             if ((effect_in->ground_height - 0x10) < next_z) {
                 motion->z.w.i =
                     (effect_in->ground_height - 0x10);
             }
             effect_in->ticks_left--;
             if (effect_in->ticks_left == 2) {
-                target_actor = find_eligible_entry_at_coordinates(dungeon_player_actor, (u16) effect_in->tile_x,
+                target_actor = find_eligible_entry_at_coordinates(&dungeon_player_actor->actor, (u16) effect_in->tile_x,
                     (u16) effect_in->tile_y);
                 if (target_actor != 0) {
                     apply_attack_power_and_element_effects(target_actor, 0xC, linked_effect_chain_attack_option, ACTOR_ELEMENT_FIRE | HIT_NOT_REFLECTED,
                         effect_in->direction << DIRECTION_SHIFT, linked_effect_chain_caster[0], 5);
                 }
             }
-            spawn_paired_random_effects(NODE_HEADER(effect_in), effect_in->direction, 0xF0);
+            spawn_paired_random_effects(NODE_HEADER(effect_in), effect_in->direction, LINKED_CHAIN_SPARK_RED);
             break;
         case LINKED_CHAIN_FADE:
             motion->x.v += motion->velocity_x.v;
@@ -177,7 +182,7 @@ void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPos
             effect_sprite->color.c.b -= effect_sprite->color.c.b / effect_in->ticks_left;
             effect_in->ticks_left--;
             if (effect_in->ticks_left <= 0) {
-                linked_effect_chain_updated[0] = 0;
+                linked_effect_chain_updated[0] = LINKED_CHAIN_FINISHED;
                 NODE_MARK_REMOVE(effect_in);
                 return;
             }
@@ -187,7 +192,7 @@ void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPos
             } else if (frame == effect_in->first_frame) {
                 effect_in->frame_step = 1;
             }
-            spawn_paired_random_effects(NODE_HEADER(effect_in), effect_in->direction, 0xF0);
+            spawn_paired_random_effects(NODE_HEADER(effect_in), effect_in->direction, LINKED_CHAIN_SPARK_RED);
             break;
         }
     } else {

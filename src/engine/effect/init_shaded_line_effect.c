@@ -10,7 +10,7 @@
 struct ObjectPosition;
 struct SpriteFrameState;
 
-/* Initialize the object callbacks, display entry, rendering defaults, and position. */
+/* Prepare the indexed line sprite hidden at (0, 0, 96) and register its update and draw callbacks. */
 void init_shaded_line_effect(ObjectNodeHeader *node, s16 entry_index) {
     SpriteFrameState *render_state;
     ObjectPosition *position;
@@ -18,7 +18,7 @@ void init_shaded_line_effect(ObjectNodeHeader *node, s16 entry_index) {
 
     node->update_callback = update_shaded_line_effect;
     line = NODE_BODY(node);
-    line->state = 0;
+    line->state = CUE_LINE_WAIT;
     line->timer = 0;
     line->rows_moved = 0;
     line->y = 0;

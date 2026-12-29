@@ -6,7 +6,7 @@
 #include "main/data.h"
 
 
-/* Process the record data, run the follow-up routine, and set its header pointer. */
+/* Highlight the save destination, recheck the card and resume menu input. */
 void card_dev_update_save_destination_highlight(CardDevSaveDestinationScreen *screen) {
     card_devkit_highlight_save_destination(screen);
     card_dev_recheck_selected_channel();

@@ -17,6 +17,7 @@
 #include "town/player.h"
 #include "town/player/position.h"
 #include "shared/pad_state.h"
+#include "town/map/surface_queries.h"
 
 /* Moves the player in the air, steered by the pad; on landing or contact starts the next action, else adds gravity. */
 void update_actor_movement_with_radial_effects(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -36,7 +37,7 @@ void update_actor_movement_with_radial_effects(TownPlayerRecord *player, ObjectP
         set_height_and_slope_velocity((motion), update_threshold, &position_query_scratch);
         spawn_person_radial_effects(motion);
         begin_town_player_carry(player, motion, sprite);
-    } else if (town_actor_control.collider.contact_counts[1] != 0) {
+    } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] != 0) {
         play_overlay_height_sound();
         motion->velocity_z.v = 0;
         copy_z_to_collision_motion((motion));

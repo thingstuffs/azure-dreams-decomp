@@ -26,7 +26,7 @@ s32 card_boot_load_slot_metadata(s32 slot) {
     slot_state = &slot_table[slot];
     slot_state->marker = lookup_result;
     if (lookup_result != 0) {
-        result = card_boot_read_file_units_128(slot_path, slot_state, 1, 4);
+        result = card_boot_read_file_units_128(slot_path, slot_state, 1, CARD_SLOT_HEADER_UNIT);
         slot_state->marker = 1;
     }
     return result;

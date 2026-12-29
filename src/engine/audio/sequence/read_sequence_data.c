@@ -14,7 +14,7 @@ s32 read_sequence_byte(SequenceTrack *reader)
     byte_count = audio_sequence_stream_limit;
     reader->position++;
     if ((u32)byte_count < reader->position) {
-        reader->track_finished = 1;
+        reader->track_finished = TRACK_FINISHED;
         return -1;
     }
     return byte_value;

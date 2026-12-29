@@ -6,7 +6,7 @@
 
 
 
-/* Returns whether script_var_14 of the scene position is nonzero. */
+/* Returns whether script variable 14 is nonzero. */
 s32 is_player_state_nonzero(void) {
-    return town_scene_root->position->script_var_14 != 0;
+    return town_scene_root->position->variables[14] != 0;
 }

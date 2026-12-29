@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-/* Functions and data declared for other files. */
+/* Draw callbacks for chains of points, meshes and models. */
 struct ObjectPosition;
 struct PointRecord;
 struct SpriteFrameState;

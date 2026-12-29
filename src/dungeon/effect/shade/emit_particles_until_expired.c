@@ -17,7 +17,7 @@ struct ObjectNodeHeader;
 
 
 /* Emit particles around the parent position and retire the emitter when its lifetime expires. */
-void emit_particles_then_expire(TimedParticleEmitter *emitter, ObjectPosition *position, s32 sprite) {
+void emit_particles_then_expire(TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 particle_index;
     ObjectNodeHeader *parent;
     ObjectPosition *particle_motion;

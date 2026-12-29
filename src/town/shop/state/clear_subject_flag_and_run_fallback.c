@@ -10,6 +10,6 @@ void stop_collider_and_try_item_pickup(TownObjectRecord *actor, MovingCollider *
 
     collider->head.active = 0;
     if (pick_up_item_if_inventory_has_room(actor, collider, motion, sprite, scratch) == 0) {
-        set_actor_motion_and_height_sprite(actor, collider, motion, sprite);
+        set_actor_motion_and_height_sprite(actor, &collider->head, motion, sprite);
     }
 }

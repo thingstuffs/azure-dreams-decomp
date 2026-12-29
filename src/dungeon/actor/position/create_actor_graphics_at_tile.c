@@ -25,6 +25,7 @@ struct ObjectNodeHeader;
 #include "dungeon/effect/transform.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/tile.h"
+#include "dungeon/effect.h"
 
 /* Creates a wall monster on a tile, on the player's side if the kind is 1. It starts as a Wall of Ice; the caller
  * gives it its species. Returns its actor record, or NULL. */
@@ -46,7 +47,7 @@ void *create_wall_of_storm_actor(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 hei
     if (object != NULL) {
         actor = NODE_BODY(object);
         actor->creature.species = MONSTER_WALL_OF_ICE;
-        if (spawn_kind == 1) {
+        if (spawn_kind == WALL_SPAWN_PLAYER_SIDE) {
             actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
             actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
         }
@@ -57,7 +58,7 @@ void *create_wall_of_storm_actor(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 hei
         graphics->tile_x = saved_x;
         graphics->tile_y = saved_y;
         select_record_entry_and_value(graphics, wall_of_storm_sprite_sources, 0);
-        graphics->clut = CLUT_ID(32, 504);
+        graphics->clut = CLUT_ID(32, EFFECT_PALETTE_ROW_Y);
         graphics->scale_x = ONE * 3 / 2;
         graphics->scale_y = ONE * 2;
         graphics->flags = graphics->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
@@ -79,7 +80,7 @@ void *create_wall_of_storm_actor(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 hei
         }
         set_tile_flags_or_count_occupant(call_x, call_y, tile_flags);
         actor->action_id = ACTOR_STATE_NO_OP;
-        actor->route_room = -1;
+        actor->route_room = ROUTE_ROOM_NONE;
         actor->action_count = 0;
         actor->creature.state_flags |= ACTOR_REFRESH_GROUND | ACTOR_ASLEEP;
     }

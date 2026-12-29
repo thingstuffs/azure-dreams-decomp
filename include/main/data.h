@@ -11,15 +11,15 @@
 #include "shared/timed_stream.h"
 #include "slus/display_commands.h"
 #include "frontend/settings.h"
+#include "frontend/libcard/interfaces.h"
+#include "frontend/card/command_panel.h"
 
 /* Data declarations. */
-
 
 
 struct CardSaveMenuBody;
 
 struct CardChooserBody;
-
 
 
 /* Declared without alignment: the copies of the two templates load them as unaligned words. */
@@ -84,8 +84,6 @@ typedef struct CardDevSmeObject {
 extern CardDevSmeObject card_sme_object;
 
 
-
-
 extern u8 card_dialog_frame_flags[ ];
 extern s32 card_selected_slot_label_source;
 extern s32 card_dev_slot_option_text;
@@ -101,14 +99,11 @@ extern short card_dev_save_title_template[ ];
 struct CardSaveOperationBody;
 
 
-
-
-
 struct CardDevAllocatedObject;
 extern void (*card_object_callbacks[])(struct CardDevAllocatedObject *object);
 extern u8 card_dev_dialog_layouts[ ];
 /* The four row labels. */
-extern u8 *card_dev_command_panel_row_label_pointers[4];
+extern u8 *card_dev_command_panel_row_label_pointers[CARD_OPTION_COUNT];
 extern u8 card_dev_command_panel_template[];
 /* First packed word of the slot window link indices. The panel linker takes a separate entry limit. */
 extern u32 card_dev_slot_window_template;
@@ -156,15 +151,8 @@ extern u8 settings_palette_rect[8];
 
 
 /* Imported data that no C file defines. */
-/* Devkit card-server directory records at 0x80409290. The search routines
- * advance by 0x28 bytes; the remaining-block reader uses the size at 0x18. */
-typedef struct DevCardDirectoryEntry {
-    u8 name[0x18];
-    s32 file_size;
-    u8 reserved[0xC];
-} DevCardDirectoryEntry;
 
-extern DevCardDirectoryEntry dev_card_directory[];
+extern MainCardDirectoryEntry dev_card_directory[];
 
 extern u8 card_dialog_window_packet_tags[];
 /* Extent, edge colour and centre colour of the three background fans. */

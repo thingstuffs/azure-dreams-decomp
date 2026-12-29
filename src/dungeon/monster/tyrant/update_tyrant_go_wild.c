@@ -17,6 +17,7 @@
 
 #include "dungeon/monster/tyrant_frames.h"
 #include "dungeon/monster/tyrant/actions.h"
+#include "shared/audio_commands.h"
 
 /* ActorRecord.action_phase of the two jumps with which Tyrant goes wild. */
 enum TyrantGoWildPhase {
@@ -42,7 +43,7 @@ void update_tyrant_go_wild(ActorRecord *body, ObjectPosition *motion, SpriteFram
     switch (state) {
     case TYRANT_GO_WILD_FIRST_START:
     case TYRANT_GO_WILD_SECOND_START:
-        play_sound_if_enabled(0x51C);
+        play_sound_if_enabled(AUDIO_ITEM_DROP);
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = TYRANT_GO_WILD_FINISH;
             return;

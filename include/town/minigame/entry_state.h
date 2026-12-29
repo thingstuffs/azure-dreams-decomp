@@ -54,6 +54,17 @@ typedef struct KeimaState {
     unsigned short result_angle_z;
     unsigned short result_scale;
 } KeimaState;
+
+/* KeimaState.times holds the timed laps followed by the best lap. */
+enum KeimaRaceLimit {
+    KEIMA_LAPS = 4,
+    KEIMA_LAP_TIME_CAP = 30000, /* Freeze the lap timer here and show the overflow text */
+};
+
+/* The entries of KeimaState.times. */
+enum KeimaTimeIndex {
+    KEIMA_BEST_LAP_TIME = 4, /* The slot of the best lap, after the slots of the laps */
+};
 void advance_path_waypoint(struct ObjectPosition *position, struct MinigameProgressPair16 *progress);
 void record_race_track_finisher_after_four_laps(KeimaState *course, struct MinigameProgressPair16 *progress, short lane);
 
@@ -65,5 +76,11 @@ typedef struct WaypointBounds {
 } WaypointBounds;
 
 extern WaypointBounds minigame_path_waypoints[14];
+
+/* KeimaState uses a common runner index for positions, angles, zones and finishing order. */
+enum KeimaLane {
+    KEIMA_PLAYER_LANE = 0, /* Reserve the first runner slot for the player and the others for path actors */
+    KEIMA_FIRST_PATH_LANE = 1, /* Start the path runners after the player when checking track collisions */
+};
 
 #endif

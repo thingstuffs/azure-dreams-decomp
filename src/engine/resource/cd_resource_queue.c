@@ -1,4 +1,3 @@
-/* Allocation of a plain node body. */
 #include "common.h"
 #include "engine/resource.h"
 #include "engine/texture.h"

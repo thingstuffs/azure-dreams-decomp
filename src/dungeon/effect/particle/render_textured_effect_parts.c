@@ -32,11 +32,17 @@
 void (*const dungeon_183a800_entry)(ProjectileBurstImpactBody *, ObjectPosition *, SpriteFrameState *) = update_neabreath_spell;
 const SpriteDirectionSteps textured_particle_direction_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,-32},{0,-32},{32,-32}}};
 
+/* textured_effect_update_flag records activity since the last Neabreath cleanup check. */
+enum NeabreathActivity {
+    NEABREATH_NO_UPDATE = 0, /* Remove the spell if no part reports an update between checks */
+    NEABREATH_UPDATED = 1, /* Keep the spell alive until a cleanup check finds no updates */
+};
+
 /* Advances the sprite animation and removes the sprite when its countdown runs out. */
 void animate_sprite_until_countdown_expires(OffsetPalettedSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s16 remaining;
 
-    (&textured_effect_update_flag)[0] = 1;
+    (&textured_effect_update_flag)[0] = NEABREATH_UPDATED;
     remaining = --body->remaining;
     advance_sprite_animation_and_textures(sprite);
     if (body->remaining <= 0) {
@@ -62,7 +68,7 @@ void create_offset_paletted_sprite(ProjectileBurstImpactBody *unused_context, Ob
         object->update_callback = &animate_sprite_until_countdown_expires;
         register_node(object, project_sprite_chain);
         blend_mode = BLEND_ADD_QUARTER;
-        entry_index = 2;
+        entry_index = EFFECT_SPRITE_NEABREATH;
         sprite = object->sprite;
         sprite->tpage_abr = blend_mode;
         sprite->depth_bias = 0;
@@ -77,7 +83,7 @@ void create_offset_paletted_sprite(ProjectileBurstImpactBody *unused_context, Ob
         sprite = object->sprite;
         sprite->scale_x = sprite->scale_y = ONE / 4;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        sprite->clut = CLUT_ID(240, 503);
+        sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, effect_sprite_sources, entry_index);
     }
@@ -124,13 +130,13 @@ s32 draw_shaded_point_chain(PointRecord *first_point, ObjectPosition *first_posi
             tile->color.c.b = tile->color.c.b * point->brightness / 256;
 
             setlen(tile, GPU_TILE_1_LENGTH);
-            tile->color.c.code = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
+            tile->color.c.cd = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
             addPrim(&scratch->ordering_table[scratch->sort_depth], tile);
 
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
             draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
-            SetDrawMode(draw_mode, 0, 0, draw_page, 0);
+            SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, draw_page, 0);
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
         }
@@ -150,50 +156,57 @@ s32 draw_shaded_point_chain(PointRecord *first_point, ObjectPosition *first_posi
     return 0;
 }
 
+/* SparkMotionBody.anim_mode selects how the moving sprite steps its animation. */
+enum MotionAnimationMode {
+    MOTION_ANIMATE_EACH_TICK = 0, /* Advance the animation once every tick */
+    MOTION_ANIMATE_MULTIPLE_STEPS = 1, /* Run as many animation steps per tick as the positive period specifies */
+    MOTION_ANIMATE_PERIODIC = 2, /* Advance once when the tick counter reaches the period, then reset it */
+};
+
 /*
  * Accumulate motion, process the update mode, and mark expired or flagged state.
  *
  * Effect record: the object header precedes it; velocity is added to position every frame.
  */
-void move_and_animate_sprite_until_expired(MotionState *motion, ObjectPosition *position, SpriteFrameState *sprite) {
+void move_and_animate_sprite_until_expired(SparkMotionBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 update_count;
     s32 more_updates;
 
-    motion->frames_left--;
+    motion->remaining_ticks--;
     motion->velocity_x = motion->velocity_x + motion->accel_x;
     motion->velocity_y = motion->velocity_y + motion->accel_y;
     motion->velocity_z = motion->velocity_z + motion->accel_z;
     position->x.v = position->x.v + motion->velocity_x;
     position->y.v = position->y.v + motion->velocity_y;
-    textured_effect_update_flag = 1;
+    textured_effect_update_flag = NEABREATH_UPDATED;
     position->z.v = position->z.v + motion->velocity_z;
 
-    switch (motion->mode) {
-    case 0:
+    switch (motion->anim_mode) {
+    case MOTION_ANIMATE_EACH_TICK:
         advance_sprite_animation_and_textures(sprite);
         break;
-    case 1:
-        if (motion->period > 0) {
+    case MOTION_ANIMATE_MULTIPLE_STEPS:
+        if (motion->anim_count > 0) {
             update_count = 0;
             do {
                 advance_sprite_animation_and_textures(sprite);
                 update_count++;
-                more_updates = update_count < motion->period;
+                more_updates = update_count < motion->anim_count;
             } while (more_updates);
         }
         break;
-    case 2:
-        motion->tick++;
-        if (motion->tick >= motion->period) {
+    case MOTION_ANIMATE_PERIODIC:
+        motion->anim_tick++;
+        if (motion->anim_tick >= motion->anim_count) {
             advance_sprite_animation_and_textures(sprite);
-            motion->tick = 0;
+            motion->anim_tick = 0;
         }
         break;
     default:
         break;
     }
 
-    if (motion->frames_left <= 0) {
+    if (motion->remaining_ticks <= 0) {
         NODE_MARK_REMOVE(motion);
     }
     if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -209,7 +222,7 @@ void advance_scattered_directional_particle(PointRecord *point, ObjectPosition *
     s32 delta_x;
     s32 delta_y;
 
-    textured_effect_update_flag = 1;
+    textured_effect_update_flag = NEABREATH_UPDATED;
     if (position->z.w.i < sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                            position->z.w.i + 2)) {
         delta_x = ((dir_step_x[point->direction] * point->brightness) << 10) +
@@ -283,27 +296,34 @@ void spawn_scattered_point_particle(ObjectNodeHeader *parent, s16 direction, s32
     }
 }
 
+/* CyclingOffsetParticleBody.phase selects the horizontal texture cell. */
+enum CyclingOffsetPhase {
+    CYCLING_OFFSET_LEFT = 0, /* Show the original cell before moving one cell to the right */
+    CYCLING_OFFSET_MIDDLE = 1, /* Show the middle cell before advancing to the rightmost cell */
+    CYCLING_OFFSET_RIGHT = 2, /* Show the rightmost cell before returning to the original U */
+};
+
 /* Cycles three texture cells, moves in z, and removes the sprite when its time ends or it is off screen. */
 void cycle_moving_effect_phase(CyclingOffsetParticleBody *object, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    textured_effect_update_flag = 1;
+    textured_effect_update_flag = NEABREATH_UPDATED;
     object->frames_left--;
 
     if (++object->phase_ticks >= 2) {
         object->phase_ticks = 0;
 
         switch (object->phase) {
-        case 0:
-            object->phase = 1;
-            object->part.u0 += 8;
+        case CYCLING_OFFSET_LEFT:
+            object->phase = CYCLING_OFFSET_MIDDLE;
+            object->part.rect.u0 += 8;
             break;
-        case 1:
-            object->phase = 2;
-            object->part.u0 += 8;
+        case CYCLING_OFFSET_MIDDLE:
+            object->phase = CYCLING_OFFSET_RIGHT;
+            object->part.rect.u0 += 8;
             break;
-        case 2:
-            object->phase = 0;
-            object->part.u0 -= 16;
+        case CYCLING_OFFSET_RIGHT:
+            object->phase = CYCLING_OFFSET_LEFT;
+            object->part.rect.u0 -= 16;
             break;
         }
     }
@@ -355,7 +375,7 @@ void grow_timed_sprite_effect(TimedSpriteImpactBody *body, ObjectPosition *unuse
     s16 timer;
 
     timer = body->timer + 2;
-    textured_effect_update_flag = 1;
+    textured_effect_update_flag = NEABREATH_UPDATED;
     body->timer = timer;
     if (timer < 40) {
         sprite->scale_x = timer * 204;
@@ -382,6 +402,30 @@ enum TexturedBurstSpellPhase {
     TEXTURED_BURST_FINISH = 8, /* wait until no part was updated, then remove */
 };
 
+/* The sides of the impact, particle_index in update_neabreath_spell. */
+enum NeabreathSide {
+    /* Offset the burst sprite eight units along positive Y and give it a depth bias of seven */
+    NEABREATH_SIDE_POSITIVE_Y = 0,
+    NEABREATH_SIDE_NEGATIVE_X = 1, /* Offset the sprite along negative X and use positive depth bias */
+    /* Offset the burst sprite eight units along positive X and give it a depth bias of seven */
+    NEABREATH_SIDE_POSITIVE_X = 2,
+    NEABREATH_SIDE_NEGATIVE_Y = 3, /* Offset the sprite along negative Y and use negative depth bias */
+};
+
+/* The steps of ProjectileBurstImpactBody.impact_step. */
+enum NeabreathImpactStep {
+    /* Each update adds two during tint and growth or subtracts two during the hit countdown */
+    NEABREATH_IMPACT_STEP = 2,
+    NEABREATH_TINT_LIMIT = 0x24, /* At 36 the target stops turning blue and the counter resets for burst growth */
+    NEABREATH_HIT_COUNTDOWN = 0x28, /* The hit countdown starts at 40 and drops by two for 20 updates before damage */
+    NEABREATH_GROWTH_LIMIT = 0x3D, /* Growth ends when the counter first passes 60 and the hit countdown begins */
+};
+
+/* ProjectileBurstImpactBody.render_flags tracks Neabreath sprite registration. */
+enum NeabreathRenderFlags {
+    NEABREATH_DRAW_REGISTERED = 4, /* Register the projectile once with quarter additive blending */
+};
+
 /* Updates a projectile effect through travel, impact, particles, and cleanup. */
 void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     SVECTOR offset;
@@ -406,11 +450,11 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
     case TEXTURED_BURST_BEGIN:
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = ONE / 4;
-        sprite->clut = CLUT_ID(240, 503);
+        sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         sprite->flags |= SPRITE_OWN_CLUT;
         effect->animation_tick = 0;
-        select_record_entry_and_value(sprite, effect_sprite_sources, 2);
-        textured_effect_update_flag = 1;
+        select_record_entry_and_value(sprite, effect_sprite_sources, EFFECT_SPRITE_NEABREATH);
+        textured_effect_update_flag = NEABREATH_UPDATED;
         effect->direction_index = FACING_DIRECTION(source->creature.facing);
         effect->spell.phase++;
 
@@ -432,11 +476,11 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
             }
 
             if (*effect->spell.context & ACTION_SPELL_RELEASED) {
-                if (!(effect->render_flags & 4)) {
+                if (!(effect->render_flags & NEABREATH_DRAW_REGISTERED)) {
                     register_node(NODE_HEADER(effect), project_sprite_chain);
                     sprite->tpage_abr = BLEND_ADD_QUARTER;
                     sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                    effect->render_flags |= 4;
+                    effect->render_flags |= NEABREATH_DRAW_REGISTERED;
                 }
 
                 target = source->creature.target;
@@ -547,12 +591,12 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
 
     case TEXTURED_BURST_TINT_TARGET:
     {
-        effect->impact_step += 2;
+        effect->impact_step += NEABREATH_IMPACT_STEP;
         caster_or_target_sprite = NODE_HEADER(source->creature.target)->sprite;
         caster_or_target_sprite->color.c.b = effect->impact_step * 3 - 0x70;
         caster_or_target_sprite->color.c.g = 0x70 - effect->impact_step * 3;
         caster_or_target_sprite->color.c.r = 0x70 - effect->impact_step * 3;
-        if (effect->impact_step >= 0x24) {
+        if (effect->impact_step >= NEABREATH_TINT_LIMIT) {
             effect->impact_step = 0;
             effect->phase_ticks = 0;
             effect->spell.phase++;
@@ -571,9 +615,9 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
         index_or_side = effect->impact_step & 3;
         impact = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (impact != 0) {
-            MotionState *particle = NODE_BODY(impact);
+            SparkMotionBody *particle = NODE_BODY(impact);
 
-            particle->frames_left = 0x1E;
+            particle->remaining_ticks = 0x1E;
             impact->update_callback = move_and_animate_sprite_until_expired;
             register_node(impact, project_sprite_chain);
             particle_sprite = impact->sprite;
@@ -587,19 +631,19 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
             }
 
             switch (index_or_side) {
-            case 0:
+            case NEABREATH_SIDE_POSITIVE_Y:
                 node_position->y.w.i = motion->y.w.i + 8;
                 particle_sprite->depth_bias = 7;
                 break;
-            case 1:
+            case NEABREATH_SIDE_NEGATIVE_X:
                 node_position->x.w.i = motion->x.w.i - 8;
                 particle_sprite->depth_bias = 7;
                 break;
-            case 2:
+            case NEABREATH_SIDE_POSITIVE_X:
                 node_position->x.w.i = motion->x.w.i + 8;
                 particle_sprite->depth_bias = 7;
                 break;
-            case 3:
+            case NEABREATH_SIDE_NEGATIVE_Y:
                 node_position->y.w.i = motion->y.w.i - 8;
                 particle_sprite->depth_bias = -7;
                 break;
@@ -615,9 +659,9 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
             select_record_entry_and_value(particle_sprite, countdown_sprite_entries, 0);
         }
 
-        effect->impact_step += 2;
-        if (effect->impact_step >= 0x3D) {
-            effect->impact_step = 0x28;
+        effect->impact_step += NEABREATH_IMPACT_STEP;
+        if (effect->impact_step >= NEABREATH_GROWTH_LIMIT) {
+            effect->impact_step = NEABREATH_HIT_COUNTDOWN;
             effect->spell.phase++;
             break;
         }
@@ -631,7 +675,7 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
                 -0x20 - (rand() & 0x3F), 0x1E);
         }
 
-        effect->impact_step -= 2;
+        effect->impact_step -= NEABREATH_IMPACT_STEP;
         if (effect->impact_step <= 0) {
             effect->impact_step = 0;
             effect->phase_ticks = 0;
@@ -662,12 +706,12 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
         effect->phase_ticks++;
         if (effect->phase_ticks >= 0x1F) {
             effect->phase_ticks--;
-            if (textured_effect_update_flag == 0) {
+            if (textured_effect_update_flag == NEABREATH_NO_UPDATE) {
                 g_dungeon_status.active_actor = 0;
                 NODE_HEADER(effect)->flags |= NODE_REMOVE;
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             } else {
-                textured_effect_update_flag = 0;
+                textured_effect_update_flag = NEABREATH_NO_UPDATE;
             }
         }
         break;
@@ -676,7 +720,7 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
 
     advance_sprite_animation_and_textures(sprite);
     if (effect->animation_tick++ >= 5) {
-        select_record_entry_and_value(sprite, effect_sprite_sources, 2);
+        select_record_entry_and_value(sprite, effect_sprite_sources, EFFECT_SPRITE_NEABREATH);
         effect->animation_tick = 0;
     }
 }

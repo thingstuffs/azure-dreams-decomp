@@ -10,6 +10,7 @@
 #include "dungeon/monster/cyclone_frames.h"
 #include "shared/actor_action_flags.h"
 #include "shared/actor_property_flags.h"
+#include "shared/audio_commands.h"
 
 struct SpriteFrameState;
 
@@ -39,7 +40,7 @@ void update_cyclone_appetite_no_effect(ActorRecord *body, ObjectPosition *positi
         if ((actor->creature.property_flags & ACTOR_PARTY_MEMBER) || (alternate_message = 0, (actor->creature.target->creature.property_flags & ACTOR_PARTY_MEMBER) != 0)) {
             show_entity_message(alternate_message, actor);
         }
-        play_sound_if_enabled(0x80D);
+        play_sound_if_enabled(AUDIO_MONSTER_ABILITY);
         delay = 0x20;
         body->action_timer = delay; body->action_phase++;
         break;

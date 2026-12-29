@@ -32,9 +32,6 @@ struct ActorRecord;
 #include "shared/action_log_codes.h"
 
 
-/* In this state the actor driver keeps STATUS_SPEED active. */
-enum { BELDO_SPEED_UP = 1 };
-
 /* The rest handlers test these pose codes. The encounter script writes
  * BELDO_FORM_FIRST, BELDO_FORM_SECOND and BELDO_FORM_THIRD instead. */
 enum BeldoRestPose {
@@ -231,7 +228,7 @@ static __inline__ void dispatch_beldo_action(ActorRecord *actor, ObjectPosition 
     switch (entity->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
     case TURN_ACTION_ATTACK:
         /* A nonzero result means an attack started or the actor must wait. */
-        if (try_actor_attack(actor, position, sprite, entity) == 0) {
+        if (try_actor_attack(actor, position, sprite, entity) == MONSTER_ATTACK_REJECTED) {
             start_actor_attack(actor, position, sprite, entity);
         }
         return;
